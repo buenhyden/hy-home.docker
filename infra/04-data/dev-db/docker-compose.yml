@@ -1,0 +1,382 @@
+x-tier-label: &tier-label
+  hy-home.tier: data
+
+volumes:
+  dev-pg-data:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: ${DEFAULT_DATA_DIR:?DEFAULT_DATA_DIR is required}/dev-pg
+  dev-valkey-data:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: ${DEFAULT_DATA_DIR:?DEFAULT_DATA_DIR is required}/dev-valkey/data
+
+
+services:
+  dev-pg:
+    profiles: [dev-data, analytics-engineering, quality-results]
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-stateful-db-med
+    image: hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1
+    platform: linux/amd64
+    pull_policy: build
+    build:
+      context: ./pg
+      dockerfile: Dockerfile
+    container_name: dev-pg
+    hostname: dev-pg
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    cap_drop: [ALL]
+    # KILL: the root init must signal postgres (see mng-pg).
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, KILL, SETGID, SETUID]
+    cpus: '2.00'
+    mem_limit: 2g
+    # Reservation (measured).
+    deploy:
+      resources:
+        reservations:
+          cpus: "0.05"
+          memory: 96M
+    shm_size: 256mb
+    pids_limit: 256
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/dev_pg_admin_password
+      POSTGRES_USER: ${DEV_PG_ADMIN_USER:-postgres}
+      POSTGRES_DB: postgres
+      PGDATA: /var/lib/postgresql/18/docker
+      PGBACKREST_PG1_USER: ${DEV_PG_ADMIN_USER:-postgres}
+      PGBACKREST_CONFIG_INCLUDE_PATH: /tmp/pgbackrest/conf.d
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=timescaledb
+      - -c
+      - wal_level=logical
+      - -c
+      # Continuous WAL to the separate `dev` stanza. The stanza must exist before
+      # this setting takes effect (RUN-0021); archive-push-queue-max bounds pg_wal.
+      - archive_mode=on
+      - -c
+      - archive_command=pgbackrest --stanza=dev archive-push %p
+      - -c
+      - archive_timeout=300
+      - -c
+      - max_connections=100
+      - -c
+      - max_wal_size=2GB
+      - -c
+      - max_replication_slots=4
+      - -c
+      - max_wal_senders=4
+      - -c
+      - max_slot_wal_keep_size=2048MB
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=128MB
+      - -c
+      - statement_timeout=30s
+    ports:
+      - '127.0.0.1:${DEV_PG_HOST_PORT:-25433}:5432'
+    volumes:
+      - dev-pg-data:/var/lib/postgresql:rw
+      - type: bind
+        source: ${BACKUP_STATE_REPO_DIR:-/missing-BACKUP_STATE_REPO_DIR}/dev-pgbackrest
+        target: /var/lib/pgbackrest
+        bind:
+          create_host_path: false
+    secrets:
+      - dev_pg_admin_password
+      - dev_pgbackrest_cipher_pass
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d postgres']
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      dev_data_net: {}
+      # n8n-worker reaches dev-pg only here, for the notifier's outbox functions.
+      opsflow_notifier_db_net: {}
+
+  dev-platform-provision:
+    profiles: [analytics-engineering]
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-job-med
+    restart: 'no'
+    image: hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1
+    container_name: dev-platform-provision
+    hostname: dev-platform-provision
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    platform: linux/amd64
+    entrypoint: ['python3', '/work/project.py', '/work/platform.json']
+    environment:
+      DEV_PG_ADMIN_USER: ${DEV_PG_ADMIN_USER:-postgres}
+    volumes:
+      - ./pg/provision:/work:ro
+    secrets:
+      - dev_pg_admin_password
+      - dev_pg_platform_migrator_password
+      - dev_pg_platform_runtime_password
+      - dev_pg_platform_reader_password
+      - dev_pg_opsflow_migrator_password
+      - dev_pg_opsflow_ingest_password
+      - dev_pg_opsflow_notifier_password
+      - dev_pg_opsflow_reader_password
+    depends_on:
+      dev-pg:
+        condition: service_healthy
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+    networks:
+      dev_data_net: {}
+
+  dev-perf-provision:
+    profiles: [quality-results]
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-job-low
+    restart: 'no'
+    image: hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1
+    container_name: dev-perf-provision
+    hostname: dev-perf-provision
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    platform: linux/amd64
+    entrypoint: ['python3', '/work/perf/provision.py']
+    environment:
+      DEV_PG_ADMIN_USER: ${DEV_PG_ADMIN_USER:-postgres}
+      PYTHONDONTWRITEBYTECODE: '1'
+    volumes:
+      - ./pg/perf:/work/perf:ro
+    secrets:
+      - dev_pg_admin_password
+    depends_on:
+      dev-pg:
+        condition: service_healthy
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+    networks:
+      dev_data_net: {}
+
+  dev-pg-monitor-provision:
+    profiles: [dev-data, analytics-engineering, quality-results]
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-job-low
+    restart: 'no'
+    image: hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1
+    container_name: dev-pg-monitor-provision
+    hostname: dev-pg-monitor-provision
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    platform: linux/amd64
+    entrypoint: ['python3', '/work/monitor.py']
+    environment:
+      DEV_PG_ADMIN_USER: ${DEV_PG_ADMIN_USER:-postgres}
+      PYTHONDONTWRITEBYTECODE: '1'
+    volumes:
+      - ./pg/provision:/work:ro
+    secrets:
+      - dev_pg_admin_password
+      - dev_pg_monitor_password
+    depends_on:
+      dev-pg:
+        condition: service_healthy
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+    networks:
+      dev_data_net: {}
+
+  # Creates or updates win_opsflow_reader, the Windows operator's read-only
+  # login for opsflow_dev used over the SSH tunnel. It
+  # reuses the mng-pg feature runner, which keeps the secret off argv. Only the
+  # windows-db-readers profile selects it.
+  dev-pg-windows-reader-provision:
+    profiles: [windows-db-readers]
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-job-low
+    restart: 'no'
+    image: hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1
+    container_name: dev-pg-windows-reader-provision
+    hostname: dev-pg-windows-reader-provision
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    platform: linux/amd64
+    entrypoint:
+      - /bin/sh
+      - /provision/run-feature-provision.sh
+    environment:
+      PGHOST: dev-pg
+      PGPORT: '5432'
+      PGUSER: ${DEV_PG_ADMIN_USER:-postgres}
+      PGDATABASE: postgres
+      PROVISION_ADMIN_PASSWORD_FILE: /run/secrets/dev_pg_admin_password
+      PROVISION_SQL: /provision/windows-reader.sql
+      PROVISION_SECRETS: WIN_OPSFLOW_READER_PASSWORD=/run/secrets/dev_pg_win_opsflow_reader_password
+    volumes:
+      - ../mng-db/pg/provision/run-feature-provision.sh:/provision/run-feature-provision.sh:ro
+      - ./pg/provision/windows-reader.sql:/provision/windows-reader.sql:ro
+    secrets:
+      - dev_pg_admin_password
+      - dev_pg_win_opsflow_reader_password
+    depends_on:
+      dev-pg:
+        condition: service_healthy
+        required: false
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+    networks:
+      dev_data_net: {}
+
+  # Metrics read through dev_pg_monitor (statistics and settings only) on the
+  # fixed internal port; the admin secret is never mounted here.
+  dev-pg-exporter:
+    profiles: [dev-data, analytics-engineering, quality-results]
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-infra-readonly-low
+    image: prometheuscommunity/postgres-exporter:v0.21.1@sha256:3b8e05a84282cd1199ad2fb6c66f362738bf4c68c1547d8f4226a34a7dd6d8d7
+    container_name: dev-pg-exporter
+    hostname: dev-pg-exporter
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    environment:
+      DATA_SOURCE_URI: dev-pg:5432/postgres?sslmode=disable
+      DATA_SOURCE_USER: dev_pg_monitor
+      DATA_SOURCE_PASS_FILE: /run/secrets/dev_pg_monitor_password
+    # stat_checkpointer carries the checkpoint columns PostgreSQL 17 moved
+    # out of pg_stat_bgwriter.
+    command: ['--collector.postmaster', '--collector.stat_checkpointer']
+    expose:
+      - '9187'
+    secrets:
+      - dev_pg_monitor_password
+    depends_on:
+      dev-pg-monitor-provision:
+        condition: service_completed_successfully
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://localhost:9187/metrics > /dev/null 2>&1 || exit 1']
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    networks:
+      dev_data_net: {}
+      obs_net: {}
+
+  dev-valkey:
+    profiles:
+      - dev-data
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-stateful-low
+    image: valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
+    container_name: dev-valkey
+    # Own reservation: peak 0.045 CPU / 3 MiB, above its template's other members;
+    # peak x 1.5 with the 0.05 / 32M floor (owner decision, 2026-11-06).
+    deploy:
+      resources:
+        reservations:
+          cpus: "0.10"
+          memory: 32M
+    hostname: dev-valkey
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    user: '999:999'
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run/valkey:uid=999,gid=999,mode=0700
+    entrypoint: [ '/bin/sh', '/usr/local/libexec/dev-valkey/start.sh' ]
+    volumes:
+      - dev-valkey-data:/data:rw
+      - ./valkey/config/valkey.conf:/etc/dev-valkey/valkey.conf:ro
+      - ./valkey/scripts:/usr/local/libexec/dev-valkey:ro
+      - type: bind
+        source: ${DEV_VALKEY_PROJECTS_FILE:-./valkey/config/projects.tsv}
+        target: /etc/dev-valkey/projects.tsv
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${DEV_VALKEY_PROJECT_SECRETS_DIR:-./valkey/config/empty-project-secrets}
+        target: /run/valkey-project-secrets
+        read_only: true
+        bind:
+          create_host_path: false
+    secrets:
+      - dev_valkey_admin_password
+      - dev_valkey_monitor_password
+      - dev_valkey_inspector_password
+    expose:
+      - '6379'
+    healthcheck:
+      test: [ 'CMD-SHELL', 'REDISCLI_AUTH=$$(tr -d "\n" </run/secrets/dev_valkey_admin_password) valkey-cli --user devadmin -h 127.0.0.1 -p 6379 ping | grep -qx PONG' ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    networks:
+      dev_data_net: {}
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+
+  # Authenticates as the read-only devmonitor ACL user; `default` is off.
+  # CONFIG, CLIENT SETNAME and the latency histogram are switched off so the
+  # role needs only INFO and log lengths.
+  dev-valkey-exporter:
+    profiles: [dev-data]
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-infra-readonly-low
+    image: oliver006/redis_exporter:v1.99.0-alpine@sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e
+    container_name: dev-valkey-exporter
+    hostname: dev-valkey-exporter
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    expose:
+      - '9121'
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - |
+        export REDIS_PASSWORD="$$(tr -d '\n' < /run/secrets/dev_valkey_monitor_password)"
+        exec /redis_exporter -redis.addr=redis://dev-valkey:6379 -redis.user=devmonitor -web.listen-address=:9121 -config-command=- -set-client-name=false -exclude-latency-histogram-metrics
+    secrets:
+      - dev_valkey_monitor_password
+    depends_on:
+      dev-valkey:
+        condition: service_healthy
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://localhost:9121/metrics > /dev/null 2>&1 || exit 1']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      dev_data_net: {}
+      obs_net: {}

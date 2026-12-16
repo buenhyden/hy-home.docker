@@ -1,0 +1,43 @@
+title = "hy-home.docker gitleaks configuration"
+
+[extend]
+useDefault = true
+
+# Start from the upstream default ruleset and keep repo-specific tuning minimal.
+# Add narrowly scoped allowlists here only when the default detector produces
+# verified false positives for committed source files.
+
+[[allowlists]]
+description = "P09 source and job public synthetic checksum false positives"
+condition = "AND"
+targetRules = ['''generic-api-key''']
+regexTarget = "secret"
+paths = ['''^infra/09-platform-ops/project-registration/wiki-preparation/fixtures/(source-artifact|job-outbox-handoff)\.(valid|invalid)\.json$''']
+regexes = ['''^ec32b2d2486e1016b4ffca72a25f7c1e5540894ed5f1d3fadaa0b46ec04cc26a$''']
+
+[[allowlists]]
+description = "Owned OpenBao public Go module checksum"
+condition = "AND"
+targetRules = ['''generic-api-key''']
+regexTarget = "secret"
+paths = ['''^infra/03\-security/openbao/build/go\-modules\.patch$''']
+regexes = ['''^peZ/1z27fi9hUOFCAZaHyrpWG5lwe0RJEEEeH0ThlIs=$''']
+
+[[allowlists]]
+description = "Owned OpenBao published Alpine RSA public-key digest"
+condition = "AND"
+targetRules = ['''generic-api-key''']
+regexTarget = "secret"
+paths = ['''^infra/03\-security/openbao/build/build\-inputs\.json$''']
+regexes = ['''^207e4696d3c05f7cb05966aee557307151f1f00217af4143c1bcaf33b8df733f$''']
+
+# A published GitHub Security Advisory identifier is public, not a key; the
+# generic rule matched GHSA-wmc2-39vm-5q69 next to the word "credential" in
+# the n8n 3.5.6 upgrade record.
+[[allowlists]]
+description = "Public GitHub Security Advisory ID in the n8n 3.5.6 upgrade record"
+condition = "AND"
+targetRules = ['''generic-api-key''']
+regexTarget = "secret"
+paths = ['''^docs/03\.specs/0276-request-baseline-continuation/01\.tasks/tsk-0042-d-upgrade\.md$''']
+regexes = ['''^GHSA-wmc2-39vm-5q69$''']

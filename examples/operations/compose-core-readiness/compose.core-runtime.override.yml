@@ -1,0 +1,166 @@
+# Isolated readiness rig (crr_net) layered on the root Compose by
+# scripts/lib/ops/compose-core-readiness.sh with env.runtime.example.
+# HashiCorp Vault and its restart-recovery scenario were retired from this rig
+# by owner decision on 2026-11-30; production secrets use OpenBao
+# (RUN-0085).
+# Merged, not replaced: unused root networks drop out of the three-service
+# render, while replacing them would leave other root services undefined.
+networks:
+  crr_net:
+    driver: bridge
+    internal: false
+    labels:
+      org.hyhome.readiness-owner: task-2026-07-19-compose-runtime-readiness-remediation
+
+volumes:
+  crr-keycloak-data:
+    labels:
+      org.hyhome.readiness-owner: task-2026-07-19-compose-runtime-readiness-remediation
+
+secrets:
+  crr-keycloak-admin-password:
+    file: ${CRR_SECRET_DIR:?CRR_SECRET_DIR is required}/keycloak_admin_password
+  crr-oauth2-client-secret:
+    file: ${CRR_SECRET_DIR:?CRR_SECRET_DIR is required}/oauth2_proxy_client_secret
+  crr-oauth2-cookie-secret:
+    file: ${CRR_SECRET_DIR:?CRR_SECRET_DIR is required}/oauth2_proxy_cookie_secret
+
+services:
+  keycloak:
+    profiles: !override [core]
+    # The rig's own cpus and mem_limit bound it; root reservations do not apply.
+    deploy: !reset {}
+    image: quay.io/keycloak/keycloak@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+    container_name: !reset null
+    hostname: !reset null
+    restart: "no"
+    cpus: "1.00"
+    mem_limit: 768m
+    entrypoint: !override
+      - /bin/sh
+      - -ec
+      - |
+        KC_BOOTSTRAP_ADMIN_PASSWORD="$$(tr -d '\r\n' </run/secrets/crr-keycloak-admin-password)"
+        export KC_BOOTSTRAP_ADMIN_PASSWORD
+        exec /opt/keycloak/bin/kc.sh start-dev --hostname-strict=false
+    command: !reset []
+    environment: !override
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-readiness-admin}
+      KC_DB: dev-file
+      KC_HEALTH_ENABLED: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_METRICS_ENABLED: "false"
+    expose: !override
+      - "8080"
+      - "9000"
+    ports: !override
+      - "127.0.0.1:18083:9000"
+    volumes: !override
+      - crr-keycloak-data:/opt/keycloak/data
+    secrets: !override
+      - source: crr-keycloak-admin-password
+        target: crr-keycloak-admin-password
+    networks: !override
+      - crr_net
+    labels: !override
+      org.hyhome.readiness-owner: task-2026-07-19-compose-runtime-readiness-remediation
+      traefik.enable: "false"
+    healthcheck: !override
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000;
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3;
+          cat <&3 | grep -q '200 OK'
+      interval: 5s
+      timeout: 5s
+      retries: 36
+      start_period: 20s
+
+  oauth2-proxy:
+    profiles: !override [core]
+    # The rig's own cpus and mem_limit bound it; root reservations do not apply.
+    deploy: !reset {}
+    build: !reset null
+    image: quay.io/oauth2-proxy/oauth2-proxy@sha256:10a1165743a192e1940b4708fb9647027185ce11a681a1c5519b442ff7f1f561
+    container_name: !reset null
+    restart: "no"
+    cpus: "0.50"
+    mem_limit: 256m
+    entrypoint: !override [/bin/oauth2-proxy]
+    command: !override
+      - --provider=oidc
+      - --skip-oidc-discovery=true
+      - --oidc-issuer-url=http://keycloak:8080/realms/master
+      - --login-url=http://keycloak:8080/realms/master/protocol/openid-connect/auth
+      - --redeem-url=http://keycloak:8080/realms/master/protocol/openid-connect/token
+      - --oidc-jwks-url=http://keycloak:8080/realms/master/protocol/openid-connect/certs
+      - --profile-url=http://keycloak:8080/realms/master/protocol/openid-connect/userinfo
+      - --client-id=synthetic-readiness
+      - --client-secret-file=/run/secrets/crr-oauth2-client-secret
+      - --cookie-secret-file=/run/secrets/crr-oauth2-cookie-secret
+      - --cookie-secure=false
+      - --email-domain=*
+      - --http-address=0.0.0.0:4180
+      - --upstream=static://202
+      - --silence-ping-logging=true
+    environment: !override {}
+    extra_hosts: !reset []
+    volumes: !reset []
+    secrets: !override
+      - source: crr-oauth2-client-secret
+        target: crr-oauth2-client-secret
+      - source: crr-oauth2-cookie-secret
+        target: crr-oauth2-cookie-secret
+    networks: !override
+      - crr_net
+    depends_on: !override
+      keycloak:
+        condition: service_healthy
+    labels: !override
+      org.hyhome.readiness-owner: task-2026-07-19-compose-runtime-readiness-remediation
+      traefik.enable: "false"
+    healthcheck: !override
+      test: [CMD, /bin/oauth2-proxy, --version]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  traefik:
+    profiles: !override [core]
+    # The rig's own cpus and mem_limit bound it; root reservations do not apply.
+    deploy: !reset {}
+    image: traefik@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17
+    container_name: !reset null
+    hostname: !reset null
+    restart: "no"
+    cpus: "0.50"
+    mem_limit: 256m
+    command: !override
+      - --api.dashboard=false
+      - --entryPoints.web.address=:8000
+      - --entryPoints.websecure.address=:8443
+      - --entryPoints.ping.address=:8080
+      - --ping=true
+      - --ping.entryPoint=ping
+      - --providers.file.filename=/etc/traefik/dynamic/traefik-readiness.yml
+      - --providers.file.watch=false
+    ports: !override
+      - "127.0.0.1:18000:8000"
+      - "127.0.0.1:18443:8443"
+      - "127.0.0.1:18082:8080"
+    volumes: !override
+      - ${CRR_CONFIG_DIR:?CRR_CONFIG_DIR is required}/traefik-readiness.yml:/etc/traefik/dynamic/traefik-readiness.yml:ro
+    secrets: !reset []
+    networks: !override
+      - crr_net
+    labels: !override
+      org.hyhome.readiness-owner: task-2026-07-19-compose-runtime-readiness-remediation
+      traefik.enable: "false"
+    healthcheck: !override
+      test: [CMD, traefik, healthcheck, --ping]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s

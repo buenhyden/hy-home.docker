@@ -1,0 +1,111 @@
+# dynamic/middleware.yml
+http:
+  services:
+    oauth2-proxy-svc:
+      loadBalancer:
+        servers:
+          - url: 'http://oauth2-proxy:{{- $p := env "OAUTH2_PROXY_PORT" -}}{{- if regexMatch "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$" $p -}}{{ $p }}{{- else -}}{{ fail "invalid OAUTH2_PROXY_PORT" }}{{- end -}}'
+
+  middlewares:
+    # 1. 기존 SSO 인증 (앱 보호용)
+    sso-auth:
+      forwardAuth:
+        # The proxy root (static upstream) decides per request: a browser gets
+        # its 302 to Keycloak, an Accept: application/json client gets 401, and
+        # a valid session gets 200 with the identity headers below.
+        address: 'http://oauth2-proxy:{{- $p := env "OAUTH2_PROXY_PORT" -}}{{- if regexMatch "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$" $p -}}{{ $p }}{{- else -}}{{ fail "invalid OAUTH2_PROXY_PORT" }}{{- end -}}/'
+        maxResponseBodySize: 65536
+        trustForwardHeader: false
+        # Identity only. Forwarding Authorization/access/ID tokens to every
+        # upstream replayed the user's Keycloak token and collided with
+        # upstream bearer schemes (SonarQube and Terrakube before they became LABs).
+        # A consumer that needs
+        # a token gets its own middleware.
+        authResponseHeaders:
+          - "X-Auth-Request-User"
+          - "X-Auth-Request-Email"
+          - "X-Auth-Request-Preferred-Username"
+
+    sso-errors:
+      errors:
+        # Only a refused session gets the sign-in page. A 401 now reaches only
+        # machine clients and must stay a 401, never a login page.
+        status:
+          - "403"
+        service: oauth2-proxy-svc
+        query: "/oauth2/sign_in?rd={url}"
+
+    # 2. 대시보드용 Basic Auth (Docker Secret 기반)
+    dashboard-auth:
+      basicAuth:
+        usersFile: "/run/secrets/traefik_basicauth_password"
+
+    # 4. Prometheus HTTP API용 Basic Auth (k8s 클러스터 등 비대화형 client)
+    prometheus-api-auth:
+      basicAuth:
+        usersFile: "/run/secrets/traefik_prometheus_api_htpasswd"
+
+    # 5. SearXNG /search API용 Basic Auth (다른 host의 Hermes 등 비대화형 client)
+    # searxng-gate가 소비자별 예산을 쓰도록 검증된 사용자 이름을 헤더로 넘기고
+    # (호출자가 보낸 같은 헤더는 덮어쓴다), 자격 증명은 upstream에 보내지 않는다.
+    searxng-api-auth:
+      basicAuth:
+        usersFile: "/run/secrets/traefik_searxng_api_htpasswd"
+        headerField: "X-Searxng-Consumer"
+        removeHeader: true
+
+    # 7. Qdrant vault-notes 기계 API용 Basic Auth (서버 B의 blog-data).
+    # removeHeader가 Basic 헤더를 지우므로 Qdrant에는 api-key 헤더만 간다.
+    qdrant-api-auth:
+      basicAuth:
+        usersFile: "/run/secrets/traefik_qdrant_api_htpasswd"
+        removeHeader: true
+
+    # Per router and TCP peer. Excess over the bucket gets 429 at once
+    # (maxDelay is 5 ms at 100/s). Burst 200 covers the observed 123-request
+    # Open WebUI page load. Host and k3d clients arrive through docker-proxy
+    # as the edge_net gateway, so they share one bucket per router.
+    req-rate-limit:
+      rateLimit:
+        average: 100 # requests per second
+        period: 1s
+        burst: 200
+        sourceCriterion:
+          ipStrategy:
+            depth: 0 # TCP peer; X-Forwarded-For is never trusted
+
+    req-retry:
+      retry:
+        attempts: 2
+        initialInterval: 100ms
+
+    req-circuit-breaker:
+      circuitBreaker:
+        expression: "NetworkErrorRatio() > 0.30"
+
+    gateway-standard-chain:
+      chain:
+        middlewares:
+          - req-rate-limit
+          - req-retry
+          - req-circuit-breaker
+          - strip-forwarded
+
+    # Machine APIs whose POST is not idempotent (crawl4ai-api): rate limit only.
+    # No req-retry, so Traefik never resends an accepted request, and no
+    # req-circuit-breaker: it counts 502/504, so on a low-volume route one gate
+    # deadline (504 UNKNOWN_OUTCOME) opened it and the next caller got a
+    # plain-text 503 outside web-access-error/1. The gate bounds load itself.
+    gateway-machine-chain:
+      chain:
+        middlewares:
+          - req-rate-limit
+          - strip-forwarded
+
+    # Traefik replaces X-Forwarded-For but passes a client's RFC 7239 Forwarded
+    # header to the backend unchanged (isolated v3.8.0 test before
+    # the P17 cutover); an empty value removes it, so no backend can trust a forged one.
+    strip-forwarded:
+      headers:
+        customRequestHeaders:
+          Forwarded: ""

@@ -1,0 +1,421 @@
+x-tier-label: &tier-label
+  hy-home.tier: data
+
+volumes:
+  mng-pg-data:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: ${DEFAULT_MANAGEMENT_DIR:?DEFAULT_MANAGEMENT_DIR is required}/pg
+  mng-valkey-data:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: ${DEFAULT_MANAGEMENT_DIR:?DEFAULT_MANAGEMENT_DIR is required}/valkey
+services:
+  mng-valkey:
+    profiles:
+      - mng
+      - core
+      - dev
+      - local
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-stateful-low
+    image: valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
+    container_name: mng-valkey
+    # Own reservation: peak 0.042 CPU / 7 MiB, above its template's other members;
+    # peak x 1.5 with the 0.05 / 32M floor (owner decision, 2026-11-06).
+    deploy:
+      resources:
+        reservations:
+          cpus: "0.10"
+          memory: 32M
+    hostname: mng-valkey
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    user: '999:999'
+    tmpfs:
+      - /run/valkey:uid=999,gid=999,mode=0700
+    entrypoint: [ '/bin/sh', '/usr/local/libexec/mng-valkey/start.sh' ]
+    environment:
+      MNG_VALKEY_PORT: ${VALKEY_PORT:-6379}
+      # Named-user ACL; render-acl.sh requires the n8n, oauth2-proxy and
+      # airflow role secrets mounted below.
+      MNG_VALKEY_N8N_ENABLED: '1'
+    volumes:
+      - mng-valkey-data:/data:rw
+      - ./valkey/scripts:/usr/local/libexec/mng-valkey:ro
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+    secrets:
+      - mng_valkey_password
+      - mng_valkey_monitor_password
+      - mng_valkey_inspector_password
+      - mng_valkey_n8n_password
+      - mng_valkey_oauth2_proxy_password
+      - mng_valkey_airflow_password
+    ports:
+      - ${HOST_LAN_BIND_IP:-192.168.0.13}:${VALKEY_MNG_HOST_PORT:-26379}:${VALKEY_PORT:-6379}
+    expose:
+      - '${VALKEY_PORT:-6379}'
+    healthcheck:
+      test: [ 'CMD-SHELL', 'REDISCLI_AUTH=$$(tr -d "\r\n" </run/secrets/mng_valkey_password) valkey-cli --no-auth-warning -h 127.0.0.1 -p "$${MNG_VALKEY_PORT}" ping | grep -qx PONG' ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    networks:
+      mng_data_net: {}
+
+  mng-valkey-exporter:
+    profiles:
+      - mng
+      - core
+      - dev
+      - local
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-infra-readonly-low
+    image: oliver006/redis_exporter:v1.99.0-alpine@sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e
+    container_name: mng-valkey-exporter
+    hostname: mng-valkey-exporter
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    expose:
+      - '${VALKEY_EXPORTER_PORT:-9121}'
+    # mngmonitor reads INFO and log lengths only. The password reaches the
+    # process environment, never argv; CONFIG, CLIENT SETNAME and the latency
+    # histogram are switched off so no wider grant is needed.
+    entrypoint: ['/bin/sh', '-c']
+    environment:
+      VALKEY_PORT: '${VALKEY_PORT:-6379}'
+    command:
+      - |
+        set -eu
+        port=$${VALKEY_PORT}
+        case "$$port" in ''|*[!0-9]*) exit 1 ;; esac
+        [ "$${#port}" -le 5 ] && [ "$$port" -ge 1 ] && [ "$$port" -le 65535 ] || exit 1
+        export REDIS_PASSWORD="$$(tr -d '\n' < /run/secrets/mng_valkey_monitor_password)"
+        exec /redis_exporter -redis.addr="redis://mng-valkey:$$port" -redis.user=mngmonitor -web.listen-address=:${VALKEY_EXPORTER_PORT:-9121} -config-command=- -set-client-name=false -exclude-latency-histogram-metrics
+    secrets:
+      - mng_valkey_monitor_password
+    healthcheck:
+      test: [ 'CMD-SHELL', 'wget -qO- http://localhost:${VALKEY_EXPORTER_PORT:-9121}/metrics > /dev/null 2>&1 || exit 1' ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    depends_on:
+      mng-valkey:
+        condition: service_healthy
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+    networks:
+      mng_data_net: {}
+      obs_net: {}
+  mng-pg:
+    profiles:
+      - mng
+      - core
+      - dev
+      - local
+      # Dependency closure for feature profiles; feature SQL and credentials
+      # live in each feature job, not here.
+      - mlops
+      - data-science
+      - contract-testing
+      - bi
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-stateful-db-med
+    # The plain PostgreSQL image plus pgBackRest (./pg/backup/Dockerfile), so
+    # archive_command runs inside the server as the postgres user.
+    image: hy-home/mng-pg:18.7-pgbackrest2.60.1
+    pull_policy: build
+    build:
+      context: ./pg/backup
+      dockerfile: Dockerfile
+    container_name: mng-pg
+    hostname: mng-pg
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    # Official entrypoint creates/chowns PGDATA and drops to postgres.
+    # KILL lets the root init forward the stop signal to that other user;
+    # without it the init died with EPERM and postgres was killed unclean.
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - KILL
+      - SETGID
+      - SETUID
+    shm_size: 256mb
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/mng_postgres_password
+      POSTGRES_USER: ${POSTGRES_DEFAULT_USER}
+      POSTGRES_DB: ${POSTGRES_DEFAULT_DB}
+      POSTGRES_PORT: '${POSTGRES_PORT:-5432}'
+      PGDATA: /var/lib/postgresql/data/pgdata
+      # pgBackRest connects through the local socket as the bootstrap superuser;
+      # the repository passphrase arrives through the include path, not env.
+      PGBACKREST_PG1_USER: ${POSTGRES_DEFAULT_USER}
+      PGBACKREST_PG1_PORT: ${POSTGRES_PORT:-5432}
+      PGBACKREST_CONFIG_INCLUDE_PATH: /tmp/pgbackrest/conf.d
+    command:
+      - postgres
+      - -c
+      - port=${POSTGRES_PORT:-5432}
+      - -c
+      - wal_level=logical
+
+      # Continuous WAL archiving to the pgBackRest repository (RPO bound by
+      # archive_timeout). A failing archive keeps WAL in pg_wal; watch disk use.
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=pgbackrest --stanza=mng archive-push %p
+      - -c
+      - archive_timeout=${POSTGRES_ARCHIVE_TIMEOUT:-300}
+
+      - -c
+      - max_replication_slots=${POSTGRES_MAX_REPLICATION_SLOTS:-4}
+
+      - -c
+      - max_wal_senders=${POSTGRES_MAX_WAL_SENDERS:-4}
+
+      - -c
+      - max_slot_wal_keep_size=${POSTGRES_MAX_SLOT_WAL_KEEP_SIZE:-2048MB}
+    ports:
+      - '127.0.0.1:${POSTGRES_HOST_PORT:-25432}:${POSTGRES_PORT:-5432}'
+    volumes:
+      - mng-pg-data:/var/lib/postgresql/data:rw
+      # pgBackRest repository (POL-0021). An unset key renders a path that does
+      # not exist, so only mng-pg (re)creation fails instead of every command.
+      - type: bind
+        source: ${BACKUP_STATE_REPO_DIR:-/missing-BACKUP_STATE_REPO_DIR}/pgbackrest
+        target: /var/lib/pgbackrest
+        bind:
+          create_host_path: false
+    secrets:
+      - mng_postgres_password
+      - pgbackrest_cipher_pass
+    labels:
+      <<: *tier-label
+    healthcheck:
+      test: [ 'CMD-SHELL', 'pg_isready -h 127.0.0.1 -p "$${POSTGRES_PORT}" -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"' ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    networks:
+      mng_data_net: {}
+
+  mng-pg-init:
+    profiles:
+      - mng
+      - core
+      - dev
+      - local
+      # Dependency closure for feature profiles; feature SQL and credentials
+      # live in each feature job, not here.
+      - mlops
+      - data-science
+      - contract-testing
+      - bi
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-job-low
+    restart: 'no'
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    container_name: mng-pg-init
+    hostname: mng-pg-init
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    environment:
+      POSTGRES_HOSTNAME: mng-pg
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_USER: ${POSTGRES_DEFAULT_USER}
+      POSTGRES_DB: ${POSTGRES_DEFAULT_DB}
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        export PGPASSWORD="$$(tr -d '\n' </run/secrets/mng_postgres_password)"
+
+        until pg_isready -h "$$POSTGRES_HOSTNAME" -p "$$POSTGRES_PORT" -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"; do
+          sleep 2
+        done
+
+        N8N_DB_PASSWORD="$$(tr -d '\n' </run/secrets/n8n_db_password)"
+        KEYCLOAK_DB_PASSWORD="$$(tr -d '\n' </run/secrets/keycloak_db_password)"
+        AIRFLOW_DB_PASSWORD="$$(tr -d '\n' </run/secrets/airflow_db_password)"
+        SONARQUBE_DB_PASSWORD="$$(tr -d '\n' </run/secrets/sonarqube_db_password)"
+
+        psql \
+          -h "$$POSTGRES_HOSTNAME" \
+          -p "$$POSTGRES_PORT" \
+          -U "$$POSTGRES_USER" \
+          -d "$$POSTGRES_DB" \
+          -v ON_ERROR_STOP=1 \
+          -v n8n_db_password="$$N8N_DB_PASSWORD" \
+          -v keycloak_db_password="$$KEYCLOAK_DB_PASSWORD" \
+          -v airflow_db_password="$$AIRFLOW_DB_PASSWORD" \
+          -v sonarqube_db_password="$$SONARQUBE_DB_PASSWORD" \
+          -f /work/init_users_dbs.sql
+    volumes:
+      - ./pg/init-scripts/init_users_dbs.sql:/work/init_users_dbs.sql:ro
+    depends_on:
+      mng-pg:
+        condition: service_healthy
+    secrets:
+      - mng_postgres_password
+      - n8n_db_password
+      - keycloak_db_password
+      - airflow_db_password
+      - sonarqube_db_password
+    networks:
+      mng_data_net: {}
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+
+  # Creates or updates mng_pg_monitor, the exporter's read-only metrics role,
+  # and sets its password from the secret on every run.
+  mng-pg-monitor-provision:
+    profiles:
+      - mng
+      - core
+      - dev
+      - local
+      - mlops
+      - data-science
+      - contract-testing
+      - bi
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-job-low
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    container_name: mng-pg-monitor-provision
+    hostname: mng-pg-monitor-provision
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    entrypoint:
+      - /bin/sh
+      - /provision/run-feature-provision.sh
+    environment:
+      PGHOST: mng-pg
+      PGPORT: '${POSTGRES_PORT:-5432}'
+      PGUSER: '${POSTGRES_DEFAULT_USER}'
+      PGDATABASE: '${POSTGRES_DEFAULT_DB}'
+      PROVISION_ADMIN_PASSWORD_FILE: /run/secrets/mng_postgres_password
+      PROVISION_SQL: /provision/monitor.sql
+      PROVISION_SECRETS: MNG_PG_MONITOR_PASSWORD=/run/secrets/mng_pg_monitor_password
+    volumes:
+      - ./pg/provision/run-feature-provision.sh:/provision/run-feature-provision.sh:ro
+      - ./pg/provision/monitor.sql:/provision/monitor.sql:ro
+    secrets:
+      - mng_postgres_password
+      - mng_pg_monitor_password
+    depends_on:
+      mng-pg:
+        condition: service_healthy
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+    networks:
+      mng_data_net: {}
+
+  # Creates or updates win_ops_reader, the Windows operator's read-only login
+  # used over the SSH tunnel, and takes CONNECT and TEMP back from PUBLIC on the
+  # operations databases. Only the windows-db-readers
+  # profile selects it, so a normal start never needs its secret.
+  mng-pg-windows-reader-provision:
+    profiles:
+      - windows-db-readers
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-job-low
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    container_name: mng-pg-windows-reader-provision
+    hostname: mng-pg-windows-reader-provision
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    entrypoint:
+      - /bin/sh
+      - /provision/run-feature-provision.sh
+    environment:
+      PGHOST: mng-pg
+      PGPORT: '${POSTGRES_PORT:-5432}'
+      PGUSER: '${POSTGRES_DEFAULT_USER}'
+      PGDATABASE: '${POSTGRES_DEFAULT_DB}'
+      PROVISION_ADMIN_PASSWORD_FILE: /run/secrets/mng_postgres_password
+      PROVISION_SQL: /provision/windows-reader.sql
+      PROVISION_SECRETS: WIN_OPS_READER_PASSWORD=/run/secrets/mng_pg_win_ops_reader_password
+    volumes:
+      - ./pg/provision/run-feature-provision.sh:/provision/run-feature-provision.sh:ro
+      - ./pg/provision/windows-reader.sql:/provision/windows-reader.sql:ro
+    secrets:
+      - mng_postgres_password
+      - mng_pg_win_ops_reader_password
+    depends_on:
+      mng-pg:
+        condition: service_healthy
+        required: false
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+    networks:
+      mng_data_net: {}
+
+  mng-pg-exporter:
+    profiles:
+      - mng
+      - core
+      - dev
+      - local
+      - mlops
+      - data-science
+      - contract-testing
+      - bi
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-infra-readonly-low
+    image: prometheuscommunity/postgres-exporter:v0.21.1@sha256:3b8e05a84282cd1199ad2fb6c66f362738bf4c68c1547d8f4226a34a7dd6d8d7
+    container_name: mng-pg-exporter
+    hostname: mng-pg-exporter
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    # Reads through mng_pg_monitor; the exporter takes the password from the
+    # file itself, so the administrator secret is never mounted.
+    environment:
+      DATA_SOURCE_URI: mng-pg:${POSTGRES_PORT:-5432}/${POSTGRES_DEFAULT_DB}?sslmode=disable
+      DATA_SOURCE_USER: mng_pg_monitor
+      DATA_SOURCE_PASS_FILE: /run/secrets/mng_pg_monitor_password
+    # stat_checkpointer carries the checkpoint columns PostgreSQL 17 moved
+    # out of pg_stat_bgwriter.
+    command: ['--collector.postmaster', '--collector.stat_checkpointer']
+    expose:
+      - '${POSTGRES_EXPORTER_PORT:-9187}'
+    depends_on:
+      mng-pg-monitor-provision:
+        condition: service_completed_successfully
+    secrets:
+      - mng_pg_monitor_password
+    labels:
+      <<: *tier-label
+      traefik.enable: 'false'
+    healthcheck:
+      test: [ 'CMD-SHELL', 'wget -qO- http://localhost:${POSTGRES_EXPORTER_PORT:-9187}/metrics > /dev/null 2>&1 || exit 1' ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    networks:
+      mng_data_net: {}
+      obs_net: {}

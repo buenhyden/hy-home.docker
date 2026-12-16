@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "overlays": [
+    {
+      "file": "infra/01-gateway/traefik/compose.window-ca.override.yml",
+      "base": "infra/01-gateway/traefik/docker-compose.yml",
+      "purpose": "Traefik owner-window CA mount",
+      "required_inputs": [],
+      "owner_doc": "docs/05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md"
+    }
+  ]
+}

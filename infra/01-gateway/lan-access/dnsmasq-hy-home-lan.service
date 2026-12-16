@@ -1,0 +1,11 @@
+[Unit]
+Description=dnsmasq LAN answers for hy.home.arpa (POL-0111)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/etc/dnsmasq-hy-home-lan.conf
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

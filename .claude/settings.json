@@ -1,0 +1,140 @@
+{
+  "outputStyle": "hy-home",
+  "autoMemoryEnabled": false,
+  "permissions": {
+    "allow": [
+      "$defaults",
+      "Bash(docker ps:*)",
+      "Bash(docker compose ps:*)",
+      "Bash(docker image ls:*)",
+      "Bash(python3 scripts/validation/run-ci-gate.py --profile changed:*)",
+      "Bash(python3 scripts/validation/run-ci-gate.py --profile full:*)",
+      "Bash(bash scripts/knowledge/report-graphify-health.sh:*)"
+    ],
+    "deny": [
+      "Bash(docker system prune:*)",
+      "Bash(rm -rf:*)",
+      "Bash(docker compose down:*)",
+      "Bash(docker volume rm:*)",
+      "Bash(git push * main)",
+      "Bash(git push *:main)",
+      "Bash(git push *:refs/heads/main)",
+      "Bash(git push * +main)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f *)",
+      "Read(./secrets/**)",
+      "Read(./.env)",
+      "Read(./**/.env)",
+      "Read(~/.ssh/**)",
+      "Edit(./secrets/**)",
+      "Edit(./.env)",
+      "Edit(./**/.env)",
+      "Read(//**/secrets/**)",
+      "Read(//**/.env)",
+      "Edit(//**/secrets/**)",
+      "Edit(//**/.env)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh\"",
+            "timeout": 15
+          }
+        ],
+        "matcher": "*"
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docker-compose-pre.sh\"",
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ],
+        "matcher": "Bash|Read|Glob|Grep|LS|Edit|Write|MultiEdit|NotebookEdit|apply_patch|ApplyPatch|AskUserQuestion"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/post-tool-validate.sh\"",
+            "timeout": 30
+          }
+        ],
+        "matcher": "Write|Edit|MultiEdit|apply_patch|ApplyPatch|AskUserQuestion"
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop.sh\"",
+            "timeout": 30
+          }
+        ],
+        "matcher": "*"
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/pre-compact.sh\"",
+            "timeout": 10
+          }
+        ],
+        "matcher": "*"
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/user-prompt-submit.sh\"",
+            "timeout": 10
+          }
+        ],
+        "matcher": "*"
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/post-tool-failure.sh\"",
+            "timeout": 10
+          }
+        ],
+        "matcher": "*"
+      }
+    ]
+  },
+  "autoMode": {
+    "allow": [
+      "$defaults"
+    ]
+  },
+  "deniedMcpServers": [
+    {
+      "serverName": "MCP_DOCKER"
+    },
+    {
+      "serverName": "notebooklm"
+    }
+  ]
+}

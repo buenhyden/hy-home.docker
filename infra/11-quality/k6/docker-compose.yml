@@ -1,0 +1,40 @@
+x-tier-label: &tier-label
+  hy-home.tier: quality
+
+
+volumes:
+  k6-data:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: ${DEFAULT_TOOLING_DIR}/k6
+services:
+  k6:
+    container_name: k6
+    hostname: k6
+    # This inventory job reports the pinned k6 version and sends no traffic.
+    # The isolated executor owns any future approved synthetic run.
+    profiles:
+      - testing
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-infra-med
+    image: hy-home/k6:2.4.0-local
+    # Local build only: never resolve this name against a registry.
+    pull_policy: build
+    build: .
+    # Keep this one-shot inventory command from being replayed.
+    restart: 'no'
+    read_only: true
+    labels:
+      <<: *tier-label
+      hy-home.role: job
+    volumes:
+      - k6-data:/scripts:ro
+    networks:
+      obs_net: {}
+    # The root profile is inventory/render only. Approved traffic must use
+    # quality_run.py, which verifies the dedicated internal network and limits.
+    command:
+      - version

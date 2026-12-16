@@ -1,0 +1,223 @@
+---
+title: "Admin and Experiment Tools Hardening Architecture Description"
+version: "3.0.0"
+type: "sdlc/product-architecture-description"
+status: "approved"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: product
+updated: "2026-12-16"
+artifact_id: "PROD-AD-0021"
+parent_ids:
+- "REQ-0012"
+created: "2026-03-28"
+---
+
+# Admin and Experiment Tools Hardening Architecture Description
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+Readers use the architecture-description payload below for this document's information and judgments.
+
+### 책임과 적용 범위
+
+The frontmatter and role payload own the maintained subject, owner and applicability.
+
+## 내용 계약
+
+### 입력과 전제
+
+Actual inputs and preconditions are those declared by the role payload below.
+
+### 본문과 규칙
+
+#### 설계 대상과 제품 경계
+
+##### Context and Boundaries
+
+###### System Boundary
+<!-- core-payload-level:4 -->
+
+- **Owns**: the per-tool ingress contract (gateway chain, authentication and
+  allowlist), the no-direct-host-exposure rule for HOME tools, Dozzle's read-only
+  Docker socket, the Open Notebook LAB's password, LAB-bind-only publication
+  and LAB secret contract, and the checks
+  of the hardening gate for these tools.
+- **Consumes**: the `01-gateway` Traefik middleware, the `02-auth` SSO
+  middleware and Keycloak, the Docker Engine, and the Valkey/Redis endpoints.
+- **Does not own**: Keycloak realm policy, Traefik global entrypoints, and the
+  LAB promotion contract, which POL-0107 owns.
+- **Non-goals**: promoting an experimental service to the HOME tier and
+  replatforming the management tools.
+
+###### Purpose and Readers
+<!-- core-payload-level:5 -->
+
+This Description records the hardening structure of the administration and
+experimentation tools spread across the Data, Observability and AI tiers, and
+of the standalone LABs. These tools expose high-privilege UIs, so the design
+puts the security boundary first. Each tool keeps its own authentication:
+RedisInsight uses ForwardAuth, Dozzle native OIDC, and the Open Notebook LAB a
+password file on the LAB bind address with no gateway route (moved from HOME on
+2026-12-05). These exceptions predate the
+relocation recorded in POL-0073, and the move grants no new exemption. The
+tier structure is in [PROD-AD-0011](0011-laboratory-architecture.md).
+
+###### Context
+<!-- core-payload-level:5 -->
+
+The tools consume the `01-gateway` Traefik middleware, the `02-auth` SSO middleware and Keycloak, the Docker Engine, and the Valkey/Redis endpoints. Dozzle reads the Docker socket, RedisInsight reaches Valkey and Redis, and the Open Notebook LAB reaches its own SurrealDB.
+
+###### Constraints
+<!-- core-payload-level:4 -->
+
+Each tool keeps its own authentication, and no HOME tool is exposed on a host port; a LAB publishes only on the LAB bind address. POL-0107 owns the LAB promotion contract, and the hardening checks are static source-drift checks, not live access acceptance.
+
+#### 컴포넌트 및 데이터 흐름
+
+##### Structure
+
+###### Building Blocks
+<!-- core-payload-level:4 -->
+
+| Tool | Package | Ingress chain | Authentication |
+| --- | --- | --- | --- |
+| Dozzle | `infra/06-observability/dozzle` (`admin`) | `gateway-standard-chain`, `dozzle-admin-ip` | native Keycloak OIDC; Docker socket read-only |
+| RedisInsight | `infra/04-data/redisinsight` (`admin`) | `gateway-standard-chain`, `redisinsight-admin-ip`, `sso-errors`, `sso-auth` | ForwardAuth |
+| Open Notebook and SurrealDB LAB | `labs/open-notebook` (`lab-open-notebook`) | none (no gateway route) | password file; UI and API on the LAB bind address only |
+| MLflow | `infra/08-ai/mlflow` (`mlops`) | `gateway-standard-chain`, `sso-errors`, `sso-auth` | ForwardAuth |
+
+Sources: `infra/06-observability/dozzle/docker-compose.yml:35,48,74`,
+`infra/04-data/redisinsight/docker-compose.yml:74`,
+`labs/open-notebook/docker-compose.yml:10,95-97`,
+`infra/08-ai/mlflow/docker-compose.yml:141`.
+
+Control paths: Dozzle reads the Docker socket, RedisInsight reaches the Valkey
+and Redis endpoints on `dev_data_net` and `mng_data_net`, and Open Notebook
+reaches SurrealDB on `lab_open_notebook_net`; SurrealDB publishes no host port.
+
+**LABs**: each LAB is one folder `labs/<name>/` with its `docker-compose.yml`,
+`README.md` and `promotion.yaml`, run as a standalone project outside the root
+Compose project, with secrets under `secrets/labs/<name>/`;
+`labs/README.md` lists the current LABs. No LAB is promoted; the owner
+decides promotion.
+
+###### Interfaces
+<!-- core-payload-level:4 -->
+
+| Interface | Producer | Consumer | Contract | Failure |
+| --- | --- | --- | --- | --- |
+| Dozzle ingress | Dozzle | The description names no consumer for this interface. | `gateway-standard-chain`, `dozzle-admin-ip` and native Keycloak OIDC (`infra/06-observability/dozzle/docker-compose.yml:35,48,74`) | The description records service-level recovery only: regression recovery follows the CI gate and the runbook. |
+| RedisInsight ingress | RedisInsight | The description names no consumer for this interface. | `gateway-standard-chain`, `redisinsight-admin-ip`, `sso-errors`, `sso-auth` (`infra/04-data/redisinsight/docker-compose.yml:74`) | The description records service-level recovery only: regression recovery follows the CI gate and the runbook. |
+| Open Notebook LAB UI and API on the LAB bind address | Open Notebook | The description names no consumer for this interface. | Password file (`labs/open-notebook/docker-compose.yml:95-97`) | The description records no failure handling for this interface. |
+| MLflow ingress | MLflow | The description names no consumer for this interface. | `gateway-standard-chain`, `sso-errors`, `sso-auth` (`infra/08-ai/mlflow/docker-compose.yml:141`) | The description records service-level recovery only: regression recovery follows the CI gate and the runbook. |
+| Docker socket (read-only) | Docker Engine | Dozzle | The description links no contract for this interface. | The description records no failure handling for this interface. |
+| Valkey and Redis endpoints on `dev_data_net` and `mng_data_net` | Valkey and Redis endpoints | RedisInsight | The description links no contract for this interface. | The description records no failure handling for this interface. |
+| SurrealDB on `lab_open_notebook_net` | SurrealDB (no host port) | Open Notebook | The description links no contract for this interface. | The description records no failure handling for this interface. |
+| LAB project folder `labs/<name>/` | Standalone LAB projects | The description names no consumer for this interface. | The LAB promotion manifest `labs/<name>/promotion.yaml` | The description records no failure handling for this interface. |
+
+- The per-tool ingress chain and authentication are tabulated in Building Blocks.
+- The Open Notebook LAB UI and API are published on the LAB bind address only, and SurrealDB publishes no host port.
+- Each LAB is one folder `labs/<name>/` with `docker-compose.yml`, `README.md` and `promotion.yaml`.
+
+##### Runtime Behavior
+
+###### Normal Flow
+<!-- core-payload-level:4 -->
+
+###### Runtime View
+<!-- core-payload-level:5 -->
+
+This architecture introduces no production data ownership. Data access is
+limited to management metadata, Docker socket visibility, log streams,
+Valkey/Redis inspection, MLflow tracking metadata and the Open Notebook LAB's
+local state.
+
+###### Failure and Recovery
+<!-- core-payload-level:4 -->
+
+Peer services on a shared network can reach a tool without the gateway, and Dozzle and Open Notebook rely on their own authentication. Regression recovery follows the CI gate and the runbook linked under 지속 운영 문서 승격 계획.
+
+#### 배포·운영 토폴로지
+
+##### Deployment View
+
+- **Platform**: the root `docker-compose.yml` includes the four packages
+  above under their own profiles; `infra/common-optimizations.yml` supplies the
+  shared template. LABs start only through their own project.
+- **Evidence**: `scripts/hardening/check-all-hardening.sh 04-data
+  06-observability 08-ai` and the CI `infrastructure-hardening` job. These are
+  static source-drift checks, not live access acceptance.
+
+#### 지속 운영 문서 승격 계획
+
+- **Tier Architecture Description**: [PROD-AD-0011 Administration and Experimentation Architecture Description](0011-laboratory-architecture.md)
+- **Guide**: [Laboratory optimization hardening guide](../../05.operations/01.guides/10.platform-and-backup/0074-laboratory-optimization-hardening.md)
+- **Policy**: [Laboratory optimization hardening policy](../../05.operations/02.policies/10.platform-and-backup/0074-laboratory-optimization-hardening.md)
+- **Runbook**: [Laboratory optimization hardening runbook](../../05.operations/03.runbooks/10.platform-and-backup/0074-laboratory-optimization-hardening.md)
+
+##### Evolution
+
+- **Management UIs**: an expiry policy for experimental services.
+- **Dozzle**: narrowing the visible log scope and reviewing least privilege.
+- **RedisInsight**: minimal access, no direct production cache change, and an
+  audit-log policy.
+- **Open Notebook**: notebook data retention and a host-exposure review before
+  any promotion.
+
+Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose image projection](../../../infra/tech-stack.versions.json) supplies Compose-image drift verification.
+
+## 적용과 확인
+
+### 적용 방법
+
+Use the procedures or reading order stated in the role payload.
+
+### 확인 기준
+
+#### Quality Attributes
+
+- **Security**: each declared gateway and authentication boundary holds, and
+  no HOME tool has a host publication.
+- **Reliability**: the Compose contract and healthchecks give minimum runtime
+  stability.
+- **Operability**: regression recovery follows the CI gate and the runbook.
+
+#### Risks
+
+- Peer services on a shared network can reach a tool without the gateway;
+  proving no bypass needs separate runtime evidence.
+- Dozzle and Open Notebook do not use gateway ForwardAuth, so their own
+  authentication configuration is their access boundary.
+
+#### Trade-offs
+
+- Each tool keeps its own authentication instead of one gateway scheme;
+  Dozzle and Open Notebook do not use gateway ForwardAuth, so their own
+  authentication configuration is their access boundary (Purpose and Readers,
+  Risks).
+- Peer services on a shared network can reach a tool without the gateway;
+  the hardening checks are static source-drift checks, so proving no bypass
+  needs separate runtime evidence (Risks, Deployment View).
+
+## 관계와 출처
+
+### 관련 문서
+
+#### Decisions
+
+- **ADR**: [PROD-ADR-0022](../02.decisions/0022-home-lab-membership.md)
+
+#### Requirement Mapping
+
+- **PRD**: [REQ-0012](../../01.requirements/0012-laboratory.md)
+- **LAB promotion**: the manifest `labs/<name>/promotion.yaml`
+
+### 외부 근거
+
+External basis and its limits remain those stated in the role payload; a citation grants no authority.

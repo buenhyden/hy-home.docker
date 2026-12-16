@@ -1,0 +1,110 @@
+x-tier-label: &tier-label
+  hy-home.tier: gateway
+
+services:
+  traefik:
+    profiles:
+      - core
+      - dev
+      - local
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-infra-readonly-med
+    image: traefik:v3.8.2@sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267
+    container_name: traefik
+    hostname: traefik
+    group_add:
+      - '${CERT_GROUP_GID:-1000}'
+      - '${SECRETS_GID:-1000}'
+    ports:
+      - ${HOST_LAN_BIND_IP:-192.168.0.13}:${HTTP_HOST_PORT:-80}:${HTTP_PORT:-80}
+      - ${HOST_LAN_BIND_IP:-192.168.0.13}:${HTTPS_HOST_PORT:-443}:${HTTPS_PORT:-443}
+    environment:
+      # Read by dynamic/*.yml as {{ env "NAME" }}; a change needs a recreation.
+      DEFAULT_URL: ${DEFAULT_URL}
+      HOST_LAN_BIND_IP: ${HOST_LAN_BIND_IP:-192.168.0.13}
+      BLOG_EXPORT_RECEIVER_IP: ${BLOG_EXPORT_RECEIVER_IP:-192.168.0.22}
+      OPENCLAW_OTLP_SOURCE_IP: ${OPENCLAW_OTLP_SOURCE_IP:-192.168.0.22}
+      # Hermes on server B.
+      HERMES_OTLP_SOURCE_IP: ${HERMES_OTLP_SOURCE_IP:-192.168.0.22}
+      HERMES_WEBHOOK_SOURCE_IP: ${HERMES_WEBHOOK_SOURCE_IP:-192.168.0.22}
+      OAUTH2_PROXY_PORT: ${OAUTH2_PROXY_PORT:-4180}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - type: bind
+        source: ${DEFAULT_CERT_DIR:?DEFAULT_CERT_DIR is required}/cert.pem
+        target: /certs/cert.pem
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${DEFAULT_CERT_DIR:?DEFAULT_CERT_DIR is required}/key.pem
+        target: /certs/key.pem
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${DEFAULT_CERT_DIR:?DEFAULT_CERT_DIR is required}/rootCA.pem
+        target: /certs/rootCA.pem
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${DEFAULT_SECURITY_DIR}/openbao/tls/ca.pem
+        target: /openbao-ca/ca.pem
+        read_only: true
+        bind: {create_host_path: false}
+      - ./dynamic:/dynamic:ro
+      - ./config/traefik.yml:/etc/traefik/traefik.yml:ro
+    command:
+      - '--configFile=/etc/traefik/traefik.yml'
+    labels:
+      <<: *tier-label
+      traefik.enable: 'true'
+      traefik.http.routers.dashboard.rule: Host(`dashboard.${DEFAULT_URL}`)
+      traefik.http.routers.dashboard.entrypoints: websecure
+      traefik.http.routers.dashboard.tls: 'true'
+      traefik.http.routers.dashboard.service: api@internal
+      traefik.http.routers.dashboard.middlewares: dashboard-auth@file,gateway-standard-chain@file
+    healthcheck:
+      test: [ 'CMD', 'traefik', 'healthcheck', '--ping' ]
+      interval: 15s
+      timeout: 30s
+      retries: 5
+      start_period: 15s
+    networks:
+      edge_net:
+        # Fixed: oauth2-proxy and Airflow trust this address as the proxy.
+        ipv4_address: 10.250.1.2
+        aliases:
+          - keycloak.${DEFAULT_URL}
+          - auth.${DEFAULT_URL}
+      obs_net: {}
+      # Blog-data Gateway export/attestation routes.
+      blog_export_net: {}
+      redisinsight_ingress_net: {}
+      # SSO-only backends, one internal ingress network each (PROD-ADR-0021).
+      alertmanager_ingress_net: {}
+      alloy_ingress_net: {}
+      cadvisor_ingress_net: {}
+      flower_ingress_net: {}
+      loki_ingress_net: {}
+      mailpit_ingress_net: {}
+      mlflow_ingress_net: {}
+      prometheus_ingress_net: {}
+      searxng_ingress_net: {}
+      crawl4ai_ingress_net: {}
+      searxng_api_ingress_net: {}
+      firecrawl_api_ingress_net: {}
+      pushgateway_ingress_net: {}
+      pyroscope_ingress_net: {}
+      tempo_ingress_net: {}
+      # The metrics and ping entrypoint binds here only.
+      traefik_metrics_net:
+        ipv4_address: 10.250.46.2
+        aliases:
+          - traefik-metrics
+      # openclaw_default:
+      #   ipv4_address: 172.20.0.5
+    secrets:
+      - traefik_basicauth_password
+      - traefik_prometheus_api_htpasswd
+      - traefik_searxng_api_htpasswd
+      - traefik_qdrant_api_htpasswd

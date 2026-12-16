@@ -1,0 +1,247 @@
+{
+  "id": "hyhSearchCollect",
+  "name": "Search Tools: Search And Collect",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\"query\": \"example\", \"crawler\": \"crawl4ai\", \"max_urls\": 3, \"allow_cloud\": false}"
+      },
+      "name": "Called By Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ],
+      "id": "called-by-workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "const i = $input.first().json;\nreturn [{ json: { query: i.query, limit: 10, allow_cloud: i.allow_cloud === true } }];\n"
+      },
+      "name": "Search Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "id": "search-input"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "hyhSearxngSrch01"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "name": "Search",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        0
+      ],
+      "id": "search"
+    },
+    {
+      "parameters": {
+        "jsCode": "// The n8n 3.4.4 task-runner sandbox has no URL global (new URL throws there),\n// so the authority part is parsed here; anything this cannot read is refused.\n// The host is letters, digits, dots and hyphens (or a bracketed IPv6 literal):\n// no percent-encoding, backslash or other character a fetcher could decode\n// into a different host, and no trailing dot.\nconst parseUrl = (u) => {\n  const s = String(u ?? '');\n  const m = /^([a-z][a-z0-9+.-]*):\\/\\/(?:([^/?#@\\s]*)@)?(\\[[0-9a-f:.]+\\]|[a-z0-9.-]+)(?::([0-9]*))?(?:[/?#][^\\s]*)?$/i.exec(s);\n  if (!m || m[3].endsWith('.')) return null;\n  const [user = '', pass = ''] = (m[2] ?? '').split(':');\n  return { protocol: `${m[1].toLowerCase()}:`, username: user, password: pass, hostname: m[3].toLowerCase(), port: m[4] ?? '' };\n};\n\nconst s = $input.first().json;\n// A failed search stops here with its typed reason; it is never read as \"0 results\".\nif (s.outcome !== 'SUCCEEDED') throw new Error(`search ${s.outcome} ${s.diagnostic_id ?? ''}`.trim());\nconst max = Math.min(Math.max(Number($('Called By Workflow').first().json.max_urls ?? 3) || 3, 1), 3);\nconst seen = new Set();\nconst urls = [];\nfor (const r of s.results) {\n  try {\n    const p = parseUrl(r.url);\n    if (!p) continue;\n    if (!['http:', 'https:'].includes(p.protocol) || seen.has(p.hostname)) continue;\n    seen.add(p.hostname);\n    urls.push(r.url);\n  } catch (e) { continue; }\n  if (urls.length >= max) break;\n}\nreturn urls.map((url) => ({ json: { url } }));\n"
+      },
+      "name": "Pick URLs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "pick-urls"
+    },
+    {
+      "parameters": {
+        "jsCode": "const t = $('Called By Workflow').first().json;\nconst c = String(t.crawler ?? 'crawl4ai');\nif (!['crawl4ai', 'firecrawl'].includes(c)) throw new Error('crawler must be crawl4ai or firecrawl');\nreturn $input.all().map((i) => ({ json: { crawler: c, operation: 'scrape', url: i.json.url, urls: [i.json.url],\n  allow_cloud: t.allow_cloud === true } }));\n"
+      },
+      "name": "Route",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "id": "route"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "Choose Crawler",
+              "leftValue": "={{ $json.crawler }}",
+              "rightValue": "firecrawl",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Choose Crawler",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ],
+      "id": "choose-crawler"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "hyhFirecrawlCol1"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "name": "Firecrawl",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        0
+      ],
+      "id": "firecrawl"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "hyhCrawl4aiColl1"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "name": "Crawl4AI",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        200
+      ],
+      "id": "crawl4ai"
+    }
+  ],
+  "connections": {
+    "Called By Workflow": {
+      "main": [
+        [
+          {
+            "node": "Search Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Input": {
+      "main": [
+        [
+          {
+            "node": "Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search": {
+      "main": [
+        [
+          {
+            "node": "Pick URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick URLs": {
+      "main": [
+        [
+          {
+            "node": "Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          {
+            "node": "Choose Crawler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose Crawler": {
+      "main": [
+        [
+          {
+            "node": "Firecrawl",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crawl4AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": 300
+  },
+  "tags": [
+    {
+      "name": "hy-home-search-tools"
+    }
+  ]
+}

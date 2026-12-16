@@ -1,0 +1,27 @@
+# This repository is not formatted by Prettier.
+#
+# Prettier has no tracked invocation here: it is absent from
+# `.pre-commit-config.yaml` and from every gate suite, so it never runs in CI.
+# It reaches files only through an agent editor hook outside this repository,
+# where it reformatted 596 of 776 Markdown files -- realigning every table and
+# rewriting frontmatter quoting -- against conventions this repository's own
+# templates and validators encode.
+#
+# Existing check owners differ from formatters; only registered mutators format:
+#   *.md            markdownlint-cli2 (format/lint); Stage 99 validators (check only)
+#   *.yaml, *.yml   yamllint, and actionlint for workflows (lint only)
+#   *.json          check-json (syntax only)
+#   *.py            ruff format, pinned by ruff.toml
+#   *.sh            shellcheck (lint only)
+#   Dockerfile*     hadolint (lint only)
+#   *.ts, *.tsx     eslint (lint), run by the frontend-lint gate on the Next.js
+#   *.js, *.jsx     project; package scripts own their exact local scope
+#
+# The HTML sample has no registered formatter: `examples/sample-web-service/site/index.html`. Prettier
+# was the only tool that reached it, so removing Prettier left it unformatted
+# rather than reformatted by something else. Give HTML an owner before adding
+# more of it.
+#
+# Ignoring everything keeps that ownership single. Narrow this file only
+# together with a tracked Prettier invocation that says what it owns.
+*

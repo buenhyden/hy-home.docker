@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "project_id": "hy-home-llm-wiki",
+  "environment": "development",
+  "database": "hy_home_llm_wiki_db",
+  "schema": "llm_wiki",
+  "roles": {
+    "owner": "hy_home_llm_wiki_owner",
+    "migrator": "hy_home_llm_wiki_migrator",
+    "runtime": "hy_home_llm_wiki_runtime",
+    "reader": "hy_home_llm_wiki_reader"
+  },
+  "password_secrets": {
+    "migrator": "dev_pg_hy_home_llm_wiki_migrator_password",
+    "runtime": "dev_pg_hy_home_llm_wiki_runtime_password",
+    "reader": "dev_pg_hy_home_llm_wiki_reader_password"
+  }
+}

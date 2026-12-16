@@ -1,0 +1,26 @@
+# Promotion manifest (POL-0107) for the cassandra LAB.
+# resources.services copies the rendered per-container limits and
+# reservations; disk_gib is an estimate.
+# Secret destinations are a plan only and are never created here.
+# kind undecided: the owner has not named a promotion target yet.
+kind: undecided
+integrations:
+- kind: observability
+  owner: infra/06-observability/
+secrets: []
+documents:
+  guide: docs/05.operations/01.guides/15.labs/0025-cassandra.md
+  runbook: docs/05.operations/03.runbooks/15.labs/0025-cassandra.md
+  guide_target: docs/05.operations/01.guides/05.databases-and-storage/
+  runbook_target: docs/05.operations/03.runbooks/05.databases-and-storage/
+resources:
+  services:
+    cassandra-node1:
+      cpus: 2.0
+      memory_mib: 2048
+      reservations:
+        cpus: 1.0
+        memory_mib: 1920
+  disk_gib:
+    data: 20
+    images: 1

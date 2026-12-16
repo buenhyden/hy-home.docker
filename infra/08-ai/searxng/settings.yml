@@ -1,0 +1,90 @@
+# Shared HOME SearXNG (OPS-0110). Mounted read-only at
+# /etc/searxng/settings.yml. The secret key is generated at container start
+# and the /metrics password is filled in from the searxng_metrics_password
+# Docker secret into a tmpfs copy (see the searxng service in
+# docker-compose.yml); neither is stored here.
+use_default_settings: true
+
+general:
+  # Reachable only from search_net, obs_net and host loopback; do not
+  # advertise or phone home.
+  instance_name: home-searxng
+  # Engine statistics for /metrics (OpenMetrics, basic auth). The entrypoint
+  # replaces the empty open_metrics value; an empty value keeps /metrics off.
+  enable_metrics: true
+  open_metrics: ''
+
+search:
+  # Consumers (n8n, host Hermes and other admitted services) call the JSON API;
+  # the stock image serves HTML only.
+  formats:
+    - html
+    - json
+  # How long an engine is skipped after it refuses this host (seconds). These
+  # are the values HOME ran with on 2026.11.9; the 2026.11.30 defaults raise
+  # access denied and CAPTCHA to 86400 and too many requests to 3600, which no
+  # measurement here supports yet. Never set them to 0:
+  # an engine that refused must not be hit again at once.
+  suspended_times:
+    SearxEngineAccessDenied: 180
+    SearxEngineCaptcha: 3600
+    SearxEngineTooManyRequests: 180
+    cf_SearxEngineCaptcha: 1296000
+    cf_SearxEngineAccessDenied: 86400
+    recaptcha_SearxEngineCaptcha: 604800
+
+server:
+  limiter: false
+  public_instance: false
+  image_proxy: false
+
+# Measured on HOME 2026-12-03: the slow tail is one
+# engine timing out (Wikidata), so 4 s caps p95 at 4 s instead of 6 s with
+# the same results and relevance; 3 s was not adopted. retries stays 0.
+outgoing:
+  request_timeout: 4.0
+  max_request_timeout: 10.0
+
+# With use_default_settings these entries only change the stock definitions.
+# inactive engines are not loaded at all, so neither an engines= argument nor
+# a bang can reach them; disabled alone is only a default and can be bypassed.
+# DuckDuckGo answers this host with CAPTCHA on every query and its engine never
+# suspends it; Qwant denies access; Brave and Google rate-limit or block it.
+engines:
+  - name: bing
+    disabled: false
+  - name: yahoo
+    disabled: false
+  # Added 2026-12-06 so Google CSE does not carry the
+  # whole load: each answered every owner-test query from HOME without a
+  # CAPTCHA or block. Naver covers Korean, Yandex both, Mojeek English only.
+  # Startpage (CAPTCHA), Yep (HTTP error) and Mwmbl (one result for each Korean query) were left out.
+  - name: naver
+    disabled: false
+  - name: yandex
+    disabled: false
+  - name: mojeek
+    inactive: false
+    disabled: false
+  - name: duckduckgo
+    inactive: true
+  - name: qwant
+    inactive: true
+  - name: brave
+    inactive: true
+  # These share the qwant and brave networks, so they go with them or
+  # SearXNG fails to start (KeyError on the network name).
+  - name: qwant news
+    inactive: true
+  - name: qwant images
+    inactive: true
+  - name: qwant videos
+    inactive: true
+  - name: brave.images
+    inactive: true
+  - name: brave.videos
+    inactive: true
+  - name: brave.news
+    inactive: true
+  - name: google
+    inactive: true

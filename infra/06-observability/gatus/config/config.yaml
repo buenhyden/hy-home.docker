@@ -1,0 +1,79 @@
+metrics: true
+
+storage:
+  type: sqlite
+  path: /data/gatus.db
+
+ui:
+  title: Hy Home Status
+  header: Hy Home Infrastructure
+
+endpoints:
+  - name: Prometheus
+    group: observability
+    url: http://prometheus:9090/-/ready
+    interval: 30s
+    conditions:
+      - '[STATUS] == 200'
+      - '[RESPONSE_TIME] < 1000'
+
+  # Ollama runs on server B (PROD-ADR-0023); this is HOME's only check of it.
+  - name: Ollama (server B)
+    group: ai
+    url: http://192.168.0.22:11434/api/version
+    interval: 60s
+    conditions:
+      - '[STATUS] == 200'
+      - '[RESPONSE_TIME] < 2000'
+
+  - name: Grafana
+    group: observability
+    url: http://grafana:3000/api/health
+    interval: 30s
+    conditions:
+      - '[STATUS] == 200'
+
+  # The certificate Traefik serves for every *.${DEFAULT_URL} route; the
+  # dashboard's certificate panels read this endpoint.
+  - name: Gateway TLS certificate
+    group: gateway
+    url: https://keycloak.${DEFAULT_URL}/realms/hy-home.realm/.well-known/openid-configuration
+    interval: 10m
+    conditions:
+      - '[STATUS] == 200'
+      - '[CERTIFICATE_EXPIRATION] > 720h'
+
+  - name: Keycloak
+    group: core
+    url: http://keycloak-management:${KEYCLOAK_MANAGEMENT_PORT}/health/ready
+    interval: 30s
+    conditions:
+      - '[STATUS] == 200'
+
+  - name: OAuth2 Proxy
+    group: core
+    url: http://oauth2-proxy:${OAUTH2_PROXY_PORT}/ping
+    interval: 30s
+    conditions:
+      - '[STATUS] == 200'
+
+  - name: OpenBao
+    group: security
+    url: https://openbao:${OPENBAO_PORT}/v1/sys/health
+    interval: 30s
+    conditions:
+      - '[STATUS] == 200'
+
+  - name: Management PostgreSQL
+    group: data
+    url: tcp://mng-pg:${POSTGRES_PORT}
+    interval: 30s
+    conditions:
+      - '[CONNECTED] == true'
+
+  - name: Management Valkey
+    group: data
+    url: tcp://mng-valkey:${VALKEY_PORT}
+    interval: 30s
+    conditions:
+      - '[CONNECTED] == true'

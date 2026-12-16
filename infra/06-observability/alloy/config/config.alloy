@@ -1,0 +1,262 @@
+logging {
+  level  = "info"
+  format = "logfmt"
+}
+
+/*****************************************************************
+ * 1. LOGGING PIPELINE (Loki)
+ *****************************************************************/
+discovery.docker "linux" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "docker_logs_relabel" {
+  targets = discovery.docker.linux.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_label_observability_logs"]
+    regex         = "(?i)false|off|0"
+    action        = "drop"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service_name"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container_name"
+    replacement   = "$1"
+  }
+
+  rule {
+    source_labels = ["service_name", "container_name"]
+    separator     = ";"
+    regex         = ";(.*)"
+    target_label  = "service_name"
+    replacement   = "$1"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    target_label  = "compose_project"
+  }
+
+  rule {
+    target_label = "env"
+    replacement  = "dev"
+  }
+
+  rule {
+    target_label = "scope"
+    replacement  = "app"
+  }
+
+  // Keep this project's containers. `loki.source.docker` deduplicates
+  // targets by container ID, so a container on several networks or with
+  // several ports is still read once (the earlier
+  // `project_net|infra_net` filter dropped segmented services instead).
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    regex         = "hy-home-infra"
+    action        = "keep"
+  }
+
+  rule {
+    source_labels = ["service_name"]
+    regex         = "prometheus|loki|tempo|grafana|alloy|cadvisor|alertmanager|pushgateway|traefik"
+    target_label  = "scope"
+    replacement   = "infra"
+  }
+}
+
+loki.source.docker "default" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.docker_logs_relabel.output
+  forward_to = [loki.process.search_gates.receiver]
+}
+
+// Search gate request lines (D-OBS). The SearXNG, Firecrawl
+// and Crawl4AI gates print one logfmt line per request after a diagnostic ID:
+// `<id> consumer=… status=… origin=… class=… limit=… waited_ms=…`. Only bounded
+// values become labels (consumer, status class, error origin, failure class and
+// the 429 limit); the diagnostic ID stays in the line for correlation. The gates
+// never print the query, URL or credential. Counters are exported on Alloy's own
+// /metrics (job "alloy") as hy_search_gate_*; other log streams pass unchanged.
+loki.process "search_gates" {
+  forward_to = [loki.write.local_loki.receiver]
+
+  stage.match {
+    selector = "{service_name=~\"searxng-gate|firecrawl-gate|crawl4ai-gate\"} |~ \" status=[0-9]{3}\""
+
+    stage.logfmt {
+      mapping = {
+        consumer  = "",
+        origin    = "",
+        class     = "",
+        limit     = "",
+        waited_ms = "",
+      }
+    }
+
+    stage.regex {
+      expression = " status=(?P<status_class>[1-5])[0-9]{2}"
+    }
+
+    stage.template {
+      source   = "status_class"
+      template = "{{ .Value }}xx"
+    }
+
+    stage.labels {
+      values = {
+        consumer     = "",
+        status_class = "",
+        origin       = "",
+        class        = "",
+        limit        = "",
+      }
+    }
+
+    stage.metrics {
+      metric.counter {
+        name              = "search_gate_requests_total"
+        prefix            = "hy_"
+        description       = "Search gate requests by consumer, status class, error origin, failure class and 429 limit."
+        match_all         = true
+        action            = "inc"
+        max_idle_duration = "24h"
+      }
+
+      metric.histogram {
+        name              = "search_gate_waited_milliseconds"
+        prefix            = "hy_"
+        description       = "Admission wait in the SearXNG gate."
+        source            = "waited_ms"
+        buckets           = [0, 100, 500, 1000, 2000, 4000, 6000]
+        max_idle_duration = "24h"
+      }
+    }
+  }
+}
+
+loki.write "local_loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
+
+/*****************************************************************
+ * 2. METRICS PIPELINE (Prometheus)
+ *****************************************************************/
+// Prometheus scrapes Alloy's own /metrics as job "alloy". A self
+// remote-write here sent the same series a second time as job
+// "integrations/self", so it was removed.
+
+/*****************************************************************
+ * 3. TRACING PIPELINE (Tempo)
+ *****************************************************************/
+// 앱에서 OTLP로 Trace를 받을 때 사용 (포트 4317/4318)
+otelcol.receiver.otlp "default" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+
+  output {
+    traces  = [otelcol.processor.batch.default.input]
+    // 필요 시 메트릭이나 로그도 OTLP로 들어오면 처리 가능
+    // metrics = ...
+    // logs    = ...
+  }
+}
+
+// 배치 처리 (성능 최적화)
+otelcol.processor.batch "default" {
+  output {
+    traces  = [otelcol.exporter.otlp.tempo.input]
+  }
+}
+
+// Tempo로 전송
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "tempo:4317"
+    tls {
+      insecure = true
+    }
+  }
+}
+
+/*****************************************************************
+ * 4. PROFILING PIPELINE (Pyroscope)
+ *****************************************************************/
+
+// Pull Go pprof from the services that serve /debug/pprof. No
+// eBPF: nothing here needs host PID or privileges. service_name matches the
+// Loki label and the Tempo service.name so the Drilldown links resolve.
+pyroscope.scrape "go_services" {
+  targets = [
+    {"__address__" = "prometheus:9090", "service_name" = "prometheus"},
+    {"__address__" = "alertmanager:9093", "service_name" = "alertmanager"},
+    {"__address__" = "loki:3100", "service_name" = "loki"},
+    {"__address__" = "tempo:3200", "service_name" = "tempo"},
+    {"__address__" = "alloy:12345", "service_name" = "alloy"},
+    {"__address__" = "pyroscope:4040", "service_name" = "pyroscope"},
+    {"__address__" = "grafana-pprof:6060", "service_name" = "grafana"},
+    {"__address__" = "node-exporter:9100", "service_name" = "node-exporter"},
+    {"__address__" = "mng-pg-exporter:9187", "service_name" = "mng-pg-exporter"},
+    {"__address__" = "registry:5001", "service_name" = "registry"},
+    {"__address__" = "dev-pg-exporter:9187", "service_name" = "dev-pg-exporter"},
+  ]
+  // 60 s halves the ingested volume of 30 s; the CPU profile still covers the
+  // whole interval, so no CPU time goes unsampled. block and mutex stay off:
+  // they are empty unless a service sets a sampling rate, and only four
+  // services here do (checked 2026-11-10).
+  scrape_interval = "60s"
+  forward_to      = [pyroscope.write.local_pyroscope.receiver]
+
+  profiling_config {
+    profile.block {
+      enabled = false
+    }
+    profile.mutex {
+      enabled = false
+    }
+  }
+}
+
+// Pyroscope 서버로 프로파일 전송
+// SeaweedFS answers /debug/pprof/block and /mutex only after the scrape
+// times out (checked 2026-09-30), so those two profiles are off for it.
+pyroscope.scrape "seaweedfs" {
+  targets = [
+    {"__address__" = "seaweedfs-s3:9327", "service_name" = "seaweedfs-s3"},
+  ]
+  scrape_interval = "60s"
+  forward_to      = [pyroscope.write.local_pyroscope.receiver]
+
+  profiling_config {
+    profile.block {
+      enabled = false
+    }
+    profile.mutex {
+      enabled = false
+    }
+  }
+}
+
+pyroscope.write "local_pyroscope" {
+  endpoint {
+    url = "http://pyroscope:4040"
+  }
+
+  external_labels = {
+    env     = "dev",
+    cluster = "hy-home",
+  }
+}

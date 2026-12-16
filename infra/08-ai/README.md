@@ -1,0 +1,212 @@
+---
+title: "AI Infrastructure Tier (08-ai)"
+version: "2.2.1"
+type: "common/readme"
+status: "active"
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+updated: "2026-12-05"
+created: "2025-11-12"
+---
+
+# AI Infrastructure Tier (08-ai)
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+독자는 아래 역할 본문에서 이 문서가 제공하는 정보와 판단을 확인합니다.
+
+### 책임과 적용 범위
+
+적용 대상과 유지 책임은 frontmatter와 역할 본문의 범위 선언이 소유합니다.
+
+## 내용 계약
+
+### 입력과 전제
+
+실제 입력과 전제는 아래 역할 본문의 해당 항목을 따릅니다.
+
+### 본문과 규칙
+
+> 로컬 LLM 추론 엔진, RAG 인터페이스, 벡터 기반 인텔리전스입니다.
+
+#### Service
+
+##### Purpose
+
+`08-ai` 티어는 플랫폼의 인공지능 역량을 제공하며 프라이버시를 보존하는 로컬 추론과 RAG(Retrieval-Augmented Generation)에 초점을 맞춥니다. LLM 추론은 서버 B(192.168.0.22)의 native Ollama(PROD-ADR-0023)가 맡고 HOME에는 그 지표를 읽는 `ollama-exporter`만 있습니다. Open WebUI는 2026-11-10 PROD-ADR-0022 개정으로 독립 LAB [`labs/open-webui/`](../../labs/open-webui/README.md)로 옮겼습니다.
+
+###### Audience
+<!-- core-payload-level:4 -->
+
+이 README의 주요 독자:
+
+- AI Engineers (모델 배포 및 RAG 튜닝)
+- Backend Developers (LLM API 통합)
+- SREs (GPU 리소스 오케스트레이션)
+
+###### In Scope
+<!-- core-payload-level:4 -->
+
+- Ollama (LLM 추론 엔진)
+- NVIDIA CUDA 통합
+- 로컬 모델 관리
+- MLflow 실험·모델 메타데이터와 아티팩트 관리
+
+###### Out of Scope
+<!-- core-payload-level:4 -->
+
+- 모델 학습 또는 미세 조정 (외부 전용 클러스터에서 처리)
+- 벡터 DB 호스팅 (`04-data/qdrant`에서 관리)
+- 클라우드 기반 LLM API (OpenAI, Claude 등 - 프록시될 수는 있으나 호스팅되지 않음)
+
+###### Structure
+<!-- core-payload-level:4 -->
+
+```text
+08-ai/
+├── mlflow/             # 선택적 실험 추적과 DB provisioner
+├── ollama/             # Inference engine (Go-based)
+├── crawl4ai/           # Opt-in isolated crawler (profile crawl4ai)
+├── searxng/            # 공유 HOME 메타검색 (profile searxng)
+└── README.md           # This file
+```
+
+###### Service Matrix
+<!-- core-payload-level:4 -->
+
+| Service | Protocol | Profile | Port |
+| :--- | :--- | :--- | :--- |
+| `ollama-exporter` | HTTP metrics | `ai`, `dev` | `obs_net` 내부에서 `${OLLAMA_EXPORTER_PORT}`로 노출됨 |
+| `searxng` | HTTP JSON | `searxng` | `search_net`의 `searxng:8080`(컨테이너), Traefik `searxng-api`(`searxng-gate`, 다른 host) |
+
+##### Interfaces
+
+| Interface | Producer | Consumer | Contract | Failure |
+| --- | --- | --- | --- | --- |
+| Ollama HTTP API(`http://192.168.0.22:11434`, 서버 B) | 서버 B의 Ollama | HOME 소비자와 서버 A 프로그램 | 방화벽이 서버 A 두 주소만 허용하며 Traefik 라우트는 없다. | Gatus `Ollama (server B)`와 Ollama 런북 RUN-0056을 따른다. |
+| `ollama-exporter` HTTP metrics(`${OLLAMA_EXPORTER_PORT}`) | `ollama-exporter` | 이 README는 소비자를 기록하지 않는다. | `obs_net`에 노출되고 서버 B API를 읽어 VRAM 등 지표를 내보낸다. | Compose 헬스체크가 선언되어 있다. |
+
+###### Inputs and Outputs
+<!-- core-payload-level:4 -->
+
+- **GPU Access**: Ollama의 GPU(RTX 4060 8 GB)는 서버 B에 있으며 HOME의 `ollama-exporter`는 GPU를 쓰지 않습니다.
+- **Route**: `ollama.${DEFAULT_URL}` 경로는 없습니다.
+- **Persistence**: 모델은 서버 B에 저장되며 HOME은 백업하지 않습니다.
+
+###### Security Boundary
+<!-- core-payload-level:4 -->
+
+서버 B의 Ollama API는 Windows 방화벽이 서버 A 두 주소만 허용하며 인증이 없습니다. `OLLAMA_NO_CLOUD=1`로 클라우드 모델과 로그인을 끕니다. Open Notebook·MLflow·Crawl4AI의 인증·비밀 경계는 각 서비스 README에 있습니다.
+
+#### Usage
+
+##### Prerequisites
+
+ComfyUI는 HOME에서 퇴역했고(PROD-ADR-0023) 설정은 GDE-0081에 기록만 남았으며, Ollama engine은 서버 B에 있습니다. 런타임 이미지 고정 값은 각 서비스([Ollama](ollama/README.md))의 Compose 파일에 선언되어 있습니다. [파생된 Compose 이미지 프로젝션](../tech-stack.versions.json)은 드리프트 확인용 뷰입니다.
+
+| Category | Technology | Notes |
+| :--- | :--- | :--- |
+| Inference | Ollama | 서버 B에서 실행되며 HOME Compose에는 없음 |
+| Acceleration | NVIDIA CUDA | NVIDIA Container Toolkit 필요 |
+| Vector store | Qdrant(`04-data`) | embedding은 클라이언트가 Ollama `/api/embed`로 만들어 Qdrant에 쓴다. 현재 소비자는 문서 검색 평가뿐이다([AI·검색 가이드 목록](../../docs/05.operations/01.guides/09.ai-and-search/README.md)의 Qdrant 가이드) |
+
+##### Selected Start
+
+공통 실행 및 문서 규칙은 [공통 Agent 거버넌스 agentic governance](../../.agents/governance/agentic.md)와 [documentation protocol](../../docs/00.workspace/03.process/0003-documentation-protocol.md)을 따른다.
+
+1. Ollama Usage Guide(`docs/05.operations/01.guides/09.ai-and-search/0056-ollama.md`)를 읽습니다.
+2. RAG Workflow Guide(`docs/05.operations/01.guides/09.ai-and-search/0059-rag-workflow.md`)를 따릅니다. Open WebUI LAB은 `docs/05.operations/01.guides/15.labs/0057-open-webui.md`가 다룹니다.
+3. GPU, 모델, 접근, 로깅 통제는 운영 정책 색인(`docs/05.operations/02.policies/README.md`)에서 확인합니다.
+4. NVIDIA 드라이버와 OOM 트러블슈팅은 AI Runbooks(`docs/05.operations/03.runbooks/README.md`)를 참고합니다.
+
+5. RAG에서 참조하기 전에는 항상 `ollama pull <model>`로 모델을 명시적으로 내려받습니다.
+6. 동시 추론 중 OOM을 방지하기 위해 `ollama-exporter`로 VRAM 사용량을 모니터링합니다.
+7. RAG 작업에는 벡터화용 embedding 모델(`embeddinggemma-2:740m`)이 준비되어 있는지 확인합니다.
+
+#### Checks
+
+##### Readiness
+
+저장소 루트에서 `docker compose --profile ai config --quiet`로 정적 사전 점검을 하고, 아래 명령으로 서버 B의 모델 상태를 확인합니다.
+
+###### Testing
+<!-- core-payload-level:4 -->
+
+```bash
+# Verify Ollama on server B and its loaded models
+curl -fsS http://192.168.0.22:11434/api/version
+curl -fsS http://192.168.0.22:11434/api/ps
+```
+
+###### Convergence service and command map
+<!-- core-payload-level:4 -->
+
+저장소 루트에서 실행합니다. 정적 사전 점검은 `docker compose --profile ai config --quiet`, 승인된 HOME 대상 시작은 `docker compose --profile ai up -d`입니다.
+
+| Services | Class | Exact profiles |
+| --- | --- | --- |
+| `ollama-exporter` | HOME | `ai`, `ai-llm`, `ollama` |
+
+안정적인 문서 진입점은 [docs/README.md](../../docs/README.md)입니다. 정확한 Stage 05 대상은 `docs/05.operations/01.guides/09.ai-and-search/0056-ollama.md`의 `GDE/POL/RUN-0056`, `.../0081-comfyui.md`의 `GDE/POL/RUN-0081`(퇴역한 ComfyUI의 기록)입니다.
+
+###### 선택적 지식·실험 관리
+<!-- core-payload-level:4 -->
+
+Open Notebook과 전용 SurrealDB는 2026-12-05 독립 LAB
+[`labs/open-notebook`](../../labs/open-notebook/README.md)으로 옮겼습니다.
+HOME에는 더 이상 이 서비스가 없고, 예전 데이터 디렉터리는 소유자가 정할 때까지 그대로 둡니다.
+
+[MLflow](mlflow/README.md)와 DB provisioner는 `mlops`·`data-science`를 유지합니다.
+추적 DB는 mng-pg, 아티팩트는 전용 SeaweedFS bucket identity를 사용합니다.
+브라우저 SSO는 `edge_net`·`ai_net`·`mng_data_net`·`object_net`의 직접 SDK 접근을
+보호하지 않습니다. 이 이동은 인증·학습·서빙 기능을 새로 구현하지 않습니다.
+운영 subject0073,0080,0088이 해당 통제와 복구를 소유합니다.
+
+##### Failure Handling
+
+###### Runbook Links
+<!-- core-payload-level:4 -->
+
+- [infra/README.md](../README.md)
+- Operations guides - 08-ai (`docs/05.operations/01.guides/README.md`)
+- Operations policies - 08-ai (`docs/05.operations/02.policies/README.md`)
+- Operations runbooks - 08-ai (`docs/05.operations/03.runbooks/README.md`)
+- GPU 복구 런북 (`docs/05.operations/03.runbooks/09.ai-and-search/0055-gpu-recovery.md`)
+- Ollama 복구 런북 (`docs/05.operations/03.runbooks/09.ai-and-search/0056-ollama.md`, RUN-0056)
+- ComfyUI 복구 런북 (`docs/05.operations/03.runbooks/09.ai-and-search/0081-comfyui.md`, RUN-0081)
+- Open Notebook 복구 런북 (`docs/05.operations/03.runbooks/15.labs/0073-open-notebook.md`, RUN-0073)
+- Crawl4AI 복구 런북 (`docs/05.operations/03.runbooks/09.ai-and-search/0091-crawl4ai.md`, RUN-0091)
+- SearXNG 복구 런북 (`docs/05.operations/03.runbooks/09.ai-and-search/0110-searxng.md`, RUN-0110)
+- MLflow 복구 런북 (`docs/05.operations/03.runbooks/13.analytics-and-data-quality/0088-mlflow.md`, RUN-0088)
+- [Documentation index](../../docs/README.md)
+
+###### Observability and Recovery
+<!-- core-payload-level:4 -->
+
+`ollama-exporter`에는 Compose 헬스체크가 있고 exporter가 `obs_net`으로 지표를 내보냅니다. GPU 장애와 Ollama 복구는 Runbook Links의 런북을 따릅니다.
+
+## 적용과 확인
+
+### 적용 방법
+
+아래 역할 본문의 절차나 탐색 순서에 따라 사용합니다.
+
+### 확인 기준
+
+해당 문서에 선언된 확인 기준과 한계만 적용하며 실행·검증·인수를 구분합니다.
+
+## 관계와 출처
+
+### 관련 문서
+
+현재 소유자와 의존 문서의 연결은 아래 역할 본문의 링크가 소유합니다.
+
+### 외부 근거
+
+외부 출처와 적용 한계는 아래 역할 본문에 선언된 범위이며 권한을 부여하지 않습니다.

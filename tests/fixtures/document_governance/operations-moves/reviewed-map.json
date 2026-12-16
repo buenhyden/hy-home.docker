@@ -1,0 +1,49 @@
+{
+  "purpose": "synthetic",
+  "domains": [
+    "04.security-and-secrets",
+    "08.workflows-and-automation",
+    "15.labs"
+  ],
+  "documents": [
+    {
+      "path": "docs/05.operations/01.guides/0031-example-note.md",
+      "text": "---\ntitle: Synthetic\ntype: operation/guide\nartifact_id: GDE-0031\n---\n# 합성 문서\n"
+    },
+    {
+      "path": "docs/05.operations/03.runbooks/0031-example.md",
+      "text": "---\ntitle: Synthetic\ntype: operation/runbook\nartifact_id: RUN-0031\n---\n# 합성 문서\n"
+    },
+    {
+      "path": "docs/05.operations/02.policies/04.security-and-secrets/0032-example.md",
+      "text": "---\ntitle: Synthetic\ntype: operation/policy\nartifact_id: POL-0032\n---\n# 합성 문서\n"
+    },
+    {
+      "path": "docs/05.operations/01.guides/0033-unclassified.md",
+      "text": "---\ntitle: Synthetic\ntype: operation/guide\nartifact_id: GDE-0033\n---\n# 합성 문서\n"
+    }
+  ],
+  "reviewed_moves": [
+    {
+      "source": "docs/05.operations/01.guides/0031-example-note.md",
+      "artifact_id": "GDE-0031",
+      "target": "docs/05.operations/01.guides/15.labs/0031-example-note.md",
+      "domain": "15.labs",
+      "lab": true
+    },
+    {
+      "source": "docs/05.operations/03.runbooks/0031-example.md",
+      "artifact_id": "RUN-0031",
+      "target": "docs/05.operations/03.runbooks/08.workflows-and-automation/0031-example.md",
+      "domain": "08.workflows-and-automation",
+      "lab": false
+    },
+    {
+      "source": "docs/05.operations/02.policies/04.security-and-secrets/0032-example.md",
+      "artifact_id": "POL-0032",
+      "target": "docs/05.operations/02.policies/04.security-and-secrets/0032-example.md",
+      "domain": "04.security-and-secrets",
+      "lab": false
+    }
+  ]
+}

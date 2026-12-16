@@ -1,0 +1,67 @@
+# Python formatting authority for this repository.
+#
+# `ruff format` is the only Python formatter that runs here, and until this
+# file existed it ran with tool defaults from an agent editor hook outside the
+# repository. 88 of 106 tracked files disagreed with it, so an edit to any of
+# them produced a whole-file diff around the intended change. Pinning the
+# settings makes the repository, not the machine, decide the format.
+#
+# The values are ruff's defaults, chosen by measurement: line lengths 79, 100,
+# and 120 each left more files to reformat than 88, and `quote-style = "single"`
+# left 105 of 106.
+
+line-length = 88
+target-version = "py311"
+extend-exclude = ["graphify-out"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+# Python lint authority for this repository.
+#
+# Until this section existed `ruff format` ran alone and `ruff check` reported
+# findings under a rule set nobody had adopted, so a linter result was never
+# actionable. The selection below was measured rather than chosen by taste.
+#
+# Selecting `PL` whole added 143 magic-value, 108 import-outside-top-level, 84
+# too-many-branches and 58 too-many-statements findings. Those are complexity
+# opinions that would force restructuring of working code, so only `PLW1510`
+# survives from that family: a `subprocess.run` without `check` silently
+# ignores a failed command, which is a correctness rule.
+#
+# `RUF001`/`RUF002`/`RUF003` are ignored because this repository documents in
+# Korean and those rules fire on legitimate Hangul and punctuation.
+#
+# What is deliberately not selected: `SIM`, `BLE`, `TRY`, `ISC`, `FLY`, `DTZ`
+# and `PIE`. `BLE001` and `TRY004` in particular disagree with the fail-closed
+# exception handling the validators rely on, and adopting them would be a
+# behavioral change rather than a lint adoption.
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "RUF", "PLW1510"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+# Two modules re-export names they never call, so `F401` reads their public
+# surface as dead code. Removing those imports was measured, not assumed: it
+# left `document_corpus_lifecycle` without `_read_regular_repo_bytes`, which a
+# registered test reaches through the entrypoint, and it broke the symmetry of
+# the `try` / `except ModuleNotFoundError` pair that lets a gate leaf run as a
+# sibling script. `DEFAULT_CONTRACT` and `HISTORICAL_CONTRACT` are also still
+# re-exported unused.
+[lint.per-file-ignores]
+"scripts/validation/check-document-corpus-lifecycle.py" = ["F401"]
+"scripts/lib/gate/github_workflow_contract.py" = ["F401"]
+
+# These test closures are created inside a subTest loop and consumed within the
+# same iteration. The suppression is scoped to that reviewed fixture pattern;
+# production code retains B023 because an escaping closure is a real defect.
+"tests/lib/document_governance/metadata/test_heading.py" = ["B023"]  # 2 occurrences
+"tests/lib/document_governance/test_references.py" = ["B023"]  # 5 occurrences
+"tests/lib/document_governance/test_registry.py" = ["B023"]  # 3 occurrences
+"tests/lib/document_governance/test_spec_packages.py" = ["B023"]  # 9 occurrences
+"tests/lib/gate/test_ci_gate_adapters.py" = ["B023"]  # 6 occurrences
+"tests/validation/test_ci_gate_execution_context.py" = ["B023"]  # 29 occurrences
+"tests/validation/test_ci_gate_plan.py" = ["B023"]  # 1 occurrences
+"tests/validation/test_sample_service_delivery_rehearsal.py" = ["B023"]  # 2 occurrences

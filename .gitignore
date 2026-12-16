@@ -1,0 +1,174 @@
+# Python
+__pycache__/
+*.py[cod]
+.pyre/
+.pyright/
+*.egg-info/
+.venv/
+venv/
+.mypy_cache/
+.pytype/
+.pyvenv
+.ruff_cache/
+
+# Node.js/TypeScript/JavaScript
+node_modules/
+dist/
+build/
+*.log
+.env.local
+.env.production
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+
+# Testing
+coverage/
+.nyc_output/
+.pytest_cache/
+.vitest/
+tests/.tmp_validate_docs/
+tests/.tmp*/
+tests/tmp*/
+tests/_tmp_*/
+tests/_tmp_*
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.swo
+*.sublime-*
+
+# Universal
+*.tmp
+Thumbs.db
+sessions/
+
+# Project-specific
+uploads/
+examples/.generated/
+.history/
+
+# Example
+
+.env
+.env.bak*
+.env.*.bak
+!.env.example
+# Temporary .env rewrites (oidc-client-secrets.sh).
+/.env.oidc.*
+# Infra Configure Files related to secrets
+infra/**/.env
+infra/**/.env.*
+!infra/**/.env*.example
+# 01-gateway
+
+# 02-auth
+
+# 03-security
+
+# 04-data
+labs/opensearch-cluster/opensearch/config/opensearch.yml
+labs/opensearch-cluster/opensearch/config/opensearch-security/*.yml
+
+# 05-messaging
+infra/05-messaging/kafka/kafbat-ui/dynamic_config.yaml
+# 06-observability
+
+# 07-workflow
+
+# 08-ai
+
+# 09-platform-ops
+
+# 10-communication
+
+# projects
+labs/storybook/nextjs/node_modules
+labs/storybook/react-ts/node_modules
+# Secrets are private by default. Track only the public contract and directory markers.
+/secrets/**
+!/secrets/
+!/secrets/**/
+!/secrets/**/.gitkeep
+!/secrets/README.md
+!/secrets/SENSITIVE_ENV_VARS.md.example
+# Even directory markers in custody areas must stay private.
+/secrets/.backup-*/
+/secrets/.retired/
+# Compatibility aliases are private; canonical service directories own markers.
+/secrets/common/
+/secrets/db/surreal_db/
+/secrets/db/postgres/
+/secrets/db/valkey/
+# Standalone LAB private inputs; examples and README remain tracked.
+labs/.env
+labs/.env.*
+!labs/.env.example
+# opencode Skills
+.opencode/skills/
+!.opencode/skills/.gitkeep
+
+.claude/settings.local.json
+.claude/agent-memory-local/
+CLAUDE.local.md
+
+.agent-work/
+
+volumes/
+.worktrees/
+# Temporary request work (package Q12): one subfolder per request, removed after its last use.
+.workspace/
+.gstack/
+
+
+# Agent and migration staging. `_workspace/README.md` declares this surface as
+# ignored-by-default with seven tracked contract READMEs; without these rules
+# that contract was prose only, and scripts writing into repo-support/ (grype
+# database seeds, supply-chain verdicts, rehearsal records) showed up as
+# untracked files waiting to be committed. Each tracked README needs its own
+# re-include, re-exclude, re-include ladder.
+/_workspace/*
+!/_workspace/README.md
+!/_workspace/diagnostics/
+/_workspace/diagnostics/*
+!/_workspace/diagnostics/README.md
+!/_workspace/diagnostics/ci/
+/_workspace/diagnostics/ci/*
+!/_workspace/diagnostics/ci/README.md
+!/_workspace/diagnostics/validation/
+/_workspace/diagnostics/validation/*
+!/_workspace/diagnostics/validation/README.md
+!/_workspace/repo-support/
+/_workspace/repo-support/*
+!/_workspace/repo-support/README.md
+!/_workspace/repo-support/analysis/
+/_workspace/repo-support/analysis/*
+!/_workspace/repo-support/analysis/README.md
+!/_workspace/repo-support/previews/
+/_workspace/repo-support/previews/*
+!/_workspace/repo-support/previews/README.md
+
+# Graphify is optional generated intelligence for local exploration, and this
+# rule now governs the whole directory. Forty-seven files under it were tracked
+# while this line already ignored them, so a rebuild replaced a 148 MiB blob on
+# every graph-touching commit and each new dated backup was ignored while the
+# older ones were not. Rebuild locally with `graphify update .`, which costs no
+# API tokens; Git history holds the snapshots that were removed. Patterns under
+# an ignored directory are dead, so `cache/`, `manifest.json`, and `cost.json`
+# no longer need their own lines. Re-tracking anything here needs `git add -f`
+# and a stated reason.
+graphify-out/
+
+# Shared agent memory store (scripts/operations/agent_memory.py) and session
+# capture (scripts/lib/hooks/session_capture.py)
+.workspace-memory/
+.workspace-capture/
+
+# Request brief drafts (scripts/lib/hooks/request_brief.py); never tracked.
+/.request-brief/
+
+# Private source details a public contract binds only by digest (blog-data, 2026-12-01).
+infra/09-platform-ops/project-registration/wiki-consumer/*.private.json

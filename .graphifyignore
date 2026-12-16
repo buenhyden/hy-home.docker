@@ -1,0 +1,32 @@
+# graphifyignore — paths excluded from knowledge graph extraction
+# Follows gitignore last-match-wins semantics.
+
+# Runtime Docker volume mounts: Grafana plugins contain minified JS that
+# creates meaningless god nodes (N, d, etc.) with thousands of edges.
+# These are gitignored on-disk artifacts, not codebase files.
+volumes/
+
+# Storybook sub-project: separate JS/TS codebase unrelated to infra operations.
+# Including it inflates the graph without improving infra/docs navigation.
+projects/
+
+# Graph output directory: indexing graphify-out/ would create self-referential
+# nodes and cause the post-commit hook to loop (output change → rebuild → output change).
+graphify-out/
+
+# Secret mounts: sensitive configuration must not be scanned or indexed.
+secrets/
+
+_workspace/
+.agent/
+.agent-work/
+.claude/
+.codex/
+.github/
+.gstack/
+.rtk/
+.ruff_cache/
+.vscode/
+.worktrees/
+examples/
+node_modules/

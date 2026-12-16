@@ -1,0 +1,546 @@
+name: CI Quality Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  candidate-core:
+    if: github.event_name == 'pull_request'
+    needs: [candidate-routing]
+    env:
+      CI_GATE_REQUIRE_PREPARED_PLAN: 'true'
+      CI_GATE_PREPARED_PLAN: ${{ needs.candidate-routing.outputs.plan }}
+      CI_GATE_PREPARED_PLAN_SHA256: ${{ needs.candidate-routing.outputs.plan-sha256 }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      selected: ${{ steps.prerequisites.outputs.selected }}
+      execution: ${{ steps.validation.outcome }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.14.11'
+      - name: Capture trusted pull request context
+        id: trusted-context
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: |
+          export GIT_CONFIG_GLOBAL=/dev/null
+          export GIT_CONFIG_NOSYSTEM=1
+          export GIT_NO_REPLACE_OBJECTS=1
+          git_path="$(/usr/bin/readlink -f -- "$(type -P git)")"
+          python_path="$(/usr/bin/readlink -f -- "$(type -P python3)")"
+          test -n "$git_path" && test -x "$git_path"
+          test -n "$python_path" && test -x "$python_path"
+          /usr/bin/chmod go-w -- "$python_path"
+          test "$GITHUB_EVENT_NAME" = pull_request
+          git_version="$("$git_path" --version)"
+          python_version="$("$python_path" --version 2>&1)"
+          read -r git_sha256 _ < <(/usr/bin/sha256sum -- "$git_path")
+          read -r python_sha256 _ < <(/usr/bin/sha256sum -- "$python_path")
+          test -n "$ImageOS" && test -n "$ImageVersion" && test -n "$RUNNER_ARCH"
+          test "$("$git_path" rev-parse --verify 'HEAD^{commit}')" = "$GITHUB_SHA"
+          mapfile -t parents < <("$git_path" cat-file commit "$GITHUB_SHA" | /usr/bin/sed -n '/^$/q; s/^parent \([0-9a-f]\{40\}\)$/\1/p')
+          test "${#parents[@]}" -eq 2
+          {
+            printf 'event-name=%s\n' "$GITHUB_EVENT_NAME"
+            printf 'merge-sha=%s\n' "$GITHUB_SHA"
+            printf 'base-sha=%s\n' "${parents[0]}"
+            printf 'head-sha=%s\n' "${parents[1]}"
+            printf 'git-path=%s\n' "$git_path"
+            printf 'git-version=%s\n' "$git_version"
+            printf 'git-sha256=%s\n' "$git_sha256"
+            printf 'python-path=%s\n' "$python_path"
+            printf 'python-version=%s\n' "$python_version"
+            printf 'python-sha256=%s\n' "$python_sha256"
+            printf 'image-os=%s\n' "$ImageOS"
+            printf 'image-version=%s\n' "$ImageVersion"
+            printf 'runner-arch=%s\n' "$RUNNER_ARCH"
+          } >> "$GITHUB_OUTPUT"
+      - name: Install uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
+        with:
+          version: '0.12.18'
+          checksum: 89eadd7c76fc063887959510d5ba0ab1264dfd5f1143b925ddb73021a40acf16
+          enable-cache: false
+      - name: Capture trusted uv context
+        id: uv-context
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: |
+          uv_path="$(/usr/bin/readlink -f -- "$(type -P uv)")"
+          test -n "$uv_path" && test -x "$uv_path"
+          /usr/bin/chmod go-w -- "$uv_path"
+          uv_version="$("$uv_path" --version)"
+          read -r uv_sha256 _ < <(/usr/bin/sha256sum -- "$uv_path")
+          {
+            printf 'uv-path=%s\n' "$uv_path"
+            printf 'uv-version=%s\n' "$uv_version"
+            printf 'uv-sha256=%s\n' "$uv_sha256"
+          } >> "$GITHUB_OUTPUT"
+      - name: Install validation controller dependencies
+        env:
+          TRUSTED_PYTHON_PATH: ${{ steps.trusted-context.outputs.python-path }}
+          TRUSTED_UV_PATH: ${{ steps.uv-context.outputs.uv-path }}
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: '"$TRUSTED_UV_PATH" pip install --python "$TRUSTED_PYTHON_PATH" --require-hashes -r scripts/requirements-controller.lock'
+      - name: Select candidate prerequisites
+        id: prerequisites
+        env:
+          TRUSTED_EVENT_NAME: ${{ steps.trusted-context.outputs.event-name }}
+          TRUSTED_MERGE_SHA: ${{ steps.trusted-context.outputs.merge-sha }}
+          TRUSTED_BASE_SHA: ${{ steps.trusted-context.outputs.base-sha }}
+          TRUSTED_HEAD_SHA: ${{ steps.trusted-context.outputs.head-sha }}
+          TRUSTED_GIT_PATH: ${{ steps.trusted-context.outputs.git-path }}
+          TRUSTED_PYTHON_PATH: ${{ steps.trusted-context.outputs.python-path }}
+          TRUSTED_GIT_VERSION: ${{ steps.trusted-context.outputs.git-version }}
+          TRUSTED_GIT_SHA256: ${{ steps.trusted-context.outputs.git-sha256 }}
+          TRUSTED_PYTHON_VERSION: ${{ steps.trusted-context.outputs.python-version }}
+          TRUSTED_PYTHON_SHA256: ${{ steps.trusted-context.outputs.python-sha256 }}
+          TRUSTED_UV_PATH: ${{ steps.uv-context.outputs.uv-path }}
+          TRUSTED_UV_VERSION: ${{ steps.uv-context.outputs.uv-version }}
+          TRUSTED_UV_SHA256: ${{ steps.uv-context.outputs.uv-sha256 }}
+          TRUSTED_IMAGE_OS: ${{ steps.trusted-context.outputs.image-os }}
+          TRUSTED_IMAGE_VERSION: ${{ steps.trusted-context.outputs.image-version }}
+          TRUSTED_RUNNER_ARCH: ${{ steps.trusted-context.outputs.runner-arch }}
+          CI_GATE_EVIDENCE_DIR: ${{ runner.temp }}/ci-gate-evidence
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: '"$TRUSTED_PYTHON_PATH" scripts/validation/run-ci-gate.py --profile changed --job candidate-core --requirements >> "$GITHUB_OUTPUT"'
+      - name: Set up Node.js
+        if: steps.prerequisites.outputs.node == 'true'
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '26.13.1'
+          package-manager-cache: false
+      - name: Capture selected Node context
+        if: steps.prerequisites.outputs.node == 'true'
+        id: node-context
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: |
+          node_path="$(/usr/bin/readlink -f -- "$(type -P node)")"
+          test -n "$node_path" && test -x "$node_path"
+          /usr/bin/chmod go-w -- "$node_path"
+          node_version="$("$node_path" --version)"
+          read -r node_sha256 _ < <(/usr/bin/sha256sum -- "$node_path")
+          {
+            printf 'node-path=%s\n' "$node_path"
+            printf 'node-version=%s\n' "$node_version"
+            printf 'node-sha256=%s\n' "$node_sha256"
+          } >> "$GITHUB_OUTPUT"
+      - name: Verify selected Docker prerequisite
+        if: steps.prerequisites.outputs.docker == 'true'
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: docker version
+      - name: Verify selected Compose CLI prerequisite
+        if: steps.prerequisites.outputs.compose == 'true'
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: /usr/bin/docker compose version
+      - name: Run changed candidate validation
+        id: validation
+        if: steps.prerequisites.outputs.selected == 'true'
+        env:
+          TRUSTED_EVENT_NAME: ${{ steps.trusted-context.outputs.event-name }}
+          TRUSTED_MERGE_SHA: ${{ steps.trusted-context.outputs.merge-sha }}
+          TRUSTED_BASE_SHA: ${{ steps.trusted-context.outputs.base-sha }}
+          TRUSTED_HEAD_SHA: ${{ steps.trusted-context.outputs.head-sha }}
+          TRUSTED_GIT_PATH: ${{ steps.trusted-context.outputs.git-path }}
+          TRUSTED_PYTHON_PATH: ${{ steps.trusted-context.outputs.python-path }}
+          TRUSTED_GIT_VERSION: ${{ steps.trusted-context.outputs.git-version }}
+          TRUSTED_GIT_SHA256: ${{ steps.trusted-context.outputs.git-sha256 }}
+          TRUSTED_PYTHON_VERSION: ${{ steps.trusted-context.outputs.python-version }}
+          TRUSTED_PYTHON_SHA256: ${{ steps.trusted-context.outputs.python-sha256 }}
+          TRUSTED_UV_PATH: ${{ steps.uv-context.outputs.uv-path }}
+          TRUSTED_UV_VERSION: ${{ steps.uv-context.outputs.uv-version }}
+          TRUSTED_UV_SHA256: ${{ steps.uv-context.outputs.uv-sha256 }}
+          TRUSTED_NODE_PATH: ${{ steps.node-context.outputs.node-path }}
+          TRUSTED_NODE_VERSION: ${{ steps.node-context.outputs.node-version }}
+          TRUSTED_NODE_SHA256: ${{ steps.node-context.outputs.node-sha256 }}
+          TRUSTED_IMAGE_OS: ${{ steps.trusted-context.outputs.image-os }}
+          TRUSTED_IMAGE_VERSION: ${{ steps.trusted-context.outputs.image-version }}
+          TRUSTED_RUNNER_ARCH: ${{ steps.trusted-context.outputs.runner-arch }}
+          CI_GATE_EVIDENCE_DIR: ${{ runner.temp }}/ci-gate-evidence
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: '"$TRUSTED_PYTHON_PATH" scripts/validation/run-ci-gate.py --profile changed --job candidate-core'
+      - name: Upload gate evidence
+        if: always() && steps.prerequisites.outputs.selected != 'false'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: candidate-core-gate-evidence
+          path: |
+            ${{ runner.temp }}/ci-gate-evidence/plan.json
+            ${{ runner.temp }}/ci-gate-evidence/result.json
+            ${{ runner.temp }}/ci-gate-evidence/evidence-manifest.json
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: false
+          include-hidden-files: false
+
+  candidate-routing:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      selected: ${{ steps.route.outputs.selected }}
+      plan: ${{ steps.route.outputs.plan }}
+      plan-sha256: ${{ steps.route.outputs.plan-sha256 }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.14.11'
+      - name: Select document shard
+        id: route
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: |
+          export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_NO_REPLACE_OBJECTS=1
+          export TRUSTED_GIT_PATH=/usr/bin/git
+          python_path="$(/usr/bin/readlink -f -- "$(type -P python3)")"
+          test -n "$python_path" && test -x "$python_path"
+          /usr/bin/chmod go-w -- "$python_path"
+          test "$GITHUB_EVENT_NAME" = pull_request
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          mapfile -t parents < <("$TRUSTED_GIT_PATH" cat-file commit "$GITHUB_SHA" | /usr/bin/sed -n '/^$/q; s/^parent \([0-9a-f]\{40\}\)$/\1/p')
+          test "${#parents[@]}" -eq 2
+          export TRUSTED_EVENT_NAME="$GITHUB_EVENT_NAME" TRUSTED_MERGE_SHA="$GITHUB_SHA"
+          export TRUSTED_BASE_SHA="${parents[0]}" TRUSTED_HEAD_SHA="${parents[1]}"
+          "$python_path" -ES scripts/validation/run-ci-gate.py --profile changed --job candidate-documents --routing >> "$GITHUB_OUTPUT"
+
+  candidate-documents:
+    if: github.event_name == 'pull_request' && needs.candidate-routing.outputs.selected == 'true'
+    needs: [candidate-routing]
+    env:
+      CI_GATE_REQUIRE_PREPARED_PLAN: 'true'
+      CI_GATE_PREPARED_PLAN: ${{ needs.candidate-routing.outputs.plan }}
+      CI_GATE_PREPARED_PLAN_SHA256: ${{ needs.candidate-routing.outputs.plan-sha256 }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 105
+    outputs:
+      selected: ${{ steps.prerequisites.outputs.selected }}
+      execution: ${{ steps.validation.outcome }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.14.11'
+      - name: Capture trusted pull request context
+        id: trusted-context
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: |
+          export GIT_CONFIG_GLOBAL=/dev/null
+          export GIT_CONFIG_NOSYSTEM=1
+          export GIT_NO_REPLACE_OBJECTS=1
+          git_path="$(/usr/bin/readlink -f -- "$(type -P git)")"
+          python_path="$(/usr/bin/readlink -f -- "$(type -P python3)")"
+          test -n "$git_path" && test -x "$git_path"
+          test -n "$python_path" && test -x "$python_path"
+          /usr/bin/chmod go-w -- "$python_path"
+          test "$GITHUB_EVENT_NAME" = pull_request
+          git_version="$("$git_path" --version)"
+          python_version="$("$python_path" --version 2>&1)"
+          read -r git_sha256 _ < <(/usr/bin/sha256sum -- "$git_path")
+          read -r python_sha256 _ < <(/usr/bin/sha256sum -- "$python_path")
+          test -n "$ImageOS" && test -n "$ImageVersion" && test -n "$RUNNER_ARCH"
+          test "$("$git_path" rev-parse --verify 'HEAD^{commit}')" = "$GITHUB_SHA"
+          mapfile -t parents < <("$git_path" cat-file commit "$GITHUB_SHA" | /usr/bin/sed -n '/^$/q; s/^parent \([0-9a-f]\{40\}\)$/\1/p')
+          test "${#parents[@]}" -eq 2
+          {
+            printf 'event-name=%s\n' "$GITHUB_EVENT_NAME"
+            printf 'merge-sha=%s\n' "$GITHUB_SHA"
+            printf 'base-sha=%s\n' "${parents[0]}"
+            printf 'head-sha=%s\n' "${parents[1]}"
+            printf 'git-path=%s\n' "$git_path"
+            printf 'git-version=%s\n' "$git_version"
+            printf 'git-sha256=%s\n' "$git_sha256"
+            printf 'python-path=%s\n' "$python_path"
+            printf 'python-version=%s\n' "$python_version"
+            printf 'python-sha256=%s\n' "$python_sha256"
+            printf 'image-os=%s\n' "$ImageOS"
+            printf 'image-version=%s\n' "$ImageVersion"
+            printf 'runner-arch=%s\n' "$RUNNER_ARCH"
+          } >> "$GITHUB_OUTPUT"
+      - name: Install uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
+        with:
+          version: '0.12.18'
+          checksum: 89eadd7c76fc063887959510d5ba0ab1264dfd5f1143b925ddb73021a40acf16
+          enable-cache: false
+      - name: Capture trusted uv context
+        id: uv-context
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: |
+          uv_path="$(/usr/bin/readlink -f -- "$(type -P uv)")"
+          test -n "$uv_path" && test -x "$uv_path"
+          /usr/bin/chmod go-w -- "$uv_path"
+          uv_version="$("$uv_path" --version)"
+          read -r uv_sha256 _ < <(/usr/bin/sha256sum -- "$uv_path")
+          {
+            printf 'uv-path=%s\n' "$uv_path"
+            printf 'uv-version=%s\n' "$uv_version"
+            printf 'uv-sha256=%s\n' "$uv_sha256"
+          } >> "$GITHUB_OUTPUT"
+      - name: Install validation controller dependencies
+        env:
+          TRUSTED_PYTHON_PATH: ${{ steps.trusted-context.outputs.python-path }}
+          TRUSTED_UV_PATH: ${{ steps.uv-context.outputs.uv-path }}
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: '"$TRUSTED_UV_PATH" pip install --python "$TRUSTED_PYTHON_PATH" --require-hashes -r scripts/requirements-controller.lock'
+      - name: Select candidate prerequisites
+        id: prerequisites
+        env:
+          TRUSTED_EVENT_NAME: ${{ steps.trusted-context.outputs.event-name }}
+          TRUSTED_MERGE_SHA: ${{ steps.trusted-context.outputs.merge-sha }}
+          TRUSTED_BASE_SHA: ${{ steps.trusted-context.outputs.base-sha }}
+          TRUSTED_HEAD_SHA: ${{ steps.trusted-context.outputs.head-sha }}
+          TRUSTED_GIT_PATH: ${{ steps.trusted-context.outputs.git-path }}
+          TRUSTED_PYTHON_PATH: ${{ steps.trusted-context.outputs.python-path }}
+          TRUSTED_GIT_VERSION: ${{ steps.trusted-context.outputs.git-version }}
+          TRUSTED_GIT_SHA256: ${{ steps.trusted-context.outputs.git-sha256 }}
+          TRUSTED_PYTHON_VERSION: ${{ steps.trusted-context.outputs.python-version }}
+          TRUSTED_PYTHON_SHA256: ${{ steps.trusted-context.outputs.python-sha256 }}
+          TRUSTED_UV_PATH: ${{ steps.uv-context.outputs.uv-path }}
+          TRUSTED_UV_VERSION: ${{ steps.uv-context.outputs.uv-version }}
+          TRUSTED_UV_SHA256: ${{ steps.uv-context.outputs.uv-sha256 }}
+          TRUSTED_IMAGE_OS: ${{ steps.trusted-context.outputs.image-os }}
+          TRUSTED_IMAGE_VERSION: ${{ steps.trusted-context.outputs.image-version }}
+          TRUSTED_RUNNER_ARCH: ${{ steps.trusted-context.outputs.runner-arch }}
+          CI_GATE_EVIDENCE_DIR: ${{ runner.temp }}/ci-gate-evidence
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: '"$TRUSTED_PYTHON_PATH" scripts/validation/run-ci-gate.py --profile changed --job candidate-documents --requirements >> "$GITHUB_OUTPUT"'
+      - name: Set up Node.js
+        if: steps.prerequisites.outputs.node == 'true'
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '26.13.1'
+          package-manager-cache: false
+      - name: Capture selected Node context
+        if: steps.prerequisites.outputs.node == 'true'
+        id: node-context
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: |
+          node_path="$(/usr/bin/readlink -f -- "$(type -P node)")"
+          test -n "$node_path" && test -x "$node_path"
+          /usr/bin/chmod go-w -- "$node_path"
+          node_version="$("$node_path" --version)"
+          read -r node_sha256 _ < <(/usr/bin/sha256sum -- "$node_path")
+          {
+            printf 'node-path=%s\n' "$node_path"
+            printf 'node-version=%s\n' "$node_version"
+            printf 'node-sha256=%s\n' "$node_sha256"
+          } >> "$GITHUB_OUTPUT"
+      - name: Verify selected Docker prerequisite
+        if: steps.prerequisites.outputs.docker == 'true'
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: docker version
+      - name: Verify selected Compose CLI prerequisite
+        if: steps.prerequisites.outputs.compose == 'true'
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: /usr/bin/docker compose version
+      - name: Run changed candidate validation
+        id: validation
+        if: steps.prerequisites.outputs.selected == 'true'
+        env:
+          TRUSTED_EVENT_NAME: ${{ steps.trusted-context.outputs.event-name }}
+          TRUSTED_MERGE_SHA: ${{ steps.trusted-context.outputs.merge-sha }}
+          TRUSTED_BASE_SHA: ${{ steps.trusted-context.outputs.base-sha }}
+          TRUSTED_HEAD_SHA: ${{ steps.trusted-context.outputs.head-sha }}
+          TRUSTED_GIT_PATH: ${{ steps.trusted-context.outputs.git-path }}
+          TRUSTED_PYTHON_PATH: ${{ steps.trusted-context.outputs.python-path }}
+          TRUSTED_GIT_VERSION: ${{ steps.trusted-context.outputs.git-version }}
+          TRUSTED_GIT_SHA256: ${{ steps.trusted-context.outputs.git-sha256 }}
+          TRUSTED_PYTHON_VERSION: ${{ steps.trusted-context.outputs.python-version }}
+          TRUSTED_PYTHON_SHA256: ${{ steps.trusted-context.outputs.python-sha256 }}
+          TRUSTED_UV_PATH: ${{ steps.uv-context.outputs.uv-path }}
+          TRUSTED_UV_VERSION: ${{ steps.uv-context.outputs.uv-version }}
+          TRUSTED_UV_SHA256: ${{ steps.uv-context.outputs.uv-sha256 }}
+          TRUSTED_NODE_PATH: ${{ steps.node-context.outputs.node-path }}
+          TRUSTED_NODE_VERSION: ${{ steps.node-context.outputs.node-version }}
+          TRUSTED_NODE_SHA256: ${{ steps.node-context.outputs.node-sha256 }}
+          TRUSTED_IMAGE_OS: ${{ steps.trusted-context.outputs.image-os }}
+          TRUSTED_IMAGE_VERSION: ${{ steps.trusted-context.outputs.image-version }}
+          TRUSTED_RUNNER_ARCH: ${{ steps.trusted-context.outputs.runner-arch }}
+          CI_GATE_EVIDENCE_DIR: ${{ runner.temp }}/ci-gate-evidence
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: '"$TRUSTED_PYTHON_PATH" scripts/validation/run-ci-gate.py --profile changed --job candidate-documents'
+      - name: Upload gate evidence
+        if: always() && steps.prerequisites.outputs.selected != 'false'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: candidate-documents-gate-evidence
+          path: |
+            ${{ runner.temp }}/ci-gate-evidence/plan.json
+            ${{ runner.temp }}/ci-gate-evidence/result.json
+            ${{ runner.temp }}/ci-gate-evidence/evidence-manifest.json
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: false
+          include-hidden-files: false
+
+  candidate-quality:
+    if: always() && github.event_name == 'pull_request'
+    needs:
+      - candidate-core
+      - candidate-documents
+      - candidate-routing
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every candidate job to succeed
+        env:
+          ROUTING_RESULT: ${{ needs.candidate-routing.result }}
+          ROUTING_SELECTED: ${{ needs.candidate-routing.outputs.selected }}
+          CORE_RESULT: ${{ needs.candidate-core.result }}
+          CORE_SELECTED: ${{ needs.candidate-core.outputs.selected }}
+          CORE_EXECUTION: ${{ needs.candidate-core.outputs.execution }}
+          DOCUMENTS_RESULT: ${{ needs.candidate-documents.result }}
+          DOCUMENTS_SELECTED: ${{ needs.candidate-documents.outputs.selected }}
+          DOCUMENTS_EXECUTION: ${{ needs.candidate-documents.outputs.execution }}
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: |
+          test "$ROUTING_RESULT" = success
+          test "$CORE_RESULT" = success
+          case "$CORE_SELECTED:$CORE_EXECUTION" in
+            true:success|false:skipped) ;;
+            *) exit 1 ;;
+          esac
+          case "$ROUTING_SELECTED:$DOCUMENTS_RESULT:$DOCUMENTS_SELECTED:$DOCUMENTS_EXECUTION" in
+            true:success:true:success|false:skipped::) ;;
+            *) exit 1 ;;
+          esac
+
+  main-security:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      security-events: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      -
+        name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.14.11'
+      - name: Capture trusted main context
+        id: main-context
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: |
+          git_path="$(/usr/bin/readlink -f -- "$(type -P git)")"
+          python_path="$(/usr/bin/readlink -f -- "$(type -P python3)")"
+          test -n "$git_path" && test -x "$git_path"
+          test -n "$python_path" && test -x "$python_path"
+          /usr/bin/chmod go-w -- "$python_path"
+          test "$GITHUB_EVENT_NAME" = push
+          git_version="$("$git_path" --version)"
+          python_version="$("$python_path" --version 2>&1)"
+          read -r git_sha256 _ < <(/usr/bin/sha256sum -- "$git_path")
+          read -r python_sha256 _ < <(/usr/bin/sha256sum -- "$python_path")
+          test -n "$ImageOS" && test -n "$ImageVersion" && test -n "$RUNNER_ARCH"
+          {
+            printf 'git-path=%s\n' "$git_path"
+            printf 'git-version=%s\n' "$git_version"
+            printf 'git-sha256=%s\n' "$git_sha256"
+            printf 'python-path=%s\n' "$python_path"
+            printf 'python-version=%s\n' "$python_version"
+            printf 'python-sha256=%s\n' "$python_sha256"
+            printf 'image-os=%s\n' "$ImageOS"
+            printf 'image-version=%s\n' "$ImageVersion"
+            printf 'runner-arch=%s\n' "$RUNNER_ARCH"
+          } >> "$GITHUB_OUTPUT"
+      - name: Install uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
+        with:
+          version: '0.12.18'
+          checksum: 89eadd7c76fc063887959510d5ba0ab1264dfd5f1143b925ddb73021a40acf16
+          enable-cache: false
+      - name: Capture trusted uv context
+        id: main-uv-context
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: |
+          uv_path="$(/usr/bin/readlink -f -- "$(type -P uv)")"
+          test -n "$uv_path" && test -x "$uv_path"
+          /usr/bin/chmod go-w -- "$uv_path"
+          uv_version="$("$uv_path" --version)"
+          read -r uv_sha256 _ < <(/usr/bin/sha256sum -- "$uv_path")
+          {
+            printf 'uv-path=%s\n' "$uv_path"
+            printf 'uv-version=%s\n' "$uv_version"
+            printf 'uv-sha256=%s\n' "$uv_sha256"
+          } >> "$GITHUB_OUTPUT"
+      - name: Install security controller dependencies
+        env:
+          TRUSTED_PYTHON_PATH: ${{ steps.main-context.outputs.python-path }}
+          TRUSTED_UV_PATH: ${{ steps.main-uv-context.outputs.uv-path }}
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: '"$TRUSTED_UV_PATH" pip install --python "$TRUSTED_PYTHON_PATH" --require-hashes -r scripts/requirements-controller.lock'
+      - name: Audit merged workflow revision
+        env:
+          TRUSTED_PYTHON_PATH: ${{ steps.main-context.outputs.python-path }}
+          TRUSTED_GIT_PATH: ${{ steps.main-context.outputs.git-path }}
+          TRUSTED_GIT_VERSION: ${{ steps.main-context.outputs.git-version }}
+          TRUSTED_GIT_SHA256: ${{ steps.main-context.outputs.git-sha256 }}
+          TRUSTED_PYTHON_VERSION: ${{ steps.main-context.outputs.python-version }}
+          TRUSTED_PYTHON_SHA256: ${{ steps.main-context.outputs.python-sha256 }}
+          TRUSTED_UV_PATH: ${{ steps.main-uv-context.outputs.uv-path }}
+          TRUSTED_UV_VERSION: ${{ steps.main-uv-context.outputs.uv-version }}
+          TRUSTED_UV_SHA256: ${{ steps.main-uv-context.outputs.uv-sha256 }}
+          TRUSTED_IMAGE_OS: ${{ steps.main-context.outputs.image-os }}
+          TRUSTED_IMAGE_VERSION: ${{ steps.main-context.outputs.image-version }}
+          TRUSTED_RUNNER_ARCH: ${{ steps.main-context.outputs.runner-arch }}
+          CI_GATE_EVIDENCE_DIR: ${{ runner.temp }}/ci-gate-evidence
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: '"$TRUSTED_PYTHON_PATH" scripts/lib/gate/ci_gate_adapters.py run-zizmor-sarif'
+      - name: Upload SARIF file
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: results.sarif
+          category: zizmor
+      - name: Upload gate evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: main-security-gate-evidence
+          path: |
+            ${{ runner.temp }}/ci-gate-evidence/plan.json
+            ${{ runner.temp }}/ci-gate-evidence/result.json
+            ${{ runner.temp }}/ci-gate-evidence/evidence-manifest.json
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: false
+          include-hidden-files: false

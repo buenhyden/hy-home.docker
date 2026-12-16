@@ -1,0 +1,149 @@
+---
+title: 'LLM Wiki Operations Runbook'
+version: 0.6.0
+type: operation/runbook
+status: draft
+owner: '@buenhyden'
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+updated: '2026-12-15'
+layer: operations
+artifact_id: RUN-0112
+created: '2026-11-30'
+next_review_at: '2027-05-28'
+---
+
+# LLM Wiki Operations Runbook
+
+<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+
+## 문서 개요
+
+### 목적과 독자
+
+독자는 아래 역할 본문에서 이 문서가 제공하는 정보와 판단을 확인합니다.
+
+### 책임과 적용 범위
+
+적용 대상과 유지 책임은 frontmatter와 역할 본문의 범위 선언이 소유합니다.
+
+## 내용 계약
+
+### 입력과 전제
+
+실제 입력과 전제는 아래 역할 본문의 해당 항목을 따릅니다.
+
+### 본문과 규칙
+
+#### Trigger and Scope
+
+##### Trigger
+
+`alert_rules.local.wiki.yml`의 경보가 울리거나, 독립 LLM Wiki(project `hy-home-llm-wiki`)의 데이터를 복원해야 할 때 씁니다. 목표는 원인을 좁혀 회복시키고, 회복하지 못하면 공개 세대를 그대로 두고 다음 소유자에게 넘기는 것입니다.
+
+##### Targets
+
+서버 B Ollama와 임베딩 모델, Wiki 앱이 보내는 지표, dev-pg의 Wiki DB, Qdrant의 Wiki 세대와 alias가 대상입니다. Wiki 앱 코드와 container는 Wiki workspace가 소유하므로 여기서는 상태 확인과 Docker 쪽 자원만 다룹니다. 계약은 `infra/09-platform-ops/project-registration/wiki-consumer/operations-contract.json`, 경보 규칙은 `infra/06-observability/prometheus/config/alert_rules/alert_rules.local.wiki.yml`, 서버 B 모델 자체의 복구는 [Ollama 런북](0056-ollama.md)이 소유합니다.
+
+#### Preflight
+
+##### Authority
+
+읽기 확인은 운영자가 바로 할 수 있습니다. 서비스 재시작, alias 전환, DB 복원, dead letter 재처리는 각각 소유자 승인이 필요합니다. 필요한 비밀은 이름으로만 다룹니다: `qdrant_api_key`(관리 키, 서버 A 전용), `dev_pg_admin_password`, Wiki AppRole의 secret ID. 값은 출력하지 않습니다.
+
+##### Environment
+
+경보 이름, 시작 시각, 마지막 검증 세대와 현재 alias가 가리키는 collection을 먼저 적습니다. 복원 전에는 원본을 덮지 않을 독립 대상을 준비합니다.
+
+#### Procedure
+
+##### Steps
+
+| Step | Action | Expected Result | On Failure |
+| --- | --- | --- | --- |
+| 1 | 경보별 첫 확인(아래 표) | 원인이 의존 서비스인지 Wiki 앱인지 나뉨 | 둘 다 아니면 Wiki 앱 소유자에게 넘김 |
+| 2 | 서버 B 장애면 B를 복구 | `ollama_up`이 1로 돌아오고 경보 해제 | [Ollama 런북](0056-ollama.md)으로 넘김. A에 대체 모델을 띄우지 않음 |
+| 3 | 모델 누락이면 같은 digest로 다시 받음 | `ollama_model_info{model_name="embeddinggemma-2:740m"}` 복귀 | digest가 다르면 새 세대 재색인으로 전환 |
+| 4 | 색인 지연·오류면 마지막 수집의 PARTIAL 사유 확인 | 원인 제거 뒤 새 세대가 검증되고 alias 전환 | 공개 세대를 유지하고 Wiki 앱 소유자에게 넘김 |
+| 5 | dead letter는 사유를 확인하고 승인 뒤 같은 멱등키로 재처리 | 작업이 succeeded와 검증된 receipt로 끝남 | 재처리하지 않고 사유를 기록 |
+| 6 | 데이터 복원이 필요하면 아래 복원 순서를 따름 | 독립 대상에서 digest와 조회가 맞음 | 원본을 건드리지 않고 중단 |
+
+| 경보 | 먼저 확인할 것 |
+| --- | --- |
+| `ServerBOllamaDown` | 서버 B 전원과 Ollama 서비스, A에서 `curl -s http://192.168.0.22:11434/api/version` |
+| `WikiEmbeddingModelMissing` | `curl -s http://192.168.0.22:11434/api/tags`에 `embeddinggemma-2:740m`과 기록된 digest가 있는지 |
+| `WikiTelemetryLost` | Wiki 앱 container 상태와 Alloy의 Wiki OTLP 수신기 |
+| `WikiJobBacklogStale` | n8n dispatch 실행 기록, 앱 worker, 서버 B 경보 |
+| `WikiDeadLetterJobs` | dead letter 사유. 자동 재처리하지 않습니다 |
+| `WikiIndexStale` | 마지막 검증 세대와 수집 PARTIAL 사유 |
+| `WikiRetrievalErrorRate` | Qdrant·dev-pg 경보와 앱 로그의 SEARCH_ERROR 원인 |
+| `WikiAuthUnavailable` | Keycloak·OpenBao 상태와 앱의 token hash 조회. 이전 허용 cache로 응답하지 않습니다 |
+
+복원 순서는 다음과 같습니다.
+
+1. Wiki DB를 독립 대상에 복원합니다. pgBackRest는 cluster 전체를, 논리 백업은 관리자 `pg_dump --clean --if-exists`를 씁니다. reader 역할의 dump는 RLS 때문에 실패하므로 쓰지 않습니다.
+2. 행 수와 digest를 원본 시점 기록과 비교합니다.
+3. tombstone을 먼저 적용하고, 이어서 현재 접근 정책과 철회 장부(철회된 client token hash, 제거된 원천)를 다시 적용합니다. 복원본에 남은 옛 권한이나 철회된 본문이 되살아나면 멈춥니다.
+4. 살아 있는 chunk만 새 세대 collection으로 재생성합니다(`collection.py --generation-only`).
+5. alias 원장(`~/.hy-home-qdrant-alias.fence.json`)은 백업하지 않으며 복원본으로 덮지 않습니다. 원장을 잃었다면 그 전에 발급된 게시자 lease가 모두 만료된 뒤에만 `--init-fence`로 다시 만듭니다. 새 원장은 토큰 0에서 시작하므로, 그 전에 만들면 이미 쓴 토큰보다 낮은 늦은 게시자를 막지 못합니다.
+6. alias를 연결합니다. 독립 복원 대상처럼 alias가 없으면 spec의 `collection`을 복원한 세대로 두고 `collection.py <spec>`으로 alias를 만듭니다. alias가 이미 있으면 검증한 세대로 전환합니다(`collection.py --switch-from <이전> --switch-to <새> --fence <토큰>`). 게시자 lease의 fencing 토큰이 원장의 가장 큰 값 이하이면 늦은 게시자로 보고 쓰기 전에 거부합니다. 원장은 처음 한 번 `--init-fence`로 만들고, 원장이 없으면 전환하지 않습니다. 결과가 "sent but not confirmed"이면 alias를 읽어 실제 세대에서 새 토큰으로 이어 갑니다. 전환은 단일 게시자 잠금(`--lock-file`) 안에서 직전에 alias를 다시 읽고, 다른 세대로 바뀌었거나 index 자료형이 다르면 아무것도 바꾸지 않고 멈춥니다. 출력 receipt의 `observed`가 새 세대인지 기록합니다. 기존 collection이나 alias를 지우고 다시 만드는 복구는 하지 않습니다.
+7. n8n DB(관리 PostgreSQL)를 복원했다면 dispatch 흐름을 다시 켜기 전에 열린 송신 의도(`wiki_dispatch_intent`, `state=open`)를 모두 `last_outcome=unknown`으로 바꿉니다. 복원본의 의도는 Wiki 작업 저장소보다 오래됐을 수 있으므로, 다시 보내기 전에 멱등키로 먼저 조회하게 합니다.
+8. 허용 조회와 거부 조회를 함께 실행하고, 같은 멱등키 작업이 다시 적용되지 않는지 확인한 뒤 소비자를 전환합니다.
+
+##### Stop Conditions
+
+digest가 다르거나, 삭제된 본문이 조회되거나, 독립 대상이 아닌 원본에 쓰기가 필요하면 멈춥니다. 서버 B가 회복되지 않은 상태에서 새 세대를 공개하지 않습니다.
+
+#### Verification
+
+##### Expected Results
+
+경보 해제 시각, 공개 세대와 alias, 복원 digest와 조회 결과를 Task에 기록합니다. 비밀값과 렌더링된 설정 전체는 기록하지 않습니다.
+
+##### Unverified Conditions
+
+Wiki 앱이 아직 없어서 앱 지표 경보, 실제 Wiki 데이터 복원, 실제 장애에서 알림이 가는 경로는 관찰하지 않았습니다. 규칙은 promtool, 복원 순서는 합성 자료의 격리 drill로만 확인했습니다. 앱 배포 뒤 실제 경보 한 번과 독립 복원 한 번이 관찰되면 확인됩니다.
+
+통합 준비 상태와 담당(2026-12-03 관측). 공개 checker(`check-wiki-consumer.py`) PASS는 비공개 준비나 실제 서비스 실행을 뜻하지 않습니다.
+
+| 항목 | 현재 상태 | 담당과 재개 조건 |
+| --- | --- | --- |
+| blog-data 비공개 준비(`--private-readiness`) | `READY`(2026-12-02, blog-data가 비공개 경로로 준 현재 listing으로 digest를 다시 계산) | listing이나 제공 규칙이 바뀌면 Blog 제공자가 새 listing과 digest를 비공개 경로로 주고, Docker 담당이 비공개 설정을 다시 결속한 뒤 공개 digest를 바꿉니다. 수집기는 이전 수집 목록과 현재 전체 listing을 대조해 빠진 항목을 색인·캐시·인용에서 지운 다음에만 checkpoint를 진행합니다(빈 증분은 이 철회를 보여 주지 않음) |
+| 승인 source registry(`source_registry.binding`) | `PLANNED_OUTPUT`; 네 기본 source만 허용 | Wiki 담당이 승인 set의 version과 sha256 digest를 생산한 뒤 Docker 담당이 binding |
+| 공유 자원 할당(`wiki-db`, `wiki-vector`) | `PLANNED_OUTPUT`; 격리 실행만 통과 | Wiki 앱이 준비된 뒤 owner 승인으로 Docker 담당이 생성하고 권한·mount·자원 한도를 읽어 대조 |
+| Qdrant alias 전환 | 단일 게시자 lock 안에서 게시자 lease의 fencing 토큰을 원장과 대조해 늦은 게시자를 쓰기 전에 거부. 관리 키는 서버 A에만 있음 | lease 발급·만료와 `--init-fence`의 하한은 Wiki lease 계약(P05-T03)과 `collection.py` 담당(P12-T02)이 맡음 |
+| dispatch 송신 의도 | n8n Data Table `wiki_dispatch_intent`에 첫 전송 전 저장, 응답 유실·재시작·다음날에도 같은 키·본문, authoritative 404일 때만 재전송. 격리 n8n에서만 확인 | Data Table 생성·등록·활성화와 실제 API 호출은 Wiki API와 자격이 생긴 뒤 owner 승인으로 진행. not-found 응답 형식은 P05-T03·P06-T02가 구현 |
+| Kafka 이벤트 전달 | 미채택(LLM Wiki v6.7 D09: PostgreSQL outbox와 기존 n8n dispatch). Wiki용 topic·group·principal·ACL은 0건이며 `check-wiki-consumer.py`가 Kafka 위 Wiki 자원을 거부. broker가 정상이어도 Wiki 준비가 아님 | 측정된 소비자·재생 필요가 생기면 Wiki 담당이 event·소비자·보존·용량을 정하고, broker·Kafbat 접근을 검증한 뒤 기존 messaging 담당이 발급(P12-T02). 미채택 경로의 NOT_RUN은 P17이나 다른 업무를 막지 않음 |
+
+비공개 경로·commit·listing·자격 증명은 이 문서나 공개 issue에 적지 않습니다. 실제 Wiki 통합 인수와 Blog의 종단 간 인수는 이 준비와 별개이며 각 담당이 닫습니다. Docker 쪽 실제 Wiki 통합 의무는 소유자가 2026-12-13에 선택하지 않았으므로(`NOT_SELECTED`, 결정 Q11) Docker 기본 인수와 P17은 이를 기다리지 않습니다. 위 준비 상태와 재개 조건은 Wiki 앱이 다시 선택될 때 그대로 씁니다.
+
+#### Escalation
+
+##### Next Owner
+
+Wiki 앱 문제는 Wiki workspace 소유자, 서버 B 모델은 [Ollama 런북](0056-ollama.md), 공유 dev-pg·Qdrant 장애는 각 서비스 런북으로 넘깁니다.
+
+##### Recovery or Forward Repair
+
+복원은 독립 대상에서만 하며 원본을 덮지 않습니다. alias 전환은 `--rollback`으로 이전 세대로 되돌릴 수 있고, 이전 세대는 확인이 끝날 때까지 지우지 않습니다.
+
+## 적용과 확인
+
+### 적용 방법
+
+역할 본문이 제시한 절차나 읽기 순서를 따릅니다.
+
+### 확인 기준
+
+이 문서가 명시한 확인 기준과 한계만 적용하며 실행·검증·수용은 서로 구분합니다.
+
+## 관계와 출처
+
+### 관련 문서
+
+역할 본문은 현재 소유자와 의존 문서 참조를 유지합니다.
+
+### 외부 근거
+
+외부 근거와 그 한계는 역할 본문의 기술을 따르며, 인용은 권한을 부여하지 않습니다.

@@ -1,0 +1,677 @@
+name: hy-home-infra
+x-hyhome-data-root: ${DEFAULT_DATA_DIR}
+# Hy-Home Docker Infrastructure Root
+networks:
+  # Segmented networks (PROD-AD-0022). Each carries only the flows
+  # named in GDE-0077; a service joins a network only for a peer it uses.
+  # Subnets are explicit so Docker's automatic pool never takes one first.
+  edge_net:
+    name: edge_net
+    ipam:
+      config:
+        - subnet: 10.250.1.0/24
+          # Dynamic addresses stay above .127 so Traefik's fixed .2 is free.
+          ip_range: 10.250.1.128/25
+  mng_data_net:
+    name: mng_data_net
+    ipam:
+      config:
+        - subnet: 10.250.2.0/24
+  object_net:
+    name: object_net
+    ipam:
+      config:
+        - subnet: 10.250.3.0/24
+  seaweed_internal:
+    name: seaweed_internal
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.250.4.0/24
+  obs_net:
+    name: obs_net
+    ipam:
+      config:
+        - subnet: 10.250.5.0/24
+  kafka_net:
+    name: kafka_net
+    ipam:
+      config:
+        - subnet: 10.250.6.0/24
+  secrets_net:
+    name: secrets_net
+    ipam:
+      config:
+        - subnet: 10.250.7.0/24
+  ai_net:
+    name: ai_net
+    ipam:
+      config:
+        - subnet: 10.250.8.0/24
+  airflow_net:
+    name: airflow_net
+    ipam:
+      config:
+        - subnet: 10.250.10.0/24
+  n8n_net:
+    name: n8n_net
+    ipam:
+      config:
+        - subnet: 10.250.11.0/24
+  # Each external Code runner shares an internal bridge only with its broker
+  # process. The bridge isolates peers; it is not a per-port firewall on the
+  # paired n8n container.
+  # n8n-worker <-> mailpit capture for the manifest-outbox notifier; shared by
+  # two includes, so declared here. Project-scoped name, no other peer.
+  opsflow_capture_net:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.250.48.0/24
+  # n8n-worker <-> dev-pg only, for the notifier's outbox functions.
+  opsflow_notifier_db_net:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.250.49.0/24
+  n8n_worker_runner_net:
+    name: n8n_worker_runner_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.23.0/24
+          ip_range: 10.250.23.128/25
+  mail_net:
+    name: mail_net
+    ipam:
+      config:
+        - subnet: 10.250.14.0/24
+  dev_data_net:
+    name: dev_data_net
+    ipam:
+      config:
+        - subnet: 10.250.15.0/24
+  # RedisInsight has no login of its own; only Traefik shares this network
+  # with it, so every request passes the admin CIDR and SSO.
+  # Isolated gateway mode gives the bridge no host address, so host processes
+  # cannot reach it either. Dynamic addresses stay above .127, keeping the
+  # fixed RedisInsight .3 free while it is stopped.
+  redisinsight_ingress_net:
+    name: redisinsight_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.18.0/24
+          ip_range: 10.250.18.128/25
+  # SSO-only Traefik backends (PROD-ADR-0021): each has no login of its
+  # own, so only Traefik shares its network and every request passes sso-auth.
+  # 10.250.9 and 10.250.12 held retired networks and are not reused.
+  alertmanager_ingress_net:
+    name: alertmanager_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.24.0/24
+          ip_range: 10.250.24.128/25
+  alloy_ingress_net:
+    name: alloy_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.25.0/24
+          ip_range: 10.250.25.128/25
+  cadvisor_ingress_net:
+    name: cadvisor_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.26.0/24
+          ip_range: 10.250.26.128/25
+  flower_ingress_net:
+    name: flower_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.28.0/24
+          ip_range: 10.250.28.128/25
+  loki_ingress_net:
+    name: loki_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.31.0/24
+          ip_range: 10.250.31.128/25
+  mailpit_ingress_net:
+    name: mailpit_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.32.0/24
+          ip_range: 10.250.32.128/25
+  mlflow_ingress_net:
+    name: mlflow_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.33.0/24
+          ip_range: 10.250.33.128/25
+  prometheus_ingress_net:
+    name: prometheus_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.35.0/24
+          ip_range: 10.250.35.128/25
+  pushgateway_ingress_net:
+    name: pushgateway_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.36.0/24
+          ip_range: 10.250.36.128/25
+  pyroscope_ingress_net:
+    name: pyroscope_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.37.0/24
+          ip_range: 10.250.37.128/25
+  crawl4ai_ingress_net:
+    name: crawl4ai_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.54.0/24
+          ip_range: 10.250.54.128/25
+  # searxng-api: Traefik and searxng-gate only; the gate
+  # reaches SearXNG as a search_net consumer, so searxng_ingress_net stays
+  # Traefik-only for the SSO UI.
+  searxng_api_ingress_net:
+    name: searxng_api_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.55.0/24
+          ip_range: 10.250.55.128/25
+  # firecrawl-api: Traefik and firecrawl-gate only.
+  firecrawl_api_ingress_net:
+    name: firecrawl_api_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.56.0/24
+          ip_range: 10.250.56.128/25
+  searxng_ingress_net:
+    name: searxng_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.50.0/24
+          ip_range: 10.250.50.128/25
+  tempo_ingress_net:
+    name: tempo_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.39.0/24
+          ip_range: 10.250.39.128/25
+  # Prometheus and Alloy scrape the seaweedfs-s3 metrics port here; unlike
+  # seaweedfs_metrics_net it reaches no master/volume/filer API.
+  # OAuth2 Proxy metrics, bound to .2, for Prometheus only.
+  oauth2_proxy_metrics_net:
+    name: oauth2_proxy_metrics_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.43.0/24
+          ip_range: 10.250.43.128/25
+  # Keycloak management port, bound to .2, for Prometheus and Gatus.
+  keycloak_management_net:
+    name: keycloak_management_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.44.0/24
+          ip_range: 10.250.44.128/25
+  # Grafana pprof, bound to .2, for the Alloy profile scrape only.
+  grafana_pprof_net:
+    name: grafana_pprof_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.45.0/24
+          ip_range: 10.250.45.128/25
+  # Traefik metrics and ping, bound to .2, for Prometheus only.
+  traefik_metrics_net:
+    name: traefik_metrics_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.46.0/24
+          ip_range: 10.250.46.128/25
+  # Kafbat UI management port (health, metrics), bound to .2, for Prometheus only.
+  kafbat_ui_metrics_net:
+    name: kafbat_ui_metrics_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.51.0/24
+          ip_range: 10.250.51.128/25
+  # Mailpit metrics listener, bound to .2, for Prometheus only.
+  mailpit_metrics_net:
+    name: mailpit_metrics_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.52.0/24
+          ip_range: 10.250.52.128/25
+  # Blog-data ingestion Gateway metrics listener (GET /metrics
+  # only), bound to .2 through the Gateway config, for Prometheus only.
+  blog_ingestion_metrics_net:
+    name: blog_ingestion_metrics_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.58.0/24
+          ip_range: 10.250.58.128/25
+  # Firecrawl worker metrics proxy, bound to .2, for Prometheus
+  # only. firecrawl-api never joins it (it binds every port on all addresses).
+  firecrawl_metrics_net:
+    name: firecrawl_metrics_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.57.0/24
+          ip_range: 10.250.57.128/25
+  # N8n worker server (health, metrics), bound to .2, for Prometheus only.
+  n8n_worker_metrics_net:
+    name: n8n_worker_metrics_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.53.0/24
+          ip_range: 10.250.53.128/25
+  seaweedfs_s3_metrics_net:
+    name: seaweedfs_s3_metrics_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.41.0/24
+          ip_range: 10.250.41.128/25
+  # Prometheus scrapes the SeaweedFS master, volume and filer metrics ports
+  # here; it is the only other member, so no obs_net or edge_net peer reaches
+  # the internal SeaweedFS APIs.
+  seaweedfs_metrics_net:
+    name: seaweedfs_metrics_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.19.0/24
+  # Per-run k6 metrics relays reach only HOME Alloy's authenticated 4319
+  # receiver here; internal, so a relay has no other egress.
+  quality_otlp_net:
+    name: quality_otlp_net
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.250.17.0/24
+  # The Blog-data ingestion Gateway answers only n8n-worker here; internal
+  # with no host address, so neither the host nor any other container reaches
+  # it on this network.
+  n8n_blog_ingest_net:
+    name: n8n_blog_ingest_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.20.0/24
+  # Traefik and the Blog-data Gateway only: Windows export pulls, ACKs and
+  # host attestations arrive through exact-path Traefik routes, never a port.
+  blog_export_net:
+    name: blog_export_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.21.0/24
+  project_net:
+    external: true
+    name: ${PROJECT_NET_NAME:-project_net}
+  hyhome-external-net:
+    external: true
+    name: ${HYHOME_EXTERNAL_NET_NAME:-hyhome-external-net}
+  # openclaw_default:
+  #   external: true
+  #   name: ${OPENCLAW_DEFAULT_NAME:-openclaw_default}
+
+secrets:
+  # ── Communication ─────────────────────────────────────────────
+  smtp_password:
+    file: ./secrets/communication/smtp/smtp_password.txt
+  slack_webhook:
+    file: ./secrets/communication/slack/slack_webhook.txt
+  smtp_username:
+    file: ./secrets/communication/smtp/smtp_username.txt
+
+  # ── Gateway ─────────────────────────────────────────────
+  traefik_basicauth_password:
+    file: ./secrets/auth/traefik/traefik_basicauth_password.txt
+  traefik_prometheus_api_htpasswd:
+    file: ./secrets/auth/traefik/traefik_prometheus_api_htpasswd.txt
+  # SearXNG /search API Basic Auth for programs on other hosts (OPS-0110).
+  traefik_searxng_api_htpasswd:
+    file: ./secrets/auth/traefik/traefik_searxng_api_htpasswd.txt
+  # Qdrant vault-notes machine API Basic Auth for blog-data on server B (OPS-0034).
+  traefik_qdrant_api_htpasswd:
+    file: ./secrets/auth/traefik/traefik_qdrant_api_htpasswd.txt
+
+  # ── Auth ────────────────────────────────────────────────
+  keycloak_admin_password:
+    file: ./secrets/auth/keycloak/keycloak_admin_password.txt
+  oauth2_proxy_client_secret:
+    file: ./secrets/auth/oauth2-proxy/oauth2_proxy_client_secret.txt
+  oauth2_proxy_cookie_secret:
+    file: ./secrets/auth/oauth2-proxy/oauth2_proxy_cookie_secret.txt
+  kafbat_client_secret:
+    file: ./secrets/auth/kafbat/kafbat_client_secret.txt
+  gatus_oidc_client_secret:
+    file: ./secrets/auth/gatus/gatus_oidc_client_secret.txt
+  grafana_client_secret:
+    file: ./secrets/auth/grafana/grafana_client_secret.txt
+  airflow_keycloak_client_secret:
+    file: ./secrets/auth/airflow/airflow_client_secret.txt
+  dozzle_client_secret:
+    file: ./secrets/auth/dozzle/dozzle_client_secret.txt
+
+  # ── Security ───────────────────────────────────────
+  openbao_token:
+    file: ./secrets/security/openbao/openbao_token.txt
+  # ── Observability ───────────────────────────────────────
+  grafana_admin_password:
+    file: ./secrets/observability/grafana/grafana_admin_password.txt
+  # Prometheus scrapes Grafana /metrics with this password.
+  grafana_metrics_password:
+    file: ./secrets/observability/grafana/grafana_metrics_password.txt
+  # Prometheus scrapes SearXNG /metrics with this password (OPS-0110).
+  searxng_metrics_password:
+    file: ./secrets/observability/searxng/searxng_metrics_password.txt
+  quality_otlp_token:
+    file: ./secrets/observability/alloy/quality_otlp_token.txt
+  hermes_otlp_token:
+    file: ./secrets/observability/alloy/hermes_otlp_token.txt
+  blog_receiver_signal_token:
+    file: ./secrets/observability/alloy/blog_receiver_signal_token.txt
+  openclaw_otlp_token:
+    file: ./secrets/observability/alloy/openclaw_otlp_token.txt
+  k8s_otlp_token:
+    file: ./secrets/observability/alloy/k8s_otlp_token.txt
+
+  # ── PostgreSQL ─────────────────────────────────────
+  mng_postgres_password:
+    file: ./secrets/db/mng-pg/mng_password.txt
+  mng_pg_monitor_password:
+    file: ./secrets/db/mng-pg/monitor_password.txt
+  mng_pg_win_ops_reader_password:
+    file: ./secrets/db/mng-pg/win_ops_reader_password.txt
+  dev_pg_admin_password:
+    file: ./secrets/db/dev-pg/admin_password.txt
+  dev_pg_platform_migrator_password:
+    file: ./secrets/db/dev-pg/platform_migrator_password.txt
+  dev_pg_platform_runtime_password:
+    file: ./secrets/db/dev-pg/platform_runtime_password.txt
+  dev_pg_platform_reader_password:
+    file: ./secrets/db/dev-pg/platform_reader_password.txt
+  dev_pg_opsflow_migrator_password:
+    file: ./secrets/db/dev-pg/opsflow_migrator_password.txt
+  dev_pg_opsflow_ingest_password:
+    file: ./secrets/db/dev-pg/opsflow_ingest_password.txt
+  dev_pg_opsflow_notifier_password:
+    file: ./secrets/db/dev-pg/opsflow_notifier_password.txt
+  dev_pg_opsflow_reader_password:
+    file: ./secrets/db/dev-pg/opsflow_reader_password.txt
+  dev_pg_monitor_password:
+    file: ./secrets/db/dev-pg/monitor_password.txt
+  dev_pg_win_opsflow_reader_password:
+    file: ./secrets/db/dev-pg/win_opsflow_reader_password.txt
+  keycloak_db_password:
+    file: ./secrets/db/mng-pg/keycloak_password.txt
+  airflow_db_password:
+    file: ./secrets/db/mng-pg/airflow_password.txt
+  n8n_db_password:
+    file: ./secrets/db/mng-pg/n8n_password.txt
+  sonarqube_db_password:
+    file: ./secrets/db/mng-pg/sonarqube_password.txt
+
+  # ── PostgreSQL (Patroni / Spilo) ───────────────────────
+  # ── Cassandra ───────────────────────────────────────────
+  # ── MongoDB ─────────────────────────────────────────────
+  # ── Neo4j ───────────────────────────────────────────────
+  neo4j_password:
+    file: ./secrets/db/neo4j/neo4j_password.txt
+  # ── Valkey / Redis ─────────────────────────────────────
+  mng_valkey_password:
+    file: ./secrets/db/mng-valkey/mng_password.txt
+  mng_valkey_n8n_password:
+    file: ./secrets/db/mng-valkey/n8n_password.txt
+  mng_valkey_oauth2_proxy_password:
+    file: ./secrets/db/mng-valkey/oauth2_proxy_password.txt
+  mng_valkey_airflow_password:
+    file: ./secrets/db/mng-valkey/airflow_broker_password.txt
+  mng_valkey_inspector_password:
+    file: ./secrets/db/mng-valkey/inspector_password.txt
+  mng_valkey_monitor_password:
+    file: ./secrets/db/mng-valkey/monitor_password.txt
+  dev_valkey_admin_password:
+    file: ./secrets/db/dev-valkey/admin_password.txt
+  dev_valkey_monitor_password:
+    file: ./secrets/db/dev-valkey/monitor_password.txt
+  dev_valkey_inspector_password:
+    file: ./secrets/db/dev-valkey/inspector_password.txt
+  redisinsight_encryption_key:
+    file: ./secrets/data/redisinsight/encryption_key.txt
+  # ── SeaweedFS ───────────────────────────────────────────
+  seaweedfs_jwt_volume_key:
+    file: ./secrets/storage/seaweedfs/seaweedfs_jwt_volume_key.txt
+  seaweedfs_jwt_filer_key:
+    file: ./secrets/storage/seaweedfs/seaweedfs_jwt_filer_key.txt
+  seaweedfs_s3_admin_secret_key:
+    file: ./secrets/storage/seaweedfs/seaweedfs_s3_admin_secret_key.txt
+  seaweedfs_s3_loki_secret_key:
+    file: ./secrets/storage/seaweedfs/seaweedfs_s3_loki_secret_key.txt
+  seaweedfs_s3_tempo_secret_key:
+    file: ./secrets/storage/seaweedfs/seaweedfs_s3_tempo_secret_key.txt
+  seaweedfs_s3_mlflow_secret_key:
+    file: ./secrets/storage/seaweedfs/seaweedfs_s3_mlflow_secret_key.txt
+  seaweedfs_s3_lakehouse_secret_key:
+    file: ./secrets/storage/seaweedfs/seaweedfs_s3_lakehouse_secret_key.txt
+  seaweedfs_s3_opsflow_worker_secret_key:
+    file: ./secrets/storage/seaweedfs/seaweedfs_s3_opsflow_worker_secret_key.txt
+
+  # ── OpenSearch ──────────────────────────────────────────
+
+  # ── Workflow: Airflow ───────────────────────────────────
+  airflow_fernet_key:
+    file: ./secrets/automation/airflow/airflow_fernet_key.txt
+  airflow_api_jwt_secret:
+    file: ./secrets/automation/airflow/airflow_api_jwt_secret.txt
+
+  # ── Workflow: n8n ───────────────────────────────────────
+  n8n_encryption_key:
+    file: ./secrets/automation/n8n/n8n_encryption_key.txt
+  n8n_runner_auth_token:
+    file: ./secrets/automation/n8n/n8n_runner_auth_token.txt
+  n8n_sandbox_api_key:
+    file: ./secrets/automation/n8n/n8n_sandbox_api_key.txt
+  n8n_sandbox_runner_registration_token:
+    file: ./secrets/automation/n8n/n8n_sandbox_runner_registration_token.txt
+  n8n_sandbox_runner_api_key:
+    file: ./secrets/automation/n8n/n8n_sandbox_runner_api_key.txt
+
+  # ── Tooling: SonarQube ──────────────────────────────────
+
+  # ── Data: SURREAL DB ──────────────────────────────────────
+
+  # ── CouchDB ──────────────────────────────────────────────
+  # ── Open Notebook ──────────────────────────────────────────────
+
+  renovate_token:
+    file: ./secrets/tools/renovate/renovate_token.txt
+  # ── Crawl4AI ───────────────────────────────────────────────────
+  crawl4ai_api_token:
+    file: ./secrets/tools/crawl4ai/crawl4ai_api_token.txt
+  crawl4ai_allowed_consumers:
+    file: ./secrets/tools/crawl4ai/crawl4ai_allowed_consumers.json
+  # Firecrawl: one alphanumeric password per store.
+  firecrawl_nuq_db_password:
+    file: ./secrets/tools/firecrawl/firecrawl_nuq_db_password.txt
+  firecrawl_rabbitmq_password:
+    file: ./secrets/tools/firecrawl/firecrawl_rabbitmq_password.txt
+  firecrawl_redis_password:
+    file: ./secrets/tools/firecrawl/firecrawl_redis_password.txt
+  # RedisInsight's read-only user on firecrawl-redis.
+  firecrawl_redis_inspector_password:
+    file: ./secrets/tools/firecrawl/firecrawl_redis_inspector_password.txt
+  # firecrawl-gate: consumer token hashes with expiry, and its ledger role.
+  firecrawl_gate_consumers:
+    file: ./secrets/tools/firecrawl/firecrawl_gate_consumers.json
+  firecrawl_gate_db_password:
+    file: ./secrets/tools/firecrawl/firecrawl_gate_db_password.txt
+  qdrant_api_key:
+    file: ./secrets/data/qdrant/qdrant_api_key.txt
+  qdrant_read_only_api_key:
+    file: ./secrets/data/qdrant/qdrant_read_only_api_key.txt
+  # ── Web Scraper (Playwright) ─────────────────────────────────
+
+  mlflow_db_password:
+    file: ./secrets/db/mng-pg/mlflow_password.txt
+
+  pact_broker_db_password:
+    file: ./secrets/db/mng-pg/pact_broker_password.txt
+
+  grafana_reader_password:
+    file: ./secrets/db/mng-pg/grafana_reader_password.txt
+
+  pact_broker_basic_auth_password:
+    file: ./secrets/tools/pact-broker/pact_broker_basic_auth_password.txt
+
+  # ── Backup ─────────────────────────────────────────────────────
+  pgbackrest_cipher_pass:
+    file: ./secrets/backup/mng-pg/pgbackrest_cipher_pass.txt
+  dev_pgbackrest_cipher_pass:
+    file: ./secrets/backup/dev-pg/pgbackrest_cipher_pass.txt
+  restic_password:
+    file: ./secrets/backup/restic/restic_password.txt
+  # Offsite (Cloudflare R2): files plus offline custody, never OpenBao.
+  restic_offsite_password:
+    file: ./secrets/backup/restic/restic_offsite_password.txt
+  r2_access_key_id:
+    file: ./secrets/backup/restic/r2_access_key_id.txt
+  r2_secret_access_key:
+    file: ./secrets/backup/restic/r2_secret_access_key.txt
+
+include:
+  # Every file below is included unconditionally; Compose profiles decide what
+  # starts. Selecting no profile resolves no service. The profile vocabulary is
+  # docs/05.operations/policies/01-common/0078-compose-profile-vocabulary.md.
+  #
+  # Six former sibling-pair files are gone rather than excluded: each declared
+  # the same service names as its partner, and include: merges before profiles
+  # are evaluated. A retired Spec folded them into the file they duplicated and is
+  # completed, so every Compose file under infra/ appears in this list.
+  # 01-gateway
+  - infra/01-gateway/traefik/docker-compose.yml
+  # 02-auth
+  - infra/02-auth/keycloak/docker-compose.yml
+  - infra/02-auth/oauth2-proxy/docker-compose.yml
+  # 03-security
+  - infra/03-security/openbao/docker-compose.yml
+  # 04-data
+  - infra/04-data/dev-db/docker-compose.yml
+  - infra/04-data/mng-db/docker-compose.yml
+  - infra/04-data/neo4j/docker-compose.yml
+  - infra/04-data/qdrant/docker-compose.yml
+  - infra/04-data/redisinsight/docker-compose.yml
+  - infra/04-data/seaweedfs/docker-compose.yml
+  # 05-messaging
+  - infra/05-messaging/kafka/docker-compose.yml
+  # 06-observability
+  - infra/06-observability/docker-compose.yml
+  - infra/06-observability/dozzle/docker-compose.yml
+  # 07-workflow
+  - infra/07-workflow/airflow/docker-compose.yml
+  - infra/07-workflow/n8n/docker-compose.yml
+  # 08-ai
+  - infra/08-ai/crawl4ai/docker-compose.yml
+  - infra/08-ai/firecrawl/docker-compose.yml
+  - infra/08-ai/mlflow/docker-compose.yml
+  - infra/08-ai/ollama/docker-compose.yml
+  - infra/08-ai/searxng/docker-compose.yml
+  # 09-platform-ops
+  - infra/09-platform-ops/opentofu/docker-compose.yml
+  - infra/09-platform-ops/registry/docker-compose.yml
+  - infra/09-platform-ops/renovate/docker-compose.yml
+  - infra/09-platform-ops/restic/docker-compose.yml
+  # 11-quality
+  - infra/11-quality/conftest/docker-compose.yml
+  - infra/11-quality/k6/docker-compose.yml
+  - infra/11-quality/mailpit/docker-compose.yml
+  - infra/11-quality/pact-broker/docker-compose.yml
+  - infra/11-quality/wiremock/docker-compose.yml

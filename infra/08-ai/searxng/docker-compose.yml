@@ -1,0 +1,146 @@
+x-tier-label: &tier-label
+  hy-home.tier: ai
+
+# SearXNG is the shared HOME metasearch service (OPS-0110). Containers reach its
+# JSON search API on search_net, an internal network that carries nothing but
+# search traffic to SearXNG (POL-0110 lists the admitted consumers); programs
+# use the searxng-api route through searxng-gate. No host port is published:
+# the 127.0.0.1:8890 loopback for the Linux Hermes was removed after Hermes
+# moved to server B.
+# searxng_outbound_net is a plain bridge that only SearXNG joins. It is the way
+# out to the public search engines. SearXNG queries a
+# fixed set of search engines and does not fetch arbitrary URLs for callers.
+# Prometheus scrapes /metrics on obs_net with the searxng_metrics_password.
+# Traefik reaches it on searxng_ingress_net (SSO for browsers, Basic for the
+# /search API).
+networks:
+  search_net:
+    name: search_net
+    driver: bridge
+    internal: true
+  searxng_outbound_net:
+    name: searxng_outbound_net
+    driver: bridge
+
+services:
+  # The secret key is random per start because nothing here keeps sessions or
+  # signed links. SearXNG reads the /metrics password only from its settings,
+  # so the entrypoint writes the tracked settings plus that password to tmpfs
+  # (/run, file mode 0600) and points SEARXNG_SETTINGS_PATH at the copy.
+  searxng:
+    profiles:
+      - searxng
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-infra-readonly-med
+    image: searxng/searxng:2026.11.30-ac80ddb03@sha256:7d1e975e820c560e7779ed6b6e60d813027211b43114f2cc2b41ce4b065f5f23
+    container_name: searxng
+    hostname: searxng
+    user: '977:977'
+    # Reads searxng_metrics_password through the shared secrets group.
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        SEARXNG_SECRET="$$(head -c 24 /dev/urandom | base64 | tr -dc 'a-zA-Z0-9')"
+        export SEARXNG_SECRET
+        metrics_password="$$(tr -d '\r\n' < /run/secrets/searxng_metrics_password)"
+        case "$$metrics_password" in
+          ''|*"'"*|*'|'*|*'&'*|*'\'*) echo 'searxng_metrics_password is empty or has a quote, pipe, ampersand or backslash' >&2; exit 64 ;;
+        esac
+        umask 077
+        sed "s|^  open_metrics: ''$$|  open_metrics: '$$metrics_password'|" /etc/searxng/settings.yml > /tmp/searxng-settings.yml
+        grep -q "^  open_metrics: '..*'$$" /tmp/searxng-settings.yml || { echo 'open_metrics placeholder missing' >&2; exit 64; }
+        unset metrics_password
+        export SEARXNG_SETTINGS_PATH=/tmp/searxng-settings.yml
+        exec /usr/local/searxng/entrypoint.sh
+    environment:
+      GRANIAN_HOST: 0.0.0.0
+      GRANIAN_PORT: '8080'
+      # Operator contact for the User-Agent; Wikipedia and Wikidata need it.
+      SEARXNG_CONTACT_URL: ${SEARXNG_CONTACT_URL:-}
+    secrets:
+      - searxng_metrics_password
+    volumes:
+      - ./settings.yml:/etc/searxng/settings.yml:ro
+    tmpfs:
+      - /tmp
+      - /run
+      - /var/cache/searxng:uid=977,gid=977,mode=0700
+    expose:
+      - '8080'
+    healthcheck:
+      test: ['CMD', '/usr/local/searxng/.venv/bin/python', '-c', "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      search_net: {}
+      searxng_outbound_net: {}
+      obs_net: {}
+      searxng_ingress_net: {}
+    labels:
+      <<: *tier-label
+      # Browsers use SSO. Programs send Basic credentials to /search, which the
+      # searxng-api router on searxng-gate takes; requests without them stay
+      # on this SSO router.
+      traefik.enable: 'true'
+      traefik.docker.network: searxng_ingress_net
+      traefik.http.routers.searxng.rule: Host(`searxng.${DEFAULT_URL}`)
+      traefik.http.routers.searxng.entrypoints: websecure
+      traefik.http.routers.searxng.tls: 'true'
+      traefik.http.routers.searxng.middlewares: gateway-standard-chain@file,sso-errors@file,sso-auth@file
+      traefik.http.services.searxng.loadbalancer.server.port: '8080'
+
+  # Machine search gate: Traefik's Basic middleware names
+  # the consumer in X-Searxng-Consumer and drops the credential. Traefik reaches
+  # the gate on searxng_api_ingress_net; the gate calls SearXNG as a search_net
+  # consumer (POL-0110 consumer table), never on searxng_ingress_net. The gate
+  # applies the per-consumer budget, passes fixed parameters to SearXNG once
+  # and classifies engine failures by web-access-error/1. No secret: the
+  # htpasswd stays with Traefik.
+  searxng-gate:
+    profiles:
+      - searxng
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-infra-readonly-low
+    image: python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568
+    container_name: searxng-gate
+    hostname: searxng-gate
+    user: '65534:65534'
+    # Listens on its searxng_api_ingress_net address only, so search_net
+    # peers (n8n) cannot reach it and set the consumer header themselves.
+    command: ['python', '/app/searxng_gate.py', '10.250.55.2']
+    volumes:
+      - ./searxng_gate.py:/app/searxng_gate.py:ro
+    expose:
+      - '8080'
+    depends_on:
+      searxng:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'python', '-c', 'import socket; socket.create_connection(("10.250.55.2", 8080), 2).close()']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      searxng_api_ingress_net:
+        ipv4_address: 10.250.55.2
+      search_net: {}
+    labels:
+      <<: *tier-label
+      traefik.enable: 'true'
+      traefik.docker.network: searxng_api_ingress_net
+      traefik.http.routers.searxng-api.rule: Host(`searxng.${DEFAULT_URL}`) && PathPrefix(`/search`) && HeaderRegexp(`Authorization`, `^Basic `)
+      traefik.http.routers.searxng-api.entrypoints: websecure
+      traefik.http.routers.searxng-api.tls: 'true'
+      # No retry or circuit breaker: the gate's 503 for blocked engines must
+      # reach the caller as classified JSON (gateway-machine-chain).
+      traefik.http.routers.searxng-api.middlewares: gateway-machine-chain@file,searxng-api-auth@file
+      traefik.http.routers.searxng-api.service: searxng-gate
+      traefik.http.services.searxng-gate.loadbalancer.server.port: '8080'

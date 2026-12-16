@@ -1,0 +1,7 @@
+{
+  "policy_id": "OPS-IMAGE-TAG-EXCEPTIONS-001",
+  "effective_date": "2026-09-19",
+  "owner_role": "Infra Lead",
+  "review_cadence": "monthly",
+  "floating_image_exceptions": []
+}

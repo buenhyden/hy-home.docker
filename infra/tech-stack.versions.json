@@ -1,0 +1,2021 @@
+{
+  "policy_id": "OPS-TECH-STACK-VERSIONS-001",
+  "effective_date": "2026-09-19",
+  "owner_role": "Infra Lead",
+  "review_cadence": "monthly",
+  "source_of_truth": "Git-tracked infra/**/{compose,docker-compose}*.{yml,yaml} and labs/*/docker-compose.yml service image declarations",
+  "local_repository_prefixes": [
+    "hy/",
+    "hyhome/",
+    "hy-home/"
+  ],
+  "description": "Derived Compose-only projection for tracked infrastructure and standalone LAB service images. Compose declarations remain runtime authority; Dockerfile FROM/ARG and inline build sources remain separate upstream build inputs owned by their Renovate managers.",
+  "entries": [
+    {
+      "component": "Traefik",
+      "tier": "01-gateway",
+      "classification": "external",
+      "repository_classifications": {
+        "traefik": "external"
+      },
+      "images": [
+        "traefik:v3.7.13@sha256:f86a2cab1b5c649070c49f883c743dd32d8485a56e3368c5f93b9e91f1e91259",
+        "traefik:v3.8.2@sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267"
+      ],
+      "compose_files": [
+        "infra/01-gateway/traefik/compose.window-ca.override.yml",
+        "infra/01-gateway/traefik/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/01-gateway/traefik/compose.window-ca.override.yml",
+          "images": [
+            "traefik:v3.7.13@sha256:f86a2cab1b5c649070c49f883c743dd32d8485a56e3368c5f93b9e91f1e91259"
+          ]
+        },
+        {
+          "compose_file": "infra/01-gateway/traefik/docker-compose.yml",
+          "images": [
+            "traefik:v3.8.2@sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Keycloak",
+      "tier": "02-auth",
+      "classification": "external",
+      "repository_classifications": {
+        "quay.io/keycloak/keycloak": "external"
+      },
+      "images": [
+        "quay.io/keycloak/keycloak:26.8.2-0@sha256:3879c623248408de29a5303178b5816c77e8dfef3890c361f8c0bbeaa979ba3b"
+      ],
+      "compose_files": [
+        "infra/02-auth/keycloak/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/02-auth/keycloak/docker-compose.yml",
+          "images": [
+            "quay.io/keycloak/keycloak:26.8.2-0@sha256:3879c623248408de29a5303178b5816c77e8dfef3890c361f8c0bbeaa979ba3b"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "PostgreSQL",
+      "tier": "04-data",
+      "classification": "external",
+      "repository_classifications": {
+        "ghcr.io/zalando/spilo-17": "external",
+        "postgres": "external"
+      },
+      "images": [
+        "ghcr.io/zalando/spilo-17:4.0-p3",
+        "postgres:18.6-alpine",
+        "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71"
+      ],
+      "compose_files": [
+        "infra/04-data/mng-db/docker-compose.yml",
+        "infra/06-observability/docker-compose.yml",
+        "infra/08-ai/mlflow/docker-compose.yml",
+        "infra/11-quality/pact-broker/docker-compose.yml",
+        "labs/dbt/docker-compose.yml",
+        "labs/postgresql-ha/docker-compose.yml",
+        "labs/superset/docker-compose.yml",
+        "labs/terrakube/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/postgresql-ha/docker-compose.yml",
+          "images": [
+            "ghcr.io/zalando/spilo-17:4.0-p3"
+          ]
+        },
+        {
+          "compose_file": "infra/04-data/mng-db/docker-compose.yml",
+          "images": [
+            "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71"
+          ]
+        },
+        {
+          "compose_file": "infra/06-observability/docker-compose.yml",
+          "images": [
+            "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71"
+          ]
+        },
+        {
+          "compose_file": "infra/08-ai/mlflow/docker-compose.yml",
+          "images": [
+            "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71"
+          ]
+        },
+        {
+          "compose_file": "infra/11-quality/pact-broker/docker-compose.yml",
+          "images": [
+            "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71"
+          ]
+        },
+        {
+          "compose_file": "labs/dbt/docker-compose.yml",
+          "images": [
+            "postgres:18.6-alpine"
+          ]
+        },
+        {
+          "compose_file": "labs/postgresql-ha/docker-compose.yml",
+          "images": [
+            "postgres:18.6-alpine"
+          ]
+        },
+        {
+          "compose_file": "labs/superset/docker-compose.yml",
+          "images": [
+            "postgres:18.6-alpine"
+          ]
+        },
+        {
+          "compose_file": "labs/terrakube/docker-compose.yml",
+          "images": [
+            "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Valkey",
+      "tier": "04-data",
+      "classification": "external",
+      "repository_classifications": {
+        "valkey/valkey": "external"
+      },
+      "images": [
+        "valkey/valkey:9.1.2-alpine",
+        "valkey/valkey:9.1.3-alpine@sha256:bf09d58e96d6b4524a15396b65b242bbe18beebbcc15a04d8ee75ddac62fae0b",
+        "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a"
+      ],
+      "compose_files": [
+        "infra/04-data/dev-db/docker-compose.yml",
+        "infra/04-data/mng-db/docker-compose.yml",
+        "infra/08-ai/firecrawl/docker-compose.yml",
+        "labs/terrakube/docker-compose.yml",
+        "labs/valkey-cluster/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/04-data/dev-db/docker-compose.yml",
+          "images": [
+            "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a"
+          ]
+        },
+        {
+          "compose_file": "infra/04-data/mng-db/docker-compose.yml",
+          "images": [
+            "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a"
+          ]
+        },
+        {
+          "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
+          "images": [
+            "valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a"
+          ]
+        },
+        {
+          "compose_file": "labs/terrakube/docker-compose.yml",
+          "images": [
+            "valkey/valkey:9.1.3-alpine@sha256:bf09d58e96d6b4524a15396b65b242bbe18beebbcc15a04d8ee75ddac62fae0b"
+          ]
+        },
+        {
+          "compose_file": "labs/valkey-cluster/docker-compose.yml",
+          "images": [
+            "valkey/valkey:9.1.2-alpine"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Kafka",
+      "tier": "05-messaging",
+      "classification": "external",
+      "repository_classifications": {
+        "confluentinc/cp-kafka": "external"
+      },
+      "images": [
+        "confluentinc/cp-kafka:8.3.2",
+        "confluentinc/cp-kafka:8.4.1@sha256:aacc720b6b59b90ca1e27676dc4524e45e1cf60ae23fe6a149c7958eac2af3f5"
+      ],
+      "compose_files": [
+        "infra/05-messaging/kafka/docker-compose.yml",
+        "labs/kafka-cluster/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/05-messaging/kafka/docker-compose.yml",
+          "images": [
+            "confluentinc/cp-kafka:8.4.1@sha256:aacc720b6b59b90ca1e27676dc4524e45e1cf60ae23fe6a149c7958eac2af3f5"
+          ]
+        },
+        {
+          "compose_file": "labs/kafka-cluster/docker-compose.yml",
+          "images": [
+            "confluentinc/cp-kafka:8.3.2"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Kafbat UI",
+      "tier": "05-messaging",
+      "classification": "external",
+      "repository_classifications": {
+        "kafbat/kafka-ui": "external"
+      },
+      "images": [
+        "kafbat/kafka-ui:v1.5.1@sha256:c0585fdfed6a9b8adedc3b0965113d4a84f292d61e58a2c7dcc603394defb7d1"
+      ],
+      "compose_files": [
+        "infra/05-messaging/kafka/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/05-messaging/kafka/docker-compose.yml",
+          "images": [
+            "kafbat/kafka-ui:v1.5.1@sha256:c0585fdfed6a9b8adedc3b0965113d4a84f292d61e58a2c7dcc603394defb7d1"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Prometheus",
+      "tier": "06-observability",
+      "classification": "external",
+      "repository_classifications": {
+        "prom/prometheus": "external"
+      },
+      "images": [
+        "prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06"
+      ],
+      "compose_files": [
+        "infra/06-observability/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/06-observability/docker-compose.yml",
+          "images": [
+            "prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Grafana",
+      "tier": "06-observability",
+      "classification": "external",
+      "repository_classifications": {
+        "grafana/grafana": "external"
+      },
+      "images": [
+        "grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2"
+      ],
+      "compose_files": [
+        "infra/06-observability/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/06-observability/docker-compose.yml",
+          "images": [
+            "grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Loki",
+      "tier": "06-observability",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy/loki": "local-custom"
+      },
+      "images": [
+        "hy/loki:3.7.11-seaweedfs"
+      ],
+      "compose_files": [
+        "infra/06-observability/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/06-observability/docker-compose.yml",
+          "images": [
+            "hy/loki:3.7.11-seaweedfs"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Tempo",
+      "tier": "06-observability",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy/tempo": "local-custom"
+      },
+      "images": [
+        "hy/tempo:3.1.2-seaweedfs"
+      ],
+      "compose_files": [
+        "infra/06-observability/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/06-observability/docker-compose.yml",
+          "images": [
+            "hy/tempo:3.1.2-seaweedfs"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Alloy",
+      "tier": "06-observability",
+      "classification": "external",
+      "repository_classifications": {
+        "grafana/alloy": "external"
+      },
+      "images": [
+        "grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189"
+      ],
+      "compose_files": [
+        "infra/06-observability/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/06-observability/docker-compose.yml",
+          "images": [
+            "grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Airflow",
+      "tier": "07-workflow",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/airflow": "local-custom"
+      },
+      "images": [
+        "hy-home/airflow:3.4.0-keycloak"
+      ],
+      "compose_files": [
+        "infra/07-workflow/airflow/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/07-workflow/airflow/docker-compose.yml",
+          "images": [
+            "hy-home/airflow:3.4.0-keycloak"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "n8n",
+      "tier": "07-workflow",
+      "classification": "mixed",
+      "repository_classifications": {
+        "hyhome/n8n": "local-custom",
+        "n8nio/runners": "external"
+      },
+      "images": [
+        "hyhome/n8n:3.5.6-local",
+        "n8nio/runners:3.5.6@sha256:258b1716a0df2e9ce59feff8fcfda20e6a8079fad846d5a326883e9b4f602200"
+      ],
+      "compose_files": [
+        "infra/07-workflow/n8n/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
+          "images": [
+            "hyhome/n8n:3.5.6-local"
+          ]
+        },
+        {
+          "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
+          "images": [
+            "n8nio/runners:3.5.6@sha256:258b1716a0df2e9ce59feff8fcfda20e6a8079fad846d5a326883e9b4f602200"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Open WebUI",
+      "tier": "08-ai",
+      "classification": "external",
+      "repository_classifications": {
+        "ghcr.io/open-webui/open-webui": "external"
+      },
+      "images": [
+        "ghcr.io/open-webui/open-webui:v0.12.0-cuda@sha256:3a4f953b604bf8b4df9eaa765278f75180911f180cbdf984b2e7b593891e1c25"
+      ],
+      "compose_files": [
+        "labs/open-webui/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/open-webui/docker-compose.yml",
+          "images": [
+            "ghcr.io/open-webui/open-webui:v0.12.0-cuda@sha256:3a4f953b604bf8b4df9eaa765278f75180911f180cbdf984b2e7b593891e1c25"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Dozzle",
+      "tier": "06-observability",
+      "classification": "external",
+      "repository_classifications": {
+        "amir20/dozzle": "external"
+      },
+      "images": [
+        "amir20/dozzle:v11.6.2@sha256:eb26b30adc2284e7b1a0ba2aeda78b1665c5271942c4b00c9d68e5a313ea4ac9"
+      ],
+      "compose_files": [
+        "infra/06-observability/dozzle/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/06-observability/dozzle/docker-compose.yml",
+          "images": [
+            "amir20/dozzle:v11.6.2@sha256:eb26b30adc2284e7b1a0ba2aeda78b1665c5271942c4b00c9d68e5a313ea4ac9"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "RedisInsight",
+      "tier": "04-data",
+      "classification": "external",
+      "repository_classifications": {
+        "redis/redisinsight": "external"
+      },
+      "images": [
+        "redis/redisinsight:3.10.2@sha256:2c4684628233e6f3aee1d8279b54cd19f420afb64b8ce6d9cc477919c234373d"
+      ],
+      "compose_files": [
+        "infra/04-data/redisinsight/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/04-data/redisinsight/docker-compose.yml",
+          "images": [
+            "redis/redisinsight:3.10.2@sha256:2c4684628233e6f3aee1d8279b54cd19f420afb64b8ce6d9cc477919c234373d"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Open Notebook",
+      "tier": "08-ai",
+      "classification": "external",
+      "repository_classifications": {
+        "lfnovo/open_notebook": "external"
+      },
+      "images": [
+        "lfnovo/open_notebook:1.16.0-single@sha256:591401c6ac9c78cef607baddab4bf7e13dfeb25bede7538bb69b501989524667"
+      ],
+      "compose_files": [
+        "labs/open-notebook/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/open-notebook/docker-compose.yml",
+          "images": [
+            "lfnovo/open_notebook:1.16.0-single@sha256:591401c6ac9c78cef607baddab4bf7e13dfeb25bede7538bb69b501989524667"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "OpenBao",
+      "tier": "03-security",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/openbao": "local-custom"
+      },
+      "images": [
+        "hy-home/openbao:2.7.3-go1.27.4-net0.62.0-r1@sha256:240e4a8870b2732eb24c3851611f3c5bda296e25ae4521691023f169afbdf8fa"
+      ],
+      "compose_files": [
+        "infra/03-security/openbao/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/03-security/openbao/docker-compose.yml",
+          "images": [
+            "hy-home/openbao:2.7.3-go1.27.4-net0.62.0-r1@sha256:240e4a8870b2732eb24c3851611f3c5bda296e25ae4521691023f169afbdf8fa"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Renovate",
+      "tier": "09-platform-ops",
+      "classification": "external",
+      "repository_classifications": {
+        "renovate/renovate": "external"
+      },
+      "images": [
+        "renovate/renovate:44.264.1-full@sha256:65aafc5b9bd6e6c5671fe1c90bc51bf5abd9d81ee438b69e36e41119bf2e5671"
+      ],
+      "compose_files": [
+        "infra/09-platform-ops/renovate/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "images": [
+            "renovate/renovate:44.264.1-full@sha256:65aafc5b9bd6e6c5671fe1c90bc51bf5abd9d81ee438b69e36e41119bf2e5671"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "OpenTofu",
+      "tier": "09-platform-ops",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/opentofu": "local-custom"
+      },
+      "images": [
+        "hy-home/opentofu:1.13.9-local"
+      ],
+      "compose_files": [
+        "infra/09-platform-ops/opentofu/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "images": [
+            "hy-home/opentofu:1.13.9-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Mailpit",
+      "tier": "11-quality",
+      "classification": "external",
+      "repository_classifications": {
+        "axllent/mailpit": "external"
+      },
+      "images": [
+        "axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d"
+      ],
+      "compose_files": [
+        "infra/11-quality/mailpit/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/11-quality/mailpit/docker-compose.yml",
+          "images": [
+            "axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Qdrant",
+      "tier": "04-data",
+      "classification": "external",
+      "repository_classifications": {
+        "qdrant/qdrant": "external"
+      },
+      "images": [
+        "qdrant/qdrant:v1.20.3-unprivileged@sha256:0a1e0b01002a7d5d4f5f4d8a6e04ab2df7ae42f796ff1483e2dfc4b8c2aa0dc3"
+      ],
+      "compose_files": [
+        "infra/04-data/qdrant/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/04-data/qdrant/docker-compose.yml",
+          "images": [
+            "qdrant/qdrant:v1.20.3-unprivileged@sha256:0a1e0b01002a7d5d4f5f4d8a6e04ab2df7ae42f796ff1483e2dfc4b8c2aa0dc3"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Pyroscope",
+      "tier": "06-observability",
+      "classification": "external",
+      "repository_classifications": {
+        "grafana/pyroscope": "external"
+      },
+      "images": [
+        "grafana/pyroscope:2.5.1@sha256:ffa320ec820b7d0b3c4f043d50c322172a7efad3c66a2eb3e2b3d18b9f58ecbd"
+      ],
+      "compose_files": [
+        "infra/06-observability/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/06-observability/docker-compose.yml",
+          "images": [
+            "grafana/pyroscope:2.5.1@sha256:ffa320ec820b7d0b3c4f043d50c322172a7efad3c66a2eb3e2b3d18b9f58ecbd"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Alertmanager",
+      "tier": "06-observability",
+      "classification": "external",
+      "repository_classifications": {
+        "prom/alertmanager": "external"
+      },
+      "images": [
+        "prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36"
+      ],
+      "compose_files": [
+        "infra/06-observability/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/06-observability/docker-compose.yml",
+          "images": [
+            "prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Node Exporter",
+      "tier": "06-observability",
+      "classification": "external",
+      "repository_classifications": {
+        "quay.io/prometheus/node-exporter": "external"
+      },
+      "images": [
+        "quay.io/prometheus/node-exporter:v1.13.1@sha256:011e2d12c5bff759b90804bda642664775d7b4b127bf5148539bb82d3f590bb7"
+      ],
+      "compose_files": [
+        "infra/06-observability/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/06-observability/docker-compose.yml",
+          "images": [
+            "quay.io/prometheus/node-exporter:v1.13.1@sha256:011e2d12c5bff759b90804bda642664775d7b4b127bf5148539bb82d3f590bb7"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Pushgateway",
+      "tier": "06-observability",
+      "classification": "external",
+      "repository_classifications": {
+        "prom/pushgateway": "external"
+      },
+      "images": [
+        "prom/pushgateway:v1.11.5@sha256:bf6442633f6129d3e3f9861fa14c77bc012d74b33a1dd213d7b458b89ce3cc5d"
+      ],
+      "compose_files": [
+        "infra/06-observability/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/06-observability/docker-compose.yml",
+          "images": [
+            "prom/pushgateway:v1.11.5@sha256:bf6442633f6129d3e3f9861fa14c77bc012d74b33a1dd213d7b458b89ce3cc5d"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Valkey Exporter",
+      "tier": "02-auth",
+      "classification": "external",
+      "repository_classifications": {
+        "oliver006/redis_exporter": "external"
+      },
+      "images": [
+        "oliver006/redis_exporter:v1.91.1-alpine",
+        "oliver006/redis_exporter:v1.99.0-alpine@sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e"
+      ],
+      "compose_files": [
+        "infra/04-data/dev-db/docker-compose.yml",
+        "infra/04-data/mng-db/docker-compose.yml",
+        "labs/valkey-cluster/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/04-data/dev-db/docker-compose.yml",
+          "images": [
+            "oliver006/redis_exporter:v1.99.0-alpine@sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e"
+          ]
+        },
+        {
+          "compose_file": "infra/04-data/mng-db/docker-compose.yml",
+          "images": [
+            "oliver006/redis_exporter:v1.99.0-alpine@sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e"
+          ]
+        },
+        {
+          "compose_file": "labs/valkey-cluster/docker-compose.yml",
+          "images": [
+            "oliver006/redis_exporter:v1.91.1-alpine"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: azbuilder/api-server",
+      "tier": "09-platform-ops",
+      "classification": "external",
+      "repository_classifications": {
+        "azbuilder/api-server": "external"
+      },
+      "images": [
+        "azbuilder/api-server:2.33.3@sha256:af7df0a72dda42bd5dbfead352f401b32fd6d1f46024b6b6e00c965bd764b4e8"
+      ],
+      "compose_files": [
+        "labs/terrakube/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/terrakube/docker-compose.yml",
+          "images": [
+            "azbuilder/api-server:2.33.3@sha256:af7df0a72dda42bd5dbfead352f401b32fd6d1f46024b6b6e00c965bd764b4e8"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: azbuilder/executor",
+      "tier": "09-platform-ops",
+      "classification": "external",
+      "repository_classifications": {
+        "azbuilder/executor": "external"
+      },
+      "images": [
+        "azbuilder/executor:2.33.3@sha256:bb1721889d94fcdda2bf93afaf9e517ab97a11fca08fcd73172257b4212a8be8"
+      ],
+      "compose_files": [
+        "labs/terrakube/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/terrakube/docker-compose.yml",
+          "images": [
+            "azbuilder/executor:2.33.3@sha256:bb1721889d94fcdda2bf93afaf9e517ab97a11fca08fcd73172257b4212a8be8"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: azbuilder/terrakube-ui",
+      "tier": "09-platform-ops",
+      "classification": "external",
+      "repository_classifications": {
+        "azbuilder/terrakube-ui": "external"
+      },
+      "images": [
+        "azbuilder/terrakube-ui:2.33.3@sha256:77302b2f8488ab1990519e0dc7d8e8231081d28b7a77ab81f585c928943bd82d"
+      ],
+      "compose_files": [
+        "labs/terrakube/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/terrakube/docker-compose.yml",
+          "images": [
+            "azbuilder/terrakube-ui:2.33.3@sha256:77302b2f8488ab1990519e0dc7d8e8231081d28b7a77ab81f585c928943bd82d"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: cassandra",
+      "tier": "04-data",
+      "classification": "external",
+      "repository_classifications": {
+        "cassandra": "external"
+      },
+      "images": [
+        "cassandra:5.0.9"
+      ],
+      "compose_files": [
+        "labs/cassandra/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/cassandra/docker-compose.yml",
+          "images": [
+            "cassandra:5.0.9"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: chrislusf/seaweedfs",
+      "tier": "04-data",
+      "classification": "external",
+      "repository_classifications": {
+        "chrislusf/seaweedfs": "external"
+      },
+      "images": [
+        "chrislusf/seaweedfs:4.56@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d"
+      ],
+      "compose_files": [
+        "infra/04-data/seaweedfs/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/04-data/seaweedfs/docker-compose.yml",
+          "images": [
+            "chrislusf/seaweedfs:4.56@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: confluentinc/cp-schema-registry",
+      "tier": "05-messaging",
+      "classification": "external",
+      "repository_classifications": {
+        "confluentinc/cp-schema-registry": "external"
+      },
+      "images": [
+        "confluentinc/cp-schema-registry:8.3.2"
+      ],
+      "compose_files": [
+        "labs/kafka-cluster/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/kafka-cluster/docker-compose.yml",
+          "images": [
+            "confluentinc/cp-schema-registry:8.3.2"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: couchdb",
+      "tier": "04-data",
+      "classification": "external",
+      "repository_classifications": {
+        "couchdb": "external"
+      },
+      "images": [
+        "couchdb:3.5.2"
+      ],
+      "compose_files": [
+        "labs/couchdb/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/couchdb/docker-compose.yml",
+          "images": [
+            "couchdb:3.5.2"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: curlimages/curl",
+      "tier": "04-data",
+      "classification": "external",
+      "repository_classifications": {
+        "curlimages/curl": "external"
+      },
+      "images": [
+        "curlimages/curl:8.22.0"
+      ],
+      "compose_files": [
+        "labs/couchdb/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/couchdb/docker-compose.yml",
+          "images": [
+            "curlimages/curl:8.22.0"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: danielqsj/kafka-exporter",
+      "tier": "05-messaging",
+      "classification": "external",
+      "repository_classifications": {
+        "danielqsj/kafka-exporter": "external"
+      },
+      "images": [
+        "danielqsj/kafka-exporter:v1.10.0",
+        "danielqsj/kafka-exporter:v1.12.0@sha256:c3e9a1ee6bdaea3f912e59d6faf2acde71264fa6182823bdd4626dd67fbc3451"
+      ],
+      "compose_files": [
+        "infra/05-messaging/kafka/docker-compose.yml",
+        "labs/kafka-cluster/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/05-messaging/kafka/docker-compose.yml",
+          "images": [
+            "danielqsj/kafka-exporter:v1.12.0@sha256:c3e9a1ee6bdaea3f912e59d6faf2acde71264fa6182823bdd4626dd67fbc3451"
+          ]
+        },
+        {
+          "compose_file": "labs/kafka-cluster/docker-compose.yml",
+          "images": [
+            "danielqsj/kafka-exporter:v1.10.0"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: haproxy",
+      "tier": "04-data",
+      "classification": "external",
+      "repository_classifications": {
+        "haproxy": "external"
+      },
+      "images": [
+        "haproxy:3.4.4"
+      ],
+      "compose_files": [
+        "labs/postgresql-ha/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/postgresql-ha/docker-compose.yml",
+          "images": [
+            "haproxy:3.4.4"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy/gatus",
+      "tier": "06-observability",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy/gatus": "local-custom"
+      },
+      "images": [
+        "hy/gatus:5.38.0-local"
+      ],
+      "compose_files": [
+        "infra/06-observability/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/06-observability/docker-compose.yml",
+          "images": [
+            "hy/gatus:5.38.0-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: lucabecker42/ollama-exporter",
+      "tier": "08-ai",
+      "classification": "external",
+      "repository_classifications": {
+        "lucabecker42/ollama-exporter": "external"
+      },
+      "images": [
+        "lucabecker42/ollama-exporter:1.0.3@sha256:9fb1f4c5bc4ff819eb13e148debeb7fd474a4c8956d83d39928ea22d95d3de5c"
+      ],
+      "compose_files": [
+        "infra/08-ai/ollama/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/08-ai/ollama/docker-compose.yml",
+          "images": [
+            "lucabecker42/ollama-exporter:1.0.3@sha256:9fb1f4c5bc4ff819eb13e148debeb7fd474a4c8956d83d39928ea22d95d3de5c"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: mongo",
+      "tier": "04-data",
+      "classification": "external",
+      "repository_classifications": {
+        "mongo": "external"
+      },
+      "images": [
+        "mongo:8.3.11-noble"
+      ],
+      "compose_files": [
+        "labs/mongodb/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/mongodb/docker-compose.yml",
+          "images": [
+            "mongo:8.3.11-noble"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: mongo-express",
+      "tier": "04-data",
+      "classification": "external",
+      "repository_classifications": {
+        "mongo-express": "external"
+      },
+      "images": [
+        "mongo-express:1-18-alpine3.19"
+      ],
+      "compose_files": [
+        "labs/mongodb/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/mongodb/docker-compose.yml",
+          "images": [
+            "mongo-express:1-18-alpine3.19"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: neo4j",
+      "tier": "04-data",
+      "classification": "external",
+      "repository_classifications": {
+        "neo4j": "external"
+      },
+      "images": [
+        "neo4j:5.26.34-community@sha256:0bf0ec1c55ca60ea3841fe33615921909b3dd355cd77c1f37ef121fb7192cc88"
+      ],
+      "compose_files": [
+        "infra/04-data/neo4j/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/04-data/neo4j/docker-compose.yml",
+          "images": [
+            "neo4j:5.26.34-community@sha256:0bf0ec1c55ca60ea3841fe33615921909b3dd355cd77c1f37ef121fb7192cc88"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: opensearchproject/opensearch-dashboards",
+      "tier": "04-data",
+      "classification": "external",
+      "repository_classifications": {
+        "opensearchproject/opensearch-dashboards": "external"
+      },
+      "images": [
+        "opensearchproject/opensearch-dashboards:3.8.0"
+      ],
+      "compose_files": [
+        "labs/opensearch-cluster/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/opensearch-cluster/docker-compose.yml",
+          "images": [
+            "opensearchproject/opensearch-dashboards:3.8.0"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: prom/statsd-exporter",
+      "tier": "07-workflow",
+      "classification": "external",
+      "repository_classifications": {
+        "prom/statsd-exporter": "external"
+      },
+      "images": [
+        "prom/statsd-exporter:v0.31.0@sha256:1d5d341c4eb7abdd3445a3f85c3d498402b676ad29b4cf0421f5d280943871ab"
+      ],
+      "compose_files": [
+        "infra/07-workflow/airflow/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/07-workflow/airflow/docker-compose.yml",
+          "images": [
+            "prom/statsd-exporter:v0.31.0@sha256:1d5d341c4eb7abdd3445a3f85c3d498402b676ad29b4cf0421f5d280943871ab"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: prometheuscommunity/postgres-exporter",
+      "tier": "04-data",
+      "classification": "external",
+      "repository_classifications": {
+        "prometheuscommunity/postgres-exporter": "external"
+      },
+      "images": [
+        "prometheuscommunity/postgres-exporter:v0.20.1",
+        "prometheuscommunity/postgres-exporter:v0.21.1@sha256:3b8e05a84282cd1199ad2fb6c66f362738bf4c68c1547d8f4226a34a7dd6d8d7"
+      ],
+      "compose_files": [
+        "infra/04-data/dev-db/docker-compose.yml",
+        "infra/04-data/mng-db/docker-compose.yml",
+        "labs/postgresql-ha/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/04-data/dev-db/docker-compose.yml",
+          "images": [
+            "prometheuscommunity/postgres-exporter:v0.21.1@sha256:3b8e05a84282cd1199ad2fb6c66f362738bf4c68c1547d8f4226a34a7dd6d8d7"
+          ]
+        },
+        {
+          "compose_file": "infra/04-data/mng-db/docker-compose.yml",
+          "images": [
+            "prometheuscommunity/postgres-exporter:v0.21.1@sha256:3b8e05a84282cd1199ad2fb6c66f362738bf4c68c1547d8f4226a34a7dd6d8d7"
+          ]
+        },
+        {
+          "compose_file": "labs/postgresql-ha/docker-compose.yml",
+          "images": [
+            "prometheuscommunity/postgres-exporter:v0.20.1"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: quay.io/coreos/etcd",
+      "tier": "04-data",
+      "classification": "external",
+      "repository_classifications": {
+        "quay.io/coreos/etcd": "external"
+      },
+      "images": [
+        "quay.io/coreos/etcd:v3.7.1"
+      ],
+      "compose_files": [
+        "labs/postgresql-ha/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/postgresql-ha/docker-compose.yml",
+          "images": [
+            "quay.io/coreos/etcd:v3.7.1"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: registry",
+      "tier": "09-platform-ops",
+      "classification": "external",
+      "repository_classifications": {
+        "registry": "external"
+      },
+      "images": [
+        "registry:3.1.4@sha256:638d463b27fba27db23aede408d3460dbf887a5062d5035d05cfeea5505df1e7"
+      ],
+      "compose_files": [
+        "infra/09-platform-ops/registry/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/09-platform-ops/registry/docker-compose.yml",
+          "images": [
+            "registry:3.1.4@sha256:638d463b27fba27db23aede408d3460dbf887a5062d5035d05cfeea5505df1e7"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: sonarqube",
+      "tier": "11-quality",
+      "classification": "external",
+      "repository_classifications": {
+        "sonarqube": "external"
+      },
+      "images": [
+        "sonarqube:26.10.0.133078-community@sha256:0b3408443fb6a311253de27941b10977c9b977fd53be2265947bfe14161308b8"
+      ],
+      "compose_files": [
+        "labs/sonarqube/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/sonarqube/docker-compose.yml",
+          "images": [
+            "sonarqube:26.10.0.133078-community@sha256:0b3408443fb6a311253de27941b10977c9b977fd53be2265947bfe14161308b8"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: stalwartlabs/stalwart",
+      "tier": "10-communication",
+      "classification": "external",
+      "repository_classifications": {
+        "stalwartlabs/stalwart": "external"
+      },
+      "images": [
+        "stalwartlabs/stalwart:v0.16.27@sha256:c429b311c93db5606598abc1c68225a85a6953183848ae01bee9c6a98885836c"
+      ],
+      "compose_files": [
+        "labs/stalwart/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/stalwart/docker-compose.yml",
+          "images": [
+            "stalwartlabs/stalwart:v0.16.27@sha256:c429b311c93db5606598abc1c68225a85a6953183848ae01bee9c6a98885836c"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/dbt-postgres",
+      "tier": "12-analytics",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/dbt-postgres": "local-custom"
+      },
+      "images": [
+        "hy-home/dbt-postgres:1.11-local"
+      ],
+      "compose_files": [
+        "labs/dbt/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/dbt/docker-compose.yml",
+          "images": [
+            "hy-home/dbt-postgres:1.11-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/jupyterlab",
+      "tier": "12-analytics",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/jupyterlab": "local-custom"
+      },
+      "images": [
+        "hy-home/jupyterlab:scipy-local"
+      ],
+      "compose_files": [
+        "labs/jupyterlab/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/jupyterlab/docker-compose.yml",
+          "images": [
+            "hy-home/jupyterlab:scipy-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/mlflow",
+      "tier": "08-ai",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/mlflow": "local-custom"
+      },
+      "images": [
+        "hy-home/mlflow:3.18.1-local"
+      ],
+      "compose_files": [
+        "infra/08-ai/mlflow/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/08-ai/mlflow/docker-compose.yml",
+          "images": [
+            "hy-home/mlflow:3.18.1-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: nvcr.io/nvidia/k8s/dcgm-exporter",
+      "tier": "06-observability",
+      "classification": "external",
+      "repository_classifications": {
+        "nvcr.io/nvidia/k8s/dcgm-exporter": "external"
+      },
+      "images": [
+        "nvcr.io/nvidia/k8s/dcgm-exporter:4.9.0@sha256:2490e1dfb5baaee6765ef2841813af7d978bb459a566c22c326a8fc27c64eea9"
+      ],
+      "compose_files": [
+        "infra/06-observability/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/06-observability/docker-compose.yml",
+          "images": [
+            "nvcr.io/nvidia/k8s/dcgm-exporter:4.9.0@sha256:2490e1dfb5baaee6765ef2841813af7d978bb459a566c22c326a8fc27c64eea9"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: unclecode/crawl4ai",
+      "tier": "08-ai",
+      "classification": "external",
+      "repository_classifications": {
+        "unclecode/crawl4ai": "external"
+      },
+      "images": [
+        "unclecode/crawl4ai:0.9.6@sha256:4603d7c4d69769673dfa1214fa9abbcac2a874d4d9af07d784782af528b65c68"
+      ],
+      "compose_files": [
+        "infra/08-ai/crawl4ai/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "images": [
+            "unclecode/crawl4ai:0.9.6@sha256:4603d7c4d69769673dfa1214fa9abbcac2a874d4d9af07d784782af528b65c68"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/mng-pg",
+      "tier": "04-data",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/mng-pg": "local-custom"
+      },
+      "images": [
+        "hy-home/mng-pg:18.7-pgbackrest2.60.1"
+      ],
+      "compose_files": [
+        "infra/04-data/mng-db/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/04-data/mng-db/docker-compose.yml",
+          "images": [
+            "hy-home/mng-pg:18.7-pgbackrest2.60.1"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: python",
+      "tier": "09-platform-ops",
+      "classification": "external",
+      "repository_classifications": {
+        "python": "external"
+      },
+      "images": [
+        "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568"
+      ],
+      "compose_files": [
+        "infra/08-ai/crawl4ai/docker-compose.yml",
+        "infra/08-ai/firecrawl/docker-compose.yml",
+        "infra/08-ai/searxng/docker-compose.yml",
+        "infra/09-platform-ops/restic/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "images": [
+            "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568"
+          ]
+        },
+        {
+          "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
+          "images": [
+            "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568"
+          ]
+        },
+        {
+          "compose_file": "infra/08-ai/searxng/docker-compose.yml",
+          "images": [
+            "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568"
+          ]
+        },
+        {
+          "compose_file": "infra/09-platform-ops/restic/docker-compose.yml",
+          "images": [
+            "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: restic/restic",
+      "tier": "09-platform-ops",
+      "classification": "external",
+      "repository_classifications": {
+        "restic/restic": "external"
+      },
+      "images": [
+        "restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a"
+      ],
+      "compose_files": [
+        "infra/09-platform-ops/restic/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/09-platform-ops/restic/docker-compose.yml",
+          "images": [
+            "restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: amazon/aws-cli",
+      "tier": "04-data",
+      "classification": "external",
+      "repository_classifications": {
+        "amazon/aws-cli": "external"
+      },
+      "images": [
+        "amazon/aws-cli:2.37.12@sha256:ce44b800602264c12298bbf3399055a4cefdb9ed4a098abe564afe26e7071bce",
+        "amazon/aws-cli:2.43.7@sha256:7c55c4b0a46756763006bc78766dcbcbb30f1642f26a5ec73b31af255bff12bd"
+      ],
+      "compose_files": [
+        "infra/04-data/seaweedfs/docker-compose.yml",
+        "labs/lakehouse/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/04-data/seaweedfs/docker-compose.yml",
+          "images": [
+            "amazon/aws-cli:2.43.7@sha256:7c55c4b0a46756763006bc78766dcbcbb30f1642f26a5ec73b31af255bff12bd"
+          ]
+        },
+        {
+          "compose_file": "labs/lakehouse/docker-compose.yml",
+          "images": [
+            "amazon/aws-cli:2.37.12@sha256:ce44b800602264c12298bbf3399055a4cefdb9ed4a098abe564afe26e7071bce"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: wiremock/wiremock",
+      "tier": "11-quality",
+      "classification": "external",
+      "repository_classifications": {
+        "wiremock/wiremock": "external"
+      },
+      "images": [
+        "wiremock/wiremock:3.13.2-alpine@sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147"
+      ],
+      "compose_files": [
+        "infra/11-quality/wiremock/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/11-quality/wiremock/docker-compose.yml",
+          "images": [
+            "wiremock/wiremock:3.13.2-alpine@sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: pactfoundation/pact-broker",
+      "tier": "11-quality",
+      "classification": "external",
+      "repository_classifications": {
+        "pactfoundation/pact-broker": "external"
+      },
+      "images": [
+        "pactfoundation/pact-broker:3.2.0-pactbroker2.124.0@sha256:b5b9af2e571e2f6a2f9e2ebe85f0e09158ae5e707349d5afce66bfc7cb7437a5"
+      ],
+      "compose_files": [
+        "infra/11-quality/pact-broker/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/11-quality/pact-broker/docker-compose.yml",
+          "images": [
+            "pactfoundation/pact-broker:3.2.0-pactbroker2.124.0@sha256:b5b9af2e571e2f6a2f9e2ebe85f0e09158ae5e707349d5afce66bfc7cb7437a5"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/spark-iceberg",
+      "tier": "12-analytics",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/spark-iceberg": "local-custom"
+      },
+      "images": [
+        "hy-home/spark-iceberg:4.1.3-iceberg1.11.0-local"
+      ],
+      "compose_files": [
+        "labs/lakehouse/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/lakehouse/docker-compose.yml",
+          "images": [
+            "hy-home/spark-iceberg:4.1.3-iceberg1.11.0-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: openpolicyagent/conftest",
+      "tier": "11-quality",
+      "classification": "external",
+      "repository_classifications": {
+        "openpolicyagent/conftest": "external"
+      },
+      "images": [
+        "openpolicyagent/conftest:v0.71.1@sha256:0e77cdf7c1fcde035f3c579e4aaa6664ee2a8be5777eaa9af9f520cdd02280c0"
+      ],
+      "compose_files": [
+        "infra/11-quality/conftest/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/11-quality/conftest/docker-compose.yml",
+          "images": [
+            "openpolicyagent/conftest:v0.71.1@sha256:0e77cdf7c1fcde035f3c579e4aaa6664ee2a8be5777eaa9af9f520cdd02280c0"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: trinodb/trino",
+      "tier": "12-analytics",
+      "classification": "external",
+      "repository_classifications": {
+        "trinodb/trino": "external"
+      },
+      "images": [
+        "trinodb/trino:484@sha256:2704eb53935af5e582d63d6033e9bf99d20c325e9b0e30b1016ef59a4773979f"
+      ],
+      "compose_files": [
+        "labs/lakehouse/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/lakehouse/docker-compose.yml",
+          "images": [
+            "trinodb/trino:484@sha256:2704eb53935af5e582d63d6033e9bf99d20c325e9b0e30b1016ef59a4773979f"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/flink-iceberg",
+      "tier": "12-analytics",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/flink-iceberg": "local-custom"
+      },
+      "images": [
+        "hy-home/flink-iceberg:2.1.3-iceberg1.11.0-local"
+      ],
+      "compose_files": [
+        "labs/lakehouse/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/lakehouse/docker-compose.yml",
+          "images": [
+            "hy-home/flink-iceberg:2.1.3-iceberg1.11.0-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/great-expectations",
+      "tier": "12-analytics",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/great-expectations": "local-custom"
+      },
+      "images": [
+        "hy-home/great-expectations:1.24.0-local"
+      ],
+      "compose_files": [
+        "labs/lakehouse/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/lakehouse/docker-compose.yml",
+          "images": [
+            "hy-home/great-expectations:1.24.0-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/superset",
+      "tier": "12-analytics",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/superset": "local-custom"
+      },
+      "images": [
+        "hy-home/superset:6.1.0-local"
+      ],
+      "compose_files": [
+        "labs/superset/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/superset/docker-compose.yml",
+          "images": [
+            "hy-home/superset:6.1.0-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/stalwart-config",
+      "tier": "10-communication",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/stalwart-config": "local-custom"
+      },
+      "images": [
+        "hy-home/stalwart-config:0.16.27-cli1.0.13-local"
+      ],
+      "compose_files": [
+        "labs/stalwart/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/stalwart/docker-compose.yml",
+          "images": [
+            "hy-home/stalwart-config:0.16.27-cli1.0.13-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/dev-pg",
+      "tier": "04-data",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/dev-pg": "local-custom"
+      },
+      "images": [
+        "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1"
+      ],
+      "compose_files": [
+        "infra/04-data/dev-db/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/04-data/dev-db/docker-compose.yml",
+          "images": [
+            "hy-home/dev-pg:18.7-ts2.32.2-pgbackrest2.60.1-r1"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/storybook",
+      "tier": "13-experience",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/storybook": "local-custom"
+      },
+      "images": [
+        "hy-home/storybook:9cf347278cdb4348379a99748e3d03979b93fa06"
+      ],
+      "compose_files": [
+        "labs/storybook/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/storybook/docker-compose.yml",
+          "images": [
+            "hy-home/storybook:9cf347278cdb4348379a99748e3d03979b93fa06"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/storybook-mcp",
+      "tier": "13-experience",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/storybook-mcp": "local-custom"
+      },
+      "images": [
+        "hy-home/storybook-mcp:9cf347278cdb4348379a99748e3d03979b93fa06"
+      ],
+      "compose_files": [
+        "labs/storybook/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/storybook/docker-compose.yml",
+          "images": [
+            "hy-home/storybook-mcp:9cf347278cdb4348379a99748e3d03979b93fa06"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: ghcr.io/google/cadvisor",
+      "tier": "06-observability",
+      "classification": "external",
+      "repository_classifications": {
+        "ghcr.io/google/cadvisor": "external"
+      },
+      "images": [
+        "ghcr.io/google/cadvisor:v0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916"
+      ],
+      "compose_files": [
+        "infra/06-observability/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/06-observability/docker-compose.yml",
+          "images": [
+            "ghcr.io/google/cadvisor:v0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/blog-ingestion",
+      "tier": "07-workflow",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/blog-ingestion": "local-custom"
+      },
+      "images": [
+        "hy-home/blog-ingestion:8830163cb0739d24fbce6ae78d1a45091daf4aee"
+      ],
+      "compose_files": [
+        "infra/07-workflow/n8n/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
+          "images": [
+            "hy-home/blog-ingestion:8830163cb0739d24fbce6ae78d1a45091daf4aee"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: n8nio/n8n-sandbox-service-api",
+      "tier": "07-workflow",
+      "classification": "external",
+      "repository_classifications": {
+        "n8nio/n8n-sandbox-service-api": "external"
+      },
+      "images": [
+        "n8nio/n8n-sandbox-service-api:1.18.1@sha256:153d878573809d20e6e70b4b34f39fccc64fb8a4e8d1a32de3b1b13a9efe9e1e"
+      ],
+      "compose_files": [
+        "infra/07-workflow/n8n/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
+          "images": [
+            "n8nio/n8n-sandbox-service-api:1.18.1@sha256:153d878573809d20e6e70b4b34f39fccc64fb8a4e8d1a32de3b1b13a9efe9e1e"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: n8nio/n8n-sandbox-service-runner-dind",
+      "tier": "07-workflow",
+      "classification": "external",
+      "repository_classifications": {
+        "n8nio/n8n-sandbox-service-runner-dind": "external"
+      },
+      "images": [
+        "n8nio/n8n-sandbox-service-runner-dind:1.18.1@sha256:de9d77c3438900c35a77399b43fd788a28c8015caf9c6f3ba26bd9afc0d1c08f"
+      ],
+      "compose_files": [
+        "infra/07-workflow/n8n/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/07-workflow/n8n/docker-compose.yml",
+          "images": [
+            "n8nio/n8n-sandbox-service-runner-dind:1.18.1@sha256:de9d77c3438900c35a77399b43fd788a28c8015caf9c6f3ba26bd9afc0d1c08f"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/lab-kafka-connect",
+      "tier": "lab",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/lab-kafka-connect": "local-custom"
+      },
+      "images": [
+        "hy-home/lab-kafka-connect:8.3.2-debezium-3.7.0"
+      ],
+      "compose_files": [
+        "labs/kafka-cluster/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "labs/kafka-cluster/docker-compose.yml",
+          "images": [
+            "hy-home/lab-kafka-connect:8.3.2-debezium-3.7.0"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: searxng/searxng",
+      "tier": "08-ai",
+      "classification": "external",
+      "repository_classifications": {
+        "searxng/searxng": "external"
+      },
+      "images": [
+        "searxng/searxng:2026.11.30-ac80ddb03@sha256:7d1e975e820c560e7779ed6b6e60d813027211b43114f2cc2b41ce4b065f5f23"
+      ],
+      "compose_files": [
+        "infra/08-ai/searxng/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/08-ai/searxng/docker-compose.yml",
+          "images": [
+            "searxng/searxng:2026.11.30-ac80ddb03@sha256:7d1e975e820c560e7779ed6b6e60d813027211b43114f2cc2b41ce4b065f5f23"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hyhome/firecrawl-api",
+      "tier": "08-ai",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hyhome/firecrawl-api": "local-custom"
+      },
+      "images": [
+        "hyhome/firecrawl-api:2.11.162-local"
+      ],
+      "compose_files": [
+        "infra/08-ai/firecrawl/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
+          "images": [
+            "hyhome/firecrawl-api:2.11.162-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hyhome/firecrawl-nuq-postgres",
+      "tier": "08-ai",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hyhome/firecrawl-nuq-postgres": "local-custom"
+      },
+      "images": [
+        "hyhome/firecrawl-nuq-postgres:2.11.162-local"
+      ],
+      "compose_files": [
+        "infra/08-ai/firecrawl/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
+          "images": [
+            "hyhome/firecrawl-nuq-postgres:2.11.162-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hyhome/firecrawl-playwright",
+      "tier": "08-ai",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hyhome/firecrawl-playwright": "local-custom"
+      },
+      "images": [
+        "hyhome/firecrawl-playwright:2.11.162-local"
+      ],
+      "compose_files": [
+        "infra/08-ai/firecrawl/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
+          "images": [
+            "hyhome/firecrawl-playwright:2.11.162-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: rabbitmq",
+      "tier": "08-ai",
+      "classification": "external",
+      "repository_classifications": {
+        "rabbitmq": "external"
+      },
+      "images": [
+        "rabbitmq:4.4.1-alpine@sha256:c71e1fed771e837b535e8dc6f54f09b6048190b71e85003d02afc07e6542f0df"
+      ],
+      "compose_files": [
+        "infra/08-ai/firecrawl/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
+          "images": [
+            "rabbitmq:4.4.1-alpine@sha256:c71e1fed771e837b535e8dc6f54f09b6048190b71e85003d02afc07e6542f0df"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hyhome/firecrawl-gate",
+      "tier": "08-ai",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hyhome/firecrawl-gate": "local-custom"
+      },
+      "images": [
+        "hyhome/firecrawl-gate:2.11.162-local"
+      ],
+      "compose_files": [
+        "infra/08-ai/firecrawl/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
+          "images": [
+            "hyhome/firecrawl-gate:2.11.162-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/k6",
+      "tier": "11-quality",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/k6": "local-custom"
+      },
+      "images": [
+        "hy-home/k6:2.4.0-local"
+      ],
+      "compose_files": [
+        "infra/11-quality/k6/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/11-quality/k6/docker-compose.yml",
+          "images": [
+            "hy-home/k6:2.4.0-local"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Compose image: hy-home/oauth2-proxy",
+      "tier": "02-auth",
+      "classification": "local-custom",
+      "repository_classifications": {
+        "hy-home/oauth2-proxy": "local-custom"
+      },
+      "images": [
+        "hy-home/oauth2-proxy:7.15.6-local"
+      ],
+      "compose_files": [
+        "infra/02-auth/oauth2-proxy/docker-compose.yml"
+      ],
+      "sources": [
+        {
+          "compose_file": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "images": [
+            "hy-home/oauth2-proxy:7.15.6-local"
+          ]
+        }
+      ]
+    }
+  ],
+  "required_image_inputs": []
+}

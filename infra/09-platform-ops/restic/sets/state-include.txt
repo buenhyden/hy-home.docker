@@ -1,0 +1,20 @@
+# Allowlist of data-disk trees that are safe to copy while services run (POL-0021).
+# Paths are relative to DEFAULT_MOUNT_VOLUME_PATH. Everything else under it is a
+# live engine store with its own method (pgBackRest, an export, a snapshot) or a
+# recorded rebuild exception, and is never file-copied.
+auth/keycloak
+management/jupyterlab
+# Airflow logs follow their own retention.
+workflow/airflow/dags
+workflow/airflow/config
+workflow/airflow/plugins
+workflow/n8n
+# Gateway config only; its live SQLite comes from the online backup export.
+workflow/blog-ingestion/config.json
+# The loopback registry is left out: 2.9 GiB of archived images pushed the
+# state repository over BACKUP_STATE_MAX_GIB. POL-0021 lists which archives
+# can be pulled or rebuilt and which have no recorded source.
+# SeaweedFS needle volumes and master state. Filer metadata comes from the
+# fs.meta.save export taken first (RUN-0024), never from the live leveldb store.
+data/seaweedfs/volume
+data/seaweedfs/master

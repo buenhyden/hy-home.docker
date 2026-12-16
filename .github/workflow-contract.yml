@@ -1,0 +1,3603 @@
+{
+  "schema_version": 2,
+  "workflows": {
+    ".github/workflows/ci-quality.yml": {
+      "name": "CI Quality Gates",
+      "classification": "required-quality",
+      "triggers": {
+        "push": {
+          "branches": [
+            "main"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ],
+          "types": [
+            "opened",
+            "synchronize",
+            "reopened"
+          ]
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "concurrency": {
+        "group": "${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}",
+        "cancel-in-progress": true
+      },
+      "jobs": {
+        "candidate-core": {
+          "permissions": {
+            "contents": "read"
+          },
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": 60,
+          "condition": "github.event_name == 'pull_request'",
+          "needs": [
+            "candidate-routing"
+          ],
+          "environment": {
+            "CI_GATE_REQUIRE_PREPARED_PLAN": "true",
+            "CI_GATE_PREPARED_PLAN": "${{ needs.candidate-routing.outputs.plan }}",
+            "CI_GATE_PREPARED_PLAN_SHA256": "${{ needs.candidate-routing.outputs.plan-sha256 }}"
+          }
+        },
+        "candidate-routing": {
+          "permissions": {
+            "contents": "read"
+          },
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": 5,
+          "condition": "github.event_name == 'pull_request'",
+          "needs": [],
+          "environment": null
+        },
+        "candidate-documents": {
+          "permissions": {
+            "contents": "read"
+          },
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": 105,
+          "condition": "github.event_name == 'pull_request' && needs.candidate-routing.outputs.selected == 'true'",
+          "needs": [
+            "candidate-routing"
+          ],
+          "environment": {
+            "CI_GATE_REQUIRE_PREPARED_PLAN": "true",
+            "CI_GATE_PREPARED_PLAN": "${{ needs.candidate-routing.outputs.plan }}",
+            "CI_GATE_PREPARED_PLAN_SHA256": "${{ needs.candidate-routing.outputs.plan-sha256 }}"
+          }
+        },
+        "candidate-quality": {
+          "permissions": {},
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": 5,
+          "condition": "always() && github.event_name == 'pull_request'",
+          "needs": [
+            "candidate-core",
+            "candidate-documents",
+            "candidate-routing"
+          ],
+          "environment": null
+        },
+        "main-security": {
+          "permissions": {
+            "contents": "read",
+            "security-events": "write"
+          },
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": 15,
+          "condition": "github.event_name == 'push' && github.ref == 'refs/heads/main'",
+          "needs": [],
+          "environment": null
+        }
+      }
+    },
+    ".github/workflows/greetings.yml": {
+      "name": "Greeting",
+      "classification": "non-gating",
+      "triggers": {
+        "pull_request": {
+          "branches": [
+            "main"
+          ],
+          "types": [
+            "opened"
+          ]
+        },
+        "issues": {
+          "types": [
+            "opened"
+          ]
+        }
+      },
+      "permissions": {},
+      "concurrency": null,
+      "jobs": {
+        "issue-greeting": {
+          "permissions": {
+            "issues": "write",
+            "contents": "read",
+            "pull-requests": "read"
+          },
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": 5,
+          "condition": "github.event_name == 'issues'",
+          "needs": [],
+          "environment": null
+        },
+        "pull-request-greeting": {
+          "permissions": {
+            "issues": "read",
+            "contents": "read",
+            "pull-requests": "write"
+          },
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": 5,
+          "condition": "github.event_name == 'pull_request'",
+          "needs": [],
+          "environment": null
+        }
+      }
+    },
+    ".github/workflows/pr-labeler.yml": {
+      "name": "Pull Request Labeler",
+      "classification": "non-gating",
+      "triggers": {
+        "pull_request": {
+          "branches": [
+            "main"
+          ],
+          "types": [
+            "opened",
+            "synchronize",
+            "reopened"
+          ]
+        }
+      },
+      "permissions": {},
+      "concurrency": null,
+      "jobs": {
+        "triage": {
+          "permissions": {
+            "contents": "read",
+            "pull-requests": "write"
+          },
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": 5,
+          "condition": null,
+          "needs": [],
+          "environment": null
+        }
+      }
+    },
+    ".github/workflows/publish-release.yml": {
+      "name": "Publish SemVer Release",
+      "classification": "non-gating",
+      "triggers": {
+        "workflow_dispatch": {
+          "inputs": {
+            "version": {
+              "description": "Prepared SemVer version without v prefix (for example 1.2.3 or 1.2.3-rc.1)",
+              "required": true,
+              "type": "string"
+            }
+          }
+        }
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "concurrency": {
+        "group": "release-${{ inputs.version }}",
+        "cancel-in-progress": false
+      },
+      "jobs": {
+        "release": {
+          "permissions": {
+            "contents": "write"
+          },
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": 10,
+          "condition": "github.ref == 'refs/heads/main'",
+          "needs": [],
+          "environment": null
+        }
+      }
+    },
+    ".github/workflows/stale.yml": {
+      "name": "Mark Stale Issues & PRs",
+      "classification": "non-gating",
+      "triggers": {
+        "schedule": [
+          {
+            "cron": "30 1 * * *"
+          }
+        ]
+      },
+      "permissions": {},
+      "concurrency": null,
+      "jobs": {
+        "stale": {
+          "permissions": {
+            "issues": "write",
+            "pull-requests": "write",
+            "contents": "read"
+          },
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": 10,
+          "condition": null,
+          "needs": [],
+          "environment": null
+        }
+      }
+    }
+  },
+  "gate_nodes": [
+    {
+      "gate_id": "ci.dependency-vulnerability-audit",
+      "kind": "aggregate",
+      "opaque": false,
+      "children": [
+        "leaf.dependency-vulnerability-audit"
+      ]
+    },
+    {
+      "gate_id": "ci.docs-traceability",
+      "kind": "aggregate",
+      "opaque": false,
+      "children": [
+        "leaf.docs-traceability",
+        "leaf.docs-reference-direction"
+      ]
+    },
+    {
+      "gate_id": "ci.frontend-quality",
+      "kind": "aggregate",
+      "opaque": false,
+      "children": [
+        "setup.frontend-node-dependencies",
+        "leaf.frontend-lint",
+        "leaf.frontend-typecheck",
+        "leaf.frontend-build",
+        "leaf.frontend-quality"
+      ]
+    },
+    {
+      "gate_id": "ci.commit-message-contract",
+      "kind": "aggregate",
+      "opaque": false,
+      "children": [
+        "leaf.commit-message-contract"
+      ]
+    },
+    {
+      "gate_id": "ci.storybook-coverage",
+      "kind": "aggregate",
+      "opaque": false,
+      "children": [
+        "setup.frontend-node-dependencies",
+        "setup.storybook-playwright",
+        "leaf.storybook-coverage"
+      ]
+    },
+    {
+      "gate_id": "ci.zizmor",
+      "kind": "aggregate",
+      "opaque": false,
+      "children": [
+        "leaf.zizmor"
+      ]
+    },
+    {
+      "gate_id": "leaf.ci-gate-adapter-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.lib.gate.test_ci_gate_adapters",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "ci-gate-adapter-regressions",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#gate-ownership"
+    },
+    {
+      "gate_id": "leaf.ci-gate-contract-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.lib.gate.test_ci_gate_contract",
+        "tests.lib.gate.test_ci_gate_evidence",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "ci-gate-contract-regressions",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#gate-ownership"
+    },
+    {
+      "gate_id": "leaf.ci-gate-runner-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.validation.test_ci_gate_model",
+        "tests.validation.test_ci_gate_plan",
+        "tests.validation.test_ci_gate_execution_context",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "ci-gate-runner-regressions",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#gate-ownership"
+    },
+    {
+      "gate_id": "leaf.ci-precommit-regressions",
+      "kind": "leaf",
+      "entrypoint": "tests/validation/test_run_ci_precommit.sh",
+      "argv": [],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "ci-precommit-regressions",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#gate-ownership"
+    },
+    {
+      "gate_id": "leaf.document-governance-structure-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.lib.document_governance.test_architecture",
+        "tests.lib.document_governance.test_relations",
+        "tests.lib.document_governance.test_requirements",
+        "tests.lib.document_governance.test_taxonomy",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "document-governance-structure-regressions",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/03.process/0003-documentation-protocol.md#authoring-rules"
+    },
+    {
+      "gate_id": "leaf.document-governance-links-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.lib.document_governance.test_links",
+        "tests.lib.document_governance.test_references",
+        "tests.lib.document_governance.test_reference_direction",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "document-governance-links-regressions",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/03.process/0003-documentation-protocol.md#authoring-rules"
+    },
+    {
+      "gate_id": "leaf.document-governance-lifecycle-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.lib.document_governance.test_generation6",
+        "tests.lib.document_governance.test_generation7",
+        "tests.lib.document_governance.test_identity_history",
+        "tests.lib.document_governance.test_numbered_folders",
+        "tests.lib.document_governance.test_spec_packages",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 20,
+      "opaque": true,
+      "suite_key": "document-governance-lifecycle-regressions",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/03.process/0003-documentation-protocol.md#authoring-rules"
+    },
+    {
+      "gate_id": "leaf.document-governance-contract-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.lib.document_governance.test_governance_ownership",
+        "tests.lib.document_governance.test_language",
+        "tests.lib.document_governance.test_metadata_validator",
+        "tests.lib.document_governance.test_registry",
+        "tests.lib.document_governance.test_semver",
+        "tests.lib.document_governance.test_template_definition",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "document-governance-contract-regressions",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/03.process/0003-documentation-protocol.md#authoring-rules"
+    },
+    {
+      "gate_id": "leaf.document-governance-operations-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.lib.document_governance.test_operations_catalog",
+        "tests.lib.document_governance.test_operations_moves",
+        "tests.lib.document_governance.test_operations_taxonomy",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "document-governance-operations-regressions",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/03.process/0003-documentation-protocol.md#authoring-rules"
+    },
+    {
+      "gate_id": "leaf.compose-validation",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/validate-docker-compose.sh",
+      "argv": [],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "compose-validation",
+      "guarantee": "deploy",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
+    },
+    {
+      "gate_id": "leaf.dependency-vulnerability-audit",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-npm",
+        "audit",
+        "--audit-level=high",
+        "--prefix",
+        "labs/storybook/nextjs"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "dependency-vulnerability-audit",
+      "guarantee": "security",
+      "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#2-security-baseline"
+    },
+    {
+      "gate_id": "leaf.operations-catalog",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/check-operations-catalog.py",
+      "argv": [],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "operations-catalog",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/03.process/0003-documentation-protocol.md#document-boundaries"
+    },
+    {
+      "gate_id": "leaf.docs-traceability",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/check-document-links.py",
+      "argv": [
+        "--mode",
+        "all",
+        "--changed",
+        "--pending-exit-code",
+        "3"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 15,
+      "opaque": true,
+      "suite_key": "docs-traceability",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/03.process/0001-document-relations.md#link-types-and-document-relations"
+    },
+    {
+      "gate_id": "leaf.docs-reference-direction",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/check-document-links.py",
+      "argv": [
+        "--mode",
+        "direction",
+        "--changed",
+        "--pending-exit-code",
+        "3"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 5,
+      "opaque": true,
+      "suite_key": "docs-reference-direction",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/03.process/0001-document-relations.md#link-types-and-document-relations"
+    },
+    {
+      "gate_id": "leaf.frontend-build",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-npm",
+        "run",
+        "build",
+        "--prefix",
+        "labs/storybook/nextjs"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 20,
+      "opaque": true,
+      "suite_key": "frontend-build",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
+    },
+    {
+      "gate_id": "leaf.frontend-lint",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-npm",
+        "run",
+        "lint",
+        "--prefix",
+        "labs/storybook/nextjs"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 20,
+      "opaque": true,
+      "suite_key": "frontend-lint",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#10-formatting-and-linting-ownership"
+    },
+    {
+      "gate_id": "leaf.frontend-quality",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-npm",
+        "run",
+        "build-storybook",
+        "--prefix",
+        "labs/storybook/nextjs"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 20,
+      "opaque": true,
+      "suite_key": "frontend-quality",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
+    },
+    {
+      "gate_id": "leaf.frontend-typecheck",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-npm",
+        "run",
+        "typecheck",
+        "--prefix",
+        "labs/storybook/nextjs"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 20,
+      "opaque": true,
+      "suite_key": "frontend-typecheck",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#10-formatting-and-linting-ownership"
+    },
+    {
+      "gate_id": "leaf.commit-message-contract",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "check-commit-range"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [
+        "PR_BASE_SHA",
+        "PR_HEAD_SHA"
+      ],
+      "timeout_minutes": 5,
+      "opaque": true,
+      "suite_key": "commit-message-contract",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/03.process/0004-git-workflow.md#1-commit-standards"
+    },
+    {
+      "gate_id": "leaf.infrastructure-hardening",
+      "kind": "leaf",
+      "entrypoint": "scripts/hardening/check-all-hardening.sh",
+      "argv": [],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "infrastructure-hardening",
+      "guarantee": "deploy",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
+    },
+    {
+      "gate_id": "leaf.local-agent-governance-contract",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/check-agent-governance-contract.py",
+      "argv": [
+        "--mode",
+        "repository",
+        "--section",
+        "all"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "local-agent-governance-contract",
+      "guarantee": "none",
+      "rule_owner": ".agents/governance/agentic.md#execution-rules"
+    },
+    {
+      "gate_id": "leaf.local-diff-hygiene",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "check-diff-hygiene"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [
+        "PR_BASE_SHA",
+        "PR_HEAD_SHA"
+      ],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "local-diff-hygiene",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#10-formatting-and-linting-ownership"
+    },
+    {
+      "gate_id": "leaf.local-hook-rule-tests",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.lib.hooks.test_tool_payload",
+        "tests.lib.hooks.test_compose_start_rule",
+        "tests.lib.hooks.test_hook_rules",
+        "tests.lib.hooks.test_secret_read_rule",
+        "tests.lib.hooks.test_agent_memory",
+        "tests.lib.ops.test_memory_capacity",
+        "tests.lib.ops.test_memory_retrieval_eval",
+        "tests.lib.ops.test_memory_search",
+        "tests.lib.ops.test_memory_sources_pin",
+        "tests.lib.ops.test_store_state",
+        "tests.lib.ops.test_store_identity",
+        "tests.lib.ops.test_memory_layout",
+        "tests.validation.test_memory_layout_migrate",
+        "tests.validation.test_agent_memory_capacity",
+        "tests.lib.hooks.test_folder_guides",
+        "tests.lib.hooks.test_antigravity_hook",
+        "tests.lib.hooks.test_question_ledger",
+        "tests.lib.hooks.test_request_brief",
+        "tests.lib.hooks.test_session_capture",
+        "tests.lib.hooks.test_capture_identity",
+        "tests.validation.test_session_analysis",
+        "tests.validation.test_task_forecast",
+        "tests.lib.ops.test_dispatch_process",
+        "tests.validation.test_work_dispatch",
+        "tests.validation.test_observe",
+        "--optional-runtime-skips",
+        "tests.lib.ops.test_dispatch_process.NativeShellBoundaryTests",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "local-hook-rule-tests",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#gate-ownership"
+    },
+    {
+      "gate_id": "leaf.local-document-corpus-lifecycle",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/check-document-corpus-lifecycle.py",
+      "argv": [
+        "--readiness"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "local-document-corpus-lifecycle",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/03.process/0003-documentation-protocol.md#document-retention-and-retirement"
+    },
+    {
+      "gate_id": "leaf.local-document-metadata-tests",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.lib.document_governance.metadata.test_heading",
+        "tests.lib.document_governance.metadata.test_identity",
+        "tests.lib.document_governance.metadata.test_lifecycle",
+        "tests.lib.document_governance.metadata.test_profile",
+        "tests.lib.document_governance.metadata.test_reference",
+        "tests.validation.test_document_metadata_identity_cli",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 30,
+      "opaque": true,
+      "suite_key": "local-document-metadata-tests",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/03.process/0003-documentation-protocol.md#authoring-rules"
+    },
+    {
+      "gate_id": "leaf.local-document-corpus-lifecycle-tests",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.validation.lifecycle.test_contract",
+        "tests.validation.lifecycle.test_equivalence",
+        "tests.validation.lifecycle.test_occupancy",
+        "tests.validation.lifecycle.test_public",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "local-document-corpus-lifecycle-tests",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/03.process/0003-documentation-protocol.md#document-retention-and-retirement"
+    },
+    {
+      "gate_id": "leaf.local-script-manifest",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/check-script-manifest.py",
+      "argv": [],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "local-script-manifest",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#local-qaci-orchestration"
+    },
+    {
+      "gate_id": "leaf.local-provider-surface-drift",
+      "kind": "leaf",
+      "entrypoint": "scripts/operations/provider_surface_renderer.py",
+      "argv": [
+        "--check"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "local-provider-surface-drift",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#6-generated-artifact-freshness"
+    },
+    {
+      "gate_id": "leaf.local-shell-syntax",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "check-shell-syntax"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "local-shell-syntax",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#10-formatting-and-linting-ownership"
+    },
+    {
+      "gate_id": "leaf.local-tech-stack-version-drift",
+      "kind": "leaf",
+      "entrypoint": "scripts/operations/sync-tech-stack-versions.sh",
+      "argv": [
+        "--check"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "local-tech-stack-version-drift",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#6-generated-artifact-freshness"
+    },
+    {
+      "gate_id": "leaf.storybook-contract",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/check-storybook-contract.sh",
+      "argv": [],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "storybook-contract",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
+    },
+    {
+      "gate_id": "leaf.changed-style",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/run-ci-precommit.sh",
+      "argv": [
+        "--mode",
+        "pr-merge"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [
+        "CI",
+        "GITHUB_ACTIONS",
+        "PR_BASE_SHA",
+        "PR_HEAD_SHA"
+      ],
+      "timeout_minutes": 20,
+      "opaque": true,
+      "suite_key": "changed-style",
+      "guarantee": "security",
+      "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#10-formatting-and-linting-ownership"
+    },
+    {
+      "gate_id": "leaf.compose-baseline-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.validation.test_compose_baseline_gates",
+        "tests.validation.test_p09_compose_controls",
+        "tests.validation.test_dev_data_boundary",
+        "tests.validation.test_dev_pg_provision",
+        "tests.validation.test_dev_valkey_acl",
+        "tests.validation.test_openwebui_oidc_entrypoint",
+        "tests.validation.test_gatus_oidc",
+        "tests.validation.test_mng_pg_init_sql",
+        "tests.validation.test_config_mount_hashes",
+        "tests.validation.test_prometheus_isolated_restore",
+        "tests.validation.test_seaweedfs_isolated_restore",
+        "tests.validation.test_mng_pg_immediate_restore_rehearsal",
+        "tests.validation.test_supabase_smtp_rehearsal",
+        "tests.validation.test_openbao_agent_contract",
+        "tests.validation.test_openbao_tls_material",
+        "tests.validation.test_openbao_rehearsal",
+        "tests.validation.test_perf_db_contract",
+        "tests.validation.test_windows_db_readers",
+        "tests.validation.test_app_db_account",
+        "tests.validation.test_k6_results",
+        "tests.validation.test_quality_mock_lab",
+        "tests.validation.test_quality_observability",
+        "tests.validation.test_quality_object_store",
+        "tests.validation.test_quality_raw_points",
+        "tests.validation.test_storybook_image",
+        "tests.validation.test_crawl4ai_egress",
+        "tests.validation.test_crawl4ai_adapter",
+        "tests.validation.test_crawl4ai_gate",
+        "tests.validation.test_searxng_gate",
+        "tests.validation.test_firecrawl_stack",
+        "tests.validation.test_firecrawl_gate",
+        "tests.validation.test_firecrawl_metrics_proxy",
+        "tests.validation.test_mng_valkey_acl",
+        "tests.validation.test_redisinsight_rehearsal",
+        "tests.validation.test_datastore_observation_rehearsal",
+        "tests.validation.test_datastore_rehearsal_boundary",
+        "tests.lib.ops.test_openbao_issuance",
+        "tests.lib.ops.test_openbao_issuance_trust",
+        "tests.lib.ops.test_openbao_issuance_custody",
+        "tests.validation.test_openbao_candidate",
+        "tests.validation.test_openbao_protected_maintenance",
+        "tests.validation.test_openbao_protected_maintenance_review",
+        "tests.validation.test_openbao_protected_token_operations",
+        "tests.validation.test_openbao_protected_token_operations_review",
+        "tests.validation.test_openbao_protected_raft_snapshot",
+        "tests.validation.test_openbao_protected_raft_snapshot_review",
+        "tests.validation.test_openbao_protected_semantic_restore",
+        "tests.validation.test_openbao_protected_semantic_execution",
+        "tests.validation.test_openbao_protected_renderer_roles",
+        "tests.validation.test_openbao_protected_restore_inputs",
+        "tests.validation.test_openbao_window_overrides",
+        "tests.validation.test_openbao_owner_scripts",
+        "tests.validation.test_restic_offsite_artifact",
+        "tests.validation.test_restic_offsite_cap",
+        "tests.validation.test_openbao_audit_rotation",
+        "tests.validation.test_openbao_owned_image_contract",
+        "tests.validation.test_prepare_openbao_materials",
+        "tests.lib.ops.test_opsflow_manifest",
+        "tests.lib.ops.test_opsflow_adapters",
+        "tests.lib.ops.test_opsflow_provision_contract",
+        "tests.validation.test_opsflow_airflow_contract",
+        "tests.validation.test_compose_overlay_register",
+        "tests.validation.test_airflow_connection_uri",
+        "tests.validation.test_opsflow_database_rehearsal.OpsflowDatabaseRehearsalBoundaryTests",
+        "tests.validation.test_opsflow_native_boundaries",
+        "tests.validation.test_opsflow_native_criterion22",
+        "tests.validation.test_opsflow_native_evidence",
+        "tests.validation.test_opsflow_native_health_probe",
+        "tests.validation.test_opsflow_native_rehearsal",
+        "tests.validation.test_opsflow_airflow_native_evidence",
+        "tests.validation.test_opsflow_airflow_native_quiescence",
+        "tests.validation.test_opsflow_airflow_native_rehearsal",
+        "tests.validation.test_opsflow_airflow_native_data",
+        "tests.validation.test_opsflow_airflow_native_scenario",
+        "tests.validation.test_p05_notification_recovery",
+        "tests.validation.test_p05_opsflow_native",
+        "tests.validation.test_p05_opsflow_scenario",
+        "tests.validation.test_p02_native_contracts",
+        "tests.validation.test_p02_oauth_native",
+        "tests.validation.test_p03_runner_boundaries",
+        "tests.validation.test_p03_runner_consumers",
+        "tests.validation.test_n8n_research_mail",
+        "tests.validation.test_n8n_gmail_cursor",
+        "tests.validation.test_n8n_general_mail",
+        "tests.validation.test_n8n_infra_status_mail",
+        "tests.validation.test_blog_receiver_signal",
+        "tests.validation.test_n8n_search_tools",
+        "tests.validation.test_n8n_agent_gateway",
+        "tests.validation.test_p03_runner_isolation",
+        "--optional-runtime-skips",
+        "tests.validation.test_compose_baseline_gates.FeatureProvisioningRehearsalTests",
+        "tests.validation.test_compose_baseline_gates.BackupRestoreRehearsalTests",
+        "tests.validation.test_compose_baseline_gates.SeaweedfsRehearsalTests",
+        "tests.validation.test_compose_baseline_gates.StalwartRehearsalTests",
+        "tests.validation.test_compose_baseline_gates.SsoRehearsalTests",
+        "tests.validation.test_compose_baseline_gates.SsoInterruptionCleanupNativeTests",
+        "tests.validation.test_compose_baseline_gates.ContainerThrottleAlertNativeTests",
+        "tests.validation.test_crawl4ai_egress.Crawl4AIEgressRehearsalTests",
+        "tests.validation.test_n8n_research_mail.LedgerSql",
+        "tests.validation.test_n8n_research_mail.GatewayContract",
+        "tests.validation.test_n8n_research_mail.IsolatedImport",
+        "tests.validation.test_n8n_research_mail.RestoreFenceSql",
+        "tests.validation.test_n8n_research_mail.ConcurrentRunsSql",
+        "tests.validation.test_n8n_research_mail.DueAndReceiptSql",
+        "tests.validation.test_n8n_research_mail.GmailCandidateSql",
+        "tests.validation.test_n8n_research_mail.CursorAndGenerationSql",
+        "tests.validation.test_n8n_gmail_cursor.GmailCursorSql",
+        "tests.validation.test_n8n_general_mail.SharedAccountSql",
+        "tests.validation.test_n8n_general_mail.GeneralMailSql",
+        "tests.validation.test_n8n_infra_status_mail.StatusSubmitSql",
+        "tests.validation.test_n8n_search_tools.SearchBudgetSql",
+        "tests.validation.test_n8n_search_tools.IsolatedImport",
+        "tests.validation.test_n8n_agent_gateway.GatewayLedgerSql",
+        "tests.validation.test_n8n_agent_gateway.IsolatedImport",
+        "tests.validation.test_mng_valkey_acl.MngValkeyAclNativeTests",
+        "tests.validation.test_mng_pg_init_sql.MngPgInitSqlTests",
+        "tests.validation.test_redisinsight_rehearsal.RedisInsightRehearsalTests",
+        "tests.validation.test_datastore_observation_rehearsal.DatastoreObservationRehearsalTests",
+        "tests.validation.test_restic_offsite_artifact.ArtifactRehearsalTests",
+        "tests.validation.test_restic_offsite_cap.CapRehearsalTests",
+        "tests.validation.test_openbao_rehearsal.OpenBaoRehearsalTests",
+        "tests.validation.test_supabase_smtp_rehearsal.SupabaseSMTPRehearsalTests",
+        "tests.validation.test_openbao_candidate.CandidateNative",
+        "tests.validation.test_openbao_agent_contract.AgentMetricsNativeTests",
+        "tests.validation.test_openbao_tls_material.TLSMaterialNativeDelayTests",
+        "tests.validation.test_openbao_protected_renderer_roles.NativeRehearsalTests",
+        "tests.validation.test_openbao_protected_restore_inputs.NativeRehearsalTests",
+        "tests.validation.test_opsflow_native_rehearsal.OpsflowN8nNativeRehearsal",
+        "tests.validation.test_opsflow_native_criterion22.Criterion22NodeRuntimeTests",
+        "tests.validation.test_p05_opsflow_native.P05NativeRehearsal",
+        "tests.validation.test_opsflow_airflow_native_rehearsal.AirflowNativeRehearsal",
+        "tests.validation.test_opsflow_airflow_native_rehearsal.AirflowStoragePermissionRehearsal",
+        "tests.validation.test_p02_native_contracts.GrafanaStaticRouteNativeTests",
+        "tests.validation.test_p02_oauth_native.OAuth2ProxyOidcNativeTests",
+        "tests.validation.test_p03_runner_isolation.P03RunnerNativeRehearsal",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "compose-baseline-regressions",
+      "guarantee": "deploy",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
+    },
+    {
+      "gate_id": "leaf.image-pin-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.validation.test_infra_tier_layout",
+        "tests.validation.test_service_wiring_contracts",
+        "tests.validation.test_service_runtime_compatibility",
+        "tests.validation.test_sec01_version_contract",
+        "tests.validation.test_sec01_next_stable_candidates",
+        "tests.validation.test_sec01_next_tool_candidates",
+        "tests.lib.supply_chain.test_update_gates",
+        "tests.validation.test_tech_stack_version_contract",
+        "tests.validation.test_workflow_version_bundle",
+        "--optional-runtime-skips",
+        "tests.validation.test_workflow_version_bundle.WorkflowCandidateRehearsalTests",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "image-pin-regressions",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
+    },
+    {
+      "gate_id": "leaf.wiki-contract-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.validation.test_wiki_consumer_contract",
+        "tests.validation.test_wiki_access",
+        "tests.validation.test_wiki_dispatch",
+        "tests.validation.test_wiki_operations",
+        "tests.validation.test_wiki_shared_resources",
+        "--optional-runtime-skips",
+        "tests.validation.test_wiki_shared_resources.IsolatedPostgresTests",
+        "tests.validation.test_wiki_shared_resources.IsolatedQdrantTests",
+        "tests.validation.test_wiki_dispatch.IsolatedN8nImportTests",
+        "tests.validation.test_wiki_dispatch.IsolatedApiStubTests",
+        "tests.validation.test_wiki_dispatch.IsolatedRunnerTests",
+        "tests.validation.test_wiki_access.IsolatedOpenBaoTests",
+        "tests.validation.test_wiki_operations.WikiAlertRuleNativeTests",
+        "tests.validation.test_wiki_operations.IsolatedRestoreDrillTests",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "wiki-contract-regressions",
+      "guarantee": "deploy",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
+    },
+    {
+      "gate_id": "leaf.p03-hermes",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/check-p03-hermes.py",
+      "argv": [],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "p03-hermes",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#local-qaci-orchestration"
+    },
+    {
+      "gate_id": "leaf.p11-hermes",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/check-p11-hermes.py",
+      "argv": [],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "p11-hermes",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#local-qaci-orchestration"
+    },
+    {
+      "gate_id": "leaf.release-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.validation.test_release",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "release-regressions",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
+    },
+    {
+      "gate_id": "leaf.repository-integrity-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.lib.test_surface_ownership",
+        "tests.validation.test_hermes_candidate_validator",
+        "tests.validation.test_reference_stage_repo_contract",
+        "tests.validation.test_script_manifest",
+        "tests.validation.test_validator_entrypoints",
+        "tests.validation.test_secret_metadata_sync",
+        "tests.validation.test_smtp_generator",
+        "tests.lib.ops.test_smtp_contract",
+        "tests.lib.ops.test_smtp_public_source",
+        "tests.lib.ops.test_retirement",
+        "tests.validation.test_retirement_cli",
+        "tests.validation.test_project_registration",
+        "tests.lib.ops.test_wiki_preparation",
+        "tests.lib.ops.test_docs_retrieval_eval",
+        "tests.validation.test_wiki_preparation_contracts",
+        "tests.validation.test_sec01_ci_routing",
+        "tests.lib.ops.test_smtp_proof",
+        "tests.validation.test_supabase_smtp_fixture_storage",
+        "tests.validation.test_smtp_ci_routing",
+        "tests.validation.test_smtp_lock_inheritance",
+        "tests.lib.ops.test_secret_catalog",
+        "tests.validation.test_secret_catalog_contract",
+        "tests.lib.ops.test_secret_structure",
+        "tests.validation.test_p07_quality_metrics",
+        "tests.validation.test_p07_ci_routing",
+        "tests.validation.test_p08_ci_routing",
+        "tests.validation.test_p09_ci_routing",
+        "tests.lib.ops.test_workspace_inventory",
+        "tests.lib.ops.test_workspace_services",
+        "tests.validation.test_workspace_inventory",
+        "tests.lib.ops.test_workspace_connections",
+        "tests.lib.ops.test_workspace_model_connections",
+        "tests.lib.ops.test_notebook_models",
+        "tests.validation.test_p03_notebook_effects",
+        "tests.validation.test_p03_notebook_models",
+        "tests.validation.test_p03_owned_docker",
+        "tests.validation.test_p03_worker_models",
+        "tests.validation.test_p03_models_native",
+        "tests.validation.test_p03_hermes_gate",
+        "tests.validation.test_p11_hermes_gate",
+        "tests.validation.test_p02_service_contracts",
+        "tests.validation.test_p02_gateway_port_validation",
+        "tests.validation.test_p02_prometheus_contracts",
+        "tests.validation.test_p02_valkey_mount_scope",
+        "tests.lib.ops.test_port_inventory",
+        "tests.validation.test_port_contract",
+        "tests.validation.test_interface_policy",
+        "tests.validation.test_lan_access",
+        "tests.lib.ops.test_openbao_consumer_migration",
+        "tests.lib.ops.test_openbao_copy_runtime",
+        "tests.validation.test_openbao_consumer_migration_contract",
+        "tests.lib.ops.test_n8n_outbox_workflow",
+        "tests.validation.test_n8n_outbox_contract",
+        "tests.validation.test_n8n_outbox_rehearsal",
+        "tests.validation.test_opsflow_e2e_acceptance",
+        "tests.lib.ops.test_root_resource_assessment",
+        "tests.validation.test_root_resource_contract",
+        "tests.lib.ops.test_storage_write_rate",
+        "tests.lib.ops.test_storage_inventory",
+        "tests.lib.ops.test_agent_service_call",
+        "--optional-runtime-skips",
+        "tests.validation.test_p03_models_native.NotebookModelsNativeExecutionTests",
+        "tests.validation.test_p03_models_native.WorkerModelQueueNativeTests",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 20,
+      "opaque": true,
+      "suite_key": "repository-integrity-regressions",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#gate-ownership"
+    },
+    {
+      "gate_id": "leaf.execution-environment-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.lib.ops.test_environment_admission",
+        "tests.lib.ops.test_compose_start",
+        "tests.lib.ops.test_compose_observation",
+        "tests.validation.test_lab_credential_argv",
+        "tests.validation.test_locust_telemetry",
+        "tests.validation.test_lab_isolation",
+        "tests.validation.test_lab_controller",
+        "tests.validation.test_lab_layout",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "execution-environment-regressions",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#gate-ownership"
+    },
+    {
+      "gate_id": "leaf.repo-contracts-control-plane-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.validation.test_agent_governance_ci_routing",
+        "tests.validation.test_shell_regressions",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "repo-contracts-control-plane-regressions",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#gate-ownership"
+    },
+    {
+      "gate_id": "leaf.repo-document-metadata",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/check-document-metadata.py",
+      "argv": [
+        "--mode",
+        "check-changed"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [
+        "TEMPLATE_GATE_BASE"
+      ],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "repo-document-metadata",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/03.process/0003-documentation-protocol.md#authoring-rules"
+    },
+    {
+      "gate_id": "leaf.local-candidate-preflight",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/check-candidate-preflight.sh",
+      "argv": [],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 15,
+      "opaque": true,
+      "suite_key": "local-candidate-preflight",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#git-action-stages"
+    },
+    {
+      "gate_id": "leaf.repo-metadata-base",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "verify-metadata-base"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [
+        "TEMPLATE_GATE_BASE"
+      ],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "repo-metadata-base",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#git-action-stages"
+    },
+    {
+      "gate_id": "leaf.storybook-coverage",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-npm",
+        "run",
+        "coverage",
+        "--prefix",
+        "labs/storybook/nextjs"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 20,
+      "opaque": true,
+      "suite_key": "storybook-coverage",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
+    },
+    {
+      "gate_id": "leaf.supply-chain-deterministic-policy",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/check-supply-chain-policy.py",
+      "argv": [
+        "--check"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 5,
+      "opaque": true,
+      "suite_key": "supply-chain-deterministic-policy",
+      "guarantee": "security",
+      "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#2-security-baseline",
+      "security_db": "grype"
+    },
+    {
+      "gate_id": "leaf.supply-chain-fixture-policy",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.lib.ops.test_compose_core_readiness",
+        "tests.validation.test_compose_core_readiness",
+        "tests.lib.supply_chain.test_grype_db_seed",
+        "tests.lib.supply_chain.test_supply_chain_policy",
+        "tests.lib.supply_chain.test_ledger_rebind",
+        "tests.lib.supply_chain.test_local_image_tags",
+        "tests.lib.supply_chain.test_release_age_gate",
+        "tests.validation.test_supply_chain_wrapper",
+        "tests.validation.test_supply_chain_secure_output",
+        "tests.validation.test_sample_service_delivery_rehearsal",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 5,
+      "opaque": true,
+      "suite_key": "supply-chain-fixture-policy",
+      "guarantee": "security",
+      "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#2-security-baseline",
+      "security_db": "grype"
+    },
+    {
+      "gate_id": "leaf.conftest-policy",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/check-conftest-policy.sh",
+      "argv": [
+        "--mode",
+        "corpus"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "conftest-policy",
+      "guarantee": "security",
+      "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#2-security-baseline"
+    },
+    {
+      "gate_id": "leaf.conftest-policy-tests",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/check-conftest-policy.sh",
+      "argv": [
+        "--mode",
+        "verify"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "conftest-policy-tests",
+      "guarantee": "security",
+      "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#2-security-baseline"
+    },
+    {
+      "gate_id": "leaf.template-security-baseline",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/check-template-security-baseline.sh",
+      "argv": [],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "template-security-baseline",
+      "guarantee": "security",
+      "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#2-security-baseline"
+    },
+    {
+      "gate_id": "leaf.workflow-contract",
+      "kind": "leaf",
+      "entrypoint": "scripts/validation/check-github-workflow-contract.py",
+      "argv": [],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "workflow-contract",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/03.process/0005-github-governance.md#4-github-actions-security-contract"
+    },
+    {
+      "gate_id": "leaf.workflow-contract-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.lib.gate.test_github_workflow_contract",
+        "tests.lib.gate.test_p03_workflow_contract",
+        "tests.lib.gate.test_p11_workflow_contract",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "workflow-contract-regressions",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/03.process/0005-github-governance.md#4-github-actions-security-contract"
+    },
+    {
+      "gate_id": "leaf.zizmor",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-zizmor-sarif"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "zizmor",
+      "guarantee": "security",
+      "rule_owner": "docs/00.workspace/03.process/0005-github-governance.md#4-github-actions-security-contract"
+    },
+    {
+      "gate_id": "local.compose-validation",
+      "kind": "aggregate",
+      "opaque": false,
+      "children": [
+        "leaf.compose-validation"
+      ]
+    },
+    {
+      "gate_id": "local.document-corpus-lifecycle",
+      "kind": "aggregate",
+      "opaque": false,
+      "children": [
+        "leaf.local-document-corpus-lifecycle"
+      ]
+    },
+    {
+      "gate_id": "local.infrastructure-hardening",
+      "kind": "aggregate",
+      "opaque": false,
+      "children": [
+        "leaf.infrastructure-hardening"
+      ]
+    },
+    {
+      "gate_id": "local.supply-chain",
+      "kind": "aggregate",
+      "opaque": false,
+      "children": [
+        "leaf.supply-chain-fixture-policy",
+        "leaf.supply-chain-deterministic-policy"
+      ]
+    },
+    {
+      "gate_id": "local.template-security-baseline",
+      "kind": "aggregate",
+      "opaque": false,
+      "children": [
+        "leaf.template-security-baseline",
+        "leaf.conftest-policy",
+        "leaf.conftest-policy-tests",
+        "leaf.compose-baseline-regressions",
+        "leaf.image-pin-regressions",
+        "leaf.wiki-contract-regressions",
+        "leaf.execution-environment-regressions"
+      ]
+    },
+    {
+      "gate_id": "local.workflow-harness",
+      "kind": "aggregate",
+      "opaque": false,
+      "children": [
+        "leaf.ci-gate-contract-regressions",
+        "leaf.ci-gate-runner-regressions",
+        "leaf.ci-gate-adapter-regressions",
+        "leaf.workflow-contract-regressions",
+        "leaf.repo-contracts-control-plane-regressions",
+        "leaf.ci-precommit-regressions",
+        "leaf.workflow-contract"
+      ]
+    },
+    {
+      "gate_id": "setup.frontend-node-dependencies",
+      "kind": "setup",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-npm",
+        "ci",
+        "--prefix",
+        "labs/storybook/nextjs"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 20,
+      "opaque": false
+    },
+    {
+      "gate_id": "setup.storybook-playwright",
+      "kind": "setup",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "install-playwright"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 20,
+      "opaque": false
+    },
+    {
+      "gate_id": "ci.opsflow-smtp-node-package",
+      "kind": "aggregate",
+      "opaque": false,
+      "children": [
+        "setup.opsflow-smtp-node-dependencies",
+        "leaf.opsflow-smtp-npm-production-audit",
+        "leaf.opsflow-smtp-node-coverage",
+        "leaf.opsflow-smtp-package"
+      ]
+    },
+    {
+      "gate_id": "setup.opsflow-smtp-node-dependencies",
+      "kind": "setup",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-opsflow-smtp-npm",
+        "install"
+      ],
+      "cwd": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": false
+    },
+    {
+      "gate_id": "leaf.opsflow-smtp-node-coverage",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-opsflow-smtp-npm",
+        "coverage"
+      ],
+      "cwd": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "opsflow-smtp-node-coverage",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
+    },
+    {
+      "gate_id": "leaf.opsflow-smtp-npm-production-audit",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-opsflow-smtp-npm",
+        "audit-production"
+      ],
+      "cwd": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp",
+      "allowed_env_keys": [],
+      "timeout_minutes": 5,
+      "opaque": true,
+      "suite_key": "opsflow-smtp-npm-production-audit",
+      "guarantee": "security",
+      "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#2-security-baseline"
+    },
+    {
+      "gate_id": "leaf.opsflow-smtp-package",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-opsflow-smtp-npm",
+        "pack"
+      ],
+      "cwd": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp",
+      "allowed_env_keys": [],
+      "timeout_minutes": 5,
+      "opaque": true,
+      "suite_key": "opsflow-smtp-package",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
+    }
+  ],
+  "public_gate": {
+    "profiles": [
+      "changed",
+      "full"
+    ],
+    "local_only_gate_ids": [
+      "leaf.ci-precommit-regressions",
+      "leaf.docs-traceability",
+      "leaf.local-hook-rule-tests",
+      "leaf.local-candidate-preflight",
+      "leaf.conftest-policy-tests"
+    ],
+    "hosted_jobs": {
+      "default": "candidate-core",
+      "leaf_gate_ids": {
+        "candidate-documents": [
+          "leaf.document-governance-structure-regressions",
+          "leaf.document-governance-links-regressions",
+          "leaf.document-governance-lifecycle-regressions",
+          "leaf.document-governance-contract-regressions",
+          "leaf.document-governance-operations-regressions",
+          "leaf.local-document-metadata-tests",
+          "leaf.local-document-corpus-lifecycle-tests",
+          "leaf.docs-reference-direction"
+        ]
+      }
+    },
+    "suite_roots": {
+      "agent-governance": [
+        "leaf.local-provider-surface-drift",
+        "leaf.local-agent-governance-contract",
+        "leaf.local-hook-rule-tests"
+      ],
+      "document-contract": [
+        "leaf.repo-metadata-base",
+        "leaf.repo-document-metadata",
+        "leaf.local-candidate-preflight"
+      ],
+      "document-graph": [
+        "ci.docs-traceability"
+      ],
+      "document-lifecycle": [
+        "local.document-corpus-lifecycle",
+        "leaf.local-document-corpus-lifecycle-tests",
+        "leaf.local-document-metadata-tests",
+        "leaf.document-governance-structure-regressions",
+        "leaf.document-governance-links-regressions",
+        "leaf.document-governance-lifecycle-regressions",
+        "leaf.document-governance-contract-regressions",
+        "leaf.document-governance-operations-regressions",
+        "leaf.operations-catalog"
+      ],
+      "operations": [
+        "local.supply-chain",
+        "local.compose-validation",
+        "local.infrastructure-hardening",
+        "local.template-security-baseline"
+      ],
+      "repository-integrity": [
+        "leaf.local-diff-hygiene",
+        "leaf.compose-baseline-regressions",
+        "leaf.image-pin-regressions",
+        "leaf.local-shell-syntax",
+        "leaf.local-script-manifest",
+        "leaf.local-tech-stack-version-drift",
+        "local.workflow-harness",
+        "leaf.changed-style",
+        "ci.dependency-vulnerability-audit",
+        "ci.commit-message-contract",
+        "ci.frontend-quality",
+        "leaf.storybook-contract",
+        "ci.storybook-coverage",
+        "ci.zizmor",
+        "leaf.release-regressions",
+        "leaf.repo-contracts-control-plane-regressions",
+        "leaf.repository-integrity-regressions",
+        "leaf.wiki-contract-regressions",
+        "leaf.execution-environment-regressions",
+        "leaf.p03-hermes",
+        "leaf.p11-hermes",
+        "ci.opsflow-smtp-node-package"
+      ]
+    },
+    "validators": [
+      {
+        "suite": "operations",
+        "gate_id": "leaf.infrastructure-hardening",
+        "entrypoint": "scripts/hardening/check-all-hardening.sh",
+        "argv": [],
+        "contexts": [
+          "pull_request",
+          "push",
+          "workflow_dispatch"
+        ]
+      },
+      {
+        "suite": "agent-governance",
+        "gate_id": "leaf.local-agent-governance-contract",
+        "entrypoint": "scripts/validation/check-agent-governance-contract.py",
+        "argv": [
+          "--mode",
+          "repository",
+          "--section",
+          "all"
+        ],
+        "contexts": [
+          "local",
+          "pull_request",
+          "push",
+          "workflow_dispatch"
+        ]
+      },
+      {
+        "suite": "document-lifecycle",
+        "gate_id": "leaf.local-document-corpus-lifecycle",
+        "entrypoint": "scripts/validation/check-document-corpus-lifecycle.py",
+        "argv": [
+          "--readiness"
+        ],
+        "contexts": [
+          "local",
+          "pull_request",
+          "push",
+          "workflow_dispatch"
+        ]
+      },
+      {
+        "suite": "document-graph",
+        "gate_id": "leaf.docs-traceability",
+        "entrypoint": "scripts/validation/check-document-links.py",
+        "argv": [
+          "--mode",
+          "all",
+          "--changed",
+          "--pending-exit-code",
+          "3"
+        ],
+        "contexts": [
+          "local"
+        ]
+      },
+      {
+        "suite": "document-graph",
+        "gate_id": "leaf.docs-reference-direction",
+        "entrypoint": "scripts/validation/check-document-links.py",
+        "argv": [
+          "--mode",
+          "direction",
+          "--changed",
+          "--pending-exit-code",
+          "3"
+        ],
+        "contexts": [
+          "pull_request",
+          "push",
+          "workflow_dispatch"
+        ]
+      },
+      {
+        "suite": "document-contract",
+        "gate_id": "leaf.repo-document-metadata",
+        "entrypoint": "scripts/validation/check-document-metadata.py",
+        "argv": [
+          "--mode",
+          "check-changed"
+        ],
+        "contexts": [
+          "local",
+          "pull_request",
+          "push",
+          "workflow_dispatch"
+        ]
+      },
+      {
+        "suite": "document-contract",
+        "gate_id": "leaf.local-candidate-preflight",
+        "entrypoint": "scripts/validation/check-candidate-preflight.sh",
+        "argv": [],
+        "contexts": [
+          "local"
+        ]
+      },
+      {
+        "suite": "operations",
+        "gate_id": "leaf.supply-chain-deterministic-policy",
+        "entrypoint": "scripts/validation/check-supply-chain-policy.py",
+        "argv": [
+          "--check"
+        ],
+        "contexts": [
+          "local",
+          "pull_request",
+          "push",
+          "workflow_dispatch"
+        ]
+      },
+      {
+        "suite": "operations",
+        "gate_id": "leaf.conftest-policy",
+        "entrypoint": "scripts/validation/check-conftest-policy.sh",
+        "argv": [
+          "--mode",
+          "corpus"
+        ],
+        "contexts": [
+          "local",
+          "pull_request",
+          "push",
+          "workflow_dispatch"
+        ]
+      },
+      {
+        "suite": "operations",
+        "gate_id": "leaf.conftest-policy-tests",
+        "entrypoint": "scripts/validation/check-conftest-policy.sh",
+        "argv": [
+          "--mode",
+          "verify"
+        ],
+        "contexts": [
+          "local"
+        ]
+      },
+      {
+        "suite": "operations",
+        "gate_id": "leaf.template-security-baseline",
+        "entrypoint": "scripts/validation/check-template-security-baseline.sh",
+        "argv": [],
+        "contexts": [
+          "local",
+          "pull_request",
+          "push",
+          "workflow_dispatch"
+        ]
+      }
+    ],
+    "changed_path_rules": [
+      {
+        "prefixes": [
+          "scripts/lib/ops/dispatch_process.py",
+          "scripts/lib/ops/dispatch_providers.py",
+          "tests/lib/ops/test_dispatch_process.py",
+          "tests/lib/ops/test_dispatch_providers.py"
+        ],
+        "suites": [
+          "agent-governance",
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/ops/environment_admission.py",
+          "tests/lib/ops/test_environment_admission.py"
+        ],
+        "suites": [
+          "agent-governance",
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          ".agents/",
+          ".claude/",
+          ".codex/",
+          "AGENTS.md",
+          "CLAUDE.md",
+          "docs/00.workspace/",
+          "scripts/AGENTS.md",
+          "scripts/CLAUDE.md",
+          "tests/AGENTS.md",
+          "tests/CLAUDE.md"
+        ],
+        "suites": [
+          "agent-governance",
+          "document-contract",
+          "document-graph",
+          "document-lifecycle"
+        ]
+      },
+      {
+        "prefixes": [
+          "docs/01.requirements/AGENTS.md",
+          "docs/01.requirements/CLAUDE.md",
+          "docs/02.architecture/AGENTS.md",
+          "docs/02.architecture/CLAUDE.md",
+          "docs/03.specs/AGENTS.md",
+          "docs/03.specs/CLAUDE.md",
+          "docs/05.operations/AGENTS.md",
+          "docs/05.operations/CLAUDE.md",
+          "docs/90.references/AGENTS.md",
+          "docs/90.references/CLAUDE.md",
+          "docs/99.templates/AGENTS.md",
+          "docs/99.templates/CLAUDE.md",
+          "infra/AGENTS.md",
+          "infra/CLAUDE.md"
+        ],
+        "suites": [
+          "agent-governance"
+        ]
+      },
+      {
+        "prefixes": [
+          "README.md",
+          "docs/README.md",
+          "RTK.md",
+          "llms.txt",
+          "scripts/README.md",
+          "scripts/lib/README.md",
+          "scripts/lib/ops/README.md",
+          "tests/README.md",
+          "tests/lib/README.md",
+          "tests/lib/ops/README.md",
+          "tests/validation/README.md",
+          "_workspace/",
+          "docs/01.requirements/",
+          "docs/02.architecture/",
+          "docs/03.specs/",
+          "docs/90.references/",
+          "docs/98.archive/",
+          "docs/99.templates/"
+        ],
+        "suites": [
+          "document-contract",
+          "document-graph",
+          "document-lifecycle"
+        ]
+      },
+      {
+        "prefixes": [
+          "docs/05.operations/"
+        ],
+        "suites": [
+          "document-contract",
+          "document-graph",
+          "document-lifecycle"
+        ]
+      },
+      {
+        "prefixes": [
+          "docker-compose.yml",
+          ".env.example",
+          "renovate.json5",
+          "examples/",
+          "infra/",
+          "labs/",
+          "secrets/"
+        ],
+        "suites": [
+          "document-contract",
+          "document-graph",
+          "document-lifecycle",
+          "operations",
+          "repository-integrity"
+        ],
+        "exclude_prefixes": [
+          "infra/09-platform-ops/project-registration/wiki-consumer/"
+        ]
+      },
+      {
+        "prefixes": [
+          "CHANGELOG.md",
+          ".cz.toml",
+          ".editorconfig",
+          ".gitattributes",
+          ".gitignore",
+          ".gitleaks.toml",
+          ".gitmessage",
+          ".gitmodules",
+          ".graphifyignore",
+          ".hadolint.yaml",
+          ".markdownlint-cli2.yaml",
+          "package-lock.json",
+          ".prettierignore",
+          ".rtk/",
+          ".shellcheckrc",
+          ".yamllint",
+          "ruff.toml"
+        ],
+        "suites": [
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          ".agents/evaluations/"
+        ],
+        "suites": [
+          "agent-governance",
+          "document-contract",
+          "document-graph",
+          "document-lifecycle",
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/ops/wiki_preparation.py",
+          "scripts/lib/ops/wiki_preparation_semantics.py",
+          "scripts/lib/ops/docs_retrieval_eval.py",
+          "tests/lib/ops/test_docs_retrieval_eval.py",
+          "tests/lib/ops/test_wiki_preparation.py",
+          "tests/validation/test_wiki_preparation_contracts.py",
+          "scripts/validation/check-wiki-consumer.py",
+          "tests/validation/test_wiki_consumer_contract.py",
+          "infra/09-platform-ops/project-registration/wiki-consumer/"
+        ],
+        "suites": [
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/document_governance/",
+          "scripts/validation/check-document-corpus-lifecycle.py",
+          "scripts/validation/check-document-links.py",
+          "scripts/validation/check-document-metadata.py",
+          "docs/99.templates/registry.json",
+          "docs/99.templates/01.contracts/",
+          "docs/99.templates/02.templates/",
+          "scripts/validation/check-candidate-preflight.sh",
+          "tests/lib/document_governance/",
+          "tests/validation/lifecycle/",
+          "tests/validation/test_document_metadata_identity_cli.py",
+          "tests/validation/test_reference_stage_repo_contract.py",
+          "tests/fixtures/README.md",
+          "tests/fixtures/document_governance/README.md",
+          "tests/fixtures/document_governance/operations-moves/",
+          "scripts/validation/check-operations-catalog.py"
+        ],
+        "suites": [
+          "document-contract",
+          "document-graph",
+          "document-lifecycle",
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/validation/check-agent-governance-contract.py"
+        ],
+        "suites": [
+          "agent-governance",
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/knowledge/report-graphify-health.sh",
+          "scripts/operations/storybook_design_export.py",
+          "scripts/operations/storybook_image.py",
+          "scripts/validation/check-hermes-candidate.py",
+          "scripts/validation/check-project-registration.py",
+          "scripts/validation/check-text-style.py",
+          "tests/__init__.py",
+          "tests/lib/__init__.py",
+          "tests/validation/__init__.py",
+          "tests/validation/test_hermes_candidate_validator.py",
+          "tests/validation/test_project_registration.py",
+          "tests/validation/test_storybook_image.py",
+          "tests/validation/test_validator_entrypoints.py"
+        ],
+        "suites": [
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/ops/compose-core-readiness.sh",
+          "scripts/operations/mng-pg-immediate-restore-rehearsal.py",
+          "scripts/operations/prepare-openbao-materials.py",
+          "scripts/operations/prometheus-isolated-restore.py",
+          "scripts/operations/seaweedfs-isolated-restore.py",
+          "scripts/operations/sync-update-ledger.sh",
+          "scripts/requirements-renovate.lock",
+          "scripts/security/seed-grype-db-cache.sh",
+          "scripts/security/verify-sample-service-supply-chain.sh",
+          "tests/lib/ops/_support.py",
+          "tests/lib/ops/test_compose_core_readiness.py",
+          "tests/requirements-integration.txt",
+          "tests/validation/_mng_valkey_bull_client.cjs",
+          "tests/validation/_openbao_rehearsal_clients.py",
+          "tests/validation/_openbao_rehearsal_fixture.py",
+          "tests/validation/_openbao_tls_delay_native.py",
+          "tests/validation/_sample_delivery_fixtures.py",
+          "tests/validation/fixtures/",
+          "tests/validation/test_compose_core_readiness.py",
+          "tests/validation/test_crawl4ai_adapter.py",
+          "tests/validation/test_crawl4ai_egress.py",
+          "tests/validation/test_crawl4ai_gate.py",
+          "tests/validation/test_searxng_gate.py",
+          "tests/validation/test_firecrawl_stack.py",
+          "tests/validation/test_firecrawl_gate.py",
+          "tests/validation/test_firecrawl_metrics_proxy.py",
+          "tests/validation/test_openbao_tls_material.py",
+          "tests/validation/test_opsflow_database_rehearsal.py",
+          "tests/validation/test_p02_native_contracts.py",
+          "tests/validation/test_p02_oauth_native.py",
+          "tests/validation/test_sample_service_delivery_rehearsal.py",
+          "tests/validation/test_supabase_smtp_rehearsal.py"
+        ],
+        "suites": [
+          "operations",
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/operations/app-db-account.py",
+          "scripts/operations/check-compose-core-readiness.sh",
+          "scripts/operations/check-config-mount-hashes.py",
+          "scripts/operations/gen-secrets.sh",
+          "scripts/operations/lab.py",
+          "scripts/operations/rehearse-sample-service-delivery.sh"
+        ],
+        "suites": [
+          "operations",
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/agent_governance/",
+          ".agents/governance/hooks/",
+          "scripts/hooks/",
+          "scripts/lib/hooks/",
+          "scripts/lib/ops/memory_backup.py",
+          "scripts/lib/ops/memory_sources.py",
+          "scripts/lib/ops/memory_capacity.py",
+          "scripts/lib/ops/memory_local.py",
+          "scripts/lib/ops/memory_search.py",
+          "scripts/lib/ops/memory_cli.py",
+          "scripts/lib/ops/store_state.py",
+          "scripts/lib/ops/memory_layout.py",
+          "scripts/operations/memory_layout_migrate.py",
+          ".agents/config/shared-memory-contract.json",
+          ".agents/config/workspace-runtime-profile.json",
+          "scripts/operations/agent_memory.py",
+          "scripts/operations/session_analysis.py",
+          "scripts/operations/task_forecast.py",
+          "scripts/operations/work_dispatch.py",
+          "scripts/operations/observe.py",
+          "scripts/operations/provider_surface_renderer.py",
+          "tests/lib/hooks/",
+          "tests/lib/ops/test_memory_backup.py",
+          "tests/lib/ops/test_memory_capacity.py",
+          "tests/lib/ops/test_memory_local.py",
+          "tests/lib/ops/test_memory_retrieval_eval.py",
+          "scripts/lib/ops/store_identity.py",
+          "tests/lib/ops/test_memory_search.py",
+          "tests/lib/ops/test_memory_sources_pin.py",
+          "tests/lib/ops/test_store_state.py",
+          "tests/lib/ops/test_store_identity.py",
+          "tests/lib/ops/test_memory_layout.py",
+          "tests/validation/test_memory_layout_migrate.py",
+          "tests/validation/test_memory_backup_contract.py",
+          "tests/validation/test_agent_memory_capacity.py",
+          "tests/validation/test_session_analysis.py",
+          "tests/validation/test_task_forecast.py",
+          "tests/validation/test_work_dispatch.py",
+          "tests/validation/test_observe.py",
+          "tests/validation/test_agent_governance_ci_routing.py"
+        ],
+        "suites": [
+          "agent-governance",
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/hardening/",
+          "scripts/lib/supply_chain/",
+          "scripts/validation/check-conftest-policy.sh",
+          "scripts/validation/check-supply-chain-policy.py",
+          "scripts/validation/compose_controls.py",
+          "infra/common-optimizations.yml",
+          "infra/common-optimizations.exceptions.json",
+          "scripts/validation/check-template-security-baseline.sh",
+          "scripts/validation/validate-docker-compose.sh",
+          "tests/lib/supply_chain/",
+          "tests/validation/test_supply_chain_secure_output.py",
+          "tests/validation/test_supply_chain_wrapper.py",
+          "tests/validation/test_p08_ci_routing.py",
+          "tests/validation/test_p09_compose_controls.py",
+          "tests/validation/test_p09_ci_routing.py",
+          "tests/validation/test_compose_baseline_gates.py",
+          "tests/validation/test_dev_data_boundary.py",
+          "tests/validation/test_dev_pg_provision.py",
+          "tests/validation/test_dev_valkey_acl.py",
+          "tests/validation/test_mng_valkey_acl.py",
+          "tests/validation/test_redisinsight_rehearsal.py",
+          "tests/validation/test_datastore_observation_rehearsal.py",
+          "tests/validation/test_wiki_shared_resources.py",
+          "tests/validation/test_wiki_dispatch.py",
+          "scripts/validation/check-wiki-dispatch.py",
+          "infra/07-workflow/n8n/workloads/wiki-dispatch/",
+          "tests/validation/test_n8n_research_mail.py",
+          "tests/validation/test_n8n_gmail_cursor.py",
+          "tests/validation/test_n8n_general_mail.py",
+          "infra/07-workflow/n8n/workloads/general-mail/ledger.sql",
+          "tests/validation/test_n8n_infra_status_mail.py",
+          "infra/07-workflow/n8n/workloads/infra-status-mail/",
+          "infra/07-workflow/n8n/workloads/research-mail/",
+          "tests/validation/test_blog_receiver_signal.py",
+          "infra/01-gateway/traefik/dynamic/blog-receiver-otlp.yml",
+          "tests/validation/test_n8n_search_tools.py",
+          "tests/validation/test_n8n_agent_gateway.py",
+          "infra/07-workflow/n8n/workloads/search-tools/",
+          "tests/validation/test_wiki_access.py",
+          "scripts/validation/check-wiki-access.py",
+          "tests/validation/test_wiki_operations.py",
+          "tests/validation/fixtures/wiki-alerts.test.yml",
+          "tests/validation/test_datastore_rehearsal_boundary.py",
+          "tests/validation/test_lab_credential_argv.py",
+          "tests/validation/test_infra_tier_layout.py",
+          "tests/validation/test_openwebui_oidc_entrypoint.py",
+          "tests/validation/test_gatus_oidc.py",
+          "tests/validation/test_mng_pg_init_sql.py",
+          "tests/validation/test_config_mount_hashes.py",
+          "tests/validation/test_prometheus_isolated_restore.py",
+          "tests/validation/test_seaweedfs_isolated_restore.py",
+          "tests/validation/test_mng_pg_immediate_restore_rehearsal.py",
+          "tests/validation/test_service_wiring_contracts.py",
+          "tests/validation/test_service_runtime_compatibility.py",
+          "tests/validation/test_openbao_agent_contract.py",
+          "tests/validation/test_openbao_rehearsal.py",
+          "tests/validation/test_perf_db_contract.py",
+          "tests/validation/test_windows_db_readers.py",
+          "tests/validation/test_app_db_account.py",
+          "tests/validation/test_k6_results.py",
+          "tests/validation/test_quality_mock_lab.py",
+          "tests/validation/test_quality_observability.py",
+          "tests/validation/test_quality_object_store.py",
+          "tests/validation/test_quality_raw_points.py",
+          "tests/validation/test_locust_telemetry.py",
+          "tests/validation/test_lab_isolation.py",
+          "tests/validation/test_lab_controller.py",
+          "tests/validation/test_lab_layout.py",
+          "tests/validation/_openbao_rehearsal_"
+        ],
+        "suites": [
+          "operations",
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          ".github/",
+          ".pre-commit-config.yaml",
+          "projects/",
+          "scripts/lib/gate/",
+          "scripts/requirements-controller.lock",
+          "scripts/requirements-pre-commit.txt",
+          "scripts/requirements.txt",
+          "scripts/validation/check-github-workflow-contract.py",
+          "scripts/validation/check-script-manifest.py",
+          "scripts/validation/check-storybook-contract.sh",
+          "scripts/validation/ci_gate_runner.py",
+          "scripts/validation/run-agent-precommit-all-files.sh",
+          "scripts/validation/run-ci-gate.py",
+          "scripts/validation/run-ci-precommit.sh",
+          "tests/lib/gate/",
+          "tests/lib/test_surface_ownership.py",
+          "tests/validation/_script_manifest_support.py",
+          "tests/validation/test_ci_gate_execution_context.py",
+          "tests/validation/test_ci_gate_model.py",
+          "tests/validation/test_ci_gate_plan.py",
+          "tests/validation/test_release.py",
+          "tests/validation/test_run_ci_precommit.sh",
+          "tests/validation/test_run_agent_precommit_all_files.sh",
+          "tests/validation/test_hardening_lib.sh",
+          "tests/validation/test_shell_regressions.py",
+          "scripts/lib/hardening-lib.sh",
+          "tests/validation/test_script_manifest.py",
+          "tests/validation/test_tech_stack_version_contract.py",
+          "scripts/operations/release.py",
+          "scripts/operations/sync-tech-stack-versions.sh",
+          "scripts/operations/use-qa-ci-tools.sh",
+          "scripts/manifest.yaml"
+        ],
+        "suites": [
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/lib/ops/test_openbao_issuance.py",
+          "tests/lib/ops/test_openbao_issuance_trust.py",
+          "tests/lib/ops/test_openbao_issuance_custody.py",
+          "tests/validation/test_openbao_candidate.py",
+          "tests/validation/test_openbao_protected_maintenance.py",
+          "tests/validation/test_openbao_protected_maintenance_review.py",
+          "tests/validation/test_openbao_protected_token_operations.py",
+          "tests/validation/test_openbao_protected_token_operations_review.py",
+          "tests/validation/test_openbao_protected_raft_snapshot.py",
+          "tests/validation/test_openbao_protected_raft_snapshot_review.py",
+          "tests/validation/test_openbao_protected_semantic_restore.py",
+          "tests/validation/test_openbao_protected_semantic_execution.py",
+          "tests/validation/test_openbao_protected_renderer_roles.py",
+          "tests/validation/test_openbao_protected_restore_inputs.py",
+          "tests/validation/test_openbao_window_overrides.py",
+          "tests/validation/test_openbao_owner_scripts.py",
+          "tests/validation/test_restic_offsite_artifact.py",
+          "tests/validation/test_restic_offsite_cap.py",
+          "tests/validation/test_openbao_audit_rotation.py",
+          "tests/validation/test_openbao_owned_image_contract.py",
+          "tests/validation/test_prepare_openbao_materials.py",
+          "tests/validation/test_sec01_version_contract.py",
+          "tests/validation/test_sec01_next_stable_candidates.py",
+          "tests/validation/test_sec01_next_tool_candidates.py",
+          "tests/validation/test_workflow_version_bundle.py",
+          "tests/validation/test_sec01_ci_routing.py"
+        ],
+        "suites": [
+          "operations",
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/ops/smtp_contract.py",
+          "scripts/lib/ops/smtp_public_source.py",
+          "tests/lib/ops/test_smtp_public_source.py",
+          "tests/lib/ops/test_smtp_contract.py",
+          "tests/lib/ops/test_smtp_proof.py",
+          "tests/validation/test_smtp_generator.py",
+          "tests/validation/test_smtp_ci_routing.py",
+          "tests/validation/test_smtp_lock_inheritance.py",
+          "scripts/lib/ops/secret_catalog.py",
+          "scripts/lib/ops/_secret_catalog_io.py",
+          "scripts/operations/secret-catalog.py",
+          "scripts/lib/ops/secret_structure.py",
+          "scripts/operations/secret-structure.py",
+          "tests/lib/ops/test_secret_structure.py",
+          "tests/validation/test_secret_metadata_sync.py",
+          "infra/03-security/openbao/secret-catalog.json",
+          "infra/03-security/openbao/secret-catalog.schema.json",
+          "tests/lib/ops/test_secret_catalog.py",
+          "tests/validation/test_secret_catalog_contract.py"
+        ],
+        "suites": [
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/operations/compose-start.py",
+          "scripts/lib/ops/compose_start.py",
+          "scripts/lib/ops/compose_observation.py",
+          "tests/lib/ops/test_compose_start.py",
+          "tests/lib/ops/test_compose_observation.py",
+          "tests/validation/test_p07_quality_metrics.py",
+          "tests/validation/test_p07_ci_routing.py",
+          "docs/05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md",
+          "tests/validation/fixtures/p07-observation/rules.test.yml",
+          "tests/validation/fixtures/p07-observation/dashboards.test.yml",
+          "examples/operations/quality-metrics/acceptance.py",
+          "examples/operations/quality-metrics/docker-compose.yml"
+        ],
+        "suites": [
+          "operations",
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/validation/_supabase_smtp_fixture_storage.py",
+          "tests/validation/test_supabase_smtp_fixture_storage.py"
+        ],
+        "suites": [
+          "operations",
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/operations/workspace-inventory.py",
+          "scripts/lib/ops/workspace_inventory.py",
+          "scripts/lib/ops/_workspace_render.py",
+          "scripts/lib/ops/_workspace_services.py",
+          "scripts/lib/ops/_workspace_connection_sources.py",
+          "scripts/lib/ops/_workspace_connections.py",
+          "scripts/lib/ops/_workspace_model_connections.py",
+          "tests/lib/ops/test_workspace_inventory.py",
+          "tests/lib/ops/test_workspace_services.py",
+          "tests/lib/ops/test_workspace_connections.py",
+          "tests/lib/ops/test_workspace_model_connections.py",
+          "tests/validation/test_workspace_inventory.py"
+        ],
+        "suites": [
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/operations/notebook-models.py",
+          "scripts/lib/ops/notebook_models.py",
+          "scripts/lib/ops/_notebook_models_http.py",
+          "tests/lib/ops/test_notebook_models.py",
+          "tests/validation/_p03_notebook_effects.py",
+          "tests/validation/_p03_notebook_native.py",
+          "tests/validation/_p03_notebook_protocol.py",
+          "tests/validation/_p03_notebook_readiness.py",
+          "tests/validation/_p03_owned_docker.py",
+          "tests/validation/_p03_worker_ollama_fixture.py",
+          "tests/validation/test_p03_notebook_effects.py",
+          "tests/validation/test_p03_notebook_models.py",
+          "tests/validation/test_p03_owned_docker.py",
+          "tests/validation/test_p03_worker_models.py",
+          "labs/open-notebook/config/notebook-model-policy.json"
+        ],
+        "suites": [
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "infra/07-workflow/n8n/n8n-runner-vm-hardening.cjs",
+          "infra/07-workflow/n8n/n8n-task-runners.json",
+          "tests/validation/_p03_worker_model_native.py",
+          "tests/validation/_p03_runner_native_fixture.py",
+          "tests/validation/_p03_runner_outcomes.py",
+          "tests/validation/test_p03_models_native.py",
+          "tests/validation/test_p03_runner_boundaries.py",
+          "tests/validation/test_p03_runner_consumers.py",
+          "tests/validation/test_p03_runner_isolation.py"
+        ],
+        "suites": [
+          "operations",
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/validation/check-p03-hermes.py",
+          "tests/validation/test_p03_hermes_gate.py",
+          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/hermes-plugin/tools.py",
+          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/hermes-plugin/webhook_transport.py",
+          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/tests/test_research_report_plugin.py",
+          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/tests/test_webhook_transport.py"
+        ],
+        "suites": [
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/validation/check-p11-hermes.py",
+          "tests/validation/test_p11_hermes_gate.py",
+          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/"
+        ],
+        "suites": [
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/validation/test_p02_service_contracts.py",
+          "tests/validation/test_p02_gateway_port_validation.py",
+          "tests/validation/test_p02_prometheus_contracts.py",
+          "tests/validation/test_p02_valkey_mount_scope.py"
+        ],
+        "suites": [
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/ops/port_inventory.py",
+          "scripts/operations/port-inventory.py",
+          "infra/09-platform-ops/service-integration/",
+          "tests/lib/ops/test_port_inventory.py",
+          "tests/validation/test_port_contract.py",
+          "scripts/validation/check-interface-policy.py",
+          "tests/validation/test_interface_policy.py",
+          "tests/validation/test_lan_access.py",
+          "infra/01-gateway/lan-access/",
+          "tests/fixtures/port-contract/"
+        ],
+        "suites": [
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "infra/07-workflow/airflow/Dockerfile",
+          "infra/07-workflow/airflow/docker-compose.yml",
+          "infra/07-workflow/airflow/connection_uri.py",
+          "infra/07-workflow/airflow/workloads/",
+          "tests/lib/ops/test_opsflow_manifest.py",
+          "tests/lib/ops/test_opsflow_adapters.py",
+          "tests/lib/ops/test_opsflow_provision_contract.py",
+          "tests/validation/test_opsflow_airflow_contract.py",
+          "tests/validation/test_compose_overlay_register.py",
+          "infra/compose-overlays.json",
+          "tests/validation/test_airflow_connection_uri.py",
+          "tests/validation/_opsflow_airflow_native_guards.py",
+          "tests/validation/_opsflow_airflow_native_evidence.py",
+          "tests/validation/_opsflow_airflow_native_fixture.py",
+          "tests/validation/_opsflow_airflow_native_data.py",
+          "tests/validation/_opsflow_airflow_native_scenario.py",
+          "tests/validation/test_opsflow_airflow_native_evidence.py",
+          "tests/validation/test_opsflow_airflow_native_quiescence.py",
+          "tests/validation/test_opsflow_airflow_native_rehearsal.py",
+          "tests/validation/test_opsflow_airflow_native_data.py",
+          "tests/validation/test_opsflow_airflow_native_scenario.py",
+          "tests/validation/test_p05_notification_recovery.py",
+          "tests/validation/_p05_opsflow_native.py",
+          "tests/validation/_p05_opsflow_recovery.py",
+          "tests/validation/_p05_opsflow_registration.py",
+          "tests/validation/test_p05_opsflow_native.py",
+          "tests/validation/test_p05_opsflow_scenario.py"
+        ],
+        "suites": [
+          "operations",
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/ops/openbao_consumer_migration.py",
+          "scripts/lib/ops/_openbao_copy_io.py",
+          "scripts/lib/ops/_openbao_copy_transport.py",
+          "scripts/operations/openbao-consumer-migration.py",
+          "infra/03-security/openbao/consumer-migration/",
+          "tests/lib/ops/test_openbao_consumer_migration.py",
+          "tests/lib/ops/test_openbao_copy_runtime.py",
+          "tests/validation/test_openbao_consumer_migration_contract.py"
+        ],
+        "suites": [
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "infra/07-workflow/n8n/workloads/",
+          "tests/lib/ops/test_n8n_outbox_workflow.py",
+          "tests/validation/test_n8n_outbox_contract.py",
+          "tests/validation/test_n8n_outbox_rehearsal.py",
+          "tests/validation/_opsflow_evidence_redaction.py",
+          "tests/validation/_opsflow_native_inputs.py",
+          "tests/validation/_opsflow_native_evidence.py",
+          "tests/validation/_opsflow_native_ownership.py",
+          "tests/validation/_opsflow_native_fixture.py",
+          "tests/validation/_opsflow_native_criterion22.py",
+          "tests/validation/test_opsflow_native_boundaries.py",
+          "tests/validation/test_opsflow_native_criterion22.py",
+          "tests/validation/test_opsflow_native_evidence.py",
+          "tests/validation/test_opsflow_native_health_probe.py",
+          "tests/validation/test_opsflow_native_rehearsal.py",
+          "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/"
+        ],
+        "suites": [
+          "operations",
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "infra/09-platform-ops/resource-optimization/",
+          "scripts/lib/ops/root_resource_assessment.py",
+          "scripts/operations/root-resource-assessment.py",
+          "scripts/lib/ops/storage_write_rate.py",
+          "scripts/operations/storage-write-rate.py",
+          "tests/lib/ops/test_storage_write_rate.py",
+          "scripts/lib/ops/storage_inventory.py",
+          "scripts/operations/storage-inventory.py",
+          "tests/lib/ops/test_storage_inventory.py",
+          "scripts/lib/ops/agent_service_call.py",
+          "scripts/operations/agent-service-call.py",
+          "tests/lib/ops/test_agent_service_call.py",
+          "tests/lib/ops/test_root_resource_assessment.py",
+          "tests/validation/test_root_resource_contract.py"
+        ],
+        "suites": [
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/ops/retire_materials.py",
+          "scripts/operations/retire-materials.py",
+          "tests/lib/ops/test_retirement.py",
+          "tests/validation/test_retirement_cli.py"
+        ],
+        "suites": [
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/validation/test_opsflow_e2e_acceptance.py",
+          "tests/fixtures/opsflow-acceptance/"
+        ],
+        "suites": [
+          "repository-integrity"
+        ]
+      },
+      {
+        "prefixes": [
+          "labs/storybook/nextjs/package.json",
+          "labs/storybook/nextjs/packages/ui/package.json"
+        ],
+        "suites": [
+          "document-contract"
+        ]
+      }
+    ],
+    "changed_root_rules": [
+      {
+        "prefixes": [
+          "scripts/lib/ops/dispatch_process.py",
+          "tests/lib/ops/test_dispatch_process.py"
+        ],
+        "root_gate_ids": [
+          "leaf.execution-environment-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/ops/environment_admission.py",
+          "tests/lib/ops/test_environment_admission.py"
+        ],
+        "root_gate_ids": [
+          "leaf.execution-environment-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/agent_governance/",
+          "scripts/hooks/",
+          "scripts/lib/hooks/",
+          ".agents/governance/hooks/"
+        ],
+        "root_gate_ids": [
+          "leaf.repo-contracts-control-plane-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "package-lock.json",
+          "labs/storybook/nextjs/package-lock.json"
+        ],
+        "root_gate_ids": [
+          "ci.dependency-vulnerability-audit"
+        ]
+      },
+      {
+        "prefixes": [
+          "labs/storybook/nextjs/"
+        ],
+        "root_gate_ids": [
+          "ci.frontend-quality",
+          "ci.storybook-coverage",
+          "leaf.storybook-contract"
+        ]
+      },
+      {
+        "prefixes": [
+          "docs/05.operations/",
+          "scripts/lib/document_governance/operations_catalog.py",
+          "scripts/validation/check-operations-catalog.py"
+        ],
+        "root_gate_ids": [
+          "leaf.operations-catalog"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/document_governance/",
+          "scripts/validation/check-document-corpus-lifecycle.py",
+          "scripts/validation/check-document-links.py",
+          "scripts/validation/check-document-metadata.py",
+          "docs/99.templates/registry.json",
+          "docs/99.templates/01.contracts/",
+          "docs/99.templates/02.templates/",
+          "tests/lib/document_governance/",
+          "tests/validation/lifecycle/",
+          "tests/validation/test_document_metadata_identity_cli.py",
+          "tests/fixtures/README.md",
+          "tests/fixtures/document_governance/README.md",
+          "tests/fixtures/document_governance/operations-moves/"
+        ],
+        "root_gate_ids": [
+          "leaf.local-document-corpus-lifecycle-tests",
+          "leaf.local-document-metadata-tests",
+          "leaf.document-governance-structure-regressions",
+          "leaf.document-governance-links-regressions",
+          "leaf.document-governance-lifecycle-regressions",
+          "leaf.document-governance-contract-regressions",
+          "leaf.document-governance-operations-regressions"
+        ],
+        "exclude_prefixes": [
+          "scripts/lib/document_governance/links.py",
+          "scripts/lib/document_governance/reference_direction.py",
+          "scripts/lib/document_governance/references.py",
+          "scripts/lib/document_governance/language.py",
+          "scripts/lib/document_governance/git_provenance.py",
+          "scripts/lib/document_governance/semver.py",
+          "scripts/lib/document_governance/architecture.py",
+          "scripts/lib/document_governance/requirements.py",
+          "scripts/lib/document_governance/operations_moves.py",
+          "scripts/lib/document_governance/numbered_folders.py",
+          "scripts/lib/document_governance/template_definition.py",
+          "scripts/lib/document_governance/metadata/",
+          "scripts/lib/document_governance/lifecycle/",
+          "tests/lib/document_governance/test_architecture.py",
+          "tests/lib/document_governance/test_relations.py",
+          "tests/lib/document_governance/test_requirements.py",
+          "tests/lib/document_governance/test_taxonomy.py",
+          "tests/lib/document_governance/test_links.py",
+          "tests/lib/document_governance/test_references.py",
+          "tests/lib/document_governance/test_reference_direction.py",
+          "tests/lib/document_governance/test_generation6.py",
+          "tests/lib/document_governance/test_generation7.py",
+          "tests/lib/document_governance/test_identity_history.py",
+          "tests/lib/document_governance/test_numbered_folders.py",
+          "tests/lib/document_governance/test_spec_packages.py",
+          "tests/lib/document_governance/test_governance_ownership.py",
+          "tests/lib/document_governance/test_language.py",
+          "tests/lib/document_governance/test_metadata_validator.py",
+          "tests/lib/document_governance/test_registry.py",
+          "tests/lib/document_governance/test_semver.py",
+          "tests/lib/document_governance/test_template_definition.py",
+          "tests/lib/document_governance/test_operations_catalog.py",
+          "tests/lib/document_governance/test_operations_moves.py",
+          "tests/lib/document_governance/test_operations_taxonomy.py"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/operations/storybook_design_export.py",
+          "scripts/operations/storybook_image.py",
+          "tests/validation/test_storybook_image.py"
+        ],
+        "root_gate_ids": [
+          "leaf.compose-baseline-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/validation/check-text-style.py"
+        ],
+        "root_gate_ids": [
+          "leaf.repo-contracts-control-plane-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/validation/check-agent-governance-contract.py"
+        ],
+        "root_gate_ids": [
+          "leaf.repo-contracts-control-plane-regressions",
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/knowledge/report-graphify-health.sh",
+          "scripts/validation/check-candidate-preflight.sh"
+        ],
+        "root_gate_ids": [
+          "leaf.local-shell-syntax",
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/operations/sync-update-ledger.sh"
+        ],
+        "root_gate_ids": [
+          "leaf.image-pin-regressions",
+          "leaf.local-shell-syntax",
+          "leaf.local-tech-stack-version-drift",
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/validation/check-hermes-candidate.py",
+          "scripts/validation/check-project-registration.py",
+          "tests/validation/test_hermes_candidate_validator.py",
+          "tests/validation/test_project_registration.py",
+          "tests/validation/test_reference_stage_repo_contract.py",
+          "tests/validation/test_validator_entrypoints.py"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          ".github/"
+        ],
+        "root_gate_ids": [
+          "ci.zizmor",
+          "local.workflow-harness"
+        ]
+      },
+      {
+        "prefixes": [
+          "CHANGELOG.md",
+          ".github/workflows/publish-release.yml",
+          "scripts/operations/release.py",
+          "tests/validation/test_release.py"
+        ],
+        "root_gate_ids": [
+          "leaf.release-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          ".cz.toml"
+        ],
+        "root_gate_ids": [
+          "leaf.release-regressions",
+          "local.workflow-harness"
+        ]
+      },
+      {
+        "prefixes": [
+          ".editorconfig",
+          ".gitattributes",
+          ".gitmessage",
+          ".gitleaks.toml",
+          ".hadolint.yaml",
+          ".markdownlint-cli2.yaml",
+          ".prettierignore",
+          ".yamllint",
+          "ruff.toml",
+          "scripts/requirements-controller.lock",
+          "scripts/requirements-pre-commit.txt",
+          "scripts/requirements.txt",
+          "tests/validation/test_agent_governance_ci_routing.py",
+          "scripts/lib/gate/",
+          "scripts/validation/ci_gate_runner.py",
+          "scripts/validation/run-ci-gate.py",
+          "tests/lib/gate/",
+          "tests/validation/test_ci_gate_execution_context.py",
+          "tests/validation/test_ci_gate_model.py",
+          "tests/validation/test_ci_gate_plan.py"
+        ],
+        "root_gate_ids": [
+          "local.workflow-harness"
+        ]
+      },
+      {
+        "prefixes": [
+          ".pre-commit-config.yaml",
+          ".shellcheckrc",
+          "scripts/validation/run-ci-precommit.sh",
+          "tests/validation/test_run_ci_precommit.sh",
+          "scripts/operations/use-qa-ci-tools.sh",
+          "scripts/lib/hardening-lib.sh",
+          "scripts/validation/run-agent-precommit-all-files.sh",
+          "tests/validation/test_hardening_lib.sh",
+          "tests/validation/test_run_agent_precommit_all_files.sh",
+          "tests/validation/test_shell_regressions.py"
+        ],
+        "root_gate_ids": [
+          "leaf.local-shell-syntax",
+          "local.workflow-harness"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/hardening/check-all-hardening.sh",
+          "scripts/operations/check-compose-core-readiness.sh",
+          "scripts/operations/rehearse-sample-service-delivery.sh",
+          "scripts/operations/gen-secrets.sh",
+          "scripts/hooks/post-tool-validate.sh",
+          "scripts/hooks/agent-event-hook.sh",
+          "scripts/hooks/pre-push-guard.sh",
+          "scripts/lib/ops/compose-core-readiness.sh",
+          "scripts/security/seed-grype-db-cache.sh",
+          "scripts/security/verify-sample-service-supply-chain.sh",
+          "scripts/validation/check-template-security-baseline.sh",
+          "scripts/validation/validate-docker-compose.sh",
+          "scripts/validation/check-conftest-policy.sh"
+        ],
+        "root_gate_ids": [
+          "leaf.local-shell-syntax"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/operations/sync-tech-stack-versions.sh"
+        ],
+        "root_gate_ids": [
+          "leaf.image-pin-regressions",
+          "leaf.local-shell-syntax",
+          "leaf.local-tech-stack-version-drift",
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/validation/check-storybook-contract.sh"
+        ],
+        "root_gate_ids": [
+          "leaf.local-shell-syntax",
+          "leaf.storybook-contract"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/manifest.yaml",
+          "tests/validation/test_script_manifest.py"
+        ],
+        "root_gate_ids": [
+          "leaf.local-script-manifest",
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/ops/wiki_preparation.py",
+          "scripts/lib/ops/wiki_preparation_semantics.py",
+          "scripts/lib/ops/docs_retrieval_eval.py",
+          "tests/lib/ops/test_docs_retrieval_eval.py",
+          "tests/lib/ops/test_wiki_preparation.py",
+          "tests/validation/test_wiki_preparation_contracts.py"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/validation/check-wiki-consumer.py",
+          "tests/validation/test_wiki_consumer_contract.py",
+          "infra/09-platform-ops/project-registration/wiki-consumer/"
+        ],
+        "root_gate_ids": [
+          "leaf.wiki-contract-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/operations/notebook-models.py",
+          "scripts/lib/ops/notebook_models.py",
+          "scripts/lib/ops/_notebook_models_http.py",
+          "tests/lib/ops/test_notebook_models.py",
+          "tests/validation/_p03_notebook_effects.py",
+          "tests/validation/_p03_notebook_native.py",
+          "tests/validation/_p03_notebook_protocol.py",
+          "tests/validation/_p03_notebook_readiness.py",
+          "tests/validation/_p03_owned_docker.py",
+          "tests/validation/_p03_worker_ollama_fixture.py",
+          "tests/validation/test_p03_notebook_effects.py",
+          "tests/validation/test_p03_notebook_models.py",
+          "tests/validation/test_p03_owned_docker.py",
+          "tests/validation/test_p03_worker_models.py",
+          "labs/open-notebook/config/notebook-model-policy.json"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "infra/07-workflow/n8n/n8n-runner-vm-hardening.cjs",
+          "infra/07-workflow/n8n/n8n-task-runners.json",
+          "tests/validation/_p03_worker_model_native.py",
+          "tests/validation/_p03_runner_native_fixture.py",
+          "tests/validation/_p03_runner_outcomes.py",
+          "tests/validation/test_p03_models_native.py",
+          "tests/validation/test_p03_runner_boundaries.py",
+          "tests/validation/test_p03_runner_consumers.py",
+          "tests/validation/test_p03_runner_isolation.py"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/validation/check-p03-hermes.py",
+          "tests/validation/test_p03_hermes_gate.py",
+          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/hermes-plugin/tools.py",
+          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/hermes-plugin/webhook_transport.py",
+          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/tests/test_research_report_plugin.py",
+          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/tests/test_webhook_transport.py"
+        ],
+        "root_gate_ids": [
+          "leaf.p03-hermes",
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/validation/check-p11-hermes.py",
+          "tests/validation/test_p11_hermes_gate.py",
+          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/"
+        ],
+        "root_gate_ids": [
+          "leaf.p11-hermes",
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/validation/check-script-manifest.py",
+          "tests/validation/_script_manifest_support.py"
+        ],
+        "root_gate_ids": [
+          "leaf.local-script-manifest",
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "docker-compose.yml",
+          "infra/",
+          "secrets/"
+        ],
+        "root_gate_ids": [
+          "leaf.local-tech-stack-version-drift",
+          "leaf.repository-integrity-regressions"
+        ],
+        "exclude_prefixes": [
+          "infra/09-platform-ops/project-registration/wiki-consumer/"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/validation/test_tech_stack_version_contract.py"
+        ],
+        "root_gate_ids": [
+          "leaf.image-pin-regressions",
+          "leaf.local-tech-stack-version-drift"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/lib/test_surface_ownership.py"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/validation/test_sec01_ci_routing.py"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/ops/smtp_contract.py",
+          "scripts/lib/ops/smtp_public_source.py",
+          "tests/lib/ops/test_smtp_public_source.py",
+          "tests/lib/ops/test_smtp_contract.py",
+          "tests/lib/ops/test_smtp_proof.py",
+          "tests/validation/test_smtp_generator.py",
+          "tests/validation/test_smtp_ci_routing.py",
+          "tests/validation/test_smtp_lock_inheritance.py",
+          "scripts/lib/ops/secret_catalog.py",
+          "scripts/lib/ops/_secret_catalog_io.py",
+          "scripts/operations/secret-catalog.py",
+          "scripts/lib/ops/secret_structure.py",
+          "scripts/operations/secret-structure.py",
+          "tests/lib/ops/test_secret_structure.py",
+          "tests/validation/test_secret_metadata_sync.py",
+          "infra/03-security/openbao/secret-catalog.json",
+          "infra/03-security/openbao/secret-catalog.schema.json",
+          "tests/lib/ops/test_secret_catalog.py",
+          "tests/validation/test_secret_catalog_contract.py"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/operations/compose-start.py",
+          "scripts/lib/ops/compose_start.py",
+          "scripts/lib/ops/compose_observation.py",
+          "tests/lib/ops/test_compose_start.py",
+          "tests/lib/ops/test_compose_observation.py"
+        ],
+        "root_gate_ids": [
+          "leaf.execution-environment-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/operations/lab.py",
+          "labs/",
+          "tests/validation/test_lab_controller.py",
+          "tests/validation/test_lab_isolation.py",
+          "tests/validation/test_lab_layout.py",
+          "tests/validation/test_lab_credential_argv.py",
+          "tests/validation/test_locust_telemetry.py"
+        ],
+        "root_gate_ids": [
+          "leaf.execution-environment-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/validation/test_p07_quality_metrics.py",
+          "tests/validation/test_p07_ci_routing.py",
+          "docs/05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md",
+          "tests/validation/fixtures/p07-observation/rules.test.yml",
+          "tests/validation/fixtures/p07-observation/dashboards.test.yml",
+          "examples/operations/quality-metrics/acceptance.py",
+          "examples/operations/quality-metrics/docker-compose.yml"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/validation/_supabase_smtp_fixture_storage.py",
+          "tests/validation/test_supabase_smtp_fixture_storage.py"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/operations/workspace-inventory.py",
+          "scripts/lib/ops/workspace_inventory.py",
+          "scripts/lib/ops/_workspace_render.py",
+          "scripts/lib/ops/_workspace_services.py",
+          "scripts/lib/ops/_workspace_connection_sources.py",
+          "scripts/lib/ops/_workspace_connections.py",
+          "scripts/lib/ops/_workspace_model_connections.py",
+          "tests/lib/ops/test_workspace_inventory.py",
+          "tests/lib/ops/test_workspace_services.py",
+          "tests/lib/ops/test_workspace_connections.py",
+          "tests/lib/ops/test_workspace_model_connections.py",
+          "tests/validation/test_workspace_inventory.py"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/validation/test_p02_service_contracts.py",
+          "tests/validation/test_p02_gateway_port_validation.py",
+          "tests/validation/test_p02_prometheus_contracts.py",
+          "tests/validation/test_p02_valkey_mount_scope.py",
+          "infra/01-gateway/traefik/",
+          "infra/02-auth/keycloak/",
+          "infra/02-auth/oauth2-proxy/",
+          "infra/04-data/mng-db/",
+          "infra/06-observability/docker-compose.yml",
+          "infra/06-observability/prometheus/",
+          "infra/07-workflow/airflow/",
+          "infra/07-workflow/n8n/",
+          "labs/open-notebook/",
+          "labs/open-webui/"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/ops/port_inventory.py",
+          "scripts/operations/port-inventory.py",
+          "infra/09-platform-ops/service-integration/",
+          "tests/lib/ops/test_port_inventory.py",
+          "tests/validation/test_port_contract.py",
+          "scripts/validation/check-interface-policy.py",
+          "tests/validation/test_interface_policy.py",
+          "tests/validation/test_lan_access.py",
+          "infra/01-gateway/lan-access/",
+          "tests/fixtures/port-contract/"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "infra/07-workflow/airflow/Dockerfile",
+          "infra/07-workflow/airflow/docker-compose.yml",
+          "infra/07-workflow/airflow/connection_uri.py",
+          "infra/07-workflow/airflow/workloads/",
+          "tests/lib/ops/test_opsflow_manifest.py",
+          "tests/lib/ops/test_opsflow_adapters.py",
+          "tests/lib/ops/test_opsflow_provision_contract.py",
+          "tests/validation/test_opsflow_airflow_contract.py",
+          "tests/validation/test_compose_overlay_register.py",
+          "infra/compose-overlays.json",
+          "tests/validation/test_airflow_connection_uri.py",
+          "tests/validation/_opsflow_airflow_native_guards.py",
+          "tests/validation/_opsflow_airflow_native_evidence.py",
+          "tests/validation/_opsflow_airflow_native_fixture.py",
+          "tests/validation/_opsflow_airflow_native_data.py",
+          "tests/validation/_opsflow_airflow_native_scenario.py",
+          "tests/validation/test_opsflow_airflow_native_evidence.py",
+          "tests/validation/test_opsflow_airflow_native_quiescence.py",
+          "tests/validation/test_opsflow_airflow_native_rehearsal.py",
+          "tests/validation/test_opsflow_airflow_native_data.py",
+          "tests/validation/test_opsflow_airflow_native_scenario.py",
+          "tests/validation/test_p05_notification_recovery.py",
+          "tests/validation/_p05_opsflow_native.py",
+          "tests/validation/_p05_opsflow_recovery.py",
+          "tests/validation/_p05_opsflow_registration.py",
+          "tests/validation/test_p05_opsflow_native.py",
+          "tests/validation/test_p05_opsflow_scenario.py"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/ops/openbao_consumer_migration.py",
+          "scripts/lib/ops/_openbao_copy_io.py",
+          "scripts/lib/ops/_openbao_copy_transport.py",
+          "scripts/operations/openbao-consumer-migration.py",
+          "infra/03-security/openbao/consumer-migration/",
+          "tests/lib/ops/test_openbao_consumer_migration.py",
+          "tests/lib/ops/test_openbao_copy_runtime.py",
+          "tests/validation/test_openbao_consumer_migration_contract.py"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "infra/07-workflow/n8n/workloads/",
+          "tests/lib/ops/test_n8n_outbox_workflow.py",
+          "tests/validation/test_n8n_outbox_contract.py",
+          "tests/validation/test_n8n_outbox_rehearsal.py",
+          "tests/validation/_opsflow_evidence_redaction.py",
+          "tests/validation/_opsflow_native_inputs.py",
+          "tests/validation/_opsflow_native_evidence.py",
+          "tests/validation/_opsflow_native_ownership.py",
+          "tests/validation/_opsflow_native_fixture.py",
+          "tests/validation/_opsflow_native_criterion22.py",
+          "tests/validation/test_opsflow_native_boundaries.py",
+          "tests/validation/test_opsflow_native_criterion22.py",
+          "tests/validation/test_opsflow_native_evidence.py",
+          "tests/validation/test_opsflow_native_health_probe.py",
+          "tests/validation/test_opsflow_native_rehearsal.py"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/"
+        ],
+        "root_gate_ids": [
+          "ci.opsflow-smtp-node-package"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/validation/test_p08_ci_routing.py"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/validation/compose_controls.py",
+          "infra/common-optimizations.yml",
+          "infra/common-optimizations.exceptions.json",
+          "tests/validation/test_p09_compose_controls.py",
+          "tests/validation/test_p09_ci_routing.py"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "infra/09-platform-ops/resource-optimization/",
+          "scripts/lib/ops/root_resource_assessment.py",
+          "scripts/operations/root-resource-assessment.py",
+          "scripts/lib/ops/storage_write_rate.py",
+          "scripts/operations/storage-write-rate.py",
+          "tests/lib/ops/test_storage_write_rate.py",
+          "scripts/lib/ops/storage_inventory.py",
+          "scripts/operations/storage-inventory.py",
+          "tests/lib/ops/test_storage_inventory.py",
+          "scripts/lib/ops/agent_service_call.py",
+          "scripts/operations/agent-service-call.py",
+          "tests/lib/ops/test_agent_service_call.py",
+          "tests/lib/ops/test_root_resource_assessment.py",
+          "tests/validation/test_root_resource_contract.py"
+        ],
+        "root_gate_ids": [
+          "leaf.local-script-manifest",
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/ops/retire_materials.py",
+          "scripts/operations/retire-materials.py",
+          "tests/lib/ops/test_retirement.py",
+          "tests/validation/test_retirement_cli.py"
+        ],
+        "root_gate_ids": [
+          "leaf.local-script-manifest",
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/validation/test_opsflow_e2e_acceptance.py",
+          "tests/fixtures/opsflow-acceptance/"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/document_governance/links.py",
+          "scripts/lib/document_governance/reference_direction.py",
+          "scripts/lib/document_governance/references.py",
+          "scripts/lib/document_governance/language.py",
+          "scripts/lib/document_governance/git_provenance.py"
+        ],
+        "root_gate_ids": [
+          "leaf.local-document-metadata-tests",
+          "leaf.document-governance-links-regressions",
+          "leaf.document-governance-contract-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/document_governance/architecture.py",
+          "scripts/lib/document_governance/requirements.py"
+        ],
+        "root_gate_ids": [
+          "leaf.local-document-metadata-tests",
+          "leaf.document-governance-structure-regressions",
+          "leaf.document-governance-contract-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/document_governance/operations_moves.py"
+        ],
+        "root_gate_ids": [
+          "leaf.document-governance-operations-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/document_governance/numbered_folders.py",
+          "scripts/lib/document_governance/template_definition.py",
+          "scripts/lib/document_governance/metadata/"
+        ],
+        "root_gate_ids": [
+          "leaf.local-document-corpus-lifecycle-tests",
+          "leaf.local-document-metadata-tests",
+          "leaf.document-governance-links-regressions",
+          "leaf.document-governance-lifecycle-regressions",
+          "leaf.document-governance-contract-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/document_governance/lifecycle/"
+        ],
+        "root_gate_ids": [
+          "leaf.local-document-corpus-lifecycle-tests",
+          "leaf.local-document-metadata-tests",
+          "leaf.document-governance-lifecycle-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/lib/document_governance/test_architecture.py",
+          "tests/lib/document_governance/test_relations.py",
+          "tests/lib/document_governance/test_requirements.py",
+          "tests/lib/document_governance/test_taxonomy.py"
+        ],
+        "root_gate_ids": [
+          "leaf.document-governance-structure-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/lib/document_governance/test_links.py",
+          "tests/lib/document_governance/test_references.py",
+          "tests/lib/document_governance/test_reference_direction.py"
+        ],
+        "root_gate_ids": [
+          "leaf.document-governance-links-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/lib/document_governance/test_generation6.py",
+          "tests/lib/document_governance/test_generation7.py",
+          "tests/lib/document_governance/test_identity_history.py",
+          "tests/lib/document_governance/test_numbered_folders.py",
+          "tests/lib/document_governance/test_spec_packages.py"
+        ],
+        "root_gate_ids": [
+          "leaf.document-governance-lifecycle-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/lib/document_governance/test_governance_ownership.py",
+          "tests/lib/document_governance/test_language.py",
+          "tests/lib/document_governance/test_metadata_validator.py",
+          "tests/lib/document_governance/test_registry.py",
+          "tests/lib/document_governance/test_semver.py",
+          "tests/lib/document_governance/test_template_definition.py"
+        ],
+        "root_gate_ids": [
+          "leaf.document-governance-contract-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/lib/document_governance/test_operations_moves.py"
+        ],
+        "root_gate_ids": [
+          "leaf.document-governance-operations-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/lib/document_governance/test_operations_catalog.py"
+        ],
+        "root_gate_ids": [
+          "leaf.document-governance-operations-regressions",
+          "leaf.operations-catalog"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/lib/document_governance/test_operations_taxonomy.py"
+        ],
+        "root_gate_ids": [
+          "leaf.document-governance-operations-regressions",
+          "leaf.operations-catalog"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/lib/document_governance/semver.py"
+        ],
+        "root_gate_ids": [
+          "leaf.local-document-metadata-tests",
+          "leaf.document-governance-contract-regressions",
+          "leaf.release-regressions"
+        ]
+      }
+    ],
+    "changed_fallback_suites": [
+      "repository-integrity"
+    ],
+    "image_pin_route": {
+      "compose_prefixes": [
+        "infra/"
+      ],
+      "compose_file_name": "docker-compose.yml",
+      "manifest_paths": [
+        "infra/09-platform-ops/security-updates/release-lookups.json",
+        "infra/09-platform-ops/security-updates/update-ledger.json",
+        "infra/tech-stack.versions.json"
+      ],
+      "omitted_gate_ids": [
+        "leaf.compose-baseline-regressions",
+        "leaf.wiki-contract-regressions",
+        "leaf.execution-environment-regressions",
+        "leaf.repository-integrity-regressions"
+      ]
+    }
+  },
+  "execution_evidence": {
+    "schema_version": 1,
+    "owner": "docs/00.workspace/04.quality/0004-validation-routing.md#local-qaci-orchestration",
+    "directory_name": "ci-gate-evidence",
+    "plan_file": "plan.json",
+    "result_file": "result.json",
+    "manifest_file": "evidence-manifest.json",
+    "max_file_bytes": 262144,
+    "retention_days": 14
+  },
+  "actions": {
+    "actions/checkout": {
+      "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "runtime": "node24",
+      "manifest_url": "https://raw.githubusercontent.com/actions/checkout/3d3c42e5aac5ba805825da76410c181273ba90b1/action.yml",
+      "retrieved_at": "2026-09-02",
+      "consumers": [
+        ".github/workflows/ci-quality.yml",
+        ".github/workflows/publish-release.yml"
+      ],
+      "security_disposition": "approved-node24"
+    },
+    "actions/first-interaction": {
+      "sha": "1c4688942c71f71d4f5502a26ea67c331730fa4d",
+      "runtime": "node24",
+      "manifest_url": "https://raw.githubusercontent.com/actions/first-interaction/1c4688942c71f71d4f5502a26ea67c331730fa4d/action.yml",
+      "retrieved_at": "2026-09-02",
+      "consumers": [
+        ".github/workflows/greetings.yml"
+      ],
+      "security_disposition": "approved-node24"
+    },
+    "actions/labeler": {
+      "sha": "bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13",
+      "runtime": "node24",
+      "manifest_url": "https://raw.githubusercontent.com/actions/labeler/bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13/action.yml",
+      "retrieved_at": "2026-09-02",
+      "consumers": [
+        ".github/workflows/pr-labeler.yml"
+      ],
+      "security_disposition": "approved-node24"
+    },
+    "actions/setup-node": {
+      "sha": "820762786026740c76f36085b0efc47a31fe5020",
+      "runtime": "node24",
+      "manifest_url": "https://raw.githubusercontent.com/actions/setup-node/820762786026740c76f36085b0efc47a31fe5020/action.yml",
+      "retrieved_at": "2026-09-02",
+      "consumers": [
+        ".github/workflows/ci-quality.yml"
+      ],
+      "security_disposition": "approved-node24"
+    },
+    "actions/setup-python": {
+      "sha": "5fda3b95a4ea91299a34e894583c3862153e4b97",
+      "runtime": "node24",
+      "manifest_url": "https://raw.githubusercontent.com/actions/setup-python/5fda3b95a4ea91299a34e894583c3862153e4b97/action.yml",
+      "retrieved_at": "2026-09-02",
+      "consumers": [
+        ".github/workflows/ci-quality.yml",
+        ".github/workflows/publish-release.yml"
+      ],
+      "security_disposition": "approved-node24"
+    },
+    "actions/stale": {
+      "sha": "4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+      "runtime": "node24",
+      "manifest_url": "https://raw.githubusercontent.com/actions/stale/4391f3da665fdf50b6810c1a66712fb9ba21aa93/action.yml",
+      "retrieved_at": "2026-09-02",
+      "consumers": [
+        ".github/workflows/stale.yml"
+      ],
+      "security_disposition": "approved-node24"
+    },
+    "actions/upload-artifact": {
+      "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "runtime": "node24",
+      "manifest_url": "https://raw.githubusercontent.com/actions/upload-artifact/cf430e030ddbb5b0abf93d22962f4752f3646cd9/action.yml",
+      "retrieved_at": "2026-10-16",
+      "consumers": [
+        ".github/workflows/ci-quality.yml"
+      ],
+      "security_disposition": "approved-node24"
+    },
+    "astral-sh/setup-uv": {
+      "sha": "bec219d24cd3e171d82865faccec33120bb574f4",
+      "runtime": "node24",
+      "manifest_url": "https://raw.githubusercontent.com/astral-sh/setup-uv/bec219d24cd3e171d82865faccec33120bb574f4/action.yml",
+      "retrieved_at": "2026-09-19",
+      "consumers": [
+        ".github/workflows/ci-quality.yml"
+      ],
+      "security_disposition": "approved-node24"
+    },
+    "github/codeql-action/upload-sarif": {
+      "sha": "915412ff23e8b7659517e607487dbeae018f2934",
+      "runtime": "node24",
+      "manifest_url": "https://raw.githubusercontent.com/github/codeql-action/915412ff23e8b7659517e607487dbeae018f2934/upload-sarif/action.yml",
+      "retrieved_at": "2026-12-15",
+      "consumers": [
+        ".github/workflows/ci-quality.yml"
+      ],
+      "security_disposition": "approved-node24"
+    }
+  }
+}

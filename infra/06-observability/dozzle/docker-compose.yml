@@ -1,0 +1,77 @@
+x-tier-label: &tier-label
+  hy-home.tier: observability
+
+volumes:
+  dozzle-data:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: ${DEFAULT_MANAGEMENT_DIR}/dozzle
+
+services:
+  dozzle:
+    profiles:
+      - admin
+      - admin-logs
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-stateful-med
+    container_name: dozzle
+    # Own reservation: peak 0.066 CPU / 25 MiB, above its template's other members;
+    # peak x 1.5 with the 0.05 / 32M floor (owner decision, 2026-11-06).
+    deploy:
+      resources:
+        reservations:
+          cpus: "0.10"
+          memory: 64M
+    hostname: dozzle
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    image: amir20/dozzle:v11.6.2@sha256:eb26b30adc2284e7b1a0ba2aeda78b1665c5271942c4b00c9d68e5a313ea4ac9
+    secrets:
+      - dozzle_client_secret
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - dozzle-data:/data
+      - ${DEFAULT_CERT_DIR}/rootCA.pem:/etc/ssl/certs/hy-home-rootCA.pem:ro
+      # P06: the OpenBao Agent's dozzle output, read when the client secret file
+      # variable points under /run/openbao/dozzle. A missing directory stops it.
+      - type: bind
+        source: ${DEFAULT_SECURITY_DIR}/openbao/out/dozzle
+        target: /run/openbao/dozzle
+        read_only: true
+        bind: {create_host_path: false}
+    expose:
+      - ${DOZZLE_PORT:-8080}
+    environment:
+      DOZZLE_AUTH_PROVIDER: oidc
+      DOZZLE_AUTH_OIDC_ISSUER: https://keycloak.${DEFAULT_URL}/realms/hy-home.realm
+      DOZZLE_AUTH_OIDC_CLIENT_ID: ${DOZZLE_OIDC_CLIENT_ID}
+      # P06: set DOZZLE_CLIENT_SECRET_FILE under /run/openbao/dozzle; unset rolls back.
+      DOZZLE_AUTH_OIDC_CLIENT_SECRET_FILE: ${DOZZLE_CLIENT_SECRET_FILE:-/run/secrets/dozzle_client_secret}
+      DOZZLE_ENABLE_ACTIONS: 'false'
+      DOZZLE_ENABLE_SHELL: 'false'
+      DOZZLE_ENABLE_MCP: 'false'
+      DOZZLE_AUTO_UPDATE: 'off'
+      DOZZLE_UPDATE_CONTAINERS: 'off'
+      DOZZLE_RELEASE_CHECK_MODE: 'manual'
+      DOZZLE_IMAGE_CHECK_MODE: 'off'
+      DOZZLE_DISABLE_SETUP_WIZARD: 'true'
+    healthcheck:
+      test: [ 'CMD', '/dozzle', 'healthcheck' ]
+      interval: 3s
+      timeout: 30s
+      retries: 5
+      start_period: 30s
+    labels:
+      <<: *tier-label
+      traefik.enable: 'true'
+      traefik.http.routers.dozzle.rule: Host(`dozzle.${DEFAULT_URL}`)
+      traefik.http.routers.dozzle.entrypoints: websecure
+      traefik.http.routers.dozzle.tls: 'true'
+      traefik.http.middlewares.dozzle-admin-ip.ipallowlist.sourcerange: ${ADMIN_UI_ALLOWED_CIDRS:-127.0.0.1/32,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
+      traefik.http.routers.dozzle.middlewares: gateway-standard-chain@file,dozzle-admin-ip@docker
+      traefik.http.services.dozzle.loadbalancer.server.port: ${DOZZLE_PORT:-8080}
+    networks:
+      edge_net: {}

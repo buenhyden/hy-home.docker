@@ -1,0 +1,751 @@
+logging {
+  level  = "info"
+  format = "logfmt"
+}
+
+/*****************************************************************
+ * 1. LOGGING PIPELINE (Loki)
+ *****************************************************************/
+discovery.docker "linux" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "docker_logs_relabel" {
+  targets = discovery.docker.linux.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_label_observability_logs"]
+    regex         = "(?i)false|off|0"
+    action        = "drop"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service_name"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container_name"
+    replacement   = "$1"
+  }
+
+  rule {
+    source_labels = ["service_name", "container_name"]
+    separator     = ";"
+    regex         = ";(.*)"
+    target_label  = "service_name"
+    replacement   = "$1"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    target_label  = "compose_project"
+  }
+
+  rule {
+    target_label = "env"
+    replacement  = "dev"
+  }
+
+  rule {
+    target_label = "scope"
+    replacement  = "app"
+  }
+
+  // Keep this project's containers. `loki.source.docker` deduplicates
+  // targets by container ID, so a container on several networks or with
+  // several ports is still read once (the earlier
+  // `project_net|infra_net` filter dropped segmented services instead).
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    regex         = "hy-home-infra"
+    action        = "keep"
+  }
+
+  rule {
+    source_labels = ["service_name"]
+    regex         = "prometheus|loki|tempo|grafana|alloy|cadvisor|alertmanager|pushgateway|traefik"
+    target_label  = "scope"
+    replacement   = "infra"
+  }
+}
+
+loki.source.docker "default" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.docker_logs_relabel.output
+  forward_to = [loki.process.search_gates.receiver]
+}
+
+// Search gate request lines (D-OBS). The SearXNG, Firecrawl
+// and Crawl4AI gates print one logfmt line per request after a diagnostic ID:
+// `<id> consumer=… status=… origin=… class=… limit=… waited_ms=…`. Only bounded
+// values become labels (consumer, status class, error origin, failure class and
+// the 429 limit); the diagnostic ID stays in the line for correlation. The gates
+// never print the query, URL or credential. Counters are exported on Alloy's own
+// /metrics (job "alloy") as hy_search_gate_*; other log streams pass unchanged.
+loki.process "search_gates" {
+  forward_to = [loki.write.local_loki.receiver]
+
+  stage.match {
+    selector = "{service_name=~\"searxng-gate|firecrawl-gate|crawl4ai-gate\"} |~ \" status=[0-9]{3}\""
+
+    stage.logfmt {
+      mapping = {
+        consumer  = "",
+        origin    = "",
+        class     = "",
+        limit     = "",
+        waited_ms = "",
+      }
+    }
+
+    stage.regex {
+      expression = " status=(?P<status_class>[1-5])[0-9]{2}"
+    }
+
+    stage.template {
+      source   = "status_class"
+      template = "{{ .Value }}xx"
+    }
+
+    stage.labels {
+      values = {
+        consumer     = "",
+        status_class = "",
+        origin       = "",
+        class        = "",
+        limit        = "",
+      }
+    }
+
+    stage.metrics {
+      metric.counter {
+        name              = "search_gate_requests_total"
+        prefix            = "hy_"
+        description       = "Search gate requests by consumer, status class, error origin, failure class and 429 limit."
+        match_all         = true
+        action            = "inc"
+        max_idle_duration = "24h"
+      }
+
+      metric.histogram {
+        name              = "search_gate_waited_milliseconds"
+        prefix            = "hy_"
+        description       = "Admission wait in the SearXNG gate."
+        source            = "waited_ms"
+        buckets           = [0, 100, 500, 1000, 2000, 4000, 6000]
+        max_idle_duration = "24h"
+      }
+    }
+  }
+}
+
+loki.write "local_loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
+
+/*****************************************************************
+ * 2. METRICS PIPELINE (Prometheus)
+ *****************************************************************/
+// Prometheus scrapes Alloy's own /metrics as job "alloy". A self
+// remote-write here sent the same series a second time as job
+// "integrations/self", so it was removed.
+
+// Only stable ownership labels and bounded k6 attributes survive; request
+// names, URLs, user IDs and other producer attributes are dropped. The Rate
+// `condition`, response class and producer instance must survive here,
+// before delta-to-cumulative, or distinct streams would merge.
+otelcol.processor.transform "quality_metrics" {
+  error_mode = "ignore"
+
+  metric_statements {
+    context = "resource"
+    statements = [
+      `keep_keys(attributes, ["project.id", "deployment.environment.name", "service.name", "service.instance.id"])`,
+    ]
+  }
+
+  metric_statements {
+    context = "datapoint"
+    statements = [
+      `set(attributes["project_id"], resource.attributes["project.id"])`,
+      `set(attributes["environment"], resource.attributes["deployment.environment.name"])`,
+      `set(attributes["service_name"], resource.attributes["service.name"])`,
+      `keep_keys(attributes, ["project_id", "environment", "service_name", "condition", "expected_response", "method", "status", "scenario"])`,
+    ]
+  }
+
+  output {
+    metrics = [otelcol.processor.deltatocumulative.quality_metrics.input]
+  }
+}
+
+// Prometheus drops delta sums and histograms. This bounded experimental
+// processor converts them after the label identity has been constrained.
+otelcol.processor.deltatocumulative "quality_metrics" {
+  max_stale   = "5m"
+  max_streams = 10000
+
+  output {
+    metrics = [otelcol.processor.batch.quality_metrics.input]
+  }
+}
+
+otelcol.processor.batch "quality_metrics" {
+  timeout             = "1s"
+  send_batch_size     = 512
+  send_batch_max_size = 1024
+
+  output {
+    metrics = [otelcol.exporter.prometheus.quality_metrics.input]
+  }
+}
+
+otelcol.exporter.prometheus "quality_metrics" {
+  include_scope_info   = false
+  include_scope_labels = false
+  include_target_info  = false
+  forward_to           = [prometheus.relabel.quality_metrics.receiver]
+}
+
+prometheus.relabel "quality_metrics" {
+  max_cache_size = 2048
+  forward_to     = [prometheus.remote_write.local_prometheus.receiver]
+
+  rule {
+    action        = "keep"
+    source_labels = ["project_id", "environment", "service_name"]
+    separator     = ";"
+    regex         = "[^;]+;[^;]+;[^;]+"
+  }
+
+  rule {
+    action = "labelkeep"
+    regex  = "__name__|project_id|environment|service_name|instance|condition|expected_response|method|status|scenario|le|quantile"
+  }
+}
+
+prometheus.remote_write "local_prometheus" {
+  endpoint {
+    url = "http://prometheus:9090/api/v1/write"
+
+    queue_config {
+      capacity             = 5000
+      max_shards           = 2
+      max_samples_per_send = 500
+      batch_send_deadline  = "5s"
+      sample_age_limit     = "5m"
+    }
+  }
+}
+
+// OTLP application metrics use a separate, authenticated path.
+// The quality executor alone holds the token; it sets the project and
+// environment resource attributes from a validated run manifest. This
+// receiver is not published to the host.
+local.file "quality_otlp_token" {
+  filename  = "/run/secrets/quality_otlp_token"
+  is_secret = true
+}
+
+otelcol.auth.bearer "quality" {
+  token = local.file.quality_otlp_token.content
+}
+
+otelcol.receiver.otlp "quality" {
+  http {
+    endpoint = "0.0.0.0:4319"
+    auth     = otelcol.auth.bearer.quality.handler
+  }
+
+  output {
+    metrics = [otelcol.processor.transform.quality_metrics.input]
+  }
+}
+
+// Hermes exports traces, logs and metrics over OTLP/HTTP to this authenticated
+// receiver. Hermes on server B (native Windows) reaches it through the Traefik
+// route hermes-otlp.<domain> (source allowlist plus this
+// bearer). The former host-loopback publication 127.0.0.1:4320 for the Linux
+// Hermes was removed after the cutover; this receiver is unpublished.
+// Traces join the Tempo path below; logs go to Loki; metrics keep only a
+// bounded label set and a service_name of hermes-agent (hermes-otel plugin),
+// hermes-gateway (built-in exporter) or hermes-research (research-report plugin:
+// the hermes_research_* series with job_kind/outcome/blocked_reason). Hermes must
+// export cumulative metrics: Prometheus drops delta sums and histograms.
+local.file "hermes_otlp_token" {
+  filename  = "/run/secrets/hermes_otlp_token"
+  is_secret = true
+}
+
+otelcol.auth.bearer "hermes" {
+  token = local.file.hermes_otlp_token.content
+}
+
+otelcol.receiver.otlp "hermes" {
+  http {
+    endpoint = "0.0.0.0:4320"
+    auth     = otelcol.auth.bearer.hermes.handler
+  }
+
+  output {
+    traces  = [otelcol.processor.batch.default.input]
+    logs    = [otelcol.processor.transform.hermes_logs.input]
+    metrics = [otelcol.processor.transform.hermes_metrics.input]
+  }
+}
+
+// The Loki exporter turns only hinted resource attributes into labels. Hint
+// service.name so `{service_name=~"hermes-(agent|gateway)"}` holds even when a namespace is set.
+otelcol.processor.transform "hermes_logs" {
+  error_mode = "ignore"
+
+  log_statements {
+    context    = "resource"
+    statements = [
+      `set(attributes["loki.resource.labels"], "service.name")`,
+    ]
+  }
+
+  output {
+    logs = [otelcol.exporter.loki.hermes.input]
+  }
+}
+
+otelcol.exporter.loki "hermes" {
+  forward_to = [loki.write.local_loki.receiver]
+}
+
+otelcol.processor.transform "hermes_metrics" {
+  error_mode = "ignore"
+
+  metric_statements {
+    context = "resource"
+    statements = [
+      `keep_keys(attributes, ["service.name", "service.instance.id"])`,
+    ]
+  }
+
+  metric_statements {
+    context = "datapoint"
+    statements = [
+      `set(attributes["service_name"], resource.attributes["service.name"])`,
+      // hermes-otel bounds each instrument to these attribute keys.
+      `keep_keys(attributes, ["service_name", "platform", "reason", "type", "model", "provider", "token_type", "query_source", "api_mode", "cache_result", "cost_status", "tool_name", "gen_ai.tool.name", "gen_ai.operation.name", "gen_ai.provider.name", "gen_ai.request.model", "gen_ai.response.model", "gen_ai.token.type", "error.type", "error_type", "status_class", "retryable", "status", "role", "choice", "outcome", "job_kind", "blocked_reason"])`,
+    ]
+  }
+
+  output {
+    metrics = [otelcol.processor.batch.hermes_metrics.input]
+  }
+}
+
+otelcol.processor.batch "hermes_metrics" {
+  timeout             = "1s"
+  send_batch_size     = 512
+  send_batch_max_size = 1024
+
+  output {
+    metrics = [otelcol.exporter.prometheus.hermes_metrics.input]
+  }
+}
+
+otelcol.exporter.prometheus "hermes_metrics" {
+  include_scope_info   = false
+  include_scope_labels = false
+  include_target_info  = false
+  forward_to           = [prometheus.relabel.hermes_metrics.receiver]
+}
+
+prometheus.relabel "hermes_metrics" {
+  max_cache_size = 2048
+  forward_to     = [prometheus.remote_write.local_prometheus.receiver]
+
+  rule {
+    action        = "keep"
+    source_labels = ["service_name"]
+    regex         = "hermes-(agent|gateway|research)"
+  }
+
+  rule {
+    action = "labelkeep"
+    regex  = "__name__|service_name|instance|platform|reason|type|model|provider|token_type|query_source|api_mode|cache_result|cost_status|tool_name|gen_ai_tool_name|gen_ai_operation_name|gen_ai_provider_name|gen_ai_request_model|gen_ai_response_model|gen_ai_token_type|error_type|status_class|retryable|status|role|choice|outcome|job_kind|blocked_reason|le|quantile"
+  }
+}
+
+// The blog-data receiver on server B sends one OTLP/HTTP metrics request after
+// each run (blog-data SPEC-0169 WU-0002) through the
+// Traefik route blog-receiver-otlp.<domain> (POST /v1/metrics from B only plus
+// this bearer). It has its own token, never Hermes's, and the receiver is
+// unpublished. The filter drops every resource that is not
+// service.name=blog-data-receiver and every metric except the two gauges
+// blog_receiver_last_success_timestamp_seconds (set only when a run completed)
+// and blog_receiver_last_outcome (1 completed, 0 completed with conflicts or
+// failures, -1 run failed). No datapoint attribute and no instance id survive,
+// so each gauge is one series that carries only service_name, and a receiver
+// restart cannot leave an old value beside the new one.
+local.file "blog_receiver_signal_token" {
+  filename  = "/run/secrets/blog_receiver_signal_token"
+  is_secret = true
+}
+
+otelcol.auth.bearer "blog_receiver" {
+  token = local.file.blog_receiver_signal_token.content
+}
+
+otelcol.receiver.otlp "blog_receiver" {
+  http {
+    endpoint = "0.0.0.0:4323"
+    auth     = otelcol.auth.bearer.blog_receiver.handler
+  }
+
+  output {
+    metrics = [otelcol.processor.filter.blog_receiver.input]
+  }
+}
+
+otelcol.processor.filter "blog_receiver" {
+  error_mode = "ignore"
+
+  metrics {
+    metric = [
+      `resource.attributes["service.name"] != "blog-data-receiver"`,
+      `name != "blog_receiver_last_success_timestamp_seconds" and name != "blog_receiver_last_outcome"`,
+    ]
+  }
+
+  output {
+    metrics = [otelcol.processor.transform.blog_receiver.input]
+  }
+}
+
+otelcol.processor.transform "blog_receiver" {
+  error_mode = "ignore"
+
+  metric_statements {
+    context = "resource"
+    statements = [
+      `keep_keys(attributes, ["service.name"])`,
+    ]
+  }
+
+  metric_statements {
+    context = "datapoint"
+    statements = [
+      `set(attributes["service_name"], resource.attributes["service.name"])`,
+      `keep_keys(attributes, ["service_name"])`,
+    ]
+  }
+
+  output {
+    metrics = [otelcol.processor.batch.blog_receiver.input]
+  }
+}
+
+otelcol.processor.batch "blog_receiver" {
+  timeout             = "1s"
+  send_batch_size     = 64
+  send_batch_max_size = 128
+
+  output {
+    metrics = [otelcol.exporter.prometheus.blog_receiver.input]
+  }
+}
+
+otelcol.exporter.prometheus "blog_receiver" {
+  include_scope_info   = false
+  include_scope_labels = false
+  include_target_info  = false
+  forward_to           = [prometheus.relabel.blog_receiver.receiver]
+}
+
+prometheus.relabel "blog_receiver" {
+  max_cache_size = 256
+  forward_to     = [prometheus.remote_write.local_prometheus.receiver]
+
+  rule {
+    action        = "keep"
+    source_labels = ["service_name"]
+    regex         = "blog-data-receiver"
+  }
+
+  rule {
+    action = "labelkeep"
+    regex  = "__name__|service_name|instance"
+  }
+}
+
+// OpenClaw on server B (192.168.0.22) exports traces, logs and metrics over
+// OTLP/HTTP protobuf to this authenticated receiver. It is not published on
+// the host: Traefik's openclaw-otlp route (TLS, source 192.168.0.22/32) reaches
+// it on alloy_ingress_net, and the bearer token is checked here. Traces join
+// the Tempo path below, logs go to Loki and metrics keep the attributes
+// OpenClaw bounds by design, under service_name openclaw-gateway.
+local.file "openclaw_otlp_token" {
+  filename  = "/run/secrets/openclaw_otlp_token"
+  is_secret = true
+}
+
+otelcol.auth.bearer "openclaw" {
+  token = local.file.openclaw_otlp_token.content
+}
+
+otelcol.receiver.otlp "openclaw" {
+  http {
+    endpoint = "0.0.0.0:4321"
+    auth     = otelcol.auth.bearer.openclaw.handler
+  }
+
+  output {
+    traces  = [otelcol.processor.batch.default.input]
+    logs    = [otelcol.processor.transform.openclaw_logs.input]
+    metrics = [otelcol.processor.transform.openclaw_metrics.input]
+  }
+}
+
+otelcol.processor.transform "openclaw_logs" {
+  error_mode = "ignore"
+
+  log_statements {
+    context    = "resource"
+    statements = [
+      `set(attributes["loki.resource.labels"], "service.name")`,
+    ]
+  }
+
+  output {
+    logs = [otelcol.exporter.loki.openclaw.input]
+  }
+}
+
+otelcol.exporter.loki "openclaw" {
+  forward_to = [loki.write.local_loki.receiver]
+}
+
+otelcol.processor.transform "openclaw_metrics" {
+  error_mode = "ignore"
+
+  metric_statements {
+    context = "resource"
+    statements = [
+      `keep_keys(attributes, ["service.name", "service.instance.id"])`,
+    ]
+  }
+
+  metric_statements {
+    context = "datapoint"
+    statements = [
+      `set(attributes["service_name"], resource.attributes["service.name"])`,
+    ]
+  }
+
+  output {
+    metrics = [otelcol.processor.batch.openclaw_metrics.input]
+  }
+}
+
+otelcol.processor.batch "openclaw_metrics" {
+  timeout             = "1s"
+  send_batch_size     = 512
+  send_batch_max_size = 1024
+
+  output {
+    metrics = [otelcol.exporter.prometheus.openclaw_metrics.input]
+  }
+}
+
+otelcol.exporter.prometheus "openclaw_metrics" {
+  include_scope_info   = false
+  include_scope_labels = false
+  include_target_info  = false
+  forward_to           = [prometheus.relabel.openclaw_metrics.receiver]
+}
+
+prometheus.relabel "openclaw_metrics" {
+  max_cache_size = 4096
+  forward_to     = [prometheus.remote_write.local_prometheus.receiver]
+
+  rule {
+    action        = "keep"
+    source_labels = ["service_name"]
+    regex         = "openclaw-gateway"
+  }
+}
+
+// The hy-home.k8s cluster's in-cluster Alloy exports traces and logs
+// over OTLP/HTTP to this authenticated receiver (operator decision
+// 2026-12-02). Compose publishes it on the LAN address (4322) because k8s pods
+// reach the host from outside the Compose networks; the bearer token is
+// checked here. Every signal carries cluster="hy-k8s", which the sender cannot
+// choose. k8s metrics stay on the Prometheus remote_write route (hy-home.k8s,
+// 2026-12-03), so this receiver has no metrics output.
+local.file "k8s_otlp_token" {
+  filename  = "/run/secrets/k8s_otlp_token"
+  is_secret = true
+}
+
+otelcol.auth.bearer "k8s" {
+  token = local.file.k8s_otlp_token.content
+}
+
+otelcol.receiver.otlp "k8s" {
+  http {
+    endpoint = "0.0.0.0:4322"
+    auth     = otelcol.auth.bearer.k8s.handler
+  }
+
+  output {
+    traces = [otelcol.processor.transform.k8s_traces.input]
+    logs   = [otelcol.processor.transform.k8s_logs.input]
+  }
+}
+
+otelcol.processor.transform "k8s_traces" {
+  error_mode = "ignore"
+
+  trace_statements {
+    context    = "resource"
+    statements = [
+      `set(attributes["cluster"], "hy-k8s")`,
+    ]
+  }
+
+  output {
+    traces = [otelcol.processor.batch.default.input]
+  }
+}
+
+otelcol.processor.transform "k8s_logs" {
+  error_mode = "ignore"
+
+  log_statements {
+    context    = "resource"
+    statements = [
+      `set(attributes["cluster"], "hy-k8s")`,
+      // The labels the current k8s log queries use (hy-home.k8s 2026-12-03):
+      // app from service.name, env from deployment.environment, and
+      // job="kubernetes-events" for the event stream.
+      `set(attributes["namespace"], attributes["k8s.namespace.name"]) where attributes["k8s.namespace.name"] != nil`,
+      `set(attributes["pod"], attributes["k8s.pod.name"]) where attributes["k8s.pod.name"] != nil`,
+      `set(attributes["container"], attributes["k8s.container.name"]) where attributes["k8s.container.name"] != nil`,
+      `set(attributes["node"], attributes["k8s.node.name"]) where attributes["k8s.node.name"] != nil`,
+      `set(attributes["env"], attributes["deployment.environment"]) where attributes["deployment.environment"] != nil`,
+      `set(attributes["job"], "kubernetes-events") where attributes["service.name"] == "kubernetes-events"`,
+      `set(attributes["app"], attributes["service.name"]) where attributes["service.name"] != nil and attributes["service.name"] != "kubernetes-events"`,
+      `set(attributes["loki.resource.labels"], "service.name, cluster, namespace, pod, container, node, app, env, job")`,
+    ]
+  }
+
+  output {
+    logs = [otelcol.exporter.loki.k8s.input]
+  }
+}
+
+otelcol.exporter.loki "k8s" {
+  forward_to = [loki.write.local_loki.receiver]
+}
+
+/*****************************************************************
+ * 3. TRACING PIPELINE (Tempo)
+ *****************************************************************/
+// OTLP trace 수신(4317 gRPC, 4318 HTTP). hy-home.k8s의 Istio가
+// 192.168.0.13:4317로 보낸다. Compose가 두 port를 host에 공개한다.
+otelcol.receiver.otlp "default" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+
+  // Metrics arrive only through the authenticated quality receiver.
+  output {
+    traces = [otelcol.processor.batch.default.input]
+  }
+}
+
+otelcol.processor.batch "default" {
+  output {
+    traces = [otelcol.exporter.otlp.tempo.input]
+  }
+}
+
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "tempo:4317"
+    tls {
+      insecure = true
+    }
+  }
+}
+
+/*****************************************************************
+ * 4. PROFILING PIPELINE (Pyroscope)
+ *****************************************************************/
+// Pull Go pprof from the services that serve /debug/pprof. No
+// eBPF: nothing here needs host PID or privileges. service_name matches the
+// Loki label and the Tempo service.name so the Drilldown links resolve.
+pyroscope.scrape "go_services" {
+  targets = [
+    {"__address__" = "prometheus:9090", "service_name" = "prometheus"},
+    {"__address__" = "alertmanager:9093", "service_name" = "alertmanager"},
+    {"__address__" = "loki:3100", "service_name" = "loki"},
+    {"__address__" = "tempo:3200", "service_name" = "tempo"},
+    {"__address__" = "alloy:12345", "service_name" = "alloy"},
+    {"__address__" = "pyroscope:4040", "service_name" = "pyroscope"},
+    {"__address__" = "grafana-pprof:6060", "service_name" = "grafana"},
+    {"__address__" = "node-exporter:9100", "service_name" = "node-exporter"},
+    {"__address__" = "mng-pg-exporter:9187", "service_name" = "mng-pg-exporter"},
+    {"__address__" = "registry:5001", "service_name" = "registry"},
+    {"__address__" = "dev-pg-exporter:9187", "service_name" = "dev-pg-exporter"},
+  ]
+  // 60 s halves the ingested volume of 30 s; the CPU profile still covers the
+  // whole interval, so no CPU time goes unsampled. block and mutex stay off:
+  // they are empty unless a service sets a sampling rate, and only four
+  // services here do (checked 2026-11-10).
+  scrape_interval = "60s"
+  forward_to      = [pyroscope.write.local_pyroscope.receiver]
+
+  profiling_config {
+    profile.block {
+      enabled = false
+    }
+    profile.mutex {
+      enabled = false
+    }
+  }
+}
+
+// SeaweedFS answers /debug/pprof/block and /mutex only after the scrape
+// times out (checked 2026-09-30), so those two profiles are off for it.
+pyroscope.scrape "seaweedfs" {
+  targets = [
+    {"__address__" = "seaweedfs-s3:9327", "service_name" = "seaweedfs-s3"},
+  ]
+  scrape_interval = "60s"
+  forward_to      = [pyroscope.write.local_pyroscope.receiver]
+
+  profiling_config {
+    profile.block {
+      enabled = false
+    }
+    profile.mutex {
+      enabled = false
+    }
+  }
+}
+
+pyroscope.write "local_pyroscope" {
+  endpoint {
+    url = "http://pyroscope:4040"
+  }
+
+  external_labels = {
+    env     = "dev",
+    cluster = "hy-home",
+  }
+}

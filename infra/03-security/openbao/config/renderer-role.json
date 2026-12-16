@@ -1,0 +1,10 @@
+{
+  "bind_secret_id": true,
+  "secret_id_ttl": "10m",
+  "secret_id_num_uses": 1,
+  "token_policies": ["renderer"],
+  "token_period": "24h",
+  "token_ttl": 0,
+  "token_max_ttl": 0,
+  "token_num_uses": 0
+}

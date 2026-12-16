@@ -1,0 +1,81 @@
+# Infra Layer
+area/infra:
+  - changed-files:
+      - any-glob-to-any-file: "infra/**/*"
+
+area/infra/gateway:
+  - changed-files:
+      - any-glob-to-any-file: "infra/01-gateway/**/*"
+
+area/infra/auth:
+  - changed-files:
+      - any-glob-to-any-file: "infra/02-auth/**/*"
+
+area/infra/security:
+  - changed-files:
+      - any-glob-to-any-file: "infra/03-security/**/*"
+
+area/infra/data:
+  - changed-files:
+      - any-glob-to-any-file: "infra/04-data/**/*"
+
+area/infra/messaging:
+  - changed-files:
+      - any-glob-to-any-file: "infra/05-messaging/**/*"
+
+area/infra/observability:
+  - changed-files:
+      - any-glob-to-any-file: "infra/06-observability/**/*"
+
+area/infra/workflow:
+  - changed-files:
+      - any-glob-to-any-file: "infra/07-workflow/**/*"
+
+area/infra/ai:
+  - changed-files:
+      - any-glob-to-any-file: "infra/08-ai/**/*"
+
+area/infra/platform-ops:
+  - changed-files:
+      - any-glob-to-any-file: "infra/09-platform-ops/**/*"
+
+area/infra/communication:
+  - changed-files:
+      - any-glob-to-any-file: "infra/10-communication/**/*"
+
+area/infra/quality:
+  - changed-files:
+      - any-glob-to-any-file: "infra/11-quality/**/*"
+
+area/infra/analytics:
+  - changed-files:
+      - any-glob-to-any-file: "infra/12-analytics/**/*"
+
+# Documentation
+area/docs:
+  - changed-files:
+      - any-glob-to-any-file: "docs/**/*"
+      - any-glob-to-any-file: "*.md"
+
+# Scripts
+area/scripts:
+  - changed-files:
+      - any-glob-to-any-file: "scripts/**/*"
+
+area/secrets:
+  - changed-files:
+      - any-glob-to-any-file: "secrets/**/*"
+
+area/governance:
+  - changed-files:
+      - any-glob-to-any-file: "CLAUDE.md"
+      - any-glob-to-any-file: "**/AGENTS.md"
+      - any-glob-to-any-file: "RTK.md"
+      - any-glob-to-any-file: ".claude/**/*"
+      - any-glob-to-any-file: ".codex/**/*"
+      - any-glob-to-any-file: ".agents/**/*"
+
+# GitHub & Workflow
+area/github:
+  - changed-files:
+      - any-glob-to-any-file: ".github/**/*"

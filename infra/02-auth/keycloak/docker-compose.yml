@@ -1,0 +1,128 @@
+x-tier-label: &tier-label
+  hy-home.tier: auth
+
+volumes:
+  keycloak-config:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: ${DEFAULT_AUTH_DIR}/keycloak/conf
+  keycloak-providers:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: ${DEFAULT_AUTH_DIR}/keycloak/providers
+  keycloak-themes:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: ${DEFAULT_AUTH_DIR}/keycloak/themes
+
+services:
+  keycloak:
+    profiles:
+      - core
+      - auth
+      - dev
+      - local
+    extends:
+      file: ../../common-optimizations.yml
+      service: template-infra-high
+    image: quay.io/keycloak/keycloak:26.8.2-0@sha256:3879c623248408de29a5303178b5816c77e8dfef3890c361f8c0bbeaa979ba3b
+    container_name: keycloak
+    hostname: keycloak
+    group_add:
+      - '${SECRETS_GID:-1000}'
+    tmpfs:
+      - /tmp
+    volumes:
+      - keycloak-themes:/opt/keycloak/themes:ro
+      - keycloak-config:/opt/keycloak/conf:ro
+      - keycloak-providers:/opt/keycloak/providers:ro
+      # P06: the OpenBao Agent's auth output, read when KEYCLOAK_ADMIN_PASSWORD_FILE
+      # points under /run/openbao/auth. A missing directory stops Keycloak.
+      - type: bind
+        source: ${DEFAULT_SECURITY_DIR}/openbao/out/auth
+        target: /run/openbao/auth
+        read_only: true
+        bind: {create_host_path: false}
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        KC_BOOTSTRAP_ADMIN_PASSWORD="$$(tr -d '\r\n' <"$$KEYCLOAK_ADMIN_PASSWORD_FILE")"
+        KC_DB_PASSWORD="$$(tr -d '\r\n' </run/secrets/keycloak_db_password)"
+        [ -n "$$KC_BOOTSTRAP_ADMIN_PASSWORD" ] || { echo 'keycloak_admin_password is empty' >&2; exit 1; }
+        [ -n "$$KC_DB_PASSWORD" ] || { echo 'keycloak_db_password is empty' >&2; exit 1; }
+        export KC_BOOTSTRAP_ADMIN_PASSWORD
+        export KC_DB_PASSWORD
+        exec /opt/keycloak/bin/kc.sh start
+    environment:
+      KC_DB: ${KEYCLOAK_DATABASE}
+      KC_DB_URL: jdbc:postgresql://mng-pg:${POSTGRES_PORT:-5432}/${KEYCLOAK_DBNAME}
+      KC_DB_USERNAME: ${KEYCLOAK_DB_USER}
+      KC_DB_PASSWORD_FILE: /run/secrets/keycloak_db_password
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER}
+      # P06: set KEYCLOAK_ADMIN_PASSWORD_FILE to the Agent-rendered file under
+      # /run/openbao/auth to consume OpenBao; unset rolls back. Bootstrap only:
+      # Keycloak applies it only while no admin exists.
+      KEYCLOAK_ADMIN_PASSWORD_FILE: ${KEYCLOAK_ADMIN_PASSWORD_FILE:-/run/secrets/keycloak_admin_password}
+      KC_HOSTNAME: keycloak.${DEFAULT_URL}
+      KC_HTTP_ENABLED: 'true'
+      KC_HTTP_PORT: ${KEYCLOAK_PORT:-8080}
+      KC_HTTP_MANAGEMENT_PORT: ${KEYCLOAK_MANAGEMENT_PORT:-9000}
+      # Health and metrics listen on keycloak_management_net only.
+      KC_HTTP_MANAGEMENT_HOST: 10.250.44.2
+      KC_PROXY_HEADERS: xforwarded
+      KC_METRICS_ENABLED: 'true'
+      # Series the Keycloak troubleshooting and capacity dashboards and the
+      # Keycloak alert rules read.
+      KC_HTTP_METRICS_HISTOGRAMS_ENABLED: 'true'
+      # Adds an exact 250 ms bucket for the troubleshooting dashboard's SLO
+      # panels; the default buckets jump from 0.246 s to 0.268 s.
+      KC_HTTP_METRICS_SLOS: '250'
+      KC_CACHE_METRICS_HISTOGRAMS_ENABLED: 'true'
+      KC_EVENT_METRICS_USER_ENABLED: 'true'
+      # OTLP traces to Alloy at a 10% sample.
+      KC_TRACING_ENABLED: 'true'
+      KC_TRACING_ENDPOINT: http://alloy:4317
+      KC_TRACING_SAMPLER_TYPE: traceidratio
+      KC_TRACING_SAMPLER_RATIO: '0.1'
+      KC_TRACING_SERVICE_NAME: keycloak
+      KC_HEALTH_ENABLED: 'true'
+      KC_DB_POOL_INITIAL_SIZE: 1
+      KC_DB_POOL_MIN_SIZE: 1
+      KC_DB_POOL_MAX_SIZE: 10
+      JAVA_OPTS_APPEND: >-
+        -Dquarkus.datasource.jdbc.idle-removal-interval=5M -Dquarkus.datasource.jdbc.background-validation-interval=1M
+    expose:
+      - ${KEYCLOAK_MANAGEMENT_PORT:-9000}
+      - ${KEYCLOAK_PORT:-8080}
+    secrets:
+      - keycloak_db_password
+      - keycloak_admin_password
+    labels:
+      <<: *tier-label
+      traefik.enable: 'true'
+      traefik.http.routers.keycloak.rule: Host(`keycloak.${DEFAULT_URL}`)
+      traefik.http.routers.keycloak.entrypoints: websecure
+      traefik.http.routers.keycloak.tls: 'true'
+      traefik.http.routers.keycloak.middlewares: gateway-standard-chain@file
+      traefik.http.services.keycloak.loadbalancer.server.port: ${KEYCLOAK_PORT:-8080}
+    healthcheck:
+      test: [ 'CMD-SHELL', "exec 3<>/dev/tcp/10.250.44.2/\"$${KC_HTTP_MANAGEMENT_PORT}\"; printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3 | grep -Eq '\"status\"[[:space:]]*:[[:space:]]*\"UP\"' && exit 0 || exit 1" ]
+      interval: 15s
+      timeout: 30s
+      retries: 5
+      start_period: 60s
+    networks:
+      edge_net: {}
+      mng_data_net: {}
+      obs_net: {}
+      keycloak_management_net:
+        ipv4_address: 10.250.44.2
+        aliases:
+          - keycloak-management

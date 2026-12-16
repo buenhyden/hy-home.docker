@@ -1,0 +1,96 @@
+server:
+  # Tempo HTTP API / query endpoint
+  http_listen_port: 3200
+
+  # Tempo gRPC server; OTLP gRPC port와는 별도
+  grpc_listen_port: 9095
+
+# Grafana's Tempo datasource streams search and TraceQL metrics results over
+# the HTTP port; without this, Traces Drilldown queries fail.
+stream_over_http_enabled: true
+
+
+# ---------- OTLP trace 수신 ----------
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: 0.0.0.0:4317
+        http:
+          endpoint: 0.0.0.0:4318
+
+
+# ---------- Tempo → Prometheus metrics generation ----------
+metrics_generator:
+  registry:
+    external_labels:
+      source: tempo
+      cluster: hy-home
+
+  processor:
+    span_metrics:
+      dimensions:
+        - service.name
+        - http.status_code
+
+    service_graphs:
+      max_items: 2000
+
+  storage:
+    # metrics-generator WAL directory
+    path: /var/tempo/generator/wal
+
+    remote_write:
+      - url: http://prometheus:9090/api/v1/write
+        send_exemplars: true
+
+
+# ---------- Trace 저장소: S3-compatible backend ----------
+storage:
+  trace:
+    backend: s3
+    # 3.1 defaults to vParquet5; preserve the 3.0 writer format until
+    # the isolated storage/rollback acceptance gate is complete.
+    block:
+      version: vParquet4
+
+    # Ingest/write-ahead log. 반드시 persistent volume에 mount
+    wal:
+      path: /var/tempo/wal
+
+    # Local temporary block/cache directory
+    local:
+      path: /var/tempo/blocks
+
+    # SeaweedFS S3 on object_net; identity scoped to tempo-bucket (POL-0024).
+    s3:
+      bucket: tempo-bucket
+      endpoint: seaweedfs-s3:8333
+      region: us-east-1
+      access_key: ${S3_ACCESS_KEY}
+      secret_key: ${S3_SECRET_KEY}
+
+      # plain HTTP inside object_net
+      insecure: true
+
+      # self-hosted S3 endpoint에서는 path-style을 권장
+      forcepathstyle: true
+
+
+# ---------- Retention (POL-0048) ----------
+# Tempo 3.x compacts and expires blocks in the backend worker; without these
+# keys the upstream default keeps blocks for 336h.
+backend_worker:
+  compaction:
+    block_retention: 24h
+    compacted_block_retention: 1h
+
+
+# ---------- 기본 tenant override ----------
+overrides:
+  defaults:
+    metrics_generator:
+      processors:
+        - service-graphs
+        - span-metrics

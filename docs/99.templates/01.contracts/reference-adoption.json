@@ -1,0 +1,27 @@
+{
+  "contract_id": "WORKSPACE-REFERENCE-POLICY",
+  "contract_version": "1.0.0",
+  "binding": "hy-home.docker local adoption of the shared reference contract; it owns only the phase, the local source classes and the exact pending-disposition list.",
+  "phase": "current",
+  "local_classes": {
+    "navigation_router": "a durable file named README.md, routing only to an exact anchor-free stage root",
+    "stage_index": "docs/03.specs/README.md only: the Registry-required Stage 03 index may route to package roots without an anchor; other files directly in docs/03.specs are not exempt",
+    "non_durable_sources": [
+      "docs/90.references/",
+      "docs/98.",
+      "_workspace/"
+    ],
+    "temporary_architecture_bundle": "docs/02.architecture/**",
+    "archive_records": "docs/98.archive/** except docs/98.archive/README.md (A02B): an archived record is never a current normative target, so a durable source citing one is denied as REF-001; the Stage 98 README stays navigation and non-durable sources may cite records",
+    "not_checked": {
+      "REF-004": "Git history as a content reference is a meaning judgement; independent review owns it (validation-routing)",
+      "REF-006": "templates use typed placeholders; no real Spec ID occurs in docs/99.templates/02.templates, verified 2026-12-01",
+      "REF-007": "no public Blog content in this workspace",
+      "vault-wikilink-embed": "no Vault content in this workspace; plain wiki links are parsed by the link graph, embeds are not",
+      "non-markdown-sources": "YAML, JSON and other non-Markdown files under .agents, .claude and .codex are not parsed as sources",
+      "retired-documents": "superseded and retired documents are outside the link graph",
+      "gate-status": "hosted CI runs the direction check as leaf.docs-reference-direction in the documents job and the local gate leaf.docs-traceability runs it within --mode all; both record PENDING_DISPOSITION (exit 3 via --pending-exit-code 3) and their required verdict accepts PASS and PENDING_DISPOSITION only (VALIDATION-ROUTING R145)"
+    }
+  },
+  "pending_disposition": []
+}

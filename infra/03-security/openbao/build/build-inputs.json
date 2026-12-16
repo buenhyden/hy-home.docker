@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "version": "2.7.3+hyhome.go1.27.4.net0.62.0.r1",
+  "tag": "hy-home/openbao:2.7.3-go1.27.4-net0.62.0-r1",
+  "upstream_commit": "0439ef5812538733afb277b4445a54706edc1db7",
+  "commit_date": "2026-11-19T19:06:41Z",
+  "source_date_epoch": 1795115201,
+  "source_archive_sha256": "b705396abfa1446ef19c11a3b9ddfbb87e535c6e6ee0849c48dca4d36a98471d",
+  "source_archive_url": "https://github.com/openbao/openbao/releases/download/v2.7.3/openbao-dist-v2.7.3.tar.xz",
+  "builder": "cgr.dev/chainguard/go@sha256:d9b17ae2c0daae7213dcf0c9b1c35573cff1f072a206c2d40a16eec9b63eb451",
+  "builder_index": "sha256:97b081e091e2c7df54b30f468969ea2e62d7d1a64fff89346facb564da979300",
+  "builder_version": "go1.27.4",
+  "runtime": "docker.io/library/alpine@sha256:0f49f331d9212aff11b932863be4eb01cdf962969aa86dab7d1ee21ac6f5f52b",
+  "alpine_key_url": "https://alpinelinux.org/keys/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub",
+  "alpine_key_sha256": "207e4696d3c05f7cb05966aee557307151f1f00217af4143c1bcaf33b8df733f",
+  "apk_indexes": {
+    "community": "cdf39d09fb5d96e8b9ca4bbe20cdd80ca4904dcc2126cea192bff922d85f8ee2",
+    "main": "2eaa34268b31d418da3f95a0bb7572e0595da6e44d77184c3143f5a0a8362f3a"
+  },
+  "go_patch_sha256": "2a747d85f63aff8ce8212cb5b4905f09978de76b18e95c59cf002bbc4c39c47a",
+  "recipe_sha256": "73cd0f350048b396215644d519a078df46ad9211651523a9f408f49d5118e087",
+  "modules": {
+    "github.com/go-jose/go-jose/v4": "v4.1.9"
+  },
+  "apk_requested": {
+    "ca-certificates": "20261020-r0",
+    "dumb-init": "1.2.5-r4",
+    "gcompat": "1.1.0-r4",
+    "libcap": "2.78-r0",
+    "libcrypto3": "3.5.9-r1",
+    "libssl3": "3.5.9-r1",
+    "su-exec": "0.3-r0",
+    "tzdata": "2026f-r0",
+    "zlib": "1.4-r0"
+  },
+  "publisher_receipts": {
+    "builder": "2a64edb74945221be3f54f93567c4f71a473c020c52be48174fa20799e8db5fd",
+    "source_checksums": "6c4218891c532df1041930932a5ba6b281f5b6e6b7c2eb6bd02dd3d1481f27bf"
+  },
+  "boundary": {
+    "memory_bytes": 4294967296,
+    "memory_swap_total_bytes": 4294967296,
+    "cpu_limit": 2,
+    "pids": 128,
+    "compile_timeout_seconds": 2700,
+    "runtime_timeout_seconds": 300,
+    "minimum_available_ram_bytes": 12884901888,
+    "scratch_budget_bytes": 17179869184,
+    "disk_reserve_bytes": 17179869184
+  },
+  "apk_closure": [
+    {
+      "architecture": "x86_64",
+      "filename": "busybox-1.37.0-r31.apk",
+      "index_control_checksum": "Q1tUBevAL33YvpW2JlxUskPVRWq48=",
+      "name": "busybox",
+      "repository": "main",
+      "sha256": "0e626fa97cf937fda7bba4ed4dde8e2f2dbb5083ac34e02180cec0c4eba9351b",
+      "size": 504769,
+      "version": "1.37.0-r31"
+    },
+    {
+      "architecture": "x86_64",
+      "filename": "busybox-binsh-1.37.0-r31.apk",
+      "index_control_checksum": "Q1XL0UrMbxgExbrGx33CxJLwELD8c=",
+      "name": "busybox-binsh",
+      "repository": "main",
+      "sha256": "93f803ae5db6b729c0f66f4afba6e907ccc17d7d5f8b8c3d25bdb4636de2c48a",
+      "size": 1571,
+      "version": "1.37.0-r31"
+    },
+    {
+      "architecture": "x86_64",
+      "filename": "ca-certificates-20261020-r0.apk",
+      "index_control_checksum": "Q1u5EAmbDnuKr2yRSXmG/co6uxPTU=",
+      "name": "ca-certificates",
+      "repository": "main",
+      "sha256": "ca8de7a7469e2a04b9008eb728d6de1a6da691e09e3379d83dfd77bbfce4e3f9",
+      "size": 129361,
+      "version": "20261020-r0"
+    },
+    {
+      "architecture": "x86_64",
+      "filename": "dumb-init-1.2.5-r4.apk",
+      "index_control_checksum": "Q1y0y5o/shBMRX8ZSN1QqpxhMK7fc=",
+      "name": "dumb-init",
+      "repository": "community",
+      "sha256": "7f92d9a2dc6c1aaefa3bc80e88dc11136a0e7a7d6734e40a3d7f603d28ca5489",
+      "size": 36298,
+      "version": "1.2.5-r4"
+    },
+    {
+      "architecture": "x86_64",
+      "filename": "gcompat-1.1.0-r4.apk",
+      "index_control_checksum": "Q1zmR63U4WBS2vITT+ryYz4AIcObQ=",
+      "name": "gcompat",
+      "repository": "main",
+      "sha256": "6f4f58bc5df7c9a6460710e30fd810eabc309cd6b7f209f491a9dfaf44859dbc",
+      "size": 32878,
+      "version": "1.1.0-r4"
+    },
+    {
+      "architecture": "x86_64",
+      "filename": "libcap-2.78-r0.apk",
+      "index_control_checksum": "Q1L9PvC0NQJRyorp7thV4z8AHSTYE=",
+      "name": "libcap",
+      "repository": "main",
+      "sha256": "658704c0b4fced376150da34d03ca3fa4bf194a94012d094c047ad4e20473528",
+      "size": 1314,
+      "version": "2.78-r0"
+    },
+    {
+      "architecture": "x86_64",
+      "filename": "libcap-getcap-2.78-r0.apk",
+      "index_control_checksum": "Q19Bm1QyCWwsZHUtF1HRT9lDTuxvc=",
+      "name": "libcap-getcap",
+      "repository": "main",
+      "sha256": "649b1de7cc4932d538b9d3f8760f1520b8f18babffb8e996dd9680f3e55bff27",
+      "size": 4323,
+      "version": "2.78-r0"
+    },
+    {
+      "architecture": "x86_64",
+      "filename": "libcap-setcap-2.78-r0.apk",
+      "index_control_checksum": "Q17xherOJMMoT7/ci1vpljvTH8rfk=",
+      "name": "libcap-setcap",
+      "repository": "main",
+      "sha256": "79db5bb2c75ae67f97cb8982c6f26d78fc16cc01a2cc560a1764db981c6cecc2",
+      "size": 5573,
+      "version": "2.78-r0"
+    },
+    {
+      "architecture": "x86_64",
+      "filename": "libcap-utils-2.78-r0.apk",
+      "index_control_checksum": "Q11VTBSa9Dp9+1qlgEXDFrJSNVroM=",
+      "name": "libcap-utils",
+      "repository": "main",
+      "sha256": "fb2137ea57d70951e7f81733272a0926f2b906f97d395d3ad59ce4d5af3e0a1b",
+      "size": 19256,
+      "version": "2.78-r0"
+    },
+    {
+      "architecture": "x86_64",
+      "filename": "libcap2-2.78-r0.apk",
+      "index_control_checksum": "Q1Vi3y8KkXpS2XsFrXvtM0FK2izUs=",
+      "name": "libcap2",
+      "repository": "main",
+      "sha256": "42886a7b4bcde26347c712925c8dc7db202b6029ef9b8c7ee81577ab7bdd8fad",
+      "size": 21582,
+      "version": "2.78-r0"
+    },
+    {
+      "architecture": "x86_64",
+      "filename": "libcrypto3-3.5.9-r1.apk",
+      "index_control_checksum": "Q1I05gx2S9sTHg77/A+WuZaCWiHJo=",
+      "name": "libcrypto3",
+      "repository": "main",
+      "sha256": "042026082cc9bc7872d1baa81755c50efa70b05f03b5369fdc5f0a1303009720",
+      "size": 1980117,
+      "version": "3.5.9-r1"
+    },
+    {
+      "architecture": "x86_64",
+      "filename": "libssl3-3.5.9-r1.apk",
+      "index_control_checksum": "Q1liSMx7iQMBbzF6s3hvx1ksKDoFw=",
+      "name": "libssl3",
+      "repository": "main",
+      "sha256": "18c5778cbe52e1991303f8531970b05d4e6e036ea08349322f7422f42a689dc7",
+      "size": 382098,
+      "version": "3.5.9-r1"
+    },
+    {
+      "architecture": "x86_64",
+      "filename": "libucontext-1.5.1-r0.apk",
+      "index_control_checksum": "Q1gxGu5HiXsMrb/x9LgyCvqFjAORE=",
+      "name": "libucontext",
+      "repository": "main",
+      "sha256": "fda972c0297b95efa2801de28d0a2995457cab85401c6d885a9c66641d79500c",
+      "size": 4516,
+      "version": "1.5.1-r0"
+    },
+    {
+      "architecture": "x86_64",
+      "filename": "musl-1.2.6-r3.apk",
+      "index_control_checksum": "Q1dw6DBNlY3O2Y12mX356Podtcoy8=",
+      "name": "musl",
+      "repository": "main",
+      "sha256": "e142255d0fa397f14318996bc10378093dcc069dc3dd1b6818c8f28a789c21da",
+      "size": 415466,
+      "version": "1.2.6-r3"
+    },
+    {
+      "architecture": "x86_64",
+      "filename": "musl-obstack-1.2.3-r2.apk",
+      "index_control_checksum": "Q1BE47EM7ZWOenQoL6+yCRvA/rwZk=",
+      "name": "musl-obstack",
+      "repository": "main",
+      "sha256": "0bb29f7975b24f18170bf0ccbbf81e85e5ccf05f913544a6d7378f03da535852",
+      "size": 4379,
+      "version": "1.2.3-r2"
+    },
+    {
+      "architecture": "x86_64",
+      "filename": "ssl_client-1.37.0-r31.apk",
+      "index_control_checksum": "Q1wiD0pRJaMTr3M+mN75QTK7Hp1A0=",
+      "name": "ssl_client",
+      "repository": "main",
+      "sha256": "e578a140670e4cf9816117b0c2063632bf3754ecbe8fa593a7fd2b4039372bf0",
+      "size": 4686,
+      "version": "1.37.0-r31"
+    },
+    {
+      "architecture": "x86_64",
+      "filename": "su-exec-0.3-r0.apk",
+      "index_control_checksum": "Q1qSe5GhOmAg5kGDr0aUxb07P589Q=",
+      "name": "su-exec",
+      "repository": "main",
+      "sha256": "4003163f58cd4a75df79973171d25e4912df4284d8bac9850ac267b58b969be5",
+      "size": 3775,
+      "version": "0.3-r0"
+    },
+    {
+      "architecture": "x86_64",
+      "filename": "tzdata-2026f-r0.apk",
+      "index_control_checksum": "Q1CLOCf1X5zFaR4n9o0D10G/lCKgs=",
+      "name": "tzdata",
+      "repository": "main",
+      "sha256": "f41a4a5913372a3694f157825f5133fe32743e679ed8476f258c984e13113602",
+      "size": 190864,
+      "version": "2026f-r0"
+    },
+    {
+      "architecture": "x86_64",
+      "filename": "zlib-1.4-r0.apk",
+      "index_control_checksum": "Q14j+c5OMsvdJ78cidhOg7phxCkLw=",
+      "name": "zlib",
+      "repository": "main",
+      "sha256": "7b05bc778b8b25cd880835b40114182bd4d1581717504d0129c810c0a14291cb",
+      "size": 56761,
+      "version": "1.4-r0"
+    }
+  ],
+  "oci_helper_sha256": "04ff9a1e3c61ed8b8a5ba9cec8ad21bb43fc40ea5cf52022a3e5185208590453"
+}
