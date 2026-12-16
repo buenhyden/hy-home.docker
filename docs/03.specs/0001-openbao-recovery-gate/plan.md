@@ -95,7 +95,7 @@ Facts, from RUN-0105, the scripts and the host at this revision:
 
 Owner decisions of 2026-12-17: the full RUN-0105 root procedure runs in the
 snapshot window, with `roles-apply` after `roles-plan` every time; the
-tampered-HMAC check moves to SPEC-0002; the restore client update is a
+tampered-HMAC check moves to SPEC-0003; the restore client update is a
 prerequisite change; the cold boot needs no writer fence; the capacity limits
 are 80% filesystem use and 1536 MiB for the audit file set, sampled daily for 14 days
 with a 48-hour wait for a natural rotation, and the owner runs the privileged
@@ -330,7 +330,7 @@ rows `NOT_RUN` or `FAIL`, never `PASS`.
 On acceptance, the observations become durable in RUN-0105 Unverified
 Conditions (the recovery items leave that list), in the REQ-0003 open
 obligation paragraph (the recovery half is removed and the trust half stays
-for SPEC-0002) and in POL-0085 where it names them as open. The new attempt
+for SPEC-0003) and in POL-0085 where it names them as open. The new attempt
 identifier is recorded in RUN-0105 W3a.
 
 ##### Consumer Updates
@@ -340,7 +340,7 @@ identifier is recorded in RUN-0105 W3a.
   [SPEC-0001-TSK-0001](01.tasks/tsk-0001-recovery-gate.md).
 - REQ-0003 open obligation: reduce to the trust half after acceptance, with
   the same Task receipt.
-- The P06 block is lifted only by SPEC-0001 and SPEC-0002 together; this Plan
+- The P06 block is lifted only by SPEC-0001 and SPEC-0003 together; this Plan
   does not lift it.
 
 ## 적용과 확인

@@ -75,7 +75,7 @@ Planned work items. None is started and no result exists.
 
 Owner decisions of 2026-12-17, applied in the Plan: the full RUN-0105 root
 procedure runs in the snapshot window with `roles-apply` every time; the tampered-HMAC check moves to
-SPEC-0002; the restore client update is a prerequisite change (W2); the
+SPEC-0003; the restore client update is a prerequisite change (W2); the
 capacity limits are 80% filesystem use and 1536 MiB for the audit file set,
 sampled daily for 14 days with a 48-hour wait for a natural rotation, and the
 owner runs the privileged reads; the restore's elapsed seconds from `w3a`
@@ -119,8 +119,8 @@ None: no observation exists to resolve.
 ##### Remaining Conditions
 
 All five criteria are open. The trust half of the OpenBao obligation and the
-tampered-HMAC check belong to SPEC-0002, and consumer expansion (P06) stays blocked until SPEC-0001 and
-SPEC-0002 both pass.
+tampered-HMAC check belong to SPEC-0003, and consumer expansion (P06) stays blocked until SPEC-0001 and
+SPEC-0003 both pass.
 
 #### Handoff
 

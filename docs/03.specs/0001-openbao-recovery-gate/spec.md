@@ -76,7 +76,7 @@ custody, cold boot or recovery.
   [RUN-0103](../../05.operations/03.runbooks/04.security-and-secrets/0103-openbao-renderer-delivery.md),
   which own the live procedures this Spec only selects and orders.
 - The future consumer owners of P06 (RUN-0106), who wait on this Spec and
-  SPEC-0002.
+  SPEC-0003.
 
 #### Scope
 
@@ -100,13 +100,13 @@ and HOME now runs 2.7.3.
 - The second half of the obligation: one native TLS endpoint and CA trust
   contract for the store, its agent, metrics, operational clients and the
   gateway backend, with bootstrap trust and the server key provisioned
-  independently of the store. It becomes SPEC-0002, which starts with
-  PROD-ADR-0024. SPEC-0002's final verification battery repeats the restore,
+  independently of the store. It becomes SPEC-0003, which starts with
+  PROD-ADR-0024. SPEC-0003's final verification battery repeats the restore,
   unseal and audit checks under that contract with fresh inputs.
 - The tampered-HMAC audit verification. By owner decision of 2026-12-17 it
-  runs once, in the SPEC-0002 battery, and not here.
+  runs once, in the SPEC-0003 battery, and not here.
 - Consumer expansion onto the store (P06). It stays blocked until SPEC-0001
-  and SPEC-0002 both pass. A pass of this Spec alone lifts nothing.
+  and SPEC-0003 both pass. A pass of this Spec alone lifts nothing.
 - A server upgrade, rekey, new credential class, new key custody layout or
   any change to the unseal method. RUN-0105 W1b rekey and the upgrade steps
   RUN-0105 W4 and W5 are excluded.
