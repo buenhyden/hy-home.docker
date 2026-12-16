@@ -1,13 +1,13 @@
 ---
 title: "Workflow Tier (07-workflow) Requirements"
-version: "2.0.1"
+version: "2.1.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-16"
 layer: "requirements"
 artifact_id: "REQ-0008"
 created: "2026-03-26"
@@ -136,6 +136,8 @@ document governs it.
 <!-- core-payload-level:4 -->
 
 Rendered-configuration conditions (REQ-0008-FR-0001, REQ-0008-FR-0002, the task-runner rendering in REQ-0008-FR-0003 and the storage and metrics parts of REQ-0008-FR-0004) are judged by reviewing the rendered workflow configuration. Reachability through the gateway (REQ-0008-FR-0003) and the authenticated API (REQ-0008-FR-0005) are judged by runtime observations: a request through the gateway route and an unauthenticated and an authenticated API request. No current Spec Package cites REQ-0008; a Spec that implements it records the review result and the runtime observations in its Task evidence rows. The owner named in the frontmatter, @buenhyden, judges each condition from that evidence. The same owner accepts the requirement once every condition is judged met.
+
+Open obligation, carried forward on 2026-12-16: the daily infrastructure status report that n8n submits to the general-mail ledger has passed its source, isolated-ledger and hosted checks but has not run on HOME. Two observations remain with the owner, @buenhyden: after the owner's apply steps, one manual run leaves an accepted mail request and the mail arrives with the expected subject; and the next scheduled 07:10 KST run sends without a manual step. The [n8n runbook](../05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md#unverified-conditions) tracks both.
 
 ###### Downstream Links
 <!-- core-payload-level:4 -->

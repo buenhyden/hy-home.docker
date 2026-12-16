@@ -1,19 +1,33 @@
 ---
 title: "Daily Infrastructure Status Mail Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
-status: "draft"
+status: "cancelled"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-14"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0277-TSK-0001"
 parent_ids:
 - "SPEC-0277-PLAN-0001"
 created: "2026-12-14"
+cancellation:
+  reason: "Cancelled on 2026-12-16: the owner did not approve SPEC-0277 (P17 decision D3); the open apply, manual run and first 07:10 mail observation are carried forward to the n8n runbook, REQ-0008 and the workload README"
+  authorization_ref: "#owner-decision-2026-12-16"
+  criteria_disposition:
+  - criterion: 1
+    withdrawal_ref: "#owner-decision-2026-12-16"
+  - criterion: 2
+    withdrawal_ref: "#owner-decision-2026-12-16"
+  - criterion: 3
+    withdrawal_ref: "#owner-decision-2026-12-16"
+  - criterion: 4
+    withdrawal_ref: "#owner-decision-2026-12-16"
+  - criterion: 5
+    withdrawal_ref: "#owner-decision-2026-12-16"
 ---
 
 # Daily Infrastructure Status Mail Task
@@ -62,9 +76,17 @@ On 2026-12-14 the owner, looking into why the daily briefing mails stopped after
 | Apply authority | On 2026-12-14 the owner chose to run W4 and W5 in a Claude Code session on HOME with approval per step, following the Plan's Apply Sequence; the token stays the owner's |
 | Hermes overlap | The owner listed all ten Hermes cron jobs on host B on 2026-12-14; none sends mail or reports GitHub, Docker or cluster state, so nothing needs pausing. The owner chose not to clean up the open Hermes incidents |
 
+###### Owner decision 2026-12-16
+
+Source: user
+
+On 2026-12-16 (about 09:45 KST) the owner, @buenhyden, answered the P17 decisions with "D1 A, D2 A, D3 A, D4 as recommended, D5 as recommended, D6 accept". D3 A: SPEC-0277 is not approved, and this Task is cancelled. The Spec and Plan stay `draft` until the change that removes the package from Stage 03 cancels them, since a cancelled Spec keeps no member in Stage 03. The workflow, its tests and the merge of PR #1686 stay as they are on `main`. The open obligations of AC-0004 (owner apply steps and one manual run that leaves an accepted request and delivers the mail) and AC-0005 (the next 07:10 KST run sends without a manual step) are carried forward to their current owners: the n8n runbook (`docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md`, Unverified Conditions), REQ-0008 (`docs/01.requirements/0008-workflow.md`, Verification Method) and the workload README (`infra/07-workflow/n8n/workloads/infra-status-mail/README.md`, Selected Start). The PASS evidence of AC-0001 to AC-0003 stays in TSK-0001 as recorded.
+
 ###### Lifecycle Events
 
-None yet; SPEC-0277, its Plan and this Task stay `draft` until the owner approves them.
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0277-TSK-0001 | draft | cancelled | #owner-decision-2026-12-16 |
 
 ##### Blockers and Decisions
 
@@ -92,7 +114,7 @@ E04 resolves E02 for AC-0003 on W2 with the same Check.
 
 ##### Criterion Decisions
 
-Pending. The owner has not yet approved SPEC-0277 or its Plan.
+Pending. The owner has not yet approved SPEC-0277 or its Plan. On 2026-12-16 the owner did not approve it (D3), so this Task is cancelled; the decisions stay `pending` as history and E01, E03 and E04 keep their PASS for AC-0001 to AC-0003 (#owner-decision-2026-12-16).
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -106,15 +128,17 @@ Pending. The owner has not yet approved SPEC-0277 or its Plan.
 
 Apply (W4) and activation (W5) by the Plan's Apply Sequence, each step approved by the owner in the session. Record E05 after the manual run and E06 after the first scheduled 07:10 mail, then land the record by pull request.
 
+2026-12-16: none remain here. This Task is cancelled (D3); E05 and E06 stay `NOT_RUN` as history, and their observations are carried forward to the n8n runbook, REQ-0008 and the workload README (#owner-decision-2026-12-16).
+
 #### Handoff
 
 ##### Promotion Receipt
 
-None yet.
+2026-12-16 carry-forward of AC-0004 and AC-0005 (D3): `docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md` (Unverified Conditions), `docs/01.requirements/0008-workflow.md` (Verification Method) and `infra/07-workflow/n8n/workloads/infra-status-mail/README.md` (Selected Start), all in the same change as this cancellation. AC-0001 to AC-0003 need no durable update: the workflow, its tests and the CI contract are already on `main`.
 
 ##### Next Owner
 
-A Claude Code session on HOME for W4 and W5, with @buenhyden approving each step and owning the token and the acceptance of AC-0004 and AC-0005.
+The change that removes this package cancels the draft Spec and Plan and reserves SPEC-0277 in the Registry. @buenhyden owns the carried apply steps and observations in the n8n runbook.
 
 ## 적용과 확인
 
