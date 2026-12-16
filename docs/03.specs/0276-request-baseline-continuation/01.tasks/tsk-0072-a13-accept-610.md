@@ -1,8 +1,8 @@
 ---
 title: "A13 Accept Task for Package 6.1.0"
-version: "0.10.0"
+version: "0.11.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -215,6 +215,32 @@ The owner, @buenhyden, answered the P17 decisions in chat on 2026-12-16 at about
 - **D5 as recommended:** AC-0034 is accepted after the live re-run of E09 ([TSK-0033](tsk-0033-d-searx-search-gate.md) E25). AC-0038 is carried to REQ-0027 and the hermes-blog-ingestion README, [TSK-0036](tsk-0036-hermes-windows-move.md) is cancelled with this Task as successor, and AC-0038 is not-required here. AC-0063 is carried to RUN-0091.
 - **D6 accept:** accept AC-0074, AC-0075, AC-0076, AC-0079 (as changed by D1), AC-0081 and AC-0082, Accepted By @buenhyden, in their Tasks, and complete those Tasks where the rules allow.
 
+###### P17 step obligations
+
+These are obligations of P17 itself. They do not block the readiness verdict; each must be done in the P17 step named:
+
+- **Stage 03 retirement, D2 owner closure:** the retiring change applies D2 ("D2 A") to the unresolved required rows of SPEC-0212 criteria 51-55, 63, 72, 86, 89-91, 93, 98, 101 and 135, SPEC-0263 criteria 3, 5, 7 and 8, and SPEC-0204 criterion 8. On the authority of "D1 A" and the 10:11 KST message, it applies the same closure to the Antigravity `NOT_RUN` rows of AC-0074, AC-0075, AC-0076 and AC-0079 (TSK-0064 E05, E12; TSK-0065 E10; TSK-0066 E09, E12; TSK-0069 E11, E18). Under "D5 as recommended", it applies it to AC-0063's E18 and E31 in TSK-0048. Each of these criteria is `not-required`. `check-document-corpus-lifecycle.py --readiness` keeps listing these rows because it does not filter by decision; the retiring Task records the closure.
+- **Stage 03 retirement, SPEC-0212 Promotion Map:** the retiring change records a receipt, or the reason no update is needed, for `docs/99.templates/01.contracts/document-frontmatter.schema.json` and `docs/99.templates/01.contracts/document-profile.schema.json`.
+- **Stage 03 retirement, SPEC-0277:** the change that removes the package cancels its draft Spec and Plan (D3) and adds SPEC-0277 to the Registry `reserved_history` in the same change.
+- **Steps 3 and 4, final-tree fixes (block step 6):** the rebuilt final-tree build (`p17prep/tools/build_final_tree.py`) reproduces TSK-0071 E69's counts exactly. On the final tree, however, 112 tests fail across 17 `tests/lib/document_governance` modules, all of which pass on `main`. The causes are the removed `adr` and `architecture-description` profiles, the AD id expectations, `profile.py`'s unclassified template role for `05.environment` and `06.maintenance`, and tests that read retired files. Several summaries are also unspecified: `outbox-contract.json`, the secret catalog in RUN-0106 and the 11 `parent_ids` traces. A separate job fixes these as a `fixes` build step. Step 6 (building R) does not start until the final tree passes CI's suites.
+- **Operator steps from the X5 re-review:**
+  - R1: stop every step-10 verification check before `activate`.
+  - R2: if rollback refuses with "degraded.log exists in both places", move the new log into a separate snapshot folder by hand, then retry.
+
+###### Closing 2026-12-16
+
+Source: user
+
+Under the owner's decisions (#owner-decisions-2026-12-16), every Task of this package is now terminal: TSK-0048 and TSK-0071 completed on branch `docs/p17-ready` (`58801c77d`). This Task decides AC-0038 (`not-required`) and AC-0082 (accepted under "D6 accept"). W81 has PASS rows and W37's criterion is `not-required`, so this Task is completed with the verdict below (E44).
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0072 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0072 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0072 | in-progress | completed | #closing-2026-12-16 |
+
 ##### Blockers and Decisions
 
 - **Verdict (2026-12-16):** `P17_READY=false`. The Antigravity deferral removes B2 as a blocker of its own, as Q13 did for Codex, but it is not PASS evidence: the required Antigravity rows stay `NOT_RUN`, so AC-0074, AC-0075, AC-0076 and AC-0079 stay pending, and AC-0081 stays pending on TSK-0071 E06 (B5). P17 retires Stage 03, and a package leaves only when its criteria are accepted or `not-required` and none of its members is still open (SDLC readiness, documentation protocol R263). `check-document-corpus-lifecycle.py --readiness` (E42) also reports SPEC-0204, SPEC-0212, SPEC-0263, SPEC-0276 and SPEC-0277 not ready; in SPEC-0276 that includes Tasks still `in-progress` or `draft` and criteria AC-0034, AC-0038 and AC-0063 outside the A-steps. Those sit outside this Task's A01-A12 scope and are named here only so the verdict hides none of them.
@@ -223,6 +249,18 @@ The owner, @buenhyden, answered the P17 decisions in chat on 2026-12-16 at about
   - **TSK-0071 and this Task still `draft`:** TSK-0071 completes after `feat/rotate-reset-empty` adds its rows; this Task completes when the verdict turns true.
   - **SPEC-0212 Promotion Map:** `docs/99.templates/01.contracts/document-frontmatter.schema.json` and `document-profile.schema.json` appear in no Promotion Receipt, and no owner decision covers them.
   - **SPEC-0277:** the Spec and Plan stay `draft` (D3); P17's removal of the package cancels them and reserves the number in the Registry in the same change.
+- **Final verdict (2026-12-16, E44):** `P17_READY=true`. The E43 blockers are closed:
+  - TSK-0048 is completed with AC-0063 `not-required` under "D5 as recommended" (its crawl 504 is carried to RUN-0091).
+  - TSK-0071 is completed after the X5 rows landed.
+  - This Task is completed.
+  - Every SPEC-0276 Task is terminal and every criterion is accepted or `not-required`.
+
+  What `check-document-corpus-lifecycle.py --readiness` still lists is owned by P17 steps (see P17 step obligations):
+  - the D2 closure of unresolved rows in SPEC-0204, SPEC-0212, SPEC-0263 and SPEC-0276;
+  - the two SPEC-0212 Promotion Map targets;
+  - SPEC-0277's draft Spec and Plan, removed with the package.
+
+  The verdict is conditional on one P17-internal gate: step 6 (building R) does not start until the final tree, with the `fixes` build step for the 112 failing `tests/lib/document_governance` tests and the unspecified summaries, passes CI's suites. P17_READY is a readiness verdict, not cutover completion.
 - **Not blockers:** Antigravity native observations (`DEFERRED (quota exhausted)`, owner 2026-12-16), Codex native observation (`DEFERRED`, Q13; since observed in TSK-0065 E17 and TSK-0066 E15), the Docker Wiki (`NOT_SELECTED`, Q11), hosted-check record gaps, the TSK-0055 carried criteria and review findings L2-L8 (open, fix or accept); M1 and M2 are fixed (E39).
 - **Questions:** none asked.
 
@@ -275,6 +313,7 @@ The owner, @buenhyden, answered the P17 decisions in chat on 2026-12-16 at about
 | E41 | AC-0082 | W81 | review | TSK-0057 to TSK-0071 Criterion Decisions and Remaining Conditions at `5740a0d8a` (branch `docs/p17-readiness-defer` from `origin/main` `209957b60`), after the 2026-12-16 Antigravity deferral; B8 round-3 objects | file reads; git 2.43.0 | - | - | PASS | Accepted: AC-0067 to AC-0073, AC-0077, AC-0078, AC-0080. Pending: AC-0074 (TSK-0064 E05, E12), AC-0075 (TSK-0065 E10), AC-0076 (TSK-0066 E09, E12), AC-0079 (TSK-0069 E11, E18), each a required Antigravity `NOT_RUN` now `DEFERRED (quota exhausted)`; AC-0081 (TSK-0071 E06 FAIL). Codex rows are resolved (TSK-0065 E17, TSK-0066 E15). `git cat-file -t d9d80713d` and `git cat-file -t c8d76fe` each exit 128 (`Not a valid object name`) and `ls ~/.cache/hy-home-a12-rehearsal/` exits 2, so E06 cannot be re-run on that candidate. `P17_READY=false` | true | - |
 | E42 | AC-0082 | W81 | automated | Changed documents and `final-readiness.json` | metadata, links, corpus lifecycle, markdownlint, json | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode direction`, `--mode all`, `--mode alignment`; `check-document-corpus-lifecycle.py --readiness`; `markdownlint-cli2` on the changed Tasks; `python3 -m json.tool` on `final-readiness.json` | 0 | PASS | recorded at commit | true | - |
 | E43 | AC-0082 | W81 | automated | Branch `docs/p17-owner-decisions` at `6e2696840` after the 2026-12-16 owner decisions; `final-readiness.json` | corpus lifecycle check, `.venv` Python | `check-document-corpus-lifecycle.py --readiness` | 0 | PASS | violations 0; not ready: SPEC-0204 (criterion 8 rows, D2), SPEC-0212 (D2 rows; two Promotion Map targets with no receipt), SPEC-0263 (D2 rows), SPEC-0276 (TSK-0048 in progress and AC-0063 open; TSK-0071 and TSK-0072 draft; criterion 63, 74, 75, 76 and 79 rows unresolved), SPEC-0277 (Spec and Plan draft). `P17_READY=false` | true | - |
+| E44 | AC-0082 | W81 | automated | Branch `docs/p17-ready` at `58801c77d` (from `main` `5d1d232f8`), TSK-0048 and TSK-0071 completed; `final-readiness.json` | corpus lifecycle check, `.venv` Python | `check-document-corpus-lifecycle.py --readiness` | 0 | PASS | violations 0, occupancy violations 0; SPEC-0276 lists only TSK-0072 `draft` (completed with this row) and the unresolved rows of `not-required` criteria 63, 74, 75, 76 and 79 (D2 closure at P17); SPEC-0204, SPEC-0212, SPEC-0263 and SPEC-0277 list only items owned by P17 steps. `P17_READY=true`, with step 6 gated on the final-tree `fixes` | true | - |
 
 ##### Resolution Links
 
@@ -287,7 +326,7 @@ None.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0038 | accept | not-required | - | #owner-decisions-2026-12-16 | @buenhyden | @buenhyden | - |
-| AC-0082 | accept | accepted | E01,E02,E03,E06,E07,E09,E10,E13,E14,E16,E17,E18,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E35,E36,E38,E39,E40,E41,E42,E43 | #owner-decisions-2026-12-16 | @buenhyden | @buenhyden | - |
+| AC-0082 | accept | accepted | E01,E02,E03,E06,E07,E09,E10,E13,E14,E16,E17,E18,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E35,E36,E38,E39,E40,E41,E42,E43,E44 | #owner-decisions-2026-12-16 | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -321,6 +360,8 @@ The readiness state stays in the ignored `.workspace/governance-v6-cutover/` unt
 ##### Next Owner
 
 B1, B3, B4, B6, B7 and B8 are resolved, review E05 is resolved by E39, and B2 is deferred by the owner (2026-12-16). `@buenhyden` runs the deferred Antigravity observations after the quota reset (2026-12-18T09:56:55Z Gemini, 2026-12-20T07:54:22Z Claude and GPT), and then records acceptance of AC-0074, AC-0075, AC-0076, AC-0079, AC-0081 and AC-0082 (B5). `docker/P17-FINAL-CUTOVER` starts only when `final-readiness.json` reports `p17_ready` true.
+
+2026-12-16 (E44): `p17_ready` is true and this Task is completed. `@buenhyden` and the P17 operator start `docker/P17-FINAL-CUTOVER` and carry the P17 step obligations above: the D2 closure and the SPEC-0212 and SPEC-0277 items at Stage 03 retirement, the final-tree `fixes` that gate step 6, and the operator steps R1 and R2. The Antigravity observations are a follow-up obligation in the provider capability matrix, not a P17 step.
 
 ## 적용과 확인
 
