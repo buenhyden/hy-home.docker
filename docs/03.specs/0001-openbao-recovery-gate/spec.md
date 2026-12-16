@@ -1,8 +1,8 @@
 ---
 title: "OpenBao Recovery Gate"
-version: 0.1.0
+version: 0.2.0
 type: sdlc/spec
-status: draft
+status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker

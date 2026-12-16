@@ -1,8 +1,8 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.1.0
+version: 0.2.0
 type: sdlc/task
-status: draft
+status: ready
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -49,6 +49,17 @@ the package are written. Nothing has been executed.
 
 ##### Inputs and Authority
 
+###### Package Approval
+<!-- core-payload-level:4 -->
+
+Source: user. @buenhyden approved SPEC-0001 and SPEC-0001-PLAN-0001 on
+2026-12-17 ("SPEC-0001 승인"), after the package merged in PR #1735, so both
+parents are `approved` and this Task is `ready`. The approval covers the
+package, not any live window.
+
+###### Window Authority
+<!-- core-payload-level:4 -->
+
 No live step is authorized by this Task. Each live window needs the owner's
 approval for that window, recorded here with its exact scope when given;
 @buenhyden is the approver and the owner of every judgment. Agents never
@@ -60,6 +71,15 @@ only records it.
 ##### Work Performed
 
 Planned work items. None is started and no result exists.
+
+###### Lifecycle Events
+<!-- core-payload-level:4 -->
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0001 | draft | approved | #package-approval |
+| SPEC-0001-PLAN-0001 | draft | approved | #package-approval |
+| SPEC-0001-TSK-0001 | draft | ready | #package-approval |
 
 - W1, custody record and site A R2 restore (AC-0003): planned.
 - W2, restore client update to the running image and attempt `-08`
