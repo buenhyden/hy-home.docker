@@ -1,14 +1,14 @@
 ---
 title: "A04A Memory Layout Task for Package 6.1.0"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-13"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0063"
 parent_ids:
@@ -69,6 +69,20 @@ Nine findings from the background review (six on the resolver and consumers, thr
 ###### Stage L (live move)
 
 Run on 2026-12-14 22:51-23:00 KST with the owner's approval of the exact targets (`.workspace-memory/{memory,capacity}.sqlite3`, `.workspace-capture/{capture,analysis,forecast}.sqlite3`, `dispatch/`, `degraded.log`, `analysis-status.json`), request id `a04a-610`. An independent online backup of the five databases (integrity ok) was taken first, outside the repository. The analysis timer was stopped; `plan`, `prepare` (generation 0 to 1), `convert`, `verify`, `install`, `verify-only`, `cleanup` and `activate` ran; the timer was reinstalled for `.workspace-memory`. The first `verify-only` failed (`VERIFY_MISMATCH`): its representative promotion used the first real pending candidate, whose source event list alone exceeds the 16 KiB per-record metadata limit. The tool now uses the candidate with the fewest source events (RED on the earlier code), and `verify-only --resume` passed. While the store was fenced, three capture events of running sessions were refused and logged to `logs/degraded.log`; no tool call was blocked.
+
+###### Closing 2026-12-16
+
+Source: user
+
+On 2026-12-16 the user directed, ahead of P17, that the Stage 03 items that can legitimately be closed are closed; the owner, @buenhyden, accepted the outstanding criteria on 2026-12-15 ("모두 수용"). Every criterion this Task decides is accepted, every Plan pair it holds has a PASS row and no required non-PASS row is unresolved, so it is completed. The open items under Remaining Conditions stay with the owners named there.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0063 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0063 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0063 | in-progress | completed | #closing-2026-12-16 |
 
 ##### Blockers and Decisions
 

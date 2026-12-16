@@ -1,8 +1,8 @@
 ---
 title: "D-UPGRADE Service Version Task"
-version: "0.19.0"
+version: "0.20.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -394,12 +394,19 @@ On 2026-12-16 the owner directed that the waiting image updates through python b
 - Not changed: `labs/storybook/nextjs/Dockerfile` (`NODE_IMAGE` 26.13.1) and the hosted CI `node-version` 26.13.1 are separate pins outside this change.
 - Apply (live, separate step): not done. Each service needs its own approved recreate; n8n and tempo need an image build.
 
+###### Closing 2026-12-16
+
+Source: user
+
+On 2026-12-16 the user directed, ahead of P17, that the Stage 03 items that can legitimately be closed are closed; the owner, @buenhyden, accepted the outstanding criteria on 2026-12-15 ("모두 수용"). Every criterion this Task decides is accepted, every Plan pair it holds has a PASS row and no required non-PASS row is unresolved, so it is completed. The open items under Remaining Conditions stay with the owners named there.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0042 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0042 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0042 | in-progress | completed | #closing-2026-12-16 |
 
 ##### Blockers and Decisions
 
@@ -512,6 +519,8 @@ E04 resolves E03 with the same suite after the change. E54 resolves E53 with the
 - The leftover helper container `lucid_shamir` is removed with the owner's approval and its named volume kept (E13); the T01 unowned-container item is closed.
 - 2026-12-16: n8n 3.5.6 is live (E55, E57) and the four Alpine 3.25.0 images are recreated (E59). The 2026-12-15 dumps and full backups stay until the next nightly snapshot has passed.
 - 2026-12-16: the six owner-exception pins (aws-cli, dozzle, tempo, traefik, node, python) are source changes only; none is applied on HOME. Each apply needs its own approval.
+- 2026-12-16 (#closing-2026-12-16): the stage 2 and stage 3 waves above are carried forward to RUN-0086 (see Next Owner); this Task holds no open required row.
+- 2026-12-16 23:51Z: the six pins were applied on HOME after PR #1724 (dozzle, tempo rebuild, the python-based crawl4ai, firecrawl and searxng services, traefik v3.8.2; all healthy), except n8n, whose rebuild waits for the owner-run queue drain under RUN-0053; carried forward to RUN-0086 with the stage 2/3 waves.
 - 2026-12-06: the owner accepted AC-0046 in this chat ("AC-0043, 0044, 0045, 0046, 0047 승인"); the open items above move with their named owners.
 
 #### Handoff
@@ -522,7 +531,7 @@ The release-age gate and its tests, POL-0086 1.3.0 (R61, R62 and the mechanism),
 
 ##### Next Owner
 
-@buenhyden for the n8n major decision, AC-0046 and the stage 2 wave PRs.
+@buenhyden. AC-0046 and AC-0057 are accepted and n8n 3.5.6 is live. The open stage 2 source pin PRs and stage 3 live applies per wave (including the held Neo4j digest, PG 19 and DCGM 4.10.0 and the later traefik, SeaweedFS, dozzle and pg8000 wave) are carried forward to [RUN-0086](../../../05.operations/03.runbooks/10.platform-and-backup/0086-dependency-version-management.md), which owns the release-age gate and each wave's approval at the merged SHA.
 
 ## 적용과 확인
 

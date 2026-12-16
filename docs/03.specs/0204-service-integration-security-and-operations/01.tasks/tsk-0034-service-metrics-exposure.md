@@ -1,6 +1,6 @@
 ---
 title: "Service Metrics Exposure Task"
-version: "0.1.1"
+version: "0.2.0"
 type: "sdlc/task"
 status: "in-progress"
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-03"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0034"
 parent_ids:
@@ -86,10 +86,11 @@ On 2026-12-03 the user asked, in this chat, to add the Grafana dashboards the Do
 | E05 | 35 | W95 | method=observation; tool=docker compose, wget in each container; command=up -d --no-deps --force-recreate kafbat-ui, mailpit, n8n-worker from `main` `7b96bbb0a`; GET each bound listener and the old paths | Live HOME, 2026-12-03 | PASS | All three healthy; `10.250.51.2:8081/actuator/prometheus`, `10.250.52.2:9090/metrics` and `10.250.53.2:5678/metrics` and `/healthz` answer; `/actuator/prometheus` on Kafbat's 8080 and `/metrics` on Mailpit's UI port return 404. The worker server came up after the broker healthcheck passed, so the first probe was refused | required | - |
 | E06 | 35 | W95 | method=observation; tool=docker compose, Prometheus API; command=up -d --no-deps --force-recreate prometheus; read targets and alerts | Live HOME, 2026-12-03 04:27 UTC; plain recreate without the compose-start overlay | FAIL | The three new targets were up, but the plain recreate replaced the plan-rendered config (overlay `2b24dde2…`, 2026-11-27): targets lost `expected_state` and `ObservationSamplesStale` fired for about 20 jobs | required | - |
 | E07 | 35 | W95 | method=observation; tool=docker compose, Prometheus API; command=up -d --no-deps --force-recreate prometheus; read targets and alerts | Live HOME, 2026-12-03 04:32 to 04:37 UTC; recreate with `-f` the previous overlay (owner's choice), read 4 minutes after start | PASS | Restored: 33 of 33 targets carry `expected_state`, no alert active, only the intentionally off `flower` down. The previous rendered config has no `kafbat-ui`, `mailpit` or `n8n-worker` job, so they are not scraped until the next HOME start through `compose-start.py` (plan and `up --plan`), which also re-runs the one-shot jobs | required | E06 |
+| E08 | 35 | W95 | method=observation; tool=Prometheus HTTP API v3.16.0, docker inspect; command=GET /api/v1/targets?state=active and /api/v1/alerts; container StartedAt | Live HOME, 2026-12-16 08:12 KST (23:12 UTC); read only, nothing recreated | PASS | `kafbat-ui` (`kafbat-ui-metrics:8081/actuator/prometheus`), `mailpit` (`mailpit-metrics:9090/metrics`) and `n8n-worker` (`n8n-worker-metrics:5678/metrics`) health up with no lastError and `up` 1, carrying `expected_state`; no alert on these jobs. Started: prometheus and kafbat-ui 2026-12-10, mailpit 2026-12-07, n8n-worker 2026-12-15. Grafana `/api/health` answers 13.4.0, but `/api/search` returns 401 without credentials, so no dashboard was opened | optional | - |
 
 ##### Resolution Links
 
-E02 resolves E01 and E07 resolves E06 with the same check.
+E02 resolves E01 and E07 resolves E06 with the same check. E08 is an optional supporting read and resolves nothing; E04 stays open because the dashboards were not opened.
 
 #### Acceptance Decision
 
@@ -97,11 +98,11 @@ E02 resolves E01 and E07 resolves E06 with the same check.
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 35 | pending | E01,E02,E03,E04,E05,E06,E07 | Listeners live; the scrape waits for the next HOME start through compose-start, then the Grafana readback and owner acceptance | @buenhyden |
+| 35 | pending | E01,E02,E03,E04,E05,E06,E07,E08 | Listeners live and scraped (E08); awaiting the Grafana dashboard readback (E04) and owner acceptance | @buenhyden |
 
 ##### Remaining Conditions
 
-A HOME start through `compose-start.py` that renders the new jobs, then E04 (targets and dashboards) and owner acceptance.
+The scrape jobs are rendered and up (E08). E04 still needs the Grafana dashboard readback, then owner acceptance.
 
 #### Handoff
 
@@ -111,7 +112,7 @@ The Grafana, Kafka, Mailpit, n8n and Prometheus READMEs and the network architec
 
 ##### Next Owner
 
-@buenhyden.
+@buenhyden opens, signed in to Grafana, the `Infrastructure/kafbat-ui-jvm`, `Applications/mailpit` and `Applications/n8n-worker` dashboards, records E04's check, and decides criterion 35.
 
 ## 적용과 확인
 

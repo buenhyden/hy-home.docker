@@ -1,14 +1,14 @@
 ---
 title: "A09 Runners and Bots Task for Package 6.1.0"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-15"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0068"
 parent_ids:
@@ -79,6 +79,20 @@ PRs #1492 (n8n 3.4.4 bundle), #1495 (W1b) and #1496 (W2) are merged and were app
 | `publish-release.yml` | `workflow_dispatch`, `main` only | Owner-dispatched tag publisher | `ubuntu-latest` | Job `contents: write` | Per version, no cancel | - | Release assets | - |
 
 No workflow uses `pull_request_target` or `workflow_run`, so no untrusted PR gets a privileged token or a secret, and the bot PR candidate already cancels superseded runs. No workflow file was changed. Dependabot is absent and was not added. GitHub governance 2.4.0 records the actor finding, moves R129 onto the gate, and adds R131 (writer freeze before a reset), R132 (new-root required contexts only from the new head SHA; a job that never got a runner is `BLOCKED`, not `FAIL`) and R133 (ref deletion confirmed by re-reading `git ls-remote --refs origin`) with a freeze and resume table (section 4.2). The actual freeze, one-time exception and lineage binding are P17.
+
+###### Closing 2026-12-16
+
+Source: user
+
+On 2026-12-16 the user directed, ahead of P17, that the Stage 03 items that can legitimately be closed are closed; the owner, @buenhyden, accepted the outstanding criteria on 2026-12-15 ("모두 수용"). Every criterion this Task decides is accepted, every Plan pair it holds has a PASS row and no required non-PASS row is unresolved, so it is completed. The open items under Remaining Conditions stay with the owners named there.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0068 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0068 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0068 | in-progress | completed | #closing-2026-12-16 |
 
 ##### Blockers and Decisions
 

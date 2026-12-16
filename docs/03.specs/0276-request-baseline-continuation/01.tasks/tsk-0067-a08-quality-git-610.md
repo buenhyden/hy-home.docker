@@ -1,14 +1,14 @@
 ---
 title: "A08 Quality and Git Task for Package 6.1.0"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-15"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0067"
 parent_ids:
@@ -86,6 +86,20 @@ An independent and a security review of `23b156e04` found the route could skip r
 | Local outgoing, PR1528 replay, before | - | 0.77 s selection | NOT_RUN | - | `run-ci-gate.py --profile changed --explain` |
 | Local outgoing, PR1528 replay, after | - | 0.53 s selection | 103.7 s pin leaf (`ci_gate_adapters.py run-unittest`, 8 modules) | - | same |
 | Local staged commit (selector commit `23b156e04`, 10 files) | - | not separable | 3.34 s total for all pre-commit and commit-msg hooks | - | installed hooks on `git commit` |
+
+###### Closing 2026-12-16
+
+Source: user
+
+On 2026-12-16 the user directed, ahead of P17, that the Stage 03 items that can legitimately be closed are closed; the owner, @buenhyden, accepted the outstanding criteria on 2026-12-15 ("모두 수용"). Every criterion this Task decides is accepted, every Plan pair it holds has a PASS row and no required non-PASS row is unresolved, so it is completed. The open items under Remaining Conditions stay with the owners named there.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0067 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0067 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0067 | in-progress | completed | #closing-2026-12-16 |
 
 ##### Blockers and Decisions
 
