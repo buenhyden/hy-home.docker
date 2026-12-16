@@ -1,8 +1,8 @@
 ---
 title: "OpenBao Native TLS Trust Task"
-version: 0.1.0
+version: 0.2.0
 type: sdlc/task
-status: draft
+status: ready
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -52,7 +52,11 @@ the package are written.
 ###### Package Approval
 <!-- core-payload-level:4 -->
 
-None yet. The Spec and Plan are `draft` and wait for the owner's approval.
+Source: user. @buenhyden approved SPEC-0003 and SPEC-0003-PLAN-0001 on
+2026-12-17 ("진행 승인"), after the package merged in PR #1743, so both
+parents are `approved` and this Task became `ready`. The same answer approved
+starting W1 and W2. The approval covers the package, not any live window: W7
+and W8 each need their own window approval.
 
 ###### Work Start
 <!-- core-payload-level:4 -->
@@ -68,7 +72,11 @@ None yet.
 ###### Lifecycle Events
 <!-- core-payload-level:4 -->
 
-None yet.
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0003 | draft | approved | #package-approval |
+| SPEC-0003-PLAN-0001 | draft | approved | #package-approval |
+| SPEC-0003-TSK-0001 | draft | ready | #package-approval |
 
 ##### Blockers and Decisions
 
@@ -140,8 +148,8 @@ None yet. The durable targets are POL-0085 and RUN-0105.
 
 ##### Next Owner
 
-@buenhyden: review and approve the Spec and Plan, then approve the rotation
-window (W7) before 2026-12-31.
+The implementer: W1 and W2 in one reviewed change. @buenhyden: approve the
+rotation window (W7) before 2026-12-31.
 
 ## 적용과 확인
 
