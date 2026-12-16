@@ -1,6 +1,6 @@
 ---
 title: "A12 Prepare Cutover Task for Package 6.1.0"
-version: "0.12.0"
+version: "0.13.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
