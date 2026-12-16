@@ -3048,3 +3048,27 @@ class ResearchMetricsOtlpTests(unittest.TestCase):
         self.assertFalse(
             any(type(h) is urllib.request.ProxyHandler and h.proxies for h in handlers)
         )
+
+
+class MetricsTextfileModeTests(unittest.TestCase):
+    """The textfile write sets mode 0644 on POSIX and skips fchmod on Windows."""
+
+    def _write(self, name):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / tools.METRICS_FILE
+            with (
+                mock.patch.object(tools, "METRICS_DIR", Path(directory)),
+                mock.patch.object(tools.os, "fchmod") as fchmod,
+                # pathlib also reads os.name, so patch it only around the write.
+                mock.patch.object(tools.os, "name", name),
+            ):
+                tools._write_metrics("hermes_research_up 1\n")
+            written = target.read_text()
+        self.assertEqual(written, "hermes_research_up 1\n")
+        return fchmod
+
+    def test_posix_sets_the_mode(self):
+        self._write("posix").assert_called_once()
+
+    def test_windows_does_not_call_fchmod(self):
+        self._write("nt").assert_not_called()

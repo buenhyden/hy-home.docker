@@ -638,7 +638,9 @@ def _write_metrics(text: str) -> None:
             stream.write(text.encode("utf-8"))
             stream.flush()
             # Readable by node-exporter like hyhome_backup*.prom; no secret, no ID.
-            os.fchmod(stream.fileno(), 0o644)
+            # Windows has no fchmod; the textfile path is POSIX-only there anyway.
+            if os.name != "nt":
+                os.fchmod(stream.fileno(), 0o644)
             os.fsync(stream.fileno())
         os.replace(temporary, METRICS_DIR / METRICS_FILE)
         # Windows cannot fsync a directory; there the replace is the commit.
