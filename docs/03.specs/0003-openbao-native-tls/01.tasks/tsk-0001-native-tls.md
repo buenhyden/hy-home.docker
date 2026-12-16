@@ -1,8 +1,8 @@
 ---
 title: "OpenBao Native TLS Trust Task"
-version: 0.2.0
+version: 0.3.0
 type: sdlc/task
-status: ready
+status: in-progress
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -61,13 +61,27 @@ and W8 each need their own window approval.
 ###### Work Start
 <!-- core-payload-level:4 -->
 
-None yet. No work unit has started.
+Source: user. The package approval of 2026-12-17 ("진행 승인") started W1
+and W2, so this Task is `in-progress`.
 
 #### Execution Log
 
 ##### Work Performed
 
-None yet.
+- W1 (AC-0001): `infra/03-security/openbao/scripts/issue-server-cert.sh`.
+  `issue` writes a new P-256 key and a 365-day certificate (SAN
+  `DNS:openbao`, `IP:127.0.0.1`, EKU serverAuth, random serial, no `.srl`)
+  into a staging directory with a copy of `ca.pem` and rollback copies of the
+  live pair; it refuses an encrypted root key and a root that is not the live
+  `ca.pem`. `install-staged` re-verifies the staged set without the root key,
+  checks the rollback copies still equal the live files and replaces the pair.
+  A second subcommand replaces the Plan's single-run install so the rotation
+  window can run preflight on staged material first. Output is check names
+  only.
+- W2 (AC-0002): `check-tls-material.sh` fails at a server certificate under 30
+  days (`-checkend 2592000`) or a root under 180 days (`-checkend 15552000`);
+  it already takes any absolute material directory, so it runs on staging.
+  Test fixtures that issued one-day certificates now issue 400-day ones.
 
 ###### Lifecycle Events
 <!-- core-payload-level:4 -->
@@ -77,6 +91,7 @@ None yet.
 | SPEC-0003 | draft | approved | #package-approval |
 | SPEC-0003-PLAN-0001 | draft | approved | #package-approval |
 | SPEC-0003-TSK-0001 | draft | ready | #package-approval |
+| SPEC-0003-TSK-0001 | ready | in-progress | #work-start |
 
 ##### Blockers and Decisions
 
@@ -99,8 +114,8 @@ No owner decision is open.
 
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E01 | AC-0001 | W1 | automated | Issuance script against a throwaway root | - | - | - | NOT_RUN | This Task | true | - |
-| E02 | AC-0002 | W2 | automated | Host preflight at the 30 and 180 day thresholds, staged material | - | - | - | NOT_RUN | This Task | true | - |
+| E01 | AC-0001 | W1 | automated | Issuance script against a throwaway root | Python 3.12 unittest, OpenSSL 3.0 | `python -m unittest tests.validation.test_openbao_tls_issuance` | 0 | PASS | This Task, 6 cases: contract certificate, no key output, no `.srl`, rollback equal, modes, random serial, failures leave live untouched, install-staged | true | - |
+| E02 | AC-0002 | W2 | automated | Host preflight at the 30 and 180 day thresholds, staged material | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_tls_material` | 0 | PASS | This Task, 30 tests (5 skipped); the threshold case fails on the old script | true | - |
 | E03 | AC-0003 | W3 | automated | Start check stays existence-only; ADR amended | - | - | - | NOT_RUN | This Task | true | - |
 | E04 | AC-0004 | W4 | automated | Alert rules, absence rule and root writer | - | - | - | NOT_RUN | This Task | true | - |
 | E05 | AC-0005 | W5 | review | Merged trust file kept; both Gatus configs in parity | - | - | - | NOT_RUN | This Task | true | - |
@@ -148,8 +163,8 @@ None yet. The durable targets are POL-0085 and RUN-0105.
 
 ##### Next Owner
 
-The implementer: W1 and W2 in one reviewed change. @buenhyden: approve the
-rotation window (W7) before 2026-12-31.
+@buenhyden: merge the W1 and W2 change after its review, then approve the
+rotation window (W7) before 2026-12-31. The implementer: W3 to W6.
 
 ## 적용과 확인
 
