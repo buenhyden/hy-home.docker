@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Consumer Migration Contracts"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-16"
 created: "2026-10-11"
 ---
 
@@ -88,7 +88,7 @@ created: "2026-10-11"
 | `receipt.schema.json` | 이 폴더(공개 계약) | `validate-receipt` 공개 형식 검사 | 합성 준비 결과만 선언하며 상태는 `inventoried`·`classified`, KV version은 `null`이다. | native 표시나 실제 복사 이후 상태는 거부한다. |
 | `scripts/operations/openbao-consumer-migration.py` CLI | 공개 CLI | 이관 계약을 통합하는 개발자와 공개 검사 결과를 확인하는 운영자 | 표준 입력의 공개 합성 JSON을 128 KiB·깊이 12·node 4096·5초 제한으로 형식만 검사한다. | 오류에는 입력 본문·argv·경로·예외 payload를 출력하지 않는다. |
 | `execute_copy(CopyPlan, authorize=...)` | `scripts/lib/ops/openbao_consumer_migration.py` | 호출하는 controller | 승인 callback이 literal `True`를 반환해야 KV-v2 HTTPS 복사를 시작하며 결과는 public ID·상태·쓰기 시도·두 version뿐이다. | POST는 재시도하지 않고 미확인 상태는 unresolved, POST 후 실패는 PARTIAL, POST 전 차단은 BLOCKED로 남긴다. |
-| `decide_synthetic_copy` | W48 준비용 순수 판단 모델 | 합성 시험 | 합성 data 상태·metadata 상태·version을 받아 고정된 `SyntheticCopyDecision`을 반환한다. | 삭제·파기·권한 거부·mount 누락·version 불명·불일치는 `UNRESOLVED`로 판단한다. |
+| `decide_synthetic_copy` | 복사 실행 준비용 순수 판단 모델 | 합성 시험 | 합성 data 상태·metadata 상태·version을 받아 고정된 `SyntheticCopyDecision`을 반환한다. | 삭제·파기·권한 거부·mount 누락·version 불명·불일치는 `UNRESOLVED`로 판단한다. |
 | `verify-grafana-consumption.sh` | 이 폴더 | Grafana 전환 전후 검사를 실행하는 owner | Agent 렌더링 값과 Grafana mount 값의 일치, 렌더링 version, 관리자 로그인 HTTP 상태만 출력한다. | `FAIL`이 반복되면 원인을 찾기 전에 반복 실행하지 않는다. |
 | `verify-keycloak-consumption.sh` | 이 폴더 | Keycloak 전환 전후 검사를 실행하는 owner | Keycloak healthy를 최대 360초 기다린 뒤 `consumed_file`, `rendered_version`, `mounted_equals_rendered`, `admin_login`을 확인한다. | 로그인 거부(`kcadm=invalid`)는 재시도하지 않으며 반복되면 원인을 찾기 전에 다시 실행하지 않는다. |
 | `verify-grafana-client-secret.sh` | 이 폴더 | Grafana client secret 전환 전 검사를 실행하는 owner | `consumed_file`, `rendered_version`, `mounted_equals_rendered`, `keycloak_client_matches`를 확인한다. | Grafana 재생성 전마다 Agent healthy와 `keycloak_client_matches` PASS를 확인한다. |
@@ -116,11 +116,11 @@ catalog의 `BLOCKED_P01` 항목이나 초안 목적지 경로를 승인으로 �
 API 호환 시험은 공개 catalog·schema·API 소스 bytes의 hash와 호출자 고정 revision을
 wave 입력과 대조합니다. 이 세 hash는 호환성 fingerprint이며 운영 승인 인증이
 아닙니다. P02 loader는 추가로 공개 metadata·support matrix와 내부 I/O helper에도
-의존합니다. W48 실행 binding은 이 전체 입력과 승인된 대상·ACL·delivery를 묶는
+의존합니다. 실제 복사 실행 binding은 이 전체 입력과 승인된 대상·ACL·delivery를 묶는
 소유자 계약을 기다립니다. COMM-003은 canonical ID로 해석해 복사하지 않으며
 PG-020의 초기화·복구 보존 판단을 유지합니다.
 
-`SyntheticKvObservation`과 `decide_synthetic_copy`는 W48 준비용 순수 판단
+`SyntheticKvObservation`과 `decide_synthetic_copy`는 복사 실행 준비용 순수 판단
 모델입니다. 입력은 합성 data 상태·metadata 상태·양의 version 또는 `null`뿐입니다.
 `equal`이나 `never_created`는 시험이 선언한 상태이며, 함수가 실제 bytes 동일성이나
 KV 부재를 확인하지 않습니다. 파일·token·HTTP·catalog 선택에 접근하지 않으며
@@ -203,8 +203,8 @@ POST 시도가 있으면 전체 PARTIAL이며, 쓰기 시도 없이 정리만 �
 
 내부 구현은 [_openbao_copy_io.py](../../../../scripts/lib/ops/_openbao_copy_io.py)와
 [_openbao_copy_transport.py](../../../../scripts/lib/ops/_openbao_copy_transport.py)입니다.
-실행용 CLI와 P02 승인 연결이 없으므로 현재 W48은 source primitive까지의 부분 구현이며,
-실제 W50 pilot·전달·소비·복구·authority·폐기·회전은 미실행입니다.
+실행용 CLI와 P02 승인 연결이 없으므로 현재 복사 실행은 source primitive까지의 부분 구현이며,
+실제 pilot·전달·소비·복구·authority·폐기·회전은 미실행입니다.
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->

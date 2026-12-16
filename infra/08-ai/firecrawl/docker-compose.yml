@@ -1,7 +1,7 @@
 x-tier-label: &tier-label
   hy-home.tier: ai
 
-# Self-hosted Firecrawl (D-FIRE), built from tag v2.11.162
+# Self-hosted Firecrawl (Firecrawl), built from tag v2.11.162
 # (commit 7666c1f) with the reviewed patches in patches/. It runs beside
 # Crawl4AI and shares none of its networks or consumers.
 #
