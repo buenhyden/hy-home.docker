@@ -1,13 +1,13 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.12.0"
+version: "1.13.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-16"
 ---
 
 # Hermes 수집 전송 소스
@@ -80,6 +80,7 @@ Gateway 설정과 자격 증명, Attester 서명 키 보관은 이 저장소 소
 | 서버 B 플러그인 설치 | 소스 시험만 있고 서버 B 설치 기록이 없음 | Hermes 담당이 서버 B에 설치하고 다음 자연 제출의 201·`persisted:true`를 확인 |
 | 연구 메일 발송(이메일·Telegram·원장) | schema 7·`delivery_read` 자격 증명은 적용, n8n 발송 flow는 시험만 되고 비활성 | import·원장·수신처·활성화 단계마다 @buenhyden 승인 |
 | 플러그인 소스 이전 | 이 저장소가 원본 | Hermes workspace로 옮긴 뒤 이 폴더는 Attester가 쓰는 `publisher/`만 유지 |
+| 서버 B 이전 마감(2026-12-16 이관) | 이전 1·2단계와 첫 제출은 끝났고 Hermes 전체 이전 QA는 NOT PASS. 서버 B에 남은 것: 비관리자 기동과 자동 시작, `research-tmp`의 `TMPDIR`, 전용 연구 profile, 연구 cron 프롬프트의 Linux 경로, plugin 0.4.6 위 번들 설치, Prometheus의 연구 표본 metric, 관리자 소유 설정·데이터 폴더의 소유자 변경과 보호 DACL(정확한 소유자 백업 뒤), 비관리자 Windows QA 재실행, Firecrawl SDK base URL 고정과 인증 전환. 서버 A에 남은 것: webhook 원천 허용 목록에서 A 제거와 고정된 `hermes_research.prom` 삭제, 브랜치 checkout이 아닌 `main`에서의 webhook·dashboard route 실측 | 서버 B 항목은 Hermes 담당, 서버 A 항목과 각 실측 승인은 @buenhyden. 결과는 [Home and Development Host Requirements](../../../../../docs/01.requirements/0027-home-development-host.md#verification-method)가 추적 |
 
 ###### Scope
 <!-- core-payload-level:4 -->

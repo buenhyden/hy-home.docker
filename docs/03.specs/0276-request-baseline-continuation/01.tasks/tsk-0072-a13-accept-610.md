@@ -202,6 +202,19 @@ These items come from TSK-0070 class b and TSK-0071, and P17 does them on the ne
 
 The reset push and the protection exception are owner-run. The writer freeze also forbids merging PRs through the UI or the API (L4).
 
+###### Owner decisions 2026-12-16
+
+Source: user
+
+The owner, @buenhyden, answered the P17 decisions in chat on 2026-12-16 at about 09:45 KST, verbatim: "D1 A, D2 A, D3 A, D4 as recommended, D5 as recommended, D6 accept". At 10:11 KST the owner added, verbatim: "오늘 안으로 P17까지 완료하는 것을 목표로 하여 권장안을 검토하여 진행한다" (aim to finish through P17 today; review the recommendations and proceed). The options these answer:
+
+- **D1 A, requirement change:** the Antigravity native observation is removed from AC-0074, AC-0075, AC-0076 and AC-0079 and carried as a follow-up obligation after P17. Evidence: the Antigravity quota is 0% (`agy usage` 2026-12-15T22:44:23Z; resets 2026-12-18T09:56:55Z Gemini, 2026-12-20T07:54:22Z Claude and GPT). The acceptance states that it has no Antigravity coverage.
+- **D2 A, one-time owner rule decision:** for the Stage 03 retirement at P17, a criterion closed as `not-required` also closes the unresolved required rows left in its immutable terminal Tasks. Scope: SPEC-0212 criteria 51-55, 63, 72, 86, 89-91, 93, 98, 101 and 135; SPEC-0263 criteria 3, 5, 7 and 8; SPEC-0204 criterion 8. This is its single record; SPEC-0204 W97 and [TSK-0035](../../0204-service-integration-security-and-operations/01.tasks/tsk-0035-p17-closure.md) refer to it, and the terminal Tasks are not edited. The rule does not change `check-document-corpus-lifecycle.py --readiness`, which does not filter rows by the criterion's decision and keeps listing those rows as unresolved; P17's Stage 03 retirement step applies the rule.
+- **D3 A:** SPEC-0277 is not approved; its open apply and mail observations are carried to the n8n runbook, REQ-0008 and the workload README, and its Task is cancelled (SPEC-0277 TSK-0001).
+- **D4 as recommended:** SPEC-0204 criteria 25 and 35 close with the owner's T1 and T2 outputs (accepted); criterion 11 is carried to RUN-0105 and REQ-0003 with TSK-0006 cancelled; criteria 11 and 12 are not-required in SPEC-0204 TSK-0035; criterion 8 falls under D2.
+- **D5 as recommended:** AC-0034 is accepted after the live re-run of E09 ([TSK-0033](tsk-0033-d-searx-search-gate.md) E25). AC-0038 is carried to REQ-0027 and the hermes-blog-ingestion README, [TSK-0036](tsk-0036-hermes-windows-move.md) is cancelled with this Task as successor, and AC-0038 is not-required here. AC-0063 is carried to RUN-0091.
+- **D6 accept:** accept AC-0074, AC-0075, AC-0076, AC-0079 (as changed by D1), AC-0081 and AC-0082, Accepted By @buenhyden, in their Tasks, and complete those Tasks where the rules allow.
+
 ##### Blockers and Decisions
 
 - **Verdict (2026-12-16):** `P17_READY=false`. The Antigravity deferral removes B2 as a blocker of its own, as Q13 did for Codex, but it is not PASS evidence: the required Antigravity rows stay `NOT_RUN`, so AC-0074, AC-0075, AC-0076 and AC-0079 stay pending, and AC-0081 stays pending on TSK-0071 E06 (B5). P17 retires Stage 03, and a package leaves only when its criteria are accepted or `not-required` and none of its members is still open (SDLC readiness, documentation protocol R263). `check-document-corpus-lifecycle.py --readiness` (E42) also reports SPEC-0204, SPEC-0212, SPEC-0263, SPEC-0276 and SPEC-0277 not ready; in SPEC-0276 that includes Tasks still `in-progress` or `draft` and criteria AC-0034, AC-0038 and AC-0063 outside the A-steps. Those sit outside this Task's A01-A12 scope and are named here only so the verdict hides none of them.
@@ -267,6 +280,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0038 | accept | not-required | - | #owner-decisions-2026-12-16 | @buenhyden | @buenhyden | - |
 | AC-0082 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40,E41,E42 | #remaining-conditions | - | @buenhyden | - |
 
 ##### Remaining Conditions
