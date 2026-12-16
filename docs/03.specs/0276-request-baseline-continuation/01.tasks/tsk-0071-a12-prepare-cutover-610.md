@@ -1,6 +1,6 @@
 ---
 title: "A12 Prepare Cutover Task for Package 6.1.0"
-version: "0.11.0"
+version: "0.12.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -235,6 +235,12 @@ The item-4 table above is the input. Each fix has a test that failed first; the 
 
 The fixture helper now also copies `docs/99.templates/01.contracts`, because the lifecycle-details path reads the Registry at a revision against its schema.
 
+###### Owner decision 2026-12-16
+
+Source: user
+
+The owner, @buenhyden, decided in chat on 2026-12-16 (about 09:45 KST): "D1 A, D2 A, D3 A, D4 as recommended, D5 as recommended, D6 accept". Under D6 AC-0081 is accepted by @buenhyden: E69 resolves E06, every other required non-PASS row is resolved, and the Plan pair has PASS rows. This Task stays `draft` on purpose: another branch (`feat/rotate-reset-empty`) adds evidence rows here, and a terminal Task's body is not edited, so its completion is recorded after those rows land.
+
 ##### Blockers and Decisions
 
 - **P17 blockers:** P17 stays blocked (`p17_ready` false) until all of these are done:
@@ -389,7 +395,7 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0081 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22,E23,E24,E25,E26,E27,E28,E29,E30,E31,E32,E33,E34,E35,E36,E37,E38,E39,E40,E41,E42,E43,E44,E45,E46,E47,E48,E49,E50,E51,E52,E53,E54,E55,E56,E57,E58,E59,E60,E61,E62,E63,E64,E65,E66,E67,E68,E69,E70,E71 | #remaining-conditions | - | @buenhyden | - |
+| AC-0081 | accept | accepted | E01,E02,E04,E05,E08,E09,E10,E13,E15,E17,E19,E21,E23,E25,E26,E27,E28,E29,E32,E35,E37,E39,E40,E42,E43,E44,E46,E48,E50,E52,E53,E54,E57,E58,E62,E63,E64,E65,E66,E67,E68,E69,E70,E71 | #owner-decision-2026-12-16 | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
