@@ -21,8 +21,8 @@ from unittest import mock
 from scripts.lib.document_governance.frontmatter import parse_frontmatter_text
 from scripts.lib.document_governance.registry import (
     RegistryError,
+    _registry_from_document,
     load_registry_at_revision,
-    load_registry_document_at_revision,
 )
 from scripts.lib.document_governance.registry import (
     load_registry as _load_registry,
@@ -157,10 +157,23 @@ def _require_real_history() -> None:
 _PRODUCTION_LOAD_REGISTRY = None
 
 
+# The generation 4 Registry document as committed at GENERATION_4_SOURCE,
+# kept as a fixture because the history reset removed that commit.
+GENERATION_4_REGISTRY_FIXTURE = (
+    ROOT / "tests/fixtures/document_governance/registry-generation4.json"
+)
+
+
+def _generation_4_registry_document() -> dict:
+    return json.loads(GENERATION_4_REGISTRY_FIXTURE.read_text(encoding="utf-8"))
+
+
 @functools.lru_cache(maxsize=1)
 def _generation_4_registry():
-    _require_real_history()
-    return load_registry_at_revision(GENERATION_4_SOURCE, root=ROOT)
+    return _registry_from_document(
+        _generation_4_registry_document(),
+        pathlib.PurePosixPath(f"{GENERATION_4_SOURCE}:docs/99.templates/registry.json"),
+    )
 
 
 def _current_spec_rows(index_text: str) -> dict[str, str]:
@@ -268,13 +281,9 @@ def _write_package(
 ) -> pathlib.Path:
     fixture_registry = stage.parent / "99.templates/registry.json"
     if not fixture_registry.exists():
-        _require_real_history()
         fixture_registry.parent.mkdir(parents=True, exist_ok=True)
         fixture_registry.write_text(
-            json.dumps(
-                load_registry_document_at_revision(GENERATION_4_SOURCE, root=ROOT)
-            ),
-            encoding="utf-8",
+            json.dumps(_generation_4_registry_document()), encoding="utf-8"
         )
     package = stage / f"{number}-{slug}"
     package.mkdir(parents=True)
