@@ -56,6 +56,14 @@ producer repository pins (W3), for the criteria of [SPEC-0002](spec.md).
 - This repository's `hermes-plugin/` has no `home.py`; the producer bundle
   places `publisher/home.py` beside the plugin modules. W1 confirms this with
   the bundle test before merging.
+- This repository's commit checks run `ruff format` (88 columns, double
+  quotes) and an end-of-file fix, which re-lay all four files without a logic
+  change; the committed bytes therefore differ from the producer's, and
+  producer 0.4.9 takes the committed bytes (owner decision 2026-12-17).
+- The producer tag `v0.4.8-843` is public and serves the four files directly
+  (their SHA-256 values match the transferred copies), so later exchanges go
+  through the two repositories' pull requests, with no secret, internal
+  address, user path or report content in them.
 - The pin commit `ce993b1c` no longer exists here because P17 replaced the
   history with one new root; the producer pins the W1 to W3 merge commit.
 - The transferred `hermes_constants.py` is a copy of a Hermes core module and
@@ -92,7 +100,7 @@ pins this package's merge commit with `tools.py` as its only local pin.
 
 | Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
 | --- | --- | --- | --- | --- | --- | --- |
-| W1 | The three hotfixes and `run_layout.py` in the workload, each equal by SHA-256 to the producer file at `84e687d`, with the existing suites passing | None | SPEC-0002-TSK-0001 | `publisher/home.py`, `hermes-plugin/source_transport.py`, `hermes-plugin/report_file.py`, `hermes-plugin/run_layout.py`, and the CI route for new files | AC-0001 | CHK-0001, CHK-0002 |
+| W1 | The three hotfixes and `run_layout.py` in the workload, each equal to the producer file at `84e687d` apart from formatter layout, with the existing suites passing | None | SPEC-0002-TSK-0001 | `publisher/home.py`, `hermes-plugin/source_transport.py`, `hermes-plugin/report_file.py`, `hermes-plugin/run_layout.py`, and the CI route for new files | AC-0001 | CHK-0001, CHK-0002 |
 | W2 | `test_profile_home.py` with a minimal core-override stub, skipping with a declared reason off Windows | W1 | SPEC-0002-TSK-0001 | The workload's `tests/windows/` and its skip declaration | AC-0002 | CHK-0003 |
 | W3 | The README states the source relation and `research-tmp-v2`, and the producer pins the merge commit as 0.4.9 | W1, W2 | SPEC-0002-TSK-0001 | The workload README; producer evidence as a report | AC-0003 | CHK-0004 |
 
@@ -100,12 +108,13 @@ pins this package's merge commit with `tools.py` as its only local pin.
 
 **W1: port the source files.**
 
-- Apply the three diffs and add `run_layout.py`; compare each file's SHA-256
-  with the producer's value and record it.
+- Apply the three diffs and add `run_layout.py` from the tag, run the
+  repository formatter, confirm the diff against the producer files is layout
+  only, and record each committed SHA-256.
 - Run the workload's Linux test suites, including the plugin bundle test, and
   add a CI route for any new file the workflow contract requires.
-- Stop: a diff that does not apply, a SHA-256 mismatch, or a failing existing
-  test returns the file to the Hermes owner for a fresh diff.
+- Stop: a diff that does not apply, a difference beyond layout, or a failing
+  existing test returns the file to the Hermes owner for a fresh diff.
 
 **W2: the profile-home test.**
 
@@ -132,7 +141,7 @@ pins this package's merge commit with `tools.py` as its only local pin.
 
 | Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| CHK-0001 | The four files equal the installed producer files | SHA-256 here and at `84e687d` | Not host runtime behavior | W1 | Hash comparison row |
+| CHK-0001 | The four files equal the installed producer files apart from formatter layout | Producer files at `84e687d`, committed files, diff, SHA-256 | Not host runtime behavior | W1 | Layout-only diff and hash row |
 | CHK-0002 | The workload's existing suites still pass | Workload test commands | Linux CI only | W1 | Test run row |
 | CHK-0003 | The profile-home test runs where it applies | Test file, stub, CI or host run | Owner-attested for the Windows run | W2 | Test result rows |
 | CHK-0004 | The source relation and pin are recorded | README text, producer 0.4.9 report | Owner-attested for producer CI | W3 | Review and report rows |

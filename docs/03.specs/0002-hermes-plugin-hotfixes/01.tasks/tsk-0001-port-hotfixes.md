@@ -61,8 +61,9 @@ until reviewed; nothing from them has been run.
 Planned work items. None is started and no result exists.
 
 - W1, port the three hotfixes and `run_layout.py` (AC-0001): planned; the
-  three diffs applied cleanly in a dry run on 2026-12-17, and `run_layout.py`
-  is awaited from the Hermes owner.
+  three diffs applied cleanly in a dry run on 2026-12-17 and reproduce the
+  tag `v0.4.8-843` files exactly; `run_layout.py` was fetched from that public
+  tag (SHA-256 `fb10dfd9`).
 - W2, the profile-home test with a stub (AC-0002): planned.
 - W3, README and the producer 0.4.9 pin (AC-0003): planned.
 
@@ -73,8 +74,12 @@ plugin's `hermes-plugin/` and `publisher/` files and `run_layout.py` joins it;
 `test_profile_home.py` comes here with a stub while
 `test_registered_boundaries.py` stays in the producer; this package is
 SPEC-0002 and the TLS trust work is SPEC-0003; producer 0.4.9 pins this
-package's merge commit with `tools.py` as its only local pin. Blocker:
-`run_layout.py` has not been delivered.
+package's merge commit with `tools.py` as its only local pin. Further
+decisions (M1 to M3): exchanges with the producer go through the two public
+repositories' pull requests; producer installs come from a repository tag at a
+planned update between slots after a backup; AC-0001 compares the files apart
+from the layout this repository's formatter applies, and 0.4.9 takes the
+committed bytes.
 
 #### Verification Evidence
 
@@ -85,7 +90,7 @@ not run.
 
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E01 | AC-0001 | W1 | automated | Four workload files against the producer at `84e687d` | - | - | - | NOT_RUN | This Task | true | - |
+| E01 | AC-0001 | W1 | automated | Four workload files against the producer at `84e687d`, apart from formatter layout | - | - | - | NOT_RUN | This Task | true | - |
 
 ##### Resolution Links
 
@@ -114,8 +119,8 @@ None yet. The durable target is the Hermes ingestion workload README.
 
 ##### Next Owner
 
-@buenhyden: review and approve the draft package. The Hermes owner: deliver
-`run_layout.py`.
+@buenhyden: review and approve the draft package; W1 starts after that
+approval.
 
 ## 적용과 확인
 

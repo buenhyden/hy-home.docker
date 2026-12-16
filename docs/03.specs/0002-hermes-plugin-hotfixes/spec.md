@@ -108,8 +108,9 @@ Inputs: the producer diffs against this repository's `main` at `0284cc8a`
 `run_layout.py`, and the producer's `test_profile_home.py`, all treated as
 untrusted data until reviewed.
 
-Outputs: the four source files in this repository whose SHA-256 values equal
-the installed producer files, a test that passes or skips with a declared
+Outputs: the four source files in this repository, equal to the installed
+producer files once this repository's formatter has run (`ruff format` and
+the end-of-file fix, layout only), a test that passes or skips with a declared
 reason, a README that states the source relation, and a commit the producer
 repository pins.
 
@@ -133,9 +134,12 @@ callers and tests behave as before.
 
 - **AC-0001**: This repository's `publisher/home.py`,
   `hermes-plugin/source_transport.py`, `hermes-plugin/report_file.py` and the
-  new `hermes-plugin/run_layout.py` have the same SHA-256 values as the
-  producer files at `84e687d`, recorded per file, and the workload's existing
-  test suites pass unchanged.
+  new `hermes-plugin/run_layout.py` equal the producer files at `84e687d`
+  except for the layout this repository's formatter applies (`ruff format`
+  and the end-of-file fix): the diff between the producer files and the
+  committed files contains layout changes only, the committed SHA-256 of each
+  file is recorded, and the workload's existing test suites pass unchanged.
+  Producer 0.4.9 takes the committed bytes.
 - **AC-0002**: `test_profile_home.py` is in the workload's Windows test folder
   with a minimal stub for the core override, no copy of a Hermes core module
   is committed, the test skips with a declared reason off Windows, and it
@@ -151,7 +155,7 @@ callers and tests behave as before.
 
 | Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| CHK-0001 | The four files equal the installed producer files | SHA-256 of each file here and in the producer at `84e687d` | Not runtime behavior on the host | AC-0001 | Hash comparison row |
+| CHK-0001 | The four files equal the installed producer files apart from formatter layout | The producer files at `84e687d`, the committed files, their diff and SHA-256 | Not runtime behavior on the host | AC-0001 | Layout-only diff and hash row |
 | CHK-0002 | The workload's existing suites still pass | The workload test commands | Linux CI only | AC-0001 | Test run row |
 | CHK-0003 | The profile-home test runs where it applies | The test file, the stub, the CI or host run | Owner-attested for the Windows run | AC-0002 | Test result rows |
 | CHK-0004 | The source relation and pin are recorded | README text, producer 0.4.9 report | Owner-attested for the producer CI | AC-0003 | Review and report rows |
