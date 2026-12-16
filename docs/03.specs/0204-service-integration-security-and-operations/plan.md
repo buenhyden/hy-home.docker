@@ -1,13 +1,13 @@
 ---
 title: "Service Integration, Security, and Operations Plan"
-version: "2.15.0"
+version: "2.16.0"
 type: "sdlc/plan"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-15"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0204-PLAN-0001"
 parent_ids:
@@ -226,6 +226,7 @@ The order between work units is the Dependencies column of the Work Breakdown ta
 | W94 | 34 | Add the local SearXNG dashboard and the Docker service logs dashboard | W93 | TSK-0033 | Dashboard contract tests, live query check, Grafana load |
 | W95 | 35 | Bind Kafbat UI, Mailpit and n8n worker metrics listeners on consumer-only networks, scrape them and add their dashboards; recreate the services and Prometheus after merge | W94 | TSK-0034 | Listener and scrape contract tests, Compose validation, interface policy, live scrape and Grafana readback |
 | W96 | 2, 5, 10, 16, 17, 18, 20, 21 | Record the decision for criteria whose only assigned Tasks were cancelled (on 2026-12-02, and TSK-0014 with its frozen tables on 2026-12-15), so each closes as not-required with that cancellation as rationale | None | TSK-0005 | Criterion Decisions in [TSK-0005](01.tasks/tsk-0005-cross-tier-contracts-second-round.md); owner decision 2026-12-15 |
+| W97 | 11, 12 | Record the P17 closure decision (owner, 2026-12-16): criterion 11 is not-required here, its open TLS/CA trust, custody, snapshot and restore contract carried forward to RUN-0105 and REQ-0003, with TSK-0006 cancelled; criterion 12 is not-required as superseded, its only Task TSK-0007 being cancelled and the Supabase SMTP duplicate gone. Criterion 8 keeps its TSK-0005 not-required decision; its open rows in terminal Tasks close under the owner's one-time rule D2, recorded in SPEC-0276 TSK-0072 | None | TSK-0035 | Criterion Decisions in [TSK-0035](01.tasks/tsk-0035-p17-closure.md); owner decision 2026-12-16 |
 
 ###### P10 staged admission and acceptance ownership
 <!-- core-payload-level:4 -->
@@ -967,6 +968,7 @@ Owner @buenhyden. Receipts are in the Tasks named in the Work Breakdown Task col
 - [CLN01 material retirement Task](01.tasks/tsk-0007-cln01-material-retirement.md)
 - [Task 0006](01.tasks/tsk-0006-openbao-trust-bootstrap-and-recovery.md)
 - [Task 0008](01.tasks/tsk-0008-llm-wiki-preparation.md)
+- [P17 closure Task](01.tasks/tsk-0035-p17-closure.md)
 
 ## 적용과 확인
 

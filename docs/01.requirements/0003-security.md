@@ -1,13 +1,13 @@
 ---
 title: "Security Tier (03-security) Requirements"
-version: "2.0.2"
+version: "2.1.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-16"
 layer: "requirements"
 artifact_id: "REQ-0003"
 created: "2026-03-26"
@@ -187,6 +187,8 @@ condition open. SPEC-0245 lists REQ-0003 as a parent and SPEC-0212 cites it in
 its body. Record each result in the applicable Task. The operator or
 consumer owner sets any unspecified threshold before measurement.
 @buenhyden judges the conditions and accepts the requirement when they are met.
+
+Open obligation, carried forward on 2026-12-16: the secret store's trust and recovery contract is not yet closed. One coherent native TLS endpoint and CA contract for the store, its agent, metrics, operational clients and the gateway backend, with bootstrap trust and the server key provisioned independently of the store; a final verification against the current stable server, agent and snapshot contract with fresh inputs (wrong CA or SAN, expiry and denial, sealing, a fresh agent process and cold start, wrapped credential reissue, restricted snapshot issuance, renewal, save, empty restore and unseal, HMAC audit and audit failure); and host cold boot, independent custody and an accepted real snapshot restore all remain open. Expansion of consumers onto the store stays blocked until they pass. The owner, @buenhyden, judges them from the observations the [OpenBao maintenance window runbook](../05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md#unverified-conditions) records.
 
 ###### Downstream Links
 <!-- core-payload-level:4 -->
