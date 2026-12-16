@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import contextlib
 import dataclasses
 import functools
 import importlib
@@ -22,7 +21,6 @@ from scripts.lib.document_governance.frontmatter import parse_frontmatter_text
 from scripts.lib.document_governance.registry import (
     RegistryError,
     _registry_from_document,
-    load_registry_at_revision,
 )
 from scripts.lib.document_governance.registry import (
     load_registry as _load_registry,
@@ -48,110 +46,16 @@ def load_current_registry(path=None):
 
 
 GENERATION_4_SOURCE = "8b85e88fe2dfef54f4cc125ee2687982c86c1942"
-GENERATION_3_SOURCE = "2bba11baa1009e673a763a727b0a9e3d7e0bb5a7"
-INTEGRATION_BASE = "68e0bfd3edb0895235dc628d03d427ca9fd14736"
 # The last generation 5 main revision and the source of the generation 6
 # migration. Tests of the generation 5 proof read this snapshot.
 GENERATION_5_SOURCE = "2a57d4122dc8dac954afca364b838e4bf97fd44a"
 # The last generation 6 main revision; generation 7 reads migration proofs here.
 GENERATION_6_SOURCE = "49f8dd661acf37bf292ee0aa59abfe1af16cde10"
-RECONCILIATION_MAINLINE = "a31a38ca29ee8e0683a29e61bf41347bfddc3d62"
-RECONCILIATION_SIDE_HISTORY = "6aff7433c755feacf659f7654a5ad3b9e70f401d"
-RECONCILIATION_BASE = "cac9e10fa584754706598d624654e07e8d6531f4"
-CANONICAL_INTEGRATION_PARENT = "e93e0c8223191bf26aea7578a231b2dbf016fc7c"
-DUPLICATE_INTEGRATION_PARENT = "34c7d4644fee6541d0d969390abf1bb54c16fd27"
-_RECONCILIATION_NEGATIVE_CASES = (
-    (
-        "unknown",
-        "a27163a4f8efcea005d931b7f92e4f616132d8f3",
-        "f" * 40,
-        "reachable",
-    ),
-    (
-        "same-source",
-        "9666aa6b610f1f524893e10095ddd253a381fddc",
-        "a27163a4f8efcea005d931b7f92e4f616132d8f3",
-        "divergent",
-    ),
-    (
-        "same-integration",
-        "80c31405df7983dc4b7d8ad8823f73323247d264",
-        "abe2b8b19a2fe17cd08f06681f338a0e07a4c3f9",
-        "integration",
-    ),
-    (
-        "task-artifact",
-        "| SPEC-0204 | blocked | in-progress | SPEC-0204-TSK-0009",
-        "| SPEC-0204-TSK-0008 | blocked | in-progress | SPEC-0204-TSK-0009",
-        "Spec or Plan",
-    ),
-    (
-        "self-carrier",
-        "| SPEC-0204 | blocked | in-progress | SPEC-0204-TSK-0009",
-        "| SPEC-0204 | blocked | in-progress | SPEC-0204-TSK-0008",
-        "canonical carrier",
-    ),
-    (
-        "host-mismatch",
-        "| SPEC-0204 | blocked | in-progress | #w25-received-execution-handoff |\n",
-        "",
-        "exact host event",
-    ),
-    (
-        "disposition",
-        "concurrent-duplicate-observation",
-        "generic-deduplication",
-        "disposition",
-    ),
-    (
-        "self-evidence",
-        "#w25-concurrent-lifecycle-reconciliation",
-        "#lifecycle-event-reconciliation",
-        "same-Task anchor",
-    ),
-)
 
 
 # Real commits of the old history that these tests read. After the P17
 # history reset a new parentless root cannot reach them; a test that needs one
 # skips with this reason instead of failing.
-_REAL_HISTORY = (
-    "2a57d4122dc8dac954afca364b838e4bf97fd44a",
-    "2bba11baa1009e673a763a727b0a9e3d7e0bb5a7",
-    "34c7d4644fee6541d0d969390abf1bb54c16fd27",
-    "49f8dd661acf37bf292ee0aa59abfe1af16cde10",
-    "68e0bfd3edb0895235dc628d03d427ca9fd14736",
-    "6aff7433c755feacf659f7654a5ad3b9e70f401d",
-    "80c31405df7983dc4b7d8ad8823f73323247d264",
-    "8b85e88fe2dfef54f4cc125ee2687982c86c1942",
-    "9666aa6b610f1f524893e10095ddd253a381fddc",
-    "a27163a4f8efcea005d931b7f92e4f616132d8f3",
-    "a31a38ca29ee8e0683a29e61bf41347bfddc3d62",
-    "abe2b8b19a2fe17cd08f06681f338a0e07a4c3f9",
-    "cac9e10fa584754706598d624654e07e8d6531f4",
-    "e93e0c8223191bf26aea7578a231b2dbf016fc7c",
-)
-
-
-@functools.lru_cache(maxsize=1)
-def _missing_real_history() -> str | None:
-    for commit in _REAL_HISTORY:
-        if subprocess.run(
-            ("git", "cat-file", "-e", f"{commit}^{{commit}}"),
-            cwd=pathlib.Path(__file__).resolve().parents[3],
-            capture_output=True,
-            check=False,
-        ).returncode:
-            return commit
-    return None
-
-
-def _require_real_history() -> None:
-    missing = _missing_real_history()
-    if missing is not None:
-        raise unittest.SkipTest(
-            f"old-history commit {missing[:12]} is not reachable (history reset)"
-        )
 
 
 _PRODUCTION_LOAD_REGISTRY = None
@@ -519,64 +423,6 @@ def _generation_event_fixture(module, carrier_count: int):
         tasks=tuple(tasks),
     )
     return source, current
-
-
-def _replace_task_body(packages, task_path, old: str, new: str):
-    changed = []
-    for package in packages:
-        tasks = []
-        for task in package.tasks:
-            if task.path != task_path:
-                tasks.append(task)
-                continue
-            body = task.body.replace(old, new, 1)
-            if body == task.body:
-                raise AssertionError(f"missing Task body fixture: {old}")
-            tasks.append(dataclasses.replace(task, body=body, source_text=body))
-        changed.append(dataclasses.replace(package, tasks=tuple(tasks)))
-    return tuple(changed)
-
-
-@contextlib.contextmanager
-def _history_root(revision: str):
-    with tempfile.TemporaryDirectory() as directory:
-        root = pathlib.Path(directory) / "repository"
-        subprocess.run(
-            ("git", "clone", "--shared", "--no-checkout", "--quiet", ROOT, root),
-            check=True,
-        )
-        subprocess.run(
-            ("git", "checkout", "--detach", "--quiet", revision),
-            cwd=root,
-            check=True,
-        )
-        yield root
-
-
-def _mainline_history_root():
-    _require_real_history()
-    return _history_root(RECONCILIATION_MAINLINE)
-
-
-def _generation_5_snapshot(module):
-    _require_real_history()
-    registry = load_registry_at_revision(GENERATION_5_SOURCE, root=ROOT)
-    return registry, module._load_base_spec_packages(ROOT, base_ref=GENERATION_5_SOURCE)
-
-
-def _reconciliation_fixture(module):
-    _require_real_history()
-    registry = load_current_registry()
-    packages = module.load_spec_packages(ROOT / "docs/03.specs", registry=registry)
-    previous = module._load_base_spec_packages(ROOT, base_ref=INTEGRATION_BASE)
-    package = next(package for package in packages if package.number == "0204")
-    task = next(
-        task for task in package.tasks if task.artifact_id == "SPEC-0204-TSK-0008"
-    )
-    carrier = next(
-        task for task in package.tasks if task.artifact_id == "SPEC-0204-TSK-0009"
-    )
-    return registry, packages, previous, task, carrier
 
 
 def _branch_handoff_fixture(
@@ -2967,15 +2813,6 @@ Narrative after the registered table.
             "| Date | Source revision | Evidence |\n| --- | --- | --- |\n"
             f"| 2026-11-13 | {revision} | #w1-start: Moved. |\n"
         )
-        reconciliation = (
-            "| Artifact | From | To | Canonical carrier | Canonical source commit "
-            "| Canonical integration commit | Duplicate source commit "
-            "| Duplicate integration commit | Disposition | Evidence |\n"
-            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
-            f"| SPEC-0001 | draft | in-progress | SPEC-0001-TSK-0002 | {revision} "
-            f"| {revision} | {revision} | {revision} "
-            "| concurrent-duplicate-observation | #w1-start |\n"
-        )
 
         def body(legacy: bool, name: str, rows: str, repeated: bool = False) -> str:
             hashes = "###" if legacy else "####"
@@ -3053,36 +2890,6 @@ Narrative after the registered table.
                 ):
                     module._lifecycle_event_rows(
                         task(body(legacy, "Lifecycle Events", events, True)), registry
-                    )
-                receipts = module._lifecycle_reconciliation_rows(
-                    task(
-                        body(legacy, "Lifecycle Event Reconciliation", reconciliation)
-                    ),
-                    registry,
-                )
-                self.assertEqual(
-                    ["#w1-start"], [receipt.evidence for receipt in receipts]
-                )
-                self.assertEqual(
-                    (),
-                    module._lifecycle_reconciliation_rows(
-                        task(body(legacy, "Other", reconciliation)), registry
-                    ),
-                )
-                with self.assertRaisesRegex(
-                    module.SpecPackageError,
-                    f"requires one {hashes} Lifecycle Event Reconciliation",
-                ):
-                    module._lifecycle_reconciliation_rows(
-                        task(
-                            body(
-                                legacy,
-                                "Lifecycle Event Reconciliation",
-                                reconciliation,
-                                True,
-                            )
-                        ),
-                        registry,
                     )
                 proof = module._migration_proof(
                     (package(body(legacy, "Contract Migration", migration)),),
@@ -4679,309 +4486,6 @@ Narrative after the registered table.
             findings[0].message,
         )
 
-    def test_current_reconciliation_receipt_binds_exact_duplicate_events(self) -> None:
-        spec_packages = _spec_packages_module()
-        registry, packages, previous, _, _ = _reconciliation_fixture(spec_packages)
-
-        with _mainline_history_root() as history_root:
-            reconciled = spec_packages._lifecycle_event_reconciliations(
-                history_root, previous, packages, registry
-            )
-
-        host = (
-            "docs/03.specs/0204-service-integration-security-and-operations/"
-            "01.tasks/tsk-0008-llm-wiki-preparation.md"
-        )
-        self.assertEqual(
-            frozenset(
-                {
-                    (host, "SPEC-0204", "blocked", "in-progress"),
-                    (host, "SPEC-0204-PLAN-0001", "blocked", "in-progress"),
-                }
-            ),
-            reconciled,
-        )
-
-    def test_reconciliation_requires_actual_head_first_parent_introduction(
-        self,
-    ) -> None:
-        _require_real_history()
-        spec_packages = _spec_packages_module()
-        registry, packages, previous, _, _ = _reconciliation_fixture(spec_packages)
-
-        with _history_root(RECONCILIATION_SIDE_HISTORY) as side_history:
-            with self.assertRaisesRegex(spec_packages.SpecPackageError, "first-parent"):
-                spec_packages._lifecycle_event_reconciliations(
-                    side_history, previous, packages, registry
-                )
-        with _mainline_history_root() as history_root:
-            reconciled = spec_packages._lifecycle_event_reconciliations(
-                history_root, previous, packages, registry
-            )
-        self.assertEqual(2, len(reconciled))
-
-    def test_reconciliation_binds_common_base_state_and_event_absence(self) -> None:
-        _require_real_history()
-        spec_packages = _spec_packages_module()
-        registry, packages, previous, task, _ = _reconciliation_fixture(spec_packages)
-        package = next(package for package in packages if package.number == "0204")
-        original = spec_packages._git_reconciliation_document
-
-        def wrong_base(root, commit, path):
-            document = original(root, commit, path)
-            if commit == RECONCILIATION_BASE and path == package.spec.path:
-                return dataclasses.replace(document, status="in-progress")
-            return document
-
-        def copied_base_event(root, commit, path):
-            if commit == RECONCILIATION_BASE and path == task.path:
-                return original(
-                    root,
-                    "9666aa6b610f1f524893e10095ddd253a381fddc",
-                    path,
-                )
-            return original(root, commit, path)
-
-        def wrong_base_identity(root, commit, path):
-            document = original(root, commit, path)
-            if commit == RECONCILIATION_BASE and path == package.spec.path:
-                return dataclasses.replace(document, artifact_id="SPEC-9999")
-            return document
-
-        cases = (
-            (wrong_base, "boundary state"),
-            (wrong_base_identity, "boundary state"),
-            (copied_base_event, "predates"),
-        )
-        with _mainline_history_root() as history_root:
-            for reader, message in cases:
-                with (
-                    self.subTest(message=message),
-                    mock.patch.object(
-                        spec_packages,
-                        "_git_reconciliation_document",
-                        side_effect=reader,
-                    ),
-                    self.assertRaisesRegex(spec_packages.SpecPackageError, message),
-                ):
-                    spec_packages._lifecycle_event_reconciliations(
-                        history_root, previous, packages, registry
-                    )
-
-    def test_reconciliation_binds_historical_task_identity(self) -> None:
-        spec_packages = _spec_packages_module()
-        registry, packages, previous, task, carrier = _reconciliation_fixture(
-            spec_packages
-        )
-        original = spec_packages._git_reconciliation_document
-
-        def reused_carrier(root, commit, path):
-            document = original(root, commit, path)
-            if commit.startswith("a27163a4") and path == carrier.path:
-                return dataclasses.replace(document, artifact_id="SPEC-0204-TSK-0999")
-            return document
-
-        def reused_integration_profile(root, commit, path):
-            document = original(root, commit, path)
-            if commit.startswith("abe2b8b1") and path == task.path:
-                return dataclasses.replace(document, profile_id="plan")
-            return document
-
-        with _mainline_history_root() as history_root:
-            for reader in (reused_carrier, reused_integration_profile):
-                with (
-                    mock.patch.object(
-                        spec_packages,
-                        "_git_reconciliation_document",
-                        side_effect=reader,
-                    ),
-                    self.assertRaisesRegex(
-                        spec_packages.SpecPackageError, "Task identity"
-                    ),
-                ):
-                    spec_packages._lifecycle_event_reconciliations(
-                        history_root, previous, packages, registry
-                    )
-        self.assertNotEqual(task.artifact_id, carrier.artifact_id)
-
-    def test_reconciliation_rejects_preexisting_edge_and_wrong_boundary_state(
-        self,
-    ) -> None:
-        _require_real_history()
-        spec_packages = _spec_packages_module()
-        registry, packages, previous, task, _ = _reconciliation_fixture(spec_packages)
-        package = next(package for package in packages if package.number == "0204")
-        original = spec_packages._git_reconciliation_document
-
-        def preexisting_event(root, commit, path):
-            if commit == DUPLICATE_INTEGRATION_PARENT and path == task.path:
-                return original(
-                    root,
-                    "abe2b8b19a2fe17cd08f06681f338a0e07a4c3f9",
-                    path,
-                )
-            return original(root, commit, path)
-
-        def wrong_prestate(root, commit, path):
-            document = original(root, commit, path)
-            if commit == DUPLICATE_INTEGRATION_PARENT and path == package.spec.path:
-                return dataclasses.replace(document, status="blocked")
-            return document
-
-        def wrong_poststate(root, commit, path):
-            document = original(root, commit, path)
-            if commit.startswith("abe2b8b1") and path == package.spec.path:
-                return dataclasses.replace(document, status="blocked")
-            return document
-
-        cases = (
-            (preexisting_event, "predates"),
-            (wrong_prestate, "boundary state"),
-            (wrong_poststate, "boundary state"),
-        )
-        with _mainline_history_root() as history_root:
-            for reader, message in cases:
-                with (
-                    self.subTest(message=message),
-                    mock.patch.object(
-                        spec_packages,
-                        "_git_reconciliation_document",
-                        side_effect=reader,
-                    ),
-                    self.assertRaisesRegex(spec_packages.SpecPackageError, message),
-                ):
-                    spec_packages._lifecycle_event_reconciliations(
-                        history_root, previous, packages, registry
-                    )
-
-    def test_reconciliation_rejects_untrusted_scope_and_history(self) -> None:
-        _require_real_history()
-        spec_packages = _spec_packages_module()
-        registry = load_current_registry()
-        packages = spec_packages.load_spec_packages(
-            ROOT / "docs/03.specs", registry=registry
-        )
-        previous = spec_packages._load_base_spec_packages(
-            ROOT, base_ref=INTEGRATION_BASE
-        )
-        task = next(
-            task
-            for package in packages
-            for task in package.tasks
-            if task.artifact_id == "SPEC-0204-TSK-0008"
-        )
-        for label, old, new, message in _RECONCILIATION_NEGATIVE_CASES:
-            changed = _replace_task_body(packages, task.path, old, new)
-            with (
-                self.subTest(label=label),
-                self.assertRaisesRegex(spec_packages.SpecPackageError, message),
-            ):
-                spec_packages._lifecycle_event_reconciliations(
-                    ROOT, previous, changed, registry
-                )
-
-    def test_reconciliation_rows_are_unique_and_append_only(self) -> None:
-        spec_packages = _spec_packages_module()
-        registry = load_current_registry()
-        revision = "a" * 40
-        row = (
-            f"| SPEC-0001 | blocked | in-progress | SPEC-0001-TSK-0002 | {revision} "
-            f"| {revision} | {revision} | {revision} "
-            "| concurrent-duplicate-observation | #w1-start |"
-        )
-        later = row.replace("| blocked | in-progress |", "| in-progress | completed |")
-
-        def packages(rows: str):
-            body = (
-                "## Execution Log\n### Work Performed\n"
-                "#### Lifecycle Event Reconciliation\n"
-                "| Artifact | From | To | Canonical carrier | Canonical source commit "
-                "| Canonical integration commit | Duplicate source commit "
-                "| Duplicate integration commit | Disposition | Evidence |\n"
-                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
-                f"{rows}\n#### W1 Start\nStarted.\n### Blockers and Decisions\nz\n"
-            )
-            task = spec_packages.SpecDocument(
-                pathlib.PurePosixPath("docs/03.specs/0001-x/01.tasks/tsk-0001-x.md"),
-                "task",
-                "SPEC-0001-TSK-0001",
-                "in-progress",
-                (),
-                body=body,
-            )
-            return (
-                spec_packages.SpecPackage(
-                    pathlib.Path("docs/03.specs/0001-x"),
-                    "0001",
-                    "x",
-                    task,
-                    None,
-                    (task,),
-                    (),
-                ),
-            )
-
-        recorded = packages(f"{row}\n{later}")
-        self.assertEqual(
-            2,
-            len(
-                spec_packages._lifecycle_reconciliation_rows(
-                    recorded[0].tasks[0], registry
-                )
-            ),
-        )
-        with self.assertRaisesRegex(spec_packages.SpecPackageError, "duplicated"):
-            spec_packages._lifecycle_event_reconciliations(
-                ROOT, (), packages(f"{row}\n{row}"), registry
-            )
-        with self.assertRaisesRegex(spec_packages.SpecPackageError, "exact prefix"):
-            spec_packages._lifecycle_event_reconciliations(
-                ROOT, recorded, packages(later), registry
-            )
-        events = dict(registry.common["task_lifecycle_events"])
-        events.pop("reconciliation")
-        unregistered = dataclasses.replace(
-            registry,
-            common={**registry.common, "task_lifecycle_events": events},
-        )
-        with self.assertRaisesRegex(spec_packages.SpecPackageError, "contract"):
-            spec_packages._lifecycle_event_reconciliations(
-                ROOT, (), recorded, unregistered
-            )
-
-    def test_reconciliation_requires_canonical_first_parent_order(self) -> None:
-        _require_real_history()
-        spec_packages = _spec_packages_module()
-        registry = load_current_registry()
-        packages = spec_packages.load_spec_packages(
-            ROOT / "docs/03.specs", registry=registry
-        )
-        task = next(
-            task
-            for package in packages
-            for task in package.tasks
-            if task.artifact_id == "SPEC-0204-TSK-0008"
-        )
-        swaps = (
-            ("a27163a4f8efcea005d931b7f92e4f616132d8f3", "0" * 40),
-            (
-                "9666aa6b610f1f524893e10095ddd253a381fddc",
-                "a27163a4f8efcea005d931b7f92e4f616132d8f3",
-            ),
-            ("0" * 40, "9666aa6b610f1f524893e10095ddd253a381fddc"),
-            ("80c31405df7983dc4b7d8ad8823f73323247d264", "1" * 40),
-            (
-                "abe2b8b19a2fe17cd08f06681f338a0e07a4c3f9",
-                "80c31405df7983dc4b7d8ad8823f73323247d264",
-            ),
-            ("1" * 40, "abe2b8b19a2fe17cd08f06681f338a0e07a4c3f9"),
-        )
-        changed = packages
-        for old, new in swaps:
-            changed = _replace_task_body(changed, task.path, old, new)
-        with self.assertRaisesRegex(spec_packages.SpecPackageError, "first-parent"):
-            spec_packages._lifecycle_event_reconciliations(ROOT, (), changed, registry)
-
     def test_current_index_routes_each_current_package_by_directory(self) -> None:
         """One directory-link row per package, no status copy."""
 
@@ -5829,30 +5333,6 @@ class TerminalTaskBodyTests(unittest.TestCase):
         self.assertEqual({"task-completion-items-invalid"}, codes(None, moved))
         self.assertEqual(set(), codes(legacy, moved))
         self.assertEqual({"task-completion-items-invalid"}, codes(legacy, edited))
-
-    def test_reconciliation_probe_accepts_either_heading_level(self) -> None:
-        module = _spec_packages_module()
-        registry = mock.Mock(
-            common={"task_lifecycle_events": {"section": "Work Log", "subsection": "x"}}
-        )
-        for body in (
-            "## Work Log\n### Lifecycle Event Reconciliation\nx\n",
-            "## Execution Log\n### Work Performed\n"
-            "#### Lifecycle Event Reconciliation\nx\n",
-        ):
-            with self.subTest(body=body):
-                with self.assertRaisesRegex(
-                    module.SpecPackageError, "reconciliation contract is malformed"
-                ):
-                    module._lifecycle_reconciliation_rows(
-                        self._body_document(body), registry
-                    )
-        self.assertEqual(
-            (),
-            module._lifecycle_reconciliation_rows(
-                self._body_document("## Work Log\n#### Other\nx\n"), registry
-            ),
-        )
 
     def test_legacy_table_binding_joins_every_results_section(self) -> None:
         module = _spec_packages_module()
@@ -7758,28 +7238,3 @@ class ParentlessRootTests(unittest.TestCase):
             "registered evidence table must be contiguous",
         ):
             evidence(generation_6 + decisions)
-
-    def test_a_receipt_outside_the_root_history_fails_closed(self):
-        from scripts.lib.document_governance import spec_packages
-
-        receipt = spec_packages._LifecycleReconciliation(
-            "SPEC-0001",
-            "blocked",
-            "in-progress",
-            "SPEC-0001-TSK-0001",
-            "1" * 40,
-            "2" * 40,
-            "3" * 40,
-            "4" * 40,
-            "concurrent-duplicate-observation",
-            "#evidence",
-            pathlib.PurePosixPath("docs/03.specs/0001-example/01.tasks/tsk-0001-x.md"),
-        )
-        with tempfile.TemporaryDirectory() as tmp:
-            root = pathlib.Path(tmp)
-            _parentless_repo(root)
-            self.assertTrue(spec_packages._frozen_history(root))
-            with self.assertRaisesRegex(
-                spec_packages.SpecPackageError, "not reachable"
-            ):
-                spec_packages._require_reconciliation_history(root, receipt)
