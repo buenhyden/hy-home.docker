@@ -45,7 +45,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 This Task executes and records the work units W1 to W6 of
 [SPEC-0001-PLAN-0001](../plan.md) for the criteria AC-0001 to AC-0005 of
 [SPEC-0001](../spec.md). It is the only place execution state and evidence for
-the package are written. Nothing has been executed.
+the package are written. No live window has run; W2 (a source change) and W5 (a
+read-only observation) are in progress.
 
 ##### Inputs and Authority
 
@@ -54,8 +55,13 @@ the package are written. Nothing has been executed.
 
 Source: user. @buenhyden approved SPEC-0001 and SPEC-0001-PLAN-0001 on
 2026-12-17 ("SPEC-0001 승인"), after the package merged in PR #1735, so both
-parents are `approved` and this Task is `ready`. The approval covers the
+parents are `approved` and this Task became `ready`. The approval covers the
 package, not any live window.
+
+Source: user. On 2026-12-17 @buenhyden answered "N1–N4 A", which approved
+starting W2 (decision N2, the restore client update as a reviewed source
+change) and W5 (decision N3, the daily owner-run audit sample), so this Task
+is `in-progress`.
 
 ###### Window Authority
 <!-- core-payload-level:4 -->
@@ -70,7 +76,7 @@ only records it.
 
 ##### Work Performed
 
-Planned work items. None is started and no result exists.
+W2 and W5 are in progress; the other work units have not started.
 
 ###### Lifecycle Events
 <!-- core-payload-level:4 -->
@@ -84,31 +90,35 @@ Planned work items. None is started and no result exists.
 
 - W1, custody record and site A R2 restore (AC-0003): planned.
 - W2, restore client update to the running image and attempt `-08`
-  (AC-0002): planned; a source change with its own review.
+  (AC-0002): in progress; see [W2 Restore Client Update](#w2-restore-client-update).
 - W3, real snapshot and accepted restore with elapsed seconds (AC-0002):
   planned.
 - W4, HOME cold boot (AC-0001): planned.
 - W5, natural audit rotation and 14 daily capacity samples (AC-0004):
-  planned; starts once the owner approves it.
+  in progress; see [W5 Observation Start](#w5-observation-start).
 - W6, the first backup after W4 (AC-0005): planned.
 
 ###### W2 Restore Client Update
 <!-- core-payload-level:4 -->
 
-Started 2026-12-17 under owner decision N2. The restore client now uses the
+Started 2026-12-17 under owner decision N2 (see Package Approval). The restore client now uses the
 running image ID `sha256:240e4a88…` (2.7.3 r1, the Compose pin) as its old
 image and version, and the unused attempt `p01-restore-20261217-08` for
 `ATTEMPT`, `TARGET` and `LEDGER`; the parent identity (device 2064, inode
 115612004) was re-read unchanged. The `p01-bootstrap.sh` manifest pins the new
 client SHA-256 (`b8ca7119…`), and RUN-0105 records the new attempt and
-retires `-07`, which was never created. The snapshot and maintenance helpers
-already accept 2.7.3, so they are unchanged. The change merges through its own
+retires `-07`, which ran on 2026-11-25 and left its ledger `accepted`; its
+target directory was removed afterwards and no container, volume or network
+with its attempt label remains (checked 2026-12-17). The snapshot and maintenance helpers
+already accept 2.7.3, so they are unchanged. While the old and candidate
+images are the same, the second W3a phase is a same-version reopen, not
+upgrade evidence; RUN-0105 W3a says so. The change merges through its own
 pull request; its merge commit becomes the new `P01_APPROVED_COMMIT`.
 
 ###### W5 Observation Start
 <!-- core-payload-level:4 -->
 
-Started 2026-12-17 under owner decision N3. The owner runs one read-only
+Started 2026-12-17 under owner decision N3 (see Package Approval). The owner runs one read-only
 sample a day with sudo and passes the value-free output on; samples are
 recorded here as owner-attested rows every few days.
 
@@ -121,16 +131,15 @@ capacity limits are 80% filesystem use and 1536 MiB for the audit file set,
 sampled daily for 14 days with a 48-hour wait for a natural rotation, and the
 owner runs the privileged reads; the restore's elapsed seconds from `w3a`
 start to `RESTORE_ACCEPTED` are measured against a target the owner sets before the window; only the first backup
-after the cold boot counts for AC-0005. W5 starts after the package is
-approved. No live window is approved yet.
+after the cold boot counts for AC-0005. No live window is approved yet.
 
 #### Verification Evidence
 
 ##### Results
 
-No criterion has evidence yet. E01 records that the first required check has
-not run; rows are added as the owner-approved windows and the read-only
-observations produce results. The draft package passed the static document
+No criterion is satisfied yet. E01 records that the first required check has
+not run; E02 to E05 are W2 source checks and E04 the first W5 sample, none of
+them required evidence for a criterion. The draft package passed the static document
 checks (`check-document-metadata.py --mode check-changed`,
 `check-document-corpus-lifecycle.py`, `check-document-links.py` in the
 `all`, `direction`, `alignment` and `commands` modes, and markdownlint) on
@@ -141,12 +150,13 @@ no runtime condition.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | E01 | AC-0003 | W1 | observation | Owner custody record and site A R2 restore | - | - | - | NOT_RUN | This Task | true | - |
 | E02 | AC-0002 | W2 | automated | `protected-semantic-restore.py` at the W2 change | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_protected_semantic_restore` | 0 | PASS | This Task, 37 tests | false | - |
-| E03 | AC-0002 | W2 | automated | `p01-bootstrap.sh` manifest at the W2 change | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_owner_scripts` | 0 | PASS | This Task, 22 tests | false | - |
+| E03 | AC-0002 | W2 | automated | Every `p01-bootstrap.sh` manifest hash recomputed against its file at the W2 change | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_window_overrides` | 0 | PASS | This Task, 13 tests | false | - |
+| E05 | AC-0002 | W2 | automated | Restore contract fixture at 2.7.3 against the W2 client | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_protected_restore_inputs tests.validation.test_openbao_owner_scripts` | 0 | PASS | This Task, 23 and 22 tests, 4 opt-in rehearsals skipped | false | - |
 | E04 | AC-0004 | W5 | observation | Owner sample S1, 2026-12-16T18:53:47Z: `audit.json` inode 115607670 at 41,329,203 bytes; `audit.json.1` inode 115607686 at 246,800,809 bytes, last written 00:00:10 KST; 15 files, 410.8 MiB; `/dev/sdb` 17% | sudo stat, find, df | - | 0 | PASS | This Task, owner-attested | false | - |
 
 ##### Resolution Links
 
-None: no observation exists to resolve.
+None: no row resolves an earlier failure.
 
 #### Acceptance Decision
 
@@ -176,8 +186,8 @@ obligation and POL-0085.
 
 ##### Next Owner
 
-@buenhyden: review and approve the draft package, then approve W1, the W2
-source change and the W5 observation start.
+@buenhyden: merge the W2 pull request after its review, run the daily W5
+sample, run W1 at a time of choice, and approve the W3 window when ready.
 
 ## 적용과 확인
 

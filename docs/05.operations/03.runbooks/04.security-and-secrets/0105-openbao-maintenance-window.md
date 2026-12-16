@@ -912,7 +912,7 @@ bash "$P01_SCRIPT_DIR/owner-window.sh" lease-start
 ```
 
 ```bash
-bash "$P01_SCRIPT_DIR/owner-window.sh" w3 <새 절대 경로> 2.7.1+hyhome.go1.27.3.net0.60.0.r1 # <!-- runtime-version-exception: migration — fixed observed pre-upgrade HOME version check -->
+bash "$P01_SCRIPT_DIR/owner-window.sh" w3 <새 절대 경로> 2.7.3+hyhome.go1.27.4.net0.62.0.r1 # <!-- runtime-version-exception: migration — W0에서 관측한 실행 중 HOME 버전(2026-12-17) -->
 ```
 
 기대: exit0/`SAVED`, barrier-encrypted `raft-pre-upgrade.snap`과 값 없는
@@ -948,7 +948,9 @@ bash "$P01_SCRIPT_DIR/owner-window.sh" lease-bind
 W4 전에 새 W3 artifact를 실제 빈 대상에서 복원하고
 원본 cluster·canary 읽기·제한 권한 거부·renderer 재인증을 확인합니다. 먼저 이전 버전
 image에 복원하고, 그 격리 대상만 candidate로 올려 두 share의 수동 unseal과 같은 검사를
-반복합니다. 대상은 HOME data mount와 분리하고 edge/obs/egress를 연결하지 않습니다.
+반복합니다. 이전 image와 candidate가 같은 동안(2026-12-17 기준 둘 다 실행 중 HOME image) 두 번째
+단계는 같은 버전으로 다시 여는 것이며, 그 `w3a-accepted` 표시는 이후 image의 상향 호환
+증거가 아닙니다. 대상은 HOME data mount와 분리하고 edge/obs/egress를 연결하지 않습니다.
 실제 artifact identity와 새 attempt·빈 대상 device/inode·소유권·용량·network·담당자·
 시간/공간 한도·보존/정리 경계를 정한 stateful recovery contract가 필요합니다.
 이전 attempt04의 FILE_USABILITY는 이 검사를 통과한 것이 아닙니다. 운영 도구·exact target이
@@ -1009,8 +1011,9 @@ window를 닫기 전에 owner 전용 영구 저장소(tmpfs 밖, 문서 밖)에 
 2026-10-22 12:40–12:42 accepted로 사용 완료됐다. `-05`와 `-06` 모두 재사용하지 않는다.
 다음 실행은 새 attempt·빈 대상·정확한 부모 identity와 도구 상수를 변경·검토하고 새 승인
 commit/manifest를 설치하기 전까지 BLOCKED다. 기존 숫자와 경로는 역사 증거로 남긴다.
-2026-11-24에 정한 `p01-restore-20261124-07`은 대상이 만들어지지 않은 채 쓰이지 않았고 다시 쓰지
-않는다(2026-12-17 확인). 2026-12-17 owner 승인(SPEC-0001 W2)으로 다음 attempt를
+2026-11-24에 정한 `p01-restore-20261124-07`은 2026-11-25에 실행되어 ledger가 `accepted`로
+남았고(대상 디렉터리는 그 뒤 정리됨, 그 label의 container·volume·network 0개, 2026-12-17 확인)
+다시 쓰지 않는다. 2026-12-17 owner 승인(SPEC-0001 W2)으로 다음 attempt를
 `p01-restore-20261217-08`로 정했다. 대상
 `/home/hyunyoun/storage/volumes/security/openbao/p01-restore-20261217-08`은 미리 만들지 않으며
 restore client가 W3a에서 직접 만든다(빈 대상 생성 승인). 부모 identity는 2026-12-17에 다시 본
