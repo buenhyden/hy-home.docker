@@ -54,16 +54,14 @@ under the existing design. It makes concrete these constraints:
 
 - REQ-0003-FR-0003: unsealing stays a manual, threshold-based operator
   procedure, and shares and recovery credentials stay in their approved
-  custody ([PROD-ADR-0010](../../02.architecture/02.decisions/0010-openbao-unseal-method.md)).
+  custody (PROD-ADR-0010).
 - REQ-0003-FR-0004: every request is audited without plaintext secret values,
   and the audit file's rotation and capacity are observed on the deployed
   server.
 - REQ-0003-NFR-0005: a real restore is measured in elapsed seconds against a
   recovery-time target the operator sets before the authorized run.
-- [PROD-ADR-0013](../../02.architecture/02.decisions/0013-openbao-as-secrets-manager.md)
-  and [PROD-AD-0003](../../02.architecture/01.descriptions/0003-security-architecture.md):
-  OpenBao is the secrets manager and recovery does not depend on the service
-  being recovered.
+- PROD-ADR-0013 and PROD-AD-0003: OpenBao is the secrets manager and recovery
+  does not depend on the service being recovered.
 
 The value is a recovery claim backed by observations on the real host instead
 of isolated synthetic trials, which RUN-0105 states are not evidence of HOME
