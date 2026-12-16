@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import ast
 import dataclasses
-import functools
 import importlib.util
 import io
 import os
@@ -20,33 +19,6 @@ from tests.lib.document_governance._recorded import (
     recorded_registry,
     recorded_registry_document,
 )
-
-# Real commits of the old history that these tests read. After the P17
-# history reset a new parentless root cannot reach them; a test that needs one
-# skips with this reason instead of failing.
-_REAL_HISTORY = ("494065806794980080b081439298d7b534d10803",)
-
-
-@functools.lru_cache(maxsize=1)
-def _missing_real_history() -> str | None:
-    for commit in _REAL_HISTORY:
-        if subprocess.run(
-            ("git", "cat-file", "-e", f"{commit}^{{commit}}"),
-            cwd=pathlib.Path(__file__).resolve().parents[3],
-            capture_output=True,
-            check=False,
-        ).returncode:
-            return commit
-    return None
-
-
-def _require_real_history() -> None:
-    missing = _missing_real_history()
-    if missing is not None:
-        raise unittest.SkipTest(
-            f"old-history commit {missing[:12]} is not reachable (history reset)"
-        )
-
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 CLI = ROOT / "scripts/validation/check-document-links.py"
@@ -568,24 +540,46 @@ class SharedDocumentGovernanceTests(unittest.TestCase):
                         self.assertEqual(result.stdout, b"")
 
     def test_historical_document_requires_exact_regular_blob_recovery(self) -> None:
-        _require_real_history()
         from scripts.lib.document_governance.git_provenance import HistoricalDocument
 
-        commit = "494065806794980080b081439298d7b534d10803"
-        document = HistoricalDocument(
-            ROOT, commit, "docs/99.templates/support/README.md"
-        )
-        self.assertIn("#", document.read_text())
-        for invalid_commit, invalid_path in (
-            ("HEAD", "README.md"),
-            (None, "README.md"),
-            (commit, "../README.md"),
-            (commit, "docs"),
-            (commit, "missing.md"),
-        ):
-            with self.subTest(commit=invalid_commit, path=invalid_path):
-                with self.assertRaises(ValueError):
-                    HistoricalDocument(ROOT, invalid_commit, invalid_path).read_text()
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            for arguments in (
+                ("init", "-q", "-b", "main"),
+                ("config", "user.name", "Links Fixture"),
+                ("config", "user.email", "links@example.invalid"),
+            ):
+                subprocess.run(["git", "-C", str(repo), *arguments], check=True)
+            support = repo / "docs/99.templates/support/README.md"
+            support.parent.mkdir(parents=True)
+            support.write_text("# Support\n", encoding="utf-8")
+            (repo / "README.md").write_text("# Root\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+            subprocess.run(
+                ["git", "-C", str(repo), "commit", "-qm", "base"], check=True
+            )
+            commit = subprocess.run(
+                ["git", "-C", str(repo), "rev-parse", "HEAD"],
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            document = HistoricalDocument(
+                repo, commit, "docs/99.templates/support/README.md"
+            )
+            self.assertIn("#", document.read_text())
+            for invalid_commit, invalid_path in (
+                ("HEAD", "README.md"),
+                (None, "README.md"),
+                (commit, "../README.md"),
+                (commit, "docs"),
+                (commit, "missing.md"),
+            ):
+                with self.subTest(commit=invalid_commit, path=invalid_path):
+                    with self.assertRaises(ValueError):
+                        HistoricalDocument(
+                            repo, invalid_commit, invalid_path
+                        ).read_text()
 
     def test_graph_reads_large_task_evidence_and_keeps_a_finite_byte_limit(
         self,
