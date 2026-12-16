@@ -1417,6 +1417,50 @@ class RotationTests(Workspace):
                  "SELECT value FROM capture_meta WHERE key='source_cutoff'"),
         )  # fmt: skip
 
+    # Review L1/L5.
+
+    def foreign_event(self) -> None:
+        connection = sqlite3.connect(self.stores["sessions"])
+        connection.execute(
+            "UPDATE events SET workspace_id='/elsewhere'"
+            " WHERE rowid=(SELECT min(rowid) FROM events)"
+        )
+        connection.commit()
+        connection.close()
+
+    def test_reset_empty_refuses_foreign_events_before_and_after_the_fence(self):
+        self.ready_for_reset()
+        self.foreign_event()
+        before = (self.identity(), self.files())
+        receipt = self.reset()
+        self.assertEqual("WORKSPACE_MISMATCH", receipt["error"], receipt)
+        self.assertEqual(before, (self.identity(), self.files()))
+        self.assertFalse(migrate.migration_dir(self.workspace, ROTATE).exists())
+        connection = sqlite3.connect(self.stores["sessions"])
+        connection.execute(f"UPDATE events SET workspace_id='{self.workspace}'")
+        connection.commit()
+        connection.close()
+        real = migrate._fence
+
+        def fence_then_write(*arguments):
+            identity = real(*arguments)
+            self.foreign_event()  # a writer admitted before the fence
+            return identity
+
+        with mock.patch.object(migrate, "_fence", fence_then_write):
+            receipt = self.reset()
+        self.assertEqual("WORKSPACE_MISMATCH", receipt["error"], receipt)
+        self.assertEqual("fenced", self.identity()["state"])
+
+    def test_activate_counts_an_unknown_entry(self) -> None:
+        self.verified()
+        stray = self.memory_root / "stray.txt"
+        stray.write_text("left by hand")
+        receipt = self.rotate("activate")
+        self.assertEqual("VERIFY_MISMATCH", receipt["error"], receipt)
+        self.assertEqual(["stray.txt"], receipt["counts"]["unknown"])
+        self.assertTrue(stray.exists())
+
 
 RESET_CONTENT = {
     "memory": ("revisions", "provenance", "conflicts"),

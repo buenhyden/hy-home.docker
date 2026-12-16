@@ -1068,6 +1068,9 @@ def _left(m: Migration) -> dict:
         count = len(list((root / folder).glob("*")))
         if count:
             counts[folder] = count
+    unknown = _unknown(root)
+    if unknown:
+        counts["unknown"] = unknown
     return counts
 
 
@@ -1365,10 +1368,28 @@ def _pending(root: Path, empty: bool = False) -> list[str]:
     return found
 
 
+def _foreign_events(root: Path) -> int:
+    """Events of another workspace in the sessions store (D04A)."""
+    store = layout.store_file(root, "sessions")
+    if not store.exists():
+        return 0
+    connection = sqlite3.connect(store.absolute().as_uri() + "?mode=ro", uri=True)
+    try:
+        return connection.execute(
+            "SELECT count(*) FROM events WHERE workspace_id <> ?", (str(root.parent),)
+        ).fetchone()[0]
+    except sqlite3.Error:
+        return 0  # no events table: nothing to empty there
+    finally:
+        connection.close()
+
+
 def _refuse_pending(root: Path, empty: bool = False) -> None:
     found = _pending(root, empty)
     if found:
         raise Refused("BUSY", "finish or expire first: " + ", ".join(found))
+    if empty and _foreign_events(root):
+        raise Refused("WORKSPACE_MISMATCH", "sessions holds another workspace's events")
     unknown = _unknown(root) if empty else []
     if unknown:
         raise Refused(
