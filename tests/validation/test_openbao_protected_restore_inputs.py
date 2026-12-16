@@ -217,7 +217,7 @@ class ContractTests(unittest.TestCase):
                     "dev": info.st_dev,
                     "ino": info.st_ino,
                     "cluster_id": "51fbfa38-a715-7dca-629f-3f07233749f4",
-                    "version": "2.7.1+hyhome.go1.27.3.net0.60.0.r1",
+                    "version": "2.7.3+hyhome.go1.27.4.net0.62.0.r1",
                     "http_status": 200,
                     "saved_at_utc": "2026-10-14T12:01:00+00:00",
                 }
