@@ -1,13 +1,13 @@
 ---
 title: "Superset Usage Guide"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-16"
 layer: "operations"
 artifact_id: "GDE-0097"
 parent_ids:
@@ -140,7 +140,7 @@ secret은 LAB 전용 `lab_superset_<purpose>`이며 mng-pg 관리자·Superset D
 | `superset-init` | migration/role init/Trino URI 등록 job | HTTP health 없음; 종료 코드와 변경된 대상의 실제 상태 확인 | [선택·의존·접속·입력·mount](../../../../labs/superset/docker-compose.yml) |
 | `superset` | OIDC BI app; metadata는 공유 PG | 선언된 역할별 health; 사용자 기능 별도 | [선택·의존·접속·입력·mount](../../../../labs/superset/docker-compose.yml) |
 
-선택 profile, version, port, 환경 입력, secret identifier와 mount의 정확한 값은 각 행의 구현이 소유한다. [공통 template](../../../../infra/common-optimizations.yml)의 resource·security 상속과 서비스 override를 함께 읽는다. 값의 2026-10-01 source snapshot과 official version/build 검토는 W4 Task에 보존했다. 반복 OOM, disk/WAL/checkpoint 증가와 metrics 누락은 capacity 검토 trigger이며 health는 사용자 기능이나 복원을 증명하지 않는다.
+선택 profile, version, port, 환경 입력, secret identifier와 mount의 정확한 값은 각 행의 구현이 소유한다. [공통 template](../../../../infra/common-optimizations.yml)의 resource·security 상속과 서비스 override를 함께 읽는다. 값의 2026-10-01 source snapshot과 official version/build 검토는 P17 전환 전에 퇴역한 Spec의 Task가 기록했다. 반복 OOM, disk/WAL/checkpoint 증가와 metrics 누락은 capacity 검토 trigger이며 health는 사용자 기능이나 복원을 증명하지 않는다.
 
 ###### Commands and side effects
 <!-- core-payload-level:4 -->

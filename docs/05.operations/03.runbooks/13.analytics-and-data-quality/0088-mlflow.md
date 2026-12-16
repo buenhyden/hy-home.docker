@@ -1,13 +1,13 @@
 ---
 title: "MLflow Recovery Runbook"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-28"
+updated: "2026-12-16"
 layer: "operations"
 artifact_id: "RUN-0088"
 parent_ids:
@@ -250,14 +250,14 @@ upgrade하고 새 서버로 조회한 리허설은 P17 전환 전에 퇴역한 S
 ###### 선언 버전의 동작 근거
 <!-- core-payload-level:4 -->
 
-선언 버전의 공식 tagged 소스와 비교한 W6 검토 근거에
+선언 버전의 공식 tagged 소스와 비교한 검토 근거에
 따르면 기존 schema revision 불일치는 명시적 DB upgrade가 필요하고 run 삭제는
 lifecycle 변경이다. 따라서 artifact 자동 제거를 주장하지 않는다. 실행 버전 원본은
 [Dockerfile](../../../../infra/08-ai/mlflow/Dockerfile)이며 변경 때 근거를 다시 검토한다.
 secret 파일 교체·서비스 재생성은 [공통 수명주기 정책](../../02.policies/01.common/0006-infrastructure-optimization-governance.md)을
 따르고 이전 자격 증명 거부와 새 연결·artifact 조회를 각각 확인한다.
 
-###### 격리 복원 증거(퇴역한 Spec 기준 7)
+###### 격리 복원 증거(퇴역한 Spec)
 <!-- core-payload-level:4 -->
 
 2026-10-30 owner 결정으로 MLflow 격리 복원은 두 부분이다. tracking DB는 [RUN-0021](../10.platform-and-backup/0021-backup-and-restore.md) step 5의 time-target PITR clone에서 `mlflow.public` 표 5개의 count로 확인한다. artifact는 아래 명령이 운영 `mlflow-artifacts` bucket을 읽기 전용으로 새 scratch에 내려받고, 객체마다 ETag와 local MD5를 비교한다. 운영 `mlflow`는 멈추지 않으며 bucket에는 쓰지 않는다. 실행은 owner가 하며 승인 전에는 **NOT_RUN**이다.
@@ -373,7 +373,7 @@ MLflow run id뿐이다. 실패하면 collection이 남았는지 확인하고 같
 - `mlflow-db-provision`/`seaweedfs-buckets` 재실행과 credential rotation: 승인이 필요한 변경이며 이 문서에는 실행 결과가 기록되어 있지 않다. 두 작업의 종료 코드 `0`, 헬스와 아티팩트 읽기 한 건, 이전 자격 증명 거부가 검증 근거가 된다.
 - 격리 복원 증거 스크립트: owner가 실행하는 절차이며 이 문서에는 실행 결과 값이 기록되어 있지 않다. `copy_rc=0`과 `result=PASS` 출력이 검증 근거가 된다.
 - artifact 복원: 문서는 이 절차가 SeaweedFS/Restic backup에서의 복원이 아니며 artifact RPO를 주장하지 않는다고 밝힌다.
-- 선언 버전의 동작 근거: W6 검토 근거를 인용하며 Dockerfile의 MLflow 버전이 바뀌면 근거를 다시 검토해야 한다.
+- 선언 버전의 동작 근거: 위 검토 근거를 인용하며 Dockerfile의 MLflow 버전이 바뀌면 근거를 다시 검토해야 한다.
 
 #### Escalation
 

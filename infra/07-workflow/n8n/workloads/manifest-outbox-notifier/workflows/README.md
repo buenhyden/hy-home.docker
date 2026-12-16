@@ -1,13 +1,13 @@
 ---
 title: "비활성 통지 workflow"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-16"
 ---
 
 # 비활성 통지 workflow
@@ -41,7 +41,7 @@ updated: "2026-11-20"
 ###### Scope
 <!-- core-payload-level:4 -->
 
-`active:false`와 credential placeholder를 유지합니다. 과거 import·manual·예약 수용은 P17 전환 전에 퇴역한 Spec이 C19/C22의
+`active:false`와 credential placeholder를 유지합니다. 과거 import·manual·예약 수용은 P17 전환 전에 퇴역한 Spec이
 당시 범위로 기록했습니다. 이후 실제 실행 수용은 그 작업을 맡은 현재 Task가 기록합니다.
 기본 capture profile은 `mailpit-plain-v1`이며 인증 fixture만
 `mailpit-starttls-auth-v1`을 명시 선택합니다. 공개 JSON을 운영 활성화하지 않습니다.

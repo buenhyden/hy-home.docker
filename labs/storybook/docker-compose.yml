@@ -1,5 +1,5 @@
 # Independent Storybook LAB entrypoint (PROD-ADR-0022); never included by the root.
-# Moved out of HOME on 2026-12-10 (owner decision, v18 D-STORYBOOK-LAB):
+# Moved out of HOME on 2026-12-10 (owner decision, v18):
 # the static Storybook, the UI package and the remote
 # docs MCP. It joins no HOME network and has no gateway route; both services
 # are published on the LAB bind address only and stay stopped by default.

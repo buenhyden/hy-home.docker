@@ -36,7 +36,7 @@ template {
 template {
   source      = "/openbao/config/templates/grafana_admin_password.ctmpl"
   destination = "/openbao/out/observability/grafana_admin_password.txt"
-  # Group 1000 read lets Grafana (UID 472, group 1000) consume it (P06 W49).
+  # Group 1000 read lets Grafana (UID 472, group 1000) consume it (the OpenBao Agent rollout).
   perms       = 0640
 }
 

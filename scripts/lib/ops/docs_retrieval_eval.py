@@ -1,6 +1,6 @@
 """Retrieval evaluation on this repository's documents.
 
-The experiment criterion 70 deferred, run on data the owner holds: every
+The experiment an earlier acceptance criterion deferred, run on data the owner holds: every
 Markdown document under docs/ at one commit. Each document's frontmatter
 title is a query whose answer is that document; the title heading and the
 lines most documents share (template boilerplate) are removed from the

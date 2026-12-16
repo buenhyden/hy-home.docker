@@ -1,6 +1,6 @@
 -- Firecrawl cloud budget for the n8n search tools (D-N8N;
 -- search-provider-policy 1.1.0 ledger rules). One ledger in the n8n database,
--- applied after the n8n 3.4.4 upgrade (W3), like research-mail/ledger.sql.
+-- applied after the n8n 3.4.4 upgrade, like research-mail/ledger.sql.
 -- n8n's share is its own allocation (150 credits), never the account cap or
 -- the agent host leases. Several n8n workers may reserve at the same time: the
 -- period row lock serializes them, so the last unit goes to one caller only.

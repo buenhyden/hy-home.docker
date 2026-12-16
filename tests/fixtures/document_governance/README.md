@@ -1,17 +1,17 @@
 ---
-title: "Document governance synthetic fixtures"
-version: "1.0.0"
+title: "Document governance fixtures"
+version: "1.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-16"
 created: "2026-10-11"
 ---
 
-# 문서 계약 합성 입력
+# 문서 계약 시험 입력
 
 <!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
 
@@ -37,7 +37,7 @@ created: "2026-10-11"
 
 ##### Purpose
 
-문서 경로·정체성 계약을 운영 값 없이 검증하는 합성 입력 모음입니다.
+문서 경로·정체성 계약을 운영 값 없이 검증하는 시험 입력 모음입니다. 합성 입력과, 지금은 읽을 수 없는 commit의 Registry 문서를 그대로 보존한 입력이 있습니다.
 
 ###### Audience
 <!-- core-payload-level:4 -->
@@ -55,18 +55,22 @@ created: "2026-10-11"
 
 - [operations-moves](operations-moves/README.md): 정확한 경로·ID 매핑과 유형별 LAB
   문서 목적지의 합성 시험 자산입니다.
+- `registry-generation4.json`, `registry-generation5.json`,
+  `registry-generation6.json`: 4·5·6세대 Registry 문서를 각 commit에 기록된
+  그대로 보존한 시험 입력입니다. P17 이력 재설정으로 그 commit을 읽을 수 없어
+  `test_spec_packages`가 이 파일들을 읽습니다.
 
 ##### Interfaces
 
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-합성 자료만 추가합니다. 비밀값·개인 식별자·실제 운영 로그를 넣지 않습니다.
+합성 자료와 기록된 Registry 문서만 둡니다. 비밀값·개인 식별자·실제 운영 로그를 넣지 않습니다.
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-합성 자료만 두며 비밀값, 개인 식별자, 실제 운영 로그를 넣지 않는다. 문서 이동, Registry 등록, 운영 실행을 수행하지 않는다.
+합성 자료와 기록된 Registry 문서만 두며 비밀값, 개인 식별자, 실제 운영 로그를 넣지 않는다. 문서 이동, Registry 등록, 운영 실행을 수행하지 않는다.
 
 #### Usage
 

@@ -1,4 +1,4 @@
-# Firecrawl Playwright rendering service (D-FIRE).
+# Firecrawl Playwright rendering service.
 # Source of commit 7666c1f (tag v2.11.162) with the reviewed patches in
 # patches/playwright, then the upstream apps/playwright-service-ts steps.
 # Chromium runs with the upstream --no-sandbox flags; the container is

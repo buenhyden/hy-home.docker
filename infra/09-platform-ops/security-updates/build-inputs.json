@@ -3845,7 +3845,7 @@
           "full_image_sbom_scan": "NOT_RUN",
           "recovery": "NOT_RUN"
         },
-        "reason": "Superseded only as the current public source binding by the approved retired Spec task source/test delta and already committed P02/P03 Compose corrections. Historical image/module and C19/C22 acceptance retain their original bindings; no runtime or security acceptance is transferred."
+        "reason": "Superseded only as the current public source binding by the approved retired Spec task source/test delta and already committed P02/P03 Compose corrections. Historical image/module and earlier acceptance retain their original bindings; no runtime or security acceptance is transferred."
       },
       {
         "archived_at": "2026-11-07T00:31:52.902782+00:00",
@@ -3925,7 +3925,7 @@
               "sha256": "c649be9f22b6dd3e3a4bc94d4ab1f6c6da9e26e8ccea87294d1da57f3e1b91c2"
             }
           ],
-          "meaning": "Current public n8n Compose/build/COPY/custom-node/version-test source binding, including the new authenticated STARTTLS unit test. The predecessor is preserved under historical_source_bindings. P05 changes compiled TypeScript inputs, so the older isolated build/module and C19/C22 acceptance remain bound to their original source, actor, version and environment; this source-only record does not accept a rebuilt image, signature, full-image scan, native queue/workflow, credential rotation, HOME, backup or recovery.",
+          "meaning": "Current public n8n Compose/build/COPY/custom-node/version-test source binding, including the new authenticated STARTTLS unit test. The predecessor is preserved under historical_source_bindings. P05 changes compiled TypeScript inputs, so the older isolated build/module and earlier acceptance remain bound to their original source, actor, version and environment; this source-only record does not accept a rebuilt image, signature, full-image scan, native queue/workflow, credential rotation, HOME, backup or recovery.",
           "native_test": "NOT_RUN",
           "home": "NOT_RUN",
           "signature": "NOT_RUN",

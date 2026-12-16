@@ -1,4 +1,4 @@
-# Firecrawl API and harness (D-FIRE).
+# Firecrawl API and harness.
 # Built from the official self-host guide's verified tag v2.11.162, whose
 # annotated tag object ebfe595 points at commit 7666c1f. No published image
 # carries that tag, so the source is fetched by commit, the reviewed patches in

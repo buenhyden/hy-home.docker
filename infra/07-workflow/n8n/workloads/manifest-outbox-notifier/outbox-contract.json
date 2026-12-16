@@ -74,7 +74,7 @@
     "legacy_retry": "retry_notification retains its signature but quarantines ambiguous legacy calls"
   },
   "pending": [
-    "P04 W38 genuine publication/outbox handoff",
+    "P04 genuine publication/outbox handoff",
     "SEC01 exact main/worker/runner image and installed node/security receipts",
     "P03 executor, endpoint, TLS, timeouts and dedicated Mailpit capture boundary",
     "P02 official native credential execution-copy classification",

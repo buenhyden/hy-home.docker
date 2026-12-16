@@ -69,7 +69,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Work Performed
 
-<!-- Author prompt: Record what was done in order, with the commits or artifacts it produced. Keep each `#### Execution Items`, `#### Lifecycle Events`, `#### Lifecycle Event Reconciliation` and `#### Contract Migration` table under Work Performed as its own `####` heading, and anything a reader links to as a heading of that level or deeper. A section with nothing to record says why in one sentence instead of staying empty. -->
+<!-- Author prompt: Record what was done in order, with the commits or artifacts it produced. Keep each `#### Execution Items`, `#### Lifecycle Events` and `#### Contract Migration` table under Work Performed as its own `####` heading, and anything a reader links to as a heading of that level or deeper. A section with nothing to record says why in one sentence instead of staying empty. -->
 
 {{WORK_PERFORMED}}
 
