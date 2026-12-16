@@ -354,7 +354,13 @@ A cutover that starts the new generation empty adds `--reset-empty` to
 never starts a reset, and the flag is journalled at the claim, so a resumed
 step cannot add or drop it. `rotate-prepare` also refuses (`BUSY`) a pending
 promotion, a live analysis lease, an unfinished dispatch run or a native claim,
-and (`TARGET_COLLISION`) an entry the store layout does not name.
+(`WORKSPACE_MISMATCH`) session events of another workspace, and
+(`TARGET_COLLISION`) an entry the store layout does not name, each before the
+claim and again after the fence. Right after the fence it moves
+`logs/degraded.log`, `logs/degraded.log.1`, `runtime/analysis-status.json`, the
+dispatch cancel mark and finished dispatch run folders into
+`snapshot/moved/`, before a hook the fence refuses can rotate or drop a log;
+`rollback` moves them back and never overwrites.
 `rotate-restamp` then requires a `fenced` identity (`STATE_DISALLOWED`) and,
 inside each store's restamp transaction, deletes that store's content: memory
 revisions, provenance and conflicts; session events, sessions and rekey rows;
@@ -363,13 +369,16 @@ forecasts and outcomes (the append-only triggers are recreated in the same
 transaction); dispatch leases. Store metadata, `ingest.seq`,
 `verified_through` and `user_version` are kept, and `capture_meta.source_cutoff`
 records the cutoff: transcript lines stamped before it, or with no readable
-zoned time, are not collected again. `logs/degraded.log`,
-`runtime/analysis-status.json` and finished dispatch run folders move into
-`snapshot/moved/`, and `rollback` moves them back. `activate` refuses
-(`VERIFY_MISMATCH`, with the counts) while any content remains and deletes
-nothing then; a degraded log that holds only `gate_refused` lines stamped at
-or after the fence moves into the snapshot first, so the new generation does
-not read hooks refused while it was fenced.
+zoned time, are not collected again. `activate` first replaces the
+verify-only grant with a fresh in-process one, so no external verification
+token writes after the check, and moves `capture_meta.source_cutoff` to the
+activation time (journalled as `activated_cutoff`), so prompts of the fenced
+window are not collected either. It then refuses (`VERIFY_MISMATCH`, with the
+counts and any unknown entry) while any content remains, deletes nothing then,
+and checks that cutoff; a degraded log or rotated log that holds at least one
+and only `gate_refused` lines stamped at or after the claim moves into the
+snapshot first, so the new generation does not read hooks refused while it was
+fenced.
 
 A crash during `rotate-restamp` is resumed with `--resume`. A store stamped
 before its record is recognised by its generation; a hot journal left by an
