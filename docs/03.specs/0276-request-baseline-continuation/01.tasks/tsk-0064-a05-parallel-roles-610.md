@@ -1,8 +1,8 @@
 ---
 title: "A05 Parallel Roles Task for Package 6.1.0"
-version: "0.7.0"
+version: "0.8.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -76,6 +76,20 @@ A second review found three more issues, fixed with counterexample tests. Index 
 
 A third and final hardening round: verdict Git runs without system or global config, with `core.attributesFile=/dev/null`, `core.autocrlf=false` and without replace objects; HEAD is recorded with its tree id; every tracked path is also compared by its raw bytes; the per-worktree `HEAD` and `info/sparse-checkout` (the latter previously read from the common directory by mistake) are control files. A deliberately adversarial same-user child is out of scope, since it could also rewrite the claim records under the user's state directory; the checks catch accidental or careless out-of-scope writes.
 
+###### Owner decision 2026-12-16
+
+Source: user
+
+The owner, @buenhyden, decided in chat on 2026-12-16: "D1 A, D2 A, D3 A, D4 as recommended, D5 as recommended, D6 accept" (about 09:45 KST) and "오늘 안으로 P17까지 완료하는 것을 목표로 하여 권장안을 검토하여 진행한다" (10:11 KST). D1 A is a requirement change: the Antigravity native parallel observation is removed from AC-0074 (Spec revised the same day) because the Antigravity quota is 0% (`agy usage` 2026-12-15T22:44:23Z; resets 2026-12-18T09:56:55Z Gemini, 2026-12-20T07:54:22Z Claude and GPT), and it is carried as a follow-up obligation in `.agents/governance/provider-capability-matrix.md` (Antigravity Evidence Levels). AC-0074 is therefore `not-required`, decided by @buenhyden; it is not accepted, and its acceptance has no Antigravity coverage. Every other required row of AC-0074 is PASS or resolved: PASS E02, E03, E04, E07, E09, E11, E13, E14, E15 and E16, with E01, E06, E08 and E10 resolved by E13 to E16. The Antigravity rows E05 and E12 keep their `NOT_RUN` text and are not rewritten; under TSK-0072's record of this decision, P17's Stage 03 retirement applies the same owner closure to them. With its only criterion `not-required`, this Task is completed.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0064 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0064 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0064 | in-progress | completed | #owner-decision-2026-12-16 |
+
 ##### Blockers and Decisions
 
 - Antigravity native parallel (one parent, two overlapping children, parent integration) needs the owner's subscription session and is `NOT_RUN`. Owner-run procedure: in one Antigravity parent session on this branch's worktree, write a two-unit native plan (`provider: antigravity`, disjoint `owned_paths`), run `work_dispatch.py claim` for both units, start both children with `invoke_subagent` passing each envelope, observe both running at once in the native UI or session, `settle` each with the conversation id `invoke_subagent` returned, run `integrate`, and record the times, child ids and report; then delete the plan and the run records.
@@ -115,9 +129,11 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0074 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16 | #remaining-conditions | - | @buenhyden | - |
+| AC-0074 | accept | not-required | E02,E03,E04,E07,E09,E11,E13,E14,E15,E16 | #owner-decision-2026-12-16 | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
+
+- 2026-12-16: AC-0074 is `not-required` under the owner's D1 A requirement change, with no Antigravity coverage (#owner-decision-2026-12-16). The Antigravity observation is a follow-up obligation in the provider capability matrix; the items below are kept as written.
 
 - Owner-run Antigravity native parallel observation (E05); the 2026-12-15 attempt (E12) was blocked by the account quota. Deferred by the owner on 2026-12-16 (`DEFERRED (quota exhausted)`); resumes after the quota reset at 2026-12-18T09:56:55Z (Gemini) or 2026-12-20T07:54:22Z (Claude and GPT). Owner: `@buenhyden`.
 - Owner accepted on 2026-12-15 ("b5 수용") subject to TSK-0064 E05 and E12 (Antigravity native parallel, `NOT_RUN`); recorded as pending because an accepted criterion requires PASS evidence and no unresolved required observation (SDLC).
