@@ -55,9 +55,10 @@ created: "2026-10-11"
 
 - [operations-moves](operations-moves/README.md): 정확한 경로·ID 매핑과 유형별 LAB
   문서 목적지의 합성 시험 자산입니다.
-- `registry-generation4.json`: 4세대 Registry 문서를 그 commit에 기록된 그대로
-  보존한 시험 입력입니다. P17 이력 재설정으로 그 commit을 읽을 수 없어
-  `test_spec_packages`가 이 파일을 읽습니다.
+- `registry-generation4.json`, `registry-generation5.json`,
+  `registry-generation6.json`: 4·5·6세대 Registry 문서를 각 commit에 기록된
+  그대로 보존한 시험 입력입니다. P17 이력 재설정으로 그 commit을 읽을 수 없어
+  `test_spec_packages`가 이 파일들을 읽습니다.
 
 ##### Interfaces
 

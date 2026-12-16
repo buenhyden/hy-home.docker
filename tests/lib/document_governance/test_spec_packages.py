@@ -157,23 +157,30 @@ def _require_real_history() -> None:
 _PRODUCTION_LOAD_REGISTRY = None
 
 
-# The generation 4 Registry document as committed at GENERATION_4_SOURCE,
-# kept as a fixture because the history reset removed that commit.
-GENERATION_4_REGISTRY_FIXTURE = (
-    ROOT / "tests/fixtures/document_governance/registry-generation4.json"
-)
+# Registry documents as committed at GENERATION_4/5/6_SOURCE, kept as
+# fixtures because the P17 history reset removed those commits.
+_HISTORICAL_REGISTRY_FIXTURES = ROOT / "tests/fixtures/document_governance"
+
+
+def _historical_registry_document(generation: int) -> dict:
+    path = _HISTORICAL_REGISTRY_FIXTURES / f"registry-generation{generation}.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@functools.cache
+def _historical_registry(generation: int, revision: str):
+    return _registry_from_document(
+        _historical_registry_document(generation),
+        pathlib.PurePosixPath(f"{revision}:docs/99.templates/registry.json"),
+    )
 
 
 def _generation_4_registry_document() -> dict:
-    return json.loads(GENERATION_4_REGISTRY_FIXTURE.read_text(encoding="utf-8"))
+    return _historical_registry_document(4)
 
 
-@functools.lru_cache(maxsize=1)
 def _generation_4_registry():
-    return _registry_from_document(
-        _generation_4_registry_document(),
-        pathlib.PurePosixPath(f"{GENERATION_4_SOURCE}:docs/99.templates/registry.json"),
-    )
+    return _historical_registry(4, GENERATION_4_SOURCE)
 
 
 def _current_spec_rows(index_text: str) -> dict[str, str]:
@@ -1336,9 +1343,8 @@ No Plan work is assigned to this cancelled Task.
                     reader(document, registry)
 
     def test_v5_strict_tables_preserve_examples_prose_and_legacy_default(self) -> None:
-        _require_real_history()
         module = _spec_packages_module()
-        registry = load_registry_at_revision(GENERATION_5_SOURCE, root=ROOT)
+        registry = _historical_registry(5, GENERATION_5_SOURCE)
         row = (
             "First check",
             "1",
@@ -5849,9 +5855,8 @@ class TerminalTaskBodyTests(unittest.TestCase):
         )
 
     def test_legacy_table_binding_joins_every_results_section(self) -> None:
-        _require_real_history()
         module = _spec_packages_module()
-        registry = load_registry_at_revision(GENERATION_6_SOURCE, root=ROOT)
+        registry = _historical_registry(6, GENERATION_6_SOURCE)
         columns = registry.common["evidence_columns"]
         evidence = (
             f"| {' | '.join(columns)} |\n| {' | '.join('---' for _ in columns)} |\n"
