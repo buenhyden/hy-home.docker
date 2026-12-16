@@ -311,7 +311,9 @@ class DocumentRegistryTests(unittest.TestCase):
 
         def other_first_package(common) -> None:
             # Past the next Spec number: packages 0001.. would read as recorded.
-            common["package_generations"]["first_package"] = 2
+            # Derived from the Registry, so allocating a Spec keeps the case broken.
+            next_number = raw["identity_spaces"]["spec"]["next_number"]
+            common["package_generations"]["first_package"] = next_number + 1
 
         def no_first_package(common) -> None:
             common["package_generations"]["first_package"] = 0
