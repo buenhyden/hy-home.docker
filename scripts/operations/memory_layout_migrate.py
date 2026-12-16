@@ -21,9 +21,14 @@ A canonical layout that is active rotates to the next generation instead:
 
   rotate-prepare  re-own the token-less identity under its lock (needs
                   --reason and HY_HOME_ROTATE_CONFIRM bound to the identity),
-                  drain, fence, snapshot every store
+                  drain, fence, snapshot every store; with --reset-empty and
+                  --generation N+1 (confirmation suffix `:reset-empty`) the
+                  rotation also empties the purpose stores
   rotate-restamp  stamp every core and runtime store with the new generation,
-                  one journalled store at a time, then switch the identity
+                  one journalled store at a time, then switch the identity;
+                  a reset deletes the content rows in the same transaction
+                  and moves the old logs, status and finished runs into the
+                  snapshot, and `activate` then requires zero content
   verify-only     as above, then `activate`
   rollback        before activate: restores and verifies the snapshots and
                   leaves the identity `fenced`; never over an `active` one
@@ -84,6 +89,17 @@ BINDING = {
     "schema_version",
 }
 REFUSALS = ("normal_write", "late_stop", "old_generation", "outbox_retry")
+# The content `rotate-prepare --reset-empty` deletes; every other table,
+# trigger, pragma and marker (ingest.seq, verified_through, lease.token) stays.
+CONTENT = {
+    "memory": ("provenance", "conflicts", "revisions"),
+    "sessions": ("events", "sessions", "rekeyed"),
+    "analysis": ("runs", "candidates", "promotions"),
+    "capacity": ("operations", "allocations"),
+    "forecast": ("forecasts", "outcomes"),
+    "dispatch": ("leases",),
+}
+EMPTY_SUFFIX = ":reset-empty"
 
 
 class Refused(Exception):
@@ -977,6 +993,67 @@ def cleanup(m: Migration) -> dict:
     }
 
 
+def _tolerated(line: str, since: str) -> bool:
+    """A fence refusal logged after the fence: a hook that wrote nothing.
+    Provisional owner default (TSK-0071); every other line is content."""
+    from scripts.lib.hooks.session_capture import GATE_REFUSED
+
+    stamp, _, rest = line.partition(" ")
+    try:
+        after = dt.datetime.fromisoformat(stamp) >= dt.datetime.fromisoformat(since)
+    except (ValueError, TypeError):
+        return False
+    return after and rest.split(" ", 1)[0] == GATE_REFUSED
+
+
+def _set_aside_refusals(m: Migration) -> None:
+    """Move a log of only tolerated refusals into the snapshot, so the new
+    generation's analysis, which starts at offset 0, never reads them.
+
+    ponytail: a hook line appended between the read and the rename moves
+    unchecked; it can only be another fence refusal while the identity is
+    not active.
+    """
+    root = layout.memory_root(m.workspace)
+    relative = _reset_paths(root)["log"]
+    try:
+        lines = (root / relative).read_text().splitlines()
+    except (FileNotFoundError, UnicodeDecodeError):
+        return  # absent, or counted as content by `_left`
+    since = m.journal["fenced_at"]
+    if all(_tolerated(line, since) for line in lines if line.strip()):
+        _move(m, [relative], f"gate_refused-{time.time_ns()}")
+
+
+def _left(m: Migration) -> dict:
+    """What a reset generation must not hold before `activate`."""
+    root = layout.memory_root(m.workspace)
+    paths = _reset_paths(root)
+    counts = {}
+    for key, tables in CONTENT.items():
+        store = layout.store_file(root, key)
+        if not store.exists():
+            continue
+        for table in tables:
+            count = _scalar(store, f"SELECT count(*) FROM {table}")
+            if count != 0:
+                counts[f"{key}.{table}"] = count
+    cutoff = _scalar(
+        layout.store_file(root, "sessions"),
+        "SELECT value FROM capture_meta WHERE key='source_cutoff'",
+    )
+    if cutoff != m.journal["source_cutoff"]:
+        counts["sessions.source_cutoff"] = cutoff
+    for relative in paths["moved"]:
+        if os.path.lexists(root / relative):
+            counts[relative] = 1
+    for folder in (paths["runs"], paths["native"]):
+        count = len(list((root / folder).glob("*")))
+        if count:
+            counts[folder] = count
+    return counts
+
+
 def activate(m: Migration) -> dict:
     identity = m.identity()
     last = "verify-only" if m.rotation else "cleanup"
@@ -996,6 +1073,11 @@ def activate(m: Migration) -> dict:
         identity["state"] == "active"
         and identity["generation"] == m.journal["new_generation"]
     ):
+        if m.journal.get("reset_empty"):  # checked only, never deleted
+            _set_aside_refusals(m)
+            left = _left(m)
+            if left:
+                raise Refused("VERIFY_MISMATCH", "content after the reset", counts=left)
         _publish_identity(
             m.workspace, store_state.transition(identity, "active", m.token, now())
         )
@@ -1042,13 +1124,17 @@ def rollback(m: Migration) -> dict:
 # Rotation --------------------------------------------------------------------
 
 
-def confirm_value(identity: dict) -> str:
-    """The value the owner sets to confirm a rotation of exactly this identity."""
+def confirm_value(identity: dict, empty: bool = False) -> str:
+    """The value the owner sets to confirm a rotation of exactly this identity;
+    a reset has its own, so a plain confirmation never empties anything."""
     workspace, generation = identity["workspace_id"], identity["generation"]
-    return f"{workspace}:{generation}:{identity['control']['owner']}"
+    value = f"{workspace}:{generation}:{identity['control']['owner']}"
+    return value + (EMPTY_SUFFIX if empty else "")
 
 
-def _claim(m: Migration, reason: str | None) -> None:
+def _claim(
+    m: Migration, reason: str | None, empty: bool = False, generation=None
+) -> None:
     """Re-own the live identity under its exclusive lock, once confirmed.
 
     The canonical identity keeps the fingerprint of a token `activate`
@@ -1067,12 +1153,17 @@ def _claim(m: Migration, reason: str | None) -> None:
                 raise Refused(
                     "STATE_DISALLOWED", "rotation needs an active canonical identity"
                 )
-            expected = confirm_value(identity)
+            expected = confirm_value(identity, empty)
             if os.environ.get(CONFIRM_ENV) != expected:
                 raise Refused(
                     "CONFIRM_REQUIRED",
                     f"set {CONFIRM_ENV} to confirm this identity",
                     confirm=expected,
+                )
+            if empty and generation != identity["generation"] + 1:
+                raise Refused(
+                    "STALE_GENERATION",
+                    f"--reset-empty needs --generation {identity['generation'] + 1}",
                 )
             if not (reason or "").strip():
                 raise Refused("REASON_REQUIRED", "a rotation records its reason")
@@ -1094,6 +1185,8 @@ def _claim(m: Migration, reason: str | None) -> None:
                 "done": [],
                 "failed": None,
             }
+            if empty:  # fixed once; later steps read the journal, not a flag
+                m.journal.update(reset_empty=True, source_cutoff=int(time.time()))
             m.save()  # the reason and the identity before any change
         elif identity["control"]["owner"] == store_state.fingerprint(m.token):
             return identity
@@ -1105,8 +1198,94 @@ def _claim(m: Migration, reason: str | None) -> None:
     store_state.update(path, change)
 
 
-def _pending(root: Path) -> list[str]:
+def _live_run(run: Path) -> bool:
+    """A dispatch run that may still work: a process record, a worktree, or a
+    dispatcher that is not provably gone. Only a finished run may be moved."""
+    from scripts.lib.ops.environment_admission import process_status
+
+    if run.is_symlink() or not run.is_dir() or any(run.glob("*.process.json")):
+        return True
+    tree = run / "wt"
+    if os.path.lexists(tree) and (not tree.is_dir() or any(tree.iterdir())):
+        return True
+    owner = run / "dispatcher.json"
+    if not os.path.lexists(owner):
+        return False
+    try:
+        return process_status(json.loads(owner.read_text())) != "absent"
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return True
+
+
+def _reset_paths(root: Path) -> dict:
+    """The memory root's names a reset knows: the files it moves, the run
+    and native folders, and every name it keeps."""
+
+    def name(key: str) -> str:
+        return str(layout.path(root, key).relative_to(root))
+
+    dispatch = name("dispatch")
+    log = name("degraded_log")
+    moved = [log, f"{log}.1", name("analysis_status"), f"{dispatch}/cancel"]
+    stores = [str(layout.store_file(root, k).relative_to(root)) for k in CONTENT]
+    kept = {layout.config()["identity"], *stores}
+    kept |= {f"{s}{suffix}" for s in stores for suffix in ("-journal", "-wal", "-shm")}
+    for path in (*moved, *kept, name("reconcile_lock")):
+        kept.update(str(p) for p in Path(path).parents if str(p) != ".")
+    return {
+        "log": log,
+        "moved": moved,
+        "known": kept | set(moved),
+        "runs": f"{dispatch}/runs",
+        "native": f"{dispatch}/native",
+    }
+
+
+def _unknown(root: Path) -> list[str]:
+    """Entries a reset would neither keep nor move; it never deletes them."""
+    paths = _reset_paths(root)
+    found = []
+    for path in sorted(root.rglob("*")):
+        relative = path.relative_to(root)
+        if (
+            str(relative) in paths["known"]
+            or path.name.endswith(".lock")
+            or relative.is_relative_to(paths["runs"])
+            or relative.is_relative_to(paths["native"])
+        ):
+            continue
+        found.append(str(relative))
+    return found
+
+
+def _movable(root: Path) -> list[str]:
+    paths = _reset_paths(root)
+    runs = sorted(str(p.relative_to(root)) for p in (root / paths["runs"]).glob("*"))
+    return [p for p in paths["moved"] if os.path.lexists(root / p)] + runs
+
+
+def _move(m: Migration, entries: list[str], folder: str, back: bool = False) -> None:
+    """Move entries into a snapshot folder or back. The file system is the
+    record: a moved entry is in exactly one place, never in both."""
+    root = layout.memory_root(m.workspace)
+    saved = m.folder / "snapshot" / folder
+    for relative in entries:
+        source, target = root / relative, saved / relative
+        if back:
+            source, target = target, source
+        if not os.path.lexists(source):
+            if back or os.path.lexists(target):
+                continue  # never moved, or already moved
+            raise Refused("RECOVERY_REQUIRED", f"{relative} is gone")
+        if os.path.lexists(target):
+            raise Refused("RECOVERY_REQUIRED", f"{relative} exists in both places")
+        _private_dir(target.parent)
+        os.rename(source, target)
+
+
+def _pending(root: Path, empty: bool = False) -> list[str]:
     """Work a rotation would carry across generations: it must finish first.
+    A reset also refuses anything it would otherwise drop.
 
     ponytail: native dispatch leases live in the user's state folder, outside
     the workspace; the owner stops native runs before `rotate-prepare`.
@@ -1129,13 +1308,39 @@ def _pending(root: Path) -> list[str]:
         )
         if count:
             found.append(f"{count} pending capacity operation(s)")
+    if not empty:
+        return found
+    analysis = root / layout.relative("analysis")
+    for query, what in (
+        ("SELECT count(*) FROM promotions WHERE state='pending'", "pending promotion"),
+        (
+            "SELECT count(*) FROM lease WHERE owner IS NOT NULL"
+            f" AND expires_at > '{now()}'",
+            "live analysis lease",
+        ),
+    ):
+        count = _scalar(analysis, query) if analysis.exists() else 0
+        if count:
+            found.append(f"{count} {what}(s)")
+    paths = _reset_paths(root)
+    live = [p.name for p in (root / paths["runs"]).glob("*") if _live_run(p)]
+    if live:
+        found.append("dispatch run(s) not finished: " + ", ".join(sorted(live)))
+    native = list((root / paths["native"]).glob("*"))
+    if native:
+        found.append(f"{len(native)} native dispatch claim(s)")
     return found
 
 
-def _refuse_pending(root: Path) -> None:
-    found = _pending(root)
+def _refuse_pending(root: Path, empty: bool = False) -> None:
+    found = _pending(root, empty)
     if found:
         raise Refused("BUSY", "finish or expire first: " + ", ".join(found))
+    unknown = _unknown(root) if empty else []
+    if unknown:
+        raise Refused(
+            "TARGET_COLLISION", "a reset leaves no unknown entry", paths=unknown
+        )
 
 
 def _sync_dir(path: Path) -> None:
@@ -1166,13 +1371,23 @@ def _snapshot(store: Path, target: Path) -> str:
     return before
 
 
-def rotate_prepare(m: Migration, drain_seconds: float, reason: str | None) -> dict:
+def rotate_prepare(
+    m: Migration,
+    drain_seconds: float,
+    reason: str | None,
+    empty: bool = False,
+    generation: int | None = None,
+) -> dict:
     root = layout.memory_root(m.workspace)
     if m.journal is None:
-        _refuse_pending(root)  # before any change
-    _claim(m, reason)
+        _refuse_pending(root, empty)  # before any change
+    _claim(m, reason, empty, generation)
     identity = _fence(m, drain_seconds)
-    _refuse_pending(root)  # again, once every writer is fenced
+    empty = bool(m.journal.get("reset_empty"))
+    _refuse_pending(root, empty)  # again, once every writer is fenced
+    if empty and "moved" not in m.journal:
+        m.journal.update(fenced_at=now(), moved=_movable(root))
+        m.save()
     snapshot = m.journal.setdefault("snapshot", {})
     for key in CORE + RUNTIME:
         store = layout.store_file(root, key)
@@ -1191,12 +1406,51 @@ def rotate_prepare(m: Migration, drain_seconds: float, reason: str | None) -> di
     }
 
 
+def _empty(m: Migration, key: str, connection) -> None:
+    """Delete a store's content rows inside the re-stamp transaction."""
+    if (
+        key == "sessions"
+        and connection.execute(
+            "SELECT 1 FROM events WHERE workspace_id <> ? LIMIT 1", (str(m.workspace),)
+        ).fetchone()
+    ):
+        raise Refused("WORKSPACE_MISMATCH", "sessions holds another workspace's events")
+    if (
+        key == "analysis"
+        and connection.execute(
+            "SELECT 1 FROM promotions WHERE state='pending' LIMIT 1"
+        ).fetchone()
+    ):
+        raise Refused("BUSY", "a promotion is pending; it is never dropped")
+    if key == "forecast":  # append-only: the DELETE guards come back below
+        for trigger in ("forecasts_no_delete", "outcomes_no_delete"):
+            connection.execute(f"DROP TRIGGER IF EXISTS {trigger}")
+    for table in CONTENT[key]:
+        connection.execute(f"DELETE FROM {table}")
+    if key == "forecast":
+        from scripts.operations import task_forecast
+
+        for statement in task_forecast.SCHEMA:
+            connection.execute(statement)
+    if key == "sessions":
+        connection.execute(
+            "INSERT OR REPLACE INTO capture_meta VALUES ('source_cutoff', ?)",
+            (m.journal["source_cutoff"],),
+        )
+
+
 def _restamp_store(m: Migration, key: str, path: Path) -> None:
-    """Only the generation changes, as `convert` binds it, in one transaction."""
+    """Only the generation changes, as `convert` binds it, in one transaction;
+    a reset empties the store in that same transaction."""
     new = m.journal["new_generation"]
+    empty = bool(m.journal.get("reset_empty"))
     connection = sqlite3.connect(path, isolation_level=None)
     try:
+        if empty:
+            connection.execute("PRAGMA secure_delete=ON")
         connection.execute("BEGIN IMMEDIATE")
+        if empty:
+            _empty(m, key, connection)
         connection.execute(
             "UPDATE store_meta SET value=? WHERE key='generation'", (str(new),)
         )
@@ -1243,6 +1497,10 @@ def _roll_back_own_journal(store: Path, digest: str) -> None:
 def rotate_restamp(m: Migration) -> dict:
     identity = m.identity()
     journal = m.journal
+    if journal.get("reset_empty") and identity["state"] != "fenced":
+        raise Refused(
+            "STATE_DISALLOWED", f"a reset needs fenced, not {identity['state']}"
+        )
     root = layout.memory_root(m.workspace)
     done = journal.setdefault("restamped", [])
     new = journal["new_generation"]
@@ -1259,6 +1517,8 @@ def rotate_restamp(m: Migration) -> dict:
             _restamp_store(m, entry["key"], store)
         done.append(relative)
         m.save()
+    if journal.get("reset_empty"):
+        _move(m, journal["moved"], "moved")
     if identity["generation"] != new:
         identity = store_state.validate({**identity, "generation": new})
         _publish_identity(m.workspace, identity)  # the switch, still fenced
@@ -1310,6 +1570,9 @@ def rotate_rollback(m: Migration) -> dict:
     left = [r for r in snapshot if os.path.lexists(f"{root / r}-journal")]
     if left:
         raise Refused("RECOVERY_REQUIRED", "a journal is left", stores=left)
+    if journal.get("fenced_at"):  # a reset that reached its fence
+        _set_aside_refusals(m)  # a fenced hook's log never blocks the restore
+    _move(m, journal.get("moved", []), "moved", back=True)  # never overwrites
     original, owner = journal["original"], store_state.fingerprint(m.token)
     fenced = {
         **original,
@@ -1427,10 +1690,16 @@ def _step(
     drain_seconds: float,
     reason: str | None = None,
     generation: int | None = None,
+    reset_empty: bool = False,
 ) -> dict:
     journal = m.journal
     if command not in ("prepare", "rotate-prepare") and journal is None:
         raise Refused("STATE_DISALLOWED", "no migration was prepared")
+    if reset_empty and command != "rotate-prepare":
+        raise Refused("STATE_DISALLOWED", "--reset-empty belongs to rotate-prepare")
+    if command == "rotate-prepare" and journal is not None:
+        if bool(journal.get("reset_empty")) != reset_empty:
+            raise Refused("STATE_DISALLOWED", "--reset-empty differs from the claim")
     rotation = m.rotation if journal else command == "rotate-prepare"
     sequence = ROTATION if rotation else STEPS
     kind = "rotation" if rotation else "migration"
@@ -1461,7 +1730,7 @@ def _step(
         if command == "prepare":
             result = prepare(m, drain_seconds)
         elif command == "rotate-prepare":
-            result = rotate_prepare(m, drain_seconds, reason)
+            result = rotate_prepare(m, drain_seconds, reason, reset_empty, generation)
         elif command == "rotate-resume":
             result = rotate_resume(m, generation)
         elif command == "rollback":
@@ -1494,6 +1763,7 @@ def execute(
     drain_seconds: float = 5.0,
     reason: str | None = None,
     generation: int | None = None,
+    reset_empty: bool = False,
 ) -> dict:
     """Run one step and return its receipt; a refusal is a receipt too."""
     receipt = {"command": command, "migration_id": request, "ok": False}
@@ -1519,8 +1789,9 @@ def execute(
             create = command == "rotate-prepare"
             with _locked(workspace, request, create) as m:
                 receipt.update(
-                    _step(m, command, resume, drain_seconds, reason, generation)
-                )
+                    _step(m, command, resume, drain_seconds, reason, generation,
+                          reset_empty)
+                )  # fmt: skip
                 if m.journal is not None:
                     receipt["new_generation"] = m.journal.get("new_generation")
         path = layout.identity_path(workspace)
@@ -1553,7 +1824,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--drain-seconds", type=float, default=5.0)
     parser.add_argument("--reason", help="why rotate-prepare re-owns the identity")
-    parser.add_argument("--generation", type=int, help="rotate-resume's generation")
+    parser.add_argument(
+        "--generation",
+        type=int,
+        help="rotate-resume's generation, or the planned N+1 of --reset-empty",
+    )
+    parser.add_argument(
+        "--reset-empty",
+        action="store_true",
+        help="rotate-prepare only: start the next generation with empty stores",
+    )
     args = parser.parse_args(argv)
     receipt = execute(
         args.command,
@@ -1563,6 +1843,7 @@ def main(argv: list[str] | None = None) -> int:
         drain_seconds=args.drain_seconds,
         reason=args.reason,
         generation=args.generation,
+        reset_empty=args.reset_empty,
     )
     sys.stdout.write(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
     return 0 if receipt["ok"] else 2
