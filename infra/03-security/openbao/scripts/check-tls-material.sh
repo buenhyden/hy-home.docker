@@ -17,8 +17,10 @@ for name in ca.pem server.pem server-key.pem; do
 done
 command -v openssl >/dev/null 2>&1 || fail openssl
 command -v timeout >/dev/null 2>&1 || fail timeout
-timeout 10 openssl x509 -in "$material/ca.pem" -checkend 0 -noout >/dev/null 2>&1 || fail ca-expiry
-timeout 10 openssl x509 -in "$material/server.pem" -checkend 0 -noout >/dev/null 2>&1 || fail server-expiry
+# Look-ahead (PROD-ADR-0024): the root must outlive 180 days and the server
+# certificate 30 days, so a window is planned before either expires.
+timeout 10 openssl x509 -in "$material/ca.pem" -checkend 15552000 -noout >/dev/null 2>&1 || fail ca-expiry
+timeout 10 openssl x509 -in "$material/server.pem" -checkend 2592000 -noout >/dev/null 2>&1 || fail server-expiry
 timeout 10 openssl verify -CAfile "$material/ca.pem" -purpose sslserver -verify_hostname openbao "$material/server.pem" >/dev/null 2>&1 || fail chain-san
 timeout 10 openssl verify -CAfile "$material/ca.pem" -purpose sslserver -verify_ip 127.0.0.1 "$material/server.pem" >/dev/null 2>&1 || fail loopback-san
 san=$(timeout 10 openssl x509 -in "$material/server.pem" -noout -ext subjectAltName 2>/dev/null) || fail san
