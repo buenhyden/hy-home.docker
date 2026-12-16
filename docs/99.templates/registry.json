@@ -10213,8 +10213,8 @@
     "spec": {
       "prefix": "SPEC-",
       "width": 4,
-      "high_water": 1,
-      "next_number": 2,
+      "high_water": 2,
+      "next_number": 3,
       "reserved_history": [],
       "child_spaces": {}
     },
