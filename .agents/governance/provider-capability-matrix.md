@@ -1,13 +1,13 @@
 ---
 title: "Provider Capability Matrix"
-version: "2.4.0"
+version: "2.5.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Provider Capability Matrix
   layer: agent
-updated: "2026-12-15"
+updated: "2026-12-16"
 ---
 
 # Provider Capability Matrix
@@ -145,6 +145,20 @@ Installed on 2026-12-13: CLI 1.5.30 and a remote IDE server 2.10.0 on Linux.
 | Terminal sandbox (`--sandbox`) | documented; NOT_RUN | terminal isolation is not extended to file tools, MCP or hooks |
 | PostToolUse and Stop observation | configured; execution NOT_RUN | capture only; both answer `{}` on success and error, never `deny` or `continue`; a `Stop` is one response, never task end or writer drain |
 | Session capture | configured; native capture NOT_RUN | metadata of SessionStart, PreToolUse, a PostToolUse `error` and Stop, only when a `workspacePaths` entry is the canonical Git root of `cwd` and of this checkout |
+
+Follow-up obligation (owner decision, 2026-12-16): the package 6.1.0 acceptance
+of parallel role dispatch, hooks, skills and forecast observability closed with
+no Antigravity coverage, because the account quota was exhausted (`agy usage`
+2026-12-15T22:44:23Z: 0% remaining; resets 2026-12-18T09:56:55Z for Gemini and
+2026-12-20T07:54:22Z for Claude and GPT). After a reset, the owner's Antigravity
+session observes, each against the boundary in the table above: a native
+parallel `invoke_subagent` dispatch with its claim, settle and refusal of a
+top-level provider unit; the hook entry for one allowed request, one refused
+write and one follow-up capture, with timeout and malformed output; skill
+discovery with path and SHA-256, one selection and one near-miss
+non-selection; and a native parent and child dispatch reported under
+`provider=antigravity` with its parent session. Until a row records an
+observation, its level stays as written above. Owner: @buenhyden.
 
 The selected review route and the configured role are distinct capability
 facts. Authored provider adapters own native syntax; the workspace environment

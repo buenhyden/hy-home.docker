@@ -1,15 +1,29 @@
 ---
 title: "OpenBao Trust Bootstrap and Recovery Task"
-version: "0.3.0"
+version: "0.4.0"
 type: "sdlc/task"
-status: "blocked"
+status: "cancelled"
 owner: "@buenhyden"
-updated: "2026-12-02"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0204-TSK-0006"
 parent_ids:
 - "SPEC-0204-PLAN-0001"
 created: "2026-10-10"
+cancellation:
+  reason: "Cancelled on 2026-12-16 (owner P17 decision D4): the open TLS/CA trust, custody, snapshot and restore contract of criterion 11 is carried forward to RUN-0105 and REQ-0003, and TSK-0035 records criterion 11 as not-required"
+  authorization_ref: "#owner-decision-2026-12-16"
+  criteria_disposition:
+  - criterion: 1
+    withdrawal_ref: "#owner-decision-2026-12-16"
+  - criterion: 4
+    withdrawal_ref: "#owner-decision-2026-12-16"
+  - criterion: 7
+    withdrawal_ref: "#owner-decision-2026-12-16"
+  - criterion: 8
+    withdrawal_ref: "#owner-decision-2026-12-16"
+  - criterion: 11
+    withdrawal_ref: "#owner-decision-2026-12-16"
 ---
 
 # OpenBao Trust Bootstrap and Recovery Task
@@ -74,6 +88,7 @@ the reviewed protected client.
 | SPEC-0204-TSK-0006 | draft | ready | #inputs-and-authorization |
 | SPEC-0204-TSK-0006 | ready | in-progress | #w19-baseline-and-boundaries |
 | SPEC-0204-TSK-0006 | in-progress | blocked | #w23-home-boundary-and-p06-hold |
+| SPEC-0204-TSK-0006 | blocked | cancelled | #owner-decision-2026-12-16 |
 
 #### W19 Baseline and Boundaries
 
@@ -4435,6 +4450,12 @@ Next: the 41 R2 snapshots before 2026-11-11 stay under the bucket lock until
 30 days after their upload; the latest of them was copied on 2026-11-10
 04:04 KST, so the owner runs the R2 `trim 2026-11-11` (RUN-0021 8.5) on or
 after 2026-12-11. The local repositories are already trimmed to that date.
+
+#### Owner decision 2026-12-16
+
+Source: user
+
+On 2026-12-16 (about 09:45 KST) the owner, @buenhyden, answered the P17 decisions with "D1 A, D2 A, D3 A, D4 as recommended, D5 as recommended, D6 accept". D4 for criterion 11: the blocked P01 contract this Task holds (one native TLS endpoint and CA contract, independent bootstrap trust and server key, the final fresh-input verification, HOME cold boot, independent custody and accepted real snapshot restore, with the residual owner decisions recorded above) is carried forward to `docs/05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md` (Unverified Conditions) and `docs/01.requirements/0003-security.md` (Verification Method), and this Task is cancelled. Criterion 11 is recorded as not-required in [TSK-0035](tsk-0035-p17-closure.md) (W97). Criteria 1, 4, 7 and 8 keep their decisions in TSK-0005; this Task's shares of them are withdrawn with it. All evidence and decisions below keep their text as history.
 
 #### Generation-7 migration record (2026-12-02)
 

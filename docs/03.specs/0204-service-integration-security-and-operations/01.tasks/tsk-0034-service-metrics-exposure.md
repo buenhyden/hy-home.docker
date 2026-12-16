@@ -1,8 +1,8 @@
 ---
 title: "Service Metrics Exposure Task"
-version: "0.2.0"
+version: "0.3.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -66,6 +66,13 @@ On 2026-12-03 the user asked, in this chat, to add the Grafana dashboards the Do
 | --- | --- | --- | --- |
 | SPEC-0204-TSK-0034 | draft | ready | #inputs-and-authority |
 | SPEC-0204-TSK-0034 | ready | in-progress | #work-performed |
+| SPEC-0204-TSK-0034 | in-progress | completed | #owner-decision-2026-12-16 |
+
+###### Owner decision 2026-12-16
+
+Source: user
+
+On 2026-12-16 (about 09:45 KST) the owner, @buenhyden, answered the P17 decisions with "D1 A, D2 A, D3 A, D4 as recommended, D5 as recommended, D6 accept"; D4 leaves criterion 35 to be closed with the owner's T2 output. Around 09:40 KST the owner signed in to Grafana and reported that the `Infrastructure/kafbat-ui-jvm`, `Applications/mailpit` and `Applications/n8n-worker` dashboards show data. Every container of E04's check started after the merge it waited for (PR #1441, `7b96bbb0a`, 2026-12-03 04:21:29Z), and Prometheus scraped the three targets up at 00:51Z, so E09 completes E04's check and resolves it; the owner's D4 decision accepts criterion 35.
 
 ##### Blockers and Decisions
 
@@ -87,10 +94,11 @@ On 2026-12-03 the user asked, in this chat, to add the Grafana dashboards the Do
 | E06 | 35 | W95 | method=observation; tool=docker compose, Prometheus API; command=up -d --no-deps --force-recreate prometheus; read targets and alerts | Live HOME, 2026-12-03 04:27 UTC; plain recreate without the compose-start overlay | FAIL | The three new targets were up, but the plain recreate replaced the plan-rendered config (overlay `2b24dde2…`, 2026-11-27): targets lost `expected_state` and `ObservationSamplesStale` fired for about 20 jobs | required | - |
 | E07 | 35 | W95 | method=observation; tool=docker compose, Prometheus API; command=up -d --no-deps --force-recreate prometheus; read targets and alerts | Live HOME, 2026-12-03 04:32 to 04:37 UTC; recreate with `-f` the previous overlay (owner's choice), read 4 minutes after start | PASS | Restored: 33 of 33 targets carry `expected_state`, no alert active, only the intentionally off `flower` down. The previous rendered config has no `kafbat-ui`, `mailpit` or `n8n-worker` job, so they are not scraped until the next HOME start through `compose-start.py` (plan and `up --plan`), which also re-runs the one-shot jobs | required | E06 |
 | E08 | 35 | W95 | method=observation; tool=Prometheus HTTP API v3.16.0, docker inspect; command=GET /api/v1/targets?state=active and /api/v1/alerts; container StartedAt | Live HOME, 2026-12-16 08:12 KST (23:12 UTC); read only, nothing recreated | PASS | `kafbat-ui` (`kafbat-ui-metrics:8081/actuator/prometheus`), `mailpit` (`mailpit-metrics:9090/metrics`) and `n8n-worker` (`n8n-worker-metrics:5678/metrics`) health up with no lastError and `up` 1, carrying `expected_state`; no alert on these jobs. Started: prometheus and kafbat-ui 2026-12-10, mailpit 2026-12-07, n8n-worker 2026-12-15. Grafana `/api/health` answers 13.4.0, but `/api/search` returns 401 without credentials, so no dashboard was opened | optional | - |
+| E09 | 35 | W95 | method=observation; tool=docker compose, Prometheus, Grafana; command=after merge: recreate the three services and Prometheus, read the targets and open the dashboards | Live HOME, 2026-12-16; read only, nothing recreated by this Task; merge `7b96bbb0a` (PR #1441) at 2026-12-03 04:21:29Z | PASS | `docker inspect` StartedAt (restart count 0 each): prometheus 2026-12-10T00:50:26Z, kafbat-ui 2026-12-10T00:54:03Z, mailpit 2026-12-07T23:36:28Z, n8n-worker 2026-12-16T00:31:40Z, all after the merge. Prometheus 3.16.0 `/api/v1/targets?state=active` at 00:52Z: `kafbat-ui` (`kafbat-ui-metrics:8081/actuator/prometheus`), `mailpit` (`mailpit-metrics:9090/metrics`) and `n8n-worker` (`n8n-worker-metrics:5678/metrics`) up, empty lastError, last scrape 00:51Z. Grafana, owner signed in about 09:40 KST (00:40Z): `Infrastructure/kafbat-ui-jvm`, `Applications/mailpit` and `Applications/n8n-worker` "3 dashboards show data" | required | E04 |
 
 ##### Resolution Links
 
-E02 resolves E01 and E07 resolves E06 with the same check. E08 is an optional supporting read and resolves nothing; E04 stays open because the dashboards were not opened.
+E02 resolves E01 and E07 resolves E06 with the same check. E08 is an optional supporting read and resolves nothing; E04 stayed open because the dashboards were not opened. E09 resolves E04 with the same check on 2026-12-16: the services and Prometheus run from containers started after the merge, the targets are up and the owner opened the three dashboards.
 
 #### Acceptance Decision
 
@@ -98,11 +106,13 @@ E02 resolves E01 and E07 resolves E06 with the same check. E08 is an optional su
 
 | Criterion | Acceptance | Evidence | Decision | Current Owner |
 | --- | --- | --- | --- | --- |
-| 35 | pending | E01,E02,E03,E04,E05,E06,E07,E08 | Listeners live and scraped (E08); awaiting the Grafana dashboard readback (E04) and owner acceptance | @buenhyden |
+| 35 | accepted | E02,E03,E05,E07,E08,E09 | Accepted by the owner on 2026-12-16 (D4) after E09 resolved E04 (#owner-decision-2026-12-16) | @buenhyden |
 
 ##### Remaining Conditions
 
 The scrape jobs are rendered and up (E08). E04 still needs the Grafana dashboard readback, then owner acceptance.
+
+2026-12-16: none remain. E09 resolves E04 and the owner accepted criterion 35 (#owner-decision-2026-12-16).
 
 #### Handoff
 
@@ -112,7 +122,7 @@ The Grafana, Kafka, Mailpit, n8n and Prometheus READMEs and the network architec
 
 ##### Next Owner
 
-@buenhyden opens, signed in to Grafana, the `Infrastructure/kafbat-ui-jvm`, `Applications/mailpit` and `Applications/n8n-worker` dashboards, records E04's check, and decides criterion 35.
+None since 2026-12-16: criterion 35 is accepted and this Task is completed.
 
 ## 적용과 확인
 

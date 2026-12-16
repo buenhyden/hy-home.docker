@@ -1,8 +1,8 @@
 ---
 title: "A10 Forecast and Observability Task for Package 6.1.0"
-version: "0.5.0"
+version: "0.6.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -100,6 +100,20 @@ The security review of `327215ef1`..`d478571e1` found three issues, fixed in pla
 - A malformed `segments` or `phases` column (invalid JSON, a wrong type, a non-object segment or a non-numeric phase value) raised out of the report. One helper parses both with `ValueError`/`TypeError` caught and the type checked; a malformed row is skipped and recorded as a `forecast` failure, and the report completes.
 - The `missing-skill` candidate key comes from prompt text but was stored as metadata. It now passes `content=True`, so `pattern_expires_at` follows the source events and the pattern is cleared after the 30-day content limit.
 
+###### Owner decision 2026-12-16
+
+Source: user
+
+The owner, @buenhyden, decided in chat on 2026-12-16: "D1 A, D2 A, D3 A, D4 as recommended, D5 as recommended, D6 accept" (about 09:45 KST) and "오늘 안으로 P17까지 완료하는 것을 목표로 하여 권장안을 검토하여 진행한다" (10:11 KST). D1 A is a requirement change: the native Antigravity parent/child observation is removed from AC-0079 (Spec revised the same day) because the Antigravity quota is 0% (`agy usage` 2026-12-15T22:44:23Z; resets 2026-12-18T09:56:55Z Gemini, 2026-12-20T07:54:22Z Claude and GPT), and it is carried as a follow-up obligation in `.agents/governance/provider-capability-matrix.md` (Antigravity Evidence Levels). AC-0079 is therefore `not-required`, decided by @buenhyden; it is not accepted, and its acceptance has no Antigravity coverage. Every other required row of AC-0079 is PASS or resolved: PASS E05 to E10, E12, E14, E15, E17 and E19 to E22, with E01 to E04 resolved by E19 to E22, E13 by E14 and E16 by E17. The Antigravity rows E11 and E18 keep their `NOT_RUN` text and are not rewritten; under TSK-0072's record of this decision, P17's Stage 03 retirement applies the same owner closure to them. With its only criterion `not-required`, this Task is completed.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0069 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0069 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0069 | in-progress | completed | #owner-decision-2026-12-16 |
+
 ##### Blockers and Decisions
 
 - `store_identity.TABLES` (outside this request's allowed paths) fixes the forecast tables to `forecasts` and `outcomes`, so resumed attempts are kept as a JSON column of the one outcome instead of a new table.
@@ -147,9 +161,11 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0079 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15,E16,E17,E18,E19,E20,E21,E22 | #remaining-conditions | - | @buenhyden | - |
+| AC-0079 | accept | not-required | E05,E06,E07,E08,E09,E10,E12,E14,E15,E17,E19,E20,E21,E22 | #owner-decision-2026-12-16 | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
+
+- 2026-12-16: AC-0079 is `not-required` under the owner's D1 A requirement change, with no Antigravity coverage (#owner-decision-2026-12-16). The Antigravity observation is a follow-up obligation in the provider capability matrix; the items below are kept as written.
 
 - Antigravity native parent/child observation (E11; the 2026-12-15 attempt E18 was blocked by the account quota), deferred by the owner on 2026-12-16 (`DEFERRED (quota exhausted)`); it resumes after the quota reset at 2026-12-18T09:56:55Z (Gemini) or 2026-12-20T07:54:22Z (Claude and GPT). Owner: `@buenhyden`. Hosted PR checks (E12) passed on PR #1695.
 - A real forecast-to-outcome comparison sample from a recorded task; P17 cold start of the live stores stays with A12/P17.

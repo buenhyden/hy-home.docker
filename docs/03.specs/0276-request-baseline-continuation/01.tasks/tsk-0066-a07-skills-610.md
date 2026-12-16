@@ -1,8 +1,8 @@
 ---
 title: "A07 Skills Task for Package 6.1.0"
-version: "0.5.0"
+version: "0.6.0"
 type: "sdlc/task"
-status: "draft"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -99,6 +99,20 @@ Contract gap: a skill could name a repository script (`scripts/...`) that does n
 
 `.agents/providers/antigravity/provider.md` 1.2.0 gains a Skills control: native discovery of `.agents/skills/<skill_id>/SKILL.md` at the default depth of one, so no `.agents/skills.json` manifest; relevance selection versus slash invocation; no native explicit-only switch, so no Claude or Codex key is copied (the contract admits only `name`, `description` and `metadata`); delegation through `work_dispatch.py claim` to a projected role; personal and CLI-only skill folders. Read-only look at this host: `~/.gemini/config/skills/` holds `orca-linear` and `orchestration` (links into the user's own `~/.agents/skills`), which do not collide with any of the 24 names; `~/.gemini/skills` and `~/.gemini/antigravity-cli/skills` do not exist. The owner procedure for one correct selection and one near-miss non-selection is written in the adapter's Limitations.
 
+###### Owner decision 2026-12-16
+
+Source: user
+
+The owner, @buenhyden, decided in chat on 2026-12-16: "D1 A, D2 A, D3 A, D4 as recommended, D5 as recommended, D6 accept" (about 09:45 KST) and "오늘 안으로 P17까지 완료하는 것을 목표로 하여 권장안을 검토하여 진행한다" (10:11 KST). D1 A is a requirement change: native Antigravity skill discovery and selection are removed from AC-0076 (Spec revised the same day) because the Antigravity quota is 0% (`agy usage` 2026-12-15T22:44:23Z; resets 2026-12-18T09:56:55Z Gemini, 2026-12-20T07:54:22Z Claude and GPT), and they are carried as a follow-up obligation in `.agents/governance/provider-capability-matrix.md` (Antigravity Evidence Levels). AC-0076 is therefore `not-required`, decided by @buenhyden; it is not accepted, and its acceptance has no Antigravity coverage. Every other required row of AC-0076 is PASS or resolved: PASS E02 to E08, E11, E13 and E15, with E01 resolved by E13 and E10 and E14 by E15. The Antigravity rows E09 and E12 keep their `NOT_RUN` text and are not rewritten; under TSK-0072's record of this decision, P17's Stage 03 retirement applies the same owner closure to them. With its only criterion `not-required`, this Task is completed.
+
+###### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0276-TSK-0066 | draft | ready | #inputs-and-authority |
+| SPEC-0276-TSK-0066 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0066 | in-progress | completed | #owner-decision-2026-12-16 |
+
 ##### Blockers and Decisions
 
 - Native Antigravity discovery, one correct selection and one near-miss non-selection are `NOT_RUN`: they need the owner's Antigravity session (E09).
@@ -142,9 +156,11 @@ None.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0076 | accept | pending | E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E13,E14,E15 | #remaining-conditions | - | @buenhyden | - |
+| AC-0076 | accept | not-required | E02,E03,E04,E05,E06,E07,E08,E11,E13,E15 | #owner-decision-2026-12-16 | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
+
+- 2026-12-16: AC-0076 is `not-required` under the owner's D1 A requirement change, with no Antigravity coverage (#owner-decision-2026-12-16). The Antigravity observation is a follow-up obligation in the provider capability matrix; the items below are kept as written.
 
 - Owner-run Antigravity skill discovery and selection (E09, with the quota-blocked attempt E12). Deferred by the owner on 2026-12-16 (`DEFERRED (quota exhausted)`); resumes after the quota reset at 2026-12-18T09:56:55Z (Gemini) or 2026-12-20T07:54:22Z (Claude and GPT). Owner: `@buenhyden`. Codex discovery (E10), which failed on 2026-12-15 (E14), passed the same day with user-level skill sources excluded and explicit invocation (E15), which resolves E10 and E14.
 - Owner accepted on 2026-12-15 ("b5 수용") subject to TSK-0066 E09 and E12 (Antigravity selection and near miss, `NOT_RUN`) and E10 with E14 (Codex discovery, `NOT_RUN` and FAIL); E10 and E14 are resolved by E15, and E09 and E12 remain; recorded as pending because an accepted criterion requires PASS evidence and no unresolved required observation (SDLC).

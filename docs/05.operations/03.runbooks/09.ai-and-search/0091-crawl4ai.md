@@ -1,13 +1,13 @@
 ---
 title: "Crawl4AI Recovery Runbook"
-version: "2.1.1"
+version: "2.2.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-03"
+updated: "2026-12-16"
 layer: "operations"
 artifact_id: "RUN-0091"
 parent_ids:
@@ -161,6 +161,7 @@ proxy 경유·SSRF·허용 요청/거부·응답 schema와 정리는 NOT_RUN이�
 - 토큰 교체(승인된 secret 소유자 절차 필요): 새 token 허용과 기존 token 거부를 값 비노출로 확인한 결과가 필요하다.
 - 제거 승인 범위의 정리: 이 문서에는 실행 결과가 기록되어 있지 않다.
 - 격리 network 안의 health와 protected API 무자격 거부/승인 credential 성공: 승인 client에서의 관찰이 필요하다.
+- agent helper 경유 `crawl4ai crawl`의 504(2026-12-16 이관): Linux .13의 `agent-service-call.py`(consumer `claude-b`, HOME root CA)로 보낸 `crawl4ai crawl`이 2026-12-11에 두 번, 2026-12-15 HDD IO 부하(loadavg 10.5, IO some avg10 32 %)에서 다시 30초 deadline에 `504 UNKNOWN_OUTCOME`(cold browser)으로 끝났다. 같은 실행의 `searxng search`와 `firecrawl scrape`는 200이었다. 남은 확인: IO 부하가 없는 때와 browser가 데워진 뒤 같은 호출(`searxng search`, `firecrawl scrape`, `crawl4ai crawl` 두 번)을 다시 실행해 각 diagnostic ID가 gate 로그와 맞고 crawl이 deadline 안에 끝나는지 관찰한다. 계속 실패하면 gate deadline, browser 예열, IO 경합 중 원인을 나눠 본다. 실측은 소유자 승인으로 실행한다. 소유자: @buenhyden.
 
 #### Escalation
 

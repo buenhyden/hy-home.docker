@@ -1,13 +1,13 @@
 ---
 title: 'Daily Infrastructure Status Mail Plan'
-version: 0.3.0
+version: 0.4.0
 type: sdlc/plan
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-12-14'
+updated: '2026-12-16'
 layer: specs
 artifact_id: 'SPEC-0277-PLAN-0001'
 parent_ids:
@@ -57,6 +57,12 @@ Delivers [SPEC-0277](spec.md): the owner receives one status mail a day for GitH
 - Rule: in W4 and W5 an agent shows the exact command for one step, waits for the owner's approval of that step in the session, runs only that step and reports its output before the next. An approval covers one step. Without the owner in the session, the agent stops before W4.
 - Rule: the owner creates the GitHub token and enters it in the n8n credential `github-status-read`. An agent never asks for, prints, stores or commits a token value.
 - Rule: an agent records each step's result in TSK-0001 (Execution Log, E05, E06) and lands the record through a pull request; it changes AC-0004 and AC-0005 decisions only on the owner's word.
+
+###### Owner decision 2026-12-16
+
+Source: user
+
+On 2026-12-16 (about 09:45 KST) the owner, @buenhyden, answered the P17 decisions with "D1 A, D2 A, D3 A, D4 as recommended, D5 as recommended, D6 accept". D3 A: SPEC-0277 is not approved. It stays `draft` until the package leaves Stage 03: cancelling this Spec and its Plan requires the package's removal and the Registry `reserved_history` entry in the same change (a cancelled Spec keeps no member in Stage 03), so that step belongs to the removing change. TSK-0001 is cancelled now. The workflow, its tests and the merge of PR #1686 stay as they are on `main`. The open obligations of AC-0004 (owner apply steps and one manual run that leaves an accepted request and delivers the mail) and AC-0005 (the next 07:10 KST run sends without a manual step) are carried forward to their current owners: the n8n runbook (`docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md`, Unverified Conditions), REQ-0008 (`docs/01.requirements/0008-workflow.md`, Verification Method) and the workload README (`infra/07-workflow/n8n/workloads/infra-status-mail/README.md`, Selected Start). The PASS evidence of AC-0001 to AC-0003 stays in TSK-0001 as recorded.
 
 #### Dependencies
 
