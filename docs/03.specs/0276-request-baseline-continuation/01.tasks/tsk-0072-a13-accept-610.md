@@ -1,6 +1,6 @@
 ---
 title: "A13 Accept Task for Package 6.1.0"
-version: "0.8.0"
+version: "0.9.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -282,7 +282,7 @@ P17_READY is false (re-judged 2026-12-16, E41). Each blocker below names its own
 
   2026-12-16: all three are settled. #1683, #1684, #1685, #1594 and #1606 are merged; #1594 and #1606 were applied live on 2026-12-16. The `0206-storybook-sharing` recovery ref is deleted; a read-only `for-each-ref` shows only the two recovery refs already marked done, and `ls-remote` shows no recovery ref. P17 still re-reads every managed ref at the freeze. Owner: `@buenhyden`.
 - **B4 GitHub Release `0.0.1` (TSK-0071):** the owner records whether the Release is kept or deleted before tag `0.0.1` is deleted. 2026-12-16: resolved — the Release `0.0.1` is deleted and tag `0.0.1` is kept (`ls-remote` shows it at `cb1343c8`; `gh release list` is empty). Owner: `@buenhyden`.
-- **B5 Owner acceptance of AC-0067 to AC-0081:** the owner accepted them on 2026-12-15 ("b5 수용"). Recorded `accepted`: AC-0067 to AC-0073 (TSK-0057 to TSK-0063), AC-0077 (TSK-0067), AC-0078 (TSK-0068) and AC-0080 (TSK-0070). Recorded `pending` because unresolved required rows remain: AC-0074 (TSK-0064 E05, E12), AC-0075 (TSK-0065 E10), AC-0076 (TSK-0066 E09, E12; E10 and E14 are resolved by E15), AC-0079 (TSK-0069 E11, E18) and AC-0081 (TSK-0071 E06). 2026-12-16: still open. The deferral does not resolve the Antigravity rows, and E06 cannot be re-run because the round-3 candidate is gone (E41); it needs a fresh renumbered clone. AC-0082 stays pending while B5 is open. Resume: the Antigravity rows after the quota reset, a PASS row in TSK-0071 for E06, then owner acceptance in each Task. Owner: `@buenhyden`.
+- **B5 Owner acceptance of AC-0067 to AC-0081:** the owner accepted them on 2026-12-15 ("b5 수용"). Recorded `accepted`: AC-0067 to AC-0073 (TSK-0057 to TSK-0063), AC-0077 (TSK-0067), AC-0078 (TSK-0068) and AC-0080 (TSK-0070). Recorded `pending` because unresolved required rows remain: AC-0074 (TSK-0064 E05, E12), AC-0075 (TSK-0065 E10), AC-0076 (TSK-0066 E09, E12; E10 and E14 are resolved by E15), AC-0079 (TSK-0069 E11, E18) and AC-0081 (TSK-0071 E06). 2026-12-16: still open. The deferral does not resolve the Antigravity rows, and E06 cannot be re-run because the round-3 candidate is gone (E41); it needs a fresh renumbered clone. AC-0082 stays pending while B5 is open. Resume: the Antigravity rows after the quota reset, a PASS row in TSK-0071 for E06, then owner acceptance in each Task. Later on 2026-12-16, TSK-0071 E06 was re-run on a fresh renumbered clone of `origin/main` `c23350e38`, candidate `4b550421d`. [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E69 records the PASS and resolves E06, so AC-0081 has no unresolved required row left. AC-0081 stays `pending` until the owner records its acceptance in TSK-0071. Owner: `@buenhyden`.
 - **B6 Review H1, canonical store-generation rotation (E05 FAIL):** resolved — the canonical-rotation tool and procedure merged in PR #1703 (`main` `138de3249`), with implementation, review rounds and the live-copy rehearsal recorded in [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62.
 - **B7 Claude repository-hook refusal:** resolved — TSK-0065 E09 records the repository dispatcher refusing an out-of-brief native subagent `Edit` (PASS).
 - **Review E05:** resolved by E39. H1 is covered by [TSK-0071](tsk-0071-a12-prepare-cutover-610.md) E47-E62 and PR #1703, M1 is fixed (E37), and M2 and the two re-review LOW findings are fixed by `4a550065e` (E38). The H1 round-2 live-copy rehearsal is TSK-0071 E63.
@@ -298,7 +298,7 @@ The readiness state stays in the ignored `.workspace/governance-v6-cutover/` unt
 
 ##### Next Owner
 
-B1, B3, B4, B6, B7 and B8 are resolved, review E05 is resolved by E39, and B2 is deferred by the owner (2026-12-16). `@buenhyden` runs the deferred Antigravity observations after the quota reset (2026-12-18T09:56:55Z Gemini, 2026-12-20T07:54:22Z Claude and GPT), has TSK-0071 E06 re-run on a fresh renumbered clone, and then records acceptance of AC-0074, AC-0075, AC-0076, AC-0079, AC-0081 and AC-0082 (B5). `docker/P17-FINAL-CUTOVER` starts only when `final-readiness.json` reports `p17_ready` true.
+B1, B3, B4, B6, B7 and B8 are resolved, review E05 is resolved by E39, and B2 is deferred by the owner (2026-12-16). `@buenhyden` runs the deferred Antigravity observations after the quota reset (2026-12-18T09:56:55Z Gemini, 2026-12-20T07:54:22Z Claude and GPT), and then records acceptance of AC-0074, AC-0075, AC-0076, AC-0079, AC-0081 and AC-0082 (B5). `docker/P17-FINAL-CUTOVER` starts only when `final-readiness.json` reports `p17_ready` true.
 
 ## 적용과 확인
 

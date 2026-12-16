@@ -262,7 +262,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-job-low
-    image: amazon/aws-cli:2.42.7@sha256:ada60c30ec4b9883051944b5bdc75a4cf3f7efd848b5e106a70bb4bdef373aa0
+    image: amazon/aws-cli:2.43.7@sha256:7c55c4b0a46756763006bc78766dcbcbb30f1642f26a5ec73b31af255bff12bd
     container_name: seaweedfs-buckets
     hostname: seaweedfs-buckets
     group_add:
