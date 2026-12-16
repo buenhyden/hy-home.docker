@@ -131,7 +131,11 @@ capacity limits are 80% filesystem use and 1536 MiB for the audit file set,
 sampled daily for 14 days with a 48-hour wait for a natural rotation, and the
 owner runs the privileged reads; the restore's elapsed seconds from `w3a`
 start to `RESTORE_ACCEPTED` are measured against a target the owner sets before the window; only the first backup
-after the cold boot counts for AC-0005. No live window is approved yet.
+after the cold boot counts for AC-0005. Decision Q1 (source: user, 2026-12-17,
+"go with Q1"): the `-07` restore accepted on 2026-11-25 is historical context
+only and is not AC-0002 evidence, because it measured no elapsed time, restored
+the pre-upgrade server's snapshot, and its record lived only in Tasks retired
+at P17; W3 still runs. No live window is approved yet.
 
 #### Verification Evidence
 
