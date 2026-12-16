@@ -1,6 +1,6 @@
 ---
 title: "A12 Prepare Cutover Task for Package 6.1.0"
-version: "0.12.0"
+version: "0.13.0"
 type: "sdlc/task"
 status: "draft"
 owner: "@buenhyden"
@@ -307,6 +307,31 @@ The B8 helpers and clones were gone, so the steps were rebuilt from `plan.json` 
 
 Not applied: the frontmatter key hand-over, the JSON `evidence_ref` summaries, the `spec_packages.py` table deletion and the test rewrites. None of them is a Markdown link source. Scripts: `…/scratchpad/e06/{apply,handover,finish}.py` and `build.sh`. They were deleted with the clone after the run.
 
+###### X5: empty generation for P17 steps 5 and 11 (branch `feat/rotate-reset-empty`)
+
+`memory_layout_migrate.py rotate-prepare --reset-empty --generation <N+1>` adds an opt-in reset to the PR #1703 rotation, and `session_capture.reconcile_session` honours `capture_meta.source_cutoff`. Tests use synthetic temporary stores only; no tool ran against `.workspace-memory/`. Deviations from the reviewed design:
+
+- **Gate-refused log lines** (provisional owner default, awaiting the owner's ruling). Fenced hooks log a `gate_refused` line on every refusal, and `session_analysis.failures()` reads every line. `activate` therefore tolerates a degraded log, or rotated log, that holds at least one and only `gate_refused` lines stamped at or after the claim. It moves that log into the snapshot, which `activate` deletes, so the new generation never reads it. Any other line is content (`VERIFY_MISMATCH`). `session_analysis` is unchanged.
+- **Moves at the fence:** the design moved files at `rotate-restamp`. Review H1 showed that a fenced hook can rotate or drop a log in between, so `rotate-prepare` moves them right after the fence.
+- **Cutoff at activate:** `activate` also moves `source_cutoff` to the activation time (`activated_cutoff`), on the owner's recommended default (review M2).
+- **Move record:** the moved list is journalled once. Each entry's state is read from the file system (exactly one place, never both), not journalled per entry.
+- **Forecast triggers:** the forecast store has 6 append-only triggers, not 5. Only the 2 delete guards are dropped and recreated.
+- **First RED:** test 1 first failed with `confirm_value() got an unexpected keyword argument 'empty'`, not with argparse.
+
+Independent review of `45ebcfb13` (FAIL) and its fixes:
+
+| ID | Finding | Change | Test |
+| --- | --- | --- | --- |
+| H1 | Moves fixed at prepare but done at restamp: a fenced hook rotating `degraded.log` to `.1`, or unlinking a stale `.1`, left a `.1` that `activate` counted, or a `RECOVERY_REQUIRED` that blocked rollback | `rotate-prepare` moves both logs, the status, the cancel mark and finished runs right after the fence; restamp moves nothing; `_move` skips a source missing in both places; a refusals-only log steps aside first on a resumed prepare | `…stale_rotated_log_a_fenced_hook_drops_still_rolls_back`, `…fenced_hook_rotating_a_full_log_does_not_block_activate` |
+| M1 | A write under the verify-only token could land after the count | `activate` goes `verify_only` -> `fenced` -> `verify_only` with a fresh in-process grant, then counts, then publishes `active` | `…activate_revokes_the_verify_grant_before_it_counts` |
+| M2 | Prompts of the fenced window stayed above the cutoff | `activate` stamps `source_cutoff` and checks that value | `…activate_stamps_the_source_cutoff_it_checks` |
+| M3 | No interrupt tests for the moves | Crash between moves in prepare, after the moves before the publish, and in the move back | `…crash_between_moves_resumes_and_rolls_back_every_byte`, `…crash_before_the_publish_resumes_over_a_new_hook_log` |
+| L1 | Foreign events were refused only inside the restamp transaction | `_refuse_pending(empty)` refuses `WORKSPACE_MISMATCH` before the claim and after the fence | `…refuses_foreign_events_before_and_after_the_fence` |
+| L2 | An empty log counted as refusals only | At least one tolerated line is required | covered by the H1 tests |
+| L3 | Moves were not fsynced | `_move` syncs both parent folders | - |
+| L4 | `fenced_at` was taken after the post-fence check | It is the claim time (`created_at`) | - |
+| L5 | Unknown entries were not part of the gate | `_left` lists them | `…activate_counts_an_unknown_entry` |
+
 #### Verification Evidence
 
 ##### Results
@@ -384,6 +409,14 @@ Not applied: the frontmatter key hand-over, the JSON `evidence_ref` summaries, t
 | E69 | AC-0081 | W80 | automated | Renumbered clone, rebuilt fresh for E06: `git clone --no-hardlinks` of this repository at `origin/main` `c23350e38`, renumbered as described above. Candidate `4b550421d` (tree `3bb50d00c`) includes the Stage 03 retirement that E06 said must run first. Resolves E06 | `check-document-links.py --mode all` (.venv Python) | baseline, then after map, Registry rebase and profile hand-over | 0 | PASS | Baseline on `c23350e38`: 1124 documents, 9837 links, 0 failures, 67 pending (`PENDING_DISPOSITION`). Candidate `4b550421d`: 791 documents, 7076 links, 0 failures, 0 warnings, `PASS: document link mode all`. Clone `/tmp/claude-1000/-home-hyunyoun-data-hy-home-docker/56c99b16-069a-4a2f-ae44-7f8cc3db97d1/scratchpad/e06/e06main`, deleted after the run | true | E06 |
 | E70 | AC-0081 | W80 | automated | Same candidate `4b550421d` as E69 | `check-document-links.py --mode direction` (.venv Python) | baseline, then after map, Registry rebase and profile hand-over | 0 | PASS | Baseline on `c23350e38`: 0 failures, 67 pending. Candidate: 791 documents, 7076 links, 0 failures, `PASS: document link mode direction` | false | - |
 | E71 | AC-0081 | W80 | automated | Changed documents | metadata, links, markdownlint (.venv Python) | `check-document-metadata.py --mode check-changed --base-ref origin/main`; `check-document-links.py --mode alignment`; `markdownlint-cli2` | 0 | PASS | recorded at commit | true | - |
+| E72 | AC-0081 | W80 | automated | X5 RED: new cutoff test on `dc1cb652e`, before the capture change | Python 3 (.venv) unittest | `python -m unittest tests.lib.hooks.test_session_capture.CaptureTests.test_reconcile_skips_transcript_lines_before_the_source_cutoff` | 1 | FAIL | Expected `['p-u3', 'p-u4']`, got `['p-u3', 'p-u0', 'p-u1', 'p-u2', 'p-u4']`: the pre-cutoff, untimed and unreadable-time lines were recovered | false | - |
+| E73 | AC-0081 | W80 | automated | X5 RED: 9 new `RotationTests` on `87616f25e`, before the migrate change | Python 3 (.venv) unittest | `python -m unittest -k reset_empty -k emptying -k after_the_reset -k gate_refusals -k append_only tests.validation.test_memory_layout_migrate` | 1 | FAIL | 9 tests, 15 errors: 13 `confirm_value() got an unexpected keyword argument 'empty'`, 1 `execute() … 'reset_empty'`, 1 `IntegrityError: forecasts are append-only` | false | - |
+| E74 | AC-0081 | W80 | automated | X5 GREEN: commit `87616f25e` | Python 3 (.venv) unittest; ruff | `python -m unittest tests.lib.hooks.test_session_capture`; `ruff check`, `ruff format --check` on both files | 0 | PASS | 31 tests OK, including the E72 test; ruff clean | true | - |
+| E75 | AC-0081 | W80 | automated | Review RED (H1, M3) on `f8c041da3` | Python 3 (.venv) unittest | `python -m unittest -k stale_rotated_log -k full_log -k between_moves -k before_the_publish tests.validation.test_memory_layout_migrate` | 1 | FAIL | 4 tests: restamp `RECOVERY_REQUIRED` `logs/degraded.log.1 is gone`; activate `VERIFY_MISMATCH` `{'logs/degraded.log.1': 1}`; resumed restamp `RECOVERY_REQUIRED` `logs/degraded.log exists in both places`; prepare made no move to interrupt (`KeyError: 'error'`) | false | - |
+| E76 | AC-0081 | W80 | automated | Review RED (M1, M2) on `e251383a0` | Python 3 (.venv) unittest | `python -m unittest -k revokes_the_verify -k stamps_the_source_cutoff tests.validation.test_memory_layout_migrate` | 1 | FAIL | A write under the old verify token after the count landed; `source_cutoff` stayed at the prepare time | false | - |
+| E77 | AC-0081 | W80 | automated | Review RED (L1, L5) on `bc51c9a27` | Python 3 (.venv) unittest | `python -m unittest -k foreign_events_before -k counts_an_unknown tests.validation.test_memory_layout_migrate` | 1 | FAIL | Both steps succeeded where `WORKSPACE_MISMATCH` and `VERIFY_MISMATCH` were expected (`KeyError: 'error'`) | false | - |
+| E78 | AC-0081 | W80 | automated | X5 GREEN: commit `141bb8d8d` | Python 3 (.venv) unittest; ruff | `python -m unittest tests.validation.test_memory_layout_migrate`; `ruff check`, `ruff format --check` on the migrate script and test | 0 | PASS | 56 tests OK, including every E73, E75, E76 and E77 test; ruff clean | true | - |
+| E79 | AC-0081 | W80 | automated | Commit `141bb8d8d` | Python 3 (.venv) unittest | `python -m unittest` over every `tests/lib/ops/test_*.py` module; `python -m unittest discover -s tests/lib/hooks -t .` | 0 | PASS | ops: 885 tests OK, 1 skipped (120.8 s); hooks: 192 tests OK | true | - |
 
 ##### Resolution Links
 
