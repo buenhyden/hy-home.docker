@@ -1,13 +1,13 @@
 ---
 title: "Shared Memory Maintenance"
-version: "1.6.0"
+version: "1.7.0"
 type: "governance/workspace-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-15"
+updated: "2026-12-16"
 created: "2026-12-01"
 observed_at: "2026-12-01"
 reviewed_at: "2026-12-01"
@@ -347,6 +347,29 @@ python3 scripts/operations/memory_layout_migrate.py rotate-resume --workspace <r
 # stop: the CONFIRM_REQUIRED receipt names the value for generation N
 HY_HOME_ROTATE_CONFIRM='<value>' python3 scripts/operations/memory_layout_migrate.py rotate-resume --workspace <root> --request <id> --generation <N>
 ```
+
+A cutover that starts the new generation empty adds `--reset-empty` to
+`rotate-prepare`, with `--generation <N+1>` and the confirmation
+`<workspace_id>:<N>:<owner fingerprint>:reset-empty`; a plain rotation's value
+never starts a reset, and the flag is journalled at the claim, so a resumed
+step cannot add or drop it. `rotate-prepare` also refuses (`BUSY`) a pending
+promotion, a live analysis lease, an unfinished dispatch run or a native claim,
+and (`TARGET_COLLISION`) an entry the store layout does not name.
+`rotate-restamp` then requires a `fenced` identity (`STATE_DISALLOWED`) and,
+inside each store's restamp transaction, deletes that store's content: memory
+revisions, provenance and conflicts; session events, sessions and rekey rows;
+analysis runs, candidates and promotions; capacity operations and allocations;
+forecasts and outcomes (the append-only triggers are recreated in the same
+transaction); dispatch leases. Store metadata, `ingest.seq`,
+`verified_through` and `user_version` are kept, and `capture_meta.source_cutoff`
+records the cutoff: transcript lines stamped before it, or with no readable
+zoned time, are not collected again. `logs/degraded.log`,
+`runtime/analysis-status.json` and finished dispatch run folders move into
+`snapshot/moved/`, and `rollback` moves them back. `activate` refuses
+(`VERIFY_MISMATCH`, with the counts) while any content remains and deletes
+nothing then; a degraded log that holds only `gate_refused` lines stamped at
+or after the fence moves into the snapshot first, so the new generation does
+not read hooks refused while it was fenced.
 
 A crash during `rotate-restamp` is resumed with `--resume`. A store stamped
 before its record is recognised by its generation; a hot journal left by an
