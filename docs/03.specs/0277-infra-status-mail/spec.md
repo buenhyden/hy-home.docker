@@ -1,13 +1,13 @@
 ---
 title: 'Daily Infrastructure Status Mail'
-version: 0.2.0
+version: 0.3.0
 type: sdlc/spec
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-12-14'
+updated: '2026-12-16'
 layer: specs
 artifact_id: 'SPEC-0277'
 parent_ids:
@@ -63,6 +63,12 @@ PR #1686 merged into `main` as `0e934ad` on 2026-12-14. The same day the owner l
 ##### Consumers
 
 The owner's inbox, the general-mail ledger and its sender flow, the n8n workloads index, and the CI contract that runs the workflow's tests.
+
+###### Owner decision 2026-12-16
+
+Source: user
+
+On 2026-12-16 (about 09:45 KST) the owner, @buenhyden, answered the P17 decisions with "D1 A, D2 A, D3 A, D4 as recommended, D5 as recommended, D6 accept". D3 A: SPEC-0277 is not approved. It stays `draft` until the package leaves Stage 03: cancelling this Spec and its Plan requires the package's removal and the Registry `reserved_history` entry in the same change (a cancelled Spec keeps no member in Stage 03), so that step belongs to the removing change. TSK-0001 is cancelled now. The workflow, its tests and the merge of PR #1686 stay as they are on `main`. The open obligations of AC-0004 (owner apply steps and one manual run that leaves an accepted request and delivers the mail) and AC-0005 (the next 07:10 KST run sends without a manual step) are carried forward to their current owners: the n8n runbook (`docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md`, Unverified Conditions), REQ-0008 (`docs/01.requirements/0008-workflow.md`, Verification Method) and the workload README (`infra/07-workflow/n8n/workloads/infra-status-mail/README.md`, Selected Start). The PASS evidence of AC-0001 to AC-0003 stays in TSK-0001 as recorded.
 
 #### Scope
 

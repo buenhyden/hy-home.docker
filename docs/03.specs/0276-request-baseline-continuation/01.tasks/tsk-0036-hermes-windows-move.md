@@ -1,19 +1,25 @@
 ---
 title: "Hermes Move to Windows Task"
-version: "0.27.0"
+version: "0.28.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "cancelled"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-15"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0036"
 parent_ids:
 - "SPEC-0276-PLAN-0001"
 created: "2026-12-04"
+cancellation:
+  reason: "Cancelled on 2026-12-16 (owner P17 decision D5): the remaining Windows B and HOME items of AC-0038 are carried forward to REQ-0027 and the hermes-blog-ingestion README, and TSK-0072 records AC-0038 as not-required"
+  authorization_ref: "#owner-decision-2026-12-16"
+  criteria_disposition:
+  - criterion: 38
+    successor: "SPEC-0276-TSK-0072"
 ---
 
 # Hermes Move to Windows Task
@@ -423,12 +429,19 @@ Source: the pinned API commit `7666c1f9ae8720a6bba271e0f60b6a217f8a5210` (tag v2
 - **Gate:** `firecrawl_gate.py` `SCRAPE_KEYS` does not include `fastMode`, so clients cannot select it today.
 - **Recommendation (no code change here):** add `fastMode` to the gate's scrape allowlist as a boolean in a D-FIRE change, and let clients ask for it on known static pages with a fallback to the default (browser) scrape when the result is `EMPTY`. Keep the default unchanged. Hand-off to D-TUNE: measure scrape latency and CPU with and without `fastMode` on the same URLs before it becomes a client default. Re-check the behaviour when the Firecrawl pin changes (D-UPGRADE).
 
+###### Owner decision 2026-12-16
+
+Source: user
+
+On 2026-12-16 (about 09:45 KST) the owner, @buenhyden, answered the P17 decisions with "D1 A, D2 A, D3 A, D4 as recommended, D5 as recommended, D6 accept", and at 10:11 KST directed "오늘 안으로 P17까지 완료하는 것을 목표로 하여 권장안을 검토하여 진행한다". D5 for AC-0038: the items still open under Remaining Conditions (the Windows B start, settings, plugin install, sample metric, ownership and DACL fixes, the non-elevated QA rerun that E13 needs, the Firecrawl base URL pin and authenticated cutover; on HOME the webhook allowlist and frozen metrics file clean-up and the `main`-revision route observation that E04 needs) are carried forward to `docs/01.requirements/0027-home-development-host.md` (Verification Method) and `infra/07-workflow/n8n/workloads/hermes-blog-ingestion/README.md` (Purpose). This Task is cancelled; its successor for AC-0038 is [TSK-0072](tsk-0072-a13-accept-610.md), which records AC-0038 as not-required. All evidence keeps its text; E04 and E13 stay FAIL as history.
+
 ###### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0036 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0036 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0036 | in-progress | cancelled | #owner-decision-2026-12-16 |
 
 ##### Blockers and Decisions
 

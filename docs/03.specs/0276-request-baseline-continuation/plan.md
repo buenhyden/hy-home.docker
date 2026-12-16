@@ -1,13 +1,13 @@
 ---
 title: 'Request Baseline Continuation Plan'
-version: 0.85.0
+version: 0.86.0
 type: sdlc/plan
 status: approved
 owner: '@buenhyden'
 document_scope:
   subject: 'hy-home.docker'
   layer: workspace
-updated: '2026-12-15'
+updated: '2026-12-16'
 layer: specs
 artifact_id: 'SPEC-0276-PLAN-0001'
 parent_ids:
@@ -100,7 +100,7 @@ SPEC-0212 Task files touched by W1; no runtime state.
 | W34 | Build Firecrawl from the pinned commit with reviewed patches, run it with dedicated stores and egress on HOME, let RedisInsight read its queue store, and record the ledgers and operations documents (D-FIRE v11 stage 1) | None | TSK-0034 | `infra/08-ai/firecrawl/`, `infra/04-data/redisinsight/`, root Compose, `infra/09-platform-ops/`, secret catalog, tests, POL-0078, GDE/POL/RUN-0113, m0021 | AC-0035 | C-35 |
 | W35 | Bind every Docker CI Python execution path to CPython 3.14.10 with one pin, a resolved interpreter and contract checks for drift and missing setup (D-CI v12) | None | TSK-0035 | `.github/workflows/`, `.github/workflow-contract.yml`, `scripts/lib/gate/github_workflow_contract.py`, its tests, this package | AC-0036 | C-36 |
 | W36 | Put `firecrawl-gate` with its receipt ledger in front of Firecrawl, route it on the retry-free machine chain and apply it on HOME (D-FIRE stage 2) | W34 | TSK-0034 | `infra/08-ai/firecrawl/`, root Compose, Traefik, `infra/09-platform-ops/`, secret catalog, tests, POL/GDE/RUN-0113, GDE-0079, POL-0078, m0021 | AC-0037 | C-37 |
-| W37 | Move Hermes to native Windows B: inventory, server-side routes and ledgers (phase 1), plugin port (phase 2), cutover and loopback removal (phase 3) | None | TSK-0036 | `infra/01-gateway/traefik/`, `.env.example`, `infra/09-platform-ops/`, `infra/06-observability/alloy/`, the hermes-blog-ingestion workload, tests, operations documents | AC-0038 | C-38 |
+| W37 | Move Hermes to native Windows B: inventory, server-side routes and ledgers (phase 1), plugin port (phase 2), cutover and loopback removal (phase 3); on 2026-12-16 (D5) the remaining Windows B and HOME items move to REQ-0027 and the hermes-blog-ingestion README, TSK-0036 is cancelled and TSK-0072 records AC-0038 as not-required | None | TSK-0036, TSK-0072 | `infra/01-gateway/traefik/`, `.env.example`, `infra/09-platform-ops/`, `infra/06-observability/alloy/`, the hermes-blog-ingestion workload, tests, operations documents | AC-0038 | C-38 |
 | W38 | Type target refusals and the per-host wait in `firecrawl-gate` and hand the real metric ports and API to D-OBS, D-CLIENT and D-N8N (D-FIRE stage 3) | W36 | TSK-0034 | `infra/08-ai/firecrawl/firecrawl_gate.py`, `tests/validation/test_firecrawl_gate.py`, POL/GDE-0113 | AC-0039 | C-39 |
 | W39 | Let a declared, commit-cited replacement of a removed procedure resolve an earlier required non-PASS (SDLC, glossary, `spec_packages`, tests) | None | TSK-0037 | `docs/00.workspace/03.process/sdlc.md`, `docs/00.workspace/01.project/glossary.md`, `docs/99.templates/registry.json`, `scripts/lib/document_governance/spec_packages.py`, `tests/lib/document_governance/test_generation7.py` | AC-0040 | C-40 |
 | W40 | Reconcile Windows .22 access to Linux .13 services: ledger dispositions, POL/RUN-0111, the stale-handoff and D-WDB owner rules, the DB handoff and the Windows-side check handoff (D-WLAN) | None | TSK-0038 | `infra/09-platform-ops/service-integration/interface-policy.json`, `scripts/validation/check-interface-policy.py`, `tests/validation/test_interface_policy.py`, POL/RUN-0111 | AC-0041 | C-41 |
