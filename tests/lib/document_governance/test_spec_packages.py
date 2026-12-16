@@ -4250,7 +4250,6 @@ Narrative after the registered table.
                 spec_packages.load_spec_packages(stage)
 
     def test_historical_type_source_rejects_untrusted_provenance(self) -> None:
-        _require_real_history()
         spec_packages = _spec_packages_module()
         registry = load_current_registry()
         proof = spec_packages._MigrationProof(
@@ -4309,314 +4308,6 @@ Narrative after the registered table.
             ):
                 spec_packages.resolve_contract_migration_source(ROOT, (), registry)
 
-    def test_same_generation_alias_source_preserves_lifecycle_baseline(self) -> None:
-        _require_real_history()
-        spec_packages = _spec_packages_module()
-        registry, packages = _generation_5_snapshot(spec_packages)
-        with _mainline_history_root() as history_root:
-            lifecycle = (
-                spec_packages.validate_repository_spec_package_lifecycle_details(
-                    history_root, packages, registry=registry
-                )
-            )
-            after = spec_packages.validate_repository_spec_package_lifecycle_details(
-                history_root, packages, registry=registry
-            )
-        self.assertIsNone(lifecycle.generation_source)
-        self.assertEqual(frozenset(), lifecycle.actual_normalizations)
-        revision = spec_packages.resolve_contract_migration_source(
-            ROOT, packages, registry
-        )
-        self.assertEqual(GENERATION_4_SOURCE, revision)
-        self.assertEqual(lifecycle, after)
-        proof_task = next(
-            task
-            for package in packages
-            for task in package.tasks
-            if GENERATION_4_SOURCE in task.body
-            and "### Contract Migration" in task.body
-        )
-        for body, message in (
-            (
-                proof_task.body.split("### Contract Migration", 1)[0],
-                "migration requires one proof",
-            ),
-            (
-                proof_task.body.replace(GENERATION_4_SOURCE, "not-a-full-object-id"),
-                "full object ID",
-            ),
-        ):
-            changed_task = dataclasses.replace(proof_task, body=body)
-            changed_packages = tuple(
-                dataclasses.replace(
-                    package,
-                    tasks=tuple(
-                        changed_task if task.path == changed_task.path else task
-                        for task in package.tasks
-                    ),
-                )
-                for package in packages
-            )
-            with (
-                self.subTest(proof_error=message),
-                self.assertRaisesRegex(spec_packages.SpecPackageError, message),
-            ):
-                spec_packages.resolve_contract_migration_source(
-                    ROOT, changed_packages, registry
-                )
-
-    def test_generation_6_tree_supplies_retired_migration_proofs(self) -> None:
-        # Exercises the history walk, which a parentless root replaces.
-        _require_real_history()
-        spec_packages = _spec_packages_module()
-        retired = ("0209", "0231")
-        self.assertFalse(
-            [
-                path
-                for path in (ROOT / "docs/03.specs").iterdir()
-                if path.name[:4] in retired
-            ]
-        )
-        with mock.patch.object(
-            spec_packages, "_migration_proof", wraps=spec_packages._migration_proof
-        ) as proof:
-            current = spec_packages.load_spec_packages(
-                ROOT / "docs/03.specs", registry=load_current_registry()
-            )
-        self.assertFalse([package for package in current if package.number in retired])
-        hosts = {
-            call.kwargs["target_generation"]: {
-                package.number for package in call.args[0]
-            }
-            for call in proof.call_args_list
-        }
-        self.assertEqual({5, 6}, set(hosts))
-        for numbers in hosts.values():
-            self.assertTrue(set(retired) <= numbers)
-
-    def test_missing_migration_proof_package_fails_closed(self) -> None:
-        _require_real_history()
-        spec_packages = _spec_packages_module()
-        original = spec_packages._load_base_spec_packages
-
-        def without_proof(root, *, base_ref, context=None):
-            packages = original(root, base_ref=base_ref, context=context)
-            if base_ref != GENERATION_6_SOURCE:
-                return packages
-            return tuple(package for package in packages if package.number != "0209")
-
-        with (
-            mock.patch.object(
-                spec_packages, "_load_base_spec_packages", side_effect=without_proof
-            ),
-            self.assertRaisesRegex(
-                spec_packages.SpecPackageError, "migration requires one proof"
-            ),
-        ):
-            spec_packages.load_spec_packages(
-                ROOT / "docs/03.specs", registry=load_current_registry()
-            )
-
-    def test_missing_generation_6_revision_fails_closed(self) -> None:
-        # Exercises the history walk, which a parentless root replaces.
-        _require_real_history()
-        spec_packages = _spec_packages_module()
-        with (
-            mock.patch.object(
-                spec_packages,
-                "previous_generation_revision",
-                return_value="0" * 40,
-            ),
-            self.assertRaises(Exception) as raised,
-        ):
-            spec_packages.load_spec_packages(
-                ROOT / "docs/03.specs", registry=load_current_registry()
-            )
-        self.assertIsInstance(
-            raised.exception, (spec_packages.SpecPackageError, RegistryError)
-        )
-
-    def test_current_repository_spec_packages_cover_spec_directories(self) -> None:
-        _require_real_history()
-        spec_packages = _spec_packages_module()
-        current = spec_packages.load_spec_packages(
-            ROOT / "docs/03.specs", registry=load_current_registry()
-        )
-        registry, packages = _generation_5_snapshot(spec_packages)
-        expected_paths = {
-            path
-            for path in (ROOT / "docs/03.specs").iterdir()
-            if path.is_dir() and (path / "spec.md").is_file()
-        }
-        self.assertEqual(expected_paths, {package.path for package in current})
-        self.assertTrue(
-            all(not package.path.name.startswith("spec-") for package in current)
-        )
-        self.assertFalse((ROOT / "docs/04.execution").exists())
-        self.assertFalse(tuple((ROOT / "docs/03.specs").glob("*/design.md")))
-        self.assertFalse(tuple((ROOT / "docs/03.specs").glob("*/tests.md")))
-        self.assertFalse(tuple((ROOT / "docs/03.specs").glob("*/task.md")))
-        self.assertFalse((ROOT / "DESIGN.md").exists())
-        with _mainline_history_root() as history_root:
-            lifecycle = (
-                spec_packages.validate_repository_spec_package_lifecycle_details(
-                    history_root,
-                    packages,
-                    base_ref=INTEGRATION_BASE,
-                    registry=registry,
-                )
-            )
-        self.assertEqual((), lifecycle.findings)
-        self.assertEqual(GENERATION_4_SOURCE, lifecycle.generation_source)
-        self.assertEqual(frozenset(), lifecycle.actual_normalizations)
-        self.assertTrue(
-            {
-                (
-                    "docs/03.specs/0204-service-integration-security-and-operations/spec.md",
-                    "blocked",
-                    "in-progress",
-                ),
-                (
-                    "docs/03.specs/0204-service-integration-security-and-operations/plan.md",
-                    "blocked",
-                    "in-progress",
-                ),
-            }.issubset(lifecycle.actual_transitions)
-        )
-        generation_3 = spec_packages.load_registry_document_at_revision(
-            GENERATION_3_SOURCE, root=ROOT
-        )
-        generation_4 = spec_packages.load_registry_document_at_revision(
-            GENERATION_4_SOURCE, root=ROOT
-        )
-        self.assertNotIn("lifecycle_generation", generation_3["common"])
-        self.assertEqual(4, generation_4["common"]["lifecycle_generation"])
-        self.assertEqual(5, registry.common["lifecycle_generation"])
-
-        proof_task = next(
-            task
-            for package in packages
-            for task in package.tasks
-            if lifecycle.generation_source in task.body
-        )
-        missing = dataclasses.replace(
-            proof_task,
-            body=proof_task.body.split("### Contract Migration", 1)[0],
-        )
-        altered_packages = tuple(
-            dataclasses.replace(
-                package,
-                tasks=tuple(
-                    missing if task.path == missing.path else task
-                    for task in package.tasks
-                ),
-            )
-            for package in packages
-        )
-        with self.assertRaisesRegex(
-            spec_packages.SpecPackageError, "migration requires one proof"
-        ):
-            spec_packages._migration_proof(
-                altered_packages,
-                registry,
-                root=ROOT,
-                target_generation=5,
-            )
-
-        malformed_task = dataclasses.replace(
-            proof_task,
-            body=proof_task.body.replace(
-                lifecycle.generation_source or "missing-source",
-                "not-a-full-object-id",
-            ),
-        )
-        malformed_packages = tuple(
-            dataclasses.replace(
-                package,
-                tasks=tuple(
-                    malformed_task if task.path == malformed_task.path else task
-                    for task in package.tasks
-                ),
-            )
-            for package in packages
-        )
-        with self.assertRaisesRegex(spec_packages.SpecPackageError, "full object ID"):
-            spec_packages._migration_proof(
-                malformed_packages,
-                registry,
-                root=ROOT,
-                target_generation=5,
-            )
-
-        source_registry = json.loads(
-            json.dumps(
-                spec_packages.load_registry_document_at_revision(
-                    lifecycle.generation_source,
-                    root=ROOT,
-                )
-            )
-        )
-        source_registry["common"]["lifecycle_generation"] = 5
-        with self.assertRaisesRegex(
-            spec_packages.SpecPackageError,
-            "migration source Registry is invalid",
-        ):
-            spec_packages._validate_source_registry(
-                source_registry,
-                target_generation=5,
-            )
-
-        real_bounded_git = spec_packages._bounded_git
-
-        def nonancestor(root, *arguments, byte_limit):
-            if arguments and arguments[0] == "merge-base":
-                return ("f" * 40 + "\n").encode()
-            return real_bounded_git(root, *arguments, byte_limit=byte_limit)
-
-        with (
-            mock.patch.object(spec_packages, "_bounded_git", side_effect=nonancestor),
-            self.assertRaisesRegex(
-                spec_packages.SpecPackageError, "not a current ancestor"
-            ),
-        ):
-            spec_packages.validate_repository_spec_package_lifecycle_details(
-                ROOT,
-                packages,
-                base_ref=INTEGRATION_BASE,
-                registry=registry,
-            )
-
-        source = spec_packages._load_base_spec_packages(
-            ROOT, base_ref=lifecycle.generation_source
-        )
-        completed_package = next(
-            package
-            for package in packages
-            if any(task.status == "completed" for task in package.tasks)
-        )
-        completed_task = next(
-            task for task in completed_package.tasks if task.status == "completed"
-        )
-        changed_task = dataclasses.replace(
-            completed_task,
-            body=completed_task.body + "\nChanged terminal body.\n",
-            source_text=completed_task.source_text + "\nChanged terminal body.\n",
-        )
-        changed_packages = tuple(
-            dataclasses.replace(
-                package,
-                tasks=tuple(
-                    changed_task if task.path == changed_task.path else task
-                    for task in package.tasks
-                ),
-            )
-            if package.path == completed_package.path
-            else package
-            for package in packages
-        )
-        with self.assertRaisesRegex(spec_packages.SpecPackageError, "body or identity"):
-            spec_packages._validate_terminal_task_migration(source, changed_packages)
-
     def test_postcutover_v4_baseline_needs_no_migration_proof(self) -> None:
         spec_packages = _spec_packages_module()
         with tempfile.TemporaryDirectory() as directory:
@@ -4674,6 +4365,45 @@ Narrative after the registered table.
                     spec_packages.load_spec_packages(stage, registry=registry),
                     base_ref="HEAD",
                     registry=registry,
+                )
+
+    def test_a_base_of_another_generation_is_refused(self) -> None:
+        """Generation migration is retired: a base of another generation fails."""
+
+        spec_packages = _spec_packages_module()
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            stage = root / "docs/03.specs"
+            _write_package(stage, plan=True, task=True)
+            subprocess.run(("git", "init", "--quiet"), cwd=root, check=True)
+            subprocess.run(("git", "add", "-A"), cwd=root, check=True)
+            subprocess.run(
+                (
+                    "git",
+                    "-c",
+                    "user.name=Spec Fixture",
+                    "-c",
+                    "user.email=spec@example.invalid",
+                    "commit",
+                    "-qm",
+                    "v4 baseline",
+                ),
+                cwd=root,
+                check=True,
+            )
+            current = spec_packages.load_spec_packages(
+                stage, registry=_generation_4_registry()
+            )
+            document = _generation_4_registry_document()
+            document["common"]["lifecycle_generation"] = 5
+            fifth = _registry_from_document(
+                document, pathlib.PurePosixPath("fixture/registry.json")
+            )
+            with self.assertRaisesRegex(
+                spec_packages.SpecPackageError, "generation migration is retired"
+            ):
+                spec_packages.validate_repository_spec_package_lifecycle_details(
+                    root, current, base_ref="HEAD", registry=fifth
                 )
 
     def test_cross_generation_completion_composes_migration_and_v4_events(

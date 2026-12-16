@@ -4075,38 +4075,6 @@ def _documents(
     return result
 
 
-def _with_missing_historical_tasks(
-    primary: Sequence[SpecPackage],
-    fallback: Sequence[SpecPackage],
-    admitted_paths: frozenset[pathlib.PurePosixPath],
-) -> tuple[SpecPackage, ...]:
-    """Add only Git-bound Task paths absent from the generation snapshot."""
-
-    fallback_by_name = {package.spec.path.parts[2]: package for package in fallback}
-    merged: list[SpecPackage] = []
-    for package in primary:
-        name = package.spec.path.parts[2]
-        supplement = fallback_by_name.get(name)
-        existing = {task.path for task in package.tasks}
-        additional = (
-            tuple(
-                task
-                for task in supplement.tasks
-                if task.path in admitted_paths and task.path not in existing
-            )
-            if supplement is not None
-            else ()
-        )
-        tasks = tuple(
-            sorted(
-                (*package.tasks, *additional),
-                key=lambda task: task.path.as_posix(),
-            )
-        )
-        merged.append(dataclasses.replace(package, tasks=tasks))
-    return tuple(merged)
-
-
 def disposition_entry_statuses(
     profile_id: str, registry: DocumentRegistry | None = None
 ) -> frozenset[str]:
@@ -6443,10 +6411,6 @@ def validate_repository_spec_package_lifecycle_details(
         )
         for package in current
     )
-    source_registry: Mapping[str, object] | None = None
-    source_registry_contract: DocumentRegistry | None = None
-    source_packages: tuple[SpecPackage, ...] | None = None
-    mainline_historical_tasks: frozenset[pathlib.PurePosixPath] = frozenset()
     normalizations: frozenset[tuple[str, str, str]] = frozenset()
     generation_source: str | None = None
     if generation == 7 and not _frozen_history(root):
@@ -6470,116 +6434,24 @@ def validate_repository_spec_package_lifecycle_details(
             _corpus(base_common) if isinstance(base_common, Mapping) else None
         )
         if previous and base_generation != generation:
-            if generation == 7:
-                proof = None
-                generation_source = generation_source or previous_generation_revision(
-                    root, 7, context=_historical_context
-                )
-            else:
-                proof = _migration_proof(
-                    current,
-                    registry,
-                    root=root,
-                    target_generation=int(generation),
-                )
-                generation_source = proof.source_revision
-            head = (
-                _bounded_git(
-                    root,
-                    "rev-parse",
-                    "--verify",
-                    "HEAD^{commit}",
-                    byte_limit=256,
-                )
-                .decode("ascii")
-                .strip()
+            raise SpecPackageError(
+                "lifecycle generation differs from the base; generation migration is retired"
             )
-            ancestor = (
-                _bounded_git(
-                    root,
-                    "merge-base",
-                    generation_source,
-                    head,
-                    byte_limit=256,
-                )
-                .decode("ascii")
-                .strip()
-            )
-            if ancestor != generation_source:
-                raise SpecPackageError(
-                    "Contract Migration source revision is not a current ancestor"
-                )
-            try:
-                source_registry = load_registry_document_at_revision(
-                    generation_source,
-                    root=root,
-                )
-            except RegistryError as error:
-                raise SpecPackageError(str(error)) from error
-            _validate_source_registry(
-                source_registry,
-                int(generation),
-                source_revision=generation_source,
-                root=root,
-            )
-            source_registry_contract = load_registry_at_revision(
-                generation_source,
-                root=root,
-            )
-            source_packages = _load_base_spec_packages(
-                root,
-                base_ref=generation_source,
-                context=_historical_context,
-            )
-            integration = (
-                _generation_integration(root, proof, target_generation=int(generation))
-                if proof is not None
-                else None
-            )
-            if integration is not None and base_commit == integration.main_revision:
-                integrated_packages = _load_base_spec_packages(
-                    root,
-                    base_ref=integration.revision,
-                    context=_historical_context,
-                )
-                mainline_historical_tasks = _mainline_historical_terminal_tasks(
-                    source_packages,
-                    previous,
-                    integrated_packages,
-                    current,
-                )
-            normalizations = _generation_normalizations(
-                source_packages, current, registry
-            )
-            _validate_terminal_task_migration(source_packages, current)
-        elif previous:
+        if previous:
             _validate_terminal_task_migration(previous, current)
     reconciled_events = _lifecycle_event_reconciliations(
         root, previous, current, registry
     )
-    event_baseline = (
-        _with_missing_historical_tasks(
-            source_packages,
-            previous,
-            mainline_historical_tasks,
-        )
-        if generation in {5, 6, 7} and source_packages is not None
-        else previous
-    )
     event_findings, actual_transitions = _validate_task_lifecycle_events(
-        event_baseline,
+        previous,
         current,
         registry,
-        prefix_previous=source_packages if generation == 4 else None,
-        normalizations=normalizations,
-        source_registry=source_registry if generation == 4 else None,
         reconciled_events=reconciled_events,
     )
     receipt_shape_findings = _validate_legacy_multirow_receipts(
         previous,
         current,
-        source_registry_contract or registry,
-        migration_source=source_packages,
+        registry,
     )
     lifecycle_findings = validate_spec_package_lifecycle(
         previous,
