@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-import contextlib
 import dataclasses
-import functools
 import json
 import os
 import pathlib
@@ -36,79 +34,6 @@ from scripts.lib.document_governance.registry import (
 )
 
 LEGACY_REQUIREMENT = pathlib.PurePosixPath("docs/01.requirements/prd-0042-preserved.md")
-
-
-# The two real-lineage transition tests scan every merge between the approved
-# baseline and HEAD, so against a moving HEAD their Git output and time grow
-# with each merged PR until the scan bound fails them. They run on a detached
-# checkout of this fixed commit (#141) instead: 23 MiB and about 20 s against
-# the 64 MiB and 45 s bounds, constant from now on. The production check scans
-# only the PR's own merges and is unaffected.
-PINNED_LINEAGE_COMMIT = "4c6d211129615eab372d720ebd209b6c27618c86"
-
-
-# Real commits of the old history that these tests read. After the P17
-# history reset a new parentless root cannot reach them; a test that needs one
-# skips with this reason instead of failing.
-_REAL_HISTORY = ("4c6d211129615eab372d720ebd209b6c27618c86",)
-
-
-@functools.lru_cache(maxsize=1)
-def _missing_real_history() -> str | None:
-    for commit in _REAL_HISTORY:
-        if subprocess.run(
-            ("git", "cat-file", "-e", f"{commit}^{{commit}}"),
-            cwd=pathlib.Path(__file__).resolve().parents[3],
-            capture_output=True,
-            check=False,
-        ).returncode:
-            return commit
-    return None
-
-
-def _require_real_history() -> None:
-    missing = _missing_real_history()
-    if missing is not None:
-        raise unittest.SkipTest(
-            f"old-history commit {missing[:12]} is not reachable (history reset)"
-        )
-
-
-@contextlib.contextmanager
-def pinned_lineage_root():
-    _require_real_history()
-    repo = pathlib.Path(__file__).resolve().parents[3]
-    with tempfile.TemporaryDirectory() as directory:
-        checkout = pathlib.Path(directory) / "lineage"
-        subprocess.run(
-            [
-                "git",
-                "-C",
-                str(repo),
-                "worktree",
-                "add",
-                "--detach",
-                "-q",
-                str(checkout),
-                PINNED_LINEAGE_COMMIT,
-            ],
-            check=True,
-        )
-        try:
-            yield checkout
-        finally:
-            subprocess.run(
-                [
-                    "git",
-                    "-C",
-                    str(repo),
-                    "worktree",
-                    "remove",
-                    "--force",
-                    str(checkout),
-                ],
-                check=True,
-            )
 
 
 # The spec space issues no number and the research space reserves every
@@ -276,8 +201,20 @@ class IdentityHistoryTests(unittest.TestCase):
         )
 
     def test_predecessor_without_a_registry_fails_closed(self) -> None:
-        with pinned_lineage_root() as root:
-            base = self._git(root, "rev-list", "--max-parents=0", "HEAD").split()[0]
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            self._git(root, "init", "-q", "-b", "main")
+            self._git(root, "config", "user.name", "Identity Fixture")
+            self._git(root, "config", "user.email", "identity@example.invalid")
+            (root / "README.md").write_text("base\n", encoding="utf-8")
+            self._git(root, "add", ".")
+            self._git(root, "commit", "-qm", "base")
+            base = self._git(root, "rev-parse", "HEAD").strip()
+            spec = root / "docs/03.specs/0008-workflow/spec.md"
+            spec.parent.mkdir(parents=True)
+            spec.write_text("---\nartifact_id: SPEC-0008\n---\n", encoding="utf-8")
+            self._git(root, "add", ".")
+            self._git(root, "commit", "-qm", "spec")
             self.assertEqual(
                 "",
                 self._git(

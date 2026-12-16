@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import functools
 import json
 import os
 import pathlib
@@ -43,36 +42,6 @@ from scripts.lib.document_governance.registry import (
 )
 from scripts.lib.document_governance.semver import NUMERIC_VERSION
 from scripts.lib.document_governance.taxonomy import validate_stable_identity
-
-# Real commits of the old history that these tests read. After the P17
-# history reset a new parentless root cannot reach them; a test that needs one
-# skips with this reason instead of failing.
-_REAL_HISTORY = (
-    "2bba11baa1009e673a763a727b0a9e3d7e0bb5a7",
-    "73b1705b6dc5919f01043bd4fb955d4f9ae67722",
-    "8b85e88fe2dfef54f4cc125ee2687982c86c1942",
-)
-
-
-@functools.lru_cache(maxsize=1)
-def _missing_real_history() -> str | None:
-    for commit in _REAL_HISTORY:
-        if subprocess.run(
-            ("git", "cat-file", "-e", f"{commit}^{{commit}}"),
-            cwd=pathlib.Path(__file__).resolve().parents[3],
-            capture_output=True,
-            check=False,
-        ).returncode:
-            return commit
-    return None
-
-
-def _require_real_history() -> None:
-    missing = _missing_real_history()
-    if missing is not None:
-        raise unittest.SkipTest(
-            f"old-history commit {missing[:12]} is not reachable (history reset)"
-        )
 
 
 def _child_env() -> dict[str, str]:
@@ -181,10 +150,6 @@ def _stage_01_to_03_sources() -> dict[str, str]:
     ):
         sources[relative] = (templates / template).read_text(encoding="utf-8")
     return sources
-
-
-# Last commit whose schemas accepted release-only versions.
-PRE_SEMVER_WIDENING_COMMIT = "57d327f12"
 
 
 class DocumentRegistryTests(unittest.TestCase):
@@ -702,24 +667,60 @@ class DocumentRegistryTests(unittest.TestCase):
                 )
 
     def test_historical_registry_validation_uses_its_committed_schema(self) -> None:
-        _require_real_history()
-        for revision, generation in (
-            ("2bba11baa1009e673a763a727b0a9e3d7e0bb5a7", None),
-            ("8b85e88fe2dfef54f4cc125ee2687982c86c1942", 4),
-            ("73b1705b6dc5919f01043bd4fb955d4f9ae67722", 7),
-        ):
-            with self.subTest(generation=generation):
-                raw = registry_module.load_registry_document_at_revision(
-                    revision, root=ROOT
-                )
-                self.assertEqual(
-                    generation,
-                    raw["common"].get("lifecycle_generation"),
-                )
-                self.assertEqual(
-                    (),
-                    registry_module.validate_registry_at_revision(revision, root=ROOT),
-                )
+        contracts = ROOT / "docs/99.templates/01.contracts"
+        schema = (contracts / "document-profile.schema.json").read_text(
+            encoding="utf-8"
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            registry = root / "docs/99.templates/registry.json"
+            registry.parent.mkdir(parents=True)
+            shutil.copyfile(DEFAULT_REGISTRY, registry)
+            # A revision before the numbered-folder cutover keeps its schema in
+            # the unnumbered folder.
+            legacy = root / "docs/99.templates/contracts/document-profile.schema.json"
+            legacy.parent.mkdir(parents=True)
+            legacy.write_text(schema, encoding="utf-8")
+            for args in (
+                ("init", "-q"),
+                ("config", "user.name", "Registry Fixture"),
+                ("config", "user.email", "registry@example.invalid"),
+                ("add", "."),
+                ("commit", "-qm", "unnumbered schema"),
+            ):
+                self.assertEqual(0, _fixture_git(root, *args).returncode)
+            legacy_commit = _fixture_git(root, "rev-parse", "HEAD").stdout.strip()
+            numbered = root / "docs/99.templates/01.contracts"
+            numbered.mkdir()
+            (numbered / "document-profile.schema.json").write_text(
+                '{"type": "object", "required": ["missing_property"]}\n',
+                encoding="utf-8",
+            )
+            for args in (
+                ("add", "."),
+                ("commit", "-qm", "numbered schema"),
+            ):
+                self.assertEqual(0, _fixture_git(root, *args).returncode)
+            numbered_commit = _fixture_git(root, "rev-parse", "HEAD").stdout.strip()
+
+            raw = registry_module.load_registry_document_at_revision(
+                legacy_commit, root=root
+            )
+            self.assertEqual(
+                json.loads(registry.read_text(encoding="utf-8")), dict(raw)
+            )
+            self.assertEqual(
+                (),
+                registry_module.validate_registry_at_revision(legacy_commit, root=root),
+            )
+            # The numbered revision is judged by its own committed schema, not
+            # by the current one.
+            self.assertNotEqual(
+                (),
+                registry_module.validate_registry_at_revision(
+                    numbered_commit, root=root
+                ),
+            )
 
     def test_registry_revision_document_uses_exact_committed_blob(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -1501,22 +1502,8 @@ class DocumentRegistryTests(unittest.TestCase):
         # numeric X.X.X form. Narrowing is breaking in principle: a widened
         # producer's prerelease or build value is now refused. No tracked
         # document carries one, and release-only values stay valid.
-        shown = subprocess.run(
-            [
-                "git",
-                "show",
-                f"{PRE_SEMVER_WIDENING_COMMIT}:"
-                # The route that revision used, before the numbered-folder cutover.
-                "docs/99.templates/contracts/document-frontmatter.schema.json",
-            ],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if shown.returncode:
-            self.skipTest("pre-widening schema revision is not in this clone")
-        old = re.compile(json.loads(shown.stdout)["properties"]["version"]["pattern"])
+        # The pre-widening schema pattern, frozen as a literal.
+        old = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$(?!\n)")
         self.assertNotIn("(?:-", old.pattern)
         old_values = ("0.1.0", "1.10.0")
         new_values = ("1.0.0-rc.1", "1.2.3+build.7")

@@ -1,0 +1,5248 @@
+{
+  "schema_version": 1,
+  "common": {
+    "allowed_statuses": [
+      "draft",
+      "in-review",
+      "active",
+      "deprecated",
+      "superseded",
+      "retired",
+      "approved",
+      "proposed",
+      "accepted",
+      "rejected",
+      "in-progress",
+      "blocked",
+      "completed",
+      "cancelled",
+      "ready",
+      "detected",
+      "investigating",
+      "mitigated",
+      "resolved",
+      "published",
+      "sealed",
+      "review"
+    ],
+    "archive_disposition_model": "adopted",
+    "archive_source_prefixes": [
+      "docs/",
+      "archive/",
+      ".agents/"
+    ],
+    "frozen_transition_fields": [
+      "status",
+      "version",
+      "updated",
+      "superseded_by"
+    ],
+    "frontmatter_order": [
+      "title",
+      "version",
+      "type",
+      "status",
+      "owner",
+      "updated",
+      "layer",
+      "artifact_id",
+      "parent_ids",
+      "implementation_services",
+      "supersedes",
+      "superseded_by",
+      "created",
+      "observed_at",
+      "completed_at",
+      "reviewed_at",
+      "next_review_at",
+      "occurred_at",
+      "resolved_at",
+      "generated_by",
+      "archived_from",
+      "archived_at",
+      "archive_reason",
+      "archive_disposition",
+      "archived_commit",
+      "archived_blob",
+      "preservation_class",
+      "current_replacement",
+      "snapshot_path",
+      "content_sha256",
+      "snapshot_reason",
+      "review_cycle",
+      "runtime",
+      "identity_recovery",
+      "identity_recovery_decisions",
+      "requirement_allocation_recovery_decisions",
+      "branch_integration_receipts",
+      "cancellation",
+      "archive_authorizations",
+      "action",
+      "conditions",
+      "enabled",
+      "event",
+      "agent_id",
+      "function_id",
+      "scope",
+      "tier",
+      "work_profile",
+      "permission_profile",
+      "tool_profile",
+      "skill_ids",
+      "owner_agent",
+      "name",
+      "pattern",
+      "description",
+      "effort",
+      "model",
+      "model_reasoning_effort",
+      "permissionMode",
+      "skills",
+      "tools"
+    ],
+    "generated_outputs": {},
+    "globally_forbidden": [
+      "document_type",
+      "template_type",
+      "links",
+      "profile",
+      "profile_id",
+      "artifact_type",
+      "doc_type"
+    ],
+    "inventory_excludes": [
+      "docs/90.references/audits/0023-frontmatter-semantic-inventory/README.md"
+    ],
+    "root_exceptions": {
+      "docs/03.specs/0123-agentic-engineering-audit-remediation/spec.md": "Cross-cutting umbrella spec approved without a manufactured PRD, Architecture Description, or ADR parent."
+    },
+    "template_placeholders": {
+      "agent_id": "{{AGENT_ID}}",
+      "description": "{{DESCRIPTION}}",
+      "event": "{{EVENT}}",
+      "function_id": "{{FUNCTION_ID}}",
+      "hook_slug": "{{HOOK_SLUG}}",
+      "layer": "{{LAYER}}",
+      "match_pattern": "{{MATCH_PATTERN}}",
+      "model": "{{MODEL}}",
+      "model_reasoning_effort": "{{MODEL_REASONING_EFFORT}}",
+      "name": "{{NAME}}",
+      "owner_agent": "{{OWNER_AGENT}}",
+      "owner": "{{OWNER}}",
+      "parent_id": "{{PARENT_ID}}",
+      "permission_profile": "{{PERMISSION_PROFILE}}",
+      "runtime": "{{RUNTIME}}",
+      "scope": "{{SCOPE}}",
+      "skill_id": "{{SKILL_ID}}",
+      "tier": "{{TIER}}",
+      "tool_profile": "{{TOOL_PROFILE}}",
+      "title": "{{TITLE}}",
+      "work_profile": "{{WORK_PROFILE}}",
+      "year": "{{YEAR}}",
+      "updated": "{{UPDATED}}",
+      "artifact_id": "{{ARTIFACT_ID}}",
+      "created": "{{CREATED}}",
+      "observed_at": "{{OBSERVED_AT}}",
+      "occurred_at": "{{OCCURRED_AT}}"
+    },
+    "template_required_placeholders": [
+      "title",
+      "owner",
+      "updated",
+      "artifact_id",
+      "created",
+      "observed_at",
+      "occurred_at"
+    ],
+    "terminal_statuses": [
+      "superseded",
+      "archived"
+    ],
+    "transitions": {
+      "draft": [
+        "active"
+      ],
+      "active": [
+        "completed",
+        "superseded"
+      ],
+      "completed": [
+        "superseded"
+      ],
+      "superseded": [],
+      "archived": []
+    },
+    "typed_keys": [
+      "title",
+      "version",
+      "type",
+      "status",
+      "owner",
+      "updated",
+      "artifact_id",
+      "parent_ids",
+      "created",
+      "observed_at",
+      "supersedes",
+      "completed_at",
+      "reviewed_at",
+      "next_review_at",
+      "occurred_at",
+      "resolved_at",
+      "archived_at"
+    ],
+    "contract_id": "SDLC-COMMON-v5",
+    "result_domain": [
+      "NOT_RUN",
+      "PASS",
+      "FAIL",
+      "DEFER",
+      "NOT_APPLICABLE"
+    ],
+    "acceptance_domain": [
+      "pending",
+      "accepted",
+      "rejected",
+      "not-required"
+    ],
+    "evidence_columns": [
+      "Evidence",
+      "Criteria",
+      "Work Unit",
+      "Check",
+      "Input",
+      "Result",
+      "Location",
+      "Resolves"
+    ],
+    "plan_columns": [
+      "Work Unit",
+      "Criteria",
+      "Work",
+      "Dependencies",
+      "Task",
+      "Verification"
+    ],
+    "spec_section": "Acceptance Criteria",
+    "plan_section": "Work Breakdown",
+    "task_section": "Evidence",
+    "criterion_acceptance_section": "Criterion Acceptance",
+    "criterion_acceptance_columns": [
+      "Criterion",
+      "Acceptance",
+      "Evidence",
+      "Decision"
+    ],
+    "execution_items": {
+      "section": "Work Log",
+      "subsection": "Execution Items",
+      "table_headers": [
+        "Item",
+        "Work Unit",
+        "Scope",
+        "Owner",
+        "Status",
+        "Blocker"
+      ],
+      "minimum_rows": 2
+    },
+    "readme_documents_columns": [
+      "Path",
+      "Purpose"
+    ],
+    "readme_documents_optional_columns": [
+      "Owner"
+    ],
+    "template_initial_version": "0.1.0",
+    "lifecycle_generation": 6,
+    "task_lifecycle_events": {
+      "section": "Work Log",
+      "subsection": "Lifecycle Events",
+      "table_headers": [
+        "Artifact",
+        "From",
+        "To",
+        "Evidence"
+      ],
+      "reconciliation": {
+        "subsection": "Lifecycle Event Reconciliation",
+        "table_headers": [
+          "Artifact",
+          "From",
+          "To",
+          "Canonical carrier",
+          "Canonical source commit",
+          "Canonical integration commit",
+          "Duplicate source commit",
+          "Duplicate integration commit",
+          "Disposition",
+          "Evidence"
+        ],
+        "disposition": "concurrent-duplicate-observation"
+      },
+      "migration": {
+        "subsection": "Contract Migration",
+        "table_headers": [
+          "Date",
+          "Source revision",
+          "Evidence"
+        ],
+        "normalizations": [
+          {
+            "lifecycle_id": "navigation",
+            "from_status": "draft",
+            "to_status": "active"
+          },
+          {
+            "lifecycle_id": "publication",
+            "from_status": "review",
+            "to_status": "in-review"
+          },
+          {
+            "lifecycle_id": "spec",
+            "from_status": "in-progress",
+            "to_status": "approved"
+          },
+          {
+            "lifecycle_id": "spec",
+            "from_status": "blocked",
+            "to_status": "approved"
+          },
+          {
+            "lifecycle_id": "spec",
+            "from_status": "completed",
+            "to_status": "approved"
+          },
+          {
+            "lifecycle_id": "plan",
+            "from_status": "in-progress",
+            "to_status": "approved"
+          },
+          {
+            "lifecycle_id": "plan",
+            "from_status": "blocked",
+            "to_status": "approved"
+          },
+          {
+            "lifecycle_id": "plan",
+            "from_status": "completed",
+            "to_status": "approved"
+          }
+        ]
+      }
+    },
+    "archive_retention": {
+      "standard_version": "3.0.0",
+      "catalog_path": "docs/98.archive/retention-catalog.md",
+      "capture_section": "Retention Catalog",
+      "capture_columns": [
+        "Record",
+        "Class",
+        "Names",
+        "Source"
+      ],
+      "assessment_section": "Current Assessments",
+      "assessment_columns": [
+        "Record",
+        "Assessment",
+        "Availability",
+        "Current Owner",
+        "Decision",
+        "Reason",
+        "Assessed At",
+        "Hold"
+      ],
+      "assessment_values": [
+        "unreviewed",
+        "usable",
+        "superseded",
+        "withdrawn",
+        "invalidated"
+      ],
+      "availability_values": [
+        "retained",
+        "git-history-only"
+      ],
+      "default_assessment": "unreviewed",
+      "default_availability": "retained",
+      "absence_token": "none",
+      "legacy_capture_revision": "cb11af64194432d94739c47046ed707010634468",
+      "citation_order": [
+        "resolve",
+        "assessment",
+        "route-record",
+        "profile",
+        "context",
+        "integrity"
+      ],
+      "blocked_assessments": [
+        "withdrawn",
+        "invalidated"
+      ],
+      "history_only_availability": "git-history-only",
+      "legacy_transition_units": [
+        "superseded/02.architecture/decisions/0036-archive-occupancy-citation-and-frozen-identity.md"
+      ],
+      "disposition_entry_statuses": {
+        "requirements-package": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "architecture-description": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "adr": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "spec": [
+          "approved",
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "data-model-contract": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "plan": [
+          "approved",
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "task": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "guide": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "policy": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "runbook": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "incident": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "postmortem": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "reference-category-readme": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "research": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "audit": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "data": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "research-member": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "audit-member": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "migration": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "tombstone": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "documentation-readme": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "repository-readme": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "package-readme": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "runtime-governance-readme": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "readme": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "governance-policy": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "governance-hook-policy": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "governance-role": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "governance-skill": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "governance-provider": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "governance-provider-index": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "governance-sdlc": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "governance-knowledge": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "governance-knowledge-index": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "governance-prompt": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "governance-prompt-index": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "runtime-projection-claude": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "runtime-projection-codex": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "template-source": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "generated": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ],
+        "incident-year-readme": [
+          "completed",
+          "cancelled",
+          "superseded",
+          "retired"
+        ]
+      }
+    },
+    "incident_closure": {
+      "incident_status": "resolved",
+      "postmortem_status": "published",
+      "corrective_section": "Corrective Actions"
+    }
+  },
+  "profiles": [
+    {
+      "id": "requirements-package",
+      "type": "sdlc/requirement",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/01.requirements/{number:4}-{slug}.md",
+      "artifact_id_pattern": "REQ-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "sdlc/requirement",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "parent_ids"
+      ],
+      "required_sections": [
+        "Overview",
+        "Requirements",
+        "Acceptance Criteria",
+        "Scope",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Quality Requirements",
+        "Dependencies",
+        "Problem and Goals",
+        "Stakeholders and User Needs",
+        "Functional Requirements",
+        "Non-functional Requirements",
+        "Constraints",
+        "Traceability",
+        "Assumptions",
+        "Interface Requirements",
+        "Risks"
+      ],
+      "lifecycle_id": "requirement",
+      "traceability": {
+        "allowed_parent_profiles": [],
+        "internal_id_spaces": [
+          "FR",
+          "NFR",
+          "IF"
+        ]
+      },
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "requirements"
+      },
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      }
+    },
+    {
+      "id": "architecture-description",
+      "type": "sdlc/architecture-description",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/02.architecture/descriptions/{number:4}-{slug}.md",
+      "artifact_id_pattern": "AD-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "sdlc/architecture-description",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "parent_ids"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Architecture",
+        "Quality Attributes",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Context",
+        "Runtime View",
+        "Deployment View",
+        "Risks",
+        "Context and Stakeholders",
+        "System Boundaries",
+        "Components",
+        "Data Flow",
+        "Traceability",
+        "Evolution"
+      ],
+      "lifecycle_id": "architecture-description",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "requirements-package"
+        ]
+      },
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "architecture"
+      },
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      }
+    },
+    {
+      "id": "adr",
+      "type": "sdlc/architecture-decision",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/02.architecture/decisions/{number:4}-{slug}.md",
+      "artifact_id_pattern": "ADR-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "sdlc/architecture-decision",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "parent_ids"
+      ],
+      "required_sections": [
+        "Context",
+        "Decision",
+        "Alternatives",
+        "Consequences",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Options Considered",
+        "Traceability",
+        "Compliance",
+        "Decision Drivers",
+        "Follow-up"
+      ],
+      "lifecycle_id": "architecture-decision",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "requirements-package",
+          "architecture-description"
+        ]
+      },
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "architecture"
+      },
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      }
+    },
+    {
+      "id": "spec",
+      "type": "sdlc/spec",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/03.specs/{number:4}-{slug}/spec.md",
+      "artifact_id_pattern": "SPEC-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "sdlc/spec",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "cancellation",
+        "parent_ids",
+        "reviewed_at",
+        "next_review_at"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Contracts",
+        "Acceptance Criteria",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Interfaces",
+        "Failure Modes",
+        "Quality Requirements"
+      ],
+      "lifecycle_id": "spec",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "requirements-package",
+          "architecture-description",
+          "adr"
+        ]
+      },
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "specs"
+      },
+      "required_frontmatter_by_status": {
+        "cancelled": [
+          "cancellation"
+        ],
+        "superseded": [
+          "superseded_by"
+        ]
+      }
+    },
+    {
+      "id": "data-model-contract",
+      "type": "sdlc/data-model",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/03.specs/{package_number:4}-{slug}/contracts/data-model.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "sdlc/data-model",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "layer",
+        "parent_ids",
+        "created"
+      ],
+      "optional_frontmatter": [],
+      "required_sections": [
+        "Purpose",
+        "Entities",
+        "Attributes",
+        "Relationships",
+        "Constraints",
+        "Lifecycle",
+        "Traceability"
+      ],
+      "optional_sections": [
+        "Related Documents"
+      ],
+      "lifecycle_id": "contract",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "spec"
+        ]
+      },
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "specs"
+      }
+    },
+    {
+      "id": "openapi-contract",
+      "type": "sdlc/openapi",
+      "frontmatter_policy": "absent",
+      "path_pattern": "docs/03.specs/{package_number:4}-{slug}/contracts/openapi.yaml",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "sdlc/openapi",
+      "required_frontmatter": [],
+      "optional_frontmatter": [],
+      "required_sections": [],
+      "optional_sections": [],
+      "lifecycle_id": null,
+      "media_type": "application/yaml",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "spec"
+        ]
+      },
+      "exceptions": []
+    },
+    {
+      "id": "graphql-contract",
+      "type": "sdlc/graphql",
+      "frontmatter_policy": "absent",
+      "path_pattern": "docs/03.specs/{package_number:4}-{slug}/contracts/schema.graphql",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "sdlc/graphql",
+      "required_frontmatter": [],
+      "optional_frontmatter": [],
+      "required_sections": [],
+      "optional_sections": [],
+      "lifecycle_id": null,
+      "media_type": "application/graphql-response+json",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "spec"
+        ]
+      },
+      "exceptions": []
+    },
+    {
+      "id": "proto-contract",
+      "type": "sdlc/proto",
+      "frontmatter_policy": "absent",
+      "path_pattern": "docs/03.specs/{package_number:4}-{slug}/contracts/service.proto",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "sdlc/proto",
+      "required_frontmatter": [],
+      "optional_frontmatter": [],
+      "required_sections": [],
+      "optional_sections": [],
+      "lifecycle_id": null,
+      "media_type": "text/protobuf",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "spec"
+        ]
+      },
+      "exceptions": []
+    },
+    {
+      "id": "plan",
+      "type": "sdlc/plan",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/03.specs/{package_number:4}-{slug}/plan.md",
+      "artifact_id_pattern": "SPEC-{package_number:4}-PLAN-{member_number:4}",
+      "identity_relation": "package-member",
+      "template_id": "sdlc/plan",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id",
+        "parent_ids"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "cancellation",
+        "completed_at"
+      ],
+      "required_sections": [
+        "Overview",
+        "Work Breakdown",
+        "Verification Plan",
+        "Risks and Rollback",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Dependencies"
+      ],
+      "lifecycle_id": "plan",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "spec"
+        ],
+        "parent_count": 1
+      },
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "specs"
+      },
+      "required_frontmatter_by_status": {
+        "cancelled": [
+          "cancellation"
+        ],
+        "superseded": [
+          "superseded_by"
+        ]
+      }
+    },
+    {
+      "id": "task",
+      "type": "sdlc/task",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/03.specs/{package_number:4}-{slug}/tasks/tsk-{task_number:4}-{slug}.md",
+      "artifact_id_pattern": "SPEC-{package_number:4}-TSK-{task_number:4}",
+      "identity_relation": "package-member",
+      "template_id": "sdlc/task",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id",
+        "parent_ids"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "cancellation",
+        "completed_at",
+        "identity_recovery_decisions",
+        "requirement_allocation_recovery_decisions",
+        "branch_integration_receipts",
+        "archive_authorizations"
+      ],
+      "required_sections": [
+        "Objective",
+        "Inputs and Authorization",
+        "Work Log",
+        "Evidence",
+        "Criterion Acceptance",
+        "Review and Completion",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Blocked and Deferred",
+        "Handoff"
+      ],
+      "lifecycle_id": "task",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "plan"
+        ],
+        "parent_count": 1
+      },
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "specs"
+      },
+      "required_frontmatter_by_status": {
+        "cancelled": [
+          "cancellation"
+        ]
+      }
+    },
+    {
+      "id": "guide",
+      "type": "operation/guide",
+      "language": "ko",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/05.operations/guides/{number:4}-{slug}.md",
+      "artifact_id_pattern": "GDE-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "operation/guide",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "parent_ids",
+        "implementation_services",
+        "reviewed_at",
+        "next_review_at"
+      ],
+      "required_sections": [
+        "Overview",
+        "Audience and Goal",
+        "Usage",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Troubleshooting",
+        "Runbook Handoff"
+      ],
+      "ordered_sections": true,
+      "nonempty_sections": true,
+      "lifecycle_id": "operational-policy",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "spec",
+          "policy",
+          "runbook"
+        ]
+      },
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "operations"
+      },
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      },
+      "additional_path_patterns": [
+        "docs/05.operations/guides/01-common/{number:4}-{slug}.md",
+        "docs/05.operations/guides/02-gateway-and-networking/{number:4}-{slug}.md",
+        "docs/05.operations/guides/03-identity-and-access/{number:4}-{slug}.md",
+        "docs/05.operations/guides/04-security-and-secrets/{number:4}-{slug}.md",
+        "docs/05.operations/guides/05-databases-and-storage/{number:4}-{slug}.md",
+        "docs/05.operations/guides/06-messaging-and-cdc/{number:4}-{slug}.md",
+        "docs/05.operations/guides/07-observability/{number:4}-{slug}.md",
+        "docs/05.operations/guides/08-workflows-and-automation/{number:4}-{slug}.md",
+        "docs/05.operations/guides/09-ai-and-search/{number:4}-{slug}.md",
+        "docs/05.operations/guides/10-platform-and-backup/{number:4}-{slug}.md",
+        "docs/05.operations/guides/11-mail-and-notifications/{number:4}-{slug}.md",
+        "docs/05.operations/guides/12-testing-and-quality/{number:4}-{slug}.md",
+        "docs/05.operations/guides/13-analytics-and-data-quality/{number:4}-{slug}.md",
+        "docs/05.operations/guides/14-design-system/{number:4}-{slug}.md",
+        "docs/05.operations/guides/15-labs/{number:4}-{slug}.md"
+      ]
+    },
+    {
+      "id": "policy",
+      "type": "operation/policy",
+      "language": "ko",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/05.operations/policies/{number:4}-{slug}.md",
+      "artifact_id_pattern": "POL-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "operation/policy",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "parent_ids",
+        "reviewed_at",
+        "next_review_at"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Rules",
+        "Exceptions",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Definitions"
+      ],
+      "ordered_sections": true,
+      "nonempty_sections": true,
+      "lifecycle_id": "operational-policy",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "requirements-package",
+          "architecture-description",
+          "adr",
+          "spec"
+        ]
+      },
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "operations"
+      },
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      },
+      "additional_path_patterns": [
+        "docs/05.operations/policies/01-common/{number:4}-{slug}.md",
+        "docs/05.operations/policies/02-gateway-and-networking/{number:4}-{slug}.md",
+        "docs/05.operations/policies/03-identity-and-access/{number:4}-{slug}.md",
+        "docs/05.operations/policies/04-security-and-secrets/{number:4}-{slug}.md",
+        "docs/05.operations/policies/05-databases-and-storage/{number:4}-{slug}.md",
+        "docs/05.operations/policies/06-messaging-and-cdc/{number:4}-{slug}.md",
+        "docs/05.operations/policies/07-observability/{number:4}-{slug}.md",
+        "docs/05.operations/policies/08-workflows-and-automation/{number:4}-{slug}.md",
+        "docs/05.operations/policies/09-ai-and-search/{number:4}-{slug}.md",
+        "docs/05.operations/policies/10-platform-and-backup/{number:4}-{slug}.md",
+        "docs/05.operations/policies/11-mail-and-notifications/{number:4}-{slug}.md",
+        "docs/05.operations/policies/12-testing-and-quality/{number:4}-{slug}.md",
+        "docs/05.operations/policies/13-analytics-and-data-quality/{number:4}-{slug}.md",
+        "docs/05.operations/policies/14-design-system/{number:4}-{slug}.md",
+        "docs/05.operations/policies/15-labs/{number:4}-{slug}.md"
+      ]
+    },
+    {
+      "id": "runbook",
+      "type": "operation/runbook",
+      "language": "ko",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/05.operations/runbooks/{number:4}-{slug}.md",
+      "artifact_id_pattern": "RUN-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "operation/runbook",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "parent_ids",
+        "reviewed_at",
+        "next_review_at"
+      ],
+      "required_sections": [
+        "Overview",
+        "Trigger and Preconditions",
+        "Procedure",
+        "Verification",
+        "Rollback and Escalation",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "When to Use",
+        "Evidence",
+        "Rollback or Recovery",
+        "Escalation",
+        "Traceability",
+        "Automation Handoff",
+        "Verification Record"
+      ],
+      "ordered_sections": true,
+      "nonempty_sections": true,
+      "lifecycle_id": "operational-policy",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "spec",
+          "guide",
+          "policy",
+          "task"
+        ]
+      },
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "operations"
+      },
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      },
+      "additional_path_patterns": [
+        "docs/05.operations/runbooks/01-common/{number:4}-{slug}.md",
+        "docs/05.operations/runbooks/02-gateway-and-networking/{number:4}-{slug}.md",
+        "docs/05.operations/runbooks/03-identity-and-access/{number:4}-{slug}.md",
+        "docs/05.operations/runbooks/04-security-and-secrets/{number:4}-{slug}.md",
+        "docs/05.operations/runbooks/05-databases-and-storage/{number:4}-{slug}.md",
+        "docs/05.operations/runbooks/06-messaging-and-cdc/{number:4}-{slug}.md",
+        "docs/05.operations/runbooks/07-observability/{number:4}-{slug}.md",
+        "docs/05.operations/runbooks/08-workflows-and-automation/{number:4}-{slug}.md",
+        "docs/05.operations/runbooks/09-ai-and-search/{number:4}-{slug}.md",
+        "docs/05.operations/runbooks/10-platform-and-backup/{number:4}-{slug}.md",
+        "docs/05.operations/runbooks/11-mail-and-notifications/{number:4}-{slug}.md",
+        "docs/05.operations/runbooks/12-testing-and-quality/{number:4}-{slug}.md",
+        "docs/05.operations/runbooks/13-analytics-and-data-quality/{number:4}-{slug}.md",
+        "docs/05.operations/runbooks/14-design-system/{number:4}-{slug}.md",
+        "docs/05.operations/runbooks/15-labs/{number:4}-{slug}.md"
+      ]
+    },
+    {
+      "id": "incident",
+      "type": "operation/incident",
+      "language": "ko",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/05.operations/incidents/{year:4}/inc-{number:4}-{slug}/incident.md",
+      "artifact_id_pattern": "inc-{year:4}-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "operation/incident",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "occurred_at",
+        "resolved_at",
+        "parent_ids"
+      ],
+      "required_frontmatter_by_status": {
+        "resolved": [
+          "resolved_at"
+        ]
+      },
+      "required_sections": [
+        "Overview",
+        "Impact",
+        "Timeline",
+        "Response",
+        "Resolution",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Follow-up",
+        "Summary",
+        "Coordination",
+        "Mitigation",
+        "Current Status",
+        "Corrective Actions",
+        "Traceability",
+        "Communications"
+      ],
+      "lifecycle_id": "incident",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "runbook"
+        ]
+      },
+      "exceptions": [
+        {
+          "kind": "year-directory"
+        }
+      ],
+      "frontmatter_values": {
+        "layer": "operations"
+      }
+    },
+    {
+      "id": "postmortem",
+      "type": "operation/postmortem",
+      "language": "ko",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/05.operations/incidents/{year:4}/inc-{number:4}-{slug}/postmortem.md",
+      "artifact_id_pattern": "inc-{year:4}-{number:4}-PM",
+      "identity_relation": "package-member",
+      "template_id": "operation/postmortem",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "parent_ids",
+        "reviewed_at"
+      ],
+      "required_sections": [
+        "Overview",
+        "Impact",
+        "Causes",
+        "Lessons",
+        "Corrective Actions",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Summary",
+        "Timeline",
+        "Root Cause",
+        "Contributing Factors",
+        "Detection and Response",
+        "Learning",
+        "Traceability",
+        "Follow-up Review"
+      ],
+      "lifecycle_id": "postmortem",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "incident"
+        ]
+      },
+      "exceptions": [
+        {
+          "kind": "year-directory"
+        }
+      ],
+      "frontmatter_values": {
+        "layer": "operations"
+      }
+    },
+    {
+      "id": "reference-category-readme",
+      "type": "common/readme",
+      "language": "ko",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/90.references/{category}/README.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "reference/category-readme",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "generated_by"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Structure",
+        "Usage",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Audience",
+        "Getting Started",
+        "Local Constraints",
+        "Documents",
+        "Verification",
+        "Canonical Current Audit",
+        "Dated Historical Snapshots",
+        "Supersession Ledgers"
+      ],
+      "lifecycle_id": "navigation",
+      "traceability": {},
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "references"
+      }
+    },
+    {
+      "id": "research",
+      "type": "reference/research-pack",
+      "language": "ko",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/90.references/research/{number:4}-{slug}/README.md",
+      "artifact_id_pattern": "RES-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "reference/research-pack",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "parent_ids",
+        "observed_at",
+        "reviewed_at",
+        "next_review_at"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Structure",
+        "Usage",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Sources",
+        "Findings",
+        "Limitations",
+        "Question",
+        "Method",
+        "Implications",
+        "Traceability"
+      ],
+      "lifecycle_id": "publication",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "requirements-package",
+          "architecture-description",
+          "adr",
+          "spec",
+          "research"
+        ]
+      },
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "references"
+      },
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      }
+    },
+    {
+      "id": "audit",
+      "type": "reference/audit-pack",
+      "language": "ko",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/90.references/audits/{number:4}-{slug}/README.md",
+      "artifact_id_pattern": "AUD-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "reference/audit-pack",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "parent_ids",
+        "observed_at",
+        "reviewed_at",
+        "generated_by"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Structure",
+        "Usage",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Sources",
+        "Findings",
+        "Limitations",
+        "Objective",
+        "Criteria",
+        "Evidence",
+        "Conformance",
+        "Actions",
+        "Traceability"
+      ],
+      "lifecycle_id": "publication",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "spec",
+          "task",
+          "research",
+          "audit"
+        ]
+      },
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "references"
+      },
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      }
+    },
+    {
+      "id": "data",
+      "type": "reference/data-pack",
+      "language": "ko",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/90.references/data/{number:4}-{slug}/README.md",
+      "artifact_id_pattern": "DATA-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "reference/data-pack",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "parent_ids",
+        "observed_at",
+        "reviewed_at",
+        "next_review_at",
+        "generated_by"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Structure",
+        "Usage",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Sources",
+        "Findings",
+        "Limitations",
+        "Purpose",
+        "Schema",
+        "Provenance",
+        "Inventory",
+        "Refresh",
+        "Consumers",
+        "Traceability"
+      ],
+      "lifecycle_id": "publication",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "research",
+          "audit",
+          "spec",
+          "task"
+        ]
+      },
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "references"
+      },
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      }
+    },
+    {
+      "id": "research-member",
+      "type": "reference/research",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/90.references/research/{number:4}-{slug}/m{member_number:4}-{slug}.md",
+      "artifact_id_pattern": "RES-{number:4}-m{member_number:4}",
+      "identity_relation": "package-member",
+      "template_id": "reference/research",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "parent_ids",
+        "observed_at",
+        "identity_recovery",
+        "reviewed_at",
+        "next_review_at",
+        "review_cycle"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope and Method",
+        "Findings",
+        "Limitations",
+        "Sources"
+      ],
+      "optional_sections": [
+        "Related Documents"
+      ],
+      "free_form_sections": true,
+      "lifecycle_id": "publication",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "research"
+        ]
+      },
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "references"
+      },
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      }
+    },
+    {
+      "id": "audit-member",
+      "type": "reference/audit",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/90.references/audits/{number:4}-{slug}/m{member_number:4}-{slug}.md",
+      "artifact_id_pattern": "AUD-{number:4}-m{member_number:4}",
+      "identity_relation": "package-member",
+      "template_id": "reference/audit",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "parent_ids",
+        "observed_at",
+        "reviewed_at",
+        "next_review_at",
+        "review_cycle"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope and Method",
+        "Findings",
+        "Limitations",
+        "Sources"
+      ],
+      "optional_sections": [
+        "Related Documents"
+      ],
+      "lifecycle_id": "publication",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "audit"
+        ]
+      },
+      "exceptions": [
+        {
+          "kind": "delegate-reference-members",
+          "owner": "scripts/lib/document_governance/references.py"
+        }
+      ],
+      "frontmatter_values": {
+        "layer": "references"
+      },
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      }
+    },
+    {
+      "id": "migration",
+      "type": "archive/route",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/98.archive/migrations/{number:4}-{slug}.md",
+      "artifact_id_pattern": "MIG-{number:4}",
+      "identity_relation": "direct",
+      "template_id": "archive/migration",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "parent_ids",
+        "archived_from",
+        "archived_at",
+        "archive_reason",
+        "archive_disposition",
+        "archived_commit",
+        "archived_blob",
+        "preservation_class"
+      ],
+      "required_sections": [
+        "Overview",
+        "Route Disposition",
+        "Current Owner",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Purpose",
+        "Moved Scope",
+        "Approval",
+        "Traceability",
+        "Execution Evidence"
+      ],
+      "sealed_section_shapes": [
+        [
+          "Purpose",
+          "Authority Change",
+          "Path Mapping",
+          "Recovery",
+          "Approval",
+          "Traceability"
+        ],
+        [
+          "Purpose",
+          "Moved Scope",
+          "Current Owner",
+          "Approval",
+          "Traceability"
+        ]
+      ],
+      "lifecycle_id": "sealed-record",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "spec",
+          "adr",
+          "migration"
+        ]
+      },
+      "exceptions": [
+        {
+          "kind": "frozen-legacy-status",
+          "status": "completed",
+          "paths": [
+            "docs/98.archive/migrations/0001-sdlc-taxonomy-convergence.md",
+            "docs/98.archive/migrations/0002-operations-catalog-convergence.md",
+            "docs/98.archive/migrations/0003-workspace-governance-simplification.md"
+          ]
+        }
+      ],
+      "frontmatter_values": {
+        "layer": "archive"
+      }
+    },
+    {
+      "id": "tombstone",
+      "type": "archive/route",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/98.archive/tombstones/{stage}/{number:4}-{slug}.md",
+      "artifact_id_pattern": "tomb-{retired_artifact_id}",
+      "identity_relation": "inherited",
+      "template_id": "archive/tombstone",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "parent_ids"
+      ],
+      "required_sections": [
+        "Overview",
+        "Route Disposition",
+        "Current Owner",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Retired Path",
+        "Successor",
+        "Reason",
+        "Traceability"
+      ],
+      "sealed_section_shapes": [
+        [
+          "Retired Path",
+          "Replacement",
+          "Reason",
+          "Recovery Commit",
+          "Traceability"
+        ],
+        [
+          "Retired Path",
+          "Successor",
+          "Reason",
+          "Traceability"
+        ]
+      ],
+      "lifecycle_id": "sealed-record",
+      "traceability": {
+        "allowed_parent_profiles": []
+      },
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "archive"
+      }
+    },
+    {
+      "id": "archive-retention-catalog",
+      "type": "archive/catalog",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/98.archive/retention-catalog.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": null,
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer"
+      ],
+      "required_sections": [
+        "Overview",
+        "Retention Catalog",
+        "Current Assessments",
+        "Related Documents"
+      ],
+      "optional_sections": [],
+      "lifecycle_id": "navigation",
+      "traceability": {},
+      "exceptions": []
+    },
+    {
+      "id": "documentation-readme",
+      "type": "common/readme",
+      "language": "ko",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/README.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "common/documentation-readme",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "generated_by"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Structure",
+        "Usage",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Audience",
+        "Getting Started",
+        "Local Constraints",
+        "Documents",
+        "Verification",
+        "AI Agent Guidance",
+        "Cross-link Rules",
+        "Current Inventory",
+        "Current LLM Wiki Evidence",
+        "Current Refresh Evidence",
+        "Document Contract Validation",
+        "Documentation Contract",
+        "Documentation Standards",
+        "Migration Map",
+        "Routing",
+        "Template Usage"
+      ],
+      "lifecycle_id": "navigation",
+      "traceability": {},
+      "exceptions": []
+    },
+    {
+      "id": "repository-readme",
+      "type": "common/readme",
+      "language": "ko",
+      "frontmatter_policy": "required",
+      "path_pattern": "README.md",
+      "additional_paths": [
+        ".github/repository-surface.md",
+        "_workspace/README.md",
+        ".agents/evaluations/README.md",
+        "examples/README.md",
+        "infra/README.md",
+        "projects/README.md",
+        "scripts/README.md",
+        "secrets/README.md",
+        "tests/README.md",
+        "tests/lib/README.md",
+        "tests/validation/README.md",
+        "_workspace/repo-support/README.md"
+      ],
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "common/repository-readme",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "generated_by"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Structure",
+        "Usage",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Audience",
+        "Getting Started",
+        "Local Constraints",
+        "Documents",
+        "Verification",
+        "Documentation Standards",
+        "Navigation / Inventory",
+        "Script Lifecycle",
+        "Utilities & Automation",
+        "Verification and Quality Gates"
+      ],
+      "lifecycle_id": "navigation",
+      "traceability": {},
+      "exceptions": []
+    },
+    {
+      "id": "package-readme",
+      "type": "common/readme",
+      "language": "ko",
+      "frontmatter_policy": "required",
+      "path_pattern": "infra/{subpath}/README.md",
+      "additional_paths": [
+        "examples/sample-web-service/README.md",
+        "labs/cassandra.md",
+        "labs/couchdb.md",
+        "labs/dashboards/README.md",
+        "labs/kafka-cluster.md",
+        "labs/locust.md",
+        "labs/mongodb.md",
+        "labs/opensearch-cluster.md",
+        "labs/postgresql-ha.md",
+        "labs/valkey-cluster.md",
+        "projects/storybook/README.md",
+        "projects/storybook/nextjs/README.md",
+        "tests/fixtures/README.md",
+        "tests/fixtures/document_governance/README.md",
+        "tests/fixtures/document_governance/operations-moves/README.md",
+        "tests/fixtures/opsflow-acceptance/README.md",
+        "infra/07-workflow/airflow/workloads/manifest-pipeline/workflow_lib/README.md",
+        "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/README.md",
+        "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/tests/README.md",
+        "labs/README.md",
+        "labs/supabase/README.md",
+        "labs/locust/README.md",
+        "labs/postgresql-ha/README.md",
+        "labs/postgresql-ha/config/README.md",
+        "labs/postgresql-ha/init-scripts/README.md",
+        "labs/postgresql-ha/scripts/README.md",
+        "labs/valkey-cluster/README.md",
+        "labs/valkey-cluster/config/README.md",
+        "labs/valkey-cluster/scripts/README.md"
+      ],
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "common/package-readme",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "generated_by"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Structure",
+        "Usage",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Audience",
+        "Getting Started",
+        "Local Constraints",
+        "Documents",
+        "Verification",
+        "Architecture",
+        "Available Scripts",
+        "Change Impact",
+        "Configuration",
+        "Configuration (Environment Variables)",
+        "Files",
+        "Governance",
+        "Healthcheck Strategy",
+        "Image Tag Review",
+        "Implementation Details",
+        "Integration",
+        "Management Guide",
+        "Networking (Ports)",
+        "Operational Governance",
+        "Operational Status",
+        "Operations",
+        "Overview (KR/EN)",
+        "Runtime Surface",
+        "Service Boundary",
+        "Service Configuration",
+        "Service Matrix",
+        "Service Readiness",
+        "Service Type",
+        "Services",
+        "System Components",
+        "Tech Stack",
+        "Testing",
+        "Traceability (Golden 5)",
+        "Troubleshooting",
+        "Usage Instructions",
+        "Validation"
+      ],
+      "lifecycle_id": "navigation",
+      "traceability": {},
+      "exceptions": []
+    },
+    {
+      "id": "runtime-governance-readme",
+      "type": "common/readme",
+      "frontmatter_policy": "required",
+      "path_pattern": ".claude/README.md",
+      "additional_paths": [
+        ".codex/README.md"
+      ],
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "common/runtime-governance-readme",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "generated_by"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Structure",
+        "Usage",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Audience",
+        "Getting Started",
+        "Local Constraints",
+        "Documents",
+        "Verification"
+      ],
+      "lifecycle_id": "navigation",
+      "traceability": {},
+      "exceptions": []
+    },
+    {
+      "id": "readme",
+      "type": "common/readme",
+      "language": "ko",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/01.requirements/README.md",
+      "additional_paths": [
+        "docs/02.architecture/README.md",
+        "docs/02.architecture/decisions/README.md",
+        "docs/02.architecture/descriptions/README.md",
+        "docs/03.specs/README.md",
+        "docs/05.operations/README.md",
+        "docs/05.operations/guides/README.md",
+        "docs/05.operations/policies/README.md",
+        "docs/05.operations/runbooks/README.md",
+        "docs/05.operations/incidents/README.md",
+        "docs/90.references/README.md",
+        "docs/98.archive/README.md",
+        "docs/99.templates/README.md",
+        "docs/99.templates/templates/README.md",
+        ".agents/README.md",
+        "docs/05.operations/guides/01-common/README.md",
+        "docs/05.operations/guides/02-gateway-and-networking/README.md",
+        "docs/05.operations/guides/03-identity-and-access/README.md",
+        "docs/05.operations/guides/04-security-and-secrets/README.md",
+        "docs/05.operations/guides/05-databases-and-storage/README.md",
+        "docs/05.operations/guides/06-messaging-and-cdc/README.md",
+        "docs/05.operations/guides/07-observability/README.md",
+        "docs/05.operations/guides/08-workflows-and-automation/README.md",
+        "docs/05.operations/guides/09-ai-and-search/README.md",
+        "docs/05.operations/guides/10-platform-and-backup/README.md",
+        "docs/05.operations/guides/11-mail-and-notifications/README.md",
+        "docs/05.operations/guides/12-testing-and-quality/README.md",
+        "docs/05.operations/guides/13-analytics-and-data-quality/README.md",
+        "docs/05.operations/guides/14-design-system/README.md",
+        "docs/05.operations/guides/15-labs/README.md",
+        "docs/05.operations/policies/01-common/README.md",
+        "docs/05.operations/policies/02-gateway-and-networking/README.md",
+        "docs/05.operations/policies/03-identity-and-access/README.md",
+        "docs/05.operations/policies/04-security-and-secrets/README.md",
+        "docs/05.operations/policies/05-databases-and-storage/README.md",
+        "docs/05.operations/policies/06-messaging-and-cdc/README.md",
+        "docs/05.operations/policies/07-observability/README.md",
+        "docs/05.operations/policies/08-workflows-and-automation/README.md",
+        "docs/05.operations/policies/09-ai-and-search/README.md",
+        "docs/05.operations/policies/10-platform-and-backup/README.md",
+        "docs/05.operations/policies/11-mail-and-notifications/README.md",
+        "docs/05.operations/policies/12-testing-and-quality/README.md",
+        "docs/05.operations/policies/13-analytics-and-data-quality/README.md",
+        "docs/05.operations/policies/14-design-system/README.md",
+        "docs/05.operations/policies/15-labs/README.md",
+        "docs/05.operations/runbooks/01-common/README.md",
+        "docs/05.operations/runbooks/02-gateway-and-networking/README.md",
+        "docs/05.operations/runbooks/03-identity-and-access/README.md",
+        "docs/05.operations/runbooks/04-security-and-secrets/README.md",
+        "docs/05.operations/runbooks/05-databases-and-storage/README.md",
+        "docs/05.operations/runbooks/06-messaging-and-cdc/README.md",
+        "docs/05.operations/runbooks/07-observability/README.md",
+        "docs/05.operations/runbooks/08-workflows-and-automation/README.md",
+        "docs/05.operations/runbooks/09-ai-and-search/README.md",
+        "docs/05.operations/runbooks/10-platform-and-backup/README.md",
+        "docs/05.operations/runbooks/11-mail-and-notifications/README.md",
+        "docs/05.operations/runbooks/12-testing-and-quality/README.md",
+        "docs/05.operations/runbooks/13-analytics-and-data-quality/README.md",
+        "docs/05.operations/runbooks/14-design-system/README.md",
+        "docs/05.operations/runbooks/15-labs/README.md"
+      ],
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "common/readme",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "generated_by",
+        "runtime"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Structure",
+        "Usage",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Audience",
+        "Getting Started",
+        "Local Constraints",
+        "Documents",
+        "Verification"
+      ],
+      "lifecycle_id": "navigation",
+      "traceability": {},
+      "exceptions": [
+        {
+          "kind": "delegate-reference-members",
+          "owner": "scripts/lib/document_governance/references.py"
+        }
+      ],
+      "frontmatter_routes": {
+        "docs/01.requirements/README.md": {
+          "layer": "requirements"
+        },
+        "docs/02.architecture/README.md": {
+          "layer": "architecture"
+        },
+        "docs/02.architecture/decisions/README.md": {
+          "layer": "architecture"
+        },
+        "docs/02.architecture/descriptions/README.md": {
+          "layer": "architecture"
+        },
+        "docs/03.specs/README.md": {
+          "layer": "specs"
+        },
+        "docs/05.operations/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/guides/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/policies/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/runbooks/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/guides/01-common/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/guides/02-gateway-and-networking/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/guides/03-identity-and-access/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/guides/04-security-and-secrets/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/guides/05-databases-and-storage/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/guides/06-messaging-and-cdc/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/guides/07-observability/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/guides/08-workflows-and-automation/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/guides/09-ai-and-search/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/guides/10-platform-and-backup/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/guides/11-mail-and-notifications/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/guides/12-testing-and-quality/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/guides/13-analytics-and-data-quality/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/guides/14-design-system/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/guides/15-labs/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/policies/01-common/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/policies/02-gateway-and-networking/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/policies/03-identity-and-access/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/policies/04-security-and-secrets/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/policies/05-databases-and-storage/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/policies/06-messaging-and-cdc/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/policies/07-observability/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/policies/08-workflows-and-automation/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/policies/09-ai-and-search/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/policies/10-platform-and-backup/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/policies/11-mail-and-notifications/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/policies/12-testing-and-quality/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/policies/13-analytics-and-data-quality/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/policies/14-design-system/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/policies/15-labs/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/runbooks/01-common/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/runbooks/02-gateway-and-networking/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/runbooks/03-identity-and-access/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/runbooks/04-security-and-secrets/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/runbooks/05-databases-and-storage/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/runbooks/06-messaging-and-cdc/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/runbooks/07-observability/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/runbooks/08-workflows-and-automation/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/runbooks/09-ai-and-search/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/runbooks/10-platform-and-backup/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/runbooks/11-mail-and-notifications/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/runbooks/12-testing-and-quality/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/runbooks/13-analytics-and-data-quality/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/runbooks/14-design-system/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/runbooks/15-labs/README.md": {
+          "layer": "operations"
+        },
+        "docs/05.operations/incidents/README.md": {
+          "layer": "operations"
+        },
+        "docs/90.references/README.md": {
+          "layer": "references"
+        },
+        "docs/98.archive/README.md": {
+          "layer": "archive"
+        },
+        "docs/99.templates/README.md": {
+          "layer": "templates"
+        },
+        "docs/99.templates/templates/README.md": {
+          "layer": "templates"
+        },
+        ".agents/README.md": {
+          "layer": "agent-governance"
+        }
+      }
+    },
+    {
+      "id": "incident-year-readme",
+      "type": "common/readme",
+      "language": "ko",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/05.operations/incidents/{year:4}/README.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": null,
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "generated_by"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Structure",
+        "Usage",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Audience",
+        "Getting Started",
+        "Local Constraints",
+        "Documents",
+        "Verification"
+      ],
+      "lifecycle_id": "navigation",
+      "traceability": {},
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "operations"
+      }
+    },
+    {
+      "id": "governance-policy",
+      "type": "governance/policy",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": ".agents/governance/bootstrap.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "governance/policy",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "artifact_id",
+        "runtime"
+      ],
+      "free_form_sections": true,
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Rules",
+        "Exceptions",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Enforcement",
+        "Purpose"
+      ],
+      "lifecycle_id": "operational-policy",
+      "traceability": {},
+      "exceptions": [],
+      "additional_paths": [
+        ".agents/governance/agentic.md",
+        ".agents/governance/approval-boundaries.md",
+        ".agents/governance/documentation-protocol.md",
+        ".agents/governance/environment-constraints.md",
+        ".agents/governance/git-workflow.md",
+        ".agents/governance/github-governance.md",
+        ".agents/governance/output-style.md",
+        ".agents/governance/persona.md",
+        ".agents/governance/postflight-checklist.md",
+        ".agents/governance/provider-capability-matrix.md",
+        ".agents/governance/quality-standards.md",
+        ".agents/governance/stage-authoring-matrix.md",
+        ".agents/governance/standards.md",
+        ".agents/governance/task-checklists.md"
+      ],
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      }
+    },
+    {
+      "id": "governance-hook-policy",
+      "type": "governance/rule",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": ".agents/governance/hooks/{hook_slug}.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "governance/hook-policy",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "artifact_id",
+        "action",
+        "conditions",
+        "enabled",
+        "event",
+        "name",
+        "pattern"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Rules",
+        "Exceptions",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Operator Message",
+        "Remediation",
+        "Trigger"
+      ],
+      "lifecycle_id": "operational-policy",
+      "traceability": {},
+      "exceptions": [],
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      }
+    },
+    {
+      "id": "governance-role",
+      "type": "governance/role",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": ".agents/roles/{slug}.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "governance/role",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "artifact_id",
+        "agent_id",
+        "scope",
+        "tier",
+        "work_profile",
+        "permission_profile",
+        "tool_profile",
+        "skill_ids"
+      ],
+      "required_sections": [
+        "Overview",
+        "Responsibilities",
+        "Allowed Changes",
+        "Inputs and Outputs",
+        "Handoff",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Purpose",
+        "Use When",
+        "Inputs",
+        "Outputs",
+        "Permissions",
+        "Success Criteria",
+        "Failure and Escalation"
+      ],
+      "lifecycle_id": "living",
+      "traceability": {},
+      "exceptions": [],
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      }
+    },
+    {
+      "id": "governance-skill",
+      "type": "governance/skill",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": ".agents/skills/{slug}/SKILL.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "governance/skill",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "artifact_id",
+        "function_id",
+        "scope",
+        "owner_agent"
+      ],
+      "required_sections": [
+        "Purpose",
+        "Inputs",
+        "Procedure",
+        "Outputs",
+        "Failure Handling",
+        "References"
+      ],
+      "optional_sections": [
+        "Preconditions",
+        "Gates",
+        "Related Documents"
+      ],
+      "lifecycle_id": "operational-policy",
+      "traceability": {},
+      "exceptions": [
+        {
+          "kind": "native-skill-envelope",
+          "owner": "scripts/lib/document_governance/registry.py"
+        }
+      ],
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      }
+    },
+    {
+      "id": "governance-provider",
+      "type": "governance/provider",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": ".claude/provider.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "governance/provider",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "artifact_id",
+        "runtime"
+      ],
+      "required_sections": [
+        "Overview",
+        "Loading",
+        "Native Controls",
+        "Limitations",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Purpose",
+        "Runtime Boundary",
+        "Verification"
+      ],
+      "lifecycle_id": "living",
+      "traceability": {},
+      "exceptions": [],
+      "additional_paths": [
+        ".codex/provider.md"
+      ],
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      }
+    },
+    {
+      "id": "governance-provider-index",
+      "type": "common/readme",
+      "language": "ko",
+      "frontmatter_policy": "required",
+      "path_pattern": ".agents/governance/providers/README.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": null,
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Structure",
+        "Usage",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Audience",
+        "Getting Started",
+        "Local Constraints",
+        "Documents",
+        "Verification"
+      ],
+      "lifecycle_id": "navigation",
+      "traceability": {},
+      "exceptions": []
+    },
+    {
+      "id": "governance-sdlc",
+      "type": "governance/workflow",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": ".agents/governance/sdlc.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "governance/sdlc",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "artifact_id"
+      ],
+      "required_sections": [
+        "Purpose",
+        "Inputs",
+        "Sequence",
+        "Stop Conditions",
+        "Outputs",
+        "Related Documents"
+      ],
+      "optional_sections": [],
+      "lifecycle_id": "operational-policy",
+      "traceability": {},
+      "exceptions": [],
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      },
+      "additional_paths": [
+        ".agents/governance/workflows.md"
+      ]
+    },
+    {
+      "id": "governance-knowledge",
+      "type": "governance/control",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": ".agents/knowledge/{slug}.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "governance/knowledge",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "artifact_id",
+        "observed_at",
+        "reviewed_at",
+        "review_cycle"
+      ],
+      "free_form_sections": true,
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Rules",
+        "Evidence",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Provenance",
+        "Refresh Triggers"
+      ],
+      "lifecycle_id": "living",
+      "traceability": {},
+      "exceptions": [],
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      }
+    },
+    {
+      "id": "governance-knowledge-index",
+      "type": "common/readme",
+      "language": "ko",
+      "frontmatter_policy": "required",
+      "path_pattern": ".agents/knowledge/README.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": null,
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Structure",
+        "Usage",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Audience",
+        "Getting Started",
+        "Local Constraints",
+        "Documents",
+        "Verification"
+      ],
+      "lifecycle_id": "navigation",
+      "traceability": {},
+      "exceptions": []
+    },
+    {
+      "id": "governance-prompt",
+      "type": "governance/prompt",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": ".agents/prompts/{slug}.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "governance/prompt",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "artifact_id"
+      ],
+      "required_sections": [
+        "Purpose",
+        "Inputs",
+        "Instructions",
+        "Outputs",
+        "Failure Handling",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Required Inputs",
+        "Output Contract",
+        "Prohibited",
+        "Applies To"
+      ],
+      "lifecycle_id": "living",
+      "traceability": {},
+      "exceptions": [],
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      }
+    },
+    {
+      "id": "governance-prompt-index",
+      "type": "common/readme",
+      "language": "ko",
+      "frontmatter_policy": "required",
+      "path_pattern": ".agents/prompts/README.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": null,
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope",
+        "Structure",
+        "Usage",
+        "Related Documents"
+      ],
+      "optional_sections": [
+        "Audience",
+        "Getting Started",
+        "Local Constraints",
+        "Documents",
+        "Verification"
+      ],
+      "lifecycle_id": "navigation",
+      "traceability": {},
+      "exceptions": []
+    },
+    {
+      "id": "runtime-projection-claude",
+      "type": "governance/claude-agent",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/99.templates/templates/runtime/claude-agent.template.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "governance/claude-agent",
+      "required_frontmatter": [
+        "name",
+        "description"
+      ],
+      "optional_frontmatter": [
+        "effort",
+        "model",
+        "model_reasoning_effort",
+        "permissionMode",
+        "skills",
+        "tools",
+        "version"
+      ],
+      "required_sections": [],
+      "optional_sections": [],
+      "lifecycle_id": null,
+      "traceability": {},
+      "exceptions": [
+        {
+          "kind": "provider-owned-binding",
+          "owner": "scripts/operations/provider_surface_renderer.py"
+        }
+      ]
+    },
+    {
+      "id": "runtime-projection-codex",
+      "type": "governance/codex-agent",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/99.templates/templates/runtime/codex-agent.template.toml",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": "governance/codex-agent",
+      "required_frontmatter": [
+        "name",
+        "description"
+      ],
+      "optional_frontmatter": [
+        "effort",
+        "model",
+        "model_reasoning_effort",
+        "permissionMode",
+        "skills",
+        "tools",
+        "version"
+      ],
+      "required_sections": [],
+      "optional_sections": [],
+      "lifecycle_id": null,
+      "traceability": {},
+      "exceptions": [
+        {
+          "kind": "provider-owned-binding",
+          "owner": "scripts/operations/provider_surface_renderer.py"
+        }
+      ],
+      "media_type": "application/toml"
+    },
+    {
+      "id": "template-source",
+      "type": "common/template-source",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/99.templates/templates/{domain}/{slug}.template.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": null,
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated"
+      ],
+      "optional_frontmatter": [
+        "layer"
+      ],
+      "required_sections": [],
+      "optional_sections": [],
+      "lifecycle_id": "template",
+      "traceability": {},
+      "exceptions": [],
+      "free_form_sections": true,
+      "additional_paths": [
+        "docs/99.templates/templates/specs/contracts/data-model.template.md"
+      ]
+    },
+    {
+      "id": "generated",
+      "type": "reference/data",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/90.references/data/{number:4}-{slug}/m{member_number:4}-{slug}.md",
+      "artifact_id_pattern": "DATA-{number:4}-m{member_number:4}",
+      "identity_relation": "package-member",
+      "template_id": "reference/data",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "supersedes",
+        "superseded_by",
+        "parent_ids",
+        "observed_at",
+        "reviewed_at",
+        "next_review_at",
+        "generated_by"
+      ],
+      "required_sections": [
+        "Overview",
+        "Scope and Method",
+        "Findings",
+        "Limitations",
+        "Sources"
+      ],
+      "optional_sections": [
+        "Related Documents"
+      ],
+      "lifecycle_id": "publication",
+      "traceability": {},
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "references"
+      },
+      "required_frontmatter_by_status": {
+        "superseded": [
+          "superseded_by"
+        ]
+      }
+    },
+    {
+      "id": "unsupported",
+      "type": "common/unsupported",
+      "frontmatter_policy": "unmanaged",
+      "path_pattern": "docs/{domain}/{slug}.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": null,
+      "required_frontmatter": [],
+      "optional_frontmatter": [
+        "layer",
+        "owner",
+        "title",
+        "version"
+      ],
+      "required_sections": [],
+      "optional_sections": [],
+      "lifecycle_id": null,
+      "traceability": {},
+      "exceptions": []
+    },
+    {
+      "id": "archive-record-completed",
+      "type": "archive/record-completed",
+      "frontmatter_policy": "unmanaged",
+      "path_pattern": "docs/98.archive/completed/{archived_subpath}.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": null,
+      "required_frontmatter": [],
+      "optional_frontmatter": [],
+      "required_sections": [],
+      "optional_sections": [],
+      "free_form_sections": true,
+      "lifecycle_id": null,
+      "traceability": {},
+      "exceptions": []
+    },
+    {
+      "id": "archive-record-superseded",
+      "type": "archive/record-superseded",
+      "frontmatter_policy": "unmanaged",
+      "path_pattern": "docs/98.archive/superseded/{archived_subpath}.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": null,
+      "required_frontmatter": [],
+      "optional_frontmatter": [],
+      "required_sections": [],
+      "optional_sections": [],
+      "free_form_sections": true,
+      "lifecycle_id": null,
+      "traceability": {},
+      "exceptions": []
+    },
+    {
+      "id": "archive-record-retired",
+      "type": "archive/record-retired",
+      "frontmatter_policy": "unmanaged",
+      "path_pattern": "docs/98.archive/retired/{archived_subpath}.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": null,
+      "required_frontmatter": [],
+      "optional_frontmatter": [],
+      "required_sections": [],
+      "optional_sections": [],
+      "free_form_sections": true,
+      "lifecycle_id": null,
+      "traceability": {},
+      "exceptions": []
+    },
+    {
+      "id": "archive-record-resolved",
+      "type": "archive/record-resolved",
+      "frontmatter_policy": "unmanaged",
+      "path_pattern": "docs/98.archive/resolved/{archived_subpath}.md",
+      "artifact_id_pattern": null,
+      "identity_relation": "none",
+      "template_id": null,
+      "required_frontmatter": [],
+      "optional_frontmatter": [],
+      "required_sections": [],
+      "optional_sections": [],
+      "free_form_sections": true,
+      "lifecycle_id": null,
+      "traceability": {},
+      "exceptions": []
+    }
+  ],
+  "template_roles": {
+    "archive/migration": {
+      "source": "docs/99.templates/templates/archive/migration.template.md",
+      "profiles": [
+        "migration"
+      ]
+    },
+    "archive/tombstone": {
+      "source": "docs/99.templates/templates/archive/tombstone.template.md",
+      "profiles": [
+        "tombstone"
+      ]
+    },
+    "common/documentation-readme": {
+      "source": "docs/99.templates/templates/common/readme-documentation.template.md",
+      "profiles": [
+        "documentation-readme"
+      ]
+    },
+    "common/package-readme": {
+      "source": "docs/99.templates/templates/common/readme-package.template.md",
+      "profiles": [
+        "package-readme"
+      ]
+    },
+    "common/readme": {
+      "source": "docs/99.templates/templates/common/readme-stage.template.md",
+      "profiles": [
+        "readme"
+      ]
+    },
+    "common/repository-readme": {
+      "source": "docs/99.templates/templates/common/readme-repository.template.md",
+      "profiles": [
+        "repository-readme"
+      ]
+    },
+    "common/runtime-governance-readme": {
+      "source": "docs/99.templates/templates/common/readme-runtime-governance.template.md",
+      "profiles": [
+        "runtime-governance-readme"
+      ]
+    },
+    "governance/claude-agent": {
+      "source": "docs/99.templates/templates/runtime/claude-agent.template.md",
+      "profiles": [
+        "runtime-projection-claude"
+      ]
+    },
+    "governance/codex-agent": {
+      "source": "docs/99.templates/templates/runtime/codex-agent.template.toml",
+      "profiles": [
+        "runtime-projection-codex"
+      ]
+    },
+    "governance/hook-policy": {
+      "source": "docs/99.templates/templates/governance/rule.template.md",
+      "profiles": [
+        "governance-hook-policy"
+      ]
+    },
+    "governance/knowledge": {
+      "source": "docs/99.templates/templates/governance/knowledge.template.md",
+      "profiles": [
+        "governance-knowledge"
+      ]
+    },
+    "governance/policy": {
+      "source": "docs/99.templates/templates/governance/control.template.md",
+      "profiles": [
+        "governance-policy"
+      ]
+    },
+    "governance/prompt": {
+      "source": "docs/99.templates/templates/governance/prompt.template.md",
+      "profiles": [
+        "governance-prompt"
+      ]
+    },
+    "governance/provider": {
+      "source": "docs/99.templates/templates/governance/provider.template.md",
+      "profiles": [
+        "governance-provider"
+      ]
+    },
+    "governance/role": {
+      "source": "docs/99.templates/templates/governance/role.template.md",
+      "profiles": [
+        "governance-role"
+      ]
+    },
+    "governance/sdlc": {
+      "source": "docs/99.templates/templates/governance/contract.template.md",
+      "profiles": [
+        "governance-sdlc"
+      ]
+    },
+    "governance/skill": {
+      "source": "docs/99.templates/templates/governance/skill.template.md",
+      "profiles": [
+        "governance-skill"
+      ]
+    },
+    "operation/guide": {
+      "source": "docs/99.templates/templates/operations/guide.template.md",
+      "profiles": [
+        "guide"
+      ]
+    },
+    "operation/incident": {
+      "source": "docs/99.templates/templates/operations/incident.template.md",
+      "profiles": [
+        "incident"
+      ]
+    },
+    "operation/policy": {
+      "source": "docs/99.templates/templates/operations/policy.template.md",
+      "profiles": [
+        "policy"
+      ]
+    },
+    "operation/postmortem": {
+      "source": "docs/99.templates/templates/operations/postmortem.template.md",
+      "profiles": [
+        "postmortem"
+      ]
+    },
+    "operation/runbook": {
+      "source": "docs/99.templates/templates/operations/runbook.template.md",
+      "profiles": [
+        "runbook"
+      ]
+    },
+    "reference/audit": {
+      "source": "docs/99.templates/templates/references/audit.template.md",
+      "profiles": [
+        "audit-member"
+      ]
+    },
+    "reference/audit-pack": {
+      "source": "docs/99.templates/templates/references/audit-pack.template.md",
+      "profiles": [
+        "audit"
+      ]
+    },
+    "reference/category-readme": {
+      "source": "docs/99.templates/templates/common/readme-category.template.md",
+      "profiles": [
+        "reference-category-readme"
+      ]
+    },
+    "reference/data": {
+      "source": "docs/99.templates/templates/references/data.template.md",
+      "profiles": [
+        "generated"
+      ]
+    },
+    "reference/data-pack": {
+      "source": "docs/99.templates/templates/references/data-pack.template.md",
+      "profiles": [
+        "data"
+      ]
+    },
+    "reference/research": {
+      "source": "docs/99.templates/templates/references/research.template.md",
+      "profiles": [
+        "research-member"
+      ]
+    },
+    "reference/research-pack": {
+      "source": "docs/99.templates/templates/references/research-pack.template.md",
+      "profiles": [
+        "research"
+      ]
+    },
+    "sdlc/architecture-decision": {
+      "source": "docs/99.templates/templates/architecture/decision.template.md",
+      "profiles": [
+        "adr"
+      ]
+    },
+    "sdlc/architecture-description": {
+      "source": "docs/99.templates/templates/architecture/description.template.md",
+      "profiles": [
+        "architecture-description"
+      ]
+    },
+    "sdlc/data-model": {
+      "source": "docs/99.templates/templates/specs/contracts/data-model.template.md",
+      "profiles": [
+        "data-model-contract"
+      ]
+    },
+    "sdlc/graphql": {
+      "source": "docs/99.templates/templates/specs/contracts/schema.template.graphql",
+      "profiles": [
+        "graphql-contract"
+      ]
+    },
+    "sdlc/openapi": {
+      "source": "docs/99.templates/templates/specs/contracts/openapi.template.yaml",
+      "profiles": [
+        "openapi-contract"
+      ]
+    },
+    "sdlc/plan": {
+      "source": "docs/99.templates/templates/specs/plan.template.md",
+      "profiles": [
+        "plan"
+      ]
+    },
+    "sdlc/proto": {
+      "source": "docs/99.templates/templates/specs/contracts/service.template.proto",
+      "profiles": [
+        "proto-contract"
+      ]
+    },
+    "sdlc/requirement": {
+      "source": "docs/99.templates/templates/requirements/requirement-package.template.md",
+      "profiles": [
+        "requirements-package"
+      ]
+    },
+    "sdlc/spec": {
+      "source": "docs/99.templates/templates/specs/spec.template.md",
+      "profiles": [
+        "spec"
+      ]
+    },
+    "sdlc/task": {
+      "source": "docs/99.templates/templates/specs/task.template.md",
+      "profiles": [
+        "task"
+      ]
+    }
+  },
+  "lifecycles": {
+    "living": {
+      "initial_status": "draft",
+      "statuses": [
+        "draft",
+        "in-review",
+        "active",
+        "deprecated",
+        "superseded",
+        "retired"
+      ],
+      "transitions": {
+        "draft": [
+          "in-review",
+          "active",
+          "retired"
+        ],
+        "in-review": [
+          "active",
+          "draft",
+          "retired"
+        ],
+        "active": [
+          "deprecated",
+          "superseded",
+          "retired"
+        ],
+        "deprecated": [
+          "superseded",
+          "retired"
+        ],
+        "superseded": [],
+        "retired": []
+      },
+      "terminal_statuses": [
+        "superseded",
+        "retired"
+      ]
+    },
+    "navigation": {
+      "initial_status": "active",
+      "terminal_statuses": [
+        "active"
+      ],
+      "statuses": [
+        "active"
+      ],
+      "transitions": {
+        "active": []
+      }
+    },
+    "requirement": {
+      "initial_status": "draft",
+      "statuses": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "transitions": {
+        "draft": [
+          "in-review",
+          "approved",
+          "retired"
+        ],
+        "in-review": [
+          "approved",
+          "draft",
+          "retired"
+        ],
+        "approved": [
+          "superseded",
+          "retired"
+        ],
+        "superseded": [],
+        "retired": []
+      },
+      "terminal_statuses": [
+        "superseded",
+        "retired"
+      ]
+    },
+    "architecture-description": {
+      "initial_status": "draft",
+      "statuses": [
+        "draft",
+        "in-review",
+        "active",
+        "deprecated",
+        "superseded",
+        "retired"
+      ],
+      "transitions": {
+        "draft": [
+          "in-review",
+          "active",
+          "retired"
+        ],
+        "in-review": [
+          "active",
+          "draft",
+          "retired"
+        ],
+        "active": [
+          "deprecated",
+          "superseded",
+          "retired"
+        ],
+        "deprecated": [
+          "superseded",
+          "retired"
+        ],
+        "superseded": [],
+        "retired": []
+      },
+      "terminal_statuses": [
+        "superseded",
+        "retired"
+      ]
+    },
+    "architecture-decision": {
+      "initial_status": "proposed",
+      "terminal_statuses": [
+        "rejected",
+        "superseded",
+        "retired"
+      ],
+      "statuses": [
+        "proposed",
+        "accepted",
+        "rejected",
+        "superseded",
+        "retired"
+      ],
+      "transitions": {
+        "proposed": [
+          "accepted",
+          "rejected"
+        ],
+        "accepted": [
+          "superseded",
+          "retired"
+        ],
+        "rejected": [],
+        "superseded": [],
+        "retired": []
+      }
+    },
+    "spec": {
+      "initial_status": "draft",
+      "statuses": [
+        "draft",
+        "in-review",
+        "approved",
+        "cancelled",
+        "superseded"
+      ],
+      "transitions": {
+        "draft": [
+          "in-review",
+          "approved",
+          "cancelled",
+          "superseded"
+        ],
+        "in-review": [
+          "approved",
+          "draft",
+          "cancelled",
+          "superseded"
+        ],
+        "approved": [
+          "in-review",
+          "cancelled",
+          "superseded"
+        ],
+        "cancelled": [],
+        "superseded": []
+      },
+      "terminal_statuses": [
+        "cancelled",
+        "superseded"
+      ]
+    },
+    "plan": {
+      "initial_status": "draft",
+      "statuses": [
+        "draft",
+        "in-review",
+        "approved",
+        "cancelled",
+        "superseded"
+      ],
+      "transitions": {
+        "draft": [
+          "in-review",
+          "approved",
+          "cancelled",
+          "superseded"
+        ],
+        "in-review": [
+          "approved",
+          "draft",
+          "cancelled",
+          "superseded"
+        ],
+        "approved": [
+          "in-review",
+          "cancelled",
+          "superseded"
+        ],
+        "cancelled": [],
+        "superseded": []
+      },
+      "terminal_statuses": [
+        "cancelled",
+        "superseded"
+      ]
+    },
+    "task": {
+      "initial_status": "draft",
+      "statuses": [
+        "draft",
+        "ready",
+        "in-progress",
+        "blocked",
+        "completed",
+        "cancelled"
+      ],
+      "transitions": {
+        "draft": [
+          "ready",
+          "cancelled"
+        ],
+        "ready": [
+          "in-progress",
+          "completed",
+          "cancelled"
+        ],
+        "in-progress": [
+          "completed",
+          "blocked",
+          "cancelled"
+        ],
+        "blocked": [
+          "in-progress",
+          "completed",
+          "cancelled"
+        ],
+        "completed": [],
+        "cancelled": []
+      },
+      "terminal_statuses": [
+        "completed",
+        "cancelled"
+      ]
+    },
+    "operational-policy": {
+      "initial_status": "draft",
+      "statuses": [
+        "draft",
+        "in-review",
+        "active",
+        "deprecated",
+        "superseded",
+        "retired"
+      ],
+      "transitions": {
+        "draft": [
+          "in-review",
+          "active",
+          "retired"
+        ],
+        "in-review": [
+          "active",
+          "draft",
+          "retired"
+        ],
+        "active": [
+          "deprecated",
+          "superseded",
+          "retired"
+        ],
+        "deprecated": [
+          "superseded",
+          "retired"
+        ],
+        "superseded": [],
+        "retired": []
+      },
+      "terminal_statuses": [
+        "superseded",
+        "retired"
+      ]
+    },
+    "incident": {
+      "initial_status": "detected",
+      "statuses": [
+        "detected",
+        "investigating",
+        "mitigated",
+        "resolved"
+      ],
+      "transitions": {
+        "detected": [
+          "investigating",
+          "resolved"
+        ],
+        "investigating": [
+          "mitigated",
+          "resolved"
+        ],
+        "mitigated": [
+          "resolved",
+          "investigating"
+        ],
+        "resolved": []
+      },
+      "terminal_statuses": [
+        "resolved"
+      ]
+    },
+    "postmortem": {
+      "initial_status": "draft",
+      "statuses": [
+        "draft",
+        "in-review",
+        "published"
+      ],
+      "transitions": {
+        "draft": [
+          "in-review",
+          "published"
+        ],
+        "in-review": [
+          "published",
+          "draft"
+        ],
+        "published": []
+      },
+      "terminal_statuses": [
+        "published"
+      ]
+    },
+    "publication": {
+      "initial_status": "draft",
+      "statuses": [
+        "draft",
+        "in-review",
+        "published",
+        "superseded",
+        "retired"
+      ],
+      "transitions": {
+        "draft": [
+          "in-review",
+          "published",
+          "retired"
+        ],
+        "in-review": [
+          "published",
+          "draft",
+          "retired"
+        ],
+        "published": [
+          "superseded",
+          "retired"
+        ],
+        "superseded": [],
+        "retired": []
+      },
+      "terminal_statuses": [
+        "superseded",
+        "retired"
+      ]
+    },
+    "sealed-record": {
+      "initial_status": "draft",
+      "statuses": [
+        "draft",
+        "sealed"
+      ],
+      "transitions": {
+        "draft": [
+          "sealed"
+        ],
+        "sealed": []
+      },
+      "terminal_statuses": [
+        "sealed"
+      ]
+    },
+    "contract": {
+      "initial_status": "draft",
+      "terminal_statuses": [
+        "superseded",
+        "retired"
+      ],
+      "statuses": [
+        "draft",
+        "review",
+        "approved",
+        "active",
+        "superseded",
+        "retired"
+      ],
+      "transitions": {
+        "draft": [
+          "review"
+        ],
+        "review": [
+          "approved"
+        ],
+        "approved": [
+          "active"
+        ],
+        "active": [
+          "superseded",
+          "retired"
+        ],
+        "superseded": [],
+        "retired": []
+      }
+    },
+    "template": {
+      "initial_status": "draft",
+      "terminal_statuses": [
+        "draft"
+      ],
+      "statuses": [
+        "draft"
+      ],
+      "transitions": {
+        "draft": []
+      }
+    }
+  },
+  "identity_spaces": {
+    "requirement": {
+      "prefix": "REQ-",
+      "width": 4,
+      "high_water": 27,
+      "next_number": 28,
+      "child_spaces": {
+        "REQ-0001.FR": {
+          "prefix": "REQ-0001-FR-",
+          "width": 4,
+          "high_water": 4,
+          "next_number": 5,
+          "current_issued": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "REQ-0001.NFR": {
+          "prefix": "REQ-0001-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0001.IF": {
+          "prefix": "REQ-0001-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0002.FR": {
+          "prefix": "REQ-0002-FR-",
+          "width": 4,
+          "high_water": 5,
+          "next_number": 6,
+          "current_issued": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "REQ-0002.NFR": {
+          "prefix": "REQ-0002-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0002.IF": {
+          "prefix": "REQ-0002-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0003.FR": {
+          "prefix": "REQ-0003-FR-",
+          "width": 4,
+          "high_water": 7,
+          "next_number": 8,
+          "current_issued": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "reserved_history": [
+            5,
+            6,
+            7
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0003.NFR": {
+          "prefix": "REQ-0003-NFR-",
+          "width": 4,
+          "high_water": 7,
+          "next_number": 8,
+          "current_issued": [
+            5,
+            6,
+            7
+          ],
+          "reserved_history": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0003.IF": {
+          "prefix": "REQ-0003-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0004.FR": {
+          "prefix": "REQ-0004-FR-",
+          "width": 4,
+          "high_water": 4,
+          "next_number": 5,
+          "current_issued": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "REQ-0004.NFR": {
+          "prefix": "REQ-0004-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0004.IF": {
+          "prefix": "REQ-0004-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0005.FR": {
+          "prefix": "REQ-0005-FR-",
+          "width": 4,
+          "high_water": 6,
+          "next_number": 7,
+          "current_issued": [
+            1,
+            3,
+            5,
+            6
+          ],
+          "reserved_history": [
+            2,
+            4
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0005.NFR": {
+          "prefix": "REQ-0005-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0005.IF": {
+          "prefix": "REQ-0005-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0006.FR": {
+          "prefix": "REQ-0006-FR-",
+          "width": 4,
+          "high_water": 5,
+          "next_number": 6,
+          "current_issued": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "REQ-0006.NFR": {
+          "prefix": "REQ-0006-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0006.IF": {
+          "prefix": "REQ-0006-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0007.FR": {
+          "prefix": "REQ-0007-FR-",
+          "width": 4,
+          "high_water": 5,
+          "next_number": 6,
+          "current_issued": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "REQ-0007.NFR": {
+          "prefix": "REQ-0007-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0007.IF": {
+          "prefix": "REQ-0007-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0008.FR": {
+          "prefix": "REQ-0008-FR-",
+          "width": 4,
+          "high_water": 5,
+          "next_number": 6,
+          "current_issued": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "REQ-0008.NFR": {
+          "prefix": "REQ-0008-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0008.IF": {
+          "prefix": "REQ-0008-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0009.FR": {
+          "prefix": "REQ-0009-FR-",
+          "width": 4,
+          "high_water": 5,
+          "next_number": 6,
+          "current_issued": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "REQ-0009.NFR": {
+          "prefix": "REQ-0009-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0009.IF": {
+          "prefix": "REQ-0009-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0010.FR": {
+          "prefix": "REQ-0010-FR-",
+          "width": 4,
+          "high_water": 5,
+          "next_number": 6,
+          "current_issued": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "reserved_history": [
+            5
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0010.NFR": {
+          "prefix": "REQ-0010-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0010.IF": {
+          "prefix": "REQ-0010-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0011.FR": {
+          "prefix": "REQ-0011-FR-",
+          "width": 4,
+          "high_water": 5,
+          "next_number": 6,
+          "current_issued": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "REQ-0011.NFR": {
+          "prefix": "REQ-0011-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0011.IF": {
+          "prefix": "REQ-0011-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0012.FR": {
+          "prefix": "REQ-0012-FR-",
+          "width": 4,
+          "high_water": 4,
+          "next_number": 5,
+          "current_issued": [
+            1,
+            2,
+            4
+          ],
+          "reserved_history": [
+            3
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0012.NFR": {
+          "prefix": "REQ-0012-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0012.IF": {
+          "prefix": "REQ-0012-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0013.FR": {
+          "prefix": "REQ-0013-FR-",
+          "width": 4,
+          "high_water": 4,
+          "next_number": 5,
+          "current_issued": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "REQ-0013.NFR": {
+          "prefix": "REQ-0013-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0013.IF": {
+          "prefix": "REQ-0013-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0014.FR": {
+          "prefix": "REQ-0014-FR-",
+          "width": 4,
+          "high_water": 5,
+          "next_number": 6,
+          "current_issued": [],
+          "reserved_history": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0014.NFR": {
+          "prefix": "REQ-0014-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0014.IF": {
+          "prefix": "REQ-0014-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0015.FR": {
+          "prefix": "REQ-0015-FR-",
+          "width": 4,
+          "high_water": 5,
+          "next_number": 6,
+          "current_issued": [],
+          "reserved_history": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0015.NFR": {
+          "prefix": "REQ-0015-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0015.IF": {
+          "prefix": "REQ-0015-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0016.FR": {
+          "prefix": "REQ-0016-FR-",
+          "width": 4,
+          "high_water": 6,
+          "next_number": 7,
+          "current_issued": [],
+          "reserved_history": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0016.NFR": {
+          "prefix": "REQ-0016-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0016.IF": {
+          "prefix": "REQ-0016-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0017.FR": {
+          "prefix": "REQ-0017-FR-",
+          "width": 4,
+          "high_water": 6,
+          "next_number": 7,
+          "current_issued": [],
+          "reserved_history": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0017.NFR": {
+          "prefix": "REQ-0017-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0017.IF": {
+          "prefix": "REQ-0017-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0018.FR": {
+          "prefix": "REQ-0018-FR-",
+          "width": 4,
+          "high_water": 7,
+          "next_number": 8,
+          "current_issued": [],
+          "reserved_history": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0018.NFR": {
+          "prefix": "REQ-0018-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0018.IF": {
+          "prefix": "REQ-0018-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0019.FR": {
+          "prefix": "REQ-0019-FR-",
+          "width": 4,
+          "high_water": 7,
+          "next_number": 8,
+          "current_issued": [],
+          "reserved_history": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0019.NFR": {
+          "prefix": "REQ-0019-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0019.IF": {
+          "prefix": "REQ-0019-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0020.FR": {
+          "prefix": "REQ-0020-FR-",
+          "width": 4,
+          "high_water": 7,
+          "next_number": 8,
+          "current_issued": [],
+          "reserved_history": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0020.NFR": {
+          "prefix": "REQ-0020-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0020.IF": {
+          "prefix": "REQ-0020-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0021.FR": {
+          "prefix": "REQ-0021-FR-",
+          "width": 4,
+          "high_water": 6,
+          "next_number": 7,
+          "current_issued": [],
+          "reserved_history": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0021.NFR": {
+          "prefix": "REQ-0021-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0021.IF": {
+          "prefix": "REQ-0021-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0022.FR": {
+          "prefix": "REQ-0022-FR-",
+          "width": 4,
+          "high_water": 9,
+          "next_number": 10,
+          "current_issued": [],
+          "reserved_history": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0022.NFR": {
+          "prefix": "REQ-0022-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0022.IF": {
+          "prefix": "REQ-0022-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0023.FR": {
+          "prefix": "REQ-0023-FR-",
+          "width": 4,
+          "high_water": 3,
+          "next_number": 4,
+          "current_issued": [
+            1,
+            2,
+            3
+          ],
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "REQ-0023.NFR": {
+          "prefix": "REQ-0023-NFR-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0023.IF": {
+          "prefix": "REQ-0023-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0024.FR": {
+          "prefix": "REQ-0024-FR-",
+          "width": 4,
+          "high_water": 15,
+          "next_number": 16,
+          "current_issued": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            14,
+            15
+          ],
+          "reserved_history": [
+            9,
+            10,
+            11,
+            12,
+            13
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0024.NFR": {
+          "prefix": "REQ-0024-NFR-",
+          "width": 4,
+          "high_water": 13,
+          "next_number": 14,
+          "current_issued": [
+            9,
+            10,
+            11,
+            12,
+            13
+          ],
+          "reserved_history": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0024.IF": {
+          "prefix": "REQ-0024-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0025.FR": {
+          "prefix": "REQ-0025-FR-",
+          "width": 4,
+          "high_water": 16,
+          "next_number": 17,
+          "current_issued": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "reserved_history": [
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0025.NFR": {
+          "prefix": "REQ-0025-NFR-",
+          "width": 4,
+          "high_water": 16,
+          "next_number": 17,
+          "current_issued": [
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "reserved_history": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0025.IF": {
+          "prefix": "REQ-0025-IF-",
+          "width": 4,
+          "high_water": 1,
+          "next_number": 2,
+          "current_issued": [],
+          "reserved_history": [
+            1
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0026.FR": {
+          "prefix": "REQ-0026-FR-",
+          "width": 4,
+          "high_water": 16,
+          "next_number": 17,
+          "current_issued": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "reserved_history": [
+            6,
+            7
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0026.NFR": {
+          "prefix": "REQ-0026-NFR-",
+          "width": 4,
+          "high_water": 12,
+          "next_number": 13,
+          "current_issued": [
+            6,
+            7
+          ],
+          "reserved_history": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "child_spaces": {}
+        },
+        "REQ-0026.IF": {
+          "prefix": "REQ-0026-IF-",
+          "width": 4,
+          "high_water": 0,
+          "next_number": 1,
+          "current_issued": [],
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "REQ-0027.FR": {
+          "prefix": "REQ-0027-FR-",
+          "width": 4,
+          "high_water": 8,
+          "next_number": 9,
+          "current_issued": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "REQ-0027.NFR": {
+          "prefix": "REQ-0027-NFR-",
+          "width": 4,
+          "high_water": 4,
+          "next_number": 5,
+          "current_issued": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "reserved_history": [],
+          "child_spaces": {}
+        },
+        "REQ-0027.IF": {
+          "prefix": "REQ-0027-IF-",
+          "width": 4,
+          "high_water": 0,
+          "next_number": 1,
+          "current_issued": [],
+          "reserved_history": [],
+          "child_spaces": {}
+        }
+      }
+    },
+    "architecture-description": {
+      "prefix": "AD-",
+      "width": 4,
+      "high_water": 31,
+      "next_number": 32,
+      "child_spaces": {}
+    },
+    "adr": {
+      "prefix": "ADR-",
+      "width": 4,
+      "high_water": 49,
+      "next_number": 50,
+      "child_spaces": {}
+    },
+    "spec": {
+      "prefix": "SPEC-",
+      "width": 4,
+      "high_water": 243,
+      "next_number": 244,
+      "child_spaces": {}
+    },
+    "operations-subject": {
+      "prefix": "OPS-",
+      "width": 4,
+      "high_water": 101,
+      "next_number": 102,
+      "child_spaces": {}
+    },
+    "incident": {
+      "prefix": "inc-",
+      "width": 4,
+      "high_water": 2,
+      "next_number": 3,
+      "child_spaces": {}
+    },
+    "research": {
+      "prefix": "RES-",
+      "width": 4,
+      "high_water": 96,
+      "next_number": 97,
+      "child_spaces": {}
+    },
+    "audit": {
+      "prefix": "AUD-",
+      "width": 4,
+      "high_water": 97,
+      "next_number": 98,
+      "child_spaces": {}
+    },
+    "data": {
+      "prefix": "DATA-",
+      "width": 4,
+      "high_water": 95,
+      "next_number": 96,
+      "child_spaces": {}
+    },
+    "migration": {
+      "prefix": "MIG-",
+      "width": 4,
+      "high_water": 5,
+      "next_number": 6,
+      "child_spaces": {}
+    },
+    "tombstone": {
+      "prefix": "tomb-",
+      "width": 4,
+      "high_water": 234,
+      "next_number": 235,
+      "child_spaces": {}
+    }
+  },
+  "transitions": {
+    "adr": "architecture-decision",
+    "architecture-description": "architecture-description",
+    "archive-retention-catalog": "navigation",
+    "audit": "publication",
+    "audit-member": "publication",
+    "data": "publication",
+    "data-model-contract": "contract",
+    "documentation-readme": "navigation",
+    "generated": "publication",
+    "governance-hook-policy": "operational-policy",
+    "governance-knowledge": "living",
+    "governance-knowledge-index": "navigation",
+    "governance-policy": "operational-policy",
+    "governance-prompt": "living",
+    "governance-prompt-index": "navigation",
+    "governance-provider": "living",
+    "governance-provider-index": "navigation",
+    "governance-role": "living",
+    "governance-sdlc": "operational-policy",
+    "governance-skill": "operational-policy",
+    "guide": "operational-policy",
+    "incident": "incident",
+    "incident-year-readme": "navigation",
+    "migration": "sealed-record",
+    "package-readme": "navigation",
+    "plan": "plan",
+    "policy": "operational-policy",
+    "postmortem": "postmortem",
+    "readme": "navigation",
+    "reference-category-readme": "navigation",
+    "repository-readme": "navigation",
+    "requirements-package": "requirement",
+    "research": "publication",
+    "research-member": "publication",
+    "runbook": "operational-policy",
+    "runtime-governance-readme": "navigation",
+    "spec": "spec",
+    "task": "task",
+    "template-source": "template",
+    "tombstone": "sealed-record"
+  },
+  "indexes": {
+    "docs/03.specs/README.md": "spec",
+    "docs/90.references/audits/README.md": "audit",
+    "docs/90.references/data/README.md": "data",
+    "docs/90.references/research/README.md": "research"
+  }
+}

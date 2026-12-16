@@ -2040,6 +2040,9 @@
           "tests/fixtures/README.md",
           "tests/fixtures/document_governance/README.md",
           "tests/fixtures/document_governance/operations-moves/",
+          "tests/fixtures/document_governance/registry-generation4.json",
+          "tests/fixtures/document_governance/registry-generation5.json",
+          "tests/fixtures/document_governance/registry-generation6.json",
           "scripts/validation/check-operations-catalog.py"
         ],
         "suites": [
@@ -2693,7 +2696,10 @@
           "tests/validation/test_document_metadata_identity_cli.py",
           "tests/fixtures/README.md",
           "tests/fixtures/document_governance/README.md",
-          "tests/fixtures/document_governance/operations-moves/"
+          "tests/fixtures/document_governance/operations-moves/",
+          "tests/fixtures/document_governance/registry-generation4.json",
+          "tests/fixtures/document_governance/registry-generation5.json",
+          "tests/fixtures/document_governance/registry-generation6.json"
         ],
         "root_gate_ids": [
           "leaf.local-document-corpus-lifecycle-tests",
