@@ -95,6 +95,16 @@ class TransportOwnerHomeTests(unittest.TestCase):
             with self.assertRaisesRegex(transport.Failure, "profile_home_mismatch"):
                 transport._environment(owner_home=pathlib.Path("/profiles/b"))
 
+    def test_an_owner_equal_to_the_resolved_home_is_accepted(self):
+        home_dir = pathlib.Path("/profiles/a")
+        with mock.patch.dict(transport.os.environ, {}, clear=True):
+            with mock.patch.object(
+                transport, "windows_context_home", return_value=None
+            ):
+                with mock.patch.object(transport, "hermes_home", return_value=home_dir):
+                    values = transport._environment(owner_home=home_dir)
+        self.assertNotIn("HERMES_HOME", values)
+
     def test_an_owner_other_than_the_resolved_home_is_refused(self):
         with mock.patch.object(transport, "windows_context_home", return_value=None):
             with mock.patch.object(

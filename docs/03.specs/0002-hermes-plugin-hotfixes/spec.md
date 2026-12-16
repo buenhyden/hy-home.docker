@@ -118,14 +118,16 @@ repository pins.
 Compatibility: every new parameter defaults to the earlier behavior
 (`owner_home=None`, `require_private_root=False`), and
 `windows_context_home()` returns `None` off Windows, so this repository's own
-callers and tests behave as before.
+callers and tests behave as before. The bundle gains `run_layout.py`, so the
+update script's allowlist and the bundle test list it.
 
 ##### Failure Behavior
 
 - A diff that no longer applies cleanly, or a resulting file whose SHA-256
   differs from the installed one, stops the change and returns to the Hermes
   owner for a fresh diff.
-- A test copied with third-party code is not committed; the stub replaces it.
+- A test copied with third-party code is not committed; the test here stands
+  in for the core override getter.
 - An undeclared test skip fails the repository gate, so a Windows-only test
   declares its skip on other platforms.
 

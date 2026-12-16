@@ -83,11 +83,17 @@ W1 to W3 are in this change.
 - W1 (AC-0001): the three diffs applied to `main` reproduce the tag
   `v0.4.8-843` files exactly, and `run_layout.py` came from that tag. Each of
   the four committed files equals the repository formatter applied to the tag
-  file. Committed SHA-256: `run_layout.py` `410da50c`, `report_file.py`
-  `69847ef2`, `source_transport.py` `cc08ec59`, `publisher/home.py`
-  `556edfa8`.
-- W2 (AC-0002): `tests/test_profile_home_shared.py`, 10 cases, passes; against
-  the files before the change 11 error and 1 fails.
+  file. The update script's allowlist and the bundle test now list
+  `run_layout.py`, and a new case checks that list against the plugin folder.
+  Committed SHA-256:
+  - `run_layout.py`: `410da50c07e26b87efd8b16035d44df9b99e22321053afc9e2752712e3d0eef4`
+  - `report_file.py`: `69847ef28d98e818a23762a2bcc08d41e760365a8169e9013428ea044a139d02`
+  - `source_transport.py`: `cc08ec5907291698853c186373093441bd3d6e9484688334973d63b0c938d9e4`
+  - `publisher/home.py`: `556edfa8b32531f6339816dbf1334aa78106c27f9dda3af9fa135f4da265812c`
+- W2 (AC-0002): `tests/test_profile_home_shared.py`, 11 cases, passes; against
+  the files before the change 11 error and 1 fails (10 cases then). The P11
+  Hermes gate finds it by name and the workload's existing CI route covers it,
+  so no route was added.
 - W3 (AC-0003): the workload README states the source relation, the
   `research-tmp-v2` root and the producer's local pin. The merge commit goes to
   the producer after merge; producer 0.4.9 and its CI are reported by the
@@ -117,8 +123,8 @@ Evidence for this change; AC-0003 still waits on the producer report.
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | E01 | AC-0001 | W1 | automated | Four workload files against the producer at `84e687d`, apart from formatter layout | ruff 88 columns, double quotes | `ruff format` of each tag file compared with `cmp` to the committed file | 0 | PASS | This Task, four files layout-only | true | - |
-| E02 | AC-0001 | W1 | automated | The workload at this change | Python 3.12 unittest | `python scripts/validation/check-p11-hermes.py` | 0 | PASS | This Task, 649 tests, 10 skipped | true | - |
-| E03 | AC-0002 | W2 | automated | `tests/test_profile_home_shared.py` after and before the change | Python 3.12 unittest | `python -m unittest tests.test_profile_home_shared` | 0 | PASS | This Task, 10 pass after; 12 non-pass before | true | - |
+| E02 | AC-0001 | W1 | automated | The workload at this change | Python 3.12 unittest | `python scripts/validation/check-p11-hermes.py` | 0 | PASS | This Task, 651 tests, 10 skipped | true | - |
+| E03 | AC-0002 | W2 | automated | `tests/test_profile_home_shared.py` after and before the change | Python 3.12 unittest | `python -m unittest tests.test_profile_home_shared` from the workload folder | 0 | PASS | This Task, 11 pass after; 12 non-pass before | true | - |
 | E04 | AC-0003 | W3 | observation | Producer 0.4.9 pinned to the merge commit, local pin, CI | Hermes owner report | - | - | NOT_RUN | This Task, awaited | true | - |
 
 ##### Resolution Links

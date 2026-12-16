@@ -198,7 +198,8 @@ ACL을 따로 정하지 않아 부모 폴더의 권한을 물려받습니다. �
 `cache\scratch`는 `CodexSandboxUsers` 읽기를 상속하므로 그 아래 보고서는 거절됩니다
 (`report_path_not_allowed`). 그래서 plugin은 Windows에서 `HERMES_HOME\cache\research-tmp-v2`(`hermes-plugin/run_layout.py`의
 `REPORT_TEMP_NAME`)도 보고서 루트로 인정합니다. 이 저장소의 `tools.py`는 producer의 local pin과
-다르므로 이 이름은 설치본 기준입니다. 소유자가 한 번 만들고, 연구 cron 실행 프로필의 `TMPDIR`·`TEMP`가
+다르므로 이 이름은 설치본 기준이고, 이 저장소의 `tools.py`는 아직 `cache\research-tmp`를
+씁니다. 두 폴더를 같은 ACL로 만들고, 연구 cron의 `TMPDIR`·`TEMP`는 설치본 기준 폴더를 가리킵니다. 소유자가 한 번 만들고, 연구 cron 실행 프로필의 `TMPDIR`·`TEMP`가
 이 폴더를 가리키게 합니다. 기존 폴더의 권한은 바꾸지 않습니다.
 
 ```powershell
