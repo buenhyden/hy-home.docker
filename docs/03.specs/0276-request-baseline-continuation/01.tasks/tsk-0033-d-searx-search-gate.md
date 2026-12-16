@@ -1,14 +1,14 @@
 ---
 title: "D-SEARX v11 SearXNG Gate Task"
-version: "0.4.0"
+version: "0.5.0"
 type: "sdlc/task"
-status: "in-progress"
+status: "completed"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-15"
+updated: "2026-12-16"
 layer: "specs"
 artifact_id: "SPEC-0276-TSK-0033"
 parent_ids:
@@ -106,6 +106,13 @@ POL-0110 gains R13 to R17 (gate, budget, result states, consumer interpretation,
 | --- | --- | --- | --- |
 | SPEC-0276-TSK-0033 | draft | ready | #inputs-and-authority |
 | SPEC-0276-TSK-0033 | ready | in-progress | #work-performed |
+| SPEC-0276-TSK-0033 | in-progress | completed | #owner-decision-2026-12-16 |
+
+###### Owner decision 2026-12-16
+
+Source: user
+
+On 2026-12-16 (about 09:45 KST) the owner, @buenhyden, answered the P17 decisions with "D1 A, D2 A, D3 A, D4 as recommended, D5 as recommended, D6 accept". D5 for AC-0034 is: re-run E09's check live, record the resolving row and accept AC-0034 if nothing else required is open. The live recreate ran on HOME from 00:40:44Z to 00:41:43Z (E25) and resolves E09. Every other required non-PASS row of AC-0034 is resolved (E12 by E13, E16 by E24, E18 by E19); E04 and E07 are optional. The owner accepted AC-0034 on 2026-12-15 subject to E09 and again on 2026-12-16, so AC-0034 is accepted, W33 has PASS rows, and this Task is completed.
 
 ##### Blockers and Decisions
 
@@ -143,12 +150,15 @@ POL-0110 gains R13 to R17 (gate, budget, result states, consumer interpretation,
 | E22 | AC-0034 | W33 | observation | HOME Traefik and `searxng-gate` logs, 2026-12-05 02:58 to 03:05Z, three Hermes research jobs on server B started together at 12:00 KST | docker logs, queries stripped | Count `searxng-api` statuses and gate lines | 0 | PASS | Six 429 from `192.168.0.22` between 03:01:11 and 03:01:23Z, each answered in 3 to 8 ms; the gate logged all six as `consumer=searxng-api status=429 origin=local_policy class=DEFERRED`. Traefik's own `req-rate-limit` (100/s, burst 200) did not fire. About eight searches passed in the 20 s before, so mostly the token bucket ran out; the logs could not tell the rate limit from the concurrency limit, and Hermes and OpenClaw share the one `searxng-api` user | true | - |
 | E23 | AC-0034 | W33 | automated | Branch `feat/searxng-gate-admission-wait` | Python 3.12 (.venv) unittest against the fake SearXNG (no shared budget used) | `python -m unittest tests.validation.test_searxng_gate`, eight runs | 0 | PASS | RED first: five new cases failed. A search over budget now waits up to 6 s (`ADMIT_WAIT_SECONDS`) for a token or a slot, at most four waiters per consumer (`MAX_WAITERS`), then gets 429 `DEFERRED` with `detail` `consumer_rate`, `consumer_concurrency` or `admission_queue_full` and a matching `Retry-After`; every response carries `X-Diagnostic-Id`; logs add `limit=`, `retry_after=` and `waited_ms=`. Each admitted search still spends one token, so the upstream rate is unchanged. 19 tests OK in eight runs after a test race was fixed (the gate frees a slot just after it answers) | true | - |
 | E24 | AC-0034 | W33 | observation | HOME through Traefik, 2026-12-15 12:21:19Z, `main` `eaf0076bd`; re-run of E16 | curl 8, Traefik log | Wrong credential on `/search` | 0 | PASS | `http=401 ssl_verify=0 ip=192.168.0.13`; Traefik access log `GET /search` 401 through `searxng-api@docker` in 2 ms; no "router defined multiple times" line in the window | true | E16 |
+| E25 | AC-0034 | W33 | observation | HOME, committed settings on `main`, 2026-12-16 00:40:44Z to 00:41:43Z, run by the controlling agent session; re-run of E09 | Docker Compose, `docker compose --profile searxng up -d --no-deps --force-recreate searxng`; container log and health; `searxng-gate` to `http://searxng:8080/healthz` | `up -d --force-recreate searxng` | 0 | PASS | Healthy about 60 s after the recreate, restart count 0; no `KeyError: 'qwant'` and no Traceback in the log; the gate reached `/healthz` with 200. The log also shows `ahmia` and `torch` "can't register engine (loading engine failed)" (the Tor engines, unregistered before as well) and a botdetection header notice; neither is part of E09's check | true | E09 |
 
 ##### Resolution Links
 
 E13 resolves E12 with the same suite. E19 resolves E18 with the same hosted check. E09 (failed start) was repaired by E10, which initialised the corrected settings before applying them, and E16 (dropped router) by recreating `searxng` with the new labels, observed in E17; their checks differ, so they are not formal resolutions.
 
-E24 resolves E16 with the same wrong-credential observation on 2026-12-15. E09 stays open: its check is a live `up -d --force-recreate searxng`, which needs a separately approved runtime window, and E10 is a different check.
+E24 resolves E16 with the same wrong-credential observation on 2026-12-15. E09 stayed open until 2026-12-16: its check is a live `up -d --force-recreate searxng`, which needed a separately approved runtime window, and E10 is a different check.
+
+E25 resolves E09 with the same Method, Command and Work Unit, run live on HOME on 2026-12-16.
 
 #### Acceptance Decision
 
@@ -156,7 +166,7 @@ E24 resolves E16 with the same wrong-credential observation on 2026-12-15. E09 s
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0034 | accept | pending | E01,E02,E03,E05,E06,E08,E10,E11,E13,E14,E15,E17,E19,E20,E21,E22,E23 | #remaining-conditions | - | @buenhyden | - |
+| AC-0034 | accept | accepted | E01,E02,E03,E05,E06,E08,E10,E11,E13,E14,E15,E17,E19,E20,E21,E22,E23,E24,E25 | #owner-decision-2026-12-16 | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
@@ -167,6 +177,7 @@ E24 resolves E16 with the same wrong-credential observation on 2026-12-15. E09 s
 - NOT_CONFIGURED: proxy and rotation profiles, SearXNG limiter. NOT_RUN: concurrency 4, an observed SSH SOCKS CAPTCHA recovery, the Hermes 07:00 KST run on the new settings (SearXNG writes no access log; engine errors after 22:07:33Z were zero). The small-sample p95 is not a service level.
 - Owner acceptance of AC-0034 is pending.
 - 2026-12-15: Owner accepted on 2026-12-15 subject to E09; recorded as pending because an accepted criterion needs PASS evidence and no unresolved required observation (SDLC acceptance), and E09 stays FAIL with no resolving row. E24 resolved E16 on 2026-12-15. Re-running E09 is a live `up -d --force-recreate searxng` on HOME that needs its own approved window; a PASS of that exact check, resolving E09, lets the acceptance be recorded.
+- 2026-12-16: E25 is that PASS and resolves E09, so the owner's acceptance is recorded (#owner-decision-2026-12-16). The items above that are not AC-0034's checks (per-consumer htpasswd users, the gate's bounded-wait recreate, the D-CLIENT, D-N8N and D-OBS handoffs, the NOT_CONFIGURED and NOT_RUN items) stay with the owners named in them.
 
 #### Handoff
 
