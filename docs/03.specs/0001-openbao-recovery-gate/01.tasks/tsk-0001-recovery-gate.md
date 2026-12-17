@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.3.2
+version: 0.3.3
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -92,6 +92,15 @@ W2 and W5 are in progress; the other work units have not started.
   On 2026-12-17 @buenhyden confirmed that site A for the backup and R2 values
   is the owner's separate Windows desktop, as RUN-0105 states, and that
   restic 0.20.0 is installed there; W1 runs from that desktop.
+  Owner run on 2026-12-17 10:46 KST on that desktop, values entered by hidden
+  prompt from the desktop copies only: the R2 snapshot listing returned 65
+  snapshots, newest 2026-12-16T18:59:20Z, and one README restored into a
+  temporary directory (9256 bytes) and was deleted; the environment variables
+  and clipboard were cleared. The first password attempt was refused (`wrong
+  password or no key found`) and the second, the BKP-003 copy, succeeded. The
+  owner stated that every value is outside the HOME host. Open: whether site
+  A's recovery means (emergency kit, 2FA recovery codes) are outside both site
+  A and the host; E01 stays `NOT_RUN` until that row is answered.
 - W2, restore client update to the running image and attempt `-08`
   (AC-0002): in progress; see [W2 Restore Client Update](#w2-restore-client-update).
 - W3, real snapshot and accepted restore with elapsed seconds (AC-0002):
@@ -164,7 +173,7 @@ no runtime condition.
 
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E01 | AC-0003 | W1 | observation | Owner custody record and site A R2 restore | - | - | - | NOT_RUN | This Task | true | - |
+| E01 | AC-0003 | W1 | observation | Owner custody record and site A R2 restore | Owner-run on the separate Windows desktop, restic 0.20.0 | `restic --no-lock snapshots`, `restic --no-lock restore latest --include <README>` | - | NOT_RUN | This Task, owner-attested 2026-12-17: 65 snapshots listed, one file restored (9256 bytes) and deleted, all values off-host; the recovery-means row is unanswered | true | - |
 | E02 | AC-0002 | W2 | automated | `protected-semantic-restore.py` at the W2 change | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_protected_semantic_restore` | 0 | PASS | This Task, 37 tests | false | - |
 | E03 | AC-0002 | W2 | automated | Every `p01-bootstrap.sh` manifest hash recomputed against its file at the W2 change | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_window_overrides` | 0 | PASS | This Task, 13 tests | false | - |
 | E05 | AC-0002 | W2 | automated | Restore contract fixture at 2.7.3 against the W2 client | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_protected_restore_inputs tests.validation.test_openbao_owner_scripts` | 0 | PASS | This Task, 23 and 22 tests, 4 opt-in rehearsals skipped | false | - |
