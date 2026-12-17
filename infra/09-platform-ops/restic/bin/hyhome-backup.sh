@@ -372,13 +372,18 @@ else
 fi
 
 # Root CA expiry for the OpenBao look-ahead alert (SPEC-0003 W4, PROD-ADR-0024):
-# read from the ca.pem the running server mounts and written to its own file on
-# every run. It never changes the backup status; a missing or stale series has
+# read from the host file the running server's ca.pem mount points at and
+# written to its own file on every run. It never changes the backup status; a missing or stale series has
 # its own alert (OpenBaoRootExpiryMetricMissing).
 root_ca="$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/openbao/tls/ca.pem"}}{{.Source}}{{end}}{{end}}' openbao 2>/dev/null)" || root_ca=""
-root_end="$(openssl x509 -in "$root_ca" -noout -enddate 2>/dev/null | sed -n 's/^notAfter=//p')" || root_end=""
-root_not_after="$(date -d "$root_end" +%s 2>/dev/null)" || root_not_after=""
-if [[ -n "$root_ca" && "$root_not_after" =~ ^[0-9]+$ ]] && {
+root_end=""
+if [[ -n "$root_ca" && -r "$root_ca" ]]; then
+    root_end="$(openssl x509 -in "$root_ca" -noout -enddate 2>/dev/null | sed -n 's/^notAfter=//p')" || root_end=""
+fi
+# An empty string would parse as today's midnight, so only a real date counts.
+root_not_after=""
+[[ -n "$root_end" ]] && { root_not_after="$(date -d "$root_end" +%s 2>/dev/null)" || root_not_after=""; }
+if [[ "$root_not_after" =~ ^[0-9]+$ ]] && {
     root_dir="$state_repo/metrics"
     mkdir -p "$root_dir" && chmod 0755 "$root_dir" &&
         printf '%s\n' \

@@ -864,16 +864,81 @@ class NativeTlsContractTests(unittest.TestCase):
                 ]
                 self.assertIn("'[CERTIFICATE_EXPIRATION] > 720h'", block)
 
-    def test_root_expiry_writer_never_changes_backup_status(self):
+    def run_writer(self, docker_source, openssl_fails=False):
+        """Run the writer block alone under the script's shell options."""
         source = self.read("infra/09-platform-ops/restic/bin/hyhome-backup.sh")
         start = source.index("# Root CA expiry for the OpenBao look-ahead alert")
         end = source.index("# Only a clean run, offsite included")
-        writer = source[start:end]
-        self.assertNotIn("status=", writer)
-        self.assertNotIn("exit", writer)
-        self.assertIn("hyhome_openbao_root.prom", writer)
         # It runs on every run, before the success-only block.
         self.assertLess(end, source.index("if (( status == 0 )); then"))
+        work = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, work)
+        tools = work / "bin"
+        tools.mkdir()
+        docker = "#!/bin/sh\n" + (
+            f"printf '%s\\n' '{docker_source}'\n" if docker_source else "exit 1\n"
+        )
+        (tools / "docker").write_text(docker)
+        if openssl_fails:
+            (tools / "openssl").write_text("#!/bin/sh\nexit 1\n")
+        for tool in tools.iterdir():
+            tool.chmod(0o700)
+        script = (
+            "set -euo pipefail\nstatus=0\n"
+            + source[start:end]
+            + 'printf "status=%s\\n" "$status"\n'
+        )
+        result = subprocess.run(
+            ["bash", "-c", script],
+            env={**os.environ, "PATH": f"{tools}:{os.environ['PATH']}",
+                 "state_repo": str(work / "repo")},
+            capture_output=True, text=True, check=False,
+        )  # fmt: skip
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("status=0", result.stdout)
+        return work / "repo/metrics/hyhome_openbao_root.prom", result
+
+    def test_root_expiry_writer_writes_the_root_not_after(self):
+        work = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, work)
+        subprocess.run(
+            ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",
+             "-keyout", str(work / "k.pem"), "-out", str(work / "ca.pem"),
+             "-days", "200", "-subj", "/CN=synthetic-root"],
+            capture_output=True, check=True,
+        )  # fmt: skip
+        expected = (
+            subprocess.run(
+                ["openssl", "x509", "-in", str(work / "ca.pem"), "-noout", "-enddate"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            .stdout.split("=", 1)[1]
+            .strip()
+        )
+        epoch = subprocess.run(
+            ["date", "-d", expected, "+%s"], capture_output=True, text=True, check=True
+        ).stdout.strip()
+        prom, _ = self.run_writer(str(work / "ca.pem"))
+        self.assertIn(
+            f"hyhome_openbao_root_not_after_seconds {epoch}\n", prom.read_text()
+        )
+        self.assertEqual(prom.stat().st_mode & 0o777, 0o644)
+
+    def test_root_expiry_writer_failures_write_nothing_and_keep_status(self):
+        work = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, work)
+        (work / "ca.pem").write_text("synthetic")
+        for label, source, openssl_fails in (
+            ("no container", "", False),
+            ("unreadable path", str(work / "missing.pem"), False),
+            ("openssl fails", str(work / "ca.pem"), True),
+        ):
+            with self.subTest(label):
+                prom, result = self.run_writer(source, openssl_fails)
+                self.assertFalse(prom.exists())
+                self.assertIn("was not written; backup status unchanged", result.stderr)
 
 
 if __name__ == "__main__":

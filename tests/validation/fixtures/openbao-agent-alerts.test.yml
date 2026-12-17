@@ -200,3 +200,30 @@ tests:
         summary: OpenBao root 만료 metric 없음 또는 오래됨
         description: hyhome_openbao_root.prom이 없거나 2일 넘게 갱신되지 않았습니다. 일일 백업 실행과 openbao 컨테이너의 ca.pem mount를 확인하세요.
         runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md
+# The root series is present and its file was written at t=0: quiet while fresh,
+# firing once the file is older than two days for the 6 hour hold.
+- interval: 1m
+  input_series:
+  - series: hyhome_openbao_root_not_after_seconds{instance="node-exporter:9100"}
+    values: 2105159013x3600
+  - series: node_textfile_mtime_seconds{file="/textfile/hyhome_openbao_root.prom",instance="node-exporter:9100"}
+    values: 0x3600
+  alert_rule_test:
+  - eval_time: 20h
+    alertname: OpenBaoRootExpiryMetricMissing
+    exp_alerts: []
+  - eval_time: 20h
+    alertname: OpenBaoRootCertificateExpiringSoon
+    exp_alerts: []
+  - eval_time: 56h
+    alertname: OpenBaoRootExpiryMetricMissing
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: security
+        file: /textfile/hyhome_openbao_root.prom
+        instance: node-exporter:9100
+      exp_annotations:
+        summary: OpenBao root 만료 metric 없음 또는 오래됨
+        description: hyhome_openbao_root.prom이 없거나 2일 넘게 갱신되지 않았습니다. 일일 백업 실행과 openbao 컨테이너의 ca.pem mount를 확인하세요.
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md
