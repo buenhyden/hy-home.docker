@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.3.1
+version: 0.3.2
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -96,6 +96,15 @@ W2 and W5 are in progress; the other work units have not started.
   (AC-0002): in progress; see [W2 Restore Client Update](#w2-restore-client-update).
 - W3, real snapshot and accepted restore with elapsed seconds (AC-0002):
   planned.
+- Combined window, Source: user. On 2026-12-17 @buenhyden chose to "run
+  SPEC-0003 W8 combined with SPEC-0001 W3 in one window after W1 (A)". One
+  window runs this Task's W3 (root ceremony, `roles-apply`, writer fence,
+  snapshot, R2 storage, accepted restore into the `-08` target) and, before the
+  root is revoked, SPEC-0003 W8: its three trust paths and IP-SAN probe, the
+  REQ-0003 negative probes, restricted snapshot-token issuance and renewal, and
+  the W6 tampered-HMAC check. The `-08` restore is SPEC-0003's fresh restore,
+  so no second restore-client change is needed. The window still opens only
+  after W1 and needs its own window approval.
 - W4, HOME cold boot (AC-0001): planned.
 - W5, natural audit rotation and 14 daily capacity samples (AC-0004):
   in progress; see [W5 Observation Start](#w5-observation-start).
@@ -194,7 +203,8 @@ obligation and POL-0085.
 ##### Next Owner
 
 @buenhyden: run W1 from the separate Windows desktop, run the daily W5
-sample, and approve the W3 window when ready. W2 is merged (#1740).
+sample, and approve the combined W3 and SPEC-0003 W8 window when ready. W2 is
+merged (#1740).
 
 ## 적용과 확인
 
