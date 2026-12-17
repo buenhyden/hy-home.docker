@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Native TLS Trust Task"
-version: 0.3.0
+version: 0.4.0
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -91,6 +91,21 @@ and W2, so this Task is `in-progress`.
   days (`-checkend 2592000`) or a root under 180 days (`-checkend 15552000`);
   it already takes any absolute material directory, so it runs on staging.
   Test fixtures that issued one-day certificates now issue 400-day ones.
+- W7 (AC-0007), owner-run on 2026-12-17 from 09:2x KST, Source: user (window
+  approval in this conversation, "지금 실시해도 되는가?" after the procedure
+  was presented; results pasted by the owner). Backup timer stopped; `issue`
+  staged `TLS_ISSUE PASS mode=staged`; staged preflight `TLS_MATERIAL PASS`;
+  `install-staged` `TLS_ISSUE PASS mode=installed`; server recreated and
+  unsealed with two shares (`Sealed false`, Cluster ID unchanged
+  `51fbfa38-…`, active since 2026-12-17T00:29:57Z); `agent-restart`
+  `issue rc=0`, Agent healthy; Traefik, Prometheus and Gatus recreated and
+  healthy; live material `TLS_MATERIAL PASS` with the new certificate valid to
+  2027-12-17 00:28:05 UTC, SAN `DNS:openbao`, `IP:127.0.0.1`; backup timer
+  re-enabled. The agent then saw `up{job="openbao"}` and
+  `up{job="openbao-agent"}` at 1, no firing OpenBao alert, and Gatus OpenBao
+  checks `success=true`. The staged directory keeps the rollback copies until
+  the next daily backup succeeds. `window-run.sh` W0 passes on the live
+  material again.
 
 ###### Lifecycle Events
 <!-- core-payload-level:4 -->
@@ -129,7 +144,7 @@ No owner decision is open.
 | E04 | AC-0004 | W4 | automated | Alert rules, absence rule and root writer | - | - | - | NOT_RUN | This Task | true | - |
 | E05 | AC-0005 | W5 | review | Merged trust file kept; both Gatus configs in parity | - | - | - | NOT_RUN | This Task | true | - |
 | E06 | AC-0006 | W6 | review | Tampered-HMAC procedure on a copy | - | - | - | NOT_RUN | This Task | true | - |
-| E07 | AC-0007 | W7 | observation | Rotation window, staged preflight, stack health | - | - | - | NOT_RUN | This Task | true | - |
+| E07 | AC-0007 | W7 | observation | Rotation window, staged preflight, stack health | Owner-run on the HOME host; agent read-only checks | `issue-server-cert.sh issue` and `install-staged`, `check-tls-material.sh` on staged and live material, `bao status`, `owner-window.sh agent-restart`, Prometheus `up` and alerts | 0 | PASS | This Task, owner-attested outputs and agent checks of 2026-12-17; new certificate to 2027-12-17 | true | - |
 | E08 | AC-0008 | W8 | observation | Three paths, IP-SAN probe, REQ-0003 items, fresh restore | - | - | - | NOT_RUN | This Task | true | - |
 | E09 | AC-0009 | W8 | observation | Tampered-HMAC check | - | - | - | NOT_RUN | This Task | true | - |
 | E10 | AC-0010 | W9 | review | POL-0085 and RUN-0105 against the Promotion Map | - | - | - | NOT_RUN | This Task | true | - |
@@ -172,8 +187,9 @@ None yet. The durable targets are POL-0085 and RUN-0105.
 
 ##### Next Owner
 
-@buenhyden: merge the W1 and W2 change after its review, then approve the
-rotation window (W7) before 2026-12-31. The implementer: W3 to W6.
+The implementer: W3 to W6. @buenhyden: remove the W7 staging directory after
+the next daily backup succeeds; approve the W8 battery window when W3 to W6
+are merged.
 
 ## 적용과 확인
 
