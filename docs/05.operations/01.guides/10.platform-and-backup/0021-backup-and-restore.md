@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Guide"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-17"
 layer: "operations"
 artifact_id: "GDE-0021"
 parent_ids:
@@ -112,7 +112,7 @@ Cloudflare R2 repository 하나로 복사한다. owner가
 
 `hyhome-backup.timer`는 매일 KST 03:30에 최대 30분의 random delay를 두고
 실행되며 4시간이 지나면 실행이 중단된다. pgBackRest는 일요일에 full backup을,
-다른 날에는 differential backup을 수행한다. `archive_timeout=300`은 WAL segment 전환을 유도하며 successful archive를 5분 이내로 보장하지 않는다. 4 GiB archive queue 한도 초과로 segment가 폐기되면 새 유효 backup 전 PITR chain이 끊긴다. unit은 idle I/O class와 `Nice=10`으로 실행되고
+다른 날에는 직전 backup 이후 변경분만 담는 incremental backup을 수행한다. `archive_timeout=300`은 WAL segment 전환을 유도하며 successful archive를 5분 이내로 보장하지 않는다. 4 GiB archive queue 한도 초과로 segment가 폐기되면 새 유효 backup 전 PITR chain이 끊긴다. unit은 idle I/O class와 `Nice=10`으로 실행되고
 Restic은 낮은 block-I/O weight를 받는다. Spark는 LAB(`labs/lakehouse/`)의 수동 `spark` job이며 workspace에 예약된 table maintenance가 없으므로, 운영자가 그 시간대에 직접 실행할 때만 겹친다. `Persistent=true`의 catch-up도 시간대를 바꾸며 `flock`은 backup끼리만 직렬화한다. Renovate/Spark와의 상호 배제는 구현되어 있지 않다.
 
 ###### Capacity and growth (measured 2026-09-22)
@@ -120,7 +120,7 @@ Restic은 낮은 block-I/O weight를 받는다. Spark는 LAB(`labs/lakehouse/`)�
 
 | 저장소 | 측정한 입력 | 범위·한계 |
 | --- | --- | --- |
-| pgBackRest (SSD) | 전체 database 96 MB; WAL 약 14 MB/h (압축 전 330 MB/day; `archive_timeout`마다 강제 전환되는 segment는 zstd가 제거하는 0으로 채워짐) | full backup 2개와 그 differential 및 WAL(약 2주); 계획 추정치는 2 GB 미만이며 기록된 크기로 대체될 예정 |
+| pgBackRest (SSD) | 전체 database 96 MB; WAL 약 14 MB/h (압축 전 330 MB/day; `archive_timeout`마다 강제 전환되는 segment는 zstd가 제거하는 0으로 채워짐) | full backup 2개와 그 incremental 및 WAL(약 2주); 계획 추정치는 2 GB 미만이며 기록된 크기로 대체될 예정 |
 | Restic state (SSD) | allowlist된 tree (Airflow DAG/config/plugin 등; loopback registry는 다시 pull·build할 수 있는 archive라 2026-10-20부터 제외) 및 export 약 10 MB | deduplicated; `forget-prune`까지 일일 변경분만큼 증가하며 2026-09-22 당시 연간 5 GB 미만 추정; 09-30 관측으로 폐기된 예측 |
 | Restic host (data disk) | `secrets/`와 `.env`, 수 킬로바이트 | 무시할 수준 |
 | Staging | 실행 중에만 export | 종료마다 비워짐 |
