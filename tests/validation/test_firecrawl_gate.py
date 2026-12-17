@@ -656,3 +656,36 @@ class FirecrawlGateDeclarationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FirecrawlSdkFieldTests(unittest.TestCase):
+    """firecrawl-py's fixed request fields are dropped, not forwarded or refused."""
+
+    SDK: ClassVar[dict] = {
+        "fastMode": False,
+        "origin": "python-sdk@4.53.2",
+        "removeBase64Images": True,
+    }
+
+    def setUp(self):
+        self.gate = _load_gate()
+
+    def test_scrape_drops_the_sdk_fields(self):
+        body = {"url": "https://example.com", "formats": ["markdown"], **self.SDK}
+        out = self.gate.normalize_scrape(body)
+        self.assertEqual(out["url"], "https://example.com")
+        self.assertEqual(out["formats"], ["markdown"])
+        self.assertFalse(set(self.SDK) & set(out))
+
+    def test_crawl_scrape_options_drop_the_sdk_fields(self):
+        out = self.gate.scrape_options({"onlyMainContent": True, **self.SDK})
+        self.assertEqual(out["onlyMainContent"], True)
+        self.assertFalse(set(self.SDK) & set(out))
+
+    def test_other_unknown_fields_are_still_refused(self):
+        with self.assertRaises(self.gate.GateError) as raised:
+            self.gate.normalize_scrape(
+                {"url": "https://example.com", "actions": [], **self.SDK}
+            )
+        self.assertEqual(raised.exception.http_status, 400)
+        self.assertIn("actions", raised.exception.body["detail"])
