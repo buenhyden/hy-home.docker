@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Native TLS Trust Task"
-version: 0.6.0
+version: 0.6.1
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -140,6 +140,11 @@ the W3 to W5 change with the Prometheus rule reload and the Gatus recreation.
      `.auth.accessor` changed (jq), the same pipe prints `MISMATCH` (exit 1).
   6. Revoke the token, unset the variables and remove both copies
      (`shred -u`). The audit device is never disabled or truncated.
+- W8 timing, Source: user. On 2026-12-17 @buenhyden chose to "run SPEC-0003
+  W8 combined with SPEC-0001 W3 in one window after W1 (A)". W8's probes run in
+  that window before the root is revoked, and SPEC-0001's accepted `-08`
+  restore is W8's fresh restore, so the Plan's new restore-client attempt is not
+  needed. The window opens only after SPEC-0001 W1 and needs its own approval.
 - W7 (AC-0007), owner-run on 2026-12-17 from 09:2x KST, Source: user (window
   approval in this conversation, "지금 실시해도 되는가?" after the procedure
   was presented; results pasted by the owner). Backup timer stopped; `issue`
@@ -236,9 +241,9 @@ None yet. The durable targets are POL-0085 and RUN-0105.
 
 ##### Next Owner
 
-@buenhyden: remove the W7 staging directory after
-the next daily backup succeeds; approve the W8 battery window when W3 to W6
-are merged.
+@buenhyden: remove the W7 staging directory after the next daily backup
+succeeds; run SPEC-0001 W1, then approve the combined SPEC-0001 W3 and W8
+window. W1 to W7 are merged.
 
 ## 적용과 확인
 
