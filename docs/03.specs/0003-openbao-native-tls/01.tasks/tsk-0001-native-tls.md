@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Native TLS Trust Task"
-version: 0.5.0
+version: 0.6.0
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -119,6 +119,27 @@ the W3 to W5 change with the Prometheus rule reload and the Gatus recreation.
   until the writer first runs, so the writer is run once at deployment. W3's
   test is a regression guard: `start-server.sh` has no date logic to test with
   an expiring fixture.
+- W6 (AC-0006): `infra/03-security/openbao/scripts/audit-hmac-check.sh`
+  compares one HMAC field of a copied audit record with the value
+  `sys/audit-hash` computes; the expected hash arrives on stdin and the output
+  is only `AUDIT_HMAC MATCH`, `MISMATCH` or `FAIL check=...`. The procedure,
+  run by the owner in the W8 window in its clean bash with a token that may
+  call `sys/audit-hash` (created in the window and revoked in it):
+  1. Create a 10-minute token and keep its token and accessor in shell
+     variables only: `bao token create -ttl=10m -policy=default -format=json`,
+     then `jq -r .auth.client_token` and `.auth.accessor`.
+  2. Use it once: `BAO_TOKEN=<that token> bao token lookup-self >/dev/null`.
+  3. Copy the newest `auth/token/lookup-self` response record into a private
+     directory (`mktemp -d`, mode 0700): read `audit.json` with `sudo tail`,
+     keep one line with `jq -c 'select(.type=="response" and
+     .request.path=="auth/token/lookup-self")' | tail -1`. The live file is
+     only read.
+  4. Positive: `bao write -field=hash sys/audit-hash/p01-file input=<accessor>`
+     piped into `audit-hmac-check.sh <copy> .auth.accessor` prints `MATCH`.
+  5. Tamper the copy only: a second copy with the last hex digit of
+     `.auth.accessor` changed (jq), the same pipe prints `MISMATCH` (exit 1).
+  6. Revoke the token, unset the variables and remove both copies
+     (`shred -u`). The audit device is never disabled or truncated.
 - W7 (AC-0007), owner-run on 2026-12-17 from 09:2x KST, Source: user (window
   approval in this conversation, "지금 실시해도 되는가?" after the procedure
   was presented; results pasted by the owner). Backup timer stopped; `issue`
@@ -171,7 +192,7 @@ No owner decision is open.
 | E03 | AC-0003 | W3 | automated | Start check stays existence-only; ADR amended | Python 3.12 unittest on branch `feat/spec-0003-w3-w5` | `python -m unittest tests.validation.test_openbao_tls_material.NativeTlsContractTests` | 0 | PASS | This Task, `test_start_check_stays_existence_only`; PROD-ADR-0024 1.1.0 item 1 | true | - |
 | E04 | AC-0004 | W4 | automated | Alert rules, absence rule and root writer | Cached promtool image `5ce7540c`; Python 3.12 unittest; branch `feat/spec-0003-w3-w5` | `promtool test rules` on `tests/validation/fixtures/openbao-agent-alerts.test.yml` (through `tests.validation.test_openbao_agent_contract`); `NativeTlsContractTests` writer tests | 0 | PASS | This Task, promtool SUCCESS including staleness and fresh cases; the writer writes the synthetic root expiry and, with no container, an unreadable path or a failing openssl, writes nothing and keeps the status; the failure cases fail on the pre-review writer | true | - |
 | E05 | AC-0005 | W5 | review | Merged trust file kept; both Gatus configs in parity | Python 3.12 unittest | `test_both_gatus_configs_alert_on_the_openbao_certificate`, `tests.validation.test_gatus_oidc` | 0 | PASS | This Task, both configs carry the condition; no trust change | true | - |
-| E06 | AC-0006 | W6 | review | Tampered-HMAC procedure on a copy | - | - | - | NOT_RUN | This Task | true | - |
+| E06 | AC-0006 | W6 | review | Tampered-HMAC procedure on a copy | Python 3.12 unittest with synthetic records; branch `feat/spec-0003-w6` | `python -m unittest tests.validation.test_openbao_audit_hmac_check` (dry run of the comparison on synthetic audit records) | 0 | PASS | This Task, 4 cases: untouched copy matches, tampered copy and wrong input mismatch without printing values, refusals; the procedure above reads the live log only | true | - |
 | E07 | AC-0007 | W7 | observation | Rotation window, staged preflight, stack health | Owner-run on the HOME host; agent read-only checks | `issue-server-cert.sh issue` and `install-staged`, `check-tls-material.sh` on staged and live material, `bao status`, `owner-window.sh agent-restart`, Prometheus `up` and alerts | 0 | PASS | This Task, owner-attested outputs and agent checks of 2026-12-17; new certificate to 2027-12-17 | true | - |
 | E08 | AC-0008 | W8 | observation | Three paths, IP-SAN probe, REQ-0003 items, fresh restore | - | - | - | NOT_RUN | This Task | true | - |
 | E09 | AC-0009 | W8 | observation | Tampered-HMAC check | - | - | - | NOT_RUN | This Task | true | - |
@@ -215,7 +236,7 @@ None yet. The durable targets are POL-0085 and RUN-0105.
 
 ##### Next Owner
 
-The implementer: W6. @buenhyden: remove the W7 staging directory after
+@buenhyden: remove the W7 staging directory after
 the next daily backup succeeds; approve the W8 battery window when W3 to W6
 are merged.
 
