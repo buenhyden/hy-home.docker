@@ -95,6 +95,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_supabase_smtp_rehearsal",
                 "tests.validation.test_openbao_agent_contract",
                 "tests.validation.test_openbao_tls_material",
+                "tests.validation.test_openbao_tls_issuance",
                 "tests.validation.test_openbao_rehearsal",
                 "tests.validation.test_perf_db_contract",
                 "tests.validation.test_windows_db_readers",

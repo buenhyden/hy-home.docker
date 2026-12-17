@@ -85,7 +85,7 @@ class TLSMaterialTests(unittest.TestCase):
         cls.issue(cls.certificates, "DNS:openbao,IP:127.0.0.1")
 
     @staticmethod
-    def issue(directory, san, days="1"):
+    def issue(directory, san, days="400"):
         subprocess.run(
             [
                 "openssl",
@@ -271,6 +271,45 @@ class TLSMaterialTests(unittest.TestCase):
         self.assertIn(b"FAIL check=server-expiry", self.run_probe().stdout)
         self.issue(self.material, "DNS:openbao")
         self.assertIn(b"FAIL check=loopback-san", self.run_probe().stdout)
+
+    def issue_chain(self, root_days, server_days):
+        """A separate root and a server certificate it signs (both synthetic)."""
+        work = self.directory / "chain"
+        work.mkdir(exist_ok=True)
+        run = lambda *argv: subprocess.run(argv, capture_output=True, check=True)  # noqa: E731
+        run(
+            "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",
+            "-keyout", str(work / "root-key.pem"), "-out", str(self.material / "ca.pem"),
+            "-days", str(root_days), "-subj", "/CN=synthetic-root",
+            "-addext", "basicConstraints=critical,CA:TRUE",
+            "-addext", "keyUsage=critical,keyCertSign,cRLSign",
+        )  # fmt: skip
+        run(
+            "openssl", "req", "-new", "-newkey", "rsa:2048", "-nodes",
+            "-keyout", str(self.material / "server-key.pem"),
+            "-out", str(work / "server.csr"), "-subj", "/CN=openbao",
+        )  # fmt: skip
+        (work / "ext.cnf").write_text(
+            "subjectAltName=DNS:openbao,IP:127.0.0.1\nextendedKeyUsage=serverAuth\n"
+        )
+        run(
+            "openssl", "x509", "-req", "-in", str(work / "server.csr"),
+            "-CA", str(self.material / "ca.pem"), "-CAkey", str(work / "root-key.pem"),
+            "-set_serial", "0x" + os.urandom(16).hex(), "-days", str(server_days),
+            "-out", str(self.material / "server.pem"), "-extfile", str(work / "ext.cnf"),
+        )  # fmt: skip
+
+    def test_look_ahead_thresholds(self):
+        # PROD-ADR-0024: server certificate 30 days, root 180 days.
+        for root_days, server_days, expected in (
+            (400, 10, b"FAIL check=server-expiry"),
+            (400, 40, b"TLS_MATERIAL PASS"),
+            (100, 365, b"FAIL check=ca-expiry"),
+            (200, 40, b"TLS_MATERIAL PASS"),
+        ):
+            with self.subTest(root_days=root_days, server_days=server_days):
+                self.issue_chain(root_days, server_days)
+                self.assertIn(expected, self.run_probe().stdout)
 
     def test_unreadable_host_material_stops_before_docker(self):
         path = self.material / "server-key.pem"
