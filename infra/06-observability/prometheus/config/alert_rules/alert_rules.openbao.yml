@@ -87,3 +87,40 @@ groups:
           summary: 'OpenBao Agent 인증 실패'
           description: 'openbao-agent의 AppRole 인증 실패가 최근 15분 사이에 이어지고 있습니다. 렌더된 credential이 갱신되지 않습니다. SecretID 재발급 절차를 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/04.security-and-secrets/0103-openbao-renderer-delivery.md'
+
+      # PROD-ADR-0024 look-ahead (SPEC-0003 W4): the same thresholds as window
+      # preflight, so a rotation window is planned before either expires.
+      - alert: OpenBaoServerCertificateExpiringSoon
+        expr: gatus_results_certificate_expiration_seconds{key="security_openbao"} < 2592000
+        for: 1h
+        labels:
+          severity: warning
+          domain: security
+        annotations:
+          summary: 'OpenBao 서버 인증서 30일 안에 만료'
+          description: 'OpenBao 서버 인증서가 {{ $value | humanizeDuration }} 뒤 만료됩니다. 교체 창(RUN-0105)을 계획하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md'
+
+      - alert: OpenBaoRootCertificateExpiringSoon
+        expr: hyhome_openbao_root_not_after_seconds - time() < 15552000
+        for: 1h
+        labels:
+          severity: warning
+          domain: security
+        annotations:
+          summary: '내부 TLS root CA 180일 안에 만료'
+          description: 'OpenBao가 신뢰하는 공용 root CA가 {{ $value | humanizeDuration }} 뒤 만료됩니다. root 교체(overlap 포함)는 별도 결정입니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md'
+
+      # The backup run writes the root expiry daily; a missing or day-old
+      # series means the look-ahead above is blind.
+      - alert: OpenBaoRootExpiryMetricMissing
+        expr: absent(hyhome_openbao_root_not_after_seconds) or (time() - node_textfile_mtime_seconds{file="/textfile/hyhome_openbao_root.prom"} > 172800)
+        for: 6h
+        labels:
+          severity: warning
+          domain: security
+        annotations:
+          summary: 'OpenBao root 만료 metric 없음 또는 오래됨'
+          description: 'hyhome_openbao_root.prom이 없거나 2일 넘게 갱신되지 않았습니다. 일일 백업 실행과 openbao 컨테이너의 ca.pem mount를 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md'

@@ -76,6 +76,7 @@ endpoints:
     interval: 30s
     conditions:
       - '[STATUS] == 200'
+      - '[CERTIFICATE_EXPIRATION] > 720h'
 
   - name: Management PostgreSQL
     group: data
