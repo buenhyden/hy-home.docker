@@ -265,11 +265,6 @@ class FirecrawlGateTests(unittest.TestCase):
                 {"url": "https://example.com", "actions": [{"type": "click"}]},
             ),
             (
-                "tls-off",
-                "/v2/scrape",
-                {"url": "https://example.com", "skipTlsVerification": True},
-            ),
-            (
                 "stealth",
                 "/v2/scrape",
                 {"url": "https://example.com", "proxy": "stealth"},
@@ -689,3 +684,20 @@ class FirecrawlSdkFieldTests(unittest.TestCase):
             )
         self.assertEqual(raised.exception.http_status, 400)
         self.assertIn("actions", raised.exception.body["detail"])
+
+    def test_skip_tls_request_is_accepted_but_never_forwarded(self):
+        for value in (True, False):
+            with self.subTest(value=value):
+                out = self.gate.normalize_scrape(
+                    {"url": "https://example.com", "skipTlsVerification": value}
+                )
+                self.assertIs(out["skipTlsVerification"], False)
+                options = self.gate.scrape_options({"skipTlsVerification": value})
+                self.assertIs(options["skipTlsVerification"], False)
+
+    def test_a_non_boolean_skip_tls_value_is_refused(self):
+        with self.assertRaises(self.gate.GateError) as raised:
+            self.gate.normalize_scrape(
+                {"url": "https://example.com", "skipTlsVerification": "yes"}
+            )
+        self.assertEqual(raised.exception.http_status, 400)
