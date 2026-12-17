@@ -343,7 +343,10 @@ def scrape_options(body):
     if "timeout" in body:
         out["timeout"] = _int(body, "timeout", 1000, 60000)
     if "skipTlsVerification" in body:
-        _bool(body, "skipTlsVerification", (False,))
+        # firecrawl-py sends true by default; the value is checked as a boolean
+        # and then always replaced by false below, so TLS is never skipped
+        # (owner decision A of 2026-12-17).
+        _bool(body, "skipTlsVerification")
     if "proxy" in body:
         _choice(body, "proxy", ("auto", "basic"))
     if "maxAge" in body:
