@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -835,6 +836,44 @@ class TLSNativeDispatchGuardTests(unittest.TestCase):
         self.assertFalse(Path(config["dispatch_result"]).exists())
         with self.assertRaises(ValueError):
             helper.release()
+
+
+class NativeTlsContractTests(unittest.TestCase):
+    """SPEC-0003 W3 to W5 contracts that need no runtime."""
+
+    REPO = Path(__file__).resolve().parents[2]
+
+    def read(self, relative):
+        return (self.REPO / relative).read_text()
+
+    def test_start_check_stays_existence_only(self):
+        # PROD-ADR-0024 1.1.0: the owned image cannot read certificate dates, so
+        # an unplanned restart must never depend on a date check.
+        source = self.read("infra/03-security/openbao/scripts/start-server.sh")
+        for tool in ("openssl", "checkend", "enddate"):
+            self.assertNotIn(tool, source)
+        self.assertIsNone(re.search(r"(^|[;|&(\s])date\s", source))
+        self.assertIn('[ -f "$path" ] && [ -r "$path" ] && [ -s "$path" ]', source)
+
+    def test_both_gatus_configs_alert_on_the_openbao_certificate(self):
+        for name in ("config.oidc.yaml", "config.yaml"):
+            with self.subTest(config=name):
+                text = self.read(f"infra/06-observability/gatus/config/{name}")
+                block = text.split("  - name: OpenBao\n", 1)[1].split("\n  - name:", 1)[
+                    0
+                ]
+                self.assertIn("'[CERTIFICATE_EXPIRATION] > 720h'", block)
+
+    def test_root_expiry_writer_never_changes_backup_status(self):
+        source = self.read("infra/09-platform-ops/restic/bin/hyhome-backup.sh")
+        start = source.index("# Root CA expiry for the OpenBao look-ahead alert")
+        end = source.index("# Only a clean run, offsite included")
+        writer = source[start:end]
+        self.assertNotIn("status=", writer)
+        self.assertNotIn("exit", writer)
+        self.assertIn("hyhome_openbao_root.prom", writer)
+        # It runs on every run, before the success-only block.
+        self.assertLess(end, source.index("if (( status == 0 )); then"))
 
 
 if __name__ == "__main__":

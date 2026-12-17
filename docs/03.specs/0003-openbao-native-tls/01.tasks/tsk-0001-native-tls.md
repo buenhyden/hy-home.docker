@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Native TLS Trust Task"
-version: 0.4.0
+version: 0.5.0
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -91,6 +91,21 @@ and W2, so this Task is `in-progress`.
   days (`-checkend 2592000`) or a root under 180 days (`-checkend 15552000`);
   it already takes any absolute material directory, so it runs on staging.
   Test fixtures that issued one-day certificates now issue 400-day ones.
+- W3 (AC-0003): `start-server.sh` is unchanged and keeps its existence-only
+  check; a contract test refuses any date tool in it, and PROD-ADR-0024 1.1.0
+  states the look-ahead lives in window preflight and the alerts.
+- W4 (AC-0004): three rules in `alert_rules.openbao.yml`:
+  `OpenBaoServerCertificateExpiringSoon` (Gatus
+  `gatus_results_certificate_expiration_seconds{key="security_openbao"}` under
+  30 days), `OpenBaoRootCertificateExpiringSoon`
+  (`hyhome_openbao_root_not_after_seconds` under 180 days) and
+  `OpenBaoRootExpiryMetricMissing` (series absent or the textfile older than two
+  days, held 6 hours). `hyhome-backup.sh` writes the root `notAfter` of the
+  `ca.pem` the running server mounts to `hyhome_openbao_root.prom` on every run,
+  before the success-only block and without touching the backup status.
+- W5 (AC-0005): the merged trust file is kept (owner decision 1-A); both Gatus
+  configs gain the same `[CERTIFICATE_EXPIRATION] > 720h` condition on the
+  OpenBao endpoint and otherwise agree.
 - W7 (AC-0007), owner-run on 2026-12-17 from 09:2x KST, Source: user (window
   approval in this conversation, "지금 실시해도 되는가?" after the procedure
   was presented; results pasted by the owner). Backup timer stopped; `issue`
@@ -140,9 +155,9 @@ No owner decision is open.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | E01 | AC-0001 | W1 | automated | Issuance script against a throwaway root | Python 3.12 unittest, OpenSSL 3.0 | `python -m unittest tests.validation.test_openbao_tls_issuance` on branch `feat/spec-0003-w1-w2` | 0 | PASS | This Task, 11 cases: contract certificate, no key output, no `.srl`, rollback equal, modes, random serial, refusals leave live untouched, staging cleanup, writable directories refused, changed CA and tampered set refused, no write through a planted name, install-staged; the three review cases fail on the pre-review script | true | - |
 | E02 | AC-0002 | W2 | automated | Host preflight at the 30 and 180 day thresholds, staged material | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_tls_material` on branch `feat/spec-0003-w1-w2` | 0 | PASS | This Task, 30 tests (5 skipped); the threshold case fails on the old script; the Docker-gated rehearsal cases are NOT_RUN here | true | - |
-| E03 | AC-0003 | W3 | automated | Start check stays existence-only; ADR amended | - | - | - | NOT_RUN | This Task | true | - |
-| E04 | AC-0004 | W4 | automated | Alert rules, absence rule and root writer | - | - | - | NOT_RUN | This Task | true | - |
-| E05 | AC-0005 | W5 | review | Merged trust file kept; both Gatus configs in parity | - | - | - | NOT_RUN | This Task | true | - |
+| E03 | AC-0003 | W3 | automated | Start check stays existence-only; ADR amended | Python 3.12 unittest on branch `feat/spec-0003-w3-w5` | `python -m unittest tests.validation.test_openbao_tls_material.NativeTlsContractTests` | 0 | PASS | This Task, `test_start_check_stays_existence_only`; PROD-ADR-0024 1.1.0 item 1 | true | - |
+| E04 | AC-0004 | W4 | automated | Alert rules, absence rule and root writer | Cached promtool image `5ce7540c`; Python 3.12 unittest | `promtool test rules` on `tests/validation/fixtures/openbao-agent-alerts.test.yml`; `test_root_expiry_writer_never_changes_backup_status`; writer run against the live `ca.pem` into a temp directory | 0 | PASS | This Task, SUCCESS; the writer wrote the 2036-09-16 root expiry and, with a failing `docker`, left the status unchanged | true | - |
+| E05 | AC-0005 | W5 | review | Merged trust file kept; both Gatus configs in parity | Python 3.12 unittest | `test_both_gatus_configs_alert_on_the_openbao_certificate`, `tests.validation.test_gatus_oidc` | 0 | PASS | This Task, both configs carry the condition; no trust change | true | - |
 | E06 | AC-0006 | W6 | review | Tampered-HMAC procedure on a copy | - | - | - | NOT_RUN | This Task | true | - |
 | E07 | AC-0007 | W7 | observation | Rotation window, staged preflight, stack health | Owner-run on the HOME host; agent read-only checks | `issue-server-cert.sh issue` and `install-staged`, `check-tls-material.sh` on staged and live material, `bao status`, `owner-window.sh agent-restart`, Prometheus `up` and alerts | 0 | PASS | This Task, owner-attested outputs and agent checks of 2026-12-17; new certificate to 2027-12-17 | true | - |
 | E08 | AC-0008 | W8 | observation | Three paths, IP-SAN probe, REQ-0003 items, fresh restore | - | - | - | NOT_RUN | This Task | true | - |

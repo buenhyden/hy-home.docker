@@ -371,6 +371,28 @@ else
     echo "local Restic backup or check failed; offsite copy skipped" >&2
 fi
 
+# Root CA expiry for the OpenBao look-ahead alert (SPEC-0003 W4, PROD-ADR-0024):
+# read from the ca.pem the running server mounts and written to its own file on
+# every run. It never changes the backup status; a missing or stale series has
+# its own alert (OpenBaoRootExpiryMetricMissing).
+root_ca="$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/openbao/tls/ca.pem"}}{{.Source}}{{end}}{{end}}' openbao 2>/dev/null)" || root_ca=""
+root_end="$(openssl x509 -in "$root_ca" -noout -enddate 2>/dev/null | sed -n 's/^notAfter=//p')" || root_end=""
+root_not_after="$(date -d "$root_end" +%s 2>/dev/null)" || root_not_after=""
+if [[ -n "$root_ca" && "$root_not_after" =~ ^[0-9]+$ ]] && {
+    root_dir="$state_repo/metrics"
+    mkdir -p "$root_dir" && chmod 0755 "$root_dir" &&
+        printf '%s\n' \
+            '# HELP hyhome_openbao_root_not_after_seconds notAfter of the root CA the OpenBao server trusts.' \
+            '# TYPE hyhome_openbao_root_not_after_seconds gauge' \
+            "hyhome_openbao_root_not_after_seconds $root_not_after" >"$root_dir/.hyhome_openbao_root.tmp" &&
+        chmod 0644 "$root_dir/.hyhome_openbao_root.tmp" &&
+        mv -f "$root_dir/.hyhome_openbao_root.tmp" "$root_dir/hyhome_openbao_root.prom"
+} 2>/dev/null; then
+    :
+else
+    echo "OpenBao root expiry metric was not written; backup status unchanged" >&2
+fi
+
 # Only a clean run, offsite included, records its time; HyhomeBackupStale
 # alerts on every other end, including a timeout that kills this script.
 # node-exporter reads the directory read-only and ignores the
