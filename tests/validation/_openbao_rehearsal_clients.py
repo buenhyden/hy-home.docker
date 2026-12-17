@@ -359,7 +359,7 @@ class OpenBaoClientCases:
                         "-out",
                         str(invalid / "server.pem"),
                         "-days",
-                        "1",
+                        "400",
                         "-extfile",
                         str(extension),
                     ]

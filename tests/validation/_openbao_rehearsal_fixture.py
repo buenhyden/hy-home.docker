@@ -152,7 +152,7 @@ class OwnedFixture:
                     "-out",
                     str(public),
                     "-days",
-                    "1",
+                    "400",
                     "-subj",
                     "/CN=" + name,
                     "-addext",
@@ -198,7 +198,7 @@ class OwnedFixture:
                 "-out",
                 str(cert),
                 "-days",
-                "1",
+                "400",
                 "-extfile",
                 str(extension),
             ]
