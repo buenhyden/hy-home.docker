@@ -1,6 +1,6 @@
 ---
 title: "Agent Quality and Security Standards"
-version: "4.1.0"
+version: "4.1.1"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -471,9 +471,11 @@ or metadata contracts are owned by installed Git hooks and `candidate-quality`;
 reviewers verify those recorded outcomes rather than re-checking style manually,
 and focus on specification alignment, security and isolation boundaries, logic
 and test adequacy, maintainability and rollback readiness. PR triage labels
-(`review/protected-surface`, `review/ci-qa-definition` in `.github/labeler.yml`)
-flag high-attention surfaces early, while actual consequence and authority
-remain the normative risk classifier under R244.
+(`review/protected-surface`, `review/ci-qa-definition` in `.github/labeler.yml`
+and automated `size/xs`..`size/xl` labels computed in `.github/workflows/pr-labeler.yml`
+excluding lockfiles and `graphify-out/`) flag high-attention surfaces and
+oversized diffs early, while actual consequence and authority remain the
+normative risk classifier under R244.
 
 #### 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
 

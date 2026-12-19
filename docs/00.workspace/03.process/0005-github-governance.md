@@ -1,6 +1,6 @@
 ---
 title: "GitHub Governance Policy"
-version: "3.0.3"
+version: "3.1.0"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -419,7 +419,12 @@ assets cannot change afterward.
 
 Greetings, stale-thread handling and PR labels are non-QA coordination jobs;
 `pr-labeler.yml` declares PR-scoped concurrency (`cancel-in-progress: true`) so
-rapid pushes do not duplicate triage runs.
+rapid pushes do not duplicate triage runs, and computes `size/xs`..`size/xl`
+labels (excluding lockfiles and `graphify-out/`) alongside path labels from
+`.github/labeler.yml`. `greetings.yml` restricts both greeting jobs to
+`FIRST_TIME_CONTRIBUTOR` authors so maintainer pull requests and issues do not
+run redundant greeting jobs. Root `CONTRIBUTING.md` routes contributors and the
+GitHub UI to these canonical workspace policies without duplicating rules.
 Their pin, permission and event safety remain checked; they do not own candidate
 acceptance. External automatic security integrations require their own actual
 remote observation and are not disabled by editing tracked YAML.
