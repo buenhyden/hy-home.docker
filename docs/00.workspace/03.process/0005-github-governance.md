@@ -1,13 +1,13 @@
 ---
 title: "GitHub Governance Policy"
-version: "3.0.0"
+version: "3.0.1"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-19"
 artifact_id: "WS-PRC-0005"
 ---
 
@@ -391,12 +391,16 @@ compares workflow definitions to that one typed source instead of maintaining
 another copied job/action census.
 
 The PR candidate invokes `changed` in shard jobs with read-only permissions
-and validated merge, base and head context. Routing uses the same selector
-to start the document shard only when it has leaves, while core starts
-independently. The required `candidate-quality` aggregate needs routing and
-every shard, and it reflects only the leaves routing selects as needed. It accepts a skipped document shard only after successful routing
+and validated merge, base and head context. Routing prepares and digests one
+validated selection plan; `candidate-core` consumes that prepared plan
+(`needs: [candidate-routing]`), while `candidate-documents` starts only when
+routing selects document leaves. The required `candidate-quality` aggregate
+needs routing and every shard, and it reflects only the leaves routing selects
+as needed. It accepts a skipped document shard only after successful routing
 explicitly selects no leaves and the shard supplies no execution output. A
-missing, failed, cancelled or contradictory result fails the aggregate. No feature-push, title-edit or main full-profile rerun
+missing, failed, cancelled or contradictory result fails the aggregate.
+Workflow concurrency cancels superseded runs only for `pull_request` events so
+rapid merges to `main` do not cancel in-flight `main-security` SARIF audits. No feature-push, title-edit or main full-profile rerun
 is registered: with merge commits only and strict up-to-date protection, the
 merged tree is the tree the candidate checked, and pull request titles never
 become commit subjects. The separate main security job writes only its SARIF result. Release

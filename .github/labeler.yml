@@ -51,6 +51,10 @@ area/infra/analytics:
   - changed-files:
       - any-glob-to-any-file: "infra/12-analytics/**/*"
 
+area/infra/experience:
+  - changed-files:
+      - any-glob-to-any-file: "infra/13-experience/**/*"
+
 # Documentation
 area/docs:
   - changed-files:
@@ -61,6 +65,16 @@ area/docs:
 area/scripts:
   - changed-files:
       - any-glob-to-any-file: "scripts/**/*"
+
+# Tests
+area/tests:
+  - changed-files:
+      - any-glob-to-any-file: "tests/**/*"
+
+# Labs
+area/labs:
+  - changed-files:
+      - any-glob-to-any-file: "labs/**/*"
 
 area/secrets:
   - changed-files:
