@@ -224,6 +224,8 @@ revision/version에 대해 단일 수동 workflow가 SemVer tag와 완성된 dra
 
 Workflow의 외부 `uses:`는 full commit SHA로 고정하고, 직접 작성한 action step에는 명시적 `name`을 둡니다.
 
+코드 리뷰는 자동 검증과 역할을 분리합니다. 포맷팅·린트·커밋 문법·시크릿 스캔·메타데이터 계약은 Git 훅과 `candidate-quality`가 전담하며, 리뷰어는 [리뷰 위험 등급](docs/00.workspace/04.quality/0002-quality-standards.md#11-review-risk)(`Low`/`Medium`/`High`)과 [Diff Review 체크리스트](.agents/prompts/diff-review.md)에 따라 명세 정합성·보안 경계·로직/테스트 적정성·롤백 가능성에 집중합니다. 보호 표면이나 CI/QA 정의를 변경하는 PR에는 `pr-labeler`가 `review/protected-surface`·`review/ci-qa-definition` 트리아지 라벨을 자동 부착합니다.
+
 ###### Common Documentation Workflows
 <!-- core-payload-level:4 -->
 

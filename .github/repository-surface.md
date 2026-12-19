@@ -1,6 +1,6 @@
 ---
 title: "GitHub Control Surface"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -136,9 +136,9 @@ python3 scripts/validation/run-ci-gate.py --profile changed --explain
 - [풀 리퀘스트 라벨러 워크플로](./workflows/pr-labeler.yml): PR 단위 동시성 취소(`cancel-in-progress: true`) 적용
 - [스테일 스레드 워크플로](./workflows/stale.yml)
 - [단일 SemVer 릴리스 생산자](./workflows/publish-release.yml)
-- [코드 소유권](./CODEOWNERS)
-- [풀 리퀘스트 템플릿](./PULL_REQUEST_TEMPLATE.md): Merge Commit 기준 커밋 범위 Conventional Commits 검증 안내
-- [라벨 라우팅](./labeler.yml): 인프라 전 계층(`area/infra/experience` 포함), `area/tests`, `area/labs`, 문서·스크립트·거버넌스·GitHub 영역 라벨링
+- [코드 소유권](./CODEOWNERS): 전 핵심 표면 소유권·리뷰 라우팅 기록(1인 소유자 체제에서는 병합 게이트가 아닌 라우팅 기록이며 복수 기여자 전환 시 강제 승격)
+- [풀 리퀘스트 템플릿](./PULL_REQUEST_TEMPLATE.md): Merge Commit 기준 커밋 범위 검증 안내, 위험 등급(`Low`/`Medium`/`High`)별 리뷰 초점 및 자동 검증 위임 경계 명시
+- [라벨 라우팅](./labeler.yml): 인프라 전 계층(`area/infra/experience` 포함), `area/tests`, `area/labs`, 문서·스크립트·거버넌스·GitHub 영역 라벨링 및 리뷰 트리아지 라벨(`review/protected-surface`, `review/ci-qa-definition`)
 
 ##### Owners
 
