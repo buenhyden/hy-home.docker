@@ -921,6 +921,62 @@ class DescriptorExecutionTests(unittest.TestCase):
         self.assertFalse(created.exists())
         self._assert_home_cleanup_failure_is_value_free_and_not_silent()
 
+    def test_parallel_readonly_document_plan_overlaps_and_returns_first_failure(
+        self,
+    ) -> None:
+        barrier_dir = self.root / "parallel-barrier"
+        barrier_dir.mkdir()
+        first_script = (
+            "#!/usr/bin/env python3\n"
+            "import pathlib, sys, time\n"
+            "d = pathlib.Path(sys.argv[1])\n"
+            "(d / 'first.ready').write_text('1', encoding='utf-8')\n"
+            "deadline = time.monotonic() + 3.0\n"
+            "while not (d / 'second.ready').exists():\n"
+            "    if time.monotonic() >= deadline:\n"
+            "        raise SystemExit(99)\n"
+            "    time.sleep(0.01)\n"
+            "raise SystemExit(7)\n"
+        )
+        second_script = (
+            "#!/usr/bin/env python3\n"
+            "import pathlib, sys, time\n"
+            "d = pathlib.Path(sys.argv[1])\n"
+            "(d / 'second.ready').write_text('1', encoding='utf-8')\n"
+            "deadline = time.monotonic() + 3.0\n"
+            "while not (d / 'first.ready').exists():\n"
+            "    if time.monotonic() >= deadline:\n"
+            "        raise SystemExit(98)\n"
+            "    time.sleep(0.01)\n"
+            "raise SystemExit(0)\n"
+        )
+        self.add_entrypoint("scripts/validation/doc-first.py", first_script)
+        self.add_entrypoint("scripts/validation/doc-second.py", second_script)
+        plan = (
+            dataclasses.replace(
+                _invocation(
+                    "leaf.local-document-metadata-tests",
+                    "scripts/validation/doc-first.py",
+                ),
+                argv=(str(barrier_dir),),
+            ),
+            dataclasses.replace(
+                _invocation(
+                    "leaf.local-document-corpus-lifecycle-tests",
+                    "scripts/validation/doc-second.py",
+                ),
+                argv=(str(barrier_dir),),
+            ),
+        )
+        exit_code = runner.execute_execution_plan(
+            self.root,
+            plan,
+            {"PATH": os.environ.get("PATH", os.defpath)},
+        )
+        self.assertEqual(7, exit_code)
+        self.assertTrue((barrier_dir / "first.ready").is_file())
+        self.assertTrue((barrier_dir / "second.ready").is_file())
+
     def test_symlink_untracked_mode_shebang_regular_and_cwd_fail_closed(
         self,
     ) -> None:

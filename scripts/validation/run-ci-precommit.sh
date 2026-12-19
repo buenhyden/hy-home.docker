@@ -121,25 +121,51 @@ PY
 
 # pre-commit installs every hook of the stage before it skips a hook whose
 # filters match no file. Remove exactly those hooks first, with pre-commit's own
-# hook definitions, classifier and changed-file list, so their environments are
-# never installed. Each remaining hook's outcome is unchanged.
+# hook definitions, classifier and changed/staged file list, so their
+# environments are never installed. Each remaining hook's outcome is unchanged.
+resolve_pre_commit_python() {
+  if python3 -P -c 'import pre_commit, yaml' >/dev/null 2>&1; then
+    printf '%s\n' python3
+    return 0
+  fi
+  local pre_commit_bin shebang_line interpreter
+  pre_commit_bin="$(command -v pre-commit 2>/dev/null || true)"
+  if [[ -n "$pre_commit_bin" && -f "$pre_commit_bin" ]]; then
+    IFS= read -r shebang_line <"$pre_commit_bin" || true
+    if [[ "$shebang_line" == '#!'* ]]; then
+      interpreter="${shebang_line#\#!}"
+      interpreter="${interpreter%% *}"
+      if [[ -x "$interpreter" ]] && "$interpreter" -P -c 'import pre_commit, yaml' >/dev/null 2>&1; then
+        printf '%s\n' "$interpreter"
+        return 0
+      fi
+    fi
+  fi
+  printf '%s\n' python3
+}
+
 drop_hooks_without_changed_files() {
-  local from_ref="$1"
-  local to_ref="$2"
+  local selection_mode="$1"
+  local from_ref="${2:-}"
+  local to_ref="${3:-}"
+  local selector_python="python3"
+  if [[ "$selection_mode" == "staged" ]]; then
+    selector_python="$(resolve_pre_commit_python)"
+  fi
   (
     cd "$checkout"
-    python3 -P - "$scratch/pre-commit-check.yaml" "$from_ref" "$to_ref" \
-      "$registered_pre_commit_version" <<'PY'
+    "$selector_python" -P - "$scratch/pre-commit-check.yaml" "$selection_mode" \
+      "$from_ref" "$to_ref" "$registered_pre_commit_version" <<'PY'
 import sys
 
 import yaml
 
-config_path, from_ref, to_ref, registered = sys.argv[1:]
+config_path, selection_mode, from_ref, to_ref, registered = sys.argv[1:]
 try:
     from pre_commit import constants
     from pre_commit.clientlib import load_config
     from pre_commit.commands.run import Classifier
-    from pre_commit.git import get_changed_files
+    from pre_commit.git import get_changed_files, get_staged_files
     from pre_commit.repository import all_hooks
     from pre_commit.store import Store
 except ImportError as error:
@@ -148,8 +174,13 @@ if constants.VERSION != registered:
     raise SystemExit("pre-commit module version does not match the registered pin")
 
 config = load_config(config_path)
+selected_files = (
+    get_staged_files()
+    if selection_mode == "staged"
+    else get_changed_files(from_ref, to_ref)
+)
 classifier = Classifier.from_config(
-    get_changed_files(from_ref, to_ref), config["files"], config["exclude"]
+    selected_files, config["files"], config["exclude"]
 )
 matched = set()
 unmatched = set()
@@ -206,7 +237,7 @@ run_pr_merge() {
     "$checkout/.pre-commit-config.yaml" \
     "$checkout/.markdownlint-cli2.yaml"
   require_registered_pre_commit "$checkout"
-  drop_hooks_without_changed_files "$merge_base" "$merge_sha"
+  drop_hooks_without_changed_files range "$merge_base" "$merge_sha"
   snapshot_candidate_state before
 
   set +e
@@ -286,6 +317,7 @@ run_local_staged() {
     "$checkout/.pre-commit-config.yaml" \
     "$checkout/.markdownlint-cli2.yaml"
   require_registered_pre_commit "$checkout"
+  drop_hooks_without_changed_files staged
   snapshot_candidate_state before
 
   set +e

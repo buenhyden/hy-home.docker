@@ -671,6 +671,21 @@ class GithubWorkflowContractTests(unittest.TestCase):
         self.assertEqual(expected_group, contract["concurrency"]["group"])
         self.assertEqual(expected_cancel, contract["concurrency"]["cancel-in-progress"])
 
+    def test_pr_labeler_workflow_has_pr_concurrency(self) -> None:
+        expected_group = "${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
+        workflow = next(
+            workflow
+            for workflow in self.module.load_workflows(ROOT)
+            if workflow.path == ".github/workflows/pr-labeler.yml"
+        )
+        document = self.load_contract_document(ROOT)
+        contract = document["workflows"][".github/workflows/pr-labeler.yml"]
+
+        self.assertEqual(expected_group, workflow.data["concurrency"]["group"])
+        self.assertIs(True, workflow.data["concurrency"]["cancel-in-progress"])
+        self.assertEqual(expected_group, contract["concurrency"]["group"])
+        self.assertIs(True, contract["concurrency"]["cancel-in-progress"])
+
     def test_public_plans_run_precommit_before_expensive_gates_without_loss(
         self,
     ) -> None:
