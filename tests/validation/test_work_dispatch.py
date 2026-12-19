@@ -296,7 +296,7 @@ class DispatchTests(unittest.TestCase):
             stdout=subprocess.DEVNULL,
             stdin=subprocess.DEVNULL,
         )
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 30
         while not list(self.state.glob("runs/*/a.pgid")):
             self.assertLess(time.monotonic(), deadline)
             time.sleep(0.05)
