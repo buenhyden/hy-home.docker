@@ -370,6 +370,7 @@ class GateTests(unittest.TestCase):
         users = ["claude-a", "codex-b", "claude-b", "codex-a"]
         for name in users[:burst]:
             self.assertEqual(200, self.call(consumer=name)[0])
+            self.wait_idle()
         _status, body, _ = self.call(consumer=users[burst])
         self.assertEqual("consumer_rate", body["detail"])
         self.assertEqual(200, self.call(consumer="hermes")[0])  # other shares untouched
@@ -379,6 +380,7 @@ class GateTests(unittest.TestCase):
         rate, burst, _ = self.gate.LIMITS["hermes"]
         for _ in range(burst):
             self.assertEqual(200, self.call()[0])
+            self.wait_idle()
         _status, body, headers = self.call()
         self.assert_error(body, 429, "local_policy", "DEFERRED")
         self.assertEqual(0, body["attempt_count"])

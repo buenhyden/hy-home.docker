@@ -1,6 +1,6 @@
 ---
 title: "GitHub Governance Policy"
-version: "3.0.2"
+version: "3.0.3"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -394,11 +394,14 @@ The PR candidate invokes `changed` in shard jobs with read-only permissions
 and validated merge, base and head context. Routing prepares and digests one
 validated selection plan; `candidate-core` consumes that prepared plan
 (`needs: [candidate-routing]`), while `candidate-documents` starts only when
-routing selects document leaves and omits unused Node, Docker and Compose
+routing selects document leaves (covering document governance regressions,
+`leaf.repo-metadata-base`, `leaf.repo-document-metadata`,
+`leaf.local-document-corpus-lifecycle`, `leaf.operations-catalog` and
+`leaf.docs-reference-direction`) and omits unused Node, Docker and Compose
 prerequisite steps. `candidate-core`, `candidate-documents` and `main-security`
-cache `uv` controller dependencies keyed by `scripts/requirements-controller.lock`,
-and `candidate-core` caches `npm` dependencies when the Node prerequisite is
-selected. The required `candidate-quality` aggregate
+cache `uv` controller dependencies keyed by `scripts/requirements-controller.lock`;
+`candidate-core` additionally caches `pre-commit` environments and, when the
+Node prerequisite is selected, `npm` dependencies and Playwright browsers. The required `candidate-quality` aggregate
 needs routing and every shard, and it reflects only the leaves routing selects
 as needed. It accepts a skipped document shard only after successful routing
 explicitly selects no leaves and the shard supplies no execution output. A

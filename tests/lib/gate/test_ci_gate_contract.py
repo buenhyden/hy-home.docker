@@ -47,6 +47,10 @@ class HostedJobAssignmentTests(unittest.TestCase):
         "leaf.local-document-metadata-tests",
         "leaf.local-document-corpus-lifecycle-tests",
         "leaf.docs-reference-direction",
+        "leaf.repo-metadata-base",
+        "leaf.repo-document-metadata",
+        "leaf.local-document-corpus-lifecycle",
+        "leaf.operations-catalog",
     )
 
     def test_document_leaves_are_the_only_non_default_assignment(self) -> None:
@@ -632,6 +636,9 @@ class PublicSuiteRegistryTests(unittest.TestCase):
             "leaf.ci-gate-contract-regressions",
             "leaf.ci-gate-runner-regressions",
             "leaf.compose-baseline-regressions",
+            "leaf.ai-web-gate-regressions",
+            "leaf.openbao-contract-regressions",
+            "leaf.n8n-workflow-regressions",
             *contract.DOCUMENT_REGRESSION_GATE_IDS,
             "leaf.image-pin-regressions",
             "leaf.local-document-corpus-lifecycle-tests",

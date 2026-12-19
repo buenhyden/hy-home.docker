@@ -977,6 +977,88 @@ class DescriptorExecutionTests(unittest.TestCase):
         self.assertTrue((barrier_dir / "first.ready").is_file())
         self.assertTrue((barrier_dir / "second.ready").is_file())
 
+    def test_mixed_sequential_and_parallel_batches_preserve_barrier_order(
+        self,
+    ) -> None:
+        trace_dir = self.root / "mixed-batch"
+        trace_dir.mkdir()
+        before_script = (
+            "#!/usr/bin/env python3\n"
+            "import pathlib, sys\n"
+            "d = pathlib.Path(sys.argv[1])\n"
+            "(d / 'before.done').write_text('1', encoding='utf-8')\n"
+        )
+        par_a = (
+            "#!/usr/bin/env python3\n"
+            "import pathlib, sys, time\n"
+            "d = pathlib.Path(sys.argv[1])\n"
+            "if not (d / 'before.done').exists(): raise SystemExit(11)\n"
+            "(d / 'a.ready').write_text('1', encoding='utf-8')\n"
+            "end = time.monotonic() + 3.0\n"
+            "while not (d / 'b.ready').exists():\n"
+            "    if time.monotonic() >= end: raise SystemExit(12)\n"
+            "    time.sleep(0.01)\n"
+            "(d / 'a.done').write_text('1', encoding='utf-8')\n"
+        )
+        par_b = (
+            "#!/usr/bin/env python3\n"
+            "import pathlib, sys, time\n"
+            "d = pathlib.Path(sys.argv[1])\n"
+            "if not (d / 'before.done').exists(): raise SystemExit(21)\n"
+            "(d / 'b.ready').write_text('1', encoding='utf-8')\n"
+            "end = time.monotonic() + 3.0\n"
+            "while not (d / 'a.ready').exists():\n"
+            "    if time.monotonic() >= end: raise SystemExit(22)\n"
+            "    time.sleep(0.01)\n"
+            "(d / 'b.done').write_text('1', encoding='utf-8')\n"
+        )
+        after_script = (
+            "#!/usr/bin/env python3\n"
+            "import pathlib, sys\n"
+            "d = pathlib.Path(sys.argv[1])\n"
+            "if not ((d / 'a.done').exists() and (d / 'b.done').exists()):\n"
+            "    raise SystemExit(31)\n"
+            "(d / 'after.done').write_text('1', encoding='utf-8')\n"
+        )
+        self.add_entrypoint("scripts/validation/seq-before.py", before_script)
+        self.add_entrypoint("scripts/validation/par-a.py", par_a)
+        self.add_entrypoint("scripts/validation/par-b.py", par_b)
+        self.add_entrypoint("scripts/validation/seq-after.py", after_script)
+        plan = (
+            dataclasses.replace(
+                _invocation(
+                    "leaf.repo-metadata-base", "scripts/validation/seq-before.py"
+                ),
+                argv=(str(trace_dir),),
+            ),
+            dataclasses.replace(
+                _invocation(
+                    "leaf.ai-web-gate-regressions", "scripts/validation/par-a.py"
+                ),
+                argv=(str(trace_dir),),
+            ),
+            dataclasses.replace(
+                _invocation(
+                    "leaf.openbao-contract-regressions", "scripts/validation/par-b.py"
+                ),
+                argv=(str(trace_dir),),
+            ),
+            dataclasses.replace(
+                _invocation(
+                    "setup.frontend-node-dependencies",
+                    "scripts/validation/seq-after.py",
+                ),
+                argv=(str(trace_dir),),
+            ),
+        )
+        exit_code = runner.execute_execution_plan(
+            self.root,
+            plan,
+            {"PATH": os.environ.get("PATH", os.defpath)},
+        )
+        self.assertEqual(0, exit_code)
+        self.assertTrue((trace_dir / "after.done").is_file())
+
     def test_symlink_untracked_mode_shebang_regular_and_cwd_fail_closed(
         self,
     ) -> None:

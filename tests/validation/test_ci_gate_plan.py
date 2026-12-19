@@ -2087,6 +2087,9 @@ class CiGateRunnerContractTests(unittest.TestCase):
             "leaf.local-document-metadata-tests",
             "leaf.local-document-corpus-lifecycle-tests",
             "leaf.docs-reference-direction",
+            "leaf.repo-metadata-base",
+            "leaf.repo-document-metadata",
+            "leaf.local-document-corpus-lifecycle",
         }
         status, out, err = self._hosted_job_main(
             "--explain", "--job", "candidate-documents"

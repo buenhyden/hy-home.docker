@@ -1,26 +1,34 @@
 # Owners must have explicit write access to this repository.
-# For best protection, enable "Require review from Code Owners" on protected branches.
+# In the current solo-maintainer setup (`require_code_owner_reviews: false`),
+# this file serves as the canonical ownership and review-routing record
+# (docs/00.workspace/03.process/0005-github-governance.md R11). Enable
+# "Require review from Code Owners" when additional human contributors join.
 
 * @buenhyden
 
+# Root shims, Compose entrypoint, QA pins, and release ledger
 CLAUDE.md @buenhyden
 AGENTS.md @buenhyden
 RTK.md @buenhyden
+docker-compose.yml @buenhyden
+.pre-commit-config.yaml @buenhyden
+CHANGELOG.md @buenhyden
+
+# GitHub control surface and agent governance
 .github/** @buenhyden
+.agents/** @buenhyden
 .claude/** @buenhyden
 .codex/** @buenhyden
+
+# Infrastructure, labs, scripts, tests, and secret structure
 infra/** @buenhyden
+labs/** @buenhyden
 scripts/** @buenhyden
+tests/** @buenhyden
 secrets/** @buenhyden
-.agents/** @buenhyden
+
+# Workspace policies, specs, operations, and templates
+docs/00.workspace/** @buenhyden
 docs/03.specs/** @buenhyden
 docs/05.operations/** @buenhyden
 docs/99.templates/** @buenhyden
-
-# Coupled governance validators and focused regression suites.
-scripts/validation/check-agent-governance-contract.py @buenhyden
-scripts/lib/agent_governance/agent_governance_contract.py @buenhyden
-scripts/validation/check-document-metadata.py @buenhyden
-tests/validation/test_agent_governance_ci_routing.py @buenhyden
-tests/lib/document_governance/metadata/ @buenhyden
-tests/validation/lifecycle/ @buenhyden

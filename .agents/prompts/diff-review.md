@@ -1,13 +1,13 @@
 ---
 title: "Diff Review Prompt"
-version: "1.1.0"
+version: "1.2.0"
 type: "governance/prompt"
-status: "draft"
+status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Diff Review Prompt
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-19"
 created: "2026-09-06"
 ---
 
@@ -84,6 +84,11 @@ before reviewing merits. A prompt grants no authority.
 - Treating a missing write tool as an attempted Write or OS syscall denial,
   or a read-only filesystem as proof that remote tools and network are denied.
 - Weakening a guard, threshold, fixture, or negative test to make the diff pass.
+- Manually re-checking formatting, lint style, Conventional Commits syntax, or
+  secret-scan patterns already enforced by installed hooks and `candidate-quality`;
+  verify the actual automated check outcomes and focus review effort on
+  specification compliance, security/trust boundaries, logic/edge-case test
+  adequacy, maintainability, and rollback safety.
 
 ##### Applies To
 

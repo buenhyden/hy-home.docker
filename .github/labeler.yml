@@ -93,3 +93,28 @@ area/governance:
 area/github:
   - changed-files:
       - any-glob-to-any-file: ".github/**/*"
+
+# Review Triage (advisory signal for risk-based review; consequence still governs)
+review/protected-surface:
+  - changed-files:
+      - any-glob-to-any-file: "docker-compose.yml"
+      - any-glob-to-any-file: ".pre-commit-config.yaml"
+      - any-glob-to-any-file: ".github/workflows/**/*"
+      - any-glob-to-any-file: ".github/workflow-contract.yml"
+      - any-glob-to-any-file: ".github/CODEOWNERS"
+      - any-glob-to-any-file: ".github/rulesets/**/*"
+      - any-glob-to-any-file: ".agents/governance/**/*"
+      - any-glob-to-any-file: "secrets/**/*"
+      - any-glob-to-any-file: "docs/00.workspace/04.quality/0001-approval-boundaries.md"
+
+review/ci-qa-definition:
+  - changed-files:
+      - any-glob-to-any-file: ".github/workflows/**/*"
+      - any-glob-to-any-file: ".github/workflow-contract.yml"
+      - any-glob-to-any-file: ".pre-commit-config.yaml"
+      - any-glob-to-any-file: "scripts/lib/gate/**/*"
+      - any-glob-to-any-file: "scripts/validation/ci_gate_runner.py"
+      - any-glob-to-any-file: "scripts/validation/run-ci-gate.py"
+      - any-glob-to-any-file: "scripts/validation/run-ci-precommit.sh"
+      - any-glob-to-any-file: "scripts/requirements-controller.lock"
+      - any-glob-to-any-file: "scripts/requirements-pre-commit.txt"
