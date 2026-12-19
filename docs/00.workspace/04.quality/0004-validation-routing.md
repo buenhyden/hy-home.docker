@@ -1,6 +1,6 @@
 ---
 title: "Validation Routing"
-version: "2.1.0"
+version: "2.2.0"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -447,9 +447,14 @@ workflow definitions through
 `scripts/validation/check-github-workflow-contract.py`. Multi-module
 `run-unittest` adapter invocations execute selectors with bounded worker
 parallelism while preserving deterministic marker streaming, output ordering and
-first-failure return codes; pure read-only `candidate-documents` shard plans
-likewise execute their independent leaves concurrently while keeping signal
-cancellation and `EvidenceStore` updates serialized on the main thread. The required
+first-failure return codes; contiguous batches of independent read-only leaves
+(across both `candidate-documents` and `candidate-core`, including the split
+domain consumer leaves `leaf.ai-web-gate-regressions`,
+`leaf.openbao-contract-regressions` and `leaf.n8n-workflow-regressions`)
+execute concurrently while keeping setup/barrier ordering, signal cancellation
+and `EvidenceStore` updates serialized on the main thread. `leaf.compose-validation`
+renders and checks declared Compose profiles in parallel within a single Python
+pass with deterministic output ordering. The required
 `leaf.local-tech-stack-version-drift` owns version drift detection in every
 public context. The public runner admits only the authenticated `--mode pr-merge` invocation.
 The explicit `--mode local-staged` route is separate from aggregate QA. Use

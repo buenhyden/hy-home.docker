@@ -135,6 +135,7 @@ settings by itself.
   to enabled. Rollbacks are the same `actions/permissions` call with `false`
   and `DELETE` on `immutable-releases`, by separate approval. Branch
   protection was not changed.
+- On 2026-12-19, an authenticated read-only lookup (`gh api repos/buenhyden/hy-home.docker/branches/main/protection` and `gh api repos/buenhyden/hy-home.docker`) re-confirmed `default_branch=main`, `strict=true`, required check `candidate-quality` (GitHub Actions app ID 15368), `enforce_admins=true`, `required_conversation_resolution=true`, `allow_force_pushes=false`, `allow_deletions=false`, `allow_merge_commit=true`, `allow_squash_merge=false`, `allow_rebase_merge=false`, `delete_branch_on_merge=true`, `required_approving_review_count=0`, and `require_code_owner_reviews=false`. PR 1755 (head `7146d1a216d794eb5a7e0b06bf575835b29592d3`) satisfied all checks and merged via merge commit `8e1b9c4cf7018fdc3fb9e7ec12c0522bcee809a8`, followed by passing `main-security` Run `50435743014`. Keeping `required_approving_review_count=0` and `require_code_owner_reviews=false` fits the current solo-maintainer + agent workflow; if multiple human contributors are onboarded later, promote those two fields to `1` and `true` via a separately approved control-plane update.
 
 ## Target Ruleset
 

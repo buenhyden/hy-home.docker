@@ -1,13 +1,13 @@
 ---
 title: "hy-home.docker"
-version: "2.1.0"
+version: "2.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-19"
 created: "2025-11-12"
 ---
 
@@ -197,8 +197,10 @@ tracing profiling obs-gpu registry`의 명시적 결합이며, 선택되는 정�
 
 - `bash scripts/validation/validate-docker-compose.sh --preflight` - 실행 전 필수 파일과 디렉터리 점검
 - `python3 scripts/validation/run-ci-gate.py --profile changed --explain` - 변경 경로의 public suite 계획 조회 (QA 실행 없음)
+- `python3 scripts/validation/run-ci-gate.py --profile changed --local-only --explain` - 원격 PR에 없는 로컬 전용 게이트 계획 조회
+- `python3 scripts/validation/run-ci-gate.py --profile changed --local-only` - 로컬 전용 게이트(문서 전체 링크, diff hygiene, 훅·정책 회귀) 실행
 - `python3 scripts/validation/run-ci-gate.py --profile full` - six public validation suites 전체 검증
-- `bash scripts/validation/validate-docker-compose.sh` - profile-aware Compose 구조 검증
+- `bash scripts/validation/validate-docker-compose.sh` - profile-aware Compose 구조 검증(선언된 프로파일 병렬 검증)
 - `python3 scripts/validation/check-document-links.py --mode traceability` - 문서 추적성 검사
 - `python3 scripts/validation/check-document-links.py --mode alignment` - 문서 링크·anchor·archive 경계·폐기 템플릿 검사
 - `bash scripts/validation/check-template-security-baseline.sh` - root·LAB 모든 서비스의 최종 control(템플릿 채택, 보안·lifecycle·자원)과 정확한 예외 검사
