@@ -11,7 +11,7 @@ permissions: {}
 
 jobs:
   issue-greeting:
-    if: github.event_name == 'issues'
+    if: github.event_name == 'issues' && github.event.issue.author_association == 'FIRST_TIME_CONTRIBUTOR'
     permissions:
       issues: write
       pull-requests: read
@@ -29,7 +29,7 @@ jobs:
             will review it shortly."
 
   pull-request-greeting:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.pull_request.author_association == 'FIRST_TIME_CONTRIBUTOR'
     permissions:
       issues: read
       pull-requests: write

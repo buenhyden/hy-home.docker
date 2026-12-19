@@ -1,6 +1,6 @@
 ---
 title: "Validation Routing"
-version: "2.2.0"
+version: "2.3.0"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -61,8 +61,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 | VALIDATION-ROUTING-R2 | Authoring | Allowed: focused RED/GREEN and selected read-only lint to diagnose a change | none | none |
 | VALIDATION-ROUTING-R3 | Authoring | Required: observe actual installed Git hooks separately from tracked configuration | none | none |
 | VALIDATION-ROUTING-R4 | Always | Forbidden: SKIP, fake CI variables or `--no-verify` | none | none |
-| VALIDATION-ROUTING-R5 | Local implementation verification | Required: the workflow contract's typed `public_gate.local_only_gate_ids` owns document-library, hook, mocked native and other isolated implementation regressions plus local links | none | none |
-| VALIDATION-ROUTING-R6 | Closed hosted-unit set | Required: CI gate-contract, Compose-baseline, execution-environment and repository-integrity regressions run in both selected local verification and hosted candidate validation | none | none |
+| VALIDATION-ROUTING-R5 | Local implementation verification | Required: the workflow contract's typed `public_gate.local_only_gate_ids` owns local preflight, local diff hygiene, pre-commit wrapper regressions and full local links | none | none |
+| VALIDATION-ROUTING-R6 | Closed hosted-unit set | Required: CI gate-contract, Compose-baseline, hook-rule, Conftest policy-verify, execution-environment and repository-integrity regressions run in both selected local verification and hosted candidate validation | none | none |
 | VALIDATION-ROUTING-R7 | Inspecting the complementary local-only plan | Required: use `scripts/validation/run-ci-gate.py --profile changed --local-only --explain` | none | none |
 | VALIDATION-ROUTING-R8 | A changed owner selects a promoted regression | Required: run `scripts/validation/run-ci-gate.py --profile changed --explain`, then the same command without `--explain` once on the final implementation input | none | none |
 | VALIDATION-ROUTING-R9 | Execution route | Required: the shared runner and registered path owners remain the execution route | none | none |
@@ -219,15 +219,16 @@ Actual inputs and preconditions are those declared by the role payload below.
   installed Git hooks separately; tracked configuration does not change a
   user-global hook. Never use SKIP, fake CI variables or `--no-verify`.
 - **Local implementation verification**: the workflow contract's typed
-  `public_gate.local_only_gate_ids` owns document-library, hook, mocked native,
-  local diff hygiene (`leaf.local-diff-hygiene`, whose whitespace/conflict checks
-  are already owned remotely by `leaf.changed-style`) and other isolated
-  implementation regressions plus local links. Full local runs deduplicate
+  `public_gate.local_only_gate_ids` owns local preflight, pre-commit wrapper
+  regressions, local diff hygiene (`leaf.local-diff-hygiene`, whose
+  whitespace/conflict checks are already owned remotely by
+  `leaf.changed-style`) and full local links. Full local runs deduplicate
   `leaf.local-candidate-preflight` when `leaf.repo-document-metadata` is already
-  selected, while `--local-only` retains it. The closed
-  hosted-unit set is the exception: CI gate-contract, Compose-baseline, image
-  pin, execution-environment and repository-integrity regressions run in both
-  selected local verification and hosted candidate validation. Use
+  selected, while `--local-only` retains it. The closed hosted-unit set covers
+  CI gate-contract, Compose-baseline, hook-rule (`leaf.local-hook-rule-tests`),
+  Conftest policy-verify (`leaf.conftest-policy-tests`), image pin,
+  execution-environment and repository-integrity regressions in both selected
+  local verification and hosted candidate validation. Use
   `scripts/validation/run-ci-gate.py --profile changed --local-only --explain`
   to inspect the complementary local-only plan. Use
   `scripts/validation/run-ci-gate.py --profile changed --explain` and then the
@@ -450,9 +451,14 @@ parallelism while preserving deterministic marker streaming, output ordering and
 first-failure return codes; contiguous batches of independent read-only leaves
 (across both `candidate-documents` and `candidate-core`, including the split
 domain consumer leaves `leaf.ai-web-gate-regressions`,
-`leaf.openbao-contract-regressions` and `leaf.n8n-workflow-regressions`)
-execute concurrently while keeping setup/barrier ordering, signal cancellation
-and `EvidenceStore` updates serialized on the main thread. `leaf.compose-validation`
+`leaf.openbao-contract-regressions` and `leaf.n8n-workflow-regressions`, plus
+`leaf.local-hook-rule-tests`, `leaf.changed-style`,
+`leaf.commit-message-contract` and `leaf.zizmor`) execute concurrently while
+recording worker-start timestamps and durations (excluding pool queue wait) and
+keeping setup/barrier ordering, signal cancellation and `EvidenceStore` updates
+serialized. Typed prerequisites (`node`, `docker`, `compose`, `playwright`,
+`precommit`) gate hosted setup and cache steps so Playwright and pre-commit
+caches run only when their consumers are selected. `leaf.compose-validation`
 renders and checks declared Compose profiles in parallel within a single Python
 pass with deterministic output ordering. The required
 `leaf.local-tech-stack-version-drift` owns version drift detection in every

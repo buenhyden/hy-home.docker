@@ -125,7 +125,7 @@
           },
           "runs_on": "ubuntu-latest",
           "timeout_minutes": 5,
-          "condition": "github.event_name == 'issues'",
+          "condition": "github.event_name == 'issues' && github.event.issue.author_association == 'FIRST_TIME_CONTRIBUTOR'",
           "needs": [],
           "environment": null
         },
@@ -137,7 +137,7 @@
           },
           "runs_on": "ubuntu-latest",
           "timeout_minutes": 5,
-          "condition": "github.event_name == 'pull_request'",
+          "condition": "github.event_name == 'pull_request' && github.event.pull_request.author_association == 'FIRST_TIME_CONTRIBUTOR'",
           "needs": [],
           "environment": null
         }
@@ -1681,9 +1681,7 @@
       "leaf.ci-precommit-regressions",
       "leaf.docs-traceability",
       "leaf.local-diff-hygiene",
-      "leaf.local-hook-rule-tests",
-      "leaf.local-candidate-preflight",
-      "leaf.conftest-policy-tests"
+      "leaf.local-candidate-preflight"
     ],
     "hosted_jobs": {
       "default": "candidate-core",
@@ -1900,7 +1898,8 @@
           "verify"
         ],
         "contexts": [
-          "local"
+          "local",
+          "pull_request"
         ]
       },
       {
@@ -1983,6 +1982,7 @@
       {
         "prefixes": [
           "README.md",
+          "CONTRIBUTING.md",
           "docs/README.md",
           "RTK.md",
           "llms.txt",

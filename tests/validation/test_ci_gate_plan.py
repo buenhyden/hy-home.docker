@@ -883,7 +883,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
             & ids
         )
         self.assertEqual(
-            runner.SelectedPrerequisites(node=False, docker=False),
+            runner.SelectedPrerequisites(node=False, docker=False, precommit=True),
             runner.selected_prerequisites(plan, paths),
         )
 
@@ -950,7 +950,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
             "scripts/hooks/hook_rules.py": (
                 "leaf.local-hook-rule-tests",
                 "leaf.local-agent-governance-contract",
-                False,
+                True,
             ),
             "scripts/validation/check-script-manifest.py": (
                 "leaf.repository-integrity-regressions",
@@ -1323,9 +1323,11 @@ class CiGateRunnerContractTests(unittest.TestCase):
                         "leaf.repo-contracts-control-plane-regressions"
                     ),
                 )
-                self.assertNotIn(
-                    "leaf.local-hook-rule-tests",
-                    {item.gate_id for item in hosted},
+                self.assertEqual(
+                    1,
+                    [item.gate_id for item in hosted].count(
+                        "leaf.local-hook-rule-tests"
+                    ),
                 )
 
     def test_gate_and_workflow_implementation_changes_omit_document_regressions(
@@ -1510,7 +1512,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
             "infra/11-quality/conftest/policy/compose.rego": (
                 "leaf.conftest-policy-tests",
                 "leaf.conftest-policy",
-                False,
+                True,
             ),
         }
         conftest_entrypoint = pathlib.PurePosixPath(
@@ -1545,7 +1547,10 @@ class CiGateRunnerContractTests(unittest.TestCase):
                         ],
                     )
                     self.assertEqual(
-                        [("--mode", "corpus")],
+                        [
+                            ("--mode", "corpus"),
+                            ("--mode", "verify"),
+                        ],
                         [
                             item.argv
                             for item in hosted
@@ -1772,20 +1777,24 @@ class CiGateRunnerContractTests(unittest.TestCase):
             return runner.selected_prerequisites(plan, paths)
 
         self.assertEqual(
-            runner.SelectedPrerequisites(node=False, docker=False),
+            runner.SelectedPrerequisites(node=False, docker=False, precommit=True),
             requirements(("docs/03.specs/0001-example/spec.md",)),
         )
         self.assertEqual(
-            runner.SelectedPrerequisites(node=False, docker=False),
+            runner.SelectedPrerequisites(node=False, docker=False, precommit=True),
             requirements(("README.md",)),
         )
         self.assertEqual(
             # A LAB path also renders its Compose (labs/ prefix).
-            runner.SelectedPrerequisites(node=True, docker=True, compose=True),
+            runner.SelectedPrerequisites(
+                node=True, docker=True, compose=True, playwright=True, precommit=True
+            ),
             requirements(("labs/storybook/nextjs/package.json",)),
         )
         self.assertEqual(
-            runner.SelectedPrerequisites(node=True, docker=True, compose=True),
+            runner.SelectedPrerequisites(
+                node=True, docker=True, compose=True, playwright=False, precommit=True
+            ),
             requirements(("infra/01-gateway/docker-compose.yml",)),
         )
 
@@ -2168,7 +2177,9 @@ class CiGateRunnerContractTests(unittest.TestCase):
             )
             self.assertEqual((0, ""), (status, err))
             self.assertEqual(
-                "node=false\ndocker=false\ncompose=false\nselected=false\n", out
+                "node=false\ndocker=false\ncompose=false\n"
+                "playwright=false\nprecommit=false\nselected=false\n",
+                out,
             )
             status, out, err = self._hosted_job_main(
                 "--job", "candidate-documents", paths=path
@@ -2391,7 +2402,8 @@ class CiGateRunnerContractTests(unittest.TestCase):
             )
         execute.assert_not_called()
         self.assertEqual(
-            "node=false\ndocker=false\ncompose=false\nselected=true\n",
+            "node=false\ndocker=false\ncompose=false\n"
+            "playwright=false\nprecommit=true\nselected=true\n",
             stdout.getvalue(),
         )
 
@@ -2694,7 +2706,8 @@ class CiGateRunnerContractTests(unittest.TestCase):
                     runner.main(["--profile", "changed", "--requirements"]),
                 )
             self.assertEqual(
-                "node=false\ndocker=false\ncompose=false\nselected=true\n",
+                "node=false\ndocker=false\ncompose=false\n"
+                "playwright=false\nprecommit=false\nselected=true\n",
                 stdout.getvalue(),
             )
 

@@ -616,7 +616,11 @@ class PublicSuiteModelTests(unittest.TestCase):
                 "PR_HEAD_SHA": "2" * 40,
             },
         }
-        hosted_unit_suites = {"operations", "repository-integrity"}
+        hosted_unit_suites = {
+            "agent-governance",
+            "operations",
+            "repository-integrity",
+        }
         for context, environ in environments.items():
             for suite, expected in expected_by_suite.items():
                 with self.subTest(context=context, suite=suite):

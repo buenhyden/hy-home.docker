@@ -155,13 +155,13 @@ jobs:
         shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
         run: /usr/bin/docker compose version
       - name: Cache pre-commit environments
-        if: steps.prerequisites.outputs.selected == 'true'
+        if: steps.prerequisites.outputs.precommit == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.cache/pre-commit
           key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml', 'scripts/requirements-pre-commit.txt') }}
       - name: Cache Playwright browsers
-        if: steps.prerequisites.outputs.node == 'true'
+        if: steps.prerequisites.outputs.playwright == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.cache/ms-playwright

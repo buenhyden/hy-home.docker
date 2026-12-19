@@ -158,6 +158,8 @@ class SelectedPrerequisites:
     node: bool
     docker: bool
     compose: bool = False
+    playwright: bool = False
+    precommit: bool = False
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -826,7 +828,21 @@ def selected_prerequisites(
         }
         & gate_ids
     )
-    return SelectedPrerequisites(node=node, docker=docker, compose=compose)
+    playwright = bool(
+        {
+            "setup.storybook-playwright",
+            "leaf.storybook-coverage",
+        }
+        & gate_ids
+    )
+    precommit = "leaf.changed-style" in gate_ids
+    return SelectedPrerequisites(
+        node=node,
+        docker=docker,
+        compose=compose,
+        playwright=playwright,
+        precommit=precommit,
+    )
 
 
 def _context_validator_argv(
@@ -1600,6 +1616,7 @@ _PARALLEL_READONLY_GATE_IDS = frozenset(
         "leaf.local-tech-stack-version-drift",
         "leaf.local-provider-surface-drift",
         "leaf.local-agent-governance-contract",
+        "leaf.local-hook-rule-tests",
         "leaf.ci-gate-contract-regressions",
         "leaf.ci-gate-runner-regressions",
         "leaf.ci-gate-adapter-regressions",
@@ -1608,6 +1625,9 @@ _PARALLEL_READONLY_GATE_IDS = frozenset(
         "leaf.repository-integrity-regressions",
         "leaf.release-regressions",
         "leaf.workflow-contract",
+        "leaf.changed-style",
+        "leaf.commit-message-contract",
+        "leaf.zizmor",
         "leaf.storybook-contract",
         "leaf.p03-hermes",
         "leaf.p11-hermes",
@@ -1663,24 +1683,28 @@ def _execute_parallel_readonly_batch(
         for item in verified
     )
     started_monotonic_by_gate: dict[str, float] = {}
+    started_gates: set[str] = set()
     recorded_terminal: set[str] = set()
-    for item, _ in prepared:
-        started_at = datetime.datetime.now(datetime.UTC)
-        started_monotonic_by_gate[item.invocation.gate_id] = time.monotonic()
-        if store is not None:
-            try:
-                store.mark_started(
-                    item.invocation.gate_id,
-                    started_at_utc=_utc_timestamp(started_at),
-                )
-            except EvidenceError as error:
-                raise _evidence_error(error) from error
+    store_lock = threading.Lock()
 
     def _run_one(
         item: _VerifiedInvocation,
         child_environment: Mapping[str, str],
     ) -> tuple[_ChildOutcome, datetime.datetime, int]:
-        gate_start = started_monotonic_by_gate[item.invocation.gate_id]
+        gate_id = item.invocation.gate_id
+        started_at = datetime.datetime.now(datetime.UTC)
+        gate_start = time.monotonic()
+        with store_lock:
+            started_monotonic_by_gate[gate_id] = gate_start
+            if store is not None:
+                try:
+                    store.mark_started(
+                        gate_id,
+                        started_at_utc=_utc_timestamp(started_at),
+                    )
+                except EvidenceError as error:
+                    raise _evidence_error(error) from error
+            started_gates.add(gate_id)
         outcome = _run_verified_child(root_fd, item, child_environment)
         ended_at = datetime.datetime.now(datetime.UTC)
         duration_ms = max(0, round((time.monotonic() - gate_start) * 1000))
@@ -1726,20 +1750,21 @@ def _execute_parallel_readonly_batch(
                         if timed_out
                         else "NONZERO_EXIT"
                     )
-                    try:
-                        store.mark_terminal(
-                            gate_id,
-                            status=status,
-                            exit_code=int(result),
-                            ended_at_utc=_utc_timestamp(ended_at),
-                            duration_ms=duration_ms,
-                            reason=reason,
-                        )
-                    except EvidenceError as error:
-                        if result != 0:
-                            return int(result)
-                        raise _evidence_error(error) from error
-                    recorded_terminal.add(gate_id)
+                    with store_lock:
+                        try:
+                            store.mark_terminal(
+                                gate_id,
+                                status=status,
+                                exit_code=int(result),
+                                ended_at_utc=_utc_timestamp(ended_at),
+                                duration_ms=duration_ms,
+                                reason=reason,
+                            )
+                        except EvidenceError as error:
+                            if result != 0:
+                                return int(result)
+                            raise _evidence_error(error) from error
+                        recorded_terminal.add(gate_id)
                 if pending:
                     continue
                 if result != 0 and first_failure == 0:
@@ -1755,31 +1780,44 @@ def _execute_parallel_readonly_batch(
                 )
                 else "CONTROLLER_ERROR"
             )
-            for item, _ in prepared:
-                gate_id = item.invocation.gate_id
-                if gate_id in recorded_terminal:
-                    continue
+            with store_lock:
+                for item, _ in prepared:
+                    gate_id = item.invocation.gate_id
+                    if gate_id in recorded_terminal:
+                        continue
+                    try:
+                        if gate_id not in started_gates:
+                            store.mark_started(
+                                gate_id,
+                                started_at_utc=_utc_timestamp(ended_at),
+                            )
+                            started_gates.add(gate_id)
+                            duration_ms = 0
+                        else:
+                            duration_ms = max(
+                                0,
+                                round(
+                                    (
+                                        time.monotonic()
+                                        - started_monotonic_by_gate[gate_id]
+                                    )
+                                    * 1000
+                                ),
+                            )
+                        store.mark_terminal(
+                            gate_id,
+                            status="ERROR",
+                            exit_code=1,
+                            ended_at_utc=_utc_timestamp(ended_at),
+                            duration_ms=duration_ms,
+                            reason=cancel_reason,
+                        )
+                    except EvidenceError:
+                        pass
                 try:
-                    store.mark_terminal(
-                        gate_id,
-                        status="ERROR",
-                        exit_code=1,
-                        ended_at_utc=_utc_timestamp(ended_at),
-                        duration_ms=max(
-                            0,
-                            round(
-                                (time.monotonic() - started_monotonic_by_gate[gate_id])
-                                * 1000
-                            ),
-                        ),
-                        reason=cancel_reason,
-                    )
+                    store.finalize(blocked_reason="blocked_by_prior")
                 except EvidenceError:
                     pass
-            try:
-                store.finalize(blocked_reason="blocked_by_prior")
-            except EvidenceError:
-                pass
         if isinstance(error, _ExecutionCancelled):
             return 128 + error.signum
         raise
@@ -2252,7 +2290,10 @@ def main(argv: list[str] | None = None) -> int:
                 )
             if arguments.job and not plan:
                 # A job with no selected gate seeds no evidence and runs nothing.
-                print("node=false\ndocker=false\ncompose=false\nselected=false")
+                print(
+                    "node=false\ndocker=false\ncompose=false\n"
+                    "playwright=false\nprecommit=false\nselected=false"
+                )
                 return 0
             prerequisites = selected_prerequisites(plan, changed_paths)
             evidence = _execution_evidence_request(
@@ -2275,6 +2316,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"node={'true' if prerequisites.node else 'false'}")
             print(f"docker={'true' if prerequisites.docker else 'false'}")
             print(f"compose={'true' if prerequisites.compose else 'false'}")
+            print(f"playwright={'true' if prerequisites.playwright else 'false'}")
+            print(f"precommit={'true' if prerequisites.precommit else 'false'}")
             print("selected=true")
             return 0
         if arguments.job and not plan:
