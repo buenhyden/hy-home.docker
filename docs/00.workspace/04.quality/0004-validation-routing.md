@@ -1,13 +1,13 @@
 ---
 title: "Validation Routing"
-version: "2.0.0"
+version: "2.1.0"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-19"
 artifact_id: "WS-QUA-0004"
 created: "2026-12-01"
 ---
@@ -105,7 +105,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | VALIDATION-ROUTING-R46 | The index changes | Forbidden: reusing an earlier result | none | none |
 | VALIDATION-ROUTING-R47 | Always | Required: keep the effective secret guard and the user-global hooks | none | none |
 | VALIDATION-ROUTING-R48 | PR candidate | Required: run the same controller with `--mode pr-merge` on its authenticated merge input before accepting selected builds | none | none |
-| VALIDATION-ROUTING-R49 | Style controller modes | Required: run every hook on an isolated copy; a fixer without a check mode may change only that copy, which fails the run. In `pr-merge` mode a hook that pre-commit would skip because no changed file matches it is removed before environment installation, using pre-commit's own hook definitions, classifier and changed-file list | none | none |
+| VALIDATION-ROUTING-R49 | Style controller modes | Required: run every hook on an isolated copy; a fixer without a check mode may change only that copy, which fails the run. In both `pr-merge` and `local-staged` modes a hook that pre-commit would skip because no changed or staged file matches it is removed before environment installation, using pre-commit's own hook definitions, classifier and changed/staged file list | none | none |
 | VALIDATION-ROUTING-R50 | Always | Forbidden: replacing the server result with a local staged PASS | none | none |
 | VALIDATION-ROUTING-R51 | Build steps in the candidate | Required: consume the controller result rather than calling style twice | none | none |
 | VALIDATION-ROUTING-R52 | Future deployment | Required: successful server lint/format evidence for its exact promoted revision and configuration before deployment | none | none |
@@ -219,8 +219,12 @@ Actual inputs and preconditions are those declared by the role payload below.
   installed Git hooks separately; tracked configuration does not change a
   user-global hook. Never use SKIP, fake CI variables or `--no-verify`.
 - **Local implementation verification**: the workflow contract's typed
-  `public_gate.local_only_gate_ids` owns document-library, hook, mocked native
-  and other isolated implementation regressions plus local links. The closed
+  `public_gate.local_only_gate_ids` owns document-library, hook, mocked native,
+  local diff hygiene (`leaf.local-diff-hygiene`, whose whitespace/conflict checks
+  are already owned remotely by `leaf.changed-style`) and other isolated
+  implementation regressions plus local links. Full local runs deduplicate
+  `leaf.local-candidate-preflight` when `leaf.repo-document-metadata` is already
+  selected, while `--local-only` retains it. The closed
   hosted-unit set is the exception: CI gate-contract, Compose-baseline, image
   pin, execution-environment and repository-integrity regressions run in both
   selected local verification and hosted candidate validation. Use
@@ -278,7 +282,10 @@ Actual inputs and preconditions are those declared by the role payload below.
   When delivery of the installed checks is unconfirmed, or a separate
   diagnosis is needed, `scripts/validation/run-ci-precommit.sh --mode
   local-staged` checks an isolated copy of the same registered pins and
-  index. A change to that copy, or source or index drift, is also a failure
+  index, pruning hooks whose filters match no staged file before environment
+  installation and resolving the registered `pre-commit` interpreter when
+  installed in a dedicated tool environment. A change to that copy, or source
+  or index drift, is also a failure
   and never a reason to bypass the normal hooks. On failure, fix explicitly,
   review the diff, restage, and commit normally again. When the index changes,
   an earlier result is not reused. Keep the effective secret guard and the
@@ -292,7 +299,10 @@ Actual inputs and preconditions are those declared by the role payload below.
   list, so its environment is never installed; a missing or different
   pre-commit module fails the run. Local
   staged PASS cannot replace that server result. Build steps in
-  the same candidate consume its result rather than calling style twice.
+  the same candidate consume its result rather than calling style twice; in
+  `labs/storybook/nextjs`, `build-storybook` runs `build:ui:if-stale` so a fresh
+  `@hy-home/storybook-ui` build produced by `npm ci` (`prepare`) is not compiled
+  a second time unless UI sources or manifests changed.
   A future deployment must require successful server lint/format evidence for
   its exact promoted revision and configuration before deployment; changed
   inputs require a new server check. The repository currently has no deployment
@@ -434,7 +444,12 @@ is not a run, so it skips this check.
 
 The local runner validates `.github/workflow-contract.yml` and the registered
 workflow definitions through
-`scripts/validation/check-github-workflow-contract.py`. The required
+`scripts/validation/check-github-workflow-contract.py`. Multi-module
+`run-unittest` adapter invocations execute selectors with bounded worker
+parallelism while preserving deterministic marker streaming, output ordering and
+first-failure return codes; pure read-only `candidate-documents` shard plans
+likewise execute their independent leaves concurrently while keeping signal
+cancellation and `EvidenceStore` updates serialized on the main thread. The required
 `leaf.local-tech-stack-version-drift` owns version drift detection in every
 public context. The public runner admits only the authenticated `--mode pr-merge` invocation.
 The explicit `--mode local-staged` route is separate from aggregate QA. Use

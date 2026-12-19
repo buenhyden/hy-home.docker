@@ -1,6 +1,6 @@
 ---
 title: "GitHub Governance Policy"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -394,7 +394,11 @@ The PR candidate invokes `changed` in shard jobs with read-only permissions
 and validated merge, base and head context. Routing prepares and digests one
 validated selection plan; `candidate-core` consumes that prepared plan
 (`needs: [candidate-routing]`), while `candidate-documents` starts only when
-routing selects document leaves. The required `candidate-quality` aggregate
+routing selects document leaves and omits unused Node, Docker and Compose
+prerequisite steps. `candidate-core`, `candidate-documents` and `main-security`
+cache `uv` controller dependencies keyed by `scripts/requirements-controller.lock`,
+and `candidate-core` caches `npm` dependencies when the Node prerequisite is
+selected. The required `candidate-quality` aggregate
 needs routing and every shard, and it reflects only the leaves routing selects
 as needed. It accepts a skipped document shard only after successful routing
 explicitly selects no leaves and the shard supplies no execution output. A
@@ -410,7 +414,9 @@ there is no second tag-push or moving-channel producer. Immutable releases are
 enabled on the repository since 2026-11-14, so a published release's tag and
 assets cannot change afterward.
 
-Greetings, stale-thread handling and PR labels are non-QA coordination jobs.
+Greetings, stale-thread handling and PR labels are non-QA coordination jobs;
+`pr-labeler.yml` declares PR-scoped concurrency (`cancel-in-progress: true`) so
+rapid pushes do not duplicate triage runs.
 Their pin, permission and event safety remain checked; they do not own candidate
 acceptance. External automatic security integrations require their own actual
 remote observation and are not disabled by editing tracked YAML.
