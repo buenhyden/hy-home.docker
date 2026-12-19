@@ -394,60 +394,164 @@ for secret_file in "${SECRET_FILES[@]}"; do
   fi
 done
 
-VALIDATION_FAILED=0
-SERVICE_TOTAL=0
+# Render and validate every resolved selection in parallel inside one Python
+# controller, avoiding 3x per-selection interpreter startups while preserving
+# deterministic output and exit semantics.
+python3 - "$HOME_SELECTION" "${VALIDATE_SELECTIONS[@]}" <<'PY'
+import collections
+import concurrent.futures
+import ipaddress
+import json
+import os
+import subprocess
+import sys
 
-for selection in "${VALIDATE_SELECTIONS[@]}"; do
-  profile_args_from "$selection"
-  selection_label="$selection"
-  if [ -n "$HOME_SELECTION" ] && [ "$selection" = "$HOME_SELECTION" ]; then
-    selection_label="HOME"
-  fi
+home_selection = sys.argv[1]
+selections = sys.argv[2:]
 
-  # Bind all checks to one successful render, avoiding repeated expansion of
-  # the same include tree and a changing model between checks.
-  if ! selection_model="$(docker compose "${PROFILE_ARGS[@]}" config --format json)"; then
-    echo "FAIL: $selection_label: Compose configuration did not render."
-    VALIDATION_FAILED=1
-    continue
-  fi
 
-  if ! selection_count="$(printf '%s\n' "$selection_model" | python3 -c '
-import json, sys
-print(len(json.load(sys.stdin).get("services") or {}))
-')"; then
-    echo "FAIL: $selection_label: Compose JSON model is invalid."
-    VALIDATION_FAILED=1
-    continue
-  fi
+def check_port_collisions(model: dict) -> list[str]:
+    bindings: dict[tuple[str, str], list[tuple[object, str]]] = collections.defaultdict(
+        list
+    )
+    invalid: list[tuple[str, str, str, str]] = []
+    for name, body in (model.get("services") or {}).items():
+        for port in (body.get("ports") or []):
+            published = port.get("published")
+            if published:
+                raw_host = port.get("host_ip")
+                protocol = str(port.get("protocol") or "tcp").lower()
+                hosts = (
+                    ("0.0.0.0", "::")
+                    if raw_host is None or raw_host == ""
+                    else (str(raw_host),)
+                )
+                for host in hosts:
+                    try:
+                        address = ipaddress.ip_address(host)
+                        address = getattr(address, "ipv4_mapped", None) or address
+                    except ValueError:
+                        invalid.append((name, host, str(published), protocol))
+                        continue
+                    bindings[(str(published), protocol)].append((address, name))
 
-  if [ "$selection_count" -eq 0 ]; then
-    echo "FAIL: $selection_label: resolved service count is 0."
-    VALIDATION_FAILED=1
-    continue
-  fi
+    def display(address) -> str:
+        return f"[{address}]" if address.version == 6 else str(address)
 
-  if ! collisions="$(printf '%s\n' "$selection_model" | report_port_collisions)"; then
-    echo "FAIL: $selection_label: two selected services publish the same host port."
-    printf '  %s\n' "$collisions"
-    VALIDATION_FAILED=1
-    continue
-  fi
+    collisions = []
+    for (published, protocol), entries in sorted(bindings.items()):
+        entries = sorted(
+            entries, key=lambda item: (item[0].version, item[0].packed, item[1])
+        )
+        for index, (left, left_name) in enumerate(entries):
+            for right, right_name in entries[index + 1 :]:
+                if left.version != right.version:
+                    continue
+                if not (left.is_unspecified or right.is_unspecified or left == right):
+                    continue
+                hosts = sorted({display(left), display(right)})
+                label = hosts[0] if len(hosts) == 1 else " overlaps ".join(hosts)
+                collisions.append(
+                    (published, protocol, label, tuple(sorted((left_name, right_name))))
+                )
 
-  if ! overlaps="$(printf '%s\n' "$selection_model" | report_storage_overlaps)"; then
-    echo "FAIL: $selection_label: named volume host paths overlap."
-    printf '  %s\n' "$overlaps"
-    VALIDATION_FAILED=1
-    continue
-  fi
+    lines = [
+        f"invalid host IP {host!r} for {name}: {published}/{protocol}"
+        for name, host, published, protocol in sorted(invalid)
+    ]
+    lines.extend(
+        f"{host}:{published}/{protocol} <- {', '.join(names)}"
+        for published, protocol, host, names in collisions
+    )
+    return lines
 
-  SERVICE_TOTAL=$((SERVICE_TOTAL + selection_count))
-  echo "[OK] $selection_label: services=$selection_count"
-done
 
-if [ "$VALIDATION_FAILED" -ne 0 ]; then
-  echo "Docker Compose validation failed."
-  exit 1
-fi
+def check_storage_overlaps(model: dict) -> list[str]:
+    devices: dict[str, str] = {}
+    problems: list[str] = []
+    for name, body in sorted((model.get("volumes") or {}).items()):
+        device = ((body or {}).get("driver_opts") or {}).get("device")
+        if device is None:
+            continue
+        path = os.path.normpath(device) if os.path.isabs(str(device)) else ""
+        if path.count("/") < 2:
+            problems.append(
+                f"volume {name}: device {device!r} is empty, relative or top-level"
+            )
+            continue
+        devices[name] = path
+    items = sorted(devices.items(), key=lambda item: item[1])
+    for index, (left, left_path) in enumerate(items):
+        for right, right_path in items[index + 1 :]:
+            if right_path == left_path:
+                problems.append(f"volumes {left} and {right} share {left_path}")
+            elif right_path.startswith(left_path + "/"):
+                problems.append(f"volume {right} is nested inside volume {left}")
+    return problems
 
-echo "Docker Compose validation passed. selections=${#VALIDATE_SELECTIONS[@]} services_total=$SERVICE_TOTAL"
+
+def validate_selection(selection: str) -> tuple[bool, int, list[str]]:
+    label = "HOME" if home_selection and selection == home_selection else selection
+    profile_args: list[str] = []
+    for profile in selection.replace(",", " ").split():
+        if profile:
+            profile_args.extend(["--profile", profile])
+    proc = subprocess.run(
+        ["docker", "compose", *profile_args, "config", "--format", "json"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        err_lines = [line for line in proc.stderr.splitlines() if line.strip()]
+        return False, 0, [
+            *err_lines,
+            f"FAIL: {label}: Compose configuration did not render.",
+        ]
+    try:
+        model = json.loads(proc.stdout)
+    except ValueError:
+        return False, 0, [f"FAIL: {label}: Compose JSON model is invalid."]
+    selection_count = len(model.get("services") or {})
+    if selection_count == 0:
+        return False, 0, [f"FAIL: {label}: resolved service count is 0."]
+    collisions = check_port_collisions(model)
+    if collisions:
+        return False, 0, [
+            f"FAIL: {label}: two selected services publish the same host port.",
+            *(f"  {line}" for line in collisions),
+        ]
+    overlaps = check_storage_overlaps(model)
+    if overlaps:
+        return False, 0, [
+            f"FAIL: {label}: named volume host paths overlap.",
+            *(f"  {line}" for line in overlaps),
+        ]
+    return True, selection_count, [f"[OK] {label}: services={selection_count}"]
+
+
+worker_count = min(4, max(1, os.cpu_count() or 2), max(1, len(selections)))
+if worker_count > 1:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=worker_count) as pool:
+        outcomes = list(pool.map(validate_selection, selections))
+else:
+    outcomes = [validate_selection(selection) for selection in selections]
+
+validation_failed = False
+service_total = 0
+for ok, count, lines in outcomes:
+    for line in lines:
+        print(line)
+    if ok:
+        service_total += count
+    else:
+        validation_failed = True
+
+if validation_failed:
+    print("Docker Compose validation failed.")
+    sys.exit(1)
+
+print(
+    f"Docker Compose validation passed. selections={len(selections)} services_total={service_total}"
+)
+PY
