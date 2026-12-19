@@ -267,7 +267,7 @@ class DispatchTests(unittest.TestCase):
     def test_cleanup_recovers_after_the_dispatcher_dies(self) -> None:
         plan = self.state.parent / "plan.json"
         plan.write_text(json.dumps({"units": [unit("a", "sleep 30", owned=["a.txt"])]}))
-        script = Path(dispatch.__file__)
+        script = Path(dispatch.__file__).resolve()
         fixture = (
             "import sys; sys.path.insert(0," + repr(str(script.parents[2])) + "); "
             "from pathlib import Path; from scripts.operations import work_dispatch as d; "
@@ -296,8 +296,9 @@ class DispatchTests(unittest.TestCase):
             stdout=subprocess.DEVNULL,
             stdin=subprocess.DEVNULL,
         )
-        deadline = time.monotonic() + 30
+        deadline = time.monotonic() + 15
         while not list(self.state.glob("runs/*/a.pgid")):
+            self.assertIsNone(dispatcher.poll())
             self.assertLess(time.monotonic(), deadline)
             time.sleep(0.05)
         (pgid_file,) = self.state.glob("runs/*/a.pgid")
