@@ -477,6 +477,55 @@ class CiGateAdapterTests(unittest.TestCase):
         self.assertIn("gate-progress-marker", output.getvalue())
         self.assertEqual(1, errors.getvalue().count("Ran 1 test in"))
 
+    def test_run_unittest_parallel_preserves_order_and_first_failure(self) -> None:
+        summary_ok = b"Ran 1 test in 0.001s\n\nOK\n"
+        summary_fail = b"Ran 1 test in 0.001s\n\nFAILED (failures=1)\n"
+        started: list[str] = []
+        started_lock = threading.Lock()
+        both_started = threading.Event()
+
+        def fake_child(
+            argv: tuple[str, ...],
+            *,
+            root: pathlib.Path,
+            environ: Mapping[str, str],
+            capture_output: bool = False,
+            stdout: int | None = None,
+        ) -> subprocess.CompletedProcess[bytes]:
+            del root, environ, capture_output, stdout
+            module = argv[3]
+            with started_lock:
+                started.append(module)
+                if len(started) >= 2:
+                    both_started.set()
+            if module == "tests.lib.test_first":
+                both_started.wait(timeout=1.0)
+                return subprocess.CompletedProcess(
+                    argv, 2, b"first-stdout\n", summary_fail
+                )
+            return subprocess.CompletedProcess(argv, 0, b"second-stdout\n", summary_ok)
+
+        output, errors = io.StringIO(), io.StringIO()
+        with (
+            mock.patch.object(adapters, "_run_child", side_effect=fake_child),
+            mock.patch.object(sys, "stdout", output),
+            mock.patch.object(sys, "stderr", errors),
+        ):
+            code = adapters.run_adapter(
+                self.root,
+                (
+                    "run-unittest",
+                    "tests.lib.test_first",
+                    "tests.lib.test_second",
+                    "-v",
+                ),
+                {"PATH": "/usr/bin"},
+            )
+        self.assertEqual(2, code)
+        self.assertTrue(both_started.is_set())
+        rendered = output.getvalue()
+        self.assertLess(rendered.index("first-stdout"), rendered.index("second-stdout"))
+
     def test_run_unittest_bounds_aggregate_output_and_preserves_failure(self) -> None:
         module_one = "tests.validation.test_one"
         module_two = "tests.validation.test_two"
@@ -1329,7 +1378,6 @@ class CiGateAdapterTests(unittest.TestCase):
         self.assertEqual(
             (
                 "zizmor",
-                ".",
                 "--format",
                 "sarif",
                 ".",

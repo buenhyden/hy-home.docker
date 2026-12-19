@@ -111,7 +111,7 @@ def _rebind_diff_gate(
         gates,
         nodes=tuple(
             dataclasses.replace(node, entrypoint=entrypoint, argv=argv)
-            if node.gate_id == "leaf.local-diff-hygiene"
+            if node.gate_id == "leaf.local-shell-syntax"
             else node
             for node in gates.nodes
         ),
@@ -836,7 +836,6 @@ class CiGateRunnerContractTests(unittest.TestCase):
                 "leaf.repo-document-metadata",
                 "leaf.local-document-corpus-lifecycle",
                 "leaf.docs-reference-direction",
-                "leaf.local-diff-hygiene",
                 "leaf.changed-style",
                 "leaf.commit-message-contract",
             },
@@ -867,7 +866,6 @@ class CiGateRunnerContractTests(unittest.TestCase):
                 "leaf.local-document-corpus-lifecycle",
                 "leaf.docs-reference-direction",
                 "leaf.operations-catalog",
-                "leaf.local-diff-hygiene",
                 "leaf.changed-style",
                 "leaf.commit-message-contract",
             },
@@ -1080,7 +1078,11 @@ class CiGateRunnerContractTests(unittest.TestCase):
             ("docs/03.specs/0001-example/spec.md",),
         )
         self.assertEqual(
-            ("leaf.local-candidate-preflight", "leaf.docs-traceability"),
+            (
+                "leaf.local-candidate-preflight",
+                "leaf.docs-traceability",
+                "leaf.local-diff-hygiene",
+            ),
             tuple(
                 invocation.gate_id
                 for invocation in runner.build_local_only_validation_plan(
@@ -1090,6 +1092,12 @@ class CiGateRunnerContractTests(unittest.TestCase):
                 )
             ),
         )
+        deduplicated_ids = {
+            invocation.gate_id
+            for invocation in runner.deduplicate_local_execution_plan(document_plan)
+        }
+        self.assertIn("leaf.repo-document-metadata", deduplicated_ids)
+        self.assertNotIn("leaf.local-candidate-preflight", deduplicated_ids)
 
         implementation_plan = build_public_plan(
             "changed",
@@ -3229,7 +3237,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
             runner.ExecutionContext.LOCAL,
         )
         self.assertIn(
-            ("leaf.local-diff-hygiene", runner._INTERNAL_ADAPTER_PATH, unique_argv),
+            ("leaf.local-shell-syntax", runner._INTERNAL_ADAPTER_PATH, unique_argv),
             {(item.gate_id, item.entrypoint, item.argv) for item in plan},
         )
 

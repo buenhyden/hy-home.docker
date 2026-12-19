@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import concurrent.futures
 import errno
 import fcntl
 import hashlib
@@ -320,16 +321,27 @@ def _emit_unittest_payload(stdout: bytes, stderr: bytes) -> None:
     sys.stderr.flush()
 
 
+_MAX_UNITTEST_WORKERS = 4
+
+
 def _run_unittest_selectors(
     root: pathlib.Path,
     modules: tuple[str, ...],
     optional_scopes: tuple[str, ...],
     environ: Mapping[str, str],
 ) -> int:
+    markers = tuple(
+        f"ci-gate-adapter: starting unittest selector {module}\n" for module in modules
+    )
+    if len(markers[0].encode("ascii")) > _MAX_CAPTURE_BYTES:
+        raise AdapterError(
+            "ci-gate-adapter-output",
+            "the adapter output is invalid",
+        )
     captured = {"stdout": 0, "stderr": 0}
     returncode = 0
-    for module in modules:
-        marker = f"ci-gate-adapter: starting unittest selector {module}\n"
+
+    def _begin_marker(marker: str) -> None:
         captured["stdout"] += len(marker.encode("ascii"))
         if captured["stdout"] > _MAX_CAPTURE_BYTES:
             raise AdapterError(
@@ -338,12 +350,9 @@ def _run_unittest_selectors(
             )
         sys.stdout.write(marker)
         sys.stdout.flush()
-        result = _run_child(
-            ("python3", "-m", "unittest", module, "-v"),
-            root=root,
-            environ=environ,
-            capture_output=True,
-        )
+
+    def _finish_result(module: str, result: subprocess.CompletedProcess[bytes]) -> None:
+        nonlocal returncode
         stdout = result.stdout or b""
         stderr = result.stderr or b""
         captured["stdout"] += len(stdout)
@@ -357,12 +366,39 @@ def _run_unittest_selectors(
         if result.returncode != 0:
             if returncode == 0:
                 returncode = _returncode(result)
-            continue
+            return
         _validate_unittest_summary(stderr)
         module_scopes = tuple(
             scope for scope in optional_scopes if scope.rpartition(".")[0] == module
         )
         _validate_unittest_skips(stderr, module_scopes)
+
+    worker_count = min(_MAX_UNITTEST_WORKERS, len(modules), os.cpu_count() or 2)
+    if worker_count > 1:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=worker_count) as pool:
+            futures = [
+                pool.submit(
+                    _run_child,
+                    ("python3", "-m", "unittest", module, "-v"),
+                    root=root,
+                    environ=environ,
+                    capture_output=True,
+                )
+                for module in modules
+            ]
+            for module, marker, future in zip(modules, markers, futures, strict=True):
+                _begin_marker(marker)
+                _finish_result(module, future.result())
+    else:
+        for module, marker in zip(modules, markers, strict=True):
+            _begin_marker(marker)
+            result = _run_child(
+                ("python3", "-m", "unittest", module, "-v"),
+                root=root,
+                environ=environ,
+                capture_output=True,
+            )
+            _finish_result(module, result)
     return returncode
 
 
@@ -1236,7 +1272,6 @@ def _run_zizmor_sarif(
         result = _run_child(
             (
                 "zizmor",
-                ".",
                 "--format",
                 "sarif",
                 ".",

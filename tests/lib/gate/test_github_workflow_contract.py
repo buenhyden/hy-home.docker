@@ -516,28 +516,49 @@ class GithubWorkflowContractTests(unittest.TestCase):
                     for item in steps
                     if item.get("name") == "Run changed candidate validation"
                 )
-                self.assertEqual(
+                expected_run_env = (
                     {
                         **trusted_environment,
                         "TRUSTED_NODE_PATH": "${{ steps.node-context.outputs.node-path }}",
                         "TRUSTED_NODE_VERSION": "${{ steps.node-context.outputs.node-version }}",
                         "TRUSTED_NODE_SHA256": "${{ steps.node-context.outputs.node-sha256 }}",
-                    },
-                    run_step["env"],
+                    }
+                    if job_id != "candidate-documents"
+                    else trusted_environment
                 )
-                for name in (
+                self.assertEqual(expected_run_env, run_step["env"])
+                shell_checked = (
                     "Capture trusted pull request context",
                     "Capture trusted uv context",
                     "Install validation controller dependencies",
                     "Select candidate prerequisites",
-                    "Capture selected Node context",
-                    "Verify selected Docker prerequisite",
+                    *(
+                        (
+                            "Capture selected Node context",
+                            "Verify selected Docker prerequisite",
+                        )
+                        if job_id != "candidate-documents"
+                        else ()
+                    ),
                     "Run changed candidate validation",
-                ):
+                )
+                for name in shell_checked:
                     step = next(item for item in steps if item.get("name") == name)
                     self.assertEqual(
                         "/usr/bin/bash --noprofile --norc -eo pipefail {0}",
                         step["shell"],
+                    )
+                if job_id == "candidate-documents":
+                    step_names = {item.get("name") for item in steps}
+                    self.assertTrue(
+                        step_names.isdisjoint(
+                            {
+                                "Set up Node.js",
+                                "Capture selected Node context",
+                                "Verify selected Docker prerequisite",
+                                "Verify selected Compose CLI prerequisite",
+                            }
+                        )
                     )
                 install = next(
                     item
@@ -642,10 +663,13 @@ class GithubWorkflowContractTests(unittest.TestCase):
         document = self.load_contract_document(ROOT)
         contract = document["workflows"][".github/workflows/ci-quality.yml"]
 
+        expected_cancel = "${{ github.event_name == 'pull_request' }}"
         self.assertEqual(expected_group, workflow.data["concurrency"]["group"])
-        self.assertIs(True, workflow.data["concurrency"]["cancel-in-progress"])
+        self.assertEqual(
+            expected_cancel, workflow.data["concurrency"]["cancel-in-progress"]
+        )
         self.assertEqual(expected_group, contract["concurrency"]["group"])
-        self.assertIs(True, contract["concurrency"]["cancel-in-progress"])
+        self.assertEqual(expected_cancel, contract["concurrency"]["cancel-in-progress"])
 
     def test_public_plans_run_precommit_before_expensive_gates_without_loss(
         self,
@@ -1234,7 +1258,8 @@ class GithubWorkflowContractTests(unittest.TestCase):
         expected_uv_inputs = {
             "version": "0.12.18",
             "checksum": "89eadd7c76fc063887959510d5ba0ab1264dfd5f1143b925ddb73021a40acf16",
-            "enable-cache": False,
+            "enable-cache": True,
+            "cache-dependency-glob": "scripts/requirements-controller.lock",
         }
         self.assertEqual(expected_uv_inputs, security_uv["with"])
         self.assertEqual("main-context", security_capture["id"])
@@ -1255,7 +1280,11 @@ class GithubWorkflowContractTests(unittest.TestCase):
         self.assertEqual({"python-version": "3.14.11"}, candidate_python["with"])
         self.assertEqual(expected_uv_inputs, candidate_uv["with"])
         self.assertEqual(
-            {"node-version": "26.13.1", "package-manager-cache": False},
+            {
+                "node-version": "26.13.1",
+                "cache": "npm",
+                "cache-dependency-path": "labs/storybook/nextjs/package-lock.json",
+            },
             candidate_node["with"],
         )
         security_runs = {
@@ -1570,17 +1599,23 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 (job_id, name, condition)
                 for job_id in SHARD_JOBS
                 for name, condition in (
-                    (
-                        "Capture selected Node context",
-                        "steps.prerequisites.outputs.node == 'true'",
-                    ),
-                    (
-                        "Verify selected Docker prerequisite",
-                        "steps.prerequisites.outputs.docker == 'true'",
-                    ),
-                    (
-                        "Verify selected Compose CLI prerequisite",
-                        "steps.prerequisites.outputs.compose == 'true'",
+                    *(
+                        (
+                            (
+                                "Capture selected Node context",
+                                "steps.prerequisites.outputs.node == 'true'",
+                            ),
+                            (
+                                "Verify selected Docker prerequisite",
+                                "steps.prerequisites.outputs.docker == 'true'",
+                            ),
+                            (
+                                "Verify selected Compose CLI prerequisite",
+                                "steps.prerequisites.outputs.compose == 'true'",
+                            ),
+                        )
+                        if job_id != "candidate-documents"
+                        else ()
                     ),
                     (
                         "Run changed candidate validation",
@@ -2217,7 +2252,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
             (
                 "concurrency-widening",
                 ".github/workflows/ci-quality.yml",
-                "  cancel-in-progress: true\n",
+                "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n",
                 "  cancel-in-progress: false\n",
                 "workflow-concurrency-mismatch",
             ),

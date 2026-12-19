@@ -66,6 +66,8 @@ EXISTING_CHANGED_FILES=()
 SHELL_STYLE_FILES=()
 YAML_STYLE_FILES=()
 JSON_SYNTAX_FILES=()
+PYTHON_STYLE_FILES=()
+MARKDOWN_STYLE_FILES=()
 
 format_text_file_basics() {
   local file="$1"
@@ -138,6 +140,12 @@ for rel in "${CHANGED_PATHS[@]}"; do
   if [[ "$rel" =~ \.json$ && -f "$rel" ]]; then
     JSON_SYNTAX_FILES+=("$rel")
   fi
+  if [[ "$rel" =~ \.pyi?$ && -f "$rel" && "$rel" != graphify-out/* ]]; then
+    PYTHON_STYLE_FILES+=("$rel")
+  fi
+  if [[ "$rel" =~ \.md$ && -f "$rel" && "$rel" != graphify-out/* && "$rel" != .claude/output-styles/* ]]; then
+    MARKDOWN_STYLE_FILES+=("$rel")
+  fi
 done
 
 # `.pre-commit-config.yaml` registers no shfmt hook, so shell files have no
@@ -158,6 +166,19 @@ if [[ "${#YAML_STYLE_FILES[@]}" -gt 0 ]]; then
     yamllint -c .yamllint "${YAML_STYLE_FILES[@]}"
   else
     printf '%s\n' 'NOT_RUN yamllint (tool not installed; the commit and CI gates still run it)' >&2
+  fi
+fi
+if [[ "${#PYTHON_STYLE_FILES[@]}" -gt 0 ]]; then
+  if command -v ruff >/dev/null 2>&1; then
+    ruff check "${PYTHON_STYLE_FILES[@]}"
+    ruff format --check "${PYTHON_STYLE_FILES[@]}"
+  else
+    printf '%s\n' 'NOT_RUN ruff (tool not installed; the commit and CI gates still run it)' >&2
+  fi
+fi
+if [[ "${#MARKDOWN_STYLE_FILES[@]}" -gt 0 ]]; then
+  if command -v markdownlint-cli2 >/dev/null 2>&1 && [[ -f .markdownlint-cli2.yaml ]]; then
+    markdownlint-cli2 --config .markdownlint-cli2.yaml "${MARKDOWN_STYLE_FILES[@]}"
   fi
 fi
 if [[ "${#EXISTING_CHANGED_FILES[@]}" -gt 0 ]]; then

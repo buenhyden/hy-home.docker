@@ -716,6 +716,30 @@ def build_local_only_validation_plan(
     )
 
 
+def deduplicate_local_execution_plan(
+    plan: tuple[GateInvocation, ...],
+) -> tuple[GateInvocation, ...]:
+    """Drop local-candidate-preflight when the full local plan already runs metadata checks.
+
+    `check-candidate-preflight.sh` wraps `check-document-metadata.py` and
+    `sync-tech-stack-versions.sh` for `--local-only` runs. In a full local run
+    that already includes `leaf.repo-document-metadata`, running preflight as
+    well executes those validators twice on the same checkout.
+    """
+
+    gate_ids = {invocation.gate_id for invocation in plan}
+    if (
+        "leaf.local-candidate-preflight" in gate_ids
+        and "leaf.repo-document-metadata" in gate_ids
+    ):
+        return tuple(
+            invocation
+            for invocation in plan
+            if invocation.gate_id != "leaf.local-candidate-preflight"
+        )
+    return plan
+
+
 def select_job_plan(
     plan: tuple[GateInvocation, ...],
     public_contract: PublicGateContract,
@@ -2042,6 +2066,8 @@ def main(argv: list[str] | None = None) -> int:
                 "toolchain",
                 f"{mismatch}; a local result would not reproduce hosted CI",
             )
+        if context is ExecutionContext.LOCAL and not arguments.local_only:
+            plan = deduplicate_local_execution_plan(plan)
         prerequisites = selected_prerequisites(plan, changed_paths)
         evidence = _execution_evidence_request(
             execution_environment,
