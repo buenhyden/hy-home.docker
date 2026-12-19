@@ -207,7 +207,12 @@ class EnvelopeTests(unittest.TestCase):
                 self.assertRaises(adapter.NativePayloadError),
             ):
                 adapter.to_envelope("PreToolUse", json.dumps(payload))
-        for allowed_tool in ("ask_question", "update_focus", "update_steps"):
+        for allowed_tool in (
+            "ask_question",
+            "manage_task",
+            "update_focus",
+            "update_steps",
+        ):
             self.assertEqual(
                 allowed_tool,
                 adapter.to_envelope("PreToolUse", json.dumps(tool(allowed_tool)))[

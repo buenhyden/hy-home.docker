@@ -51,6 +51,7 @@ NON_WRITING_TOOLS = frozenset(
         "invoke_subagent",
         "list_resources",
         "manage_subagents",
+        "manage_task",
         "read_resource",
         "search_web",
         "send_message",
