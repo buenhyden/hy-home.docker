@@ -1,13 +1,13 @@
 ---
 title: "Session Observability Maintenance"
-version: "2.0.0"
+version: "2.1.0"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-19"
 artifact_id: "WS-MNT-0002"
 created: "2026-12-01"
 ---
@@ -109,7 +109,7 @@ never extends a content or record expiry.
 | --- | --- | --- |
 | Claude | `SessionStart`, `UserPromptSubmit`, `Stop`, `PreCompact`, `PostToolUseFailure` through the shared dispatcher | Captured; prompts and final responses can be complete |
 | Codex | The same events, with a failed shell call through `PostToolUse` | Hook-only and partial; new native observations are deferred while its subscription is ended |
-| Antigravity | `SessionStart`, `PreToolUse`, `PostToolUse` with an `error` and `Stop` through its adapter's shared envelope, only when a `workspacePaths` entry is the canonical Git root of the payload `cwd` and of the checkout running the hook | Metadata only: the native `conversationId`, `hookEventName`, `modelName` and `toolCall.id`, and a failed tool's masked `error`; `lastUserInput` and tool arguments are not stored; surface, parent and tool result stay unobserved; no detached reconcile starts. Unit fixtures only; no native run observed |
+| Antigravity | `SessionStart`, `PreInvocation` (new user turn mapped to `UserPromptSubmit`), `PreToolUse`, `PostToolUse` with an `error` and `Stop` through its adapter's shared envelope, only when a `workspacePaths` entry is the canonical Git root of the payload `cwd` and of the checkout running the hook | Metadata only for capture (`conversationId`, `hookEventName`, `modelName`, `toolCall.id` and a failed tool's masked `error`; `lastUserInput` and tool arguments are not stored; surface, parent and tool result stay unobserved; no detached reconcile starts). Native `PreInvocation` request observation and `PreToolUse` brief enforcement were observed live on 2026-12-19 |
 
 In the dispatcher the capture call is synchronous but bounded (a 1-second
 busy wait and a non-blocking lock in the module), its stdout and stderr are
@@ -121,7 +121,7 @@ provider and is not measured per run.
 ##### Hook inventory
 
 Every hook the repository registers, as loaded from the tracked project files
-(2026-12-15, main `7a30c1eac`). Each provider row runs
+(updated 2026-12-19). Each provider row runs
 `scripts/hooks/agent-event-hook.sh`, directly or through a one-line
 `.claude/hooks/*.sh` wrapper, so one event runs one dispatcher once. Timeouts
 are seconds in every provider. The Provider Registry owns the bindings; the
@@ -132,20 +132,22 @@ renderer writes `.agents/hooks.json` from it.
 | Claude, Codex | `SessionStart` | `*` | intake context; `resume`/`compact` invalidates the request binding; capture | `additionalContext` | 0 | 15 |
 | Claude | `PreToolUse` | `Bash\|Read\|Glob\|Grep\|LS\|Edit\|Write\|MultiEdit\|NotebookEdit\|apply_patch\|ApplyPatch\|AskUserQuestion` | payload decode, request brief guard, hook rules, folder guides, question ledger | `permissionDecision` `deny` or `additionalContext` | 0; 2 when the handler itself fails; Claude `onFailure: block` | 30 |
 | Codex | `PreToolUse` | `Bash\|apply_patch\|exec` | the same | `permissionDecision` `deny` or `additionalContext` | as Claude | 30 |
-| Claude | `PostToolUse` | `Write\|Edit\|MultiEdit\|apply_patch\|ApplyPatch\|AskUserQuestion` | question ledger; changed-file checks (`post-tool-validate.sh --check`) | `additionalContext` | 0 | 30 |
+| Claude | `PostToolUse` | `Write\|Edit\|MultiEdit\|apply_patch\|ApplyPatch\|AskUserQuestion` | question ledger; changed-file checks (`post-tool-validate.sh --check` including `.py`/`.pyi` Ruff and optional `.md` markdownlint-cli2) | `additionalContext` | 0 | 30 |
 | Codex | `PostToolUse` | `apply_patch\|exec` | the same, plus capture of a failed shell call | `additionalContext` | 0 | 30 |
 | Claude | `PostToolUseFailure` | `*` | question ledger; capture | none | 0 | 10 |
 | Claude, Codex | `UserPromptSubmit` | `*` (Codex: none) | request observation, skill routing; capture | `additionalContext`, or `decision: block` over 1 MiB | 0 | 10 |
 | Claude, Codex | `PreCompact` | `*` | request invalidation; capture | `systemMessage` | 0 | 10 |
 | Claude, Codex | `Stop` | `*` (Codex: none) | logical-commit gate, reminder; capture and a detached reconcile | `decision: block` with `reason`, or `systemMessage` | 0 | 30 |
 | Antigravity | `SessionStart` | none | intake context; capture | `injectSteps` | 0 | 15 |
+| Antigravity | `PreInvocation` | none | new user turn (`invocationNum == 0` with newly observed `lastUserInput`) mapped to `UserPromptSubmit` for request observation, skill routing and capture; follow-up calls no-op | `injectSteps`, `terminationBehavior: terminate` over 1 MiB, or `{}` on follow-up | 0 | 10 |
 | Antigravity | `PreToolUse` | `*` | adapter envelope, then the shared `PreToolUse` handlers; capture | `decision` `allow` or `deny`, `deny` on any internal error | 0 | 30 |
 | Antigravity | `PostToolUse` | `*` | capture of a tool `error` only | `{}`, also on error | 0 | 10 |
 | Antigravity | `Stop` | none | capture of the response end only | `{}`, also on error | 0 | 10 |
 
-Antigravity `PreInvocation` and `PostInvocation` are not bound: they repeat
-for each model call, carry no request identity, and an unbound event answers
-`{}`. Its `Stop` ends one response and is never the evidence of a task end or
+Antigravity `PostInvocation` is not bound and answers `{}`. `PreInvocation` is
+gated per session on `invocationNum == 0` with a new `lastUserInput` so
+follow-up model calls inside the same turn never rotate an active request brief.
+Its `Stop` ends one response and is never the evidence of a task end or
 a writer drain. Codex blocks only with `permissionDecision: "deny"` or
 `decision: "block"`; `continue: false`, `permissionDecision: "ask"`,
 `stopReason` and `suppressOutput` are not used. `.codex/config.toml` declares

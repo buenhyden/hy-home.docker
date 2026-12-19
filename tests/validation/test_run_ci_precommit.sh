@@ -62,7 +62,7 @@ printf '%s\n' \
   '  test "$(git show :interaction.md)" = "staged-side"' \
   '  test "$(cat interaction.md)" = "staged-side"' \
   'fi' \
-  'if [[ "$EXPECTED_STYLE_MODE" != "pr-merge" ]]; then test "$(grep -o "id: [a-z0-9-]*" .pre-commit-config.yaml)" = "$(grep -o "id: [a-z0-9-]*" "$readonly_config")"; grep -A8 "id: ruff-format" "$readonly_config" | grep -q -- "--check"; fi' \
+  'if [[ "$EXPECTED_STYLE_MODE" != "pr-merge" ]]; then test "$(grep -o "id: [a-z0-9-]*" "$readonly_config" | tr "\n" " ")" = "id: mixed-line-ending id: markdownlint-cli2 id: always-check id: commitizen "; fi' \
   'grep -A8 "id: mixed-line-ending" "$readonly_config" | grep -q -- "--fix=no"' \
   'grep -A8 "id: markdownlint-cli2" "$readonly_config" | grep -q "$markdown_config"' \
   'grep -q "^fix: false$" "$markdown_config"' \

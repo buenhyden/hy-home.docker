@@ -1,6 +1,6 @@
 # Pull Request
 
-> **Warning**: Your PR title MUST follow the **Conventional Commits** format (`feat:`, `fix:`, `docs:`, etc.) as mandated by `docs/00.workspace/03.process/0004-git-workflow.md`.
+> **Note**: Commit subjects in this PR MUST follow the **Conventional Commits** format (`feat:`, `fix:`, `docs:`, etc.) enforced by local `commit-msg` hooks and PR commit-range CI (`docs/00.workspace/03.process/0004-git-workflow.md`). Using Conventional Commits for the PR title is also recommended for readability, though Merge Commit mode preserves individual commit subjects and does not re-trigger CI on title edits.
 > Human `feat/` and `fix/` source branches may include an issue ID segment, for example `feat/123-add-service`.
 
 ## Related Specification
@@ -107,7 +107,7 @@ See [Approval Boundaries](../docs/00.workspace/04.quality/0001-approval-boundari
 - [ ] My source branch follows the governed branch policy in `docs/00.workspace/03.process/0004-git-workflow.md`.
 - [ ] My code strictly follows the Implementation Specification.
 - [ ] Documentation has been added/updated using `docs/99.templates`, or marked N/A with a reason.
-- [ ] **Commit Standard**: My Pull Request title uses Conventional Commits format.
+- [ ] **Commit Standard**: All commits in this PR follow Conventional Commits format (and the PR title summarizes the change clearly).
 - [ ] Required GitHub Actions checks are passing or pending checks are explained above.
 - [ ] CODEOWNERS-triggered reviewers have been requested for owned paths, or marked N/A because remote protection does not enforce owner review.
 - [ ] Commits are small, logical, and reviewable.

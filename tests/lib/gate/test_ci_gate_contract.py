@@ -82,6 +82,7 @@ class HostedJobAssignmentTests(unittest.TestCase):
             (
                 "leaf.ci-precommit-regressions",
                 "leaf.docs-traceability",
+                "leaf.local-diff-hygiene",
                 "leaf.local-hook-rule-tests",
                 "leaf.local-candidate-preflight",
                 "leaf.conftest-policy-tests",
@@ -191,6 +192,7 @@ class PublicSuiteRegistryTests(unittest.TestCase):
         expected = (
             "leaf.ci-precommit-regressions",
             "leaf.docs-traceability",
+            "leaf.local-diff-hygiene",
             "leaf.local-hook-rule-tests",
             "leaf.local-candidate-preflight",
             "leaf.conftest-policy-tests",

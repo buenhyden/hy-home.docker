@@ -1,13 +1,13 @@
 ---
 title: "GitHub Control Surface"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-19"
 created: "2026-02-14"
 ---
 
@@ -130,15 +130,15 @@ python3 scripts/validation/run-ci-gate.py --profile changed --explain
 ###### Canonical Entry Points
 <!-- core-payload-level:4 -->
 
-- [CI 품질 워크플로](./workflows/ci-quality.yml): PR 변경 영향 검사와 별도 main 보안 관측
-- [타입 지정 워크플로 및 게이트 레지스트리](./workflow-contract.yml): 단일 공개 entrypoint의 변경 영향 검사와 명시적인 전체 감사 구성. 일반 문서 변경은 본문 검증을 유지하고 문서 검사기 회귀 테스트만 생략한다. 검사기·게이트·레지스트리 변경과 미등록 경로는 필요한 회귀 테스트를 포함한다.
+- [CI 품질 워크플로](./workflows/ci-quality.yml): PR 변경 영향 검사(`candidate-routing` 단일 플랜 공유, `uv`/`npm` 캐시, PR 전용 동시성 취소)와 중단 없는 별도 `main` 보안 관측(`main-security`)
+- [타입 지정 워크플로 및 게이트 레지스트리](./workflow-contract.yml): 단일 공개 entrypoint의 변경 영향 검사와 명시적인 전체 감사 구성. 일반 문서 변경은 본문 검증을 유지하고 문서 검사기 회귀 테스트만 생략하며, `leaf.local-diff-hygiene` 등 로컬 전용 리프는 호스티드 실행에서 제외한다. 검사기·게이트·레지스트리 변경과 미등록 경로는 필요한 회귀 테스트를 포함한다.
 - [기여자 환영 워크플로](./workflows/greetings.yml)
-- [풀 리퀘스트 라벨러 워크플로](./workflows/pr-labeler.yml)
+- [풀 리퀘스트 라벨러 워크플로](./workflows/pr-labeler.yml): PR 단위 동시성 취소(`cancel-in-progress: true`) 적용
 - [스테일 스레드 워크플로](./workflows/stale.yml)
 - [단일 SemVer 릴리스 생산자](./workflows/publish-release.yml)
 - [코드 소유권](./CODEOWNERS)
-- [풀 리퀘스트 템플릿](./PULL_REQUEST_TEMPLATE.md)
-- [라벨 라우팅](./labeler.yml)
+- [풀 리퀘스트 템플릿](./PULL_REQUEST_TEMPLATE.md): Merge Commit 기준 커밋 범위 Conventional Commits 검증 안내
+- [라벨 라우팅](./labeler.yml): 인프라 전 계층(`area/infra/experience` 포함), `area/tests`, `area/labs`, 문서·스크립트·거버넌스·GitHub 영역 라벨링
 
 ##### Owners
 

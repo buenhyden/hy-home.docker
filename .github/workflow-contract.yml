@@ -26,7 +26,7 @@
       },
       "concurrency": {
         "group": "${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}",
-        "cancel-in-progress": true
+        "cancel-in-progress": "${{ github.event_name == 'pull_request' }}"
       },
       "jobs": {
         "candidate-core": {
@@ -159,7 +159,10 @@
         }
       },
       "permissions": {},
-      "concurrency": null,
+      "concurrency": {
+        "group": "${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}",
+        "cancel-in-progress": true
+      },
       "jobs": {
         "triage": {
           "permissions": {
@@ -1623,6 +1626,7 @@
     "local_only_gate_ids": [
       "leaf.ci-precommit-regressions",
       "leaf.docs-traceability",
+      "leaf.local-diff-hygiene",
       "leaf.local-hook-rule-tests",
       "leaf.local-candidate-preflight",
       "leaf.conftest-policy-tests"

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import collections.abc
+import concurrent.futures
 import contextlib
 import dataclasses
 import datetime
@@ -714,6 +715,30 @@ def build_local_only_validation_plan(
     return tuple(
         invocation for invocation in plan if invocation.gate_id in local_only_gate_ids
     )
+
+
+def deduplicate_local_execution_plan(
+    plan: tuple[GateInvocation, ...],
+) -> tuple[GateInvocation, ...]:
+    """Drop local-candidate-preflight when the full local plan already runs metadata checks.
+
+    `check-candidate-preflight.sh` wraps `check-document-metadata.py` and
+    `sync-tech-stack-versions.sh` for `--local-only` runs. In a full local run
+    that already includes `leaf.repo-document-metadata`, running preflight as
+    well executes those validators twice on the same checkout.
+    """
+
+    gate_ids = {invocation.gate_id for invocation in plan}
+    if (
+        "leaf.local-candidate-preflight" in gate_ids
+        and "leaf.repo-document-metadata" in gate_ids
+    ):
+        return tuple(
+            invocation
+            for invocation in plan
+            if invocation.gate_id != "leaf.local-candidate-preflight"
+        )
+    return plan
 
 
 def select_job_plan(
@@ -1545,6 +1570,179 @@ def _controller_toolchain(
         ) from error
 
 
+_PARALLEL_READONLY_GATE_IDS = frozenset(
+    {
+        "leaf.document-governance-structure-regressions",
+        "leaf.document-governance-links-regressions",
+        "leaf.document-governance-lifecycle-regressions",
+        "leaf.document-governance-contract-regressions",
+        "leaf.document-governance-operations-regressions",
+        "leaf.local-document-metadata-tests",
+        "leaf.local-document-corpus-lifecycle-tests",
+        "leaf.docs-reference-direction",
+    }
+)
+_MAX_PARALLEL_READONLY_WORKERS = 4
+
+
+def _execute_parallel_readonly_plan(
+    root_fd: int,
+    home: pathlib.Path,
+    verified: tuple[_VerifiedInvocation, ...],
+    environ: Mapping[str, str],
+    *,
+    python_bootstrap: pathlib.Path,
+    store: EvidenceStore | None,
+) -> int:
+    prepared = tuple(
+        (
+            item,
+            _child_environment(
+                root_fd,
+                home,
+                item.invocation,
+                item.interpreter,
+                environ,
+                python_bootstrap=python_bootstrap,
+            ),
+        )
+        for item in verified
+    )
+    started_monotonic_by_gate: dict[str, float] = {}
+    recorded_terminal: set[str] = set()
+    for item, _ in prepared:
+        started_at = datetime.datetime.now(datetime.UTC)
+        started_monotonic_by_gate[item.invocation.gate_id] = time.monotonic()
+        if store is not None:
+            try:
+                store.mark_started(
+                    item.invocation.gate_id,
+                    started_at_utc=_utc_timestamp(started_at),
+                )
+            except EvidenceError as error:
+                raise _evidence_error(error) from error
+
+    def _run_one(
+        item: _VerifiedInvocation,
+        child_environment: Mapping[str, str],
+    ) -> tuple[_ChildOutcome, datetime.datetime, int]:
+        gate_start = started_monotonic_by_gate[item.invocation.gate_id]
+        outcome = _run_verified_child(root_fd, item, child_environment)
+        ended_at = datetime.datetime.now(datetime.UTC)
+        duration_ms = max(0, round((time.monotonic() - gate_start) * 1000))
+        return outcome, ended_at, duration_ms
+
+    worker_count = min(
+        _MAX_PARALLEL_READONLY_WORKERS,
+        len(prepared),
+        os.cpu_count() or 2,
+    )
+    first_failure = 0
+    try:
+        with (
+            _cancellation_handlers(),
+            concurrent.futures.ThreadPoolExecutor(max_workers=worker_count) as pool,
+        ):
+            futures = [
+                pool.submit(_run_one, item, child_environment)
+                for item, child_environment in prepared
+            ]
+            for (item, _), future in zip(prepared, futures, strict=True):
+                result, ended_at, duration_ms = future.result()
+                gate_id = item.invocation.gate_id
+                timed_out = bool(getattr(result, "timed_out", False))
+                pending = result == PENDING_EXIT_CODE and gate_id in PENDING_GATE_IDS
+                if store is not None:
+                    status = (
+                        "PASS"
+                        if result == 0
+                        else PENDING_DISPOSITION
+                        if pending
+                        else "ERROR"
+                        if timed_out
+                        else "FAIL"
+                    )
+                    reason = (
+                        None
+                        if result == 0
+                        else PENDING_DISPOSITION
+                        if pending
+                        else "TIMEOUT"
+                        if timed_out
+                        else "NONZERO_EXIT"
+                    )
+                    try:
+                        store.mark_terminal(
+                            gate_id,
+                            status=status,
+                            exit_code=int(result),
+                            ended_at_utc=_utc_timestamp(ended_at),
+                            duration_ms=duration_ms,
+                            reason=reason,
+                        )
+                    except EvidenceError as error:
+                        if result != 0:
+                            return int(result)
+                        raise _evidence_error(error) from error
+                    recorded_terminal.add(gate_id)
+                if pending:
+                    continue
+                if result != 0 and first_failure == 0:
+                    first_failure = int(result)
+    except BaseException as error:
+        if store is not None:
+            ended_at = datetime.datetime.now(datetime.UTC)
+            cancel_reason = (
+                "CANCELLED"
+                if isinstance(
+                    error,
+                    (KeyboardInterrupt, SystemExit, _ExecutionCancelled),
+                )
+                else "CONTROLLER_ERROR"
+            )
+            for item, _ in prepared:
+                gate_id = item.invocation.gate_id
+                if gate_id in recorded_terminal:
+                    continue
+                try:
+                    store.mark_terminal(
+                        gate_id,
+                        status="ERROR",
+                        exit_code=1,
+                        ended_at_utc=_utc_timestamp(ended_at),
+                        duration_ms=max(
+                            0,
+                            round(
+                                (time.monotonic() - started_monotonic_by_gate[gate_id])
+                                * 1000
+                            ),
+                        ),
+                        reason=cancel_reason,
+                    )
+                except EvidenceError:
+                    pass
+            try:
+                store.finalize(blocked_reason="blocked_by_prior")
+            except EvidenceError:
+                pass
+        if isinstance(error, _ExecutionCancelled):
+            return 128 + error.signum
+        raise
+    if first_failure != 0:
+        if store is not None:
+            try:
+                store.finalize(blocked_reason="blocked_by_prior")
+            except EvidenceError:
+                return first_failure
+        return first_failure
+    if store is not None:
+        try:
+            store.finalize(blocked_reason="blocked_by_prior", require_pass=True)
+        except EvidenceError as error:
+            raise _evidence_error(error) from error
+    return 0
+
+
 def _runtime_observation(
     environ: Mapping[str, str],
     *,
@@ -1611,6 +1809,18 @@ def execute_execution_plan(
                     )
                 except EvidenceError as error:
                     raise _evidence_error(error) from error
+            if len(verified) > 1 and all(
+                item.invocation.gate_id in _PARALLEL_READONLY_GATE_IDS
+                for item in verified
+            ):
+                return _execute_parallel_readonly_plan(
+                    root_fd,
+                    home,
+                    tuple(verified),
+                    environ,
+                    python_bootstrap=python_bootstrap,
+                    store=store,
+                )
             for item in verified:
                 child_environment = _child_environment(
                     root_fd,
@@ -2042,6 +2252,8 @@ def main(argv: list[str] | None = None) -> int:
                 "toolchain",
                 f"{mismatch}; a local result would not reproduce hosted CI",
             )
+        if context is ExecutionContext.LOCAL and not arguments.local_only:
+            plan = deduplicate_local_execution_plan(plan)
         prerequisites = selected_prerequisites(plan, changed_paths)
         evidence = _execution_evidence_request(
             execution_environment,

@@ -690,8 +690,13 @@ def load_workflow_contract(root: pathlib.Path) -> WorkflowContract:
                 path=workflow_path,
                 field="concurrency",
             )
-            if not isinstance(concurrency_mapping["group"], str) or not isinstance(
-                concurrency_mapping["cancel-in-progress"], bool
+            cancel_in_progress = concurrency_mapping["cancel-in-progress"]
+            if not isinstance(concurrency_mapping["group"], str) or not (
+                isinstance(cancel_in_progress, bool)
+                or (
+                    isinstance(cancel_in_progress, str)
+                    and bool(cancel_in_progress.strip())
+                )
             ):
                 raise WorkflowContractError(
                     "contract-schema-invalid",
@@ -700,7 +705,7 @@ def load_workflow_contract(root: pathlib.Path) -> WorkflowContract:
                 )
             concurrency = {
                 "group": concurrency_mapping["group"],
-                "cancel-in-progress": concurrency_mapping["cancel-in-progress"],
+                "cancel-in-progress": cancel_in_progress,
             }
         raw_jobs = _expect_mapping(
             spec["jobs"],
@@ -1246,29 +1251,53 @@ def _workflow_projection_findings(
                     )
                 )
             fixed_shell = "/usr/bin/bash --noprofile --norc -eo pipefail {0}"
-            compose_step = {
-                "name": "Verify selected Compose CLI prerequisite",
-                "if": "steps.prerequisites.outputs.compose == 'true'",
-                "shell": fixed_shell,
-                "run": "/usr/bin/docker compose version",
-            }
-            if steps_by_name.get(compose_step["name"]) != compose_step:
-                findings.append(
-                    _finding(
-                        "workflow-gate-execution-context-invalid",
-                        path,
-                        "candidate Compose CLI prerequisite must match the audited step",
+            needs_runtime_tools = raw_job_id != DOCUMENTS_JOB
+            if needs_runtime_tools:
+                compose_step = {
+                    "name": "Verify selected Compose CLI prerequisite",
+                    "if": "steps.prerequisites.outputs.compose == 'true'",
+                    "shell": fixed_shell,
+                    "run": "/usr/bin/docker compose version",
+                }
+                if steps_by_name.get(compose_step["name"]) != compose_step:
+                    findings.append(
+                        _finding(
+                            "workflow-gate-execution-context-invalid",
+                            path,
+                            "candidate Compose CLI prerequisite must match the audited step",
+                        )
                     )
-                )
-            for name in (
+            else:
+                for unused_step in (
+                    "Set up Node.js",
+                    "Capture selected Node context",
+                    "Verify selected Docker prerequisite",
+                    "Verify selected Compose CLI prerequisite",
+                ):
+                    if unused_step in steps_by_name:
+                        findings.append(
+                            _finding(
+                                "workflow-gate-projection-mismatch",
+                                path,
+                                f"document shard must not include unused runtime step {unused_step}",
+                            )
+                        )
+            shell_checked_steps: tuple[str, ...] = (
                 "Capture trusted pull request context",
                 "Capture trusted uv context",
                 "Install validation controller dependencies",
                 "Select candidate prerequisites",
-                "Capture selected Node context",
-                "Verify selected Docker prerequisite",
+                *(
+                    (
+                        "Capture selected Node context",
+                        "Verify selected Docker prerequisite",
+                    )
+                    if needs_runtime_tools
+                    else ()
+                ),
                 "Run changed candidate validation",
-            ):
+            )
+            for name in shell_checked_steps:
                 if steps_by_name.get(name, {}).get("shell") != fixed_shell:
                     findings.append(
                         _finding(
@@ -1277,7 +1306,7 @@ def _workflow_projection_findings(
                             f"candidate step {name} must use the fixed system shell",
                         )
                     )
-            capture_pins = {
+            capture_pins: dict[str, tuple[str, ...]] = {
                 "Capture trusted pull request context": (
                     'test "$GITHUB_EVENT_NAME" = pull_request',
                     '/usr/bin/chmod go-w -- "$python_path"',
@@ -1287,11 +1316,12 @@ def _workflow_projection_findings(
                     '/usr/bin/chmod go-w -- "$uv_path"',
                     '/usr/bin/sha256sum -- "$uv_path"',
                 ),
-                "Capture selected Node context": (
+            }
+            if needs_runtime_tools:
+                capture_pins["Capture selected Node context"] = (
                     '/usr/bin/chmod go-w -- "$node_path"',
                     '/usr/bin/sha256sum -- "$node_path"',
-                ),
-            }
+                )
             for name, tokens in capture_pins.items():
                 run = steps_by_name.get(name, {}).get("run")
                 if not isinstance(run, str) or not all(t in run for t in tokens):
@@ -1316,17 +1346,18 @@ def _workflow_projection_findings(
                         "candidate validation must run only when the job selected a gate",
                     )
                 )
-            node_step = steps_by_name.get("Set up Node.js")
-            if not isinstance(node_step, dict) or node_step.get("if") != (
-                "steps.prerequisites.outputs.node == 'true'"
-            ):
-                findings.append(
-                    _finding(
-                        "workflow-gate-projection-mismatch",
-                        path,
-                        "candidate Node setup must be selected by typed prerequisites",
+            if needs_runtime_tools:
+                node_step = steps_by_name.get("Set up Node.js")
+                if not isinstance(node_step, dict) or node_step.get("if") != (
+                    "steps.prerequisites.outputs.node == 'true'"
+                ):
+                    findings.append(
+                        _finding(
+                            "workflow-gate-projection-mismatch",
+                            path,
+                            "candidate Node setup must be selected by typed prerequisites",
+                        )
                     )
-                )
         elif raw_job_id == "main-security":
             if tuple(step.get("name") for step in steps if isinstance(step, dict)) != (
                 "Checkout repository",
