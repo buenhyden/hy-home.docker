@@ -71,15 +71,35 @@ class GithubWorkflowContractTests(unittest.TestCase):
 
     def test_optional_runtime_skips_keep_all_required_module_selectors(self) -> None:
         document = gate_contract.load_contract_document(ROOT)
-        gate = next(
-            node
-            for node in document["gate_nodes"]
-            if node["gate_id"] == "leaf.compose-baseline-regressions"
+        split_ids = (
+            "leaf.compose-baseline-regressions",
+            "leaf.ai-web-gate-regressions",
+            "leaf.openbao-contract-regressions",
+            "leaf.n8n-workflow-regressions",
         )
-        arguments = gate["argv"]
-        boundary = arguments.index("--optional-runtime-skips")
+        nodes = {node["gate_id"]: node for node in document["gate_nodes"]}
+        gate = nodes["leaf.compose-baseline-regressions"]
+        required_modules: list[str] = []
+        optional: list[str] = []
+        for split_id in split_ids:
+            split_gate = nodes[split_id]
+            split_args = split_gate["argv"]
+            split_boundary = split_args.index("--optional-runtime-skips")
+            split_required = split_args[1:split_boundary]
+            split_optional = split_args[split_boundary + 1 : -1]
+            self.assertTrue(
+                all(
+                    scope.rsplit(".", 1)[0] in split_required
+                    for scope in split_optional
+                ),
+                split_id,
+            )
+            self.assertEqual([], split_gate["allowed_env_keys"])
+            required_modules.extend(split_required)
+            optional.extend(split_optional)
+        self.assertEqual(len(required_modules), len(set(required_modules)))
         self.assertEqual(
-            [
+            {
                 "tests.validation.test_compose_baseline_gates",
                 "tests.validation.test_p09_compose_controls",
                 "tests.validation.test_dev_data_boundary",
@@ -171,17 +191,16 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_n8n_search_tools",
                 "tests.validation.test_n8n_agent_gateway",
                 "tests.validation.test_p03_runner_isolation",
-            ],
-            arguments[1:boundary],
+            },
+            set(required_modules),
         )
-        optional = arguments[boundary + 1 : -1]
         # D-N8N added the search-tools budget SQL and isolated import; D-AGENT
         # its ledger SQL and isolated import; the infra status mail its submit
         # SQL (46); A08 moved the workflow candidate rehearsal to the pin leaf.
         self.assertEqual(45, len(optional))
         self.assertEqual(len(optional), len(set(optional)))
         self.assertTrue(
-            all(scope.rsplit(".", 1)[0] in arguments[1:boundary] for scope in optional)
+            all(scope.rsplit(".", 1)[0] in required_modules for scope in optional)
         )
         # A08: the image pin, ledger and tech-stack consumers left the bundle
         # for their own leaf, which a digest-only update runs alone.
@@ -283,14 +302,16 @@ class GithubWorkflowContractTests(unittest.TestCase):
 
     def test_openbao_opt_in_skips_preserve_required_static_checks(self) -> None:
         document = gate_contract.load_contract_document(ROOT)
-        gate = next(
-            node
-            for node in document["gate_nodes"]
-            if node["gate_id"] == "leaf.compose-baseline-regressions"
-        )
-        arguments = gate["argv"]
-        boundary = arguments.index("--optional-runtime-skips")
-        scopes = tuple(arguments[boundary + 1 : -1])
+        nodes = {node["gate_id"]: node for node in document["gate_nodes"]}
+        scopes_list: list[str] = []
+        for gate_id in (
+            "leaf.compose-baseline-regressions",
+            "leaf.openbao-contract-regressions",
+        ):
+            arguments = nodes[gate_id]["argv"]
+            boundary = arguments.index("--optional-runtime-skips")
+            scopes_list.extend(arguments[boundary + 1 : -1])
+        scopes = tuple(scopes_list)
         optional = {
             "tests.validation.test_mng_valkey_acl.MngValkeyAclNativeTests",
             "tests.validation.test_openbao_agent_contract.AgentMetricsNativeTests",
@@ -400,9 +421,16 @@ class GithubWorkflowContractTests(unittest.TestCase):
         repository_arguments = nodes["leaf.repository-integrity-regressions"]["argv"]
         self.assertEqual(1, repository_arguments.count(module))
 
-        compose_arguments = nodes["leaf.compose-baseline-regressions"]["argv"]
-        boundary = compose_arguments.index("--optional-runtime-skips")
-        optional = compose_arguments[boundary + 1 : -1]
+        optional: list[str] = []
+        for split_id in (
+            "leaf.compose-baseline-regressions",
+            "leaf.ai-web-gate-regressions",
+            "leaf.openbao-contract-regressions",
+            "leaf.n8n-workflow-regressions",
+        ):
+            split_args = nodes[split_id]["argv"]
+            boundary = split_args.index("--optional-runtime-skips")
+            optional.extend(split_args[boundary + 1 : -1])
         self.assertNotIn(module, optional)
         self.assertEqual(45, len(optional))  # A08: one rehearsal moved to the pin leaf
         # C07 (D-05): the wiki consumer tests left the Compose bundle for their
@@ -1211,7 +1239,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
 
     def test_action_registry_and_ci_precommit_wiring_are_exact(self) -> None:
         contract = self.module.load_workflow_contract(ROOT)
-        self.assertEqual(9, len(contract.actions))
+        self.assertEqual(10, len(contract.actions))
         self.assertEqual(1, contract.execution_evidence.schema_version)
         self.assertEqual(
             "docs/00.workspace/04.quality/0004-validation-routing.md#local-qaci-orchestration",

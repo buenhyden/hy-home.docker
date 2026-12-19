@@ -1572,6 +1572,9 @@ def _controller_toolchain(
 
 _PARALLEL_READONLY_GATE_IDS = frozenset(
     {
+        "leaf.repo-document-metadata",
+        "leaf.local-document-corpus-lifecycle",
+        "leaf.operations-catalog",
         "leaf.document-governance-structure-regressions",
         "leaf.document-governance-links-regressions",
         "leaf.document-governance-lifecycle-regressions",
@@ -1580,12 +1583,63 @@ _PARALLEL_READONLY_GATE_IDS = frozenset(
         "leaf.local-document-metadata-tests",
         "leaf.local-document-corpus-lifecycle-tests",
         "leaf.docs-reference-direction",
+        "leaf.compose-baseline-regressions",
+        "leaf.ai-web-gate-regressions",
+        "leaf.openbao-contract-regressions",
+        "leaf.n8n-workflow-regressions",
+        "leaf.image-pin-regressions",
+        "leaf.wiki-contract-regressions",
+        "leaf.execution-environment-regressions",
+        "leaf.supply-chain-fixture-policy",
+        "leaf.supply-chain-deterministic-policy",
+        "leaf.template-security-baseline",
+        "leaf.conftest-policy",
+        "leaf.infrastructure-hardening",
+        "leaf.local-shell-syntax",
+        "leaf.local-script-manifest",
+        "leaf.local-tech-stack-version-drift",
+        "leaf.local-provider-surface-drift",
+        "leaf.local-agent-governance-contract",
+        "leaf.ci-gate-contract-regressions",
+        "leaf.ci-gate-runner-regressions",
+        "leaf.ci-gate-adapter-regressions",
+        "leaf.workflow-contract-regressions",
+        "leaf.repo-contracts-control-plane-regressions",
+        "leaf.repository-integrity-regressions",
+        "leaf.release-regressions",
+        "leaf.workflow-contract",
+        "leaf.storybook-contract",
+        "leaf.p03-hermes",
+        "leaf.p11-hermes",
     }
 )
 _MAX_PARALLEL_READONLY_WORKERS = 4
 
 
-def _execute_parallel_readonly_plan(
+def _partition_execution_batches(
+    verified: tuple[_VerifiedInvocation, ...],
+) -> list[tuple[bool, tuple[_VerifiedInvocation, ...]]]:
+    batches: list[tuple[bool, tuple[_VerifiedInvocation, ...]]] = []
+    index = 0
+    total = len(verified)
+    while index < total:
+        if verified[index].invocation.gate_id in _PARALLEL_READONLY_GATE_IDS:
+            end = index + 1
+            while (
+                end < total
+                and verified[end].invocation.gate_id in _PARALLEL_READONLY_GATE_IDS
+            ):
+                end += 1
+            group = verified[index:end]
+            batches.append((len(group) > 1, group))
+            index = end
+        else:
+            batches.append((False, (verified[index],)))
+            index += 1
+    return batches
+
+
+def _execute_parallel_readonly_batch(
     root_fd: int,
     home: pathlib.Path,
     verified: tuple[_VerifiedInvocation, ...],
@@ -1632,11 +1686,12 @@ def _execute_parallel_readonly_plan(
         duration_ms = max(0, round((time.monotonic() - gate_start) * 1000))
         return outcome, ended_at, duration_ms
 
-    worker_count = min(
-        _MAX_PARALLEL_READONLY_WORKERS,
-        len(prepared),
-        os.cpu_count() or 2,
+    max_workers = (
+        2
+        if environ.get("CI") == "true" or environ.get("GITHUB_ACTIONS") == "true"
+        else min(_MAX_PARALLEL_READONLY_WORKERS, os.cpu_count() or 2)
     )
+    worker_count = min(max_workers, len(prepared))
     first_failure = 0
     try:
         with (
@@ -1728,19 +1783,7 @@ def _execute_parallel_readonly_plan(
         if isinstance(error, _ExecutionCancelled):
             return 128 + error.signum
         raise
-    if first_failure != 0:
-        if store is not None:
-            try:
-                store.finalize(blocked_reason="blocked_by_prior")
-            except EvidenceError:
-                return first_failure
-        return first_failure
-    if store is not None:
-        try:
-            store.finalize(blocked_reason="blocked_by_prior", require_pass=True)
-        except EvidenceError as error:
-            raise _evidence_error(error) from error
-    return 0
+    return first_failure
 
 
 def _runtime_observation(
@@ -1809,19 +1852,25 @@ def execute_execution_plan(
                     )
                 except EvidenceError as error:
                     raise _evidence_error(error) from error
-            if len(verified) > 1 and all(
-                item.invocation.gate_id in _PARALLEL_READONLY_GATE_IDS
-                for item in verified
-            ):
-                return _execute_parallel_readonly_plan(
-                    root_fd,
-                    home,
-                    tuple(verified),
-                    environ,
-                    python_bootstrap=python_bootstrap,
-                    store=store,
-                )
-            for item in verified:
+            for is_parallel, batch in _partition_execution_batches(tuple(verified)):
+                if is_parallel:
+                    batch_result = _execute_parallel_readonly_batch(
+                        root_fd,
+                        home,
+                        batch,
+                        environ,
+                        python_bootstrap=python_bootstrap,
+                        store=store,
+                    )
+                    if batch_result != 0:
+                        if store is not None:
+                            try:
+                                store.finalize(blocked_reason="blocked_by_prior")
+                            except EvidenceError:
+                                return batch_result
+                        return batch_result
+                    continue
+                item = batch[0]
                 child_environment = _child_environment(
                     root_fd,
                     home,

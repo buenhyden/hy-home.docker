@@ -154,6 +154,18 @@ jobs:
         if: steps.prerequisites.outputs.compose == 'true'
         shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
         run: /usr/bin/docker compose version
+      - name: Cache pre-commit environments
+        if: steps.prerequisites.outputs.selected == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml', 'scripts/requirements-pre-commit.txt') }}
+      - name: Cache Playwright browsers
+        if: steps.prerequisites.outputs.node == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('labs/storybook/nextjs/package-lock.json') }}
       - name: Run changed candidate validation
         id: validation
         if: steps.prerequisites.outputs.selected == 'true'
@@ -241,7 +253,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 105
+    timeout-minutes: 120
     outputs:
       selected: ${{ steps.prerequisites.outputs.selected }}
       execution: ${{ steps.validation.outcome }}
