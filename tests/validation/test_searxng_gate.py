@@ -445,8 +445,10 @@ class GateTests(unittest.TestCase):
         for name in ("searxng-api", "someone-else"):
             for _ in range(burst):
                 self.assertEqual(200, self.call(consumer=name)[0])
+                self.wait_idle()
             _status, body, _ = self.call(consumer=name)
             self.assertEqual("consumer_rate", body["detail"])
+            self.wait_idle()
             self.gate._buckets.clear()
 
     def test_refusals_log_the_wait(self):

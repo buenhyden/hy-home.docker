@@ -373,7 +373,11 @@ def _run_unittest_selectors(
         )
         _validate_unittest_skips(stderr, module_scopes)
 
-    worker_count = min(_MAX_UNITTEST_WORKERS, len(modules), os.cpu_count() or 2)
+    worker_count = min(
+        _MAX_UNITTEST_WORKERS,
+        len(modules),
+        max(2, (os.cpu_count() or 2) // 2),
+    )
     if worker_count > 1:
         with concurrent.futures.ThreadPoolExecutor(max_workers=worker_count) as pool:
             futures = [
