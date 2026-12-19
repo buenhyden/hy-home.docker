@@ -4070,10 +4070,16 @@ class AntigravityProviderRegistryTests(unittest.TestCase):
         hooks = json.loads((ROOT / ".agents/hooks.json").read_text())
         (events,) = hooks.values()
         self.assertEqual(
-            {"SessionStart", "PreToolUse", "PostToolUse", "Stop"}, set(events)
+            {
+                "SessionStart",
+                "PreInvocation",
+                "PreToolUse",
+                "PostToolUse",
+                "Stop",
+            },
+            set(events),
         )
         self.assertNotIn("PostInvocation", events)
-        self.assertNotIn("PreInvocation", events)
         self.assertNotIn("permissionOverrides", json.dumps(hooks))
         rule = (ROOT / ".agents/rules/antigravity-workspace.md").read_text()
         self.assertTrue(rule.startswith("---\ntrigger: always_on\n"))

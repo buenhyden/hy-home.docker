@@ -64,12 +64,54 @@ def tool(name: str, **args: object) -> dict[str, object]:
 class EnvelopeTests(unittest.TestCase):
     def test_run_command_maps_to_the_shared_shell_envelope(self) -> None:
         envelope = adapter.to_envelope(
-            "PreToolUse", json.dumps(tool("run_command", CommandLine="ls"))
+            "PreToolUse",
+            json.dumps(
+                tool(
+                    "run_command",
+                    CommandLine="ls",
+                    toolSummary="List files",
+                    IsDaemon=False,
+                    NotificationTimeoutSeconds=30,
+                )
+            ),
         )
         self.assertEqual("Bash", envelope["tool_name"])
         self.assertEqual({"command": "ls"}, envelope["tool_input"])
         self.assertEqual("toolu_01", envelope["tool_use_id"])
         self.assertEqual(native("x")["conversationId"], envelope["session_id"])
+
+    def test_edit_file_replacement_and_edits_chunks_are_mapped(self) -> None:
+        single = adapter.to_envelope(
+            "PreToolUse",
+            json.dumps(tool("edit_file", Path="a.md", Target="old", Replacement="new")),
+        )
+        self.assertEqual(
+            ("Edit", {"file_path": "a.md", "content": "new"}),
+            (single["tool_name"], single["tool_input"]),
+        )
+        multi = adapter.to_envelope(
+            "PreToolUse",
+            json.dumps(
+                tool(
+                    "edit_file",
+                    Path="a.md",
+                    Edits=[
+                        {"Target": "a", "Replacement": "one"},
+                        {"Target": "b", "Replacement": "two"},
+                    ],
+                )
+            ),
+        )
+        self.assertEqual(
+            (
+                "Edit",
+                {
+                    "file_path": "a.md",
+                    "edits": [{"new_string": "one"}, {"new_string": "two"}],
+                },
+            ),
+            (multi["tool_name"], multi["tool_input"]),
+        )
 
     def test_file_tools_keep_the_written_path(self) -> None:
         envelope = adapter.to_envelope(
@@ -148,6 +190,11 @@ class EnvelopeTests(unittest.TestCase):
             tool("run_command", CommandLine="ls", Cwd="docs/../infra"),
             tool("run_command", CommandLine="ls", Cwd=".."),
             tool("run_command", CommandLine="ls", Env={"GIT_DIR": "/x"}),
+            tool("run_command", CommandLine="ls", toolSummary=123),
+            tool("run_command", CommandLine="ls", IsDaemon="yes"),
+            tool("run_command", CommandLine="ls", NotificationTimeoutSeconds=True),
+            tool("edit_file", Path="a.md", Edits=[]),
+            tool("edit_file", Path="a.md", Edits=[{"Target": "x"}]),
             tool("multi_replace_file_content", TargetFile="a.md"),
             tool(
                 "multi_replace_file_content",
@@ -160,12 +207,13 @@ class EnvelopeTests(unittest.TestCase):
                 self.assertRaises(adapter.NativePayloadError),
             ):
                 adapter.to_envelope("PreToolUse", json.dumps(payload))
-        self.assertEqual(
-            "ask_question",
-            adapter.to_envelope("PreToolUse", json.dumps(tool("ask_question")))[
-                "tool_name"
-            ],
-        )
+        for allowed_tool in ("ask_question", "update_focus", "update_steps"):
+            self.assertEqual(
+                allowed_tool,
+                adapter.to_envelope("PreToolUse", json.dumps(tool(allowed_tool)))[
+                    "tool_name"
+                ],
+            )
 
     def test_decoy_paths_and_bad_shapes_are_refused(self) -> None:
         for payload in (
@@ -395,9 +443,38 @@ class DispatcherTests(unittest.TestCase):
         )
 
     def test_unregistered_events_answer_empty(self) -> None:
-        for event in ("PreInvocation", "PostInvocation"):
-            with self.subTest(event):
-                self.assertEqual({}, self.run_hook(event, native(event)))
+        self.assertEqual({}, self.run_hook("PostInvocation", native("PostInvocation")))
+
+    def test_pre_invocation_observes_new_turn_once_and_ignores_followups(self) -> None:
+        first = native(
+            "PreInvocation",
+            invocationNum=0,
+            initialNumSteps=1,
+            lastUserInput="Optimize CI gates",
+        )
+        observed = self.run_hook("PreInvocation", first)
+        (step,) = observed["injectSteps"]
+        self.assertIn(
+            "Request brief binding is available",
+            step["systemMessage"]["systemMessage"],
+        )
+        # Follow-up model call in the same turn and repeated continuation
+        # wakeup with identical input must be no-ops.
+        followup = native(
+            "PreInvocation",
+            invocationNum=1,
+            initialNumSteps=3,
+            lastUserInput="Optimize CI gates",
+        )
+        self.assertEqual({}, self.run_hook("PreInvocation", followup))
+        self.assertEqual({}, self.run_hook("PreInvocation", first))
+        # After observation (before brief binding), an edit gets NEEDS_BRIEF
+        # instead of UNOBSERVED_REQUEST.
+        denied = self.run_hook(
+            "PreToolUse", tool("write_file", Path="tests/agy-probe.txt", Content="x")
+        )
+        self.assertEqual("deny", denied["decision"])
+        self.assertIn("Show the request brief", denied["reason"])
 
     def captured(self) -> list[dict]:
         from scripts.lib.ops import memory_layout

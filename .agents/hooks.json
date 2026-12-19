@@ -7,6 +7,13 @@
         "timeout": 15
       }
     ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "HY_HOME_HOOK_PROVIDER=antigravity bash \"$(git rev-parse --show-toplevel)/scripts/hooks/agent-event-hook.sh\" PreInvocation",
+        "timeout": 10
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "*",

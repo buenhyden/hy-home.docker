@@ -1,13 +1,13 @@
 ---
 title: "Antigravity Provider Adapter"
-version: "1.2.0"
+version: "1.3.0"
 type: "governance/provider"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: antigravity provider adapter
   layer: provider
-updated: "2026-12-15"
+updated: "2026-12-19"
 runtime: "antigravity"
 ---
 
@@ -63,28 +63,35 @@ place, so there is no skill projection.
   [Provider Registry](../../governance/providers/registry.yaml) and the
   canonical roles. Each is a provider-owned output, never a canonical source;
   re-render, never hand-edit.
-- `.agents/hooks.json` registers `SessionStart`, `PreToolUse`, `PostToolUse`
-  and `Stop`, all through `scripts/hooks/agent-event-hook.sh` with
+- `.agents/hooks.json` registers `SessionStart`, `PreInvocation`, `PreToolUse`,
+  `PostToolUse` and `Stop`, all through `scripts/hooks/agent-event-hook.sh` with
   `HY_HOME_HOOK_PROVIDER=antigravity`. `scripts/lib/hooks/antigravity_hook.py`
   validates the native payload (`conversationId`, `cwd`, `toolCall.id`,
   `toolCall.name`, `toolCall.args`), maps it to the shared envelope, and turns
-  the shared result into native output. `multi_replace_file_content` maps to
-  the shared Edit envelope with every chunk; only a fixed list of documented
-  non-writing tools passes as is, and any other tool name is refused.
-  `run_command`'s `Cwd` becomes the directory the push and path guards judge;
-  a malformed `Cwd` or an unrecognised argument is refused. `PreToolUse` returns `decision: deny`
-  with a reason when any guard denies or cannot run; otherwise `allow`, which
-  defers to the next hook and the native permission policy. The adapter never
-  returns `auto_approve` or `permissionOverrides`. `SessionStart` returns the
-  shared intake context as one `injectSteps` system message. `PostToolUse`
-  (its `toolCall` and documented `error` only) and `Stop` feed session capture
-  and answer `{}` on success and on any error; neither copies the `PreToolUse`
-  deny and `Stop` never answers `continue`. A `Stop` ends one response, so it
-  is never the sole evidence of task end or a writer drain.
-- `PreInvocation` and `PostInvocation` are not registered. They repeat for each
-  model call, so neither is treated as a new user request. Until a request observation bound to a
-  transcript cursor exists, no request is observed for an Antigravity session,
-  and the shared brief guard refuses each covered edit.
+  the shared result into native output. `multi_replace_file_content` and
+  `edit_file` with `Edits` map to the shared Edit envelope with every chunk,
+  and single-chunk `edit_file` reads `Replacement` as well; only a fixed list
+  of documented non-writing tools passes as is, and any other tool name is
+  refused. `run_command`'s `Cwd` becomes the directory the push and path guards
+  judge, and its documented metadata keys (`toolSummary`, `IsDaemon`,
+  `NotificationTimeoutSeconds`, `SafeToAutoRun`, `WaitMsBeforeAsync`) are
+  type-checked while any unrecognised argument or malformed `Cwd` is refused.
+  `PreToolUse` returns `decision: deny` with a reason when any guard denies or
+  cannot run; otherwise `allow`, which defers to the next hook and the native
+  permission policy. The adapter never returns `auto_approve` or
+  `permissionOverrides`. `SessionStart` returns the shared intake context as
+  one `injectSteps` system message. `PostToolUse` (its `toolCall` and
+  documented `error` only) and `Stop` feed session capture and answer `{}` on
+  success and on any error; neither copies the `PreToolUse` deny and `Stop`
+  never answers `continue`. A `Stop` ends one response, so it is never the sole
+  evidence of task end or a writer drain.
+- `PreInvocation` is registered and gated on `invocationNum == 0` with a
+  non-empty, newly observed `lastUserInput` per session so follow-up model
+  calls (`invocationNum >= 1`) and continuation wakeups do not rotate an active
+  brief. Each new user turn maps to the shared `UserPromptSubmit` envelope for
+  `request_brief.observe_request()` and translates `additionalContext` into
+  `injectSteps` (or `terminationBehavior: terminate` on a size block).
+  `PostInvocation` is not registered.
 - A role projection names only documented native tools (`read_file`,
   `edit_file`, `write_file`, `run_command`) translated from the role's tool
   profile; a tool without a documented name is left out, and a role whose
