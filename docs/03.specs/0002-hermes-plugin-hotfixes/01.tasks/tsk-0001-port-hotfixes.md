@@ -1,8 +1,8 @@
 ---
 title: "Hermes Plugin Profile-Home Hotfixes Task"
-version: 0.2.3
+version: 0.3.0
 type: sdlc/task
-status: in-progress
+status: completed
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -79,6 +79,7 @@ W1 to W3 are in this change.
 | SPEC-0002-PLAN-0001 | draft | approved | #package-approval |
 | SPEC-0002-TSK-0001 | draft | ready | #package-approval |
 | SPEC-0002-TSK-0001 | ready | in-progress | #work-start |
+| SPEC-0002-TSK-0001 | in-progress | completed | #criterion-decisions |
 
 - W1 (AC-0001): the three diffs applied to `main` reproduce the tag
   `v0.4.8-843` files exactly, and `run_layout.py` came from that tag. Each of
@@ -161,11 +162,12 @@ producer repository and no criterion depends on it.
 
 ##### Promotion Receipt
 
-None yet. The durable target is the Hermes ingestion workload README.
+W3 updated the Hermes ingestion workload README: it holds the source relation, the
+`research-tmp-v2` directory name and the producer's local pin.
 
 ##### Next Owner
 
-The writer of this Task: complete the Task and retire the package under the
+This Task is completed. A separate change retires the package under the
 retirement preconditions. The Hermes owner: merge and tag
 producer PR #29 (0.4.10) once @buenhyden approves it.
 
