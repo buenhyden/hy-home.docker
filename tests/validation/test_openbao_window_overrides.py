@@ -138,7 +138,7 @@ class WindowEsoGateTests(unittest.TestCase):
                 "name": f"consumer-{index}",
                 "store": {"kind": "ClusterSecretStore", "name": "vault-backend"},
             }
-            for index in range(6)
+            for index in range(8)
         ]
         self.items = [
             {

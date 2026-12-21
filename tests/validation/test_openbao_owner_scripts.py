@@ -1,5 +1,6 @@
 """Owner scripts for the RUN-0085 window and the OIDC client secret batch."""
 
+import json
 import os
 import re
 import stat
@@ -109,6 +110,127 @@ class WindowDriverFlowTests(unittest.TestCase):
                     "sudo systemctl start hyhome-backup.timer",
                 ],
             )
+
+    def run_steps(self, tmp, steps, *, answers="", finish_rc=0):
+        """Run some driver steps with stub scripts; return the result and the calls."""
+        runtime, scripts, bin_dir = (tmp / name for name in ("run", "scripts", "bin"))
+        for d in (runtime, scripts, bin_dir):
+            d.mkdir()
+        log, state = tmp / "calls", tmp / "k8s"
+        state.mkdir()
+        record = runtime / "p01-window.vars"
+        (scripts / "owner-window.sh").write_text(f'echo "ow $*" >>{log}\n')
+        (scripts / "k8s-writers.sh").write_text(
+            f'echo "k8s $*" >>{log}\n'
+            f'[ "$1" = stop ] || [ "${{P01_K8S_STATE:-}}" = {state} ] || exit 9\n'
+            f'[ "$1" != stop ] || echo \'declare -- P01_K8S_STATE="{state}"\' >>{record}\n'
+            f'[ "$1" != finish ] || {{ : >{state}/restored; exit {finish_rc}; }}\n'
+        )
+        (bin_dir / "docker").write_text(f'#!/bin/sh\necho "docker $*" >>{log}\n')
+        (bin_dir / "docker").chmod(0o755)
+        (bin_dir / "sudo").write_text(f'#!/bin/sh\necho "sudo $*" >>{log}\n')
+        (bin_dir / "sudo").chmod(0o755)
+        (runtime / "p01-expected-es.json").write_text(
+            '[{"namespace":"a","name":"one"},{"namespace":"b","name":"two"}]'
+        )
+        record.write_text(f'declare -- P01_SCRIPT_DIR="{scripts}"\n')
+        (runtime / "p01-window-run.state").write_text(f"T0={int(time.time())}\n")
+        tty = tmp / "tty"
+        tty.write_text(answers)
+        driver = DRIVER.read_text()
+        driver = driver.replace(
+            "HOME_ROOT=/home/hyunyoun/data/hy-home.docker", f"HOME_ROOT={tmp}", 1
+        ).replace("</dev/tty", f"<{tty}")
+        driver = re.sub(
+            r"^STEPS=\(.*\)$", f"STEPS=({' '.join(steps)})", driver, flags=re.M
+        )
+        copy = tmp / "window-run.sh"
+        copy.write_text(driver)
+        done = subprocess.run(
+            ["bash", str(copy), "0" * 40, steps[0]],
+            env={
+                "PATH": f"{bin_dir}:/usr/bin:/bin",
+                "HOME": str(tmp),
+                "XDG_RUNTIME_DIR": str(runtime),
+                "P01_WINDOW_APPROVAL": "synthetic",
+                "P01_W3_DIR": str(tmp / "snapshot"),
+            },
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return done, log.read_text().splitlines()
+
+    def test_writers_stop_before_the_snapshot_and_return_after_the_restore(self):
+        steps = ["writers", "w3", "w3b", "w3a", "resume"]
+        with tempfile.TemporaryDirectory() as tmp:
+            done, calls = self.run_steps(Path(tmp), steps)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        order = [calls.index("k8s stop"), calls.index("ow lease-start")]
+        order += [
+            next(i for i, c in enumerate(calls) if c.startswith("ow w3 ")),
+            calls.index("ow w3a"),
+            calls.index("k8s finish"),
+        ]
+        self.assertEqual(sorted(order), order)
+        self.assertNotIn("--writers-checked", " ".join(calls))
+        self.assertRegex(done.stdout, r"restore: \d+ s from w3a start \(target 1800\)")
+
+    def test_a_failed_gate_forces_a_refresh_only_after_a_yes(self):
+        for answer, code in (("yes\n", 0), ("no\n", 1)):
+            with self.subTest(answer=answer), tempfile.TemporaryDirectory() as tmp:
+                done, calls = self.run_steps(
+                    Path(tmp), ["writers", "resume"], answers=answer, finish_rc=1
+                )
+                self.assertEqual(done.returncode, code, done.stderr)
+                forced = ["k8s force-refresh a one", "k8s force-refresh b two"]
+                tail = [*forced, "k8s finish-wait"] if code == 0 else []
+                self.assertEqual(["k8s stop", "k8s finish", *tail], calls)
+
+    def test_a_second_resume_keeps_the_first_finish_time(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            done, calls = self.run_steps(Path(tmp), ["writers", "resume", "resume"])
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(["k8s stop", "k8s finish", "k8s finish-wait"], calls)
+
+    def test_a_window_left_before_the_snapshot_still_finishes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            done, calls = self.run_steps(Path(tmp), ["writers", "resume", "finish"])
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual("ow cleanup", calls[-2])
+        self.assertEqual("sudo systemctl start hyhome-backup.timer", calls[-1])
+
+    def test_an_unreadable_api_never_offers_a_refresh(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            done, calls = self.run_steps(
+                Path(tmp), ["writers", "resume"], answers="yes\n", finish_rc=3
+            )
+        self.assertEqual(done.returncode, 1)
+        self.assertEqual(["k8s stop", "k8s finish"], calls)
+
+    def test_a_failed_probe_is_recorded_and_the_window_goes_on(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            done, calls = self.run_steps(Path(tmp), ["probes"])
+        # native-tls-probes.sh does not exist in the stub folder, so both its runs fail.
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(["ow snapshot-probe", "ow hmac-probe"], calls)
+        self.assertIn("PROBES FAILED: tls audit-failure", done.stdout)
+
+    def test_driver_and_writer_script_agree_on_the_count(self):
+        counts = {
+            re.search(r"^ES_COUNT=(\d+)", path.read_text(), re.M).group(1)
+            for path in (DRIVER, K8S)
+        }
+        self.assertEqual({"8"}, counts)
+
+    def test_a_snapshot_without_stopped_writers_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "calls").write_text("")
+            done, calls = self.run_steps(tmp, ["w3"])
+        self.assertEqual(done.returncode, 1)
+        self.assertEqual([], calls)
+        self.assertIn("run the writers step first", done.stderr)
 
     def test_no_step_sources_the_window_record(self):
         driver = DRIVER.read_text()
@@ -475,6 +597,57 @@ class WindowGateTests(unittest.TestCase):
             )
             self.assertIn("needrestart: containerd and docker excluded", result.stdout)
             self.assertNotIn("vim", result.stdout)
+
+    def test_a_second_stop_waits_until_the_first_is_undone(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = Path(directory)
+            state = runtime / "p01-k8s.first"
+            state.mkdir()
+            (state / "changed").write_text("0\n")
+            expected = runtime / "es.json"
+            store = {"kind": "ClusterSecretStore", "name": "vault-backend"}
+            expected.write_text(
+                json.dumps(
+                    [
+                        {"namespace": "n", "name": f"e{i}", "store": store}
+                        for i in range(8)
+                    ]
+                )
+            )
+            (runtime / "bin").mkdir()
+            self.stub(runtime / "bin", "kubectl", "exit 42\n")
+            env = {
+                "PATH": f"{runtime / 'bin'}:/usr/bin:/bin",
+                "XDG_RUNTIME_DIR": directory,
+                "P01_K8S_WINDOW_APPROVED": "synthetic",
+                "P01_ES_SET_APPROVAL": "synthetic",
+                "P01_EXPECTED_ES": str(expected),
+            }
+
+            def stop():
+                return subprocess.run(
+                    ["bash", str(K8S), "stop"],
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+
+            refused = stop()
+            self.assertEqual(1, refused.returncode)
+            self.assertIn(f"P01_K8S_STATE={state} first", refused.stderr)
+            self.assertEqual([state], list(runtime.glob("p01-k8s.*")))
+            (state / "writers-restored").touch()
+            self.assertNotIn("earlier stop", stop().stderr)
+            self.assertEqual(2, len(list(runtime.glob("p01-k8s.*"))))
+
+    def test_probes_need_the_w1_root(self):
+        for step in ("snapshot-probe", "hmac-probe"):
+            with self.subTest(step=step), tempfile.TemporaryDirectory() as directory:
+                runtime = self.runtime(directory, P01_CUSTODY_DIR=directory)
+                result = self.run_window(runtime, step)
+                self.assertEqual(1, result.returncode)
+                self.assertIn("no W1 root custody", result.stderr)
 
     def test_w4_needs_w3a_acceptance_and_w3b_receipt(self):
         with tempfile.TemporaryDirectory() as directory:

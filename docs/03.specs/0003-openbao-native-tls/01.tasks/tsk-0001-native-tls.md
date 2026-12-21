@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Native TLS Trust Task"
-version: 0.6.3
+version: 0.6.4
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -145,6 +145,14 @@ the W3 to W5 change with the Prometheus rule reload and the Gatus recreation.
   that window before the root is revoked, and SPEC-0001's accepted `-08`
   restore is W8's fresh restore, so the Plan's new restore-client attempt is not
   needed. The window opens only after SPEC-0001 W1 and needs its own approval.
+- W8 preparation, 2026-12-21: `native-tls-probes.sh` (`tls`, `audit-failure`) and
+  the `owner-window.sh` steps `snapshot-probe` and `hmac-probe` cover the
+  REQ-0003 items of AC-0008 and the check of AC-0009; sealing, unseal by the
+  owner and the fresh restore are SPEC-0001 W3a's. Rehearsal, not evidence for
+  either criterion: `tls` passed 12 probes against the live server with
+  unauthenticated requests only, and `audit-failure`, `snapshot-probe` and
+  `hmac-probe` passed on scratch servers without a network. E08 and E09 stay
+  `NOT_RUN` until the approved window.
 - W7 (AC-0007), owner-run on 2026-12-17 from 09:2x KST, Source: user (window
   approval in this conversation, "지금 실시해도 되는가?" after the procedure
   was presented; results pasted by the owner). Backup timer stopped; `issue`
