@@ -250,12 +250,11 @@ None: no row resolves an earlier failure.
 | AC-0007 | accept | accepted | E07 | Owner accepted, 2026-12-21 | @buenhyden | @buenhyden | - |
 | AC-0008 | accept | accepted | E08 | Owner accepted, 2026-12-21 | @buenhyden | @buenhyden | - |
 | AC-0009 | accept | accepted | E09 | Owner accepted, 2026-12-21 | @buenhyden | @buenhyden | - |
-| AC-0010 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0010 | accept | accepted | E10 | Owner accepted, 2026-12-21 | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-AC-0001 to AC-0009 are accepted. AC-0010 has its evidence and waits for the
-owner's decision on the promoted text.
+None: AC-0001 to AC-0010 are accepted.
 
 #### Handoff
 
@@ -273,8 +272,8 @@ W9, 2026-12-21, in the change that carries this version:
 
 ##### Next Owner
 
-@buenhyden: decide the acceptance of AC-0010 after reading the promoted text;
-the package can then be completed and retired.
+The writer of this Task: complete the Task and retire the package under the
+retirement preconditions, after the promotion is on `main`.
 
 ## 적용과 확인
 
