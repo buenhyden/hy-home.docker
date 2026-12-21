@@ -14,3 +14,22 @@ groups:
           summary: 'Keycloak 다운'
           description: 'Keycloak 인증 서버가 응답하지 않습니다.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/03.identity-and-access/0014-keycloak.md'
+
+  # ============================================================================
+  # [12] Authentication proxy (OAuth2 Proxy)
+  # ============================================================================
+  - name: oauth2_proxy_alerts
+    rules:
+      # 기준은 Traefik 서비스 5xx 규칙과 같은 5%입니다.
+      - alert: OAuth2ProxyHigh5xxRate
+        expr: |
+          sum(rate(oauth2_proxy_requests_total{job="oauth2-proxy",code=~"5.."}[5m]))
+            / sum(rate(oauth2_proxy_requests_total{job="oauth2-proxy"}[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          domain: auth
+        annotations:
+          summary: 'OAuth2 Proxy 5xx 비율 {{ $value | humanizePercentage }}'
+          description: 'SSO 앞단 응답의 5% 넘게 5xx입니다. Keycloak과 mng-valkey 세션 저장소 상태를 먼저 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/03.identity-and-access/0015-oauth2-proxy.md'
