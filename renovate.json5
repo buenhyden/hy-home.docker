@@ -39,7 +39,8 @@
     "**/fixtures/**",
     "labs/**",
     "infra/**/compose.window-*.override.yml",
-    "infra/03-security/openbao/build/**"
+    "infra/03-security/openbao/build/**",
+    "examples/operations/compose-core-readiness/**"
   ],
 
   "timezone": "Asia/Seoul",

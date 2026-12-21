@@ -126,10 +126,12 @@ class GateTests(unittest.TestCase):
     def call(self, path="/search?q=test&format=json", consumer="hermes", method="GET"):
         conn = http.client.HTTPConnection(*self.server.server_address, timeout=10)
         headers = {"X-Searxng-Consumer": consumer} if consumer else {}
+        held = sum(self.gate._in_flight.values())
         conn.request(method, path, headers=headers)
         response = conn.getresponse()
         body = json.loads(response.read())
         conn.close()
+        self.wait_idle(held=held)  # the next call must not find this slot taken
         return response.status, body, response.headers
 
     def assert_error(self, body, status, origin, failure):
@@ -408,11 +410,11 @@ class GateTests(unittest.TestCase):
             thread.join()
         self.assertEqual({}, self.wait_idle())
 
-    def wait_idle(self, timeout=5.0):
+    def wait_idle(self, timeout=5.0, held=0):
         # The gate releases a slot after it has sent the response, so a caller
         # can see the answer a moment before the slot is free.
         end = time.monotonic() + timeout
-        while self.gate._in_flight and time.monotonic() < end:
+        while sum(self.gate._in_flight.values()) > held and time.monotonic() < end:
             time.sleep(0.02)
         return dict(self.gate._in_flight)
 

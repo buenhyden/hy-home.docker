@@ -12,12 +12,15 @@ from pathlib import Path
 from scripts.lib.gate import ci_gate_contract as gate_contract
 
 ROOT = Path(__file__).resolve().parents[2]
-OFFLINE = (
-    "tests.lib.ops.test_openbao_issuance",
-    "tests.lib.ops.test_openbao_issuance_trust",
-    "tests.validation.test_openbao_candidate",
-    "tests.validation.test_restic_offsite_artifact",
-)
+COMPOSE_LEAF = "leaf.compose-baseline-regressions"
+OPENBAO_LEAF = "leaf.openbao-contract-regressions"
+# Each module runs in exactly one of the two leaves.
+OFFLINE = {
+    "tests.lib.ops.test_openbao_issuance": OPENBAO_LEAF,
+    "tests.lib.ops.test_openbao_issuance_trust": OPENBAO_LEAF,
+    "tests.validation.test_openbao_candidate": OPENBAO_LEAF,
+    "tests.validation.test_restic_offsite_artifact": COMPOSE_LEAF,
+}
 # A08: the version and ledger regressions run in the image pin leaf, which the
 # same Compose route reaches and a digest-only update runs alone.
 PIN = (
@@ -34,10 +37,12 @@ PIN_OFFLINE_CLASSES = (
     "tests.validation.test_workflow_version_bundle.WorkflowVersionBundleTests",
 )
 OFFLINE_CLASSES = ("tests.validation.test_openbao_candidate.ExpiryRegression",)
-NATIVE = (
-    "tests.validation.test_openbao_candidate.CandidateNative",
-    "tests.validation.test_restic_offsite_artifact.ArtifactRehearsalTests",
-)
+NATIVE = {
+    "tests.validation.test_openbao_candidate.CandidateNative": OPENBAO_LEAF,
+    "tests.validation.test_restic_offsite_artifact.ArtifactRehearsalTests": (
+        COMPOSE_LEAF
+    ),
+}
 
 
 class Sec01RoutingTests(unittest.TestCase):
@@ -45,15 +50,22 @@ class Sec01RoutingTests(unittest.TestCase):
         self.contract = json.loads((ROOT / ".github/workflow-contract.yml").read_text())
         self.nodes = {n["gate_id"]: n for n in self.contract["gate_nodes"]}
 
-    def test_offline_security_version_and_issuance_regressions_are_required(self):
-        argv = self.nodes["leaf.compose-baseline-regressions"]["argv"]
+    def split(self, leaf):
+        argv = self.nodes[leaf]["argv"]
         boundary = argv.index("--optional-runtime-skips")
-        required = argv[:boundary]
-        optional = argv[boundary + 1 : -1]
-        for module in OFFLINE:
+        return argv[:boundary], argv[boundary + 1 : -1]
+
+    def test_offline_security_version_and_issuance_regressions_are_required(self):
+        argv = [
+            arg
+            for leaf in (COMPOSE_LEAF, OPENBAO_LEAF)
+            for arg in self.nodes[leaf]["argv"]
+        ]
+        optional = self.split(COMPOSE_LEAF)[1] + self.split(OPENBAO_LEAF)[1]
+        for module, leaf in OFFLINE.items():
             with self.subTest(module=module):
                 self.assertEqual(1, argv.count(module))
-                self.assertIn(module, required)
+                self.assertIn(module, self.split(leaf)[0])
                 self.assertNotIn(module, optional)
         for selector in OFFLINE_CLASSES:
             with self.subTest(selector=selector):
@@ -74,15 +86,11 @@ class Sec01RoutingTests(unittest.TestCase):
                 self.assertIn(selector, pin[pin_boundary + 1 : -1])
 
     def test_native_classes_follow_their_required_modules(self):
-        argv = self.nodes["leaf.compose-baseline-regressions"]["argv"]
-        boundary = argv.index("--optional-runtime-skips")
-        required = argv[:boundary]
-        optional = argv[boundary + 1 : -1]
-        for selector in NATIVE:
+        for selector, leaf in NATIVE.items():
+            required, optional = self.split(leaf)
             with self.subTest(selector=selector):
-                self.assertEqual(1, argv.count(selector))
+                self.assertEqual(1, optional.count(selector))
                 self.assertNotIn(selector, required)
-                self.assertIn(selector, optional)
 
     def test_required_modules_have_unique_canonical_skip_receipts(self):
         modules = (

@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Native TLS Trust Task"
-version: 0.6.1
+version: 0.6.3
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-17"
+updated: "2026-12-21"
 layer: specs
 artifact_id: "SPEC-0003-TSK-0001"
 parent_ids:
@@ -159,7 +159,17 @@ the W3 to W5 change with the Prometheus rule reload and the Gatus recreation.
   `up{job="openbao-agent"}` at 1, no firing OpenBao alert, and Gatus OpenBao
   checks `success=true`. The staged directory keeps the rollback copies until
   the next daily backup succeeds. `window-run.sh` W0 passes on the live
-  material again.
+  material again. The owner removed the staged directory on 2026-12-17, before
+  that backup. The daily backup does not include the OpenBao TLS directory, so
+  waiting for it protected nothing; a lost server certificate is issued again
+  from the root CA with `issue-server-cert.sh`. The new certificate also served
+  after the unplanned restart of 2026-12-20, once the owner unsealed the server
+  on 2026-12-21. Recreating Prometheus with plain `docker compose` in W7 dropped
+  the generated observation selection, and `ObservationSelectionMissing` fired
+  from 2026-12-17T00:38Z. It was restored on 2026-12-21 with the owner's approval
+  through `compose-start.py up` for the HOME selection (`STARTED`; Prometheus
+  was the only running container replaced; the alert cleared). A later window
+  that recreates Prometheus uses that command.
 
 ###### Lifecycle Events
 <!-- core-payload-level:4 -->
@@ -241,8 +251,7 @@ None yet. The durable targets are POL-0085 and RUN-0105.
 
 ##### Next Owner
 
-@buenhyden: remove the W7 staging directory after the next daily backup
-succeeds; run SPEC-0001 W1, then approve the combined SPEC-0001 W3 and W8
+@buenhyden: finish SPEC-0001 W1, then approve the combined SPEC-0001 W3 and W8
 window. W1 to W7 are merged.
 
 ## 적용과 확인
