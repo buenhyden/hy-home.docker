@@ -1,13 +1,13 @@
 ---
 title: "Home and Development Host Requirements"
-version: "2.1.0"
+version: "2.1.1"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 layer: "requirements"
 artifact_id: "REQ-0018"
 created: "2026-09-19"
@@ -209,7 +209,7 @@ record, and state every non-PASS result and unverified condition.
 Retired Specs list this requirement as a parent.
 @buenhyden judges the conditions and accepts the requirement once they are met.
 
-Open obligation, carried forward on 2026-12-16: the move of the research agent from the Linux home host to the native Windows development host is not yet accepted. Its routes, telemetry, first submission and loopback removal are done, but the agent's overall migration check is NOT PASS. On the Windows host, a non-elevated start and auto-start, the temporary-directory, profile and prompt-path settings, the plugin install, a research sample metric, account ownership and protected access control of its configuration and data folders, a repeated non-elevated test run that passes, and a pinned crawler base URL with the authenticated cutover remain. On the home host, removing it from the webhook source allowlist, deleting its frozen metrics file, and observing the webhook and dashboard routes from the main revision rather than a branch checkout remain. The agent's owner runs the Windows items and @buenhyden approves and observes the home-host items; the [Hermes ingestion README](../../infra/07-workflow/n8n/workloads/hermes-blog-ingestion/README.md#purpose) lists them.
+Open obligation, carried forward on 2026-12-16 and reduced on 2026-12-22: the move of the research agent from the Linux home host to the native Windows development host is not yet accepted. Its routes, telemetry, first submission and loopback removal are done, but the agent's overall migration check is NOT PASS. On the Windows host, a non-elevated start and auto-start, the temporary-directory, profile and prompt-path settings, the plugin install, a research sample metric, account ownership and protected access control of its configuration and data folders, a repeated non-elevated test run that passes, and a pinned crawler base URL with the authenticated cutover remain. The home-host items were met by 2026-12-22: the webhook source allowlist admits only the Windows host, the frozen metrics file is gone, and with the home host on the main revision the webhook accepted research submissions and the retired dashboard route answers 404. The agent's owner runs the Windows items and @buenhyden accepts them; the [Hermes ingestion README](../../infra/07-workflow/n8n/workloads/hermes-blog-ingestion/README.md#purpose) lists them.
 
 ###### Downstream Links
 <!-- core-payload-level:4 -->
