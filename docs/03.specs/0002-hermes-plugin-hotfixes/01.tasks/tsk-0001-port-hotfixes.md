@@ -1,6 +1,6 @@
 ---
 title: "Hermes Plugin Profile-Home Hotfixes Task"
-version: 0.2.1
+version: 0.2.2
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-17"
+updated: "2026-12-21"
 layer: specs
 artifact_id: "SPEC-0002-TSK-0001"
 parent_ids:
@@ -104,6 +104,10 @@ W1 to W3 are in this change.
   approve PR #28 as is, and fix the canonical `tools.py` `os.fchmod` call for
   Windows and set `plugin.yaml` to 0.4.10 here, for producer 0.4.10 to pin;
   the published `v0.4.9` tag is not rewritten.
+  Producer PR #29 (0.4.10, head `b0b8b020`) pins this repository's `445c49bf`;
+  the agent compared the five shared files and `plugin.yaml` on 2026-12-17 and
+  they are equal, `tools.py` differs only by the profile-home pin, and its CI
+  passes. On 2026-12-21 the PR was still open and untagged.
 
 ##### Blockers and Decisions
 
@@ -160,8 +164,8 @@ None yet. The durable target is the Hermes ingestion workload README.
 
 ##### Next Owner
 
-@buenhyden: accept AC-0001 to AC-0003. The Hermes owner: merge producer PR #28,
-then pin this change's merge commit in producer 0.4.10.
+@buenhyden: accept AC-0001 to AC-0003. The Hermes owner: merge and tag
+producer PR #29 (0.4.10) once @buenhyden approves it.
 
 ## 적용과 확인
 

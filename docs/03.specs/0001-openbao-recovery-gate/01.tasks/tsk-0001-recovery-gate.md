@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.3.3
+version: 0.3.5
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-17"
+updated: "2026-12-21"
 layer: specs
 artifact_id: "SPEC-0001-TSK-0001"
 parent_ids:
@@ -98,9 +98,12 @@ W2 and W5 are in progress; the other work units have not started.
   temporary directory (9256 bytes) and was deleted; the environment variables
   and clipboard were cleared. The first password attempt was refused (`wrong
   password or no key found`) and the second, the BKP-003 copy, succeeded. The
-  owner stated that every value is outside the HOME host. Open: whether site
-  A's recovery means (emergency kit, 2FA recovery codes) are outside both site
-  A and the host; E01 stays `NOT_RUN` until that row is answered.
+  owner stated that every value is outside the HOME host. On
+  2026-12-21 the owner answered that site A's recovery means (emergency kit,
+  2FA recovery codes) are outside both site A and the host. Open: the RUN-0105
+  record also needs the date on which BKP-002 and the Cloudflare account access
+  were confirmed retrievable; the restore did not use either, and an empty cell
+  keeps E01 `NOT_RUN`.
 - W2, restore client update to the running image and attempt `-08`
   (AC-0002): in progress; see [W2 Restore Client Update](#w2-restore-client-update).
 - W3, real snapshot and accepted restore with elapsed seconds (AC-0002):
@@ -143,6 +146,30 @@ Started 2026-12-17 under owner decision N3 (see Package Approval). The owner run
 sample a day with sudo and passes the value-free output on; samples are
 recorded here as owner-attested rows every few days.
 
+No sample was taken from 2026-12-18 to 2026-12-20, so the 14-day period grows
+by those three days (AC-0004). The host outage below also falls in that gap.
+
+###### Unplanned Host Restart
+<!-- core-payload-level:4 -->
+
+The host restarted on 2026-12-20 (08:16 to 13:41 KST, new kernel) outside any
+approved window. OpenBao sealed at 2026-12-19T23:15Z and stayed sealed until
+the owner entered two shares on 2026-12-21; the Agent logged in again at
+2026-12-21T11:16:45Z after the owner ran `agent-restart`. Afterwards
+`Sealed false`, cluster ID `51fbfa38-…` and the Raft mount identity (device
+2064, inode 115612005 for the container data mount) were read by the agent.
+This is not W4: there was no window or prior custody record, the backup timer
+stayed enabled, and the 2026-12-21 03:46 KST backup ran while the server was
+sealed and lost its OpenBao snapshot. AC-0001 and AC-0005 stay open and W4
+still needs its own window.
+
+Independently, the R2 copy was refused at its 7.5 GB cap from 2026-12-18 to
+2026-12-21. On 2026-12-21 the owner's `trim 2026-11-20` removed one R2
+snapshot (`d0f50bdd`, `hyhome-state`, 2026-10-13); four others were refused under
+the 30-day bucket lock. The owner then removed unused R2 data (7,341,290,451
+to 6,436,501,484 bytes) and ran the backup, which succeeded at 20:33 KST and
+copied the missing days (R2 7,259,503,375 bytes).
+
 ##### Blockers and Decisions
 
 Owner decisions of 2026-12-17, applied in the Plan: the full RUN-0105 root
@@ -173,11 +200,13 @@ no runtime condition.
 
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E01 | AC-0003 | W1 | observation | Owner custody record and site A R2 restore | Owner-run on the separate Windows desktop, restic 0.20.0 | `restic --no-lock snapshots`, `restic --no-lock restore latest --include <README>` | - | NOT_RUN | This Task, owner-attested 2026-12-17: 65 snapshots listed, one file restored (9256 bytes) and deleted, all values off-host; the recovery-means row is unanswered | true | - |
+| E01 | AC-0003 | W1 | observation | Owner custody record and site A R2 restore | Owner-run on the separate Windows desktop, restic 0.20.0 | `restic --no-lock snapshots`, `restic --no-lock restore latest --include <README>` | - | NOT_RUN | This Task, owner-attested 2026-12-17: 65 snapshots listed, one file restored (9256 bytes) and deleted, all values off-host; recovery means outside site A and the host (2026-12-21); the retrieval dates of BKP-002 and the Cloudflare access are not given | true | - |
 | E02 | AC-0002 | W2 | automated | `protected-semantic-restore.py` at the W2 change | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_protected_semantic_restore` | 0 | PASS | This Task, 37 tests | false | - |
 | E03 | AC-0002 | W2 | automated | Every `p01-bootstrap.sh` manifest hash recomputed against its file at the W2 change | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_window_overrides` | 0 | PASS | This Task, 13 tests | false | - |
 | E05 | AC-0002 | W2 | automated | Restore contract fixture at 2.7.3 against the W2 client | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_protected_restore_inputs tests.validation.test_openbao_owner_scripts` | 0 | PASS | This Task, 23 and 22 tests, 4 opt-in rehearsals skipped | false | - |
 | E04 | AC-0004 | W5 | observation | Owner sample S1, 2026-12-16T18:53:47Z: `audit.json` inode 115607670 at 41,329,203 bytes; `audit.json.1` inode 115607686 at 246,800,809 bytes, last written 00:00:10 KST; 15 files, 410.8 MiB; `/dev/sdb` 17% | sudo stat, find, df | - | 0 | PASS | This Task, owner-attested | false | - |
+| E06 | AC-0004 | W5 | observation | Owner sample S2, 2026-12-17T01:56:15Z: `audit.json` inode 115607670 at 116,287,711 bytes; `audit.json.1` inode 115607686 at 246,800,809 bytes; 15 files, 482.3 MiB; `/dev/sdb` 17% | sudo stat, find, df | - | 0 | PASS | This Task, owner-attested | false | - |
+| E07 | AC-0004 | W5 | observation | Sample S3, 2026-12-21T11:31:22Z: `audit.json` inode 115610106 at 2,951,065 bytes; `audit.json.1` inode 115607686 at 88,152,782 bytes; 15 files, 223.2 MiB; `/dev/sdb` 17% | stat, ls, du in the `openbao` container; df on the host | - | 0 | PASS | This Task, agent-read; no secret content read | false | - |
 
 ##### Resolution Links
 
@@ -212,7 +241,7 @@ obligation and POL-0085.
 ##### Next Owner
 
 @buenhyden: run W1 from the separate Windows desktop, run the daily W5
-sample, and approve the combined W3 and SPEC-0003 W8 window when ready. W2 is
+sample again from 2026-12-22, give the two retrieval dates E01 still needs, and approve the combined W3 and SPEC-0003 W8 window when ready. W2 is
 merged (#1740).
 
 ## 적용과 확인
