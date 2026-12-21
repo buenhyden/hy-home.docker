@@ -1,13 +1,13 @@
 ---
 title: "Gatus Implementation"
-version: "1.1.0"
+version: "1.2.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-27"
+updated: "2026-12-21"
 ---
 
 # Gatus
