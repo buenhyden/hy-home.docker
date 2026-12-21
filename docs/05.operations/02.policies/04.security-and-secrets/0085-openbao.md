@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Policy"
-version: "1.4.0"
+version: "1.5.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-17"
+updated: "2026-12-21"
 layer: "operations"
 artifact_id: "POL-0085"
 parent_ids:
@@ -186,6 +186,12 @@ HOME secret control plane이다. 레거시 Vault는 2026-09-25 폐기되었으�
 | POL-0085-R114 | 항상 | 필수: 원 secret(OpenBao KV v2), Agent 렌더 결과, 운영 비밀(unseal share·root token·CA key·backup/R2 자격 증명)을 서로 다른 접근 경계로 다룬다 | none | none |
 | POL-0085-R115 | backup 암호·R2 자격 증명·Cloudflare 계정 복구 | 금지: 일반 OpenBao consumer 이관 대상으로 취급한다(catalog `bootstrap_external`) | none | none |
 | POL-0085-R116 | seal 방식 | 필수: 수동 Shamir를 유지하고 아래 재검토 조건이 생길 때만 별도 결정으로 다시 검토한다 | 수동 | none |
+| POL-0085-R117 | OpenBao native TLS | 필수: 공유 root 하나로 loopback, 내부 network, Traefik backend 세 경로의 이름과 CA를 검증하고 server 인증서 SAN은 `DNS:openbao`와 `IP:127.0.0.1`만 쓴다 | `native-tls-probes.sh tls`(window) | probe 출력 |
+| POL-0085-R118 | server 인증서와 root 인증서의 만료 | 필수: 남은 기간이 server 30일, root 180일보다 짧아지기 전에 회전을 계획한다 | `check-tls-material.sh`, 경보 `OpenBaoServerCertificateExpiringSoon`·`OpenBaoRootCertificateExpiringSoon`·`OpenBaoRootExpiryMetricMissing` | preflight와 경보 |
+| POL-0085-R119 | server 인증서 회전 | 필수: staging에서 preflight를 통과한 자료만 설치한다 | `issue-server-cert.sh install-staged` | Task 기록 |
+| POL-0085-R120 | server 시작 점검 | 필수: 파일 존재만 확인하고 날짜는 preflight와 경보가 맡는다 | `NativeTlsContractTests` | 테스트 결과 |
+| POL-0085-R121 | client 인증서(mTLS) | 금지: 별도 결정 없이 요구한다 | none | none |
+| POL-0085-R122 | Gatus의 OpenBao endpoint | 필수: 공개 CA와 공유 root를 합친 신뢰 파일을 유지하고 두 Gatus 설정을 같게 둔다 | Gatus 설정 테스트 | 테스트 결과 |
 
 unseal/recovery 자료는 오프라인으로 유지한다. token, role_id, secret_id 또는 렌더링된
 파일을 절대 로깅하지 않는다. 현재 서버 health는 unsealed 상태만 허용한다. Agent
@@ -310,7 +316,13 @@ HOME 유지보수 window(절차는 RUN-0105; 퇴역한 Spec이 도입했고 삭�
 ###### P01 Native Trust and Audit Gate
 <!-- core-payload-level:4 -->
 
-정상 경로는 내부 native TLS와 검증된 CA/SAN이다. bootstrap key/CA trust는 해당
+정상 경로는 내부 native TLS와 검증된 CA/SAN이다. 세 신뢰 경로는 loopback CLI, 내부 network의
+client(Agent·Prometheus·Gatus), Traefik backend이며 모두 공유 root 하나를 믿는다. gateway의 외부 인증서는 같은 root를 쓰지만
+Traefik이 소유한다. 단일 label 이름 `openbao`는 공개 CA가 발급할 수 없어 Gatus는 합친 신뢰 파일을 쓴다. TLS 자료
+디렉터리는 일일 backup에 들어가지 않으며, 잃으면 root로 다시 발급한다. 근거는
+PROD-ADR-0024이고 회전 절차는
+[RUN-0105](../../03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md#server-certificate-rotation)다.
+bootstrap key/CA trust는 해당
 OpenBao에만 의존하지 않는다. wrapping SecretID의 creation path·짧은 TTL·1회 사용과
 제한 role fetch/render version을 검증하며 sink 존재는 readiness가 아니다. Agent에
 Docker socket을 주거나 무제한 restart로 인증 실패를 숨기지 않는다.
@@ -389,7 +401,8 @@ owner @buenhyden은 모든 편차 전에 범위, 위험, 만료, 종료 조건�
 Agent metrics 평문 HTTP는 PROD-ADR-0024(2026-12-17 owner 결정)에 따른 기록된 편차다.
 범위: `openbao-agent`의 `metrics_only` listener(8100)만이며, 게시하지 않은 내부 network에서
 Prometheus만 수집하고 secret 값을 내보내지 않는다. 위험: 같은 내부 network의 다른 주체가
-metrics를 읽거나 위조할 수 있다. 만료: 매년 server 인증서 회전 때 다시 검토한다. 종료 조건:
+metrics를 읽거나 위조할 수 있다. 2026-12-21 확인: listener는 여전히 `metrics_only` 8100이고 host에 게시되지 않는다. 만료: 매년 server 인증서
+회전 때 다시 검토한다(다음 회전 기한 2027-11-17). 종료 조건:
 listener를 게시하거나 host 밖 수집기를 추가하면 예외가 끝나고 그 listener에 TLS를 적용한다.
 
 ###### Existing custody decision and missing closure
@@ -495,6 +508,7 @@ Compose/profile 검증과 [runbook](../../03.runbooks/04.security-and-secrets/00
 - issuance 통제: 명명된 검사 없음 R86~R92 (`POL-0085-` 접두)
 - P02 catalog: 명명된 검사 없음 R93~R99, R101~R111; 수동 검토 R100 (`POL-0085-` 접두)
 - topology·secret 층·seal: 명명된 검사 없음 R112~R115; 수동 검토 R116 (`POL-0085-` 접두)
+- native TLS: 명명된 검사 있음 R117~R120, R122; 명명된 검사 없음 R121 (`POL-0085-` 접두). R117의 probe는 window에서만 돈다.
 - 개별 규칙마다 명명된 전용 검사는 거의 없다. 정책이 명명한 메커니즘은 Compose/profile 검증과 Runbook이며 별도의 정적/런타임 증거를 제공할 뿐 위 규칙 중 어느 것을 검증하는지 본문이 연결하지 않는다.
 - 정적 설정은 실제 backup이나 recovery의 증거가 아니다.
 

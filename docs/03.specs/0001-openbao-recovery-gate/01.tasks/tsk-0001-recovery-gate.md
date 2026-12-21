@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.4.0
+version: 0.4.1
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -125,7 +125,10 @@ W1 to W3 are done, W5 is in progress, and W4 and W6 have not started.
   after W1 and needs its own window approval.
   Recovery-time target, Source: user. On 2026-12-21 @buenhyden set 30 minutes,
   measured from the start of `w3a` to `RESTORE_ACCEPTED`.
-- W4, HOME cold boot (AC-0001): planned.
+- W4, HOME cold boot (AC-0001): planned. Source: user. On 2026-12-21
+  @buenhyden chose option A: AC-0001 stays as written, the unplanned restart of
+  2026-12-20 does not replace it, and the window is opened when the host next
+  needs a restart, such as for a kernel update, with its own approval.
 - W5, natural audit rotation and 14 daily capacity samples (AC-0004):
   in progress; see [W5 Observation Start](#w5-observation-start).
 - W6, the first backup after W4 (AC-0005): planned.
@@ -292,7 +295,7 @@ obligation and POL-0085.
 
 ##### Next Owner
 
-@buenhyden: choose a time for the W4 cold boot window. The daily W5 sample
+@buenhyden: open the W4 cold boot window at the next planned host restart. The daily W5 sample
 resumes on 2026-12-22.
 
 ## 적용과 확인
