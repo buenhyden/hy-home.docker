@@ -10215,7 +10215,10 @@
       "width": 4,
       "high_water": 3,
       "next_number": 4,
-      "reserved_history": [],
+      "reserved_history": [
+        2,
+        3
+      ],
       "child_spaces": {}
     },
     "operations-subject": {

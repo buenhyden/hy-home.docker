@@ -1,4 +1,4 @@
-"""Offline OpenBao server certificate issuance (SPEC-0003 W1, AC-0001).
+"""Offline OpenBao server certificate issuance (RUN-0105 Server Certificate Rotation).
 
 Every case uses a throwaway root generated in a temporary directory; the real
 root key and live material are never read.

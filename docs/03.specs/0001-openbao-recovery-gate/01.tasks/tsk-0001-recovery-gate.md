@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.4.1
+version: 0.5.0
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -203,6 +203,18 @@ commit; statuses pasted by the owner and re-read by the agent afterwards.
 - Two driver stops had no effect: one prompt was not answered `yes`, and one
   restart named `sweep` instead of `resume` and was interrupted at its prompt.
 
+###### Retired Packages
+<!-- core-payload-level:4 -->
+
+Source: user. On 2026-12-21 @buenhyden asked for the change that removes the two
+completed packages. Their numbers are reserved in the Registry; where this Task
+names SPEC-0003 it means the second one.
+
+| Package | Criteria | Kept in |
+| --- | --- | --- |
+| SPEC-0002, Hermes plugin hotfixes | AC-0001 to AC-0003 accepted 2026-12-21 | The Hermes ingestion workload README: source relation, pins and report directory |
+| SPEC-0003, OpenBao native TLS | AC-0001 to AC-0010 accepted 2026-12-21 | POL-0085 R117 to R122 and exceptions; RUN-0105 Server Certificate Rotation, Native TLS Probes and Unverified Conditions; PROD-ADR-0024; REQ-0003 |
+
 ###### Unplanned Host Restart
 <!-- core-payload-level:4 -->
 
@@ -282,8 +294,8 @@ None: no row resolves an earlier failure.
 ##### Remaining Conditions
 
 AC-0002 and AC-0003 are accepted; AC-0001, AC-0004 and AC-0005 are open. The trust half of the OpenBao obligation and the
-tampered-HMAC check belong to SPEC-0003, and consumer expansion (P06) stays blocked until SPEC-0001 and
-SPEC-0003 both pass.
+tampered-HMAC check passed in SPEC-0003, now retired; consumer expansion (P06)
+stays blocked until this package passes.
 
 #### Handoff
 

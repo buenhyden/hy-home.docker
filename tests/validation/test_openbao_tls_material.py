@@ -839,7 +839,7 @@ class TLSNativeDispatchGuardTests(unittest.TestCase):
 
 
 class NativeTlsContractTests(unittest.TestCase):
-    """SPEC-0003 W3 to W5 contracts that need no runtime."""
+    """Native TLS contracts (POL-0085 R118 to R122) that need no runtime."""
 
     REPO = Path(__file__).resolve().parents[2]
 

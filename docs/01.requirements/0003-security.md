@@ -1,13 +1,13 @@
 ---
 title: "Security Tier (03-security) Requirements"
-version: "2.1.1"
+version: "2.2.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-17"
+updated: "2026-12-21"
 layer: "requirements"
 artifact_id: "REQ-0003"
 created: "2026-03-26"
@@ -187,7 +187,7 @@ condition open. Record each result in the applicable Task. The operator or
 consumer owner sets any unspecified threshold before measurement.
 @buenhyden judges the conditions and accepts the requirement when they are met.
 
-Open obligation, carried forward on 2026-12-16: the secret store's trust and recovery contract is not yet closed. One coherent native TLS endpoint and CA contract for the store, its agent, metrics, operational clients and the gateway backend (the agent's metrics-only listener stays plain HTTP as the bounded exception POL-0085 records under PROD-ADR-0024), with bootstrap trust and the server key provisioned independently of the store; a final verification against the current stable server, agent and snapshot contract with fresh inputs (wrong CA or SAN, expiry and denial, sealing, a fresh agent process and cold start, wrapped credential reissue, restricted snapshot issuance, renewal, save, empty restore and unseal, HMAC audit and audit failure); and host cold boot, independent custody and an accepted real snapshot restore all remain open. Expansion of consumers onto the store stays blocked until they pass. The owner, @buenhyden, judges them from the observations the [OpenBao maintenance window runbook](../05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md#unverified-conditions) records.
+Open obligation, carried forward on 2026-12-16 and reduced on 2026-12-21: the secret store's recovery contract is not yet closed. Host cold boot with a fresh agent process, and the first backup after it, remain open, with the natural audit rotation and capacity observation. Closed since: independent custody with a restore from off-host values only (2026-12-17 and 2026-12-21), an accepted real snapshot restore with a manual unseal (195 seconds, 2026-12-21), and the native TLS endpoint and CA contract for the store, its agent, metrics, operational clients and the gateway backend (the agent's metrics-only listener stays plain HTTP as a bounded exception), verified with fresh inputs (wrong CA and SAN, expiry and denial, sealing, restricted snapshot-token issuance and renewal, HMAC audit and audit failure); [the OpenBao policy](../05.operations/02.policies/04.security-and-secrets/0085-openbao.md) holds that contract. Expansion of consumers onto the store stays blocked until the rest passes. The owner, @buenhyden, judges it from the observations the [OpenBao maintenance window runbook](../05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md#unverified-conditions) records.
 
 ###### Downstream Links
 <!-- core-payload-level:4 -->
@@ -201,6 +201,9 @@ Open obligation, carried forward on 2026-12-16: the secret store's trust and rec
   P17 cutover because every clause named an implementation artifact; its
   implementation contract lives in the security operations policies and its
   documentation traceability clause moved to REQ-0017-FR-0011.
+- Retired Spec (OpenBao native TLS): implemented PROD-ADR-0024 and was accepted
+  on 2026-12-21; its contract lives in the OpenBao policy and the maintenance
+  window runbook.
 
 ## 적용과 확인
 

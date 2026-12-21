@@ -145,7 +145,7 @@ tests:
   - eval_time: 30m
     alertname: OpenBaoTooManyPendingTokens
     exp_alerts: []
-# SPEC-0003 W4: server certificate 30 days, root 180 days, missing root series.
+# POL-0085-R118: server certificate 30 days, root 180 days, missing root series.
 - interval: 1m
   input_series:
   - series: gatus_results_certificate_expiration_seconds{key="security_openbao",job="gatus"}

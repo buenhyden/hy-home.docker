@@ -1,13 +1,13 @@
 ---
 title: "명세 패키지"
-version: "2.0.20"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-17"
+updated: "2026-12-21"
 layer: "specs"
 ---
 
@@ -63,20 +63,18 @@ Task와 그 상태는 각 package가 소유하므로 여기에 옮겨 적지 않
 
 - 제외: 운영 절차, 감사·조사 데이터, 이미 삭제된 package의 본문, 이전 경로의
   복제본과 redirect. 운영·참조 자료는 각 Stage의 현재 owner가 소유합니다.
-  Registry의 `spec` identity space는 `high_water` 3, `next_number` 4, 빈
-  `reserved_history`이므로 예약된 이전 package 번호는 없습니다.
+  Registry의 `spec` identity space는 `high_water` 3, `next_number` 4이고
+  `reserved_history`에 2와 3이 있습니다. 두 package는 완료되어 2026-12-21에 삭제됐고 번호는 다시 쓰지 않습니다.
 
 #### Current Contents
 
 ##### Paths
 
-현재 Stage 03에는 package 디렉터리가 세 개 있습니다.
+현재 Stage 03에는 package 디렉터리가 하나 있습니다.
 
 | Path | Purpose |
 | --- | --- |
 | [0001-openbao-recovery-gate](./0001-openbao-recovery-gate/) | OpenBao 복구 gate의 Spec·Plan·Task |
-| [0002-hermes-plugin-hotfixes](./0002-hermes-plugin-hotfixes/) | Hermes 플러그인 profile-home hotfix의 Spec·Plan·Task |
-| [0003-openbao-native-tls](./0003-openbao-native-tls/) | OpenBao 네이티브 TLS trust의 Spec·Plan·Task |
 
 ###### Current Items
 <!-- core-payload-level:4 -->
@@ -96,8 +94,6 @@ lifecycle generation 8의 Spec·Plan·Task 양식으로 씁니다. package를 �
 | ID | Package | 목적 |
 | --- | --- | --- |
 | SPEC-0001 | [OpenBao 복구 gate](./0001-openbao-recovery-gate/) | HOME cold boot, 실제 snapshot 복원과 경과 시간, 장소 A 값만으로 한 R2 복원, 자연 audit 회전과 용량 추세, cold boot 뒤 첫 backup의 snapshot 성공을 검증 |
-| SPEC-0002 | [Hermes 플러그인 hotfix](./0002-hermes-plugin-hotfixes/) | 설치된 Hermes 플러그인의 profile-home hotfix 세 개와 `run_layout.py`를 이 저장소 정본에 반영하고, producer 0.4.9가 그 commit을 pin하게 함 |
-| SPEC-0003 | [OpenBao 네이티브 TLS](./0003-openbao-native-tls/) | PROD-ADR-0024의 서버 인증서 발급 스크립트, 만료 사전 점검, 알림 두 개, 세 trust 경로 최종 검증과 audit HMAC 변조 검사를 구현 |
 
 package가 removal review 준비 상태인지는 [SDLC](../00.workspace/03.process/0006-sdlc.md#sequence)
 규칙대로 읽을 때 계산하며 표나 frontmatter에 적지 않습니다. 새 lifecycle

@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Maintenance Window"
-version: "1.4.0"
+version: "1.4.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -1452,7 +1452,7 @@ server를 바꾸지 않고 멈춘다.
 - Finish의 ESO gate(`k8s-writers.sh finish`, `ESO_GATE_PASS`): 대상은 여덟(2026-12-21 discovery)이며 정확한 namespace/name은 저장소 기록만으로 확정되지 않아 `discover`와 운영자 검토가 필요하다. 2026-10-22 12:54-12:56의 ESO lookup/read 403 원인은 UNKNOWN이고 실제 ESO/provider cache 재현은 `NOT_RUN`이다. 이 runbook의 command syntax와 합성 gate 확인은 실제 cluster recovery 증거가 아니다.
 - HOME의 cold boot(W8)와 5단계 custody 기록을 포함한 복구 gate: 별도 승인이 필요하며 실행 결과가 기록되어 있지 않다. P06 확대는 이 gate가 통과할 때까지 보류된다.
 - 첫 자연 audit 회전/회전 inode와 HOME 용량 추세: 문서에 미확보로 기록되어 있다. window 뒤 새 inode의 성장과 회전된 inode가 더 커지지 않는지의 관찰로 검증한다. 2026-12-16 소유자 관측: 설치 규칙이 소스와 같고 root `logrotate -d`가 오류 없이 하루 1회·14개 보관·512 MiB 조기 회전을 보고했으며, `ls -lni`에서 회전 파일이 12-02부터 매일 15:00 UTC에 하나씩 서로 다른 inode로 남았다. 용량 추세는 아직 관찰 항목이다.
-- OpenBao 신뢰·복구 계약 잔여(2026-12-16 이관): 하나의 native TLS endpoint/CA 계약(OpenBao, Agent, metrics, 운영 client, Traefik backend)과 그 OpenBao와 독립된 bootstrap trust·server key 공급, SEC01의 현재 안정판 server/Agent/snapshot CLI 계약으로 새 입력에 묶은 최종 검증(잘못된 CA/SAN, 만료·거부, seal, 새 Agent 프로세스·cold start, wrapped SecretID 재발급, 제한 snapshot 발급·갱신·저장·빈 Raft 복원·unseal, HMAC audit과 audit 실패), HOME cold boot·독립 custody·실제 snapshot 복원 수용은 아직 닫히지 않았다. 남은 소유자 결정은 ESO 403 원인과 전체/실패분 refresh 선택, OIDC entity·alias·provider와 identity 정책, 정리·보존 입력, 이전 token 세대의 custody와 구현, renderer token 범위(Keycloak·Grafana에서 아홉 경로로의 확대)이며, POL-0085 window 잔여는 2027-01-15까지 같은 범위로 수용되어 있다. 고정 버전 검증과 버려진 wrapped 발급 정리가 수용 전제이고, P06 확대는 이 계약이 통과할 때까지 보류된다. 각 항목은 창별 소유자 승인으로 실행하고 결과를 이 절에 기록한다. 소유자: @buenhyden.
+- OpenBao 신뢰·복구 계약 잔여(2026-12-16 이관, 2026-12-21 축소): native TLS 계약과 새 입력 검증(잘못된 CA/SAN, 만료·거부, 제한 snapshot token 발급·갱신, HMAC audit과 audit 실패), 실제 snapshot의 빈 대상 복원과 수동 unseal, 새 SecretID를 쓴 Agent 재시작, 독립 custody는 2026-12-21까지 통과해 닫혔다. HOME cold boot와 그 뒤 첫 backup은 아직 닫히지 않았다. 남은 소유자 결정은 OIDC entity·alias·provider와 identity 정책, 정리·보존 입력, 이전 token 세대의 custody와 구현, renderer token 범위(Keycloak·Grafana에서 아홉 경로로의 확대)이며, POL-0085 window 잔여는 2027-01-15까지 같은 범위로 수용되어 있다. 2026-10-22의 ESO 403은 원인이 UNKNOWN으로 남아 있고 2026-12-21 window에서는 나타나지 않았다. 버려진 wrapped 발급 정리는 여전히 수용 전제다. P06 확대는 이 계약의 나머지가 통과할 때까지 보류된다. 각 항목은 창별 소유자 승인으로 실행하고 결과를 이 절에 기록한다. 소유자: @buenhyden.
 - 변조된 HMAC의 audit 검증: 2026-12-21 window의 `hmac-probe`가 통과했다(owner-attested).
 - 장소 A의 값만으로 한 R2 복원: 2026-12-17 owner가 별도 데스크탑에서 R2 목록과 파일 1개 복원에 성공했다(owner-attested). 다음 반기 확인까지 유효하다.
 - 다음 backup 단위의 OpenBao snapshot 성공: window 뒤 관찰 항목이다.

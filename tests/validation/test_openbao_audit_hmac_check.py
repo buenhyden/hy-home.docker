@@ -1,4 +1,4 @@
-"""Tampered-HMAC check on a copied audit record (SPEC-0003 W6, AC-0006).
+"""Tampered-HMAC check on a copied audit record (RUN-0105 Native TLS Probes).
 
 Synthetic records only: the HMAC is computed here with a throwaway salt, the
 way the file audit device renders `hmac-sha256:<hex>`; no audit log is read.
