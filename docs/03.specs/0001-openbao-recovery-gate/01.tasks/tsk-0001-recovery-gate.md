@@ -118,6 +118,8 @@ started.
   the W6 tampered-HMAC check. The `-08` restore is SPEC-0003's fresh restore,
   so no second restore-client change is needed. The window still opens only
   after W1 and needs its own window approval.
+  Recovery-time target, Source: user. On 2026-12-21 @buenhyden set 30 minutes,
+  measured from the start of `w3a` to `RESTORE_ACCEPTED`.
 - W4, HOME cold boot (AC-0001): planned.
 - W5, natural audit rotation and 14 daily capacity samples (AC-0004):
   in progress; see [W5 Observation Start](#w5-observation-start).
@@ -190,8 +192,8 @@ at P17; W3 still runs. No live window is approved yet.
 
 ##### Results
 
-E01 is the required evidence for AC-0003, which waits for the owner's
-acceptance; no other criterion has its evidence. E02 to E05 are W2 source checks and E04 the first W5 sample, none of
+E01 is the required evidence for AC-0003, which the owner accepted; no other
+criterion has its evidence. E02 to E05 are W2 source checks and E04 the first W5 sample, none of
 them required evidence for a criterion. The draft package passed the static document
 checks (`check-document-metadata.py --mode check-changed`,
 `check-document-corpus-lifecycle.py`, `check-document-links.py` in the
@@ -221,14 +223,13 @@ None: no row resolves an earlier failure.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0001 | undecided | pending | - | - | - | @buenhyden | - |
 | AC-0002 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0003 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0003 | accept | accepted | E01 | Owner accepted the W1 result as complete, 2026-12-21 | @buenhyden | @buenhyden | - |
 | AC-0004 | undecided | pending | - | - | - | @buenhyden | - |
 | AC-0005 | undecided | pending | - | - | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-AC-0003 has its evidence and waits for the owner's acceptance; the other four
-criteria are open. The trust half of the OpenBao obligation and the
+AC-0003 is accepted; the other four criteria are open. The trust half of the OpenBao obligation and the
 tampered-HMAC check belong to SPEC-0003, and consumer expansion (P06) stays blocked until SPEC-0001 and
 SPEC-0003 both pass.
 
@@ -243,7 +244,7 @@ obligation and POL-0085.
 ##### Next Owner
 
 @buenhyden: run W1 from the separate Windows desktop, run the daily W5
-sample again from 2026-12-22, decide the acceptance of AC-0003, and approve the combined W3 and SPEC-0003 W8 window when ready. W2 is
+sample again from 2026-12-22, and approve the combined W3 and SPEC-0003 W8 window when ready. W2 is
 merged (#1740).
 
 ## 적용과 확인
