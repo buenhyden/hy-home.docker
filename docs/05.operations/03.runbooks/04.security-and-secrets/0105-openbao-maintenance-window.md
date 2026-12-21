@@ -437,7 +437,8 @@ p01_run <승인 commit> infra/03-security/openbao/scripts/window-run.sh <승인 
 | 11 | `alerts`, `finish` | 경보 기록, silence 해제, 증거 복사, 정리, backup timer 재개 | sudo |
 
 share와 token은 `owner-window.sh`의 숨김 prompt로만 받는다. 각 단계가 exit 0이 아니면 멈춰 Abort and Cleanup Rules를
-출력하며 다시 시도하지 않는다. 원인을 고친 뒤 효과가 없던 단계는 둘째 인자로 단계 이름을 주어 이어서 실행한다. 단계마다
+출력하며 다시 시도하지 않는다. 원인을 고친 뒤 효과가 없던 단계는 둘째 인자로 단계 이름을 주어 이어서 실행한다. `writers` 뒤에 창을 일찍 끝내려면
+`resume`부터 실행한다. `writers`는 이전 정지가 복구되지 않았으면 다시 실행되지 않는다. 단계마다
 window 경로 기록을 다시 읽으므로 앞 단계가 남긴 경로를 뒤 단계가 쓴다. `operator_tools`·`issuance_journal`·`agent_volume`의
 기본값은 P17 전환 전 Task가 남긴 2026-11-24 W0 단계 기록값이고, W3 snapshot 경로와 증거 경로는 window마다 새로 정한다. 끝에
 출력하는 `P01_SNAPSHOT_DIRECTORY`와 복원 초를 Task에 기록한다. 마지막 backup 실패나 실행 중인 backup이면 시작하지 않는다. 기대
@@ -1327,7 +1328,9 @@ P01_FORCE_REFRESH_APPROVAL=<승인 참조> P01_K8S_STATE=… P01_EXPECTED_ES=…
 
 2026-12-21 관측에서 여덟 대상은 모두 `Periodic` 1시간이고 ESO는 v2.15.0이다. ESO는 간격이 지나지 않은 대상을 재시작만으로
 다시 갱신하지 않을 수 있어, writer가 돌아왔는데도 첫 gate가 갱신 시각 때문에 실패할 수 있다. 이때 driver의 `resume`은
-운영자의 `yes`를 받은 경우에만 `w0`에서 확인한 대상마다 한 번씩 강제 갱신하고 `finish-wait`를 실행한다.
+운영자의 `yes`를 받은 경우에만 `w0`에서 확인한 대상마다 한 번씩 강제 갱신하고 `finish-wait`를 실행한다. 이 `yes`가 driver
+경로에서 전체 대상을 고르는 운영자 결정이며, 위의 실패 대상 한정은 driver 없이 손으로 실행할 때 적용한다. API 오류면
+묻지 않고 멈춘다.
 
 강제 갱신은 대상당 최대 1회다. 승인된 실패 대상의 annotation이 끝난 뒤 다음으로
 동일 gate를 최대 6회·10초 간격·180초 deadline 안에서 재확인한다. API 오류(exit2)는
@@ -1486,7 +1489,8 @@ root custody를 버리는 경우(W1 exit2, sealed server)에만 `--discard-root`
 K8s writer state(`p01-k8s.*`의 원래 UID·replica·selector, 변경 목록, Finish 시각)도 복사하지만
 `$P01_INPUTS`의 contract·lease·receipt는 복사하지 않으므로 W3a를 연 window면 그것은 따로 복사한다.
 끝에 남은 `p01-*` 항목을 출력하며 `p01-client.*`(secret 없는 helper 사본)와, W3a를 연 window면
-`p01-inputs.*`, K8s writer를 멈춘 window면 `p01-k8s.*`만 남아야 한다.
+`p01-inputs.*`, K8s writer를 멈춘 window면 `p01-k8s.*`만 남아야 한다. driver로 실행하는 동안에는 `p01-run.*`,
+`p01-window-run.state`, `p01-expected-es.json`도 보이며 driver가 끝나면서 지운다.
 
 ###### Abort Record and Rerun Limits
 <!-- core-payload-level:5 -->

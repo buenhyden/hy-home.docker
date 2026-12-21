@@ -18,6 +18,7 @@ umask 077
 operator_tools=${operator_tools:-/home/hyunyoun/.local/share/hy-home-openbao-tools}
 issuance_journal=${issuance_journal:-/home/hyunyoun/.local/share/hy-home-openbao-journal}
 agent_volume=${agent_volume:-hy-home-infra_openbao-agent-data}
+w3_dir_given=${P01_W3_DIR:-}
 P01_W3_DIR=${P01_W3_DIR:-/home/hyunyoun/storage/ops-snapshots/openbao-p01-$(date +%Y%m%d)}
 P01_EVIDENCE_DIR=${P01_EVIDENCE_DIR:-$HOME/p01-evidence/$(date +%Y%m%d)-openbao-window}
 # The approval reference for this window and its cluster stop, as recorded in the Task.
@@ -29,6 +30,7 @@ P01_RETIRE_TOKEN=${P01_RETIRE_TOKEN:-}   # optional: a leftover p01-operator.tok
 HOME_ROOT=/home/hyunyoun/data/hy-home.docker
 IMAGE=sha256:240e4a8870b2732eb24c3851611f3c5bda296e25ae4521691023f169afbdf8fa
 VERSION=2.7.3+hyhome.go1.27.4.net0.62.0.r1
+ES_COUNT=8   # k8s-writers.sh pins the same number; a test keeps them equal
 CLUSTER_ID=51fbfa38-a715-7dca-629f-3f07233749f4
 RAFT_ID=2064/115612005
 SILENCE='alertname=~"OpenBao(Sealed|MetricsScrapeFailing|AgentMetricsScrapeFailing|AgentAuthFailure)"'
@@ -98,8 +100,13 @@ RUN-0105 "Abort and Cleanup Rules" decide what follows:
   - root, if W1 ran: follow the runbook (unsealed: token w7, check-token w7, revoke-root after the
                    p01-op-proof OIDC check; W1 exit 2 or sealed: attempt cancel and cleanup --discard-root)
   - then:          bash "\$P01_SCRIPT_DIR/owner-window.sh" evidence "$P01_EVIDENCE_DIR"; ... cleanup (runbook options)
-  - Agent stopped in W3: run agent-restart (RUN-0103) on the unsealed server, or record it as down.
+  - Agent stopped in W3, server unsealed (record it as down otherwise):
+                   issuer_commit=$C operator_tools=$operator_tools agent_volume=$agent_volume \\
+                     issuance_journal=$issuance_journal bash "\$P01_SCRIPT_DIR/owner-window.sh" agent-restart
 After fixing a cause that left no effect, resume with: p01_run $C infra/03-security/openbao/scripts/window-run.sh $C <step>
+To leave the window early once "writers" has run, start at "resume": it starts the writers and the
+Agent again, then finishes with the root revocation. A second try of w3 needs a new directory:
+export P01_W3_DIR=<new path> first.
 HELP
 }
 die() {
@@ -107,6 +114,7 @@ die() {
   abort_help
   exit 1
 }
+trap 'die "interrupted"' INT TERM HUP
 run() { "$@" || die "exit $? from: $*"; }
 ow() {
   [ -n "${P01_SCRIPT_DIR:-}" ] || die "P01_SCRIPT_DIR unset: run the boot step first"
@@ -140,6 +148,11 @@ step_prep() {
   local dirty
   [ -n "$P01_WINDOW_APPROVAL" ] || die "export P01_WINDOW_APPROVAL (the approval reference recorded in the Task)"
   command -v kubectl >/dev/null || die "kubectl is not on this shell's PATH"
+  # w3 creates it after the writers stop, so a bad path must show up now.
+  [ ! -e "$P01_W3_DIR" ] && [ -w "$(dirname -- "$P01_W3_DIR")" ] || die "snapshot path $P01_W3_DIR exists or its parent is not writable"
+  note P01_WINDOW_APPROVAL "$P01_WINDOW_APPROVAL"
+  note P01_W3_DIR "$P01_W3_DIR"
+  note P01_EVIDENCE_DIR "$P01_EVIDENCE_DIR"
   dirty="$(p01_git --work-tree="$HOME_ROOT" status --porcelain)" || die "git status failed"
   [ -z "$dirty" ] || die "checkout is not clean"
   [ "$(p01_git rev-parse HEAD)" = "$C" ] || die "checkout HEAD is not $C"
@@ -192,6 +205,7 @@ step_w0() {
   p01_run "$C" infra/03-security/openbao/scripts/k8s-writers.sh discover |
     jq -s '.[0] | map({namespace, name, store: {kind: .store.kind, name: .store.name}})' >"$P01_EXPECTED_ES" || die "ExternalSecret discovery failed"
   jq -r '.[] | "\(.namespace)/\(.name)"' "$P01_EXPECTED_ES"
+  [ "$(jq length "$P01_EXPECTED_ES")" = "$ES_COUNT" ] || die "the cluster does not hold the reviewed $ES_COUNT ExternalSecrets"
   ask "are these exactly the intended ExternalSecrets, and may their controllers stop for this window?" || die "ExternalSecret set not accepted"
   T0=$(date +%s)
   note T0 "$T0"
@@ -282,13 +296,22 @@ step_w3a() {
 step_resume() {
   say "9. hy-home.k8s writers started again and the ESO gate"
   local k8s=(env P01_K8S_STATE="${P01_K8S_STATE:?}" P01_ES_SET_APPROVAL="$P01_WINDOW_APPROVAL" bash "$P01_SCRIPT_DIR/k8s-writers.sh") target
-  "${k8s[@]}" finish && return
-  # finish starts the writers before its gate. External Secrets keeps a target it refreshed
-  # less than its interval ago, so the first gate can fail on refresh time alone.
-  [ -e "${P01_K8S_STATE:?}/restored" ] || die "K8s writers were not restored: run k8s-writers.sh restore"
+  if [ -e "$P01_K8S_STATE/restored" ]; then
+    # A rerun keeps the first finish time, so refreshes already forced still count.
+    "${k8s[@]}" finish-wait && return
+  else
+    local rc=0
+    "${k8s[@]}" finish || rc=$?
+    [ "$rc" != 0 ] || return 0
+    [ -e "$P01_K8S_STATE/restored" ] || die "K8s writers were not restored"
+    [ "$rc" != 3 ] || die "the ESO gate could not read the cluster API; the writers are back"
+  fi
+  # External Secrets keeps a target it refreshed less than its interval ago, so the first
+  # gate can fail on refresh time alone.
   ask "writers are back but the gate failed. Force one refresh of every ExternalSecret listed in W0?" ||
     die "ESO gate not passed: investigate (RUN-0105 Forced Refresh Fallback)"
   while read -r target; do
+    [ ! -e "$P01_K8S_STATE/refreshed-${target%%/*}-${target#*/}" ] || continue
     run env P01_FORCE_REFRESH_APPROVAL="$P01_WINDOW_APPROVAL" "${k8s[@]}" force-refresh "${target%%/*}" "${target#*/}" </dev/null
   done < <(jq -r '.[] | "\(.namespace)/\(.name)"' "$P01_EXPECTED_ES")
   run "${k8s[@]}" finish-wait
@@ -305,10 +328,14 @@ step_agent() {
 
 step_probes() {
   say "11a. SPEC-0003 W8 battery (about two minutes)"
-  run bash "$P01_SCRIPT_DIR/native-tls-probes.sh" tls
-  run bash "$P01_SCRIPT_DIR/native-tls-probes.sh" audit-failure
-  run ow snapshot-probe
-  run ow hmac-probe
+  # A failed probe is a result to record, not a reason to keep the root: go on to W7.
+  local bad=""
+  bash "$P01_SCRIPT_DIR/native-tls-probes.sh" tls || bad="$bad tls"
+  bash "$P01_SCRIPT_DIR/native-tls-probes.sh" audit-failure || bad="$bad audit-failure"
+  ow snapshot-probe || bad="$bad snapshot-probe"
+  ow hmac-probe || bad="$bad hmac-probe"
+  note PROBES_FAILED "${bad:- none}"
+  [ -z "$bad" ] || echo "PROBES FAILED:$bad (record them; the window continues to the root revocation)"
 }
 
 step_w6() {
@@ -362,12 +389,14 @@ step_finish() {
   run ow cleanup
   run sudo systemctl start hyhome-backup.timer
   echo "restore seconds: ${RESTORE_SECONDS:-unrecorded} (target $RESTORE_TARGET_SECONDS); from snapshot start: ${SNAPSHOT_TO_RESTORE_SECONDS:-unrecorded}"
+  echo "probes failed:${PROBES_FAILED:- not run}"
   rm -f "$STATE" "$P01_EXPECTED_ES"
   echo "Window finished. Record the status lines, P01_SNAPSHOT_DIRECTORY=$P01_W3_DIR and $P01_EVIDENCE_DIR in the current Task."
 }
 
 if [ "$START" != prep ]; then
   [ -f "$STATE" ] || die "no $STATE: start from prep"
+  [ -z "$w3_dir_given" ] || note P01_W3_DIR "$w3_dir_given"
 else
   : >"$STATE"
 fi

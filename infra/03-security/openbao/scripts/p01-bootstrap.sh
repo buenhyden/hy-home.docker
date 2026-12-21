@@ -58,8 +58,8 @@ bceb1e97853f173b5011f1af34033d01c07309e582137d0e67f85ae33b9eb17e infra/03-securi
 e0dafc929bd037ef7910c04ee5ec343566ef7000ed7172032be3bfd95cabeb11 infra/03-security/openbao/config/renderer-role.json
 7b9e99bb274737033156e6d973723f76b5e101ed3a2dc69bc3b228019bc7dd43 infra/03-security/openbao/scripts/owner-window.sh
 68c20addfcfab05118c75ff5f0b25330743c82f7f7f1305f26b3f0fe65652d50 infra/03-security/openbao/config/policies/prometheus.hcl
-b0aabbeddd504d5a6b2700c9a1bd511475fbb9d5a18cbedb20dbfe50a2dc2529 infra/03-security/openbao/scripts/k8s-writers.sh
-31f5a15d87d65869f4640fdf1c7bd1081347edfbb18e8cd9b0cfa5239c61b346 infra/03-security/openbao/scripts/native-tls-probes.sh
+2d2e8b397dcb293d3c0c4506f817aab6bcd3cddd6f625a87e539c64fe0361f41 infra/03-security/openbao/scripts/k8s-writers.sh
+f6d5291364894a10ec32fe8294d7116a8f676a50fefbb73d97b6f2627bee0036 infra/03-security/openbao/scripts/native-tls-probes.sh
 011f629f12db5b61c23e1f8be4651402bf2bacc4f958bdd59611ccf688ebd2f1 infra/03-security/openbao/scripts/audit-hmac-check.sh
 P01_SOURCE_MANIFEST
 # Only now, with every pin checked, does the window learn these paths.

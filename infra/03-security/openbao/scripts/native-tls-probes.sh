@@ -74,12 +74,12 @@ tls)
   # shellcheck disable=SC2317 # called through expect
   web() {
     /usr/bin/curl -q -sS -m 10 --noproxy '*' --proto =https --cacert "$work/ca/$1" --capath "$work/empty" \
-      --resolve "$2:443:$CONNECT_IP" -w ' http=%{http_code}' "https://$2/v1/$3"
+      --resolve "$2:443:$CONNECT_IP" "https://$2/v1/$3"
   }
   expect gateway-name '"sealed":false' web ca.pem "$GATEWAY" sys/seal-status
   expect gateway-wrong-ca 'unable to get (local )?issuer certificate|self.signed certificate' web other.pem "$GATEWAY" sys/seal-status
-  expect gateway-wrong-name 'no alternative certificate subject name|SSL certificate problem' web ca.pem wrong.invalid sys/seal-status
-  expect denied-without-token 'http=40[03]' web ca.pem "$GATEWAY" sys/policies/acl
+  expect gateway-wrong-name 'no alternative certificate subject name' web ca.pem wrong.invalid sys/seal-status
+  expect denied-without-token '"errors":\["permission denied"\]' web ca.pem "$GATEWAY" sys/policies/acl
   # Expiry: a real handshake with the expired leaf, trusted CA and right name.
   port=$((20000 + RANDOM % 20000))
   openssl s_server -accept "127.0.0.1:$port" -cert "$work/old.pem" -key "$work/old.key" -www >/dev/null 2>&1 &
@@ -106,16 +106,17 @@ bao operator unseal "$key" >/dev/null || exit 1
 export BAO_TOKEN="$(sed -n 's/^Initial Root Token: //p' /tmp/init)"
 n=0; until bao token lookup >/dev/null 2>&1; do n=$((n + 1)); [ "$n" -lt 40 ] || exit 1; sleep 0.25; done
 echo before=served
+grep -q 'failed to audit request' /tmp/log || echo log=clean-before
 n=0; while bao token lookup >/dev/null 2>/tmp/err; do n=$((n + 1)); [ "$n" -lt 400 ] || { echo after=served; exit 1; }; done
 if bao token lookup >/dev/null 2>/tmp/err; then echo after=served; else echo after=refused; fi
-grep -qi 'audit' /tmp/log && echo log=audit-error
+grep -q 'failed to audit request: path=auth/token/lookup-self' /tmp/log && echo log=audit-refused-the-request
 bao status | grep -q '^Sealed *false' && echo server=unsealed
 SH
   chmod 755 "$work" && chmod 644 "$work/config.json" "$work/run.sh" || exit 1
   out="$(timeout 120 docker run --rm --pull never --read-only --cap-drop ALL --security-opt no-new-privileges --network none \
     --user 100:1000 --tmpfs /tmp:size=8m,mode=1777 --tmpfs /audit:size=64k,mode=1777 -v "$work:/probe:ro" \
     --entrypoint /bin/sh "$image" /probe/run.sh 2>/dev/null)"
-  for want in before=served after=refused log=audit-error server=unsealed; do
+  for want in before=served log=clean-before after=refused log=audit-refused-the-request server=unsealed; do
     if grep -qx "$want" <<<"$out"; then pass "audit-$want"; else fail "audit-$want"; fi
   done
   ;;

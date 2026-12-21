@@ -1,5 +1,6 @@
 """Owner scripts for the RUN-0085 window and the OIDC client secret batch."""
 
+import json
 import os
 import re
 import stat
@@ -183,6 +184,27 @@ class WindowDriverFlowTests(unittest.TestCase):
                 forced = ["k8s force-refresh a one", "k8s force-refresh b two"]
                 tail = [*forced, "k8s finish-wait"] if code == 0 else []
                 self.assertEqual(["k8s stop", "k8s finish", *tail], calls)
+
+    def test_a_second_resume_keeps_the_first_finish_time(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            done, calls = self.run_steps(Path(tmp), ["writers", "resume", "resume"])
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(["k8s stop", "k8s finish", "k8s finish-wait"], calls)
+
+    def test_a_failed_probe_is_recorded_and_the_window_goes_on(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            done, calls = self.run_steps(Path(tmp), ["probes"])
+        # native-tls-probes.sh does not exist in the stub folder, so both its runs fail.
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(["ow snapshot-probe", "ow hmac-probe"], calls)
+        self.assertIn("PROBES FAILED: tls audit-failure", done.stdout)
+
+    def test_driver_and_writer_script_agree_on_the_count(self):
+        counts = {
+            re.search(r"^ES_COUNT=(\d+)", path.read_text(), re.M).group(1)
+            for path in (DRIVER, K8S)
+        }
+        self.assertEqual({"8"}, counts)
 
     def test_a_snapshot_without_stopped_writers_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -558,6 +580,49 @@ class WindowGateTests(unittest.TestCase):
             )
             self.assertIn("needrestart: containerd and docker excluded", result.stdout)
             self.assertNotIn("vim", result.stdout)
+
+    def test_a_second_stop_waits_until_the_first_is_undone(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = Path(directory)
+            state = runtime / "p01-k8s.first"
+            state.mkdir()
+            (state / "changed").write_text("0\n")
+            expected = runtime / "es.json"
+            store = {"kind": "ClusterSecretStore", "name": "vault-backend"}
+            expected.write_text(
+                json.dumps(
+                    [
+                        {"namespace": "n", "name": f"e{i}", "store": store}
+                        for i in range(8)
+                    ]
+                )
+            )
+            (runtime / "bin").mkdir()
+            self.stub(runtime / "bin", "kubectl", "exit 42\n")
+            env = {
+                "PATH": f"{runtime / 'bin'}:/usr/bin:/bin",
+                "XDG_RUNTIME_DIR": directory,
+                "P01_K8S_WINDOW_APPROVED": "synthetic",
+                "P01_ES_SET_APPROVAL": "synthetic",
+                "P01_EXPECTED_ES": str(expected),
+            }
+
+            def stop():
+                return subprocess.run(
+                    ["bash", str(K8S), "stop"],
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+
+            refused = stop()
+            self.assertEqual(1, refused.returncode)
+            self.assertIn(f"P01_K8S_STATE={state} first", refused.stderr)
+            self.assertEqual([state], list(runtime.glob("p01-k8s.*")))
+            (state / "writers-restored").touch()
+            self.assertNotIn("earlier stop", stop().stderr)
+            self.assertEqual(2, len(list(runtime.glob("p01-k8s.*"))))
 
     def test_probes_need_the_w1_root(self):
         for step in ("snapshot-probe", "hmac-probe"):

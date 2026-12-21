@@ -31,6 +31,8 @@ p01_restore_writers() {
     kubectl --context k3d-hyhome --request-timeout=15s -n "${p01_ns[i]}" get "${p01_resource[i]}" -o json |
       jq -e --arg uid "$uid" --argjson n "$replicas" '.metadata.uid == $uid and .spec.replicas == $n and (.status.replicas // 0) == $n and (.status.readyReplicas // 0) == $n' >/dev/null || failed=1
   done
+  # stop refuses to run again until this marks the earlier stop as undone.
+  [ "$failed" != 0 ] || : >"$P01_K8S_STATE/writers-restored"
   return "$failed"
 }
 p01_writers_zero() {
@@ -85,6 +87,12 @@ discover)
 stop)
   : "${P01_K8S_WINDOW_APPROVED:?창별 클러스터 운영 승인 참조 필요}"
   expected_set
+  # A second stop would save the already stopped count, 0, as the original one.
+  for earlier in "${XDG_RUNTIME_DIR:?}"/p01-k8s.*; do
+    [ -s "$earlier/changed" ] && [ ! -e "$earlier/writers-restored" ] || continue
+    echo "an earlier stop is not undone: run restore with P01_K8S_STATE=$earlier first" >&2
+    exit 1
+  done
   P01_K8S_STATE="$(umask 077; mktemp -d "${XDG_RUNTIME_DIR:?}/p01-k8s.XXXXXX")" || exit 1
   echo "P01_K8S_STATE=$P01_K8S_STATE"
   [ ! -f "$XDG_RUNTIME_DIR/p01-window.vars" ] || declare -p P01_K8S_STATE >>"$XDG_RUNTIME_DIR/p01-window.vars"
@@ -116,7 +124,7 @@ restore)
   if p01_restore_writers; then echo "WRITERS_RESTORED"; else echo "restore FAIL: record UID, replicas, pods and owner" >&2; exit 1; fi
   ;;
 finish)
-  # Finish time first, then restore, then one gate run (exit 2 is an API error).
+  # Finish time first, then restore, then one gate run (an API error exits 3).
   load_state
   expected_set
   P01_FINISH_EPOCH="$(date -u +%s)" || exit 1
@@ -125,7 +133,7 @@ finish)
   # force-refresh and finish-wait require a successful restore.
   : >"$P01_K8S_STATE/restored"
   if p01_eso_gate; then echo "ESO_GATE_PASS"; exit 0; else gate=$?; fi
-  [ "$gate" != 2 ] || { echo "Finish FAIL: API error" >&2; exit 1; }
+  [ "$gate" != 2 ] || { echo "Finish FAIL: API error" >&2; exit 3; }
   echo "ESO gate not yet passed: investigate, then force-refresh if approved, then finish-wait" >&2
   exit 1
   ;;
