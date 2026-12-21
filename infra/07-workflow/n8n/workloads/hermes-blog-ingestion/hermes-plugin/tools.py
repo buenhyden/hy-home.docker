@@ -311,6 +311,7 @@ METRIC_OUTCOMES = (
     "submitted",
     "stored_no_items",
     "gateway_error",
+    "validation_rejected",
     "blocked",
     "conflict",
     "store_failed",
@@ -365,6 +366,9 @@ def _metric_outcome(result: dict[str, Any]) -> str:
         return "store_failed"
     if error in ("report_conflict", "idempotency_conflict", "source_set_conflict"):
         return "conflict"
+    if error == "source_quality":
+        # Refused by the local source check; nothing was sent to the Gateway.
+        return "validation_rejected"
     return "blocked" if result.get("state") == "BLOCKED" else "gateway_error"
 
 
@@ -1209,10 +1213,21 @@ def _gateway(args, run, scheduled, report: str, report_raw: bytes) -> dict[str, 
     if len(input_raw) > GATEWAY_MAX_REQUEST_BYTES:
         return _blocked("request_too_large")
     collection, receipt_validator, records = _modules()
+    dropped = []
     try:
-        rows = collection.resolve(
-            SOURCE_DIR, run.job_id, run.execution_id, scheduled, items, None
-        )
+        where = (SOURCE_DIR, run.job_id, run.execution_id, scheduled)
+        try:
+            rows = collection.resolve(*where, items, None)
+        except collection.SourceQuality as error:
+            # Plugin 0.4.11: the tool leaves out the items their pages do not back.
+            # The agent had one resubmission to do it, and one item it kept lost all.
+            refused = {failure["item_id"] for failure in error.failures}
+            items = [item for item in items if item["item_id"] not in refused]
+            if not items:
+                raise
+            dropped = error.failures
+            payload = {**payload, "items": items}
+            rows = collection.resolve(*where, items, None)
         # The plugin's own receipt ids, in item order, keep a replay of the same
         # items idempotent; the source set below stays without them.
         receipts = [row.pop("receipt_id") for row in rows]
@@ -1259,8 +1274,8 @@ def _gateway(args, run, scheduled, report: str, report_raw: bytes) -> dict[str, 
         ):
             return _blocked("request_too_large")
     except collection.SourceQuality as error:
-        # Raised before any source set or outbox record exists, so the agent may
-        # drop these items and call once more. Item ids are the model's own input.
+        # No item is backed. Raised before any source set or outbox record exists, so
+        # the agent may call once more with items []. Item ids are its own input.
         return {"ok": False, "error": "source_quality", "failed_items": error.failures}
     except Exception as error:
         allowed = {
@@ -1295,6 +1310,8 @@ def _gateway(args, run, scheduled, report: str, report_raw: bytes) -> dict[str, 
         records,
         receipt_validator,
     )
+    if dropped:
+        result = {**result, "dropped_items": dropped}
     # The current result is fixed; earlier unconfirmed sends only add counts,
     # and only when one was resent.
     counts = {"attempted": 0, "persisted": 0, "still_uncertain": 0}
@@ -1771,9 +1788,10 @@ SUBMIT_RESEARCH_REPORT_SCHEMA = {
         "product, company, version, number and date in title or body must appear on the "
         "page. source_url is the article page itself; source_quotes are 1-3 sentences "
         "copied verbatim from it. If you cannot read the page, leave the item out "
-        "rather than guess. An error names the field to fix. A source_quality error lists "
-        "failed_items: drop exactly those items and call once more with the same "
-        "report_path, the file unchanged."
+        "rather than guess. An error names the field to fix. The tool leaves out items "
+        "their pages do not back and names them in dropped_items: do not call again for "
+        "them. A source_quality error means no item is backed: call once more with items "
+        "[] and the same report_path, the file unchanged."
     ),
     "parameters": {
         "type": "object",

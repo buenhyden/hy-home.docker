@@ -1,13 +1,13 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.14.1"
+version: "1.15.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-21"
+updated: "2026-12-22"
 ---
 
 # Hermes 수집 전송 소스
@@ -79,7 +79,7 @@ Gateway 설정과 자격 증명, Attester 서명 키 보관은 이 저장소 소
 | --- | --- | --- |
 | 서버 B 플러그인 설치 | 소스 시험만 있고 서버 B 설치 기록이 없음 | Hermes 담당이 서버 B에 설치하고 다음 자연 제출의 201·`persisted:true`를 확인 |
 | 연구 메일 발송(이메일·Telegram·원장) | schema 7·`delivery_read` 자격 증명은 적용, n8n 발송 flow는 시험만 되고 비활성 | import·원장·수신처·활성화 단계마다 @buenhyden 승인 |
-| 플러그인 원본 | 이 저장소가 원본(2026-12-17 소유자 결정). 설치된 producer tag의 profile-home hotfix 3개(`publisher/home.py`, `source_transport.py`, `report_file.py`)와 `run_layout.py`를 반영했고 2026-12-21 소유자가 수용. producer PR #28의 tag가 `0747cf8`을 pin | producer의 다음 판(PR #29)은 `445c49bf`를 pin하며 병합과 tag를 기다림. local pin은 `tools.py` 하나 |
+| 플러그인 원본 | 이 저장소가 원본(2026-12-17 소유자 결정). 설치된 producer tag의 profile-home hotfix 3개(`publisher/home.py`, `source_transport.py`, `report_file.py`)와 `run_layout.py`를 반영했고 2026-12-21 소유자가 수용. producer PR #29의 tag가 `445c49bf`를 pin하고, 그 `producer/` 폴더가 승인한 head와 같음을 2026-12-22 확인 | 서버 B 설치는 Hermes 담당 보고(2026-12-22 파일 20개 일치). 새 판 로드도 담당이 확인했고 첫 제출 확인이 남음. local pin은 `tools.py` 하나 |
 | 서버 B 이전 마감(2026-12-16 이관) | 이전 1·2단계와 첫 제출은 끝났고 Hermes 전체 이전 QA는 NOT PASS. 서버 B에 남은 것: 비상승(non-elevated) 기동과 자동 시작, `research-tmp-v2` 보고서 루트, 전용 연구 profile, 연구 cron 프롬프트의 Linux 경로, 설치된 plugin 위 새 번들 설치, Prometheus의 연구 표본 metric, 관리자 소유 설정·데이터 폴더의 소유자 변경과 보호 DACL(정확한 소유자 백업 뒤), 비관리자 Windows QA 재실행, Firecrawl SDK base URL 고정과 인증 전환. 서버 A에 남은 것: webhook 원천 허용 목록에서 A 제거와 고정된 `hermes_research.prom` 삭제, 브랜치 checkout이 아닌 `main`에서의 webhook·dashboard route 실측 | 서버 B 항목은 Hermes 담당, 서버 A 항목과 각 실측 승인은 @buenhyden. 결과는 `docs/01.requirements/0018-home-development-host.md`(Verification Method)가 추적 |
 
 ###### Scope
@@ -237,12 +237,13 @@ icacls $r
 각 항목을 이번 실행에서 그 `item_id`로 수집한 기록과 짝짓고, 모델이 보낸 `source_receipts`는
 짝짓기·순서에 쓰지 않습니다(빠지거나 순서가 달라도 결과가 같음). 수집 기록이 없는 항목은
 `source_missing`, 항목 `source_url`이 수집한 최종 URL과 다르면 `source_url_mismatch`로
-기존 제목/인용/숫자/고유명 검사 실패와 함께 `source_quality`의 `failed_items`에 들어가며,
-그 항목만 빼고 한 번 더 호출합니다. 0.4.6부터 이 재호출의 `report_path`가 앞 결과의 `report.report_path`(이번 실행에 저장된 사본)여도 도구가 그 저장본을 그대로 읽으며, 다른 실행의 저장 경로는 계속 `report_path_not_allowed`입니다. 다른 job이나 실행에서 수집한 항목은 이번 실행의 기록을 찾지
-못하므로 `source_missing`으로 이 목록에 들어갑니다. 중복 `item_id`(`source_identity`), 무결성이 깨진 기록,
+기존 제목/인용/숫자/고유명 검사 실패와 함께 거부됩니다. 플러그인 0.4.11부터는 도구가 거부된 항목만 빼고 나머지를
+제출하며 뺀 항목과 이유를 결과의 `dropped_items`에 적습니다. 에이전트는 다시 호출하지 않습니다. 근거가 있는 항목이
+하나도 없으면 `source_quality` 오류와 `failed_items`를 돌려주고, 이때만 빈 항목으로 한 번 더 호출합니다. 0.4.6부터 이 재호출의 `report_path`가 앞 결과의 `report.report_path`(이번 실행에 저장된 사본)여도 도구가 그 저장본을 그대로 읽으며, 다른 실행의 저장 경로는 계속 `report_path_not_allowed`입니다. 다른 job이나 실행에서 수집한 항목은 이번 실행의 기록을 찾지
+못하므로 `source_missing`으로 거부됩니다. 중복 `item_id`(`source_identity`), 무결성이 깨진 기록,
 크기·시간 위반은 계속 전체 거부입니다. 멱등 비교용 `input_sha256`은
 항목과 플러그인이 찾은 receipt 식별자(항목 순서)로 계산하므로 같은 항목의 재호출은 같은
-값이 됩니다. 모든 항목이 검사를 통과해야 제출합니다. 준비한 요청 바이트는 재시도에도 바꾸지 않습니다.
+값이 됩니다. 제출하는 항목은 모두 검사를 통과한 것입니다. 준비한 요청 바이트는 재시도에도 바꾸지 않습니다.
 이는 직접 제출 추적일 뿐 Publisher Ed25519 서명이나 독립 Attester의 권한이 아닙니다.
 
 직접 송신은 Publisher와 같은 요청당 45초·전체 60초·자동 시도 3회로 제한합니다. 이
@@ -320,7 +321,8 @@ receipt·Export·ACK는 다시 정규화하거나 해시하지 않습니다. 에
   쓰지 않고 만들지도 않습니다. 값은 `~/.hermes/data/research-metrics/state.json`(0600)에
   남아 실행 사이에 이어집니다. 지표는 `job_kind`별
   `hermes_research_last_outcome_timestamp_seconds{outcome}`(`submitted`,
-  `stored_no_items`, `gateway_error`, `blocked`, `conflict`, `store_failed`),
+  `stored_no_items`, `gateway_error`, `validation_rejected`(출처 검사에서 모든 항목이 거부됨, 플러그인 0.4.11),
+  `blocked`, `conflict`, `store_failed`),
   `hermes_research_last_success_timestamp_seconds`(성공 전에는 처음 기록한 시각),
   `hermes_research_last_report_bytes`, `hermes_research_blocked_total{blocked_reason}`이고
   label 값은 고정 enum뿐입니다. 지표 실패는 도구 결과를 바꾸지 않습니다. 경보는
