@@ -85,6 +85,27 @@ def page(
     }
 
 
+class TrackingServer(http.server.ThreadingHTTPServer):
+    """Keeps its request threads so a test can wait for them to finish."""
+
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.handlers = []
+
+    def process_request(self, request, client_address):
+        thread = threading.Thread(
+            target=self.process_request_thread,
+            args=(request, client_address),
+            daemon=True,
+        )
+        self.handlers.append(thread)
+        thread.start()
+
+    def join_handlers(self, timeout=5.0):
+        while self.handlers:
+            self.handlers.pop().join(timeout)
+
+
 class GateTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -100,7 +121,7 @@ class GateTests(unittest.TestCase):
         cls.gate.UPSTREAM_HOST = "127.0.0.1"
         cls.gate.UPSTREAM_PORT = cls.crawler.server_address[1]
         cls.gate.load_consumers.__defaults__ = (str(cls.consumers),)
-        cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), cls.gate.Handler)
+        cls.server = TrackingServer(("127.0.0.1", 0), cls.gate.Handler)
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.schema = json.loads(SCHEMA.read_text())
         cls.stamp = time.time()
@@ -131,6 +152,9 @@ class GateTests(unittest.TestCase):
         os.utime(cls.consumers, (cls.stamp, cls.stamp))
 
     def setUp(self):
+        # The gate logs after it answers, so an earlier test's request can still
+        # be writing its line when this one starts capturing.
+        self.server.join_handlers()
         FakeCrawler.requests = []
         FakeCrawler.reply = lambda body: (
             200,

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Daily HOME backup orchestrator (run by systemd/hyhome-backup.service).
 #   1. single-run lock and cross-disk preflight
-#   2. pgBackRest physical backup of mng-pg and dev-pg (full on Sunday, else differential)
+#   2. pgBackRest physical backup of mng-pg and dev-pg (full on Sunday, else incremental)
 #   3. consistent exports: PostgreSQL globals, Valkey RDB, SQLite stores,
 #      SeaweedFS filer metadata (vacuum paused until the run ends); the
 #      shared agent memory store is excluded from backups (owner, 2026-11-18)
@@ -96,7 +96,7 @@ trap cleanup EXIT
 
 status=0
 if running mng-pg; then
-    type="diff"
+    type="incr"
     [[ "$(date +%u)" == 7 ]] && type="full"
     docker exec -u postgres mng-pg pgbackrest --stanza=mng --type="$type" backup || status=1
     docker exec -u postgres mng-pg sh -c 'pg_dumpall --globals-only -U "$POSTGRES_USER"' \
@@ -110,7 +110,7 @@ fi
 # stanza before a backup runs; a missing stanza or archive_mode=off fails it.
 rm -f "$staging"/dev-pg-{globals,schema}.sql "$staging"/dev-pg-{image-id,infra-revision}.txt
 if running dev-pg; then
-    dev_type="diff"
+    dev_type="incr"
     [[ "$(date +%u)" == 7 ]] && dev_type="full"
     if docker exec -u postgres dev-pg timeout 300 pgbackrest --stanza=dev check &&
         docker exec -u postgres dev-pg timeout 1800 pgbackrest --stanza=dev --type="$dev_type" backup; then
