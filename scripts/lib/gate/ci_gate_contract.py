@@ -89,6 +89,9 @@ _OPTIONAL_CHANGED_ROOT_GATE_IDS = (
     "ci.storybook-coverage",
     "ci.zizmor",
     "leaf.compose-baseline-regressions",
+    "leaf.ai-web-gate-regressions",
+    "leaf.openbao-contract-regressions",
+    "leaf.n8n-workflow-regressions",
     "leaf.image-pin-regressions",
     "leaf.local-document-corpus-lifecycle-tests",
     "leaf.local-document-metadata-tests",
@@ -114,10 +117,15 @@ HOSTED_UNIT_GATE_IDS = frozenset(
         "leaf.ci-gate-contract-regressions",
         "leaf.ci-gate-runner-regressions",
         "leaf.compose-baseline-regressions",
+        "leaf.ai-web-gate-regressions",
+        "leaf.openbao-contract-regressions",
+        "leaf.n8n-workflow-regressions",
+        "leaf.conftest-policy-tests",
         *DOCUMENT_REGRESSION_GATE_IDS,
         "leaf.image-pin-regressions",
         "leaf.local-document-corpus-lifecycle-tests",
         "leaf.local-document-metadata-tests",
+        "leaf.local-hook-rule-tests",
         "leaf.release-regressions",
         "leaf.repo-contracts-control-plane-regressions",
         "leaf.repository-integrity-regressions",
@@ -152,6 +160,11 @@ _LOCAL_AGGREGATE_CHILDREN = {
         # Added 2026-08-29. Carries the failing-case suite for both Compose
         # baseline gates into the local profiles.
         "leaf.compose-baseline-regressions",
+        # 2026-12-19: AI web gate, OpenBao, and n8n consumer suites split out
+        # of the Compose-baseline bundle for narrower routing and parallel runs.
+        "leaf.ai-web-gate-regressions",
+        "leaf.openbao-contract-regressions",
+        "leaf.n8n-workflow-regressions",
         # A08 2026-12-15: the image pin, ledger and tech-stack consumers split
         # out of the Compose-baseline and repository-integrity bundles so a
         # digest-only update can run them without the unrelated bundles.

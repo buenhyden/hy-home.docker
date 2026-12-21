@@ -71,15 +71,35 @@ class GithubWorkflowContractTests(unittest.TestCase):
 
     def test_optional_runtime_skips_keep_all_required_module_selectors(self) -> None:
         document = gate_contract.load_contract_document(ROOT)
-        gate = next(
-            node
-            for node in document["gate_nodes"]
-            if node["gate_id"] == "leaf.compose-baseline-regressions"
+        split_ids = (
+            "leaf.compose-baseline-regressions",
+            "leaf.ai-web-gate-regressions",
+            "leaf.openbao-contract-regressions",
+            "leaf.n8n-workflow-regressions",
         )
-        arguments = gate["argv"]
-        boundary = arguments.index("--optional-runtime-skips")
+        nodes = {node["gate_id"]: node for node in document["gate_nodes"]}
+        gate = nodes["leaf.compose-baseline-regressions"]
+        required_modules: list[str] = []
+        optional: list[str] = []
+        for split_id in split_ids:
+            split_gate = nodes[split_id]
+            split_args = split_gate["argv"]
+            split_boundary = split_args.index("--optional-runtime-skips")
+            split_required = split_args[1:split_boundary]
+            split_optional = split_args[split_boundary + 1 : -1]
+            self.assertTrue(
+                all(
+                    scope.rsplit(".", 1)[0] in split_required
+                    for scope in split_optional
+                ),
+                split_id,
+            )
+            self.assertEqual([], split_gate["allowed_env_keys"])
+            required_modules.extend(split_required)
+            optional.extend(split_optional)
+        self.assertEqual(len(required_modules), len(set(required_modules)))
         self.assertEqual(
-            [
+            {
                 "tests.validation.test_compose_baseline_gates",
                 "tests.validation.test_p09_compose_controls",
                 "tests.validation.test_dev_data_boundary",
@@ -171,17 +191,16 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_n8n_search_tools",
                 "tests.validation.test_n8n_agent_gateway",
                 "tests.validation.test_p03_runner_isolation",
-            ],
-            arguments[1:boundary],
+            },
+            set(required_modules),
         )
-        optional = arguments[boundary + 1 : -1]
         # D-N8N added the search-tools budget SQL and isolated import; D-AGENT
         # its ledger SQL and isolated import; the infra status mail its submit
         # SQL (46); A08 moved the workflow candidate rehearsal to the pin leaf.
         self.assertEqual(45, len(optional))
         self.assertEqual(len(optional), len(set(optional)))
         self.assertTrue(
-            all(scope.rsplit(".", 1)[0] in arguments[1:boundary] for scope in optional)
+            all(scope.rsplit(".", 1)[0] in required_modules for scope in optional)
         )
         # A08: the image pin, ledger and tech-stack consumers left the bundle
         # for their own leaf, which a digest-only update runs alone.
@@ -283,14 +302,16 @@ class GithubWorkflowContractTests(unittest.TestCase):
 
     def test_openbao_opt_in_skips_preserve_required_static_checks(self) -> None:
         document = gate_contract.load_contract_document(ROOT)
-        gate = next(
-            node
-            for node in document["gate_nodes"]
-            if node["gate_id"] == "leaf.compose-baseline-regressions"
-        )
-        arguments = gate["argv"]
-        boundary = arguments.index("--optional-runtime-skips")
-        scopes = tuple(arguments[boundary + 1 : -1])
+        nodes = {node["gate_id"]: node for node in document["gate_nodes"]}
+        scopes_list: list[str] = []
+        for gate_id in (
+            "leaf.compose-baseline-regressions",
+            "leaf.openbao-contract-regressions",
+        ):
+            arguments = nodes[gate_id]["argv"]
+            boundary = arguments.index("--optional-runtime-skips")
+            scopes_list.extend(arguments[boundary + 1 : -1])
+        scopes = tuple(scopes_list)
         optional = {
             "tests.validation.test_mng_valkey_acl.MngValkeyAclNativeTests",
             "tests.validation.test_openbao_agent_contract.AgentMetricsNativeTests",
@@ -400,9 +421,16 @@ class GithubWorkflowContractTests(unittest.TestCase):
         repository_arguments = nodes["leaf.repository-integrity-regressions"]["argv"]
         self.assertEqual(1, repository_arguments.count(module))
 
-        compose_arguments = nodes["leaf.compose-baseline-regressions"]["argv"]
-        boundary = compose_arguments.index("--optional-runtime-skips")
-        optional = compose_arguments[boundary + 1 : -1]
+        optional: list[str] = []
+        for split_id in (
+            "leaf.compose-baseline-regressions",
+            "leaf.ai-web-gate-regressions",
+            "leaf.openbao-contract-regressions",
+            "leaf.n8n-workflow-regressions",
+        ):
+            split_args = nodes[split_id]["argv"]
+            boundary = split_args.index("--optional-runtime-skips")
+            optional.extend(split_args[boundary + 1 : -1])
         self.assertNotIn(module, optional)
         self.assertEqual(45, len(optional))  # A08: one rehearsal moved to the pin leaf
         # C07 (D-05): the wiki consumer tests left the Compose bundle for their
@@ -516,28 +544,49 @@ class GithubWorkflowContractTests(unittest.TestCase):
                     for item in steps
                     if item.get("name") == "Run changed candidate validation"
                 )
-                self.assertEqual(
+                expected_run_env = (
                     {
                         **trusted_environment,
                         "TRUSTED_NODE_PATH": "${{ steps.node-context.outputs.node-path }}",
                         "TRUSTED_NODE_VERSION": "${{ steps.node-context.outputs.node-version }}",
                         "TRUSTED_NODE_SHA256": "${{ steps.node-context.outputs.node-sha256 }}",
-                    },
-                    run_step["env"],
+                    }
+                    if job_id != "candidate-documents"
+                    else trusted_environment
                 )
-                for name in (
+                self.assertEqual(expected_run_env, run_step["env"])
+                shell_checked = (
                     "Capture trusted pull request context",
                     "Capture trusted uv context",
                     "Install validation controller dependencies",
                     "Select candidate prerequisites",
-                    "Capture selected Node context",
-                    "Verify selected Docker prerequisite",
+                    *(
+                        (
+                            "Capture selected Node context",
+                            "Verify selected Docker prerequisite",
+                        )
+                        if job_id != "candidate-documents"
+                        else ()
+                    ),
                     "Run changed candidate validation",
-                ):
+                )
+                for name in shell_checked:
                     step = next(item for item in steps if item.get("name") == name)
                     self.assertEqual(
                         "/usr/bin/bash --noprofile --norc -eo pipefail {0}",
                         step["shell"],
+                    )
+                if job_id == "candidate-documents":
+                    step_names = {item.get("name") for item in steps}
+                    self.assertTrue(
+                        step_names.isdisjoint(
+                            {
+                                "Set up Node.js",
+                                "Capture selected Node context",
+                                "Verify selected Docker prerequisite",
+                                "Verify selected Compose CLI prerequisite",
+                            }
+                        )
                     )
                 install = next(
                     item
@@ -641,6 +690,24 @@ class GithubWorkflowContractTests(unittest.TestCase):
         )
         document = self.load_contract_document(ROOT)
         contract = document["workflows"][".github/workflows/ci-quality.yml"]
+
+        expected_cancel = "${{ github.event_name == 'pull_request' }}"
+        self.assertEqual(expected_group, workflow.data["concurrency"]["group"])
+        self.assertEqual(
+            expected_cancel, workflow.data["concurrency"]["cancel-in-progress"]
+        )
+        self.assertEqual(expected_group, contract["concurrency"]["group"])
+        self.assertEqual(expected_cancel, contract["concurrency"]["cancel-in-progress"])
+
+    def test_pr_labeler_workflow_has_pr_concurrency(self) -> None:
+        expected_group = "${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
+        workflow = next(
+            workflow
+            for workflow in self.module.load_workflows(ROOT)
+            if workflow.path == ".github/workflows/pr-labeler.yml"
+        )
+        document = self.load_contract_document(ROOT)
+        contract = document["workflows"][".github/workflows/pr-labeler.yml"]
 
         self.assertEqual(expected_group, workflow.data["concurrency"]["group"])
         self.assertIs(True, workflow.data["concurrency"]["cancel-in-progress"])
@@ -1172,7 +1239,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
 
     def test_action_registry_and_ci_precommit_wiring_are_exact(self) -> None:
         contract = self.module.load_workflow_contract(ROOT)
-        self.assertEqual(9, len(contract.actions))
+        self.assertEqual(10, len(contract.actions))
         self.assertEqual(1, contract.execution_evidence.schema_version)
         self.assertEqual(
             "docs/00.workspace/04.quality/0004-validation-routing.md#local-qaci-orchestration",
@@ -1234,7 +1301,8 @@ class GithubWorkflowContractTests(unittest.TestCase):
         expected_uv_inputs = {
             "version": "0.12.18",
             "checksum": "89eadd7c76fc063887959510d5ba0ab1264dfd5f1143b925ddb73021a40acf16",
-            "enable-cache": False,
+            "enable-cache": True,
+            "cache-dependency-glob": "scripts/requirements-controller.lock",
         }
         self.assertEqual(expected_uv_inputs, security_uv["with"])
         self.assertEqual("main-context", security_capture["id"])
@@ -1255,7 +1323,11 @@ class GithubWorkflowContractTests(unittest.TestCase):
         self.assertEqual({"python-version": "3.14.11"}, candidate_python["with"])
         self.assertEqual(expected_uv_inputs, candidate_uv["with"])
         self.assertEqual(
-            {"node-version": "26.13.1", "package-manager-cache": False},
+            {
+                "node-version": "26.13.1",
+                "cache": "npm",
+                "cache-dependency-path": "labs/storybook/nextjs/package-lock.json",
+            },
             candidate_node["with"],
         )
         security_runs = {
@@ -1570,17 +1642,23 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 (job_id, name, condition)
                 for job_id in SHARD_JOBS
                 for name, condition in (
-                    (
-                        "Capture selected Node context",
-                        "steps.prerequisites.outputs.node == 'true'",
-                    ),
-                    (
-                        "Verify selected Docker prerequisite",
-                        "steps.prerequisites.outputs.docker == 'true'",
-                    ),
-                    (
-                        "Verify selected Compose CLI prerequisite",
-                        "steps.prerequisites.outputs.compose == 'true'",
+                    *(
+                        (
+                            (
+                                "Capture selected Node context",
+                                "steps.prerequisites.outputs.node == 'true'",
+                            ),
+                            (
+                                "Verify selected Docker prerequisite",
+                                "steps.prerequisites.outputs.docker == 'true'",
+                            ),
+                            (
+                                "Verify selected Compose CLI prerequisite",
+                                "steps.prerequisites.outputs.compose == 'true'",
+                            ),
+                        )
+                        if job_id != "candidate-documents"
+                        else ()
                     ),
                     (
                         "Run changed candidate validation",
@@ -2217,7 +2295,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
             (
                 "concurrency-widening",
                 ".github/workflows/ci-quality.yml",
-                "  cancel-in-progress: true\n",
+                "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n",
                 "  cancel-in-progress: false\n",
                 "workflow-concurrency-mismatch",
             ),

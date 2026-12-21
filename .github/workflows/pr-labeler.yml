@@ -6,6 +6,10 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   triage:
     permissions:
@@ -18,3 +22,49 @@ jobs:
         uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13
         with:
           repo-token: "${{ secrets.GITHUB_TOKEN }}"
+      - name: Apply PR size label
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: |
+          changed_lines="$(
+            gh api --paginate --slurp "repos/${REPOSITORY}/pulls/${PR_NUMBER}/files" \
+              | jq '[.[][] | select(
+                  (.filename | startswith("graphify-out/") | not)
+                  and (.filename | endswith(".lock") | not)
+                  and ((.filename | split("/") | last) as $b | ($b == "package-lock.json" or $b == "pnpm-lock.yaml" or $b == "yarn.lock") | not)
+                ) | (.additions + .deletions)] | add // 0'
+          )"
+          if (( changed_lines <= 50 )); then
+            target="size/xs"
+          elif (( changed_lines <= 200 )); then
+            target="size/s"
+          elif (( changed_lines <= 500 )); then
+            target="size/m"
+          elif (( changed_lines <= 1000 )); then
+            target="size/l"
+          else
+            target="size/xl"
+          fi
+
+          mapfile -t current_labels < <(
+            gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.labels[].name'
+          )
+          has_target=0
+          remove_args=()
+          for existing in "${current_labels[@]}"; do
+            if [[ "$existing" == "$target" ]]; then
+              has_target=1
+            elif [[ "$existing" == size/* ]]; then
+              remove_args+=(--remove-label "$existing")
+            fi
+          done
+          edit_args=("${remove_args[@]}")
+          if (( has_target == 0 )); then
+            edit_args+=(--add-label "$target")
+          fi
+          if (( ${#edit_args[@]} > 0 )); then
+            gh pr edit "$PR_NUMBER" --repo "$REPOSITORY" "${edit_args[@]}" >/dev/null
+          fi

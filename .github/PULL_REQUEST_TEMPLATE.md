@@ -1,6 +1,6 @@
 # Pull Request
 
-> **Warning**: Your PR title MUST follow the **Conventional Commits** format (`feat:`, `fix:`, `docs:`, etc.) as mandated by `docs/00.workspace/03.process/0004-git-workflow.md`.
+> **Note**: Commit subjects in this PR MUST follow the **Conventional Commits** format (`feat:`, `fix:`, `docs:`, etc.) enforced by local `commit-msg` hooks and PR commit-range CI (`docs/00.workspace/03.process/0004-git-workflow.md`). Using Conventional Commits for the PR title is also recommended for readability, though Merge Commit mode preserves individual commit subjects and does not re-trigger CI on title edits.
 > Human `feat/` and `fix/` source branches may include an issue ID segment, for example `feat/123-add-service`.
 
 ## Related Specification
@@ -96,23 +96,19 @@ changes; otherwise record N/A and the reason in Validation Evidence):
 
 See [Approval Boundaries](../docs/00.workspace/04.quality/0001-approval-boundaries.md) for protected surfaces.
 
-## Risk Assessment
+## Review Focus & Risk Assessment
 
-- Risk Level: [Low/Medium/High]
-- Rollback Plan: [Describe rollback or mitigation]
+- **Risk Class** (per [Review Risk](../docs/00.workspace/04.quality/0002-quality-standards.md#11-review-risk)): [Low (author check) / Medium (primary non-author review) / High (independent + boundary specialist review)]
+- **Required Reviewer(s) / Specialist(s):** [e.g. `code-reviewer`, `iac-reviewer`, `security-auditor`, `rules-engineer`, or `@buenhyden`]
+- **Review Focus (4 dimensions):** [Highlight design/spec alignment, security/trust boundaries, logic/edge-case test adequacy, and operational impact]
+- **Rollback Plan:** [Describe rollback or mitigation]
+
+> **Automation Boundary:** Formatting, lint (`ruff`, `shellcheck`, `yamllint`, `markdownlint-cli2`, `actionlint`, `hadolint`), Conventional Commits range checks, secret scanning (`gitleaks` / GitGuardian), and contract suites are enforced by Git hooks and `candidate-quality`. Reviewers should inspect check outcomes rather than manually re-checking style.
 
 ## Validations
 
-- [ ] I have reviewed the relevant governance policies under `.agents/governance/`.
-- [ ] My source branch follows the governed branch policy in `docs/00.workspace/03.process/0004-git-workflow.md`.
-- [ ] My code strictly follows the Implementation Specification.
-- [ ] Documentation has been added/updated using `docs/99.templates`, or marked N/A with a reason.
-- [ ] **Commit Standard**: My Pull Request title uses Conventional Commits format.
-- [ ] Required GitHub Actions checks are passing or pending checks are explained above.
-- [ ] CODEOWNERS-triggered reviewers have been requested for owned paths, or marked N/A because remote protection does not enforce owner review.
-- [ ] Commits are small, logical, and reviewable.
-- [ ] Draft/WIP state is accurate and remaining work is listed when applicable.
-- [ ] Applicable focused development checks are recorded; aggregate candidate QA is owned by the remote PR.
-- [ ] I have listed exact validation commands and outcomes above.
-- [ ] No secrets or credentials are included in this PR.
-- [ ] If operational behavior changed, runbook updates were added under `docs/05.operations`.
+- [ ] Code and scope follow the governing Specification / approved plan and `.agents/governance/` boundaries.
+- [ ] Focused local checks and exact outcomes are recorded above; aggregate candidate QA (`candidate-quality`) is passing or pending checks are explained.
+- [ ] Review matches the declared Risk Class (independent/specialist review recorded when Medium/High; CODEOWNERS routing noted per current protection state).
+- [ ] Commits are small, logical, reviewable, and Draft/WIP state is accurate.
+- [ ] Documentation or runbooks (`docs/05.operations`, `docs/00.workspace`) were updated when behavior or contracts changed, or marked N/A with reason.

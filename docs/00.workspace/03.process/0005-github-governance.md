@@ -1,13 +1,13 @@
 ---
 title: "GitHub Governance Policy"
-version: "3.0.0"
+version: "3.1.0"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-19"
 artifact_id: "WS-PRC-0005"
 ---
 
@@ -391,12 +391,23 @@ compares workflow definitions to that one typed source instead of maintaining
 another copied job/action census.
 
 The PR candidate invokes `changed` in shard jobs with read-only permissions
-and validated merge, base and head context. Routing uses the same selector
-to start the document shard only when it has leaves, while core starts
-independently. The required `candidate-quality` aggregate needs routing and
-every shard, and it reflects only the leaves routing selects as needed. It accepts a skipped document shard only after successful routing
+and validated merge, base and head context. Routing prepares and digests one
+validated selection plan; `candidate-core` consumes that prepared plan
+(`needs: [candidate-routing]`), while `candidate-documents` starts only when
+routing selects document leaves (covering document governance regressions,
+`leaf.repo-metadata-base`, `leaf.repo-document-metadata`,
+`leaf.local-document-corpus-lifecycle`, `leaf.operations-catalog` and
+`leaf.docs-reference-direction`) and omits unused Node, Docker and Compose
+prerequisite steps. `candidate-core`, `candidate-documents` and `main-security`
+cache `uv` controller dependencies keyed by `scripts/requirements-controller.lock`;
+`candidate-core` additionally caches `pre-commit` environments and, when the
+Node prerequisite is selected, `npm` dependencies and Playwright browsers. The required `candidate-quality` aggregate
+needs routing and every shard, and it reflects only the leaves routing selects
+as needed. It accepts a skipped document shard only after successful routing
 explicitly selects no leaves and the shard supplies no execution output. A
-missing, failed, cancelled or contradictory result fails the aggregate. No feature-push, title-edit or main full-profile rerun
+missing, failed, cancelled or contradictory result fails the aggregate.
+Workflow concurrency cancels superseded runs only for `pull_request` events so
+rapid merges to `main` do not cancel in-flight `main-security` SARIF audits. No feature-push, title-edit or main full-profile rerun
 is registered: with merge commits only and strict up-to-date protection, the
 merged tree is the tree the candidate checked, and pull request titles never
 become commit subjects. The separate main security job writes only its SARIF result. Release
@@ -406,7 +417,14 @@ there is no second tag-push or moving-channel producer. Immutable releases are
 enabled on the repository since 2026-11-14, so a published release's tag and
 assets cannot change afterward.
 
-Greetings, stale-thread handling and PR labels are non-QA coordination jobs.
+Greetings, stale-thread handling and PR labels are non-QA coordination jobs;
+`pr-labeler.yml` declares PR-scoped concurrency (`cancel-in-progress: true`) so
+rapid pushes do not duplicate triage runs, and computes `size/xs`..`size/xl`
+labels (excluding lockfiles and `graphify-out/`) alongside path labels from
+`.github/labeler.yml`. `greetings.yml` restricts both greeting jobs to
+`FIRST_TIME_CONTRIBUTOR` authors so maintainer pull requests and issues do not
+run redundant greeting jobs. Root `CONTRIBUTING.md` routes contributors and the
+GitHub UI to these canonical workspace policies without duplicating rules.
 Their pin, permission and event safety remain checked; they do not own candidate
 acceptance. External automatic security integrations require their own actual
 remote observation and are not disabled by editing tracked YAML.

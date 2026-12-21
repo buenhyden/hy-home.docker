@@ -47,6 +47,10 @@ class HostedJobAssignmentTests(unittest.TestCase):
         "leaf.local-document-metadata-tests",
         "leaf.local-document-corpus-lifecycle-tests",
         "leaf.docs-reference-direction",
+        "leaf.repo-metadata-base",
+        "leaf.repo-document-metadata",
+        "leaf.local-document-corpus-lifecycle",
+        "leaf.operations-catalog",
     )
 
     def test_document_leaves_are_the_only_non_default_assignment(self) -> None:
@@ -82,9 +86,8 @@ class HostedJobAssignmentTests(unittest.TestCase):
             (
                 "leaf.ci-precommit-regressions",
                 "leaf.docs-traceability",
-                "leaf.local-hook-rule-tests",
+                "leaf.local-diff-hygiene",
                 "leaf.local-candidate-preflight",
-                "leaf.conftest-policy-tests",
             ),
             public.local_only_gate_ids,
         )
@@ -127,7 +130,7 @@ class HostedJobAssignmentTests(unittest.TestCase):
             "leaf.unknown-hosted"
         )
         drift("local-only-leaf")["leaf_gate_ids"]["candidate-documents"].append(
-            "leaf.local-hook-rule-tests"
+            "leaf.local-diff-hygiene"
         )
         drift("default-job-listed")["leaf_gate_ids"]["candidate-core"] = [
             "leaf.release-regressions"
@@ -191,9 +194,8 @@ class PublicSuiteRegistryTests(unittest.TestCase):
         expected = (
             "leaf.ci-precommit-regressions",
             "leaf.docs-traceability",
-            "leaf.local-hook-rule-tests",
+            "leaf.local-diff-hygiene",
             "leaf.local-candidate-preflight",
-            "leaf.conftest-policy-tests",
         )
         self.assertEqual(
             expected,
@@ -225,12 +227,6 @@ class PublicSuiteRegistryTests(unittest.TestCase):
         unordered = json.loads(json.dumps(baseline))
         unordered["public_gate"]["local_only_gate_ids"].reverse()
         cases.append(("order", unordered))
-
-        missing_local_unit = json.loads(json.dumps(baseline))
-        missing_local_unit["public_gate"]["local_only_gate_ids"].remove(
-            "leaf.local-hook-rule-tests"
-        )
-        cases.append(("unapproved-hosted-unit", missing_local_unit))
 
         hosted_unit_moved_local = json.loads(json.dumps(baseline))
         hosted_unit_moved_local["public_gate"]["local_only_gate_ids"].insert(
@@ -630,10 +626,15 @@ class PublicSuiteRegistryTests(unittest.TestCase):
             "leaf.ci-gate-contract-regressions",
             "leaf.ci-gate-runner-regressions",
             "leaf.compose-baseline-regressions",
+            "leaf.ai-web-gate-regressions",
+            "leaf.openbao-contract-regressions",
+            "leaf.n8n-workflow-regressions",
+            "leaf.conftest-policy-tests",
             *contract.DOCUMENT_REGRESSION_GATE_IDS,
             "leaf.image-pin-regressions",
             "leaf.local-document-corpus-lifecycle-tests",
             "leaf.local-document-metadata-tests",
+            "leaf.local-hook-rule-tests",
             "leaf.release-regressions",
             "leaf.repo-contracts-control-plane-regressions",
             "leaf.repository-integrity-regressions",

@@ -1136,6 +1136,7 @@ class RotationTests(Workspace):
         # killed just before COMMIT leaves a hot journal and nothing applied.
         script = (
             "import os, sqlite3, sys\n"
+            "sys.path.insert(0, os.getcwd())\n"
             "from pathlib import Path\n"
             "from scripts.operations import memory_layout_migrate as migrate\n"
             "real = sqlite3.connect\n"

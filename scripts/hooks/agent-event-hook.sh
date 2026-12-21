@@ -3,6 +3,7 @@
 set -euo pipefail
 
 EVENT="${1:-}"
+NATIVE_EVENT="$EVENT"
 HOOK_PAYLOAD_MODULE="$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../lib/hooks/tool_payload.py"
 # C02A: read at most one byte past the decoder's 1 MiB limit, so an oversized
 # payload is refused by the decoder instead of being buffered without bound.
@@ -18,7 +19,10 @@ cd "$PROJECT_DIR"
 # shared PreToolUse parser refuses.
 if [[ "${HY_HOME_HOOK_PROVIDER:-}" == "antigravity" ]]; then
   NATIVE_INPUT="$INPUT"
-  INPUT="$(python3 -m scripts.lib.hooks.antigravity_hook envelope "$EVENT" <<<"$NATIVE_INPUT" 2>/dev/null || true)"
+  INPUT="$(python3 -m scripts.lib.hooks.antigravity_hook envelope "$NATIVE_EVENT" <<<"$NATIVE_INPUT" 2>/dev/null || true)"
+  if [[ "$NATIVE_EVENT" == "PreInvocation" ]]; then
+    EVENT=""
+  fi
 fi
 
 if [[ -z "$EVENT" ]]; then
@@ -846,7 +850,7 @@ PY
 # or result. Its bounds live in the module (1 s busy wait, non-blocking lock,
 # detached reconcile); a failure is recorded beside the store, not raised here.
 case "$EVENT:${HY_HOME_HOOK_PROVIDER:-claude}" in
-SessionStart:antigravity | PreToolUse:antigravity | PostToolUse:antigravity | Stop:antigravity)
+SessionStart:antigravity | UserPromptSubmit:antigravity | PreToolUse:antigravity | PostToolUse:antigravity | Stop:antigravity)
   # The adapter's envelope: registered events only, never its raw payload.
   python3 -m scripts.lib.hooks.session_capture hook "$EVENT" \
     <<<"$INPUT" >/dev/null 2>&1 || true
@@ -909,21 +913,34 @@ dispatch() {
 }
 
 if [[ "${HY_HOME_HOOK_PROVIDER:-}" == "antigravity" ]]; then
-  # SessionStart and PreToolUse run the shared handlers; their result becomes
-  # native output and any failure in PreToolUse is a native deny. PostToolUse
-  # and Stop only observe (captured above): they answer `{}` even on an error,
-  # never a deny and never `continue`.
-  case "$EVENT" in
+  # SessionStart, PreInvocation (new user turns mapped to UserPromptSubmit),
+  # and PreToolUse run the shared handlers; their result becomes native output
+  # and any failure in PreToolUse is a native deny. PostToolUse and Stop only
+  # observe (captured above): they answer `{}` even on an error, never a deny
+  # and never `continue`.
+  case "$NATIVE_EVENT" in
   SessionStart | PreToolUse)
     status=0
     output="$(dispatch)" || status=$?
-    if ! python3 -m scripts.lib.hooks.antigravity_hook native "$EVENT" "$status" \
+    if ! python3 -m scripts.lib.hooks.antigravity_hook native "$NATIVE_EVENT" "$status" \
       3<<<"$NATIVE_INPUT" <<<"$output"; then
-      if [[ "$EVENT" == PreToolUse ]]; then
+      if [[ "$NATIVE_EVENT" == PreToolUse ]]; then
         printf '%s\n' '{"decision": "deny", "reason": "Repository policy evaluation could not run; the call is refused."}'
       else
         printf '{}\n'
       fi
+    fi
+    ;;
+  PreInvocation)
+    if [[ "$EVENT" == "UserPromptSubmit" ]]; then
+      status=0
+      output="$(dispatch)" || status=$?
+      if ! python3 -m scripts.lib.hooks.antigravity_hook native PreInvocation "$status" \
+        3<<<"$NATIVE_INPUT" <<<"$output"; then
+        printf '{}\n'
+      fi
+    else
+      printf '{}\n'
     fi
     ;;
   *)

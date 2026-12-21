@@ -48,16 +48,18 @@ def _invocation(
 
 
 class LocalExecutionBoundaryTests(unittest.TestCase):
-    LOCAL_UNIT_GATE_IDS = frozenset({"leaf.conftest-policy-tests"})
+    LOCAL_UNIT_GATE_IDS: frozenset[str] = frozenset()
     HOSTED_CONTRACT_GATE_IDS = frozenset(
         {
             "leaf.ci-gate-adapter-regressions",
             "leaf.ci-gate-contract-regressions",
             "leaf.ci-gate-runner-regressions",
             "leaf.compose-baseline-regressions",
+            "leaf.conftest-policy-tests",
             *contract.DOCUMENT_REGRESSION_GATE_IDS,
             "leaf.local-document-corpus-lifecycle-tests",
             "leaf.local-document-metadata-tests",
+            "leaf.local-hook-rule-tests",
             "leaf.release-regressions",
             "leaf.repo-contracts-control-plane-regressions",
             "leaf.repository-integrity-regressions",
@@ -142,7 +144,10 @@ class LocalExecutionBoundaryTests(unittest.TestCase):
             (("--mode", "corpus"), ("--mode", "verify")),
             local_modes,
         )
-        self.assertEqual([("--mode", "corpus")], hosted_modes)
+        self.assertCountEqual(
+            (("--mode", "corpus"), ("--mode", "verify")),
+            hosted_modes,
+        )
         self.assertTrue(runner.selected_prerequisites(local, ()).docker)
         self.assertTrue(runner.selected_prerequisites(hosted, ()).docker)
 
@@ -920,6 +925,212 @@ class DescriptorExecutionTests(unittest.TestCase):
             )
         self.assertFalse(created.exists())
         self._assert_home_cleanup_failure_is_value_free_and_not_silent()
+
+    def test_parallel_readonly_document_plan_overlaps_and_returns_first_failure(
+        self,
+    ) -> None:
+        barrier_dir = self.root / "parallel-barrier"
+        barrier_dir.mkdir()
+        first_script = (
+            "#!/usr/bin/env python3\n"
+            "import pathlib, sys, time\n"
+            "d = pathlib.Path(sys.argv[1])\n"
+            "(d / 'first.ready').write_text('1', encoding='utf-8')\n"
+            "deadline = time.monotonic() + 3.0\n"
+            "while not (d / 'second.ready').exists():\n"
+            "    if time.monotonic() >= deadline:\n"
+            "        raise SystemExit(99)\n"
+            "    time.sleep(0.01)\n"
+            "raise SystemExit(7)\n"
+        )
+        second_script = (
+            "#!/usr/bin/env python3\n"
+            "import pathlib, sys, time\n"
+            "d = pathlib.Path(sys.argv[1])\n"
+            "(d / 'second.ready').write_text('1', encoding='utf-8')\n"
+            "deadline = time.monotonic() + 3.0\n"
+            "while not (d / 'first.ready').exists():\n"
+            "    if time.monotonic() >= deadline:\n"
+            "        raise SystemExit(98)\n"
+            "    time.sleep(0.01)\n"
+            "raise SystemExit(0)\n"
+        )
+        self.add_entrypoint("scripts/validation/doc-first.py", first_script)
+        self.add_entrypoint("scripts/validation/doc-second.py", second_script)
+        plan = (
+            dataclasses.replace(
+                _invocation(
+                    "leaf.local-document-metadata-tests",
+                    "scripts/validation/doc-first.py",
+                ),
+                argv=(str(barrier_dir),),
+            ),
+            dataclasses.replace(
+                _invocation(
+                    "leaf.local-document-corpus-lifecycle-tests",
+                    "scripts/validation/doc-second.py",
+                ),
+                argv=(str(barrier_dir),),
+            ),
+        )
+        exit_code = runner.execute_execution_plan(
+            self.root,
+            plan,
+            {"PATH": os.environ.get("PATH", os.defpath)},
+        )
+        self.assertEqual(7, exit_code)
+        self.assertTrue((barrier_dir / "first.ready").is_file())
+        self.assertTrue((barrier_dir / "second.ready").is_file())
+
+    def test_mixed_sequential_and_parallel_batches_preserve_barrier_order(
+        self,
+    ) -> None:
+        trace_dir = self.root / "mixed-batch"
+        trace_dir.mkdir()
+        before_script = (
+            "#!/usr/bin/env python3\n"
+            "import pathlib, sys\n"
+            "d = pathlib.Path(sys.argv[1])\n"
+            "(d / 'before.done').write_text('1', encoding='utf-8')\n"
+        )
+        par_a = (
+            "#!/usr/bin/env python3\n"
+            "import pathlib, sys, time\n"
+            "d = pathlib.Path(sys.argv[1])\n"
+            "if not (d / 'before.done').exists(): raise SystemExit(11)\n"
+            "(d / 'a.ready').write_text('1', encoding='utf-8')\n"
+            "end = time.monotonic() + 3.0\n"
+            "while not (d / 'b.ready').exists():\n"
+            "    if time.monotonic() >= end: raise SystemExit(12)\n"
+            "    time.sleep(0.01)\n"
+            "(d / 'a.done').write_text('1', encoding='utf-8')\n"
+        )
+        par_b = (
+            "#!/usr/bin/env python3\n"
+            "import pathlib, sys, time\n"
+            "d = pathlib.Path(sys.argv[1])\n"
+            "if not (d / 'before.done').exists(): raise SystemExit(21)\n"
+            "(d / 'b.ready').write_text('1', encoding='utf-8')\n"
+            "end = time.monotonic() + 3.0\n"
+            "while not (d / 'a.ready').exists():\n"
+            "    if time.monotonic() >= end: raise SystemExit(22)\n"
+            "    time.sleep(0.01)\n"
+            "(d / 'b.done').write_text('1', encoding='utf-8')\n"
+        )
+        after_script = (
+            "#!/usr/bin/env python3\n"
+            "import pathlib, sys\n"
+            "d = pathlib.Path(sys.argv[1])\n"
+            "if not ((d / 'a.done').exists() and (d / 'b.done').exists()):\n"
+            "    raise SystemExit(31)\n"
+            "(d / 'after.done').write_text('1', encoding='utf-8')\n"
+        )
+        self.add_entrypoint("scripts/validation/seq-before.py", before_script)
+        self.add_entrypoint("scripts/validation/par-a.py", par_a)
+        self.add_entrypoint("scripts/validation/par-b.py", par_b)
+        self.add_entrypoint("scripts/validation/seq-after.py", after_script)
+        plan = (
+            dataclasses.replace(
+                _invocation(
+                    "leaf.repo-metadata-base", "scripts/validation/seq-before.py"
+                ),
+                argv=(str(trace_dir),),
+            ),
+            dataclasses.replace(
+                _invocation(
+                    "leaf.ai-web-gate-regressions", "scripts/validation/par-a.py"
+                ),
+                argv=(str(trace_dir),),
+            ),
+            dataclasses.replace(
+                _invocation(
+                    "leaf.openbao-contract-regressions", "scripts/validation/par-b.py"
+                ),
+                argv=(str(trace_dir),),
+            ),
+            dataclasses.replace(
+                _invocation(
+                    "setup.frontend-node-dependencies",
+                    "scripts/validation/seq-after.py",
+                ),
+                argv=(str(trace_dir),),
+            ),
+        )
+        exit_code = runner.execute_execution_plan(
+            self.root,
+            plan,
+            {"PATH": os.environ.get("PATH", os.defpath)},
+        )
+        self.assertEqual(0, exit_code)
+        self.assertTrue((trace_dir / "after.done").is_file())
+
+    def test_parallel_readonly_batch_records_worker_start_not_queue_wait(
+        self,
+    ) -> None:
+        slow_script = "#!/usr/bin/env python3\nimport time\ntime.sleep(0.35)\n"
+        fast_script = "#!/usr/bin/env python3\nraise SystemExit(0)\n"
+        self.add_entrypoint("scripts/validation/slow-a.py", slow_script)
+        self.add_entrypoint("scripts/validation/slow-b.py", slow_script)
+        self.add_entrypoint("scripts/validation/fast-c.py", fast_script)
+        plan = (
+            _invocation("leaf.ai-web-gate-regressions", "scripts/validation/slow-a.py"),
+            _invocation(
+                "leaf.openbao-contract-regressions", "scripts/validation/slow-b.py"
+            ),
+            _invocation(
+                "leaf.n8n-workflow-regressions", "scripts/validation/fast-c.py"
+            ),
+        )
+        started: dict[str, str] = {}
+        durations: dict[str, int] = {}
+
+        class _SpyStore:
+            def mark_started(self, gate_id: str, *, started_at_utc: str) -> None:
+                started[gate_id] = started_at_utc
+
+            def mark_terminal(
+                self,
+                gate_id: str,
+                *,
+                status: str,
+                exit_code: int,
+                ended_at_utc: str,
+                duration_ms: int,
+                reason: str | None = None,
+            ) -> None:
+                durations[gate_id] = duration_ms
+
+            def finalize(self, *, blocked_reason: str | None = None) -> None:
+                return None
+
+        path_value = os.environ.get("PATH", os.defpath)
+        root_fd = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY)
+        home = self.root / "telemetry-home"
+        home.mkdir()
+        try:
+            verified = tuple(
+                runner._verify_invocation(root_fd, item, path_value) for item in plan
+            )
+            exit_code = runner._execute_parallel_readonly_batch(
+                root_fd,
+                home,
+                verified,
+                {"PATH": path_value, "CI": "true"},
+                python_bootstrap=home / "py",
+                store=_SpyStore(),  # type: ignore[arg-type]
+            )
+        finally:
+            os.close(root_fd)
+        self.assertEqual(0, exit_code)
+        self.assertGreaterEqual(durations["leaf.ai-web-gate-regressions"], 300)
+        self.assertGreaterEqual(durations["leaf.openbao-contract-regressions"], 300)
+        # Third leaf waits in the 2-worker pool, so its execution duration must
+        # exclude the ~350ms queue wait time.
+        self.assertLess(durations["leaf.n8n-workflow-regressions"], 250)
+        self.assertGreater(
+            started["leaf.n8n-workflow-regressions"],
+            started["leaf.ai-web-gate-regressions"],
+        )
 
     def test_symlink_untracked_mode_shebang_regular_and_cwd_fail_closed(
         self,

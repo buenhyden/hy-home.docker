@@ -24,6 +24,7 @@ never `continue`, and a `Stop` is one response, not the end of a task.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -31,7 +32,7 @@ from pathlib import Path
 
 from scripts.lib.hooks.tool_payload import PayloadError, decode_payload
 
-EVENTS = ("SessionStart", "PreToolUse", "PostToolUse", "Stop")
+EVENTS = ("SessionStart", "PreInvocation", "PreToolUse", "PostToolUse", "Stop")
 TOOL_EVENTS = frozenset({"PreToolUse", "PostToolUse"})
 # Documented native tool names; the legacy names may still be sent.
 WRITE_TOOLS = {
@@ -50,19 +51,30 @@ NON_WRITING_TOOLS = frozenset(
         "invoke_subagent",
         "list_resources",
         "manage_subagents",
+        "manage_task",
         "read_resource",
         "search_web",
         "send_message",
+        "update_focus",
+        "update_steps",
     }
 )
 RUN_COMMAND_KEYS = frozenset(
-    {"CommandLine", "Cwd", "SafeToAutoRun", "WaitMsBeforeAsync"}
+    {
+        "CommandLine",
+        "Cwd",
+        "IsDaemon",
+        "NotificationTimeoutSeconds",
+        "SafeToAutoRun",
+        "WaitMsBeforeAsync",
+        "toolSummary",
+    }
 )
 # ponytail: argument names of the file tools are not documented; these are the
 # legacy names plus plain forms. An unknown key leaves the edit without a
 # target, which the shared parser refuses.
 PATH_KEYS = ("TargetFile", "AbsolutePath", "FilePath", "Path", "file_path", "path")
-TEXT_KEYS = ("CodeContent", "ReplacementContent", "Content", "content")
+TEXT_KEYS = ("CodeContent", "ReplacementContent", "Replacement", "Content", "content")
 MAX_REASON_CHARS = 4000
 FAILED = "Repository policy evaluation could not run; the call is refused."
 
@@ -110,7 +122,23 @@ def _tool(name: str, args: dict) -> tuple[str, dict]:
         if unknown:
             # An unread argument could change where or how the command runs.
             raise NativePayloadError(
-                f"Antigravity run_command argument is not recognised: {sorted(unknown)[0]}"
+                "Antigravity run_command argument is not recognised: "
+                f"{sorted(unknown)[0]}"
+            )
+        if "toolSummary" in args and not isinstance(args["toolSummary"], str):
+            raise NativePayloadError(
+                "Antigravity run_command toolSummary must be a string"
+            )
+        if "IsDaemon" in args and not isinstance(args["IsDaemon"], bool):
+            raise NativePayloadError(
+                "Antigravity run_command IsDaemon must be a boolean"
+            )
+        if "NotificationTimeoutSeconds" in args and (
+            isinstance(args["NotificationTimeoutSeconds"], bool)
+            or not isinstance(args["NotificationTimeoutSeconds"], int)
+        ):
+            raise NativePayloadError(
+                "Antigravity run_command NotificationTimeoutSeconds must be an integer"
             )
         return "Bash", {"command": _string(args.get("CommandLine"), "CommandLine")}
     if name in MULTI_EDIT_TOOLS:
@@ -121,6 +149,18 @@ def _tool(name: str, args: dict) -> tuple[str, dict]:
         edits = []
         for chunk in chunks:
             text = chunk.get("ReplacementContent") if isinstance(chunk, dict) else None
+            if not isinstance(text, str):
+                raise NativePayloadError(f"Antigravity {name} chunk is malformed")
+            edits.append({"new_string": text})
+        return "Edit", {"file_path": path, "edits": edits}
+    if name == "edit_file" and "Edits" in args:
+        path = _single(args, PATH_KEYS, "path")
+        chunks = args.get("Edits")
+        if not path or not isinstance(chunks, list) or not chunks:
+            raise NativePayloadError(f"Antigravity {name} input is not recognised")
+        edits = []
+        for chunk in chunks:
+            text = chunk.get("Replacement") if isinstance(chunk, dict) else None
             if not isinstance(text, str):
                 raise NativePayloadError(f"Antigravity {name} chunk is malformed")
             edits.append({"new_string": text})
@@ -160,7 +200,49 @@ def workspace_root(paths: object, cwd: str, project: Path | None = None) -> str 
     return None
 
 
-def to_envelope(event: str, raw: str, project: Path | None = None) -> dict[str, object]:
+def _turn_state_file(project: Path | None, session_id: str) -> Path:
+    base = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+    root = str(project.resolve()) if project is not None else ""
+    digest = hashlib.sha256(f"{root}\0{session_id}".encode()).hexdigest()
+    return base / "hy-home" / "antigravity-turns" / f"{digest}.json"
+
+
+def _is_new_user_turn(
+    project: Path | None,
+    session_id: str,
+    prompt: str,
+    *,
+    record: bool,
+) -> bool:
+    """Return True once per distinct user prompt so continuation wakeups do not reset a bound brief."""
+    prompt_digest = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+    state_file = _turn_state_file(project, session_id)
+    previous = None
+    try:
+        previous = json.loads(state_file.read_text(encoding="utf-8")).get("digest")
+    except (OSError, ValueError, AttributeError):
+        previous = None
+    if previous == prompt_digest:
+        return False
+    if record:
+        try:
+            state_file.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            state_file.write_text(
+                json.dumps({"digest": prompt_digest}), encoding="utf-8"
+            )
+            os.chmod(state_file, 0o600)
+        except OSError:
+            pass
+    return True
+
+
+def to_envelope(
+    event: str,
+    raw: str,
+    project: Path | None = None,
+    *,
+    record_turn: bool = False,
+) -> dict[str, object]:
     """Validate a native payload and map it to the shared dispatcher envelope."""
     if event not in EVENTS:
         raise NativePayloadError(f"Antigravity event {event} is not registered")
@@ -175,9 +257,10 @@ def to_envelope(event: str, raw: str, project: Path | None = None) -> dict[str, 
     cwd = _string(data.get("cwd"), "cwd")
     if not Path(cwd).is_absolute():
         raise NativePayloadError("Antigravity payload cwd must be absolute")
+    session_id = _string(data.get("conversationId"), "conversationId")
     envelope: dict[str, object] = {
         "hook_event_name": event,
-        "session_id": _string(data.get("conversationId"), "conversationId"),
+        "session_id": session_id,
         "cwd": cwd,
     }
     if isinstance(data.get("transcriptPath"), str):
@@ -191,8 +274,21 @@ def to_envelope(event: str, raw: str, project: Path | None = None) -> dict[str, 
     )
     if isinstance(data.get("modelName"), str) and data["modelName"]:
         envelope["model"] = data["modelName"]
-    if isinstance(data.get("lastUserInput"), str):
-        envelope["last_user_input"] = data["lastUserInput"]
+    last_input = data.get("lastUserInput")
+    if isinstance(last_input, str):
+        envelope["last_user_input"] = last_input
+    if event == "PreInvocation":
+        invocation_num = data.get("invocationNum")
+        if (
+            not isinstance(invocation_num, bool)
+            and invocation_num == 0
+            and isinstance(last_input, str)
+            and last_input.strip()
+            and _is_new_user_turn(project, session_id, last_input, record=record_turn)
+        ):
+            envelope["hook_event_name"] = "UserPromptSubmit"
+            envelope["prompt"] = last_input
+        return envelope
     if event in TOOL_EVENTS:
         call = data.get("toolCall")
         if not isinstance(call, dict) or not isinstance(call.get("args"), dict):
@@ -257,10 +353,30 @@ def session_start_output(status: int, output: str) -> dict[str, object]:
     return {"injectSteps": [{"systemMessage": {"systemMessage": context}}]}
 
 
+def pre_invocation_output(status: int, output: str) -> dict[str, object]:
+    """Translate UserPromptSubmit output into Antigravity's PreInvocation schema."""
+    if status != 0 or not output.strip():
+        return {}
+    try:
+        result = json.loads(output)
+    except ValueError:
+        return {}
+    if not isinstance(result, dict):
+        return {}
+    if result.get("decision") == "block":
+        reason = result.get("reason")
+        message = reason if isinstance(reason, str) and reason else "Request blocked."
+        return {
+            "terminationBehavior": "terminate",
+            "injectSteps": [{"errorMessage": {"userMessage": message}}],
+        }
+    return session_start_output(status, output)
+
+
 def native_output(
     event: str, status: int, output: str, raw: str, project: Path
 ) -> dict[str, object]:
-    if event not in ("SessionStart", "PreToolUse"):
+    if event not in ("SessionStart", "PreInvocation", "PreToolUse"):
         return {}  # an observation event changes nothing natively
     try:
         envelope: dict[str, object] | None = to_envelope(event, raw, project)
@@ -268,6 +384,8 @@ def native_output(
         envelope = None
     if event == "PreToolUse":
         return pre_tool_decision(status, output, envelope)
+    if event == "PreInvocation":
+        return pre_invocation_output(status, output) if envelope else {}
     return session_start_output(status, output) if envelope else {}
 
 
@@ -275,7 +393,11 @@ def main(argv: list[str]) -> int:
     mode, event = argv[0], argv[1]
     if mode == "envelope":
         try:
-            print(json.dumps(to_envelope(event, sys.stdin.read(), Path.cwd())))
+            print(
+                json.dumps(
+                    to_envelope(event, sys.stdin.read(), Path.cwd(), record_turn=True)
+                )
+            )
         except NativePayloadError:
             pass  # empty input: the shared PreToolUse parser refuses it
         return 0
