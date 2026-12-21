@@ -1,6 +1,6 @@
 ---
 title: "Hermes Plugin Profile-Home Hotfixes Task"
-version: 0.2.2
+version: 0.2.3
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -148,13 +148,14 @@ None: no row resolves an earlier failure.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0002 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0003 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0001 | accept | accepted | E01, E02 | Owner accepted, 2026-12-21 | @buenhyden | @buenhyden | - |
+| AC-0002 | accept | accepted | E03 | Owner accepted, 2026-12-21 | @buenhyden | @buenhyden | - |
+| AC-0003 | accept | accepted | E04 | Owner accepted, 2026-12-21 | @buenhyden | @buenhyden | - |
 
 ##### Remaining Conditions
 
-All three criteria have their evidence and wait for the owner's acceptance.
+None: AC-0001 to AC-0003 are accepted. Producer 0.4.10 is a follow-up of the
+producer repository and no criterion depends on it.
 
 #### Handoff
 
@@ -164,7 +165,8 @@ None yet. The durable target is the Hermes ingestion workload README.
 
 ##### Next Owner
 
-@buenhyden: accept AC-0001 to AC-0003. The Hermes owner: merge and tag
+The writer of this Task: complete the Task and retire the package under the
+retirement preconditions. The Hermes owner: merge and tag
 producer PR #29 (0.4.10) once @buenhyden approves it.
 
 ## 적용과 확인
