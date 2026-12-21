@@ -1,8 +1,8 @@
 ---
 title: "OpenBao Native TLS Trust Task"
-version: 0.8.0
+version: 0.9.0
 type: sdlc/task
-status: in-progress
+status: completed
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -193,6 +193,7 @@ the W3 to W5 change with the Prometheus rule reload and the Gatus recreation.
 | SPEC-0003-PLAN-0001 | draft | approved | #package-approval |
 | SPEC-0003-TSK-0001 | draft | ready | #package-approval |
 | SPEC-0003-TSK-0001 | ready | in-progress | #work-start |
+| SPEC-0003-TSK-0001 | in-progress | completed | #criterion-decisions |
 
 ##### Blockers and Decisions
 
@@ -272,7 +273,7 @@ W9, 2026-12-21, in the change that carries this version:
 
 ##### Next Owner
 
-The writer of this Task: complete the Task and retire the package under the
+This Task is completed. A separate change retires the package under the
 retirement preconditions, after the promotion is on `main`.
 
 ## 적용과 확인
