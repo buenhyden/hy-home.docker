@@ -1825,27 +1825,38 @@ class ReceiptPairingTests(unittest.TestCase):
             [f"item-{index}" for index in range(5)],
         )
 
-    def test_resubmission_may_keep_the_dropped_items_receipt(self):
-        # 2026-11-12 business ideas: the failed item went, its receipt stayed.
-        receipts = self.collect(3)
+    def test_items_the_pages_do_not_back_are_left_out(self):
+        # 2026-12-22 news trial: the agent kept one refused item in its only
+        # resubmission, so every sound item was lost with it.
+        self.collect(3)
         bad = self.item(1, title="Example ships version 9.9")
-        first = self.submit([self.item(0), bad, self.item(2)], receipts)
-        self.assertEqual(first["error"], "source_quality", first)
+        items = [self.item(0), bad, self.item(2), self.item(7)]
+        result = self.submit(items)
+        self.assertEqual(result["status"], "persisted", result)
         self.assertEqual(
-            first["failed_items"],
-            [{"item_id": "item-1", "codes": ["number_not_found"]}],
+            result["dropped_items"],
+            [
+                {"item_id": "item-1", "codes": ["number_not_found"]},
+                {"item_id": "item-7", "codes": ["source_missing"]},
+            ],
         )
-        again = self.submit([self.item(0), self.item(2)], receipts)
-        self.assertEqual(again["status"], "persisted", again)
-        self.assertEqual(len(self.sent[0]["items"]), 2)
+        self.assertEqual(
+            [item["item_id"] for item in self.sent[0]["items"]], ["item-0", "item-2"]
+        )
+        # The same call again is the same submission, not a new one.
+        again = self.submit(items)
+        self.assertEqual(again["status"], "already_persisted", again)
+        self.assertEqual(len(self.sent), 1)
 
-    def test_uncollected_item_is_a_failed_item(self):
-        self.collect(2)
-        result = self.submit([self.item(0), self.item(1), self.item(7)])
+    def test_no_backed_item_is_still_refused(self):
+        self.collect(1)
+        result = self.submit([self.item(0, title="Example ships version 9.9")])
         self.assertEqual(result["error"], "source_quality", result)
         self.assertEqual(
-            result["failed_items"], [{"item_id": "item-7", "codes": ["source_missing"]}]
+            result["failed_items"],
+            [{"item_id": "item-0", "codes": ["number_not_found"]}],
         )
+        self.assertNotIn("dropped_items", result)
         self.assertEqual(self.sent, [])
 
     def test_no_item_day_ignores_stray_receipts(self):
@@ -2599,6 +2610,15 @@ class ResearchMetricsTests(unittest.TestCase):
             bad, context=CronRun(execution_id="gateway-error-run")
         )
         self.now += 1
+        refused = source_collection.SourceQuality(
+            [{"item_id": "kubernetes-1-33-release", "codes": ["quote_not_found"]}]
+        )
+        # run_submit resolves through this name, so replacing it refuses the item.
+        with mock.patch.dict(globals(), {"resolve_submitted": refused}):
+            results["validation_rejected"] = self.run_submit(
+                submission_args(), context=CronRun(execution_id="rejected-run")
+            )
+        self.now += 1
         with mock.patch.object(tools, "_store_report", side_effect=OSError):
             results["store_failed"] = self.run_submit(
                 submission_args(), context=CronRun(execution_id="store-failed-run")
@@ -2612,6 +2632,7 @@ class ResearchMetricsTests(unittest.TestCase):
         self.assertEqual(results["blocked"]["error"], "report_required")
         self.assertEqual(results["stored_no_items"]["status"], "stored")
         self.assertEqual(results["gateway_error"]["error"], "invalid_schema_version")
+        self.assertEqual(results["validation_rejected"]["error"], "source_quality")
         self.assertEqual(results["store_failed"]["error"], "report_store_unavailable")
         start = 1_800_000_000.0
         for offset, name in enumerate(
@@ -2621,6 +2642,7 @@ class ResearchMetricsTests(unittest.TestCase):
                 "blocked",
                 "stored_no_items",
                 "gateway_error",
+                "validation_rejected",
                 "store_failed",
             ),
             start=1,
@@ -2842,6 +2864,7 @@ class ResearchMetricsTests(unittest.TestCase):
                 "submitted",
                 "stored_no_items",
                 "gateway_error",
+                "validation_rejected",
                 "blocked",
                 "conflict",
                 "store_failed",
