@@ -18,6 +18,7 @@ umask 077
 operator_tools=${operator_tools:-/home/hyunyoun/.local/share/hy-home-openbao-tools}
 issuance_journal=${issuance_journal:-/home/hyunyoun/.local/share/hy-home-openbao-journal}
 agent_volume=${agent_volume:-hy-home-infra_openbao-agent-data}
+# On a resume the values prep recorded win, except a new W3 path.
 w3_dir_given=${P01_W3_DIR:-}
 P01_W3_DIR=${P01_W3_DIR:-/home/hyunyoun/storage/ops-snapshots/openbao-p01-$(date +%Y%m%d)}
 P01_EVIDENCE_DIR=${P01_EVIDENCE_DIR:-$HOME/p01-evidence/$(date +%Y%m%d)-openbao-window}
@@ -296,22 +297,25 @@ step_w3a() {
 step_resume() {
   say "9. hy-home.k8s writers started again and the ESO gate"
   local k8s=(env P01_K8S_STATE="${P01_K8S_STATE:?}" P01_ES_SET_APPROVAL="$P01_WINDOW_APPROVAL" bash "$P01_SCRIPT_DIR/k8s-writers.sh") target
+  local rc=0
   if [ -e "$P01_K8S_STATE/restored" ]; then
     # A rerun keeps the first finish time, so refreshes already forced still count.
-    "${k8s[@]}" finish-wait && return
+    "${k8s[@]}" finish-wait || rc=$?
   else
-    local rc=0
     "${k8s[@]}" finish || rc=$?
-    [ "$rc" != 0 ] || return 0
-    [ -e "$P01_K8S_STATE/restored" ] || die "K8s writers were not restored"
-    [ "$rc" != 3 ] || die "the ESO gate could not read the cluster API; the writers are back"
   fi
+  [ "$rc" != 0 ] || return 0
+  [ -e "$P01_K8S_STATE/restored" ] || die "K8s writers were not restored"
+  [ "$rc" != 3 ] || die "the ESO gate could not read the cluster API; the writers are back"
   # External Secrets keeps a target it refreshed less than its interval ago, so the first
   # gate can fail on refresh time alone.
   ask "writers are back but the gate failed. Force one refresh of every ExternalSecret listed in W0?" ||
     die "ESO gate not passed: investigate (RUN-0105 Forced Refresh Fallback)"
   while read -r target; do
-    [ ! -e "$P01_K8S_STATE/refreshed-${target%%/*}-${target#*/}" ] || continue
+    if [ -e "$P01_K8S_STATE/refreshed-${target%%/*}-${target#*/}" ]; then
+      echo "$target: already asked once, not asked again (its own hourly refresh follows)"
+      continue
+    fi
     run env P01_FORCE_REFRESH_APPROVAL="$P01_WINDOW_APPROVAL" "${k8s[@]}" force-refresh "${target%%/*}" "${target#*/}" </dev/null
   done < <(jq -r '.[] | "\(.namespace)/\(.name)"' "$P01_EXPECTED_ES")
   run "${k8s[@]}" finish-wait
@@ -378,12 +382,12 @@ step_alerts() {
 
 step_finish() {
   say "13b. evidence, cleanup, backup timer"
-  [ -n "${P01_INPUTS:-}" ] || die "P01_INPUTS unset in the window path record"
   mkdir -p "$P01_EVIDENCE_DIR" || die "no evidence directory"
   run ow evidence "$P01_EVIDENCE_DIR"
   # The contract, lease and receipts; the bundle is a repository copy and stays behind.
-  mkdir -p "$P01_EVIDENCE_DIR/inputs" || die "no evidence inputs directory"
-  for f in "$P01_INPUTS"/*.json "$P01_INPUTS"/w3a-accepted; do
+  # A window left before lease-start has none.
+  [ -z "${P01_INPUTS:-}" ] || mkdir -p "$P01_EVIDENCE_DIR/inputs" || die "no evidence inputs directory"
+  [ -z "${P01_INPUTS:-}" ] || for f in "$P01_INPUTS"/*.json "$P01_INPUTS"/w3a-accepted; do
     [ ! -f "$f" ] || run cp -p "$f" "$P01_EVIDENCE_DIR/inputs/"
   done
   run ow cleanup

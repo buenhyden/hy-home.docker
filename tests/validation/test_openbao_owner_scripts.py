@@ -128,6 +128,8 @@ class WindowDriverFlowTests(unittest.TestCase):
         )
         (bin_dir / "docker").write_text(f'#!/bin/sh\necho "docker $*" >>{log}\n')
         (bin_dir / "docker").chmod(0o755)
+        (bin_dir / "sudo").write_text(f'#!/bin/sh\necho "sudo $*" >>{log}\n')
+        (bin_dir / "sudo").chmod(0o755)
         (runtime / "p01-expected-es.json").write_text(
             '[{"namespace":"a","name":"one"},{"namespace":"b","name":"two"}]'
         )
@@ -190,6 +192,21 @@ class WindowDriverFlowTests(unittest.TestCase):
             done, calls = self.run_steps(Path(tmp), ["writers", "resume", "resume"])
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(["k8s stop", "k8s finish", "k8s finish-wait"], calls)
+
+    def test_a_window_left_before_the_snapshot_still_finishes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            done, calls = self.run_steps(Path(tmp), ["writers", "resume", "finish"])
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual("ow cleanup", calls[-2])
+        self.assertEqual("sudo systemctl start hyhome-backup.timer", calls[-1])
+
+    def test_an_unreadable_api_never_offers_a_refresh(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            done, calls = self.run_steps(
+                Path(tmp), ["writers", "resume"], answers="yes\n", finish_rc=3
+            )
+        self.assertEqual(done.returncode, 1)
+        self.assertEqual(["k8s stop", "k8s finish"], calls)
 
     def test_a_failed_probe_is_recorded_and_the_window_goes_on(self):
         with tempfile.TemporaryDirectory() as tmp:

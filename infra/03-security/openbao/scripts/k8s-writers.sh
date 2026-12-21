@@ -165,6 +165,7 @@ finish-wait)
     [[ "$gate" != 2 ]] || break
     [[ "$attempt" == 6 ]] || sleep 10
   done
+  [[ "$gate" != 2 ]] || { echo "Finish FAIL: API error" >&2; exit 3; }
   [[ "$gate" == 0 ]] || { printf '%s\n' 'Finish FAIL: ESO gate 미통과' >&2; exit 1; }
   echo "ESO_GATE_PASS"
   ;;
