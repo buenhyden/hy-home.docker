@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.3.7
+version: 0.4.0
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -72,12 +72,16 @@ approval for that window, recorded here with its exact scope when given;
 unseal, hold a share or print a secret value. Naming an authorization here
 only records it.
 
+Source: user. On 2026-12-21 @buenhyden answered "창 승인" to the combined window
+at commit `cd5f6cf7d8b48025805436cea635396913e756f5`: root token issue and
+revocation, stop and restart of three Kubernetes controllers and the Agent,
+the R2 artifact, and one isolated restore. The approval is used up.
+
 #### Execution Log
 
 ##### Work Performed
 
-W1 and W2 are done, W5 is in progress, and the other work units have not
-started.
+W1 to W3 are done, W5 is in progress, and W4 and W6 have not started.
 
 ###### Lifecycle Events
 <!-- core-payload-level:4 -->
@@ -107,8 +111,9 @@ started.
   answered, so E01 is `PASS`.
 - W2, restore client update to the running image and attempt `-08`
   (AC-0002): in progress; see [W2 Restore Client Update](#w2-restore-client-update).
-- W3, real snapshot and accepted restore with elapsed seconds (AC-0002):
-  planned.
+- W3, real snapshot and accepted restore with elapsed seconds (AC-0002): done
+  on 2026-12-21 in the combined window; see
+  [Combined Window Result](#combined-window-result).
 - Combined window, Source: user. On 2026-12-17 @buenhyden chose to "run
   SPEC-0003 W8 combined with SPEC-0001 W3 in one window after W1 (A)". One
   window runs this Task's W3 (root ceremony, `roles-apply`, writer fence,
@@ -163,6 +168,38 @@ recorded here as owner-attested rows every few days.
 No sample was taken from 2026-12-18 to 2026-12-20, so the 14-day period grows
 by those three days (AC-0004). The host outage below also falls in that gap.
 
+###### Combined Window Result
+<!-- core-payload-level:4 -->
+
+Owner-run on 2026-12-21, T0 22:08:42 KST, finished 22:34 KST, from the approved
+commit; statuses pasted by the owner and re-read by the agent afterwards.
+
+- Root ceremony `DELIVERED`. The first `root-sweep` stopped before any
+  revocation: one accessor answered `permission denied` to the root. The agent
+  reproduced that answer on a scratch server for an accessor whose token entry
+  no longer exists, and that `auth/token/tidy` removes only the leftover entry.
+  That repair was not in the approval; it was offered to the owner with that
+  statement, the owner ran it (audit record 13:15:49Z), and the sweep passed.
+- `RENDERER_ROLES_APPLIED`, all seven targets unchanged.
+- Snapshot saved 2026-12-21T13:20:16Z with the writers at zero: 70,174 bytes,
+  SHA-256 `9f8a536d…`, version 2.7.3 r1, cluster ID `51fbfa38-…`. R2 receipt
+  `W3B_STORED`, snapshot `befc52f6…`, both hashes read back equal.
+- Attempt `-08`: ledger `accepted`, bound to that snapshot hash. 195 seconds
+  from the start of `w3a` (target 1800), 246 seconds from the snapshot start.
+- Writers restored to 1/1/1; the eight ExternalSecrets refreshed on their own
+  hourly schedule after the restart, so no forced refresh was used.
+- Agent healthy with a new SecretID; the four W8 probe groups passed.
+- `ROOT_REVOKED_OPERATOR_HEALTHY`; stage tokens gone; silence expired; backup
+  timer active. The server was not restarted, and its Raft mount (2064/115612005)
+  and cluster ID are unchanged.
+- Alerts during the window: `OpenBaoAgentMetricsScrapeFailing` (expected, Agent
+  stopped) and `OpenBaoTooManyPendingTokens`; none is active afterwards.
+- Kept: the snapshot directory `openbao-p01-20261221`, the receipts in the
+  owner's evidence directory, and the `-08` target directory, whose retention or
+  deletion is the owner's decision.
+- Two driver stops had no effect: one prompt was not answered `yes`, and one
+  restart named `sweep` instead of `resume` and was interrupted at its prompt.
+
 ###### Unplanned Host Restart
 <!-- core-payload-level:4 -->
 
@@ -203,8 +240,8 @@ at P17; W3 still runs. No live window is approved yet.
 
 ##### Results
 
-E01 is the required evidence for AC-0003, which the owner accepted; no other
-criterion has its evidence. E02 to E05 are W2 source checks and E04 the first W5 sample, none of
+E01 is the required evidence for AC-0003, which the owner accepted, and E08 for
+AC-0002; no other criterion has its evidence. E02 to E05 are W2 source checks and E04 the first W5 sample, none of
 them required evidence for a criterion. The draft package passed the static document
 checks (`check-document-metadata.py --mode check-changed`,
 `check-document-corpus-lifecycle.py`, `check-document-links.py` in the
@@ -221,6 +258,7 @@ no runtime condition.
 | E04 | AC-0004 | W5 | observation | Owner sample S1, 2026-12-16T18:53:47Z: `audit.json` inode 115607670 at 41,329,203 bytes; `audit.json.1` inode 115607686 at 246,800,809 bytes, last written 00:00:10 KST; 15 files, 410.8 MiB; `/dev/sdb` 17% | sudo stat, find, df | - | 0 | PASS | This Task, owner-attested | false | - |
 | E06 | AC-0004 | W5 | observation | Owner sample S2, 2026-12-17T01:56:15Z: `audit.json` inode 115607670 at 116,287,711 bytes; `audit.json.1` inode 115607686 at 246,800,809 bytes; 15 files, 482.3 MiB; `/dev/sdb` 17% | sudo stat, find, df | - | 0 | PASS | This Task, owner-attested | false | - |
 | E07 | AC-0004 | W5 | observation | Sample S3, 2026-12-21T11:31:22Z: `audit.json` inode 115610106 at 2,951,065 bytes; `audit.json.1` inode 115607686 at 88,152,782 bytes; 15 files, 223.2 MiB; `/dev/sdb` 17% | stat, ls, du in the `openbao` container; df on the host | - | 0 | PASS | This Task, agent-read; no secret content read | false | - |
+| E08 | AC-0002 | W3 | observation | Snapshot `9f8a536d…` of the HOME server and the empty target `p01-restore-20261217-08` | Owner-run `window-run.sh` at `cd5f6cf` | `window-run.sh cd5f6cf7…`: `SAVED`, `W3B_STORED`, `RESTORE_ACCEPTED`, `ROOT_REVOKED_OPERATOR_HEALTHY` | 0 | PASS | This Task, owner-attested and re-read by the agent; 195 s against the 1800 s target | true | - |
 
 ##### Resolution Links
 
@@ -240,7 +278,8 @@ None: no row resolves an earlier failure.
 
 ##### Remaining Conditions
 
-AC-0003 is accepted; the other four criteria are open. The trust half of the OpenBao obligation and the
+AC-0003 is accepted. AC-0002 has its evidence and waits for the owner's
+acceptance; AC-0001, AC-0004 and AC-0005 are open. The trust half of the OpenBao obligation and the
 tampered-HMAC check belong to SPEC-0003, and consumer expansion (P06) stays blocked until SPEC-0001 and
 SPEC-0003 both pass.
 
@@ -254,9 +293,9 @@ obligation and POL-0085.
 
 ##### Next Owner
 
-@buenhyden: run W1 from the separate Windows desktop, run the daily W5
-sample again from 2026-12-22, and approve the combined W3 and SPEC-0003 W8 window when ready. W2 is
-merged (#1740).
+@buenhyden: decide the acceptance of AC-0002 and the retention of the `-08`
+target directory, run the daily W5 sample again from 2026-12-22, and choose a
+time for the W4 cold boot window.
 
 ## 적용과 확인
 

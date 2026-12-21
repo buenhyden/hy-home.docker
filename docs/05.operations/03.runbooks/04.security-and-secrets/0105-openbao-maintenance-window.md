@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Maintenance Window"
-version: "1.3.0"
+version: "1.3.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -771,6 +771,11 @@ CLI에 넘기는 유일한 예외이며, 값은 변수로만 넘겨 argv에는 �
 bash "$P01_SCRIPT_DIR/owner-window.sh" root-sweep   # revoked=<n>, remaining=0
 ```
 
+accessor 조회가 root에게도 `permission denied`로 답하면 이 블록은 멈춘다. 2026-12-21 window에서 처음 나왔고, 임시 server에서
+token 항목 없이 accessor 색인만 남은 상태가 같은 답을 냈다(만료·폐기된 token은 `invalid accessor`다). 확인 없이 건너뛰지
+않는다. owner가 승인하면 root로 `bao write -f auth/token/tidy`를 한 번 실행해 남은 색인을 지우고, 모든 accessor 조회가
+성공하는지 본 뒤 `sweep`부터 다시 실행한다. 그래도 남으면 root를 폐기하고 window를 닫는다.
+
 server가 sealed면 이전 root는 unseal 전까지 쓸 수 없다. 임시 root는 이 예외 외에는 W1c·W2·W7의
 보호된 관리 입력으로만 사용합니다. W4 수동 unseal에는 지정된 두 share가 필요합니다.
 
@@ -1039,7 +1044,8 @@ commit/manifest를 설치하기 전까지 BLOCKED다. 기존 숫자와 경로는
 restore client가 W3a에서 직접 만든다(빈 대상 생성 승인). 부모 identity는 2026-12-17에 다시 본
 device2064/inode115612004·UID/GID1000 그대로다. 이전 image는 실행 중인 2.7.3 r1(`240e4a88…`, <!-- runtime-version-exception: migration — W3a의 이전 image는 2026-12-17 관측한 실행 중 HOME 버전이며 protected-semantic-restore.py가 고정함 -->
 `2.7.3+hyhome.go1.27.4.net0.62.0.r1`)이며 candidate와 같은 image다. 이 상수를 담은 승인 commit이 <!-- runtime-version-exception: migration — W3a의 이전 image는 2026-12-17 관측한 실행 중 HOME 버전이며 protected-semantic-restore.py가 고정함 -->
-새 `P01_APPROVED_COMMIT`이다.
+새 `P01_APPROVED_COMMIT`이다. `-08`은 2026-12-21 window에서 accepted로 사용 완료됐고(195초) 다시 쓰지 않는다. 다음 restore는 새
+attempt와 검토된 상수 변경이 먼저 필요하다.
 
 ###### Protected Restore Client
 <!-- core-payload-level:6 -->
@@ -1404,8 +1410,8 @@ server를 바꾸지 않고 멈춘다.
 - HOME의 cold boot(W8)와 5단계 custody 기록을 포함한 복구 gate: 별도 승인이 필요하며 실행 결과가 기록되어 있지 않다. P06 확대는 이 gate가 통과할 때까지 보류된다.
 - 첫 자연 audit 회전/회전 inode와 HOME 용량 추세: 문서에 미확보로 기록되어 있다. window 뒤 새 inode의 성장과 회전된 inode가 더 커지지 않는지의 관찰로 검증한다. 2026-12-16 소유자 관측: 설치 규칙이 소스와 같고 root `logrotate -d`가 오류 없이 하루 1회·14개 보관·512 MiB 조기 회전을 보고했으며, `ls -lni`에서 회전 파일이 12-02부터 매일 15:00 UTC에 하나씩 서로 다른 inode로 남았다. 용량 추세는 아직 관찰 항목이다.
 - OpenBao 신뢰·복구 계약 잔여(2026-12-16 이관): 하나의 native TLS endpoint/CA 계약(OpenBao, Agent, metrics, 운영 client, Traefik backend)과 그 OpenBao와 독립된 bootstrap trust·server key 공급, SEC01의 현재 안정판 server/Agent/snapshot CLI 계약으로 새 입력에 묶은 최종 검증(잘못된 CA/SAN, 만료·거부, seal, 새 Agent 프로세스·cold start, wrapped SecretID 재발급, 제한 snapshot 발급·갱신·저장·빈 Raft 복원·unseal, HMAC audit과 audit 실패), HOME cold boot·독립 custody·실제 snapshot 복원 수용은 아직 닫히지 않았다. 남은 소유자 결정은 ESO 403 원인과 전체/실패분 refresh 선택, OIDC entity·alias·provider와 identity 정책, 정리·보존 입력, 이전 token 세대의 custody와 구현, renderer token 범위(Keycloak·Grafana에서 아홉 경로로의 확대)이며, POL-0085 window 잔여는 2027-01-15까지 같은 범위로 수용되어 있다. 고정 버전 검증과 버려진 wrapped 발급 정리가 수용 전제이고, P06 확대는 이 계약이 통과할 때까지 보류된다. 각 항목은 창별 소유자 승인으로 실행하고 결과를 이 절에 기록한다. 소유자: @buenhyden.
-- 변조된 HMAC의 audit 검증: 문서에 미실행으로 기록되어 있다.
-- 장소 A의 값만으로 한 R2 복원: 반기 확인이 처음 실행될 때까지 미실행이며 그 전에는 보장된 상태가 아니라고 문서에 기록되어 있다. R2 목록과 파일 1개 복원으로 검증한다.
+- 변조된 HMAC의 audit 검증: 2026-12-21 window의 `hmac-probe`가 통과했다(owner-attested).
+- 장소 A의 값만으로 한 R2 복원: 2026-12-17 owner가 별도 데스크탑에서 R2 목록과 파일 1개 복원에 성공했다(owner-attested). 다음 반기 확인까지 유효하다.
 - 다음 backup 단위의 OpenBao snapshot 성공: window 뒤 관찰 항목이다.
 - 격리 합성 시험 결과: 실제 HOME custody, cold boot, 이관, 복구나 모든 malformed 입력 안전성의 증거가 아니라고 문서에 기록되어 있다.
 

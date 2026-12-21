@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Native TLS Trust Task"
-version: 0.6.4
+version: 0.7.0
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -153,6 +153,11 @@ the W3 to W5 change with the Prometheus rule reload and the Gatus recreation.
   unauthenticated requests only, and `audit-failure`, `snapshot-probe` and
   `hmac-probe` passed on scratch servers without a network. E08 and E09 stay
   `NOT_RUN` until the approved window.
+- W8 (AC-0008, AC-0009): done on 2026-12-21 in the combined window that
+  SPEC-0001-TSK-0001 records, owner-run at commit `cd5f6cf`. The driver ended with
+  `probes failed: none`, which it prints only when `tls`, `audit-failure`,
+  `snapshot-probe` and `hmac-probe` all exit 0. Sealing, unseal by two owner
+  shares and the fresh restore are that window's accepted attempt `-08`.
 - W7 (AC-0007), owner-run on 2026-12-17 from 09:2x KST, Source: user (window
   approval in this conversation, "지금 실시해도 되는가?" after the procedure
   was presented; results pasted by the owner). Backup timer stopped; `issue`
@@ -217,8 +222,8 @@ No owner decision is open.
 | E05 | AC-0005 | W5 | review | Merged trust file kept; both Gatus configs in parity | Python 3.12 unittest | `test_both_gatus_configs_alert_on_the_openbao_certificate`, `tests.validation.test_gatus_oidc` | 0 | PASS | This Task, both configs carry the condition; no trust change | true | - |
 | E06 | AC-0006 | W6 | review | Tampered-HMAC procedure on a copy | Python 3.12 unittest with synthetic records; branch `feat/spec-0003-w6` | `python -m unittest tests.validation.test_openbao_audit_hmac_check` (dry run of the comparison on synthetic audit records) | 0 | PASS | This Task, 4 cases: untouched copy matches, tampered copy and wrong input mismatch without printing values, refusals; the procedure above reads the live log only | true | - |
 | E07 | AC-0007 | W7 | observation | Rotation window, staged preflight, stack health | Owner-run on the HOME host; agent read-only checks | `issue-server-cert.sh issue` and `install-staged`, `check-tls-material.sh` on staged and live material, `bao status`, `owner-window.sh agent-restart`, Prometheus `up` and alerts | 0 | PASS | This Task, owner-attested outputs and agent checks of 2026-12-17; new certificate to 2027-12-17 | true | - |
-| E08 | AC-0008 | W8 | observation | Three paths, IP-SAN probe, REQ-0003 items, fresh restore | - | - | - | NOT_RUN | This Task | true | - |
-| E09 | AC-0009 | W8 | observation | Tampered-HMAC check | - | - | - | NOT_RUN | This Task | true | - |
+| E08 | AC-0008 | W8 | observation | Three paths, IP-SAN probe, REQ-0003 items, fresh restore | Owner-run `window-run.sh` at `cd5f6cf` | `native-tls-probes.sh tls`, `native-tls-probes.sh audit-failure`, `owner-window.sh snapshot-probe`, `w3a` | 0 | PASS | This Task, owner-attested; restore receipt in SPEC-0001-TSK-0001 | true | - |
+| E09 | AC-0009 | W8 | observation | Tampered-HMAC check on a copied audit record | Owner-run `window-run.sh` at `cd5f6cf` | `owner-window.sh hmac-probe` | 0 | PASS | This Task, owner-attested | true | - |
 | E10 | AC-0010 | W9 | review | POL-0085 and RUN-0105 against the Promotion Map | - | - | - | NOT_RUN | This Task | true | - |
 | E11 | AC-0010 | W9 | automated | Document metadata check-changed; revision origin/main 0747cf8 plus uncommitted worktree docs/spec-0003 | Repository scripts | `python scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main` | 0 | PASS | This Task; documentation only, no runtime condition | false | - |
 | E12 | AC-0010 | W9 | automated | Document corpus lifecycle; revision origin/main 0747cf8 plus uncommitted worktree docs/spec-0003 | Repository scripts | `python scripts/validation/check-document-corpus-lifecycle.py` | 0 | PASS | This Task; documentation only, no runtime condition | false | - |
@@ -249,7 +254,8 @@ None: no row resolves an earlier failure.
 
 ##### Remaining Conditions
 
-All criteria wait for the owner's decision; AC-0007 to AC-0009 wait for approved windows.
+AC-0001 to AC-0009 have their evidence and wait for the owner's decision; AC-0010
+waits for the W9 promotion.
 
 #### Handoff
 
@@ -259,8 +265,8 @@ None yet. The durable targets are POL-0085 and RUN-0105.
 
 ##### Next Owner
 
-@buenhyden: finish SPEC-0001 W1, then approve the combined SPEC-0001 W3 and W8
-window. W1 to W7 are merged.
+@buenhyden: decide the acceptance of AC-0001 to AC-0009. The writer of this Task
+then promotes the contract to POL-0085 and RUN-0105 (W9).
 
 ## 적용과 확인
 
