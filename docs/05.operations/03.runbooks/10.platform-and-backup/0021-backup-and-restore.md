@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.6.2"
+version: "2.6.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-17"
 layer: "operations"
 artifact_id: "RUN-0021"
 parent_ids:
@@ -697,14 +697,14 @@ Cloudflare에는 사용을 멈추는 지출 상한이 없다. 대신 다음을 �
    3. `archive_mode=on` 소스로 `dev-pg`를 다시 만들고
       `pgbackrest --stanza=dev check`가 통과하는지 확인합니다.
    4. `pgbackrest --stanza=dev --type=full backup`으로 최초 full을 만듭니다. 그
-      뒤에야 예약 백업의 differential이 기준을 가집니다.
+      뒤에야 예약 백업의 incremental이 기준을 가집니다.
    5. 아래 4번의 격리 restore canary를 실행하고 label·WAL 범위·종료 코드를
       Task에 남깁니다.
    online check 실패를 우회하거나 synthetic offline 결과로 대체하지 않습니다.
 3. 기존 scheduler는 개발 check 후 backup, globals/schema export와 image/infra
    revision metadata를 생성합니다. globals는 자격 증명 hash를 포함할 수 있으므로
    출력하지 않으며 기존0700 staging·종료 cleanup과 encrypted Restic에만 둡니다.
-   첫 differential은 기존 full이 필요하므로 최초 full 준비 없이 일정을 켜지 않습니다.
+   첫 incremental은 기존 full이 필요하므로 최초 full 준비 없이 일정을 켜지 않습니다.
 4. 복구 대상 backup label과 WAL 범위를 고정하고 별도 project/volume·network none,
    정확히 호환되는 개발 이미지 및 `dev_pgbackrest_cipher_pass` read-only mount를
    검토합니다. dev entrypoint의 기본 credential 소비 경로를 유지하며 명령은
