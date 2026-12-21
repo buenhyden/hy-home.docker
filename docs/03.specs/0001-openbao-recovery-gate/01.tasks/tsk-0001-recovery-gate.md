@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.3.5
+version: 0.3.6
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -76,7 +76,8 @@ only records it.
 
 ##### Work Performed
 
-W2 and W5 are in progress; the other work units have not started.
+W1 and W2 are done, W5 is in progress, and the other work units have not
+started.
 
 ###### Lifecycle Events
 <!-- core-payload-level:4 -->
@@ -88,7 +89,7 @@ W2 and W5 are in progress; the other work units have not started.
 | SPEC-0001-TSK-0001 | draft | ready | #package-approval |
 | SPEC-0001-TSK-0001 | ready | in-progress | #w2-restore-client-update |
 
-- W1, custody record and site A R2 restore (AC-0003): planned. Source: user.
+- W1, custody record and site A R2 restore (AC-0003): done. Source: user.
   On 2026-12-17 @buenhyden confirmed that site A for the backup and R2 values
   is the owner's separate Windows desktop, as RUN-0105 states, and that
   restic 0.20.0 is installed there; W1 runs from that desktop.
@@ -100,10 +101,10 @@ W2 and W5 are in progress; the other work units have not started.
   password or no key found`) and the second, the BKP-003 copy, succeeded. The
   owner stated that every value is outside the HOME host. On
   2026-12-21 the owner answered that site A's recovery means (emergency kit,
-  2FA recovery codes) are outside both site A and the host. Open: the RUN-0105
-  record also needs the date on which BKP-002 and the Cloudflare account access
-  were confirmed retrievable; the restore did not use either, and an empty cell
-  keeps E01 `NOT_RUN`.
+  2FA recovery codes) are outside both site A and the host, and that BKP-002
+  and the Cloudflare account access were both confirmed retrievable that day
+  and are outside the host. Every row of the RUN-0105 custody record is
+  answered, so E01 is `PASS`.
 - W2, restore client update to the running image and attempt `-08`
   (AC-0002): in progress; see [W2 Restore Client Update](#w2-restore-client-update).
 - W3, real snapshot and accepted restore with elapsed seconds (AC-0002):
@@ -189,8 +190,8 @@ at P17; W3 still runs. No live window is approved yet.
 
 ##### Results
 
-No criterion is satisfied yet. E01 records that the first required check has
-not run; E02 to E05 are W2 source checks and E04 the first W5 sample, none of
+E01 is the required evidence for AC-0003, which waits for the owner's
+acceptance; no other criterion has its evidence. E02 to E05 are W2 source checks and E04 the first W5 sample, none of
 them required evidence for a criterion. The draft package passed the static document
 checks (`check-document-metadata.py --mode check-changed`,
 `check-document-corpus-lifecycle.py`, `check-document-links.py` in the
@@ -200,7 +201,7 @@ no runtime condition.
 
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E01 | AC-0003 | W1 | observation | Owner custody record and site A R2 restore | Owner-run on the separate Windows desktop, restic 0.20.0 | `restic --no-lock snapshots`, `restic --no-lock restore latest --include <README>` | - | NOT_RUN | This Task, owner-attested 2026-12-17: 65 snapshots listed, one file restored (9256 bytes) and deleted, all values off-host; recovery means outside site A and the host (2026-12-21); the retrieval dates of BKP-002 and the Cloudflare access are not given | true | - |
+| E01 | AC-0003 | W1 | observation | Owner custody record and site A R2 restore | Owner-run on the separate Windows desktop, restic 0.20.0 | `restic --no-lock snapshots`, `restic --no-lock restore latest --include <README>` | 0 | PASS | owner-attested, this Task, 2026-12-17: 65 snapshots listed, one file restored (9256 bytes) and deleted, all values off-host; recovery means outside site A and the host (2026-12-21); BKP-002 and the Cloudflare access confirmed retrievable (2026-12-21) | true | - |
 | E02 | AC-0002 | W2 | automated | `protected-semantic-restore.py` at the W2 change | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_protected_semantic_restore` | 0 | PASS | This Task, 37 tests | false | - |
 | E03 | AC-0002 | W2 | automated | Every `p01-bootstrap.sh` manifest hash recomputed against its file at the W2 change | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_window_overrides` | 0 | PASS | This Task, 13 tests | false | - |
 | E05 | AC-0002 | W2 | automated | Restore contract fixture at 2.7.3 against the W2 client | Python 3.12 unittest | `python -m unittest tests.validation.test_openbao_protected_restore_inputs tests.validation.test_openbao_owner_scripts` | 0 | PASS | This Task, 23 and 22 tests, 4 opt-in rehearsals skipped | false | - |
@@ -226,7 +227,8 @@ None: no row resolves an earlier failure.
 
 ##### Remaining Conditions
 
-All five criteria are open. The trust half of the OpenBao obligation and the
+AC-0003 has its evidence and waits for the owner's acceptance; the other four
+criteria are open. The trust half of the OpenBao obligation and the
 tampered-HMAC check belong to SPEC-0003, and consumer expansion (P06) stays blocked until SPEC-0001 and
 SPEC-0003 both pass.
 
@@ -241,7 +243,7 @@ obligation and POL-0085.
 ##### Next Owner
 
 @buenhyden: run W1 from the separate Windows desktop, run the daily W5
-sample again from 2026-12-22, give the two retrieval dates E01 still needs, and approve the combined W3 and SPEC-0003 W8 window when ready. W2 is
+sample again from 2026-12-22, decide the acceptance of AC-0003, and approve the combined W3 and SPEC-0003 W8 window when ready. W2 is
 merged (#1740).
 
 ## 적용과 확인
