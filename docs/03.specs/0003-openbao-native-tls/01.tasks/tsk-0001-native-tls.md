@@ -241,21 +241,20 @@ None: no row resolves an earlier failure.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0002 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0003 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0004 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0005 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0006 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0007 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0008 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0009 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0001 | accept | accepted | E01 | Owner accepted, 2026-12-21 | @buenhyden | @buenhyden | - |
+| AC-0002 | accept | accepted | E02 | Owner accepted, 2026-12-21 | @buenhyden | @buenhyden | - |
+| AC-0003 | accept | accepted | E03 | Owner accepted, 2026-12-21 | @buenhyden | @buenhyden | - |
+| AC-0004 | accept | accepted | E04 | Owner accepted, 2026-12-21 | @buenhyden | @buenhyden | - |
+| AC-0005 | accept | accepted | E05 | Owner accepted, 2026-12-21 | @buenhyden | @buenhyden | - |
+| AC-0006 | accept | accepted | E06 | Owner accepted, 2026-12-21 | @buenhyden | @buenhyden | - |
+| AC-0007 | accept | accepted | E07 | Owner accepted, 2026-12-21 | @buenhyden | @buenhyden | - |
+| AC-0008 | accept | accepted | E08 | Owner accepted, 2026-12-21 | @buenhyden | @buenhyden | - |
+| AC-0009 | accept | accepted | E09 | Owner accepted, 2026-12-21 | @buenhyden | @buenhyden | - |
 | AC-0010 | undecided | pending | - | - | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-AC-0001 to AC-0009 have their evidence and wait for the owner's decision; AC-0010
-waits for the W9 promotion.
+AC-0001 to AC-0009 are accepted; AC-0010 waits for the W9 promotion.
 
 #### Handoff
 
@@ -265,8 +264,8 @@ None yet. The durable targets are POL-0085 and RUN-0105.
 
 ##### Next Owner
 
-@buenhyden: decide the acceptance of AC-0001 to AC-0009. The writer of this Task
-then promotes the contract to POL-0085 and RUN-0105 (W9).
+The writer of this Task promotes the contract to POL-0085 and RUN-0105 (W9);
+@buenhyden then decides the acceptance of AC-0010.
 
 ## 적용과 확인
 

@@ -195,8 +195,8 @@ commit; statuses pasted by the owner and re-read by the agent afterwards.
 - Alerts during the window: `OpenBaoAgentMetricsScrapeFailing` (expected, Agent
   stopped) and `OpenBaoTooManyPendingTokens`; none is active afterwards.
 - Kept: the snapshot directory `openbao-p01-20261221`, the receipts in the
-  owner's evidence directory, and the `-08` target directory, whose retention or
-  deletion is the owner's decision.
+  owner's evidence directory, and the `-08` attempt ledger. The owner deleted the
+  `-08` target directory the same day.
 - Two driver stops had no effect: one prompt was not answered `yes`, and one
   restart named `sweep` instead of `resume` and was interrupted at its prompt.
 
@@ -271,15 +271,14 @@ None: no row resolves an earlier failure.
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-0001 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0002 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0002 | accept | accepted | E08 | Owner accepted, 2026-12-21 | @buenhyden | @buenhyden | - |
 | AC-0003 | accept | accepted | E01 | Owner accepted the W1 result as complete, 2026-12-21 | @buenhyden | @buenhyden | - |
 | AC-0004 | undecided | pending | - | - | - | @buenhyden | - |
 | AC-0005 | undecided | pending | - | - | - | @buenhyden | - |
 
 ##### Remaining Conditions
 
-AC-0003 is accepted. AC-0002 has its evidence and waits for the owner's
-acceptance; AC-0001, AC-0004 and AC-0005 are open. The trust half of the OpenBao obligation and the
+AC-0002 and AC-0003 are accepted; AC-0001, AC-0004 and AC-0005 are open. The trust half of the OpenBao obligation and the
 tampered-HMAC check belong to SPEC-0003, and consumer expansion (P06) stays blocked until SPEC-0001 and
 SPEC-0003 both pass.
 
@@ -293,9 +292,8 @@ obligation and POL-0085.
 
 ##### Next Owner
 
-@buenhyden: decide the acceptance of AC-0002 and the retention of the `-08`
-target directory, run the daily W5 sample again from 2026-12-22, and choose a
-time for the W4 cold boot window.
+@buenhyden: choose a time for the W4 cold boot window. The daily W5 sample
+resumes on 2026-12-22.
 
 ## 적용과 확인
 
