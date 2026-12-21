@@ -77,10 +77,10 @@ Gateway 설정과 자격 증명, Attester 서명 키 보관은 이 저장소 소
 
 | 항목 | 현재 상태 | 담당과 재개 조건 |
 | --- | --- | --- |
-| 서버 B 플러그인 설치 | 소스 시험만 있고 서버 B 설치 기록이 없음 | Hermes 담당이 서버 B에 설치하고 다음 자연 제출의 201·`persisted:true`를 확인 |
+| 서버 B 플러그인 설치 | 2026-12-22 설치(파일 20개 일치)와 첫 자연 제출 201·`persisted:true`(news 06:47 KST) 확인 | 끝남 |
 | 연구 메일 발송(이메일·Telegram·원장) | schema 7·`delivery_read` 자격 증명은 적용, n8n 발송 flow는 시험만 되고 비활성 | import·원장·수신처·활성화 단계마다 @buenhyden 승인 |
 | 플러그인 원본 | 이 저장소가 원본(2026-12-17 소유자 결정). 설치된 producer tag의 profile-home hotfix 3개(`publisher/home.py`, `source_transport.py`, `report_file.py`)와 `run_layout.py`를 반영했고 2026-12-21 소유자가 수용. producer PR #36(merge `def52b91`)의 tag가 `f71c6a7`을 pin하고, 그 `producer/` 폴더가 승인한 head와 같음을 2026-12-22 확인 | 서버 B 설치는 Hermes 담당 보고(2026-12-22 00:56 KST 파일 20개 일치, 00:59 gateway 재시작 뒤 로드 확인). 첫 정규 제출은 서버 A 지표로 확인(news 06:47 KST). local pin은 `tools.py` 하나 |
-| 서버 B 이전 마감(2026-12-16 이관) | 이전 1·2단계와 첫 제출은 끝났고 Hermes 전체 이전 QA는 NOT PASS. 서버 B에 남은 것: 비상승(non-elevated) 기동과 자동 시작, `research-tmp-v2` 보고서 루트, 전용 연구 profile, 연구 cron 프롬프트의 Linux 경로, 설치된 plugin 위 새 번들 설치, Prometheus의 연구 표본 metric, 관리자 소유 설정·데이터 폴더의 소유자 변경과 보호 DACL(정확한 소유자 백업 뒤), 비관리자 Windows QA 재실행, Firecrawl SDK base URL 고정과 인증 전환. 서버 A 항목은 2026-12-22에 모두 끝남: webhook 원천 허용 목록에는 B만 남았고, 고정된 `hermes_research.prom`은 없으며, `main`에서 webhook 제출이 수락되고 퇴역한 dashboard route는 404 | 서버 B 항목은 Hermes 담당, 수용은 @buenhyden. 결과는 `docs/01.requirements/0018-home-development-host.md`(Verification Method)가 추적 |
+| 서버 B 이전 마감(2026-12-16 이관) | 2026-12-22까지 서버 B에서 끝난 것: 비상승(non-elevated) 기동과 로그온 자동 시작, 전용 연구 profile과 cron 프롬프트 경로, `research-tmp-v2` 보고서 루트, plugin 설치, Prometheus의 연구 표본 metric, 비상승 시험 재실행 통과(소유자 결정 2026-12-22: 실행 계정의 비상승 프로세스로 충족, 별도 비관리자 계정 시험은 요구하지 않음), Firecrawl SDK base URL 고정과 인증 전환, research-host profile 전체와 기본 profile 설정·데이터 폴더의 소유자 변경과 보호 DACL(기존 ACL 백업 뒤). 서버 B에 남은 것: 기본 profile 루트의 보호 DACL(설정 파일을 새로 써도 `CodexSandboxUsers` 읽기를 물려받지 않도록). 서버 A 항목은 2026-12-22에 모두 끝남: webhook 원천 허용 목록에는 B만 남았고, 고정된 `hermes_research.prom`은 없으며, `main`에서 webhook 제출이 수락되고 퇴역한 dashboard route는 404 | 남은 항목은 Hermes 담당, 수용은 @buenhyden. 결과는 `docs/01.requirements/0018-home-development-host.md`(Verification Method)가 추적 |
 
 ###### Scope
 <!-- core-payload-level:4 -->
