@@ -197,6 +197,7 @@ class GateTests(unittest.TestCase):
         )
         self.assertEqual("web-access-error/1", body["error_contract"])
         self.assertEqual(["https://a.example/"], [r["url"] for r in body["results"]])
+        self.wait_idle()
         FakeSearxng.reply = lambda: answer(
             ["https://a.example/"], [("yahoo", "Suspended: too many requests")]
         )
@@ -212,6 +213,7 @@ class GateTests(unittest.TestCase):
             ],
             body["engine_failures"],
         )
+        self.wait_idle()
         # A web engine (bing) answered with nothing, and only wikidata and yahoo
         # failed: a real zero, not an engine failure.
         FakeSearxng.reply = lambda: answer(
