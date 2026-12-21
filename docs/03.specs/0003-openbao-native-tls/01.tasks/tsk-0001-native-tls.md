@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Native TLS Trust Task"
-version: 0.6.2
+version: 0.6.3
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -164,7 +164,12 @@ the W3 to W5 change with the Prometheus rule reload and the Gatus recreation.
   waiting for it protected nothing; a lost server certificate is issued again
   from the root CA with `issue-server-cert.sh`. The new certificate also served
   after the unplanned restart of 2026-12-20, once the owner unsealed the server
-  on 2026-12-21.
+  on 2026-12-21. Recreating Prometheus with plain `docker compose` in W7 dropped
+  the generated observation selection, and `ObservationSelectionMissing` fired
+  from 2026-12-17T00:38Z. It was restored on 2026-12-21 with the owner's approval
+  through `compose-start.py up` for the HOME selection (`STARTED`; Prometheus
+  was the only running container replaced; the alert cleared). A later window
+  that recreates Prometheus uses that command.
 
 ###### Lifecycle Events
 <!-- core-payload-level:4 -->
