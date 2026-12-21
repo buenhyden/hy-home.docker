@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.5.0
+version: 0.5.1
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-21"
+updated: "2026-12-22"
 layer: specs
 artifact_id: "SPEC-0001-TSK-0001"
 parent_ids:
@@ -235,6 +235,12 @@ snapshot (`d0f50bdd`, `hyhome-state`, 2026-10-13); four others were refused unde
 the 30-day bucket lock. The owner then removed unused R2 data (7,341,290,451
 to 6,436,501,484 bytes) and ran the backup, which succeeded at 20:33 KST and
 copied the missing days (R2 7,259,503,375 bytes).
+The 2026-12-22 03:52 KST backup, the first with incremental weekday
+pgBackRest backups, succeeded (R2 7,326,094,643 bytes, about 66.6 MB a day);
+the owner's following `prune` freed nothing, because every R2 snapshot is
+still inside the 30-day keep window. Owner decision (2026-12-22, option A):
+leave the cap unchanged, expect the R2 copy to be refused from about
+2026-12-25 while local backups continue, and run `forget-prune` on 2026-12-28.
 
 ##### Blockers and Decisions
 
@@ -273,6 +279,7 @@ no runtime condition.
 | E04 | AC-0004 | W5 | observation | Owner sample S1, 2026-12-16T18:53:47Z: `audit.json` inode 115607670 at 41,329,203 bytes; `audit.json.1` inode 115607686 at 246,800,809 bytes, last written 00:00:10 KST; 15 files, 410.8 MiB; `/dev/sdb` 17% | sudo stat, find, df | - | 0 | PASS | This Task, owner-attested | false | - |
 | E06 | AC-0004 | W5 | observation | Owner sample S2, 2026-12-17T01:56:15Z: `audit.json` inode 115607670 at 116,287,711 bytes; `audit.json.1` inode 115607686 at 246,800,809 bytes; 15 files, 482.3 MiB; `/dev/sdb` 17% | sudo stat, find, df | - | 0 | PASS | This Task, owner-attested | false | - |
 | E07 | AC-0004 | W5 | observation | Sample S3, 2026-12-21T11:31:22Z: `audit.json` inode 115610106 at 2,951,065 bytes; `audit.json.1` inode 115607686 at 88,152,782 bytes; 15 files, 223.2 MiB; `/dev/sdb` 17% | stat, ls, du in the `openbao` container; df on the host | - | 0 | PASS | This Task, agent-read; no secret content read | false | - |
+| E09 | AC-0004 | W5 | observation | Sample S4, 2026-12-21T22:46:22Z: `audit.json` inode 115607686 at 82,897,736 bytes; `audit.json.1` inode 115610106 at 38,870,393 bytes, last written 2026-12-22 00:00 KST; 15 files, 245.6 MiB; `/dev/sdb` 17% | stat, ls, du in the `openbao` container; df on the host | - | 0 | PASS | This Task, agent-read; no secret content read | false | - |
 | E08 | AC-0002 | W3 | observation | Snapshot `9f8a536d…` of the HOME server and the empty target `p01-restore-20261217-08` | Owner-run `window-run.sh` at `cd5f6cf` | `window-run.sh cd5f6cf7…`: `SAVED`, `W3B_STORED`, `RESTORE_ACCEPTED`, `ROOT_REVOKED_OPERATOR_HEALTHY` | 0 | PASS | This Task, owner-attested and re-read by the agent; 195 s against the 1800 s target | true | - |
 
 ##### Resolution Links
@@ -308,7 +315,7 @@ obligation and POL-0085.
 ##### Next Owner
 
 @buenhyden: open the W4 cold boot window at the next planned host restart. The daily W5 sample
-resumes on 2026-12-22.
+continues after S4 (2026-12-22).
 
 ## 적용과 확인
 
