@@ -213,7 +213,7 @@ roles-diff)
   exit 0
   ;;
 snapshot-probe | hmac-probe)
-  # SPEC-0003 W8 with the W1 root, before revoke-root. Each issues one short token, uses it,
+  # Native TLS Probes (RUN-0105) with the W1 root, before revoke-root. Each issues one short token, uses it,
   # and revokes it; the installed snapshot token and the live audit log are only read.
   # Output is "PROBE PASS|FAIL <name>"; values stay in this directory and on stdin.
   root="${P01_CUSTODY_DIR:?run w1 first}/root.token"

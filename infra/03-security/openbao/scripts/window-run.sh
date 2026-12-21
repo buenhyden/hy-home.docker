@@ -331,7 +331,7 @@ step_agent() {
 }
 
 step_probes() {
-  say "11a. SPEC-0003 W8 battery (about two minutes)"
+  say "11a. native TLS probes (about two minutes)"
   # A failed probe is a result to record, not a reason to keep the root: go on to W7.
   local bad=""
   bash "$P01_SCRIPT_DIR/native-tls-probes.sh" tls || bad="$bad tls"

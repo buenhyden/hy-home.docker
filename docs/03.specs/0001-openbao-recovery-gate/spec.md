@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Recovery Gate"
-version: 0.2.0
+version: 0.2.1
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-17"
+updated: "2026-12-21"
 layer: specs
 artifact_id: "SPEC-0001"
 parent_ids:
@@ -75,8 +75,8 @@ custody, cold boot or recovery.
   and
   [RUN-0103](../../05.operations/03.runbooks/04.security-and-secrets/0103-openbao-renderer-delivery.md),
   which own the live procedures this Spec only selects and orders.
-- The future consumer owners of P06 (RUN-0106), who wait on this Spec and
-  SPEC-0003.
+- The future consumer owners of P06 (RUN-0106), who wait on this Spec;
+  the native TLS half of the obligation passed on 2026-12-21.
 
 #### Scope
 
@@ -100,13 +100,12 @@ and HOME now runs 2.7.3.
 - The second half of the obligation: one native TLS endpoint and CA trust
   contract for the store, its agent, metrics, operational clients and the
   gateway backend, with bootstrap trust and the server key provisioned
-  independently of the store. It becomes SPEC-0003, which starts with
-  PROD-ADR-0024. SPEC-0003's final verification battery repeats the restore,
-  unseal and audit checks under that contract with fresh inputs.
+  independently of the store. A separate package implemented PROD-ADR-0024 and
+  was completed on 2026-12-21; POL-0085 and RUN-0105 hold the contract.
 - The tampered-HMAC audit verification. By owner decision of 2026-12-17 it
-  runs once, in the SPEC-0003 battery, and not here.
-- Consumer expansion onto the store (P06). It stays blocked until SPEC-0001
-  and SPEC-0003 both pass. A pass of this Spec alone lifts nothing.
+  runs once, in the native TLS battery, and not here.
+- Consumer expansion onto the store (P06). It stays blocked until this Spec
+  passes; the native TLS half passed on 2026-12-21.
 - A server upgrade, rekey, new credential class, new key custody layout or
   any change to the unseal method. RUN-0105 W1b rekey and the upgrade steps
   RUN-0105 W4 and W5 are excluded.

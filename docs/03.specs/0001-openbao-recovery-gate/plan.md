@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Recovery Gate Plan"
-version: 0.2.0
+version: 0.2.1
 type: sdlc/plan
 status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-17"
+updated: "2026-12-21"
 layer: specs
 artifact_id: "SPEC-0001-PLAN-0001"
 parent_ids:
@@ -95,7 +95,7 @@ Facts, from RUN-0105, the scripts and the host at this revision:
 
 Owner decisions of 2026-12-17: the full RUN-0105 root procedure runs in the
 snapshot window, with `roles-apply` after `roles-plan` every time; the
-tampered-HMAC check moves to SPEC-0003; the restore client update is a
+tampered-HMAC check moves to the native TLS package; the restore client update is a
 prerequisite change; the cold boot needs no writer fence; the capacity limits
 are 80% filesystem use and 1536 MiB for the audit file set, sampled daily for 14 days
 with a 48-hour wait for a natural rotation, and the owner runs the privileged
@@ -329,8 +329,8 @@ rows `NOT_RUN` or `FAIL`, never `PASS`.
 
 On acceptance, the observations become durable in RUN-0105 Unverified
 Conditions (the recovery items leave that list), in the REQ-0003 open
-obligation paragraph (the recovery half is removed and the trust half stays
-for SPEC-0003) and in POL-0085 where it names them as open. The new attempt
+obligation paragraph (the recovery half is removed; the trust half left it on
+2026-12-21) and in POL-0085 where it names them as open. The new attempt
 identifier is recorded in RUN-0105 W3a.
 
 ##### Consumer Updates
@@ -338,10 +338,10 @@ identifier is recorded in RUN-0105 W3a.
 - RUN-0105 Unverified Conditions and W3a attempt record: update after
   acceptance, with the receipt in
   [SPEC-0001-TSK-0001](01.tasks/tsk-0001-recovery-gate.md).
-- REQ-0003 open obligation: reduce to the trust half after acceptance, with
-  the same Task receipt.
-- The P06 block is lifted only by SPEC-0001 and SPEC-0003 together; this Plan
-  does not lift it.
+- REQ-0003 open obligation: close after acceptance, with the same Task
+  receipt.
+- The P06 block is lifted by the owner once this package passes; this Plan does
+  not lift it.
 
 ## 적용과 확인
 

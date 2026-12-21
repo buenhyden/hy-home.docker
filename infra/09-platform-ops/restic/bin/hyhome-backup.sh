@@ -371,7 +371,7 @@ else
     echo "local Restic backup or check failed; offsite copy skipped" >&2
 fi
 
-# Root CA expiry for the OpenBao look-ahead alert (SPEC-0003 W4, PROD-ADR-0024):
+# Root CA expiry for the OpenBao look-ahead alert (POL-0085-R118, PROD-ADR-0024):
 # read from the host file the running server's ca.pem mount points at and
 # written to its own file on every run. It never changes the backup status; a missing or stale series has
 # its own alert (OpenBaoRootExpiryMetricMissing).

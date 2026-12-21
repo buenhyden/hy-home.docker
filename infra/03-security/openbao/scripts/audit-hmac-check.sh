@@ -1,6 +1,6 @@
 #!/bin/sh
 # Compare one HMAC field of a COPIED OpenBao audit record with the value
-# sys/audit-hash computes (SPEC-0003 W6, the tampered-HMAC check).
+# sys/audit-hash computes (RUN-0105 Native TLS Probes, the tampered-HMAC check).
 #
 #   bao write -field=hash sys/audit-hash/p01-file input=... |
 #     audit-hmac-check.sh RECORD_COPY JQ_FIELD

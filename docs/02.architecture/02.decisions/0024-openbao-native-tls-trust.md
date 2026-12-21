@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Native TLS Trust Contract"
-version: "1.1.0"
+version: "1.1.1"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-17"
+updated: "2026-12-21"
 artifact_id: "PROD-ADR-0024"
 parent_ids:
 - "PROD-AD-0003"
@@ -111,8 +111,8 @@ This decision covers four questions: how the server certificate is issued and
 rotated, which trust anchor and paths are the contract, whether the Agent
 metrics listener needs TLS, and whether clients must present certificates. It
 does not change the unseal method, the custody of shares or of the root key,
-or the gateway's public certificate. SPEC-0003 implements it and runs the
-final verification battery.
+or the gateway's public certificate. It was implemented and verified on
+2026-12-21.
 
 #### 검토한 기술 대안
 
@@ -168,11 +168,11 @@ final verification battery.
    dates offline; the look-ahead is enforced by window preflight and the
    alerts, so an unplanned restart never depends on a date check. Alerts fire at the same
    thresholds: the server certificate from the existing Gatus certificate
-   expiry metric, the root from a separate metric that SPEC-0003 adds.
+   expiry metric, the root from a separate metric that the backup run writes.
 2. **Trust (2a).** The shared root is the single anchor. The gateway,
    loopback CLI and in-network paths above are the contract, each verifying
-   the server name `openbao` or `127.0.0.1` against that root. SPEC-0003
-   decides whether Gatus keeps its merged trust file or pins the root for the
+   the server name `openbao` or `127.0.0.1` against that root. The
+   owner decided on 2026-12-17 that Gatus keeps its merged trust file for the
    OpenBao endpoint.
 3. **Agent metrics (3a).** The `metrics_only` listener stays plain HTTP while
    it is unpublished, scraped only from the internal network, and serves no
@@ -191,8 +191,8 @@ final verification battery.
 form after the fingerprint comparison of that day. The decision was accepted
 on 2026-12-17 once the POL-0085 exception entry for 3a and the REQ-0003
 obligation text reconciled with it were recorded. It grants no runtime
-change: SPEC-0003 implements the script, the look-ahead checks and the alerts,
-and its windows apply new material under per-window approval. On
+change: the script, the look-ahead checks and the alerts are source changes,
+and new material is applied only under per-window approval. On
 2026-12-17 the owner amended item 1: the start check stays existence-only
 (the owned image cannot read certificate dates offline), instead of warning
 at the look-aheads.
@@ -224,11 +224,11 @@ at the look-aheads.
 ###### Follow-up
 <!-- core-payload-level:4 -->
 
-- SPEC-0003: the issuance script, the look-ahead checks in window preflight, the two alerts, the Gatus trust choice, and the
-  final verification battery under this contract, including the tampered-HMAC
-  audit check moved from SPEC-0001.
-- On acceptance, the contract moves to POL-0085 (rules and the metrics
-  exception) and RUN-0105 (issuance, rotation and verification steps).
+- Done on 2026-12-21: the issuance script, the look-ahead checks in window
+  preflight, the alerts, the Gatus trust choice, and the final verification
+  battery, including the tampered-HMAC audit check.
+- The contract is in POL-0085 (rules and the metrics exception) and RUN-0105
+  (issuance, rotation and verification steps).
 
 ###### Compliance
 <!-- core-payload-level:5 -->

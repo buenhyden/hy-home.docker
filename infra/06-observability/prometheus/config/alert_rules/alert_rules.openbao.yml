@@ -88,7 +88,7 @@ groups:
           description: 'openbao-agent의 AppRole 인증 실패가 최근 15분 사이에 이어지고 있습니다. 렌더된 credential이 갱신되지 않습니다. SecretID 재발급 절차를 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/04.security-and-secrets/0103-openbao-renderer-delivery.md'
 
-      # PROD-ADR-0024 look-ahead (SPEC-0003 W4): the same thresholds as window
+      # PROD-ADR-0024 look-ahead (POL-0085-R118): the same thresholds as window
       # preflight, so a rotation window is planned before either expires.
       - alert: OpenBaoServerCertificateExpiringSoon
         expr: gatus_results_certificate_expiration_seconds{key="security_openbao"} < 2592000

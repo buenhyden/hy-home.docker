@@ -1,5 +1,5 @@
 #!/bin/sh
-# Offline OpenBao server certificate issuance (SPEC-0003 W1, PROD-ADR-0024).
+# Offline OpenBao server certificate issuance (RUN-0105 Server Certificate Rotation, PROD-ADR-0024).
 #
 #   issue-server-cert.sh issue [--owner UID:GID] ROOT_CERT ROOT_KEY MATERIAL_DIR STAGING_DIR
 #     Issue a new server key and a one-year certificate from the shared root
