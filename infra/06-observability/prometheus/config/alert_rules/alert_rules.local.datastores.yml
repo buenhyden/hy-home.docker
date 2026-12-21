@@ -144,6 +144,31 @@ groups:
           description: '롤백 비율이 2%를 초과했습니다 (DB: {{ $labels.datname }}).'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/05.databases-and-storage/0028-management-database.md'
 
+      # 클라이언트 세션만 봅니다. autovacuum과 복제 프로세스는 정상적으로도
+      # 오래 열려 있습니다. idle은 열린 트랜잭션이 없어 0으로 보고됩니다.
+      - alert: PostgresLongRunningTransaction
+        expr: max by (instance, datname) (pg_stat_activity_max_tx_duration{db_scope="mng", backend_type="client backend"}) > 600
+        for: 5m
+        labels:
+          severity: warning
+          domain: datastores
+        annotations:
+          summary: 'MNG PostgreSQL 긴 트랜잭션: {{ $labels.datname }}'
+          description: '{{ $labels.datname }}에 10분 넘게 열린 트랜잭션이 있습니다. 잠금 대기와 vacuum 지연으로 mng-pg를 함께 쓰는 서비스가 모두 느려질 수 있습니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/05.databases-and-storage/0028-management-database.md'
+
+      # 보관 실패는 시점 복구(PITR) 구간을 끊고 pg_wal을 채웁니다.
+      - alert: PostgresWalArchiveFailing
+        expr: increase(pg_stat_archiver_failed_count{db_scope="mng"}[15m]) > 0
+        for: 5m
+        labels:
+          severity: critical
+          domain: datastores
+        annotations:
+          summary: 'MNG PostgreSQL WAL 보관 실패'
+          description: '최근 15분 동안 pgBackRest archive-push가 실패했습니다. 시점 복구가 끊기고 pg_wal 디스크가 찰 수 있습니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/05.databases-and-storage/0028-management-database.md'
+
   # ============================================================================
   # [5] Datastore observation
   # ============================================================================

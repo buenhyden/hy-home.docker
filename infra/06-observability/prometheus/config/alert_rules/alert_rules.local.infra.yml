@@ -66,7 +66,7 @@ groups:
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0044-observability-optimization-hardening.md'
 
   # ============================================================================
-  # [2] n8n Automation
+  # [2] Workflow automation (n8n, Airflow)
   # ============================================================================
   - name: n8n_alerts
     rules:
@@ -80,6 +80,44 @@ groups:
           summary: 'n8n 리더 인스턴스 없음'
           description: 'n8n 리더가 감지되지 않습니다. (HA 구성/리더 선출/메트릭 노출 상태를 확인하세요.)'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
+      # 실행량이 적은 환경이라 15분에 한 건도 신호로 봅니다.
+      - alert: N8nQueueJobsFailing
+        expr: sum(increase(n8n_scaling_mode_queue_jobs_failed[15m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+          domain: workflow
+        annotations:
+          summary: 'n8n 큐 작업 실패 {{ $value | humanize }}건(15분)'
+          description: 'queue 모드 실행이 실패했습니다. n8n-worker 로그와 mng-valkey 연결을 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
+  - name: airflow_alerts
+    rules:
+      # 10분은 DAG 파일을 저장하는 중 잠깐 생기는 오류를 거르는 여유입니다.
+      - alert: AirflowDagImportErrors
+        expr: max(airflow_dag_processing_import_errors) > 0
+        for: 10m
+        labels:
+          severity: warning
+          domain: workflow
+        annotations:
+          summary: 'Airflow DAG import 오류 {{ $value }}건'
+          description: 'DAG 파일을 10분 넘게 읽지 못하고 있습니다. 해당 DAG는 스케줄되지 않습니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0050-airflow.md'
+
+      # 재시도로 회복되는 단발 실패는 거르고 반복 실패만 잡습니다.
+      - alert: AirflowTaskFailures
+        expr: sum(increase(airflow_ti_failures[1h])) > 5
+        for: 5m
+        labels:
+          severity: warning
+          domain: workflow
+        annotations:
+          summary: 'Airflow 태스크 실패 최근 1시간 {{ $value | humanize }}건'
+          description: '1시간 안에 태스크 실패가 5건을 넘었습니다. 실패한 DAG와 worker 로그를 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0050-airflow.md'
 
   # ============================================================================
   # [3] Host backup and system disk
