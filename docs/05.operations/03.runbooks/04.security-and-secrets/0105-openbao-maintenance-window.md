@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Maintenance Window"
-version: "1.2.1"
+version: "1.3.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-17"
+updated: "2026-12-21"
 layer: "operations"
 artifact_id: "RUN-0105"
 parent_ids:
@@ -412,18 +412,37 @@ script는 그 script만 끝나고 셸은 남으므로 명령마다 exit 0을 확
 ###### Window Driver
 <!-- core-payload-level:6 -->
 
-[window driver](../../../../infra/03-security/openbao/scripts/window-run.sh)는 이 window의 준비부터
-Finish까지(W2 생략, K8s writer 없음)를 위 순서대로 실행한다. 같은 깨끗한 셸에서 `p01_run`을 붙여 넣은 뒤
-`p01_run <승인 commit> infra/03-security/openbao/scripts/window-run.sh <승인 commit>`로 실행한다.
-share와 token은 `owner-window.sh`의 숨김 prompt로만 받고, 각 단계가 exit 0이 아니면 멈춰 Abort and
-Cleanup Rules를 출력하며 다시 시도하지 않는다. 원인을 고친 뒤 효과가 없던 단계는 둘째 인자(`prep`부터
-`finish`까지의 단계 이름)로 이어서 실행한다. 단계마다 window 경로 기록을 다시 읽으므로 앞 단계가 남긴
-경로를 뒤 단계가 쓴다. `operator_tools`·`issuance_journal`·`agent_volume`의 기본값은
-P17 전환 전 Task가 남긴 2026-11-24 W0 단계 기록값이고, W3 snapshot 경로와 증거 경로는 window마다 새로 정하는 driver
-기본값이며 끝에 출력하는 `P01_SNAPSHOT_DIRECTORY`를 Task에 기록한다. 바꿀 때만 실행 전에 export한다.
-마지막 backup 실패, 7일이 지난 SEC01 stable 조회, 실행 중인 backup이면 시작하지 않는다. 기대 버전과
-Raft identity 같은 고정 사실은 driver 안에 있고, K8s writer나 W2가 필요한 window는 이 driver를 쓰지
-않는다.
+[window driver](../../../../infra/03-security/openbao/scripts/window-run.sh)는 server를 업그레이드하지 않는
+snapshot·복원·TLS 점검 window의 준비부터 Finish까지를 순서대로 실행한다. W2, W4, W5의 재생성은 없다. 업그레이드가
+있는 window에는 쓰지 않는다. 먼저 이 창의 승인 참조를 Task에 기록하고, 위의 깨끗한 셸에서 `p01_run`을 붙여 넣은 뒤
+실행한다.
+
+```bash
+export P01_WINDOW_APPROVAL='<Task에 기록한 창 승인 참조>'
+p01_run <승인 commit> infra/03-security/openbao/scripts/window-run.sh <승인 commit>
+```
+
+| 순서 | 단계 이름 | 하는 일 | 입력 |
+| --- | --- | --- | --- |
+| 1 | `prep`, `w0` | backup timer 정지, preflight, ExternalSecret 여덟 개 목록 확인 | sudo, R2 여유와 목록에 `yes` |
+| 2 | `boot`, `w1`, `sweep` | helper 복사, root ceremony, 이전 root 정리, audit·mount 목록 | OIDC token, share 2개, `yes` |
+| 3 | `w1c`, `silence` | renderer 정책 적용, 예상 경보 silence | 차이에 `yes` |
+| 4 | `writers` | Argo CD controller 둘과 External Secrets 정지 | 없음 |
+| 5 | `w3`, `w3b` | Agent 정지, snapshot, R2 보관 | W3a용 OIDC token |
+| 6 | `w3a` | 격리 복원. 시작부터 `RESTORE_ACCEPTED`까지의 초를 1800초 목표와 비교해 출력 | share 2개 |
+| 7 | `resume` | K8s writer 복구와 ESO gate. gate만 실패하면 강제 갱신 여부를 묻는다 | 필요할 때 `yes` |
+| 8 | `agent` | SecretID 재발급과 Agent 재시작 | 새 OIDC token |
+| 9 | `probes` | 아래 Native TLS Probes | 없음 |
+| 10 | `w6`, `w7` | audit 성장 확인, root 폐기 | 새 OIDC token, 경보에 `yes` |
+| 11 | `alerts`, `finish` | 경보 기록, silence 해제, 증거 복사, 정리, backup timer 재개 | sudo |
+
+share와 token은 `owner-window.sh`의 숨김 prompt로만 받는다. 각 단계가 exit 0이 아니면 멈춰 Abort and Cleanup Rules를
+출력하며 다시 시도하지 않는다. 원인을 고친 뒤 효과가 없던 단계는 둘째 인자로 단계 이름을 주어 이어서 실행한다. `writers` 뒤에 창을 일찍 끝내려면
+`resume`부터 실행한다. `writers`는 이전 정지가 복구되지 않았으면 다시 실행되지 않는다. 단계마다
+window 경로 기록을 다시 읽으므로 앞 단계가 남긴 경로를 뒤 단계가 쓴다. `operator_tools`·`issuance_journal`·`agent_volume`의
+기본값은 P17 전환 전 Task가 남긴 2026-11-24 W0 단계 기록값이고, W3 snapshot 경로와 증거 경로는 window마다 새로 정한다. 끝에
+출력하는 `P01_SNAPSHOT_DIRECTORY`와 복원 초를 Task에 기록한다. 마지막 backup 실패나 실행 중인 backup이면 시작하지 않는다. 기대
+image·버전·cluster ID·Raft identity는 driver 안에 있다.
 
 ###### W0 Expected Results
 <!-- core-payload-level:6 -->
@@ -854,11 +873,12 @@ OpenBao 로그인(External Secrets 등 Kubernetes auth)이다. 운영자는 W3 �
 때만 읽으므로 그때 유효하면 된다. `owner-window.sh token w3a`), W5·W7의 새 OIDC credential은 W3a 뒤에 만든다. hy-home.k8s
 쪽 로그인 주체를 멈춘 방법과 확인을 값 없이 Task에 기록하며, 멈출 방법이 없으면 W3를 열지
 않는다. 2026-10-21 관측에서 그 주체는 External Secrets controller 하나다(ClusterSecretStore
-`vault-backend`, ExternalSecret 6개; POL-0085의 `eso-read-platform`). 그 Deployment는 Argo CD
+`vault-backend`, ExternalSecret 6개(2026-12-21 관측에서는 8개); POL-0085의 `eso-read-platform`). 그 Deployment는 Argo CD
 Application `platform-external-secrets-operator`가, 그 위를 `root-platform`·`platform-cluster-config`와
 ApplicationSet `apps-generator`가 관리하며 모두 `selfHeal`이 켜져 있다. 2026-10-22 window에서
 Application의 자동 sync를 patch로 끄는 방법은 상위 관리자가 곧 되돌려 실패했다(ESO가 replica 1로
-돌아옴). 다음 정지는 Docker 에이전트가 실행하지 않는다. 별도 클러스터 운영자가 창별 승인 뒤,
+돌아옴). 다음 정지는 에이전트가 실행하지 않는다. 2026-12-21 owner 결정으로 owner가 클러스터 운영자를 겸해 window driver의
+`writers`·`resume` 단계에서 창별 승인 뒤 직접 실행하며,
 `k3d-hyhome`의 API endpoint·cluster identity·권한과 위 상위 관리자를 대조한다.
 전체 GitOps 조정이 멈추며 기존 Kubernetes Secret은 남고 갱신만 멈춘다. 과거 축소의
 unreviewed-step/실행으로 승인 기록은 과거 사실이며 다음 창의 검토·권한이 아니다.
@@ -875,7 +895,7 @@ unreviewed-step/실행으로 승인 기록은 과거 사실이며 다음 창의 
 `p01-window.vars`에도 남는다).
 
 ```bash
-P01_K8S_WINDOW_APPROVED=<승인 참조> P01_EXPECTED_ES=<여섯 대상 JSON> P01_ES_SET_APPROVAL=<승인 참조> \
+P01_K8S_WINDOW_APPROVED=<승인 참조> P01_EXPECTED_ES=<여덟 대상 JSON> P01_ES_SET_APPROVAL=<승인 참조> \
   bash "$P01_SCRIPT_DIR/k8s-writers.sh" stop     # P01_K8S_STATE=<경로>와 WRITERS_ZERO를 출력
 ```
 
@@ -1184,6 +1204,33 @@ device·inode·용량, 실제 audit 요청 전후 크기 성장만 확인합니�
 바꾸지 않고 공간·권한과 재개방을 복구합니다. 이전 파일을 계속 쓰는 상태에서는 다음
 rotation을 성공으로 처리하지 않습니다.
 
+###### Native TLS Probes
+<!-- core-payload-level:5 -->
+
+W7에서 root를 폐기하기 전에 native TLS 계약을 새 입력으로 점검한다. 앞의 두 명령은
+[점검 script](../../../../infra/03-security/openbao/scripts/native-tls-probes.sh)이며 HOME의 token·share·key를 다루지 않는다.
+뒤의 두 명령은 W1 root로 10분짜리 token을 하나씩 만들어 쓰고 폐기한다. 설치된 snapshot token과 live audit 파일은
+바꾸지 않는다.
+
+```bash
+bash "$P01_SCRIPT_DIR/native-tls-probes.sh" tls
+bash "$P01_SCRIPT_DIR/native-tls-probes.sh" audit-failure
+bash "$P01_SCRIPT_DIR/owner-window.sh" snapshot-probe
+bash "$P01_SCRIPT_DIR/owner-window.sh" hmac-probe
+```
+
+- `tls`: loopback(이름 `openbao`와 `IP:127.0.0.1`), `secrets_net`, gateway 세 경로가 공유 root로 검증되고, 다른 CA와 다른 이름은 각각
+  정확한 사유로 거부되며, 만료된 임시 인증서와 token 없는 요청도 거부된다. live server에는 인증 없는 요청만 보낸다.
+- `audit-failure`: 네트워크 없는 임시 server의 유일한 audit device를 가득 채워 요청이 거부되고 server는 unsealed로
+  남는지 본다. live audit device는 끄거나 채우지 않는다.
+- `snapshot-probe`: `backup-snapshot` 정책 token의 발급·갱신, snapshot 읽기 권한, 그 밖의 거부, 폐기를 본다.
+- `hmac-probe`: 그 token이 남긴 audit 기록의 복사본에서 accessor HMAC이 `sys/audit-hash`와 같고, 복사본을 한 글자
+  바꾸면 다르다고 나오는지 본다.
+
+기대: 모든 줄이 `PROBE PASS`이고 exit 0이다. `PROBE FAIL`이 있으면 이름만 Task에 기록하고 root 폐기는 그대로 진행한다.
+`token-revoked`가 실패하면 그 token은 10분 뒤 만료되며, 남은 디렉터리는 `cleanup`이 지운다. seal 뒤 owner의 unseal과
+재점검은 W3a가 격리 대상에서 수행한다.
+
 ###### W7 Post Check
 <!-- core-payload-level:5 -->
 
@@ -1231,7 +1278,8 @@ W3의 저장된 UID/replica와 변경 목록으로
 ###### ESO Expected Set
 <!-- core-payload-level:6 -->
 
-현재 정확한 여섯 namespace/name은 이 저장소 기록만으로 확정할 수 없다. 외부 운영자는
+대상 수는 2026-12-21 discovery에서 여덟이고 `k8s-writers.sh`가 이 수를 고정한다. 이름은 이 저장소에 두지 않고 창마다
+discovery로 확인한다. driver의 `w0`는 그 목록을 보여 주고 운영자의 `yes`를 받은 것만 쓴다. 외부 운영자는
 읽기 전용 discovery로 Store binding·refreshPolicy/refreshInterval과 설치 ESO/Argo CD
 버전·cache 옵션·auth role/SA/namespace/audience를 확인한다. 아래 출력에는 Secret data가 없다.
 latest 공식 문서는 참고이며 설치 버전의 지원 증거가 아니다.
@@ -1241,11 +1289,11 @@ cache/auth의 세부 launch 값은 보호된 운영자 preflight에서 확인하
 bash "$P01_SCRIPT_DIR/k8s-writers.sh" discover
 ```
 
-discovery를 자동 승인 목록으로 사용하지 않는다. 운영자가 의도된 **정확히 여섯**
+discovery를 자동 승인 목록으로 사용하지 않는다. 운영자가 의도된 **정확히 여덟**
 namespace/name·`ClusterSecretStore/vault-backend` 연결을 검토해 `P01_EXPECTED_ES`의 보호된
 JSON 배열로 확정하고 창별 승인 참조를 남긴다. 각 행 형식은
 `{"namespace":"확인한 namespace","name":"확인한 name","store":{"kind":"ClusterSecretStore","name":"vault-backend"}}`다.
-누락·중복·집합 변경 또는 여섯 이름 미확보는 W3/Finish만 BLOCKED이며 이름을 만들지 않는다.
+누락·중복·집합 변경 또는 여덟 이름 미확보는 W3/Finish만 BLOCKED이며 이름을 만들지 않는다.
 
 ###### Finish Gate
 <!-- core-payload-level:6 -->
@@ -1262,10 +1310,10 @@ P01_K8S_STATE=… P01_EXPECTED_ES=… P01_ES_SET_APPROVAL=… bash "$P01_SCRIPT_
 <!-- core-payload-level:6 -->
 
 첫 gate 실패는 조사 대상이다. API/Store/controller 실패와 ES stale/오류를 구분한다.
-원문 요청의 원인 미확정 시 동일 Store의 전체 여섯 대상 강제 갱신과 아래 현행
+원문 요청의 원인 미확정 시 동일 Store의 전체 대상 강제 갱신과 아래 현행
 실패 대상 한정 절차는 동등한 수용조건으로 입증되지 않았다. 외부 ESO 운영자는
-정확한 여섯 대상, 각 `refreshPolicy`와 설치 CRD·버전의 지원, 현재 갱신 신선도,
-불필요한 재동기화의 영향·비용을 확인한 뒤 전체 여섯 대상 또는 실패 대상 한정 중
+정확한 여덟 대상, 각 `refreshPolicy`와 설치 CRD·버전의 지원, 현재 갱신 신선도,
+불필요한 재동기화의 영향·비용을 확인한 뒤 전체 대상 또는 실패 대상 한정 중
 허용할 범위를 결정하고 기록한다. 그 결정 전에는 아래 명령의 기본 대상 집합을
 넓히지 않으며, 대상 집합 결정이 실제 annotation 실행 승인을 대신하지 않는다.
 Store와 writer rollout이 정상이고 **설치 버전**의 manual refresh·각 대상 refreshPolicy가
@@ -1277,6 +1325,12 @@ Store와 writer rollout이 정상이고 **설치 버전**의 manual refresh·각
 P01_FORCE_REFRESH_APPROVAL=<승인 참조> P01_K8S_STATE=… P01_EXPECTED_ES=… P01_ES_SET_APPROVAL=… \
   bash "$P01_SCRIPT_DIR/k8s-writers.sh" force-refresh <namespace> <name>   # 대상당 한 번만, finish의 writer 복구 성공 뒤에만
 ```
+
+2026-12-21 관측에서 여덟 대상은 모두 `Periodic` 1시간이고 ESO는 v2.15.0이다. ESO는 간격이 지나지 않은 대상을 재시작만으로
+다시 갱신하지 않을 수 있어, writer가 돌아왔는데도 첫 gate가 갱신 시각 때문에 실패할 수 있다. 이때 driver의 `resume`은
+운영자의 `yes`를 받은 경우에만 `w0`에서 확인한 대상마다 한 번씩 강제 갱신하고 `finish-wait`를 실행한다. 이 `yes`가 driver
+경로에서 전체 대상을 고르는 운영자 결정이며, 위의 실패 대상 한정은 driver 없이 손으로 실행할 때 적용한다. API 오류면
+묻지 않고 멈춘다.
 
 강제 갱신은 대상당 최대 1회다. 승인된 실패 대상의 annotation이 끝난 뒤 다음으로
 동일 gate를 최대 6회·10초 간격·180초 deadline 안에서 재확인한다. API 오류(exit2)는
@@ -1346,7 +1400,7 @@ server를 바꾸지 않고 멈춘다.
 
 - 기록된 관측: P17 전환 전에 퇴역한 Spec이 `-06` semantic restore accepted, HOME 버전 상향·TLS·audit·Agent 적용(W4/W5), 수동 backup 성공을 보고했고, 그 Task가 W0 preflight 12초 `PASS`를 기록했다. 2026-11-09~11 일일 backup 실행에 `snapshot token absent`가 없었다고 문서에 기록되어 있다. 이 문서는 이 적용을 `REPOSITORY_REPORTED`로 표시하며 원시 운영 영수증은 제공되지 않았으므로 이 문서만으로는 검증되지 않았다. 각 단계의 상태 문자열(`DELIVERED`, `RENDERER_ROLES_APPLIED`, `SNAPSHOT_TOKEN_DELIVERED`, `SAVED`, `RESTORE_ACCEPTED`, `W3B_STORED`, `ROOT_REVOKED_OPERATOR_HEALTHY`, `ESO_GATE_PASS`)과 Task의 receipt가 검증 근거가 된다.
 - 다음 window 계획: 문서는 이 계획이 문서일 뿐 실행 증거가 아니라고 기록한다. 새 현재 버전, 빈 attempt, source pin 검토, 창별 승인 뒤의 실행 결과로 검증한다.
-- Finish의 ESO gate(`k8s-writers.sh finish`, `ESO_GATE_PASS`): 현재 정확한 여섯 namespace/name은 저장소 기록만으로 확정되지 않으며 `discover`와 운영자 검토가 필요하다. 2026-10-22 12:54-12:56의 ESO lookup/read 403 원인은 UNKNOWN이고 실제 ESO/provider cache 재현은 `NOT_RUN`이다. 이 runbook의 command syntax와 합성 gate 확인은 실제 cluster recovery 증거가 아니다.
+- Finish의 ESO gate(`k8s-writers.sh finish`, `ESO_GATE_PASS`): 대상은 여덟(2026-12-21 discovery)이며 정확한 namespace/name은 저장소 기록만으로 확정되지 않아 `discover`와 운영자 검토가 필요하다. 2026-10-22 12:54-12:56의 ESO lookup/read 403 원인은 UNKNOWN이고 실제 ESO/provider cache 재현은 `NOT_RUN`이다. 이 runbook의 command syntax와 합성 gate 확인은 실제 cluster recovery 증거가 아니다.
 - HOME의 cold boot(W8)와 5단계 custody 기록을 포함한 복구 gate: 별도 승인이 필요하며 실행 결과가 기록되어 있지 않다. P06 확대는 이 gate가 통과할 때까지 보류된다.
 - 첫 자연 audit 회전/회전 inode와 HOME 용량 추세: 문서에 미확보로 기록되어 있다. window 뒤 새 inode의 성장과 회전된 inode가 더 커지지 않는지의 관찰로 검증한다. 2026-12-16 소유자 관측: 설치 규칙이 소스와 같고 root `logrotate -d`가 오류 없이 하루 1회·14개 보관·512 MiB 조기 회전을 보고했으며, `ls -lni`에서 회전 파일이 12-02부터 매일 15:00 UTC에 하나씩 서로 다른 inode로 남았다. 용량 추세는 아직 관찰 항목이다.
 - OpenBao 신뢰·복구 계약 잔여(2026-12-16 이관): 하나의 native TLS endpoint/CA 계약(OpenBao, Agent, metrics, 운영 client, Traefik backend)과 그 OpenBao와 독립된 bootstrap trust·server key 공급, SEC01의 현재 안정판 server/Agent/snapshot CLI 계약으로 새 입력에 묶은 최종 검증(잘못된 CA/SAN, 만료·거부, seal, 새 Agent 프로세스·cold start, wrapped SecretID 재발급, 제한 snapshot 발급·갱신·저장·빈 Raft 복원·unseal, HMAC audit과 audit 실패), HOME cold boot·독립 custody·실제 snapshot 복원 수용은 아직 닫히지 않았다. 남은 소유자 결정은 ESO 403 원인과 전체/실패분 refresh 선택, OIDC entity·alias·provider와 identity 정책, 정리·보존 입력, 이전 token 세대의 custody와 구현, renderer token 범위(Keycloak·Grafana에서 아홉 경로로의 확대)이며, POL-0085 window 잔여는 2027-01-15까지 같은 범위로 수용되어 있다. 고정 버전 검증과 버려진 wrapped 발급 정리가 수용 전제이고, P06 확대는 이 계약이 통과할 때까지 보류된다. 각 항목은 창별 소유자 승인으로 실행하고 결과를 이 절에 기록한다. 소유자: @buenhyden.
@@ -1371,9 +1425,9 @@ W4 실패는 fix-forward가 규칙이다. window가 끝나지 않으면 server�
 
 어느 지점에서 멈추든 같은 정리를 한다: W0에서 멈춘 `hyhome-backup.timer`를 다시 켠다.
 silence는 window 동안 발생한 경보를 기록한 뒤 지운다. W3에서 멈춘 hy-home.k8s 로그인 주체를
-다시 켠다. W3에서 멈춘 Agent는 다시 켜지 않는다. 일회용 SecretID를 이미 소비해 인증하지
-못하므로, consumer는 렌더된 파일로 계속 동작하고 Agent는 다음 window의 W5에서 새 SecretID로
-올린다(2026-10-15 owner 결정). 그동안 나는 Agent 경보는 알려진 상태로 기록한다. W2가 끝난
+다시 켠다(`k8s-writers.sh restore`. 깨끗한 창 셸에는 `kubectl` 경로와 kubeconfig가 없으므로 driver가 출력한 명령을 그대로 쓴다). W3에서 멈춘 Agent는 그냥 다시 켜지 않는다. 일회용 SecretID를 이미 소비해 인증하지
+못한다. 업그레이드가 없는 window에서 server가 unsealed이면 `agent-restart`로 새 SecretID를 전달해 올리고, 그 밖에는 consumer가
+렌더된 파일로 계속 동작하는 동안 Agent를 다음 window의 W5에서 올린다(2026-10-15 owner 결정). 그동안 나는 Agent 경보는 알려진 상태로 기록한다. W2가 끝난
 뒤 멈췄으면 설치된 snapshot token은 일일 backup이 쓰므로 그대로 두고, 다음 window는 그 token이
 갱신되는지 확인한 뒤 W2를 건너뛴다. 임시 root는 server가 unsealed이고 operator token이
 있으면 위 W7 Root Revocation의 `revoke-root`로 폐기한다. W1c rollback 판단이 열려 있어도 버리며, rollback이
@@ -1435,7 +1489,8 @@ root custody를 버리는 경우(W1 exit2, sealed server)에만 `--discard-root`
 K8s writer state(`p01-k8s.*`의 원래 UID·replica·selector, 변경 목록, Finish 시각)도 복사하지만
 `$P01_INPUTS`의 contract·lease·receipt는 복사하지 않으므로 W3a를 연 window면 그것은 따로 복사한다.
 끝에 남은 `p01-*` 항목을 출력하며 `p01-client.*`(secret 없는 helper 사본)와, W3a를 연 window면
-`p01-inputs.*`, K8s writer를 멈춘 window면 `p01-k8s.*`만 남아야 한다.
+`p01-inputs.*`, K8s writer를 멈춘 window면 `p01-k8s.*`만 남아야 한다. driver로 실행하는 동안에는 `p01-run.*`,
+`p01-window-run.state`, `p01-expected-es.json`도 보이며 driver가 끝나면서 지운다.
 
 ###### Abort Record and Rerun Limits
 <!-- core-payload-level:5 -->

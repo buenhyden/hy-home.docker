@@ -31,6 +31,8 @@ p01_restore_writers() {
     kubectl --context k3d-hyhome --request-timeout=15s -n "${p01_ns[i]}" get "${p01_resource[i]}" -o json |
       jq -e --arg uid "$uid" --argjson n "$replicas" '.metadata.uid == $uid and .spec.replicas == $n and (.status.replicas // 0) == $n and (.status.readyReplicas // 0) == $n' >/dev/null || failed=1
   done
+  # stop refuses to run again until this marks the earlier stop as undone.
+  [ "$failed" != 0 ] || : >"$P01_K8S_STATE/writers-restored"
   return "$failed"
 }
 p01_writers_zero() {
@@ -57,12 +59,14 @@ p01_eso_gate() {
 }
 # end p01_eso_gate
 
-# The reviewed exact six ExternalSecrets bound to ClusterSecretStore/vault-backend.
-expected_six() {
-  : "${P01_EXPECTED_ES:?검토된 정확한 여섯 namespace/name/store JSON 파일 필요}"
-  : "${P01_ES_SET_APPROVAL:?여섯 대상의 외부 운영자 승인 참조 필요}"
-  jq -e 'length == 6 and (map([.namespace,.name]) | unique | length) == 6 and all(.[]; (.namespace | type == "string" and length > 0) and (.name | type == "string" and length > 0) and .store.kind == "ClusterSecretStore" and .store.name == "vault-backend")' "$P01_EXPECTED_ES" >/dev/null ||
-    { echo "P01_EXPECTED_ES is not the exact six" >&2; exit 1; }
+# The reviewed exact ExternalSecrets bound to ClusterSecretStore/vault-backend. Eight since
+# the 2026-12-21 discovery; a changed count needs a reviewed change here.
+ES_COUNT=8
+expected_set() {
+  : "${P01_EXPECTED_ES:?검토된 정확한 여덟 namespace/name/store JSON 파일 필요}"
+  : "${P01_ES_SET_APPROVAL:?여덟 대상의 외부 운영자 승인 참조 필요}"
+  jq -e --argjson n "$ES_COUNT" 'length == $n and (map([.namespace,.name]) | unique | length) == $n and all(.[]; (.namespace | type == "string" and length > 0) and (.name | type == "string" and length > 0) and .store.kind == "ClusterSecretStore" and .store.name == "vault-backend")' "$P01_EXPECTED_ES" >/dev/null ||
+    { echo "P01_EXPECTED_ES is not the exact $ES_COUNT" >&2; exit 1; }
 }
 # Every step after stop reads the saved state; the changed list survives a lost shell.
 load_state() {
@@ -82,7 +86,13 @@ discover)
   ;;
 stop)
   : "${P01_K8S_WINDOW_APPROVED:?창별 클러스터 운영 승인 참조 필요}"
-  expected_six
+  expected_set
+  # A second stop would save the already stopped count, 0, as the original one.
+  for earlier in "${XDG_RUNTIME_DIR:?}"/p01-k8s.*; do
+    [ -s "$earlier/changed" ] && [ ! -e "$earlier/writers-restored" ] || continue
+    echo "an earlier stop is not undone: run restore with P01_K8S_STATE=$earlier first" >&2
+    exit 1
+  done
   P01_K8S_STATE="$(umask 077; mktemp -d "${XDG_RUNTIME_DIR:?}/p01-k8s.XXXXXX")" || exit 1
   echo "P01_K8S_STATE=$P01_K8S_STATE"
   [ ! -f "$XDG_RUNTIME_DIR/p01-window.vars" ] || declare -p P01_K8S_STATE >>"$XDG_RUNTIME_DIR/p01-window.vars"
@@ -114,16 +124,16 @@ restore)
   if p01_restore_writers; then echo "WRITERS_RESTORED"; else echo "restore FAIL: record UID, replicas, pods and owner" >&2; exit 1; fi
   ;;
 finish)
-  # Finish time first, then restore, then one gate run (exit 2 is an API error).
+  # Finish time first, then restore, then one gate run (an API error exits 3).
   load_state
-  expected_six
+  expected_set
   P01_FINISH_EPOCH="$(date -u +%s)" || exit 1
   echo "$P01_FINISH_EPOCH" >"$P01_K8S_STATE/finish-epoch" || exit 1
   p01_restore_writers || { printf '%s\n' 'Finish FAIL: writer 복구 실패' >&2; exit 1; }
   # force-refresh and finish-wait require a successful restore.
   : >"$P01_K8S_STATE/restored"
   if p01_eso_gate; then echo "ESO_GATE_PASS"; exit 0; else gate=$?; fi
-  [ "$gate" != 2 ] || { echo "Finish FAIL: API error" >&2; exit 1; }
+  [ "$gate" != 2 ] || { echo "Finish FAIL: API error" >&2; exit 3; }
   echo "ESO gate not yet passed: investigate, then force-refresh if approved, then finish-wait" >&2
   exit 1
   ;;
@@ -133,7 +143,7 @@ force-refresh)
   : "${P01_FORCE_REFRESH_APPROVAL:?정확한 실패 대상의 강제 갱신 승인 필요}"
   load_state
   restored
-  expected_six
+  expected_set
   jq -e --arg ns "$1" --arg name "$2" 'any(.[]; .namespace == $ns and .name == $name)' "$P01_EXPECTED_ES" >/dev/null || exit 1
   kubectl --context k3d-hyhome --request-timeout=15s -n "$1" get externalsecret "$2" -o json |
     jq -e '.spec.secretStoreRef.kind == "ClusterSecretStore" and .spec.secretStoreRef.name == "vault-backend" and ((.spec.refreshPolicy // "Periodic") == "OnChange" or ((.spec.refreshPolicy // "Periodic") == "Periodic" and (.spec.refreshInterval // "1h" | test("[1-9]") )))' >/dev/null || exit 1
@@ -145,7 +155,7 @@ finish-wait)
   # At most six checks, 10 s apart, within 180 s; an API error stops at once.
   load_state
   restored
-  expected_six
+  expected_set
   P01_FINISH_EPOCH="$(cat "$P01_K8S_STATE/finish-epoch")" || exit 1
   deadline=$(( $(date -u +%s) + 180 ))
   gate=1
@@ -155,6 +165,7 @@ finish-wait)
     [[ "$gate" != 2 ]] || break
     [[ "$attempt" == 6 ]] || sleep 10
   done
+  [[ "$gate" != 2 ]] || { echo "Finish FAIL: API error" >&2; exit 3; }
   [[ "$gate" == 0 ]] || { printf '%s\n' 'Finish FAIL: ESO gate 미통과' >&2; exit 1; }
   echo "ESO_GATE_PASS"
   ;;
