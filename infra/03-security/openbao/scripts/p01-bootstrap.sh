@@ -56,9 +56,11 @@ eae658bad15ee37fdc8139b6846666a724e0222424924440550fa45e24223bcf infra/03-securi
 4a1052b4e888e5e0c5b025db7f6447f4719264343abc8f67e0c17fc3269e3a0f infra/03-security/openbao/config/renderer-issuer-token-role.json
 bceb1e97853f173b5011f1af34033d01c07309e582137d0e67f85ae33b9eb17e infra/03-security/openbao/config/renderer-cleanup-token-role.json
 e0dafc929bd037ef7910c04ee5ec343566ef7000ed7172032be3bfd95cabeb11 infra/03-security/openbao/config/renderer-role.json
-00822cc7f1cce1c733deef78538e64a1fc6865cd9f3d49ec75802dfa9274aed3 infra/03-security/openbao/scripts/owner-window.sh
+7b9e99bb274737033156e6d973723f76b5e101ed3a2dc69bc3b228019bc7dd43 infra/03-security/openbao/scripts/owner-window.sh
 68c20addfcfab05118c75ff5f0b25330743c82f7f7f1305f26b3f0fe65652d50 infra/03-security/openbao/config/policies/prometheus.hcl
-6e99a1fa6ba153642b66be1fd353e237cc25640e81386de203d2b232a6c00eed infra/03-security/openbao/scripts/k8s-writers.sh
+6f540d8fea0d460233758072bcce4baa2e48b63543606a9492088f92f0b82e8a infra/03-security/openbao/scripts/k8s-writers.sh
+f6d5291364894a10ec32fe8294d7116a8f676a50fefbb73d97b6f2627bee0036 infra/03-security/openbao/scripts/native-tls-probes.sh
+011f629f12db5b61c23e1f8be4651402bf2bacc4f958bdd59611ccf688ebd2f1 infra/03-security/openbao/scripts/audit-hmac-check.sh
 P01_SOURCE_MANIFEST
 # Only now, with every pin checked, does the window learn these paths.
 declare -p P01_CLIENT_DIR P01_RUNTIME_DIR P01_COMMIT P01_SCRIPT_DIR >>"$XDG_RUNTIME_DIR/p01-window.vars" || exit 1

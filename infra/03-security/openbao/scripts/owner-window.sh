@@ -9,7 +9,7 @@ set -uo pipefail
 umask 077
 
 usage() {
-  echo "usage: $0 token <stage>|check-token <stage>|retire-token <file>|w1|audit-list|root-sweep|roles-plan|roles-diff|roles-apply|w2|lease-start|w3 <new dir> <expected version> [--writers-checked]|lease-bind|w3a-inputs|w3a|w3b|w4 <recorded device/inode>|preflight|metrics-rotate|metrics-revoke|renderer-expiry <since>|host-hold|status|w5-create|agent-restart|revoke-root|evidence <dir>|cleanup [--keep-root] [--keep-w2] [--discard-root] [--discard-metrics]" >&2
+  echo "usage: $0 token <stage>|check-token <stage>|retire-token <file>|w1|audit-list|root-sweep|roles-plan|roles-diff|roles-apply|w2|lease-start|w3 <new dir> <expected version> [--writers-checked]|lease-bind|w3a-inputs|w3a|w3b|w4 <recorded device/inode>|preflight|metrics-rotate|metrics-revoke|renderer-expiry <since>|host-hold|status|w5-create|agent-restart|snapshot-probe|hmac-probe|revoke-root|evidence <dir>|cleanup [--keep-root] [--keep-w2] [--discard-root] [--discard-metrics]" >&2
   exit 2
 }
 [ "$#" -ge 1 ] || usage
@@ -212,6 +212,59 @@ roles-diff)
   done
   exit 0
   ;;
+snapshot-probe | hmac-probe)
+  # SPEC-0003 W8 with the W1 root, before revoke-root. Each issues one short token, uses it,
+  # and revokes it; the installed snapshot token and the live audit log are only read.
+  # Output is "PROBE PASS|FAIL <name>"; values stay in this directory and on stdin.
+  root="${P01_CUSTODY_DIR:?run w1 first}/root.token"
+  private "$root" || { echo "no W1 root custody" >&2; exit 1; }
+  d="$(/usr/bin/mktemp -d "$XDG_RUNTIME_DIR/p01-probe.XXXXXX")" || exit 1
+  bad=0
+  probe() { if "${@:2}"; then echo "PROBE PASS $1"; else echo "PROBE FAIL $1"; bad=1; fi; }
+  gone() {
+    feed "$d/token" | as_root write auth/token/revoke token=- >/dev/null &&
+      ! feed "$d/token" | as_root write -format=json auth/token/lookup token=- >/dev/null && errs 'bad token'
+  }
+  # A token that could not be confirmed revoked keeps its file; its own TTL is ten minutes.
+  end() {
+    [ ! -s "$d/token" ] || probe token-revoked gone
+    if [ "$bad" = 0 ]; then find "$d" -type f -exec shred -u {} + && rmdir "$d"; else echo "kept: $d (cleanup removes it)" >&2; fi
+    exit "$bad"
+  }
+  issue() {  # issue <policy> <extra options...>
+    as_root token create -orphan -policy="$1" -ttl=10m "${@:2}" -format=json </dev/null >"$d/issued.json" || return 1
+    jq -jer .auth.client_token "$d/issued.json" >"$d/token" && jq -jer .auth.accessor "$d/issued.json" >"$d/accessor"
+  }
+  as_probe() { bao_as "$d/token" "$@" 2>"$d/last.err"; }
+  if [ "$step" = snapshot-probe ]; then
+    probe snapshot-token-issued issue backup-snapshot -no-default-policy -explicit-max-ttl=20m
+    [ "$bad" = 0 ] || end
+    restricted() { jq -e '.auth.policies == ["backup-snapshot"] and .auth.renewable == true' "$d/issued.json" >/dev/null; }
+    renewed() { as_probe token renew -format=json </dev/null | jq -e '.auth.lease_duration > 0' >/dev/null; }
+    can() { feed "$d/token" | as_root write -format=json sys/capabilities token=- "paths=$1" | jq -e --arg p "$1" --arg c "$2" '.data[$p] == [$c]' >/dev/null; }
+    refused() { ! as_probe policy list </dev/null >/dev/null && errs 'permission denied'; }
+    probe snapshot-token-restricted restricted
+    probe snapshot-token-renewed renewed
+    probe snapshot-token-reads-snapshot can sys/storage/raft/snapshot read
+    probe snapshot-token-denied-secrets can secret/data/probe deny
+    probe snapshot-token-denied-policies refused
+  else
+    probe hmac-token-issued issue default
+    [ "$bad" = 0 ] || end
+    as_probe token lookup -format=json </dev/null >/dev/null || { echo "PROBE FAIL hmac-token-used"; bad=1; end; }
+    hash="$(feed "$d/accessor" | as_root write -field=hash sys/audit-hash/p01-file input=-)" || { echo "PROBE FAIL audit-hash"; bad=1; end; }
+    # A copy of the newest record this token made; the live log is only read.
+    docker exec openbao tail -n 2000 /openbao/audit/audit.json |
+      jq -c 'select(.type == "response" and .request.path == "auth/token/lookup-self" and .auth.token_policies == ["default"])' |
+      tail -n 1 >"$d/record.json"
+    jq -c '.auth.accessor |= (.[:-1] + (if .[-1:] == "0" then "1" else "0" end))' "$d/record.json" >"$d/tampered.json"
+    check() { [ "$(printf '%s' "$hash" | sh "${P01_SCRIPT_DIR:?run the W1 bootstrap first}/audit-hmac-check.sh" "$d/$1" .auth.accessor)" = "AUDIT_HMAC $2" ]; }
+    probe audit-hmac-match check record.json MATCH
+    probe audit-hmac-tamper-detected check tampered.json MISMATCH
+    unset hash
+  fi
+  end
+  ;;
 revoke-root)
   f="$(token_file w7)"
   private "$f" || { echo "run: $0 token w7" >&2; exit 1; }
@@ -281,7 +334,8 @@ cleanup)
   fi
   for d in "$XDG_RUNTIME_DIR"/p01-custody.* "$XDG_RUNTIME_DIR"/p01-token.* \
     "$XDG_RUNTIME_DIR"/p01-roles.* "$XDG_RUNTIME_DIR"/p01-roles-plan.* "$XDG_RUNTIME_DIR"/p01-revoke.* \
-    "$XDG_RUNTIME_DIR"/p01-w1.* "$XDG_RUNTIME_DIR"/p01-w3a.* "$XDG_RUNTIME_DIR"/p01-metrics.*; do
+    "$XDG_RUNTIME_DIR"/p01-w1.* "$XDG_RUNTIME_DIR"/p01-w3a.* "$XDG_RUNTIME_DIR"/p01-metrics.* \
+    "$XDG_RUNTIME_DIR"/p01-probe.*; do
     [ -d "$d" ] || continue
     case "$d" in */p01-token.*) [ "${P01_KEEP_W2:-0}" = 1 ] && continue ;; esac
     case "$d" in */p01-custody.*) [ "${P01_KEEP_ROOT:-0}" = 1 ] && continue ;; esac

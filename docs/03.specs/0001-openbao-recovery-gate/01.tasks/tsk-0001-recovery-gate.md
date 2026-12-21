@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.3.6
+version: 0.3.7
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -124,6 +124,17 @@ started.
 - W5, natural audit rotation and 14 daily capacity samples (AC-0004):
   in progress; see [W5 Observation Start](#w5-observation-start).
 - W6, the first backup after W4 (AC-0005): planned.
+
+- Combined window preparation, Source: user. On 2026-12-21 @buenhyden chose
+  that the owner stops and restarts the hy-home.k8s OpenBao writers with
+  `k8s-writers.sh` (option A) and approved the driver and runbook change. The
+  driver no longer upgrades the server: it stops the writers before W3, starts
+  them again after `RESTORE_ACCEPTED`, reissues the Agent SecretID, runs the
+  SPEC-0003 W8 probes and prints the restore seconds against the 1800-second
+  target. The ExternalSecret count is now eight (read from the cluster on
+  2026-12-21; the runbook said six). The SEC01 seven-day lookup applies to W4
+  and W5 only, so this window does not need it. The window itself is not
+  approved.
 
 ###### W2 Restore Client Update
 <!-- core-payload-level:4 -->
