@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Native TLS Trust Task"
-version: 0.7.0
+version: 0.8.0
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -224,7 +224,7 @@ No owner decision is open.
 | E07 | AC-0007 | W7 | observation | Rotation window, staged preflight, stack health | Owner-run on the HOME host; agent read-only checks | `issue-server-cert.sh issue` and `install-staged`, `check-tls-material.sh` on staged and live material, `bao status`, `owner-window.sh agent-restart`, Prometheus `up` and alerts | 0 | PASS | This Task, owner-attested outputs and agent checks of 2026-12-17; new certificate to 2027-12-17 | true | - |
 | E08 | AC-0008 | W8 | observation | Three paths, IP-SAN probe, REQ-0003 items, fresh restore | Owner-run `window-run.sh` at `cd5f6cf` | `native-tls-probes.sh tls`, `native-tls-probes.sh audit-failure`, `owner-window.sh snapshot-probe`, `w3a` | 0 | PASS | This Task, owner-attested; restore receipt in SPEC-0001-TSK-0001 | true | - |
 | E09 | AC-0009 | W8 | observation | Tampered-HMAC check on a copied audit record | Owner-run `window-run.sh` at `cd5f6cf` | `owner-window.sh hmac-probe` | 0 | PASS | This Task, owner-attested | true | - |
-| E10 | AC-0010 | W9 | review | POL-0085 and RUN-0105 against the Promotion Map | - | - | - | NOT_RUN | This Task | true | - |
+| E10 | AC-0010 | W9 | review | POL-0085 1.5.0 and RUN-0105 1.4.0 against the Plan Promotion Map | Reading; document checks | `check-document-metadata.py --mode check-changed`, `check-document-links.py --mode all` | 0 | PASS | This Task; every Promotion Map item located in the two documents | true | - |
 | E11 | AC-0010 | W9 | automated | Document metadata check-changed; revision origin/main 0747cf8 plus uncommitted worktree docs/spec-0003 | Repository scripts | `python scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main` | 0 | PASS | This Task; documentation only, no runtime condition | false | - |
 | E12 | AC-0010 | W9 | automated | Document corpus lifecycle; revision origin/main 0747cf8 plus uncommitted worktree docs/spec-0003 | Repository scripts | `python scripts/validation/check-document-corpus-lifecycle.py` | 0 | PASS | This Task; documentation only, no runtime condition | false | - |
 | E13 | AC-0010 | W9 | automated | Document links; revision origin/main 0747cf8 plus uncommitted worktree docs/spec-0003 | Repository scripts | `python scripts/validation/check-document-links.py --mode all` | 0 | PASS | This Task; documentation only, no runtime condition | false | - |
@@ -254,18 +254,27 @@ None: no row resolves an earlier failure.
 
 ##### Remaining Conditions
 
-AC-0001 to AC-0009 are accepted; AC-0010 waits for the W9 promotion.
+AC-0001 to AC-0009 are accepted. AC-0010 has its evidence and waits for the
+owner's decision on the promoted text.
 
 #### Handoff
 
 ##### Promotion Receipt
 
-None yet. The durable targets are POL-0085 and RUN-0105.
+W9, 2026-12-21, in the change that carries this version:
+
+- POL-0085 1.5.0: rules R117 to R122 (one root and three paths, the 30 and 180
+  day thresholds, staged installation, the existence-only start check, no mTLS,
+  the merged Gatus trust file), the explanation beside them, and the Agent
+  metrics exception verified and dated.
+- RUN-0105 1.4.0: Server Certificate Rotation (issuance, staged preflight,
+  installation, application, verification and the yearly review of the metrics
+  exception) and Native TLS Probes.
 
 ##### Next Owner
 
-The writer of this Task promotes the contract to POL-0085 and RUN-0105 (W9);
-@buenhyden then decides the acceptance of AC-0010.
+@buenhyden: decide the acceptance of AC-0010 after reading the promoted text;
+the package can then be completed and retired.
 
 ## 적용과 확인
 

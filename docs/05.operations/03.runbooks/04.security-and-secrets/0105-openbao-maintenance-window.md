@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Maintenance Window"
-version: "1.3.1"
+version: "1.4.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -131,6 +131,49 @@ window에서 TLS·config-owned audit와 Agent가 HOME에 적용되었다(REPOSIT
 CA/server_name, Traefik은 `openbao-tls@file`로 검증한다. 잘못된 CA/SAN/만료는 차단하며
 `skip_verify`를 정상 경로로 사용하지 않는다. 외부 gateway 인증서와 내부 backend 신뢰는
 별개다. 최초 key/CA를 그 OpenBao Agent가 발급하는 순환은 금지한다.
+
+###### Server Certificate Rotation
+<!-- core-payload-level:5 -->
+
+server 인증서는 1년짜리이고, 현재 인증서는 2027-12-17까지 유효하다. 30일 전부터 preflight가 실패하고 경보가 나므로
+**2027-11-17 전에** 회전한다. 창별 owner 승인과 유효한 custody 기록이 필요하고, server를 다시 만들므로 수동 unseal과 Agent
+재발급이 뒤따른다. backup timer를 먼저 멈춘다. root key를 읽는 1단계는 owner만 실행한다.
+
+1. 발급: staging 디렉터리는 없어야 하며 저장소 밖에 둔다. root key는 출력하거나 복사하지 않는다.
+
+   ```bash
+   T=/home/hyunyoun/storage/volumes/security/openbao/tls; N=/root/openbao-tls-staging-$(date +%Y%m%d)
+   sudo bash infra/03-security/openbao/scripts/issue-server-cert.sh issue <root 인증서> <root key> "$T" "$N"   # TLS_ISSUE PASS mode=staged
+   ```
+
+2. staging 점검: 위 TLS Material and Preflight 명령을 `$N`에 실행해 `TLS_MATERIAL PASS`를 확인한다. 실패하면 멈춘다. 운영
+   자료는 바뀌지 않았다.
+3. 설치: 이전 인증서와 key가 `$N/rollback/`과 같은지 확인한 뒤 교체한다. 실패 이름이 `-rolled-back`으로 끝나면 이전
+   자료로 돌아간 것이고, `rollback-failed`면 멈추고 `$N/rollback/`에서 손으로 복구한다.
+
+   ```bash
+   sudo bash infra/03-security/openbao/scripts/issue-server-cert.sh install-staged "$T" "$N"   # TLS_ISSUE PASS mode=installed
+   ```
+
+4. 적용: 단일 파일 mount라 다시 만든 container만 새 파일을 본다. server를 다시 만들고 서로 다른 share 2개로 unseal한다.
+
+   ```bash
+   docker compose --profile security up -d --no-deps --no-build --pull never --force-recreate openbao
+   docker compose exec openbao bao operator unseal   # 두 번
+   ```
+
+   `Sealed false`와 같은 cluster ID를 확인하고
+   [RUN-0103](0103-openbao-renderer-delivery.md#renderer-secretid-delivery)의 `agent-restart`로 Agent를 올린다. 같은 root로 회전하면 Traefik,
+   Prometheus, Gatus가 믿는 `ca.pem`은 바뀌지 않는다. root가 바뀌는 회전은 이 절차의 범위가 아니며 별도 결정이 필요하다.
+5. 검증: 운영 자료에 TLS Material and Preflight를 다시 실행하고, 아래 Native TLS Probes의 `tls`를 실행한다.
+   `up{job="openbao"}`와 `up{job="openbao-agent"}`가 1이고 OpenBao 경보가 없으면 backup timer를 켠다. Prometheus를 다시 만들어야
+   하면 관측 선택이 빠지지 않도록 [RUN-0045](../07.observability/0045-prometheus.md)의 `compose-start.py`를 쓴다.
+6. 연간 검토: Agent metrics 평문 HTTP 예외([POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md#exception-conditions))의 범위와
+   종료 조건을 다시 확인하고 결과를 Task에 적는다. 새 인증서가 정상이면 staging 디렉터리를 지운다. 이 디렉터리에는
+   server key가 들어 있고, TLS 자료는 backup에 들어가지 않으므로 backup을 기다릴 이유는 없다.
+
+2026-12-17 owner가 발급, staging 점검, 설치, server 재생성과 unseal, `agent-restart`를 실행해 모두 통과했다. `tls` probe는
+2026-12-21 window에서 새 인증서로 통과했다.
 
 ###### Audit Backend Declaration
 <!-- core-payload-level:5 -->
