@@ -326,17 +326,21 @@ def _prior_authority(
         return None
 
 
+# Complete elements only, with whitespace between them; a body that repeats its
+# own tag is ambiguous and does not match.
+_INJECTED = re.compile(
+    r"(?:\s*<(task-notification|agent-message)(?:\s[^<>]*)?>"
+    r"(?:(?!</?\1\b).)*+</\1>)++\s*",
+    re.DOTALL,
+)
+
+
 def is_injected_prompt(prompt: object) -> bool:
     """A task event or agent message that arrives as a prompt, not from the user.
 
-    Only a prompt that is one from start to end counts, so text the user adds
-    still opens a new request.
+    Text the user adds before, between or after them opens a new request.
     """
-    text = prompt.strip() if isinstance(prompt, str) else ""
-    return any(
-        text.startswith(f"<{tag}") and text.endswith(f"</{tag}>")
-        for tag in ("task-notification", "agent-message")
-    )
+    return isinstance(prompt, str) and _INJECTED.fullmatch(prompt) is not None
 
 
 def observe_request(root: Path, data: dict) -> str:

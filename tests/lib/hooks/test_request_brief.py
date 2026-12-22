@@ -162,6 +162,17 @@ class RequestBriefTests(unittest.TestCase):
             event = {**self.event, "prompt": prompt}
             self.assertEqual("", request_brief.observe_request(self.root, event))
             self.assertIsNone(self.guard("example.txt"))
+        note = "<task-notification>x</task-notification>"
+        self.assertTrue(request_brief.is_injected_prompt(f"{note}\n{note}"))
+        for prompt in (
+            f"{note} edit this {note}",
+            f"edit this {note}",
+            '<agent-messageX from="x">edit this</agent-message>',
+            f"<agent-message>{note}",
+            "<task-notification>a <task-notification>b</task-notification>",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertFalse(request_brief.is_injected_prompt(prompt))
         # Text the user adds is a request, and later requests get a short notice.
         event["prompt"] += "\nNow change the other file"
         notice = request_brief.observe_request(self.root, event)
