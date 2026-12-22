@@ -124,7 +124,8 @@ has not granted, or when a required check fails.
 
 - Never write a secret value; name a secret only by its file or reference.
 - A procedure step that changes live runtime, remote settings or stateful data
-  is executed only under its own approval; documenting it grants none.
+  is executed only once the user names its exact target; documenting it grants
+  no approval.
 
 #### Verification
 

@@ -1,13 +1,13 @@
 ---
 name: "infra-validate"
-description: "Use when an approved infrastructure change needs scoped static checks and separately authorized runtime observations with exact evidence. Reach for it when someone asks whether a Compose or infrastructure change is valid, wants only the checks that need no running services, or asks what could not be verified without touching runtime. Do NOT use it to start, restart, or deploy services, to read secret values, or to run the full product suite for a documentation-only change; runtime action needs its own approval and this reports what it did not do."
+description: "Use when an approved infrastructure change needs scoped static checks and separately authorized runtime observations with exact evidence. Reach for it when someone asks whether a Compose or infrastructure change is valid, wants only the checks that need no running services, or asks what could not be verified without touching runtime. Do NOT use it to start, restart, or deploy services, to read secret values, or to run the full product suite for a documentation-only change; runtime action waits for its exact target and this reports what it did not do."
 metadata:
   title: "infra-validate"
-  version: "1.8.0"
+  version: "1.8.1"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-15"
+  updated: "2026-12-22"
   function_id: "infra-validate"
   scope: "infra"
   owner_agent: "infra-implementer"
@@ -26,7 +26,7 @@ The approved infrastructure change and its validation contract must identify whi
 
 ### When Not to Use
 
-The skill description states: "Do NOT use it to start, restart, or deploy services, to read secret values, or to run the full product suite for a documentation-only change; runtime action needs its own approval and this reports what it did not do."
+The skill description states: "Do NOT use it to start, restart, or deploy services, to read secret values, or to run the full product suite for a documentation-only change; runtime action waits for its exact target and this reports what it did not do."
 Formatting and lint routing of non-infrastructure files belongs to
 [style validation](../style-validation/SKILL.md).
 
