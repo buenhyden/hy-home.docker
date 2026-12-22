@@ -393,9 +393,10 @@ def _codex_agent(
 def _antigravity_agent(
     state: AgentGovernanceState, role: RoleRecord, output: pathlib.PurePosixPath
 ) -> bytes:
-    """A native Antigravity agent: documented tool names, inherited model."""
+    """A native Antigravity agent: documented tool names and a model tier."""
 
     names = state.registry["native_tool_names"]["antigravity"]
+    tier = state.registry["native_model_tiers"]["antigravity"][role.work_profile]
     tools = tuple(dict.fromkeys(names[t] for t in _tools(state, role) if t in names))
     if role.permission_profile not in ANTIGRAVITY_WRITE_PROFILES:
         # Antigravity has no native read-only mode for an agent; the role's
@@ -411,7 +412,7 @@ def _antigravity_agent(
         f"description: {_yaml_scalar(_description(role))}",
         "tools:",
         *(f"- {_yaml_scalar(tool)}" for tool in tools),
-        'model: "inherit"',
+        f"model: {_yaml_scalar(tier)}",
         "---",
     ]
     body = _rebase_links(_body(role.source_text), role.source_path, output).rstrip()

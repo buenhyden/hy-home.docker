@@ -1,6 +1,6 @@
 ---
 title: "Antigravity Provider Adapter"
-version: "1.3.2"
+version: "1.3.3"
 type: "governance/provider"
 status: "draft"
 owner: "@buenhyden"
@@ -103,8 +103,13 @@ place, so there is no skill projection.
   profile; a tool without a documented name is left out, and a role whose
   permission profile is not `workspace-write` gets no write or command tool,
   which the contract check enforces. It sets
-  `model: inherit` and no `commandExecutionPolicy`, so the native default
-  applies; no Gemini model row is registered.
+  no `commandExecutionPolicy`, so the native default applies.
+- Model: an agent file names a tier (`inherit`, `flash` or `pro`), not a model
+  ID, so the Registry's `native_model_tiers` gives each work profile a tier and
+  the owner's plan decides which released model it runs. The official page does
+  not say which model a tier resolves to. A tier may draw on the Gemini quota
+  while the session runs a Claude model; that is not observed. `agy models`
+  lists what the signed-in plan offers.
 - Skills: Antigravity discovers `.agents/skills/<skill_id>/SKILL.md` one level
   deep by name and description and reads the body when it selects one. Every
   canonical skill sits at that depth, so no `.agents/skills.json` manifest is
@@ -136,9 +141,10 @@ place, so there is no skill projection.
 
 #### Limitations
 
-Installed on this host on 2026-12-13: Antigravity CLI 1.5.30 at
-`~/.local/bin/agy`, and a remote Antigravity IDE server 2.10.0 used from a
-client machine. Native discovery of the generated files, hook execution, the
+Installed on this host on 2026-12-13: Antigravity CLI 1.5.30 (1.6.1 on
+2026-12-22) at `~/.local/bin/agy`, and a remote Antigravity IDE server 2.10.0 used from a
+client machine. On 2026-12-22 `agy agents` listed all 14 projected roles.
+Discovery of the other generated files, role invocation, hook execution, the
 deny effect, hook timeout, crash and malformed-output behaviour, and the
 `--sandbox` terminal restriction are NOT_RUN, and so are native skill
 discovery, one correct relevance selection and one near-miss non-selection.

@@ -257,10 +257,21 @@ tool_profiles:
   observation: [Read, Grep, Glob, Bash]
   execution: [Read, Grep, Glob, Edit, Write, Bash]
 # Antigravity agents name native tools. Only documented names are translated;
-# a tool without a documented name is left out rather than guessed. Antigravity
-# agents inherit the session model, so no model or permission row exists here.
+# a tool without a documented name is left out rather than guessed. No
+# permission row exists here.
 native_tool_names:
   antigravity: {Read: read_file, Edit: edit_file, Write: write_file, Bash: run_command}
+# Antigravity agent files take a model tier (`inherit`, `flash` or `pro`), not a
+# model ID, so the plan decides which released model a tier runs. Source:
+# https://antigravity.google/docs/subagents, read 2026-12-22; that page does not
+# say which model each tier resolves to.
+native_model_tiers:
+  antigravity:
+    adversarial-review: pro
+    complex-implementation: pro
+    evidence-research: flash
+    long-horizon-supervision: pro
+    routine-validation: flash
 semantic_events:
   claude: [SessionStart, PreToolUse, PostToolUse, Stop, PreCompact, UserPromptSubmit, PostToolUseFailure]
   codex: [SessionStart, PreToolUse, PostToolUse, Stop, PreCompact, UserPromptSubmit]
