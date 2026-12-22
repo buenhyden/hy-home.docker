@@ -4045,7 +4045,8 @@ class AntigravityProviderRegistryTests(unittest.TestCase):
     def test_a_model_name_never_becomes_a_runtime_provider(self) -> None:
         for provider in ("gemini", "antigravity"):
             registry = yaml.safe_load(yaml.safe_dump(self.registry))
-            registry["models"]["gpt-5.6-terra"]["provider"] = provider
+            model = registry["work_profiles"]["routine-validation"]["codex"]["model"]
+            registry["models"][model]["provider"] = provider
             with self.subTest(provider), self.assertRaises(self.agc.ContractLoadError):
                 self.validate(registry)
 

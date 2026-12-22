@@ -6,7 +6,8 @@ tools:
 - "Grep"
 - "Glob"
 - "Bash"
-model: "claude-haiku-4-5-20251001"
+model: "claude-haiku-5-5"
+effort: "medium"
 permissionMode: "plan"
 skills: []
 ---

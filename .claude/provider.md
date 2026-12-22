@@ -1,6 +1,6 @@
 ---
 title: "Claude Provider Adapter"
-version: "2.1.2"
+version: "2.1.3"
 type: "governance/provider"
 status: "active"
 owner: "@buenhyden"
@@ -123,7 +123,7 @@ claude --print --safe-mode --restricted --permission-mode dontAsk \
   --settings '{"permissions":{"deny":["Write","Edit","NotebookEdit","Bash","PowerShell","Agent"]}}' \
   --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
   --setting-sources '' --disable-slash-commands --no-session-persistence \
-  --model claude-opus-5-5 --effort high --output-format stream-json --verbose
+  --model claude-opus-5-6 --effort high --output-format stream-json --verbose
 ```
 
 The model/effort match the current Registry review selection; a flag does not

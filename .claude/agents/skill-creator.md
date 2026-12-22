@@ -8,7 +8,7 @@ tools:
 - "Edit"
 - "Write"
 - "Bash"
-model: "claude-sonnet-5-5"
+model: "claude-sonnet-5-6"
 effort: "high"
 permissionMode: "acceptEdits"
 skills: []
