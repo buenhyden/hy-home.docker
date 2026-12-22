@@ -1,6 +1,6 @@
 ---
 title: "Operations Agent Guide"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -77,6 +77,10 @@ canonical governance or a Stage contract.
   service it documents; the operations catalog joins Guides, Policies and
   Runbooks to Compose, so do not add a parallel service registry.
 - Stage 05 operations documents are Korean; this agent guide is English.
+- Name a runtime version only by linking the Compose file or Dockerfile that pins
+  it. The metadata check also reads a bare section number such as `8.5.1` as a
+  version, so name the section instead.
+- A stage index links each member folder's README exactly once.
 
 ## Boundaries
 
