@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Maintenance Window"
-version: "1.5.3"
+version: "1.5.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -253,7 +253,7 @@ P06 확대는 실제 HOME cold boot·5단계 custody 기록·복구 gate가 통�
 데스크탑에, Cloudflare 계정 접근은 비밀번호 관리자 계정에 있다. 이 배치는 장소 분리로
 threshold를 지키지 않는다. 그 대신 host를 잃어도 R2 사본에서 모두 복구할 수 있게 하려는
 것이다. 장소 A의 값만으로 한 R2 복원은 2026-12-17에 owner가
-확인했다(목록과 파일 1개). 다음 반기 확인까지 유효하다. OpenBao 일일 snapshot은 2026-10-22 W2 이후 성공하고 있다.
+확인했다(목록과 파일 1개). 다음 반기 확인까지 유효하다. OpenBao 일일 snapshot은 2026-10-22 W2 이후 server가 unsealed일 때만 생긴다. 2026-12-20 예정 밖 재부팅 뒤 sealed 상태에서 돈 2026-12-21 03:46 KST 실행은 OpenBao snapshot을 남기지 못했다.
 
 **배치.**
 
@@ -595,8 +595,7 @@ W0의 추가 선행 조건. 하나라도 없으면 window를 열지 않는다.
   0600·single-link를 확인한다. UI에서 로그아웃하면 그 token이 폐기되므로 단계가 끝날 때까지
   로그인 상태로 둔다. `check-token <단계>`는 helper가 요구하는 policy·TTL·path·meta와
   generate-root attempt 상태만 값 없이 출력한다. 이후에는 FD나
-  `"$(cat …)"`로만 넘긴다. W5의 숨김 prompt 대신 `BAO_TOKEN="$(cat "$XDG_RUNTIME_DIR/p01-op-w5.token")"`를
-  써도 된다. token과 share는 화면에 띄우지 않고 clipboard 기록·동기화를 끈 상태에서 붙여 넣으며,
+  `"$(cat …)"`로만 넘긴다. W5의 `agent-restart`는 환경의 `BAO_TOKEN`을 쓰지 않고 항상 숨김 prompt로 token을 받는다. token과 share는 화면에 띄우지 않고 clipboard 기록·동기화를 끈 상태에서 붙여 넣으며,
   붙여 넣은 뒤 clipboard를 비운다. 이 token은 window 끝이나 중단 때 Recovery or Forward Repair의 Abort and Cleanup Rules대로 폐기하고 지운다.
 - **기준선.** 실행 중 `openbao` image ID가 restore의 이전 image(2026-12-17 기준 `240e4a88…`, 2.7.3 r1)와 같고, <!-- runtime-version-exception: migration — W3a의 이전 image는 2026-12-17 관측한 실행 중 HOME 버전이며 protected-semantic-restore.py가 고정함 -->
   `openbao-agent`가 `healthy`이며(W1c health 정지의 기준; 이전 window가 W3 뒤 멈춰 Agent가 그때부터
@@ -633,7 +632,7 @@ W0의 추가 선행 조건. 하나라도 없으면 window를 열지 않는다.
 - **Traefik CA mount(W4 전).** 새 `openbao` label은 https와 `openbao-tls@file` transport를
   쓰므로 Traefik 안에 `/openbao-ca/ca.pem`이 있어야 한다. 없으면 W4 뒤 gateway를 거치는
   OIDC 로그인과 W7 `revoke-root`가 끊긴다. 2026-10-15 owner가 아래 명령으로 다시 만들었고,
-  실행 image `575fa15b`와 그 파일이 확인됐다. W0에서는 같은 두 가지와 아래 차이
+  실행 image `575fa15b`와 그 파일이 확인됐다. W0에서는 실행 image가 현재 Compose 고정과 같은지, 그 파일이 있는지와 아래 차이
   비교(재생성 전 비교는 관찰되지 않았다)를 다시 본다. 다시 만들어야 하면 SEC01 수용에
   따라 별도 owner 승인으로
   `docker compose --profile core up -d --no-deps --no-build --pull never --force-recreate traefik`을

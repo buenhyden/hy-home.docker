@@ -1,6 +1,6 @@
 ---
 title: "Crawl4AI Operations Policy"
-version: "2.3.4"
+version: "2.3.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -99,7 +99,7 @@ Crawl4AI는 SSRF가 가능한 서비스다. 격리와 인증을 유지하고
 #### Approval and Review
 
 이미지 업그레이드나 consumer 연결 시, 그리고 service rationalization 검토 때마다
-검토한다. consumer가 여전히 없으면 @buenhyden의 승인된 제거 변경으로 넘긴다. Secret 폐기는 소비자·유출·보존 상태를 확인한 별도 결정이다.
+검토한다. consumer가 하나도 남지 않으면 @buenhyden의 승인된 제거 변경으로 넘긴다. Secret 폐기는 소비자·유출·보존 상태를 확인한 별도 결정이다.
 
 예외·통제 변경에는 기존 범위별 승인 기록이 필요하며 문서 수정은 승인 근거가 아니다.
 

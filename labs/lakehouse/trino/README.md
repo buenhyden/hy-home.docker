@@ -1,6 +1,6 @@
 ---
 title: "Trino (Iceberg)"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -107,7 +107,7 @@ Secret은 `${LAB_SECRET_DIR}/lakehouse/s3_lakehouse_secret_key.txt`의 LAB 전�
 
 | Command | Description |
 | :--- | :--- |
-| `LAB up -d trino` | 엔진 시작; dependency table-bucket provisioning 가능. |
+| `python3 scripts/operations/lab.py up lakehouse --purpose "<목적>" --lease <기간>` | 엔진 시작; dependency table-bucket provisioning 가능. |
 | `LAB exec trino trino --execute "SHOW SCHEMAS FROM lakehouse"` | catalog 접근 증명. |
 
 2026-10-26에는 장부의 공식 후보 이미지와 공식 launcher 명령으로 소스를

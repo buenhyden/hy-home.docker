@@ -1,6 +1,6 @@
 ---
 title: "LAB Promotion Policy"
-version: "1.4.2"
+version: "1.4.3"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
@@ -151,7 +151,7 @@ next_review_at: "2027-05-13"
 - 현재 LAB은 `labs/` 아래 cassandra, couchdb, dbt, jupyterlab, kafka-cluster(Kafka Connect와
   Schema Registry 포함), lakehouse, locust, mongodb, open-notebook, open-webui, opensearch-cluster,
   postgresql-ha, sonarqube, stalwart, storybook, superset, terrakube, valkey-cluster다.
-- HOME의 Kafka는 단일 broker KRaft(`kafka-1`, `kafka-exporter`, `kafbat-ui`)뿐이며 multi-broker와
+- HOME의 Kafka는 단일 broker KRaft(`kafka-1`, `kafka-init`, `kafka-exporter`, `kafbat-ui`)뿐이며 multi-broker와
   Connect는 LAB 경계다. 메일은 HOME Mailpit이 SMTP trap이고 Stalwart는 LAB이며 production mail
   서비스는 선정되지 않았다. 부하 도구는 HOME k6가 기본이고 Locust는 LAB이다. analytics 엔진은
   HOME 구성원이 없고 모두 LAB이다.
@@ -323,10 +323,10 @@ container 수와 관계없이 resource 합에 한 번 더한다. 2026-11-06 k3d 
 read-only HOME readiness에서 `valkey-cluster`와 `postgresql-ha`는 tier, composition, linux,
 docker가 `PASS`이고 resources가 `FAIL`이었다. 12 CPU host의 예산은 10 CPU와 27924 MiB다.
 anchor 하나의 reservation이 가장 높은 구성원 peak를 모두에게 적용하므로, owner 결정으로 peak가
-두드러진 서비스가 자체 reservation을 갖는다: `airflow-dag-processor`(2.00 CPU, 512M), `openbao`,
+두드러진 서비스가 자체 reservation을 갖는다: `airflow-dag-processor`(2026-12-08부터 1.00 CPU, 512M), `openbao`,
 `blog-ingestion`, `dozzle`, `alloy`, `seaweedfs-filer`, `dev-valkey`, `mng-valkey`. anchor는 나머지
 구성원의 peak로 낮췄다(`x-resource-db` 0.15 CPU, `x-resource-med` 0.05 CPU와 192M,
-`x-resource-low` 0.05 CPU). 실행 중 HOME reservation 합은 6.8 CPU와 19072 MiB다.
+`x-resource-low` 0.05 CPU). 2026-11-06 실행 중 HOME reservation 합은 6.8 CPU와 19072 MiB였다.
 `valkey-cluster`는 2026-11-06 lease run 측정값(1.15 CPU, 480 MiB)으로 resources `PASS`다(필요
 9.8 CPU와 25536 MiB). `postgresql-ha`는 2026-11-06 lease run 측정값을 쓴다(`pg-cluster-init`만 limit). readiness는
 다시 실행해야 하며 결과는 `NOT_RUN`이다.

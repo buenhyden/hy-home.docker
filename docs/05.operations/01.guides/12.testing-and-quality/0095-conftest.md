@@ -1,6 +1,6 @@
 ---
 title: "Conftest Usage Guide"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -112,7 +112,7 @@ wrapper 필요 오류로 종료하고 raw fallback은 없다. 직접 job `verify
 
 - CI는 `operations` suite의 `local.template-security-baseline` 아래
   `leaf.conftest-policy`(`check-conftest-policy.sh --mode corpus`)로 corpus 검사를
-  실행한다. `leaf.conftest-policy-tests`(`--mode verify`)는 local 전용 gate다.
+  실행한다. `leaf.conftest-policy-tests`(`--mode verify`)는 local과 pull request에서 실행한다.
 - `HYHOME_COMPOSE_PROFILES=policy-check bash scripts/validation/validate-docker-compose.sh`
 
 ## Troubleshooting

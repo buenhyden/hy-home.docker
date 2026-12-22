@@ -1,6 +1,6 @@
 ---
 title: "LAB Promotion Runbook"
-version: "1.0.2"
+version: "1.0.3"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -130,8 +130,8 @@ reservation이다.
 | --- | --- |
 | 0 | 다섯 기준이 모두 `PASS` |
 | 1 | Docker 또는 Compose 실패(render 거부 포함); 보고서를 쓰지 않는다 |
-| 2 | 잘못된 입력(알 수 없는 LAB, manifest 없음, 읽을 수 없는 catalog 등); 보고서를 쓰지 않는다 |
-| 3 | 하나 이상의 기준이 `FAIL` 또는 `NOT_RUN` |
+| 2 | 잘못된 입력(알 수 없는 LAB, manifest 없음 등) 또는 Docker data root 조회 실패; 보고서를 쓰지 않는다 |
+| 3 | 하나 이상의 기준이 `FAIL` 또는 `NOT_RUN`(읽을 수 없는 catalog 포함) |
 
 reservation은 render에서 오므로 HOME container를 재생성하지 않아도 보고서에 반영된다. 실제
 Docker memory reservation은 owner window에서 서비스를 재생성할 때 적용된다. LAB 서비스의
@@ -236,7 +236,7 @@ secret을 쓴다.
 종료 코드가 0이 아니면 승격을 멈추고 보고서와 종료 코드를 승격 Task에 기록한다. `NOT_RUN`은
 측정하지 못한 값이며 통과가 아니다.
 
-판단이 부정이면 readiness가 `PASS`여도 승격을 멈춘다.
+Owner checklist의 판단이 부정이면 readiness가 `PASS`여도 승격을 멈춘다.
 
 그 밖에 add 1단계는 readiness가 0이 아니면 절차를 멈추고, Data migration의 Verify는 불일치가 있으면 cutover하지 않으며, 데이터·secret 소유가 불명확하면 멈추고 @buenhyden에게 보고서와 실패 신호를 전달한다.
 
@@ -272,7 +272,7 @@ readiness가 0이 아니거나, verify가 불일치하거나, 소비자 전환�
 
 ### Recovery or Forward Repair
 
-각 대체 절차의 Rollback을 따른다. 이전 서비스와 데이터는 Retirement 전까지 삭제하지 않으므로
+대체 승격은 아래 Rollback을 따른다. 이전 서비스와 데이터는 Retirement 전까지 삭제하지 않으므로
 언제든 되돌릴 수 있어야 한다. `add`는 새 서비스를 정지하고 root include를 되돌린다.
 
 #### Rollback

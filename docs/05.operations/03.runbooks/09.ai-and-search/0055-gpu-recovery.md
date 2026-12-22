@@ -1,6 +1,6 @@
 ---
 title: "AI GPU Recovery Runbook"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -139,9 +139,9 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 
 ### Stop Conditions
 
-예상 밖 출력, backup 누락, dependency 실패나 승인되지 않은 부작용이면 중단한다. 또한 host `nvidia-smi`·NVIDIA Container Toolkit 검사 실패, daemon 재시작 승인 부재, `08-ai` 밖 영향이 있으면 중단한다.
+예상 밖 출력, backup 누락, dependency 실패나 승인되지 않은 부작용이면 중단한다. 또한 host `nvidia-smi`·NVIDIA Container Toolkit 검사 실패, daemon 재시작 승인 부재, 승인 범위 밖 서비스 영향이 있으면 중단한다.
 
-중단 조건은 Escalation에 기록한다. host `nvidia-smi`·NVIDIA Container Toolkit 검사 실패, daemon 재시작 승인 부재, `08-ai` 밖 영향이 있으면 중단한다.
+중단 조건은 Escalation에 기록한다. host `nvidia-smi`·NVIDIA Container Toolkit 검사 실패, daemon 재시작 승인 부재, 승인 범위 밖 서비스 영향이 있으면 중단한다.
 
 ## Verification
 
@@ -178,7 +178,7 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 
 ### Next Owner
 
-Host `nvidia-smi`, NVIDIA Container Toolkit 검사 실패, daemon 재시작 승인 부재 또는 `08-ai` 밖 영향이면 중단하고 @buenhyden에게 넘긴다. 정제된 로그, 시도한 단계와 현재 복구 상태를 전달한다.
+Host `nvidia-smi`, NVIDIA Container Toolkit 검사 실패, daemon 재시작 승인 부재 또는 승인 범위 밖 서비스 영향이면 중단하고 @buenhyden에게 넘긴다. 정제된 로그, 시도한 단계와 현재 복구 상태를 전달한다.
 
 ### Recovery or Forward Repair
 

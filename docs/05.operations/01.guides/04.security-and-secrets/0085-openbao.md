@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Guide"
-version: "1.1.3"
+version: "1.1.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -250,8 +250,7 @@ HOME 데이터 교체 복구는 미검증이다. custody 기록과 격리 restor
 journal version에서 유도한 전체 metadata가 정확할 때만 이전 발급을 정합화한다. completion
 witness는 중단된 정리 복구를 허용하는 별도 기록이다. v1/v2 혼합, 별칭 불일치, 중복 accessor는
 폐기 전에 중단하며, 이전 발급을 정합화한 같은 실행은 새 SecretID를 발급하지 않는다. 이 계약은
-source와 합성 검증의 범위이고, HOME 대상·custody·복원 입력이 미확정인 현재 상태를 실제 적용
-증거로 바꾸지 않는다.
+source와 합성 검증의 범위이고, 이 계약은 source와 합성 검증의 범위이고, 그 자체로 HOME 실제 적용의 증거가 아니다.
 
 #### P02 공개 catalog와 staging view
 

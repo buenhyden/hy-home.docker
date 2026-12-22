@@ -1,6 +1,6 @@
 ---
 title: "JupyterLab Workspace"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -96,7 +96,7 @@ root Compose에 포함되지 않고 HOME network에 연결되지 않으며 Traef
 
 1. 별도 승인 아래 `${LAB_SECRET_DIR}/jupyterlab/token.txt`를 만들고 작업 디렉터리를
    UID 1000 소유로 생성합니다.
-2. render로 정적 검증한 뒤 활성 lease 안에서만 `... up -d jupyterlab`으로 시작합니다.
+2. render로 정적 검증한 뒤 `python3 scripts/operations/lab.py up jupyterlab --purpose "<목적>" --lease <기간>`으로 시작합니다.
 3. `http://${LAB_HOST_BIND_IP}:${LAB_JUPYTERLAB_HOST_PORT}`를 열고 브라우저 세션마다 한 번씩 서버 토큰을 입력합니다.
 4. 업그레이드 시 라이브러리 고정 값을 MLflow 서버 버전과 맞춥니다.
 

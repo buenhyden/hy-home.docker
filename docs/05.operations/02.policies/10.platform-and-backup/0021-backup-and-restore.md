@@ -1,6 +1,6 @@
 ---
 title: "Backup and Restore Policy"
-version: "2.6.4"
+version: "2.6.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -35,7 +35,7 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 
 #### Authority
 
-- Artifact: `POL-0021`; parent: `PROD-AD-0004`.
+- Artifact: `POL-0021`; parent: `REQ-0004`.
 - Runtime authority는 연결된 Compose/source 파일에 남는다; 정확한 pin도 그 파일에 있다.
 
 - Runtime sources: [Restic Compose](../../../../infra/09-platform-ops/restic/docker-compose.yml), [pgBackRest image](../../../../infra/04-data/mng-db/pg/backup/Dockerfile) and the [derived image projection](../../../../infra/tech-stack.versions.json)
@@ -56,11 +56,11 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 | Firecrawl NuQ queue와 gate 원장 | `firecrawl-nuq-postgres`의 `postgres` database, `nuq`·`firecrawl_gate` schema | 실행 중이면 `pg_dump -Fc`를 export staging으로, 이후 Restic snapshot; `pg_cron` job은 포함하지 않는다 | BKP-002로 Restic encryption; daily 30 / weekly 13 / monthly 12 | 별도 목표 없음(일일 export) | 격리 복원 기록 없음([RUN-0113](../../03.runbooks/09.ai-and-search/0113-firecrawl.md)) |
 | OpenBao secrets와 Raft state | `openbao-data` → `${DEFAULT_SECURITY_DIR}/openbao/data` | 일일 run이 scoped token으로 Raft snapshot을 받아 state Restic set에 넣고 R2로 복사; seal/recovery material은 해당 security runbook을 따른다 | Barrier encryption은 encrypted backup custody를 대체하지 않는다; daily 30 / weekly 13 / monthly 12 | RPO 24시간, RTO 4시간; planning target, 미검증 | 2026-12-21 격리 복원 수용(195초, 목표 1800초). HOME cold boot는 미실행([RUN-0105](../../03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md)). OpenBao security operations가 recovery를 소유한다. `openbao-agent-data`와 `openbao-agent-out`은 생성된 secret material을 담으며 일반 archive 밖에 있다. |
 | OpenBao Agent 생성 auth/render state | `openbao-agent-data` → `${DEFAULT_SECURITY_DIR}/openbao/agent`; `openbao-agent-out` → `${DEFAULT_SECURITY_DIR}/openbao/out` | rendered secret output은 일반적으로 backup하지 않는다. agent를 재인증하고 restore된 OpenBao에서 다시 render해 recovery한다; non-secret template source는 별도로 보존한다 | Output은 secret을 담고 source-at-rest encryption은 미검증; 일반 retention 없음 | derived output에는 data RPO가 적용되지 않는다; recovery target 4시간, 미검증 | No rehearsal. Security operations가 재인증, template 검증, stale output의 안전한 폐기를 소유한다. |
-| Open WebUI application state | 2026-11-10 LAB 이전으로 HOME 백업 대상 아님; `${LAB_DATA_DIR}/open-webui/data` | HOME Restic·`backup-sqlite-export`에서 제외. HOME volume `${DEFAULT_AI_MODEL_DIR}/open-webui`는 퇴역 승인 전 최종 일관 backup이 필요([RUN-0057](../../03.runbooks/15.labs/0057-open-webui.md#home-retirement-steps)) | 이전 snapshot은 BKP-002 Restic 보존 정책을 따름 | 해당 없음 | 2026-09-22 synthetic export rehearsal은 이력 |
+| Open WebUI application state | 2026-11-10 LAB 이전으로 HOME 백업 대상 아님; `${LAB_DATA_DIR}/open-webui/data` | HOME Restic·`backup-sqlite-export`에서 제외. HOME volume `${DEFAULT_MOUNT_VOLUME_PATH}/ai/open-webui`는 퇴역 승인 전 최종 일관 backup이 필요([RUN-0057](../../03.runbooks/15.labs/0057-open-webui.md#home-retirement-steps)) | 이전 snapshot은 BKP-002 Restic 보존 정책을 따름 | 해당 없음 | 2026-09-22 synthetic export rehearsal은 이력 |
 | SeaweedFS object와 filer metadata | `seaweedfs-{master,volume,filer}` → `${DEFAULT_DATA_DIR}/seaweedfs/{master,volume,filer}` | Orchestrator가 vacuum을 일시 중지하고, `fs.meta.save`로 filer metadata를 export하며, Restic이 volume과 master tree를 읽고, 종료 시 vacuum을 재개한다; live leveldb2 filer store는 file-copy하지 않는다 | BKP-002로 Restic encryption; daily 30 / weekly 13 / monthly 12; 8 GiB state budget에 포함; `loki-bucket`·`tempo-bucket` collection volume file은 제외 | RPO 24시간, RTO 8시간; planning target | Isolated rehearsal 2026-09-22: 빈 store로의 restore가 동일한 object를 반환; 아직 HOME data 없음. GDE/RUN-0024가 validation을 소유한다. |
 | Blog ingestion Gateway (ACK 상태 원본) | `${DEFAULT_WORKFLOW_DIR}/blog-ingestion/data`; WAL mode SQLite | 실행 중인 Gateway 자체의 online `backup` 명령으로 컨테이너 tmpfs에 복사해 꺼내고, host에서 읽기 전용 `integrity_check`가 통과한 사본만 남긴 뒤 Restic. 같은 밤 snapshot에 Gateway `config.json`과 Attester `/var/lib/hermes-attester`(`state`, `evidence`)를 함께 넣고 Attester 서명 키는 넣지 않는다 | BKP-002로 Restic encryption; daily 30 / weekly 13 / monthly 12 | RPO 24시간, RTO 4시간; planning target | 2026-12-08 복원 연습: Gateway image로 사본을 새 폴더에서 열고 `checkSequences` 통과. 읽기 전용 open은 WAL `-shm` 때문에 실패하므로 쓰기 가능한 data 폴더로 복원한다. |
 | Gatus availability history | `gatus-data` → `${DEFAULT_OBSERVABILITY_DIR}/gatus`; WAL mode의 `/data/gatus.db`에 SQLite | uncheckpointed WAL page를 포함한 `backup-sqlite-export` Online Backup API 복사, 이후 Restic | BKP-002로 Restic encryption; daily 30 / weekly 13 / monthly 12 | RPO 24시간, RTO 4시간; planning target, 미검증 | Synthetic WAL export rehearsal 2026-09-22; HOME-data restore 없음. Gatus operations subject가 validation을 소유한다. |
-| 공유 에이전트 memory 저장소(Claude·Codex) | main checkout의 `.workspace-memory/memory.sqlite3`; rollback journal의 SQLite, Git이 무시 | 백업 대상이 아니다(소유자 결정 2026-11-18). `hyhome-backup.sh`는 기억을 export하거나 staging·Restic snapshot에 넣지 않으며, 기억 백업 명령과 그 용량 승인 경로는 제거됐다(`f27d52561`). 운영은 [harness maintenance](../../../00.workspace/06.maintenance/0001-harness-maintenance.md)가 소유한다. | 해당 없음. 2026-11-18 이전 state snapshot과 R2 copy에 남은 `agent-memory.sqlite3`는 R2 30일 lock이 끝난 뒤 정리한다. | 해당 없음: 백업 복원 목표를 두지 않는다 | 2026-11-28~2026-12-01 일일 run에 기억 줄이 없고 state snapshot에 export가 없음을 확인했다. 제외와 잔여 정리 절차는 [RUN-0021](../../03.runbooks/10.platform-and-backup/0021-backup-and-restore.md)의 공유 기억 백업 제외 절이 소유한다. |
+| 공유 에이전트 memory 저장소(Claude·Codex) | main checkout의 `.workspace-memory/memory.sqlite3`; rollback journal의 SQLite, Git이 무시 | 백업 대상이 아니다(소유자 결정 2026-11-18). `hyhome-backup.sh`는 기억을 export하거나 staging·Restic snapshot에 넣지 않으며, 기억 백업 명령과 그 용량 승인 경로는 제거됐다. 운영은 [harness maintenance](../../../00.workspace/06.maintenance/0001-harness-maintenance.md)가 소유한다. | 해당 없음. 2026-11-18 이전 state snapshot과 R2 copy에 남은 `agent-memory.sqlite3`는 R2 30일 lock이 끝난 뒤 정리한다. | 해당 없음: 백업 복원 목표를 두지 않는다 | 2026-11-28~2026-12-01 일일 run에 기억 줄이 없고 state snapshot에 export가 없음을 확인했다. 제외와 잔여 정리 절차는 [RUN-0021](../../03.runbooks/10.platform-and-backup/0021-backup-and-restore.md)의 공유 기억 백업 제외 절이 소유한다. |
 | Grafana database, plugin, mutable state | `grafana-data` → `${DEFAULT_OBSERVABILITY_DIR}/grafana`; 현재 Compose는 external PostgreSQL을 구성하지 않는다 | `grafana.db`의 `backup-sqlite-export` Online Backup API 복사, 이후 Restic; plugin은 provisioning과 plugin list로부터 rebuild 가능; provisioning 파일은 tracked source로 남는다 | BKP-002로 Restic encryption; daily 30 / weekly 13 / monthly 12 | RPO 24시간, RTO 4시간; planning target, 미검증 | Synthetic export rehearsal 2026-09-22; HOME-data restore 없음. Grafana operations subject가 validation을 소유한다. |
 | Keycloak theme, provider, runtime configuration | `keycloak-themes` → `${DEFAULT_AUTH_DIR}/keycloak/themes`; `keycloak-providers` → `${DEFAULT_AUTH_DIR}/keycloak/providers`; `keycloak-config` → `${DEFAULT_AUTH_DIR}/keycloak/conf`; 서비스가 read-only로 mount | 가능하면 versioned source/build artifact에 quiesced file snapshot과 hash manifest를 더함; `keycloak` PostgreSQL database, 별도 custody된 secret과 pair | at-rest encryption 미선언; 어떤 backup이든 암호화; weekly 90일, upgrade 전 | RPO 7일, RTO 8시간; planning target, 미검증 | No rehearsal. Auth operations는 provider/theme 호환성과 restore된 database state 대비 realm login을 검증해야 한다. |
 | Airflow schedule과 metadata | `airflow-config`, `airflow-dags`, `airflow-logs`, `airflow-plugins`, PostgreSQL database `airflow`, management Valkey | scheduler/worker 일시 중지 이후 조정된 PostgreSQL logical dump와 file snapshot; DAG/plugin/config 보존; log는 operational retention을 따른다 | Encrypted destination 필수; metadata/파일 daily 30일, log 14일 | RPO 24시간, RTO 8시간; planning target, 미검증 | No rehearsal. Airflow operations가 application validation과 Fernet/key custody를 소유한다. |
@@ -213,13 +213,14 @@ Restic이 아니라 다시 pull하거나 다시 빌드하는 것이고, RPO는 "
 | Archive | Source evidence | 복구 |
 | --- | --- | --- |
 | upstream 이미지 11개 | `alpine:3.22`, `couchdb:3.5.2`, `curlimages/curl:8.22.0`, `ghcr.io/hadolint/hadolint:v2.14.0`, `ghcr.io/zalando/spilo-17:4.0-p3`, `haproxy:3.4.4`, `mongo-express:1-18-alpine3.19`, `openpolicyagent/conftest:v0.70.1`, `opensearchproject/opensearch-dashboards:3.8.0`, `quay.io/coreos/etcd:v3.7.1`, `sonarqube:26.9.0.129388-community` (2026-10 SSD 이전 때 multi-platform index가 single-platform manifest로 저장된 이미지) <!-- runtime-version-exception: history — tags archived and removed locally during the 2026-10 SSD move, not the current Compose pins --> | 같은 태그를 다시 pull한다. image ID는 원래와 다르다 |
-| `hy-home/storybook`, `hy-home/storybook-mcp` | 태그가 source commit이다(RUN-0101) | 그 commit에서 다시 빌드한다 |
+| `hy-home/storybook`, `hy-home/storybook-mcp` | 태그가 가리키는 commit은 2026-12-16 이력 초기화로 없다 | 보관한 태그는 다시 만들 수 없다. 현재 source에서 새 태그로 빌드한다(RUN-0101) |
 | `hy-home/dbt-postgres` | 추적되는 Dockerfile | 다시 빌드한다 |
-| `hy-home/stalwart-config` | 보관한 태그를 만든 Git 이력의 Compose와 Dockerfile | 이력 commit에서 다시 빌드한다. 현재 pin은 다른 버전이다 |
+| `hy-home/stalwart-config` | 보관한 태그의 Compose와 Dockerfile은 2026-12-16 이력 초기화로 없다 | 보관한 태그는 다시 만들 수 없다. 현재 pin으로 빌드한다 |
 | `hy/gatus` 6개 태그, `hy-home-lab-opensearch-*` 3개 | 기록된 source commit이 없다 | 복구하지 않는다. 디스크를 잃으면 사라진다 |
 
 마지막 행은 source evidence가 없어 재빌드 예외가 아니다. owner가 2026-10-20에 그
-손실을 수용했다. 보관 후 로컬 사본은 지워졌으므로 HDD registry가
+손실을 수용했다. storybook과 stalwart-config 행은 이력 초기화 뒤 같은 상태가 되었고, 그 손실의 owner 수용은 아직
+기록되지 않았다. 보관 후 로컬 사본은 지워졌으므로 HDD registry가
 host의 유일한 사본이다.
 
 #### Restore acceptance

@@ -1,6 +1,6 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.6.5"
+version: "2.6.6"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -169,7 +169,7 @@ repository가 source와 같은 filesystem 위에 있거나 그 내부에 있다�
 끝난다. 이때 pgBackRest는 완료되고 Restic은 건드리지 않는다. 기록된 크기를 검토하고
 승인된 `forget-prune`(step 7) 또는 더 큰 budget을 요청한다. unit은 4시간 후
 정지하는데 그래도 staging은 비워진다. 실행 중인 Restic 프로세스가 없을 때
-`restic unlock`으로 stale Restic lock을 해제한다.
+stale Restic lock을 해제한다. `cmd unlock`은 거부되므로 `docker compose --profile backup run --rm --no-deps --entrypoint restic -e RESTIC_REPOSITORY=/repo/state restic unlock`으로 실행한다(host set은 `/repo/host`).
 
 `mng-valkey` RDB 내보내기는 컨테이너 안에서 300초 제한으로 실행한다. 제한을
 넘기거나 실패하면 "mng-valkey RDB export failed or timed out; export dropped"를
@@ -238,7 +238,7 @@ timestamp was not written"을 남기고 exit 1로 끝난다.
 | Alert | 조건 | 대응 |
 | --- | --- | --- |
 | `HyhomeBackupStale` | 마지막 성공 후 26시간 경과, 또는 metric이 26시간 동안 없음 | `systemctl list-timers hyhome-backup.timer`와 서비스 결과를 보고, journal의 상태 줄로 멈춘 단계를 찾는다. 원인을 고친 뒤 이 step으로 한 번 실행한다. |
-| `HostSystemDiskLow` | `/` 여유 공간 25 GiB 미만이 15분 지속 | 20 GiB 아래에서는 다음 run이 exit 64로 멈춘다. `docker system df`로 빌드 캐시와 어떤 container도 쓰지 않는 image를 확인하고, 승인을 받아 정리한다. |
+| `HostSystemDiskLow` | `/` 여유 공간 25 GiB 미만이 15분 지속 | 20 GiB 아래에서는 다음 run이 exit 64로 멈춘다. `/`(SSD)를 쓰는 `BACKUP_STATE_REPO_DIR`와 Prometheus·Tempo 데이터의 크기를 먼저 확인하고, 승인을 받아 정리한다. Docker 이미지와 빌드 캐시는 HDD에 있어(POL-0102) 지워도 `/` 여유는 늘지 않는다. |
 
 #### 5. Point-in-time restore of `mng-pg` into isolation
 
@@ -355,7 +355,8 @@ docker compose --profile backup run --rm --no-deps \
 백업 경로 목록이 바뀌므로 host와 tag로만 묶는다(`--group-by host,tags`). 경로까지 묶으면
 세트가 경로 목록마다 작은 묶음으로 나뉘고, restic은 묶음마다 하루·주·월의 최신과 가장
 오래된 snapshot을 따로 남기므로 2026-11-19에는 아무것도 지우지 못했다. 지우기 전에
-`--dry-run`으로 restic이 실제로 지울 목록을 확인한다.
+set마다 `docker compose --profile backup run --rm --no-deps --entrypoint restic -e RESTIC_REPOSITORY=/repo/state restic forget --dry-run --group-by host,tags --tag hyhome-state --keep-daily 30 --keep-weekly 13 --keep-monthly 12`로
+지울 목록을 확인한다(host set은 `/repo/host`, `hyhome-host`).
 pgBackRest는 자체 backup을 `repo1-retention-full=2`로 만료시킨다.
 
 #### 8. Offsite copy (R2)
@@ -494,6 +495,8 @@ docker compose --profile backup run --rm --no-deps \
 artifact(`hy-home-openbao-w3` tag)는 이 정책으로 줄이지 않고 모두 남긴다(`--keep-tag`). prune은
 `--max-repack-size 0`으로 일부만 쓰이는 pack을 다시 쓰지 않고, 통째로 쓰이지 않는 pack만
 지운다. lock 아래에서 repack이 저장량을 늘리지 못하게 하려는 것이다. 이는 snapshot timestamp 기준이며 object 생성 시각·R2 lock 만료와 같지 않다. remote prune/lock 조합은 현재 미검증이다. 삭제/repack이 잠금에 거부되면 중단하고 owner에게 전달하며 다음 달 자동 해소나 index 안전을 가정하지 않는다. 잠금을 약화하거나 object 일부를 직접 삭제하지 않는다. 성공 후에도 `restic-offsite check`로 `no errors were found`를 확인한다.
+로컬에는 daily 30·weekly 13개가 남으므로, 여기서 지운 snapshot이 로컬에 있으면 다음 `copy`가 다시 올리고
+30일 lock도 새로 시작한다. 계속 줄이려면 아래 `trim`을 로컬과 R2에 같은 날짜로 쓴다.
 Evidence에는 실행 시각, 지운 snapshot 수, 전후 `R2 repository size`를 적는다.
 
 snapshot은 그대로 두고 어떤 snapshot도 쓰지 않는 pack만 지우려면 owner가 `prune`을 실행한다(approval:
@@ -537,8 +540,8 @@ R2에서 아직 lock 아래인 snapshot은 거부되고, restic이 나머지 삭
 0이 아닌 값으로 끝나면 확인 값 없이 다시 실행해 남은 목록을 본다. 30일 lock은 snapshot 시각이 아니라
 R2에 올라간 시각(다시 올린 `copy` 포함)부터 센다. 2026-11-25에는 `snapshots/`가 lock 아래에 있어
 restic이 거부된 snapshot을 끝없이 다시 시도하며 끝나지 않았다. 컨테이너 로그에 "locked by the bucket
-policy"가 이어지면 run을 멈춘다. 멈춘 run은 배타 lock을 남기고 restic 0.19.1은 30분이 지나도 이를
-스스로 무시하지 않는다. `cmd unlock`은 거부되므로, 다른 restic 프로세스가 없고
+policy"가 이어지면 run을 멈춘다. 멈춘 run은 배타 lock을 남기고, 당시 restic 0.19.1은 30분이 지나도 이를
+스스로 무시하지 않았다(현재 pin에서는 미확인). `cmd unlock`은 거부되므로, 다른 restic 프로세스가 없고
 `hyhome-backup.service`가 `inactive`임을 확인한 뒤 owner 승인으로 `offsite.sh`의 환경 설정 부분을
 읽은 셸에서 `restic unlock`(`--remove-all` 없이)을 한 번 실행하고, 이어서 `prune`을 실행한다. Evidence에는 날짜,
 목록의 개수, 전후 `R2 repository size`와 로컬 budget 크기를 적고 `restic-offsite check`를 확인한다.
@@ -549,7 +552,7 @@ policy"가 이어지면 run을 멈춘다. 멈춘 run은 배타 lock을 남기고
 `/src/state/exports/agent-memory.sqlite3`가 남아 있다. 로컬 사본은 2026-11-18에 지웠고, R2 사본은 30일 bucket
 lock 때문에 남았다(2026-11-19 시도는 "locked by the bucket policy"로 거부). owner는 2026-11-24에 마지막 사본의
 lock이 풀리는 2026-12-10 뒤 한 번에 처리하기로 정했다. 날짜가 지났다는 사실만으로 완료로 보지 않으며 lock을
-우회하지 않는다. 이 제거가 끝나 기록되기 전에는 P17(Git 이력 초기화)에 들어가지 않는다.
+우회하지 않는다. 제거 여부는 `restic-offsite memory-export-targets`로 확인하며 `0`이면 끝난 것이다.
 
 완료 기준(owner 결정): 어떤 R2 snapshot도 export를 참조하지 않는다. R2의 `prune`은 repack하지 않으므로
 (`--max-repack-size 0`) 남는 데이터와 같은 pack에 든 export의 암호화된 byte는 참조 없이 R2에 남을 수 있고,
@@ -573,7 +576,7 @@ lock이 풀리는 2026-12-10 뒤 한 번에 처리하기로 정했다. 날짜가
 전제: `prune`이 옛 index 파일을 지울 수 있어야 한다. 8.5의 2026-11-25 기록처럼 `index/`가 bucket lock
 아래에 있으면 prune이 멈추므로, owner가 그 lock 규칙을 지운 뒤에만 실행한다.
 
-`infra/09-platform-ops/restic`에서 차례로 실행한다.
+저장소 root에서 차례로 실행한다.
 
 ```bash
 # 0. 일일 run과 겹치지 않게 timer를 멈추고, 다른 restic이 돌지 않는지 확인한다
@@ -799,4 +802,4 @@ restore rehearsal이 실패하거나, 두 disk 모두 오류를 보고하거나,
   Restic은 `wrong password or no key found`를 보고한다. offline custody에서
   key를 복구한다. repository를 읽을 다른 방법은 없다.
 - 중단된 Restic run: 다시 실행한다. 다른 Restic 프로세스가 실행 중이 아닌지
-  확인한 뒤에만 `restic unlock`한다.
+  확인한 뒤에만 위의 unlock 명령을 쓴다.

@@ -1,6 +1,6 @@
 ---
 title: "Qdrant Operations Policy"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -34,7 +34,7 @@ next_review_at: "2027-05-13"
 
 - `infra/04-data/qdrant/docker-compose.yml`
 - `qdrant` service와 `qdrant-data` volume
-- SSO(`sso-auth@file`)와 API key 뒤에 있는 REST route `qdrant.${DEFAULT_URL}`; gRPC route는 없음
+- SSO(`sso-auth@file`)와 API key 뒤에 있는 REST route `qdrant.${DEFAULT_URL}`; 서버 B의 blog-data는 `qdrant-api` router(Basic + API key, `vault-notes`만)로 들어온다. gRPC route는 없음
 - `qdrant_api_key`(AI-008)에서 나온 API key; health endpoint만 이 키 없이 응답한다
 - `qdrant_read_only_api_key`(AI-009)에서 나온 read-only API key로, Prometheus가 보유하는 유일한 키다; full key와 달라야 한다
 - `QDRANT__STORAGE__SNAPSHOTS_PATH=/qdrant/storage/snapshots`
@@ -53,7 +53,7 @@ next_review_at: "2027-05-13"
 | POL-0034-R1 | 항상 | 필수: 문서는 Qdrant를 cluster가 아니라 단일 unprivileged service로 설명한다 | none | none |
 | POL-0034-R2 | 모든 Qdrant client | 필수: key를 secret file에서 읽는다 | 수동 | none |
 | POL-0034-R3 | 모든 Qdrant client | 금지: key를 Compose environment 값, logs, evidence에 노출 | 수동 | none |
-| POL-0034-R4 | 외부 접근 가이드 | 필수: 선언된 SSO REST route 안에 머문다 | none | none |
+| POL-0034-R4 | 외부 접근 가이드 | 필수: 선언된 SSO REST route와 서버 B 전용 `qdrant-api` route(Basic, `vault-notes` 경로만) 안에 머문다 | none | none |
 | POL-0034-R5 | 외부 접근 가이드 | 금지: host port publishing이나 gRPC route를 암시 | none | none |
 | POL-0034-R6 | persistence와 snapshot-path 표현 | 필수: `qdrant-data:/qdrant/storage:rw`와 `/qdrant/storage/snapshots`와 일치시킨다 | 문서 비교 / `docker compose --profile qdrant config --quiet` | none |
 | POL-0034-R7 | 백업 inventory | 필수: collection이나 full-storage snapshot identifier, engine minor version, aliases, vector counts/config, checksum, retention, restore evidence를 기록한다 | 수동 | none |
@@ -75,7 +75,7 @@ next_review_at: "2027-05-13"
 
 - **Required**: 문서는 Qdrant를 cluster가 아니라 단일 unprivileged service로 설명해야 한다.
 - **Required**: 모든 Qdrant client는 secret file에서 key를 읽어야 하며 key가 Compose environment 값, logs, evidence에 절대 나타나서는 안 된다.
-- **Required**: 외부 접근 가이드는 선언된 SSO REST route 안에 머물러야 하며, host port publishing이나 gRPC route를 암시해서는 안 된다.
+- **Required**: 외부 접근 가이드는 선언된 SSO REST route와 `qdrant-api` route 안에 머물러야 하며, host port publishing이나 gRPC route를 암시해서는 안 된다.
 - **Required**: persistence와 snapshot-path 표현은 `qdrant-data:/qdrant/storage:rw`와 `/qdrant/storage/snapshots`와 일치해야 한다.
 - **Required**: 백업 inventory는 collection이나 full-storage snapshot identifier, engine minor version, aliases, vector counts/config, checksum, retention, restore evidence를 기록한다. snapshot file은 디스크에서 보호되며, API key는 그 파일에 대한 API 접근만 보호한다.
 - **Required**: Restore rehearsal은 동일 minor 또는 다음 minor compatibility를 가진 새로운 isolated target을 사용하고, 명시적으로 검토된 force action이 아니면 target collection이 없어야 하며, snapshot 크기의 약 2배에 해당하는 여유 디스크가 필요하다.

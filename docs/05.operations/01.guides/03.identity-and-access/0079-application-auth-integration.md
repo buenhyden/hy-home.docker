@@ -1,6 +1,6 @@
 ---
 title: "Application Authentication Integration Guide"
-version: "1.10.3"
+version: "1.10.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -271,14 +271,14 @@ OAuth2 Proxy 뒤에 있다는 사실만으로 애플리케이션 권한 모델�
 
 | 서비스 | 지원 근거와 현재 상태 | 처리 |
 | --- | --- | --- |
-| Open WebUI | Native OIDC; 전용 `home-openwebui` confidential client 생성, 정확한 `https://chat.hy.home.arpa/oauth/oidc/callback`, S256, 서비스 healthy | 실제 관리자 로그인·동일 계정 검증 완료, 임시 병합·로컬 로그인 비활성화, 표준 gateway chain만 유지 |
+| Open WebUI | Native OIDC; 전용 `home-openwebui` confidential client 생성, 정확한 `https://chat.hy.home.arpa/oauth/oidc/callback`, S256, 서비스 healthy | 실제 관리자 로그인·동일 계정 검증 완료, 임시 병합·로컬 로그인 비활성화; 2026-11-10 LAB 이전 뒤 gateway router 없음 |
 | Gatus | Native OIDC; session cookie·PKCE·정확한 subject·데이터 경로 보완, 전용 client와 실제 로그인 확인 | 전환 완료; 표준 gateway chain만 유지, 외부 metrics 차단·내부 수집 유지 |
 | Terrakube | 독립 LAB(`labs/terrakube/`, PROD-ADR-0022 항목 9): Keycloak native OIDC, LAB 전용 public client `lab-terrakube` | Traefik route와 ForwardAuth 없이 loopback 18096(API)·18097(UI)만 게시; HOME 네트워크에 합류하지 않음 |
 | n8n Community | [공식 SSO 안내](https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/configure-sso)는 self-hosted Business/Enterprise만 지원 | 유료 기능 도입 없이 n8n 자체 로그인만 사용; gateway ForwardAuth는 제거(owner 결정 2026-11-09, 이중 로그인 불가) |
 | Flower | [공식 인증 안내](https://flower.readthedocs.io/en/latest/auth.html)는 provider별 OAuth와 custom handler 제공; generic Keycloak OIDC 계약 없음 | custom 인증 코드 추가 없이 ForwardAuth 유지 |
 | Stalwart WebUI | [OIDC backend](https://stalw.art/docs/auth/backend/oidc/)는 클라이언트가 제시한 bearer token 검증; 서버가 browser OIDC를 시작하지 않음 | mail/JMAP OIDC 지원을 WebUI SSO로 오인하지 않음. 퇴역한 Spec 이후 독립 LAB `labs/stalwart/docker-compose.yml`이며 gateway·SSO route 없이 loopback에만 게시 |
 | RedisInsight | [공식 설정](https://redis.io/docs/latest/operate/redisinsight/configuration/)에서 UI OIDC 연동 설정 미확인; DB 연결 인증과 구분 | native 지원 미검증으로 유지; 불가능하다고 단정하지 않음 |
-| Open Notebook | [upstream OIDC 요청](https://github.com/lfnovo/open-notebook/issues/607)과 현재 배포의 password 인증 | native 계약 미확인; router는 ForwardAuth 없이 IP allowlist와 앱 password (2026-09 `b90b74837`) |
+| Open Notebook | [upstream OIDC 요청](https://github.com/lfnovo/open-notebook/issues/607)과 현재 배포의 password 인증 | native 계약 미확인; 2026-12-05 독립 LAB `labs/open-notebook`으로 이전해 gateway router가 없다 |
 | Mailpit, Ollama | [Mailpit HTTP 인증](https://mailpit.axllent.org/docs/configuration/http/), [Ollama 인증](https://docs.ollama.com/api/authentication)은 native Keycloak browser login 모델이 아님 | 유지 |
 | SonarQube Community | [공식 인증 목록](https://docs.sonarsource.com/sonarqube-server/2025.4/instance-administration/authentication/overview/)의 SAML/위임 인증과 OIDC를 구분 | 설치판에서 native OIDC 미확인. 퇴역한 Spec 이후 독립 LAB `labs/sonarqube/docker-compose.yml`이며 gateway·SSO route 없이 loopback에만 게시 |
 | Prometheus, Alertmanager, Pushgateway, Loki, Tempo, Alloy, Pyroscope, cAdvisor | 현재 배포의 browser OIDC 계약 미확인; Grafana/API/reverse-proxy 보호 사용 | 유지 |
@@ -401,8 +401,7 @@ permission이 필요하다. bootstrap과 provider 경계의 기존 permission �
 Compose label과 file provider(`infra/01-gateway/traefik/dynamic/`)에 선언된 모든 Traefik HTTP router는
 (CouchDB·MongoDB·PostgreSQL HA 등은 퇴역한 Spec 이후 gateway router가 없는 LAB이다)
 `sso-errors@file,sso-auth@file`을 사용하거나 아래 표에 이를 대신하는 인증 방식이 명시되어 있다.
-test는 각 선언을 개별적으로 확인하므로 두 서비스가 같은 router 이름(`opensearch`)을
-선언한 경우 어느 한쪽에서라도 chain이 빠지면 실패한다. ForwardAuth는 TCP router를 보호할 수 없으므로
+test는 각 선언을 개별적으로 확인하므로 두 서비스가 같은 router 이름을 선언한 경우 어느 한쪽에서라도 chain이 빠지면 실패한다. ForwardAuth는 TCP router를 보호할 수 없으므로
 TCP router는 두지 않는다.
 `RouteAuthContractTests`(`tests/validation/test_compose_baseline_gates.py`의 `ROUTES_WITHOUT_SSO`)는 router가
 두 조건 중 어느 것도 충족하지 않거나, 표에 더 이상 존재하지 않는 router 또는 이제 SSO를

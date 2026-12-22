@@ -1,6 +1,6 @@
 ---
 title: "SonarQube Runbook"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -132,7 +132,7 @@ DB secret 보관, 여기 표현되지 않은 외부 설치 plugin/config도 보�
 
 #### 버전 적용 한계
 
-아래의 Server 9.8/9.9 링크는 과거 참고 자료이며 현재 Compose가 선택하는 Community
+위 Targets의 Server 9.8/9.9 링크는 과거 참고 자료이며 현재 Compose가 선택하는 Community
 Build의 실행 절차를 보증하지 않는다. 현재 선언과 일치하는 release·DB·plugin 지원
 근거를 확보하기 전에는 업그레이드와 재인덱싱 복구를 진행하지 않는다. 과거 명령을
 현재 이미지에 그대로 적용하지 않고 `@buenhyden`에게 호환성 확인을 요청한다.

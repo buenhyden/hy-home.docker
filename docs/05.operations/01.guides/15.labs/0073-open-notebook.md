@@ -1,6 +1,6 @@
 ---
 title: "Open Notebook LAB Usage Guide"
-version: "3.0.2"
+version: "3.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -90,7 +90,7 @@ Laboratory Operator와 `@buenhyden`이 Open Notebook LAB을 켜고 쓰는 경우
 의존성은 없다. 앱과 DB는 LAB 전용 `lab_open_notebook_net`에만 연결된다. source의
 secret 파일 선언과 shell의 환경변수 전달은 실제 이미지의 모든 FILE 옵션 지원·암호화
 동작을 증명하지 않는다. 앱 이미지는 Compose에서 tag와 digest로 고정한다. DB는 고정된
-SurrealDB v2 binary를 [로컬 Dockerfile](../../../../labs/open-notebook/surrealdb/Dockerfile)이 digest 없는 `debian:bookworm-slim` 위에 복사해 빌드한다.
+SurrealDB v2 binary를 [로컬 Dockerfile](../../../../labs/open-notebook/surrealdb/Dockerfile)이 digest로 고정한 `debian:bookworm-slim` 위에 복사해 빌드한다.
 선택한 이미지 식별자·호환성·자격 증명 복호화 결과를 별도 승인된 검증으로 확인한다.
 자원·마운트 설정은 Compose가 소유하며 프로필 분리가 물리적 격리를 뜻하지 않는다.
 

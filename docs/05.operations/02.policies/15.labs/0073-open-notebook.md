@@ -1,6 +1,6 @@
 ---
 title: "Open Notebook LAB Operations Policy"
-version: "3.1.3"
+version: "3.1.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -117,8 +117,7 @@ provider 자격 증명, 암호화 키가 하나의 복구 경계를 이룬다.
 
 #### Exception Conditions
 
-공유 SSO 제거는 소유자 커밋 `b90b74837`, 포괄 admin 선택 제거는 `d5912ab03`의
-승인된 경계다. 이미지는 tag와 digest로 고정하므로 변경 가능한 이미지 예외는 없다.
+공유 SSO 제거와 포괄 admin 선택 제거는 소유자가 승인한 경계다. 이미지는 tag와 digest로 고정하므로 변경 가능한 이미지 예외는 없다.
 책임자 `@buenhyden`의 별도 검토 없이 이 예외를 인증 생략·API 확대·v3 전환으로
 확장하지 않는다. 암호화 키 손실은 DB 복원만으로 복구되지 않는다.
 

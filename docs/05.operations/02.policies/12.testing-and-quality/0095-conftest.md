@@ -1,6 +1,6 @@
 ---
 title: "Conftest Operations Policy"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -45,8 +45,8 @@ baseline의 실행 가능한 부분집합이다. 이 정책은 새 통제를 정
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| POL-0095-R1 | 규칙 추가 시 | 필수: 모든 규칙은 같은 디렉터리에 unit test를 둔다 | `bash scripts/validation/check-conftest-policy.sh --mode verify`(`leaf.conftest-policy-tests`, local 전용) | none |
-| POL-0095-R2 | job 실행 시 | 필수: 소스를 테스트하기 전에 `conftest verify`를 실행한다 | `bash scripts/validation/check-conftest-policy.sh --mode verify`(`leaf.conftest-policy-tests`, local 전용) | none |
+| POL-0095-R1 | 규칙 추가 시 | 필수: 모든 규칙은 같은 디렉터리에 unit test를 둔다 | `bash scripts/validation/check-conftest-policy.sh --mode verify`(`leaf.conftest-policy-tests`, local·pull request) | none |
+| POL-0095-R2 | job 실행 시 | 필수: 소스를 테스트하기 전에 `conftest verify`를 실행한다 | `bash scripts/validation/check-conftest-policy.sh --mode verify`(`leaf.conftest-policy-tests`, local·pull request) | none |
 | POL-0095-R3 | 항상 | 필수: 등록된 `verify`·`corpus` lane을 분리하고 기본 `all`은 두 단계를 순서대로 실행한다 | none | none |
 | POL-0095-R4 | 규칙 병합 시 | 금지: 실패·통과 케이스가 모두 없는 규칙의 병합 | none | none |
 | POL-0095-R5 | allowlist 항목 추가 시 | 필수: 정책 파일에 서비스명과 이유를 명시한다 | none | none |
@@ -118,7 +118,7 @@ allowlist 항목이 추가될 때마다 검토한다.
 통과하고, 각 규칙의 unit test가 실패 케이스를 실제로 거부해야 한다.
 `--mode corpus`는 wrapper가 준비한 Git 추적 Compose·Dockerfile corpus에서 `deny` 없이
 끝나야 한다. CI는 `leaf.conftest-policy`(`--mode corpus`)를 실행하고,
-`leaf.conftest-policy-tests`(`--mode verify`)는 local 전용이다.
+pull request에서는 `leaf.conftest-policy-tests`(`--mode verify`)도 실행한다.
 
 ### Limits
 
@@ -134,7 +134,7 @@ allowlist 항목이 추가될 때마다 검토한다.
 - 이름 있는 검사 없음(범위): `POL-0095-R23`, `POL-0095-R24`, `POL-0095-R25`, `POL-0095-R26`
 - 수동 검토·승인에 의존(allowlist): `POL-0095-R6`
 - 정책이 스스로 밝힌 한계: 이 도구의 PASS는 전체 인프라 보안 준수 판정이 아니며 inline Dockerfile과 최종 Compose·실행 상태의 통제는 별도로 요구된다.
-- `leaf.conftest-policy-tests`(`--mode verify`)는 local 전용이고 CI는 `leaf.conftest-policy`(`--mode corpus`)만 실행한다.
+- `leaf.conftest-policy-tests`(`--mode verify`)는 local과 pull request에서만 실행하고 main push에서는 실행하지 않는다.
 
 ## Ownership
 

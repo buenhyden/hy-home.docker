@@ -1,6 +1,6 @@
 ---
 title: "Cold Start and Reboot Runbook"
-version: "1.2.3"
+version: "1.2.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -87,7 +87,7 @@ Restic 백업, 그리고 `restic check`(`infra/09-platform-ops/restic/bin/hyhome
 | 1 | 재부팅 직후 Docker와 Compose 컨테이너 상태 확인(`docker compose ps -a --format json`) | 예상 지속 실행 service가 복귀하고 job은 의도한 종료 상태다 | 누락·추가·Exited·반복 재시작은 owner와 확인하고 missing/failed service는 service RUN의 승인된 mutation 분기로 처리한다 |
 | 2 | Overlay 적용 점검: root `.env`의 `COMPOSE_FILE`이 base만 가리키는지 확인 | `grep -c` 결과가 `1`이거나 `COMPOSE_FILE=` 줄 수가 `0`이다 | 해당 줄을 `COMPOSE_FILE="docker-compose.yml"`로 고치거나 지운다 |
 | 3 | Overlay 적용 점검: `OPSFLOW_SECRET_DIR` 설정 확인 | `grep -c '^OPSFLOW_SECRET_DIR=.' .env`가 `1`이다 | 없으면 빈 placeholder가 mount돼 DAG가 읽기 시점에 실패한다 |
-| 4 | Overlay 적용 점검: `docker compose --profile workflow config` 렌더링을 값 없이 검증 | `airflow-worker`에 `dev_data_net`·`object_net`·`/run/opsflow`, `n8n-worker`는 `n8n_ollama_net` 없이 `n8n_net`(`ollama` service와 network는 서버 B 이전으로 HOME에 없음), `mng-valkey`에 `mng_valkey_n8n_password` | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 4 | Overlay 적용 점검: `docker compose --profile workflow --profile mng config` 렌더링을 값 없이 검증 | `airflow-worker`에 `dev_data_net`·`object_net`·`/run/opsflow`, `n8n-worker`는 `n8n_ollama_net` 없이 `n8n_net`(`ollama` service와 network는 서버 B 이전으로 HOME에 없음), `mng-valkey`에 `mng_valkey_n8n_password` | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 5 | Overlay 적용 점검: 유지보수 overlay는 소유 Runbook의 창 안에서만 적용하고 끝나면 base만으로 다시 만든다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 6 | Overlay 적용 점검: 서비스 재생성은 별도 승인 작업으로 처리 | `.env` 편집만으로 실행 중 컨테이너는 바뀌지 않는다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 7 | 데이터와 인증 기반(`mng-pg`, `mng-valkey`, Traefik, Keycloak) 확인과 종료 청결 로그 확인 | `mng-pg`는 `accepting connections`, 나머지 세 컨테이너는 `healthy`, 로그에는 `database system was shut down at …`만 나온다 | `not properly shut down`이나 `tini` 오류는 이전 종료가 깨끗하지 않았던 것이다. 안정되지 않으면 OIDC 로그인 단계가 실패한다 |
@@ -143,7 +143,7 @@ docker compose ps -a --format json
 3. 렌더링을 값 없이 검증한다. 결과는 이미지·망·mount 대상만 출력한다.
 
 ```bash
-docker compose --profile workflow config --format json | python3 -c '
+docker compose --profile workflow --profile mng config --format json | python3 -c '
 import json, sys
 for n, s in json.load(sys.stdin)["services"].items():
     if n in ("airflow-worker", "airflow-scheduler", "n8n-worker", "mng-valkey"):
@@ -171,7 +171,7 @@ docker inspect --format '{{.State.Health.Status}}' mng-valkey traefik keycloak
 예상 결과: `mng-pg`는 `accepting connections`; 나머지 세 컨테이너는
 `healthy`. Keycloak의 healthcheck는 `interval 15s`/`timeout 30s`로
 `/health/ready`를 확인한다. 이 단계가 안정되지 않으면 이후의 OIDC 로그인
-단계(4)가 실패한다.
+단계(5)가 실패한다.
 
 종료가 깨끗했는지도 확인한다. `mng-pg`·`dev-pg`의 init은 root로, 서버는
 `postgres`로 돌므로 init이 신호를 전달하려면 `KILL` capability가 있어야 한다.

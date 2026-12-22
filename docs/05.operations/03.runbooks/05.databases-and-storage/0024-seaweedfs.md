@@ -1,6 +1,6 @@
 ---
 title: "SeaweedFS Stack Health Runbook"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -99,8 +99,7 @@ backup과 restore를 확인한다.
 
 #### First activation (approved task)
 
-1. `bash scripts/operations/gen-secrets.sh`가 STRG-008, STRG-009, STRG-010을
-   생성한다. `.env`에 `SEAWEEDFS_S3_ADMIN_ACCESS_KEY`를 설정한다.
+1. `bash scripts/operations/gen-secrets.sh`가 STRG-008, STRG-009, STRG-010을 생성한다. `.env`에 `SEAWEEDFS_S3_ADMIN_ACCESS_KEY`를 설정한다.
 2. `bash infra/04-data/seaweedfs/bin/gen-grpc-certs.sh`가
    gRPC certificate를 기본 `secrets/certs/seaweedfs`에 발급한다(`--rotate`를
    쓰지 않는 한 기존 세트를 유지하고, 불완전한 세트면 중단한다). Compose는 이를

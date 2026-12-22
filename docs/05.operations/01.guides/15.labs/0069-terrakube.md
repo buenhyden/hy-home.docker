@@ -1,6 +1,6 @@
 ---
 title: "Terrakube Usage Guide"
-version: "3.0.2"
+version: "3.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -88,7 +88,7 @@ apply·destroy는 별도의 원격 변경 승인이 필요하다.
 | --- | --- | --- | --- |
 | 1 | `python3 scripts/operations/lab.py check terrakube`로 render, 충돌, secret 경로를 검사한다. | 오류 없이 끝난다. | 보고된 입력이나 충돌을 고친 뒤 다시 검사한다. |
 | 2 | owner가 LAB secret 네 파일과 Keycloak client `lab-terrakube`(redirect `http://localhost:18097/*`)를 준비한다. | 파일과 client가 있다. | 기동하지 않고 owner에게 넘긴다. |
-| 3 | 승인된 lease로 `lab.py up terrakube`를 실행하고 다섯 container의 health를 확인한다. | 모두 healthy다. | Runbook의 진단 절차를 따른다. |
+| 3 | 승인된 lease로 `lab.py up terrakube --purpose "<목적>" --lease <기간>`를 실행하고 다섯 container의 health를 확인한다. | 모두 healthy다. | Runbook의 진단 절차를 따른다. |
 | 4 | UI에서 로그인하고 비적용 plan 하나로 executor 실행을 확인한다. | plan이 끝나고 state 디렉터리에 결과가 생긴다. | 인증 오류를 우회하지 않고 `@buenhyden`에게 보고한다. |
 | 5 | 인프라를 apply하거나 destroy하려면 별도의 원격 변경 승인을 받는다. | 승인 기록이 있다. | 실행하지 않는다. |
 

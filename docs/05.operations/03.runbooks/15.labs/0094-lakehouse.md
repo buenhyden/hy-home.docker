@@ -1,6 +1,6 @@
 ---
 title: "Lakehouse Recovery Runbook"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -46,7 +46,7 @@ Spark 작업, Trino, Flink 작업 또는 Great Expectations 스위트가 실패�
 
 ### Authority
 
-기동/정지는 [GDE-0099](../../01.guides/01.common/0099-system-operations.md#selection-and-readiness)와 [POL-0006](../../02.policies/01.common/0006-infrastructure-optimization-governance.md#source-and-lifecycle-boundary)의 consumer 영향·graceful shutdown 계약을 적용한다. 아래 재기동 예시는 정확한 daemon과 의존성 정상 상태를 owner가 승인했을 때만 사용한다. init/key-generator/provisioning job은 DDL·cluster identity·bucket policy를 변경하므로 routine restart 대상에서 제외한다. `--no-deps`는 이미 준비된 dependency를 유지할 때만 쓰며 최초 provisioning을 대신하지 않는다.
+기동/정지는 [GDE-0099](../../01.guides/01.common/0099-system-operations.md#selection-and-readiness)와 [POL-0006](../../02.policies/01.common/0006-infrastructure-optimization-governance.md#source-and-lifecycle-boundary)의 consumer 영향·graceful shutdown 계약을 적용한다. 재기동은 정확한 daemon과 의존성 정상 상태를 owner가 승인했을 때만 한다. init/key-generator/provisioning job은 DDL·cluster identity·bucket policy를 변경하므로 routine restart 대상에서 제외한다. `--no-deps`는 이미 준비된 dependency를 유지할 때만 쓰며 최초 provisioning을 대신하지 않는다.
 
 Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하고 release 호환성·보존된 recovery point를 승인받은 뒤 대상만 적용한다. Git/image rollback은 schema/data/credential rollback이 아니다. 예상 health와 실제 사용자 기능이 다르거나 data/backup/ownership/credential이 불명확하면 중단하고 @buenhyden에게 scope·실패 신호·다음 검토를 전달한다. 실패한 복원 target과 증거는 보존하며 cleanup은 원래 기록한 identity를 확인한 소유 artifact만 별도 승인한다. 새로운 restore executor·client·network를 즉석에서 만들지 않는다.
 
@@ -74,7 +74,7 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 1. 저장소 루트에서 승인된 대상만 점검한다. 이 엔진들은 독립 LAB `labs/lakehouse/docker-compose.yml`에
    있으며 아래에서 `LAB`은
    `docker compose --env-file labs/.env -f labs/lakehouse/docker-compose.yml --profile lab-lakehouse`를 뜻한다.
-   `LAB config`는 렌더링만 한다. 그 외 명령은 `python3 scripts/operations/lab.py up lakehouse`로
+   `LAB config`는 렌더링만 한다. 그 외 명령은 `python3 scripts/operations/lab.py up lakehouse --purpose "<목적>" --lease <기간>`로
    얻은 활성 lease 안에서만 쓰고, 소유자가 승인한 `LAB_LAKEHOUSE_S3_ENDPOINT`·
    `LAB_LAKEHOUSE_CATALOG_URI`가 없으면 멈춘다(HOME은 기본적으로 이 endpoint를 LAB network에
    게시하지 않는 미결정 항목). `--no-deps` 예시는 table-bucket provisioning과 Trino가 이미 준비된

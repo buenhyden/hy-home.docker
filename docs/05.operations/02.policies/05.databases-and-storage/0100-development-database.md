@@ -1,6 +1,6 @@
 ---
 title: "Development Database Operations Policy"
-version: "1.2.2"
+version: "1.2.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -24,7 +24,7 @@ next_review_at: "2027-05-13"
 
 현재 source 인계 소유자는 [REQ-0018](../../../01.requirements/0018-home-development-host.md)과 PROD-AD-0024이며, 합성 격리 검증은 P17 전환 전에 삭제된 Spec의 역사적 근거이다.
 
-이 정책은 source-only `dev-pg`와 `dev-valkey`의 관리 데이터 분리, 최소 권한
+이 정책은 `dev-pg`와 `dev-valkey`의 관리 데이터 분리, 최소 권한
 provision, 그리고 승인 전 실행 금지 경계를 정한다.
 
 #### Authority

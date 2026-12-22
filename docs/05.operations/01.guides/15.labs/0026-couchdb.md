@@ -1,6 +1,6 @@
 ---
 title: "CouchDB Usage Guide"
-version: "3.0.4"
+version: "3.0.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -77,13 +77,13 @@ secret은 `lab_couchdb_password`와 `lab_couchdb_cookie`이며 승인된 credent
 
 #### Identity-specific behavior
 
-couchdb-1/2/3 는 각각 NODENAME/IP/bind data 가 다르며 common cookie/admin secret 을 읽는 startup command 를 공유한다. `_up`은 membership/quorum 확인이 아니다. init은 HTTP 오류에서 실패하고 재실행 때 system DB를 다시 확인한다. exit0 뒤에도 `_membership`의 all_nodes/cluster_nodes와 system DB를 별도 확인한다. `_membership`의 all_nodes/cluster_nodes 와 system DB 를 별도 검증한다. profile 의 3nodes 는 한 host 이며 host HA 가 아니다. 재실행은 cluster setup mutation 으로 사전 승인한다.
+couchdb-1/2/3 는 각각 NODENAME/network alias/bind data 가 다르며 common cookie/admin secret 을 읽는 startup command 를 공유한다. `_up`은 membership/quorum 확인이 아니다. init은 HTTP 오류에서 실패하고 재실행 때 system DB를 다시 확인한다. exit0 뒤에도 `_membership`의 all_nodes/cluster_nodes와 system DB를 별도 확인한다. profile 의 3nodes 는 한 host 이며 host HA 가 아니다. 재실행은 cluster setup mutation 으로 사전 승인한다.
 
 | 정확한 식별자 | 목적·상태·기동 차이 | 준비 상태 판단의 한계 | 구현 소유자 |
 | --- | --- | --- | --- |
-| `couchdb-1` | CouchDB member 1; 고유 NODENAME/address/bind data | _up; membership/system DB 별도 | [선택·의존·접속·입력·mount](../../../../labs/couchdb/docker-compose.yml) |
-| `couchdb-2` | CouchDB member 2; 고유 NODENAME/address/bind data | _up; membership/system DB 별도 | [선택·의존·접속·입력·mount](../../../../labs/couchdb/docker-compose.yml) |
-| `couchdb-3` | CouchDB member 3; 고유 NODENAME/address/bind data | _up; membership/system DB 별도 | [선택·의존·접속·입력·mount](../../../../labs/couchdb/docker-compose.yml) |
+| `couchdb-1` | CouchDB member 1; 고유 NODENAME/network alias/bind data | _up; membership/system DB 별도 | [선택·의존·접속·입력·mount](../../../../labs/couchdb/docker-compose.yml) |
+| `couchdb-2` | CouchDB member 2; 고유 NODENAME/network alias/bind data | _up; membership/system DB 별도 | [선택·의존·접속·입력·mount](../../../../labs/couchdb/docker-compose.yml) |
+| `couchdb-3` | CouchDB member 3; 고유 NODENAME/network alias/bind data | _up; membership/system DB 별도 | [선택·의존·접속·입력·mount](../../../../labs/couchdb/docker-compose.yml) |
 | `couchdb-cluster-init` | HTTP cluster setup job; 실패는 nonzero, exit0 뒤 실제 membership 확인 | HTTP health 없음; 종료 코드와 변경된 대상의 실제 상태 확인 | [선택·의존·접속·입력·mount](../../../../labs/couchdb/docker-compose.yml) |
 
 선택 profile, version, port, 환경 입력, secret identifier와 mount의 정확한 값은 각 행의 구현이 소유한다. [공통 template](../../../../infra/common-optimizations.yml)의 resource·security 상속과 서비스 override를 함께 읽는다. 값의2026-10-01 source snapshot과 official version/build 검토는 P17 전환 전에 퇴역한 Spec의 Task가 기록했다. 반복OOM, disk/WAL/checkpoint 증가와 metrics 누락은 capacity 검토 trigger이며 health는 사용자 기능이나 복원을 증명하지 않는다.

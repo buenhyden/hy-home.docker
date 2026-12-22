@@ -1,6 +1,6 @@
 ---
 title: "Docker Registry Runbook"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -114,9 +114,9 @@ backup/restore, upgrade, 또는 별도로 승인된 garbage collection에 사용
 
 #### 로컬 이미지 이관과 제거
 
-실행 중이 아닌 로컬 빌드 이미지는 Registry에 보관해 두고 `/`의 Docker 이미지 저장소에서는
-빼 둘 수 있다. `${DEFAULT_REGISTRY_DIR}`는 데이터 디스크에
-있다.
+실행 중이 아닌 로컬 빌드 이미지는 Registry에 보관해 두고 로컬 Docker 이미지 저장소에서는
+빼 둘 수 있다. 이미지 저장소와 `${DEFAULT_REGISTRY_DIR}`는 모두 데이터 디스크(HDD)에 있으므로 `/` 여유는
+늘지 않는다(POL-0102).
 
 1. 이미지를 `localhost:${REGISTRY_PORT:-5000}/<repository>:<tag>`로 태그하고
    push한다.

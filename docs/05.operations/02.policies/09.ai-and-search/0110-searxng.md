@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Operations Policy"
-version: "2.5.4"
+version: "2.5.5"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
@@ -89,7 +89,7 @@ n8n의 다른 서비스는 2026-11-18 검토에서 합류하지 않기로 했다
 
 | 서비스 | 결정 | 이유 |
 | --- | --- | --- |
-| `n8n-worker` | 합류하지 않음 | SearXNG를 호출하는 workflow가 없다. 그런 workflow를 추가하면 위 표에 행을 추가하는 변경으로 합류한다 |
+| `n8n-worker` | 합류하지 않음 | n8n workflow는 `search_net`이 아니라 `searxng-api`(Basic 사용자 `n8n`)로 SearXNG를 호출한다 |
 | `n8n-task-runner-worker` | 합류하지 않음 | 사용자 Code node를 실행하는 격리 runner다 |
 | `n8n-sandbox-api`, `n8n-sandbox-runner-1`, `n8n-sandbox-certs` | 합류하지 않음 | Assistant 코드 sandbox이며 runner는 privileged이고 자체 출구가 있다 |
 | `blog-ingestion` | 합류하지 않음 | 검색을 쓰지 않는다 |

@@ -1,6 +1,6 @@
 ---
 title: "Release Management Runbook"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -50,7 +50,7 @@ SemVer 게시나 장부 형식 PASS는 ROOT 운영 변경·HOME 배포 승인이
 - 최종 후보의 원격 QA, 독립 리뷰, 실제 main 통합과 revision을 확인한다.
 - 게시할 정확한 SemVer와 main commit, 대상 저장소, 승인 및 실패 복구 소유자를
   실행 Task에 기록한다. 이 런북의 명령 예시는 실행 승인이 아니다.
-- 기존 `main-current`와 과거 릴리스 ref는 역사로 보존한다. moving tag 생산자는
+- 기존 `main-current`와 과거 릴리스 ref는 2026-12-16 P17에서 관리 이력과 함께 초기화되어 남아 있지 않다. moving tag 생산자는
   폐기하며, 소비자는 main의 immutable SHA 또는 SemVer Release를 사용한다.
 
 ### Environment
@@ -265,13 +265,13 @@ bash scripts/operations/check-compose-core-readiness.sh
 
 #### 검증된 미사용 자료의 정확한 폐기
 
-`python3 scripts/operations/retire-materials.py --root <운영자-체크아웃> --manifest <검토된-manifest>`는 기본적으로 계획만 검사한다. `--apply`는 총괄 통합 순서에 따른 별도 운영 단계이며, 현재 CLN01 source 검증은 실제 삭제 승인이 아니다. 추적 파일은 이 helper가 거부하므로 해당 owning commit에서 정확한 `git rm -- PATH...`를 사용한다. 빈 디렉터리는 별도 확인 후 `rmdir`만 사용한다.
+`python3 scripts/operations/retire-materials.py --root <운영자-체크아웃> --manifest <검토된-manifest>`는 기본적으로 계획만 검사한다. `--apply`는 총괄 통합 순서에 따른 별도 운영 단계이며, 이 문서와 source 검증은 실제 삭제 승인이 아니다. 추적 파일은 이 helper가 거부하므로 해당 owning commit에서 정확한 `git rm -- PATH...`를 사용한다. 빈 디렉터리는 별도 확인 후 `rmdir`만 사용한다.
 
 manifest는 checkout 밖 운영자 소유 0700 디렉터리의 0600 regular single-link 파일이며 `entries`에 공개 material `id`, 정확한 path, scope, kind, owner, 1시간 이내 검토 시각, file/parent identity를 둔다. 각 소비 축의 `checked`와 `evidence`, 빈 `consumers`, `recovery_required: false`, 명시적 delete 판정이 필요하다. 유지보수 근거에도 owner, 1시간 이내 검토 시각과 모든 writer 중단 근거를 둔다. `source/runtime/jobs/backup_restore/external` 검사에는 초기화, 수동 운영, 인증 재공급, rollback과 과거 snapshot 복구를 포함한다. true 필드나 profile 비활성만으로 소비자 부재를 증명하지 않는다. 실제 운영 근거는 owning Task에서 확인하고 manifest 원문·비밀값·비밀 hash·inode metadata는 Git과 채팅에 남기지 않는다.
 
 canonical SMTP, LAB, OpenBao·CA·backup key, 현행 암호화 identity, history/audit 원문은 보호한다. 일반 helper는 COMM-002·복구용 PG-020뿐 아니라 COMM-003과 정확한 `secrets/communication/supabase/supabase_smtp_password.txt` 경로도 override 없이 거부한다. Supabase 중복 파일은 SMTP01의 source·운영 참조 전환, 재생성 방지와 5축 검사를 마친 뒤 총괄이 지정한 단일 실행 경로에서만 다룬다. SMTP01의 metadata proof는 CLN01 manifest의 true 값으로 자동 변환하지 않는다. 공유 inode와 불명확한 소비·복구 의존성은 차단한다. 총괄 담당이 정확한 host/path, 효과, 검증, 복구 경계와 동시 writer 중단을 확인한 유지보수 구간에서만 apply한다. `retirement_lock`을 생성기에도 연결해야 하며, lock은 이를 사용하지 않는 hostile writer를 차단하지 못한다. 따라서 총괄 담당은 한 executor, fresh receipt와 통합 route를 지정하고 user-integration hold를 해제하기 전에는 private apply를 하지 않는다.
 
-manifest 필드 계약은 아래와 같다. 이것은 값 없는 입력 계약이며 실제 검사 결과를 채운 운영 manifest가 아니다. 예시 값을 true로 채워 운영 근거를 대체하지 않는다. 현재 Task는 운영 디렉터리를 `/tmp/cln01-<run>/`로 제한하며, helper의 기술적 허용 범위인 다른 외부 0700 디렉터리를 자동 승인하지 않는다.
+manifest 필드 계약은 아래와 같다. 이것은 값 없는 입력 계약이며 실제 검사 결과를 채운 운영 manifest가 아니다. 예시 값을 true로 채워 운영 근거를 대체하지 않는다. 실행 Task가 운영 디렉터리를 정하며, helper의 기술적 허용 범위인 다른 외부 0700 디렉터리를 자동 승인하지 않는다.
 
 | 필드 | 필수 조건 |
 | --- | --- |

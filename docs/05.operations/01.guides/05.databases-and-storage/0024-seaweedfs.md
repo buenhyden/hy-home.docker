@@ -1,6 +1,6 @@
 ---
 title: "SeaweedFS Usage Guide"
-version: "2.1.4"
+version: "2.1.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -91,7 +91,7 @@ filesystem free 15% 미만 10분).
 
 ### Authority
 
-필요한 secret은 `seaweedfs_jwt_volume_key`, `seaweedfs_jwt_filer_key`, `seaweedfs_s3_admin_secret_key`와 `SEAWEEDFS_S3_ADMIN_ACCESS_KEY`다. 값은 문서에 남기지 않으며, LAB S3 endpoint 게시는 소유자 승인 전에는 실행하지 않는다.
+필요한 secret은 `seaweedfs_jwt_volume_key`, `seaweedfs_jwt_filer_key`, `seaweedfs_s3_admin_secret_key`, consumer identity용 `seaweedfs_s3_loki_secret_key`, `seaweedfs_s3_tempo_secret_key`, `seaweedfs_s3_mlflow_secret_key`, `seaweedfs_s3_lakehouse_secret_key`, `seaweedfs_s3_opsflow_worker_secret_key`와 `SEAWEEDFS_S3_ADMIN_ACCESS_KEY`다. 값은 문서에 남기지 않으며, LAB S3 endpoint 게시는 소유자 승인 전에는 실행하지 않는다.
 
 ## Procedure
 

@@ -1,6 +1,6 @@
 ---
 title: "`SENSITIVE_ENV_VARS.md.example` vs `SENSITIVE_ENV_VARS.md` Comparison"
-version: "4.0.1"
+version: "4.0.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -88,7 +88,7 @@ CI에 넣지 않으며, 파일 부재를 공개 예제로 대체하지 않는다
 두 registry의 ID와 env-key 집합은 정확히 같아야 하며 공개 행마다 실제 소비자,
 초기화 입력 또는 파생값 생성 경로가 있어야 한다. 비활성 서비스도 지원되는
 profile에서 소비하면 유지하지만, 예정·폐기·미사용 항목은 공개/개인 목록에서
-함께 제거한다. 제거한 ID는 Git 이력에 남기고 다른 의미로 재사용하지 않는다.
+함께 제거한다. 제거한 ID는 다른 의미로 재사용하지 않는다. 2026-12-16 이력 초기화 이전에 제거한 ID는 Git 이력으로 확인할 수 없으므로, 새 ID는 catalog의 현재 번호와 `aliases` 뒤 번호로 정한다.
 
 소비자 검토와 보호된 0600 백업 후, 승인된 `--sync-metadata-prune`로 정리하고
 같은 check 모드로 drift가 없는지 확인한다. 개인 registry는 공개 registry와

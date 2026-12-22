@@ -1,6 +1,6 @@
 ---
 title: "Common Optimizations Template Exceptions Policy"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -31,7 +31,7 @@ next_review_at: "2027-05-13"
 ### Applies To
 
 - `common-optimizations.yml` 템플릿 계열(`template-*`)의 제어항목 예외 관리
-- Quick Win 기준선(`PLN-QW-001~005`) 검증 시 허용되는 서비스 단위 예외 관리
+- `infra/common-optimizations.exceptions.json`의 `controls` 검증 시 허용되는 서비스 단위 예외 관리
 
 - **Systems**: Git-tracked `infra/**/{compose,docker-compose}*.{yml,yaml}` (root 통합 Compose 해석 기준)
 - **Environments**: Local, Dev, Stage, Production-like

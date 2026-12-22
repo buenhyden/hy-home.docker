@@ -1,6 +1,6 @@
 ---
 title: "Open Notebook LAB Runbook"
-version: "3.1.1"
+version: "3.1.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -64,7 +64,7 @@ next_review_at: "2027-05-13"
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
 | 1 | 진단: 루트에서 compose config, ps, logs로 점검한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 2 | 진단: 비밀번호, 암호화 키, DB 자격 증명, 데이터베이스, app-data, gateway/UI, API, provider 증상을 구분한다 | 문서에 기록 없음 | key 값이나 content를 출력하지 않고 중단 조건이면 @buenhyden에게 escalation |
+| 2 | 진단: 비밀번호, 암호화 키, DB 자격 증명, 데이터베이스, app-data, UI, API, provider 증상을 구분한다 | 문서에 기록 없음 | key 값이나 content를 출력하지 않고 중단 조건이면 @buenhyden에게 escalation |
 | 3 | 진단: provider key를 읽을 수 없으면 write를 중지하고 encryption-key secret identity/custody를 확인한다 | 문서에 기록 없음 | replacement key로 덮어쓰거나 다시 저장하지 않고 중단한다 |
 | 4 | 진단: database를 먼저 재시작하고 readiness를 확인한 뒤 app만 재시작한다 | `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook ps surrealdb open_notebook`로 두 서비스 상태를 확인한다 | content와 credential 점검이 통과할 때까지 provider/model egress를 비활성화 상태로 유지한다 |
 | 5 | 모델 등록 계약의 격리 점검: 승인된 격리 fixture에서 읽기 전용 `plan`/`verify`를 실행한다 | 문서에 기록 없음 | 충돌·부분 적용·중단이면 추가 `apply`를 중지하고 기존 등록을 읽기 전용으로 대조한다 |
@@ -88,7 +88,7 @@ next_review_at: "2027-05-13"
    docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook logs --tail=200 surrealdb open_notebook
    ```
 
-2. 앱 비밀번호·암호화 키·DB 자격 증명·데이터베이스·app-data·gateway/UI·API·
+2. 앱 비밀번호·암호화 키·DB 자격 증명·데이터베이스·app-data·UI·API·
    provider 증상을 구분한다. key 값이나 content는 절대 출력하지 않는다.
 3. provider key를 읽을 수 없게 되었으면 write를 중지하고 encryption-key secret
    identity/custody를 확인한다. replacement key로 key를 덮어쓰거나 다시 저장하지

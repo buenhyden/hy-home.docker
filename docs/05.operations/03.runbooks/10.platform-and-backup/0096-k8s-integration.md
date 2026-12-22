@@ -1,6 +1,6 @@
 ---
 title: "hy-home.k8s Integration Runbook"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -75,7 +75,7 @@ hy-home.k8s 클러스터와 이 스택을 연결하는 전체 절차와 자격 �
 
 ```bash
 umask 077
-K8S_WORK=$(mktemp -d /tmp/bao-k8s.XXXXXX)
+export K8S_WORK=$(mktemp -d /tmp/bao-k8s.XXXXXX)
 chmod 700 "$K8S_WORK"
 ```
 
@@ -564,7 +564,7 @@ remote write/query 검증 → rollback 보존 승인 뒤 이전 자료 정리다
    pod를 삭제해도 Deployment spec은 변경되지 않으므로 Argo CD에는 drift가
    나타나지 않는다. Kiali를 한 번 열거나(또는 `/kiali/api/grafana`를
    호출) 토큰 목록을 조회해 새 토큰의 `lastUsedAt`이 가장 최근인지
-   확인한다:
+   확인한다. 아래 명령은 5.1a를 실행한 같은 shell에서 실행한다(`graf_auth`와 `SA`가 그 shell에만 있다):
 
    ```bash
    graf_auth | curl -K - --fail-with-body -sS --resolve grafana.hy.home.arpa:443:192.168.0.13 --cacert secrets/certs/rootCA.pem "https://grafana.hy.home.arpa/api/serviceaccounts/$SA/tokens" | jq -r '.[] | "\(.id) \(.name) expires=\(.expiration) lastUsed=\(.lastUsedAt)"'

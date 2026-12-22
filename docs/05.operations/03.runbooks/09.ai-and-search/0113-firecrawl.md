@@ -1,6 +1,6 @@
 ---
 title: "Firecrawl Recovery Runbook"
-version: "1.3.3"
+version: "1.3.4"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -151,7 +151,8 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
    docker rm -f fcnuq-restore
    ```
 
-   운영 복원은 gate와 firecrawl-api를 멈춰 새 접수를 막은 뒤, 같은 `pg_restore`를 `--clean --if-exists`로
+   운영 복원은 gate와 firecrawl-api를 멈춰 새 접수를 막은 뒤, 같은 dump를 `--no-owner --no-acl` 없이(gate role의
+   소유권을 되살리기 위해) `pg_restore --clean --if-exists`로
    `firecrawl-nuq-postgres`에 적용하고 API·gate 순서로 다시 띄운다. 복원 지점 뒤에 접수한 작업은 사라지므로
    소비자에게 그 구간의 job ID를 다시 조회하게 한다.
 

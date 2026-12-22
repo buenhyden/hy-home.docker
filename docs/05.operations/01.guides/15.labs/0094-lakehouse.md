@@ -1,6 +1,6 @@
 ---
 title: "Lakehouse Usage Guide"
-version: "2.1.3"
+version: "2.1.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -143,18 +143,18 @@ secret은 LAB 전용 `lab_lakehouse_<purpose>`이며 SeaweedFS admin·`lakehouse
 | Command | Effect |
 | --- | --- |
 | `LAB config --quiet` | 렌더링만; 필수 endpoint가 비어 있으면 거부 |
-| `LAB up spark` | 기본 SQL은 목록 조회; dependency table-bucket job은 bucket/policy/namespace를 변경할 수 있음 |
+| `LAB run --rm --no-deps spark` | 기본 SQL은 목록 조회(읽기 전용) |
 | `LAB run --rm --no-deps spark /opt/spark/bin/spark-sql -S -e "SHOW TABLES IN dev"` | 읽기 전용 |
 | `… spark-sql -S -e "CREATE TABLE dev.t (…) USING iceberg"` / `INSERT` | 테이블 메타데이터와 데이터 파일을 씀 |
 | `… -e "CALL lakehouse.system.rewrite_data_files(table => 'dev.t')"` | 데이터 파일을 압축; 스냅샷 추가 |
 | `… -e "CALL lakehouse.system.expire_snapshots(table => 'dev.t', older_than => TIMESTAMP '…')"` | 참조되지 않는 파일 삭제; 그 시점 이전으로의 time travel은 사라짐 |
 | `… -e "DROP TABLE dev.t PURGE"` | 테이블과 파일을 삭제 |
-| `LAB up -d trino` | 엔진 시작과 dependency table-bucket provisioning 가능 |
+| `python3 scripts/operations/lab.py up lakehouse --purpose "<목적>" --lease <기간>` | 모든 엔진 시작과 dependency table-bucket provisioning 가능 |
 | `LAB exec trino trino --execute "SHOW TABLES FROM lakehouse.dev"` | 읽기 전용 |
 | `… --execute "CREATE TABLE lakehouse.dev.t (…)"` / `INSERT` / `UPDATE` | 테이블 메타데이터와 데이터 파일을 씀 |
 | `… --execute "ALTER TABLE lakehouse.dev.t EXECUTE optimize"` | 데이터 파일을 압축; 스냅샷 추가 |
 | `… --execute "DROP TABLE lakehouse.dev.t"` | 테이블과 파일을 삭제 |
-| `LAB up -d flink-jobmanager flink-taskmanager` | session 시작과 dependency provisioning 가능; job 제출은 별도 |
+| (위 `lab.py up`이 Flink session도 시작) | job 제출은 별도 |
 | `LAB exec flink-jobmanager bash /opt/hyhome/hyhome-flink.sh /opt/flink/bin/sql-client.sh -i /tmp/lakehouse.sql` | `lakehouse` 카탈로그로 SQL 클라이언트 열기 |
 | `INSERT INTO dev.t SELECT … FROM <kafka table>` (streaming) | 승인된 Kafka endpoint가 있을 때만; 취소될 때까지 실행하며 각 체크포인트에서 스냅샷 커밋 |
 | `SET 'execution.runtime-mode' = 'batch'; INSERT INTO dev.t …` | 테이블 메타데이터와 데이터 파일을 한 번 씀 |

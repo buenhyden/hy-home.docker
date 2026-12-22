@@ -1,6 +1,6 @@
 ---
 title: "Kafka Operations Policy"
-version: "3.2.1"
+version: "3.2.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -35,7 +35,7 @@ next_review_at: "2027-05-13"
 
 ### Applies To
 
-Kafka KRaft(ZooKeeper 없음)는 HOME의 유일한 messaging broker이며 RabbitMQ는 플랫폼에 없다. task-queue broker를 추가하려면 새 결정이 필요하다. 다중 broker topology는 `labs/kafka-cluster` LAB에 남으며 POL-0107 승격 전에는 HOME으로 옮기지 않는다. Kafbat UI는 `gateway-standard-chain@file`만 적용하고 native OIDC를 쓰며 image tag는 고정한다. HOME에는 broker REST proxy와 Schema Registry가 없다. DLQ, 재처리, HA 같은 기능 확장은 현재 완료 의무가 아니며, 필요하면 policy·guide·runbook 승인을 거쳐 단계적으로 추가한다.
+Kafka KRaft(ZooKeeper 없음)는 HOME의 유일한 messaging broker이며 공유 RabbitMQ는 플랫폼에 없다(Firecrawl 내부의 것은 그 앱의 전용 의존성이다). task-queue broker를 추가하려면 새 결정이 필요하다. 다중 broker topology는 `labs/kafka-cluster` LAB에 남으며 POL-0107 승격 전에는 HOME으로 옮기지 않는다. Kafbat UI는 `gateway-standard-chain@file`만 적용하고 native OIDC를 쓰며 image tag는 고정한다. HOME에는 broker REST proxy와 Schema Registry가 없다. DLQ, 재처리, HA 같은 기능 확장은 현재 완료 의무가 아니며, 필요하면 policy·guide·runbook 승인을 거쳐 단계적으로 추가한다.
 
 HOME `kafka-1` 하나와 replication factor 1은 broker 중복성을 제공하지 않는다. LAB의 broker 3개와 replication factor 3은 한 Docker host를 공유하므로 host 가용성을 제공하지 않는다.
 

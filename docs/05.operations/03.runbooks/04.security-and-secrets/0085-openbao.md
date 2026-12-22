@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Runbook"
-version: "1.1.3"
+version: "1.1.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -158,7 +158,7 @@ docker compose --profile security up -d --no-deps --no-build --pull never openba
 `bao status`의 exit0은 unsealed, exit2는 sealed, 그 밖은 오류다. 현재 Compose
 health는 0만 허용하며 sealed(2)는 `unhealthy`다. 새 Compose 기동의 Agent health 의존성은
 unseal 이후에 통과한다. Docker daemon의 기존 Agent 자동 재시작에는 이 의존성이 적용되지 않는다. 이미 initialize된 저장소를 다시 initialize하지 않는다.
-위 initial/bootstrap 또는 승인된 unseal 뒤 실제 `Sealed false`를 확인하고, 새로
+아래 initial/bootstrap 또는 승인된 unseal 뒤 실제 `Sealed false`를 확인하고, 새로
 필요한 SecretID를 [RUN-0103](0103-openbao-renderer-delivery.md#renderer-secretid-delivery) 절차로 전달한 후 Agent만 시작한다.
 
 ```bash
@@ -181,7 +181,7 @@ seal은 수동 Shamir이므로 host 재부팅이나 OpenBao 재시작 뒤에는 
 수행한다. 각 단계는 위 Start and Stop의 승인 조건을 따른다.
 
 1. OpenBao server를 시작하고 sealed 상태를 확인한다.
-2. 위 Unseal Share Custody대로 share 2개를 숨김 입력으로 넣고 `Sealed false`를 확인한다.
+2. 아래 Unseal Share Custody대로 share 2개를 숨김 입력으로 넣고 `Sealed false`를 확인한다.
 3. OIDC로 operator 로그인을 한다.
 4. [RUN-0103](0103-openbao-renderer-delivery.md#renderer-secretid-delivery)으로 새 SecretID를
    발급·전달한다. Agent는 SecretID 파일을 읽은 뒤 지우므로 이전 SecretID로는 재인증하지 못한다.
