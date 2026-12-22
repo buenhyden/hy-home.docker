@@ -1,6 +1,6 @@
 ---
 title: "Backup and Restore Policy"
-version: "2.6.6"
+version: "2.6.7"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -73,10 +73,6 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 | Alertmanager silence/state | `alertmanager-data` → `${DEFAULT_OBSERVABILITY_DIR}/alertmanager` | Stopped 또는 application-consistent snapshot; tracked routing configuration은 source에서 restore | source-at-rest encryption 미검증; encrypted destination 필수; daily 7일 | RPO 24시간, RTO 4시간; planning target, 미검증 | No rehearsal. Alertmanager operations가 silence와 route validation을 소유한다. |
 | Open Notebook·SurrealDB application state | 2026-12-05 독립 LAB `labs/open-notebook` 이동으로 HOME 백업 대상 아님; `${LAB_DATA_DIR}/open-notebook/{data,surrealdb}` | HOME Restic state set에 넣지 않는다. LAB 복구는 앱 data, SurrealDB data, 맞는 encryption key를 한 복구 지점에서 함께 다룬다. HOME에 남은 이전 data의 export·삭제는 이 이동과 별개로 별도 승인한다 | 이전 snapshot은 BKP-002 Restic 보존 정책을 따름 | 해당 없음 | LAB runbook이 소유한다 |
 | Alloy ingestion cursor/WAL | `alloy-data` → `${DEFAULT_OBSERVABILITY_DIR}/alloy` | 중복 또는 누락된 ingestion이 허용되지 않을 때 stopped snapshot; 그렇지 않으면 loss window를 기록하고 tracked config로부터 rebuild | source-at-rest encryption 미검증; 보존 시 encrypted destination 필수; 7일 | RPO 24시간, RTO 4시간; planning target, 미검증 | No rehearsal. Rebuild는 telemetry gap을 수용할 때만 허용된다. |
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -236,8 +232,6 @@ Rehearsal은 isolated target, 호환되는 engine version, disposable credential
 적용 identity: `restic`, `restic-offsite`, `backup-sqlite-export`. 문서의 정적 검증과 runtime 운영 승인을 분리한다. @buenhyden이 named consumer·target·중단 영향·보존 기간과 예외를 소유한다. service image/profile/port/secret/mount, DDL·init, capacity 또는 backup 범위 변경 시 이 Policy와 linked Guide/Runbook을 함께 검토한다. engine secret/certificate는 이 subject의 credential 계약을, 앱 인증 연동은 적용되는 [POL-0079](../03.identity-and-access/0079-application-auth-integration.md)를, source 반영·재기동은 [POL-0006](../01.common/0006-infrastructure-optimization-governance.md#source-and-lifecycle-boundary), 보존·삭제는 [POL-0021](0021-backup-and-restore.md)의 적용 통제를 따른다. exporter와 stateless job 자체에는 database restore가 없지만 설정·credential와 그 작업이 변경하는 upstream state는 제외되지 않는다. 소유 artifact·복구 지점·expiry가 불명확하면 삭제/재생성을 중단한다. 기존 Exceptions 외의 새 예외는 승인된 것으로 간주하지 않는다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 HOME state owner; rebuildable exception은 기록된 source evidence가 필요하다.
 Exception은 runtime mutation, plaintext secret, active storage의 raw 복사,

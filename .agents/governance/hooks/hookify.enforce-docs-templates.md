@@ -1,6 +1,6 @@
 ---
 title: "WARNING: template use required"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -22,12 +22,6 @@ name: "enforce-docs-templates"
 
 ## Purpose
 
-### Objective
-
-Apply the declared `warn` action for enforce-docs-templates.
-
-### Authority
-
 Owning policies:
 
 - [Documentation protocol](../../../docs/00.workspace/03.process/0003-documentation-protocol.md)
@@ -35,17 +29,9 @@ Owning policies:
 
 ## Scope
 
-### Applies To
-
 The `enforce-docs-templates` rule applies on the `file` event and matches file edits whose path meets its structured `conditions` entry ("WARNING: template use required"). The frontmatter owns the exact matcher.
 
-### Exclusions
-
-None.
-
 ## Rules
-
-### Requirements
 
 **Template use required (project rule)**
 
@@ -71,27 +57,3 @@ This selects checks without executing or accepting template validation.
 The plan inspection does not execute QA. Follow the current
 [quality policy](../../../docs/00.workspace/04.quality/0004-validation-routing.md#canonical-delivery-phase-matrix) for
 focused authoring checks and remote PR candidate validation.
-
-### Enforcement
-
-Native event delivery is a separate observation from the frontmatter match.
-
-## Exceptions
-
-### Exception Conditions
-
-No exception is declared by this rule.
-
-### Approval and Review
-
-None.
-
-## Ownership
-
-### Responsibilities
-
-`@buenhyden`.
-
-### Change and Adoption
-
-None.

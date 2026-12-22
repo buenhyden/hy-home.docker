@@ -1,6 +1,6 @@
 ---
 title: "Kafka Runbook"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -144,8 +144,6 @@ replication slot을 소비하게 되기 때문이다. rehearsal stack은 제거�
 
 ### Stop Conditions
 
-중단 조건과 실행 경계는 아래 항목을 따른다.
-
 #### Execution and stop boundary
 
 HOME의 replication factor 1 토픽에는 broker 장애 내성이 없다. 운영 checkout의 repository root와 승인된 Docker context를 확인한다. static source 점검만 승인된 경우 모든 runtime command는 NOT_RUN이다. raw log, rendered Compose, SQL/문서/벡터 payload, credential URI는 evidence에 붙이지 않고 결과·시간·target·source revision·종료 코드만 요약한다.
@@ -157,8 +155,6 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 복제 검증은 partition별 source와 target end offset이 일치하고 지원되는 format의 개수/checksum이 맞아야 하며, `Planned isolated restore`의 key/value/checksum·retention 검증을 통과해야 한다.
 

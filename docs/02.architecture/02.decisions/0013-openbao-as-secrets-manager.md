@@ -1,6 +1,6 @@
 ---
 title: "OpenBao as Secrets Manager"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -96,11 +96,6 @@ This record supersedes two Vault-era ADRs. Both were later deleted and retired b
 This record changes no runtime behavior and claims no data migration, recovery or deployment result.
 
 ### Follow-up
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 None. Any change of seal method or HA topology needs its own ADR.
 

@@ -1,6 +1,6 @@
 ---
 title: "Development Database Source Preflight Runbook"
-version: "1.2.3"
+version: "1.2.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -162,8 +162,6 @@ exporter를 재생성한다.
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 `config --quiet`와 unittest 두 명령이 모두 exit 0이어야 한다. source profile, secret reference, static project grant/ACL contract가 일관되어야 한다.
 

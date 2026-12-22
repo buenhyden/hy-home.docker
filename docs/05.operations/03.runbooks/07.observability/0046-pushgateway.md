@@ -1,6 +1,6 @@
 ---
 title: "Pushgateway Metrics Buffer Recovery Runbook"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -48,8 +48,6 @@ next_review_at: "2027-05-13"
 
 ### Authority
 
-승인·접근 조건은 아래 항목을 따른다.
-
 내부 HTTP 명령은 기존 승인된 `obs_net` client에서 실행하며 host DNS를 가정하지 않는다. Gateway 인증 redirect는 backend readiness 성공이 아니다. 현재 두 Prometheus config에 Pushgateway job이 없으므로 실패 target이 아닌 별도 integration gap으로 기록한다.
 
 #### Execution Boundary
@@ -84,8 +82,6 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 | 4 | Diagnosis and cleanup: 승인된 정확한 grouping key 하나만 삭제 | 삭제 대상 `job` group이 `/metrics`에서 사라짐 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 5 | Diagnosis and cleanup: 매우 불안정하거나 메모리 임계치 도달 시 Pushgateway 재시작 | 문서에 기록 없음 (재시작은 보관 중인 metric을 잃을 수 있음) | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 6 | Diagnosis and cleanup: 작업 노드와 external route 도달성 재확인 | `/-/ready`가 successful HTTP status를 반환 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-
-실행 절차는 아래 항목을 따른다.
 
 #### Diagnosis and cleanup
 
@@ -138,8 +134,6 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 - [ ] `curl -s http://pushgateway:9091/metrics` 출력에서 삭제 대상 `job` group이 사라졌는지 확인한다.
 - [ ] `curl -I http://pushgateway:9091/-/ready`가 successful HTTP status를 반환한다.

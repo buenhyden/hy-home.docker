@@ -1,6 +1,6 @@
 ---
 title: "BLOCKED: incomplete logical commits"
-version: "2.1.2"
+version: "2.1.3"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -19,27 +19,13 @@ pattern: ".*"
 
 ## Purpose
 
-### Objective
-
-Apply the declared `block` action for require-logical-commits-before-stop.
-
-### Authority
-
 Owning policy: [Git workflow](../../../docs/00.workspace/03.process/0004-git-workflow.md#5-agent-completion-commit-discipline).
 
 ## Scope
 
-### Applies To
-
 The `require-logical-commits-before-stop` rule applies on the `stop` event and matches the end of an agent turn ("BLOCKED: incomplete logical commits"); [Enforcement](#enforcement) states how it is enforced.
 
-### Exclusions
-
-None.
-
 ## Rules
-
-### Requirements
 
 **Logical commit completion check**
 
@@ -65,27 +51,11 @@ A repeated Stop payload (`stop_hook_active: true`) returns without another
 block or verification run. The first attempt retains the uncommitted-change
 check; a retry does not certify completion.
 
-### Enforcement
+## Enforcement
 
 `scripts/hooks/hook_rules.py` does not evaluate `event: stop` rules; their `pattern: .*` is a placeholder. The enforcing code is `logical_commit_stop_gate` in `scripts/hooks/agent-event-hook.sh`. Native event delivery remains a separate observation.
 
 ## Exceptions
 
-### Exception Conditions
-
 `AGENT_ALLOW_UNCOMMITTED_STOP=1` in the environment of the provider process turns
 the check off. It exists for tests; an agent never sets it to end a turn.
-
-### Approval and Review
-
-None.
-
-## Ownership
-
-### Responsibilities
-
-`@buenhyden`.
-
-### Change and Adoption
-
-None.

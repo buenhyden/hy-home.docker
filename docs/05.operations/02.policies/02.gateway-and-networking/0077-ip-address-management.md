@@ -1,6 +1,6 @@
 ---
 title: "Compose Network Membership Operations Policy"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -84,8 +84,6 @@ repository가 root Compose에서 소유하지 않는 network는 이 정책의 �
   - 외부망 주소와의 브릿징 설정 수동 수정.
 
 ### Exceptions
-
-#### Exception Conditions
 
 현재 예외는 없다. `k3d-hyhome` 공유 membership 예외는 2026-09-23 종료되었다.
 별도 LAN endpoint 연동은 [POL-0096](../10.platform-and-backup/0096-k8s-integration.md)의 기존 경계를 따른다.

@@ -1,6 +1,6 @@
 ---
 title: "OAuth2 Proxy"
-version: "2.1.2"
+version: "2.1.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -18,8 +18,6 @@ created: "2025-11-29"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 OAuth2 Proxy는 적절한 내장 OIDC 지원이 없는 서비스에 게이트웨이 인증을 제공합니다.
 OIDC에는 Keycloak을, 세션 상태에는 Valkey를 사용합니다.

@@ -1,6 +1,6 @@
 ---
 title: "Manifest Pipeline Library"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 엄격한 합성 manifest parser와 task 실행 시 사용하는 전용 I/O adapter를 둡니다.
 

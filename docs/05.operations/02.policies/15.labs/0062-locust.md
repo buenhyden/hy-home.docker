@@ -1,6 +1,6 @@
 ---
 title: "Locust Operations Policy"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -37,10 +37,6 @@ Locust는 독립 LAB capability다. HOME root나 broad tooling startup에는
 `labs/locust/docker-compose.yml`의 `lab-locust-master`와 `lab-locust-worker` service,
 bind-backed scenario/result 디렉터리, target authorization, result handling,
 scaling, image upgrade.
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -111,8 +107,6 @@ scaling, image upgrade.
 부하 재생 금지 기준은 유지한다. 운영자는 종료 상태와 result path를 확인해야 한다. 책임자는 `@buenhyden`이다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 모든 편차는 target, blast radius, expiry, stop condition, recovery
 owner를 명시해야 한다. exception은 target authorization이나 secret

@@ -1,6 +1,6 @@
 ---
 title: "Kafka Cluster LAB Operations Policy"
-version: "1.0.3"
+version: "1.0.4"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
@@ -84,8 +84,6 @@ Task를 요구한다.
   따른다. 이 LAB 데이터는 HOME 데이터와 섞지 않는다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 명명된 실험이 없을 때 LAB은 정지 상태로 둘 수 있다. 예외는 runtime 변경, HOME 데이터 재사용, host
 노출을 승인하지 않는다.

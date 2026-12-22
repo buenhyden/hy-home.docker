@@ -1,6 +1,6 @@
 ---
 title: "Grafana Provisioning and Access Recovery Runbook"
-version: "2.0.5"
+version: "2.0.6"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -89,8 +89,6 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 | 14 | Planned isolated restore rehearsal: 별도 project/network에 test route와 test Keycloak client로 복원 | 문서에 기록 없음 | 격리와 backup 계약 검토 전에는 NOT_RUN으로 유지 |
 | 15 | Planned isolated restore rehearsal: 시작 후 SQLite migration, users, dashboards, alerts, plugins, datasource health, OAuth 검증 | anonymous request가 거부됨 | 격리와 backup 계약 검토 전에는 NOT_RUN으로 유지 |
 | 16 | Planned isolated restore rehearsal: 불일치 시 isolated project 중지, log/checksum 보존, untouched backup으로 복귀 | 문서에 기록 없음 | production 교체는 별도 승인을 받음 |
-
-실행 절차는 아래 항목을 따른다.
 
 #### Diagnosis and restart
 
@@ -211,8 +209,6 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 - [ ] `docker compose --profile obs ps grafana`에서 `grafana` service가 running이다.
 - [ ] `docker exec grafana wget -q --spider http://localhost:3000/api/health`가 성공한다.

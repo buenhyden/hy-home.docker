@@ -1,6 +1,6 @@
 ---
 title: "Terrakube Operations Policy"
-version: "3.0.5"
+version: "3.0.6"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -36,10 +36,6 @@ Apache-2.0 프로젝트 라이선스가 이 단일 호스트 배포의 지원, S
 
 LAB 기동, 네이티브 OIDC, provider 권한, LAB 전용 PostgreSQL·Valkey·state 데이터, 협조된 복구,
 업그레이드, 제거.
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -95,8 +91,6 @@ LAB 기동, 네이티브 OIDC, provider 권한, LAB 전용 PostgreSQL·Valkey·s
 gateway route를 두지 않고 로그인·health 성공을 실행 가능 증거로 기록하지 않는다. 인증 경로 제한의 세부 내용은 [Guide](../../01.guides/15.labs/0069-terrakube.md#구현과-데이터-흐름)를 따른다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 예외는 provider/apply 승인, Docker 소켓 검토, 시크릿 취급, 협조된 백업을
 우회할 수 없다. 만료 시점과 복구 담당자를 기록한다.

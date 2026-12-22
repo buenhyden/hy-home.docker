@@ -1,6 +1,6 @@
 ---
 title: "OpenSearch Cluster LAB Runbook"
-version: "1.1.1"
+version: "1.1.2"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -130,8 +130,6 @@ render된 서비스가 Static check에 나열한 네 서비스와 다르면 멈�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 Static check render에 네 서비스가 나오고 세 node와 Dashboards가 healthy이며, `_cluster/health`와 `_cat/nodes`로 cluster 상태가 확인되어야 한다.
 

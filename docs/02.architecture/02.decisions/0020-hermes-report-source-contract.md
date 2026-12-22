@@ -1,6 +1,6 @@
 ---
 title: "Hermes Report Source Contract"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -183,11 +183,6 @@ Effective from 2026-11-06.
 - The 16 existing reports keep their fragments and stay out of the vault.
 
 ### Follow-up
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 On 2026-12-07 the owner, @buenhyden, directed a second in-place amendment,
 recorded by the minor version bump: Chosen Option 1 now converts CRLF to LF before the report is

@@ -1,6 +1,6 @@
 ---
 title: "Conftest Operations Policy"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -34,10 +34,6 @@ baseline의 실행 가능한 부분집합이다. 이 정책은 새 통제를 정
 ### Applies To
 
 규칙, 그 allowlist, job의 접근 범위, 실패의 해결 방식.
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -100,8 +96,6 @@ baseline의 실행 가능한 부분집합이다. 이 정책은 새 통제를 정
 허가가 아니며 정책 단위 테스트·검토된 예외 근거를 유지한다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 정책 파일의 allowlist를 넘어서는 예외는 없다.
 

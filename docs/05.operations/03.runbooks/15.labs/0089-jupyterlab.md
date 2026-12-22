@@ -1,6 +1,6 @@
 ---
 title: "JupyterLab Recovery Runbook"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -117,8 +117,6 @@ client version을 server와 맞춘다.
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 토큰 교체 뒤에는 이전 token과 기존 cookie 거부를 각각 검증해야 회전 완료로 판정하며, 이미지 업그레이드는 고정된 모든 라이브러리를 import하는 노트북을 열어 확인한다.
 

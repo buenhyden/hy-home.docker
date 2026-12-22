@@ -1,6 +1,6 @@
 ---
 title: "WARNING: Stage document edit"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -22,27 +22,13 @@ name: "warn-stage-doc-edit"
 
 ## Purpose
 
-### Objective
-
-Apply the declared `warn` action for warn-stage-doc-edit.
-
-### Authority
-
 Owning policy: [Agent Bootstrap Policy](../bootstrap.md#hard-constraints).
 
 ## Scope
 
-### Applies To
-
 The `warn-stage-doc-edit` rule applies on the `file` event and matches file edits whose path meets its structured `conditions` entry ("WARNING: Stage document edit"). The frontmatter owns the exact matcher.
 
-### Exclusions
-
-None.
-
 ## Rules
-
-### Requirements
 
 **Stage document edit detected (project rule)**
 
@@ -67,27 +53,3 @@ python3 scripts/validation/run-ci-gate.py --profile changed --explain
 The plan inspection does not execute QA. Follow the current
 [quality policy](../../../docs/00.workspace/04.quality/0004-validation-routing.md#canonical-delivery-phase-matrix) for
 focused authoring checks and remote PR candidate validation.
-
-### Enforcement
-
-Native event delivery is a separate observation from the frontmatter match.
-
-## Exceptions
-
-### Exception Conditions
-
-No exception is declared by this rule.
-
-### Approval and Review
-
-None.
-
-## Ownership
-
-### Responsibilities
-
-`@buenhyden`.
-
-### Change and Adoption
-
-`.agents/README.md`.

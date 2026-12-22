@@ -1,6 +1,6 @@
 ---
 title: "Development Database Operations Policy"
-version: "1.2.3"
+version: "1.2.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -119,8 +119,6 @@ source 제거와 별개이며 확정된 대상과 복구 경로, 별도 승인�
 Compose profile은 선택자일 뿐 sandbox나 host HA가 아니다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 내부 `platform_dev` fixture는 dbt/CDC contract 확인에 한정된다. 외부 project DB·schema·계정
 생성 또는 writer 전환의 근거가 되지 않는다. 예외는 @buenhyden의 승인, 대상 manifest,

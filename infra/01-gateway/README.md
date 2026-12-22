@@ -1,6 +1,6 @@
 ---
 title: "Gateway Tier (01-gateway)"
-version: "2.1.2"
+version: "2.1.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -18,8 +18,6 @@ created: "2025-11-12"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 `01-gateway` tier는 `hy-home.docker` 생태계로 들어오는 트래픽의 단일 진입점입니다. 루트 스택은 `traefik` leaf를 무조건 include하며, profile이 실제로 기동되는 서비스를 결정합니다: `traefik`은 `core`, `dev`, `local`에 속합니다. profile이 선택되지 않으면 기동되지 않습니다. 대안 gateway였던 Nginx는 2026-11-10 소유자 결정으로 저장소에서 퇴역했습니다.
 

@@ -1,6 +1,6 @@
 ---
 title: "Package Waiting, Cancellation and Archive Reassessment"
-version: "3.0.2"
+version: "3.0.3"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -184,11 +184,6 @@ completion-receipt clauses.
   uses an approved change and never rewrites frozen records or published history.
 
 ### Follow-up
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 The implementing Spec, now retired, owned implementation and local verification. Its lifecycle followed
 registered integration edges; the adoption approval does not fabricate intervening

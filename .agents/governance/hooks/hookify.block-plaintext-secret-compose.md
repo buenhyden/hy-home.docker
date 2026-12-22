@@ -1,6 +1,6 @@
 ---
 title: "BLOCKED: plaintext secrets"
-version: "2.0.4"
+version: "2.0.5"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -25,12 +25,6 @@ name: "block-plaintext-secret-compose"
 
 ## Purpose
 
-### Objective
-
-Apply the declared `block` action for block-plaintext-secret-compose.
-
-### Authority
-
 Owning policies:
 
 - [Agent Bootstrap Policy](../bootstrap.md#hard-constraints)
@@ -39,18 +33,12 @@ Owning policies:
 
 ## Scope
 
-### Applies To
-
 The `block-plaintext-secret-compose` rule applies on the `file` event and matches file edits whose path and text meet every structured `conditions` entry ("BLOCKED: plaintext secrets"). The frontmatter owns the exact matcher.
 
-### Exclusions
-
-**Exclusions:** `_FILE` suffixes, `${...}` variable references, `/run/secrets/`
+Not matched: `_FILE` suffixes, `${...}` variable references, `/run/secrets/`
 paths, and empty values are not flagged.
 
 ## Rules
-
-### Requirements
 
 **Plaintext secret detected in Docker Compose file (project rule)**
 
@@ -103,27 +91,3 @@ env_file:
 ```
 
 The declared action applies when the pattern matches.
-
-### Enforcement
-
-Native event delivery is a separate observation from the frontmatter match.
-
-## Exceptions
-
-### Exception Conditions
-
-No exception is declared by this rule.
-
-### Approval and Review
-
-None.
-
-## Ownership
-
-### Responsibilities
-
-`@buenhyden`.
-
-### Change and Adoption
-
-`.agents/README.md`.

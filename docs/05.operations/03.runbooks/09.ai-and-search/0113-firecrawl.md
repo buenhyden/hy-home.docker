@@ -1,6 +1,6 @@
 ---
 title: "Firecrawl Recovery Runbook"
-version: "1.3.8"
+version: "1.3.9"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -197,8 +197,6 @@ host 포트 게시, internal 망 밖의 연결, 공유 저장소 사용, 비밀 
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 여덟 서비스가 healthy이고, `docker port`가 비어 있으며, 내부 scrape·search가 성공하고, metadata·사설
 주소·만료 TLS 대상은 실패한다.

@@ -1,6 +1,6 @@
 ---
 title: "Tempo Readiness and Recovery Runbook"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -46,8 +46,6 @@ next_review_at: "2027-05-13"
 
 ### Authority
 
-승인·접근 조건은 아래 항목을 따른다.
-
 #### Execution Boundary
 
 저장소 root에서 아래의 정확한 service/profile과 기존 container를 선택한다. 변경 전에 승인 대상, source/image, 선행 readiness, 필요한 운영 권한과 부작용 범위를 확인한다. `up`은 dependency/provisioning job을 만들 수 있고 profile은 격리가 아니다. 진단은 기존 container의 `exec`를 사용하고 단순 조회를 위해 client/provisioner를 띄우지 않는다. 재시작은 요청 중단·memory/queue 손실·부작용 반복을 일으킬 수 있으므로 대상 drain/backup 조건을 먼저 충족한다. `restart`는 바뀐 Compose 설정이나 교체된 secret bind를 불러오지 않는다.
@@ -77,8 +75,6 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 | 5 | Diagnosis and steps: metrics generator 실패 시 `remote_write` endpoint와 Prometheus readiness 확인 | Prometheus remote write와 Grafana dashboard timestamp가 갱신됨 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 6 | Diagnosis and steps: ready/ingestion이 config와 맞지만 회복되지 않으면 Tempo 재시작 (필요 시 Alloy 함께) | Grafana Tempo datasource에서 최근 trace가 조회됨 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 7 | Diagnosis and steps: WAL / local-block corruption 의심 시 삭제 없이 evidence만 수집 | 문서에 기록 없음 | WAL 삭제, bucket mutation, retention 변경, secret rotation이 필요해 보이면 중단하고 @buenhyden approval을 받음 |
-
-실행 절차는 아래 항목을 따른다.
 
 #### Diagnosis and steps
 
@@ -145,8 +141,6 @@ Retention gap과 Tempo HTTP `3200`의 LAN 게시 예외는 [POL-0049](../../02.p
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 - [ ] `docker exec tempo wget --no-verbose --tries=1 --spider http://localhost:3200/ready`가 성공한다.
 - [ ] Grafana Tempo datasource에서 최근 trace가 조회된다.

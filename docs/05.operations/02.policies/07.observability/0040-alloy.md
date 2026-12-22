@@ -1,6 +1,6 @@
 ---
 title: "Alloy Operations Policy"
-version: "2.0.6"
+version: "2.0.7"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -36,10 +36,6 @@ next_review_at: "2027-05-13"
 
 - **Systems**: compose service `alloy`, container `alloy`, image [Compose image declaration](../../../../infra/06-observability/docker-compose.yml), 설정 `infra/06-observability/alloy/config/config.alloy`(기본 pipeline)와 `config.home.alloy`(기본 pipeline에 품질·Hermes·blog-data·OpenClaw·k8s 인증 수신기 추가), 각 수신기의 token secret, volume `alloy-data`, Docker socket/container log 읽기 전용 mount
 - **Environments**: 로컬, 개발, 홈랩 운영
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -118,8 +114,6 @@ next_review_at: "2027-05-13"
 - 제거에는 producer 이전, 관측 공백 승인, route/port 폐쇄, 확인된 WAL/checkpoint 처리가 필요하다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 pipeline, exporter, Docker discovery, route, mount 예외는 사용자 승인과 관련 plan/task evidence가 있을 때만 허용한다. 장애 대응 중 임시 조치가 필요하면 [RUN-0040](../../03.runbooks/07.observability/0040-alloy.md)에서 최소 조치와 rollback evidence를 기록한다.
 

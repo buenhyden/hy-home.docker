@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 합성 시험"
-version: "1.3.2"
+version: "1.3.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -77,8 +77,6 @@ updated: "2026-12-22"
 실행합니다. 실제 검증기의 누락·변경은 의존성 실패로 보고합니다.
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 입력은 `fixtures/`의 합성 보고서·계약 파일과 시험이 만드는 임시 산출물이고 출력은 `unittest` 결과뿐입니다. 이 디렉터리는 서비스 API나 포트를 제공하지 않습니다.
 

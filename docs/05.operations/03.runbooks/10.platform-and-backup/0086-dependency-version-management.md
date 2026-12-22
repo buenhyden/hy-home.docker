@@ -1,6 +1,6 @@
 ---
 title: "Dependency Version Management Runbook"
-version: "1.0.4"
+version: "1.0.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -69,8 +69,6 @@ next_review_at: "2027-05-13"
 | 10 | Static configuration validation: 승인된 public/sanitized checkout에서 `validate-docker-compose.sh`를 실행한다 | 선택별 성공과 host-port 충돌 없음 | 입력이나 도구 승인이 부족하면 `NOT_RUN`/`BLOCKED`로 남기고 가능한 공개 source 검사를 계속 |
 | 11 | Runtime configuration apply: 승인된 service를 `docker compose up -d --no-deps --no-build --pull never --force-recreate <service>`로 재생성한다 | 문서에 기록 없음 | 승인 범위 밖이면 수행하지 않고 중단 |
 | 12 | Runtime configuration apply: `check-config-mount-hashes.py --root <checkout>`로 hash를 확인한다 | 기대한 config mount 전부 `MATCH`이고 unreadable0/diff0 | `DIFF`/`UNREADABLE`/행0/exit2는 표의 판단에 따라 중단하거나 확인 후 승인된 재생성 |
-
-절차는 아래 항목에 따른다.
 
 #### Source and updater changes
 
@@ -204,8 +202,6 @@ exit0만으로 완료하지 않으며 기대 coverage와 unreadable0/diff0을 �
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 `--check`는 의도한 항목만 추가·변경·삭제되고 성공해야 하며, 선택별 성공과 host-port 충돌 없음을 확인한다. 구문·선택 성공은 credential·network 도달성·health·복구 증거가 아니다.
 

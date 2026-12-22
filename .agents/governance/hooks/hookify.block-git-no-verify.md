@@ -1,6 +1,6 @@
 ---
 title: "BLOCKED: git commit --no-verify"
-version: "2.0.4"
+version: "2.0.5"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -19,20 +19,12 @@ pattern: "\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+commit\\b(?:\\\\[\\s\\S]|[
 
 ## Purpose
 
-### Objective
-
-**`git commit --no-verify` blocked (project rule)**
-
-### Authority
-
 Owning policies:
 
 - [Git workflow](../../../docs/00.workspace/03.process/0004-git-workflow.md)
 - [Quality standards execution boundary](../../../docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary)
 
 ## Scope
-
-### Applies To
 
 The `block-git-no-verify` rule applies on the `bash` event. `docs/00.workspace/03.process/0004-git-workflow.md` — Enforcement:
 
@@ -42,13 +34,7 @@ The [execution boundary](../../../docs/00.workspace/04.quality/0004-validation-r
 direct pre-commit prohibition and the sole approved all-files route. This hook
 retains the separate block on bypassing configured commit checks.
 
-### Exclusions
-
-None.
-
 ## Rules
-
-### Requirements
 
 **Project pre-commit hooks perform:**
 
@@ -75,27 +61,3 @@ git commit -n -m "fix: Something"
 git add -p
 git commit -m "fix(scope): Actual fix"
 ```
-
-### Enforcement
-
-The declared Bash event and native pattern identify matching commands.
-
-## Exceptions
-
-### Exception Conditions
-
-No exception is declared by this rule.
-
-### Approval and Review
-
-None.
-
-## Ownership
-
-### Responsibilities
-
-`@buenhyden`.
-
-### Change and Adoption
-
-None.

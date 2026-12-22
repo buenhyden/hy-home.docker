@@ -1,6 +1,6 @@
 ---
 title: "04-Data Optimization Hardening Runbook"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -110,8 +110,6 @@ state-path 충돌이 있으면 ownership이 입증될 때까지 변경을 중단
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 정적 acceptance 기준은 다음과 같다.
 

@@ -1,6 +1,6 @@
 ---
 title: "Harness / Agent-first Engineering Operations Policy"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -56,10 +56,6 @@ role이 각자의 tier와 work profile을 소유한다. 이 문서는 운영 측
 - `docs/05.operations/03.runbooks/*/[0-9][0-9][0-9][0-9]-*.md`
 - `scripts/validation/check-*.sh`, `scripts/hardening/check-all-hardening.sh`, `scripts/validation/validate-docker-compose.sh`
 
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
-
 ## Rules
 
 ### Requirements
@@ -109,8 +105,6 @@ role이 각자의 tier와 work profile을 소유한다. 이 문서는 운영 측
 Docker·실제 환경 접근은 해당 Task의 승인 범위에서 실행하며 미실행은 성공이 아니다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 - 과거 Stage 90 또는 Stage 98 evidence는 명확히 non-authoritative일 때 이전 source label을 언급할 수 있다.
 - `bash scripts/knowledge/report-graphify-health.sh`는 `status=advisory`를 보고할 수 있다; 이는 repository validation 실패가 아니라 신뢰도 하향 evidence다.

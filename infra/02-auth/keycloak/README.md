@@ -1,6 +1,6 @@
 ---
 title: "Keycloak IAM"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -20,8 +20,6 @@ created: "2025-11-12"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 Keycloak은 중앙 IdP다. 사용자 인증, 세션, OIDC/SAML token 발행과
 Airflow Authorization Services를 제공한다.

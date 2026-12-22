@@ -1,6 +1,6 @@
 ---
 title: "Application Authentication Integration Policy"
-version: "1.2.2"
+version: "1.2.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -62,7 +62,7 @@ Keycloak과 OAuth2 Proxy 서비스 자체의 운영 통제는 [POL-0014](0014-ke
 | POL-0079-R10 | `/admins` 그룹 확대 | 필수: owner 승인을 받는다 | 수동 | none |
 | POL-0079-R11 | 모든 Traefik HTTP router | 필수: SSO chain을 쓰거나 guide의 Route Authentication Matrix에 대체 인증을 명시한다 | `RouteAuthContractTests` | none |
 | POL-0079-R12 | 모든 route | 금지: 인증 없는 route와 TCP route를 둔다 | `RouteAuthContractTests` | none |
-| POL-0079-R13 | Exception Conditions에 기록한 Grafana 정적 예외 | 허용: 이 예외만 위 규칙의 범위를 제한한다 | none | none |
+| POL-0079-R13 | Exceptions에 기록한 Grafana 정적 예외 | 허용: 이 예외만 위 규칙의 범위를 제한한다 | none | none |
 | POL-0079-R14 | Terrakube | 필수: 독립 LAB(`labs/terrakube/`)이며 Traefik route와 ForwardAuth 없이 Keycloak native OIDC(`lab-terrakube` public client)를 쓴다 | none | none |
 | POL-0079-R15 | 이미 승인된 단계별 전환 | 허용: 같은 범위의 재승인 없이 진행한다 | none | none |
 | POL-0079-R16 | Compose 기반 OIDC client secret | 필수: Docker Secret 또는 소비자 Compose가 선언한 OpenBao Agent 출력 파일(`/run/openbao/...`)로 주입한다 | 수동 | none |
@@ -105,7 +105,7 @@ Keycloak과 OAuth2 Proxy 서비스 자체의 운영 통제는 [POL-0014](0014-ke
   통과시킨다. 그룹을 넓히는 것은 owner 승인이 필요한 변경이다.
 - 모든 Traefik HTTP router는 SSO chain을 쓰거나, guide의 Route Authentication
   Matrix에 대체 인증을 명시한다. 인증 없는 route와 TCP route는 두지 않는다
-  (`RouteAuthContractTests`). Exception Conditions에 기록한 Grafana 정적 예외만 이 규칙의 범위를
+  (`RouteAuthContractTests`). Exceptions에 기록한 Grafana 정적 예외만 이 규칙의 범위를
   제한한다.
 - Open WebUI와 Gatus의 ForwardAuth 제거는 퇴역한 Spec Task acceptance evidence 뒤에 완료됐다. Terrakube는 독립 LAB(`labs/terrakube/`)으로 이동했고 ForwardAuth 없이 native OIDC를 쓴다. 단계별 전환은 사용자가 이미 승인했으며, 같은 범위의 재승인을 요구하지 않는다.
 - Compose 기반 OIDC client secret은 Docker Secret 또는 소비자 Compose가 선언한 OpenBao Agent
@@ -142,8 +142,6 @@ Keycloak과 OAuth2 Proxy 서비스 자체의 운영 통제는 [POL-0014](0014-ke
 [POL-0021](../10.platform-and-backup/0021-backup-and-restore.md)을 적용한다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 긴급한 auth 우회는 적용 범위, 시작/종료 조건, rollback, evidence를 incident/task에
 기록한 경우에만 허용한다. Native OIDC 앱에 임시 ForwardAuth를 적용하려면

@@ -1,6 +1,6 @@
 ---
 title: "DEV Timescale, InfluxDB Retirement and Load Tools"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -110,11 +110,6 @@ projects; a separate quality instance is considered only after measured
 interference, never by moving load to MNG.
 
 ### Follow-up
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 Accepted on 2026-10-07 with a Spec retired before the P17 cutover, which implemented
 decisions 1-3 and retired InfluxDB. Decisions 4 and 5 describe the current source (k6 default,

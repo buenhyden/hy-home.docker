@@ -1,6 +1,6 @@
 ---
 title: "LGTM Stack Usage Guide"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -116,10 +116,6 @@ next_review_at: "2027-05-13"
    - Pyroscope: profile
    - Gatus: availability probe
    - Dozzle: admin 로그 조회
-
-#### Exceptions
-
-예외와 제한 사항은 아래 항목에 정리한다.
 
 #### 운영 시 주의점
 

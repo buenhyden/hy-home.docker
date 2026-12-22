@@ -1,6 +1,6 @@
 ---
 title: "Locust Recovery Runbook"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -148,8 +148,6 @@ target SLI가 회복되지 않았으면 Locust를 중지 상태로 두고 target
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 - Headless master의 TCP healthcheck가 성공하고 예상 worker count가 등록된다.
 - 별도로 승인된 canary가 지정된 target SLI 범위 내에 머문다.

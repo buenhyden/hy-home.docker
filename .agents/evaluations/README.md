@@ -1,6 +1,6 @@
 ---
 title: "Agent Evaluation Evidence"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -21,8 +21,6 @@ created: "2026-09-03"
 - 출력, 채점 근거와 미검증 범위를 검토하는 reviewer
 
 ### Outcome
-
-#### Project Role
 
 같은 작업을 Skill 없이 실행한 결과와 Skill을 명시적으로 호출한 결과를 비교하는
 증거 영역입니다. 작업 정의, 두 출력 원문, 채점과 집계의 관계를 보존하여 활성

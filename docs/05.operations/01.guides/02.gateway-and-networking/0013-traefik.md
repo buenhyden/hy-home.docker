@@ -1,6 +1,6 @@
 ---
 title: "01-Gateway Traefik Usage Guide"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -71,10 +71,6 @@ Docker Secret `traefik_basicauth_password`, `traefik_prometheus_api_htpasswd`, `
 
 ### Steps
 
-#### Actions
-
-정상 사용 절차는 아래 항목에 정리한다.
-
 #### Source, activation and middleware behavior
 
 `traefik`은 HOME이며 `core`/`dev`/`local`로 선택한다. host bind는
@@ -122,10 +118,6 @@ metrics는 host에 게시하지 않으며, OTLP는 `tempo:4317`로 전달한다.
 backend 성공을 보장하지 않는다. directory mount `/dynamic`은 file watch 대상이고,
 정적 단일 파일 변경은 [POL-0006 적용 통제](../../02.policies/01.common/0006-infrastructure-optimization-governance.md#source-and-lifecycle-boundary)를 따른다.
 
-#### Exceptions
-
-이 가이드는 별도 예외 절을 두지 않으며, 한계와 경계는 Environment와 Actions의 해당 본문과 Troubleshooting에 함께 적혀 있다.
-
 ### Expected Results
 
 1. 미들웨어 파일 `infra/01-gateway/traefik/dynamic/middleware.yml`에서 `req-rate-limit`, `req-retry`, `req-circuit-breaker`, `gateway-standard-chain` 블록과 실제 chain 멤버십을 따로 확인한다.
@@ -146,8 +138,8 @@ backend 성공을 보장하지 않는다. directory mount `/dynamic`은 file wat
 
 #### Runbook Handoff
 
-장애 대응, 구성·private 인증서 복구, upgrade 수용 검증, prior-image rollback과 escalation은 [Runbook](../../03.runbooks/02.gateway-and-networking/0013-traefik.md#rollback-or-recovery)이 소유한다. 공통 변경 흐름은 [RUN-0086](../../03.runbooks/10.platform-and-backup/0086-dependency-version-management.md), 여러 서비스 장애는 [RUN-0099](../../03.runbooks/01.common/0099-system-operations.md)로 연결한다.
+장애 대응, 구성·private 인증서 복구, upgrade 수용 검증, prior-image rollback과 escalation은 [Runbook](../../03.runbooks/02.gateway-and-networking/0013-traefik.md#recovery-or-forward-repair)이 소유한다. 공통 변경 흐름은 [RUN-0086](../../03.runbooks/10.platform-and-backup/0086-dependency-version-management.md), 여러 서비스 장애는 [RUN-0099](../../03.runbooks/01.common/0099-system-operations.md)로 연결한다.
 
 ### Next Action
 
-장애 대응, 구성·private 인증서 복구, upgrade 수용 검증, prior-image rollback, escalation은 [Runbook](../../03.runbooks/02.gateway-and-networking/0013-traefik.md#rollback-or-recovery)이 소유한다.
+장애 대응, 구성·private 인증서 복구, upgrade 수용 검증, prior-image rollback, escalation은 [Runbook](../../03.runbooks/02.gateway-and-networking/0013-traefik.md#recovery-or-forward-repair)이 소유한다.

@@ -1,6 +1,6 @@
 ---
 title: "운영 런북"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ layer: "operations"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 Runbook은 적용 조건, 실행 순서, 기대 결과, 중단·검증·복구와 에스컬레이션을 소유한다. 이 인덱스는 현재 목적별 폴더의 README로 연결하고 개별 절차는 각 폴더에서 찾는다.
 
@@ -42,8 +40,6 @@ Runbook은 적용 조건, 실행 순서, 기대 결과, 중단·검증·복구�
 ## Current Contents
 
 ### Paths
-
-#### Current Items
 
 현재 문서는 아래 표의 `01.common/`부터 `15.labs/`까지 실제 번호 폴더에 있다.
 폴더 README가 개별 문서 목록을 소유하고 서비스별 적용 조건·다른 역할·구현 원본을
@@ -146,8 +142,6 @@ AI와 검색 문서는 `09.ai-and-search/`에 있습니다.
 
 ### Entry Points
 
-#### Upstream and Downstream
-
 - [Operations](../README.md)
 - [Guides](../01.guides/README.md)
 - [Policies](../02.policies/README.md)
@@ -159,8 +153,6 @@ AI와 검색 문서는 `09.ai-and-search/`에 있습니다.
 - [README 템플릿](../../99.templates/02.templates/93.common/readme-stage.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
 
 ### Checks
-
-#### Create and Review
 
 1. 새 Runbook는 [Runbook template](../../99.templates/02.templates/05.operations/runbook.template.md)으로 시작한다.
 2. 새 subject 번호는 subject마다 하나를 발급하고, 그 subject의 역할 문서가 같은 번호와 slug를 쓴다.

@@ -1,6 +1,6 @@
 ---
 title: "Gatus Policy"
-version: "1.0.3"
+version: "1.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -34,10 +34,6 @@ Gatus는 native OIDC와 지속적인 probe history를 가진 HOME availability m
 
 로컬 Gatus 이미지, native OIDC 설정, read-only config mount, `gatus-data` SQLite
 상태, status UI, metrics 경계, probe를 HOME availability 역량 안에서 유지한다.
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -107,8 +103,6 @@ Gatus는 native OIDC와 지속적인 probe history를 가진 HOME availability m
 Build 수용에는 source commit·checksum·local patch·생성 image digest가 필요하며 local tag만으로 패치를 증명하지 않는다. Zero-fuzz, 대소문자를 구분하는 정확한 subject, S256 PKCE, Secure/HttpOnly 임시 cookie, state/nonce 검사와 CA 검증을 유지한다. Public health/bootstrap/metrics와 보호 status API를 구분한다. Source/auth/storage 예외와 종료 시점은 @buenhyden이 승인하며 소스 문서 검사는 runtime 예외를 부여하지 않는다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 예외는 owner, scope, risk, expiry, recovery condition이 필요하다.
 

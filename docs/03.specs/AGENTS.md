@@ -1,6 +1,6 @@
 ---
 title: "Specifications Agent Guide"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Scope
 
 ### Allowed Scope
-
-#### Allowed Surface
 
 Stage 03 holds Spec Packages: a Spec contracts the change, a Plan sequences
 it, and Tasks record execution and evidence. This guide routes an agent that

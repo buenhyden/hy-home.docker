@@ -1,6 +1,6 @@
 ---
 title: "OpenSearch Cluster LAB Usage Guide"
-version: "1.1.1"
+version: "1.1.2"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
@@ -119,10 +119,6 @@ LAB_DATA_DIR=/tmp/synthetic-lab-data LAB_SECRET_DIR=/tmp/synthetic-lab-secrets L
 [promotion manifest](../../../../labs/opensearch-cluster/promotion.yaml)는 이제 `add`이며 실행 승인을 담지 않는다. HOME 도입을 다시
 검토하려면 현행 구조 결정의 변경을 승인받고 [POL-0107](../../02.policies/15.labs/0107-lab-promotion.md)의
 별도 Task 절차를 따른다. LAB secret 사본 LAB-012부터 LAB-015는 LAB에 남는다.
-
-#### Exceptions
-
-이 가이드는 Troubleshooting에 적은 내용 외의 예외를 따로 기록하지 않는다.
 
 ### Expected Results
 

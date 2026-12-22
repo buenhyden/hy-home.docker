@@ -1,6 +1,6 @@
 ---
 title: "Root resource synthetic fixtures"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -37,8 +37,6 @@ created: "2026-10-11"
 실제 운영 수용이나 변경 권한으로 전환되지 않습니다.
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 가상 공개 입력만 사용합니다. 환경 설정과 실제 배포에는 연결하지 않습니다.
 

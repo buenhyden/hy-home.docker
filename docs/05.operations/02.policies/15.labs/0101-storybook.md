@@ -1,6 +1,6 @@
 ---
 title: "Storybook LAB Operations Policy"
-version: "3.0.3"
+version: "3.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -129,8 +129,6 @@ HOME에는 route·network·실행 인스턴스가 없다. 소비자는 hy-home.d
   cookie, 사용자 데이터는 전송 대상이 아니다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 현재 `/admins` 외 검토자 그룹은 없다. Keycloak의 `storybook-mcp-client`와
 `storybook-mcp` scope 생성, LAB 기동이나 HOME 승격, DNS/TLS 관찰, reviewer

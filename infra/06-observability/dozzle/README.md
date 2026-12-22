@@ -1,6 +1,6 @@
 ---
 title: "Dozzle"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -18,8 +18,6 @@ created: "2026-03-27"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 Dozzle은 작고 가벼운 애플리케이션으로, 웹 기반 인터페이스에서 Docker 컨테이너 로그를 실시간으로 확인할 수 있습니다. `06-observability` 티어의 일부로, 인프라 내 서비스의 모니터링과 디버깅에 사용됩니다.
 

@@ -1,6 +1,6 @@
 ---
 title: "Gatus Guide"
-version: "1.0.2"
+version: "1.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -74,10 +74,6 @@ UI와 status/history API는 Keycloak native OIDC로 보호되며 `gatus_oidc_cli
 ## Procedure
 
 ### Steps
-
-#### Actions
-
-정상 사용과 확인 절차는 아래 항목을 따른다.
 
 #### Normal operation and lifecycle
 

@@ -1,6 +1,6 @@
 ---
 title: "Qdrant"
-version: "2.6.2"
+version: "2.6.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -18,8 +18,6 @@ created: "2025-11-12"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 `qdrant` 서비스는 AI/ML 애플리케이션을 위한 벡터 데이터베이스 계층을 제공하며 고차원 임베딩의 빠른 의미 검색을 가능하게 합니다. `04-data` tier 안에 위치하며 Retrieval-Augmented Generation(RAG) 워크플로의 핵심 구성 요소입니다.
 

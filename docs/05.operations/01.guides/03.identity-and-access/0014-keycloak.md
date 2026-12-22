@@ -1,6 +1,6 @@
 ---
 title: "02-Auth Keycloak Usage Guide"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -127,10 +127,6 @@ HTTP/cache histogram과 사용자 event metrics, Alloy OTLP tracing도 선언되
 
 ### Steps
 
-#### Actions
-
-정상 사용 절차는 아래 항목에 정리한다.
-
 #### OIDC Concepts for This Host
 
 - `issuer`: client가 authorization, token, JWKS와 logout metadata를 탐색하는 정확한 realm URL이다. 이 host에서는 `https://keycloak.${DEFAULT_URL}/realms/hy-home.realm`이다.
@@ -138,10 +134,6 @@ HTTP/cache histogram과 사용자 event metrics, Alloy OTLP tracing도 선언되
 - `redirect URI`: 인증 후 Keycloak이 허용하는 callback URL이다. OAuth2 Proxy는 `https://auth.${DEFAULT_URL}/oauth2/callback`을 사용한다. OpenBao는 자체 native OIDC callback을 사용하며 OAuth2 Proxy callback과 다르다.
 - `gateway SSO`: Traefik/OAuth2 Proxy가 app의 HTTP 진입점을 보호한다. app이 forwarded header를 신뢰하거나 자체 OIDC 연동을 갖춘 경우가 아니라면 app의 native role까지 부여하지는 않는다.
 - `native OIDC`: application이 Keycloak에 대해 직접 token을 검증하고 claim을 자체 role에 연결한다. OpenBao native OIDC는 별도로 검증했으며, 그 증거를 모든 app에 일반화하지 않는다.
-
-#### Exceptions
-
-이 가이드는 별도 예외 절을 두지 않으며, 한계와 경계는 Environment와 Actions의 해당 본문과 Troubleshooting에 함께 적혀 있다.
 
 ### Expected Results
 
@@ -169,8 +161,6 @@ HTTP/cache histogram과 사용자 event metrics, Alloy OTLP tracing도 선언되
 
 ### Symptoms
 
-증상과 진단은 아래 항목에 정리한다.
-
 #### Pitfalls
 
 - `KC_HOSTNAME`, OAuth2 Proxy issuer, Keycloak realm frontend URL이 서로 다른 host/scheme를 가리키는 경우
@@ -187,7 +177,7 @@ HTTP/cache histogram과 사용자 event metrics, Alloy OTLP tracing도 선언되
 권위 상태는 `mng-pg`의 Keycloak DB와 외부 config/provider/theme 입력이다.
 realm export는 세션·event 등 전체 상태와 시점 일관성을 보장하는 DB 백업이 아니다.
 업그레이드·격리 migration·이전 DB와 이미지의 짝 복구는
-[Runbook](../../03.runbooks/03.identity-and-access/0014-keycloak.md#rollback-or-recovery)이 소유한다.
+[Runbook](../../03.runbooks/03.identity-and-access/0014-keycloak.md#recovery-or-forward-repair)이 소유한다.
 [POL-0021](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md)의 Keycloak 파일 보존과 DB
 백업 기준을 함께 적용하며 기존 2026-09-20 미실행 복구 한계는 그대로다.
 

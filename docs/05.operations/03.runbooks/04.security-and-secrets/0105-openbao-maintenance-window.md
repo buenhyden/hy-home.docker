@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Maintenance Window"
-version: "1.5.4"
+version: "1.5.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -145,7 +145,7 @@ server 인증서는 1년짜리이고, 현재 인증서는 2027-12-17까지 유�
 5. 검증: 운영 자료에 TLS Material and Preflight를 다시 실행하고, 아래 Native TLS Probes의 `tls`를 실행한다.
    `up{job="openbao"}`와 `up{job="openbao-agent"}`가 1이고 OpenBao 경보가 없으면 backup timer를 켠다. Prometheus를 다시 만들어야
    하면 관측 선택이 빠지지 않도록 [RUN-0045](../07.observability/0045-prometheus.md)의 `compose-start.py`를 쓴다.
-6. 연간 검토: Agent metrics 평문 HTTP 예외([POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md#exception-conditions))의 범위와
+6. 연간 검토: Agent metrics 평문 HTTP 예외([POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md#exceptions))의 범위와
    종료 조건을 다시 확인하고 결과를 Task에 적는다. 새 인증서가 정상이면 staging 디렉터리를 지운다. 이 디렉터리에는
    server key가 들어 있고, TLS 자료는 backup에 들어가지 않으므로 backup을 기다릴 이유는 없다.
 
@@ -1142,7 +1142,7 @@ image를 붙이지 않는다(in-place Raft downgrade 금지). W4가 실패하면
 window 안에 끝나지 않으면 server를 sealed 또는 정지 상태로 두고, consumer는 이미 렌더된
 파일로 계속 동작하며, 남은 단계는 다음 window로 넘긴다. 유일한 예외는 Raft 데이터 손상처럼
 새 owned image에서 고칠 수 없는 경우다. 그때만 HOME을 보류하고 @buenhyden에게 반환하며, 별도 승인으로
-W3 snapshot을 이전 버전 image의 빈 대상에 복원하는 경로를 연다([RUN-0085 Rollback or Recovery](0085-openbao.md#rollback-or-recovery)).
+W3 snapshot을 이전 버전 image의 빈 대상에 복원하는 경로를 연다([RUN-0085 Recovery or Forward Repair](0085-openbao.md#recovery-or-forward-repair)).
 지금의 restore 도구는 격리 attempt 하나(현재 `-08`)에 고정돼 있으므로, HOME을 복원된 volume으로 바꾸는
 절차는 그때 따로 검토한다.
 
@@ -1358,8 +1358,6 @@ server를 바꾸지 않고 멈춘다.
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 각 단계가 출력하는 상태 문자열(`DELIVERED`, `RENDERER_ROLES_APPLIED`, `SNAPSHOT_TOKEN_DELIVERED`, `SAVED`, `RESTORE_ACCEPTED`, `W3B_STORED`, `ROOT_REVOKED_OPERATOR_HEALTHY`, `ESO_GATE_PASS`)이 기대 결과다.
 

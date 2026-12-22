@@ -1,6 +1,6 @@
 ---
 title: "hy-home.k8s Integration Operations Policy"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -38,10 +38,6 @@ OpenBao 인증 경로를 사용한다. 이 정책은 그 집합과 인증 방식
 
 클러스터가 호출할 수 있는 엔드포인트, OpenBao Kubernetes 인증과 bootstrap
 토큰, Prometheus HTTP API 자격 증명, 저장소 경계를 넘는 값 전달.
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -129,8 +125,6 @@ OpenBao 인증 경로를 사용한다. 이 정책은 그 집합과 인증 방식
 않으며 transport/서버 상태/구문 오류는 `INDETERMINATE`로 처리한다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 없음. 새 엔드포인트, 다른 인증 방식, 더 긴 토큰 수명은 이 정책과 가이드의
 contract 표에 대한 검토된 변경이 필요하다.

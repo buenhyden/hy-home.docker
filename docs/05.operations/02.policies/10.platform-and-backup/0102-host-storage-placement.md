@@ -1,6 +1,6 @@
 ---
 title: "Host Storage Placement Policy"
-version: "1.1.3"
+version: "1.1.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -104,8 +104,6 @@ next_review_at: "2027-05-13"
 - 무차별 `docker system prune`, volume 일괄 삭제, 검증 없는 `rsync --delete`는 쓰지 않는다. 소유가 확인되지 않은 항목은 지우지 않는다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 없음. 새 저장소를 SSD로 옮기려면 위 조건의 측정값과 소유자 결정을 해당 Task에 기록한다.
 

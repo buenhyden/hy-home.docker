@@ -1,6 +1,6 @@
 ---
 title: "Pushgateway"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ created: "2026-01-12"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 Pushgateway는 표준 pull 모델을 사용할 수 없는 경우(예: 수명이 짧은 CI/CD 작업이나 배치 스크립트) 임시/배치 작업이 Prometheus에 메트릭을 노출할 수 있게 합니다. 일치하는 스크레이프 잡이 설정되어 있을 때 Prometheus가 스크레이프할 수 있는 임시 버퍼 역할을 합니다.
 

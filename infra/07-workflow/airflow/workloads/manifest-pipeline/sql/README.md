@@ -1,6 +1,6 @@
 ---
 title: "Manifest Publication SQL"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 기존 P04 게시 계약과 현재 P05 관리 복구의 versioned publication/outbox migration입니다.
 SQL 파일 존재는 실제 migration·권한·복구 수용을 뜻하지 않습니다.

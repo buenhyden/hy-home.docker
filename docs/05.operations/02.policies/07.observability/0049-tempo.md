@@ -1,6 +1,6 @@
 ---
 title: "Tempo Operations Policy"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -40,10 +40,6 @@ storage, block retention, metrics generator, secret boundary, protected route를
 
 - **Systems**: compose service `tempo`, container `tempo`, image [hy/tempo image declaration](../../../../infra/06-observability/docker-compose.yml), config `infra/06-observability/tempo/config/tempo.yaml`, volume `tempo-data`, SeaweedFS bucket `tempo-bucket`
 - **Environments**: 로컬·개발·홈랩 운영
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -138,8 +134,6 @@ Traefik hostname에는 TLS/SSO middleware를 유지한다. 별도로 [POL-0096](
 Tempo gRPC `9095`은 listen address를 지정하지 않아 모든 인터페이스에 인증 없이 bind하며 `tempo_ingress_net`, `obs_net`, `object_net`의 peer가 접근할 수 있다. 단일 바이너리 구성에서 이 포트는 Tempo 자신의 내부 호출에만 쓰이고 선언된 외부 소비자는 없다. 같은 서비스의 HTTP 포트도 인증이 없으므로 노출 수준이 같다. owner가 2026-11-12 이 노출을 수용했다. 이 listener는 REQ-0014-FR-0004가 다루는 metrics·관리·profiling·broker listener가 아니다. 분산 모드 전환, 외부 gRPC 소비자 추가, 인증 도입 때 다시 검토한다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 - Retention, bucket, sampling, remote_write, route, secret reference 예외는
   사용자 승인과 관련 plan/task evidence가 있을 때만 허용한다.

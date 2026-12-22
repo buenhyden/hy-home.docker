@@ -1,6 +1,6 @@
 ---
 title: "Conftest Recovery Runbook"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -97,8 +97,6 @@ next_review_at: "2027-05-13"
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 `scripts/validation/check-conftest-policy.sh`가 0으로 종료하면 통과이고, 0이 아니면 첫 실패 단계·줄을 읽어 원인을 분리한다.
 

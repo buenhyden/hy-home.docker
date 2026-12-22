@@ -1,6 +1,6 @@
 ---
 title: "Scripts Agent Guide"
-version: "1.1.2"
+version: "1.1.3"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Scope
 
 ### Allowed Scope
-
-#### Allowed Surface
 
 `scripts/` holds the executable gates: validators, hardening checks, hooks,
 operation commands and their shared libraries. This guide routes an agent that

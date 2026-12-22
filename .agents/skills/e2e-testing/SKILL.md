@@ -3,7 +3,7 @@ name: "e2e-testing"
 description: "Use when approved acceptance criteria need reproducible end-to-end scenarios through public interfaces within an authorized runtime boundary. Do NOT use it for a unit or regression test of one behavior (test-authoring) or to run against a live service without approval."
 metadata:
   title: "e2e-testing"
-  version: "1.3.4"
+  version: "1.3.5"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -75,4 +75,4 @@ Owning role, policies and related documents:
 
 ### Limits
 
-This skill records no limit on what its checks prove.
+A passing scenario proves only the path it ran in the environment it ran in.

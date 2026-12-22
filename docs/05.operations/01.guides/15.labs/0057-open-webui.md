@@ -1,6 +1,6 @@
 ---
 title: "Open WebUI Usage Guide"
-version: "2.2.3"
+version: "2.2.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -115,10 +115,6 @@ Open WebUI LAB을 준비하거나 실험하는 AI engineer와 운영자를 위�
 HOME 컨테이너 `open-webui`와 volume `hy-home-infra_open-webui`(`${DEFAULT_AI_MODEL_DIR}/open-webui`)는 이
 source 이동으로 바뀌지 않는다. 정지·제거, LAB data root로의 data 이전 또는 삭제, Keycloak client와 DNS
 정리는 각각 별도 승인 단계이며 순서는 [runbook](../../03.runbooks/15.labs/0057-open-webui.md#home-retirement-steps)이 소유한다.
-
-#### Exceptions
-
-이 가이드는 Troubleshooting에 적은 내용 외의 예외를 따로 기록하지 않는다.
 
 ### Expected Results
 

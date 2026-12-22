@@ -1,6 +1,6 @@
 ---
 title: "SurrealDB LAB Guide"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -60,8 +60,6 @@ namespace/database 범위, 버전 제약(v2 전용), 복원 계약을 설명한�
 
 ### Environment
 
-이 가이드가 전제하는 구현과 환경 사실은 아래 항목에 정리한다.
-
 #### 현재 구현
 
 | Field | Repository-specific decision |
@@ -90,10 +88,6 @@ root 사용자 이름은 `SURREALDB_USERNAME`, 비밀번호는 `surreal_db_passw
 | 2 | `lab_open_notebook_net`의 애플리케이션은 `ws://surrealdb:8000/rpc`로 연결한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 | 3 | 복구 인벤토리를 위해 모든 export를 엔진 버전, namespace, database, 인증 수준, 스키마/데이터 범위, checksum, 보존 기간, 격리된 복원 결과와 연결한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 
-#### Actions
-
-정상 사용 절차는 아래 항목에 정리한다.
-
 #### Preflight and normal use
 
 - 저장소 루트에서 작업한다. root Compose에 포함되지 않는다.
@@ -108,10 +102,6 @@ root 사용자 이름은 `SURREALDB_USERNAME`, 비밀번호는 `surreal_db_passw
 2. `lab_open_notebook_net`의 애플리케이션은 `ws://surrealdb:8000/rpc`로 연결한다.
 3. 복구 인벤토리를 위해 모든 export를 엔진 버전, namespace, database, 인증 수준,
    스키마/데이터 범위, checksum, 보존 기간, 격리된 복원 결과와 연결한다.
-
-#### Exceptions
-
-특수 사례와 한계는 아래 항목에 정리한다.
 
 #### 빌드·상태와 버전 한계
 

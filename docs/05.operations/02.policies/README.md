@@ -1,6 +1,6 @@
 ---
 title: "운영 정책"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ layer: "operations"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 Policy는 허용·금지, 권한, 예외와 검토 기준을 소유한다. 이 인덱스는 현재 목적별 폴더의 README로 연결한다. 명령 순서는 같은 subject의 Runbook이, 에이전트 실행 규칙은 `.agents/`가 소유한다.
 
@@ -42,8 +40,6 @@ Policy는 허용·금지, 권한, 예외와 검토 기준을 소유한다. 이 �
 ## Current Contents
 
 ### Paths
-
-#### Current Items
 
 현재 문서는 아래 표의 `01.common/`부터 `15.labs/`까지 실제 번호 폴더에 있다.
 폴더 README가 개별 문서 목록을 소유하고 서비스별 적용 조건·다른 역할·구현 원본을
@@ -146,8 +142,6 @@ AI와 검색 문서는 `09.ai-and-search/`에 있습니다.
 
 ### Entry Points
 
-#### Upstream and Downstream
-
 - [Operations](../README.md)
 - [Guides](../01.guides/README.md)
 - [Runbooks](../03.runbooks/README.md)
@@ -159,8 +153,6 @@ AI와 검색 문서는 `09.ai-and-search/`에 있습니다.
 - [README 템플릿](../../99.templates/02.templates/93.common/readme-stage.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
 
 ### Checks
-
-#### Create and Review
 
 1. 새 Policy는 [Policy template](../../99.templates/02.templates/05.operations/policy.template.md)으로 시작한다.
 2. 새 subject 번호는 subject마다 하나를 발급하고, 그 subject의 역할 문서가 같은 번호와 slug를 쓴다.

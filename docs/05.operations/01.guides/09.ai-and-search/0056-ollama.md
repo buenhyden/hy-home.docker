@@ -1,6 +1,6 @@
 ---
 title: "Ollama Usage Guide"
-version: "4.2.2"
+version: "4.2.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -84,13 +84,7 @@ next_review_at: "2027-05-13"
 | 2 | 소비자 화면이나 API에서 모델 목록이 정상 조회되는지 확인 | 모델 목록이 정상 조회된다 | 서버 B API(`/api/tags`)를 먼저 확인하고 `RUN-0056`으로 넘긴다 |
 | 3 | 모델이 보이지 않으면 서버 B의 Ollama 상태와 방화벽을 먼저 확인 | `/api/version` 응답 | `RUN-0056`으로 넘긴다 |
 
-#### Actions
-
-정상 사용과 확인 절차는 아래 항목을 따른다.
-
 #### 사용 절차
-
-사용 절차는 아래 항목을 따른다.
 
 ##### Service & GPU Health Check
 
@@ -170,10 +164,6 @@ docker compose exec ollama-exporter sh -lc 'wget -q -O- "http://localhost:${OLLA
 적재 상태는 `/api/ps`의 `size_vram`(GPU에 실린 byte)과 `size`(전체)를 비교한다. 같으면 모두 GPU에 있고 작으면 일부가 CPU에서 돈다. 서비스 모델은 `embeddinggemma-2:740m-q8_0`(embedding, 768차원), `gemma4:e2b`(chat), `tev1:0.8b-q8_0`(`/v1/systemone`), `bonsai-2:9b-q2_0`(Hermes `lfm` alias)이다. `lfm2.5:8b`, `d1:3b`, `tev1:0.8b`, `minicpm-v4.6:1b`는 서비스에서 빠졌다. 서버 B에는 서비스 밖 추가 모델 `gemma4:e4b`, `mimo-v2.6:9b`, `tev1:4b-q4_K_M`, `huihui_ai/qwen3.5-abliterated:4B-q4_K`도 있다(목록과 크기는 RUN-0056 3단계). 6 GiB대인 `gemma4:e4b`, `mimo-v2.6:9b`는 embedding과 함께 실으면 GPU에 다 들어가지 않을 수 있으니 `/api/ps`로 확인한다.
 
 모델 blob은 서버 B에만 있고 HOME에서 백업하지 않는다. 잃어버린 뒤에는 서버 B에서 모델을 이름으로 다시 받고 digest를 비교한다. embedding digest `f4981a15b998`은 HOME이 쓰던 것과 같아 Qdrant에 저장된 vector가 유효하다.
-
-#### Exceptions
-
-예외와 제한 사항은 아래 항목에 정리한다.
 
 #### Model and exporter capacity boundary
 

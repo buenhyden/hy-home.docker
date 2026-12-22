@@ -1,6 +1,6 @@
 ---
 title: "Pyroscope Readiness and Recovery Runbook"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -85,8 +85,6 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 | 9 | Planned isolated restore rehearsal: 시작, `profilecli ready`, 과거 기준값과 test profile 조회, Grafana 연동 검증 | 문서에 기록 없음 | 격리와 backup 계약 검토 전에는 NOT_RUN으로 유지 |
 | 10 | Planned isolated restore rehearsal: 불일치 시 격리 project 중지, evidence 보존, 수정하지 않은 backup으로 복귀 | 문서에 기록 없음 | 운영 state/route 변경은 별도로 승인받음 |
 
-실행 절차는 아래 항목을 따른다.
-
 #### Diagnosis and restart
 
 1. 현재 service 상태, ready endpoint, 최근 로그를 캡처한다.
@@ -163,8 +161,6 @@ host port, bind-path, external-network와 route의 충돌을 제거하고 운영
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 - [ ] 위 `profilecli ready` 명령이 성공 종료한다.
 - [ ] Grafana Pyroscope datasource에서 최근 profile이 조회된다.

@@ -1,6 +1,6 @@
 ---
 title: "AI Agent Identity Routing"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -25,10 +25,6 @@ This policy is the canonical owner of canonical role identity resolution before 
 ### Applies To
 
 Canonical role selection and provider-neutral identity before repository mutation.
-
-#### Exclusions
-
-None: this document states no exclusion.
 
 ## Rules
 
@@ -56,13 +52,7 @@ high-risk work, separates implementation from independent review.
 
 ### Exceptions
 
-#### Exception Conditions
-
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md).
-
-#### Approval and Review
-
-None: no exception exists to approve.
 
 ## Enforcement
 

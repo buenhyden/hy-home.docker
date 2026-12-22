@@ -1,6 +1,6 @@
 ---
 title: "System Operations Guide"
-version: "1.6.3"
+version: "1.6.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -51,8 +51,6 @@ next_review_at: "2027-05-13"
 ## Prerequisites
 
 ### Environment
-
-이 가이드가 전제하는 구현과 환경 사실은 아래 항목에 정리한다.
 
 #### Selection and readiness
 
@@ -113,8 +111,6 @@ HOME project(`hy-home-infra`)와 공유 데이터, registry 게시, 원격 배�
 ## Procedure
 
 ### Steps
-
-#### Actions
 
 요청·데이터 경로와 티어 책임은 아래에 정리한다.
 
@@ -204,10 +200,6 @@ object 저장 경로와 [lakehouse LAB](../15.labs/0094-lakehouse.md)의 기반�
 | 11 Quality | [k6](../12.testing-and-quality/0061-k6.md), [성능 검사](../12.testing-and-quality/0064-performance-testing.md), [SonarQube LAB](../15.labs/0066-sonarqube.md), [WireMock](../12.testing-and-quality/0092-wiremock.md), [Pact](../12.testing-and-quality/0093-pact-broker.md), [Conftest](../12.testing-and-quality/0095-conftest.md), [Mailpit](../11.mail-and-notifications/0084-mailpit.md) | 승인된 대상·합성 데이터·계약·정책 검사; 개발 캡처와 운영 메일 구분 |
 | 12 Analytics | `infra/12-analytics`에는 Compose 서비스가 없다. [Lakehouse](../15.labs/0094-lakehouse.md), [Superset](../15.labs/0097-superset.md), [dbt](../15.labs/0090-dbt.md), [JupyterLab](../15.labs/0089-jupyterlab.md)(모두 `labs/`의 독립 LAB) | 공유 객체·catalog·관리 DB와 명시적 분석 작업; 선택이 전체 파이프라인 기동을 뜻하지 않음 |
 | 13 Experience | HOME 서비스 없음; [Storybook](../15.labs/0101-storybook.md)은 2026-12-10부터 LAB | 해당 없음 |
-
-#### Exceptions
-
-이 가이드는 별도 예외 절을 두지 않으며, 한계와 경계는 Environment와 Actions의 해당 본문과 Troubleshooting에 함께 적혀 있다.
 
 ### Expected Results
 

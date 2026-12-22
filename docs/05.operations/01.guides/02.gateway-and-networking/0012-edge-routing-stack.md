@@ -1,6 +1,6 @@
 ---
 title: "Edge Routing Stack Operations"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -87,19 +87,11 @@ Traefik 장애는 라우팅되는 모든 UI에 영향을 준다. 전체 payload 
 | 2 | `Configure Traefik`: `infra/01-gateway/traefik/dynamic/`의 dynamic configuration(`middleware.yml`, `tls.yaml`, `blog-export.yml`, `blog-receiver-otlp.yml`, `hermes-otlp.yml`, `hermes-webhook.yml`, `openclaw-otlp.yml`)이 존재하는지 확인한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 | 3 | `Configure Traefik`: `tls.yaml`이 container 경로 `/certs/cert.pem`, `/certs/key.pem`을 기본 인증서로, `/openbao-ca/ca.pem`을 `openbao-tls` serversTransport CA로 가리키는지 확인한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 
-#### Actions
-
-정상 사용 절차는 아래 항목에 정리한다.
-
 #### Configure Traefik
 
 1. `infra/01-gateway/traefik/config/traefik.yml`을 검토한다.
 2. `infra/01-gateway/traefik/dynamic/`의 dynamic configuration(`middleware.yml`, `tls.yaml`, `blog-export.yml`, `blog-receiver-otlp.yml`, `hermes-otlp.yml`, `hermes-webhook.yml`, `openclaw-otlp.yml`)이 존재하는지 확인한다.
 3. `tls.yaml`이 container 경로 `/certs/cert.pem`, `/certs/key.pem`을 기본 인증서로, `/openbao-ca/ca.pem`을 `openbao-tls` serversTransport CA로 가리키는지 확인한다.
-
-#### Exceptions
-
-이 가이드는 별도 예외 절을 두지 않으며, 한계와 경계는 Environment와 Actions의 해당 본문과 Troubleshooting에 함께 적혀 있다.
 
 ### Expected Results
 

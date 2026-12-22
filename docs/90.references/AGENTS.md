@@ -1,6 +1,6 @@
 ---
 title: "References Agent Guide"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Scope
 
 ### Allowed Scope
-
-#### Allowed Surface
 
 Stage 90 holds non-normative evidence: research, audit and data packages that
 help other stages judge facts but never decide them. This guide routes an

@@ -1,6 +1,6 @@
 ---
 title: "SurrealDB LAB Runbook"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -93,8 +93,6 @@ mount, 버전, namespace/database, 또는 인증이 선언된 상태와 다르�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 - Compose 렌더링과 서비스 상태가 정확한 source/profile과 일치한다.
 - Export checksum과 선언된 scope가 리허설 입력과 일치한다.

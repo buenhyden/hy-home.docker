@@ -1,6 +1,6 @@
 ---
 title: "Storybook LAB Usage Guide"
-version: "3.0.4"
+version: "3.0.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -337,10 +337,6 @@ bundle은 `labs/storybook/nextjs/design-export.allowlist.json`이 이름 붙인
 `/design-sync`는 코드·토큰 전달 경로이며 localhost MCP 도달성이나 Claude Design
 계정 권한의 증거가 아니다. 공무원 학습·언어 앱의 미승인 기획을 이 Storybook의
 업무 화면이나 음성 원본으로 추가하지 않는다.
-
-#### Exceptions
-
-이 가이드는 Troubleshooting에 적은 내용 외의 예외를 따로 기록하지 않는다.
 
 ### Expected Results
 

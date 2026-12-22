@@ -1,6 +1,6 @@
 ---
 title: "LAB Promotion Runbook"
-version: "1.0.3"
+version: "1.0.4"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -243,8 +243,6 @@ Owner checklist의 판단이 부정이면 readiness가 `PASS`여도 승격을 �
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 readiness 종료 코드가 0(다섯 기준 모두 `PASS`)이고, Data migration의 Verify 결과가 export manifest와 일치하며, 소비자마다 전환 뒤 기능이 확인되어야 한다.
 

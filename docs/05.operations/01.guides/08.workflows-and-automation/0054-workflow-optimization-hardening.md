@@ -1,6 +1,6 @@
 ---
 title: "07-Workflow Optimization Hardening Usage Guide"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -87,10 +87,6 @@ next_review_at: "2027-05-13"
 | 5 | 기준선 검증 실행: hardening, template, traceability 검사 | 문서에 기록 없음 | 변경과 복구는 `RUN-0054`로 넘긴다 |
 | 6 | 카탈로그 확장 운영 기준 반영: Airflow DAG quality gate/worker autoscale, n8n Git backup/OpenBao credential 기준을 정책 문서에 반영하고 미구현 workflow service 문서를 active operations chain에서 제거 | 문서에 기록 없음 | 변경과 복구는 `RUN-0054`로 넘긴다 |
 
-#### Actions
-
-정상 사용과 확인 절차는 아래 항목을 따른다.
-
 #### 사용 절차
 
 1. 정적 구성 점검
@@ -110,10 +106,6 @@ next_review_at: "2027-05-13"
    - Airflow DAG quality gate와 worker autoscale 기준을 정책 문서에 반영한다.
    - n8n workflow Git backup/OpenBao credential 기준을 정책 문서에 반영한다.
    - 미구현 workflow service 문서는 active operations chain에서 제거한다.
-
-#### Exceptions
-
-예외와 제한 사항은 아래 항목에 정리한다.
 
 #### Static gate boundary
 

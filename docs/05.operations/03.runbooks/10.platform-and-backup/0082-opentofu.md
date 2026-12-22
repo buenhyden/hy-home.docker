@@ -1,6 +1,6 @@
 ---
 title: "OpenTofu Runbook"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -131,8 +131,6 @@ configuration commit, 정확한 workspace 디렉터리, OpenTofu workspace, back
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 `docker compose --profile iac config --quiet`가 통과해야 하고, 승인된 plan에서는 저장한 plan의 digest와 resource action 개수를 확인한다.
 

@@ -1,6 +1,6 @@
 ---
 title: "Dependency Version Management Guide"
-version: "1.1.2"
+version: "1.1.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -68,13 +68,7 @@ Git으로 추적하는 `infra/**/{compose,docker-compose}*.{yml,yaml}` 서비스
 
 ### Steps
 
-#### Actions
-
 버전 변경 전 선언 소유자를 찾는 기준은 Environment에, 점검 항목은 Procedure의 Expected Results에 둔다.
-
-#### Exceptions
-
-이 가이드는 Troubleshooting 외에 별도의 예외 사례를 기록하지 않는다.
 
 ### Expected Results
 

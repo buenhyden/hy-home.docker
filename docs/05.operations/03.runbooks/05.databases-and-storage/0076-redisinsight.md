@@ -1,6 +1,6 @@
 ---
 title: "RedisInsight Recovery Runbook"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -42,8 +42,6 @@ gateway 로그인 실패, 설정 손실·손상, 대상 인증 실패, 자격 �
 Workbench의 파괴적 명령은 대상 소유자 승인이 필요하고, 사전 등록된 inspector 연결만 쓴다. 비밀 이름은 `inspector_password.txt`와 `redisinsight_encryption_key`이며 값은 출력하지 않는다. 책임자는 `@buenhyden`이다.
 
 ### Environment
-
-실행 전 확인할 점검은 아래 항목을 따른다.
 
 #### 작업 선택과 복구 전제
 
@@ -167,8 +165,6 @@ listener는 `redisinsight_ingress_net`의 `10.250.18.3`에만 열린다. 데이�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 UI health(`/api/health/`)가 응답하고 `/api/databases/1/info`(MNG는 `2`)가 200이며, 데이터 망 peer와 호스트의 직접 접근 확인(`nc -z`, `curl`)이 실패해야 한다.
 

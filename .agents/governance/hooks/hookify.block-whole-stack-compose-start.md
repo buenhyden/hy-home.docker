@@ -1,6 +1,6 @@
 ---
 title: "BLOCKED: whole-stack Compose start"
-version: "2.1.1"
+version: "2.1.2"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -19,19 +19,14 @@ pattern: "(?:\\bdocker[ -]compose\\b[^;&|\\n]*?--profile(?:\\s+|=)(?:'\\*'|\"\\*
 
 ## Purpose
 
-### Objective
-
-Apply the declared `block` action for block-whole-stack-compose-start.
-
-### Authority
-
 [Environment constraints](../environment-constraints.md#2-infrastructure-constraints),
 ENVIRONMENT-CONSTRAINTS-R149 and R150: services on this server start only
 by name or by a named profile, never every profile at once.
 
-## Scope
+Changes land with their Task evidence and the rule test
+`tests/lib/hooks/test_compose_start_rule.py`.
 
-### Applies To
+## Scope
 
 The declared `bash` event and `pattern` match `docker compose` or
 `docker-compose` with `up`, `start` or `create` when the command selects
@@ -40,14 +35,10 @@ every profile: `--profile '*'` in any quoting, `--profile=*`, or
 command. Every service in the root project sits behind a profile, so these
 are the forms that start the whole stack.
 
-### Exclusions
-
 Rendering and inspection with every profile (`config`, `ps`) stay allowed,
 as do starts by named profile or named service.
 
 ## Rules
-
-### Requirements
 
 ```bash
 # BLOCKED: every profile at once
@@ -61,30 +52,9 @@ docker compose --profile core up -d keycloak
 
 The declared action applies when the pattern matches.
 
-### Enforcement
+## Enforcement
 
 The shared dispatcher evaluates the rule before a provider runs the command.
 A command assembled at run time, a profile list read from an environment
 file, or a hook bypass is outside what the text shows; the operator rule in
 environment constraints still applies.
-
-## Exceptions
-
-### Exception Conditions
-
-No exception is declared by this rule.
-
-### Approval and Review
-
-None.
-
-## Ownership
-
-### Responsibilities
-
-`@buenhyden`.
-
-### Change and Adoption
-
-Changes land with their Task evidence and the rule test
-`tests/lib/hooks/test_compose_start_rule.py`.

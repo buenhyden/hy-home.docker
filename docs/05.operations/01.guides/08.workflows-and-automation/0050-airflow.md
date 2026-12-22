@@ -1,6 +1,6 @@
 ---
 title: "Airflow Usage Guide"
-version: "2.1.3"
+version: "2.1.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -96,13 +96,7 @@ Init 전에 소유자 절차로 host DAG/log/plugin/config의 runtime UID 권한
 
 ### Steps
 
-#### Actions
-
-정상 사용과 확인 절차는 아래 항목을 따른다.
-
 #### 사용 절차
-
-사용 절차는 아래 항목을 따른다.
 
 ##### 현재 구현 변경사항
 

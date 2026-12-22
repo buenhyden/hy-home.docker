@@ -1,6 +1,6 @@
 ---
 title: "Admin and Experiment Tools Hardening Usage Guide"
-version: "2.2.1"
+version: "2.2.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -54,8 +54,6 @@ open-notebook, mlflow, jupyterlab)의 최적화·하드닝 변경을 재현 가�
 
 ### Environment
 
-#### 사전 조건
-
 - Docker와 Docker Compose 실행 환경
 - Traefik middleware(`gateway-standard-chain`, `sso-errors`, `sso-auth`) 준비
 
@@ -80,8 +78,6 @@ host나 운영 daemon을 공유하는 LAB은 agent sandbox가 아니며, agent �
 ## Procedure
 
 ### Steps
-
-#### Actions
 
 실행 순서와 실패·복구 판단은 [런북](../../03.runbooks/10.platform-and-backup/0074-laboratory-optimization-hardening.md)의 `Steps` 절차를 따른다. 데이터와 권한 경계는 해당 정책을 유지한다.
 

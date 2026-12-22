@@ -1,6 +1,6 @@
 ---
 title: "Valkey Cluster Health Runbook"
-version: "3.0.3"
+version: "3.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -132,8 +132,6 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 격리 target에서 AOF loading이 truncation이나 repair 없이 완료되고, `cluster_state`가 healthy이며, 모든 slot이 커버되고, replica가 의도한 primary에 연결되어야 한다.
 

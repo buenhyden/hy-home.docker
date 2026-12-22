@@ -1,6 +1,6 @@
 ---
 title: "n8n 독립 워크로드"
-version: "1.6.2"
+version: "1.6.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 기존 n8n의 독립 DEV 통지 소비자 소스와 합성 시험을 보관합니다.
 
@@ -44,8 +42,6 @@ Airflow의 P04가 소유하며, 실제 import·예약·자격 증명 작업은 T
   부르는 재사용 비활성 흐름 네 개, generator, binding, Firecrawl cloud 예산 원장 DDL입니다.
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 없음: 이 디렉터리 자체는 포트나 API를 노출하지 않으며, 워크로드별 입출력은 `general-mail/`, `hermes-blog-ingestion/`, `infra-status-mail/`, `manifest-outbox-notifier/`, `research-mail/`, `search-tools/`, `task-runner-warmup/`, `wiki-dispatch/` 각 README를 따른다.
 

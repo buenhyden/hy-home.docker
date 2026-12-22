@@ -1,6 +1,6 @@
 ---
 title: "Repository Support Staging"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -20,8 +20,6 @@ created: "2026-09-27"
 - Repository Maintainers
 
 ### Outcome
-
-#### Project Role
 
 `_workspace/repo-support`는 비밀이 아닌 저장소 지원 산출물을 잠시 두는
 공간이며 Git이 무시합니다. agent 작업, migration, dry-run, 분석에서 생기는

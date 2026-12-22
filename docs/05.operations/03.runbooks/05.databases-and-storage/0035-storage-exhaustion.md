@@ -1,6 +1,6 @@
 ---
 title: "04-Data Storage Exhaustion Runbook"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -92,8 +92,6 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 조치 후 검증과 종료 기준은 다음과 같다.
 

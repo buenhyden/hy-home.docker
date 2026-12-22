@@ -1,6 +1,6 @@
 ---
 title: "BLOCKED: direct push to main"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -19,12 +19,6 @@ pattern: "\\bgit(\\s+-C\\s+\\S+)*\\s+push\\b[^;&|\\n]*?(\\s|:|\\+)(refs/heads/)?
 
 ## Purpose
 
-### Objective
-
-Apply the declared `block` action for block-direct-main-push.
-
-### Authority
-
 `docs/00.workspace/03.process/0005-github-governance.md` — Repository Protection Contract:
 
 > "Agents must treat `main` as a protected branch: no direct pushes, no force pushes, no bypass of required checks."
@@ -32,8 +26,6 @@ Apply the declared `block` action for block-direct-main-push.
 > "\"No exceptions\" is mandatory agent behavior even when GitHub admin enforcement or repository rulesets do not fully enforce the same boundary."
 
 ## Scope
-
-### Applies To
 
 The declared `bash` event and `pattern` match an explicit `main` destination
 (`main`, `HEAD:main`, `HEAD:refs/heads/main`, `+main`, `-u`, `--force`,
@@ -43,13 +35,7 @@ show: `HEAD` and `@`, implicit refspecs, `heads/main`, wildcard refspecs,
 push runs in (`cd`, `pushd`, `git -C`, `--git-dir`, `GIT_DIR`). A push from a
 repository it cannot read is denied.
 
-### Exclusions
-
-None.
-
 ## Rules
-
-### Requirements
 
 ```bash
 # BLOCKED: direct push to main
@@ -71,7 +57,7 @@ git push origin HEAD:refs/heads/feat/42-my-feature
 
 The declared action applies when the pattern matches.
 
-### Enforcement
+## Enforcement
 
 The native Git hook installed by `scripts/hooks/install-pre-push-guard.sh`
 passes all raw refs to `scripts/hooks/pre-push-guard.sh`, including mixed-ref
@@ -81,23 +67,3 @@ shim for recovery and refuses unknown hooks or a selected `core.hooksPath`;
 it does not replace another host owner's chain. Hook bypass remains possible,
 so only remote protection without bypass enforces the boundary. Installation,
 synthetic pushes, provider delivery and editor sync are separate observations.
-
-## Exceptions
-
-### Exception Conditions
-
-No exception is declared by this rule.
-
-### Approval and Review
-
-None.
-
-## Ownership
-
-### Responsibilities
-
-`@buenhyden`.
-
-### Change and Adoption
-
-`.agents/README.md`.

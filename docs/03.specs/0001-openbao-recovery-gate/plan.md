@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Plan"
-version: 0.2.4
+version: 0.2.5
 type: sdlc/plan
 status: approved
 owner: "@buenhyden"
@@ -240,7 +240,7 @@ not make is taken by hand. An `INDETERMINATE` exit follows
 - Repair: fix forward on the current image and never attach an older image to
   current data. Unrepairable corruption holds HOME, and the W3 artifact is
   restored under a separate approval
-  ([RUN-0085 Rollback or Recovery](../../05.operations/03.runbooks/04.security-and-secrets/0085-openbao.md#rollback-or-recovery)).
+  ([RUN-0085 Recovery or Forward Repair](../../05.operations/03.runbooks/04.security-and-secrets/0085-openbao.md#recovery-or-forward-repair)).
 - Evidence: `bao status`, the identity comparison, the Agent health, the
   post-check outputs and the timer state before and after, value-free.
 

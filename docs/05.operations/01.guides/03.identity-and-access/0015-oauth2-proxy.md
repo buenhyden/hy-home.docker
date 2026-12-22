@@ -1,6 +1,6 @@
 ---
 title: "02-Auth OAuth2 Proxy Usage Guide"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -137,8 +137,6 @@ SSO route는 Keycloak `/admins` group 구성원만 통과한다. client ID는 `O
 
 ### Steps
 
-#### Actions
-
 cookie·session 구분은 아래에 정리한다.
 
 #### Cookie, Token, and Session Distinctions
@@ -146,10 +144,6 @@ cookie·session 구분은 아래에 정리한다.
 OAuth2 Proxy는 browser cookie로 사용자를 추적한다. `session_store_type=redis`일 때 browser cookie는 짧은 ticket이며, 암호화된 session data는 Redis/Valkey에 저장된다. access, ID, refresh token은 backend session data에 있을 수 있으며 browser cookie와는 다르다. `oauth2_proxy_cookie_secret`을 회전하면 기존 proxy cookie가 무효화된다. Keycloak client secret 회전은 token 교환에, Valkey credential 회전은 session 조회에 영향을 준다. 각각 별개의 incident로 다룬다.
 
 The tracked config requests `openid email profile offline_access groups`, uses PKCE `S256`, passes authorization/access-token headers, and enables `set_xauthrequest`. Proxy 자체의 헤더 생성과 실제 전달은 다르다. 현재 Traefik `sso-auth`는 사용자·이메일·preferred username만 전달하며 Authorization/access token은 전달하지 않는다. gateway SSO는 앱 RBAC를 대신하지 않는다.
-
-#### Exceptions
-
-특수 사례와 한계는 아래 항목에 정리한다.
 
 #### Logout Boundary
 
@@ -177,8 +171,6 @@ The tracked config requests `openid email profile offline_access groups`, uses P
 
 ### Symptoms
 
-증상과 진단은 아래 항목에 정리한다.
-
 #### Pitfalls
 
 - `DEFAULT_URL`, Keycloak realm issuer, OAuth2 Proxy callback 도메인 불일치
@@ -197,7 +189,7 @@ Valkey credential은 프로세스 인자로 전달하지 않는다(Secret 파일
 
 Valkey 세션과 cookie/client/저장소 자격 증명은 서로 다른 복구 입력이다.
 세션 손실은 업무 DB 복구 대신 명시적 재로그인이 기본이며, 기존 2026-09-20 미실행
-복구 한계는 [Runbook](../../03.runbooks/03.identity-and-access/0015-oauth2-proxy.md#rollback-or-recovery)에 남긴다.
+복구 한계는 [Runbook](../../03.runbooks/03.identity-and-access/0015-oauth2-proxy.md#recovery-or-forward-repair)에 남긴다.
 이미지 변경·PKCE·logout·session 만료 검증과 helper 기동/중지는 같은 Runbook이 소유한다.
 
 ### Next Action

@@ -1,6 +1,6 @@
 ---
 title: "Tempo Distributed Tracing"
-version: "2.0.4"
+version: "2.0.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -18,8 +18,6 @@ created: "2026-01-12"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 Tempo는 S3 호환 백엔드(SeaweedFS)에 트레이스 데이터를 저장합니다. "TraceQL"로 강력한 쿼리를 지원하며 Span ID를 시작점으로 메트릭, 로그, 트레이스 간 상관관계를 분석할 수 있습니다. 또한 span 메트릭과 서비스 그래프를 자동으로 생성합니다.
 

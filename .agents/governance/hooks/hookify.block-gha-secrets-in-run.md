@@ -1,6 +1,6 @@
 ---
 title: "BLOCKED: prints a secret to logs"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -25,27 +25,13 @@ name: "block-gha-secrets-in-run"
 
 ## Purpose
 
-### Objective
-
-Apply the declared `block` action for block-gha-secrets-in-run.
-
-### Authority
-
 Owning policy: [GitHub governance](../../../docs/00.workspace/03.process/0005-github-governance.md).
 
 ## Scope
 
-### Applies To
-
 The `block-gha-secrets-in-run` rule applies on the `file` event and matches file edits whose path and text meet every structured `conditions` entry ("BLOCKED: prints a secret to logs"). The frontmatter owns the exact matcher.
 
-### Exclusions
-
-None.
-
 ## Rules
-
-### Requirements
 
 **GitHub Actions secret exposure pattern blocked (project rule)**
 
@@ -79,27 +65,3 @@ None.
 Prefer OIDC-based cloud credentials over long-lived repository secrets.
 
 The declared action applies when the pattern matches.
-
-### Enforcement
-
-Native event delivery is a separate observation from the frontmatter match.
-
-## Exceptions
-
-### Exception Conditions
-
-No exception is declared by this rule.
-
-### Approval and Review
-
-None.
-
-## Ownership
-
-### Responsibilities
-
-`@buenhyden`.
-
-### Change and Adoption
-
-`.agents/README.md`.

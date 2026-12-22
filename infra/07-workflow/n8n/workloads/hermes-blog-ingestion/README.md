@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.15.5"
+version: "1.15.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 Hermes가 n8n Webhook에 직접 보고서를 제출하고, n8n Worker가 서버 A의 격리된 Blog-data 수집 Gateway에
 전달하는 경로의 소스입니다. Hermes와 research-report plugin은 서버 B(native Windows)에서 돌고,

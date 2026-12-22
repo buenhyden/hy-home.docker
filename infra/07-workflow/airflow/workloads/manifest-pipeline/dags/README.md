@@ -1,6 +1,6 @@
 ---
 title: "Manifest Pipeline DAG"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 공개 `airflow.sdk`를 사용하는 단일 수동 배치입니다. 등록 중 workload 파일·DB·S3를 읽지 않습니다.
 

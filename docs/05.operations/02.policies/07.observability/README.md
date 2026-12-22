@@ -1,6 +1,6 @@
 ---
 title: "관측 정책"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -17,13 +17,7 @@ layer: "operations"
 
 ### Purpose
 
-#### Purpose and Readers
-
 관측의 적용 범위의 필수 통제, 승인, 예외와 검토 기준을 확인한다.
-
-#### Inputs and Outputs
-
-이 폴더는 아래 문서의 정책 역할만 소유한다. 구현과 운영 결과는 각 소유 문서와 Task에서 확인한다.
 
 ### Excluded Responsibilities
 
@@ -35,39 +29,18 @@ layer: "operations"
 
 | Path | Purpose |
 | --- | --- |
-| `0039-alertmanager.md` | Alertmanager routing·grouping·inhibition·receiver·silence와 secret 렌더링 통제를 정한다. |
-| `0040-alloy.md` | Alloy 설정 선택, discovery·relabel·exporter·route와 품질 metric 수신 통제를 정한다. |
-| `0041-grafana.md` | Grafana provisioning, datasource UID, Keycloak role mapping, secret과 route 통제를 정한다. |
-| `0043-loki.md` | Loki retention, SeaweedFS storage, cardinality, compactor, resource와 LAN 예외 통제를 정한다. |
-| `0044-observability-optimization-hardening.md` | 관측 tier의 gateway 경계, health 의존성, 커스텀 이미지 하드닝과 확장 승인 조건을 정한다. |
-| `0045-prometheus.md` | Prometheus scrape·rule·TSDB·lifecycle·secret·API route와 host·GPU exporter 통제를 정한다. |
-| `0046-pushgateway.md` | Pushgateway의 사용 범위, label·stale group 관리와 Prometheus scrape 연동 요구를 정한다. |
-| `0047-pyroscope.md` | Pyroscope ingestion 제한, filesystem storage, label cardinality, route와 health 통제를 정한다. |
-| `0048-telemetry-retention.md` | metrics·logs·traces·profiles의 보존 요구와 현재 구현의 미준수 경계를 정한다. |
-| `0049-tempo.md` | Tempo ingestion, SeaweedFS storage, metrics generator, retention gap과 LAN 예외 통제를 정한다. |
-| `0072-dozzle.md` | OPTIONAL 특권 뷰어 Dozzle의 OIDC·CIDR·socket·로그 프라이버시 통제를 정한다. |
-| `0087-gatus.md` | Gatus의 native OIDC, metrics 경계, SQLite 상태와 업그레이드 통제를 정한다. |
-
-#### Current Items
-
-| 문서 | 식별자 | 한 줄 역할 |
-| --- | --- | --- |
-| [Alertmanager Operations Policy](0039-alertmanager.md) | `POL-0039` | Alertmanager routing·grouping·inhibition·receiver·silence와 secret 렌더링 통제를 정한다. |
-| [Alloy Operations Policy](0040-alloy.md) | `POL-0040` | Alloy 설정 선택, discovery·relabel·exporter·route와 품질 metric 수신 통제를 정한다. |
-| [Grafana Operations Policy](0041-grafana.md) | `POL-0041` | Grafana provisioning, datasource UID, Keycloak role mapping, secret과 route 통제를 정한다. |
-| [Loki Operations Policy](0043-loki.md) | `POL-0043` | Loki retention, SeaweedFS storage, cardinality, compactor, resource와 LAN 예외 통제를 정한다. |
-| [Observability Optimization Hardening Policy](0044-observability-optimization-hardening.md) | `POL-0044` | 관측 tier의 gateway 경계, health 의존성, 커스텀 이미지 하드닝과 확장 승인 조건을 정한다. |
-| [Prometheus Operations Policy](0045-prometheus.md) | `POL-0045` | Prometheus scrape·rule·TSDB·lifecycle·secret·API route와 host·GPU exporter 통제를 정한다. |
-| [Pushgateway Operations Policy](0046-pushgateway.md) | `POL-0046` | Pushgateway의 사용 범위, label·stale group 관리와 Prometheus scrape 연동 요구를 정한다. |
-| [Pyroscope Operations Policy](0047-pyroscope.md) | `POL-0047` | Pyroscope ingestion 제한, filesystem storage, label cardinality, route와 health 통제를 정한다. |
-| [Retention and Performance Policies](0048-telemetry-retention.md) | `POL-0048` | metrics·logs·traces·profiles의 보존 요구와 현재 구현의 미준수 경계를 정한다. |
-| [Tempo Operations Policy](0049-tempo.md) | `POL-0049` | Tempo ingestion, SeaweedFS storage, metrics generator, retention gap과 LAN 예외 통제를 정한다. |
-| [Dozzle Operations Policy](0072-dozzle.md) | `POL-0072` | OPTIONAL 특권 뷰어 Dozzle의 OIDC·CIDR·socket·로그 프라이버시 통제를 정한다. |
-| [Gatus Policy](0087-gatus.md) | `POL-0087` | Gatus의 native OIDC, metrics 경계, SQLite 상태와 업그레이드 통제를 정한다. |
-
-#### Classification
-
-이 폴더의 문서는 모두 정책 역할이며 `POL-NNNN` 식별자를 쓴다. 같은 subject의 다른 역할 문서는 있는 경우 같은 번호와 slug로 다른 역할 폴더에 있다.
+| [0039-alertmanager.md](0039-alertmanager.md) | Alertmanager routing·grouping·inhibition·receiver·silence와 secret 렌더링 통제를 정한다. |
+| [0040-alloy.md](0040-alloy.md) | Alloy 설정 선택, discovery·relabel·exporter·route와 품질 metric 수신 통제를 정한다. |
+| [0041-grafana.md](0041-grafana.md) | Grafana provisioning, datasource UID, Keycloak role mapping, secret과 route 통제를 정한다. |
+| [0043-loki.md](0043-loki.md) | Loki retention, SeaweedFS storage, cardinality, compactor, resource와 LAN 예외 통제를 정한다. |
+| [0044-observability-optimization-hardening.md](0044-observability-optimization-hardening.md) | 관측 tier의 gateway 경계, health 의존성, 커스텀 이미지 하드닝과 확장 승인 조건을 정한다. |
+| [0045-prometheus.md](0045-prometheus.md) | Prometheus scrape·rule·TSDB·lifecycle·secret·API route와 host·GPU exporter 통제를 정한다. |
+| [0046-pushgateway.md](0046-pushgateway.md) | Pushgateway의 사용 범위, label·stale group 관리와 Prometheus scrape 연동 요구를 정한다. |
+| [0047-pyroscope.md](0047-pyroscope.md) | Pyroscope ingestion 제한, filesystem storage, label cardinality, route와 health 통제를 정한다. |
+| [0048-telemetry-retention.md](0048-telemetry-retention.md) | metrics·logs·traces·profiles의 보존 요구와 현재 구현의 미준수 경계를 정한다. |
+| [0049-tempo.md](0049-tempo.md) | Tempo ingestion, SeaweedFS storage, metrics generator, retention gap과 LAN 예외 통제를 정한다. |
+| [0072-dozzle.md](0072-dozzle.md) | OPTIONAL 특권 뷰어 Dozzle의 OIDC·CIDR·socket·로그 프라이버시 통제를 정한다. |
+| [0087-gatus.md](0087-gatus.md) | Gatus의 native OIDC, metrics 경계, SQLite 상태와 업그레이드 통제를 정한다. |
 
 ### Owners
 
@@ -77,25 +50,9 @@ layer: "operations"
 
 ### Entry Points
 
-#### Upstream and Downstream
-
 - [상위 정책 분류](../README.md)
 - [운영 문서](../../README.md)
 
-#### Policy and Templates
-
-- [문서 작성 계약](../../../00.workspace/03.process/0003-documentation-protocol.md)
-- [README 템플릿](../../../99.templates/02.templates/93.common/readme-stage.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
-
 ### Checks
 
-#### Create and Review
-
-1. 식별자와 문서 제목으로 대상을 고른다.
-2. 적용 범위의 필수 통제, 승인, 예외와 검토 기준을 확인한다.
-3. 변경 시 원래 식별자와 생성일을 보존하고 이 목록과 현재 링크를 함께 갱신한다.
-4. 문서 경로·메타데이터·링크·운영 카탈로그 검사와 소유 Task의 실제 검증 결과를 확인한다.
-
-#### Transition and Exit
-
-문서는 `operational-policy` 수명주기(draft, in-review, active, deprecated, superseded, retired)를 따른다. superseded 또는 retired에 이른 문서는 [은퇴 전제 조건](../../../00.workspace/03.process/0003-documentation-protocol.md#retirement-preconditions)을 모두 충족할 때에만 남아야 할 내용을 소유 문서에 요약한 뒤 삭제하고, 번호를 Registry `reserved_history`에 추가하며, 이 목록의 행과 링크를 같은 변경에서 제거한다.
+문서의 추가·이동·삭제 절차와 수명주기는 [상위 분류](../README.md#checks)를 따른다.

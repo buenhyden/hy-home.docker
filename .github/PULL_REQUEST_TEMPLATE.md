@@ -1,3 +1,4 @@
+
 # Pull Request
 
 > **Note**: Commit subjects in this PR MUST follow the **Conventional Commits** format (`feat:`, `fix:`, `docs:`, etc.) enforced by local `commit-msg` hooks and PR commit-range CI (`docs/00.workspace/03.process/0004-git-workflow.md`). Using Conventional Commits for the PR title is also recommended for readability, though Merge Commit mode preserves individual commit subjects and does not re-trigger CI on title edits.

@@ -1,6 +1,6 @@
 ---
 title: "Renovate Policy"
-version: "1.0.4"
+version: "1.0.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -37,10 +37,6 @@ Renovate는 HOME 호스트에서 self-hosted로 실행하는 Compose job(`depend
 
 이 정책은 `renovate`와 그 Docker Secret, 설정, 캐시, 원격 변경사항, 업그레이드, 증거를
 다룬다. 업데이트 규칙(그룹, 보류, digest pin, ledger 재결합, PR 처리)의 권위는 `POL-0086`에 있다. 추적하는 manager와 파일 목록(`infra/` 아래 Compose와 `requirements.txt`, `scripts/`·`tests/`의 requirements, `labs/**` 제외)은 `renovate.json5`가 소유한다.
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -90,8 +86,6 @@ timer가 시작한 실행과 수동 실행에는 같은 승인·근거 규칙이
 resolved digest와 같지 않으므로 불변성 통제의 충족 여부를 따로 확인한다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 토큰 권한, 저장소 범위, 허용 명령어, 스크립트 실행, 원격 변경의 확대는 기록된 owner,
 만료일, 롤백, 보안 검토가 필요하다. 구문 검증을 통과해도 실제 실행 승인은 면제되지 않는다.

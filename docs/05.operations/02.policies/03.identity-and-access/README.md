@@ -1,6 +1,6 @@
 ---
 title: "인증과 접근 정책"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -17,13 +17,7 @@ layer: "operations"
 
 ### Purpose
 
-#### Purpose and Readers
-
 인증과 접근의 적용 범위의 필수 통제, 승인, 예외와 검토 기준을 확인한다.
-
-#### Inputs and Outputs
-
-이 폴더는 아래 문서의 정책 역할만 소유한다. 구현과 운영 결과는 각 소유 문서와 Task에서 확인한다.
 
 ### Excluded Responsibilities
 
@@ -35,21 +29,9 @@ layer: "operations"
 
 | Path | Purpose |
 | --- | --- |
-| `0014-keycloak.md` | 이 문서는 `02-auth` Keycloak 운영 정책을 정의한다. DB/관리자 시크릿 처리, readiness 검증, 변경 통제 기준을 명시한다. |
-| `0015-oauth2-proxy.md` | 이 문서는 `02-auth` OAuth2 Proxy 운영 정책을 정의한다. 시크릿 주입 경로, 세션/쿠키 표준, fail-closed 및 degraded-mode 운영 통제를 명시한다. |
-| `0079-application-auth-integration.md` | 이 정책은 Keycloak을 중앙 IdP로 사용하면서 OAuth2 Proxy ForwardAuth와 application-native OIDC를 선택·운영하는 기준을 정의한다. |
-
-#### Current Items
-
-| 문서 | 식별자 | 한 줄 역할 |
-| --- | --- | --- |
-| [02-Auth Keycloak Operations Policy](0014-keycloak.md) | `POL-0014` | 이 문서는 `02-auth` Keycloak 운영 정책을 정의한다. DB/관리자 시크릿 처리, readiness 검증, 변경 통제 기준을 명시한다. |
-| [02-Auth OAuth2 Proxy Operations Policy](0015-oauth2-proxy.md) | `POL-0015` | 이 문서는 `02-auth` OAuth2 Proxy 운영 정책을 정의한다. 시크릿 주입 경로, 세션/쿠키 표준, fail-closed 및 degraded-mode 운영 통제를 명시한다. |
-| [Application Authentication Integration Policy](0079-application-auth-integration.md) | `POL-0079` | 이 정책은 Keycloak을 중앙 IdP로 사용하면서 OAuth2 Proxy ForwardAuth와 application-native OIDC를 선택·운영하는 기준을 정의한다. |
-
-#### Classification
-
-이 폴더의 문서는 모두 정책 역할이며 `POL-NNNN` 식별자를 쓴다. 같은 subject의 다른 역할 문서는 있는 경우 같은 번호와 slug로 다른 역할 폴더에 있다.
+| [0014-keycloak.md](0014-keycloak.md) | 이 문서는 `02-auth` Keycloak 운영 정책을 정의한다. DB/관리자 시크릿 처리, readiness 검증, 변경 통제 기준을 명시한다. |
+| [0015-oauth2-proxy.md](0015-oauth2-proxy.md) | 이 문서는 `02-auth` OAuth2 Proxy 운영 정책을 정의한다. 시크릿 주입 경로, 세션/쿠키 표준, fail-closed 및 degraded-mode 운영 통제를 명시한다. |
+| [0079-application-auth-integration.md](0079-application-auth-integration.md) | 이 정책은 Keycloak을 중앙 IdP로 사용하면서 OAuth2 Proxy ForwardAuth와 application-native OIDC를 선택·운영하는 기준을 정의한다. |
 
 ### Owners
 
@@ -59,25 +41,9 @@ layer: "operations"
 
 ### Entry Points
 
-#### Upstream and Downstream
-
 - [상위 정책 분류](../README.md)
 - [운영 문서](../../README.md)
 
-#### Policy and Templates
-
-- [문서 작성 계약](../../../00.workspace/03.process/0003-documentation-protocol.md)
-- [README 템플릿](../../../99.templates/02.templates/93.common/readme-stage.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
-
 ### Checks
 
-#### Create and Review
-
-1. 식별자와 문서 제목으로 대상을 고른다.
-2. 적용 범위의 필수 통제, 승인, 예외와 검토 기준을 확인한다.
-3. 변경 시 원래 식별자와 생성일을 보존하고 이 목록과 현재 링크를 함께 갱신한다.
-4. 문서 경로·메타데이터·링크·운영 카탈로그 검사와 소유 Task의 실제 검증 결과를 확인한다.
-
-#### Transition and Exit
-
-문서는 `operational-policy` 수명주기(draft, in-review, active, deprecated, superseded, retired)를 따른다. superseded 또는 retired에 이른 문서는 [은퇴 전제 조건](../../../00.workspace/03.process/0003-documentation-protocol.md#retirement-preconditions)을 모두 충족할 때에만 남아야 할 내용을 소유 문서에 요약한 뒤 삭제하고, 번호를 Registry `reserved_history`에 추가하며, 이 목록의 행과 링크를 같은 변경에서 제거한다.
+문서의 추가·이동·삭제 절차와 수명주기는 [상위 분류](../README.md#checks)를 따른다.

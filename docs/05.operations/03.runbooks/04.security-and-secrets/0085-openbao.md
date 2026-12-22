@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Runbook"
-version: "1.1.4"
+version: "1.1.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -374,13 +374,11 @@ Kubernetes auth 방식, `eso-read-platform`과 `k8s-bootstrap` policy/role,
 
 ### Stop Conditions
 
-예상치 못한 mount나 실패한 점검이 있으면 중단한다(Read-only Status Check). 승인된 unseal 관리자가 없거나 재생성 전후 Raft mount identity가 바뀌면 중단한다(Start and Stop). 정확한 policy 불일치 시 중단하고(Service Checks의 Exact policy validation), 안전한 진행이 불가능하면 중단하고 @buenhyden에게 연락한다(Escalation).
+예상치 못한 mount나 실패한 점검이 있으면 중단한다(Read-only Status Check). 승인된 unseal 관리자가 없거나 재생성 전후 Raft mount identity가 바뀌면 중단한다(Start and Stop). 정확한 policy 불일치 시 중단하고(Expected Results의 Exact policy validation), 안전한 진행이 불가능하면 중단하고 @buenhyden에게 연락한다(Escalation).
 
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 값을 출력하지 않는 확인 항목은 다음과 같다.
 
@@ -461,8 +459,6 @@ credential, 파괴적 스토리지 변경, remote 변경, 또는 backup 부재�
 중단하고 @buenhyden에게 연락한다.
 
 ### Recovery or Forward Repair
-
-#### Rollback or Recovery
 
 복구 경로별 규칙은 다음과 같다.
 

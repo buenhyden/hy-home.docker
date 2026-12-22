@@ -1,6 +1,6 @@
 ---
 title: "Capability Tiers and Quality Boundary"
-version: "2.0.2"
+version: "2.0.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -95,11 +95,6 @@ move. Dozzle keeps a leaf Compose file. A package move grants no new runtime,
 profile, authentication exception or deployment permission.
 
 ### Follow-up
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 Future container recreation must account for relocated source mounts. Runtime,
 image builds, deployment and data recovery need separately scoped authorization;

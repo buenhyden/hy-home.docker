@@ -51,7 +51,7 @@ next_review_at: '{{NEXT_REVIEW_AT}}'
 
 ### Exceptions
 
-<!-- Author prompt: Give each exception an owner, a risk, an exit condition and its approval and review; write "none" when there is none. -->
+<!-- Author prompt: Give each exception an owner, a risk, an exit condition and its approval and review; when there is none, say so in one sentence. -->
 
 {{EXCEPTIONS_APPROVAL_AND_REVIEW}}
 

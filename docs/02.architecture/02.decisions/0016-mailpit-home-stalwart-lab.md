@@ -1,6 +1,6 @@
 ---
 title: "Mailpit in HOME and Stalwart as a LAB"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -107,11 +107,6 @@ candidates. The trap is now Mailpit, and Stalwart is an unpromoted LAB.
 - Positive: HOME carries no mail server to secure or monitor.
 
 ### Follow-up
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 Communication requirement and description text that still names MailHog or a
 production Stalwart is reconciled by its owners.

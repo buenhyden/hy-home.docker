@@ -1,6 +1,6 @@
 ---
 title: "Airflow & n8n Hybrid Workflow Strategy"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -104,11 +104,6 @@ Decided by the owner, @buenhyden; status `accepted`. No separate approval record
   - Increased resource (memory, CPU) consumption.
 
 ### Follow-up
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 On 2026-12-22, within the owner's request to correct stale documents, noted:
 PROD-ADR-0022 decision 10 removed the `dedicated-valkey` profile; Airflow and

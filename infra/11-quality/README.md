@@ -1,6 +1,6 @@
 ---
 title: "품질 계층 (11-quality)"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -49,8 +49,6 @@ created: "2026-10-01"
 ~~~
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 각 package의 Compose/Dockerfile이 image, profile, network, volume과 health
 계약을 소유합니다. WireMock load 모드는 root Compose와

@@ -1,6 +1,6 @@
 ---
 title: "OpenSearch Operations Policy (retired service)"
-version: "4.1.2"
+version: "4.1.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -106,8 +106,6 @@ next_review_at: "2027-05-13"
 적용 identity: 퇴역한 HOME `opensearch`, `opensearch-dashboards`(기록); LAB `opensearch-node1..3`, `lab-opensearch-dashboards`(POL-0109). 문서의 정적 검증과 runtime 운영 승인을 분리한다. service image/profile/port/secret/mount, DDL·init, capacity 또는 backup 범위 변경 시 이 Policy와 linked Guide/Runbook을 함께 검토한다. engine secret/certificate는 이 subject의 credential 계약을, 앱 인증 연동은 적용되는 [POL-0079](../03.identity-and-access/0079-application-auth-integration.md)를, source 반영·재기동은 [POL-0006](../01.common/0006-infrastructure-optimization-governance.md#source-and-lifecycle-boundary), 보존·삭제는 [POL-0021](../10.platform-and-backup/0021-backup-and-restore.md)의 적용 통제를 따른다. exporter와 stateless job 자체에는 database restore가 없지만 설정·credential와 그 작업이 변경하는 upstream state는 제외되지 않는다. 소유 artifact·복구 지점·expiry가 불명확하면 삭제/재생성을 중단한다. 기존 Exceptions 외의 새 예외는 승인된 것으로 간주하지 않는다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 임시 index setting, LAB cluster 실험, security config 변경은 owner의 별도 실행 승인과 before/after health evidence가 필요하다.
 

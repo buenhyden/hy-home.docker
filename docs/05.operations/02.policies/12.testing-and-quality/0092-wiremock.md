@@ -1,6 +1,6 @@
 ---
 title: "WireMock Operations Policy"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -34,10 +34,6 @@ journal을 기록하고, load override 모드는 journal을 기록하지 않는�
 ### Applies To
 
 기능·부하 모드 선택, 네트워크 노출, stub 내용, request journal, 제거.
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -95,8 +91,6 @@ journal을 기록하고, load override 모드는 journal을 기록하지 않는�
 rollback 원본을 확보하고 적용한다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 현재 승인된 예외는 없다. 새로운 consumer의 네트워크 연결은 범위와 admin API
 권한을 검토한 변경이어야 한다. host binding이나 기본 네트워크 참여를 자동으로 넓히지 않는다.

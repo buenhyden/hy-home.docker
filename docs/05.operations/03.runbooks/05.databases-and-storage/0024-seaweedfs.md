@@ -1,6 +1,6 @@
 ---
 title: "SeaweedFS Stack Health Runbook"
-version: "2.1.3"
+version: "2.1.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -156,7 +156,7 @@ script는 다음을 한다.
    master 디렉터리와 filer store(`filerldb2`)는 비운 채 시작한다.
 2. Compose와 같은 pin의 image로 master·volume·filer·S3를 한 `weed server` container에서
    실행 사용자, `--network none`, capability 없음, 4 GiB·2 CPU 제한으로 띄우고 volume 수만큼 실릴 때까지 기다린다.
-   HOME의 JWT·mTLS·S3 identity는 쓰지 않는다. network가 없으므로 노출 면이 없고, 보안 동작은 rehearsal(Service Checks)이 따로 확인한다.
+   HOME의 JWT·mTLS·S3 identity는 쓰지 않는다. network가 없으므로 노출 면이 없고, 보안 동작은 rehearsal(Expected Results)이 따로 확인한다.
 3. `fs.meta.load`로 export를 싣고 `volume.fsck -findMissingChunksInFiler`로 filer entry의 chunk가 volume에 있는지 본다.
    backup이 volume을 빼는 `loki-bucket`·`tempo-bucket`의 빠진 chunk는 예상된 결과로 따로 센다(POL-0021).
 4. 나머지 bucket마다 S3로 목록을 받고 모든 객체를 한 번씩 읽어 객체 수·목록 byte·읽은 byte를 filer의 `fs.du`와 비교한다.
@@ -174,8 +174,6 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 rehearsal은 anonymous 및 wrong-credential 요청의 거부, filer와 volume HTTP의 JWT 요구, gRPC의 client certificate 요구, consumer S3 API, restart 후 persistence, 빈 store로의 backup과 restore를 확인한다. 실제 복구 검증은 Restore 단계의 manifest와 제외 범위를 따른다.
 

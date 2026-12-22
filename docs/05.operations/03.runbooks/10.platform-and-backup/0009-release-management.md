@@ -1,6 +1,6 @@
 ---
 title: "Release Management Runbook"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -297,8 +297,6 @@ secret 노출 징후, 값 변경이 필요한 `.env` drift, 추적 문서로 입
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 - ROOT 운영 승격을 실행했다면 위 각 단계의 exact 대상·source/image·artifact SHA,
   독립 review·실제 승인·rollback·HOME 기능 결과를 owning Task에서 확인한다. 미실행

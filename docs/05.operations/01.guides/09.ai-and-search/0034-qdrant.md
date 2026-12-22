@@ -1,6 +1,6 @@
 ---
 title: "Qdrant Usage Guide"
-version: "2.1.4"
+version: "2.1.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -74,10 +74,6 @@ API key는 `qdrant_api_key`(읽기 전용은 `qdrant_read_only_api_key`) secret�
 ## Procedure
 
 ### Steps
-
-#### Actions
-
-정상 사용과 확인 절차는 아래 항목을 따른다.
 
 #### Identity-specific behavior
 

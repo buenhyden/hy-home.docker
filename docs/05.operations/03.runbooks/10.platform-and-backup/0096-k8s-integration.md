@@ -1,6 +1,6 @@
 ---
 title: "hy-home.k8s Integration Runbook"
-version: "2.1.3"
+version: "2.1.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -119,8 +119,6 @@ JSON 오류를 `denied`, `revoked`로 간주하지 않는다. 원시 응답을 �
 | 26 | Slack notifications token 1: 호스트에서 `umask 077`로 `$K8S_WORK/slack.token`을 생성한다(`echo` 금지) | 문서에 기록 없음 | 문서에 기록 없음 |
 | 27 | Slack notifications token 2: operator로 `secret/platform/notifications`를 갱신하고 `current_version`을 확인한다 | `current_version`이 이전보다 1 높다(최초에는 `1`) | 문서에 기록 없음 |
 | 28 | Slack notifications token 3: `slack.token`을 삭제하고 ESO refresh를 강제하여 Argo CD application을 확인한다 | `SecretSynced`, `True`, 그다음 `Synced Healthy` | 문서에 기록 없음 |
-
-절차는 아래 항목에 따른다.
 
 #### Phase 1. Prepare the repository
 
@@ -665,10 +663,6 @@ R policy read hy-home-operator | grep -c 'platform/k8s-otlp'
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
-
-서비스 점검은 아래 항목에 따른다.
 
 #### Phase 7. Verify from both sides
 

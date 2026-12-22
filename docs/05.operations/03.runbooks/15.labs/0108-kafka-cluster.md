@@ -1,6 +1,6 @@
 ---
 title: "Kafka Cluster LAB Runbook"
-version: "1.0.2"
+version: "1.0.3"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -151,8 +151,6 @@ render된 서비스가 Static check에 나열한 일곱 서비스와 다르면 �
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 Static check render에 일곱 서비스가 나오고 세 broker가 healthy이며, topic의 partition leader와 ISR이 확인되어야 한다.
 

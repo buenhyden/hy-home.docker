@@ -1,6 +1,6 @@
 ---
 title: "Pyroscope Operations Policy"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -40,10 +40,6 @@ storage, capacity boundary, label/cardinality, route, health 기준을 정의한
 
 - **Systems**: compose service `pyroscope`, container `pyroscope`, image [grafana/pyroscope image declaration](../../../../infra/06-observability/docker-compose.yml), config `infra/06-observability/pyroscope/config/pyroscope.yaml`, volume `pyroscope-data`, `pyroscope-metastore`
 - **Environments**: 로컬·개발·홈랩 운영
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -140,8 +136,6 @@ storage, capacity boundary, label/cardinality, route, health 기준을 정의한
 두 Alloy 설정에는 Go(11개 대상)와 별도 SeaweedFS pprof source가 있다. 선택 파일·target과 제한된 profile query로 수신을 확인하며 writer/receiver readiness만으로 판정하지 않는다. Pyroscope는 선언 volume의 로컬 filesystem과 ingestion/cardinality 한도를 사용한다. retention은 `limits.retention_period: 168h`로 고정하며 삭제는 block 단위·유예 이후다. 기간 변경은 별도 승인된 설정·용량 검토가 필요하다. wget 존재를 가정하지 않고 선언된 `profilecli ready` probe를 쓴다. Profile/config를 일관되게 보존하고 삭제는 POL-0048을 따른다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 - Retention, storage backend, ingestion limits, profile source, route 예외는
   사용자 승인과 관련 plan/task evidence가 있을 때만 허용한다.

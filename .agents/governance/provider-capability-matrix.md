@@ -1,6 +1,6 @@
 ---
 title: "Provider Capability Matrix"
-version: "2.5.7"
+version: "2.5.8"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -29,10 +29,6 @@ This policy is the canonical owner of the provider capability matrix and authori
 ### Applies To
 
 Canonical ownership, provider adapters, tracked configuration, and observed runtime capabilities.
-
-#### Exclusions
-
-None: this document states no exclusion.
 
 ## Rules
 
@@ -165,13 +161,7 @@ canonical files are never deleted or quarantined as stale projections.
 
 ### Exceptions
 
-#### Exception Conditions
-
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md).
-
-#### Approval and Review
-
-None: no exception exists to approve.
 
 ## Enforcement
 

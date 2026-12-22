@@ -1,6 +1,6 @@
 ---
 title: "Airflow Operations Policy"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -38,10 +38,6 @@ next_review_at: "2027-05-13"
 
 - **Systems**: Apache Airflow, CeleryExecutor
 - **Environments**: 루트가 무조건 include하는 단일 compose 파일, 그 안을 가르는 `workflow`/`workflow-airflow` profile, homelab operations
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -102,8 +98,6 @@ next_review_at: "2027-05-13"
 - 자원 변경에는 전후 측정이 필요하다. 한도는 여유 증거가 아니다. 제거에는 export, 복구 집합 보존, client/secret 폐기와 삭제 승인이 필요하다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 - **Emergency Hotfix**: 중대한 파이프라인 중단 시, 사후 보고를 조건으로 수동 DB 수정 또는 워커 강제 재시작 가능 (관리자 승인 필요).
 

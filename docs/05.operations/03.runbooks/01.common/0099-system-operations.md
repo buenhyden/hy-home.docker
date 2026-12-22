@@ -1,6 +1,6 @@
 ---
 title: "System Operations Diagnostic Runbook"
-version: "1.0.4"
+version: "1.0.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -125,7 +125,7 @@ OpenBao의 `healthy`는 unseal만, Agent의 `healthy`는 token과 template 출�
 
 #### 4. Verify the handoff boundary
 
-인계 경계의 중단 조건은 Stop Conditions에, 복구 뒤 재확인은 Service Checks에 기록한다.
+인계 경계의 중단 조건은 Stop Conditions에, 복구 뒤 재확인은 Expected Results에 기록한다.
 
 ### Stop Conditions
 
@@ -137,8 +137,6 @@ OpenBao의 `healthy`는 unseal만, Agent의 `healthy`는 token과 template 출�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 별도 승인된 복구 뒤에는 원래 실패했던 사용자 기능과 영향받은 공통 의존성을
 다시 확인한다. 컨테이너 healthy만으로 종료하지 않으며, 확인하지 않은 기능과

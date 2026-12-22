@@ -1,6 +1,6 @@
 ---
 title: "Research Packages"
-version: "2.1.3"
+version: "2.1.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -17,8 +17,6 @@ created: "2026-07-02"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 외부 증거와 출처 기반 분석입니다. Research package는 현재 owner를
 대체하지 않고 정보를 제공합니다.
@@ -59,8 +57,6 @@ package의 본문도 그 Git 이력도 없습니다.
 
 ### Entry Points
 
-#### Upstream and Downstream
-
 - [References index](../README.md)
 - [공통 Agent 거버넌스](../../../.agents/README.md)
 
@@ -68,11 +64,9 @@ package의 본문도 그 Git 이력도 없습니다.
 
 - [Stage 99 Registry](../../99.templates/registry.json)
 - [문서 작성 계약](../../00.workspace/03.process/0003-documentation-protocol.md#readme-and-agentsmd): README와 AGENTS.md의 역할 구분
-- [README 템플릿](../../99.templates/02.templates/93.common/readme-category.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
+- [README 템플릿](../../99.templates/02.templates/93.common/readme-stage.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
 
 ### Checks
-
-#### Create and Review
 
 package는 `01.research/####-<slug>/` 아래에만 만들고, 대응하는 Stage 99
 템플릿을 사용합니다. 관찰 날짜, 인용, provenance, 활성 owner

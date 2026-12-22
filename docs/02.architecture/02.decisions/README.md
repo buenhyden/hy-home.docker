@@ -1,6 +1,6 @@
 ---
 title: "Architecture Decision Records"
-version: "2.2.6"
+version: "2.2.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ layer: "architecture"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 `docs/02.architecture/02.decisions`는 중요한 아키텍처 선택의 맥락과 동인,
 고려한 대안, 선택, 근거, 결과, 확인 방법과 supersession을 기록한다.
@@ -165,8 +163,6 @@ docs/02.architecture/02.decisions/
 ## Usage
 
 ### Entry Points
-
-#### Upstream and Downstream
 
 - [Architecture](../README.md)
 - [Architecture Descriptions](../01.descriptions/README.md)

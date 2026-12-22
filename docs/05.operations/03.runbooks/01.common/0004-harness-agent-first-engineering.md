@@ -1,6 +1,6 @@
 ---
 title: "Harness / Agent-first Engineering Runbook"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -237,8 +237,6 @@ QA가 아니다. 현재 [품질 정책](../../../00.workspace/04.quality/0002-qu
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 `--explain`은 실행하지 않는 계획 조회다. 후보 aggregate QA는
 [quality policy](../../../00.workspace/04.quality/0004-validation-routing.md#canonical-delivery-phase-matrix)의

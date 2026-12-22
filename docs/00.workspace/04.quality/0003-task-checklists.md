@@ -1,6 +1,6 @@
 ---
 title: "Task Checklists"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -27,15 +27,9 @@ This policy is the canonical owner of the task checklists for editing, work, and
 
 Approved repository edits, ongoing implementation, and completion evidence.
 
-### Exclusions
-
-None: this document states no exclusion.
-
 ## 품질 속성과 위험 등급
 
 ### Rules
-
-#### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -56,7 +50,7 @@ None: this document states no exclusion.
 | TASK-CHECKLISTS-R15 | Always | Forbidden: restating Git, QA or cleanup policy in a checklist; the item links its owner | none | none |
 | TASK-CHECKLISTS-R16 | Always | Forbidden: adding a separate approval ledger or a new mandatory report through a checklist | none | none |
 
-##### Before Editing
+#### Before Editing
 
 - [ ] Confirm the approved objective, editable paths, protected surfaces, and exclusions.
 - [ ] Load only the Requirement, Architecture, Spec, Plan, Task, policy, and skill
@@ -65,7 +59,7 @@ None: this document states no exclusion.
       provider changes to explicit approval, validation, and recovery.
 - [ ] Define acceptance checks and inspect the shared worktree.
 
-##### During Work
+#### During Work
 
 - [ ] Keep changes traceable to the approved Plan Task.
 - [ ] Keep canonical sources separate from generated provider projections.
@@ -80,9 +74,7 @@ None: this document states no exclusion.
 
 ### Enforcement
 
-#### Mechanisms
-
-##### Before Completion
+#### Before Completion
 
 - [ ] Run the checks [Validation routing](0004-validation-routing.md) selects for the change unit and the Git stage; do not restate its rules or budgets here.
 - [ ] Run focused tests and validators for each changed authority surface.
@@ -118,17 +110,9 @@ No check, script or review is tied to any rule in Requirements.
 
 ### Exceptions
 
-#### Exception Conditions
-
 No exception is granted here; a separately authorized operation follows [Approval boundaries](0001-approval-boundaries.md).
 
-#### Approval and Review
-
-None: no exception exists to approve.
-
 ### Ownership
-
-#### Owner
 
 `@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](0001-approval-boundaries.md#authorization-source-and-records)).
 

@@ -1,6 +1,6 @@
 ---
 title: "Dedicated Ingress for SSO-Only Backends"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -113,11 +113,6 @@ from 2026-11-07.
 - Positive: the network graph states each backend's real peers.
 
 ### Follow-up
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 The implementing Spec confirmed the backend list and flows, implemented the networks
 and applied the change in HOME under its own approval; it was completed and retired

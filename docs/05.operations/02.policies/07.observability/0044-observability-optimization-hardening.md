@@ -1,6 +1,6 @@
 ---
 title: "Observability Optimization Hardening Policy"
-version: "2.2.1"
+version: "2.2.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -41,10 +41,6 @@ next_review_at: "2027-05-13"
 
 - **Systems**: Prometheus, Alertmanager, Grafana, Loki, Tempo, Alloy, Pushgateway, Pyroscope, cAdvisor
 - **Environments**: 로컬·개발·홈랩 운영과 운영 환경에 준하는 검증
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -158,8 +154,6 @@ cAdvisor는 읽기 전용 filesystem/device mount와 `/dev/kmsg`를 사용하는
 관측 hardening 함수는 일부 문자열·파일만 검사하며 모든 Dockerfile, retention 시행, 인증 거부, 전달, host 호환성이나 용량을 증명하지 않는다. Loki/Tempo LAN 접근은 POL-0096의 기존 예외이고 retention 결함은 POL-0048에 남는다. Grafana/Gatus native 인증에 일괄 proxy SSO를 붙이지 않는다. 검사 통과만으로 통제를 완료하거나 privileged 권한 확대를 승인하지 않는다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 - 긴급 장애 대응 시 일시적으로 인증 경계 완화가 필요할 수 있다.
 - 단, 동일 릴리스 내 원상 복구 및 검증 증적 확보가 필수다.

@@ -1,6 +1,6 @@
 ---
 title: "Dozzle Recovery Runbook"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -42,8 +42,6 @@ OIDC/CIDR 거부, 로그 스트림 누락, socket 오류, 설정 손실, 침해 
 책임자는 `@buenhyden`이다. 최소 권한 테스트 identity로 로그인하며, shell/actions는 명시적으로 설정하고 승인하지 않았다면 비활성 상태여야 한다.
 
 ### Environment
-
-실행 전 확인할 점검은 아래 항목을 따른다.
 
 #### 작업 선택과 복구 전제
 
@@ -103,8 +101,6 @@ settings 비호환이 있으면 중단한다.
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 OIDC/CIDR 허용/거부 판정이 예상 filtered visibility와 일치하고, 최소 권한 테스트 identity 로그인이 성공하며, shell/actions가 비활성 상태로 유지되어야 한다.
 

@@ -1,6 +1,6 @@
 ---
 title: "SMTP 노드 합성 회귀시험"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -38,8 +38,6 @@ P05 작성자와 code/security 검토자입니다.
 - [node.test.cjs](node.test.cjs): 실제 workflow API 타입·오류와 합성 execution context.
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 합성 UUID capability와 공개 source/count/run fixture만 사용합니다.
 기존 합성 소켓/응답과 STARTTLS의 실제 loopback 소켓은 서로 다른 시험 수준입니다.

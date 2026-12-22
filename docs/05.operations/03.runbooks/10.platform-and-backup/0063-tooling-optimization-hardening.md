@@ -1,6 +1,6 @@
 ---
 title: "Platform Operations and Quality Optimization Hardening Runbook"
-version: "2.2.1"
+version: "2.2.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -75,8 +75,6 @@ runtime 재시작은 이 런북 범위 밖이며 대상 service runbook과 사�
 | 4 | Steps: hardening, template security baseline, traceability, CI gate 계획을 재검증한다 | optimization-hardening guide/policy/runbook links가 각 목적 bucket을 가리킨다 | 한정된 복구 후에도 실패하면 책임자에게 보고한다 |
 | 5 | Steps: 도구별 카탈로그 확장 항목을 Policy의 확장 게이트에 따라 Task로 넘긴다 | 문서에 기록 없음 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
 
-절차는 아래 항목에 따른다.
-
 #### Steps
 
 1. 하드닝 기준선을 실행한다.
@@ -129,8 +127,6 @@ OpenTofu [RUN-0082](0082-opentofu.md), Renovate [RUN-0083](0083-renovate.md), Re
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 `--explain`은 실행하지 않는 계획 조회다. 후보 aggregate QA는
 [quality policy](../../../00.workspace/04.quality/0004-validation-routing.md#canonical-delivery-phase-matrix)의

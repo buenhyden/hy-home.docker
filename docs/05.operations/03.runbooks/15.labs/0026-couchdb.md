@@ -1,6 +1,6 @@
 ---
 title: "CouchDB Cluster Triage Runbook"
-version: "3.0.3"
+version: "3.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -150,8 +150,6 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 - `docker compose --env-file "$LAB_ENV_FILE" -f labs/couchdb/docker-compose.yml ps couchdb-1 couchdb-2 couchdb-3 couchdb-cluster-init`에서 세 노드가 running 또는 healthy 상태인지 확인한다.
 - `_membership` 결과에 `couchdb@couchdb-1.infra_net`, `couchdb@couchdb-2.infra_net`, `couchdb@couchdb-3.infra_net`가 포함되는지 확인한다.

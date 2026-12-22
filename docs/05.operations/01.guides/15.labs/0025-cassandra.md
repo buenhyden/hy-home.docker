@@ -1,6 +1,6 @@
 ---
 title: "Cassandra Usage Guide"
-version: "3.0.2"
+version: "3.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -73,10 +73,6 @@ next_review_at: "2027-05-13"
 실행 전 Docker context, 독립 project, 새 디렉터리·volume, network, 포트, 자원, 정확한 정리 범위를 확인한다. 실제 기동·복구는 별도 승인 범위다.
 
 정적 렌더만 수행한다. `LAB_DATA_DIR=/tmp/hy-home-lab-cassandra-static docker compose --env-file labs/.env.example -f labs/cassandra/docker-compose.yml --profile cassandra config --quiet`. 실제 건강·CQL 검증은 [런북](../../03.runbooks/15.labs/0025-cassandra.md)의 실행 경계를 따른다.
-
-#### Exceptions
-
-이 가이드는 Troubleshooting에 적은 내용 외의 예외를 따로 기록하지 않는다.
 
 ### Expected Results
 

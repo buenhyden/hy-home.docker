@@ -1,6 +1,6 @@
 ---
 title: "Alertmanager Usage Guide"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -98,10 +98,6 @@ next_review_at: "2027-05-13"
 - **상태·자원**: `alertmanager-data:/alertmanager`는 silence와 notification log를 보존한다. 이 data를 잃어도 Prometheus alert가 삭제되지는 않지만 알림이 반복되거나 silence가 사라질 수 있다. Compose limit은 source 설정이며 측정된 여유 용량이 아니다.
 - **정상 사용·수명 주기**: 저장소 root에서 `docker compose --profile obs config --quiet`를 실행하고, 렌더링된 secret을 출력하지 않은 채 source config를 검증한다. receiver test 이후에만 시작하거나 reload한다. 정지 상태의 data volume과 source template, secret 참조를 함께 backup한다. 고정된 image를 한 번에 하나씩 upgrade하고 grouping, inhibition, silence 보존과 통제된 알림 전송을 검증한다.
 - **공식 문서·license**: 공식 [Alertmanager 설정 문서](https://prometheus.io/docs/alerting/latest/configuration/)를 따른다. Alertmanager에는 Apache-2.0 license가 적용된다.
-
-#### Exceptions
-
-예외와 제한 사항은 아래 항목에 정리한다.
 
 #### Renderer and delivery limitation
 

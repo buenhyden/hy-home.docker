@@ -1,6 +1,6 @@
 ---
 title: "Postflight Routing"
-version: "2.1.2"
+version: "2.1.3"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -25,10 +25,6 @@ This policy is the canonical owner of completion verification routing for change
 ### Applies To
 
 Completion verification selected for the changed canonical and protected surfaces.
-
-#### Exclusions
-
-None: this document states no exclusion.
 
 ## Rules
 
@@ -58,13 +54,7 @@ and removing a retired document follows the
 
 ### Exceptions
 
-#### Exception Conditions
-
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md).
-
-#### Approval and Review
-
-None: no exception exists to approve.
 
 ## Enforcement
 

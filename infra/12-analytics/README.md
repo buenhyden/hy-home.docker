@@ -1,6 +1,6 @@
 ---
 title: "12 Analytics"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -40,8 +40,6 @@ MLflow는 [08 AI](../08-ai/README.md)에 남습니다.
 | JupyterLab | [labs/jupyterlab/docker-compose.yml](../../labs/jupyterlab/docker-compose.yml) | `jupyterlab` | `labs/jupyterlab/` |
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 없음: 이 tier는 입출력을 제공하지 않는다. LAB이 쓰는 HOME SeaweedFS·mng-pg·dev-pg·MLflow endpoint는 `labs/.env.example`의 입력으로만 지정한다.
 

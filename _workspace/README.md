@@ -1,6 +1,6 @@
 ---
 title: "Workspace Staging Surface"
-version: "2.1.1"
+version: "2.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -21,8 +21,6 @@ created: "2026-03-05"
 - agent scratch 출력이 저장소에 도달하지 않았는지 감사하는 사람
 
 ### Outcome
-
-#### Project Role
 
 `_workspace`는 저장소 로컬 staging 공간입니다. 여기 두는 산출물은 저장소 작업이
 진행되는 동안 생성되고 단명하며 secret이 아닙니다. agent, 스크립트, migration이

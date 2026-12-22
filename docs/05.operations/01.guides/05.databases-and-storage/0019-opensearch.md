@@ -1,6 +1,6 @@
 ---
 title: "OpenSearch Usage Guide (retired service)"
-version: "4.1.1"
+version: "4.1.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -58,8 +58,6 @@ HOME의 선택형 단일 노드 `opensearch`와 `opensearch-dashboards`(`infra/0
 
 ### Environment
 
-이 가이드가 전제하는 구현과 환경 사실은 아래 항목에 정리한다.
-
 #### Current implementation
 
 | 항목 | 퇴역한 HOME 단일 구성(기록) | 별도 LAB(현재, `0109`가 소유) |
@@ -106,10 +104,6 @@ HOME의 선택형 단일 노드 `opensearch`와 `opensearch-dashboards`(`infra/0
 2. Cluster health는 HTTPS와 admin secret으로 확인한다. 인증된 cluster 읽기는 [해당 Runbook](../../03.runbooks/05.databases-and-storage/0019-opensearch.md#steps)의 private TTY/client prompt 절차를 따른다. source build/config 한계를 해결·검증하기 전에는 성공을 가정하지 않는다.
 3. HOME Dashboards route `opensearch-dashboard.${DEFAULT_URL}`는 퇴역했다. LAB Dashboard에는 gateway route가 없다.
 4. 인덱스는 도메인별 패턴을 따른다(예: `logs-*-*`).
-
-#### Exceptions
-
-특수 사례와 한계는 아래 항목에 정리한다.
 
 #### 주의점
 

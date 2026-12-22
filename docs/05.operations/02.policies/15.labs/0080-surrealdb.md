@@ -1,6 +1,6 @@
 ---
 title: "SurrealDB LAB Policy"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -99,8 +99,6 @@ next_review_at: "2027-05-13"
   또는 실행되지 않은 리허설을 테스트된 복구로 제시하는 것.
 
 ### Exceptions
-
-#### Exception Conditions
 
 소유자 `@buenhyden`은 편차 전에 범위, 위험, 만료, 종료 조건, 백업 식별자,
 롤백 증거를 기록해야 한다.

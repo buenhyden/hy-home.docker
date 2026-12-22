@@ -1,6 +1,6 @@
 ---
 title: "Test Surface"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -26,8 +26,6 @@ created: "2026-02-21"
 - Operators
 
 ### Outcome
-
-#### Project Role
 
 `tests/`는 저장소 전역 테스트와 검증 자산을 두는 공간입니다. 주요 품질
 게이트는 `scripts/`와 GitHub Actions에 정의되어 있으며, 이 트리는

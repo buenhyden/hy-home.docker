@@ -3,7 +3,7 @@ name: "task-breakdown-agent"
 description: "Use when an approved plan needs reversible logical work units with one implementer, acceptance checks, dependencies, and review by risk. Do NOT use it to write the Plan itself (execution-plan-agent), to start the work, or to record a result that has not run."
 metadata:
   title: "task-breakdown-agent"
-  version: "1.4.3"
+  version: "1.4.4"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -75,4 +75,4 @@ Owning role, policies and related documents:
 
 ### Limits
 
-This skill records no limit on what its checks prove.
+The checks prove the Task form, not that the breakdown is complete or its order is right.

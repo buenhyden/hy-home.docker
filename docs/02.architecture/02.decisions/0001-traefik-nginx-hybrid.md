@@ -1,6 +1,6 @@
 ---
 title: "Traefik & Nginx Hybrid Gateway Architecture"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -111,10 +111,5 @@ Decided by the owner, @buenhyden; status `accepted`. No separate approval record
   - Operational burden of managing two different proxy configuration syntaxes.
 
 ### Follow-up
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 No follow-up work is recorded in this decision.

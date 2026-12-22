@@ -1,6 +1,6 @@
 ---
 title: "Cassandra Health and Recovery Triage Runbook"
-version: "3.0.1"
+version: "3.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -81,8 +81,6 @@ next_review_at: "2027-05-13"
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 정적 구성 렌더가 성공해야 하며, 승인된 실행에서 `nodetool status`의 `UN`은 프로세스 상태일 뿐 인증·읽기·복원을 증명하지 않는다.
 

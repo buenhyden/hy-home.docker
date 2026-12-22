@@ -1,6 +1,6 @@
 ---
 title: "hy-home.k8s Integration Usage Guide"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -108,10 +108,6 @@ ESO는 HCL에 열거된 `argocd`, `postgres-app`, `notifications`, `prometheus-a
 Prometheus API는 `/api/v1/`과 `Authorization: Basic …`이 함께 있을 때 Basic
 라우트를 선택한다. 잘못된 Basic은 401, 유효한 Basic은 200이며 header 없는 요청과
 UI는 현재 SSO redirect 302 경로다. TLS·DNS 실패 000을 인증 거절로 세지 않는다.
-
-#### Exceptions
-
-이 가이드는 Troubleshooting 외에 별도의 예외 사례를 기록하지 않는다.
 
 ### Expected Results
 

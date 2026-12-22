@@ -1,6 +1,6 @@
 ---
 title: "RedisInsight Usage Guide"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -50,8 +50,6 @@ DEV/MNG Valkey의 키와 상태를 읽기 전용으로 조회하는 관리자를
 
 ### Environment
 
-이 가이드가 전제하는 구현과 환경 사실은 아래 항목에 정리한다.
-
 #### 현재 구현과 격차
 
 - [RedisInsight Compose](../../../../infra/04-data/redisinsight/docker-compose.yml)가
@@ -81,10 +79,6 @@ DEV/MNG Valkey의 키와 상태를 읽기 전용으로 조회하는 관리자를
 
 ### Steps
 
-#### Actions
-
-정상 사용 절차는 아래 항목에 정리한다.
-
 #### 일반적인 사용, 백업, 업그레이드
 
 실행 순서와 실패·복구 판단은 [런북](../../03.runbooks/05.databases-and-storage/0076-redisinsight.md)의 `승인된 사용·설정 보존·업그레이드` 절차를 따른다. 데이터와 권한 경계는 해당 정책을 유지한다.
@@ -111,10 +105,6 @@ RedisInsight는 시작할 때마다 아래 세 연결을 다시 만든다. 목�
   그대로 둔다.
 - 비밀번호는 secret 파일에서 `start.sh`가 읽어 환경으로만 넘기며 문서, 채팅, 로그,
   스크린샷에 남기지 않는다.
-
-#### Exceptions
-
-특수 사례와 한계는 아래 항목에 정리한다.
 
 #### 정상 사용과 운영 한계
 

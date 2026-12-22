@@ -1,6 +1,6 @@
 ---
 title: "AI Agent Standards"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -25,10 +25,6 @@ This policy is the canonical owner of shared instruction, token, language, and e
 ### Applies To
 
 Loading cost, language, stage gates, execution discipline, and GitHub delivery standards.
-
-#### Exclusions
-
-None: this document states no exclusion.
 
 ## Rules
 
@@ -89,13 +85,7 @@ This section is intentionally thin to avoid duplication. Refer to that document 
 
 ### Exceptions
 
-#### Exception Conditions
-
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md).
-
-#### Approval and Review
-
-None: no exception exists to approve.
 
 ## Enforcement
 

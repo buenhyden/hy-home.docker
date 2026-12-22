@@ -1,6 +1,6 @@
 ---
 title: "MongoDB Replica Set Triage Runbook"
-version: "3.0.3"
+version: "3.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -148,8 +148,6 @@ destructive resync, data directory deletion, forced election, keyfile rotation, 
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 - `docker compose --env-file "$LAB_ENV_FILE" -f labs/mongodb/docker-compose.yml ps ...`에서 `mongodb-rep1`과 `mongodb-rep2`가 healthy 또는 running 상태인지 확인한다.
 - `rs.status()` member summary가 `mongodb-rep1`, `mongodb-rep2`, `mongodb-arbiter`를 포함하는지 확인한다.

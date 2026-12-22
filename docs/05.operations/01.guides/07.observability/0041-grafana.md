@@ -1,6 +1,6 @@
 ---
 title: "Grafana Usage Guide"
-version: "2.1.4"
+version: "2.1.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -170,10 +170,6 @@ next_review_at: "2027-05-13"
 
 Airflow mixin은 `airflow_dagrun_*`, `airflow_pool_*` 같은 이름을 쓰는데, 기존 statsd mapping은 DAG 파일 이름을 메트릭 이름에 넣었다. mapping을 DAG, task, pool, 파일 이름을 라벨로 옮기도록 바꾸고, 알 수 없는 긴 이름은 버린다.
 
-#### Exceptions
-
-예외와 제한 사항은 아래 항목에 정리한다.
-
 #### Authentication and provisioning limits
 
 이 항목은 [POL-0041](../../02.policies/07.observability/0041-grafana.md#authentication-and-provisioning-limits)이 소유한다. 요약: `GF_AUTH_DISABLE_LOGIN_FORM`은 로그인 폼만 숨기며 Basic API 인증을 끄지 않는다. `/admins`의 Server Admin은 role path의 `GrafanaAdmin`과 `ALLOW_ASSIGN_GRAFANA_ADMIN=true`로만 부여되며 별도 attribute path 설정은 없다. `grafana-db-provision`은 일회성 PostgreSQL 클라이언트이고 재실행하면 DB role과 grant가 바뀌므로 단순 조회 진단으로 쓰지 않는다.
@@ -196,8 +192,6 @@ Airflow mixin은 `airflow_dagrun_*`, `airflow_pool_*` 같은 이름을 쓰는데
 ## Troubleshooting
 
 ### Symptoms
-
-증상과 진단은 아래 항목을 따른다.
 
 #### Runbook Handoff
 

@@ -1,6 +1,6 @@
 ---
 title: "Requirement Packages"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ layer: "requirements"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 `docs/01.requirements`는 제품의 문제, 이해관계자 가치, 범위, 요구사항과
 수용 기준을 하나의 Requirement Package로 관리한다. 구현 구조는 Stage 02와
@@ -127,8 +125,6 @@ Stage 03 Spec의 contract가 소유한다.
 ## Usage
 
 ### Entry Points
-
-#### Upstream and Downstream
 
 - [Architecture](../02.architecture/README.md)
 - [Specifications](../03.specs/README.md)

@@ -21,50 +21,28 @@ name: '{{NAME}}'
 
 ## Purpose
 
-### Objective
+<!-- Author prompt: Link the policy that owns this rule and name the test that covers it. State no owner here; the frontmatter carries it. -->
 
-{{WHY_THIS_RUNTIME_RULE_EXISTS}}
-
-### Authority
-
-{{OWNING_POLICY_LINK}}
+{{OWNING_POLICY_LINK_AND_TEST}}
 
 ## Scope
 
-### Applies To
+<!-- Author prompt: State the event and what the rule matches, then what it deliberately does not match. -->
 
 {{RULE_NAME_EVENT_AND_MATCHING_SCOPE}}
 
-### Exclusions
-
-{{EVENTS_AND_PATHS_THE_RULE_DOES_NOT_MATCH}}
-
 ## Rules
-
-### Requirements
 
 {{MESSAGE_SHOWN_WHEN_THE_RULE_FIRES}}
 
-### Enforcement
+## Enforcement
 
-{{DECLARED_ACTION_AND_MATCHING_SCOPE_CHECKS}}
+<!-- Author prompt: Optional. Name the code that enforces the rule and what it cannot see. Remove this section when the frontmatter match is all there is. -->
+
+{{ENFORCING_CODE_AND_LIMITS}}
 
 ## Exceptions
 
-### Exception Conditions
+<!-- Author prompt: Optional. Name the approved alternative and who approves it. Remove this section when there is no exception. -->
 
-{{APPROVED_ALTERNATIVE_ACTION}}
-
-### Approval and Review
-
-{{WHO_APPROVES_AN_EXCEPTION}}
-
-## Ownership
-
-### Responsibilities
-
-{{RULE_OWNER_AND_PARITY_OWNER}}
-
-### Change and Adoption
-
-{{HOW_THE_RULE_CHANGES_AND_PARITY_LINKS}}
+{{APPROVED_ALTERNATIVE_AND_APPROVER}}

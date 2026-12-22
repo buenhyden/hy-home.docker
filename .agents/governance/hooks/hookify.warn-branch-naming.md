@@ -1,6 +1,6 @@
 ---
 title: "WARNING: branch naming rule violation"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -19,27 +19,13 @@ pattern: "\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+(?:checkout|switch|worktre
 
 ## Purpose
 
-### Objective
-
-Apply the declared `warn` action for warn-branch-naming.
-
-### Authority
-
 Owning policy: [Git workflow](../../../docs/00.workspace/03.process/0004-git-workflow.md).
 
 ## Scope
 
-### Applies To
-
 The `warn-branch-naming` rule applies on the `bash` event and matches Bash commands that match its `pattern` ("WARNING: branch naming rule violation"). The frontmatter owns the exact matcher.
 
-### Exclusions
-
-None.
-
 ## Rules
-
-### Requirements
 
 **Branch naming rule violation detected (project rule)**
 
@@ -68,27 +54,3 @@ git checkout -b release/publish-v1.0.0
 ```
 
 Do not work directly on `main`. Start from a feature or fix branch.
-
-### Enforcement
-
-Native event delivery is a separate observation from the frontmatter match.
-
-## Exceptions
-
-### Exception Conditions
-
-No exception is declared by this rule.
-
-### Approval and Review
-
-None.
-
-## Ownership
-
-### Responsibilities
-
-`@buenhyden`.
-
-### Change and Adoption
-
-`.agents/README.md`.

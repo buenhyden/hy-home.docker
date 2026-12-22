@@ -1,6 +1,6 @@
 ---
 title: "07-Workflow Optimization Hardening Operations Policy"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -120,8 +120,6 @@ next_review_at: "2027-05-13"
 `check_07_workflow`는 파일과 일부 인증 문자열을 확인하고 Airflow double proxy-auth를 거부한다. Runner 호환성, 선택 Dockerfile/guard, 모든 probe, DB/broker readiness와 로그인 성공까지 증명하지 않는다. 필수 통제에는 추가 소스 검토와 승인된 런타임 근거가 필요하다. 문자열 검사 통과로 n8n 버전·timeout·guard 결함을 닫지 않는다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 - 장애 대응 시 일시적 접근제어 완화는 허용될 수 있다.
 - 단, 변경 승인 기록과 동일 릴리스 내 원상 복구/재검증이 필수다.

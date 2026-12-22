@@ -1,6 +1,6 @@
 ---
 title: "References"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ layer: "references"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 `docs/90.references/`는 세 가지 package 범주로 보조 증거를 저장합니다. 활성
 lifecycle stage가 사실을 평가하도록 돕지만 공통 Agent 거버넌스
@@ -97,8 +95,6 @@ reference는 독자의 필요를 설명할 뿐이며 이것만으로 문서가 S
 
 ### Entry Points
 
-#### Upstream and Downstream
-
 이 stage는 [audits](02.audits/README.md), [data](03.data/README.md), [research](01.research/README.md) 세 범주 README로 이어지며, Stage 90 package는 현재 consumer가 존재하는 동안만 현재성을 유지합니다.
 
 #### Policy and Templates
@@ -113,8 +109,6 @@ reference는 독자의 필요를 설명할 뿐이며 이것만으로 문서가 S
 - [README 템플릿](../99.templates/02.templates/93.common/readme-stage.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
 
 ### Checks
-
-#### Create and Review
 
 1. 파일 형식이 아니라 목적으로 증거 범주를 선택합니다.
 2. 매핑된 Stage 99 템플릿을 복사하고 다음 등록 안정 ID를 발급합니다.

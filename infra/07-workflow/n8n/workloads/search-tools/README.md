@@ -1,6 +1,6 @@
 ---
 title: "n8n 검색·수집 도구 흐름"
-version: "0.3.3"
+version: "0.3.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -41,8 +41,6 @@ n8n workflow 작성자, 자격 등록·활성화 승인자입니다.
 | [`binding.json`](binding.json) | 흐름 ID, credential 이름, 원장, 등록 상태 |
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 - 모든 HTTP 노드는 고정 origin을 씁니다. 사용자 입력은 검증된 본문 필드나 UUID job ID로만 들어가고 origin·인증·proxy를 바꾸지 못합니다. 내부 이름(`.arpa`·`.home`·`.lan` 등)·IP 주소·인증 정보가 든 URL은 거부합니다.
 - 결과는 정책의 outcome 이름(`SUCCEEDED`, `NO_RESULTS`, `AUTH_REQUIRED`, `FORBIDDEN`, `POLICY_DENIED`, `RATE_LIMITED`, `UNKNOWN_OUTCOME`, `DEADLINE_EXCEEDED`, `FREE_LIMIT_REACHED`, `NOT_READY` 등)과 진단 ID, `error_origin`, `failure_class`, `Retry-After`(초 또는 HTTP-date)를 넘깁니다.

@@ -1,6 +1,6 @@
 ---
 title: "OpenSearch Cluster LAB Operations Policy"
-version: "1.1.1"
+version: "1.1.2"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
@@ -80,8 +80,6 @@ node의 퇴역(2026-12-05 완료)과 독립 검색 LAB을 결정했다. LAB의 `
   따른다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 명명된 실험이 없을 때 LAB은 정지 상태로 둘 수 있다. transport hostname 검증을 끄는 것은 container IP가
 매번 바뀌기 때문이며, CA와 `nodes_dn` 검증으로 대신한다. 예외는 HOME secret 재사용이나 host 노출을

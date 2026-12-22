@@ -1,6 +1,6 @@
 ---
 title: "미래 사용자 흐름과 E2E 인수 시나리오"
-version: "1.1.2"
+version: "1.1.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -62,8 +62,6 @@ updated: "2026-12-22"
 [readiness](../readiness/README.md)
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 비밀값과 실제 환경 변수는 입력하지 않습니다.
 

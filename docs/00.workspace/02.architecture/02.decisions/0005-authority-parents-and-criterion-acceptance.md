@@ -1,6 +1,6 @@
 ---
 title: "Authority Parents and Criterion Acceptance"
-version: "3.0.2"
+version: "3.0.3"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -127,11 +127,6 @@ Evidence must take the same rewrite. REQ-0017-FR-0009 and WS-AD-0002 state the
 new waiting rule.
 
 ### Follow-up
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 On 2026-12-13, at the owner's direction, decision 4 was restated without the
 archive wording and the retired `superseded` status, decision 5 took the live

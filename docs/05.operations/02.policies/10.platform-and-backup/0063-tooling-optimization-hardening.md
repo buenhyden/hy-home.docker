@@ -1,6 +1,6 @@
 ---
 title: "Platform Operations and Quality Optimization Hardening Operations Policy"
-version: "2.3.1"
+version: "2.3.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -37,10 +37,6 @@ next_review_at: "2027-05-13"
 
 - **Systems**: opentofu, registry, SonarQube LAB, k6, Locust LAB, renovate
 - **Environments**: 단일 HOME/DEV 호스트(별도 stage·production 환경은 없다)
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -122,8 +118,6 @@ Restic과 Renovate의 정기 실행은 추적되는 host systemd timer가 맡고
 따른다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 - 장애 대응 시 일시 완화는 승인 기록과 종료 조건이 필수다.
 - 예외 종료 후 동일 릴리스 내 원상복구 및 재검증을 수행한다.

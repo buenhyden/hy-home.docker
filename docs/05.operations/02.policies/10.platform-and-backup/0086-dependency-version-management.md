@@ -1,6 +1,6 @@
 ---
 title: "Dependency Version Management Policy"
-version: "1.5.7"
+version: "1.5.8"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -36,10 +36,6 @@ next_review_at: "2027-05-13"
 
 Compose, Dockerfile 및 인라인 빌드 소스, derived registry, Renovate, 현재
 구현/운영 문서의 런타임 버전 참조.
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -200,8 +196,6 @@ PR 처리 규칙(rebase 방법, 한 번에 하나씩 머지, 수동 close 금지
 `0005-github-governance.md` 3절이 소유하고, 실행 순서는 [Runbook](../../03.runbooks/10.platform-and-backup/0086-dependency-version-management.md)이 소유한다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 수동·에이전트 라운드의 출시 경과(R59, R63~R66)와 보안 예외(R61, R62)는 `python3 -m scripts.lib.supply_chain.release_age_gate`가 검사한다. 후보는 `ecosystem`, `package`, `service`, `target`, `digest`(sha256 또는 40자리 commit SHA), `update_type`(`patch`/`minor`/`major`/`digest`), `published_at`, `source`(upstream 저장소 URL), 바뀌는 기존 artifact `previous`(`target`, `digest`, `published_at`)를 가진다. 기존 artifact가 없는 첫 채택만 `previous` 없이 `"first_adoption": true`를 쓴다. `previous`가 없거나 형식이 틀리면 거부하고(`missing_previous`, `invalid_previous`), 그 게시 시각을 확인할 수 없으면 `no_previous_release_timestamp`(`unverified`)로 거부한다. 분류된 대기 일수가 `published_at`부터 지나면 PASS, 아니면 WAIT(종료 코드 1)이고, `update_type`이 없거나 timestamp가 없거나 미래이면 거부한다(R19, R64). 보안 수정의 backport처럼 update type으로 분류할 수 없는 보안 대상은 R61 예외가 정확한 대상·digest로 묶는다. 예외는 정확한 대상·digest·승인·기간·미소비일 때만 PASS이며 출력의 `still_required`가 남은 호환성·backup/restore·적용 승인을 이름으로 남긴다. 이 게이트는 advisory 사실·취약점 적용성·배포를 증명하지 않는다.
 

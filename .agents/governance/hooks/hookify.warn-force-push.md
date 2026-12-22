@@ -1,6 +1,6 @@
 ---
 title: "Prefer --force-with-lease over --force."
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -19,27 +19,13 @@ pattern: "\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+push\\b(?:\\\\[\\s\\S]|[^\
 
 ## Purpose
 
-### Objective
-
-Apply the declared `warn` action for warn-force-push.
-
-### Authority
-
 Owning policy: [GitHub governance](../../../docs/00.workspace/03.process/0005-github-governance.md).
 
 ## Scope
 
-### Applies To
-
 The `warn-force-push` rule applies on the `bash` event and matches Bash commands that match its `pattern` ("Prefer --force-with-lease over --force."). The frontmatter owns the exact matcher.
 
-### Exclusions
-
-None.
-
 ## Rules
-
-### Requirements
 
 **Force push detected (project rule)**
 
@@ -70,26 +56,6 @@ None.
 git push --force-with-lease origin feat/42-my-feature
 ```
 
-### Enforcement
-
-Native event delivery is a separate observation from the frontmatter match.
-
 ## Exceptions
 
-### Exception Conditions
-
 Own feature branch after rebase, with `--force-with-lease` (see Requirements).
-
-### Approval and Review
-
-None.
-
-## Ownership
-
-### Responsibilities
-
-`@buenhyden`.
-
-### Change and Adoption
-
-`.agents/README.md`.

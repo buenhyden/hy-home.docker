@@ -1,6 +1,6 @@
 ---
 title: "02-Auth Keycloak Runbook"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -235,8 +235,6 @@ runtime을 변경하는 단계는 중단 조건이 확인된 별도 승인 뒤�
 
 ### Expected Results
 
-#### Service Checks
-
 수용 확인은 다음과 같다.
 
 #### Acceptance checks
@@ -278,8 +276,6 @@ runtime을 변경하는 단계는 중단 조건이 확인된 별도 승인 뒤�
 검증 실패, secret 노출 위험, 파괴적인 data 변경 필요, 또는 예상한 절차 결과와 관찰 상태의 불일치가 나타나면 중단하고 @buenhyden에게 에스컬레이션한다. 수집한 evidence, 시도한 단계와 현재 rollback/recovery 상태를 포함한다. evidence가 local 운영자 환경을 벗어나기 전에 credential, authorization code, token, cookie, session identifier, 필요한 경우 private IP, 개인 account 정보를 가린다.
 
 ### Recovery or Forward Repair
-
-#### Rollback or Recovery
 
 격리 복구 절차는 다음과 같다.
 

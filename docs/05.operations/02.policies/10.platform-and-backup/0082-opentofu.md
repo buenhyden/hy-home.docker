@@ -1,6 +1,6 @@
 ---
 title: "OpenTofu Policy"
-version: "2.1.3"
+version: "2.1.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -36,10 +36,6 @@ OpenTofu는 명시적인 `iac` job이다. 정적 선택과 검증은 provider �
 
 로컬 이미지 빌드, `/workspace`, 마운트된 클라우드 자격 증명, 백엔드 상태,
 lock, plan, provider 작업, 업그레이드, 서비스 폐기.
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -108,8 +104,6 @@ lock, plan, provider 작업, 업그레이드, 서비스 폐기.
 - 새로운 Terraform 서비스나 병렬 updater를 만들지 않는다. 호환성 때문에 기존 CLI가 필요하면 담당자, 대상 workspace, 지원 종료 조건과 검증 계획을 기록하며 private state 공개는 허용하지 않는다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 별도의 변경 승인, 상태 보호, 또는 lock 소유권을 우회하는 예외는 없다. 범위,
 만료, 복구 아티팩트, 종료 조건을 기록한다.

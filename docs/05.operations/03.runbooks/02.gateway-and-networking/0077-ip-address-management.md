@@ -1,6 +1,6 @@
 ---
 title: "Compose Network Membership Runbook"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -113,8 +113,6 @@ target·peer·alias가 불명확하면 수정하지 않고 @buenhyden에게 전�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 해당 peer의 선언된 network membership과 subnet 주소, 검증 명령의 성공 종료를 확인한다.
 

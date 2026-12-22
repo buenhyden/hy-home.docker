@@ -1,6 +1,6 @@
 ---
 title: "Operations Agent Guide"
-version: "1.0.3"
+version: "1.0.4"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Scope
 
 ### Allowed Scope
-
-#### Allowed Surface
 
 Stage 05 holds operator knowledge: Guides, Policies, Runbooks and incident
 packets. This guide routes an agent that authors them or responds to an

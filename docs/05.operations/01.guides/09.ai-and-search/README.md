@@ -1,6 +1,6 @@
 ---
 title: "AI와 검색 가이드"
-version: "1.1.4"
+version: "1.1.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -17,13 +17,7 @@ layer: "operations"
 
 ### Purpose
 
-#### Purpose and Readers
-
 AI와 검색의 정상 구성과 사용 전제를 이해하고 필요한 통제와 실행 절차로 연결한다.
-
-#### Inputs and Outputs
-
-이 폴더는 아래 문서의 가이드 역할만 소유한다. 구현과 운영 결과는 각 소유 문서와 Task에서 확인한다.
 
 ### Excluded Responsibilities
 
@@ -35,31 +29,14 @@ AI와 검색의 정상 구성과 사용 전제를 이해하고 필요한 통제�
 
 | Path | Purpose |
 | --- | --- |
-| `0034-qdrant.md` | 이 문서는 root compose에 active include된 [Qdrant Compose 구현](../../../../infra/04-data/qdrant/docker-compose.yml)을 설명한다. |
-| `0056-ollama.md` | 서버 B native Ollama의 모델 운용과 HOME `ollama-exporter` 관측 경로를 안내한다. |
-| `0058-ai-optimization-hardening.md` | 이 문서는 `08-ai` 계층의 최적화/하드닝 변경을 운영자와 개발자가 재현 가능하게 적용하기 위한 가이드다. gateway 경계 보안, GPU concurrency 제어, stateful 템플릿 일관성, health 기반 검증 절차를 제공한다. |
-| `0059-rag-workflow.md` | 독립 LAB Open WebUI 안의 RAG 흐름을 설명한다. HOME RAG는 Qdrant와 n8n이 맡는다. |
-| `0081-comfyui.md` | 퇴역한 ComfyUI(PROD-ADR-0023)의 설정 기록이다. 실행 중인 서비스가 아니다. |
-| `0091-crawl4ai.md` | `crawl4ai`로 선택하는 크롤러의 접근 조건이다. 소비자는 `crawl4ai-api`로 호출하는 Hermes·OpenClaw와 n8n이다. |
-| `0110-searxng.md` | SearXNG를 공유 HOME 메타검색으로 쓰는 방법이다. 컨테이너는 internal `search_net`, 다른 host의 프로그램은 `searxng-api`로 JSON API를 호출한다. |
-| `0113-firecrawl.md` | 자체 호스팅 Firecrawl의 구성·내부 확인·검색 응답 코드다. 소비자는 `firecrawl-gate`를 거쳐 호출한다. |
-
-#### Current Items
-
-| 문서 | 식별자 | 한 줄 역할 |
-| --- | --- | --- |
-| [Qdrant Usage Guide](0034-qdrant.md) | `GDE-0034` | 이 문서는 root compose에 active include된 [Qdrant Compose 구현](../../../../infra/04-data/qdrant/docker-compose.yml)을 설명한다. |
-| [Ollama Usage Guide](0056-ollama.md) | `GDE-0056` | 서버 B native Ollama의 모델 운용과 HOME `ollama-exporter` 관측 경로를 안내한다. |
-| [08-AI Optimization Hardening Usage Guide](0058-ai-optimization-hardening.md) | `GDE-0058` | 이 문서는 `08-ai` 계층의 최적화/하드닝 변경을 운영자와 개발자가 재현 가능하게 적용하기 위한 가이드다. gateway 경계 보안, GPU concurrency 제어, stateful 템플릿 일관성, health 기반 검증 절차를 제공한다. |
-| [RAG Workflow Usage Guide](0059-rag-workflow.md) | `GDE-0059` | 독립 LAB Open WebUI 안의 RAG 흐름을 설명한다. HOME RAG는 Qdrant와 n8n이 맡는다. |
-| [ComfyUI Guide (retired service record)](0081-comfyui.md) | `GDE-0081` | 퇴역한 ComfyUI(PROD-ADR-0023)의 설정 기록이다. 실행 중인 서비스가 아니다. |
-| [Crawl4AI Usage Guide](0091-crawl4ai.md) | `GDE-0091` | `crawl4ai`로 선택하는 크롤러의 접근 조건이다. 소비자는 `crawl4ai-api`로 호출하는 Hermes·OpenClaw와 n8n이다. |
-| [SearXNG Usage Guide](0110-searxng.md) | `GDE-0110` | SearXNG를 공유 HOME 메타검색으로 쓰는 방법이다. 컨테이너는 internal `search_net`, 다른 host의 프로그램은 `searxng-api`로 JSON API를 호출한다. |
-| [Firecrawl Usage Guide](0113-firecrawl.md) | `GDE-0113` | 자체 호스팅 Firecrawl의 구성·내부 확인·검색 응답 코드다. 소비자는 `firecrawl-gate`를 거쳐 호출한다. |
-
-#### Classification
-
-이 폴더의 문서는 모두 가이드 역할이며 `GDE-NNNN` 식별자를 쓴다. 같은 subject의 다른 역할 문서는 있는 경우 같은 번호와 slug로 다른 역할 폴더에 있다.
+| [0034-qdrant.md](0034-qdrant.md) | 이 문서는 root compose에 active include된 [Qdrant Compose 구현](../../../../infra/04-data/qdrant/docker-compose.yml)을 설명한다. |
+| [0056-ollama.md](0056-ollama.md) | 서버 B native Ollama의 모델 운용과 HOME `ollama-exporter` 관측 경로를 안내한다. |
+| [0058-ai-optimization-hardening.md](0058-ai-optimization-hardening.md) | 이 문서는 `08-ai` 계층의 최적화/하드닝 변경을 운영자와 개발자가 재현 가능하게 적용하기 위한 가이드다. gateway 경계 보안, GPU concurrency 제어, stateful 템플릿 일관성, health 기반 검증 절차를 제공한다. |
+| [0059-rag-workflow.md](0059-rag-workflow.md) | 독립 LAB Open WebUI 안의 RAG 흐름을 설명한다. HOME RAG는 Qdrant와 n8n이 맡는다. |
+| [0081-comfyui.md](0081-comfyui.md) | 퇴역한 ComfyUI(PROD-ADR-0023)의 설정 기록이다. 실행 중인 서비스가 아니다. |
+| [0091-crawl4ai.md](0091-crawl4ai.md) | `crawl4ai`로 선택하는 크롤러의 접근 조건이다. 소비자는 `crawl4ai-api`로 호출하는 Hermes·OpenClaw와 n8n이다. |
+| [0110-searxng.md](0110-searxng.md) | SearXNG를 공유 HOME 메타검색으로 쓰는 방법이다. 컨테이너는 internal `search_net`, 다른 host의 프로그램은 `searxng-api`로 JSON API를 호출한다. |
+| [0113-firecrawl.md](0113-firecrawl.md) | 자체 호스팅 Firecrawl의 구성·내부 확인·검색 응답 코드다. 소비자는 `firecrawl-gate`를 거쳐 호출한다. |
 
 ### Owners
 
@@ -69,25 +46,9 @@ AI와 검색의 정상 구성과 사용 전제를 이해하고 필요한 통제�
 
 ### Entry Points
 
-#### Upstream and Downstream
-
 - [상위 가이드 분류](../README.md)
 - [운영 문서](../../README.md)
 
-#### Policy and Templates
-
-- [문서 작성 계약](../../../00.workspace/03.process/0003-documentation-protocol.md)
-- [README 템플릿](../../../99.templates/02.templates/93.common/readme-stage.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
-
 ### Checks
 
-#### Create and Review
-
-1. 식별자와 문서 제목으로 대상을 고른다.
-2. 정상 구성과 사용 전제를 이해하고 필요한 통제와 실행 절차로 연결한다.
-3. 변경 시 원래 식별자와 생성일을 보존하고 이 목록과 현재 링크를 함께 갱신한다.
-4. 문서 경로·메타데이터·링크·운영 카탈로그 검사와 소유 Task의 실제 검증 결과를 확인한다.
-
-#### Transition and Exit
-
-문서는 `operational-policy` 수명주기(draft, in-review, active, deprecated, superseded, retired)를 따른다. superseded 또는 retired에 이른 문서는 [은퇴 전제 조건](../../../00.workspace/03.process/0003-documentation-protocol.md#retirement-preconditions)을 모두 충족할 때에만 남아야 할 내용을 소유 문서에 요약한 뒤 삭제하고, 번호를 Registry `reserved_history`에 추가하며, 이 목록의 행과 링크를 같은 변경에서 제거한다.
+문서의 추가·이동·삭제 절차와 수명주기는 [상위 분류](../README.md#checks)를 따른다.

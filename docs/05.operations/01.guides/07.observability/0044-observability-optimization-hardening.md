@@ -1,6 +1,6 @@
 ---
 title: "06-Observability Optimization Hardening Usage Guide"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -103,10 +103,6 @@ next_review_at: "2027-05-13"
 - **정상 사용·수명 주기**: 저장소 root에서 렌더링하고 내부 metric endpoint를 검증한 뒤 Prometheus target/label을 확인한다. collector를 변경하기 전에 cardinality/scrape 비용을 비교한다. image를 한 번에 하나씩 upgrade하고 host/container series의 연속성을 검증한다.
 - **백업·복구**: 추적 중인 Compose로 다시 구성하며 service state 복구는 필요하지 않다. dashboard/rule은 해당 exporter 밖에서 보존하고 변경 전 target/series 기준값을 기록한다.
 - **공식 문서·license**: [node_exporter](https://github.com/prometheus/node_exporter)와 [cAdvisor](https://github.com/google/cadvisor)의 upstream release/security 지침을 따른다. 두 도구 모두 Apache-2.0 license가 적용된다.
-
-#### Exceptions
-
-예외와 제한 사항은 아래 항목에 정리한다.
 
 #### cAdvisor and static-check limits
 

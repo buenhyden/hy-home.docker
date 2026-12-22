@@ -1,6 +1,6 @@
 ---
 title: "Provider Adapters"
-version: "2.1.1"
+version: "2.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 Provider adapter는 agent governance policy, role, skill을 runtime syntax로
 번역합니다. 공유 동작을 소유하지 않습니다.
@@ -36,8 +34,6 @@ Provider adapter는 공유 동작을 소유하지 않으며, `registry.yaml`은 
 ## Current Contents
 
 ### Paths
-
-#### Current Items
 
 | Path | Purpose |
 | --- | --- |
@@ -59,8 +55,6 @@ Provider adapter는 공유 동작을 소유하지 않으며, `registry.yaml`은 
 
 ### Entry Points
 
-#### Upstream and Downstream
-
 - [Bootstrap policy](../bootstrap.md)
 - [Provider capability matrix](../provider-capability-matrix.md)
 
@@ -71,8 +65,6 @@ Provider adapter는 공유 동작을 소유하지 않으며, `registry.yaml`은 
 - README 템플릿 `docs/99.templates/02.templates/91.agent-governance/provider-index.template.md`: 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다.
 
 ### Checks
-
-#### Create and Review
 
 provider-neutral 동작은 agent governance policy, role, skill source에서
 변경합니다. provider fact는 `.agents/governance/providers/registry.yaml`에서

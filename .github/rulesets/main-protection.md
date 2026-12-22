@@ -1,3 +1,4 @@
+
 # Main Branch Protection Tracked State and Recovery
 
 This file is a local record of the intended and last verified GitHub settings.

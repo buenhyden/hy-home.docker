@@ -1,6 +1,6 @@
 ---
 title: "Neo4j"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -18,8 +18,6 @@ created: "2025-11-12"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 `neo4j` 서비스는 관계가 중요한 데이터 모델을 위한 전용 그래프 저장 계층을 제공합니다. Cypher 쿼리 언어로 깊은 계층 구조와 복잡한 네트워크 구조를 효율적으로 조회할 수 있습니다. 이 인프라는 `04-data` tier 안에 위치하며 Community edition에 맞춰 최적화되어 있습니다.
 

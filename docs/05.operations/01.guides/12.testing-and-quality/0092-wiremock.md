@@ -1,6 +1,6 @@
 ---
 title: "WireMock Usage Guide"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -94,10 +94,6 @@ WireMock은 외부 대상과의 실제 계약 검증을 대신하지 않는다. 
 상태는 추적된 mapping 파일이 소유하고 메모리 journal·추가 stub은 재시작 때
 사라진다. HTTP 인증서·DB 복원은 적용되지 않지만 노출·요청 데이터 보존 통제는
 유지한다.
-
-#### Exceptions
-
-이 가이드는 Troubleshooting에 적은 내용 외의 예외를 따로 기록하지 않는다.
 
 ### Expected Results
 

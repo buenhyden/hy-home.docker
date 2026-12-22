@@ -1,6 +1,6 @@
 ---
 title: "JupyterLab Operations Policy"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -94,8 +94,6 @@ work 복구본과 원본은 격리하고 파일·노트북 출력의 민감성�
 컨테이너 제거와 별도로 보존·승인을 확인한다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 내부 MLflow SDK 경로는 인증되지 않는다 (`POL-0088` 참고). terminal은 단일 사용자를
 위해 활성화 상태로 유지한다. 추가 검토 없이 비활성화해도 된다.

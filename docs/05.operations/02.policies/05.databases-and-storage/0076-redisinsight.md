@@ -1,6 +1,6 @@
 ---
 title: "RedisInsight Operations Policy"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -96,8 +96,6 @@ RedisInsight는 OPTIONAL 자격 증명 보유 관리자 클라이언트다. Gate
   조건을 검토한다. 제거 전에 저장된 대상 자격 증명을 폐기한다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 대상 권한 부여를 우회하거나 gateway 로그인을 데이터베이스 권한으로 취급하는
 예외는 없다. `encryption` 동의가 꺼진 저장소는 안전하다고 할 수 없다.

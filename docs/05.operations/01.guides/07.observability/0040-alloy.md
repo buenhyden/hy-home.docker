@@ -1,6 +1,6 @@
 ---
 title: "Alloy Usage Guide"
-version: "2.4.5"
+version: "2.4.6"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -86,10 +86,6 @@ Docker socket 접근은 민감하며, Hermes 수신기는 `Authorization: Bearer
 
 ### Steps
 
-#### Actions
-
-정상 사용과 확인 절차는 아래 항목을 따른다.
-
 #### 정상 사용
 
 - 애플리케이션 instrumentation은 가능한 OTLP endpoint를 쓴다. gRPC는 `alloy:4317`, HTTP는 `alloy:4318`이다. 현재 선언된 내부 송신자는 Keycloak과 Grafana(gRPC `alloy:4317`), n8n main과 `n8n-worker`(OTLP/HTTP `alloy:4318`)다.
@@ -99,10 +95,6 @@ Docker socket 접근은 민감하며, Hermes 수신기는 `Authorization: Bearer
 - hy-home.k8s의 in-cluster Alloy는 LAN `${HOST_LAN_BIND_IP}:4322`의 인증 수신기 `k8s`(secret `k8s_otlp_token`)로 trace와 log를 보낸다. metric은 기존 Prometheus remote_write(Traefik, Basic Auth)에 남는다(hy-home.k8s 2026-12-03). 모든 신호에 `cluster="hy-k8s"`가 붙고, log는 k8s resource attribute를 `namespace`·`pod`·`container`·`node`·`app`·`env` label로 바꾸며 event stream에는 `job="kubernetes-events"`가 붙는다. k8s 쪽 설정은 hy-home.k8s의 ADR이 소유한다.
 - Pipeline debugging은 Alloy UI `https://alloy.${DEFAULT_URL}`에서 한다. **Graph View**에서 component 연결과 error state를, **Component Details**에서 target, receiver, exporter 상태를 본다.
 - 설정이나 collector health만으로 전달 성공을 판정하지 않는다. backend에서 실제 수신을 확인한다.
-
-#### Exceptions
-
-예외와 제한 사항은 아래 항목에 정리한다.
 
 #### 구현 경계
 

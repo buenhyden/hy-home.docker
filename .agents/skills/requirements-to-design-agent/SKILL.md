@@ -3,7 +3,7 @@ name: "requirements-to-design-agent"
 description: "Use when approved requirements need traceable architecture inputs, coverage analysis, alternatives, and explicit unresolved decision gaps. Do NOT use it to write one decision record (adr-writing), to plan execution (execution-plan-agent), or to settle an open product choice."
 metadata:
   title: "requirements-to-design-agent"
-  version: "1.3.4"
+  version: "1.3.5"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -77,4 +77,4 @@ Owning role, policies and related documents:
 
 ### Limits
 
-This skill records no limit on what its checks prove.
+The checks prove links and form, not that the design meets the requirements.

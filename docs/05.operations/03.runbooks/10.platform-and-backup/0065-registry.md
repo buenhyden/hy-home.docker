@@ -1,6 +1,6 @@
 ---
 title: "Docker Registry Runbook"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -44,8 +44,6 @@ backup/restore, upgrade, 또는 별도로 승인된 garbage collection에 사용
 작업 전에 승인자를 기록한다. 복원된 store 승격(data replacement)과 garbage collection은 명시적 승인이 있어야 하며, 책임자는 `@buenhyden`이다.
 
 ### Environment
-
-작업 전 점검은 아래 항목에 따른다.
 
 #### 작업 선택과 복구 전제
 
@@ -135,8 +133,6 @@ filesystem corruption, 승인 없는 deletion/GC 요청이 있으면 중단한�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 `docker compose --profile registry ps registry`가 정상이고 `/v2/`가 응답해야 한다. non-sensitive canary 하나를 push/pull한 뒤 digest를 비교한다.
 

@@ -1,6 +1,6 @@
 ---
 title: "Manifest Pipeline Synthetic Fixtures"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ updated: "2026-12-22"
 
 ### Purpose
 
-#### Overview
-
 외부 원문·실제 자격 증명이 없는 공개 합성 예시입니다.
 
 #### Scope
@@ -32,8 +30,6 @@ Manifest hash는 형식 시험용이며 Git/content authenticity를 증명하지
 - [s3-connection.example.json](s3-connection.example.json): 전용 bucket·prefix 설정 모양.
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 `2026-10-10.json`은 합성 manifest이고, `pg-connection.example.json`과 `s3-connection.example.json`은 접속 파일 형식의 값 없는 예시이다. 자체 포트는 없다.
 

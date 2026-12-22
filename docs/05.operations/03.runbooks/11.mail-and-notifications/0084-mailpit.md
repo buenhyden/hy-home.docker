@@ -1,6 +1,6 @@
 ---
 title: "Mailpit Runbook"
-version: "1.0.3"
+version: "1.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -44,8 +44,6 @@ synthetic mail이 캡처되지 않거나, database가 locked/corrupt 상태거�
 재시작과 구체적 데이터 교체는 승인이 있어야 한다. 책임자는 `@buenhyden`이다.
 
 ### Environment
-
-작업 전 점검은 아래 항목에 따른다.
 
 #### 작업 선택과 복구 전제
 
@@ -121,8 +119,6 @@ sidecar, 외부 노출, 또는 호환되지 않는 upgrade가 있으면 중단�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 `config --quiet`와 `ps mailpit`로 상태를 확인하고, 재시작 뒤 synthetic 메시지 1건이 캡처되는지 본문 기록 없이 확인한다.
 

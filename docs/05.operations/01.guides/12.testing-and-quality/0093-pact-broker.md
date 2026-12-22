@@ -1,6 +1,6 @@
 ---
 title: "Pact Broker Usage Guide"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -101,10 +101,6 @@ helper 성공을 기다리므로 broker 기동은 그 DB 변경 작업을 유발
 secret은 Compose에 값으로 적히지 않지만 서비스 엔트리포인트가 프로세스 환경변수로 전달한다.
 이를 확인하려고 환경 전체를 출력하지 않는다. 데이터베이스가 권위 있는 영속 상태이며
 이미지·인증 변경과 삭제 전에 검증 이력·pact 보존 및 공유 DB 영향을 검토한다.
-
-#### Exceptions
-
-이 가이드는 Troubleshooting에 적은 내용 외의 예외를 따로 기록하지 않는다.
 
 ### Expected Results
 

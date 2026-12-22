@@ -1,6 +1,6 @@
 ---
 title: "ComfyUI Policy (retired service)"
-version: "3.0.3"
+version: "3.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -34,10 +34,6 @@ ComfyUI는 HOME에서 퇴역했다(PROD-ADR-0023). 이 정책은 퇴역 상태�
 
 HOME 루트 Compose에는 `comfyui` 서비스, `ai-image` 프로필 서비스, `comfyui_*` 네트워크가 없다.
 이 정책은 그 퇴역 상태, 남은 자원의 정리, 나중의 재도입에 적용한다.
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -77,8 +73,6 @@ HOME 루트 Compose에는 `comfyui` 서비스, `ai-image` 프로필 서비스, `
 - R23과 R26은 퇴역 후 남은 컨테이너, volume, 호스트 데이터 `~/storage/volumes/ai/comfyui`의 정리를 다룬다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 예외에는 소유자, 범위, 위험, 만료, 복구 조건이 있어야 한다.
 

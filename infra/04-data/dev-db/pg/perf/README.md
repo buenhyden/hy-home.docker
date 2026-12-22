@@ -1,6 +1,6 @@
 ---
 title: "성능 시험 결과 데이터베이스"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 이 패키지는 개발 PostgreSQL의 공유 `perf_db`와 `quality` schema에 정규화된
 시험 결과를 보관하는 소스 계약입니다. 엔진을 추가하지 않으며 관리 데이터베이스나

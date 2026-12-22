@@ -1,6 +1,6 @@
 ---
 title: "Loki Log Aggregation System"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ created: "2026-01-12"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 `infra/06-observability/loki`에는 `06-observability` 티어의 Loki 구현이 들어 있습니다. Loki는 compose 서비스 `loki`, 컨테이너 `loki`, 이미지 [declared runtime image](../../tech-stack.versions.json)로 실행되며 작업 데이터를 `loki-data`에 저장하고 로그 청크와 인덱스에는 SeaweedFS S3 버킷 `loki-bucket`을 사용합니다. 커스텀 이미지는 Loki의 업스트림 바이너리를 유지하면서 Docker Secret `seaweedfs_s3_loki_secret_key`에서 `S3_SECRET_KEY`를 내보내는 작은 엔트리포인트를 거쳐 `-config.expand-env=true` 옵션으로 Loki를 시작합니다.
 

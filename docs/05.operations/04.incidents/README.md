@@ -1,6 +1,6 @@
 ---
 title: "05.operations/incidents"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -20,8 +20,6 @@ layer: "operations"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 이 폴더는 사고 사실 기록(Incident Record)과 사후 분석(Postmortem)을
 저장합니다. Incident는 실시간 또는 최근 종료된 대응 흐름을 기록하고
@@ -87,8 +85,6 @@ Incident Record(`incident.md`)는 사고 사실과 대응 상태의 정본이고
 
 ### Entry Points
 
-#### Upstream and Downstream
-
 - [Operations index](../README.md)
 - [Runbooks](../03.runbooks/README.md)
 
@@ -100,8 +96,6 @@ Incident Record(`incident.md`)는 사고 사실과 대응 상태의 정본이고
 - [README 템플릿](../../99.templates/02.templates/93.common/readme-stage.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
 
 ### Checks
-
-#### Create and Review
 
 1. 새 사고는 `docs/05.operations/04.incidents/<year>/inc-####-<slug>/incident.md`
    경로에서 시작합니다.

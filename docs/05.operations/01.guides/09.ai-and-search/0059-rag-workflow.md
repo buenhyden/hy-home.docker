@@ -1,6 +1,6 @@
 ---
 title: "RAG Workflow Usage Guide"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -54,8 +54,6 @@ HOME의 RAG는 Qdrant와 n8n이 맡는다. 이 가이드는 독립 LAB Open WebU
 
 ### Environment
 
-#### 사전 조건
-
 - root `docker-compose.yml`은 이 LAB을 include하지 않는다. `python3 scripts/operations/lab.py`의 lease 안에서 `lab-open-webui` profile로만 기동한다.
 - Compose가 선언한 `RAG_EMBEDDING_MODEL` 모델이 Ollama에 준비되어야 한다.
 
@@ -89,10 +87,6 @@ HOME의 RAG는 Qdrant와 n8n이 맡는다. 이 가이드는 독립 LAB Open WebU
 #### Local index ownership
 
 선언 WebUI는 같은 volume의 SQLite·upload와 `DATA_DIR/vector_db` Chroma를 사용한다. Embedding-model 변경에는 재인덱싱이 필요할 수 있으므로 [WebUI Runbook](../../03.runbooks/15.labs/0057-open-webui.md) 전에 원문·접근권한·모델 출처를 보존한다. 답변 성공만으로 검색 권한을 증명하지 않는다. 허용된 시험 문서의 retrieval/citation과 거부 문서 경계를 비공개 내용 노출 없이 확인한다. 외부 Qdrant 도입은 별도 설계 변경이다.
-
-#### Exceptions
-
-이 가이드는 Troubleshooting 외에 별도의 예외 사례를 기록하지 않는다.
 
 ### Expected Results
 

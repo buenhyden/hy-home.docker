@@ -1,6 +1,6 @@
 ---
 title: "Management Database (mng-db)"
-version: "2.3.5"
+version: "2.3.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ created: "2025-12-03"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 이 패키지는 저장소의 HOME 관리 PostgreSQL과 Valkey를 정의합니다.
 

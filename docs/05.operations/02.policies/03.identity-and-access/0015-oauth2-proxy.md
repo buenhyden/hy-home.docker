@@ -1,6 +1,6 @@
 ---
 title: "02-Auth OAuth2 Proxy Operations Policy"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -153,8 +153,6 @@ volume·인증서·secret 삭제는 서비스 중지와 분리된 승인 대상�
   이전 image 선언을 보존하고 session 무효화 계획을 기록한다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 - OIDC 공급자 장애가 장기화될 때 한시적 degraded-mode 허용 가능.
 - 단, 승인자 기록과 종료 조건(원복 기준)을 사전에 명시해야 한다.

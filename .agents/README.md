@@ -1,6 +1,6 @@
 ---
 title: "AI Agent Governance"
-version: "2.2.3"
+version: "2.2.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ layer: "agent-governance"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 `.agents/`는 공유 agent governance, role, 재사용 가능한 절차를 위한 저장소 소유의
 canonical home입니다. Claude, Codex, Antigravity는 native adapter를 통해 이
@@ -79,8 +77,6 @@ README 탐색과 디렉터리 목적 설명은 허용하지만, docs 밖의 현�
 
 ### Paths
 
-#### Current Items
-
 | Path | Purpose |
 | --- | --- |
 | [governance/](governance/) | 공유 정책과 Provider Registry |
@@ -125,8 +121,6 @@ surface가 도입되지 않습니다.
 
 ### Entry Points
 
-#### Upstream and Downstream
-
 - [Documentation index](../docs/README.md)
 
 #### Policy and Templates
@@ -139,8 +133,6 @@ surface가 도입되지 않습니다.
 - [README 템플릿 폴더](../docs/99.templates/README.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
 
 ### Checks
-
-#### Create and Review
 
 1. 루트 `AGENTS.md` 또는 `CLAUDE.md`로 진입하여 `governance/bootstrap.md`
    (Bootstrap)를 따릅니다.

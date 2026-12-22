@@ -1,6 +1,6 @@
 ---
 title: "Grafana Alloy Unified Collector"
-version: "2.5.2"
+version: "2.5.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ created: "2026-01-12"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 Alloy는 `hy-home.docker` 플랫폼의 통합 수집 에이전트입니다. 프로그래밍 가능한 설정(Alloy HCL)으로 메트릭, 로그, 트레이스를 수집·처리·내보내며 레거시 에이전트를 대체합니다. 인프라 내 모든 애플리케이션의 기본 OTLP 게이트웨이 역할을 합니다.
 
@@ -105,8 +103,6 @@ Compose가 참조하는 secret은 `blog_receiver_signal_token`, `hermes_otlp_tok
 | Runtime   | Docker        | Latest  | 컨테이너화된 배포 |
 
 ### Selected Start
-
-#### Usage
 
 공통 실행 및 문서 규칙은 [공통 Agent 거버넌스 agentic governance](../../../.agents/governance/agentic.md)와 [documentation protocol](../../../docs/00.workspace/03.process/0003-documentation-protocol.md)을 따른다.
 

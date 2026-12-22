@@ -1595,13 +1595,17 @@ def validate_registry(
                 ]
                 if len(members) > 1:
                     # TemplateDefinition renders the first profile. Only routing
-                    # selectors and presentation may differ between its members.
+                    # selectors, the frontmatter values and exceptions of a
+                    # route, and presentation may differ between its members.
                     selectors = {
                         "id",
                         "path_pattern",
                         "additional_paths",
                         "additional_path_patterns",
                         "description",
+                        "exceptions",
+                        "frontmatter_routes",
+                        "frontmatter_values",
                     }
                     contracts = [
                         {

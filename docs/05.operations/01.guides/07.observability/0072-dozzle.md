@@ -1,6 +1,6 @@
 ---
 title: "Dozzle Usage Guide"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -79,10 +79,6 @@ Dozzle은 Keycloak 네이티브 OIDC(`dozzle_client_secret`, 선택 시 `DOZZLE_
 ## Procedure
 
 ### Steps
-
-#### Actions
-
-정상 사용과 확인 절차는 아래 항목을 따른다.
 
 #### 정상 사용과 준비 조건
 

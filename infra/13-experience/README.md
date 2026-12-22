@@ -1,6 +1,6 @@
 ---
 title: "13 경험 자산"
-version: "3.0.1"
+version: "3.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -39,8 +39,6 @@ story, 빌드는 LAB 패키지가 소유한다.
 | Storybook LAB | [labs/storybook/docker-compose.yml](../../labs/storybook/docker-compose.yml), [LAB README](../../labs/storybook/README.md) | `GDE-0101`, `POL-0101`, `RUN-0101` (`docs/05.operations/*/15.labs/`) |
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 없음: 이 tier는 입출력을 제공하지 않는다. Storybook LAB은 HOME network와 gateway route 없이 LAB bind 주소에만 게시한다.
 
