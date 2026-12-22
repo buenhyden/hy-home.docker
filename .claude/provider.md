@@ -157,9 +157,10 @@ controller's bounded time and worker limits and record unobservable usage.
 
 ### Session notes
 
-- Every background-task notification rotates the request revision. Rebind the
-  brief with `prior_authority_ref` and the same scope; a wider scope needs a
-  new user message, so list every path in the first brief.
+- Each user message opens a new request and unbinds the brief; a background-task
+  notification or agent message does not. Rebind with `prior_authority_ref` and
+  the same scope; a wider scope needs a new user message, so list every path in
+  the first brief.
 - Commit only when no subagent is writing: `pre-commit` stashes unstaged files.
 - The document governance tests take minutes in one process. Run the modules
   under `tests/lib/document_governance/` as separate parallel

@@ -1,6 +1,6 @@
 ---
 title: "BLOCKED: incomplete logical commits"
-version: "2.1.1"
+version: "2.1.2"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -73,7 +73,8 @@ check; a retry does not certify completion.
 
 ### Exception Conditions
 
-No exception is declared by this rule.
+`AGENT_ALLOW_UNCOMMITTED_STOP=1` in the environment of the provider process turns
+the check off. It exists for tests; an agent never sets it to end a turn.
 
 ### Approval and Review
 

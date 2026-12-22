@@ -1,6 +1,6 @@
 ---
 title: "Postflight Routing"
-version: "2.1.1"
+version: "2.1.2"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -36,13 +36,14 @@ None: this document states no exclusion.
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| POSTFLIGHT-CHECKLIST-R1 | Completion of a change | Required: record completion evidence in the co-located Stage 03 Task | none | co-located Stage 03 Task |
+| POSTFLIGHT-CHECKLIST-R1 | Completion of a change | Required: record completion evidence in the co-located Stage 03 Task, or in the change description when no Spec applies | none | Task or change description |
 | POSTFLIGHT-CHECKLIST-R2 | Completion of a change | Required: treat Git history as the recovery boundary for the change itself; take retired document content from the current owner that holds what is kept or from an explicit recovery artifact the Task names | none | none |
 | POSTFLIGHT-CHECKLIST-R3 | Always | Forbidden: creating a second handoff or progress authority | none | none |
 | POSTFLIGHT-CHECKLIST-R4 | Approved all-files gate | Required: leave direct pre-commit prohibition and every wrapper condition to [validation routing](../../docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary) | none | none |
 | POSTFLIGHT-CHECKLIST-R5 | Approved all-files gate | Required: postflight records only the concise result and hook-managed fallout | none | none |
 
-Completion evidence belongs in the co-located Stage 03 Task. Git history is the
+Completion evidence belongs in the co-located Stage 03 Task, or in the change
+description when no Spec applies. Git history is the
 recovery boundary for the change itself; retired document content comes from
 the current owner that holds what is kept or from an explicit recovery artifact
 the Task names. Do not create a second handoff or progress authority.

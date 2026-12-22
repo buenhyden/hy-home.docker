@@ -1,6 +1,6 @@
 ---
 title: "Codex Provider Adapter"
-version: "2.2.4"
+version: "2.2.5"
 type: "governance/provider"
 status: "active"
 owner: "@buenhyden"
@@ -99,8 +99,7 @@ does not constrain a remote MCP or app action. These options do not change
 user-global configuration or disable model authentication transport.
 
 Ask the parent to use one fresh reviewer context with the canonical role,
-actual requirements, diff and known limitations. Carry the same-version OS
-source-write refusal and parent-to-reviewer permission inheritance only. The
+actual requirements, diff and known limitations. Carry the 0.169.0 OS source-write refusal and parent-to-reviewer permission inheritance only. The
 secret-pattern hook refusal is a historical witness from its then-current
 matcher; that matcher changed later. Focused current matcher regressions are
 local evidence, not a new native observation of current command forms. These
@@ -132,8 +131,7 @@ Static source structure and renderer parity do not prove live picker discovery,
 skill invocation, trusted hook delivery, entitlement, or runtime acceptance.
 Hook delivery also depends on user-global Codex state this adapter does not
 own: project trust and hook enablement. Observed on 2026-10-13 with codex-cli
-0.162.1, a dated observation the Stage 03 record holds:
-`apply_patch` triggers PostToolUse and its `additionalContext` reaches the
+0.162.1: `apply_patch` triggers PostToolUse and its `additionalContext` reaches the
 model. A command run through `tools.exec_command` inside `exec`, or any other
 runtime file API, is not parsed, so shell-command and edit policy do not see
 it; that is an accepted residual. On 2026-11-16 the active managed desktop

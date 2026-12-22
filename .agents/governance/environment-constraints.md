@@ -1,6 +1,6 @@
 ---
 title: "Environment Constraints"
-version: "2.14.5"
+version: "2.14.6"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -53,17 +53,17 @@ None: this document states no exclusion.
 | ENVIRONMENT-CONSTRAINTS-R15 | Always | Forbidden: direct external exposure except via authorized gateways | none | none |
 | ENVIRONMENT-CONSTRAINTS-R16 | Storage | Required: use named volumes named `<service>-<data>`, a node-numbered service keeping its number (`pg0-data`) | none | none |
 | ENVIRONMENT-CONSTRAINTS-R17 | `lab-kafka-*` and `lab-opensearch-*` LAB volumes | Required: keep their `lab-` prefix | none | none |
-| ENVIRONMENT-CONSTRAINTS-R18 | All containers | Required: `no-new-privileges: true` | none | none |
+| ENVIRONMENT-CONSTRAINTS-R18 | All containers | Required: `no-new-privileges: true` | `compose_controls.py` through the template security baseline | none |
 | ENVIRONMENT-CONSTRAINTS-R19 | Credential delivery | Required: deliver through Docker Secrets or `secrets/` mounts | none | none |
 | ENVIRONMENT-CONSTRAINTS-R20 | Credential delivery | Forbidden: plaintext credential values | none | none |
 | ENVIRONMENT-CONSTRAINTS-R21 | Dockerfile or image-build change | Required: review multi-stage builds, pinned base image tags or digests, `.dockerignore` hygiene, non-root users, health checks, layer ordering and secret-free image layers | manual | none |
-| ENVIRONMENT-CONSTRAINTS-R22 | Compose change | Required: review profile behavior, health checks, restart policy, named volumes, resource limits where supported, network segmentation and localhost-only port binding where external exposure is not intended | none | none |
+| ENVIRONMENT-CONSTRAINTS-R22 | Compose change | Required: review profile behavior, health checks, restart policy, named volumes, resource limits where supported, network segmentation and localhost-only port binding where external exposure is not intended | `compose_controls.py` through the template security baseline, for health checks, restart policy and resource limits | none |
 | ENVIRONMENT-CONSTRAINTS-R23 | `docker system prune` | Required: explicit user consent | none | none |
 | ENVIRONMENT-CONSTRAINTS-R24 | `docker system prune` | Forbidden: running it without explicit user consent | none | none |
 | ENVIRONMENT-CONSTRAINTS-R25 | User approves live runtime or Docker mutation | Required: bind a concrete target before changing service state | none | none |
 | ENVIRONMENT-CONSTRAINTS-R26 | User approves live runtime or Docker mutation | Required: co-located Task evidence records target, intended action and approval source, pre-check and result, rollback or recovery command, post-check and result, and the reason any live mutation was skipped | none | co-located Task evidence |
 | ENVIRONMENT-CONSTRAINTS-R27 | Approval without a concrete runtime target | Allowed: planning and validation only, with no requirement to start, stop, rebuild or recreate services | none | none |
-| ENVIRONMENT-CONSTRAINTS-R28 | User separately approves a concrete secret operation | Allowed: inspect repository-local secret metadata needed for the task | none | none |
+| ENVIRONMENT-CONSTRAINTS-R28 | User separately approves a concrete secret operation | Allowed: inspect repository-local secret metadata needed for the task beyond the listing, existence and size checks that R164 always allows | none | none |
 | ENVIRONMENT-CONSTRAINTS-R29 | Approved secret operation | Required: keep secret values as non-output data | none | none |
 | ENVIRONMENT-CONSTRAINTS-R30 | Approved secret operation | Allowed: evidence of counts, IDs, file paths, key names, registry metadata, rotation status and command success or failure | none | none |
 | ENVIRONMENT-CONSTRAINTS-R31 | Approved secret operation | Forbidden: plaintext values, private keys, token-bearing logs, shell history or full secret file bodies as evidence | none | none |
@@ -71,7 +71,7 @@ None: this document states no exclusion.
 | ENVIRONMENT-CONSTRAINTS-R33 | Secret value read, write or rotation | Required: Task evidence recording the redaction boundary, validation command and rollback or recovery path | none | Task evidence |
 | ENVIRONMENT-CONSTRAINTS-R34 | Always | Forbidden: committing, printing, summarizing or quoting secret values | none | none |
 | ENVIRONMENT-CONSTRAINTS-R35 | Before architecture or codebase answers, `graphify-out/graph.json` exists and the `graphify` CLI is available | Required: query the graph first (`graphify query`, `path` or `explain`); read `graphify-out/GRAPH_REPORT.md` only for a broad architecture review or when a query is not enough | none | none |
-| ENVIRONMENT-CONSTRAINTS-R36 | Using Graphify | Required: use it as a navigation aid only when corpus health is clean | none | none |
+| ENVIRONMENT-CONSTRAINTS-R36 | Using Graphify | Required: use it to find sources, never as evidence, whatever its corpus health | none | none |
 | ENVIRONMENT-CONSTRAINTS-R37 | Graphify output includes `volumes/`, gitlink/submodule content, minified/generated artifacts, meaningless god nodes or unrelated cross-root inferred edges | Required: treat it as advisory only | none | none |
 | ENVIRONMENT-CONSTRAINTS-R38 | Architecture and codebase conclusions | Required: corroborate them against tracked source files, `.agents/` and active stage docs | none | none |
 | ENVIRONMENT-CONSTRAINTS-R39 | After modifying code files, `graphify` CLI available | Required: run `graphify update .` | none | none |
@@ -310,7 +310,7 @@ This project has a graphify knowledge graph at `graphify-out/`.
   every question fills the context with unrelated text.
 - No generated path index exists, so navigation runs through the canonical
   entry points in `llms.txt` and the per-surface READMEs.
-- Use Graphify as a navigation aid only when corpus health is clean.
+- Use Graphify to find sources, never as evidence, whatever its corpus health.
 - If Graphify output includes `volumes/`, gitlink/submodule content, minified/generated artifacts, meaningless god nodes, or unrelated cross-root inferred edges, treat it as advisory only.
 - Corroborate architecture and codebase conclusions against tracked source files, `.agents/`, and active stage docs.
 - After modifying code files, run `graphify update .` when the CLI is available;
@@ -487,7 +487,7 @@ Separately authorized operations follow the [Approval boundaries](../../docs/00.
 Most rules name no check; the Enforcement column and the list below name the mechanisms that exist.
 
 - Workspace, authority and session (R1-R12): no check is named.
-- Infrastructure (R13-R20, R22-R24): no check is named.
+- Infrastructure (R13-R17, R19, R20, R23, R24, and profile behavior, volumes, segmentation and port binding in R22): no check is named.
 - Runtime mutation (R25-R27): no check is named.
 - Secrets work (R28-R34): no check is named.
 - Graphify (R35-R45): no check is named.
@@ -506,7 +506,7 @@ Most rules name no check; the Enforcement column and the list below name the mec
 - Task forecasts (R154, R155, R174): no check is named; R151 to R153 are enforced by the store and the CLI.
 - Observation (R161, R162): no check is named; the report reads stores and the journal and changes nothing.
 - Parallel work (R156, R160): no check is named; R157 to R159 use fenced path leases and result ownership, and R168 the claim-time brief check. The supported managed shell environment additionally gates startup and confines its process group/filesystem/network through the mechanisms in the environment guide; role names, old unrestricted shell observations and worktrees alone prove none of those controls.
-- Work unit network and model access (R173): `tests.lib.ops.test_dispatch_process` (worker has no network) and `tests.validation.test_work_dispatch` (native claim and settle) check it; the retired Spec task observation concerned the retired CLI worker only.
+- Work unit network and model access (R173): `tests.lib.ops.test_dispatch_process` (worker has no network) and `tests.validation.test_work_dispatch` (native claim and settle) check it.
 - Work artifact lifecycle (R169-R172): no check is named; `git ls-files _workspace/` and the staging tracking test cover only the staging surface.
 - Provider surface regeneration (R119-R123): no check is named.
 - Container build review (R21): the policy says these are manual review expectations unless a repository validator already enforces the specific rule.

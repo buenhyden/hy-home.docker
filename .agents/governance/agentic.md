@@ -1,6 +1,6 @@
 ---
 title: "Agentic Engineering Policy"
-version: "4.5.5"
+version: "4.5.6"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -38,7 +38,7 @@ None: this document states no exclusion.
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| AGENTIC-R1 | Before mutation | Required: discover repository evidence and the approved Spec, Plan and Task | none | none |
+| AGENTIC-R1 | Before mutation | Required: discover repository evidence and, when the SDLC record table requires them, the approved Spec, Plan and Task | none | none |
 | AGENTIC-R2 | Always | Required: keep one primary owner for each logical unit | none | none |
 | AGENTIC-R3 | High-risk work | Required: keep independent review separate | none | none |
 | AGENTIC-R4 | Always | Forbidden: delegation broadening approval, mutation scope, runtime access or permissions | none | none |
@@ -128,7 +128,7 @@ None: this document states no exclusion.
 | AGENTIC-R88 | External capability intake | Required: record the decision and its evidence in the current Task | none | Task record |
 | AGENTIC-R89 | Stage 90 research | Allowed: describe an external catalog and recommend intake | none | none |
 | AGENTIC-R90 | Stage 90 research | Forbidden: recording the intake decision itself | none | none |
-| AGENTIC-R91 | Always | Required: follow the sequence discovery, applicability, approved execution, focused verification, independent review and completion evidence | none | none |
+| AGENTIC-R91 | Always | Required: follow the sequence discovery, applicability, approved execution, focused verification, review by risk and completion evidence | none | none |
 | AGENTIC-R92 | Verification fails | Required: return to implementation | none | none |
 | AGENTIC-R93 | Design is rejected | Required: stay in planning | none | none |
 | AGENTIC-R94 | Authority is missing | Required: stop at approval | none | none |
@@ -141,7 +141,9 @@ None: this document states no exclusion.
 
 #### Execution Rules
 
-- Discover repository evidence and the approved Spec, Plan, and Task before mutation.
+- Discover repository evidence before mutation and, when the
+  [SDLC record table](../../docs/00.workspace/03.process/0006-sdlc.md#sequence)
+  requires them, the approved Spec, Plan, and Task.
 - Keep one primary owner for each logical unit and, for high-risk work, independent review separate.
 - Delegation cannot broaden approval, mutation scope, runtime access, or permissions.
 - Invoking a skill runs a procedure; it does not select a role. The already
@@ -159,7 +161,8 @@ None: this document states no exclusion.
   claim hard enforcement, alter a command, or use a wrapper to bypass the
   boundary.
 - This repository calls no paid model API. No workflow, hook, or script sends
-  a request to a model provider, so there is no repository rate-limit, token,
+  a request to a hosted model provider (`docs_retrieval_eval.py` uses a local
+  Ollama), so there is no repository rate-limit, token,
   or retry policy to set; cost and limits are the account settings of the
   developer's own interactive session. Adding an API call needs an approved
   Spec that states its rate, cost, retry, and cancellation limits first.
@@ -349,7 +352,7 @@ decision itself.
 #### Lifecycle
 
 The sequence is discovery, applicability, approved execution, focused
-verification, independent review, and completion evidence. Failed verification
+verification, review by risk, and completion evidence. Failed verification
 returns to implementation; rejected design stays in planning; missing authority
 stops at approval. Retry bounds come from [workflows.md](workflows.md); provider
 controls come from the provider registry. Neither may be replaced by

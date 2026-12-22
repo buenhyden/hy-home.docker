@@ -1,6 +1,6 @@
 ---
 title: "Repository Authority Map"
-version: "1.1.3"
+version: "1.1.4"
 type: "governance/control"
 status: "draft"
 owner: "@buenhyden"
@@ -9,7 +9,7 @@ document_scope:
   layer: agent
 updated: "2026-12-22"
 created: "2026-09-06"
-observed_at: "2026-10-07"
+observed_at: "2026-12-22"
 review_cycle: "on-surface-change"
 ---
 
@@ -44,13 +44,17 @@ contents, user-global provider settings, and anything outside this repository.
 | `.agents/governance/providers/registry.yaml` | the Provider Registry | provider, model, permission and hook facts, plus the `canonical_sources` inventory every canonical file must appear in, work profiles, projections, and `generated_roots`; it owns no agent governance policy | agent governance contract |
 | `.claude/**`, `.codex/**` | authored `provider.md` per provider; everything else is generated or native mechanics | canonical contract plus authored/native distinction | `provider_surface_renderer.py --check` |
 | `.agents/providers/antigravity/provider.md`, `.agents/hooks.json`, `.agents/rules/**`, `.agents/agents/**` | the authored `provider.md`; the other three are generated | canonical contract plus authored/native distinction | `provider_surface_renderer.py --check` |
+| `docs/00.workspace/**` | the workspace policy file itself, shared by people and agents | policy change requires `rules-engineer` review | document metadata, links |
+| `AGENTS.md`, `CLAUDE.md`, folder `AGENTS.md` | the bootstrap policy for the root shims; each folder guide routes to its owners | routing only; a folder `CLAUDE.md` is generated | `provider_surface_renderer.py --check` |
 | `docs/01.requirements/**` | the Requirement Package | solution-independent needs only | metadata, links, traceability |
-| `docs/02.architecture/**` | Description for structure, ADR for one decision | accepted decisions are superseded, or amended in place only when the owner directs it | metadata, links, taxonomy tests |
+| `docs/02.architecture/**` | Description for structure, ADR for one decision | a replaced ADR is summarized in its successor and deleted; an accepted ADR is amended in place only when the owner directs it | metadata, links, taxonomy tests |
 | `docs/03.specs/**` | the active Spec Package; its Task owns execution evidence | bounded change contract | metadata, corpus lifecycle, spec package tests |
 | `docs/05.operations/**` | the Guide, Policy, or Runbook in its role directory, or the Incident packet | operator context, controls, procedure, and incidents | operations catalog check |
 | `docs/90.references/**` | Research, Audit, or Data package | non-normative dated evidence | metadata, reference protection tests |
 | `docs/98.archive/**` | the disposition scheme, and any record DOCUMENTATION-PROTOCOL-R213 admits (none today) | current documents do not link into Stage 98; retired numbers live in the Registry | README checks only |
 | `docs/99.templates/registry.json` | the Stage 99 registry | document shape, path, identity, lifecycle | registry and metadata suites |
+| `.pre-commit-config.yaml`, `.cz.toml` | [Git workflow](../../docs/00.workspace/03.process/0004-git-workflow.md) | commit hooks and message grammar | the hooks on an ordinary commit |
+| `renovate.json5` | the Stage 05 dependency version policy | update rules; a merge applies nothing to HOME | `tests.validation.test_tech_stack_version_contract` |
 | `.github/workflow-contract.yml` | executable composition and public suite membership | workflow contract plus security review | `check-github-workflow-contract.py` |
 | `.github/workflows/**` | the workflow files | least privilege, pinned actions, no secrets in `run` | actionlint, workflow contract |
 | `scripts/manifest.yaml` | file inventory, kind, lifecycle, consumers, tests | script surface changes | `check-script-manifest.py` |

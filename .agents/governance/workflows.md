@@ -1,6 +1,6 @@
 ---
 title: "Workflows"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/workflow"
 status: "active"
 owner: "@buenhyden"
@@ -129,12 +129,12 @@ and lifecycle values, and `scripts/` owns executable validation.
 
 ### Supporting Workflows
 
-- Infrastructure: `compose-stack-agent` -> `infra-validate` -> independent review.
+- Infrastructure: `compose-stack-agent` -> `infra-validate` -> review by risk.
 - Code review: self-verification -> findings -> owner resolution -> re-verification.
 - Quality: tests first for behavior changes -> QA verification -> Task evidence.
 - Security: audit plus threat modeling; escalate exposed secrets or critical risk.
 - Incident: response record -> corrective Task routed to its canonical stage.
-- Governance: source change -> validation -> regeneration -> independent review.
+- Governance: source change -> validation -> regeneration -> review by risk.
 
 The [execution boundary](../../docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary) owns the
 only approved all-files pre-commit route and its clean linked-worktree,

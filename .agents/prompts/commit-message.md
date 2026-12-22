@@ -1,6 +1,6 @@
 ---
 title: "Commit Message Prompt"
-version: "1.0.3"
+version: "1.0.4"
 type: "governance/prompt"
 status: "draft"
 owner: "@buenhyden"
@@ -74,8 +74,11 @@ One draft message:
    directory listing.
 2. **Body** — what changed and why, in the shape the conventions define. It
    states the reason a reader cannot recover from the diff itself and omits
-   anything the diff already shows plainly.
-3. **Trailers** — only trailers the repository's conventions define.
+   anything the diff already shows plainly. It is one block with no blank line
+   inside, and no line starts with a word, a colon and a space; the grammar would
+   read either as the start of the trailers and refuse the message.
+3. **Trailers** — only trailers the repository's conventions define, last, after
+   one blank line.
 
 Offer the draft for the ordinary commit path when commit-msg delivery is
 confirmed. When delivery is unconfirmed or diagnosis is needed, validate
