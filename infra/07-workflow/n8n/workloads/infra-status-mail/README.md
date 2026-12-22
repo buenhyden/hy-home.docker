@@ -1,13 +1,13 @@
 ---
 title: "일일 인프라 상태 메일"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 ---
 
 # 일일 인프라 상태 메일
@@ -55,9 +55,8 @@ Hermes가 2026-12-04까지 직접 보내던 `[일일 보고] GitHub · Docker ·
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | GitHub REST `GET /user/repos`, `GET /search/issues` | GitHub | `GitHub Repos`, `GitHub Open PRs` | header credential `github-status-read`(fine-grained PAT, Metadata·Issues·Pull requests 읽기) | 응답 없음이나 2xx 아님은 수집 실패 1건 |
-| Prometheus `GET /api/v1/query` | `prometheus:9090` (obs_net) | Docker·K8s 질의 6개 | 인증 없음, 즉시 질의 | 실패 응답이나 필수 질의의 빈 결과는 수집 실패 1건 |
+| Prometheus `GET /api/v1/query` | `prometheus:9090` (obs_net) | Docker·K8s 질의 6개, Gatus 질의 1개(`gatus_results_endpoint_success`, 결과가 1이 아닌 엔드포인트) | 인증 없음, 즉시 질의 | 실패 응답이나 필수 질의의 빈 결과는 수집 실패 1건 |
 | Alertmanager `GET /api/v2/alerts` | `alertmanager:9093` | `Alertmanager Alerts` | 활성·비침묵·비억제 경보 | 수집 실패 1건 |
-| Gatus `GET /api/v1/endpoints/statuses` | `gatus:8080` | `Gatus Statuses` | 마지막 결과가 실패인 엔드포인트 | 수집 실패 1건 |
 | `general_mail.submit(...)` | 이 흐름(생산자 `n8n-ops`) | 일반 이메일 원장 | 키 `infra-status:<KST 날짜>`, 변수 `date`·`issues`·`body`, 그날 23:59:59 KST 만료 | `accepted`·`duplicate`·`idempotency_conflict` 밖의 답은 `Check Submit`이 실행을 실패시킴 |
 
 ###### Inputs and Outputs
