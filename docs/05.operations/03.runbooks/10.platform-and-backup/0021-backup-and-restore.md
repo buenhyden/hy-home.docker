@@ -683,7 +683,7 @@ restore는 HOME/offsite custody를 대신하지 않는다.
 `hyhome-backup.service`는 기억 저장소를 export하거나 staging·Restic snapshot에 넣지
 않는다. 로컬 state snapshot과 원장은 2026-11-18에 정리됐다. 2026-11-18 이전에
 만든 R2 copy의 `/src/state/exports/agent-memory.sqlite3`도 제거됐으며, 2026-12-22에 참조하는 snapshot이 0개임을
-확인했다(8.5.1).
+확인했다(위 "예전 memory export 사본" 절).
 R2의 30일 bucket lock 아래 object는 lock이 끝나기 전에는 지울 수 없다. 기억 백업
 명령(`backup`, `restore`, `backup-run`)과 그 용량 승인 경로는 제거되었고, 원장은
 백업 snapshot을 계산하지 않는다.
