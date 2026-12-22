@@ -2110,13 +2110,14 @@
   },
   {
    "id": "FL-10",
-   "source": "searxng, crawl4ai-egress, n8n-sandbox-runner-1, restic-offsite",
+   "source": "searxng, crawl4ai-egress, firecrawl-egress, n8n-sandbox-runner-1, restic-offsite",
    "destination": "internet",
    "protocol": "HTTPS",
-   "purpose": "Declared egress networks (searxng_outbound_net, crawl4ai_outbound_net, n8n_sandbox_outbound_net, restic_offsite_net)",
+   "purpose": "Declared egress networks (searxng_outbound_net, crawl4ai_outbound_net, firecrawl_outbound_net, n8n_sandbox_outbound_net, restic_offsite_net)",
    "interfaces": [
     "searxng/internal",
     "crawl4ai-egress/internal",
+    "firecrawl-egress/internal",
     "n8n-sandbox-runner-1/internal",
     "restic-offsite/internal"
    ]
