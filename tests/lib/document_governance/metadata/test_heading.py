@@ -81,7 +81,7 @@ class CurrentBodyContractTests(unittest.TestCase):
             "incident": "Impact|Response|Resolution",
             "postmortem": "Facts|Causes|Actions",
             "governance-policy": "Purpose and Scope|Rules|Enforcement|Ownership",
-            "governance-hook-policy": "Purpose|Scope|Rules|Exceptions|Ownership",
+            "governance-hook-policy": "Purpose|Scope|Rules",
             "governance-skill": "Trigger|Procedure|Outputs|Verification",
             "folder-agent-guide": "Scope|Workflow|Boundaries|Verification",
         }

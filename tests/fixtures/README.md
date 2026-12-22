@@ -1,6 +1,6 @@
 ---
 title: "Synthetic fixture family"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -37,8 +37,6 @@ created: "2026-10-11"
   오프라인 합성 수용 입력.
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 각 하위 README와 owning Task가 합성 입력의 의미와 허용 경계를 설명합니다.
 

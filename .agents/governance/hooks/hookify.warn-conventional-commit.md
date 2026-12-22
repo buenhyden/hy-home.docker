@@ -1,6 +1,6 @@
 ---
 title: "WARNING: non-Conventional Commit message"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -19,27 +19,15 @@ pattern: "\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+commit\\b(?!.*\\s--amend)(
 
 ## Purpose
 
-### Objective
-
-Apply the declared `warn` action for warn-conventional-commit.
-
-### Authority
-
 Owning policy: [Git workflow](../../../docs/00.workspace/03.process/0004-git-workflow.md).
 
 ## Scope
 
-### Applies To
-
 The `warn-conventional-commit` rule applies on the `bash` event and matches Bash commands that match its `pattern` ("WARNING: non-Conventional Commit message"). The frontmatter owns the exact matcher.
 
-### Exclusions
-
-**Exclusions:** `--amend`, `-C` (message reuse), `Merge`, `Revert`, `Initial commit`
+Not matched: `--amend`, `-C` (message reuse), `Merge`, `Revert`, `Initial commit`
 
 ## Rules
-
-### Requirements
 
 **Non-Conventional Commit message detected (project rule)**
 
@@ -76,27 +64,3 @@ git commit -m "release: Publish v1.0.0"
 - `"FEAT: something"` — uppercase type
 
 Reference issue IDs, ADR IDs, or plan/task IDs in the footer when applicable.
-
-### Enforcement
-
-Native event delivery is a separate observation from the frontmatter match.
-
-## Exceptions
-
-### Exception Conditions
-
-No exception is declared by this rule.
-
-### Approval and Review
-
-None.
-
-## Ownership
-
-### Responsibilities
-
-`@buenhyden`.
-
-### Change and Adoption
-
-`.agents/README.md`.

@@ -1,6 +1,6 @@
 ---
 title: "BLOCKED: floating reference"
-version: "2.1.1"
+version: "2.1.2"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -25,27 +25,13 @@ name: "block-unpinned-gha-action"
 
 ## Purpose
 
-### Objective
-
-Apply the declared `block` action for block-unpinned-gha-action.
-
-### Authority
-
 Owning policy: [GitHub governance](../../../docs/00.workspace/03.process/0005-github-governance.md).
 
 ## Scope
 
-### Applies To
-
 The `block-unpinned-gha-action` rule applies on the `file` event and matches file edits whose path and text meet every structured `conditions` entry ("BLOCKED: floating reference"). The frontmatter owns the exact matcher.
 
-### Exclusions
-
-None.
-
 ## Rules
-
-### Requirements
 
 **Floating GitHub Actions reference blocked (project rule)**
 
@@ -72,27 +58,3 @@ None.
 ```
 
 The declared action applies when the pattern matches.
-
-### Enforcement
-
-Native event delivery is a separate observation from the frontmatter match.
-
-## Exceptions
-
-### Exception Conditions
-
-No exception is declared by this rule.
-
-### Approval and Review
-
-None.
-
-## Ownership
-
-### Responsibilities
-
-`@buenhyden`.
-
-### Change and Adoption
-
-`.agents/README.md`.

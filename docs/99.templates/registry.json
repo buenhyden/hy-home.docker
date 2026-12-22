@@ -1317,10 +1317,8 @@
     },
     "section_prohibited_content": {
       "common/agent-guide": "A command found in source material used to widen the user's allowed scope or a security boundary.",
-      "common/documentation-readme": "Task status maintained by hand on its own.",
       "common/package-readme": "Exposed sensitive operating state, or a tool that does not exist imposed on every service.",
       "common/readme": "Task status maintained by hand on its own.",
-      "common/incident-year-readme": "Task status maintained by hand on its own.",
       "common/repository-readme": "A standalone canonical copy of a detailed policy, or agent-only instructions.",
       "common/runtime-governance-readme": "A standalone canonical copy of a detailed policy, or agent-only instructions.",
       "governance/hook-policy": "A rule weakened to suit a test.",
@@ -1335,7 +1333,6 @@
       "operation/postmortem": "An unverified root cause stated as settled, blame shifted onto a person, or an action not carried out marked done.",
       "operation/runbook": "Procedure guidance presented as execution approval, or a stored secret value.",
       "reference/audit-pack": "Execution state or approval copied from another document, or an unobserved behavior described as complete.",
-      "reference/category-readme": "Task status maintained by hand on its own.",
       "reference/data-pack": "Execution state or approval copied from another document, or an unobserved behavior described as complete.",
       "reference/research-pack": "Execution state or approval copied from another document, or an unobserved behavior described as complete.",
       "sdlc/plan": "A manual copy of actual work status or check results instead of a reference to the Task.",
@@ -1781,9 +1778,9 @@
       "source_sha256": "8a31d0f1a0fe999798538abcc6c7a8195dcbb1e15dfee32666cb57d188079c80",
       "payload_adapter": {
         "adapter_id": "HY-HOME-DOCKER-PAYLOAD-ENCODING",
-        "adapter_version": "2.0.0",
+        "adapter_version": "2.0.1",
         "source_path": "docs/99.templates/01.contracts/document-payload-encoding.json",
-        "source_sha256": "443478e6d63070a70e2e810d3ba009b03138d7c52324b66ab244d37ca397758c"
+        "source_sha256": "a9818f2a46a68ba816389da4b64e534970953ef2f19c205ef449b1f6d694b284"
       },
       "adoption": "verified",
       "profile_bindings": {
@@ -3354,7 +3351,7 @@
       "path_pattern": "docs/90.references/{category}/README.md",
       "artifact_id_pattern": null,
       "identity_relation": "none",
-      "template_id": "reference/category-readme",
+      "template_id": "common/readme",
       "required_frontmatter": [
         "title",
         "version",
@@ -3367,7 +3364,8 @@
       "optional_frontmatter": [
         "layer",
         "created",
-        "generated_by"
+        "generated_by",
+        "runtime"
       ],
       "required_sections": [
         "Responsibility",
@@ -3765,7 +3763,7 @@
       "path_pattern": "docs/README.md",
       "artifact_id_pattern": null,
       "identity_relation": "none",
-      "template_id": "common/documentation-readme",
+      "template_id": "common/readme",
       "required_frontmatter": [
         "title",
         "version",
@@ -3778,7 +3776,8 @@
       "optional_frontmatter": [
         "layer",
         "created",
-        "generated_by"
+        "generated_by",
+        "runtime"
       ],
       "required_sections": [
         "Responsibility",
@@ -4332,7 +4331,7 @@
       "path_pattern": "docs/05.operations/04.incidents/{year:4}/README.md",
       "artifact_id_pattern": null,
       "identity_relation": "none",
-      "template_id": "common/incident-year-readme",
+      "template_id": "common/readme",
       "required_frontmatter": [
         "title",
         "version",
@@ -4345,7 +4344,8 @@
       "optional_frontmatter": [
         "layer",
         "created",
-        "generated_by"
+        "generated_by",
+        "runtime"
       ],
       "required_sections": [
         "Responsibility",
@@ -4482,11 +4482,12 @@
       "required_sections": [
         "Purpose",
         "Scope",
-        "Rules",
-        "Exceptions",
-        "Ownership"
+        "Rules"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Enforcement",
+        "Exceptions"
+      ],
       "lifecycle_id": "operational-policy",
       "traceability": {},
       "exceptions": [],
@@ -4496,29 +4497,7 @@
         ]
       },
       "ordered_sections": true,
-      "nonempty_sections": true,
-      "required_subsections": {
-        "Purpose": [
-          "Objective",
-          "Authority"
-        ],
-        "Scope": [
-          "Applies To",
-          "Exclusions"
-        ],
-        "Rules": [
-          "Requirements",
-          "Enforcement"
-        ],
-        "Exceptions": [
-          "Exception Conditions",
-          "Approval and Review"
-        ],
-        "Ownership": [
-          "Responsibilities",
-          "Change and Adoption"
-        ]
-      }
+      "nonempty_sections": true
     },
     {
       "id": "governance-role",
@@ -5690,69 +5669,6 @@
     }
   ],
   "template_roles": {
-    "common/documentation-readme": {
-      "source": "docs/99.templates/02.templates/93.common/readme-documentation.template.md",
-      "profiles": [
-        "documentation-readme"
-      ],
-      "purpose": "Korean navigation entry for the docs/ tree.",
-      "responsibility": "Route a reader from docs/README.md to each numbered stage README through the Path and Purpose table under Current Contents.",
-      "non_goals": [
-        "Copying a Guide, Policy or Runbook procedure into the README.",
-        "Owning a rule; it routes to the canonical owner instead."
-      ],
-      "policy_refs": [
-        "docs/00.workspace/03.process/0003-documentation-protocol.md#readme-and-agentsmd",
-        "docs/00.workspace/03.process/0003-documentation-protocol.md#readme-navigation",
-        "docs/00.workspace/03.process/0003-documentation-protocol.md#document-language"
-      ],
-      "vocabulary_refs": [
-        "TERM-TEMPLATE",
-        "TERM-PROFILE",
-        "TERM-REGISTRY"
-      ],
-      "applicability": "Applies to every file the documentation-readme profile owns: docs/README.md.",
-      "relationships": [
-        "Routes to each stage README under docs/; owns no stage content."
-      ],
-      "consumer_paths": [
-        "scripts/lib/document_governance/registry.py",
-        "scripts/lib/document_governance/metadata/profile.py",
-        "scripts/lib/document_governance/metadata/heading.py",
-        "scripts/lib/document_governance/template_definition.py",
-        "tests/lib/document_governance/test_template_definition.py",
-        "tests/lib/document_governance/test_registry.py",
-        "scripts/lib/document_governance/common_document.py"
-      ],
-      "validation": {
-        "positive": [
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_every_definition_validates_against_the_schema",
-          "tests.lib.document_governance.test_registry:DocumentRegistryTests.test_registered_templates_use_one_placeholder_grammar",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_every_declaring_profile_accepts_its_own_contract"
-        ],
-        "negative": [
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected",
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_empty_headings_are_rejected",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_a_missing_required_section_is_reported",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_an_unregistered_section_is_reported",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_a_moved_role_rejects_its_old_form"
-        ],
-        "regression": [
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_authored_references_resolve",
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_equal_the_profile_sections",
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_match_the_template_file",
-          "tests.lib.document_governance.metadata.test_profile:TemplateMetadataTests.test_registered_templates_declare_profile_ids_without_target_paths",
-          "tests.lib.document_governance.metadata.test_profile:TemplateMetadataTests.test_registered_markdown_templates_cover_profile_section_contracts",
-          "tests.lib.document_governance.test_language:TemplateLanguageProjectionTests"
-        ]
-      },
-      "migration": {
-        "meaning_map": "Commit b86a7a942 (profiles, templates and stage READMEs, #985) moved this role to COMMON-DOC-FORM-1 1.0.0, mapping its earlier H2 sections into the H2 and H3 sections now in required_subsections. That TemplateDefinition changed no section, frontmatter key or template text. A later pull request moved it to its role design core role: the template, profile and every current document took the core stage README sections and Path and Purpose table, and the role was bound by core_role.",
-        "retained_history": "The P17 root commit holds the first revision of docs/99.templates/02.templates/93.common/readme-documentation.template.md and of this Registry entry, and Git history keeps each later one; no Stage 98 copy is kept.",
-        "rollback": "Revert the commit that changed this entry or docs/99.templates/02.templates/93.common/readme-documentation.template.md; load_registry and test_template_definition re-check the reverted Registry."
-      },
-      "core_role": "stage-readme"
-    },
     "common/package-readme": {
       "source": "docs/99.templates/02.templates/93.common/readme-package.template.md",
       "profiles": [
@@ -5820,9 +5736,12 @@
     "common/readme": {
       "source": "docs/99.templates/02.templates/93.common/readme-stage.template.md",
       "profiles": [
-        "readme"
+        "readme",
+        "documentation-readme",
+        "incident-year-readme",
+        "reference-category-readme"
       ],
-      "purpose": "Korean README that navigates one stage or folder.",
+      "purpose": "Korean navigation README of a docs/ stage, folder or category.",
       "responsibility": "State the stage's responsibility, list what exists now in the Path and Purpose table under Current Contents, and route readers through its entry points and checks.",
       "non_goals": [
         "Copying a Guide, Policy or Runbook procedure into the README.",
@@ -5838,7 +5757,7 @@
         "TERM-PROFILE",
         "TERM-REGISTRY"
       ],
-      "applicability": "Applies to every file the readme profile owns: docs/01.requirements/README.md, docs/02.architecture/README.md, docs/02.architecture/02.decisions/README.md, docs/02.architecture/01.descriptions/README.md and 56 more registered paths.",
+      "applicability": "Applies to every file its profiles own: readme, documentation-readme, incident-year-readme, reference-category-readme.",
       "relationships": [
         "Lists the folder's current documents in the Path and Purpose table under Current Contents."
       ],
@@ -5851,7 +5770,9 @@
         "scripts/lib/document_governance/metadata/reference.py",
         "scripts/lib/document_governance/lifecycle/contract.py",
         "tests/lib/document_governance/metadata/test_heading.py",
-        "scripts/lib/document_governance/common_document.py"
+        "scripts/lib/document_governance/common_document.py",
+        "tests/lib/document_governance/test_registry.py",
+        "scripts/lib/document_governance/references.py"
       ],
       "validation": {
         "positive": [
@@ -5882,74 +5803,6 @@
         "meaning_map": "Commit b86a7a942 (profiles, templates and stage READMEs, #985) moved this role to COMMON-DOC-FORM-1 1.0.0, mapping its earlier H2 sections into the H2 and H3 sections now in required_subsections. That TemplateDefinition changed no section, frontmatter key or template text. A later pull request moved it to its role design core role: the template, profile and every current document took the core stage README sections and Path and Purpose table, and the role was bound by core_role.",
         "retained_history": "The P17 root commit holds the first revision of docs/99.templates/02.templates/93.common/readme-stage.template.md and of this Registry entry, and Git history keeps each later one; no Stage 98 copy is kept.",
         "rollback": "Revert the commit that changed this entry or docs/99.templates/02.templates/93.common/readme-stage.template.md; load_registry and test_template_definition re-check the reverted Registry."
-      },
-      "core_role": "stage-readme"
-    },
-    "common/incident-year-readme": {
-      "source": "docs/99.templates/02.templates/93.common/readme-incident-year.template.md",
-      "profiles": [
-        "incident-year-readme"
-      ],
-      "purpose": "Korean README that lists one year's incident folders.",
-      "responsibility": "List the year's incident folders in the Path and Purpose table under Current Contents and route readers to each incident record.",
-      "non_goals": [
-        "Copying a Guide, Policy or Runbook procedure into the README.",
-        "Owning a rule; it routes to the canonical owner instead."
-      ],
-      "policy_refs": [
-        "docs/00.workspace/03.process/0003-documentation-protocol.md#readme-and-agentsmd",
-        "docs/00.workspace/03.process/0003-documentation-protocol.md#readme-navigation",
-        "docs/00.workspace/03.process/0003-documentation-protocol.md#document-language"
-      ],
-      "vocabulary_refs": [
-        "TERM-TEMPLATE",
-        "TERM-PROFILE",
-        "TERM-REGISTRY"
-      ],
-      "applicability": "Applies to every file the incident-year-readme profile owns: docs/05.operations/04.incidents/{year:4}/README.md.",
-      "relationships": [
-        "Lists the inc-####-<slug>/ folders of its docs/05.operations/04.incidents/<year>/ folder; each incident record owns its status and conclusions."
-      ],
-      "consumer_paths": [
-        "scripts/lib/document_governance/registry.py",
-        "scripts/lib/document_governance/metadata/profile.py",
-        "scripts/lib/document_governance/metadata/heading.py",
-        "scripts/lib/document_governance/template_definition.py",
-        "tests/lib/document_governance/test_template_definition.py",
-        "scripts/lib/document_governance/metadata/reference.py",
-        "scripts/lib/document_governance/lifecycle/contract.py",
-        "tests/lib/document_governance/metadata/test_heading.py",
-        "scripts/lib/document_governance/common_document.py"
-      ],
-      "validation": {
-        "positive": [
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_every_definition_validates_against_the_schema",
-          "tests.lib.document_governance.test_registry:DocumentRegistryTests.test_registered_templates_use_one_placeholder_grammar",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_every_declaring_profile_accepts_its_own_contract",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_readme_documents_module_uses_registered_columns"
-        ],
-        "negative": [
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected",
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_empty_headings_are_rejected",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_a_missing_required_section_is_reported",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_an_unregistered_section_is_reported",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_a_moved_role_rejects_its_old_form",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_readme_documents_module_rejects_other_header_shapes",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_readme_documents_module_checks_every_table"
-        ],
-        "regression": [
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_authored_references_resolve",
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_equal_the_profile_sections",
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_match_the_template_file",
-          "tests.lib.document_governance.metadata.test_profile:TemplateMetadataTests.test_registered_templates_declare_profile_ids_without_target_paths",
-          "tests.lib.document_governance.metadata.test_profile:TemplateMetadataTests.test_registered_markdown_templates_cover_profile_section_contracts",
-          "tests.lib.document_governance.test_language:TemplateLanguageProjectionTests"
-        ]
-      },
-      "migration": {
-        "meaning_map": "The incident-year-readme profile had no template role and used the earlier common stage README sections. A later pull request gave it this role bound to its role design core role: the template, profile and its current README took the core stage README sections and Path and Purpose table, and the role was bound by core_role.",
-        "retained_history": "The P17 root commit holds the first revision of docs/99.templates/02.templates/93.common/readme-incident-year.template.md and of this Registry entry, and Git history keeps each later one; no Stage 98 copy is kept.",
-        "rollback": "Revert the commit that changed this entry or docs/99.templates/02.templates/93.common/readme-incident-year.template.md; load_registry and test_template_definition re-check the reverted Registry."
       },
       "core_role": "stage-readme"
     },
@@ -7558,70 +7411,6 @@
         "meaning_map": "The role did not move to COMMON-DOC-FORM-1. That TemplateDefinition changed no section, frontmatter key or template text. A later pull request moved it to its role design core role: the template, profile and every current document took the core stage README sections and Path and Purpose table, and the role was bound by core_role.",
         "retained_history": "The P17 root commit holds the first revision of docs/99.templates/02.templates/90.references/audit-pack.template.md and of this Registry entry, and Git history keeps each later one; no Stage 98 copy is kept.",
         "rollback": "Revert the commit that changed this entry or docs/99.templates/02.templates/90.references/audit-pack.template.md; load_registry and test_template_definition re-check the reverted Registry."
-      },
-      "core_role": "stage-readme"
-    },
-    "reference/category-readme": {
-      "source": "docs/99.templates/02.templates/93.common/readme-category.template.md",
-      "profiles": [
-        "reference-category-readme"
-      ],
-      "purpose": "Korean README of one Stage 90 category (research, audits, data).",
-      "responsibility": "State the Stage 90 category's responsibility and list its current packages in the Path and Purpose table under Current Contents.",
-      "non_goals": [
-        "Copying a Guide, Policy or Runbook procedure into the README.",
-        "Owning a rule; it routes to the canonical owner instead."
-      ],
-      "policy_refs": [
-        "docs/00.workspace/03.process/0003-documentation-protocol.md#readme-and-agentsmd",
-        "docs/00.workspace/03.process/0003-documentation-protocol.md#readme-navigation",
-        "docs/00.workspace/03.process/0003-documentation-protocol.md#document-language"
-      ],
-      "vocabulary_refs": [
-        "TERM-TEMPLATE",
-        "TERM-PROFILE",
-        "TERM-REGISTRY"
-      ],
-      "applicability": "Applies to every file the reference-category-readme profile owns: docs/90.references/{category}/README.md.",
-      "relationships": [
-        "Lists the packages of its docs/90.references/<category>/ folder."
-      ],
-      "consumer_paths": [
-        "scripts/lib/document_governance/registry.py",
-        "scripts/lib/document_governance/metadata/profile.py",
-        "scripts/lib/document_governance/metadata/heading.py",
-        "scripts/lib/document_governance/template_definition.py",
-        "tests/lib/document_governance/test_template_definition.py",
-        "scripts/lib/document_governance/references.py",
-        "tests/lib/document_governance/test_registry.py",
-        "scripts/lib/document_governance/common_document.py"
-      ],
-      "validation": {
-        "positive": [
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_every_definition_validates_against_the_schema",
-          "tests.lib.document_governance.test_registry:DocumentRegistryTests.test_registered_templates_use_one_placeholder_grammar",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_every_declaring_profile_accepts_its_own_contract"
-        ],
-        "negative": [
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected",
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_empty_headings_are_rejected",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_a_missing_required_section_is_reported",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_an_unregistered_section_is_reported",
-          "tests.lib.document_governance.metadata.test_heading:RegisteredSectionContractTests.test_a_moved_role_rejects_its_old_form"
-        ],
-        "regression": [
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_authored_references_resolve",
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_equal_the_profile_sections",
-          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_match_the_template_file",
-          "tests.lib.document_governance.metadata.test_profile:TemplateMetadataTests.test_registered_templates_declare_profile_ids_without_target_paths",
-          "tests.lib.document_governance.metadata.test_profile:TemplateMetadataTests.test_registered_markdown_templates_cover_profile_section_contracts",
-          "tests.lib.document_governance.test_language:TemplateLanguageProjectionTests"
-        ]
-      },
-      "migration": {
-        "meaning_map": "Commit b86a7a942 (profiles, templates and stage READMEs, #985) moved this role to COMMON-DOC-FORM-1 1.0.0, mapping its earlier H2 sections into the H2 and H3 sections now in required_subsections. That TemplateDefinition changed no section, frontmatter key or template text. A later pull request moved it to its role design core role: the template, profile and every current document took the core stage README sections and Path and Purpose table, and the role was bound by core_role.",
-        "retained_history": "The P17 root commit holds the first revision of docs/99.templates/02.templates/93.common/readme-category.template.md and of this Registry entry, and Git history keeps each later one; no Stage 98 copy is kept.",
-        "rollback": "Revert the commit that changed this entry or docs/99.templates/02.templates/93.common/readme-category.template.md; load_registry and test_template_definition re-check the reverted Registry."
       },
       "core_role": "stage-readme"
     },

@@ -1,6 +1,6 @@
 ---
 title: "Git Workflow Governance"
-version: "3.0.3"
+version: "3.0.4"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -27,15 +27,9 @@ This policy is the canonical owner of local Git authoring, branch integration, c
 
 Local Git authoring, branch integration, commits, review, and remote delivery boundaries.
 
-### Exclusions
-
-None: this document states no exclusion.
-
 ## 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
 
 ### Rules
-
-#### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -119,7 +113,7 @@ None: this document states no exclusion.
 | GIT-WORKFLOW-R86 | Reusing a check result | Allowed: only for a source-equivalent input (the same staged tree or candidate); otherwise re-run (R19) | none | none |
 | GIT-WORKFLOW-R87 | Starting or resuming work | Required: bring the branch up to date with its base, confirm the planned change still applies to the current state, and optimize only a measured bottleneck | none | none |
 
-##### 1. Commit Standards
+#### 1. Commit Standards
 
 Use Conventional Commits with explicit scopes where possible.
 
@@ -170,7 +164,7 @@ diagnosis uses an unreferenced empty base for that worktree and does not
 create or advance a source branch. These diagnostic results do not replace
 the installed normal commit or remote candidate checks.
 
-##### 2. Branching Strategy
+#### 2. Branching Strategy
 
 - Protected baseline: `main`
 - Short-lived human branches use `<type>/<short-description>`, where `type` is
@@ -201,7 +195,7 @@ the installed normal commit or remote candidate checks.
   stash, reset, discard, or force-commit uncommitted user work to make room;
   stop and ask instead.
 
-##### 3. Pull Request Protocol
+#### 3. Pull Request Protocol
 
 1. Self-review changes before opening or updating a PR.
 2. Which checks run before push, on the pull request and after merge, and how often, is owned by [Validation routing](../04.quality/0004-validation-routing.md).
@@ -218,7 +212,7 @@ the installed normal commit or remote candidate checks.
 9. Request review only after self-review and programmatic checks pass. Summarize scope, risk, and how to verify so reviewers can act efficiently.
 10. Incorporate review feedback explicitly: resolve or reply to each finding, re-run affected checks, and record what changed before re-requesting review.
 
-##### 4. Operational Best Practices
+#### 4. Operational Best Practices
 
 - Use `fix` for user-visible or operational defect corrections and include regression evidence.
 - Use `refactor` only for behavior-preserving structure changes and list checks that demonstrate unchanged behavior.
@@ -244,7 +238,7 @@ the installed normal commit or remote candidate checks.
   approved target and recovery path. Select `RUN-0009` through the
   [platform and backup runbook index](../../05.operations/03.runbooks/10.platform-and-backup/README.md).
 
-##### 5. Agent Completion Commit Discipline
+#### 5. Agent Completion Commit Discipline
 
 - For repository-modifying agent work, the completion default is to create
   logical Conventional Commits after verification and before declaring the task
@@ -261,14 +255,12 @@ the installed normal commit or remote candidate checks.
 
 ### Enforcement
 
-#### Mechanisms
-
-##### 6. Enforcement
+#### 6. Enforcement
 
 Changes that bypass checks or violate secret safety must not be merged.
 GitHub-specific enforcement rules (branch protection, required checks, CODEOWNERS, Actions security) are governed by `docs/00.workspace/03.process/0005-github-governance.md`.
 
-##### 7. Git action stages
+#### 7. Git action stages
 
 The check run, observed or reused at each commit, push, pull request and merge stage is owned by [Validation routing](../04.quality/0004-validation-routing.md#git-action-stages). A commit's local-staged check keeps its staged-snapshot meaning in section 1: it checks an isolated copy of the staged snapshot, the index tree that `git write-tree` writes.
 
@@ -305,10 +297,4 @@ Changes land in place with Task evidence; related documents:
 
 ## 예외 처리 및 만료 규칙
 
-### Exception Conditions
-
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../04.quality/0001-approval-boundaries.md).
-
-### Approval and Review
-
-None: no exception exists to approve.

@@ -1,6 +1,6 @@
 ---
 title: "Utilities and Automation Scripts"
-version: "2.0.5"
+version: "2.0.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -26,8 +26,6 @@ created: "2026-02-21"
 - Documentation Writers
 
 ### Outcome
-
-#### Project Role
 
 `scripts/` 디렉터리에는 빌드, 테스트, 환경 구성 등에 필요한 보조 스크립트와 자동화 도구가 있습니다.
 

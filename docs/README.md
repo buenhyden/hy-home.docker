@@ -1,6 +1,6 @@
 ---
 title: "Documentation Space"
-version: "2.0.5"
+version: "2.0.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 `docs/`는 shared harness-engineering and agent-first engineering 목적에 맞춰 프로젝트의 요구사항, 아키텍처, 결정 사항, 기술 명세, 실행 증거, 운영 지식을 통합 관리하는 표준 공간입니다. 활성 문서는 허용된 taxonomy 안에서만 관리하며, 검증 스크립트가 이 계약을 강제합니다.
 
@@ -139,8 +137,6 @@ Stage 98은 현재 보존 기록을 담지 않으며, 삭제된 문서와 은퇴
 
 ### Entry Points
 
-#### Upstream and Downstream
-
 - [01.requirements/README.md](01.requirements/README.md)
 - [02.architecture/README.md](02.architecture/README.md)
 - [03.specs/README.md](03.specs/README.md)
@@ -158,7 +154,7 @@ Stage 98은 현재 보존 기록을 담지 않으며, 삭제된 문서와 은퇴
 - [99.templates/README.md](99.templates/README.md)
 - [문서 작성 계약](00.workspace/03.process/0003-documentation-protocol.md#readme-and-agentsmd): README와 AGENTS.md의 역할 구분
 - [문서 언어 규칙](00.workspace/03.process/0003-documentation-protocol.md#document-language): README 본문 언어
-- 양식 원본은 `99.templates/02.templates/93.common/readme-documentation.template.md`이며, 형식은 [Stage 99 Registry 계약](99.templates/README.md)의 `documentation-readme` profile이 소유합니다.
+- 양식 원본은 `99.templates/02.templates/93.common/readme-stage.template.md`이며, 형식은 [Stage 99 Registry 계약](99.templates/README.md)의 `documentation-readme` profile이 소유합니다.
 
 ### Checks
 
@@ -166,7 +162,7 @@ Stage 98은 현재 보존 기록을 담지 않으며, 삭제된 문서와 은퇴
 
 1. 새 문서를 만들기 전에 이 README와 대상 stage의 `README.md`를 먼저 읽습니다.
 2. 새 active stage 문서는 반드시 위 Current Items에 나열된 canonical 경로 아래에 둡니다.
-3. 새 문서는 [99.templates](99.templates/README.md)의 대응 템플릿을 사용하고, README는 그 template catalog의 `02.templates/93.common/readme-documentation.template.md`를 따릅니다.
+3. 새 문서는 [99.templates](99.templates/README.md)의 대응 템플릿을 사용하고, README는 그 template catalog의 `02.templates/93.common/readme-stage.template.md`를 따릅니다.
 4. 문서 변경 후 상위 README, 관련 stage 문서, traceability 링크를 함께 갱신합니다.
 5. secret 값, token, 인증서 원문은 문서에 쓰지 않습니다.
 

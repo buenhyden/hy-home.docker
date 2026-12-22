@@ -1,6 +1,6 @@
 ---
 title: "Library Tests"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -21,8 +21,6 @@ created: "2026-09-27"
 - QA Engineers
 
 ### Outcome
-
-#### Project Role
 
 `tests/lib/<domain>/`은 `scripts/lib/<domain>/`의 주 책임을 그대로 따라가는
 library-unit 테스트 공간입니다. library 도메인마다 짝이 되는 테스트

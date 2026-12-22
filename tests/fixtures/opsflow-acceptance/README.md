@@ -1,6 +1,6 @@
 ---
 title: "Opsflow acceptance synthetic fixtures"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -34,8 +34,6 @@ Wiki·학습 앱·LAB runtime은 대상에 포함하지 않습니다.
   UUID와 숫자는 합성 caller 입력이며 실제 lease나 소비자 식별자가 아닙니다.
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 입력은 `manifest.valid.json`(합성 문서 한 건과 게시 identity 입력)과 `cases.json`(경로·partition 거부, ack 유실, 잘못된 receipt, 재시도 경계)이며 실제 서비스 출력은 없다.
 

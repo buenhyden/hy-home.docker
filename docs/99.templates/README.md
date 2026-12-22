@@ -1,6 +1,6 @@
 ---
 title: "Stage 99 Document Contracts and Templates"
-version: "3.3.4"
+version: "3.3.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ layer: "templates"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 Stage 99는 문서 경로, profile, identifier, section, lifecycle 상태와 전이,
 traceability 형태, 복사용 template의 유일한 권위입니다. machine authority는
@@ -95,8 +93,6 @@ reference finding을 소유하지 않습니다.
 ## Current Contents
 
 ### Paths
-
-#### Current Items
 
 | Path | Purpose |
 | --- | --- |
@@ -257,8 +253,6 @@ profile `id`는 하나의 고유한 `type`에 명시적으로 매핑되며, 추�
 
 ### Entry Points
 
-#### Upstream and Downstream
-
 [docs 색인](../README.md)이 stage 전체의 진입점이며, Stage 99는 다른 stage 문서의 profile, 경로, 식별자, template을 등록합니다.
 
 #### Policy and Templates
@@ -270,8 +264,6 @@ profile `id`는 하나의 고유한 `type`에 명시적으로 매핑되며, 추�
 - [README 템플릿](02.templates/93.common/readme-stage.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
 
 ### Checks
-
-#### Create and Review
 
 1. 등록된 profile과 template 역할을 선택합니다.
 2. 선언된 `type` 계약을 바꾸지 않고 등록된 source를 복사합니다.

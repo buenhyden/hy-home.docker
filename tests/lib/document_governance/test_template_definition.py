@@ -951,42 +951,29 @@ class TemplateDefinitionTests(unittest.TestCase):
         with self.assertRaisesRegex(RegistryError, "Definition"):
             template_definition(registry, "governance/vocabulary")
 
-    def _common_form_roles(self, registry) -> list[str]:
-        return [
-            role
-            for role, entry in registry.template_roles.items()
-            if registry.profiles[entry["profiles"][0]].get("required_subsections")
-            and not entry.get("core_role")
-        ]
+    @staticmethod
+    def _common_form_document() -> tuple[dict, str]:
+        """The Registry with one role unbound from the core role design.
+
+        Every current role with registered subsections is bound to a core role.
+        """
+
+        raw = copy.deepcopy(dict(load_registry_document()))
+        role = "operation/policy"
+        del raw["template_roles"][role]["core_role"]
+        return raw, role
 
     def test_the_common_form_revision_is_read_from_the_registry(self) -> None:
         """H-W01-2: the consumer reads the adopted revision, not a constant."""
 
         pinned = self.registry.common["common_form_contract"]
-        roles = self._common_form_roles(self.registry)
-        self.assertTrue(roles)
-        for role in roles:
-            self.assertEqual(
-                pinned["contract_id"], self.definitions[role]["payload"]["contract_id"]
-            )
-            self.assertEqual(
-                pinned["contract_version"],
-                self.definitions[role]["payload"]["contract_version"],
-            )
-        raw = copy.deepcopy(dict(load_registry_document()))
+        raw, role = self._common_form_document()
         raw["common"]["common_form_contract"]["contract_version"] = "9.9.9"
         moved = _registry_from_document(raw, pathlib.PurePosixPath("registry.json"))
-        for role in roles:
-            with self.subTest(role=role):
-                self.assertEqual(
-                    "9.9.9",
-                    template_definition(moved, role)["payload"]["contract_version"],
-                )
-        legacy = next(
-            role
-            for role, entry in moved.template_roles.items()
-            if role not in set(roles) and not entry.get("core_role")
-        )
+        payload = template_definition(moved, role)["payload"]
+        self.assertEqual(pinned["contract_id"], payload["contract_id"])
+        self.assertEqual("9.9.9", payload["contract_version"])
+        legacy = "governance/hook-policy"
         self.assertEqual(
             moved.common["contract_id"],
             template_definition(moved, legacy)["payload"]["contract_id"],
@@ -1049,11 +1036,10 @@ class TemplateDefinitionTests(unittest.TestCase):
         self.assertEqual([("Parent", None, "| Left | Right |")], tables)
 
     def test_a_registry_without_the_pin_fails_for_a_common_form_role(self) -> None:
-        raw = copy.deepcopy(dict(load_registry_document()))
+        raw, role = self._common_form_document()
         del raw["common"]["common_form_contract"]
         self.assertIn("schema-invalid", {f.code for f in validate_registry(raw)})
         bare = _registry_from_document(raw, pathlib.PurePosixPath("registry.json"))
-        role = self._common_form_roles(bare)[0]
         with self.assertRaisesRegex(RegistryError, "common_form_contract"):
             template_definition(bare, role)
 
@@ -1327,15 +1313,12 @@ class RoleDesignConformanceTests(unittest.TestCase):
             )
         for template_id, core_role in (
             ("common/readme", "stage-readme"),
-            ("common/documentation-readme", "stage-readme"),
-            ("reference/category-readme", "stage-readme"),
             ("reference/research-pack", "stage-readme"),
             ("reference/audit-pack", "stage-readme"),
             ("reference/data-pack", "stage-readme"),
             ("common/package-readme", "service-readme"),
             ("common/repository-readme", "root-readme"),
             ("common/runtime-governance-readme", "root-readme"),
-            ("common/incident-year-readme", "stage-readme"),
             ("governance/knowledge-index", "stage-readme"),
             ("governance/prompt-index", "stage-readme"),
             ("governance/provider-index", "stage-readme"),

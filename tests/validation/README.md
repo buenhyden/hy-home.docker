@@ -1,6 +1,6 @@
 ---
 title: "Validation Contract Tests"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -21,8 +21,6 @@ created: "2026-09-27"
 - QA Engineers
 
 ### Outcome
-
-#### Project Role
 
 이 트리는 검증기와 entrypoint의 동작을 소유합니다. CLI 파싱, 렌더링, 실행
 context 라우팅, 여러 검사를 묶는 gate 실행이 여기에 해당합니다. 개별

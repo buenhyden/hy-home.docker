@@ -1,6 +1,6 @@
 ---
 title: "Tests Agent Guide"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Scope
 
 ### Allowed Scope
-
-#### Allowed Surface
 
 `tests/` holds repository-wide tests. `tests/lib/<domain>/` mirrors the
 library units in `scripts/lib/<domain>/`, and `tests/validation/` covers

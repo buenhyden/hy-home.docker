@@ -1,6 +1,6 @@
 ---
 title: "05.operations/incidents/2026"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -17,8 +17,6 @@ layer: "operations"
 
 ### Purpose
 
-#### Purpose and Readers
-
 2026년에 열린 사고 기록을 사고별 폴더로 안내합니다. 각 폴더에는 사고 사실
 기록(`incident.md`)과, 작성된 경우 사후 분석(`postmortem.md`)이 함께 있습니다.
 
@@ -33,8 +31,6 @@ layer: "operations"
 ## Current Contents
 
 ### Paths
-
-#### Current Items
 
 | Path | Purpose |
 | --- | --- |
@@ -52,18 +48,14 @@ layer: "operations"
 
 ### Entry Points
 
-#### Upstream and Downstream
-
 - [Incidents](../README.md)
 
 #### Policy and Templates
 
 - [문서 언어 규칙](../../../00.workspace/03.process/0003-documentation-protocol.md#document-language)
-- [README 템플릿](../../../99.templates/02.templates/93.common/readme-incident-year.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
+- [README 템플릿](../../../99.templates/02.templates/93.common/readme-stage.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
 
 ### Checks
-
-#### Create and Review
 
 사고 ID를 따라 해당 폴더를 열고 `incident.md`를 확인합니다. 사후 분석이 있으면
 같은 폴더의 `postmortem.md`에서 확인합니다.

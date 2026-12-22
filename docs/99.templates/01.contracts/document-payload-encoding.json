@@ -1,6 +1,6 @@
 {
   "adapter_id": "HY-HOME-DOCKER-PAYLOAD-ENCODING",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "authority": "Local adapter of this workspace. It owns only how a Markdown definition or output carries the common contract; the common contract owns names, order and meaning.",
   "core": {
     "contract_id": "WORKSPACE-DOCUMENT-CORE",
@@ -10,7 +10,7 @@
   },
   "marker_note": "Marks the recorded form only. Definitions and documents written from 2.0.0 on carry no marker.",
   "payload_encoding": {
-    "current_form": "A Markdown definition or output writes its role sections at H2/H3 and no common section heading. The meanings of the common sections are carried by the frontmatter (title, owner, document_scope), by the role sections and by an optional Purpose and Scope or Related Documents section. A sentence that only points at another section is not written.",
+    "current_form": "A Markdown definition or output writes its role sections at H2/H3 and no common section heading. The meanings of the common sections are carried by the frontmatter (title, owner, document_scope), by the role sections and by an optional Purpose and Scope or Related Documents section. A sentence that only points at another section is not written, and neither is an H4 that repeats its H3 or only says that nothing applies.",
     "marker": "<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->",
     "heading_shift": 2,
     "deep_heading_annotation": "core-payload-level",

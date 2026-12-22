@@ -1,6 +1,6 @@
 ---
 title: "BLOCKED: absolute file:// link"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -25,27 +25,13 @@ name: "block-absolute-file-link"
 
 ## Purpose
 
-### Objective
-
-Apply the declared `block` action for block-absolute-file-link.
-
-### Authority
-
 No governance policy states the file:// ban; this rule owns it.
 
 ## Scope
 
-### Applies To
-
 The `block-absolute-file-link` rule applies on the `file` event and matches file edits whose path and text meet every structured `conditions` entry ("BLOCKED: absolute file:// link"). The frontmatter owns the exact matcher.
 
-### Exclusions
-
-None.
-
 ## Rules
-
-### Requirements
 
 **Absolute `file://` link blocked (project rule)**
 
@@ -74,27 +60,3 @@ Use a relative path instead of a machine-specific `file://` URL.
 Calculate relative paths from the current file location.
 
 The declared action applies when the pattern matches.
-
-### Enforcement
-
-Native event delivery is a separate observation from the frontmatter match.
-
-## Exceptions
-
-### Exception Conditions
-
-No exception is declared by this rule.
-
-### Approval and Review
-
-None.
-
-## Ownership
-
-### Responsibilities
-
-`@buenhyden`.
-
-### Change and Adoption
-
-None.

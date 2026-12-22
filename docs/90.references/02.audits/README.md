@@ -1,6 +1,6 @@
 ---
 title: "Audit Packages"
-version: "3.0.2"
+version: "3.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -17,8 +17,6 @@ created: "2026-07-02"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 특정 시점의 gap, 구현, conformance 평가입니다. Audit package는 증거이며
 승인 gate가 아닙니다.
@@ -54,8 +52,6 @@ Stage 간 audit은 자신을 관장하는 Spec 아래의 Task에 둡니다. 이�
 
 ### Paths
 
-#### Current Items
-
 이 범주는 package를 보유하지 않습니다. 퇴역한 Spec이 선언한 은퇴를
 완료한 상태입니다.
 
@@ -84,19 +80,15 @@ snapshot을 미해결 finding의 owner로 링크하고 있었습니다. 남은 �
 
 ### Entry Points
 
-#### Upstream and Downstream
-
 - [References index](../README.md)
 
 #### Policy and Templates
 
 - [Stage 99 Registry](../../99.templates/registry.json)
 - [문서 작성 계약](../../00.workspace/03.process/0003-documentation-protocol.md#readme-and-agentsmd): README와 AGENTS.md의 역할 구분
-- [README 템플릿](../../99.templates/02.templates/93.common/readme-category.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
+- [README 템플릿](../../99.templates/02.templates/93.common/readme-stage.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
 
 ### Checks
-
-#### Create and Review
 
 package는 `02.audits/####-<slug>/` 아래에만 만들고 대응하는 Stage 99
 템플릿을 사용합니다. 관찰 날짜, 인용, provenance, 활성 owner

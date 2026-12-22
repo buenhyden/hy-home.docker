@@ -1,6 +1,6 @@
 ---
 title: "WARNING: manual pre-commit execution"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -19,27 +19,13 @@ pattern: "\\bpre[-_]commit(?:\\s+-\\S+)*\\s+run\\b"
 
 ## Purpose
 
-### Objective
-
-**Manual `pre-commit run` detected (project rule)**
-
-### Authority
-
 Owning policy: [Quality standards execution boundary](../../../docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary).
 
 ## Scope
 
-### Applies To
-
 Bash commands matching the frontmatter pattern.
 
-### Exclusions
-
-None.
-
 ## Rules
-
-### Requirements
 
 Agents never run `pre-commit run` directly. Use the observed installed hooks
 for an ordinary commit. When installed delivery is unconfirmed or diagnosis is
@@ -67,26 +53,8 @@ git commit -m "feat(scope): My change"
 
 If lint or format issues exist, fix the affected files directly before committing.
 
-### Enforcement
-
-The declared Bash event and unchanged native pattern identify matching commands.
-
 ## Exceptions
-
-### Exception Conditions
 
 An explicitly approved all-files gate uses only its controlled route and conditions.
 
-### Approval and Review
-
 That gate needs explicit approval under the execution boundary.
-
-## Ownership
-
-### Responsibilities
-
-`@buenhyden`.
-
-### Change and Adoption
-
-None.

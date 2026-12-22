@@ -1,6 +1,6 @@
 ---
 title: "Operations move synthetic fixtures"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -38,8 +38,6 @@ P08 문서 계약 구현자와 코드·보안 검토 담당자입니다.
 - 경계 거부 입력은 전용 단위시험이 소유합니다. 합성 번호는 실문서 판정 규칙이 아닙니다.
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 호출자가 현재 Registry profile과 허용 domain을 제공합니다. nested target은
 제안 경로이며 현행 Registry 수용과 구분합니다. helper는 파일·프로세스·승인

@@ -1,6 +1,6 @@
 ---
 title: "Document governance fixtures"
-version: "1.1.1"
+version: "1.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -38,8 +38,6 @@ created: "2026-10-11"
   `test_spec_packages`가 이 파일들을 읽습니다.
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 합성 자료와 기록된 Registry 문서만 둡니다. 비밀값·개인 식별자·실제 운영 로그를 넣지 않습니다.
 

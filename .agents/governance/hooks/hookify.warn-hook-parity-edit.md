@@ -1,6 +1,6 @@
 ---
 title: "WARNING: hook parity contract review required"
-version: "2.2.2"
+version: "2.2.3"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -22,27 +22,13 @@ name: "warn-hook-parity-edit"
 
 ## Purpose
 
-### Objective
-
-Apply the declared `warn` action for warn-hook-parity-edit.
-
-### Authority
-
 Owning contract: `.agents/governance/providers/registry.yaml`.
 
 ## Scope
 
-### Applies To
-
 The `warn-hook-parity-edit` rule applies on the `file` event and matches file edits whose path meets its structured `conditions` entry ("WARNING: hook parity contract review required"). The frontmatter owns the exact matcher.
 
-### Exclusions
-
-None.
-
 ## Rules
-
-### Requirements
 
 **Hook file edit detected; parity contract review required (project rule)**
 
@@ -69,27 +55,3 @@ None.
 ```bash
 python3 scripts/validation/run-ci-gate.py --profile changed --explain
 ```
-
-### Enforcement
-
-Native event delivery is a separate observation from the frontmatter match.
-
-## Exceptions
-
-### Exception Conditions
-
-No exception is declared by this rule.
-
-### Approval and Review
-
-None.
-
-## Ownership
-
-### Responsibilities
-
-`@buenhyden`.
-
-### Change and Adoption
-
-`.agents/README.md`.
