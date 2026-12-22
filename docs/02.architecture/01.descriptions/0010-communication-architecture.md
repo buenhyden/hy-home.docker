@@ -39,7 +39,7 @@ DNS, TLS, authentication, relay, abuse, and backup ownership before use.
 
 #### Context
 
-Development applications and browsers reach Mailpit; mail clients reach Stalwart over authenticated mail protocols; external delivery from Stalwart is a separate promotion decision, as the Runtime View diagram shows.
+Development applications and browsers reach Mailpit; mail clients reach Stalwart over authenticated mail protocols; external delivery from Stalwart is a separate promotion decision, as the Normal Flow diagram shows.
 
 ### Constraints
 

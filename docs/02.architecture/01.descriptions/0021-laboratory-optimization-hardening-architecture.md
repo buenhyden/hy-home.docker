@@ -160,7 +160,7 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
   Risks).
 - Peer services on a shared network can reach a tool without the gateway;
   the hardening checks are static source-drift checks, so proving no bypass
-  needs separate runtime evidence (Risks, Deployment View).
+  needs separate runtime evidence (Risks, 배포·운영 토폴로지).
 
 ## Related Documents
 

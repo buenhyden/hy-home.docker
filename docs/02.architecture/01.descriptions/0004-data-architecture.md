@@ -37,7 +37,7 @@ runs as LAB entrypoints.
 
 #### Context
 
-Auth, Workflow, Tooling, Observability (Grafana), AI consumers, the analytics LABs and development workloads consume Data packages as described under Runtime View. Secrets, ingress and backup orchestration stay with their owners.
+Auth, Workflow, Tooling, Observability (Grafana), AI consumers, the analytics LABs and development workloads consume Data packages as described under Normal Flow. Secrets, ingress and backup orchestration stay with their owners.
 
 ### Constraints
 

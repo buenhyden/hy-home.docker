@@ -103,7 +103,7 @@ Authorized caller -> approved Ollama endpoint (inference or embedding) -> respon
 
 #### Failure and Recovery
 
-MLflow's SDK path is not authenticated like its browser route (see Risks below). Health checks are process and application signals and do not alone restart a container or prove recovery; Open Notebook and MLflow recovery are coordinated as described under Runtime View.
+MLflow's SDK path is not authenticated like its browser route (see Risks below). Health checks are process and application signals and do not alone restart a container or prove recovery; MLflow recovery coordinates the metadata and artifacts described under Normal Flow.
 
 ## 배포·운영 토폴로지
 

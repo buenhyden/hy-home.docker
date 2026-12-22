@@ -310,6 +310,39 @@ assert not {'yaml', 'markdown_it', 'jsonschema'} & sys.modules.keys()
         with self.assertRaises(CommonDocumentError):
             payload_text(broken)
 
+    def test_a_flat_incident_that_states_a_scope_is_still_checked(self) -> None:
+        from scripts.lib.document_governance.metadata.heading import (
+            validate_body_contract,
+        )
+        from scripts.lib.document_governance.metadata.profile import (
+            Record,
+            build_registry_profiles,
+        )
+
+        profiles = build_registry_profiles(load_registry())
+        path = pathlib.Path(
+            "docs/05.operations/04.incidents/2026/inc-0009-x/incident.md"
+        )
+        body = "# Incident\n\n## Impact\n\nA real outage of one service.\n"
+        for layer, refused in (("agent", True), ("product", False)):
+            record = Record(
+                path,
+                {
+                    "title": "Incident",
+                    "version": "0.1.0",
+                    "owner": "@owner",
+                    "document_lifecycle": "draft",
+                    "document_scope": {"subject": "x", "layer": layer},
+                },
+                "incident",
+            )
+            codes = {
+                item.code
+                for item in validate_body_contract(record, body, profiles, True)
+            }
+            with self.subTest(layer=layer):
+                self.assertEqual(refused, "common-document-contract" in codes)
+
     def test_task_implementation_state_cannot_supply_normative_active(self) -> None:
         from scripts.lib.document_governance.common_document import (
             CommonDocumentError,

@@ -80,7 +80,7 @@ common optimization, secret, healthcheck, and network contract in Compose.
 | Gateway routing | Gateway layer | The description names no consumer for this interface. | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Telemetry collection | The description names no producer for this interface. | `06-observability` layer | The description links no contract for this interface. | The description records no failure handling for this interface. |
 
-Services connect through SQL, Redis/Valkey, S3-compatible, vector, and graph protocols, with credentials injected through the Compose secret contract (see Runtime View).
+Services connect through SQL, Redis/Valkey, S3-compatible, vector, and graph protocols, with credentials injected through the Compose secret contract (see Normal Flow).
 
 ### Runtime Behavior
 
@@ -135,7 +135,7 @@ Operations documents:
   and network) for every engine and accepts that additional HA, lifecycle
   automation and failover drills are not implemented for every engine; each
   needs a separately approved current Requirement and ADR (Constraints,
-  Deployment View).
+  배포·운영 토폴로지).
 - Healthchecks and volume definitions give start ordering and state
   separation but do not establish restorability; per-engine recovery stays in
   the Data hardening runbook (Failure and Recovery).

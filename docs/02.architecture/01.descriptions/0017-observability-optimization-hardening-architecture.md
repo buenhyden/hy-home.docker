@@ -149,7 +149,7 @@ The data plane is kept over `obs_net` internal communication, and boot stability
 
 - The layer runs a single-node observability core with only optional
   horizontal expansion; multi-cluster or multi-region adoption is a non-goal
-  (Deployment View, System Boundary).
+  (배포·운영 토폴로지, System Boundary).
 - A full sampling-policy redesign is a non-goal, and long-term retention is
   left to the operations layer rather than this architecture (Constraints,
   Data Boundaries).

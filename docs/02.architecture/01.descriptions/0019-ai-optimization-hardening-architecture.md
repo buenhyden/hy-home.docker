@@ -147,7 +147,7 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
 
 - The Ollama concurrency ceiling on server B (`OLLAMA_NUM_PARALLEL=2`,
   `OLLAMA_MAX_LOADED_MODELS=2`) bounds GPU load; a
-  distributed GPU scheduler is a non-goal (Runtime View, System Boundary).
+  distributed GPU scheduler is a non-goal (Normal Flow, System Boundary).
 - Open WebUI relies on its own OIDC configuration rather than gateway
   ForwardAuth, so a change to that configuration changes its access boundary
   (Risks).

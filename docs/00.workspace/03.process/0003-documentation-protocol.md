@@ -117,7 +117,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R120 | Historical heading | Forbidden: treating the heading alone as an exception | none | none |
 | DOCUMENTATION-PROTOCOL-R121 | Existing machine-consumed historical table in a Stage 90 package (none remains: the P17 cutover summarized every package into its current owners and deleted it) | Required: place `<!-- Historical evidence table (not current authority; source: Git history). -->` immediately before the table header and separator | none | none |
 | DOCUMENTATION-PROTOCOL-R122 | Instructions around a historical evidence table | Required: remain current and validated normally | none | none |
-| DOCUMENTATION-PROTOCOL-R123 | Governed Markdown definition/output | Required: use the common core outer sections and the Registry role payload | the validator checks the order of required sections and subsections | none |
+| DOCUMENTATION-PROTOCOL-R123 | Governed Markdown definition/output | Required: write the Registry role sections at H2/H3 right after the H1, without the common core sections as headings | the validator checks the order of required sections and subsections | none |
 | DOCUMENTATION-PROTOCOL-R124 | Different role payloads | Forbidden: merging their distinct responsibilities | none | none |
 | DOCUMENTATION-PROTOCOL-R125 | A role moves to the common form | Required: move in one change covering current normative sources while preserving past Task bodies and dated evidence | none | none |
 | DOCUMENTATION-PROTOCOL-R126 | A role moves to the common form | Required: keep existing procedures, commands and evidence in the matching section | none | none |
@@ -133,7 +133,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R261 | Workspace setup or harness maintenance guidance | Required: use the registered workspace guide role; runtime documentation ownership requires the active maintenance profile, its declared type and workspace scope, and actual script use | Registry and TemplateDefinition contract checks; `check-script-manifest.py` (maintenance admission) | none |
 | DOCUMENTATION-PROTOCOL-R133 | Architecture authority | Required: a Description owns current structure and an ADR owns one consequential choice | none | none |
 | DOCUMENTATION-PROTOCOL-R134 | Decision changes | Required: preserve accepted decisions and use explicit supersession | none | none |
-| DOCUMENTATION-PROTOCOL-R135 | Architecture views | Required: use the Description core (`Context and Boundaries`, `Structure`, `Runtime Behavior`, `Quality Scenarios`) | none | none |
+| DOCUMENTATION-PROTOCOL-R135 | Architecture views | Required: place context, building blocks, runtime, deployment and quality content in the registered sections of the Description profile | none | none |
 | DOCUMENTATION-PROTOCOL-R136 | Architecture views | Allowed: add registered optional content only when it helps the reader | none | none |
 | DOCUMENTATION-PROTOCOL-R137 | Architecture views | Forbidden: imposing an empty full architecture framework | none | none |
 | DOCUMENTATION-PROTOCOL-R138 | System-level Description | Required: consider system context and container diagrams; use dynamic diagrams for interactions and deployment diagrams for environment topology | none | none |
@@ -209,7 +209,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R242 | No Stage 03 package remains | Allowed: Stage 03 is empty | none | none |
 | DOCUMENTATION-PROTOCOL-R243 | Retiring a package or standalone document | Required: its profile/status pair is eligible in `archive_retention.disposition_entry_statuses`, or it is an ADR or Description whose replacement carrying its summary lands in the same change | none | none |
 | DOCUMENTATION-PROTOCOL-R244 | Lifecycle terminality or disposition eligibility | Forbidden: treating either as granting an automatic removal | none | none |
-| DOCUMENTATION-PROTOCOL-R245 | Retiring a package or standalone document | Required: write every still-current obligation, decision, structure or procedure to its canonical owner and summarize lineage in that owner's lineage section (Traceability, Adoption Boundaries in a workspace Architecture Description, 지속 운영 문서 승격 계획 in a product Architecture Description, or Authority and Effect) | none | none |
+| DOCUMENTATION-PROTOCOL-R245 | Retiring a package or standalone document | Required: write every still-current obligation, decision, structure or procedure to its canonical owner and summarize lineage in that owner's lineage section (Traceability, Related Documents / Currentness and Lineage in a workspace Architecture Description, 지속 운영 문서 승격 계획 in a product Architecture Description, or Authority and Effect) | none | none |
 | DOCUMENTATION-PROTOCOL-R246 | Retiring a package or standalone document | Required: update every inbound consumer in the same logical change | none | none |
 | DOCUMENTATION-PROTOCOL-R247 | Retiring a package or standalone document | Required: add its artifact number to the identity space `reserved_history` in the same change | none | none |
 | DOCUMENTATION-PROTOCOL-R262 | Numbering cutover to the next identity namespace | Required: record the closed namespace's last commit as the Registry `identity_namespaces.predecessor_commit`; history up to that commit is no longer an input of allocation or of the history check, so each space of the new namespace starts at 1 without knowing the earlier numbers | `tests/lib/document_governance/test_identity_history.py` | none |
@@ -495,10 +495,11 @@ links or external HTTP checks at commit.
   Description owns current structure; an ADR owns one
   consequential choice. Preserve accepted decisions and use explicit
   supersession when the choice changes.
-- Use the Description core for architecture views: context and scope
-  in `Context and Boundaries`, building blocks and interfaces in `Structure`,
-  runtime interaction and topology in `Runtime Behavior`, and quality
-  scenarios and trade-offs in `Quality Scenarios`. Add registered optional
+- Place architecture views in the sections the Description profile registers:
+  context and scope in the boundary section, building blocks, interfaces and
+  runtime interaction in the component section, topology in the deployment or
+  runtime section, and quality attributes, risks and trade-offs in the quality
+  section. Add registered optional
   content only when it helps the reader; do not impose an empty full
   architecture framework.
 - Consider system context and container diagrams for system-level Descriptions.
@@ -714,7 +715,7 @@ Retire a package or a standalone document only when all of these hold.
 2. Every still-current obligation, decision, structure, or procedure it owns is
    written to its canonical agent governance, 01, 02, or 05 owner, and its
    lineage is summarized in that owner's lineage section: Traceability in a
-   Requirement Package, Decisions and Adoption / Adoption Boundaries in a
+   Requirement Package, Related Documents / Currentness and Lineage in a
    workspace Architecture Description, 지속 운영 문서 승격 계획 in a product
    Architecture Description, and Decision / Authority and Effect in an ADR.
 3. Every inbound consumer is updated in the same logical change.

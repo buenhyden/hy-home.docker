@@ -92,7 +92,7 @@ docs/
 | 복구나 반복 절차를 실행 | `05.operations/03.runbooks/` |
 | 사고나 사후 분석을 기록 | `05.operations/04.incidents/<year>/inc-####-<slug>/` |
 | LLM 대상 저장소 탐색을 제공 | root `llms.txt`와 각 surface README |
-| 삭제된 문서의 내용을 확인 | 후속 01·02 문서의 계보 절(Requirement Package의 `Traceability`, workspace Architecture Description의 `Adoption Boundaries`, product Architecture Description의 `지속 운영 문서 승격 계획`, ADR의 `Authority and Effect`) |
+| 삭제된 문서의 내용을 확인 | 후속 01·02 문서의 계보 절(Requirement Package의 `Traceability`, workspace Architecture Description의 `Related Documents` / `Currentness and Lineage`, product Architecture Description의 `지속 운영 문서 승격 계획`, ADR의 `Authority and Effect`) |
 
 #### Migration Map
 

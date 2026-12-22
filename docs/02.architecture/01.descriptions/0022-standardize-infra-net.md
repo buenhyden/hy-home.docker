@@ -98,9 +98,9 @@ networks beside it, then it left the services and the root.
 | `crawl4ai_egress_net` | 10.250.200.0/29, leaf-owned, internal (named egress-isolation exception in REQ-0014-FR-0002) | Crawl4AI (fixed .3) and `crawl4ai-egress` (fixed .2) | crawler → egress gateway |
 | `crawl4ai_outbound_net` | leaf-owned | `crawl4ai-egress` | gateway → public addresses on ports 80/443 only; non-global and IPv6 addresses refused |
 | `crawl4ai_ingress_net` | 10.250.54.0/24, internal, isolated | Traefik and `crawl4ai-gate` | gateway → Crawl4AI gate |
-| `searxng_api_ingress_net` | 10.250.55.0/24, internal, isolated | Traefik and `searxng-gate` | gateway → SearXNG API gate |
+| `searxng_api_ingress_net` | 10.250.55.0/24, internal, isolated | Traefik and `searxng-gate` (fixed .2) | gateway → SearXNG API gate |
 | `firecrawl_api_ingress_net` | 10.250.56.0/24, internal, isolated | Traefik and `firecrawl-gate` | gateway → Firecrawl gate |
-| `firecrawl_metrics_net` | 10.250.57.0/24, internal, isolated | `firecrawl-metrics-proxy` and Prometheus | metrics scrape only |
+| `firecrawl_metrics_net` | 10.250.57.0/24, internal, isolated | `firecrawl-metrics-proxy` (fixed .2) and Prometheus | metrics scrape only |
 | `firecrawl_data_net` | leaf-owned, internal | `firecrawl-api`, its NuQ PostgreSQL, Redis and RabbitMQ, `firecrawl-gate`, `firecrawl-metrics-proxy` | Firecrawl internal |
 | `firecrawl_browser_net` | leaf-owned, internal | `firecrawl-api` and `firecrawl-playwright` | API → browser service |
 | `firecrawl_egress_net` | 10.250.201.0/29, leaf-owned, internal (named egress-isolation exception in REQ-0014-FR-0002) | `firecrawl-api`, `firecrawl-playwright` and `firecrawl-egress` | crawler → egress gateway |
@@ -154,13 +154,15 @@ routes and Prometheus scrape targets are the fixed flows, and every other flow
 comes from the service's own configuration. Traefik is the only fixed address
 on `edge_net` because OAuth2 Proxy and Airflow trust it as the proxy; the other
 fixed addresses are RedisInsight on `redisinsight_ingress_net`, the
-Crawl4AI pair on `crawl4ai_egress_net`, and the `.2` address of each
+Crawl4AI pair on `crawl4ai_egress_net`, the three Firecrawl members of
+`firecrawl_egress_net` (10.250.201.2 to .4), `searxng-gate` on
+`searxng_api_ingress_net` (10.250.55.2), and the `.2` address of each
 consumer-only metrics or management network: `seaweedfs_s3_metrics_net`
 (10.250.41.2), `n8n_worker_runner_net` (10.250.23.2, the n8n broker),
 `oauth2_proxy_metrics_net` (10.250.43.2), `keycloak_management_net`
 (10.250.44.2), `grafana_pprof_net` (10.250.45.2), `traefik_metrics_net`
 (10.250.46.2), `kafbat_ui_metrics_net` (10.250.51.2), `mailpit_metrics_net`
-(10.250.52.2), `n8n_worker_metrics_net` (10.250.53.2) and `blog_ingestion_metrics_net` (10.250.58.2). 10.250.9.0/24 is no longer allocated in the root. A
+(10.250.52.2), `n8n_worker_metrics_net` (10.250.53.2), `firecrawl_metrics_net` (10.250.57.2) and `blog_ingestion_metrics_net` (10.250.58.2). 10.250.9.0/24 is no longer allocated in the root. A
 multi-homed server listens on `0.0.0.0`, never on the address its own name
 resolves to, because that resolves on only one of its networks. The exception
 is a listener without its own authentication: it binds only to its fixed `.2`
@@ -222,7 +224,7 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
   addresses (Constraints, Quality Attributes).
 - A listener without its own authentication binds only to its fixed `.2`
   address on a consumer-only internal network instead of `0.0.0.0`
-  (Runtime View).
+  (Normal Flow).
 - Services with no container peer and WireMock use the project default
   network, which is then their trust boundary until a named consumer exists
   (Building Blocks, Evolution).

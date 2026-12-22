@@ -150,7 +150,7 @@ availability. Confluent edition-specific capabilities are not assumed.
 - Confluent edition-specific capabilities are not assumed (Risks).
 - Raw log-directory copy and live cluster-ID reuse are outside the
   architecture; recovery prefers producer replay or approved replication into
-  a fresh isolated cluster (Deployment View).
+  a fresh isolated cluster (배포·운영 토폴로지).
 
 ## Related Documents
 

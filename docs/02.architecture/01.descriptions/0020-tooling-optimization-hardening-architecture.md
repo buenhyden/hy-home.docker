@@ -55,12 +55,12 @@ Every routed tooling UI passes the gateway chain and SSO, and the registry stays
 #### Building Blocks
 
 - **Platform operations** (`infra/09-platform-ops/`): OpenTofu
-  (`iac` profile), the image registry (`tooling` profile), Renovate
+  (`iac` profile), the image registry (`tooling` or `registry` profile), Renovate
   (`dependency-update`), restic backup (`backup`), and the project-registration,
   resource-optimization, security-updates and service-integration packages.
 - **Quality** (`infra/11-quality/`): k6 (`testing`), Pact Broker
   (`contract-testing`), WireMock (`api-mock`), Conftest (`policy-check`) and
-  Mailpit (`dev`).
+  Mailpit (`dev`, `local` or `mail-dev`).
 - **Ingress**: Traefik `websecure` routes the Mailpit UI through
   `gateway-standard-chain`, `sso-errors` and `sso-auth`
   (`infra/11-quality/mailpit/docker-compose.yml`). The registry has no
@@ -147,7 +147,7 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
   network is their trust boundary (Risks).
 - The hardening checks are static and prove no running service; root-context
   Compose rendering runs only when runtime evidence is approved (Constraints,
-  Deployment View).
+  배포·운영 토폴로지).
 
 ## Related Documents
 

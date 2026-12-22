@@ -33,7 +33,7 @@ ComfyUI를 나중에 다시 도입할지 검토하는 `@buenhyden`과 운영자.
 `docker-compose.egress.yml`, README)와 root Compose include, 네트워크
 `comfyui_ingress_net`(`10.250.27.0/24`)·`comfyui_egress_net`(`10.250.42.0/24`),
 Traefik의 `comfyui_ingress_net` 연결(따라서 `comfyui` SSO 라우트도 없다), `.env.example`
-키 `COMFYUI_PORT`·`COMFYUI_ARGS`, `infra/compose-overlays.json`의 overlay 항목,
+키 `COMFYUI_PORT`·`COMFYUI_ARGS`·`DEFAULT_AI_MODEL_DIR`(`${DEFAULT_MOUNT_VOLUME_PATH}/ai`), `infra/compose-overlays.json`의 overlay 항목,
 restic 백업 트리 `ai/comfyui/*`, hardening 예외, tech-stack 행과 SEC01 ledger 행을
 제거했다. 프로필 `ai-image`에는 서비스가 없다. 정지된 컨테이너와 Docker volume 7개
 (`hy-home-infra_comfyui-{models,custom-nodes,input,output,user,hf-cache,torch-cache}`)는

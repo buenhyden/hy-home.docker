@@ -1777,7 +1777,9 @@ def _common_document_view(
         return text, True, [_finding(record, "common-document-contract", str(error))]
     try:
         if isinstance(registry, DocumentRegistry) and (
-            enveloped or carries_common_metadata(registry, record.path.as_posix())
+            enveloped
+            or "document_scope" in record.metadata
+            or carries_common_metadata(registry, record.path.as_posix())
         ):
             values = record.metadata
             common_metadata(

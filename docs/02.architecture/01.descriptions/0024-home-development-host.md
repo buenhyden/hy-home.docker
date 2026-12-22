@@ -42,7 +42,7 @@ consumer does not push its always-on startup cost onto HOME.
 
 #### Context
 
-The operator and development experiments share one Linux server. Traefik fronts the HOME services, external Project-Template-derived workspaces register through the project-registration contract, and the Mermaid diagram in the Runtime View shows the user, gateway, identity, application, state, object, GPU and observability flows.
+The operator and development experiments share one Linux server. Traefik fronts the HOME services, external Project-Template-derived workspaces register through the project-registration contract, and the Mermaid diagram in the Normal Flow shows the user, gateway, identity, application, state, object, GPU and observability flows.
 
 ### Constraints
 
@@ -92,7 +92,7 @@ The independent 07/08 product-planning tracks grant no runtime resource authorit
 | --- | --- | --- | --- | --- |
 | Project registration for external workspaces | Infrastructure (`infra/09-platform-ops/project-registration`) | External Project-Template-derived workspaces | [registration contract](../../../infra/09-platform-ops/project-registration/README.md) | The description records no failure handling for this interface. |
 | Development database and Valkey ACL | DEV TimescaleDB Community PostgreSQL and Valkey (`dev-data`) | Projects | [development database policy](../../05.operations/02.policies/05.databases-and-storage/0100-development-database.md) | The description records no failure handling for this interface. |
-| Shared gateway ingress | Traefik | User (Runtime View diagram) | The description links no contract for this interface. | The description records no failure handling for this interface. |
+| Shared gateway ingress | Traefik | User (Normal Flow diagram) | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Secret delivery | OpenBao rendered outputs and Docker Secret bootstrap | AI and workflow applications | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Compose profile selection | Root Compose and service profiles | The description names no consumer for this interface. | [POL-0078](../../05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md) | The description records no failure handling for this interface. |
 

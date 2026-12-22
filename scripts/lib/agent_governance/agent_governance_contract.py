@@ -508,16 +508,17 @@ def _require_model_parity(
     work_profiles: Mapping[str, Mapping[str, Mapping[str, object]]],
     session_models: Mapping[str, str],
 ) -> None:
-    """Refuse a work profile whose tier or effort differs between providers.
+    """Refuse different efforts, or a model paired with two tiers.
 
     A tier is the set of models used together, so each provider's model must
-    always meet the same model of every other provider.
+    always meet the same model of every other provider. Whether one such set
+    really is one tier is for review; no field states it.
     """
 
     tiers = set()
     for name, profile in work_profiles.items():
         family, _, effort = session_models[name].rpartition("-")
-        efforts = {str(row["value"]) for row in profile.values()} | {effort}
+        efforts = {row["value"] for row in profile.values()} - {None} | {effort}
         if len(efforts) != 1:
             raise ContractLoadError(f"AGC-MODEL-EFFORT-PARITY field={name}")
         tiers.add((*(str(profile[key]["model"]) for key in sorted(profile)), family))

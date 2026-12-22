@@ -8417,7 +8417,7 @@
         "ws-project-doc"
       ],
       "purpose": "English WS-PRJ-#### workspace document under docs/00.workspace/01.project/ (A02B ws-project-doc template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (프로젝트 정체성과 목적, 지원 범위와 비대상, 디렉터리 및 책임 경계).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (프로젝트 정체성과 목적, 지원 범위와 비대상, 디렉터리 및 책임 경계).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8473,7 +8473,7 @@
         "ws-glossary"
       ],
       "purpose": "English WS-PRJ-#### workspace document under docs/00.workspace/01.project/ (A02B ws-glossary template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (용어 정의 규칙, 로컬 용어 표 (용어 · 정의 · 사용 맥락 · 정본 소유자), 공통 용어집과의 경계).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (용어 정의 규칙, 로컬 용어 표 (용어 · 정의 · 사용 맥락 · 정본 소유자), 공통 용어집과의 경계).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8529,7 +8529,7 @@
         "ws-architecture-description"
       ],
       "purpose": "English WS-AD-#### workspace document under docs/00.workspace/02.architecture/01.descriptions/ (A02B ws-architecture-description template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (이해관계자와 관심사, 제어 평면 및 시스템 경계, 구성 요소와 인터페이스, 실행·수명주기 관점, 품질 속성 및 제약).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (이해관계자와 관심사, 제어 평면 및 시스템 경계, 구성 요소와 인터페이스, 실행·수명주기 관점, 품질 속성 및 제약).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8585,7 +8585,7 @@
         "ws-architecture-decision"
       ],
       "purpose": "English WS-ADR-#### workspace document under docs/00.workspace/02.architecture/02.decisions/ (A02B ws-architecture-decision template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (현재 맥락과 결정 동인, 검토한 대안, 선택된 결정과 이유, 긍정적·부정적 영향 및 후속 조치).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (현재 맥락과 결정 동인, 검토한 대안, 선택된 결정과 이유, 긍정적·부정적 영향 및 후속 조치).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8641,7 +8641,7 @@
         "ws-process-policy"
       ],
       "purpose": "English WS-PRC-#### workspace document under docs/00.workspace/03.process/ (A02B ws-process-policy template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거), 상태 전이 및 승인 절차, 예외 처리 및 만료 규칙).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거), 상태 전이 및 승인 절차, 예외 처리 및 만료 규칙).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8697,7 +8697,7 @@
         "ws-quality-standard"
       ],
       "purpose": "English WS-QUA-#### workspace document under docs/00.workspace/04.quality/ (A02B ws-quality-standard template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (품질 속성과 위험 등급, 단계별 검증 매트릭스 (Commit · Push · PR · Merge), 실패 처리 및 예외 기준).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (품질 속성과 위험 등급, 단계별 검증 매트릭스 (Commit · Push · PR · Merge), 실패 처리 및 예외 기준).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8753,7 +8753,7 @@
         "ws-environment-spec"
       ],
       "purpose": "English WS-ENV-#### workspace document under docs/00.workspace/05.environment/ (A02B ws-environment-spec template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (지원 OS 및 툴체인 매트릭스, AI Agent 샌드박스 및 권한 경계, 러너(Runner) 및 시크릿 경계, 미지원·미관측 경계).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (지원 OS 및 툴체인 매트릭스, AI Agent 샌드박스 및 권한 경계, 러너(Runner) 및 시크릿 경계, 미지원·미관측 경계).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8809,7 +8809,7 @@
         "ws-maintenance-guide"
       ],
       "purpose": "English WS-MNT-#### workspace document under docs/00.workspace/06.maintenance/ (A02B ws-maintenance-guide template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (대상 자산과 보존 기간(TTL), 정기 점검 및 분석 절차, 장애 복구 및 롤백 절차, 중단 조건(Stop Conditions)).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (대상 자산과 보존 기간(TTL), 정기 점검 및 분석 절차, 장애 복구 및 롤백 절차, 중단 조건(Stop Conditions)).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8866,7 +8866,7 @@
         "product-architecture-description"
       ],
       "purpose": "English PROD-AD-#### product document under docs/02.architecture/01.descriptions/ (A02B product-architecture-description template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (설계 대상과 제품 경계, 컴포넌트 및 데이터 흐름, 배포·운영 토폴로지, 지속 운영 문서 승격 계획).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (설계 대상과 제품 경계, 컴포넌트 및 데이터 흐름, 배포·운영 토폴로지, 지속 운영 문서 승격 계획).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8924,7 +8924,7 @@
         "product-architecture-decision"
       ],
       "purpose": "English PROD-ADR-#### product document under docs/02.architecture/02.decisions/ (A02B product-architecture-decision template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (개발 맥락과 제약, 검토한 기술 대안, 선택과 근거, 운영 영향 및 이관 대상).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (개발 맥락과 제약, 검토한 기술 대안, 선택과 근거, 운영 영향 및 이관 대상).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],

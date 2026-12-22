@@ -129,9 +129,9 @@ docs/02.architecture/01.descriptions/
 
 C4와 arc42의 비례적 적용 원칙과 diagram 품질 기준은
 [공통 Agent 거버넌스 작성 정책](../../00.workspace/03.process/0003-documentation-protocol.md#role-specific-authoring)이
-소유한다. 템플릿의 `Context and Boundaries`, `Structure`의 `Building Blocks`와
-`Interfaces`, `Runtime Behavior`의 `Normal Flow`와 `Failure and Recovery`,
-`Quality Scenarios`의 `Scenarios`와 `Trade-offs`에 해당 내용을 배치한다.
+소유한다. 경계는 `설계 대상과 제품 경계`, 구성 요소·인터페이스·실행 흐름은
+`컴포넌트 및 데이터 흐름`, 배치는 `배포·운영 토폴로지`, 품질·위험·trade-off는
+`Quality Attributes`에 배치한다.
 빈 framework section이나 병렬 문서를 만들지 않으며 선택·대안·근거는 ADR이
 소유한다.
 

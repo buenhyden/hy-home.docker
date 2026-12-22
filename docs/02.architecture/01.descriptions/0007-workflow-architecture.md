@@ -136,7 +136,7 @@ its outage stops queued work in both engines.
   shared also with OAuth2 Proxy, stops queued work in both engines (Risks).
 - The Valkey queue is in-flight coordination, not a recovery record;
   PostgreSQL metadata and the application encryption key are the durable
-  recovery authority (Runtime View).
+  recovery authority (Normal Flow).
 - n8n uses its own login with no gateway SSO (Constraints).
 
 ## Related Documents

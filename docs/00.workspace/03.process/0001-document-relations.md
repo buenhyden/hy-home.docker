@@ -187,7 +187,7 @@ The frontmatter `owner` names an accountable person, not a related document,
 and historical and navigation links carry no relation; their link types above
 still govern them. A Stage 01 or Stage 02 document holds its basis and
 supersession records in its lineage section: `Traceability` in a Requirement
-Package, `Decisions and Adoption` / `Adoption Boundaries` in a workspace
+Package, `Related Documents` / `Currentness and Lineage` in a workspace
 Architecture Description, `지속 운영 문서 승격 계획` in a product Architecture
 Description and `Decision` / `Authority and Effect` in an ADR. A
 `Traceability` heading is a section name, not the `rel.traceability` relation.

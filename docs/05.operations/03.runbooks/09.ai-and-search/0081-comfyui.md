@@ -38,7 +38,7 @@ ComfyUI는 HOME에서 퇴역했다(PROD-ADR-0023). 이 런북은 실행 중인 �
 
 #### Execution Boundary
 
-Git 이력 읽기와 문서 검토는 승인 없이 할 수 있다. Compose 변경, 이미지 빌드·pull, volume 생성·삭제, 데이터 복원은 승인된 Spec의 Task 범위에서만 실행한다.
+GDE-0081 기록 읽기와 문서 검토는 승인 없이 할 수 있다. Compose 변경, 이미지 빌드·pull, volume 생성·삭제, 데이터 복원은 승인된 Spec의 Task 범위에서만 실행한다.
 
 ### Environment
 
@@ -55,7 +55,7 @@ Git 이력 읽기와 문서 검토는 승인 없이 할 수 있다. Compose 변�
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
 | 1 | 새 ADR과 Spec을 승인받는다 | 승인 기록이 있다 | 중단하고 @buenhyden에게 escalation |
-| 2 | Git 이력에서 제거된 원본을 읽고 파일을 복원한다 | 복원한 파일이 GDE-0081 기록과 일치한다 | 중단하고 @buenhyden에게 escalation |
+| 2 | GDE-0081 기록에서 원본을 읽고 파일을 복원한다 | 복원한 파일이 GDE-0081 기록과 일치한다 | 중단하고 @buenhyden에게 escalation |
 | 3 | include, 네트워크, Traefik 연결, `.env.example` 키, overlay 등록, 백업 트리를 되살린다 | `docker compose --profile ai-image config --quiet`가 성공한다 | 변경을 되돌리고 escalation |
 | 4 | 호스트 디렉터리를 새로 만들고 모델을 다시 받는다 | 출처와 checksum이 기록된다 | 중단하고 escalation |
 

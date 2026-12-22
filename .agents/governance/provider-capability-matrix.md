@@ -53,7 +53,7 @@ None: this document states no exclusion.
 | PROVIDER-CAPABILITY-MATRIX-R11 | Role intent | Required: owned by `.agents/roles/*.md`, adapted by `.claude/agents/*.md`, `.codex/agents/*.toml` and generated `.agents/agents/*.md` | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R12 | Procedures | Required: owned by `.agents/skills/*/SKILL.md`, adapted by thin generated `.claude/skills/*/SKILL.md` and Codex and Antigravity canonical native skill discovery and explicit reads | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R13 | Explicit invocation | Required: owned by skill-local control and shared approval, adapted by Claude `disable-model-invocation: true` and Codex `agents/openai.yaml` `policy.allow_implicit_invocation: false` | none | none |
-| PROVIDER-CAPABILITY-MATRIX-R14 | Model and effort | Required: owned by the Provider Registry, adapted by native model and effort (Claude) and native model and reasoning (Codex); Antigravity agents run the session model the Registry names per work profile; tier and effort are the same for every provider | none | none |
+| PROVIDER-CAPABILITY-MATRIX-R14 | Model and effort | Required: owned by the Provider Registry, adapted by native model and effort (Claude) and native model and reasoning (Codex); Antigravity agents run the session model the Registry names per work profile; tier and effort are the same for every provider | `check-agent-governance-contract.py` refuses a different effort or an inconsistent model pairing | none |
 | PROVIDER-CAPABILITY-MATRIX-R15 | Permissions | Required: owned by the role plus the Provider Registry, adapted by Claude permission mode, Codex sandbox mode and the Antigravity documented tool-name list | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R16 | Semantic events | Required: owned by the Registry plus native hook config, adapted by the Claude, Codex and Antigravity adapters | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R17 | Native skill frontmatter | Required: use `name`, `description` and nested governance `metadata` | none | none |
@@ -187,10 +187,10 @@ version and action ID.
 
 ### Limits
 
-The policy names no check for any rule in Requirements.
+Only the model and effort rule (R14) names a check.
 
 - Authority namespaces (R1-R10): no check is named.
-- Capability ownership (R11-R16): no check is named.
+- Capability ownership (R11-R13, R15, R16): no check is named.
 - Native skills (R17-R20): no check is named.
 - Canonical source (R21-R24): no check is named.
 - Enforcement gap: a configured event or discoverable source proves tracked configuration only, and runtime acceptance and account or subscription limits stay unknown until directly observed.
