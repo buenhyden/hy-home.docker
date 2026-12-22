@@ -1,6 +1,6 @@
 ---
 title: "Prefer --force-with-lease over --force."
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -12,7 +12,7 @@ action: "warn"
 enabled: true
 event: "bash"
 name: "warn-force-push"
-pattern: "\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+push\\b(?:[^;&|\\n\\\"']|\\\"[^\\\"]*\\\"|'[^']*')*?\\s(?:--force(?:-with-lease|-if-includes)?\\b|-[A-Za-z]*f[A-Za-z]*(?=\\s|$)|[\\\"']?\\+\\S)"
+pattern: "\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+push\\b(?:\\\\[\\s\\S]|[^\\\\;&|\\n\\\"']|\\\"(?:\\\\[\\s\\S]|[^\\\"\\\\])*\\\"|'[^']*')*?\\s(?:--force(?:-with-lease|-if-includes)?\\b|-[A-Za-z]*f[A-Za-z]*(?=[\\s;&|)\\\"'`]|$)|[\\\"']?\\+\\S)"
 ---
 
 # Prefer --force-with-lease over --force

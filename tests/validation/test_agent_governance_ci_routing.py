@@ -3205,7 +3205,7 @@ class HookOutputAndMainPushTests(unittest.TestCase):
         self.assertTrue(claude.stdout.startswith("Keep this state snapshot"))
         self.assertLess(len(claude.stdout), 10_000)
 
-    def test_codex_shell_failures_reach_the_capture_that_reads_them(self) -> None:
+    def test_codex_post_tool_binding_matches_the_shell_tool_name(self) -> None:
         hooks = json.loads((ROOT / ".codex/hooks.json").read_text())["hooks"]
         (group,) = hooks["PostToolUse"]
         # Codex names shell and unified exec calls `Bash`, the only tool the

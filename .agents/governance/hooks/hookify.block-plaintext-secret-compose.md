@@ -1,6 +1,6 @@
 ---
 title: "BLOCKED: plaintext secrets"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -15,7 +15,7 @@ conditions:
   pattern: "(docker-compose|compose)[^/]*\\.ya?ml$|infra/[^/]*\\.ya?ml$"
 - "field": "new_text"
   operator: "regex_match"
-  pattern: "(?m)(?<![A-Za-z0-9])[A-Z0-9_]*(PASSWORD|SECRET_KEY|API_KEY|ACCESS_TOKEN|PRIVATE_KEY|WEBHOOK_SECRET|DB_PASS)[ \\t]*[:=][ \\t]*[\\\"']?(?!\\$|/run/secrets/|[\\\"'\\s])[^\\s\\\"']{6,}"
+  pattern: "(?m)(?<![A-Za-z0-9_])[A-Z0-9_]*(PASSWORD|SECRET_KEY|API_KEY|ACCESS_TOKEN|PRIVATE_KEY|WEBHOOK_SECRET|DB_PASS)[ \\t]*[:=][ \\t]*[\\\"']?(?!\\?|!|[-+]?\\$|[-+]\\}|/run/secrets/|[\\\"'\\s])[^\\s\\\"']{6,}"
 enabled: true
 event: "file"
 name: "block-plaintext-secret-compose"

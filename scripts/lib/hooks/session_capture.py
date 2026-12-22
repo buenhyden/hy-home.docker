@@ -123,7 +123,8 @@ SYSTEM_PREFIXES = (
     "[Request interrupted by user",
 )
 ASSIGNMENT = re.compile(
-    r"(?i)\b(password|passwd|secret|token|api[_-]?key)(\s*[:=]\s*)(?!\[REDACTED\](?:\s|$))(\S+)"
+    r"(?i)(?<![A-Za-z0-9_])([A-Za-z0-9_]*(?:password|passwd|secret|token|api[_-]?key))"
+    r"([\"']?\s*[:=]\s*)(?!\[REDACTED\](?:\s|$))(\S+)"
 )
 
 
@@ -525,7 +526,11 @@ def _tool_failure(event: str, payload: dict, provider: str) -> str | None:
             return str(text) or f"exit code {code}"
         return None
     if isinstance(response, str):
-        found = EXIT_CODE.search(response)
+        # The status is in the header; the output below it may quote another one.
+        header = response.partition("\nOutput:")
+        found = EXIT_CODE.search(
+            header[0] if header[1] else response.partition("\n")[0]
+        )
         return response if found and int(found.group(1)) != 0 else None
     return None
 

@@ -1,6 +1,6 @@
 ---
 title: "WARNING: non-Conventional Commit message"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -12,7 +12,7 @@ action: "warn"
 enabled: true
 event: "bash"
 name: "warn-conventional-commit"
-pattern: "git\\s+commit(?!.*\\s--amend)(?:(?!\\s(?:-[A-Za-z]*m|--message)[\\s=]).)*\\s(?:-[A-Za-z]*m|--message)[\\s=]+[\\\"']?(?![\\\"'$\\s=]|(build|chore|ci|deps|docs|feat|fix|perf|refactor|release|revert|style|test)(\\([^)]*\\))?!?:[ \\t]|Merge\\s|Revert\\s|Initial commit)"
+pattern: "\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+commit\\b(?!.*\\s--amend)(?:(?!\\s(?:-[A-Za-z]*m|--message)[\\s=])[^;&|\\n])*\\s(?:-[A-Za-z]*m|--message)[\\s=]+[\\\"']?(?![\\\"'$\\s=]|(build|chore|ci|deps|docs|feat|fix|perf|refactor|release|revert|style|test)(\\([^)]*\\))?!?:[ \\t]|Merge\\s|Revert\\s|Initial commit)"
 ---
 
 # WARNING: non-Conventional Commit message

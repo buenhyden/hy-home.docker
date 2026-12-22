@@ -407,6 +407,12 @@ PY
 }
 
 post_tool_use() {
+  # Codex binds its shell tool for failure capture only, which already ran.
+  # An escaped quote inside a tool result never matches this key.
+  if [[ "${HY_HOME_HOOK_PROVIDER:-claude}" == codex ]] &&
+    grep -Eq '"tool_name"[[:space:]]*:[[:space:]]*"Bash"' <<<"$INPUT"; then
+    return 0
+  fi
   # A structured question's answers mark its ledger items answered or unknown.
   python3 -m scripts.lib.hooks.question_ledger hook PostToolUse \
     <<<"$INPUT" >/dev/null 2>&1 || true
