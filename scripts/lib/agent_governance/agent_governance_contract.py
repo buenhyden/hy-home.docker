@@ -24,9 +24,11 @@ REGISTRY = PROVIDERS / "registry.yaml"
 CANONICAL_SKILL_PATTERN = ".agents/skills/{skill_id}/SKILL.md"
 SUPPORTED_PROVIDERS = ("claude", "codex", "antigravity")
 # Providers whose roles carry a registered model and permission translation.
-# Antigravity agents take a model tier instead and inherit parent permissions.
+# Antigravity agents inherit the session model, which the Registry names per work
+# profile, and parent permissions.
 TRANSLATED_PROVIDERS = ("claude", "codex")
-ANTIGRAVITY_MODEL_TIERS = frozenset({"inherit", "flash", "pro"})
+# An exact ID as `agy models` prints it, never a tier or a display label.
+ANTIGRAVITY_MODEL_ID = re.compile(r"(?:gemini|claude)-[a-z0-9]+(?:-[a-z0-9]+)+")
 ANTIGRAVITY_ADAPTER = pathlib.PurePosixPath(".agents/providers/antigravity/provider.md")
 # Antigravity discovers these native paths under `.agents/`. They are the
 # authored adapter or renderer-owned outputs, never canonical sources, and each
@@ -104,7 +106,7 @@ REGISTRY_KEYS = {
     "projections",
     "native_outputs",
     "native_tool_names",
-    "native_model_tiers",
+    "native_session_models",
     "generated_roots",
 }
 MAX_TEXT_BYTES = 4 * 1024 * 1024
@@ -731,18 +733,20 @@ def _validate_registry(
     models = _mapping(registry.get("models"), field="models")
     if not work_profiles or not models:
         raise ContractLoadError("AGC-MODEL-SELECTION")
-    tiers = _mapping(registry.get("native_model_tiers"), field="native_model_tiers")
-    antigravity_tiers = tiers.get("antigravity")
+    session_models = _mapping(
+        registry.get("native_session_models"), field="native_session_models"
+    )
+    antigravity_models = session_models.get("antigravity")
     if (
-        set(tiers) != {"antigravity"}
-        or not isinstance(antigravity_tiers, dict)
-        or set(antigravity_tiers) != set(work_profiles)
+        set(session_models) != {"antigravity"}
+        or not isinstance(antigravity_models, dict)
+        or set(antigravity_models) != set(work_profiles)
         or any(
-            not isinstance(tier, str) or tier not in ANTIGRAVITY_MODEL_TIERS
-            for tier in antigravity_tiers.values()
+            not isinstance(model, str) or not ANTIGRAVITY_MODEL_ID.fullmatch(model)
+            for model in antigravity_models.values()
         )
     ):
-        raise ContractLoadError("AGC-NATIVE-MODEL-TIERS")
+        raise ContractLoadError("AGC-NATIVE-SESSION-MODELS")
     selected: set[str] = set()
     for profile_name, raw in work_profiles.items():
         profile = _mapping(raw, field=f"work_profiles.{profile_name}")

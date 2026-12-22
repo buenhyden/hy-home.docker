@@ -261,17 +261,20 @@ tool_profiles:
 # permission row exists here.
 native_tool_names:
   antigravity: {Read: read_file, Edit: edit_file, Write: write_file, Bash: run_command}
-# Antigravity agent files take a model tier (`inherit`, `flash` or `pro`), not a
-# model ID, so the plan decides which released model a tier runs. Source:
-# https://antigravity.google/docs/subagents, read 2026-12-22; that page does not
-# say which model each tier resolves to.
-native_model_tiers:
+# The exact Antigravity model each work profile runs, given at launch as
+# `agy --agent ROLE --model MODEL`. An agent file cannot hold it: CLI 1.6.1 drops
+# an agent whose `model` is anything but `inherit`, `flash` or `pro`, so the
+# renderer writes `inherit` and the agent takes the session's model. IDs are from
+# `agy models` on the owner's plan; release notes (Carbon 2026-11-10, Neon
+# 2026-11-18, Helium 2026-12-18): https://antigravity.google/docs/models. Read
+# 2026-12-22.
+native_session_models:
   antigravity:
-    adversarial-review: pro
-    complex-implementation: pro
-    evidence-research: flash
-    long-horizon-supervision: pro
-    routine-validation: flash
+    adversarial-review: gemini-4-carbon-high
+    complex-implementation: gemini-4-neon-high
+    evidence-research: gemini-helium-high
+    long-horizon-supervision: gemini-4-carbon-high
+    routine-validation: gemini-helium-medium
 semantic_events:
   claude: [SessionStart, PreToolUse, PostToolUse, Stop, PreCompact, UserPromptSubmit, PostToolUseFailure]
   codex: [SessionStart, PreToolUse, PostToolUse, Stop, PreCompact, UserPromptSubmit]
