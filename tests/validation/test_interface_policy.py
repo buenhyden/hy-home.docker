@@ -38,8 +38,8 @@ def _ledger():
         "interfaces": [
             _row("web/internal"),
             _row("db/internal"),
-            _row("web/router/web", "lan-traefik-http", auth="sso", a_access="UI"),
-            _row("file/x.yml/api", "lan-traefik-http", auth="bearer", a_access="API"),
+            _row("web/router/web", "lan-traefik-http", auth="sso", b_access="UI"),
+            _row("file/x.yml/api", "lan-traefik-http", auth="bearer", b_access="API"),
             _row(
                 "db/port/127.0.0.1:5432:5432", "restricted-direct", exception=exception
             ),
@@ -70,7 +70,7 @@ class InterfacePolicyTests(unittest.TestCase):
             "duplicate interface id: web/internal", checker.check(ledger, self.found)
         )
 
-    def test_router_needs_routed_class_auth_and_a_access(self):
+    def test_router_needs_routed_class_auth_and_b_access(self):
         ledger = _ledger()
         ledger["interfaces"][2] = _row("web/router/web")
         errors = checker.check(ledger, self.found)
@@ -102,15 +102,15 @@ class InterfacePolicyTests(unittest.TestCase):
         ledger["handoffs"].append({"id": "D-WLAN-H01", "owner": "D-WDB"})
         self.assertEqual(checker.check(ledger, self.found), [])
 
-    def test_a_access_cannot_wait_on_a_finished_handoff(self):
+    def test_b_access_cannot_wait_on_a_finished_handoff(self):
         # "reachable until NET-W02-H01" is stale once that handoff is done.
         ledger = _ledger()
         ledger["handoffs"][0]["status"] = "done (TSK-0002 E13)"
-        ledger["interfaces"][4]["a_access"] = (
+        ledger["interfaces"][4]["b_access"] = (
             "none intended; reachable until NET-W02-H01"
         )
         self.assertIn(
-            "db/port/127.0.0.1:5432:5432: a_access waits on finished handoff "
+            "db/port/127.0.0.1:5432:5432: b_access waits on finished handoff "
             "NET-W02-H01",
             checker.check(ledger, self.found),
         )
@@ -118,36 +118,36 @@ class InterfacePolicyTests(unittest.TestCase):
         self.assertEqual(checker.check(ledger, self.found), [])
 
     def test_host_identity_uses_the_canonical_names(self):
-        # D11 (llm-wiki v6.11): A = HyHome Windows .22, B = HyHomeLinux Linux .13;
-        # the reverse package_alias mapping is retired.
+        # Owner decision 2026-12-22: B = HyHome Windows .22, A = HyHomeLinux Linux
+        # .13; the reverse package_alias mapping is retired.
         ledger = _ledger()
-        ledger["hosts"] = {"A": "Windows 192.168.0.22", "B": "Linux 192.168.0.13"}
+        ledger["hosts"] = {"B": "Windows 192.168.0.22", "A": "Linux 192.168.0.13"}
         ledger["host_identity"] = {
-            "A": {
+            "B": {
                 "host_id": "windows-192.168.0.22",
                 "ip": "192.168.0.22",
                 "os": "Windows",
             },
-            "B": {"host_id": "linux-192.168.0.13", "ip": "192.168.0.13", "os": "Linux"},
+            "A": {"host_id": "linux-192.168.0.13", "ip": "192.168.0.13", "os": "Linux"},
         }
         self.assertEqual(checker.check(ledger, self.found), [])
-        ledger["host_identity"]["B"].update(ip="192.168.0.99")
-        ledger["host_identity"]["A"]["package_alias"] = "B"
+        ledger["host_identity"]["A"].update(ip="192.168.0.99")
+        ledger["host_identity"]["B"]["package_alias"] = "A"
         errors = checker.check(ledger, self.found)
-        self.assertIn("host_identity B: ip 192.168.0.99 is not in hosts.B", errors)
+        self.assertIn("host_identity A: ip 192.168.0.99 is not in hosts.A", errors)
         self.assertIn(
-            "host_identity B: must be linux-192.168.0.13 (Linux 192.168.0.13)", errors
+            "host_identity A: must be linux-192.168.0.13 (Linux 192.168.0.13)", errors
         )
-        self.assertIn("host_identity A: package_alias is retired (D11)", errors)
-        ledger["host_identity"]["A"], ledger["host_identity"]["B"] = (
-            ledger["host_identity"]["B"],
+        self.assertIn("host_identity B: package_alias is retired", errors)
+        ledger["host_identity"]["B"], ledger["host_identity"]["A"] = (
             ledger["host_identity"]["A"],
+            ledger["host_identity"]["B"],
         )
         self.assertIn(
-            "host_identity A: must be windows-192.168.0.22 (Windows 192.168.0.22)",
+            "host_identity B: must be windows-192.168.0.22 (Windows 192.168.0.22)",
             checker.check(ledger, self.found),
         )
-        del ledger["host_identity"]["B"]
+        del ledger["host_identity"]["A"]
         self.assertIn(
             "host_identity: keys must equal the hosts keys",
             checker.check(ledger, self.found),
@@ -262,24 +262,24 @@ class InterfacePolicyTests(unittest.TestCase):
             self.assertIn(part, errors)
 
     def test_canonical_names_keep_stable_identifiers(self):
-        # D11: the host rename moves no client, principal or endpoint. The
+        # The host rename moves no client, principal or endpoint. The
         # client IDs keep their historical letters; the hosts are canonical.
         import json
 
         ledger = json.loads((ROOT / checker.LEDGER).read_text(encoding="utf-8"))
         hosts = {c["id"]: c["host"] for c in ledger["clients"]}
-        self.assertEqual("A", hosts["CL-HERMES-B"], "active Hermes is on Windows .22")
-        self.assertEqual("B", hosts["CL-HERMES-A"], "retired Hermes was on Linux .13")
-        self.assertEqual("A", hosts["CL-OPENCLAW-B"])
-        self.assertEqual("B", hosts["CL-CLAUDE-A"])
+        self.assertEqual("B", hosts["CL-HERMES-B"], "active Hermes is on Windows .22")
+        self.assertEqual("A", hosts["CL-HERMES-A"], "retired Hermes was on Linux .13")
+        self.assertEqual("B", hosts["CL-OPENCLAW-B"])
+        self.assertEqual("A", hosts["CL-CLAUDE-A"])
         self.assertEqual(
             ("windows-192.168.0.22", "192.168.0.22"),
             (
-                ledger["host_identity"]["A"]["host_id"],
-                ledger["host_identity"]["A"]["ip"],
+                ledger["host_identity"]["B"]["host_id"],
+                ledger["host_identity"]["B"]["ip"],
             ),
         )
-        self.assertNotIn("b_access", json.dumps(ledger))
+        self.assertNotIn("a_access", json.dumps(ledger))
 
     def test_repository_ledger_matches_source(self):
         self.assertEqual(checker.main([]), 0)
