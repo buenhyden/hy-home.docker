@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Guide"
-version: "1.1.0"
+version: "1.1.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0085"
 parent_ids:
@@ -139,8 +139,8 @@ host port는 열지 않는다. Prometheus `openbao-agent` job이 `bao_agent_auth
 | `openbao` | TLS `ca.pem`/`server.pem`/`server-key.pem`은 `${DEFAULT_SECURITY_DIR}/openbao/tls`에서 읽기 전용 bind(`create_host_path: false`)되며, file audit은 `openbao-audit`(`${DEFAULT_SECURITY_DIR}/openbao/audit`)의 `audit.json`에 쓴다. `openbao-data`는 host의 `${DEFAULT_SECURITY_DIR}/openbao/data`를 Raft 상태로 사용한다. OIDC·AppRole·Kubernetes auth/policy는 승인된 bootstrap으로 설치하며 Compose가 자동 생성하지 않는다. `/sys/metrics`는 전용 token을 요구한다. |
 | `openbao-agent` | healthcheck는 `infra/03-security/openbao/scripts/health-agent.sh`다. `agent.hcl`과 templates는 읽기 전용, `openbao-agent-data`와 `openbao-agent-out`은 각각 host의 agent/out 경로다. AppRole RoleID/SecretID로 로그인하고 token sink와 `.version` 파일은 0600, 소비자가 읽는 `.txt` 출력은 0640(`SECRETS_GID`, 기본 1000)으로 쓴다. secret rotation이나 소비자 mount 전환을 자동 수행하지 않는다. |
 
-실제로 선택된 template은 `agent.hcl`의 19개다. Keycloak·Grafana 관리자 비밀번호와 8개 OIDC client
-secret의 `.txt` 10개, KV 경로마다 하나인 `*_version.ctmpl` 9개(Grafana 두 값은 한 경로)이며 소비자마다
+실제로 선택된 template은 `agent.hcl`의 15개다. Keycloak·Grafana 관리자 비밀번호와 6개 OIDC client
+secret의 `.txt` 8개, KV 경로마다 하나인 `*_version.ctmpl` 7개(Grafana 두 값은 한 경로)이며 소비자마다
 `out` 아래 디렉터리 하나를 쓴다. 같은 디렉터리의 나머지 template는
 mount되어 있어도 `agent.hcl`에서 선택하지 않으며 renderer ACL을 확장하지 않는다.
 서버 health는 `bao status`의 0(unsealed)만 허용한다. sealed(2) 상태에서는
@@ -203,8 +203,8 @@ callback인 `http://localhost:8250/oidc/callback`이다. client는 S256 PKCE를
 요구한다.
 
 [operator policy](../../../../infra/03-security/openbao/config/policies/operator.hcl)는
-Agent 소비자 9개 KV(`secret/hy-home/...`의 Keycloak, Grafana, OAuth2 Proxy, Kafbat, Dozzle, Gatus,
-Airflow, Open WebUI, Superset) 값 읽기/갱신, renderer issuer/cleanup token role을 통한 SecretID 발급, Raft snapshot
+Agent 소비자 7개 KV(`secret/hy-home/...`의 Keycloak, Grafana, OAuth2 Proxy, Kafbat, Dozzle, Gatus,
+Airflow) 값 읽기/갱신, renderer issuer/cleanup token role을 통한 SecretID 발급, Raft snapshot
 읽기, 인증된 quorum root recovery 시작/취소, 그리고
 `auth/kubernetes/config` 갱신, `k8s-bootstrap` role을 통한 token 생성,
 Prometheus API credential의 `secret/platform/prometheus-api`, Kiali Grafana token의

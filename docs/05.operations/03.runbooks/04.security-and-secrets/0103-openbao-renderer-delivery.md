@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Renderer SecretID Delivery"
-version: "1.1.0"
+version: "1.1.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0103"
 parent_ids:
@@ -71,7 +71,7 @@ OpenBao가 initialized·unsealed이고, 승인된 issuer helper가 operator 전�
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | Delivery Steps: TLS·unseal·renderer ACL의 9개 소비자 KV/version·Agent named volume·RoleID와 journal 디렉터리 준비 | journal 디렉터리는 Agent data/out volume 밖에 영속 보관되며 owner mode 0700이다 | journal과 completion anchor를 따로 삭제·초기화하지 않고 Agent 자동 재시작이나 sink 존재를 준비 완료로 판단하지 않는다 |
+| 1 | Delivery Steps: TLS·unseal·renderer ACL의 7개 소비자 KV/version·Agent named volume·RoleID와 journal 디렉터리 준비 | journal 디렉터리는 Agent data/out volume 밖에 영속 보관되며 owner mode 0700이다 | journal과 completion anchor를 따로 삭제·초기화하지 않고 Agent 자동 재시작이나 sink 존재를 준비 완료로 판단하지 않는다 |
 | 2 | Delivery Steps: 검토한 전체 commit SHA로 host helper를 operator-private 디렉터리에 설치(`install-renderer-issuer.sh`) | wrapper·Python helper·request shell의 Git blob 세 개만 읽고 mode 0500/0400과 공개 hash receipt를 남긴다 | 기존 목적지와 symlink를 덮어쓰지 않고 쓰기 가능한 checkout 경로를 다시 열어 실행하지 않는다 |
 | 3 | Delivery Steps: Agent 중지 후 issuer/cleanup token 발급과 `owner-window.sh agent-restart`로 helper에 전달 | 끝나면 `issue rc`, 최대 90초 기다린 Docker health, `out` 아래 파일의 mode와 이름만 출력한다 | 중간에 실패하면 Agent가 멈춰 있을 수 있으므로 원인을 고친 뒤 다시 실행한다. root·renderer·application token은 helper 입력으로 쓰지 않는다 |
 | 4 | Delivery Steps: helper가 Agent를 시작하고 `StartedAt`·TLS·unsealed·fetch/render·KV version sentinel을 검증 | 같은 nonce·생성 시간의 accessor 소비/폐기와 부재를 확인한 뒤에만 completion witness를 기록하며 전체 budget은 240초다 | 전달 성공만으로 journal을 없애지 않는다 |
@@ -100,7 +100,7 @@ cleanup의 자원 권한은 해당 renderer accessor 목록·조회·폐기뿐�
 ###### Delivery Steps
 <!-- core-payload-level:5 -->
 
-1. TLS·unseal·renderer ACL의 9개 소비자 KV/version·정확한 Agent named volume과 RoleID를 준비한다.
+1. TLS·unseal·renderer ACL의 7개 소비자 KV/version·정확한 Agent named volume과 RoleID를 준비한다.
    기존 Agent 자동 재시작이나 sink 존재를 준비 완료로 판단하지 않는다. 운영자가 지정한
    journal 디렉터리는 Agent data/out volume 밖에 영속 보관하고 owner mode 0700을 요구한다.
    journal과 completion anchor를 따로 삭제·초기화하지 않는다. 값·token·accessor는 기록하지 않는다.

@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Recovery Gate Plan"
-version: 0.2.1
+version: 0.2.2
 type: sdlc/plan
 status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-21"
+updated: "2026-12-22"
 layer: specs
 artifact_id: "SPEC-0001-PLAN-0001"
 parent_ids:
@@ -246,7 +246,8 @@ not make is taken by hand. An `INDETERMINATE` exit follows
   artifact kept as the recovery point; preflight passes; the backup timer's
   enabled state recorded, `systemctl disable --now hyhome-backup.timer` run
   and `hyhome-backup.service` inactive; an Alertmanager silence covering
-  `OpenBaoSealed` for the reboot; no writer fence, since nothing is
+  `OpenBaoSealed` for the reboot; host swap off under RUN-0105 W0, and off
+  again after the reboot before any share or token is entered; no writer fence, since nothing is
   snapshotted or restored; the owner
   present with the shares; the pre-boot Raft mount identity and cluster ID
   recorded.
@@ -255,7 +256,7 @@ not make is taken by hand. An `INDETERMINATE` exit follows
   (restart, manual unseal by the owner); `agent-restart` (RUN-0103 delivery
   step 3); then
   [W7 Post Check](../../05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md#w7-post-check),
-  re-enabling the backup timer, and
+  re-enabling the backup timer and, after cleanup, host swap, and
   [Finish](../../05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md#finish).
 - Stop: the server does not unseal after two distinct shares; the Raft mount
   identity or cluster ID differs; an audit backend fails; the Agent does not

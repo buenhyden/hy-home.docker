@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Maintenance Window"
-version: "1.4.1"
+version: "1.5.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-21"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0105"
 parent_ids:
@@ -528,7 +528,7 @@ OpenBao와 같은 UID라 `audit.json`, TLS server key, Raft data, Agent token si
 렌더된 Keycloak·Grafana admin password와 OIDC client secret, SecretID 파일, 그리고 `docker compose exec` 동안 container
 안 `bao` process의 환경에 있는 root·operator token을 읽을 수 있습니다(`${DEFAULT_SECURITY_DIR}/openbao` 아래 UID 100
 소유 경로). dhcpcd의 권한 분리
-process는 chroot되어 위험이 작으며 [POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md#maintenance-window-residuals)가 2026-12-15까지 받아들인 잔여 위험입니다. host swap(`/swap.img`)은 암호화되지
+process는 chroot되어 위험이 작으며 [POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md#maintenance-window-residuals)가 기한을 정해 받아들인 잔여 위험입니다. host swap(`/swap.img`)은 암호화되지
 않아 tmpfs의 custody·token 파일 page가 disk로 나갈 수 있고, `shred`는 그 사본을 지우지 못합니다.
 이것도 [POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md#maintenance-window-residuals)가 받아들인 잔여 위험입니다. 최초 숫자 group
 표기는 실제 격리 parser에서 거부돼 이름으로 수정했습니다. rename/create0600,
@@ -612,6 +612,14 @@ Prometheus/Gatus의 HTTPS-only OpenBao target 전환은 server의 내부 TLS가 
 
 W0의 추가 선행 조건. 하나라도 없으면 window를 열지 않는다.
 
+- **host swap.** tmpfs의 custody·token page가 암호화되지 않은 `/swap.img`로 나가지 않도록 첫 credential을
+  만들기 전에 swap을 끈다([POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md#maintenance-window-residuals)).
+  `free -m`에서 Mem의 `available`이 Swap의 `used`보다 4096 MiB 이상 크지 않으면 끄지 않고 window를 열지
+  않는다. swap에 있던 page가 메모리로 돌아올 자리가 없으면 OOM으로 container가 죽을 수 있다. owner가 별도
+  터미널에서 `sudo swapoff /swap.img`를 실행하고, `swapon --show`가 아무것도 출력하지 않아야 진행한다. 재부팅하면
+  `/etc/fstab`이 swap을 다시 켜므로 재부팅 뒤에는 share나 token을 입력하기 전에 다시 끈다. window가 끝나거나
+  중단되면 `cleanup`이 끝난 뒤 `sudo swapon /swap.img`로 다시 켜고 `swapon --show`로 확인한다. `--keep-root`나
+  `--keep-w2`로 custody를 남기면 켜지 않은 채 owner에게 알리고, 메모리 때문에 켜야 하면 owner가 정해 Task에 기록한다.
 - **백업 timer.** `hyhome-backup.timer`(매일 03:30 KST)가 W3 정지 범위와 W4 sealed 구간에
   돌지 않게 window 동안 멈추거나 window를 03:30부터 무작위 지연 최대 30분과 실행
   시간을 더한 구간과 떨어뜨린다. timer는 system unit이라
@@ -1405,7 +1413,7 @@ P01_K8S_STATE=… P01_EXPECTED_ES=… P01_ES_SET_APPROVAL=… bash "$P01_SCRIPT_
 ###### W8 Cold Boot
 <!-- core-payload-level:5 -->
 
-별도 승인과 별도 window에서 host를 재시작하고, 수동 unseal, Agent
+별도 승인과 별도 window에서 host를 재시작하고, swap을 다시 끄고(W0 Additional Prerequisites), 수동 unseal, Agent
 재인증, 위 W7 점검을 반복한다. cold start 시뮬레이션은 실제 재부팅 증거가 아니다.
 
 ###### Residuals After the Window
@@ -1452,7 +1460,7 @@ server를 바꾸지 않고 멈춘다.
 - Finish의 ESO gate(`k8s-writers.sh finish`, `ESO_GATE_PASS`): 대상은 여덟(2026-12-21 discovery)이며 정확한 namespace/name은 저장소 기록만으로 확정되지 않아 `discover`와 운영자 검토가 필요하다. 2026-10-22 12:54-12:56의 ESO lookup/read 403 원인은 UNKNOWN이고 실제 ESO/provider cache 재현은 `NOT_RUN`이다. 이 runbook의 command syntax와 합성 gate 확인은 실제 cluster recovery 증거가 아니다.
 - HOME의 cold boot(W8)와 5단계 custody 기록을 포함한 복구 gate: 별도 승인이 필요하며 실행 결과가 기록되어 있지 않다. P06 확대는 이 gate가 통과할 때까지 보류된다.
 - 첫 자연 audit 회전/회전 inode와 HOME 용량 추세: 문서에 미확보로 기록되어 있다. window 뒤 새 inode의 성장과 회전된 inode가 더 커지지 않는지의 관찰로 검증한다. 2026-12-16 소유자 관측: 설치 규칙이 소스와 같고 root `logrotate -d`가 오류 없이 하루 1회·14개 보관·512 MiB 조기 회전을 보고했으며, `ls -lni`에서 회전 파일이 12-02부터 매일 15:00 UTC에 하나씩 서로 다른 inode로 남았다. 용량 추세는 아직 관찰 항목이다.
-- OpenBao 신뢰·복구 계약 잔여(2026-12-16 이관, 2026-12-21 축소): native TLS 계약과 새 입력 검증(잘못된 CA/SAN, 만료·거부, 제한 snapshot token 발급·갱신, HMAC audit과 audit 실패), 실제 snapshot의 빈 대상 복원과 수동 unseal, 새 SecretID를 쓴 Agent 재시작, 독립 custody는 2026-12-21까지 통과해 닫혔다. HOME cold boot와 그 뒤 첫 backup은 아직 닫히지 않았다. 남은 소유자 결정은 OIDC entity·alias·provider와 identity 정책, 정리·보존 입력, 이전 token 세대의 custody와 구현, renderer token 범위(Keycloak·Grafana에서 아홉 경로로의 확대)이며, POL-0085 window 잔여는 2027-01-15까지 같은 범위로 수용되어 있다. 2026-10-22의 ESO 403은 원인이 UNKNOWN으로 남아 있고 2026-12-21 window에서는 나타나지 않았다. 버려진 wrapped 발급 정리는 여전히 수용 전제다. P06 확대는 이 계약의 나머지가 통과할 때까지 보류된다. 각 항목은 창별 소유자 승인으로 실행하고 결과를 이 절에 기록한다. 소유자: @buenhyden.
+- OpenBao 신뢰·복구 계약 잔여(2026-12-16 이관, 2026-12-21 축소): native TLS 계약과 새 입력 검증(잘못된 CA/SAN, 만료·거부, 제한 snapshot token 발급·갱신, HMAC audit과 audit 실패), 실제 snapshot의 빈 대상 복원과 수동 unseal, 새 SecretID를 쓴 Agent 재시작, 독립 custody는 2026-12-21까지 통과해 닫혔다. HOME cold boot와 그 뒤 첫 backup은 아직 닫히지 않았다. 남은 소유자 결정은 OIDC entity·alias·provider와 identity 정책, 정리·보존 입력, 이전 token 세대의 custody와 구현이다. renderer token 범위는 2026-12-22에 일곱 경로로 결정했고, POL-0085 window 잔여의 기한은 그 정책이 소유한다. window 동안 host swap을 끄는 절차는 다음 window에서 처음 수행하며 아직 실행 증거가 없다. 2026-10-22의 ESO 403은 원인이 UNKNOWN으로 남아 있고 2026-12-21 window에서는 나타나지 않았다. 버려진 wrapped 발급 정리는 여전히 수용 전제다. P06 확대는 이 계약의 나머지가 통과할 때까지 보류된다. 각 항목은 창별 소유자 승인으로 실행하고 결과를 이 절에 기록한다. 소유자: @buenhyden.
 - 변조된 HMAC의 audit 검증: 2026-12-21 window의 `hmac-probe`가 통과했다(owner-attested).
 - 장소 A의 값만으로 한 R2 복원: 2026-12-17 owner가 별도 데스크탑에서 R2 목록과 파일 1개 복원에 성공했다(owner-attested). 다음 반기 확인까지 유효하다.
 - 다음 backup 단위의 OpenBao snapshot 성공: window 뒤 관찰 항목이다.
@@ -1473,6 +1481,7 @@ W4 실패는 fix-forward가 규칙이다. window가 끝나지 않으면 server�
 <!-- core-payload-level:4 -->
 
 어느 지점에서 멈추든 같은 정리를 한다: W0에서 멈춘 `hyhome-backup.timer`를 다시 켠다.
+W0에서 끈 host swap은 아래 `cleanup`이 끝난 뒤 다시 켠다.
 silence는 window 동안 발생한 경보를 기록한 뒤 지운다. W3에서 멈춘 hy-home.k8s 로그인 주체를
 다시 켠다(`k8s-writers.sh restore`. 깨끗한 창 셸에는 `kubectl` 경로와 kubeconfig가 없으므로 driver가 출력한 명령을 그대로 쓴다). W3에서 멈춘 Agent는 그냥 다시 켜지 않는다. 일회용 SecretID를 이미 소비해 인증하지
 못한다. 업그레이드가 없는 window에서 server가 unsealed이면 `agent-restart`로 새 SecretID를 전달해 올리고, 그 밖에는 consumer가
@@ -1510,7 +1519,7 @@ custody 파일을 열지 않고, window 안이든 다음 window의 W1 전이든 
 절차가 생길 때까지 **BLOCKED**다([POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md#maintenance-window-residuals)가
 받아들인 잔여 위험). kept W2 custody가 있는 동안은 이후 모든 정리에서도
 `--keep-w2`를 붙인다. sealed server에서 root custody를 지우면(`--discard-root`) OIDC 확인 없이 관리 접근을 모두
-버리는 것이며, 이는 [POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md#maintenance-window-residuals)가 2026-12-15까지 받아들인 잔여 위험이다(복구는 share 2개로 unseal한 뒤
+버리는 것이며, 이는 [POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md#maintenance-window-residuals)가 기한을 정해 받아들인 잔여 위험이다(복구는 share 2개로 unseal한 뒤
 OIDC operator와 W1 절차).
 
 ###### Evidence Copy and Cleanup
