@@ -1,6 +1,6 @@
 ---
 title: "Environment Onboarding"
-version: "3.0.3"
+version: "3.0.4"
 type: "governance/workspace-environment-spec"
 status: "active"
 owner: "@buenhyden"
@@ -62,6 +62,19 @@ export PATH="$PWD/.venv/bin:$PATH"
 
 `.venv/` is ignored by Git. Never install into the system interpreter to make a
 check pass.
+
+`run-ci-gate.py` needs more than this venv. It refuses an interpreter whose
+version differs from `python-version` in `.github/workflows/ci-quality.yml`, and
+the `uv` standalone build, which lacks memfd sealing. Take the build the hosted
+runner uses: the `linux-<Ubuntu version>-x64` archive of that Python version in
+the [actions/python-versions releases](https://github.com/actions/python-versions/releases).
+Compare its SHA-256 with the digest the release lists, and unpack it outside the
+repository. Its binary looks for `libpython` under
+`/opt/hostedtoolcache/Python/<version>/x64/lib`, so set the runpath of the
+unpacked binary and library to their own `lib` folder with `patchelf
+--set-rpath`. Then create a venv from it, install the same hash lock and put its
+`bin` first on `PATH`. The `changed` profile runs nothing and exits 0 when the
+branch has no change against `origin/main`; that is not a pass.
 
 ### First checks
 
