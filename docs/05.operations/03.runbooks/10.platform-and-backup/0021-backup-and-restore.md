@@ -540,82 +540,26 @@ R2에서 아직 lock 아래인 snapshot은 거부되고, restic이 나머지 삭
 0이 아닌 값으로 끝나면 확인 값 없이 다시 실행해 남은 목록을 본다. 30일 lock은 snapshot 시각이 아니라
 R2에 올라간 시각(다시 올린 `copy` 포함)부터 센다. 2026-11-25에는 `snapshots/`가 lock 아래에 있어
 restic이 거부된 snapshot을 끝없이 다시 시도하며 끝나지 않았다. 컨테이너 로그에 "locked by the bucket
-policy"가 이어지면 run을 멈춘다. 멈춘 run은 배타 lock을 남기고, 당시 restic 0.19.1은 30분이 지나도 이를
+policy"가 이어지면 run을 멈춘다. 멈춘 run은 배타 lock을 남기고, 당시 restic은 30분이 지나도 이를
 스스로 무시하지 않았다(현재 pin에서는 미확인). `cmd unlock`은 거부되므로, 다른 restic 프로세스가 없고
 `hyhome-backup.service`가 `inactive`임을 확인한 뒤 owner 승인으로 `offsite.sh`의 환경 설정 부분을
 읽은 셸에서 `restic unlock`(`--remove-all` 없이)을 한 번 실행하고, 이어서 `prune`을 실행한다. Evidence에는 날짜,
 목록의 개수, 전후 `R2 repository size`와 로컬 budget 크기를 적고 `restic-offsite check`를 확인한다.
 
-#### 8.5.1 잠긴 R2의 예전 memory export 사본 제거 (owner-run, 한 번, approval: 원격 삭제)
+#### 8.5.1 예전 memory export 사본 (완료)
 
-공유 에이전트 memory 저장소는 백업 대상이 아니다. 그 전에 만든 R2 snapshot(2026-11-19 기준 30개)에
-`/src/state/exports/agent-memory.sqlite3`가 남아 있다. 로컬 사본은 2026-11-18에 지웠고, R2 사본은 30일 bucket
-lock 때문에 남았다(2026-11-19 시도는 "locked by the bucket policy"로 거부). owner는 2026-11-24에 마지막 사본의
-lock이 풀리는 2026-12-10 뒤 한 번에 처리하기로 정했다. 날짜가 지났다는 사실만으로 완료로 보지 않으며 lock을
-우회하지 않는다. 제거 여부는 `restic-offsite memory-export-targets`로 확인하며 `0`이면 끝난 것이다.
-
-완료 기준(owner 결정): 어떤 R2 snapshot도 export를 참조하지 않는다. R2의 `prune`은 repack하지 않으므로
-(`--max-repack-size 0`) 남는 데이터와 같은 pack에 든 export의 암호화된 byte는 참조 없이 R2에 남을 수 있고,
-이 절차는 그것을 지우지 않는다. 추가 repack prune은 하지 않는다.
-
-`offsite.sh`의 두 동작이 이 절차를 맡는다.
-
-- `memory-export-targets`(읽기 전용): `restic find`로 export를 참조하는 snapshot을 찾아 오래된 순서로
-  `rewrite <id> <time> <host> <paths>`를 한 줄씩 출력하고, 마지막 줄에 `memory-export targets: <N> sha256=<hex>`를
-  출력한다. export를 참조하는 snapshot은 모두 `rewrite` 대상이다(예전에 다시 쓴 `eec729a7`도 R2에서 아직
-  참조하면 그대로 대상이다). `find`가 준 ID는 snapshot 목록의 전체 64자리 ID와 정확히 같아야 하며, 비었거나
-  짧거나 목록에 없는 ID, 읽을 수 없는 출력은 쓰기 없이 exit 65로 거부한다. wildcard, `--tag`, `--host`,
-  정책(`--keep-*`)으로 고르지 않는다. R2에 올라간 시각(lock 해제 여부)은 이 도구가 확인하지 않는다.
-- `memory-export-rewrite`(원격 삭제): 같은 목록을 다시 만들고 그 SHA-256이 `HYHOME_REWRITE_CONFIRM`과 정확히
-  같을 때만 `restic rewrite --forget --exclude <export> <ID들>`, `restic prune --max-repack-size 0`,
-  `restic check`를 차례로 실행한다. 어느 단계든 실패하면 그 자리에서 끝나고(`rewrite`가 실패하면 prune에 가지
-  않는다), 다시 찾아 참조가 남으면 exit 65로 끝난다. 성공하면 마지막 줄이
-  `memory-export: no snapshot references /src/state/exports/agent-memory.sqlite3`이다. 확인 값이 없거나 다르거나,
-  목록을 본 뒤 목록이 바뀌었으면 쓰기 없이 exit 64로 끝난다.
-
-전제: `prune`이 옛 index 파일을 지울 수 있어야 한다. 8.5의 2026-11-25 기록처럼 `index/`가 bucket lock
-아래에 있으면 prune이 멈추므로, owner가 그 lock 규칙을 지운 뒤에만 실행한다.
-
-저장소 root에서 차례로 실행한다.
+공유 에이전트 memory 저장소는 백업 대상이 아니다. 2026-11-18 이전에 만든 R2 snapshot에 남아 있던
+`/src/state/exports/agent-memory.sqlite3`는 제거됐다. 2026-12-22에 아래 읽기 전용 확인이 대상 0개를 돌려줬다.
+`prune`은 repack하지 않으므로(`--max-repack-size 0`) 암호화된 byte가 참조 없이 다른 데이터와 같은 pack에 남을 수
+있으며, owner는 이를 완료 기준에 넣지 않았다.
 
 ```bash
-# 0. 일일 run과 겹치지 않게 timer를 멈추고, 다른 restic이 돌지 않는지 확인한다
-sudo systemctl stop hyhome-backup.timer
-systemctl is-active hyhome-backup.service   # 기대: inactive (STOP: active이면 끝날 때까지 기다린다)
-# 1. 대상 목록(읽기 전용)
-docker compose --profile backup run --rm --no-deps restic-offsite memory-export-targets
-# 기대: rewrite 줄과 마지막 줄 "memory-export targets: <N> sha256=<64 hex>"
-# STOP: owner가 줄마다 ID·시각을 확인하고 그 sha256을 승인 값으로 적는다.
-#       도구는 업로드 시각을 확인하지 않으므로, 각 대상이 30일 lock 밖인지 owner가 판단한다.
-#       현재 제품 backup snapshot(2026-11-19 이후)이 목록에 있으면 멈춘다.
-#       N이 0이면 할 일이 없다: 4로 간다.
-# 2. 승인한 sha256으로 한 번 실행한다
-docker compose --profile backup run --rm --no-deps \
-  -e HYHOME_REWRITE_CONFIRM=<1의 sha256> restic-offsite memory-export-rewrite
-# 기대: restic rewrite/prune/check 출력, "R2 repository size: <before> -> <after> bytes",
-#       마지막 줄 "memory-export: no snapshot references /src/state/exports/agent-memory.sqlite3", exit 0
-# 3. 실패 처리
-#    exit 64: 확인 값이 다르거나 목록이 바뀌었다. 아무것도 쓰지 않았다. 1부터 다시 한다.
-#    exit 65 "still referenced by": 남은 줄을 기록하고 1부터 다시 한다.
-#    lock 아래 object의 삭제가 거부되면 restic은 끝나지 않고 계속 다시 시도할 수 있다
-#    (2026-11-25: 1시간 47분 동안 735번 재시도, 남은 배타 lock은 `restic unlock`이 필요했다).
-#    로그에 "locked by the bucket policy"가 이어지면 owner가 run을 멈추고, 8.5의 멈춘 run 처리대로
-#    `restic unlock`(`--remove-all` 없이)을 한 번 실행한 뒤 1부터 다시 한다. prune은 시작되지 않았으므로
-#    잃은 것은 없다: 원본과 다시 쓴 사본이 함께 남아 있고, 다음 목록에는 아직 참조하는 원본만 나온다.
-# 4. 확인(읽기 전용)
 docker compose --profile backup run --rm --no-deps restic-offsite memory-export-targets
 # 기대: "memory-export targets: 0 sha256=<빈 목록의 hash>"
-docker compose --profile backup run --rm --no-deps restic-offsite check
-# 5. timer를 다시 켠다
-sudo systemctl start hyhome-backup.timer
 ```
 
-Evidence에는 날짜, 승인한 sha256과 대상 개수, 전후 `R2 repository size`, `check` 결과, 4의 빈 목록을 소유
-Task에 적는다.
-
-되돌리기: 다시 쓴 snapshot은 원본과 같은 시각·경로를 가지며 export만 빠진다. `rewrite --forget`이 원본을 지운 뒤
-`prune`이 pack을 지우면 원본과 export는 되돌릴 수 없다. 공유 기억은 백업 대상이 아니므로 복원 경로도 없다.
-prune 전에 멈췄다면 원본 데이터는 아직 pack에 있으나, 이 Runbook은 지운 snapshot을 되살리는 절차를 두지 않는다.
+0이 아니면 새 snapshot에 export가 다시 들어간 것이므로 백업 경로를 먼저 고치고 owner에게 넘긴다. 원격 삭제
+(`memory-export-rewrite`)는 `infra/09-platform-ops/restic/offsite.sh`의 계약과 별도 승인을 따른다.
 
 #### 8.6 R2 비용과 무료 한도 검토
 
@@ -738,9 +682,8 @@ restore는 HOME/offsite custody를 대신하지 않는다.
 소유자 결정으로 공유 기억(`.workspace-memory`)은 백업에서 제외한다. 일일
 `hyhome-backup.service`는 기억 저장소를 export하거나 staging·Restic snapshot에 넣지
 않는다. 로컬 state snapshot과 원장은 2026-11-18에 정리됐다. 2026-11-18 이전에
-만든 R2 copy에는 `/src/state/exports/agent-memory.sqlite3`가 남아 있다. 그 제거는 8.5.1을 따르며 진행과 결과는
-현재 Task에 기록한다. 현재 상태는 미완료이며, 소유자는 `@buenhyden`이다. 대상 목록 확인과 삭제 승인 전에는
-어떤 snapshot이나 R2 copy도 지우지 않고, 완료로 표시하지 않는다.
+만든 R2 copy의 `/src/state/exports/agent-memory.sqlite3`도 제거됐으며, 2026-12-22에 참조하는 snapshot이 0개임을
+확인했다(8.5.1).
 R2의 30일 bucket lock 아래 object는 lock이 끝나기 전에는 지울 수 없다. 기억 백업
 명령(`backup`, `restore`, `backup-run`)과 그 용량 승인 경로는 제거되었고, 원장은
 백업 snapshot을 계산하지 않는다.
