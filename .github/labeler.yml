@@ -84,7 +84,6 @@ area/governance:
   - changed-files:
       - any-glob-to-any-file: "CLAUDE.md"
       - any-glob-to-any-file: "**/AGENTS.md"
-      - any-glob-to-any-file: "RTK.md"
       - any-glob-to-any-file: ".claude/**/*"
       - any-glob-to-any-file: ".codex/**/*"
       - any-glob-to-any-file: ".agents/**/*"
