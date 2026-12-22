@@ -1,13 +1,13 @@
 ---
 title: "Commit Message Prompt"
-version: "1.0.0"
+version: "1.0.1"
 type: "governance/prompt"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: Commit Message Prompt
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2026-09-06"
 ---
 
@@ -60,6 +60,8 @@ approval. This prompt never commits or claims check results.
 #### Instructions
 
 ##### Constraints
+
+Do not do or include any of the following:
 
 - Describing unstaged, planned, or intended work.
 - Claiming a verification result the commit does not carry. A message never

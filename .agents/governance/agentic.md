@@ -1,13 +1,13 @@
 ---
 title: "Agentic Engineering Policy"
-version: "4.5.1"
+version: "4.5.2"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Agentic Engineering Policy
   layer: agent
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Agentic Engineering Policy
@@ -87,8 +87,8 @@ None: this document states no exclusion.
 | AGENTIC-R25 | Always | Required: authored native `provider.md` files own loading and syntax differences only | none | none |
 | AGENTIC-R26 | Always | Required: treat `.agents/` as canonical input | none | none |
 | AGENTIC-R27 | Always | Forbidden: the shared PostToolUse hook rewriting files | none | none |
-| AGENTIC-R28 | Changed Markdown, shell, YAML and JSON | Required: the shared PostToolUse hook reports trailing whitespace or a missing final newline, runs `shellcheck` and `yamllint` where available with the registered arguments, then `git diff --check`, a JSON syntax check and `bash -n` | none | none |
-| AGENTIC-R29 | A PostToolUse validation failure | Required: it reaches the model as `additionalContext` with exit 0 | none | none |
+| AGENTIC-R28 | Changed Markdown, shell, YAML and JSON | Required: the shared PostToolUse hook reports trailing whitespace or a missing final newline, runs `shellcheck`, `yamllint`, `ruff` and `markdownlint-cli2` where available with the registered arguments, then `git diff --check`, a JSON syntax check and `bash -n` | none | none |
+| AGENTIC-R29 | A PostToolUse validation failure on Claude or Codex | Required: it reaches the model as `additionalContext` with exit 0 | none | none |
 | AGENTIC-R30 | Fixing validation findings | Allowed: `scripts/hooks/post-tool-validate.sh --write` as the explicit fix under formatting ownership | none | none |
 | AGENTIC-R31 | Always | Forbidden: tracking `.vscode/` or `.idea/` in Git | none | none |
 | AGENTIC-R32 | Always | Forbidden: sharing editor configuration other than `.editorconfig` | none | none |
@@ -203,11 +203,12 @@ None: this document states no exclusion.
   own loading and syntax differences only; `.agents/` is canonical input.
 - The shared PostToolUse hook validates and never rewrites. It reports changed
   Markdown, shell, YAML, and JSON text with trailing whitespace or a missing
-  final newline, runs `shellcheck` and `yamllint` on changed files where those
-  tools are available with the lint arguments that `.pre-commit-config.yaml`
-  registers, then runs `git diff --check`, a JSON syntax check, and `bash -n`.
+  final newline, runs `shellcheck`, `yamllint`, `ruff` and `markdownlint-cli2`
+  on changed files where those tools are available with the lint arguments that
+  `.pre-commit-config.yaml` registers, then runs `git diff --check`, a JSON syntax check, and `bash -n`.
   A failure reaches the model as `additionalContext` with exit 0,
-  because neither provider shows a hook's other non-zero exits to the model.
+  because neither Claude nor Codex shows a hook's other non-zero exits to the
+  model. On Antigravity the PostToolUse hook only captures and validates nothing.
   `scripts/hooks/post-tool-validate.sh --write` is the explicit fix, under
   [formatting ownership](../../docs/00.workspace/04.quality/0002-quality-standards.md#10-formatting-and-linting-ownership).
 - Editor shortcuts, code actions, and inline edit are not repository surfaces.
@@ -432,10 +433,10 @@ progress ledger.
 
 ##### Limits
 
-Only the BriefRecord validator and the delegation consistency check are tied to a rule; the other rules name no check.
+Only the first-edit brief guard (R37), the BriefRecord validator (R39), the delegation consistency check (R60) and the question gateway, ledger and brief validator (R97-R100) are tied to a rule; the other rules name no check.
 
 - Execution rules (R1-R33) name no check.
-- Request brief rules (R34-R38, R40-R58) name no check; the validator covers only the BriefRecord input shape.
+- Request brief rules (R34-R36, R38, R40-R58) name no check; the shared pre-tool hook enforces R37 and the validator covers only the BriefRecord input shape.
 - Delegation contract rules (R59, R61-R80) name no check.
 - External capability intake rules (R81-R90) name no check.
 - Lifecycle rules (R91-R96) name no check.

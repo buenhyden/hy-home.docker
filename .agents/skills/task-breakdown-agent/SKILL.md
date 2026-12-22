@@ -3,11 +3,11 @@ name: "task-breakdown-agent"
 description: "Use when an approved plan needs reversible logical work units with one implementer, acceptance checks, dependencies, and review by risk."
 metadata:
   title: "task-breakdown-agent"
-  version: "1.4.0"
+  version: "1.4.1"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-17"
+  updated: "2026-12-22"
   function_id: "task-breakdown-agent"
   scope: "agentic"
   owner_agent: "workflow-supervisor"
@@ -62,7 +62,7 @@ Owning role, policies and related documents:
 
 - [Workflow supervisor](../../roles/workflow-supervisor.md)
 - [Execution plan function](../execution-plan-agent/SKILL.md)
-- [Subagent protocol](../../governance/agentic.md)
+- [Agentic policy](../../governance/agentic.md)
 
 ## Verification
 

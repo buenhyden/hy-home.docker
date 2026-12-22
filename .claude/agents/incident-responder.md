@@ -62,4 +62,4 @@ Stop unsafe or unverifiable actions, preserve metadata rather than sensitive pay
 - [Incident response function](../../.agents/skills/incident-response/SKILL.md)
 - [Stateful recovery contract review](../../.agents/skills/stateful-recovery-contract-review/SKILL.md)
 - [Security auditor](../../.agents/roles/security-auditor.md)
-- [Subagent protocol](../../.agents/governance/agentic.md)
+- [Agentic policy](../../.agents/governance/agentic.md)

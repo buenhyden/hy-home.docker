@@ -1,6 +1,6 @@
 ---
 title: "AI Agent Governance"
-version: "2.2.1"
+version: "2.2.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -95,7 +95,7 @@ lifecycle 값, template을 소유합니다. 등록된 script는 executable check
 README 탐색과 디렉터리 목적 설명은 허용하지만, docs 밖의 현재 지침은 개별 stage
 문서에 의존하지 않습니다. 현재 agent 규칙은 해당 governance owner에 두며,
 승인된 Spec/Task 읽기와 필요한 registry/schema/template 입력은
-`docs/00.workspace/03.process/0003-documentation-protocol.md`의 문서 경계 규칙에 따릅니다. 과거 결정의 출처 표시는 현재 실행 권한을 부여하지 않습니다.
+`docs/00.workspace/03.process/0001-document-relations.md`의 문서 경계 규칙에 따릅니다. 과거 결정의 출처 표시는 현재 실행 권한을 부여하지 않습니다.
 
 #### Current Contents
 

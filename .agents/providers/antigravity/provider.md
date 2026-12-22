@@ -1,6 +1,6 @@
 ---
 title: "Antigravity Provider Adapter"
-version: "1.3.1"
+version: "1.3.2"
 type: "governance/provider"
 status: "draft"
 owner: "@buenhyden"
@@ -155,8 +155,9 @@ fixtures are not native observation. The hook command resolves the repository
 with `git rev-parse --show-toplevel` because the hook process working
 directory is not documented; inside, the dispatcher uses the checkout holding
 the script, never the process working directory, and the payload `cwd` only
-for what the tool itself touches. A first-edit brief notice has no native
-`PreToolUse` field and is not shown. Select checks through the
+for what the tool itself touches. A first-edit brief notice, a `warn` rule
+message, a folder-guide reminder and other advisory context have no native
+`PreToolUse` field and are not shown; only a denial reaches the session. Select checks through the
 [shared verification matrix](../../../docs/00.workspace/04.quality/0004-validation-routing.md#change-type-verification-matrix);
 this adapter adds no gate and cannot present `NOT_RUN` as completion.
 

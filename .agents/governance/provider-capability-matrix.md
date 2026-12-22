@@ -1,6 +1,6 @@
 ---
 title: "Provider Capability Matrix"
-version: "2.5.1"
+version: "2.5.2"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -118,7 +118,7 @@ requirement is never a support claim, and no row copies shared policy.
 
 | Capability | Claude | Codex | Antigravity |
 | --- | --- | --- | --- |
-| Native hook | supported for the PreToolUse and Stop bindings in `.claude/settings.json`; SessionEnd output is discarded, so a SessionEnd reminder is unsupported | supported through the tracked `.codex/hooks.json`; live acceptance unobserved unless a Task records it | configured: generated `.agents/hooks.json` binds SessionStart, PreInvocation, PreToolUse, PostToolUse and Stop; PostInvocation is not bound; execution unobserved |
+| Native hook | supported for the SessionStart, PreToolUse, PostToolUse, Stop, PreCompact, UserPromptSubmit and PostToolUseFailure bindings in `.claude/settings.json`; SessionEnd output is discarded, so a SessionEnd reminder is unsupported | supported through the tracked `.codex/hooks.json`; live acceptance unobserved unless a Task records it | configured: generated `.agents/hooks.json` binds SessionStart, PreInvocation, PreToolUse, PostToolUse and Stop; PostInvocation is not bound; execution unobserved |
 | Native subagent definition | supported through generated `.claude/agents/*.md`; a repository-owned execution adapter that launches them under a lease is unsupported unless a Task observes the session run | supported through generated `.codex/agents/*.toml`; the same adapter limit applies | configured through generated `.agents/agents/*.md`; discovery unobserved |
 | Structured question gateway | supported: `AskUserQuestion` is in the PreToolUse and PostToolUse bindings in `.claude/settings.json`, and the shared gateway counts its `questions[]` items; live acceptance unobserved unless a Task records it; free-text questions in model output are not interceptable | unsupported: the hook bindings expose no structured question tool, so Codex questions are not counted by the gateway | not connected: `ask_question` items are not counted, because the payload's item shape is undocumented, and the adapter has no question hook point; the budget is enforced only where a Claude `AskUserQuestion` reaches the gateway |
 | Native memory | unsupported by this repository: `autoMemoryEnabled: false` and no agent sets `memory:`; shared memory follows [environment constraints](environment-constraints.md#5-shared-agent-memory) | unsupported: `memories.generate_memories = false` in `.codex/config.toml`; shared memory follows the same owner | unobserved: no repository setting; shared memory follows the same owner |

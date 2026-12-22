@@ -54,6 +54,5 @@ Reject unbounded, duplicate, unowned, or untestable capabilities; defer them wit
 ## Related Documents
 
 - [Agentic policy](../governance/agentic.md)
-- [Agent catalog contract](../governance/providers/registry.yaml)
+- [Provider Registry](../governance/providers/registry.yaml)
 - [Agent and function catalog](../README.md)
-- [Subagent protocol](../governance/agentic.md)

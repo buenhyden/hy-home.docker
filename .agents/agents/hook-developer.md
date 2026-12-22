@@ -68,6 +68,5 @@ Disable or revert the affected adapter when it blocks legitimate work, loops rec
 
 - [Agentic policy](../governance/agentic.md)
 - [Provider capability matrix](../governance/provider-capability-matrix.md)
-- [Subagent protocol](../governance/agentic.md)
-- [Agent catalog contract](../governance/providers/registry.yaml)
+- [Provider Registry](../governance/providers/registry.yaml)
 - [Stateful recovery contract review](../skills/stateful-recovery-contract-review/SKILL.md)

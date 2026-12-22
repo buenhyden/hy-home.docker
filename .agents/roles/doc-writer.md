@@ -1,13 +1,13 @@
 ---
 title: "doc-writer"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: doc-writer
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 agent_id: "doc-writer"
 scope: "docs"
 tier: "worker"
@@ -44,7 +44,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 #### Overview
 
-Author and maintain canonical documentation, including generated knowledge-map freshness, without creating duplicate policy owners.
+Author and maintain canonical documentation, including curated knowledge-map accuracy, without creating duplicate policy owners.
 
 ##### Use When
 
@@ -69,7 +69,7 @@ Workspace documentation writes are allowed in approved scope. Policy, templates,
 ##### Outputs
 
 - Topic-specific documents in canonical stage paths.
-- Synchronized indexes, links, and generated knowledge-map evidence.
+- Synchronized indexes, links, and curated knowledge-map evidence.
 
 #### Handoff
 

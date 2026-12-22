@@ -1,6 +1,6 @@
 ---
 title: "Environment Constraints"
-version: "2.14.2"
+version: "2.14.3"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -191,7 +191,7 @@ None: this document states no exclusion.
 | ENVIRONMENT-CONSTRAINTS-R143 | Session analysis | Required: deterministic local rules over captured records only, with no model call | none | none |
 | ENVIRONMENT-CONSTRAINTS-R144 | Session analysis schedule | Required: a user systemd timer at 03:00 Asia/Seoul with catch-up of missed runs and no automatic restart, named with this checkout's workspace key, bound to its working directory and capture store, installed only from the primary checkout, and never replacing another checkout's unit | none | none |
 | ENVIRONMENT-CONSTRAINTS-R145 | Session analysis run | Required: one lease with a fencing token, a cursor on the never-reused capture ingest sequence and the failure-log offset committed with the run's candidates, at most 5,000 events per run with the unread backlog reported, and a status record of every run | none | none |
-| ENVIRONMENT-CONSTRAINTS-R146 | Analysis candidate | Required: name its source events as a union that only grows, counting a redelivered event once and expired sources apart, with frequency, conditions, proposal, risk and acceptance test; its captured pattern clears with the content, a candidate expires 90 days after creation or 30 days after its decision, whichever comes first; a Task link or a pending promotion never extends it, and every review, promotion, retry, link and effect step applies that expiry first | `session_analysis.py` | `tests/validation/test_session_analysis.py` |
+| ENVIRONMENT-CONSTRAINTS-R146 | Analysis candidate | Required: name its source events as a union that only grows, counting a redelivered event once and expired sources apart, with frequency, conditions, proposal, risk and acceptance test; its captured pattern clears with the content, a candidate expires at the earliest of 90 days after creation, 30 days after its decision and 90 days after its oldest source record; a Task link or a pending promotion never extends it, and every review, promotion, retry, link and effect step applies that expiry first | `session_analysis.py` | `tests/validation/test_session_analysis.py` |
 | ENVIRONMENT-CONSTRAINTS-R147 | Analysis candidate | Forbidden: changing a rule, skill, check or policy without a separate approved Task, or writing memory other than the R167 promotion | none | none |
 | ENVIRONMENT-CONSTRAINTS-R148 | Analysis failure | Forbidden: blocking commit, push or other work | none | none |
 | ENVIRONMENT-CONSTRAINTS-R149 | Starting Compose services on this server | Required: name the services or the profiles to start; Compose starts their `depends_on` closure with them | registered Compose/LAB/dispatch entrypoints share atomic admission over actual inventory, pending/live service union and resource reservations; `lab.py select` remains read-only discovery | `tests/validation/test_lab_controller.py` |
@@ -219,7 +219,7 @@ None: this document states no exclusion.
 | ENVIRONMENT-CONSTRAINTS-R170 | Work or a run ends | Required: remove only the one-off artifacts that work owns once no current consumer reads them, and keep durable runtime, shared memory, schedulers, current regressions and another active Task's material | none | none |
 | ENVIRONMENT-CONSTRAINTS-R171 | Cleanup of one-off artifacts | Forbidden: following a symlink or mount out of the owned path, a host-wide prune, or deleting an artifact whose owner is another Task without that owner's decision | none | none |
 | ENVIRONMENT-CONSTRAINTS-R172 | Material kept to recover a failure, or an input package that later steps still read | Required: name its owner, when work resumes and the condition after which it is deleted; never keep it as an indefinite archive | none | none |
-| ENVIRONMENT-CONSTRAINTS-R173 | Any work unit | Forbidden: starting a model CLI or calling a model API from `work_dispatch.py`; a command worker has no network and a native child is started only through the parent's provider session, under that provider's own sandbox and permission settings | none | none |
+| ENVIRONMENT-CONSTRAINTS-R173 | Any work unit | Forbidden: starting a model CLI or calling a model API from `work_dispatch.py`; a command worker has no network and a native child is started only through the parent's provider session, under that provider's own sandbox and permission settings | none | `tests/lib/ops/test_dispatch_process.py`, `tests/validation/test_work_dispatch.py` |
 | ENVIRONMENT-CONSTRAINTS-R119 | After an approved canonical agent governance or Provider Registry change | Allowed: provider surface `--write`, once only | none | none |
 | ENVIRONMENT-CONSTRAINTS-R120 | Ordinary postflight and CI | Required: use `python3 scripts/operations/provider_surface_renderer.py --check` | none | none |
 | ENVIRONMENT-CONSTRAINTS-R121 | Hooks and validation commands | Forbidden: regenerating provider surfaces implicitly | none | none |
@@ -518,7 +518,7 @@ Separately authorized operations follow the [Approval boundaries](../../docs/00.
 
 ##### Limits
 
-Most rules name no check; named mechanisms cover only the memory writer, expected revisions, logical growth limits and concurrent allocation.
+Most rules name no check; the Enforcement column and the list below name the mechanisms that exist.
 
 - Workspace, authority and session (R1-R12): no check is named.
 - Infrastructure (R13-R20, R22-R24): no check is named.
@@ -532,7 +532,7 @@ Most rules name no check; named mechanisms cover only the memory writer, expecte
 - Memory record semantics (R124-R131, R165, R166): no check is named.
 - Memory recall (R132-R135): no check is named.
 - Session capture (R136-R142): no check is named.
-- Session analysis (R143-R148, R167): no check is named.
+- Session analysis (R143-R145, R147, R148, R167): no check is named; `session_analysis.py` enforces R146.
 - Compose start selection (R149): the registered start/dispatch consumers reserve through shared host admission before effects; selection-only reporting grants no reservation. Guarantees require complete live/external observations and the actual inventory. Unmanaged callers and another user are outside this entrypoint boundary; tool-text hooks alone are not a Docker access ACL.
 - Sandbox claims (R163): no check is named.
 - Secret content reads (R164): the hookify rule sees only the command text; a quoted path, a variable, an interpreter or script that reads the file, `find -exec`, `xargs`, `git show`, a recursive read of a parent directory, `docker compose config` without `--services` or a hook bypass is outside it. An approved secret operation runs through a registered script that never prints the value, or the user runs the command.

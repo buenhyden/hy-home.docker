@@ -1,6 +1,6 @@
 ---
 title: "Diff Review Prompt"
-version: "1.2.1"
+version: "1.2.2"
 type: "governance/prompt"
 status: "active"
 owner: "@buenhyden"
@@ -70,6 +70,8 @@ before reviewing merits. A prompt grants no authority.
 
 ##### Constraints
 
+Do not do any of the following:
+
 - Reviewing your own implementation as if independent. Independence means the
   reviewer did not write the diff; say so plainly when that is not the case.
 - Approving on the strength of a passing check the reviewer did not see, or
@@ -85,10 +87,11 @@ before reviewing merits. A prompt grants no authority.
   or a read-only filesystem as proof that remote tools and network are denied.
 - Weakening a guard, threshold, fixture, or negative test to make the diff pass.
 - Manually re-checking formatting, lint style, Conventional Commits syntax, or
-  secret-scan patterns already enforced by installed hooks and `candidate-quality`;
-  verify the actual automated check outcomes and focus review effort on
-  specification compliance, security/trust boundaries, logic/edge-case test
-  adequacy, maintainability, and rollback safety.
+  secret-scan patterns already enforced by installed hooks and `candidate-quality`.
+
+Verify the actual automated check outcomes instead, and focus review effort on
+specification compliance, security/trust boundaries, logic/edge-case test
+adequacy, maintainability, and rollback safety.
 
 ##### Applies To
 

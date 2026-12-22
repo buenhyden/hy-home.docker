@@ -1,13 +1,13 @@
 ---
 title: "drift-detector"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: drift-detector
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 agent_id: "drift-detector"
 scope: "infra"
 tier: "worker"
@@ -78,7 +78,7 @@ When runtime access or freshness is unavailable, return `needs_revalidation` and
 - [Environment constraints](../governance/environment-constraints.md)
 - [Infrastructure cross-validation](../skills/infra-cross-validate/SKILL.md)
 - [IaC reviewer](iac-reviewer.md)
-- [Subagent protocol](../governance/agentic.md)
+- [Agentic policy](../governance/agentic.md)
 
 ## 적용과 확인
 

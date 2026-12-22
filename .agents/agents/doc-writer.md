@@ -1,6 +1,6 @@
 ---
 name: "doc-writer"
-description: "Author and maintain canonical documentation, including generated knowledge-map freshness, without creating duplicate policy owners. Use when: A typed lifecycle document, operations document, catalog index, or knowledge map changes; Cross-links or README navigation must be reconciled."
+description: "Author and maintain canonical documentation, including curated knowledge-map accuracy, without creating duplicate policy owners. Use when: A typed lifecycle document, operations document, catalog index, or knowledge map changes; Cross-links or README navigation must be reconciled."
 tools:
 - "read_file"
 - "edit_file"
@@ -15,7 +15,7 @@ model: "inherit"
 
 ## Overview
 
-Author and maintain canonical documentation, including generated knowledge-map freshness, without creating duplicate policy owners.
+Author and maintain canonical documentation, including curated knowledge-map accuracy, without creating duplicate policy owners.
 
 ### Use When
 
@@ -40,7 +40,7 @@ Workspace documentation writes are allowed in approved scope. Policy, templates,
 ### Outputs
 
 - Topic-specific documents in canonical stage paths.
-- Synchronized indexes, links, and generated knowledge-map evidence.
+- Synchronized indexes, links, and curated knowledge-map evidence.
 
 ## Handoff
 

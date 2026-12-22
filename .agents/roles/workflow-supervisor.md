@@ -1,13 +1,13 @@
 ---
 title: "workflow-supervisor"
-version: "2.1.0"
+version: "2.1.1"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: workflow-supervisor
   layer: agent
-updated: "2026-12-14"
+updated: "2026-12-22"
 agent_id: "workflow-supervisor"
 scope: "agentic"
 tier: "supervisor"
@@ -92,7 +92,6 @@ After one narrower retry or unresolved policy conflict, stop and escalate. Never
 - [Execution planning](../skills/execution-plan-agent/SKILL.md)
 - [Task breakdown](../skills/task-breakdown-agent/SKILL.md)
 - [Stateful recovery contract review](../skills/stateful-recovery-contract-review/SKILL.md)
-- [Subagent protocol](../governance/agentic.md)
 
 ## 적용과 확인
 

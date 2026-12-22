@@ -1,6 +1,6 @@
 ---
 title: "Claude Provider Adapter"
-version: "2.1.3"
+version: "2.1.4"
 type: "governance/provider"
 status: "active"
 owner: "@buenhyden"
@@ -159,7 +159,7 @@ operating file or actual secret. An instrumented parent/child case proves only
 its recorded catalog and permission configuration; it is not evidence that
 the no-Writer/no-Agent routine route attempted a Write call. The routine
 route's actual catalog and review need their own bounded observation. Keep
-older2.1.326/327 witnesses and any current instrumented case at their original
+older 2.1.326/327 witnesses and any current instrumented case at their original
 scope, without silently relabelling them as this routine route's result.
 
 Consume a required structured stream in memory and retain only the selected,

@@ -1,13 +1,13 @@
 ---
 title: "incident-responder"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: incident-responder
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 agent_id: "incident-responder"
 scope: "ops"
 tier: "worker"
@@ -83,7 +83,7 @@ Stop unsafe or unverifiable actions, preserve metadata rather than sensitive pay
 - [Incident response function](../skills/incident-response/SKILL.md)
 - [Stateful recovery contract review](../skills/stateful-recovery-contract-review/SKILL.md)
 - [Security auditor](security-auditor.md)
-- [Subagent protocol](../governance/agentic.md)
+- [Agentic policy](../governance/agentic.md)
 
 ## 적용과 확인
 

@@ -1,6 +1,6 @@
 ---
 title: "Architecture Agent Guide"
-version: "1.2.1"
+version: "1.2.2"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -44,8 +44,8 @@ temporary development artifacts; promoted current facts belong to their
 durable owners. This guide routes an agent that changes a file here. The human
 guide is [README.md](README.md).
 
-`01.descriptions/####-<slug>.md` (`AD-####`), `02.decisions/####-<slug>.md`
-(`ADR-####`) and the READMEs of this folder.
+`01.descriptions/####-<slug>.md` (`PROD-AD-####`),
+`02.decisions/####-<slug>.md` (`PROD-ADR-####`) and the READMEs of this folder.
 
 ###### Non-goals
 <!-- core-payload-level:4 -->

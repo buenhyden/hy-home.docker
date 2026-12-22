@@ -1,13 +1,13 @@
 ---
 title: "Handoff Prompt"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/prompt"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: Handoff Prompt
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2026-09-06"
 ---
 
@@ -73,6 +73,8 @@ only when it is needed for the dependent work.
 #### Instructions
 
 ##### Constraints
+
+Do not do or include any of the following:
 
 - Conversation transcripts, chat excerpts, or reasoning narration.
 - Secret values, credentials, private keys, tokens, auth files, raw logs, or

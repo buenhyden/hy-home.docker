@@ -68,4 +68,3 @@ After one narrower retry or unresolved policy conflict, stop and escalate. Never
 - [Execution planning](../../.agents/skills/execution-plan-agent/SKILL.md)
 - [Task breakdown](../../.agents/skills/task-breakdown-agent/SKILL.md)
 - [Stateful recovery contract review](../../.agents/skills/stateful-recovery-contract-review/SKILL.md)
-- [Subagent protocol](../../.agents/governance/agentic.md)

@@ -69,7 +69,7 @@ If the review package is incomplete or policy conflicts with the approved plan, 
 - [Quality standards](../../docs/00.workspace/04.quality/0002-quality-standards.md)
 - [Code review dimensions](../skills/code-review-dimensions/SKILL.md)
 - [Change review execution](../skills/change-review-execution/SKILL.md)
-- [Subagent protocol](../governance/agentic.md)
+- [Agentic policy](../governance/agentic.md)
 
 ## Required Procedures
 

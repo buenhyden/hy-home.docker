@@ -3,11 +3,11 @@ name: "change-review-execution"
 description: "Use when an exact diff or commit range needs independent specification-compliance and quality verdicts backed by verification evidence."
 metadata:
   title: "change-review-execution"
-  version: "1.5.0"
+  version: "1.5.1"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-01"
+  updated: "2026-12-22"
   function_id: "change-review-execution"
   scope: "common"
   owner_agent: "code-reviewer"
@@ -93,7 +93,7 @@ Owning role, policies and related documents:
 
 - [Code reviewer role](../../roles/code-reviewer.md)
 - [Code review dimensions](../code-review-dimensions/SKILL.md)
-- [Subagent protocol](../../governance/agentic.md)
+- [Agentic policy](../../governance/agentic.md)
 
 ## Verification
 

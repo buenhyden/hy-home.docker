@@ -3,11 +3,11 @@ name: "execution-plan-agent"
 description: "Use when an approved specification needs an executable plan mapping acceptance criteria to exact files, ordered work, risks, and checks, including the current request's brief, its task-wide question budget and a same-request branch or worktree handoff. Do NOT use it to split an existing Plan into Tasks (task-breakdown-agent), to re-ask a decision already answered, or to merge the authority of two different Tasks."
 metadata:
   title: "execution-plan-agent"
-  version: "1.6.0"
+  version: "1.6.1"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-15"
+  updated: "2026-12-22"
   function_id: "execution-plan-agent"
   scope: "agentic"
   owner_agent: "workflow-supervisor"
@@ -36,6 +36,10 @@ handoff.
 ## Procedure
 
 ### Steps
+
+The owner role is read-only: it returns the Plan text and the commands below,
+and a `workspace-write` contributor named in the Task or the session
+controller runs them and records the Plan.
 
 1. Reconcile read-only discovery with the latest request using the
    [request brief](../../governance/agentic.md#request-brief). For a registered

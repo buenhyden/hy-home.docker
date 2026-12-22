@@ -1,13 +1,13 @@
 ---
 title: "BLOCKED: direct push to main"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'BLOCKED: direct push to main'
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 action: "block"
 enabled: true
 event: "bash"
@@ -86,7 +86,7 @@ git push origin HEAD:refs/heads/feat/42-my-feature
 1. All required status checks pass.
 2. All required reviews are approved.
 3. No unresolved `blocker` findings remain.
-4. CODEOWNERS reviewers are notified.
+4. CODEOWNERS reviewers are notified when remote protection enforces owner review.
 5. No secrets or unpinned actions were introduced.
 
 The declared action applies when the pattern matches.

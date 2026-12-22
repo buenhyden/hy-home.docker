@@ -1,13 +1,13 @@
 ---
 title: "skill-creator"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: skill-creator
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 agent_id: "skill-creator"
 scope: "agentic"
 tier: "worker"
@@ -79,9 +79,8 @@ Reject unbounded, duplicate, unowned, or untestable capabilities; defer them wit
 #### Related Documents
 
 - [Agentic policy](../governance/agentic.md)
-- [Agent catalog contract](../governance/providers/registry.yaml)
+- [Provider Registry](../governance/providers/registry.yaml)
 - [Agent and function catalog](../README.md)
-- [Subagent protocol](../governance/agentic.md)
 
 ## 적용과 확인
 

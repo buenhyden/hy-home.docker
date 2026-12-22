@@ -50,4 +50,4 @@ When runtime access or freshness is unavailable, return `needs_revalidation` and
 - [Environment constraints](../governance/environment-constraints.md)
 - [Infrastructure cross-validation](../skills/infra-cross-validate/SKILL.md)
 - [IaC reviewer](../roles/iac-reviewer.md)
-- [Subagent protocol](../governance/agentic.md)
+- [Agentic policy](../governance/agentic.md)

@@ -53,7 +53,7 @@ Stop when required credentials, remote authority, or runtime promotion evidence 
 - [Quality standards](../../docs/00.workspace/04.quality/0002-quality-standards.md)
 - [CI/CD patterns](../skills/ci-cd-patterns/SKILL.md)
 - [Deployment pipeline design](../skills/deployment-pipeline-design/SKILL.md)
-- [Subagent protocol](../governance/agentic.md)
+- [Agentic policy](../governance/agentic.md)
 
 ## Required Procedures
 
