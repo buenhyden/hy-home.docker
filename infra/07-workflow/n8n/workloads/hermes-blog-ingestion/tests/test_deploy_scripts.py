@@ -124,14 +124,12 @@ class CronPromptTests(unittest.TestCase):
             self.prompt,
         )
         self.assertIn(
-            "One exception: if a result is ok false with error source_quality, "
-            "its failed_items name every item the pages do not back, including "
-            "source_missing (no page was collected for that item_id in this run) and "
-            "source_url_mismatch (its source_url is not the collected final URL); "
-            "remove exactly those items, leave every other item unchanged, and call "
-            "submit_research_report once more with the report_path you passed in "
-            "the first call, never report.report_path from the result, leaving "
-            "the file unchanged. Send the email and Telegram "
+            "The tool leaves out each item its page does not back and names it in "
+            "dropped_items: never call again for those items. One exception: error "
+            "source_quality means no item is backed, and its failed_items say why; "
+            "call submit_research_report once more, items [], with the report_path "
+            "you passed in the first call, never report.report_path from the result, "
+            "leaving the file unchanged. Send the email and Telegram "
             "only after that call, and "
             "never call submit_research_report again after it.",
             self.prompt,
