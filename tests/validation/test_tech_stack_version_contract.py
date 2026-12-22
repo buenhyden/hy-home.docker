@@ -198,6 +198,10 @@ def updater_contract_findings(
     ):
         findings.append("security updates must bypass normal delay without automerge")
 
+    # Docker Hub refuses anonymous tag pages past 10 (403); Renovate then falls
+    # back to a lookup without release timestamps and skips the seven-day wait.
+    if global_config.get("dockerMaxPages") != 10:
+        findings.append("Docker Hub lookups must stop at the anonymous page limit")
     if global_config.get("allowScripts") is not False:
         findings.append("Renovate scripts must remain disabled")
     if global_config.get("allowedCommands") != [
