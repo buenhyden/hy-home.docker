@@ -1,6 +1,6 @@
 ---
 title: "Pyroscope Usage Guide"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -130,7 +130,7 @@ service Docker Secret은 없다. labeled test profile은 승인된 client에서�
 - **Storage assumption**: 현재 backend는 local filesystem이다. 오래된 profile data 삭제나 retention 변경은 guide 범위가 아니라 runbook escalation 대상이다.
 - **Language support**: 언어와 runtime에 따라 CPU, memory, goroutine, mutex, block profile 지원 범위가 다르다.
 - **Coverage limit**: pprof를 내는 Go 서비스만 수집한다. Traefik은 `api.debug`가, OpenBao는 token이 필요해 켜지 않았다. n8n(Node)·Airflow·crawl4ai(Python)·Keycloak·Kafka(Java)는 SDK나 agent, 또는 권한이 큰 eBPF가 필요하여 수집하지 않는다. n8n의 `@pyroscope/nodejs` 계획은 아래 Open item에 둔다.
-- **Open item (n8n Node profiling)**: 단일 이미지 빌드(`infra/07-workflow/n8n/Dockerfile`)에 `@pyroscope/nodejs`(네이티브 `@datadog/pprof` 의존)를 해시 고정한 lockfile로 넣고, n8n과 Pyroscope 사이의 네트워크 경로(현재 없음)를 승인받은 뒤, env로 끌 수 있는 `NODE_OPTIONS=--require` 로더로 켜는 단계가 필요하다. musl/Node 호환 prebuild 확인, lockfile 생성(네트워크), 경로 승인이 선행되지 않아 구현하지 않았다.
+- **Open item (n8n Node profiling)**: 단일 이미지 빌드(`infra/07-workflow/n8n/Dockerfile`)에 `@pyroscope/nodejs`(네이티브 `@datadog/pprof` 의존)를 해시 고정한 lockfile로 넣고, n8n이 기존 공유 `obs_net`으로 Pyroscope에 profile을 보내는 것을 승인받은 뒤, env로 끌 수 있는 `NODE_OPTIONS=--require` 로더로 켜는 단계가 필요하다. musl/Node 호환 prebuild 확인, lockfile 생성(네트워크), 전송 승인이 선행되지 않아 구현하지 않았다.
 
 ### Expected Results
 

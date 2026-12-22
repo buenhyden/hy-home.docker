@@ -1,6 +1,6 @@
 ---
 title: "Prometheus Readiness and Recovery Runbook"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -149,7 +149,7 @@ selector로 Prometheus를 다시 만든다. 소유자·권한 오류나 변경�
 
    Target이 `/metrics`가 아닌 custom path를 사용하면 선택 config의 `metrics_path`를 기준으로 endpoint를 바꾼다.
 
-4. Config or rule 변경이 검증을 통과했고 service가 healthy하면 lifecycle reload를 수행한다.
+4. Config or rule 변경이 검증을 통과했고 service가 healthy하면 lifecycle reload를 수행한다. 선택 config 파일이 Git으로 교체되었으면 reload 대신 승인된 재생성을 쓴다(`alert_rules/`는 디렉터리 bind라 reload로 반영된다).
 
    ```bash
    docker exec prometheus wget -qO- --post-data='' http://localhost:9090/-/reload
@@ -237,7 +237,7 @@ verification이 실패하거나, secret exposure risk가 보이거나, destructi
 
 #### Safe rollback
 
-- Git으로 관리하는 선택 config나 alert rule 변경이 원인이면 직전 Git diff 단위로 되돌리고 `promtool` 검증 후 lifecycle reload를 다시 수행한다.
+- Git으로 관리하는 alert rule 변경이 원인이면 직전 Git diff 단위로 되돌리고 `promtool` 검증 후 lifecycle reload를 다시 수행한다. 선택 config는 단일 파일 bind라 되돌리면 inode가 바뀌어 container 안의 `promtool`과 reload가 이전 내용을 읽으므로, 승인받아 `prometheus`를 재생성한다([POL-0006](../../02.policies/01.common/0006-infrastructure-optimization-governance.md)).
 - Runtime restart는 `obs` profile compose 명령만 사용한다.
 - TSDB/WAL 삭제, volume file mutation, retention flag change는 이 런북의 안전 롤백 범위를 벗어난다. 별도 approval, backup evidence, incident/task 기록 없이 수행하지 않는다.
 

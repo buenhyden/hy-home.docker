@@ -1,6 +1,6 @@
 ---
 title: "Tempo Usage Guide"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -93,7 +93,7 @@ Tempo compose service, OTLP receiver, SeaweedFS storage, retention, metrics gene
 - **Flow/state**: Alloy가 OTLP를 수신해 Tempo로 trace를 전송한다. 내구성 있는 block은 SeaweedFS bucket `tempo-bucket`에 있고, `tempo-data:/var/tempo`는 ingest WAL, metrics-generator WAL, local temporary block을 보관한다. Grafana가 Tempo를 query한다.
 - **Secrets/dependencies/security**: `S3_ACCESS_KEY`와 `seaweedfs_s3_tempo_secret_key`로 object storage에 접근한다. SeaweedFS, Alloy, Grafana, gateway auth, root CA와 선언된 network가 dependency다. Credential을 render하거나 OTLP/query route를 선언된 통제 이상으로 노출하지 않는다.
 - **Resources/normal use**: source의 limit은 headroom이 아니다. Root에서 render하고, readiness를 validate하고, Alloy를 통해 labeled test trace를 보내 query한 뒤 WAL/object-store error를 monitor한다.
-- **Lifecycle**: trace intake를 quiesce하고, SeaweedFS owner와 함께 `tempo-bucket`의 consistent backup을 조율하며, local WAL/temp state/config를 같은 recovery point에 보존한다. 지원되는 version으로 upgrade하고 WAL replay와 historical/new trace를 검증한다.
+- **Lifecycle**: trace intake를 quiesce하고, `tempo-bucket`은 일상 backup에서 제외되어 손실 시 새로 수집하며([POL-0048](../../02.policies/07.observability/0048-telemetry-retention.md)), 별도 승인된 복원 rehearsal 때만 SeaweedFS owner와 consistent snapshot을 조율하고, local WAL/temp state/config를 같은 recovery point에 보존한다. 지원되는 version으로 upgrade하고 WAL replay와 historical/new trace를 검증한다.
 - **Upstream/license**: 공식 [object storage architecture](https://grafana.com/docs/tempo/latest/reference-tempo-architecture/object-storage/)와 [recommended versions](https://grafana.com/docs/tempo/latest/set-up-for-tracing/setup-tempo/recommended-versions/) 가이드를 따른다. Tempo는 AGPL-3.0 라이선스다.
 
 #### Exceptions

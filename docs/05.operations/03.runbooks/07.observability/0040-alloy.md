@@ -1,6 +1,6 @@
 ---
 title: "Alloy Readiness and Pipeline Recovery Runbook"
-version: "2.3.3"
+version: "2.3.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -340,6 +340,6 @@ verification이 실패하거나, secret 노출 위험이 보이거나, Docker mo
 
 ### Recovery or Forward Repair
 
-- Git으로 관리하는 설정, Compose, downstream endpoint 변경이 원인이면 직전 Git diff 단위로 되돌리고 Alloy를 재시작한다.
+- Git으로 관리하는 설정, Compose, downstream endpoint 변경이 원인이면 직전 Git diff 단위로 되돌리고, 파일 inode나 Compose 선언이 바뀌었으면 승인받아 Alloy를 재생성한다.
 - Runtime restart는 `obs` profile compose 명령만 쓴다.
 - Docker mount 권한 완화, exporter endpoint 변경, OTLP port 변경, relabel cardinality 확대는 이 런북의 안전 롤백 범위를 벗어나므로 Escalation으로 넘긴다.

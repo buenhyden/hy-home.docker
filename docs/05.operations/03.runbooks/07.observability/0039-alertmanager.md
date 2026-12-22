@@ -1,6 +1,6 @@
 ---
 title: "Alertmanager Notification Recovery Runbook"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -217,7 +217,7 @@ verification이 실패하거나, secret exposure risk가 보이거나, receiver/
 
 ### Recovery or Forward Repair
 
-- Git-managed `config.yml`, Compose 또는 datasource/Prometheus endpoint change가 원인이면 직전 Git diff 단위로 되돌리고 Alertmanager를 재시작한다.
+- Git-managed `config.yml` 변경이 원인이면 위 8단계를 따른다. 파일 inode나 Compose 선언이 바뀌었으면 승인된 재생성으로 넘기고, datasource와 Prometheus endpoint 변경은 Grafana와 Prometheus runbook을 따른다.
 - Runtime restart는 `obs` profile compose 명령만 사용한다.
 - Secret rotation, Slack webhook replacement, SMTP credential replacement, receiver/channel change 또는 protected route middleware change는 이 런북의 안전 롤백 범위를 벗어난다.
 

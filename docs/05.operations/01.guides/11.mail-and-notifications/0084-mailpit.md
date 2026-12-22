@@ -1,6 +1,6 @@
 ---
 title: "Mailpit Guide"
-version: "1.1.2"
+version: "1.1.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -69,7 +69,7 @@ tier에는 HOME 서비스가 없다. 실제 외부 메일 발송은 이 가이�
 
 - [Mailpit Compose](../../../../infra/11-quality/mailpit/docker-compose.yml)가
   image, profile, port, environment, healthcheck, volume을 관장한다.
-- SMTP는 `mail_net` 내부와 loopback host port
+- SMTP는 `mail_net`, `opsflow_capture_net` 내부와 loopback host port
   `${MAILPIT_SMTP_HOST_PORT:-1025}`에서 listen한다. UI는 loopback
   `${MAILPIT_UI_HOST_PORT:-8025}`와 gateway middleware chain을 통한
   `mailpit.${DEFAULT_URL}`을 사용한다.

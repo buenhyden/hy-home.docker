@@ -1,6 +1,6 @@
 ---
 title: "Grafana Provisioning and Access Recovery Runbook"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -256,7 +256,7 @@ verification이 실패하거나, secret exposure risk가 보이거나, role mapp
 
 ### Recovery or Forward Repair
 
-- Git-managed provisioning YAML, dashboard JSON, Compose env/secret reference 또는 datasource endpoint change가 원인이면 직전 Git diff 단위로 되돌리고 Grafana를 재시작한다.
+- Git-managed provisioning YAML, dashboard JSON 또는 datasource endpoint change가 원인이면 직전 Git diff 단위로 되돌리고 Grafana를 재시작한다. Compose env/secret reference change는 restart로 반영되지 않으므로 RUN-0086/RUN-0085의 승인된 재생성으로 넘긴다.
 - Runtime restart는 `obs` profile compose 명령만 사용한다.
 - Role mapping, secret rotation, datasource UID migration, dashboard provider lock, protected middleware 또는 image version change는 이 런북의 안전 롤백 범위를 벗어난다.
 

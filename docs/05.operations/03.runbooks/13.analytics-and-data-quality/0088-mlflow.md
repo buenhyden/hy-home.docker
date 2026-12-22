@@ -1,6 +1,6 @@
 ---
 title: "MLflow Recovery Runbook"
-version: "2.1.3"
+version: "2.1.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -293,7 +293,7 @@ echo "elapsed_seconds=$(( $(date +%s) - start ))"
 
 이 runbook이 소유하는 평가로 `scripts/lib/ops/docs_retrieval_eval.py`가 실행한다(P17 전환 전에 퇴역한 Spec Task가 도입). 이 저장소의 `docs/` 문서 제목을 질의로, 그 문서를 정답으로 두고
 BM25, Qdrant dense 검색(embeddinggemma), 둘의 RRF hybrid를 비교해 MLflow 실험 `docs-retrieval-eval`에 기록한다.
-문서 최초 추가 commit 시각으로 앞 80%는 RRF 상수 선택, 뒤 20%는 결과 보고에 쓴다. 제목 줄과 20% 이상 문서가 공유하는
+문서 frontmatter의 `created` 날짜(없으면 최초 추가 commit 시각) 순으로 앞 80%는 RRF 상수 선택, 뒤 20%는 결과 보고에 쓴다. 제목 줄과 20% 이상 문서가 공유하는
 template 줄은 색인에서 뺀다. 이 결과는 구조적 대리 지표이며 사람의 관련성 판정이 아니다.
 2026-11-28부터 embedding 입력에 모델의 질의·문서 prompt를 붙이고 `truncate: false`로 보낸다
 ([Qdrant 가이드](../../01.guides/09.ai-and-search/0034-qdrant.md)). 그 전 실행의 dense·hybrid 결과와는 바로 비교하지 않는다.
