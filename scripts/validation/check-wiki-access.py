@@ -2,8 +2,8 @@
 """Check the Wiki access policy and the retrieval response contract.
 
 The access policy is refused when a machine route accepts a browser SSO
-session, when a server A (Windows .22) principal can reach a B-only route or
-write, when anyone but the provisioner on server B (Linux .13) can manage a
+session, when a server B (Windows .22) principal can reach an A-only route or
+write, when anyone but the provisioner on server A (Linux .13) can manage a
 store, when a machine
 credential lacks its lifetime, rotation or revocation, when a Qdrant grant
 names a wildcard, vault-notes or an over-long lifetime, when a database grant
@@ -49,8 +49,8 @@ def check_access(
             errors.append(
                 f"route {route['id']}: a machine route needs a bearer, not a browser session"
             )
-        if "A" in route["from"] and set(route["scopes"]) & {"wiki:jobs", "wiki:admin"}:
-            errors.append(f"route {route['id']}: jobs and admin stay B-only")
+        if "B" in route["from"] and set(route["scopes"]) & {"wiki:jobs", "wiki:admin"}:
+            errors.append(f"route {route['id']}: jobs and admin stay A-only")
     for p in policy["principals"]:
         name = f"principal {p['id']}"
         grants = p["grants"]
@@ -74,12 +74,12 @@ def check_access(
             errors.append(
                 f"{name}: scopes {sorted(set(p['scopes']) - allowed_scopes)} exceed its routes"
             )
-        if "A" in p["hosts"] and any(set(a) - READ_ONLY for a in grants.values()):
-            errors.append(f"{name}: a server A principal may only read")
+        if "B" in p["hosts"] and any(set(a) - READ_ONLY for a in grants.values()):
+            errors.append(f"{name}: a server B principal may only read")
         if any("manage" in a for a in grants.values()) and (
-            p["id"] != "provisioner" or p["hosts"] != ["B"]
+            p["id"] != "provisioner" or p["hosts"] != ["A"]
         ):
-            errors.append(f"{name}: only the provisioner on server B may manage")
+            errors.append(f"{name}: only the provisioner on server A may manage")
         if p["kind"] == "machine":
             if p.get("client") and p["client"] not in clients:
                 errors.append(f"{name}: client {p['client']} is not in the ledger")
