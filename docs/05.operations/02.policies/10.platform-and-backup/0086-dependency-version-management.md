@@ -1,6 +1,6 @@
 ---
 title: "Dependency Version Management Policy"
-version: "1.5.4"
+version: "1.5.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -136,6 +136,7 @@ Compose, Dockerfile 및 인라인 빌드 소스, derived registry, Renovate, 현
 | POL-0086-R65 | 같은 tag/version의 OCI digest 또는 Action commit SHA가 바뀔 때 | 필수: `update_type: digest`로 분류하고 새 artifact의 게시 시각을 쓴다. 이전 artifact의 시각을 다시 쓰면 거부한다 | `python3 -m scripts.lib.supply_chain.release_age_gate`(`reused_release_timestamp`) | 게이트 출력 |
 | POL-0086-R66 | trusted 예외 | 필수: 정확한 ecosystem·package·source, patch/minor 범위, 1~3일, 소유자, 근거, 만료 시각을 가진 항목만 인정하고(후보의 `source`가 다르거나 없으면 일반 대기) 같은 항목의 Renovate packageRule을 둔다. 만료된 항목은 그 packageRule과 함께 제거하며 parity 테스트가 남은 항목을 거부한다. 보안 label·bot 이름·요청자 문구만으로는 어떤 대기도 줄지 않는다 | `python3 -m scripts.lib.supply_chain.release_age_gate`와 Renovate parity 테스트 | 정책 파일 항목 |
 | POL-0086-R67 | 대기 면제(보안 0일, trusted) | 금지: automerge를 켜거나 QA·검토·적용 승인을 면제하는 것 | Renovate parity 테스트(automerge) | none |
+| POL-0086-R68 | Compose readiness 예제(`examples/operations/compose-core-readiness/`)의 이미지 digest 변경 시 | 필수: Renovate 밖(`ignorePaths`)에서 수동으로 갱신하고, 한 PR에서 `compose.core-runtime.override.yml`, `scripts/lib/ops/compose-core-readiness.sh`, `tests/lib/ops/_support.py`를 함께 바꾼다. R59의 대기 기준을 똑같이 적용한다 | `tests.validation.test_compose_core_readiness`(Compose 파일과 `_support.py`의 값 일치) | none |
 
 | Surface | Update owner | Authority and review |
 | --- | --- | --- |
@@ -149,6 +150,7 @@ Compose, Dockerfile 및 인라인 빌드 소스, derived registry, Renovate, 현
 | 이미지 내부 `infra/**/requirements.txt` | Renovate `pip_requirements` | 설정된 좁은 경로만; major Dashboard 승인, automerge 금지 |
 | pre-commit hook revision | maintainer 검토 | pre-commit manager가 꺼져 있어 자동 범위 밖; `requirements.txt` pin은 위 `pip_requirements`가 소관 |
 | Derived Compose 이미지 registry | synchronization script | 추적되는 모든 인프라 Compose 저장소를 정확히 한 번씩, 명시적인 local/custom 분류와 파일별 정확한 소스 그룹으로 |
+| Compose readiness 예제 이미지 digest | 수동(Renovate 제외) | tag 없는 digest pin이라 Renovate가 `latest`를 따라가고, 같은 값이 실행 스크립트와 테스트에도 있어 세 파일을 한 PR로 변경(R68) |
 | 설명형 문서 | human/agent 검토와 기존 metadata validator | authority 링크; 정당화된 정확 리터럴 예외만 |
 
 datasource가 릴리스 timestamp를 제공할 때, 정기적인 patch/minor 업데이트는 설정된
@@ -267,6 +269,7 @@ cadence·exit condition이 빠진 항목은 실패한다. local build 서비스�
 - 보류: 지정된 검사 없음: `POL-0086-R42`, `POL-0086-R43`
 - 속도 제한: 지정된 검사 없음: `POL-0086-R47`, `POL-0086-R48`
 - ledger: 지정된 검사 없음: `POL-0086-R51`, `POL-0086-R53`, `POL-0086-R54`, `POL-0086-R55`
+- readiness 예제: `ignorePaths` 항목이 남아 있는지와 실행 스크립트의 값이 같은지는 지정된 검사 없음: `POL-0086-R68`
 - 적용 분리: 수동 검토/승인에 의존: `POL-0086-R56`, `POL-0086-R57`, `POL-0086-R58`
 - synchronization `--check`는 registry·예외 drift만 거부하며 런타임 health나 backup/restore의 증거가 아니다.
 - fast path는 컨테이너 이미지 CVE 스캐닝이나 설치된 이미지의 취약점 범위를 확립하지 않는다.
