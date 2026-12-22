@@ -1,13 +1,13 @@
 ---
 title: "Codex Provider Adapter"
-version: "2.2.1"
+version: "2.2.2"
 type: "governance/provider"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: codex provider adapter
   layer: provider
-updated: "2026-12-01"
+updated: "2026-12-22"
 runtime: "codex"
 ---
 
@@ -97,7 +97,7 @@ hook does not run.
 
 ##### Selected read-only review parent
 
-On installed codex-cli0.169.0, use a separate read-only parent for review;
+Use a separate read-only parent for review;
 a writable implementation parent does not become read-only by selecting the
 generated reviewer role. The controller supplies an owned source snapshot as
 `P06_REVIEW_SOURCE`, an owned result path as `P06_REVIEW_RESULT`, and the
