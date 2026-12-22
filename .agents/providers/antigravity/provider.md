@@ -1,13 +1,13 @@
 ---
 title: "Antigravity Provider Adapter"
-version: "1.3.0"
+version: "1.3.1"
 type: "governance/provider"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: antigravity provider adapter
   layer: provider
-updated: "2026-12-19"
+updated: "2026-12-22"
 runtime: "antigravity"
 ---
 
@@ -91,7 +91,13 @@ place, so there is no skill projection.
   brief. Each new user turn maps to the shared `UserPromptSubmit` envelope for
   `request_brief.observe_request()` and translates `additionalContext` into
   `injectSteps` (or `terminationBehavior: terminate` on a size block).
-  `PostInvocation` is not registered.
+  `PostInvocation` is not registered. The prompt digest behind "newly
+  observed" only decides whether the brief guard starts a new request; it is
+  not a stored identity. Session capture identifies an event by its transcript
+  position, as the shared memory contract requires. Known limit: the payload
+  cannot tell a continuation wakeup from the same text sent again, so an
+  identical repeat keeps the current brief and is not captured as a new
+  request. The brief grants no permission, so this widens no authority.
 - A role projection names only documented native tools (`read_file`,
   `edit_file`, `write_file`, `run_command`) translated from the role's tool
   profile; a tool without a documented name is left out, and a role whose
@@ -118,6 +124,13 @@ place, so there is no skill projection.
   are not guaranteed in the App; a same-name personal or plugin skill is a
   conflict to resolve in its own settings, never by a repository wrapper of
   the same name.
+- Native memory: no repository setting turns it off. The official settings page,
+  read on 2026-12-22, places knowledge items in the local app data directory
+  (`~/.gemini/antigravity-ide/`), and no documented off switch was found.
+  Whether they reach a session here is unobserved. Leave those files in place
+  and do not use them; the
+  [shared memory rule](../../governance/environment-constraints.md#5-shared-agent-memory)
+  owns the store.
 - No `GEMINI.md` and no `.gemini/settings.json` exist; the contract rejects
   both as an unsupported provider surface.
 

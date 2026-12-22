@@ -140,7 +140,7 @@ Installed on 2026-12-13: CLI 1.5.30 and a remote IDE server 2.10.0 on Linux.
 | Role projections `.agents/agents/*.md` | configured; discovery NOT_RUN | tool names limited to documented `read_file`, `edit_file`, `write_file`, `run_command` |
 | SessionStart intake | configured; execution NOT_RUN | context arrives as one `injectSteps` message; shown-to-user is not observed |
 | PreToolUse admission | configured; deny effect NOT_RUN | any guard denial or failure is `deny`; a tool outside the mapped and non-writing lists is `deny`; no `auto_approve` or `permissionOverrides` |
-| Request observation | configured; execution NOT_RUN | the first model call of a turn (`invocationNum` 0) with a new, non-empty `lastUserInput` is recorded as the request; later calls are not; with no observed request the brief guard denies every covered edit |
+| Request observation | configured; execution NOT_RUN | the first model call of a turn (`invocationNum` 0) with a new, non-empty `lastUserInput` starts a new brief-guard request; later calls do not, and an identical repeated input keeps the current brief; with no observed request the brief guard denies every covered edit |
 | Hook timeout, crash and malformed output | documented default 30 s timeout; fail mode NOT_RUN | no fail-closed claim without an installed observation |
 | Terminal sandbox (`--sandbox`) | documented; NOT_RUN | terminal isolation is not extended to file tools, MCP or hooks |
 | PostToolUse and Stop observation | configured; execution NOT_RUN | capture only; both answer `{}` on success and error, never `deny` or `continue`; a `Stop` is one response, never task end or writer drain |
