@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Policy"
-version: "1.5.0"
+version: "1.6.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-21"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0085"
 parent_ids:
@@ -103,7 +103,7 @@ HOME secret control plane이다. 레거시 Vault는 2026-09-25 폐기되었으�
 | POL-0085-R31 | source나 문자열 하드닝 통과 | 금지: 실제 설치된 정책/role/경로 밖 거부의 증명으로 취급한다 | none | none |
 | POL-0085-R32 | 이 교정 | 금지: 임의 권한 확대를 허용한다 | none | none |
 | POL-0085-R33 | Root 토큰 | 필수: bootstrap/break-glass/유지보수 window의 임시 root(W1c/W2/W7과 이전 root 정리) 용도로만 사용한다 | none | none |
-| POL-0085-R34 | 마지막으로 사용 가능한 root 토큰 | 금지: 동일한 유지보수 기록 안에서 human OIDC 로그인 성공/기대한 non-root policy를 가진 OpenBao 토큰/AppRole renderer 접근이 renderer ACL의 9개 소비자 KV data와 metadata 경로만 읽음/root recovery 방법 문서화가 모두 검증되기 전에 폐기한다 | none | none |
+| POL-0085-R34 | 마지막으로 사용 가능한 root 토큰 | 금지: 동일한 유지보수 기록 안에서 human OIDC 로그인 성공/기대한 non-root policy를 가진 OpenBao 토큰/AppRole renderer 접근이 renderer ACL의 7개 소비자 KV data와 metadata 경로만 읽음/root recovery 방법 문서화가 모두 검증되기 전에 폐기한다 | none | none |
 | POL-0085-R35 | 위 네 가지 검증 후 | 필수: root를 폐기하고 거부 결과를 같은 유지보수 기록에 남긴다 | none | 같은 유지보수 기록의 거부 결과 |
 | POL-0085-R36 | `operator generate-root` | 필수: 인증된 `/sys/generate-root-token` 엔드포인트를 사용한다 | none | none |
 | POL-0085-R37 | 권한 있는 사람이나 root 토큰이 남아 있지 않을 때 | 금지: Agent read-only 토큰을 root-generation 엔드포인트 호출로 승격한다 | none | none |
@@ -115,7 +115,7 @@ HOME secret control plane이다. 레거시 Vault는 2026-09-25 폐기되었으�
 | POL-0085-R43 | 두 서비스의 공통 자원 상한/변경 적용 | 필수: [POL-0006](../01.common/0006-infrastructure-optimization-governance.md)을 적용한다 | none | none |
 | POL-0085-R44 | 버전 변경 | 필수: [POL-0086](../10.platform-and-backup/0086-dependency-version-management.md)을 적용한다 | none | none |
 | POL-0085-R45 | Raft 상태/Agent bootstrap·output/offline custody | 필수: 서로 다른 보호 입력으로 보고 [POL-0021](../10.platform-and-backup/0021-backup-and-restore.md)의 OpenBao state-owner retention/암호화/복구 기준을 함께 적용한다 | none | none |
-| POL-0085-R46 | renderer | 필수: renderer ACL에 선언된 9개 KV data 경로(Keycloak/Grafana/OAuth2 Proxy/Kafbat/Dozzle/Gatus/Airflow/Open WebUI/Superset)와 각 metadata만 read한다 | none | none |
+| POL-0085-R46 | renderer | 필수: renderer ACL에 선언된 7개 KV data 경로(Keycloak/Grafana/OAuth2 Proxy/Kafbat/Dozzle/Gatus/Airflow)와 각 metadata만 read한다 | none | none |
 | POL-0085-R47 | unused template | 금지: 있다는 이유로 renderer 권한을 넓힌다 | none | none |
 | POL-0085-R48 | Agent 재생성 | 금지: secret authority 복원으로 취급한다 | none | none |
 | POL-0085-R49 | Raft upgrade 전 | 필수: backup과 독립 stateful recovery 계약 검토를 거친다 | none | none |
@@ -192,6 +192,7 @@ HOME secret control plane이다. 레거시 Vault는 2026-09-25 폐기되었으�
 | POL-0085-R120 | server 시작 점검 | 필수: 파일 존재만 확인하고 날짜는 preflight와 경보가 맡는다 | `NativeTlsContractTests` | 테스트 결과 |
 | POL-0085-R121 | client 인증서(mTLS) | 금지: 별도 결정 없이 요구한다 | none | none |
 | POL-0085-R122 | Gatus의 OpenBao endpoint | 필수: 공개 CA와 공유 root를 합친 신뢰 파일을 유지하고 두 Gatus 설정을 같게 둔다 | Gatus 설정 테스트 | 테스트 결과 |
+| POL-0085-R123 | custody나 operator token을 tmpfs에 두는 maintenance window | 필수: window를 여는 동안 host swap을 끄고, custody 정리가 끝난 뒤 다시 켠다 | none | window Task 기록 |
 
 unseal/recovery 자료는 오프라인으로 유지한다. token, role_id, secret_id 또는 렌더링된
 파일을 절대 로깅하지 않는다. 현재 서버 health는 unsealed 상태만 허용한다. Agent
@@ -262,7 +263,7 @@ service-account/namespace/audience 바인딩을 유지한다. 실제 설치된 �
 Root 토큰은 bootstrap, break-glass, 그리고 아래 유지보수 window의 임시 root(W1c·W2·W7과 이전 root 정리) 용도로만 사용한다. 다음 사항이 모두 동일한 유지보수
 기록 안에서 검증되기 전에는 마지막으로 사용 가능한 root 토큰을 폐기하지 않는다: human
 OIDC 로그인이 성공한다, 결과로 나온 OpenBao 토큰이 기대한 non-root policy를 가진다,
-AppRole renderer 접근이 여전히 [renderer ACL](../../../../infra/03-security/openbao/config/policies/renderer.hcl)에 선언된 9개 소비자 KV data와 해당 metadata 경로만 읽는다, 배포된 OpenBao 버전의 root
+AppRole renderer 접근이 여전히 [renderer ACL](../../../../infra/03-security/openbao/config/policies/renderer.hcl)에 선언된 7개 소비자 KV data와 해당 metadata 경로만 읽는다, 배포된 OpenBao 버전의 root
 recovery 방법이 문서화되어 있다. 그 뒤 root를 폐기하고 거부 결과를 같은 기록에 남긴다.
 
 Authority에 문서화된 upstream OpenBao 릴리스 라인은 `operator generate-root`에
@@ -285,7 +286,7 @@ listener에서 명시적으로 승인된 break-glass 예외로만 다시 활성�
 버전 변경은 [POL-0086](../10.platform-and-backup/0086-dependency-version-management.md)을 적용한다.
 Raft 상태와 Agent bootstrap/output, offline custody는 서로 다른 보호 입력이며
 [POL-0021](../10.platform-and-backup/0021-backup-and-restore.md)의 OpenBao state-owner retention·암호화·복구
-기준을 함께 적용한다. renderer는 renderer ACL에 선언된 9개 KV data 경로(Keycloak, Grafana, OAuth2 Proxy, Kafbat, Dozzle, Gatus, Airflow, Open WebUI, Superset)와 각 metadata만 read하며 unused template가
+기준을 함께 적용한다. renderer는 renderer ACL에 선언된 7개 KV data 경로(Keycloak, Grafana, OAuth2 Proxy, Kafbat, Dozzle, Gatus, Airflow)와 각 metadata만 read하며 unused template가
 있다는 이유로 권한을 넓히지 않는다. Agent 재생성은 secret authority 복원이 아니다.
 
 Raft upgrade 전 backup과 독립 stateful recovery 계약 검토가 필요하다. 승인된
@@ -470,16 +471,16 @@ gate가 실패한다. 같은 window가 쓰는 Traefik·Prometheus image의 수�
 ###### Maintenance window residuals
 <!-- core-payload-level:4 -->
 
-2026-10-15 owner는 아래 잔여 위험을 **2026-11-15까지** 받아들였다(마지막 행은 2026-10-21 추가). 2026-10-27 owner는 sealed 정리·남겨 둔 W2 custody·만료 없는 renderer token 세 행을 같은 범위·보완 통제·종료 조건으로 **2026-12-15까지** 다시 받아들였다. token·root·lock은 바꾸지 않았다. 같은 날 owner는 UID 100 공유와 암호화 안 된 swap 두 행도 같은 범위·종료 조건으로 **2026-12-15까지** 다시 받아들였다. 2026-11-29 owner는 다섯 행 모두를 같은 범위·보완 통제·종료 조건으로 **2027-01-15까지** 다시 받아들였다. renderer token은 Keycloak·Grafana 2개 경로 범위의 수용이며, 9개 경로로 넓어진 범위는 여전히 결정 대기다. 다섯 행 모두 그날 다시 결정한다. UID 100과
+2026-10-15 owner는 아래 잔여 위험을 **2026-11-15까지** 받아들였다(마지막 행은 2026-10-21 추가). 2026-10-27 owner는 sealed 정리·남겨 둔 W2 custody·만료 없는 renderer token 세 행을 같은 범위·보완 통제·종료 조건으로 **2026-12-15까지** 다시 받아들였다. token·root·lock은 바꾸지 않았다. 같은 날 owner는 UID 100 공유와 암호화 안 된 swap 두 행도 같은 범위·종료 조건으로 **2026-12-15까지** 다시 받아들였다. 2026-11-29 owner는 다섯 행 모두를 같은 범위·보완 통제·종료 조건으로 **2027-01-15까지** 다시 받아들였다. 2026-12-22 owner는 다섯 행을 다시 결정했다. UID 100 공유, sealed 정리, 남겨 둔 W2 custody, renderer token 네 행은 같은 보완 통제·종료 조건으로 **2027-03-31까지** 받아들이고 그날까지 다시 결정한다. renderer token은 renderer ACL의 7개 KV 경로 전체로 범위를 정해 받아들였으며, 경로를 더하려면 새 결정이 필요하다. swap 행은 R123을 처음 적용하는 다음 window까지, 늦어도 2027-03-31까지만 받아들이고, 그 window의 Task 기록으로 닫는다. UID 100과
 swap은 기록 전부터 있던 조건이며, window 전에 기록해 window의 편차로 다룬다.
 
 | 잔여 위험 | 범위와 위험 | 종료 조건 |
 | --- | --- | --- |
 | UID 100 공유 | host `dhcpcd` 계정이 OpenBao와 같은 UID라 audit log, TLS server key, Raft data, Agent token·SecretID·`role_id`, 렌더 값, exec 중 container 안 `bao` 환경의 token을 읽을 수 있다. dhcpcd 권한 분리 process는 chroot된다 | OpenBao를 host에 없는 UID로 옮기거나 경로 권한으로 막음 |
-| 암호화 안 된 swap | host `/swap.img`가 암호화되지 않아 tmpfs의 custody·token page가 disk로 나갈 수 있고 `shred`가 그 사본을 지우지 못한다 | swap 암호화, 또는 window 동안 swap 끄기 |
+| 암호화 안 된 swap | host `/swap.img`가 암호화되지 않아 tmpfs의 custody·token page가 disk로 나갈 수 있고 `shred`가 그 사본을 지우지 못한다 | swap 암호화, 또는 window 동안 swap 끄기(R123). 이미 swap에 나간 과거 page는 swap을 꺼도 지워지지 않는다 |
 | sealed 정리의 관리 접근 상실 | server가 sealed인 채 window가 멈추면 OIDC 확인 없이 root custody를 지운다. 복구는 share 2개로 unseal한 뒤 OIDC operator와 W1 절차 | 정리 전에 unseal할 수 있는 검토된 절차 |
 | 남겨 둔 W2 custody | W2가 INDETERMINATE로 끝나면 snapshot 전용 token(최대 720시간)이 tmpfs에 남고, 다음 window의 W2·W3는 BLOCKED다 | 검토된 W2 복구 절차 |
-| 만료 없는 renderer token | SecretID가 1회용이라 renderer AppRole은 24시간 periodic token을 준다(2026-10-21 owner 수용, 지금 HOME과 같은 방식). Agent가 갱신하는 한 만료가 없어, sink token을 복사한 쪽도 계속 갱신할 수 있다. 권한은 renderer ACL의 9개 소비자 KV 읽기다. 수용은 Keycloak·Grafana 2개 경로 범위였고, 9개로 확대된 범위는 owner가 다시 수용하지 않아 결정 대기다. sink는 0600이며, 갱신이 멈추면 24시간 안에 만료된다. W5 재발급은 이전 Agent token을 폐기하지 않는다 | W5에서 이전 Agent token을 폐기하는 검토된 절차, 또는 재인증 없이 유지되는 유한 수명 |
+| 만료 없는 renderer token | SecretID가 1회용이라 renderer AppRole은 24시간 periodic token을 준다(2026-10-21 owner 수용, 지금 HOME과 같은 방식). Agent가 갱신하는 한 만료가 없어, sink token을 복사한 쪽도 계속 갱신할 수 있다. 권한은 renderer ACL의 7개 소비자 KV 읽기다. 2026-12-22 owner가 이 7개 경로 전체를 범위로 받아들였다. sink는 0600이며, 갱신이 멈추면 24시간 안에 만료된다. W5 재발급은 이전 Agent token을 폐기하지 않는다 | W5에서 이전 Agent token을 폐기하는 검토된 절차, 또는 재인증 없이 유지되는 유한 수명 |
 
 ###### Approval and Review
 <!-- core-payload-level:4 -->
@@ -509,6 +510,7 @@ Compose/profile 검증과 [runbook](../../03.runbooks/04.security-and-secrets/00
 - P02 catalog: 명명된 검사 없음 R93~R99, R101~R111; 수동 검토 R100 (`POL-0085-` 접두)
 - topology·secret 층·seal: 명명된 검사 없음 R112~R115; 수동 검토 R116 (`POL-0085-` 접두)
 - native TLS: 명명된 검사 있음 R117~R120, R122; 명명된 검사 없음 R121 (`POL-0085-` 접두). R117의 probe는 window에서만 돈다.
+- maintenance window의 host swap: 명명된 검사 없음 R123 (`POL-0085-` 접두). Runbook W0의 `swapon --show` 확인은 사람이 한다.
 - 개별 규칙마다 명명된 전용 검사는 거의 없다. 정책이 명명한 메커니즘은 Compose/profile 검증과 Runbook이며 별도의 정적/런타임 증거를 제공할 뿐 위 규칙 중 어느 것을 검증하는지 본문이 연결하지 않는다.
 - 정적 설정은 실제 backup이나 recovery의 증거가 아니다.
 
