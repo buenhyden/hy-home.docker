@@ -363,7 +363,7 @@ Claude Design 계정 연동을 증명하지 않는다. image와 격리 인증 �
 
 - LAB 정적 origin은 인증 없이 200이다. Keycloak으로의 302는 HOME 경로였을 때의 동작이다.
 - 문서 MCP의 401·403·redirect URI·metadata discovery 오류는 위 [소비 워크스페이스 연결 확인](#소비-워크스페이스-연결-확인)의 결과 해석을 따른다.
-- image가 없어 기동이 실패하면 [RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)의 `storybook_image.py build`로 image를 만들고, 출력된 `revision`으로 Compose의 두 image tag를 맞춘다. 현재 고정된 `9cf34727…` 커밋은 2026-12-16 이력 초기화로 저장소에 없어 다시 빌드할 수 없다.
+- image가 없어 기동이 실패하면 [RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)의 `storybook_image.py build`로 image를 만들고, 출력된 `revision`이 Compose의 두 image tag와 다르면 tag를 맞춘다.
 
 #### Runbook Handoff
 
