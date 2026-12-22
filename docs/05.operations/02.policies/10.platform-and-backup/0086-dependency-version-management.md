@@ -1,6 +1,6 @@
 ---
 title: "Dependency Version Management Policy"
-version: "1.5.1"
+version: "1.5.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -166,12 +166,12 @@ infra automerge를 활성화하거나 self-host allowedCommands를 넓히지 않
 저장소/전역 모드를 분리한 공식 strict validator를 통과해야 한다.
 
 Renovate가 유일한 의존성 버전 updater다(#850). Dependabot version updates는 폐지했고
-`.github/dependabot.yml`은 존재하지 않는다. Renovate `npm` manager는 위 두 대상의
+`.github/dependabot.yml`은 존재하지 않는다. Renovate `npm` manager는 위 OpsflowSmtp 대상의
 `managerFilePatterns`로만 제한하며 `labs/**`는 계속 `ignorePaths`로 제외한다. 새
 updater나 manager 범위가 같은 파일을 겹쳐 소유하게 만들지 않는다. GitHub Actions는
 검증만 하며 updater 역할이 없다. GitHub 취약점 경고(Dependabot alerts)는 Renovate의
 `vulnerabilityAlerts` 입력이므로 켜 둔다. 반면 저장소의 Dependabot 보안 업데이트
-(automatic security fixes)는 Renovate의 첫 정상 실행을 확인한 뒤 owner가 별도 단계로 끈다.
+(automatic security fixes)는 꺼진 상태로 유지한다(2026-12-02 확인).
 이 문서는 그 원격 설정을 바꾸지 않으며 승인도 주지 않는다.
 
 ###### Renovate 운영 규칙

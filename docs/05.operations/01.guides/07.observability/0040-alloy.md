@@ -1,13 +1,13 @@
 ---
 title: "Alloy Usage Guide"
-version: "2.4.1"
+version: "2.4.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-11"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0040"
 parent_ids:
@@ -165,7 +165,7 @@ Docker socket 접근은 민감하며, Hermes 수신기는 `Authorization: Bearer
 - `service_name` 또는 `scope` relabel regex가 틀리면 log, profile 조회가 갈라진다.
 - Docker discovery는 Compose project `hy-home-infra`만 유지한다. 이 밖의 컨테이너는 network 이름과 관계없이 의도적으로 제외한다.
 - backend가 unhealthy이면 pipeline이 정상이어도 telemetry가 보이지 않을 수 있다.
-- `pyroscope.write` endpoint가 있다고 profile이 자동 수집되지는 않는다. 선언된 pprof 대상(10개 + SeaweedFS 1개)만 수집한다.
+- `pyroscope.write` endpoint가 있다고 profile이 자동 수집되지는 않는다. 선언된 pprof 대상(11개 + SeaweedFS 1개)만 수집한다.
 - `ALLOY_CONFIG_FILE` 공개 기본값으로 비공개 runtime 선택을 단정하지 않는다. 지원하는 두 파일을 검토하고 RUN-0040에서 승인한 선택 설정만 적용한다.
 
 ###### Runbook Handoff

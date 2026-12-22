@@ -1,13 +1,13 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.7.0"
+version: "2.7.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-15"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0078"
 created: "2026-09-04"
@@ -409,7 +409,7 @@ DB 초기화, 실제 자원 측정 및 backup/restore는 별도 준비 조건이
 
 | Overlay | Base | 목적 | 필수 입력(이름만) | 적용 방식 | 소유 문서 |
 | --- | --- | --- | --- | --- | --- |
-| `infra/01-gateway/traefik/compose.window-ca.override.yml` | `infra/01-gateway/traefik/docker-compose.yml` | Traefik owner-window CA mount | 없음 | 명시적 `-f`, owner window 한정 | [RUN-0105](../../03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md) |
+| `infra/01-gateway/traefik/compose.window-ca.override.yml` | `infra/01-gateway/traefik/docker-compose.yml` | Traefik image 되돌리기(rollback) overlay | 없음 | 명시적 `-f`, owner window 한정 | [RUN-0105](../../03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md) |
 
 ###### Companion, exclusion and side effects
 <!-- core-payload-level:4 -->

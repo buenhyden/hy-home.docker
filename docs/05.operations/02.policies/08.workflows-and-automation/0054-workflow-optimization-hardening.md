@@ -1,13 +1,13 @@
 ---
 title: "07-Workflow Optimization Hardening Operations Policy"
-version: "2.2.0"
+version: "2.2.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0054"
 parent_ids:
@@ -88,7 +88,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0054-R14 | 문서(PRD~Procedure) | 필수: optimization-hardening 링크를 유지한다 | 수동 | none |
 | POL-0054-R15 | 단계적 강화 | 허용: Airflow DAG quality gate/worker autoscale 기준의 단계적 강화 | none | none |
 | POL-0054-R16 | 단계적 강화 | 허용: n8n workflow Git backup/OpenBao credential 연계의 단계적 강화 | none | none |
-| POL-0054-R17 | 항상 | 허용: 미구현 workflow service 문서 제거 및 archive ledger 추적 | none | none |
+| POL-0054-R17 | 항상 | 허용: 미구현 workflow service 문서를 현재 소유자 문서에 요약하고 삭제 | none | none |
 | POL-0054-R18 | 항상 | 금지: 무승인 middleware 완화 | none | none |
 | POL-0054-R19 | 항상 | 금지: root runtime 복귀 | none | none |
 | POL-0054-R20 | 항상 | 금지: 검증 게이트 우회 배포 | none | none |
@@ -121,7 +121,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - **Allowed**:
   - Airflow DAG quality gate/worker autoscale 기준의 단계적 강화
   - n8n workflow Git backup/OpenBao credential 연계의 단계적 강화
-  - 미구현 workflow service 문서 제거 및 archive ledger 추적
+  - 미구현 workflow service 문서를 현재 소유자 문서에 요약하고 삭제
 - **Disallowed**:
   - 무승인 middleware 완화
   - root runtime 복귀

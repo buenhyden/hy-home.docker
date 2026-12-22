@@ -1,13 +1,13 @@
 ---
 title: "Prometheus Usage Guide"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0045"
 parent_ids:
@@ -161,7 +161,7 @@ graph TD
 - **Gateway, auth, security**: Traefik, Keycloak, OAuth2 Proxy(`:44180`), OpenBao.
 - **Datastores and tooling**: `mng-pg`와 `mng-valkey` exporter, Qdrant, SeaweedFS S3·master·volume·filer, registry(debug listener `:5001`).
 - **Workflow and AI**: Airflow statsd exporter(`airflow-monitor`), Flower, n8n, Ollama exporter.
-- **On-demand**: Kafka broker·Connect·Schema Registry(JMX agent), Kafka exporter, 보조 Valkey exporter. Valkey cluster, PostgreSQL HA/HAProxy, etcd, MongoDB, Cassandra, OpenSearch는 독립 LAB(`labs/`)으로 옮겨져 HOME이 수집하지 않는다. 이 서비스가 멈춰 있으면 target이 down인 것이 정상이며, `up`을 보는 alert는 이 job을 감시하지 않는다.
+- **On-demand**: Kafka broker(JMX agent), Kafka exporter. Valkey cluster, PostgreSQL HA/HAProxy, etcd, MongoDB, Cassandra, OpenSearch는 독립 LAB(`labs/`)으로 옮겨져 HOME이 수집하지 않는다. 이 서비스가 멈춰 있으면 target이 down인 것이 정상이며, `up`을 보는 alert는 이 job을 감시하지 않는다.
 
 규칙:
 

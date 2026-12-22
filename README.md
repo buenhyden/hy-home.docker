@@ -1,13 +1,13 @@
 ---
 title: "hy-home.docker"
-version: "2.2.1"
+version: "2.2.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-19"
+updated: "2026-12-22"
 created: "2025-11-12"
 ---
 
@@ -50,7 +50,7 @@ created: "2025-11-12"
 ###### Project Role
 <!-- core-payload-level:4 -->
 
-`hy-home.docker`는 shared harness-engineering and agent-first engineering workspace 저장소입니다. 홈 서버와 개인 개발 인프라를 Docker Compose 중심으로 표준화하고 그 위에 요구사항, 설계, 계획, 작업, 운영 지식을 단계별 문서 체계로 연결합니다. 루트 [`docker-compose.yml`](./docker-compose.yml)은 Git으로 추적하는 `infra/**/{compose,docker-compose}*.{yml,yaml}` 파일을 `include`로 통합해 단일 진입점 역할을 합니다.
+`hy-home.docker`는 shared harness-engineering and agent-first engineering workspace 저장소입니다. 홈 서버와 개인 개발 인프라를 Docker Compose 중심으로 표준화하고 그 위에 요구사항, 설계, 계획, 작업, 운영 지식을 단계별 문서 체계로 연결합니다. 루트 [`docker-compose.yml`](./docker-compose.yml)은 Git으로 추적하는 `infra/**/{compose,docker-compose}*.{yml,yaml}` 파일(선택형 overlay 제외)을 `include`로 통합해 단일 진입점 역할을 합니다.
 
 이 저장소의 핵심 목적은 세 가지입니다. 인프라 구성을 계층별로 분리해 서비스 추가와 변경 영향을 명확히 하고 문서와 실행 대상을 연결해 추적성과 검증 가능성을 확보합니다. 여기에 AI Agent와 사람이 동일한 규칙 아래에서 안전하게 협업할 수 있도록 진입 규칙과 작업 범위를 명확히 유지합니다. 이 README는 사람을 위한 안내이며, agent의 작업 규칙은 [`AGENTS.md`](./AGENTS.md)에서 시작합니다.
 
@@ -87,6 +87,7 @@ created: "2025-11-12"
 
 | Stage | Responsibility |
 | --- | --- |
+| `docs/00.workspace` | 사람과 agent가 공유하는 작업공간 정책 |
 | `docs/01.requirements` | 사용자 가치, 문제 정의, 요구사항, 성공 기준 |
 | `docs/02.architecture` | 아키텍처 요구사항과 결정 기록 |
 | `docs/03.specs` | 기능별 기술 명세, 인터페이스, 구현 계약과 co-located Plan/Task evidence |
@@ -170,13 +171,13 @@ docker compose --profile core up -d
 ```
 
 `core`는 bootstrap selection일 뿐 HOME 전체가 아닙니다. 현재 HOME 후보는
-`core mng ai workflow storage obs-core obs-host availability logs alerting
-tracing profiling obs-gpu registry`의 명시적 결합이며, 선택되는 정확한 서비스 수는
-`COMPOSE_PROFILES=core,mng,ai,workflow,storage,obs-core,obs-host,availability,logs,alerting,tracing,profiling,obs-gpu,registry docker compose --env-file .env.example config --services`로
+`core mng ai workflow n8n-sandbox searxng storage obs-core obs-host availability
+logs alerting tracing profiling obs-gpu registry`의 명시적 결합이며, 선택되는 정확한 서비스 수는
+`COMPOSE_PROFILES=core,mng,ai,workflow,n8n-sandbox,searxng,storage,obs-core,obs-host,availability,logs,alerting,tracing,profiling,obs-gpu,registry docker compose --env-file .env.example config --services`로
 재현합니다. 이 명령은 배포 승인이나 용량·복구 증명이 아닙니다. profile 어휘, 구성원, 제외 규칙은
 [문서 인덱스](./docs/README.md)의 Compose Profile Vocabulary Policy
 (POL-0078)가 소유합니다. Canonical path는
-`docs/05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md`입니다. `tooling`은 SonarQube(registry는 HOME의 `registry` profile), `testing`은 k6와 Locust,
+`docs/05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md`입니다. `tooling`은 registry, `testing`은 k6만 선택합니다. SonarQube(`sast`)와 Locust(`lab-locust`)는 독립 LAB입니다.
 `iac`은 OpenTofu의 명시적 운영 작업에만 사용합니다. Terrakube는 독립 LAB(`labs/terrakube/`, profile `lab-terrakube`)입니다. Renovate는
 `dependency-update` 전용 job이며 `tooling`이나 HOME 선택에 포함되지 않습니다.
 
@@ -198,7 +199,7 @@ tracing profiling obs-gpu registry`의 명시적 결합이며, 선택되는 정�
 - `bash scripts/validation/validate-docker-compose.sh --preflight` - 실행 전 필수 파일과 디렉터리 점검
 - `python3 scripts/validation/run-ci-gate.py --profile changed --explain` - 변경 경로의 public suite 계획 조회 (QA 실행 없음)
 - `python3 scripts/validation/run-ci-gate.py --profile changed --local-only --explain` - 원격 PR에 없는 로컬 전용 게이트 계획 조회
-- `python3 scripts/validation/run-ci-gate.py --profile changed --local-only` - 로컬 전용 게이트(문서 전체 링크, diff hygiene, 훅·정책 회귀) 실행
+- `python3 scripts/validation/run-ci-gate.py --profile changed --local-only` - 로컬 전용 게이트(문서 전체 링크, diff hygiene, pre-commit wrapper 회귀, 후보 preflight) 실행
 - `python3 scripts/validation/run-ci-gate.py --profile full` - six public validation suites 전체 검증
 - `bash scripts/validation/validate-docker-compose.sh` - profile-aware Compose 구조 검증(선언된 프로파일 병렬 검증)
 - `python3 scripts/validation/check-document-links.py --mode traceability` - 문서 추적성 검사
@@ -260,14 +261,14 @@ Workflow의 외부 `uses:`는 full commit SHA로 고정하고, 직접 작성한 
 | [projects/](projects/) | 보조 프로젝트 |
 | [secrets/](secrets/) | 값을 제외한 secret 구조 |
 | [docker-compose.yml](docker-compose.yml) | 통합 Compose 선언 |
-| [AGENTS.md](AGENTS.md) | Codex 진입 shim |
+| [AGENTS.md](AGENTS.md) | Codex·Antigravity 진입 shim |
 | [CLAUDE.md](CLAUDE.md) | Claude 진입 shim |
 | [llms.txt](llms.txt) | LLM 탐색 진입점 |
 
 ```text
 hy-home.docker/
 ├── .agents/              # 공통 Agent 거버넌스, 역할, 호출 절차
-├── docs/                 # 01~05, 90, 98, 99 공식 문서 체계
+├── docs/                 # 00~03, 05, 90, 98, 99 공식 문서 체계
 ├── infra/                # 계층별 Docker Compose 서비스 정의
 ├── scripts/              # 사전 점검, 검증, 자동화 스크립트
 ├── secrets/              # Docker secrets 및 민감 정보 매핑
@@ -286,7 +287,7 @@ hy-home.docker/
 | Category | Technology | Notes |
 | --- | --- | --- |
 | Orchestration | Docker Compose | 루트 `include` 기반 통합 실행 |
-| Infrastructure | 계층형 Compose 스택 | `infra/01`~`infra/11` 서비스 정의 |
+| Infrastructure | 계층형 Compose 스택 | `infra/01`~`infra/13` 서비스 정의 |
 | Documentation | Markdown + stage-based docs | `docs/01`~`docs/05`, `docs/90`, `docs/98`, `docs/99` |
 | Automation | Bash scripts | 사전 점검, 검증, 하드닝, 추적성 검사 |
 | CI / Quality | GitHub Actions + pre-commit + zizmor | 문서/보안/품질 게이트 자동화 |
@@ -310,15 +311,14 @@ hy-home.docker/
 
 - [`docs/`](./docs/README.md) - 요구사항, 아키텍처, 명세, 실행, 운영 지식까지 포함하는 공식 문서 체계
 - `docs/05.operations` - 사용 가이드, 운영 정책, 런북, 사고 기록을 분리해 관리하는 운영 지식 베이스
-- `docs/90.references` - Docker, 학습 로드맵 등 느리게 변하는 참고 지식
+- `docs/90.references` - 외부 조사·감사·데이터 증거의 범주 색인(현재 package 없음)
 - [`AGENTS.md`](./AGENTS.md) - 에이전트 작업 규칙의 진입 shim
 - [`llms.txt`](./llms.txt) - LLM 에이전트용 repo-local 탐색 진입점
-- [`infra/`](./infra) - `01-gateway`부터 `11-laboratory`까지 계층별 서비스 정의
+- [`infra/`](./infra) - `01-gateway`부터 `13-experience`까지 계층별 서비스 정의
 - [`scripts/`](./scripts) - 사전 점검, Compose 검증, 하드닝/추적성 검사 스크립트
 - [`secrets/`](./secrets) - Docker secrets 파일 구조와 민감 정보 관리 기준
-- [`projects/`](./projects) - 보조 앱, 스토리북, MCP 관련 프로젝트 공간
+- [`projects/`](./projects) - 보조 프로젝트 공간(현재 `crawl4ai/`)
 - [`.github/workflows/ci-quality.yml`](.github/workflows/ci-quality.yml) - repository contract, Git flow, Compose, 하드닝, pre-commit, 보안 검사를 수행하는 CI 정의
-- `docs/90.references/03.data` - Docker image/version drift의 관찰 시점이 명시된 참고 자료
 
 ##### Owners
 
@@ -342,7 +342,6 @@ hy-home.docker/
 - `docs/90.references/README.md`
 - `docs/90.references/03.data/README.md`
 - [`llms.txt`](./llms.txt)
-- Historical execution evidence: `plan-0028` (retained through the typed change ledger)
 - [`infra/README.md`](./infra/README.md)
 - [`infra/tech-stack.versions.json`](./infra/tech-stack.versions.json)
 - [`scripts/README.md`](./scripts/README.md)

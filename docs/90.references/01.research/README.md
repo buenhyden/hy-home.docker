@@ -1,13 +1,13 @@
 ---
 title: "Research Packages"
-version: "2.1.1"
+version: "2.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 layer: "references"
 created: "2026-07-02"
 ---
@@ -100,7 +100,7 @@ package의 본문도 그 Git 이력도 없습니다.
 ###### Create and Review
 <!-- core-payload-level:4 -->
 
-package는 `research/####-<slug>/` 아래에만 만들고, 대응하는 Stage 99
+package는 `01.research/####-<slug>/` 아래에만 만들고, 대응하는 Stage 99
 템플릿을 사용합니다. 관찰 날짜, 인용, provenance, 활성 owner
 Traceability를 보존합니다.
 

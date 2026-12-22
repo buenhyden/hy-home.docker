@@ -1,13 +1,13 @@
 ---
 title: "AI와 검색 정책"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-22"
 layer: "operations"
 ---
 
@@ -62,7 +62,7 @@ AI와 검색의 적용 범위의 필수 통제, 승인, 예외와 검토 기준�
 | `0058-ai-optimization-hardening.md` | 이 문서는 `08-ai` 계층의 최적화/하드닝 운영 정책을 정의한다. gateway 경계 보안, Ollama GPU 보호, Open WebUI LAB 경계, 모델 승격/접근 통제/로그 보존 정책을 통제한다. |
 | `0081-comfyui.md` | 퇴역한 ComfyUI의 상태와 재도입 조건을 정의한다. |
 | `0091-crawl4ai.md` | Crawl4AI는 SSRF가 가능한 서비스다. 검토된 consumer가 필요로 할 때까지 격리하고 인증을 적용한 채 사용하지 않는 상태로 유지한다. |
-| `0110-searxng.md` | SearXNG는 HOME의 공유 메타검색 서비스다. 들어오는 경로를 internal `search_net`과 호스트 loopback 두 가지로 제한한다. |
+| `0110-searxng.md` | SearXNG는 HOME의 공유 메타검색 서비스다. 들어오는 경로를 internal `search_net`과 Traefik `searxng-api`(`searxng-gate`) 두 가지로 제한한다. |
 | `0113-firecrawl.md` | Firecrawl은 SSRF 가능 서비스다. 고정 판본과 검토된 패치로 빌드하고 전용 저장소·전용 egress로 격리한다. |
 
 ###### Current Items
@@ -75,7 +75,7 @@ AI와 검색의 적용 범위의 필수 통제, 승인, 예외와 검토 기준�
 | [08-AI Optimization Hardening Operations Policy](0058-ai-optimization-hardening.md) | `POL-0058` | 이 문서는 `08-ai` 계층의 최적화/하드닝 운영 정책을 정의한다. gateway 경계 보안, Ollama GPU 보호, Open WebUI LAB 경계, 모델 승격/접근 통제/로그 보존 정책을 통제한다. |
 | [ComfyUI Policy](0081-comfyui.md) | `POL-0081` | 퇴역한 ComfyUI의 상태와 재도입 조건을 정의한다. |
 | [Crawl4AI Operations Policy](0091-crawl4ai.md) | `POL-0091` | Crawl4AI는 SSRF가 가능한 서비스다. 검토된 consumer가 필요로 할 때까지 격리하고 인증을 적용한 채 사용하지 않는 상태로 유지한다. |
-| [SearXNG Operations Policy](0110-searxng.md) | `POL-0110` | SearXNG는 HOME의 공유 메타검색 서비스다. 들어오는 경로를 internal `search_net`과 호스트 loopback 두 가지로 제한한다. |
+| [SearXNG Operations Policy](0110-searxng.md) | `POL-0110` | SearXNG는 HOME의 공유 메타검색 서비스다. 들어오는 경로를 internal `search_net`과 Traefik `searxng-api`(`searxng-gate`) 두 가지로 제한한다. |
 | [Firecrawl Operations Policy](0113-firecrawl.md) | `POL-0113` | Firecrawl은 SSRF 가능 서비스다. 고정 판본과 검토된 패치로 빌드하고 전용 저장소·전용 egress로 격리한다. |
 
 ###### Classification

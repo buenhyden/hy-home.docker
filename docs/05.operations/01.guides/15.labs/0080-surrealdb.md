@@ -1,13 +1,13 @@
 ---
 title: "SurrealDB LAB Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0080"
 parent_ids:
@@ -52,7 +52,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 SurrealDB는 Open Notebook을 위한 `OPTIONAL` 데이터베이스로, 업스트림 호환성을 위해
 운영 계약이 SurrealDB v2로 제한되어 있다.
 [Compose 구현](../../../../labs/open-notebook/docker-compose.yml)은
-정확히 `surrealdb`와 `notebook` profile 아래에 `surrealdb` 서비스 하나를 정의한다.
+`lab-open-notebook` profile 아래에 `surrealdb` 서비스 하나를 정의한다.
 `admin`은 더 이상 이를 선택하지 않는다. 커스텀 Dockerfile과 entrypoint가 서버
 프로세스를 소유하고, `surrealdb-data`가 `/mydata`를 영속화하며,
 root 사용자 이름은 `SURREALDB_USERNAME` 환경 변수, 비밀번호는 `surreal_db_password` secret(`/run/secrets/surreal_db_password`)이 Compose에 리터럴 없이 제공한다.
@@ -90,7 +90,7 @@ namespace/database 범위, 버전 제약(v2 전용), 복원 계약을 설명한�
 | --- | --- |
 | 소비자와 데이터 근거 | Open Notebook을 위한 OPTIONAL 영속 다중 모델 데이터베이스이며, 업스트림 호환성 제약으로 운영 계약이 SurrealDB v2로 제한되어 있다. |
 | 소스 / 업데이터 | [Compose](../../../../labs/open-notebook/docker-compose.yml), [Dockerfile](../../../../labs/open-notebook/surrealdb/Dockerfile), entrypoint가 프로세스를 소유한다. base 이미지는 운영 계약이 SurrealDB v2로 제한되어 있다. |
-| 서비스 / profile | 단일 `surrealdb`; 정확히 `surrealdb`, `notebook`. |
+| 서비스 / profile | 단일 `surrealdb`; 정확히 `lab-open-notebook`. |
 | 흐름 / 노출 | Open Notebook은 `lab_open_notebook_net`에서 연결한다. 호스트 포트 매핑은 주석 상태이며 활성 게시가 없다. `expose`는 호스트 게시가 아니다. |
 | 영속성 / 환경 | bind 기반 `surrealdb-data:/mydata`; 경로 입력은 Compose, RocksDB 저장 방식은 복사된 entrypoint가 소유한다. |
 | Secret / 보안 | `surreal_db_password`; root/namespace/database 인증 범위는 각 작업과 일치해야 한다. |

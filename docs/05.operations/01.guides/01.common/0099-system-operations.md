@@ -1,13 +1,13 @@
 ---
 title: "System Operations Guide"
-version: "1.6.0"
+version: "1.6.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0099"
 parent_ids:
@@ -55,7 +55,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 [루트 Compose](../../../../docker-compose.yml)는 파일 병합과 공통 network·secret
 선언을, 각 fragment는 서비스 선택·mount·접속·의존 조건을 소유한다. 이 Guide는
-서비스 소유권을 다시 등록하지 않는다. [역할 인덱스](../../../../README.md)에서 티어를
+서비스 소유권을 다시 등록하지 않는다. [역할 인덱스](../README.md)에서 티어를
 고른 뒤 subject 행의 세 역할을 따라간다. 서비스가 여러 개 묶인 subject의
 초기화·exporter·worker도 같은 소유 문서에서 확인한다.
 
@@ -66,7 +66,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - [루트 구현](../../../../docker-compose.yml), [공통 template](../../../../infra/common-optimizations.yml): 선언의 원본.
 - [POL-0006](../../02.policies/01.common/0006-infrastructure-optimization-governance.md), [POL-0078](../../02.policies/01.common/0078-compose-profile-vocabulary.md): 공통 통제와 선택의 원본.
 
-- [Operations](../../README.md), [서비스별 Guide](../../../../README.md), [정책](../../02.policies/README.md), [절차](../../03.runbooks/README.md)
+- [Operations](../../README.md), [서비스별 Guide](../README.md), [정책](../../02.policies/README.md), [절차](../../03.runbooks/README.md)
 - [Incident 탐색](../../04.incidents/README.md): 실제 영향과 사건 증거 기록.
 
 #### Prerequisites

@@ -1,13 +1,13 @@
 ---
 title: "AI와 검색 런북"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-22"
 layer: "operations"
 ---
 
@@ -58,9 +58,9 @@ AI와 검색의 상황별 전제, 명령, 기대 결과, 중단 조건, 검증�
 | Path | Purpose |
 | --- | --- |
 | `0034-qdrant.md` | 범위: root에 포함된 Qdrant 서비스의 상태, SSO 뒤의 REST route 전제, 영속 경로, 증거 수집을 파괴적 데이터 작업 없이 점검한다. 이 런북은 health triage와 별도 승인 후 수행할 Qdrant snapshot의 격리 복 |
-| `0055-gpu-recovery.md` | > Scope: `infra/08-ai`의 `ollama` NVIDIA GPU 가속 복구. 이 런북은 Ollama 컨테이너가 NVIDIA GPU를 인식하지 못하거나 CPU fallback으로 동작할 때 실행한다. 호스트 드라이버, NVIDIA Cont |
-| `0056-ollama.md` | 이 런북은 Ollama 추론 계층 장애에 대한 즉시 실행 절차를 제공한다. GPU 미인식, VRAM OOM, API 장애를 신속히 진단·복구하고 상위 서비스 영향도를 최소화한다. > 범위: Ollama 추론 서비스 - Ollama |
-| `0058-ai-optimization-hardening.md` | 이 런북은 `08-ai` 하드닝 항목에서 발생하는 회귀를 즉시 복구하기 위한 실행 절차를 제공한다. gateway/SSO 체인 누락, Ollama concurrency 설정 누락, Open WebUI stateful 드리프트, exporter heal |
+| `0055-gpu-recovery.md` | 서버 A HOME의 GPU 컨테이너(현재 `dcgm-exporter`) 가속 복구 절차다. |
+| `0056-ollama.md` | 이 런북은 서버 B의 Ollama 추론 계층 장애에 대한 실행 절차를 제공한다. API 무응답, GPU 미적재(CPU fallback), VRAM 부족, 모델 누락을 진단하고 소비자 영향을 최소화한다. |
+| `0058-ai-optimization-hardening.md` | 이 런북은 `08-ai` 하드닝 항목에서 발생하는 회귀를 즉시 복구하기 위한 실행 절차를 제공한다. gateway/SSO 체인 누락, HOME에 되살아난 Ollama route·서비스, Open WebUI LAB 경계 드리프트, exporter 지표 실패, CI 게이트 실패를 중심으로 점검/복구한다. |
 | `0081-comfyui.md` | 퇴역한 ComfyUI의 재도입·복원 순서를 다룬다. 실행 중인 서비스의 런북이 아니다. |
 | `0091-crawl4ai.md` | 이 런북은 OPTIONAL `crawl4ai`(`crawl4ai`, `crawl4ai-egress`, profile `crawl4ai`)의 시작 실패, 토큰 노출, 메모리 압박 대응과 consumer 연결·해제, 제거 절차를 다룬다. |
 | `0110-searxng.md` | 이 런북은 공유 `searxng`(profile `searxng`)의 기동 실패, 소비자의 연결 거부, 빈 검색 결과, 소비자 연결·해제와 제거를 다룬다. |
@@ -73,9 +73,9 @@ AI와 검색의 상황별 전제, 명령, 기대 결과, 중단 조건, 검증�
 | 문서 | 식별자 | 한 줄 역할 |
 | --- | --- | --- |
 | [Qdrant Health and Recovery Triage Runbook](0034-qdrant.md) | `RUN-0034` | 범위: root에 포함된 Qdrant 서비스의 상태, SSO 뒤의 REST route 전제, 영속 경로, 증거 수집을 파괴적 데이터 작업 없이 점검한다. 이 런북은 health triage와 별도 승인 후 수행할 Qdrant snapshot의 격리 복 |
-| [AI GPU Recovery Runbook](0055-gpu-recovery.md) | `RUN-0055` | > Scope: `infra/08-ai`의 `ollama` NVIDIA GPU 가속 복구. 이 런북은 Ollama 컨테이너가 NVIDIA GPU를 인식하지 못하거나 CPU fallback으로 동작할 때 실행한다. 호스트 드라이버, NVIDIA Cont |
-| [Ollama Runbook](0056-ollama.md) | `RUN-0056` | 이 런북은 Ollama 추론 계층 장애에 대한 즉시 실행 절차를 제공한다. GPU 미인식, VRAM OOM, API 장애를 신속히 진단·복구하고 상위 서비스 영향도를 최소화한다. > 범위: Ollama 추론 서비스 - Ollama |
-| [08-AI Optimization Hardening Runbook](0058-ai-optimization-hardening.md) | `RUN-0058` | 이 런북은 `08-ai` 하드닝 항목에서 발생하는 회귀를 즉시 복구하기 위한 실행 절차를 제공한다. gateway/SSO 체인 누락, Ollama concurrency 설정 누락, Open WebUI stateful 드리프트, exporter heal |
+| [AI GPU Recovery Runbook](0055-gpu-recovery.md) | `RUN-0055` | 서버 A HOME의 GPU 컨테이너(현재 `dcgm-exporter`) 가속 복구 절차다. |
+| [Ollama Runbook](0056-ollama.md) | `RUN-0056` | 이 런북은 서버 B의 Ollama 추론 계층 장애에 대한 실행 절차를 제공한다. API 무응답, GPU 미적재(CPU fallback), VRAM 부족, 모델 누락을 진단하고 소비자 영향을 최소화한다. |
+| [08-AI Optimization Hardening Runbook](0058-ai-optimization-hardening.md) | `RUN-0058` | 이 런북은 `08-ai` 하드닝 항목에서 발생하는 회귀를 즉시 복구하기 위한 실행 절차를 제공한다. gateway/SSO 체인 누락, HOME에 되살아난 Ollama route·서비스, Open WebUI LAB 경계 드리프트, exporter 지표 실패, CI 게이트 실패를 중심으로 점검/복구한다. |
 | [ComfyUI Runbook](0081-comfyui.md) | `RUN-0081` | 퇴역한 ComfyUI의 재도입·복원 순서를 다룬다. 실행 중인 서비스의 런북이 아니다. |
 | [Crawl4AI Recovery Runbook](0091-crawl4ai.md) | `RUN-0091` | 이 런북은 OPTIONAL `crawl4ai`(`crawl4ai`, `crawl4ai-egress`, profile `crawl4ai`)의 시작 실패, 토큰 노출, 메모리 압박 대응과 consumer 연결·해제, 제거 절차를 다룬다. |
 | [SearXNG Recovery Runbook](0110-searxng.md) | `RUN-0110` | 이 런북은 공유 `searxng`(profile `searxng`)의 기동 실패, 소비자의 연결 거부, 빈 검색 결과, 소비자 연결·해제와 제거를 다룬다. |

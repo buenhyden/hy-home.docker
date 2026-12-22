@@ -1,13 +1,13 @@
 ---
 title: "SurrealDB LAB Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0080"
 parent_ids:
@@ -53,7 +53,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ##### Applies To
 
 - [작성된 Compose 소스](../../../../labs/open-notebook/docker-compose.yml), Dockerfile, entrypoint
-- 서비스 `surrealdb`. 정확한 프로필은 `surrealdb`, `notebook`
+- 서비스 `surrealdb`. 정확한 프로필은 `lab-open-notebook`
 - `surrealdb-data:/mydata`, 호스트 게시 없음, `lab_open_notebook_net`
 - `surreal_db_password`와 root/namespace/database 인증 범위
 - 연결된 가이드와 런북

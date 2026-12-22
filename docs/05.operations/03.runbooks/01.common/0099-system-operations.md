@@ -1,13 +1,13 @@
 ---
 title: "System Operations Diagnostic Runbook"
-version: "1.0.2"
+version: "1.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0099"
 parent_ids:
@@ -55,7 +55,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - [GDE-0099](../../01.guides/01.common/0099-system-operations.md): 사용자·데이터 경로와 공통 의존성.
 - [POL-0006](../../02.policies/01.common/0006-infrastructure-optimization-governance.md), [POL-0078](../../02.policies/01.common/0078-compose-profile-vocabulary.md): 공통 통제와 선택.
 
-- [전체 Runbook](../../../../README.md), [Operations](../../README.md)
+- [전체 Runbook](../README.md), [Operations](../../README.md)
 - [기동·재부팅](0098-cold-start-and-reboot.md), [백업·복구](../10.platform-and-backup/0021-backup-and-restore.md), [network](../02.gateway-and-networking/0077-ip-address-management.md), [버전 변경](../10.platform-and-backup/0086-dependency-version-management.md)
 
 #### Preflight

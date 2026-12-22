@@ -1,13 +1,13 @@
 ---
 title: "Stage 99 Document Contracts and Templates"
-version: "3.3.2"
+version: "3.3.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 layer: "templates"
 ---
 
@@ -42,13 +42,14 @@ layer: "templates"
 
 Stage 99는 문서 경로, profile, identifier, section, lifecycle 상태와 전이,
 traceability 형태, 복사용 template의 유일한 권위입니다. machine authority는
-[`registry.json`](./registry.json)이며, `01.contracts/` 아래 두 schema가
+[`registry.json`](./registry.json)이며, `01.contracts/`의
+`document-profile.schema.json`과 `document-frontmatter.schema.json`이 각각
 registry와 문서 frontmatter를 검증합니다. 사람과 AI agent를 위한 정책은
 공통 Agent 거버넌스에 남고, 실행 가능한 gate 동작은 등록된 `scripts/`
 모듈에 남습니다.
 
-이전 계약은 Git history로 복구할 수 있으나, 현재 작성이나 검증 입력이
-아닙니다.
+이전 계약은 현재 작성이나 검증 입력이 아니며 Git history를 복구 근거로 쓰지
+않습니다.
 
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
@@ -83,6 +84,7 @@ Stage 99가 소유하는 것:
 | [`contracts/reference-adoption.json`](01.contracts/reference-adoption.json) | machine | 이 workspace의 채택 binding입니다. phase, 지역 분류, 정확한 pending-disposition 목록만 소유합니다. phase는 `current`이므로 목록은 비어 있어야 합니다 |
 | [`contracts/document-role-design.json`](01.contracts/document-role-design.json) | machine | 공통 문서 역할 설계 core `workspace-document-role-design`. 거버넌스 패키지 원본과 같은 바이트이며 판본과 SHA-256은 Registry `common.role_design_contract`가 고정합니다 |
 | [`contracts/document-role-design.schema.json`](01.contracts/document-role-design.schema.json) | machine | 위 core의 구조 schema. Registry가 이 파일도 SHA-256으로 고정합니다 |
+| [`contracts/governance-ownership.json`](01.contracts/governance-ownership.json)·[`.schema.json`](01.contracts/governance-ownership.schema.json) | machine | 공통 계약 `WORKSPACE-GOVERNANCE-OWNERSHIP`. 규칙별 규범 소유자와 consumer 목록, 그 구조 schema입니다 |
 | [`02.templates/`](02.templates/) | copy source | profile-referenced authoring forms |
 
 TemplateDefinition의 공통 `contract_id`와 `contract_version`은
@@ -131,8 +133,16 @@ docs/99.templates/
 ├── README.md
 ├── registry.json
 ├── 01.contracts/
+│   ├── common-document-contract.json
 │   ├── document-frontmatter.schema.json
+│   ├── document-payload-encoding.json
 │   ├── document-profile.schema.json
+│   ├── document-role-design.json
+│   ├── document-role-design.schema.json
+│   ├── governance-ownership.json
+│   ├── governance-ownership.schema.json
+│   ├── reference-adoption.json
+│   ├── reference-contract.json
 │   └── template-definition.schema.json
 └── 02.templates/
     ├── 00.workspace/

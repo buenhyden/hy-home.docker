@@ -1,13 +1,13 @@
 ---
 title: "Firecrawl Usage Guide"
-version: "1.2.2"
+version: "1.2.3"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0113"
 parent_ids:
@@ -74,7 +74,7 @@ Firecrawl은 HOME의 자체 호스팅 웹 수집·검색 서비스다. Crawl4AI�
 ###### 현재 구현
 <!-- core-payload-level:4 -->
 - [Compose](../../../../infra/08-ai/firecrawl/docker-compose.yml)는 `firecrawl` profile로 선택하는
-  서비스 여섯 개를 선언한다. 어떤 서비스도 host 포트를 게시하지 않는다.
+  서비스 여덟 개를 선언한다. 어떤 서비스도 host 포트를 게시하지 않는다.
 - 판본: 공식 self-host 가이드가 검증한 tag의 commit을 Dockerfile의 `FIRECRAWL_COMMIT`이 고정한다
   ([Compose](../../../../infra/08-ai/firecrawl/docker-compose.yml), [api.Dockerfile](../../../../infra/08-ai/firecrawl/api.Dockerfile), [playwright.Dockerfile](../../../../infra/08-ai/firecrawl/playwright.Dockerfile), [nuq-postgres.Dockerfile](../../../../infra/08-ai/firecrawl/nuq-postgres.Dockerfile)). 그 tag의 공개 이미지가 없어 API·Playwright·NuQ PostgreSQL을 고정 commit 소스에서
   빌드하고 `patches/`의 보정 패치를 적용한다. 기반 이미지는 digest로 고정한다.
@@ -110,7 +110,7 @@ Firecrawl은 HOME의 자체 호스팅 웹 수집·검색 서비스다. Crawl4AI�
 
 ###### 내부 확인
 <!-- core-payload-level:4 -->
-access gate 전에는 `firecrawl-api` 컨테이너 안에서만 호출한다.
+내부 확인은 `firecrawl-api` 컨테이너 안에서 호출한다.
 
 ```bash
 docker exec firecrawl-api curl -fsS http://127.0.0.1:3002/v0/health/liveness
@@ -141,7 +141,7 @@ Wiki 수집기 등록은 승인 도메인 목록이 정해진 뒤 그 작업을 
 
 - `HYHOME_COMPOSE_PROFILES=firecrawl bash scripts/validation/validate-docker-compose.sh`
 - `python3 -m unittest tests.validation.test_firecrawl_stack`
-- 기동 뒤 여섯 서비스가 healthy이고 `docker port`가 비어 있다.
+- 기동 뒤 여덟 서비스가 healthy이고 `docker port`가 비어 있다.
 
 #### Troubleshooting
 
