@@ -1,13 +1,13 @@
 ---
 title: "01-Gateway Traefik Operations Policy"
-version: "2.6.0"
+version: "2.6.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0013"
 parent_ids:
@@ -72,11 +72,11 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0013-R1 | 항상 | 필수: `check-all-hardening.sh 01-gateway` 실패 0건을 유지한다 | `bash scripts/hardening/check-all-hardening.sh 01-gateway` | none |
 | POL-0013-R2 | 인증 루프/대량 429/dashboard 접근 장애 발생 시 | 필수: 즉시 런북 절차를 수행한다 | none | none |
 | POL-0013-R3 | Dashboard 라우터 | 필수: `dashboard-auth@file,gateway-standard-chain@file`를 사용한다 | none | none |
-| POL-0013-R4 | `gateway-standard-chain` | 필수: `req-rate-limit`/`req-retry`/`req-circuit-breaker`를 이 순서로 포함한다 | none | none |
+| POL-0013-R4 | `gateway-standard-chain` | 필수: `req-rate-limit`/`req-retry`/`req-circuit-breaker`/`strip-forwarded`를 이 순서로 포함한다 | none | none |
 | POL-0013-R5 | `req-rate-limit` | 필수: `average=100`/`period=1s`/`burst=200`을 사용한다 | none | none |
 | POL-0013-R6 | `req-rate-limit` | 필수: 출발지를 TCP peer(`ipStrategy.depth=0`)로 구분한다 | none | none |
 | POL-0013-R7 | `req-rate-limit` | 금지: 클라이언트가 보낸 헤더를 출발지로 쓴다 | none | none |
-| POL-0013-R8 | middlewares가 있는 모든 라우터 | 필수: `gateway-standard-chain@file`을 거친다(SSO 라우터는 그 뒤에 `sso-errors@file`, `sso-auth@file`을 직접 나열한다). 비멱등 기계 POST 라우터(`crawl4ai-api`)와 분류된 503을 그대로 돌려줘야 하는 gate 라우터(`searxng-api`)는 같은 `req-rate-limit`과 `strip-forwarded`만 담고 `req-retry`·`req-circuit-breaker`가 없는 `gateway-machine-chain@file`을 거친다. 두 체인 모두 클라이언트가 보낸 RFC 7239 `Forwarded` 헤더를 지운다 | `test_every_router_chain_rate_limits_by_peer_address` | none |
+| POL-0013-R8 | middlewares가 있는 모든 라우터 | 필수: `gateway-standard-chain@file`을 거친다(SSO 라우터는 그 뒤에 `sso-errors@file`, `sso-auth@file`을 직접 나열한다). 비멱등 기계 POST 라우터(`crawl4ai-api`, `firecrawl-api`, `hermes-otlp`, `openclaw-otlp`, `blog-receiver-otlp`)와 분류된 503을 그대로 돌려줘야 하는 gate 라우터(`searxng-api`)는 같은 `req-rate-limit`과 `strip-forwarded`만 담고 `req-retry`·`req-circuit-breaker`가 없는 `gateway-machine-chain@file`을 거친다. 두 체인 모두 클라이언트가 보낸 RFC 7239 `Forwarded` 헤더를 지운다 | `test_every_router_chain_rate_limits_by_peer_address` | none |
 | POL-0013-R9 | `req-retry` | 필수: `attempts=2`/`initialInterval=100ms`를 사용한다 | none | none |
 | POL-0013-R10 | `req-circuit-breaker` | 필수: `NetworkErrorRatio() > 0.30`을 사용한다 | none | none |
 | POL-0013-R11 | Traefik 서비스 | 필수: readonly 템플릿(`template-infra-readonly-med`)을 사용한다 | none | none |
@@ -113,13 +113,13 @@ Actual inputs and preconditions are those declared by the role payload below.
   - `check-all-hardening.sh 01-gateway` 실패 0건을 유지해야 한다.
   - 인증 루프, 대량 429, dashboard 접근 장애 발생 시 즉시 런북 절차를 수행해야 한다.
   - Dashboard 라우터는 `dashboard-auth@file,gateway-standard-chain@file`를 사용해야 한다.
-  - `gateway-standard-chain`은 `req-rate-limit`, `req-retry`, `req-circuit-breaker`를 이 순서로 포함해야 한다.
+  - `gateway-standard-chain`은 `req-rate-limit`, `req-retry`, `req-circuit-breaker`, `strip-forwarded`를 이 순서로 포함해야 한다.
   - `req-rate-limit`은 `average=100`, `period=1s`, `burst=200`을 사용하고 출발지를
     TCP peer(`ipStrategy.depth=0`)로 구분한다. 클라이언트가 보낸 헤더를 출발지로 쓰지 않는다.
   - middlewares가 있는 모든 라우터는 `gateway-standard-chain@file`을 거쳐야 한다.
     SSO 라우터는 그 뒤에 `sso-errors@file`과 `sso-auth@file`을 직접 나열한다. 다만 비멱등 기계 POST 라우터는 Traefik이
     접수된 요청을 다시 보내지 않도록 `req-rate-limit`과 `strip-forwarded`만 담은 `gateway-machine-chain@file`을
-    쓴다(`crawl4ai-api`).
+    쓴다(`crawl4ai-api`, `firecrawl-api`, `hermes-otlp`, `openclaw-otlp`, `blog-receiver-otlp`, 분류된 503을 그대로 돌려줘야 하는 `searxng-api`).
   - 두 체인의 `strip-forwarded`는 클라이언트가 보낸 RFC 7239 `Forwarded` 헤더를 지운다. Traefik은
     `X-Forwarded-For`는 바꾸지만 `Forwarded`는 그대로 넘기므로, 어떤 backend도 위조된 값을 받지 않게 한다.
   - `req-retry`는 `attempts=2`, `initialInterval=100ms`를 사용한다.

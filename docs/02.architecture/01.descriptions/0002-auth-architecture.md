@@ -1,13 +1,13 @@
 ---
 title: "02-Auth Architecture Description"
-version: "3.0.0"
+version: "3.0.1"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-AD-0002"
 parent_ids:
 - "REQ-0002"
@@ -113,7 +113,7 @@ graph TD
 - **ForwardAuth** (`gateway-standard-chain@file,sso-errors@file,sso-auth@file`):
   Flower, Prometheus, Loki, Tempo, Alloy, Alertmanager, Pushgateway,
   Pyroscope, cAdvisor, Qdrant, RedisInsight, MLflow,
-  and the Mailpit UI. Some routes add an allowlist.
+  the SearXNG browser route and the Mailpit UI. Some routes add an allowlist.
 - **HOME native OIDC** (`gateway-standard-chain@file` only, application performs
   OIDC with Keycloak): Airflow (`KeycloakAuthManager` with Authorization
   Services), Kafbat UI, Grafana, Gatus and OpenBao. Dozzle also uses

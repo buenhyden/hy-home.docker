@@ -1,13 +1,13 @@
 ---
 title: "RedisInsight Operations Policy"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0076"
 parent_ids:
@@ -74,7 +74,7 @@ RedisInsight는 OPTIONAL 자격 증명 보유 관리자 클라이언트다. Gate
 | POL-0076-R4 | listener | 필수: Traefik만 함께 붙는 `redisinsight_ingress_net` 고정 주소에만 연다 | none | none |
 | POL-0076-R5 | 항상 | 금지: `edge_net`/데이터 망/호스트에서 UI로 가는 직접 경로 | 수동 | none |
 | POL-0076-R6 | `redisinsight_ingress_net` | 필수: isolated gateway 모드를 유지한다 | none | none |
-| POL-0076-R7 | 대상 연결 | 필수: 사전 등록된 읽기 전용 inspector(`devinspector`/`mnginspector`)만 쓴다 | 수동 | none |
+| POL-0076-R7 | 대상 연결 | 필수: 사전 등록된 읽기 전용 inspector(`devinspector`/`mnginspector`/`fcinspector`)만 쓴다 | 수동 | none |
 | POL-0076-R8 | 항상 | 금지: 관리자/지표 수집/앱 계정과 그 비밀을 RedisInsight에 입력 | none | none |
 | POL-0076-R9 | 쓰기가 필요할 때 | 필수: 별도 역할과 시험 prefix를 대상 소유자와 정한다 | none | none |
 | POL-0076-R10 | 항상 | 금지: `MATCH`나 prefix로 프로젝트 격리 주장 | none | none |
@@ -99,7 +99,7 @@ RedisInsight는 OPTIONAL 자격 증명 보유 관리자 클라이언트다. Gate
 - ForwardAuth와 관리자 CIDR을 보존한다. listener는 Traefik만 함께 붙는
   `redisinsight_ingress_net` 고정 주소에만 열고, `edge_net`·데이터 망·호스트에서
   UI로 가는 직접 경로를 두지 않는다. 이 망은 isolated gateway 모드를 유지한다.
-- 대상 연결은 사전 등록된 읽기 전용 inspector(`devinspector`, `mnginspector`)만
+- 대상 연결은 사전 등록된 읽기 전용 inspector(`devinspector`, `mnginspector`, `fcinspector`)만
   쓴다. 관리자·지표 수집·앱 계정과 그 비밀은 RedisInsight에 넣지 않는다. 쓰기가
   필요하면 별도 역할과 시험 prefix를 대상 소유자와 정한다.
 - 키 브라우저의 `SCAN`은 DB 전체 키 이름을 보여 주므로 RedisInsight 접근은

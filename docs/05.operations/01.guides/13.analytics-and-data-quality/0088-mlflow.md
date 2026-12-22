@@ -1,13 +1,13 @@
 ---
 title: "MLflow Usage Guide"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0088"
 parent_ids:
@@ -114,7 +114,7 @@ template limit은 반복 OOM kill을 일으켰고, job consumer는 각각 약 20
 | Path | Control | Limitation |
 | --- | --- | --- |
 | 브라우저 `https://mlflow.${DEFAULT_URL}` | Gateway SSO(`sso-auth`); OAuth2 Proxy의 `/admins` 그룹 제한 | MLflow 수준의 user, experiment 권한, group 권한 없음 |
-| `edge_net`, `ai_net`, `mng_data_net`, `object_net`의 직접 SDK (`http://mlflow:${MLFLOW_PORT:-5000}`) | 없음; Host header가 `--allowed-hosts`와 일치해야 함 | 네트워크 peer에 동등한 MLflow 사용자 인증·experiment별 권한 통제가 선언되지 않음 |
+| `mlflow_ingress_net`, `ai_net`, `mng_data_net`, `object_net`의 직접 SDK (`http://mlflow:${MLFLOW_PORT:-5000}`) | 없음; Host header가 `--allowed-hosts`와 일치해야 함 | 네트워크 peer에 동등한 MLflow 사용자 인증·experiment별 권한 통제가 선언되지 않음 |
 | Artifact storage | server만 보유한 bucket-scoped SeaweedFS identity | run soft-delete는 artifact 자동 삭제가 아니며 별도 보존·정리 승인이 필요함 |
 
 MLflow가 문서화한 OIDC route는 community `mlflow-oidc-auth` plugin
@@ -123,7 +123,7 @@ MLflow가 문서화한 OIDC route는 community `mlflow-oidc-auth` plugin
 token flow, 유지보수와 보안 검토, session과 authorization을 설계한
 Keycloak client 중 어느 것도 확인되지 않았다. owner가 승인한 변경으로 이
 조건들을 증명하기 전까지는 브라우저용 gateway SSO를 유지하고 `ai_net`,
-`object_net`만이 아니라 `edge_net`·`mng_data_net`까지 직접 접근 경계로 기록한다. SDK가 동작하도록
+`object_net`만이 아니라 `mlflow_ingress_net`·`mng_data_net`까지 직접 접근 경계로 기록한다. SDK가 동작하도록
 SSO 없이 route를 열지 않는다.
 
 ###### Normal use, backup, and upgrade

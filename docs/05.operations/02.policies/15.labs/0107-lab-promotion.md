@@ -1,13 +1,13 @@
 ---
 title: "LAB Promotion Policy"
-version: "1.4.0"
+version: "1.4.1"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0107"
 parent_ids:
@@ -82,7 +82,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0107-R9 | 두 대체 kind일 때 | 필수: `replaces`에 은퇴하는 HOME 서비스, 그 Compose 경로와 소비자를 선언한다 | none | none |
 | POL-0107-R10 | manifest 작성 시 | 필수: `integrations`에 필요한 infra 연동(gateway route, OIDC client, DB role과 provisioning, observability scrape/log, OpenBao secret 전달, 공유 network)과 그 infra 소유자를 선언한다 | none | none |
 | POL-0107-R11 | manifest 작성 시 | 필수: `secrets`에 LAB secret 사본마다 catalog 행과 infra 목적지 경로를 선언한다 | `python3 scripts/operations/lab.py check <name>`(catalog 행이 없는 secret 보고) | none |
-| POL-0107-R12 | manifest 작성 시 | 필수: `documents`에 Guide와 Runbook의 현재 `15-labs` 경로와 목적지 `docs/05.operations` 역할 폴더를 선언한다 | none | none |
+| POL-0107-R12 | manifest 작성 시 | 필수: `documents`에 Guide와 Runbook의 현재 `15.labs` 경로와 목적지 `docs/05.operations` 역할 폴더를 선언한다 | none | none |
 | POL-0107-R13 | manifest 작성 시 | 필수: `resources`에 서비스별 선언 limit(`cpus`, `memory_mib`)과 reservation(`reservations.cpus`, `reservations.memory_mib`), 데이터/image에 필요한 disk를 선언한다 | `python3 scripts/operations/lab.py check <name>`(렌더링된 limit 또는 reservation과 다른 `resources` 보고) | none |
 | POL-0107-R14 | Compose가 표현하지 못하는 요구가 있을 때 | 허용: 선택 `host`에 최소 Docker/Compose 버전과 kernel 기능을 선언 | none | none |
 | POL-0107-R15 | LAB 단계 | 필수: 모든 secret 파일은 `secrets/labs/<name>/` 아래 LAB 사본이다 | `python3 scripts/operations/lab.py check <name>` | none |
@@ -101,7 +101,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0107-R28 | 승격 시 | 필수: `labs/<name>/docker-compose.yml`은 root가 include하는 `infra/<tier>/<service>/docker-compose.yml`로 가고 LAB 전용 입력은 infra 연동으로 바꾼다 | none | none |
 | POL-0107-R29 | 승격 시 | 필수: `labs/<name>/README.md`는 목적지 폴더의 서비스 README로 간다 | none | none |
 | POL-0107-R30 | 승격 시 | 필수: `labs/<name>/` 자산은 같은 상대 경로로 목적지 폴더에 간다 | none | none |
-| POL-0107-R31 | 승격 시 | 필수: `15-labs`의 Guide와 Runbook은 목적지 역할 폴더로 가며 artifact 식별자와 생성일을 유지한다 | none | none |
+| POL-0107-R31 | 승격 시 | 필수: `15.labs`의 Guide와 Runbook은 목적지 역할 폴더로 가며 artifact 식별자와 생성일을 유지한다 | none | none |
 | POL-0107-R32 | 승격 시 | 필수: `secrets/labs/<name>/*`는 은퇴하고 서비스는 manifest가 지정한 infra secret을 쓴다 | none | none |
 | POL-0107-R33 | 승격 시 | 필수: `promotion.yaml`은 삭제하고 그 사실을 승격 Task에 기록한다 | none | 승격 Task 기록 |
 | POL-0107-R34 | 목적지 tier 선택 시 | 필수: tier는 서비스 기능을 따른다 | none | none |
@@ -171,7 +171,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 <!-- core-payload-level:4 -->
 
 - HOME은 루트 `docker-compose.yml`의 `include`가 가리키는 서비스뿐이다. tier 번호는 이름 공간이며
-  시작 순서나 격리 보장이 아니다. LAB은 루트에 include하지 않고 `lab-*` profile과
+  시작 순서나 격리 보장이 아니다. LAB은 루트에 include하지 않고 LAB 전용 profile과
   `${LAB_DATA_DIR}`를 쓴다.
 - 현재 LAB은 `labs/` 아래 cassandra, couchdb, dbt, jupyterlab, kafka-cluster(Kafka Connect와
   Schema Registry 포함), lakehouse, locust, mongodb, open-notebook, open-webui, opensearch-cluster,
@@ -220,7 +220,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | `replaces` | 두 대체 kind에서 은퇴하는 HOME 서비스, 그 Compose 경로와 소비자 |
 | `integrations` | 필요한 `infra` 연동(gateway route, OIDC client, DB role과 provisioning, observability scrape·log, OpenBao secret 전달, 공유 network)과 그 `infra` 소유자 |
 | `secrets` | LAB secret 사본마다 catalog 행과 `infra` 목적지 경로 |
-| `documents` | Guide와 Runbook의 현재 `15-labs` 경로와 목적지 `docs/05.operations` 역할 폴더 |
+| `documents` | Guide와 Runbook의 현재 `15.labs` 경로와 목적지 `docs/05.operations` 역할 폴더 |
 | `resources` | 서비스별 선언 CPU·memory limit(`cpus`, `memory_mib`)과 reservation(`reservations.cpus`, `reservations.memory_mib`), 데이터·image에 필요한 disk |
 | `host` (선택) | Compose가 표현하지 못하는 최소 Docker·Compose 버전과 kernel 기능 |
 
@@ -256,7 +256,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | `labs/<name>/docker-compose.yml` | root가 include하는 `infra/<tier>/<service>/docker-compose.yml`; LAB 전용 입력은 `infra` 연동으로 바꾼다 |
 | `labs/<name>/README.md` | 목적지 폴더의 서비스 README |
 | `labs/<name>/` 자산 | 같은 상대 경로로 목적지 폴더 |
-| `15-labs`의 Guide와 Runbook | 목적지 역할 폴더; artifact 식별자와 생성일을 유지한다 |
+| `15.labs`의 Guide와 Runbook | 목적지 역할 폴더; artifact 식별자와 생성일을 유지한다 |
 | `secrets/labs/<name>/*` | 은퇴; 서비스는 manifest가 지정한 `infra` secret을 쓴다 |
 | `promotion.yaml` | 삭제; 그 사실은 승격 Task에 기록한다 |
 
@@ -363,7 +363,8 @@ anchor 하나의 reservation이 가장 높은 구성원 peak를 모두에게 적
 구성원의 peak로 낮췄다(`x-resource-db` 0.15 CPU, `x-resource-med` 0.05 CPU와 192M,
 `x-resource-low` 0.05 CPU). 실행 중 HOME reservation 합은 6.8 CPU와 19072 MiB다.
 `valkey-cluster`는 2026-11-06 lease run 측정값(1.15 CPU, 480 MiB)으로 resources `PASS`다(필요
-9.8 CPU와 25536 MiB). `postgresql-ha`는 측정 전이라 reservation이 limit(10.5 CPU)이고 `FAIL`이다.
+9.8 CPU와 25536 MiB). `postgresql-ha`는 2026-11-06 lease run 측정값을 쓴다(`pg-cluster-init`만 limit). readiness는
+다시 실행해야 하며 결과는 `NOT_RUN`이다.
 측정은 유휴 표본이므로 승격 전 부하 측정이 필요하다. 이 값은 render에서 오므로 HOME
 container를 재생성하지 않아도 같다. resource `FAIL`은 승격 거부다. 예외 owner는 @buenhyden이다.
 
@@ -405,7 +406,7 @@ Task를 열기 전마다 검토한다.
 - 운영 범위와 QA: 강제 수단 없음 `POL-0107-R72`; 승격 Task 기록 `POL-0107-R73`
 - Owner check items(Tier/Linux/Composition)는 `OWNER_JUDGMENT`로 보고되며 측정값도 차단도 아니고 승격 Task의 owner checklist에 의존한다.
 - 측정하지 못한 readiness 값은 `NOT_RUN`이며 통과가 아니다.
-- `postgresql-ha`는 측정 전이라 resources `FAIL`이며 승격 전 부하 측정이 필요하다.
+- `postgresql-ha`의 resources 판정은 다시 실행하기 전까지 `NOT_RUN`이며 승격 전 부하 측정이 필요하다.
 - Docker는 CPU reservation을 강제하지 않고 memory reservation은 soft limit이다.
 - secret 파일 복사/이동과 `SENSITIVE_ENV_VARS.md.example` 편집은 owner의 수동 작업이다.
 

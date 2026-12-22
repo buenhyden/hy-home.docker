@@ -1,13 +1,13 @@
 ---
 title: "Management Database Usage Guide"
-version: "2.3.1"
+version: "2.3.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0028"
 parent_ids:
@@ -59,8 +59,8 @@ management database는 인증, 워크플로, 도구를 위한 6개 서비스(PG 
 의존성이다. `mng-pg`는 `n8n`, `keycloak`, `airflow`, `sonarqube`,
 `postgres`를 저장한다. 기존 `app_db`는 소유자 진술상 자료·앱 소비자가 없는
 기술적 이관 대상으로 보존하며 새 업무 앱의 공용 DB로 사용하지 않는다. `mng-valkey`는
-Airflow/n8n이 공유하는 broker/cache다. Grafana는 현재 Compose에서 management
-PostgreSQL에 연결되지 않는다. 자체 `grafana-data`를 소유하고 기본 데이터베이스
+Airflow/n8n이 공유하는 broker/cache다. Grafana의 자체 상태는 management PostgreSQL에 두지 않는다.
+다만 `n8n-db`·`airflow-db` datasource가 읽기 전용 `grafana_reader`로 `mng-pg`를 조회한다. Grafana는 자체 `grafana-data`를 소유하고 기본 데이터베이스
 구성을 그대로 사용한다.
 
 management database를 사용하는 서비스 소유자와 운영자를 위한 문서다. 목표는 서비스
@@ -103,7 +103,7 @@ exporter는 `mng_data_net`과 `obs_net`에 붙고 호스트 포트는 없다. mo
 PostgreSQL은 `${DEFAULT_MANAGEMENT_DIR}/pg`의 `mng-pg-data`를 소유하고
 `mng_postgres_password` secret을 사용한다. 기본 init job은 base 서비스별 데이터베이스
 비밀번호 secret만 읽어 해당 role/database를 idempotent하게 생성한다. 선택적
-기능은 자체 객체를 별도 feature job(`mlflow-db-provision`, `superset-db-provision`, `pact-broker-db-provision`)에서 provision한다. 이 job들은 입력을 검증하는
+기능은 자체 객체를 별도 feature job(`mlflow-db-provision`, `superset-db-provision`(LAB), `pact-broker-db-provision`)에서 provision한다. 이 job들은 입력을 검증하는
 [runner](../../../../infra/04-data/mng-db/pg/provision/run-feature-provision.sh)를
 공유하지만 SQL과 grant는 각자의 패키지에 둔다. `mlops`, `data-science`,
 `bi`, `contract-testing`도 의존성 closure를 위해 `mng-pg`와 `mng-pg-init`을
@@ -114,7 +114,7 @@ PostgreSQL은 `${DEFAULT_MANAGEMENT_DIR}/pg`의 `mng-pg-data`를 소유하고
 `max_wal_senders`, `max_slot_wal_keep_size`를 설정한다. 실행 중인 인스턴스는
 승인된 recreate 전까지 이전 설정을 유지한다. recreate하면 management database의
 공유 DB 연결이 중단된다. Compose는 모든 consumer를 자동 재시작하지 않는다. logical WAL은 WAL 볼륨을 소폭 늘리고, slot은
-등록된 CDC connector만 생성한다. Valkey는 `${DEFAULT_MANAGEMENT_DIR}/valkey`의
+등록된 CDC connector만 생성한다(현재 HOME에는 CDC connector가 없다). Valkey는 `${DEFAULT_MANAGEMENT_DIR}/valkey`의
 `mng-valkey-data`를 소유하고 AOF를 활성화하며 `mng_valkey_password`, `mng_valkey_monitor_password`, `mng_valkey_inspector_password`로 ACL을 만든다. 소비자는 각자 이름 계정으로 접속한다: n8n은 `n8n`(`mng_valkey_n8n_password`, `n8n:*`), OAuth2 Proxy는 `oauth2proxy`(`mng_valkey_oauth2_proxy_password`, `__Secure-sso-cookie-*`), Airflow는 `airflow`(`mng_valkey_airflow_password`, Kombu 접두사 `airflow:`). 모두 DB 0이고, ACL 번호·이름은 소비자별 메모리 quota나 장애 격리가 아니다. 서버 `maxmemory`와 AOF가 모든 소비자의 공동 한도다.
 256 MiB 컨테이너 한도 아래 `maxmemory 128mb`·`noeviction`이라, 가득 차면 OOM kill 대신
 쓰기 오류를 반환하고 기존 큐 key는 축출하지 않는다.

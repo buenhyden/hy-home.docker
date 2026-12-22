@@ -1,13 +1,13 @@
 ---
 title: "Tempo Readiness and Recovery Runbook"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0049"
 parent_ids:
@@ -84,7 +84,7 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 ###### Service lifecycle prerequisites
 <!-- core-payload-level:4 -->
 
-`tempo` 최초 기동의 `seaweedfs-buckets` 완료 의존성은 bucket provision을 실행할 수 있다. Bucket·정책·secret 준비는 RUN-0024가 소유한다. Monolithic 구성에는 Kafka를 추가하지 않는다. 요구 retention 미선언 상태를 수용 완료로 표시하지 않고, 입력을 중지하고 WAL·object store 복구 시점이 일치하는지 확인한 뒤 변경을 승인한다.
+`tempo` 최초 기동의 `seaweedfs-buckets` 완료 의존성은 bucket provision을 실행할 수 있다. Bucket·정책·secret 준비는 RUN-0024가 소유한다. Monolithic 구성에는 Kafka를 추가하지 않는다. retention은 `tempo.yaml`에 선언되어 있으나 실제 삭제는 검증되지 않았으므로 수용 완료로 표시하지 않고, 입력을 중지하고 WAL·object store 복구 시점이 일치하는지 확인한 뒤 변경을 승인한다.
 
 #### Procedure
 

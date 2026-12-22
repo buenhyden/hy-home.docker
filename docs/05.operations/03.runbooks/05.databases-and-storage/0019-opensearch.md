@@ -1,13 +1,13 @@
 ---
 title: "OpenSearch Recovery Runbook (retired service)"
-version: "4.1.0"
+version: "4.1.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-06"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0019"
 parent_ids:
@@ -172,7 +172,7 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 <!-- core-payload-level:4 -->
 
 - **Logs**: OpenSearch와 Dashboards compose log
-- **Metrics**: custom image의 exporter plugin을 Prometheus `opensearch` job이 `opensearch:9200`에서 `opensearch_exporter_password`로 scrape한다(`obs_net`, `infra/06-observability/prometheus/config/prometheus.yml`).
+- **Metrics**: (퇴역 전 기록) custom image의 exporter plugin을 Prometheus `opensearch` job이 `opensearch:9200`에서 `opensearch_exporter_password`로 scrape했다. 현재 Prometheus에는 `opensearch` job이 없다.
 - **Evidence**: 선택한 compose file·service 이름, health 상태, service log 요약, escalation 결정, secret boundary 확인. password 값은 기록하지 않는다.
 
 ##### Unverified Conditions
@@ -182,7 +182,6 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 - primary 이미지 빌드·인증·health: 이 문서에는 실제 실행 결과가 기록되어 있지 않고 `NOT_RUN`으로 둔다. 격리 실행에서 health endpoint가 최소 yellow를 반환하고 Dashboards가 `200` 또는 `401`을 반환하는 관측이 있으면 검증된다.
 - LAB 구성의 기본 엔진·plugin 빌드 호환성과 인증서 신뢰: 문서가 미검증이라 밝히며 operational acceptance가 보류되어 있다. 승인된 별도 target/CA/project에서 LAB 기동과 health를 관측해야 한다.
 - Planned isolated snapshot restore: 계획이며 실행 결과가 기록되어 있지 않다. 격리 target에서 snapshot `SUCCESS`와 복원 후 index/document count, 검색, TLS, role 확인을 해당 실행 Task에 기록해야 한다.
-- Prometheus `opensearch` job의 exporter scrape: 이 문서에는 관측 결과가 기록되어 있지 않다. 해당 target이 up인지 확인해야 한다.
 
 #### Escalation
 

@@ -1,13 +1,13 @@
 ---
 title: "Storybook LAB Operations Policy"
-version: "3.0.0"
+version: "3.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-10"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0101"
 parent_ids:
@@ -78,7 +78,7 @@ HOME에는 route·network·실행 인스턴스가 없다. 소비자는 hy-home.d
 | POL-0101-R5 | 항상 | 금지: `traefik.enable: 'true'`, gateway router label, HOME network 연결 | `check-all-hardening.sh 13-experience` | none |
 | POL-0101-R6 | 항상 | 필수: host port는 `LAB_HOST_BIND_IP`에만 게시한다 | 정적 render의 port 비교 | none |
 | POL-0101-R7 | 승격으로 HOME 브라우저 경로를 다시 만들 때 | 필수: `req-rate-limit@file`, `gateway-standard-chain@file`, `sso-auth@file` 순서로 적용한다 | 승격 Task의 정적 render 비교 | none |
-| POL-0101-R8 | 항상 | 필수: OAuth2 Proxy의 Keycloak `/admins` 제한을 유지한다 | none | none |
+| POL-0101-R8 | 승격으로 HOME 브라우저 경로를 다시 만들 때 | 필수: OAuth2 Proxy의 Keycloak `/admins` 제한을 유지한다 | none | none |
 | POL-0101-R9 | 승격으로 HOME 브라우저 경로를 다시 만들 때 | 금지: `sso-errors@file` 연결 | 승격 Task의 정적 render 비교 | none |
 | POL-0101-R10 | 승격된 HOME 경로의 비인증 index·iframe·asset·manifest 요청 | 필수: 브라우저에는 Keycloak 인가 URL로의 302, `Accept: application/json`에는 401을 준다 | 합성 격리 실행(비인증 asset 거절 확인) | none |
 | POL-0101-R11 | 승격된 HOME 경로의 비인증 요청 | 금지: 내용이나 로그인 HTML을 200으로 응답 | 합성 격리 실행(비인증 asset 거절 확인) | none |

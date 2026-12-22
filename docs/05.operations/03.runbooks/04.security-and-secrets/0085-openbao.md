@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Runbook"
-version: "1.1.1"
+version: "1.1.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -264,7 +264,7 @@ OpenBao maintenance window로 다룬다. containerd가 재시작되면 모든 co
 
 upgrade는 [RUN-0086](../10.platform-and-backup/0086-dependency-version-management.md), backup·retention은
 [POL-0021](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md)을 적용한다. 아래 격리 restore는
-계획이지 검증된 실행 명령이 아니다. artifact·custody·격리 target·승인·독립 검토가
+RUN-0105 W3a로 수행하며 `-08`이 2026-12-21에 accepted됐다. 새 실행에 새 attempt·artifact·custody·격리 target·승인·독립 검토가
 없으면 복구는 BLOCKED이며 @buenhyden에게 반환한다. in-place Raft downgrade,
 기존 volume restore, 마지막 관리 credential 삭제는 금지한다. 제거/cleanup은
 consumer와 보호 자료 disposition이 별도 승인된 뒤에만 수행하며 명령을 추정하지 않는다.
@@ -464,7 +464,7 @@ token은 마지막 갱신 뒤 24시간(period) 안에 폐기 줄이 생긴다. s
 <!-- core-payload-level:4 -->
 
 Kubernetes auth의 ESO 허용 범위는 [POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md#hy-homek8s-kubernetes-auth)의
-기존 승인된 다섯 data/metadata 항목 read로 제한한다. 정적 hardening은 일부 금지
+기존 승인된 여섯 data/metadata 항목 read로 제한한다. 정적 hardening은 일부 금지
 capability를 검사하지만 정확한 전체 path set이나 실제 설치 role을 증명하지 않는다.
 renderer 7개 소비자 KV data와 해당 metadata 경로 read와 사람 operator의 platform credential create/update는 별개다.
 승인된 변경 후에는 exact binding과 경로 밖 read/list/write 거부를 비밀값 없는
@@ -488,7 +488,7 @@ Task에 기록한다. secret 값, 원본 환경, state, token 파일, 메시지/
 
 - 시작·중지·재생성과 승인된 unseal: 런타임을 바꾸며 승인된 경우에만 수행한다. 이 문서에는 현재 실행 결과가 기록되어 있지 않다. `bao status`의 `Sealed false`와 `owner-window.sh status`로 검증한다.
 - Host package upgrade와 `host-hold`: sudo가 필요한 host 변경이며 이 문서에는 2026-10-28 장애 설명만 있고 이후 실행 결과는 기록되어 있지 않다. hold된 세 package 이름과 upgrade 뒤 `Sealed false`로 검증한다.
-- 격리 restore: 문서는 계획이지 검증된 실행 명령이 아니며 artifact·custody·격리 target이 없으면 BLOCKED라고 기록한다. 독립 검토된 격리 restore 결과로 검증한다.
+- 격리 restore: `-08`이 2026-12-21에 accepted됐다. 새 실행은 새 attempt·artifact·custody·격리 target이 없으면 BLOCKED라고 기록한다. 독립 검토된 격리 restore 결과로 검증한다.
 - 사람 OIDC 로그인과 root recovery ceremony: owner-controlled 절차이며 이 문서에는 실행 결과가 기록되어 있지 않다. non-root policy 확인과 폐기한 root의 lookup 거부로 검증한다.
 - Break-glass recovery: 확인된 lockout에서만 명시 승인으로 수행하며 이 문서에는 실행 결과가 기록되어 있지 않다. 보조 listener 제거와 mount/cluster 식별자 일치로 검증한다.
 - 정확한 전체 path set과 실제 설치 role: 정적 hardening이 증명하지 못한다고 문서에 기록되어 있다. exact binding과 경로 밖 read/list/write 거부 결과로 검증한다.
@@ -522,8 +522,8 @@ non-root operator 신원으로 보호된 Raft 스냅샷을 캡처하고, checksu
 데이터 volume에서 복원을 리허설한다. 지원되는 이미지를 복원된 volume에 대해서만 시작하고,
 threshold unseal ceremony를 완료하고, secret 값을 공개하지 않고 cluster ID, mount, policy,
 auth 방식, Agent 인증/렌더링, denial 테스트를 검증한다. 증거가 승인된 후 격리 사본을
-파기한다. 실제 Raft 데이터 위에는 절대 복원하지 않는다. 이 격리 restore는 계획된 채로
-남아 있으며 2026-09-20 수정 중에는 실행되지 않았다.
+파기한다. 실제 Raft 데이터 위에는 절대 복원하지 않는다. 이 격리 restore는 RUN-0105 W3a로
+수행하며 `-08`이 2026-12-21에 accepted됐다. 새 실행은 새 attempt와 승인이 필요하다.
 
 ###### Restored Token State
 <!-- core-payload-level:4 -->

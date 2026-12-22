@@ -1,13 +1,13 @@
 ---
 title: "Edge Routing Stack Operations"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0012"
 created: "2026-07-06"
@@ -89,7 +89,7 @@ Client -> Traefik websecure(443, TLS 종료, file middleware) -> service contain
 | Docker provider | read-only `/var/run/docker.sock`을 읽는다. `exposedByDefault: false`라 `traefik.enable: 'true'` label이 있는 container만 라우팅하며 기본 backend network는 `edge_net`이다. |
 | File provider | `dynamic/`의 read-only mount(`/dynamic`)를 `watch: true`로 읽어 middleware, TLS, file route를 적용한다. |
 | Tracing | OTLP gRPC로 `tempo:4317`에 보낸다. |
-| ForwardAuth | `sso-auth@file`이 `oauth2-proxy`의 `${OAUTH2_PROXY_PORT}`를 호출하고 `sso-errors@file`이 미인증 응답을 처리한다. 적용 여부는 각 라우터 label이 정한다. |
+| ForwardAuth | `sso-auth@file`이 `oauth2-proxy`의 `${OAUTH2_PROXY_PORT}`를 호출하고 `sso-errors@file`은 403만 sign-in 응답으로 바꾼다(미인증은 302 또는 401). 적용 여부는 각 라우터 label이 정한다. |
 
 Traefik은 `edge_net`에 고정 주소 `10.250.1.2`로 붙는다(OAuth2 Proxy와 Airflow가 이 주소를 proxy로 신뢰한다). 그 밖에 `obs_net`, `blog_export_net`, 서비스별 전용 `*_ingress_net`(모두 `internal: true`), `traefik_metrics_net`에 붙는다. 전용 ingress network를 쓰는 backend는 `traefik.docker.network` label로 그 network를 명시한다. 새 서비스는 Docker label만으로 라우팅된다. dashboard는 `dashboard.${DEFAULT_URL}`에서 `dashboard-auth@file,gateway-standard-chain@file` 뒤에 있다.
 
@@ -106,7 +106,7 @@ Traefik 장애는 라우팅되는 모든 UI에 영향을 준다. 전체 payload 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
 | 1 | `Configure Traefik`: `infra/01-gateway/traefik/config/traefik.yml`을 검토한다. | 문서에 기록 없음 | 문서에 기록 없음 |
-| 2 | `Configure Traefik`: `infra/01-gateway/traefik/dynamic/`의 dynamic configuration(`middleware.yml`, `tls.yaml`, `blog-export.yml`, `hermes.yml`, `hermes-webhook.yml`)이 존재하는지 확인한다. | 문서에 기록 없음 | 문서에 기록 없음 |
+| 2 | `Configure Traefik`: `infra/01-gateway/traefik/dynamic/`의 dynamic configuration(`middleware.yml`, `tls.yaml`, `blog-export.yml`, `blog-receiver-otlp.yml`, `hermes-otlp.yml`, `hermes-webhook.yml`, `openclaw-otlp.yml`)이 존재하는지 확인한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 | 3 | `Configure Traefik`: `tls.yaml`이 container 경로 `/certs/cert.pem`, `/certs/key.pem`을 기본 인증서로, `/openbao-ca/ca.pem`을 `openbao-tls` serversTransport CA로 가리키는지 확인한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 
 ###### Actions
@@ -118,7 +118,7 @@ Traefik 장애는 라우팅되는 모든 UI에 영향을 준다. 전체 payload 
 <!-- core-payload-level:4 -->
 
 1. `infra/01-gateway/traefik/config/traefik.yml`을 검토한다.
-2. `infra/01-gateway/traefik/dynamic/`의 dynamic configuration(`middleware.yml`, `tls.yaml`, `blog-export.yml`, `hermes.yml`, `hermes-webhook.yml`)이 존재하는지 확인한다.
+2. `infra/01-gateway/traefik/dynamic/`의 dynamic configuration(`middleware.yml`, `tls.yaml`, `blog-export.yml`, `blog-receiver-otlp.yml`, `hermes-otlp.yml`, `hermes-webhook.yml`, `openclaw-otlp.yml`)이 존재하는지 확인한다.
 3. `tls.yaml`이 container 경로 `/certs/cert.pem`, `/certs/key.pem`을 기본 인증서로, `/openbao-ca/ca.pem`을 `openbao-tls` serversTransport CA로 가리키는지 확인한다.
 
 ###### Exceptions
@@ -147,7 +147,7 @@ runtime start/stop/reload action은 이 가이드의 범위가 아니다. Traefi
 
 - **Cert Name Mismatch**: `DEFAULT_CERT_DIR`에 `cert.pem`, `key.pem`, `rootCA.pem` 파일명이 정확히 있는지 확인한다. bind는 `create_host_path: false`라 파일이 없으면 기동이 실패한다.
 - **Port Conflicts**: 호스트에서 port 80과 443을 사용할 수 있어야 한다.
-- **Network Isolation**: backend service가 발견되려면 Traefik Docker provider network인 `edge_net`에 있어야 한다.
+- **Network Isolation**: backend service가 발견되려면 Traefik Docker provider network인 `edge_net`에 있거나, 전용 `*_ingress_net`과 `traefik.docker.network` label을 써야 한다.
 - **Service-local Compose**: 독립적인 `infra/01-gateway/*/docker-compose.yml` 렌더링은 root network/secret/dependency context가 없으므로 gateway readiness 증거가 아니다.
 
 ###### Runbook Handoff

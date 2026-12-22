@@ -1,13 +1,13 @@
 ---
 title: "hy-home.k8s Integration Usage Guide"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0096"
 parent_ids:
@@ -83,6 +83,7 @@ hy-home.k8s 클러스터를 이 스택과 연결하는 운영자를 위한 문�
 | Tempo 조회/API (선택한 consumer) | `http://192.168.0.13:3200` (Tempo HTTP query/API, 수집 포트 아님) | 없음 | Tempo |
 | Argo CD 캐시 | `192.168.0.13:26379` (`mng-valkey`) | Valkey 비밀번호(`CACHE-007`, OpenBao `platform/argocd`를 통해 전달) | [Management database](../05.databases-and-storage/0028-management-database.md) |
 | Istio 트레이스 → Alloy OTLP | `192.168.0.13:4317`(gRPC), `4318`(HTTP) | 없음 | [Alloy](../07.observability/0040-alloy.md) |
+| in-cluster Alloy trace·log | `192.168.0.13:4322` (OTLP HTTP) | bearer, OpenBao `secret/platform/k8s-otlp` | [Alloy](../07.observability/0040-alloy.md) |
 | OpenBao에서 클러스터로 | `https://192.168.0.13:6550` (k3d API) | `auth/kubernetes/config`의 클러스터 CA | OpenBao |
 
 제공하지 않는 것: HOME의 PostgreSQL HA endpoint(PostgreSQL HA는 LAB 전용 `labs/postgresql-ha/docker-compose.yml`), 호스트 포트나 익명 접근을 통한 Grafana(오너 결정;
@@ -123,7 +124,7 @@ Tempo 3200은 조회/API consumer가 있을 때의 경로다. contract의 주소
 <!-- core-payload-level:4 -->
 
 ESO는 HCL에 열거된 `argocd`, `postgres-app`, `notifications`, `prometheus-api`,
-`grafana-api`의 data/metadata를 읽는다. wildcard 권한은 없다. bootstrap은
+`grafana-api`, `k8s-otlp` 여섯 항목의 data/metadata를 읽는다. wildcard 권한은 없다. bootstrap은
 `argocd` data만 읽으며 ESO 전체 권한을 대신하지 않는다. OIDC operator와
 임시 root의 권한 구분은 POL-0096을 따른다. 재구축한 클러스터 CA는 auth config에
 다시 기록하고 그 이후의 새 ESO 인증·동기화 증거로 확인한다.

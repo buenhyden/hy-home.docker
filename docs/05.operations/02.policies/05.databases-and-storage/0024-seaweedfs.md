@@ -1,13 +1,13 @@
 ---
 title: "SeaweedFS Operations Policy"
-version: "2.2.0"
+version: "2.2.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0024"
 parent_ids:
@@ -105,7 +105,7 @@ S3 consumer를 선택하는 모든 profile(`storage`, `obs`, `logs`, `tracing`,
 | POL-0024-R32 | 항상 | 필수: replication을 `000`으로 둔다(동일 host replica는 host 가용성이 아니다) | none | none |
 | POL-0024-R33 | 일일 백업 | 필수: RUN-0021 orchestrator가 vacuum을 멈추고 `fs.meta.save`로 filer metadata를 저장하며 Restic이 volume과 master tree를 읽게 하고 종료 시 vacuum을 다시 활성화한다 | none | none |
 | POL-0024-R34 | 복원 | 필수: `volume.fsck`로 확인한다 | none | none |
-| POL-0024-R35 | 세트 보관 | 필수: 다른 물리 디스크의 암호화된 Restic state repository에 5 GiB 예산(POL-0021) 안에서 보관한다 | none | none |
+| POL-0024-R35 | 세트 보관 | 필수: 다른 물리 디스크의 암호화된 Restic state repository에 `BACKUP_STATE_MAX_GIB`(8 GiB) 예산(POL-0021) 안에서 보관한다 | none | none |
 | POL-0024-R36 | 보관 기간 | 필수: 일일 세트 30일, 주간 세트 90일 보관한다 | none | none |
 | POL-0024-R37 | 목표 | 필수: RPO 24시간/RTO 8시간을 목표로 한다 | none | none |
 | POL-0024-R38 | 복원 | 필수: 동일 버전의 빈 대상으로 복원한다 | none | none |
@@ -155,7 +155,7 @@ S3 consumer를 선택하는 모든 profile(`storage`, `obs`, `logs`, `tracing`,
   Prometheus뿐이다. Master의 인증되지 않은 `/dir/assign`과 `/col/delete`에는 이 두
   network의 구성원만 접근할 수 있으므로 Prometheus도 신뢰 경계 안에 둔다.
 - **최소 노출면.** Lance listener와 내장 IAM API는 꺼져 있다. Iceberg REST
-  catalog는 `object_net`에서만 접근 가능해야 하며 route/host port를 두지 않는다. **현재 구현 미준수**: `seaweedfs-s3`의 Iceberg listener는 `0.0.0.0:8181`로 edge_net/seaweed_internal/object_net 모두에서 도달 가능하다. host port와 catalog router는 없다. S3 router `s3.${DEFAULT_URL}`는 `gateway-standard-chain@file`만 쓰고 인증은 SigV4 identity가 맡는다. 단순 `expose` 제거로 격리되지 않으며 별도 source 변경과 network별 부정 접근 검증이 필요하다. 예외는 승인되지 않았다. 2026-11-28부터 GHSA-25hp-4mw7-9c75(수정 release 없음, 익명 S3 Tables·Iceberg·Lance 관리 접근)로 listener를 껐다(`-port.iceberg=0`). 다시 켜려면 수정된 SeaweedFS와 이 `object_net` 한정 통제를 먼저 충족해야 한다. 동일 identity(SigV4)를 사용한다. Table bucket은 `lakehouse`
+  catalog는 `object_net`에서만 접근 가능해야 하며 route/host port를 두지 않는다. 껐기 전 구현은 `seaweedfs-s3`의 Iceberg listener가 `0.0.0.0:8181`로 edge_net/seaweed_internal/object_net 모두에서 도달 가능했다. host port와 catalog router는 없다. S3 router `s3.${DEFAULT_URL}`는 `gateway-standard-chain@file`만 쓰고 인증은 SigV4 identity가 맡는다. 단순 `expose` 제거로 격리되지 않으며 별도 source 변경과 network별 부정 접근 검증이 필요하다. 예외는 승인되지 않았다. 2026-11-28부터 GHSA-25hp-4mw7-9c75(수정 release 없음, 익명 S3 Tables·Iceberg·Lance 관리 접근)로 listener를 껐다(`-port.iceberg=0`). 다시 켜려면 수정된 SeaweedFS와 이 `object_net` 한정 통제를 먼저 충족해야 한다. 동일 identity(SigV4)를 사용한다. Table bucket은 `lakehouse`
   하나뿐이며 admin이 소유한다. 해당 policy는 `lakehouse` identity에 catalog와
   table action만 부여한다(policy 변경이나 bucket 삭제는 불가). Run마다
   lakehouse LAB의 `seaweedfs-table-bucket`이 이를 재작성하므로 수동 편집한 policy는 유지되지

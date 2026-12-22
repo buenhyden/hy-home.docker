@@ -1,13 +1,13 @@
 ---
 title: "Firecrawl Recovery Runbook"
-version: "1.3.1"
+version: "1.3.2"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-07"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0113"
 parent_ids:
@@ -46,7 +46,7 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
 
 ##### Targets
 
-`infra/08-ai/firecrawl/docker-compose.yml`의 여섯 서비스와 그 volume(`firecrawl-nuq-postgres-data`,
+`infra/08-ai/firecrawl/docker-compose.yml`의 여덟 서비스와 그 volume(`firecrawl-nuq-postgres-data`,
 `firecrawl-redis-data`, `firecrawl-rabbitmq-data`).
 
 #### Preflight
@@ -62,9 +62,10 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
 
 ##### Environment
 
-비밀 파일 네 개가 `secrets/tools/firecrawl/`에 있어야 한다(`firecrawl_nuq_db_password`,
-`firecrawl_rabbitmq_password`, `firecrawl_redis_password`, `firecrawl_redis_inspector_password`, 각각
-16자 이상 영숫자). owner가 만든다.
+비밀 파일 여섯 개가 `secrets/tools/firecrawl/`에 있어야 한다. `firecrawl_nuq_db_password`,
+`firecrawl_rabbitmq_password`, `firecrawl_redis_password`, `firecrawl_redis_inspector_password`는 각각
+16자 이상 영숫자이고, gate가 쓰는 `firecrawl_gate_db_password`(`firecrawl-nuq-postgres`도 mount)와
+`firecrawl_gate_consumers`가 더해진다. owner가 만든다.
 
 ###### Service lifecycle prerequisites
 <!-- core-payload-level:4 -->
@@ -77,7 +78,7 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
 | 1 | 빌드: SSD 빌더로 하나씩 빌드하고 I/O 압력을 감시한다 | 세 이미지 생성, 60초 평균 I/O 압력 50% 이하 | 빌드를 중단하고 원인을 기록한다 |
-| 2 | 기동: dry-run으로 대상을 확인한 뒤 `--no-build`로 기동한다 | 여섯 서비스 healthy | 이전 상태로 되돌린다 |
+| 2 | 기동: dry-run으로 대상을 확인한 뒤 `--no-build`로 기동한다 | 여섯 서비스 healthy(gate와 `firecrawl-metrics-proxy`는 그 뒤) | 이전 상태로 되돌린다 |
 | 3 | 진단: health, 내부 scrape·search, egress 로그 | liveness 200, 수집 성공 | 중단 조건을 따른다 |
 | 4 | 설정 확인: PostgreSQL SHOW | 명령줄 값이 적용됨 | 재생성 전 원인을 확인한다 |
 
@@ -99,7 +100,8 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
 
    빌드하는 동안 `/proc/pressure/io`의 `avg60`이 50%를 3분 넘게 넘으면 중단한다. 끝나면
    `docker buildx rm fcssd`와 volume·디렉터리를 지운다.
-2. 기동한다.
+2. 기동한다. 먼저 여섯 서비스를 올리고, gate(6단계)와 `firecrawl-metrics-proxy`
+   (`docker compose --profile firecrawl up -d --no-deps firecrawl-metrics-proxy`)는 그 뒤에 올린다.
 
    ```bash
    docker compose --profile firecrawl up -d --no-deps --dry-run firecrawl-egress firecrawl-nuq-postgres firecrawl-redis firecrawl-rabbitmq firecrawl-playwright firecrawl-api
@@ -183,7 +185,7 @@ host 포트 게시, internal 망 밖의 연결, 공유 저장소 사용, 비밀 
 
 ###### Service Checks
 <!-- core-payload-level:4 -->
-일곱 서비스가 healthy이고, `docker port`가 비어 있으며, 내부 scrape·search가 성공하고, metadata·사설
+여덟 서비스가 healthy이고, `docker port`가 비어 있으며, 내부 scrape·search가 성공하고, metadata·사설
 주소·만료 TLS 대상은 실패한다.
 
 ###### Evidence
@@ -193,7 +195,7 @@ host 포트 게시, internal 망 밖의 연결, 공유 저장소 사용, 비밀 
 ##### Unverified Conditions
 
 - 소비자 연결: Hermes·OpenClaw(D-CLIENT), n8n worker(D-N8N).
-- metrics 수집: harness가 포트를 `NUQ_WORKER_START_PORT`부터 차례로 배정해 NuQ worker는 3006, prefetch는 3007, reconciler는 3008에서 `/health`·`/metrics`에 응답한다(코드 기본값 3011·3012는 단독 실행용). 수집 경로는 D-OBS에 넘긴다.
+- metrics 수집: harness가 포트를 `NUQ_WORKER_START_PORT`부터 차례로 배정해 NuQ worker는 3006, prefetch는 3007, reconciler는 3008에서 `/health`·`/metrics`에 응답한다(코드 기본값 3011·3012는 단독 실행용). 수집은 `firecrawl-metrics-proxy`를 거쳐 Prometheus가 한다.
 - 백업·복원: 9단계의 일일 export는 소스에 있으나 HOME 첫 run의 snapshot과 이 절차의 격리 복원은 아직 기록되지 않았다.
   운영 복원은 실행하지 않았다.
 

@@ -1,13 +1,13 @@
 ---
 title: "hy-home.k8s Integration Runbook"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-03"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0096"
 parent_ids:
@@ -51,6 +51,7 @@ hy-home.k8s 클러스터와 이 스택을 연결하는 전체 절차와 자격 �
 | Prometheus API 비밀번호 교체 | 1, [교체의 BLOCKED 조건](#rotating-the-prometheus-api-credential) 확인; 해소 전 consumer/KV 변경 중단 |
 | Prometheus API나 Grafana KV 항목이 존재하기 전에 수행된 설정 | 1, 5 (5.1a를 포함한 5.1–5.3, 5.4.2를 포함한 5.4, 5.4.3), 7, 8 |
 | Kiali Grafana 토큰 만료 예정 | 1, [재발급](#reissuing-the-kiali-grafana-token), 8 |
+| k8s OTLP bearer(`secret/platform/k8s-otlp`) 설정 또는 교체 | 1, `k8s-otlp` 절차(아래), 8 |
 | Argo CD notifications Slack 토큰 설정 또는 교체 | 1, [Slack 토큰](#setting-or-replacing-the-slack-notifications-token), 8 |
 | OpenBao auth mount, policy, role 유실 | 1, 5 (모든 단계), 6, 7, 8 |
 
@@ -259,7 +260,7 @@ Basic header가 있는 API와 UI의 SSO 경로를 혼동하지 않는다.
 ```bash
 docker network inspect k3d-hyhome --format '{{range .Containers}}{{.Name}} {{end}}'
 # 선택한 trace protocol은 4317 또는 4318을 별도로 검사한다.
-for p in 443 3100 3200 26379; do
+for p in 443 3100 3200 4322 26379; do
   if timeout 2 bash -c "</dev/tcp/192.168.0.13/$p"; then
     echo "$p connected"
   else
@@ -403,6 +404,7 @@ R read -field=token_ttl auth/kubernetes/role/eso-read-platform
 Grafana 토큰)가 필요하다. k8s 앱이 사용하는 경우에만 같은 방식으로
 `secret/platform/postgres-app` `{db_name,username,password}`와
 `secret/platform/notifications` `{slack_token}`을 추가한다.
+in-cluster Alloy trace·log를 보내면 `secret/platform/k8s-otlp` `{token}`도 아래 `k8s-otlp` 절차로 넣는다.
 
 5.4.2 추가 애플리케이션(추가 KV 설정): Prometheus API와 Grafana 항목, role
 상한이 존재하기 전에 설정된 환경에 적용한다. 먼저 5.1a를 실행한다:
@@ -504,7 +506,7 @@ boolean만 기록한다. client 종료 전 임시 응답 파일의 custody를 �
 - ESO service account에 대한 `system:auth-delegator` 바인딩
 - `openbao.hy.home.arpa`, `prometheus.hy.home.arpa`, `grafana.hy.home.arpa`의 DNS → `192.168.0.13`
 - CA 신뢰
-- 선택한 consumer에 필요한 443, 3100, 26379 egress; Tempo 조회/API 3200, Alloy trace 수집 4317 또는 4318은 각각 별도로 확인
+- 선택한 consumer에 필요한 443, 3100, 26379 egress; Tempo 조회/API 3200, Alloy trace 수집 4317 또는 4318, k8s OTLP 4322(bearer)는 각각 별도로 확인
 - Basic Auth credential과 `cluster` external label을 사용하는 Alloy remote write 및 Kiali
 - bearer 토큰을 사용하는 Kiali의 Grafana 연결
 

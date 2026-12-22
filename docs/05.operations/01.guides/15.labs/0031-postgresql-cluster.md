@@ -1,13 +1,13 @@
 ---
 title: "PostgreSQL Cluster Usage Guide"
-version: "3.0.2"
+version: "3.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0031"
 parent_ids:
@@ -103,7 +103,7 @@ secret은 `/run/secrets/lab_pg_*`(예: `lab_pg_exporter_password`)에서 contain
 | --- | --- | --- | --- |
 | 1 | 애플리케이션 연결을 `pg-router`의 write/read/stats endpoint 기준으로 구성한다 | 문서에 기록 없음 | 문서에 기록 없음 |
 | 2 | `pg-cluster-init`가 `init_users_dbs.sql`로 exporter role, service role, service database를 동기화하게 한다 | `pg-router` write endpoint 준비 뒤 role과 database가 동기화된다 | 문서에 기록 없음 |
-| 3 | `pg-0-exporter`, `pg-1-exporter`, `pg-2-exporter`로 metrics를 확인한다 | 각 node의 metrics가 `${POSTGRES_EXPORTER_PORT:-9187}`에 expose된다 | 문서에 기록 없음 |
+| 3 | `pg-0-exporter`, `pg-1-exporter`, `pg-2-exporter`로 metrics를 확인한다 | 각 node의 metrics가 `9187`에 expose된다 | 문서에 기록 없음 |
 
 ###### Identity-specific behavior
 <!-- core-payload-level:4 -->
@@ -147,7 +147,7 @@ etcd의 3 member는 각각 ID/URL/data가 다르고 Spilo의 3 member는 각각 
 
 2. `pg-cluster-init`는 `pg-router` write endpoint가 준비된 뒤 `init_users_dbs.sql`로 exporter role, service role, service database를 동기화한다.
 
-3. Exporter는 `pg-0-exporter`, `pg-1-exporter`, `pg-2-exporter`가 각 node와 `lab_pg_exporter_password` secret을 기준으로 `${POSTGRES_EXPORTER_PORT:-9187}`에 metrics를 expose한다.
+3. Exporter는 `pg-0-exporter`, `pg-1-exporter`, `pg-2-exporter`가 각 node와 `lab_pg_exporter_password` secret을 기준으로 `9187`에 metrics를 expose한다.
 
 ###### Exceptions
 <!-- core-payload-level:4 -->

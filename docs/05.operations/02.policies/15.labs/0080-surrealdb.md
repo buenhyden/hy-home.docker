@@ -1,6 +1,6 @@
 ---
 title: "SurrealDB LAB Policy"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -42,7 +42,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Objective
 
-이 정책은 `08-ai` 티어 내에서 Open Notebook이 사용하는 `OPTIONAL`
+이 정책은 독립 LAB `labs/open-notebook` 안에서 Open Notebook이 사용하는 `OPTIONAL`
 단일 서비스 SurrealDB 배포를 다룬다.
 
 ###### Authority

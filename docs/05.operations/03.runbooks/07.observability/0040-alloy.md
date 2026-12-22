@@ -1,13 +1,13 @@
 ---
 title: "Alloy Readiness and Pipeline Recovery Runbook"
-version: "2.3.1"
+version: "2.3.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-11"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0040"
 parent_ids:
@@ -77,7 +77,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 log를 보존하기 전에 payload, credential, header/cookie, private path를 제거하고 명령, 시각, 상태, 제한된 시험 증거만 남긴다.  설정 rollback은 data/schema 복구가 아니다. 전체 기동과 중지는 [cold-start Runbook](../01.common/0098-cold-start-and-reboot.md)의 절차를 쓴다. 공통 절차는 [백업](../10.platform-and-backup/0021-backup-and-restore.md), [image 변경](../10.platform-and-backup/0086-dependency-version-management.md), [시크릿](../04.security-and-secrets/0085-openbao.md), [계정](../03.identity-and-access/0014-keycloak.md), [gateway·인증서](../02.gateway-and-networking/0013-traefik.md)가 소유한다. 대상이 실제 쓰는 자격 증명과 상태에만 적용하며 secret 값은 증거로 요구하지 않는다.
 
-비공개 환경을 출력하지 않고 `ALLOY_CONFIG_FILE`의 선택 이름을 확인한 뒤 해당 tracked 파일과 지원 대안을 읽는다. 아래 예시는 `config.alloy`이며 실제로 `config.home.alloy`를 선택했다면 파일 이름을 바꾼다. reload로 mount/port를 바꿀 수 없고 inode가 바뀐 파일에는 재시작이나 재생성 결정이 필요하다. 상태 경로를 바꾸기 전에 [GDE-0040](../../01.guides/07.observability/0040-alloy.md)의 positions 손실 이력을 확인한다.
+비공개 환경을 출력하지 않고 `ALLOY_CONFIG_FILE`의 선택 이름을 확인한 뒤 해당 tracked 파일과 지원 대안을 읽는다. 아래 예시는 `config.alloy`이며 실제로 `config.home.alloy`를 선택했다면 파일 이름을 바꾼다. reload로 mount/port를 바꿀 수 없고 inode가 바뀐 파일에는 재시작이나 재생성 결정이 필요하다. 상태 경로를 바꾸기 전에 [GDE-0040](../../01.guides/07.observability/0040-alloy.md)의 상태·보안 항목(`--storage.path`, `alloy-data`)을 확인한다.
 
 ##### Environment
 
@@ -186,8 +186,8 @@ log를 보존하기 전에 payload, credential, header/cookie, private path를 �
 
    서버 B의 blog-data 수신기 실행 신호는 Traefik `blog-receiver-otlp`
    (`POST /v1/metrics`만, 출발지 `HERMES_OTLP_SOURCE_IP`)를 거쳐 Alloy 수신기 `blog_receiver`
-   (4323, host 비공개, secret `blog_receiver_signal_token`)로 간다. source만 준비되었고 아직 적용하지
-   않았다. 적용 순서는 다음과 같으며 각 단계는 승인이 필요하다.
+   (4323, host 비공개, secret `blog_receiver_signal_token`)로 간다. 2026-12-10부터 적용되어 신호가
+   들어온다. 처음부터 다시 적용할 때의 순서는 다음과 같으며 각 단계는 승인이 필요하다.
 
    1. 소유자가 `secrets/observability/alloy/blog_receiver_signal_token.txt`를 무작위 token으로 만든다.
    2. `alloy`를 재생성한다(secret 마운트와 새 수신기 적용).
@@ -269,8 +269,9 @@ log를 보존하기 전에 payload, credential, header/cookie, private path를 �
    ```
 
    hy-home.k8s의 in-cluster Alloy는 LAN `${HOST_LAN_BIND_IP}:4322`의 수신기 `k8s`(secret
-   `k8s_otlp_token`)로 세 신호를 보낸다. token 없는 요청이 401인지, 전환 뒤 Prometheus·Loki의
-   `cluster="hy-k8s"`와 Tempo의 k8s 서비스가 보이는지 확인한다.
+   `k8s_otlp_token`)로 trace와 log를 보낸다. token 없는 요청이 401인지, 전환 뒤 Loki의
+   `cluster="hy-k8s"`와 Tempo의 k8s 서비스가 보이는지 확인한다. metric은 Prometheus remote_write로
+   오며 `cluster="k3d-hyhome"`이다([RUN-0096](../10.platform-and-backup/0096-k8s-integration.md)).
 
    ```bash
    curl -s -o /dev/null -w '%{http_code}\n' -X POST "http://${HOST_LAN_BIND_IP:-192.168.0.13}:4322/v1/traces"

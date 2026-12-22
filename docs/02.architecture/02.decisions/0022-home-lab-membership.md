@@ -1,13 +1,13 @@
 ---
 title: "HOME Membership and Planned LABs"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-17"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0022"
 parent_ids:
 - "PROD-AD-0004"
@@ -79,13 +79,14 @@ Target HOME members by tier, after the follow-up moves:
 | `12-analytics` | none |
 | `13-experience` | none (storybook moved to a LAB on 2026-12-10) |
 
-Planned LABs, pending until each move lands under `labs/<name>/`: comfyui,
-neo4j, open-notebook (with its surrealdb), pact-broker and wiremock.
+Planned LABs, pending until each move lands under `labs/<name>/`: neo4j,
+pact-broker and wiremock.
 Until its move merges, each still runs from its root include.
 
 Existing LABs: cassandra, couchdb, dbt, jupyterlab, kafka-cluster (with Schema
 Registry and Kafka Connect), lakehouse (Flink,
-Spark, Trino, Great Expectations), locust, mongodb, open-webui, opensearch-cluster,
+Spark, Trino, Great Expectations), locust, mongodb, open-notebook (with its
+surrealdb), open-webui, opensearch-cluster,
 postgresql-ha, sonarqube, stalwart, storybook (moved from HOME on 2026-12-10),
 superset, terrakube and valkey-cluster.
 
@@ -208,9 +209,7 @@ steps.
    keep these boundaries: RedisInsight behind
    `gateway-standard-chain` with `sso-errors`, `sso-auth` and an admin
    `ipAllowList`; Dozzle behind the chain and an admin
-   allowlist with its own Keycloak OIDC and a read-only Docker socket; Open
-   Notebook behind the chain, an admin allowlist and `large-body`, with its
-   application password and database credentials as Docker Secrets.
+   allowlist with its own Keycloak OIDC and a read-only Docker socket.
 8. `scripts/hardening/check-all-hardening.sh` per tier and the CI
    `infrastructure-hardening` job guard HOME members. A new service adds its
    checks to its tier. A LAB's checks run against its `labs/` source; moving a
@@ -347,6 +346,11 @@ On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
 options table under Trade-offs was derived from the options it records. The
 decision text is unchanged.
+
+On 2026-12-22, within the owner's request to correct stale documents, the
+planned and existing LAB lists were updated (comfyui was retired instead of
+moved, PROD-ADR-0023) and the Open Notebook clause that the 2026-12-05
+amendment already removed was deleted from decision 7.
 
 One change per move (comfyui, neo4j, open-notebook with surrealdb,
 pact-broker, wiremock, terrakube), plus the opensearch retirement and the

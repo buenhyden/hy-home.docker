@@ -1,13 +1,13 @@
 ---
 title: "Observability Architecture Description"
-version: "3.0.0"
+version: "3.0.1"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-AD-0006"
 parent_ids:
 - "REQ-0007"
@@ -135,7 +135,7 @@ ingress and query exceptions stay under POL-0096.
 The HOME Restic state set excludes SeaweedFS `loki-bucket` and `tempo-bucket`
 volume files. Lost object history is outside HOME backup recovery, and the
 services collect new data. The [backup policy](../../05.operations/02.policies/10.platform-and-backup/0021-backup-and-restore.md)
-owns the recovery boundary. The open Tempo retention gap is recorded below.
+owns the recovery boundary.
 
 #### 배포·운영 토폴로지
 
@@ -157,8 +157,7 @@ running optional container.
 
 ##### Evolution
 
-A long-term metrics store or a Tempo retention setting needs a Stage 03
-change.
+A long-term metrics store needs a Stage 03 change.
 
 ## 적용과 확인
 
@@ -182,8 +181,8 @@ Use the procedures or reading order stated in the role payload.
 
 #### Risks
 
-The Tempo policy targets 24h retention, but `tempo/config/tempo.yaml` sets no
-`block_retention`, so the version default (336h) applies. This gap is open.
+Tempo retention is set in `tempo/config/tempo.yaml` (`block_retention: 24h`),
+matching the policy.
 
 #### Trade-offs
 
@@ -197,7 +196,6 @@ The Tempo policy targets 24h retention, but `tempo/config/tempo.yaml` sets no
   `tempo-bucket` volume files; the accepted cost is that lost object history is
   outside HOME backup recovery and the services collect new data (Failure and
   Recovery).
-- The Tempo retention gap (policy 24h, version default 336h) is open (Risks).
 
 ## 관계와 출처
 

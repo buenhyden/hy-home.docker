@@ -1,13 +1,13 @@
 ---
 title: "RedisInsight Recovery Runbook"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0076"
 parent_ids:
@@ -117,7 +117,7 @@ Workbench의 파괴적 명령은 대상 소유자 승인이 필요하고, 사전
    docker exec redisinsight node -e 'fetch("http://10.250.18.3:5540/api/databases/1/info").then(r=>console.log(r.status))'
    ```
 
-   `1`은 `DEV / dev-valkey`, `2`는 `MNG / mng-valkey`다. 424는 대상 Valkey 중단이나
+   `1`은 `DEV / dev-valkey`, `2`는 `MNG / mng-valkey`, `3`은 `FIRECRAWL / firecrawl-redis`다. 424는 대상 Valkey 중단이나
    inspector 인증 실패이며, 대상 쪽에서 inspector `PING`과 `ACL LOG`를 확인한다.
    administrator target credential로 테스트하지 않는다.
 3. 저장된 credential이 노출되었을 수 있으면 RedisInsight를 중지하고, 각 target에서

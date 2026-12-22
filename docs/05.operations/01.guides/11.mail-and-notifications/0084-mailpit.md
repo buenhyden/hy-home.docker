@@ -1,13 +1,13 @@
 ---
 title: "Mailpit Guide"
-version: "1.1.0"
+version: "1.1.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0084"
 parent_ids:
@@ -92,7 +92,7 @@ tier에는 HOME 서비스가 없다. 실제 외부 메일 발송은 이 가이�
 
 - [Mailpit Compose](../../../../infra/11-quality/mailpit/docker-compose.yml)가
   image, profile, port, environment, healthcheck, volume을 관장한다.
-- SMTP는 `edge_net`·`mail_net` 내부와 loopback host port
+- SMTP는 `mail_net` 내부와 loopback host port
   `${MAILPIT_SMTP_HOST_PORT:-1025}`에서 listen한다. UI는 loopback
   `${MAILPIT_UI_HOST_PORT:-8025}`와 gateway middleware chain을 통한
   `mailpit.${DEFAULT_URL}`을 사용한다.
@@ -116,7 +116,7 @@ UI 접근은 gateway SSO 경로를 거치며, 직접 loopback UI와 peer listene
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
 | 1 | root에서 `docker compose --profile mail-dev config --quiet`로 validate한다. | 문서에 기록 없음 | 문서에 기록 없음 |
-| 2 | 개발용 application이 `edge_net` 또는 `mail_net`의 `mailpit:${MAILPIT_SMTP_PORT:-1025}`로 전송하도록 설정한다. host tool은 loopback host port를 사용한다. | 문서에 기록 없음 | 문서에 기록 없음 |
+| 2 | 개발용 application이 `mail_net`의 `mailpit:${MAILPIT_SMTP_PORT:-1025}`로 전송하도록 설정한다. host tool은 loopback host port를 사용한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 | 3 | 합성 또는 승인된 test mail만 전송한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 | 4 | gateway 인증 경로 또는 승인된 loopback/peer 경로의 제한된 조회로 capture를 확인한 뒤 retention policy에 따라 test data를 삭제/만료시킨다. | 문서에 기록 없음 | 문서에 기록 없음 |
 
@@ -125,7 +125,7 @@ UI 접근은 gateway SSO 경로를 거치며, 직접 loopback UI와 peer listene
 
 1. root에서 `docker compose --profile mail-dev config --quiet`로
    validate한다.
-2. 개발용 application이 `edge_net` 또는 `mail_net`의
+2. 개발용 application이 `mail_net`의
    `mailpit:${MAILPIT_SMTP_PORT:-1025}`로 전송하도록 설정한다. host tool은
    loopback host port를 사용한다.
 3. 합성 또는 승인된 test mail만 전송한다. database에는 본문, header, 주소,
@@ -137,7 +137,7 @@ UI 접근은 gateway SSO 경로를 거치며, 직접 loopback UI와 peer listene
 ###### 접근 경계
 <!-- core-payload-level:4 -->
 
-gateway 경로만 SSO를 거치고, 직접 loopback UI와 두 네트워크의 peer listener에는 동등한 네이티브 UI 인증이 없다. 통제는 [POL-0084](../../02.policies/11.mail-and-notifications/0084-mailpit.md)가 소유한다. 책임자 `@buenhyden`은 이 경계와 테스트 데이터 소유자를 확인한다.
+gateway 경로만 SSO를 거치고, 직접 loopback UI와 연결된 네트워크의 peer listener에는 동등한 네이티브 UI 인증이 없다. 통제는 [POL-0084](../../02.policies/11.mail-and-notifications/0084-mailpit.md)가 소유한다. 책임자 `@buenhyden`은 이 경계와 테스트 데이터 소유자를 확인한다.
 
 ##### Expected Results
 

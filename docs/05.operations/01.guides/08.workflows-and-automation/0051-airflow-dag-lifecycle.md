@@ -1,13 +1,13 @@
 ---
 title: "Airflow Dag Basics Operations"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0051"
 parent_ids:
@@ -46,7 +46,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Outcome
 
-이 문서는 `hy-home.docker` 환경에서 Airflow DAG를 작성하는 기본 방법과 권장 패턴을 설명합니다. 현재 compose는 DAG 파일을 repo 내부 Airflow 하위 경로가 아니라 `${DEFAULT_WORKFLOW_DIR}/airflow/dags`에서 bind mount합니다.
+이 문서는 `hy-home.docker` 환경에서 Airflow DAG를 작성하는 기본 방법과 권장 패턴을 설명합니다. 현재 compose는 DAG 파일을 repo 내부 Airflow 하위 경로가 아니라 `${DEFAULT_WORKFLOW_DIR}/airflow/dags`에서 bind mount합니다. 단 Opsflow manifest-pipeline DAG는 repo 경로를 읽기 전용으로 mount합니다.
 
 **대상**
 

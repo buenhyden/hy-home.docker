@@ -1,13 +1,13 @@
 ---
 title: "Data Tier (04-data) Architecture Description"
-version: "3.0.0"
+version: "3.0.1"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-AD-0004"
 parent_ids:
 - "REQ-0004"
@@ -80,7 +80,7 @@ Data owns its database and object-store configuration and state contracts only, 
 | --- | --- | --- |
 | mng-db | service metadata PostgreSQL/Valkey, management provisioning and exporters | HOME |
 | dev-db | single TimescaleDB Community PostgreSQL and Valkey, project-scoped DB/roles and ACLs | DEV |
-| seaweedfs | shared S3 storage and Iceberg REST catalog | HOME |
+| seaweedfs | shared S3 storage and Iceberg REST catalog (catalog off since 2026-11-28, `-port.iceberg=0`) | HOME |
 | qdrant | vector persistence for AI consumers | HOME |
 | neo4j | optional single-node graph persistence | OPTIONAL |
 | redisinsight | local connection/settings metadata and Redis/Valkey administration | OPTIONAL |
@@ -102,7 +102,7 @@ target engine backups stay with the engine's Data package. Restic stays in
 | `mng-db` identities | `mng-db` (`mng-pg`, `mng-valkey`) | Auth, Workflow, Tooling and Observability (Grafana); MLflow and Pact Broker for their own databases | The description links no contract for this interface. | `mng-pg` loss affects Auth, Workflow, Tooling and Grafana together; recovery follows each engine's supported backup and restore process and POL-0021. |
 | Qdrant vector persistence | `qdrant` | AI consumers configured for it | The description links no contract for this interface. | Recovery follows each engine's supported backup and restore process and POL-0021. |
 | SeaweedFS S3 storage | `seaweedfs` | Observability, AI and the analytics LABs, each with its own storage identity | The description links no contract for this interface. | Recovery follows each engine's supported backup and restore process and POL-0021. |
-| SeaweedFS Iceberg REST catalog | `seaweedfs` | `labs/lakehouse` Flink, Spark and Trino entrypoints | Iceberg REST catalog | The description records no failure handling for this interface. |
+| SeaweedFS Iceberg REST catalog | `seaweedfs` | `labs/lakehouse` Flink, Spark and Trino entrypoints | Iceberg REST catalog (off since 2026-11-28, `-port.iceberg=0`) | The description records no failure handling for this interface. |
 | Development PostgreSQL business fixture | `dev-db` | `labs/dbt` | The description links no contract for this interface. | The description records no failure handling for this interface. |
 
 Consumers use declared `mng-db` identities, Qdrant, SeaweedFS storage identities and the SeaweedFS Iceberg catalog. Infra provisions only approved explicit databases, roles and Valkey ACLs.
@@ -120,7 +120,7 @@ identities; MLflow and Pact Broker provision their own `mng-pg` databases. AI
 consumers that are configured for it use Qdrant. Observability, AI and the
 analytics LABs share SeaweedFS with their own storage identities. The
 `labs/lakehouse` Flink, Spark and Trino entrypoints consume the SeaweedFS
-Iceberg catalog, and `labs/dbt` transforms the development PostgreSQL
+Iceberg catalog (off since 2026-11-28), and `labs/dbt` transforms the development PostgreSQL
 business fixture. Project migration source stays in external repositories;
 infra provisions only approved explicit databases, roles and Valkey ACLs.
 `perf_db` keeps test results with project-scoped access, not raw business data

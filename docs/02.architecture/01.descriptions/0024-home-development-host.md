@@ -1,13 +1,13 @@
 ---
 title: "Home and Development Host Architecture"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-17"
+updated: "2026-12-22"
 artifact_id: "PROD-AD-0024"
 parent_ids:
 - "REQ-0018"
@@ -85,7 +85,7 @@ Profiles are not a security isolation boundary and share the same Docker daemon 
 | --- | --- | --- |
 | HOME | Traefik, Keycloak, OAuth2 Proxy, OpenBao | `core`; OpenBao bootstrap readiness required |
 | HOME | Management PostgreSQL/Valkey and exporters | `mng`; service metadata, sessions and management queues |
-| HOME | Ollama and Qdrant | `ai`, `ai-llm`; shared GPU concurrency is bounded |
+| HOME | Qdrant and `ollama-exporter` | `ai`, `ai-llm`; inference runs on server B (PROD-ADR-0023) |
 | HOME | Airflow and n8n, workers and runners | `workflow`; initialization and daemon readiness differ |
 | HOME | Single-node object storage | `storage`; no single-host HA claim |
 | HOME | Metrics, host/GPU signals, availability, logs, alerts, tracing and profiling | narrow observability profiles from POL-0078 |
@@ -143,7 +143,7 @@ flowchart LR
   Gateway --> Apps[AI and workflow applications]
   Apps --> State[PostgreSQL and Valkey]
   Apps --> Objects[Object and vector storage]
-  Apps --> GPU[Shared GPU inference and image generation]
+  Apps --> GPU[Ollama on server B]
   Services[Services and host] --> Observe[Metrics logs availability alerts]
   Secrets[OpenBao and Docker Secret bootstrap] --> Apps
 ```
@@ -204,7 +204,7 @@ Use the procedures or reading order stated in the role payload.
 - Availability: initialization completion, daemon health and application readiness
   are separate evidence. Unseal and authenticated functional checks are explicit.
 - Capacity: retain HOME application availability while limiting simultaneous GPU
-  jobs. Container memory caps do not prove workload fit or prevent host contention.
+  jobs on server B. Container memory caps do not prove workload fit or prevent host contention.
 - Recoverability: keep protected backups and prove restoration on isolated data;
   Git configuration rollback cannot undo database migrations.
 - Maintainability: README routes to implementation; Guide, Policy and Runbook
@@ -228,8 +228,8 @@ proven by this redesign. Keep these as deployment prerequisites, not PASS claims
   shared Compose network remains an existing trust boundary, not proven
   isolation (System Boundary, Constraints).
 - HOME application availability is retained by limiting simultaneous GPU
-  jobs; container memory caps do not prove workload fit or prevent host
-  contention (Quality Attributes).
+  jobs on server B; container memory caps do not prove workload fit or prevent
+  host contention (Quality Attributes).
 - An optional capability with no confirmed real consumer does not push its
   always-on startup cost onto HOME (Purpose and Readers).
 - Single-node object storage makes no single-host HA claim, and Git

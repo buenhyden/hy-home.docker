@@ -1,6 +1,6 @@
 ---
 title: "Home and Development Host Requirements"
-version: "2.1.1"
+version: "2.1.2"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
@@ -92,7 +92,7 @@ needed.
 | REQ-0018-FR-0006 | The implementation declaration owns the exact running version, and each dependency area must have only one owner for update proposals. | The package aims to remove inconsistencies in version-update rules. | Missing entries and conflicts in version ownership are checked automatically with actual results recorded, and each dependency area has one update-proposal owner. | must |
 | REQ-0018-FR-0007 | Before deployment, present the concrete target, preconditions, verification, and recovery procedure, and execute only approved changes. | Authoring documents and implementation does not imply approval to deploy real services or change data, and an operator must verify state and recoverability before and after a change. | Deployment executes only after concrete approval of a presented target, preconditions, verification and recovery procedure. | must |
 | REQ-0018-FR-0008 | Approved execution verification must separate startup, status, authentication, persistence, resource, backup, and recovery results into actual evidence versus unverified items. | Always-on availability is not a verification result, so real resource measurement and recovery rehearsal are needed. | A reviewable change history, verification results, residual risk and incomplete execution verification are provided, with each of startup, status, authentication, persistence, resource, backup and recovery results marked verified or unverified. | must |
-| REQ-0018-FR-0009 | The optional `experience` profile must serve shared Storybook documentation and a read-only docs MCP only to authenticated administrators, both built from one source commit, and must stay outside the default HOME selection. | This package records no rationale for this requirement. | The `experience` profile is outside the default HOME selection, its Storybook documentation and docs MCP reach only authenticated administrators, and both are built from one source commit. | must |
+| REQ-0018-FR-0009 | The Storybook LAB (`lab-storybook`) must serve the shared documentation only on the LAB bind address and the read-only docs MCP only to `/admins` bearer tokens, both built from one source commit, and must stay outside HOME. | This package records no rationale for this requirement. | The Storybook LAB is outside HOME, its documentation is served only on the LAB bind address, the docs MCP accepts only `/admins` bearer tokens, and both are built from one source commit. | must |
 | REQ-0018-NFR-0001 | Passwords, tokens, keys, and local secret values must not appear in output, reports, model context, or version control; measure: scans of tracked files and reports find no secret value. | An operator must align configuration without exposing values. | Scans of tracked files and reports find no secret value, and local sync verifies exposure prevention. | must |
 | REQ-0018-NFR-0002 | Distinguish configuration restore from data restore, and do not claim recoverability from an unverified backup; measure: each recoverability claim cites a verified restore. | An operator must verify state and recoverability before and after a change, and recovery rehearsal is needed on the shared host. | Each recoverability claim cites a verified restore, with configuration restore and data restore reported separately. | must |
 | REQ-0018-NFR-0003 | Documentation must not duplicate ownership of the implementation's exact patch version, and any needed exception must state its reason and basis; measure: each exact version has one owning declaration. | The package aims to remove inconsistencies between implementation, operations documentation, configuration and version-update rules. | Each exact version has one owning declaration, and any exception states its reason and basis. | must |
@@ -131,10 +131,10 @@ needed.
 - **REQ-0018-FR-0008**: Approved execution verification must separate
   startup, status, authentication, persistence, resource, backup, and
   recovery results into actual evidence versus unverified items.
-- **REQ-0018-FR-0009**: The optional `experience` profile must serve shared
-  Storybook documentation and a read-only docs MCP only to authenticated
-  administrators, both built from one source commit, and must stay outside
-  the default HOME selection.
+- **REQ-0018-FR-0009**: The Storybook LAB (`lab-storybook`) must serve the
+  shared documentation only on the LAB bind address and the read-only docs MCP
+  only to `/admins` bearer tokens, both built from one source commit, and must
+  stay outside HOME.
 
 ##### Quality Requirements
 
@@ -186,9 +186,9 @@ No upstream policy or ADR is cited; the origin is the user's audit and redesign 
   residual risk and incomplete execution verification are provided, with
   startup, status, authentication, persistence, resource, backup and recovery
   results each marked verified or unverified.
-- **REQ-0018-FR-0009**: The `experience` profile is outside the default HOME
-  selection, its Storybook documentation and docs MCP reach only authenticated
-  administrators, and both are built from one source commit.
+- **REQ-0018-FR-0009**: The Storybook LAB is outside HOME, its documentation is
+  served only on the LAB bind address, the docs MCP accepts only `/admins`
+  bearer tokens, and both are built from one source commit.
 - **REQ-0018-NFR-0001**: Scans of tracked files and reports find no secret
   value, and local sync verifies exposure prevention.
 - **REQ-0018-NFR-0002**: Each recoverability claim cites a verified restore,

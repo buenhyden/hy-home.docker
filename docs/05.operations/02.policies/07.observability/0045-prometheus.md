@@ -1,13 +1,13 @@
 ---
 title: "Prometheus Operations Policy"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0045"
 parent_ids:
@@ -86,7 +86,7 @@ alert-rule surface에 적용된다.
 | POL-0045-R11 | alert rule 작성 시 | 필수: `expr`/해당 시 `for`/`labels.severity`/실행 가능한 `annotations`/서비스 runbook 파일을 가리키는 `annotations.runbook_url` 포함 | none | none |
 | POL-0045-R12 | alert rule 작성 시 | 필수: `expr`은 소스가 실행 중일 때 방출하는 metric만 사용 | none | none |
 | POL-0045-R13 | on-demand job | 금지: `up == 0`으로 알림 | none | none |
-| POL-0045-R14 | 항상 | 필수: `openbao_token`/`qdrant_read_only_api_key`는 Docker Secret file reference로만 사용 | none | none |
+| POL-0045-R14 | 항상 | 필수: `openbao_token`/`qdrant_read_only_api_key`/`grafana_metrics_password`/`searxng_metrics_password`는 Docker Secret file reference로만 사용 | none | none |
 | POL-0045-R15 | 항상 | 금지: scrape secret 값을 문서/로그/task evidence에 기록 | 수동 | none |
 | POL-0045-R16 | 항상 | 금지: Prometheus가 full `qdrant_api_key` 보유 | none | none |
 | POL-0045-R17 | 별도 승인된 migration closeout/revocation/file disposition 전 | 금지: 기존 private value를 문서 정리를 이유로 삭제하거나 폐기 | 수동 | none |
@@ -120,7 +120,7 @@ alert-rule surface에 적용된다.
 | POL-0045-R45 | `obs_net` subnet 변경 시 | 필수: node-exporter 주소를 Prometheus와 Alloy의 `extra_hosts`까지 세 곳 함께 변경 | none | none |
 | POL-0045-R46 | backup textfile 경로 사용 시 | 필수: 소유자가 경로를 미리 준비(`create_host_path: false`) | none | none |
 | POL-0045-R47 | 항상 | 필수: HTTP probe와 Prometheus target을 따로 확인 | none | none |
-| POL-0045-R48 | 항상 | 필수: Prometheus는 SeaweedFS 수집을 위해 전용 internal `seaweedfs_metrics_net`에만 추가로 연결 | none | none |
+| POL-0045-R48 | 항상 | 필수: Prometheus는 `obs_net`과 자기 ingress 망 외에는 수집 대상 전용 internal metrics 망에만 연결(목록은 Compose가 소유) | none | none |
 | POL-0045-R49 | 항상 | 필수: dcgm-exporter는 GPU/DCGM metric/scrape 상태를 구분 | none | none |
 | POL-0045-R50 | 항상 | 금지: dcgm-exporter에 SYS_ADMIN 추가 | none | none |
 | POL-0045-R51 | 항상 | 금지: image/HTTP 응답만으로 driver 호환성 추정 | none | none |
@@ -162,7 +162,7 @@ alert-rule surface에 적용된다.
     full `qdrant_api_key`를 절대 보유하지 않는다)는 Docker Secret file
     reference일 뿐이다; 그 값이 문서, 로그, task evidence에 나타나서는
     안 된다.
-    Active Compose는 위 세 scrape secret을 선언하고 mount한다. 선언은
+    Active Compose는 scrape secret 네 개(`openbao_token`, `qdrant_read_only_api_key`, `grafana_metrics_password`, `searxng_metrics_password`)를 선언하고 mount한다. 선언은
     실제 credential 발급/target readiness를 증명하지 않는다. 별도 승인된
     migration closeout, revocation, file disposition 전까지 기존 private value를
     그대로 유지하며 문서 정리를 이유로 삭제하거나 폐기하지 않는다.
@@ -225,9 +225,9 @@ alert-rule surface에 적용된다.
 - Host PID와 읽기 전용 root/proc/sys/textfile은 민감한 host 정보를 노출한다. 읽기 전용 권한, timex 비활성화, 제한된 collector를 유지한다.
 - Host network namespace에서 실행하며 `obs_net` gateway 주소 `10.250.5.1:9100`에만 listen한다. Prometheus와 Alloy의 `extra_hosts`는 같은 주소를 `node-exporter` 이름에 연결하며, `obs_net` subnet을 바꾸면 세 곳을 함께 바꾼다.
 - Backup textfile 경로는 `create_host_path: false`여서 소유자가 미리 준비한다. HTTP probe와 Prometheus target은 따로 확인한다.
-- Prometheus는 SeaweedFS master·volume·filer 수집을 위해 전용 internal `seaweedfs_metrics_net`에만 추가로 연결한다.
+- Prometheus는 `obs_net`과 자기 ingress 망 외에는 수집 대상 전용 internal metrics 망에만 연결한다(목록은 Compose가 소유).
 
-`dcgm-exporter`는 POL-0078에 따라 HOME에 포함되는 `obs-gpu` 전용 서비스이고 선언 GPU를 예약하나 Compose healthcheck는 없다. GPU, DCGM metric, scrape 상태를 구분하며 SYS_ADMIN을 추가하거나 image/HTTP 응답만으로 driver 호환성을 추정하지 않는다. 두 exporter 모두 애플리케이션 상태나 Docker Secret이 없으며 복구 자산은 image/config와 metric 기준이다. GPU 유지보수는 [RUN-0055](../../03.runbooks/09.ai-and-search/0055-gpu-recovery.md)가 맡는다.
+`dcgm-exporter`는 POL-0078에 따라 HOME에 포함되는 `obs-gpu` 전용 서비스이고 선언 GPU를 예약하며 Compose healthcheck는 `/metrics` HTTP 200만 확인한다. GPU, DCGM metric, scrape 상태를 구분하며 SYS_ADMIN을 추가하거나 image/HTTP 응답만으로 driver 호환성을 추정하지 않는다. 두 exporter 모두 애플리케이션 상태나 Docker Secret이 없으며 복구 자산은 image/config와 metric 기준이다. GPU 유지보수는 [RUN-0055](../../03.runbooks/09.ai-and-search/0055-gpu-recovery.md)가 맡는다.
 
 보존 기간은 [GDE-0045](../../01.guides/07.observability/0045-prometheus.md#host-and-gpu-exporter-boundary)가 설명하는 기본값을 따르며 무기한 보존을 약속하지 않는다. 일관된 정지 TSDB 백업은 [RUN-0045](../../03.runbooks/07.observability/0045-prometheus.md)와 백업 소유자 절차를 따른다.
 
@@ -270,9 +270,9 @@ offline scan, 독립 applicability 검토, `promtool` 검사, HOME 재생성과 
 ##### Mechanisms
 
 - Compose service boundary:
-  `rg -n 'service: template-stateful-high|image: prom/prometheus:|--web.enable-lifecycle|--web.enable-remote-write-receiver|prometheus-data|opensearch_exporter_password|openbao_token|prometheus.middlewares' infra/06-observability/docker-compose.yml`
+  `rg -n 'service: template-stateful-high|image: prom/prometheus:|--web.enable-lifecycle|--web.enable-remote-write-receiver|prometheus-data|openbao_token|prometheus.middlewares' infra/06-observability/docker-compose.yml`
 - Prometheus config:
-  `rg -n 'scrape_interval: 30s|evaluation_interval: 30s|rule_files:|alert_rules.local|recording_rules|password_file: "/run/secrets/opensearch_exporter_password"|bearer_token_file: /run/secrets/openbao_token' infra/06-observability/prometheus/config/prometheus.yml`
+  `rg -n 'scrape_interval: 30s|evaluation_interval: 30s|rule_files:|alert_rules.local|recording_rules|bearer_token_file: /run/secrets/openbao_token' infra/06-observability/prometheus/config/prometheus.yml`
 - Repository contracts:
   원격 PR public `changed` 검사 ([quality policy](../../../00.workspace/04.quality/0004-validation-routing.md#canonical-delivery-phase-matrix))
 
@@ -295,7 +295,7 @@ offline scan, 독립 applicability 검토, `promtool` 검사, HOME 재생성과 
 - 수명주기/데이터: `POL-0045-R37`, `POL-0045-R38`, `POL-0045-R42`는 승인/검토 등 수동 절차에 의존한다.
 - exporter 경계: `POL-0045-R43`, `POL-0045-R44`, `POL-0045-R45`, `POL-0045-R46`, `POL-0045-R47`, `POL-0045-R48`, `POL-0045-R49`, `POL-0045-R50`, `POL-0045-R51`는 이름 붙은 검사가 지정되지 않았다.
 - 새 image의 pull, offline scan, 독립 applicability 검토, `promtool` 검사, HOME 재생성과 rollback은 `NOT_RUN`이며 남은 owner 단계는 POL-0086에 따라 현재 Task가 기록하고, 이전 image 수용(SEC01)은 대체되었으며 publisher 서명 확인은 열린 증거다.
-- dcgm-exporter는 Compose healthcheck가 없다.
+- dcgm-exporter의 Compose healthcheck는 `/metrics` HTTP 200만 확인한다.
 
 #### Ownership
 

@@ -1,13 +1,13 @@
 ---
 title: "Prometheus Readiness and Recovery Runbook"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0045"
 parent_ids:
@@ -91,7 +91,7 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 ###### Service lifecycle prerequisites
 <!-- core-payload-level:4 -->
 
-`prometheus`의 선택 config, rule 파일과 세 secret mount가 준비되어야 한다. `node-exporter`의 textfile host 경로는 자동 생성되지 않으며 `dcgm-exporter`는 호환되는 GPU runtime이 필요하다. DCGM에는 Compose healthcheck가 없으므로 수집 target과 지원 metric을 확인한다. 두 exporter는 자체 데이터 백업이나 별도 사용자 자격 증명 회전 대상이 아니다. exporter 교체·중지는 관측 공백과 label 연속성을 검토하고 Prometheus TSDB 복구와 구분한다.
+`prometheus`의 선택 config, rule 파일과 네 secret mount가 준비되어야 한다. `node-exporter`의 textfile host 경로는 자동 생성되지 않으며 `dcgm-exporter`는 호환되는 GPU runtime이 필요하다. DCGM의 Compose healthcheck는 `/metrics` HTTP 200만 확인하므로 수집 target과 지원 metric을 확인한다. 두 exporter는 자체 데이터 백업이나 별도 사용자 자격 증명 회전 대상이 아니다. exporter 교체·중지는 관측 공백과 label 연속성을 검토하고 Prometheus TSDB 복구와 구분한다.
 
 #### Procedure
 
@@ -140,11 +140,11 @@ selector로 Prometheus를 다시 만든다. 소유자·권한 오류나 변경�
 
 `node-exporter`는 `obs`/`obs-host`/`dev`로 선택하는 HOME host 관측기다. 통제는 [POL-0045](../../02.policies/07.observability/0045-prometheus.md#host-and-gpu-exporter-boundary)가 소유하고, 이 절은 운영 전제만 둔다.
 
-- 제한된 collector를 유지하고 기본 collector에 `processes`, `tcpstat`을 추가한다. Network·socket collector가 host를 보도록 host network namespace에서 실행하며, listener는 `obs_net`의 host 쪽 주소(기본 gateway `10.250.5.1:9100`)에만 묶는다. 기본적으로 LAN에서 route되지 않지만, LAN host가 직접 route를 추가하면 닿을 수 있고 internal이 아닌 bridge network의 container도 닿는다.
+- 제한된 collector를 유지하고 기본 collector에 `tcpstat`을 추가한다(`processes`는 2026-12-10 소유자 결정으로 뺐다). Network·socket collector가 host를 보도록 host network namespace에서 실행하며, listener는 `obs_net`의 host 쪽 주소(기본 gateway `10.250.5.1:9100`)에만 묶는다. 기본적으로 LAN에서 route되지 않지만, LAN host가 직접 route를 추가하면 닿을 수 있고 internal이 아닌 bridge network의 container도 닿는다.
 - Host network 서비스에는 Compose가 network를 만들지 않는다. `obs_net`이 없으면 bind가 실패해 재시작을 반복한다. `obs`/`obs-host`/`dev` profile에서는 Prometheus나 cAdvisor가 `obs_net`을 먼저 만든다.
 - Prometheus와 Alloy는 `extra_hosts`로 이 주소를 `node-exporter` 이름에 연결하므로 scrape target과 `instance` label은 바뀌지 않는다. `obs_net`을 다른 subnet으로 다시 만들면 listen 주소와 두 서비스의 `extra_hosts`를 함께 바꾼다.
 - Backup textfile 경로는 `create_host_path: false`여서 소유자가 미리 준비해야 한다. HTTP probe와 Prometheus target은 따로 확인한다.
-- `dcgm-exporter`는 `obs-gpu` 전용이며 Compose healthcheck가 없다. GPU, DCGM metric, scrape 상태를 구분하고, GPU 유지보수는 [RUN-0055](../09.ai-and-search/0055-gpu-recovery.md)가 맡는다.
+- `dcgm-exporter`는 `obs-gpu` 전용이며 Compose healthcheck는 `/metrics` HTTP 200만 확인한다. GPU, DCGM metric, scrape 상태를 구분하고, GPU 유지보수는 [RUN-0055](../09.ai-and-search/0055-gpu-recovery.md)가 맡는다.
 
 ###### Diagnosis and reload
 <!-- core-payload-level:4 -->
@@ -252,7 +252,7 @@ MNG·DEV 고유 경보는 각 DB runbook이 다룬다.
 - lifecycle reload와 restart(4, 5단계): 실행 결과가 기록되어 있지 않다. `/-/healthy` 응답과 Targets page의 `UP` 상태로 확인한다.
 - 정적 파일 성공의 live reload 및 알림 수신: 문서가 보장하지 않는다고 명시한다. 실제 reload 결과와 알림 수신을 별도로 관찰해야 한다.
 - TSDB corruption 복구: 검증된 복구 절차를 제공하지 않으며 별도 incident/task approval과 backup evidence가 필요하다.
-- `dcgm-exporter` GPU 상태: Compose healthcheck가 없다. GPU, DCGM metric, scrape 상태를 따로 관찰해야 한다.
+- `dcgm-exporter` GPU 상태: Compose healthcheck는 `/metrics` HTTP 200만 확인한다. GPU, DCGM metric, scrape 상태를 따로 관찰해야 한다.
 
 #### Escalation
 

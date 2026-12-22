@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Renderer SecretID Delivery"
-version: "1.1.1"
+version: "1.1.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -171,7 +171,7 @@ cleanup의 자원 권한은 해당 renderer accessor 목록·조회·폐기뿐�
 ###### Journal v2 Contract
 <!-- core-payload-level:5 -->
 
-새 발급 journal은 `schema_version: 2`, `issuance_id`, 기존 `nonce`를 함께 보관하며 두
+v2 journal(호환 형태)은 `schema_version: 2`, `issuance_id`, 기존 `nonce`를 함께 보관하며 두
 identity 값은 같아야 한다. 실제 accessor metadata도 `issuance_schema: "2"`,
 `issuance_id`, `sec01_nonce`를 모두 포함한다. v1 journal과 anchor는 version 필드 없이
 기존 형태로 보존한다. 정합화 시 journal과 활성 anchor의 version·identity가

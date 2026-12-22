@@ -1,6 +1,6 @@
 ---
 title: "Dependency Version Management Runbook"
-version: "1.0.2"
+version: "1.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -135,7 +135,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
    repository/global 모드를 구분한다. 의존성·런타임이 없으면 `BLOCKED`로 기록한다.
    Renovate가 유일한 updater이므로 `.github/dependabot.yml`이 다시 생기지 않았고
-   `npm` manager가 Storybook과 OpsflowSmtp `package.json`만 가리키는지도 확인한다.
+   `npm` manager가 OpsflowSmtp `package.json` 하나만 가리키는지도 확인한다(`labs/**` 제외).
    `tests.validation.test_tech_stack_version_contract`가 이 계약을 검사한다.
 4. 관련 build source와 문서 계약, 기존 동기화 테스트의 누락·중복·제거·digest·
    local/custom·서로 다른 source version 사례를 검증한다. 현재 gate가 요구하는
@@ -248,7 +248,6 @@ local 검사와 remote bot/hosted 실행, 실제 적용·복구를 구분하고 
 
 - Renovate 설정 검증과 `sync-tech-stack-versions.sh` 실행: 이 문서에는 실행 결과가 기록되어 있지 않으며 도구가 없으면 `BLOCKED`로 기록하도록 한다. 명령 종료 코드와 `--check` 성공이 검증 근거가 된다.
 - `--write` 및 HOME 적용(recreate): 승인이 필요한 변경이며 이 문서에는 실행 결과가 기록되어 있지 않다. 승인 기록, diff, 서비스 Runbook 확인이 검증 근거가 된다.
-- Dependabot automatic security fixes 중단: owner의 별도 승인이 필요한 원격 설정이며 이 문서는 변경하지 않는다. Renovate 첫 정상 실행 확인과 owner 기록이 검증 근거가 된다.
 - `validate-docker-compose.sh`와 `--preflight`: 입력이나 도구 승인이 부족하면 `NOT_RUN`/`BLOCKED`로 남기며 이 문서에는 실행 결과가 기록되어 있지 않다. 선택별 성공과 host-port 충돌 없음이 검증 근거가 된다.
 - 런타임 config 반영: 문서는 구문/선택 성공이 credential, network 도달성, health, 복구 증거가 아니라고 밝힌다. 기대 mount 전부 `MATCH`와 서비스 health 확인이 검증 근거가 된다.
 - data restore: 서비스 소유의 별도 승인된 복구 절차에서만 수행하며 이 문서에는 기록이 없다.

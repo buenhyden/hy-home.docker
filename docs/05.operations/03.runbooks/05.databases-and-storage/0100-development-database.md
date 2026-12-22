@@ -1,13 +1,13 @@
 ---
 title: "Development Database Source Preflight Runbook"
-version: "1.2.0"
+version: "1.2.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-06"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0100"
 parent_ids:
@@ -62,8 +62,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 현재 완료 범위는 소스 통합·정적 검증, 신규 dev/LAB 비밀 파일 20개 발급과
 합성 격리 엔진의 기동·권한·오프라인 백업·별도 볼륨 복원이다.
-HOME 배포·기동·정지·재시작, 외부 프로젝트 계정 발급, 실데이터 이관,
-운영 백업 검증·복원은 `NOT_RUN`이며 각각 별도 구체적 승인이 필요하다.
+HOME stanza·WAL·첫 full backup·격리 restore canary는 2026-10-08 통과했다([GDE-0021](../../01.guides/10.platform-and-backup/0021-backup-and-restore.md)).
+HOME PITR, R2 복구, 실데이터 이관·전환, HOME 배포·기동·정지·재시작, 외부 프로젝트 계정 발급은 `NOT_RUN`이며 각각 별도 구체적 승인이 필요하다.
 
 ##### Environment
 
@@ -203,7 +203,7 @@ resolved mount path는 기록하지 않는다.
 이 runbook은 아래 항목을 아직 관측하지 않았다.
 
 - 이미지 빌드, 컨테이너 health, 확장 로드, 격리 복원: 이 정적 명령으로는 입증되지 않으며 퇴역한 Spec Task 증거(삭제됨)를 기준으로 한다. 이 문서에는 해당 실행 결과가 기록되어 있지 않다.
-- HOME 도달성, WAL archive, 운영 복원 성공: 운영 쪽은 `NOT_RUN` 경계로 남는다. 각각 별도 Task의 실행 evidence가 있어야 한다.
+- HOME stanza·WAL·첫 full backup·격리 restore canary는 2026-10-08 통과했다(GDE-0021). HOME 도달성, HOME PITR, R2 복구, 실데이터 이관·전환은 `NOT_RUN`이며 각각 별도 Task의 실행 evidence가 있어야 한다.
 - DEV 의도적 중지/재가동과 monitor 비밀번호 회전: live 변경이며 실행 결과가 기록되어 있지 않다. 경보 상태와 exporter 재수집 관측이 필요하다.
 - 외부 project provision: manifest 승인 후 별도 task에서만 실행하며 이 문서에는 실행 기록이 없다.
 

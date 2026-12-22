@@ -1,13 +1,13 @@
 ---
 title: "Open Notebook LAB Usage Guide"
-version: "3.0.0"
+version: "3.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0073"
 parent_ids:
@@ -77,7 +77,7 @@ Laboratory Operator와 `@buenhyden`이 Open Notebook LAB을 켜고 쓰는 경우
 <!-- core-payload-level:4 -->
 
 - [Open Notebook Compose](../../../../labs/open-notebook/docker-compose.yml)가
-  app 서비스, 라우트, app-data 볼륨, secret, healthcheck를 정의한다.
+  app 서비스, app-data 볼륨, secret, healthcheck를 정의한다.
 - `/app/data`는 애플리케이션 파일을 저장한다. SurrealDB `/mydata`는 노트북, 소스,
   모델/provider 설정, 암호화된 provider credential을 저장한다.
 - 현재 운영 계약은 SurrealDB v2로 제한한다. 선택한 Open Notebook 이미지와의
@@ -113,7 +113,7 @@ Laboratory Operator와 `@buenhyden`이 Open Notebook LAB을 켜고 쓰는 경우
 `open_notebook`은 SurrealDB health를 기다리지만 선택적 Ollama URL에 readiness
 의존성은 없다. 앱과 DB는 LAB 전용 `lab_open_notebook_net`에만 연결된다. source의
 secret 파일 선언과 shell의 환경변수 전달은 실제 이미지의 모든 FILE 옵션 지원·암호화
-동작을 증명하지 않는다. 앱 이미지는 Compose에서 tag와 digest로 고정하지만 `pull_policy: always`를 쓴다. DB는 고정된
+동작을 증명하지 않는다. 앱 이미지는 Compose에서 tag와 digest로 고정한다. DB는 고정된
 SurrealDB v2 binary를 [로컬 Dockerfile](../../../../labs/open-notebook/surrealdb/Dockerfile)이 digest 없는 `debian:bookworm-slim` 위에 복사해 빌드한다.
 선택한 이미지 식별자·호환성·자격 증명 복호화 결과를 별도 승인된 검증으로 확인한다.
 자원·마운트 설정은 Compose가 소유하며 프로필 분리가 물리적 격리를 뜻하지 않는다.

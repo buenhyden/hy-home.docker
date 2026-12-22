@@ -1,13 +1,13 @@
 ---
 title: "MLflow Operations Policy"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0088"
 parent_ids:
@@ -115,7 +115,7 @@ MLflow tracking server의 활성화, 데이터베이스와 artifact 프로비저
 ###### Exception Conditions
 <!-- core-payload-level:4 -->
 
-`edge_net`, `ai_net`, `mng_data_net`, `object_net`의 직접 SDK 접근에는
+`mlflow_ingress_net`, `ai_net`, `mng_data_net`, `object_net`의 직접 SDK 접근에는
 동등한 네이티브 사용자 인증이 선언되지 않았다. MLflow 레벨 인증
 경로가 승인될 때까지 받아들이고 기록해 둔 gap일 뿐, 보증이 아니다. 어떤 예외도 gateway
 SSO를 비활성화할 수 없다.
@@ -148,7 +148,7 @@ round-trip한다, MLflow SeaweedFS user가 다른 bucket에서 거부된다, res
 - 이름 있는 검사 없음(삭제·권한): `POL-0088-R16`, `POL-0088-R17`
 - 수동 검토·승인에 의존(route): `POL-0088-R12`
 - 수동 검토·승인에 의존(삭제·권한): `POL-0088-R15`
-- 정책이 스스로 밝힌 한계: `edge_net`, `ai_net`, `mng_data_net`, `object_net`의 직접 SDK 접근에는 동등한 네이티브 사용자 인증이 선언되지 않았으며 승인될 때까지 받아들이고 기록한 gap이지 보증이 아니다.
+- 정책이 스스로 밝힌 한계: `mlflow_ingress_net`, `ai_net`, `mng_data_net`, `object_net`의 직접 SDK 접근에는 동등한 네이티브 사용자 인증이 선언되지 않았으며 승인될 때까지 받아들이고 기록한 gap이지 보증이 아니다.
 - run 삭제는 metadata soft-delete이며 bucket의 저장 공간 회수를 보장하지 않는다.
 - Mechanisms의 정적 profile 렌더링, provisioning 계약 테스트, 일회성 PostgreSQL 리허설은 어느 규칙에 대응하는지 정책이 연결하지 않았다.
 

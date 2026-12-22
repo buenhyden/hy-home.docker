@@ -1,13 +1,13 @@
 ---
 title: "Valkey Cluster Usage Guide"
-version: "3.0.1"
+version: "3.0.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0022"
 parent_ids:
@@ -46,7 +46,7 @@ LAB 전용 six-node Valkey Cluster의 구성, 노출, 영속성, 백업·복원 
 
 ##### Outcome
 
-이 가이드는 선택적 six-node Valkey Cluster 실습을 설명한다. 모든 node가 Docker host 하나를 공유하므로 M0021은 모든 service를 **LAB**으로 분류한다. 이 cluster는 HOME workflow broker가 아니며 독립 LAB에서만 실행된다.
+이 가이드는 선택적 six-node Valkey Cluster 실습을 설명한다. 모든 node가 Docker host 하나를 공유하므로 POL-0107은 모든 service를 **LAB**으로 분류한다. 이 cluster는 HOME workflow broker가 아니며 독립 LAB에서만 실행된다.
 
 대상 독자: 운영자, 개발자, AI Agent.
 
@@ -116,7 +116,7 @@ profile 시작·test key 쓰기·membership 변경·node 중지는 별도로 승
 <!-- core-payload-level:4 -->
 
 고정된 `valkey/valkey`와 `oliver006/redis_exporter` image의 기준은 Compose
-파일이다. repository Renovate 설정이 update를 제안할 수 있으며
+파일이다. `labs/**`는 Renovate 대상이 아니므로 update는 수동으로 검토한다.
 `infra/tech-stack.versions.json`은 파생된 drift 증거이다. `PORT`와
 `NODE_NAME`이 node를 구성하고, LAB의 `LAB_VALKEY*_HOST_PORT`와 `LAB_VALKEY_EXPORTER_PORT` key가 exposure를 제어한다. node는
 `template-stateful-med`를, init은 `template-job-low`를, exporter는

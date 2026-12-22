@@ -1,13 +1,13 @@
 ---
 title: "Compose Network Membership Usage Guide"
-version: "2.2.0"
+version: "2.2.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0077"
 parent_ids:
@@ -141,7 +141,7 @@ hy-home.k8s k3d용으로 예약되어 어떤 Compose network도 쓰지 않는다
 | `opsflow_capture_net` | `10.250.48.0/24`, internal | `n8n-worker`, Mailpit | notifier SMTP → Mailpit |
 | `opsflow_notifier_db_net` | `10.250.49.0/24`, internal | `n8n-worker`, `dev-pg` | notifier → 자기 개발 DB |
 | `*_ingress_net` | internal; `redisinsight` `.18`, `alertmanager` `.24`, `alloy` `.25`, `cadvisor` `.26`, `flower` `.28`, `loki` `.31`, `mailpit` `.32`, `mlflow` `.33`, `prometheus` `.35`, `pushgateway` `.36`, `pyroscope` `.37`, `tempo` `.39`, `searxng` `.50`, `crawl4ai` `.54`, `searxng_api` `.55`, `firecrawl_api` `.56`(모두 `10.250.<n>.0/24`) | Traefik과 backend 하나(RedisInsight 고정 `.3`, `crawl4ai-gate`, `searxng-gate` 고정 `.2`, `firecrawl-gate` 포함) | gateway → 그 backend만 |
-| 소비자 전용 metrics·관리 network | internal; `seaweedfs_metrics` `.19`, `seaweedfs_s3_metrics` `.41`, `oauth2_proxy_metrics` `.43`, `keycloak_management` `.44`, `grafana_pprof` `.45`, `traefik_metrics` `.46`, `kafbat_ui_metrics` `.51`, `mailpit_metrics` `.52`, `n8n_worker_metrics` `.53`, `firecrawl_metrics` `.57`, `blog_ingestion_metrics` `.58` | 대상 listener(고정 `.2`)와 소비자(Prometheus; `keycloak_management_net`은 Gatus, `grafana_pprof_net`·`seaweedfs_s3_metrics_net`은 Alloy 포함) | 해당 metrics·health·pprof port만 |
+| 소비자 전용 metrics·관리 network | internal; `seaweedfs_metrics` `.19`, `seaweedfs_s3_metrics` `.41`, `oauth2_proxy_metrics` `.43`, `keycloak_management` `.44`, `grafana_pprof` `.45`, `traefik_metrics` `.46`, `kafbat_ui_metrics` `.51`, `mailpit_metrics` `.52`, `n8n_worker_metrics` `.53`, `firecrawl_metrics` `.57`, `blog_ingestion_metrics` `.58` | 대상 listener(고정 `.2`; `seaweedfs_metrics`는 dynamic)와 소비자(Prometheus; `keycloak_management_net`은 Gatus, `grafana_pprof_net`·`seaweedfs_s3_metrics_net`은 Alloy 포함) | 해당 metrics·health·pprof port만 |
 | `search_net`(leaf) | internal | `searxng`, `searxng-gate`, n8n | 소비자 → SearXNG 검색만 |
 | `searxng_outbound_net`(leaf) | 자동 | `searxng` | SearXNG → 공개 검색 엔진 |
 | `crawl4ai_net`(leaf) | internal | Crawl4AI, `crawl4ai-gate` | gate → Crawl4AI API |

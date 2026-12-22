@@ -1,13 +1,13 @@
 ---
 title: "Platform Operations and Software Verification Requirements"
-version: "3.1.2"
+version: "3.1.3"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "requirements"
 artifact_id: "REQ-0010"
 created: "2026-03-26"
@@ -78,8 +78,8 @@ The owner, @buenhyden, writes, reviews and accepts this package.
 
 **Assumptions.**
 
-- Infrastructure orchestration and static analysis use the shared management
-  database and the shared authentication boundary.
+- Static analysis uses the shared management database through an approved
+  endpoint; orchestration uses the shared identity provider.
 - Static analysis and the alternative load tool are optional experiment
   capabilities outside the always-on HOME set; no LAB is promoted until the
   owner decides it.
@@ -144,8 +144,8 @@ document governs it.
 <!-- core-payload-level:4 -->
 
 - **REQ-0010-FR-0001**: Every tracked infrastructure change is applied through
-  the IaC helper or the orchestration service, and an unauthenticated request
-  to an orchestration route is redirected to SSO.
+  the IaC helper or the orchestration service, and the orchestration service
+  accepts only users signed in through the shared identity provider.
 - **REQ-0010-FR-0002**: The static analysis capability renders on its own,
   selects no always-on HOME service, refuses to start without an approved
   database endpoint, and publishes nothing beyond the LAB host address
@@ -164,7 +164,7 @@ document governs it.
 ###### Verification Method
 <!-- core-payload-level:4 -->
 
-Render and policy conditions (REQ-0010-FR-0003, REQ-0010-FR-0007, the rendering, HOME selection and port bindings in REQ-0010-FR-0002, and the port binding in REQ-0010-FR-0004) are judged by reviewing the rendered root composition, the isolated LAB compositions and the registered CI policy gate. The change-path conditions (infrastructure changes applied only through the IaC helper or the orchestration service in REQ-0010-FR-0001, and an update tool that opens change requests and applies nothing in REQ-0010-FR-0006) are judged by reviewing the tracked configuration of those tools and the change history they produce. Behavior conditions need runtime observations: the SSO redirect of REQ-0010-FR-0001, the refusal to start without an approved database endpoint in REQ-0010-FR-0002, the registry push and pull in REQ-0010-FR-0004, and the encrypted local and offsite snapshot in REQ-0010-FR-0006. The criteria are verification targets, not evidence that they are met on the current host. The Task that runs a check records its results and any runtime observation in its evidence rows. The owner named in the frontmatter, @buenhyden, judges each condition from that evidence and accepts the requirement once every condition is judged met.
+Render and policy conditions (REQ-0010-FR-0003, REQ-0010-FR-0007, the rendering, HOME selection and port bindings in REQ-0010-FR-0002, and the port binding in REQ-0010-FR-0004) are judged by reviewing the rendered root composition, the isolated LAB compositions and the registered CI policy gate. The change-path conditions (infrastructure changes applied only through the IaC helper or the orchestration service in REQ-0010-FR-0001, and an update tool that opens change requests and applies nothing in REQ-0010-FR-0006) are judged by reviewing the tracked configuration of those tools and the change history they produce. Behavior conditions need runtime observations: the identity-provider sign-in of REQ-0010-FR-0001, the refusal to start without an approved database endpoint in REQ-0010-FR-0002, the registry push and pull in REQ-0010-FR-0004, and the encrypted local and offsite snapshot in REQ-0010-FR-0006. The criteria are verification targets, not evidence that they are met on the current host. The Task that runs a check records its results and any runtime observation in its evidence rows. The owner named in the frontmatter, @buenhyden, judges each condition from that evidence and accepts the requirement once every condition is judged met.
 
 ###### Downstream Links
 <!-- core-payload-level:4 -->

@@ -1,13 +1,13 @@
 ---
 title: "AI Infrastructure Architecture Description"
-version: "3.0.0"
+version: "3.0.1"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-AD-0008"
 parent_ids:
 - "REQ-0009"
@@ -44,7 +44,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 <!-- core-payload-level:4 -->
 
 - **Owns:** MLflow tracking and its feature-owned PostgreSQL provisioning;
-  Crawl4AI with its separate egress gateway.
+  Crawl4AI with its separate egress gateway; Firecrawl with its
+  `firecrawl-egress` gateway; and SearXNG.
 - **Consumes:** Ollama on server B (192.168.0.22, PROD-ADR-0023); `mng-pg` and
   SeaweedFS for MLflow metadata and artifacts; Keycloak for SSO; shared Qdrant
   only for consumers explicitly configured for it.
@@ -89,8 +90,9 @@ Inference uses server B's NVIDIA GPU, which only server A may reach, and provide
    Stage 05.
 4. **Experiments:** `mlflow`
    with `mlflow-db-provision`.
-5. **Extraction:** `crawl4ai` reaches the internet only through
-   `crawl4ai-egress`.
+5. **Extraction and search:** `crawl4ai` reaches the internet only through
+   `crawl4ai-egress`, and Firecrawl only through `firecrawl-egress`. SearXNG
+   answers metasearch queries.
 
 Ollama on server B is the current source-default model path. An Ollama-mediated
 cloud path and a direct cloud path are separate future contracts, not a
@@ -113,7 +115,7 @@ registered or working.
 | Keycloak SSO | Keycloak (`02-auth`) | The description names no consumer for this interface. | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Qdrant vector store | Qdrant (`04-data`) | Consumers explicitly configured for it | The description links no contract for this interface. | The description records no failure handling for this interface. |
 
-Ollama serves an OpenAI-compatible API that consumers use instead of touching model weights or the GPU driver. The Open WebUI LAB declares native OIDC. The MLflow browser route uses ForwardAuth; Ollama has no authentication and relies on the server B firewall. Open Notebook uses password-file authentication with an admin IP allow list.
+Ollama serves an OpenAI-compatible API that consumers use instead of touching model weights or the GPU driver. The Open WebUI LAB declares native OIDC. The MLflow browser route uses ForwardAuth; Ollama has no authentication and relies on the server B firewall. The Open Notebook LAB uses password-file authentication on the LAB bind address.
 
 ##### Runtime Behavior
 

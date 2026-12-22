@@ -1,13 +1,13 @@
 ---
 title: "Renovate Runbook"
-version: "1.0.1"
+version: "1.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0083"
 parent_ids:
@@ -105,7 +105,7 @@ remote 저장소에 접근하지 않고 `renovate-config-validator`와 `sync-tec
 
    실행의 성공 여부는 wrapper 종료 코드가 아니라 Renovate 자체의 run 종료 코드와 로그로 판단한다.
    Renovate PR을 갱신(rebase)하려면 `rebase` label을 붙이거나 job을 다시 실행한다. GitHub
-   update-branch는 쓰지 않는다(merge commit이 commitizen 검사를 깨뜨림, #893).
+   update-branch는 쓰지 않는다.
    PR 처리 규칙은 [POL-0086](../../02.policies/10.platform-and-backup/0086-dependency-version-management.md#renovate-운영-규칙)이 소유한다.
 
 4. 정제된 exit status를 기록하고 생성된 remote 변경 사항을 열거한다. 각 branch/PR를 검토한다.
@@ -213,9 +213,8 @@ remote 저장소 변경이나 token validation은 주장하지 않는다.
 
 - 복구 절차 전체: 문서가 이 복구 단계는 아직 실행되지 않았다고 명시하며 remote 저장소 변경이나 token validation은 주장하지 않는다. job 미실행, config 검증, remote 변경 파악, token 처리 상태가 확인된 기록이 검증 근거가 된다.
 - remote write가 승인된 Renovate job 실행: 이 문서에는 실행 결과가 기록되어 있지 않다. Renovate 자체 종료 코드, 정제된 로그, 생성된 branch/PR 목록이 검증 근거가 된다.
-- 승인된 host systemd unit 설치, timer 활성화, 수동 service 실행: 별도 승인이 필요한 host 변경이며 이 문서에는 실행 결과가 기록되어 있지 않다. 설치본과 추적 파일의 `diff`, `systemctl list-timers` 출력이 검증 근거가 된다.
+- 승인된 수동 service 실행: 별도 승인이 필요한 host 변경이며 이 문서에는 실행 결과가 기록되어 있지 않다. 설치본과 추적 파일의 `diff`, `systemctl list-timers` 출력이 검증 근거가 된다(unit 설치와 timer 활성화는 끝났다).
 - service 중지 후 작업 컨테이너 종료: 문서는 `systemctl stop` 성공만으로 단정하지 않는다고 밝힌다. `docker compose --profile dependency-update ps --all renovate` 결과가 검증 근거가 된다.
-- Dependabot 보안 업데이트 중단: owner의 별도 승인이 필요한 원격 설정이며 이 문서는 변경하지 않는다.
 
 #### Escalation
 

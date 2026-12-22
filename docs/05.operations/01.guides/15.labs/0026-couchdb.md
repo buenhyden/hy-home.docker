@@ -1,13 +1,13 @@
 ---
 title: "CouchDB Usage Guide"
-version: "3.0.2"
+version: "3.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0026"
 parent_ids:
@@ -84,11 +84,11 @@ Actual inputs and preconditions are those declared by the role payload below.
 | Consumer와 data 근거 | 확인된 HOME consumer는 없음; LAB document/replication 평가용. |
 | Source·update 책임 | [Compose](../../../../labs/couchdb/docker-compose.yml)가 image source를 소유한다. dependency 자동화 제안은 운영자 검토가 필요하다. |
 | 서비스·profile | node 3개와 `couchdb-cluster-init`; 정확한 profile은 `couchdb`. |
-| 흐름·의존성 | init은 node join과 system DB를 확인하고 HTTP 실패를 거절한다. exit0만으로 실제 membership 수용 검증은 아니다. Traefik 관련 label은 남아 있으나 독립 LAB network에서 HOME Traefik과 연결되지 않는다. |
-| 노출·영속성 | 직접 host port 없이 LAB 전용 network에서 동작하며 node별로 bind 기반 data volume을 둔다. |
+| 흐름·의존성 | init은 node join과 system DB를 확인하고 HTTP 실패를 거절한다. exit0만으로 실제 membership 수용 검증은 아니다. HOME Traefik route와 label은 없다(`traefik.enable: 'false'`). |
+| 노출·영속성 | `couchdb-1`만 loopback host port `${LAB_COUCHDB_HOST_PORT:-35984}`에 게시한다. LAB 전용 network에서 동작하며 node별로 bind 기반 data volume을 둔다. |
 | 환경 설정·secret | `LAB_COUCHDB_USERNAME`과 node 이름을 사용하며 admin password와 Erlang cookie는 Docker Secret이다. |
-| Health·자원 | `/_up`, `/_membership`, init log; node는 `template-stateful-med`를 확장한다. |
-| 보안 | admin/cookie secret mount와 database `_security` object를 사용하며 직접 노출한 host port는 없다. |
+| Health·자원 | `/_up`, `/_membership`, init log; node는 `template-stateful-db-med`를 확장한다. |
+| 보안 | admin/cookie secret mount와 database `_security` object를 사용한다. host port는 `couchdb-1`의 loopback 게시뿐이다. |
 | Backup·upgrade | replication을 우선한다. file backup은 쓰기를 멈춘 일관된 상태에서 생성해야 한다. 격리된 restore evidence를 확보한 후에만 upstream upgrade 순서를 따른다. |
 | License·edition | Apache CouchDB source에는 Apache-2.0이 적용되며 상용 clustering 기능을 가정하지 않는다. |
 
@@ -123,7 +123,7 @@ couchdb-1/2/3 는 각각 NODENAME/IP/bind data 가 다르며 common cookie/admin
 - `LAB_DATA_DIR`, `LAB_COUCHDB_HOST_PORT`, `LAB_COUCHDB_USERNAME`, `lab_couchdb_password`, `lab_couchdb_cookie`가 준비되어 있어야 한다.
 - 로컬 점검은 승인된 credential custody와 비공개 실제 TTY를 준비한 뒤 client의 native password prompt를 사용한다. 준비되지 않으면 중단한다.
 
-별도 승인 후 상태 점검은 LAB Compose 렌더링, 클러스터/init job 상태, `couchdb-1` 내부 client의 native password prompt를 통한 `_up` 및 `_membership` 확인으로 구성된다. 현재 독립 network는 HOME Traefik과 연결되지 않으므로 label의 route와 sticky cookie는 동작 경로가 아니다. 직접 host port publish도 없다. 실행 가능한 명령 순서와 기대 결과는 [CouchDB runbook](../../03.runbooks/15.labs/0026-couchdb.md#steps)을 따른다.
+별도 승인 후 상태 점검은 LAB Compose 렌더링, 클러스터/init job 상태, `couchdb-1` 내부 client의 native password prompt를 통한 `_up` 및 `_membership` 확인으로 구성된다. HOME Traefik route와 label은 없다. host port는 `couchdb-1`의 loopback `${LAB_COUCHDB_HOST_PORT:-35984}`만 게시한다. 실행 가능한 명령 순서와 기대 결과는 [CouchDB runbook](../../03.runbooks/15.labs/0026-couchdb.md#steps)을 따른다.
 
 ###### Exceptions
 <!-- core-payload-level:4 -->
@@ -141,7 +141,7 @@ couchdb-1/2/3 는 각각 NODENAME/IP/bind data 가 다르며 common cookie/admin
 ##### Symptoms
 
 - 서비스명은 `couchdb-1`, `couchdb-2`, `couchdb-3`이다. 예전 node-style 이름을 현재 서비스명처럼 사용하지 않는다.
-- Erlang cookie는 legacy shared-secret env var가 아니라 `/run/secrets/lab_couchdb_cookie`에서 읽어 `ERL_FLAGS`에 주입된다.
+- Erlang cookie는 legacy shared-secret env var가 아니라 `/run/secrets/lab_couchdb_cookie`에서 읽어 `COUCHDB_ERLANG_COOKIE`로 export된다.
 - 클러스터 init은 [curlimages/curl image declaration](../../../../labs/couchdb/docker-compose.yml) 기반 일회성 job이며, 반복 실패 시 재조인 절차를 임의로 실행하기 전에 runbook evidence를 남겨야 한다.
 - backup/restore는 database 단위 replication을 우선한다. file backup이 승인되면 config와 cluster metadata를 보존하고 upstream 순서대로 index files를 database files보다 먼저 복원한다.
 

@@ -1,13 +1,13 @@
 ---
 title: "Open WebUI Usage Guide"
-version: "2.2.0"
+version: "2.2.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0057"
 parent_ids:
@@ -101,8 +101,8 @@ Open WebUI LAB을 준비하거나 실험하는 AI engineer와 운영자를 위�
 - **Secret.** OIDC client secret은 LAB 전용 `lab_open_webui_oidc_client_secret`
   (`${LAB_SECRET_DIR:-../../secrets/labs}/open-webui/oidc_client_secret.txt`, catalog `LAB-037`)이며 원래
   target `/run/secrets/openwebui_oidc_client_secret`에 mount된다. [entrypoint](../../../../labs/open-webui/docker-entrypoint.sh)가
-  한 줄 secret과 공개·로컬 CA bundle을 검증한 뒤 process 안에서만 export한다. HOME OpenBao Agent는
-  `08-ai/open-webui` 출력을 계속 render하지만 LAB은 이를 bind하지 않는다. LAB 사본 준비는 별도 승인이다.
+  한 줄 secret과 공개·로컬 CA bundle을 검증한 뒤 process 안에서만 export한다. HOME OpenBao Agent의
+  `08-ai/open-webui` 출력은 2026-11-25에 제거했다. LAB 사본 준비는 별도 승인이다.
 - **Image·GPU.** [Compose](../../../../labs/open-webui/docker-compose.yml)가 CUDA tag와 digest를 고정한다.
   `labs/**`는 Renovate와 SEC01 ledger 밖이다. 번들 PyTorch cu128 build에는 sm_61 kernel이 없어 HOME GTX
   1060을 쓸 수 없고 GPU 예약도 없다. embedding은 Ollama가 처리한다. `ENABLE_OPENAI_API=false`를 유지하고 Docker socket과 terminal server는

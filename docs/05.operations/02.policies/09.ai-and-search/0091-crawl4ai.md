@@ -1,6 +1,6 @@
 ---
 title: "Crawl4AI Operations Policy"
-version: "2.3.1"
+version: "2.3.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -42,8 +42,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Objective
 
-Crawl4AI는 SSRF가 가능한 서비스다. 검토된 consumer가 필요로 할 때까지 격리하고
-인증을 적용한 채 사용하지 않는 상태로 유지한다.
+Crawl4AI는 SSRF가 가능한 서비스다. 격리와 인증을 유지하고
+등록된 consumer만 쓴다.
 
 ###### Authority
 <!-- core-payload-level:4 -->

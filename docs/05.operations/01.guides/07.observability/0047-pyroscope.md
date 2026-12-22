@@ -1,13 +1,13 @@
 ---
 title: "Pyroscope Usage Guide"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0047"
 parent_ids:
@@ -118,7 +118,7 @@ service Docker Secret은 없다. labeled test profile은 승인된 client에서�
    rg -n 'pyroscope.write "local_pyroscope"|url = "http://pyroscope:4040"|type: grafana-pyroscope-datasource|url: http://pyroscope:4040' infra/06-observability/alloy/config/config.alloy infra/06-observability/alloy/config/config.home.alloy infra/06-observability/grafana/provisioning/datasources/datasource.yml
    ```
 
-4. Grafana에서 profile을 보는 경로는 세 가지다. 모두 `service_name` 라벨(12개 Go 대상 + `seaweedfs-s3`)로 구분한다.
+4. Grafana에서 profile을 보는 경로는 세 가지다. 모두 `service_name` 라벨(11개 Go 대상 + `seaweedfs-s3`)로 구분한다.
 
    - `Observability / Pyroscope` 대시보드: 서비스별 CPU·메모리·goroutine 시계열과, `Service` 변수를 따르는 CPU/메모리 flamegraph, 그 아래 Pyroscope 서버 자체 지표.
    - Drilldown > Profiles(`grafana-pyroscope-app`): Grafana가 기동 때 기본 preinstall로 설치하고 `autoEnabled`/`preload`라 별도 provisioning이 없다. 서비스별 비교와 diff를 제공한다.

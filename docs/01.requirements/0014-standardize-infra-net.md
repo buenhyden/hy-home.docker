@@ -1,13 +1,13 @@
 ---
 title: "Compose Network Segmentation Requirements"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "requirements"
 artifact_id: "REQ-0014"
 created: "2026-04-01"
@@ -82,7 +82,7 @@ The owner, @buenhyden, writes, reviews and accepts this package.
 | Requirement ID | Statement | Rationale | Acceptance | Priority |
 | --- | --- | --- | --- | --- |
 | REQ-0014-FR-0001 | Every active service connects only to networks with peers it actually uses, and uses the composition's default network when it has no peer. | All services once shared one `infra_net` mesh, which made inter-service communication hard to reason about and troubleshoot; the infrastructure engineer needs each service limited to the peers it uses. | In the rendered root composition, each service's networks match its declared traffic flow. | must |
-| REQ-0014-FR-0002 | Each repository-owned network declares a `10.250.x.0/24` subnet in the root composition. Exception: a small, leaf-owned internal network that only isolates one service's egress may declare a narrower subnet in its own service file and must be named here. The one exception is `crawl4ai_egress_net` (`10.250.200.0/29`). | Some services had an ambiguous subnet, and the DevOps engineer needs a standard network and a predictable address block when adding a service. | Each repository-owned network's address setting is its declared `10.250.x.0/24` block, or, for the named exception, the subnet its service file declares. | must |
+| REQ-0014-FR-0002 | Each repository-owned network declares a `10.250.x.0/24` subnet in the root composition. Exception: a small, leaf-owned internal network that only isolates one service's egress may declare a narrower subnet in its own service file and must be named here. The exceptions are `crawl4ai_egress_net` (`10.250.200.0/29`) and `firecrawl_egress_net` (`10.250.201.0/29`). | Some services had an ambiguous subnet, and the DevOps engineer needs a standard network and a predictable address block when adding a service. | Each repository-owned network's address setting is its declared `10.250.x.0/24` block, or, for a named exception, the subnet its service file declares. | must |
 | REQ-0014-FR-0003 | No service connects to the `k3d-hyhome` network (k3d integration removed by owner decision on 2026-09-23). | The operator needs removed external integrations kept off every service; k3d integration was removed by owner decision on 2026-09-23. | No service in the rendered root composition lists `k3d-hyhome`. | must |
 | REQ-0014-FR-0004 | A secondary listener without its own authentication (metrics, management, profiling or broker) accepts connections only from its declared consumers, on an internal network that only those consumers share. Exception: a listener that is not yet bound to a consumer-only address stays as it is and is recorded here with its owner, until it is bound. The recorded exceptions, owned by @buenhyden, are the Registry debug listener `:5001`, reachable by every `obs_net` peer, and the SeaweedFS master, volume and filer metrics on `9324` to `9326`, reachable by `seaweed_internal` peers. | The infrastructure engineer needs each service limited to the peers it actually uses, so inter-service communication is clear and troubleshootable. | Each such listener binds to a fixed address on an internal network whose members are only the listener's service and its declared consumers, and a peer outside that network is refused; the recorded exceptions are excluded. | must |
 
@@ -95,7 +95,8 @@ The owner, @buenhyden, writes, reviews and accepts this package.
   `10.250.x.0/24` subnet in the root composition. Exception: a small,
   leaf-owned internal network that only isolates one service's egress may
   declare a narrower subnet in its own service file and must be named here.
-  The one exception is `crawl4ai_egress_net` (`10.250.200.0/29`).
+  The exceptions are `crawl4ai_egress_net` (`10.250.200.0/29`) and
+  `firecrawl_egress_net` (`10.250.201.0/29`).
 - **REQ-0014-FR-0003**: No service connects to the `k3d-hyhome` network (k3d
   integration removed by owner decision on 2026-09-23).
 - **REQ-0014-FR-0004**: A secondary listener without its own authentication
@@ -125,7 +126,7 @@ This package records the owner's requirements for standardized infrastructure ne
 - **REQ-0014-FR-0001**: In the rendered root composition, each service's
   networks match its declared traffic flow.
 - **REQ-0014-FR-0002**: Each repository-owned network's address setting is its
-  declared `10.250.x.0/24` block, or, for the named exception, the subnet its
+  declared `10.250.x.0/24` block, or, for a named exception, the subnet its
   service file declares.
 - **REQ-0014-FR-0003**: No service in the rendered root composition lists
   `k3d-hyhome`.

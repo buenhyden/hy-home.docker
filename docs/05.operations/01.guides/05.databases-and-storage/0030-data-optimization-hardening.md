@@ -1,13 +1,13 @@
 ---
 title: "04-Data Optimization Hardening Usage Guide"
-version: "2.2.0"
+version: "2.2.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0030"
 parent_ids:
@@ -81,14 +81,14 @@ root Compose는 `infra/04-data`의 여섯 package를 모두 include하고 profil
 | --- | --- | --- |
 | `mng-db` | 서비스 metadata용 단일 PostgreSQL(`mng-pg`, 일반 PostgreSQL)과 Valkey(`mng-valkey`), provision job과 exporter | `mng`, `core`, `dev`, `local`(`mng-pg`는 `mlops`, `data-science`, `contract-testing`, `bi`에서도) |
 | `dev-db` | 개발용 단일 TimescaleDB Community PostgreSQL(`dev-pg`)과 Valkey(`dev-valkey`), 프로젝트별 DB·role·ACL | `dev-data`, `analytics-engineering`, `quality-results` |
-| `seaweedfs` | 공유 S3 저장소와 Iceberg REST catalog | `seaweedfs`, `storage`, 관측 저장 profile, `mlops`, `data-science`, `lakehouse` |
+| `seaweedfs` | 공유 S3 저장소(Iceberg REST catalog는 2026-11-28부터 꺼짐) | `seaweedfs`, `storage`, 관측 저장 profile, `mlops`, `data-science`, `lakehouse` |
 | `qdrant` | AI 소비자용 vector 저장소 | `ai`, `ai-llm`, `qdrant` |
 | `neo4j` | 선택형 단일 node graph 저장소 | `graph` |
 | `redisinsight` | Redis/Valkey 관리 UI와 그 연결·설정 metadata | `admin`, `admin-data` |
 
 모두 한 host 위의 단일 instance이며 HA가 아니다. `mng-pg`는 Keycloak, n8n, Airflow 등 여러 HOME
-서비스의 metadata를 함께 담으므로 그 장애는 이 소비자들에 함께 영향을 준다(Grafana는 현재
-`mng-pg`에 연결되어 있지 않다). PostgreSQL HA, Valkey cluster,
+서비스의 metadata를 함께 담으므로 그 장애는 이 소비자들에 함께 영향을 준다(Grafana 자체 상태는
+`mng-pg`에 없지만 SQL dashboard는 `grafana_reader`로 `mng-pg`를 조회한다). PostgreSQL HA, Valkey cluster,
 OpenSearch cluster, Cassandra, CouchDB, MongoDB는 `labs/` 아래 독립 LAB entrypoint이며 root
 `--profile '*'`에도 들어가지 않는다. Open Notebook과 SurrealDB는 2026-12-05 독립 LAB
 `labs/open-notebook`으로 옮겼다. HOME에 남은 그 data의 삭제는 이 이동과 별개로 따로 승인한다.

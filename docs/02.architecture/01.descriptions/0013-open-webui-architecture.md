@@ -1,13 +1,13 @@
 ---
 title: "Open WebUI Architecture Description"
-version: "3.0.0"
+version: "3.0.1"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-AD-0013"
 parent_ids:
 - "REQ-0013"
@@ -80,7 +80,7 @@ The service is stateful on local storage; horizontal scaling would first need an
 [`labs/open-webui/docker-compose.yml`](../../../labs/open-webui/docker-compose.yml)
 defines the `open-webui` service on `lab_open_webui_net` alone. It declares no
 gateway route or HOME network attachment. Its native OIDC entrypoint reads the
-LAB-only Compose secret. The retained HOME OpenBao Agent output has no LAB bind.
+LAB-only Compose secret. The former HOME OpenBao Agent output was removed on 2026-11-25.
 
 ###### Interfaces
 <!-- core-payload-level:4 -->

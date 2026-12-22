@@ -1,6 +1,6 @@
 ---
 title: "Harness / Agent-first Engineering Runbook"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -278,7 +278,7 @@ QA가 아니다. 현재 [품질 정책](../../../00.workspace/04.quality/0002-qu
 - validation script의 command 출력.
 - `git diff --stat`.
 - `scripts/knowledge/report-graphify-health.sh`의 상태와 contamination count.
-- `scripts/validation/run-ci-gate.py`의 runtime agent/function catalog 섹션.
+- `scripts/validation/run-ci-gate.py`의 선택된 검사 출력.
 - hook payload simulation 출력.
 - 새 구현 변경이 진행 중일 때의 현재 co-located Task.
 

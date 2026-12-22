@@ -1,13 +1,13 @@
 ---
 title: "Admin and Experiment Tools Hardening Architecture Description"
-version: "3.0.0"
+version: "3.0.1"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-AD-0021"
 parent_ids:
 - "REQ-0012"
@@ -95,7 +95,7 @@ Each tool keeps its own authentication, and no HOME tool is exposed on a host po
 Sources: `infra/06-observability/dozzle/docker-compose.yml:35,48,74`,
 `infra/04-data/redisinsight/docker-compose.yml:74`,
 `labs/open-notebook/docker-compose.yml:10,95-97`,
-`infra/08-ai/mlflow/docker-compose.yml:141`.
+`infra/08-ai/mlflow/docker-compose.yml`.
 
 Control paths: Dozzle reads the Docker socket, RedisInsight reaches the Valkey
 and Redis endpoints on `dev_data_net` and `mng_data_net`, and Open Notebook
@@ -115,7 +115,7 @@ decides promotion.
 | Dozzle ingress | Dozzle | The description names no consumer for this interface. | `gateway-standard-chain`, `dozzle-admin-ip` and native Keycloak OIDC (`infra/06-observability/dozzle/docker-compose.yml:35,48,74`) | The description records service-level recovery only: regression recovery follows the CI gate and the runbook. |
 | RedisInsight ingress | RedisInsight | The description names no consumer for this interface. | `gateway-standard-chain`, `redisinsight-admin-ip`, `sso-errors`, `sso-auth` (`infra/04-data/redisinsight/docker-compose.yml:74`) | The description records service-level recovery only: regression recovery follows the CI gate and the runbook. |
 | Open Notebook LAB UI and API on the LAB bind address | Open Notebook | The description names no consumer for this interface. | Password file (`labs/open-notebook/docker-compose.yml:95-97`) | The description records no failure handling for this interface. |
-| MLflow ingress | MLflow | The description names no consumer for this interface. | `gateway-standard-chain`, `sso-errors`, `sso-auth` (`infra/08-ai/mlflow/docker-compose.yml:141`) | The description records service-level recovery only: regression recovery follows the CI gate and the runbook. |
+| MLflow ingress | MLflow | The description names no consumer for this interface. | `gateway-standard-chain`, `sso-errors`, `sso-auth` (`infra/08-ai/mlflow/docker-compose.yml`) | The description records service-level recovery only: regression recovery follows the CI gate and the runbook. |
 | Docker socket (read-only) | Docker Engine | Dozzle | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Valkey and Redis endpoints on `dev_data_net` and `mng_data_net` | Valkey and Redis endpoints | RedisInsight | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | SurrealDB on `lab_open_notebook_net` | SurrealDB (no host port) | Open Notebook | The description links no contract for this interface. | The description records no failure handling for this interface. |
@@ -147,7 +147,7 @@ Peer services on a shared network can reach a tool without the gateway, and Dozz
 
 ##### Deployment View
 
-- **Platform**: the root `docker-compose.yml` includes the four packages
+- **Platform**: the root `docker-compose.yml` includes the three HOME packages
   above under their own profiles; `infra/common-optimizations.yml` supplies the
   shared template. LABs start only through their own project.
 - **Evidence**: `scripts/hardening/check-all-hardening.sh 04-data

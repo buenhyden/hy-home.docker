@@ -1,13 +1,13 @@
 ---
 title: "Storybook LAB Runbook"
-version: "3.0.0"
+version: "3.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-10"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0101"
 parent_ids:
@@ -151,7 +151,7 @@ LAB 기동·정지, HOME 승격, DNS/TLS 수정, 검토자 권한 변경과 원�
 ###### Service Checks
 <!-- core-payload-level:4 -->
 
-정적 구성 검증 명령 세 개가 성공하고 `storybook_image.py verify`가 통과해야 하며, 격리 rehearsal에서 비인증 요청이 200을 받지 않고 관리자만 각 경로를 받아야 한다.
+정적 구성 검증 명령 세 개가 성공하고 `storybook_image.py verify`가 통과해야 한다. 두 서비스 health가 통과하고 MCP가 token 없는 요청을 401로 거절해야 한다.
 
 ###### Evidence
 <!-- core-payload-level:4 -->

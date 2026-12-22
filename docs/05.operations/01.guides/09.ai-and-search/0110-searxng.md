@@ -1,13 +1,13 @@
 ---
 title: "SearXNG Usage Guide"
-version: "2.5.1"
+version: "2.5.2"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-06"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0110"
 parent_ids:
@@ -54,7 +54,7 @@ SearXNG는 HOME의 공유 메타검색 서비스다. 컨테이너는 internal `s
 다른 host의 프로그램은 Traefik `searxng-api`의 `searxng-gate`로 같은 JSON 검색 API를 쓴다.
 호스트 포트는 게시하지 않는다. 서버 A의 Hermes용 `127.0.0.1:8890` 게시는 Hermes가 서버 B로
 옮긴 뒤 없앴다. 현재 소비자는 n8n Assistant와 서버 B의 Hermes(Basic 사용자
-`hermes`)·OpenClaw(`openclaw`)이며, 새 소비자는 정책의 소비자 표에 먼저 등록한다.
+`hermes`)·OpenClaw(`openclaw`), 에이전트 풀(`claude-a`·`claude-b`·`codex-a`·`codex-b`), n8n workflow(`n8n`)이며, 새 소비자는 정책의 소비자 표에 먼저 등록한다.
 
 ###### Boundaries
 <!-- core-payload-level:4 -->
@@ -92,7 +92,7 @@ SearXNG는 HOME의 공유 메타검색 서비스다. 컨테이너는 internal `s
 - secret key는 컨테이너 시작마다 무작위로 만들며 저장하지 않는다. 세션이나 서명
   링크를 유지하지 않기 때문이다.
 - `/metrics`는 OpenMetrics 형식이며 `searxng_metrics_password` basic auth로 보호한다. SearXNG가
-  이 값을 설정 파일에서만 읽으므로 entrypoint가 tmpfs(`/run/searxng-settings.yml`)에 설정 사본을
+  이 값을 설정 파일에서만 읽으므로 entrypoint가 tmpfs(`/tmp/searxng-settings.yml`)에 설정 사본을
   만들어 쓴다. Prometheus job `searxng`가 `obs_net`에서 수집하고 Alloy가 container log를 수집한다.
 - `search_net`(internal)은 소비자 컨테이너와 SearXNG만 참여한다.
   `searxng_outbound_net`은 SearXNG만 참여하는 bridge로, 공개 검색 엔진으로 나가는
@@ -103,7 +103,7 @@ SearXNG는 HOME의 공유 메타검색 서비스다. 컨테이너는 internal `s
   htpasswd(`traefik_searxng_api_htpasswd`, `INFRA-008`)가 사용자 이름을 `X-Searxng-Consumer`로
   넘기고 자격은 지운다. Traefik은 gate에 `searxng_api_ingress_net`(gate 고정 주소 `10.250.55.2`)으로
   닿고, gate는 `search_net` 소비자로 SearXNG를 부른다.
-- `searxng-gate`: 전체 분당 15회·burst 6·동시 3을 모든 소비자가 나누고, 그 안에서 `hermes` 분당 7회·burst 3·동시 1, `openclaw`(그 밖의 사용자 포함) 분당 4회·burst 2·동시 1, 에이전트 풀(`claude-a`·`claude-b`·`codex-a`·`codex-b` 네 사용자가 한 버킷을 나눔) 분당 4회·burst 2·동시 1(소유자 결정 2026-12-06, 7:4:4), 한 번 호출·15초 기한·재시도 없음. 예산을 넘는 검색은 소비자 예산과 전체 예산 양쪽의 token과 동시 자리를 최대 6초(소비자당 4건) 기다린 뒤에도 안 되면 429 `DEFERRED`를 받는다. 거부 본문 `detail`이 한도 종류(`consumer_rate`·`consumer_concurrency`·`global_rate`·`global_concurrency`·`admission_queue_full`)를 밝히고, 로그에는 `limit=`·`retry_after=`와 거부를 포함한 모든 행에 `waited_ms=`가 남는다. 모든 응답의 `X-Diagnostic-Id`로 호출 쪽 프록시 로그와 gate 로그를 맞춘다.
+- `searxng-gate`: 전체 분당 15회·burst 6·동시 3을 모든 소비자가 나누고, 그 안에서 `hermes` 분당 7회·burst 3·동시 1, `openclaw`(그 밖의 사용자 포함) 분당 4회·burst 2·동시 1, 에이전트 풀(`claude-a`·`claude-b`·`codex-a`·`codex-b` 네 사용자가 한 버킷을 나눔) 분당 4회·burst 2·동시 1(소유자 결정 2026-12-06, 7:4:4), `n8n` 분당 4회·burst 2·동시 1(소유자 결정 2026-12-11), 한 번 호출·15초 기한·재시도 없음. 예산을 넘는 검색은 소비자 예산과 전체 예산 양쪽의 token과 동시 자리를 최대 6초(소비자당 4건) 기다린 뒤에도 안 되면 429 `DEFERRED`를 받는다. 거부 본문 `detail`이 한도 종류(`consumer_rate`·`consumer_concurrency`·`global_rate`·`global_concurrency`·`admission_queue_full`)를 밝히고, 로그에는 `limit=`·`retry_after=`와 거부를 포함한 모든 행에 `waited_ms=`가 남는다. 모든 응답의 `X-Diagnostic-Id`로 호출 쪽 프록시 로그와 gate 로그를 맞춘다.
   응답은 SearXNG JSON에 `search_status`, `engine_failures`, `error_contract`, `diagnostic_id`를 더한 것이다.
 - 자체 `searxng` profile로 선택하며 HOME 선택에 포함된다.
 
@@ -123,7 +123,7 @@ SearXNG는 HOME의 공유 메타검색 서비스다. 컨테이너는 internal `s
   호출한다. 정책의 소비자 표와 `SharedSearchContractTests.ADMITTED`를 같은 변경에서
   갱신한다.
 - **다른 host의 프로그램**: `https://searxng.${DEFAULT_URL}/search?q=<query>&format=json`을 Basic 자격 증명으로
-  호출한다. 사용자 이름은 소비자별 `hermes` 또는 `openclaw`, 비밀번호는 `secrets/tools/searxng/searxng_api_<사용자>_password.txt`(`AI-023`·`AI-024`)이며
+  호출한다. 사용자 이름은 소비자별 사용자(`hermes`, `openclaw`, 에이전트 풀 네 사용자, `n8n`), `hermes`·`openclaw`의 비밀번호는 `secrets/tools/searxng/searxng_api_<사용자>_password.txt`(`AI-023`·`AI-024`)이며
   그 파일과 htpasswd(`INFRA-008`)는 owner가 만들며 `gen-secrets.sh`는 다루지 않는다(회전은 RUN-0110 6단계).
   그 host는 `searxng.${DEFAULT_URL}` 이름 해석, 실행 런타임의 HOME 인증서 신뢰, 첫 요청부터 보내는
   Basic header가 필요하다(설정은 RUN-0110 7단계).
@@ -159,7 +159,7 @@ SearXNG는 HOME의 공유 메타검색 서비스다. 컨테이너는 internal `s
 
 2026-12-03 HOME 측정(현재 pin, 공개 질의 14개)에서 지연의 꼬리는 Wikidata timeout이었고
 timeout 4초가 같은 결과·관련성으로 p95를 6초에서 4초로 줄였다. 분당 약 20회 검색에서 Google CSE가
-429를 내기 시작했다. 다른 host 프로그램은 `searxng-gate`가 전체 분당 15회(이 경계보다 낮게)와 소비자별 몫으로 제한하고, loopback·
+429를 내기 시작했다. 다른 host 프로그램은 `searxng-gate`가 전체 분당 15회(이 경계보다 낮게)와 소비자별 몫으로 제한하고,
 `search_net` 소비자는 스스로 호출량을 낮춘다. 공개 검색 엔진이 차단하면 limiter나 회전 proxy를 추가하지
 않고 호출량을 낮추며, 승인된 proxy 자격이 없으므로 proxy 프로필은 설정하지 않는다(NOT_CONFIGURED).
 

@@ -1,13 +1,13 @@
 ---
 title: "Terrakube Operations Policy"
-version: "3.0.2"
+version: "3.0.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0069"
 parent_ids:
@@ -104,7 +104,7 @@ LAB 기동, 네이티브 OIDC, provider 권한, LAB 전용 PostgreSQL·Valkey·s
 - **Backup/recovery:** 스케줄링/실행을 정지하고, PostgreSQL과 state 디렉터리를
   일관되게 캡처하며, config/client/custody 메타데이터를 보존하고, 외부 실행을
   비활성화한 상태로 리허설한다. 단일 저장소 복구는 불완전하다.
-- **Resources/availability:** 단일 호스트, 단일 replica DEV 배포로
+- **Resources/availability:** 단일 호스트, 단일 replica LAB 배포로
   취급한다. 컨테이너 재시작을 HA나 재해 복구로 묘사하지 않는다.
 - **Upgrade:** 복원된 사본에서 마이그레이션을 테스트하고 API/UI/executor를
   호환 세트로 함께 이동한다. 호환되지 않는 다운그레이드에는 데이터베이스/상태
@@ -144,7 +144,7 @@ gateway route를 두지 않고 로그인·health 성공을 실행 가능 증거�
 
 정책은 정적 Compose와 헬스를 부분 신호로만 인정하며 아래 규칙은 지정된 검사가 없거나 수동에 의존한다.
 
-- 활성화: 지정된 검사 없음: `POL-0069-R1`, `POL-0069-R2`
+- 활성화: `POL-0069-R1`은 `lab.py check`, `POL-0069-R2`는 `check_09_platform_ops`가 파일 수준에서만 확인한다.
 - 인증: 지정된 검사 없음: `POL-0069-R4`
 - 실행: 수동 검토/승인에 의존: `POL-0069-R6` / 지정된 검사 없음: `POL-0069-R5`
 - 시크릿: 수동 검토/승인에 의존: `POL-0069-R7`, `POL-0069-R8`
@@ -153,10 +153,10 @@ gateway route를 두지 않고 로그인·health 성공을 실행 가능 증거�
 - 가용성: 지정된 검사 없음: `POL-0069-R13`
 - 업그레이드: 지정된 검사 없음: `POL-0069-R14`, `POL-0069-R15`, `POL-0069-R16`
 - 제거: 지정된 검사 없음: `POL-0069-R17`
-- 실행 경로 제한: 지정된 검사 없음: `POL-0069-R18`, `POL-0069-R19`
+- 실행 경로 제한: `POL-0069-R18`은 `check_09_platform_ops`가 파일 수준에서만 확인한다. / 지정된 검사 없음: `POL-0069-R19`
 - 엔드투엔드 증거(로그인/권한 부여, DB/객체 접근, executor 등록, 검토된 non-applying plan)에 대한 전용 명령은 지정되어 있지 않다.
 - 복구는 리허설하기 전까지 검증되지 않은 상태로 남는다.
-- 단일 호스트 단일 replica DEV 배포이며 HA/재해 복구는 제공되지 않는다.
+- 단일 호스트 단일 replica LAB 배포이며 HA/재해 복구는 제공되지 않는다.
 - POL-0069-R3: 수동 검증에 맡겨진다.
 
 #### Ownership
