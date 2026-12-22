@@ -3,11 +3,11 @@ name: "compose-stack-agent"
 description: "Use when an approved Compose specification must become a minimal reversible configuration change with static validation. Do NOT use it to choose a pattern, to start the whole stack, or to change a service outside the approved scope."
 metadata:
   title: "compose-stack-agent"
-  version: "1.4.0"
+  version: "1.4.1"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-15"
+  updated: "2026-12-22"
   function_id: "compose-stack-agent"
   scope: "infra"
   owner_agent: "infra-implementer"
@@ -38,7 +38,9 @@ building a service the owner has not selected (the Docker Wiki is
 
 1. Resolve the complete affected service graph and compare each requested change with workspace Compose conventions.
 2. Implement the smallest atomic YAML/configuration change while preserving external secret references and dependency semantics.
-3. Run static Compose validation and any explicitly approved scoped runtime check, then inspect the rendered delta.
+3. Run the ledger and image-list commands that the
+   [infrastructure guide](../../../infra/AGENTS.md) requires after a Compose edit.
+4. Run static Compose validation and any explicitly approved scoped runtime check, then inspect the rendered delta.
    Observe at runtime only the changed service and its dependency closure,
    and only where the Task authorizes it; an unauthorized observation stays
    `NOT_RUN`.
@@ -81,4 +83,4 @@ Owning role, policies and related documents:
 
 ### Limits
 
-This skill records no limit on what its checks prove.
+Static validation does not prove that a container starts or stays healthy.
