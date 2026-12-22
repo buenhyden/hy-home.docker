@@ -1,6 +1,6 @@
 ---
 title: "Compose Network Segmentation Architecture Description"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -95,7 +95,7 @@ networks beside it, then it left the services and the root.
 | `n8n_sandbox_runner_net` | 10.250.211.0/24, leaf-owned, internal | `n8n-sandbox-api` and `n8n-sandbox-runner-1` | API ↔ runner registration and control; the runner never shares a network with n8n |
 | `n8n_sandbox_outbound_net` | 10.250.212.0/24, leaf-owned | `n8n-sandbox-runner-1` | runner and its sandboxes → internet; the runner's built-in egress rules block sandbox traffic to private, link-local and loopback ranges (measured 2026-11-09); owner decision 2026-11-09 |
 | `crawl4ai_net` | leaf-owned, internal | Crawl4AI and `crawl4ai-gate` (POL-0091) | gate → Crawl4AI API; no egress |
-| `crawl4ai_egress_net` | 10.250.200.0/29, leaf-owned, internal (named egress-isolation exception in REQ-0014-FR-0002) | Crawl4AI (fixed .3) and `crawl4ai-egress` (fixed .2) | crawler → egress gateway |
+| `crawl4ai_egress_net` | 10.250.200.0/29, leaf-owned, internal | Crawl4AI (fixed .3) and `crawl4ai-egress` (fixed .2) | crawler → egress gateway |
 | `crawl4ai_outbound_net` | leaf-owned | `crawl4ai-egress` | gateway → public addresses on ports 80/443 only; non-global and IPv6 addresses refused |
 | `crawl4ai_ingress_net` | 10.250.54.0/24, internal, isolated | Traefik and `crawl4ai-gate` | gateway → Crawl4AI gate |
 | `searxng_api_ingress_net` | 10.250.55.0/24, internal, isolated | Traefik and `searxng-gate` (fixed .2) | gateway → SearXNG API gate |
@@ -103,7 +103,7 @@ networks beside it, then it left the services and the root.
 | `firecrawl_metrics_net` | 10.250.57.0/24, internal, isolated | `firecrawl-metrics-proxy` (fixed .2) and Prometheus | metrics scrape only |
 | `firecrawl_data_net` | leaf-owned, internal | `firecrawl-api`, its NuQ PostgreSQL, Redis and RabbitMQ, `firecrawl-gate`, `firecrawl-metrics-proxy` | Firecrawl internal |
 | `firecrawl_browser_net` | leaf-owned, internal | `firecrawl-api` and `firecrawl-playwright` | API → browser service |
-| `firecrawl_egress_net` | 10.250.201.0/29, leaf-owned, internal (named egress-isolation exception in REQ-0014-FR-0002) | `firecrawl-api`, `firecrawl-playwright` and `firecrawl-egress` | crawler → egress gateway |
+| `firecrawl_egress_net` | 10.250.201.0/29, leaf-owned, internal | `firecrawl-api`, `firecrawl-playwright` and `firecrawl-egress` | crawler → egress gateway |
 | `firecrawl_outbound_net` | leaf-owned | `firecrawl-egress` | gateway → public web |
 | `firecrawl_inspect_net` | leaf-owned, internal | `firecrawl-redis` and RedisInsight | queue store inspection only |
 | `restic_offsite_net` | leaf-owned | `restic-offsite` | backup egress to Cloudflare R2 only (PROD-ADR-0018) |

@@ -1,6 +1,6 @@
 ---
 title: "Compose Network Segmentation Requirements"
-version: "2.0.3"
+version: "2.1.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
@@ -23,7 +23,7 @@ All services once shared one `infra_net` mesh and could reach each other, and
 some had no declared network or an ambiguous subnet. That made inter-service
 communication hard to reason about and to troubleshoot. This package requires
 that the HOME composition split network membership by traffic flow and give
-each repository-owned network a predictable address block.
+each root network a predictable address block.
 
 ### Stakeholders
 
@@ -62,7 +62,7 @@ The owner, @buenhyden, writes, reviews and accepts this package.
 | Requirement ID | Statement | Rationale | Acceptance | Priority |
 | --- | --- | --- | --- | --- |
 | REQ-0014-FR-0001 | Every active service connects only to networks with peers it actually uses, and uses the composition's default network when it has no peer. | All services once shared one `infra_net` mesh, which made inter-service communication hard to reason about and troubleshoot; the infrastructure engineer needs each service limited to the peers it uses. | In the rendered root composition, each service's networks match its declared traffic flow. | must |
-| REQ-0014-FR-0002 | Each repository-owned network declares a `10.250.x.0/24` subnet in the root composition. Exception: a small, leaf-owned internal network that only isolates one service's egress may declare a narrower subnet in its own service file and must be named here. The exceptions are `crawl4ai_egress_net` (`10.250.200.0/29`) and `firecrawl_egress_net` (`10.250.201.0/29`). | Some services had an ambiguous subnet, and the DevOps engineer needs a standard network and a predictable address block when adding a service. | Each repository-owned network's address setting is its declared `10.250.x.0/24` block, or, for a named exception, the subnet its service file declares. | must |
+| REQ-0014-FR-0002 | Each network the root composition declares has its own `10.250.x.0/24` subnet. A service file may declare a network that it owns instead. That network declares a subnet inside `10.250.0.0/16` when a member has a fixed address, and may otherwise take its address from Docker's pool. No declared subnet overlaps another. | Some services had an ambiguous subnet, and the DevOps engineer needs a standard network and a predictable address block when adding a service. | Each root network's address setting is its declared `10.250.x.0/24` block; each service-file network with a fixed member address declares a subnet inside `10.250.0.0/16`; and no two declared subnets overlap. | must |
 | REQ-0014-FR-0003 | No service connects to the `k3d-hyhome` network (k3d integration removed by owner decision on 2026-09-23). | The operator needs removed external integrations kept off every service; k3d integration was removed by owner decision on 2026-09-23. | No service in the rendered root composition lists `k3d-hyhome`. | must |
 | REQ-0014-FR-0004 | A secondary listener without its own authentication (metrics, management, profiling or broker) accepts connections only from its declared consumers, on an internal network that only those consumers share. Exception: a listener that is not yet bound to a consumer-only address stays as it is and is recorded here with its owner, until it is bound. The recorded exceptions, owned by @buenhyden, are the Registry debug listener `:5001`, reachable by every `obs_net` peer, and the SeaweedFS master, volume and filer metrics on `9324` to `9326`, reachable by `seaweed_internal` peers. | The infrastructure engineer needs each service limited to the peers it actually uses, so inter-service communication is clear and troubleshootable. | Each such listener binds to a fixed address on an internal network whose members are only the listener's service and its declared consumers, and a peer outside that network is refused; the recorded exceptions are excluded. | must |
 
@@ -71,12 +71,11 @@ The owner, @buenhyden, writes, reviews and accepts this package.
 - **REQ-0014-FR-0001**: Every active service connects only to networks with
   peers it actually uses, and uses the composition's default network when it
   has no peer.
-- **REQ-0014-FR-0002**: Each repository-owned network declares a
-  `10.250.x.0/24` subnet in the root composition. Exception: a small,
-  leaf-owned internal network that only isolates one service's egress may
-  declare a narrower subnet in its own service file and must be named here.
-  The exceptions are `crawl4ai_egress_net` (`10.250.200.0/29`) and
-  `firecrawl_egress_net` (`10.250.201.0/29`).
+- **REQ-0014-FR-0002**: Each network the root composition declares has its own
+  `10.250.x.0/24` subnet. A service file may declare a network that it owns
+  instead. That network declares a subnet inside `10.250.0.0/16` when a member
+  has a fixed address, and may otherwise take its address from Docker's pool.
+  No declared subnet overlaps another.
 - **REQ-0014-FR-0003**: No service connects to the `k3d-hyhome` network (k3d
   integration removed by owner decision on 2026-09-23).
 - **REQ-0014-FR-0004**: A secondary listener without its own authentication
@@ -104,9 +103,10 @@ This package records the owner's requirements for standardized infrastructure ne
 
 - **REQ-0014-FR-0001**: In the rendered root composition, each service's
   networks match its declared traffic flow.
-- **REQ-0014-FR-0002**: Each repository-owned network's address setting is its
-  declared `10.250.x.0/24` block, or, for a named exception, the subnet its
-  service file declares.
+- **REQ-0014-FR-0002**: Each root network's address setting is its declared
+  `10.250.x.0/24` block; each service-file network with a fixed member address
+  declares a subnet inside `10.250.0.0/16`; and no two declared subnets
+  overlap.
 - **REQ-0014-FR-0003**: No service in the rendered root composition lists
   `k3d-hyhome`.
 - **REQ-0014-FR-0004**: In the rendered root composition, each such listener
@@ -120,8 +120,8 @@ Use the rendered root composition to check declared membership, addresses and
 bindings. For REQ-0014-FR-0004, record refusal of a connection from outside
 the named network in a separately authorized isolated check for the applicable
 listener. The recorded exceptions remain excluded. Static evidence leaves
-that runtime claim open. The egress isolation exception of REQ-0014-FR-0002 is
-recorded in PROD-AD-0022. Record each observation in the applicable Task.
+that runtime claim open. PROD-AD-0022 lists every service-file network under
+REQ-0014-FR-0002. Record each observation in the applicable Task.
 @buenhyden judges the conditions and accepts the requirement when they are met.
 
 #### Downstream Links
