@@ -1,6 +1,6 @@
 ---
 title: "Storybook LAB Runbook"
-version: "3.0.5"
+version: "3.0.6"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -145,8 +145,8 @@ issuer/audience/client 승인, DNS/TLS 관찰 요청 또는 external design acco
 
 이 runbook이 아직 관찰된 적 없는 항목은 다음과 같다.
 
-- MCP 클라이언트 연결: 실제 Keycloak이 발급한 token과 실제 클라이언트로는 접속하지 않았다. Keycloak client·scope
-  등록, 운영자가 둔 HTTPS 앞단과 로그인이 필요하다.
+- MCP 클라이언트 연결: 실제 Keycloak이 발급한 token과 실제 클라이언트로는 접속하지 않았다. 상시 운영하지 않는
+  LAB이므로 미완료 작업이 아니다. MCP를 쓰기로 할 때 Keycloak client·scope 등록, HTTPS 앞단과 함께 확인한다.
   LAB 기동은 2026-12-22에 확인했다. 두 서비스가 healthy였고 정적 origin과 MCP metadata는 200, token이 없거나
   잘못된 요청은 401, 다른 Host는 403이었다. 확인 뒤 정지했다.
 - 합성 issuer로 확인한 범위: 2026-12-22에 같은 image를 외부와 끊긴 망에 띄우고 시험용 TLS issuer와 HTTPS 앞단을
