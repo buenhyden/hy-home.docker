@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Policy"
-version: "1.6.3"
+version: "1.6.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -385,7 +385,7 @@ host Restic 저장소(BKP-002로 암호화)는 `secrets/` 전체를 담고, `res
 승인된 삭제로 지울 때까지 남는다(R2 bucket lock 30일).
 unseal 방식은 수동 Shamir(share 3개, threshold 2)이며 auto-unseal(KMS/HSM 등)은 채택되지 않았다. Compose의 `BAO_LOCAL_CONFIG`에는 `seal` stanza가 없다. 재부팅이나 재시작 뒤 OpenBao는 sealed로 올라오고 owner가 직접 unseal과 SecretID 전달을 수행한다. seal 방식을 바꾸려면 별도 결정 검토가 필요하다. Shamir에서 auto-unseal로 옮기면 share가 unseal에 쓸 수 없는 recovery key가 되어 되돌리기 어렵고, unseal 자료가 host와 같은 곳에 있으면 auto-unseal은 보안 경계가 아니라 편의일 뿐이다. auto-unseal만으로는 무인 재부팅도 되지 않는다. Agent는 SecretID 파일을 읽은 뒤 지우고(`remove_secret_id_file_after_reading = true`) SecretID는 1회용이므로, Agent 재시작마다 owner가 새 SecretID를 전달해야 한다. 같은 host에 둔 seal key(Static Key, SoftHSM)는 key 노출면만 넓히고, 다른 장치의 Transit이나 cloud KMS는 새 가용성 의존을 만든다. KMS/Transit/HSM 도입은 구현 지시가 아니다.
 
-재검토 조건은 다음 중 먼저 생기는 것이다: owner 부재 중 계획 밖 재부팅이나 정전으로 OpenBao가 24시간 넘게 sealed로 남음, 다른 서비스가 부팅 직후 OpenBao를 요구하게 됨, OpenBao 버전 변경이 사용 가능한 seal 방식(예: plugin 전환)을 바꿈. seal 전환 전에는 보호된 Raft snapshot과 격리 복구 리허설이 필요하고, RUN-0085의 generate-root·break-glass 절차, SEC-003 설명, POL-0021의 OpenBao 행을 함께 갱신해야 한다.
+재검토 조건은 다음 중 먼저 생기는 것이다: owner 부재 중 계획 밖 재부팅이나 정전으로 OpenBao가 24시간 넘게 sealed로 남음, 다른 서비스가 부팅 직후 OpenBao를 요구하게 됨, offsite 제공자가 KMS를 제공하는 곳으로 바뀜, OpenBao가 Shamir unseal을 없애거나 폐기 예고함. 2.7의 seal plugin 전환은 2026-12-22 owner가 검토해 수동 Shamir를 유지하기로 했다. seal 전환 전에는 보호된 Raft snapshot과 격리 복구 리허설이 필요하고, RUN-0085의 generate-root·break-glass 절차, SEC-003 설명, POL-0021의 OpenBao 행을 함께 갱신해야 한다.
 
 이는 분리 custody의 기존 명시적 예외다. 파일을 읽는 한 주체, BKP-003과 R2 읽기 권한을
 함께 가진 한 주체, BKP-002와 local host 저장소를 가진 한 주체가 unseal threshold를 충족할

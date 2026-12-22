@@ -1,8 +1,8 @@
 ---
 title: "OpenBao Unseal Method on 2.7"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/product-architecture-decision"
-status: "proposed"
+status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -115,7 +115,18 @@ comes first does:
 
 ### Authority and Effect
 
-Proposed for a decision by the owner, @buenhyden. It has no effect until accepted.
+Decided by the owner, @buenhyden, on 2026-12-22; status `accepted`. Effective
+from 2026-12-22.
+
+#### Supersession
+
+This record replaces the 2026-09-25 unseal decision, which is deleted in the
+same change. That decision deferred auto-unseal and kept manual Shamir unseal
+for the same reasons, after a comparison made on the 2.6 series, where the
+cloud KMS seals were still built in. Its reasons and remaining triggers are
+carried above. The share custody history it held, including the owner's
+2026-10-14 choice to keep the shares on the host and in the host backup without
+a rekey, is kept in the OpenBao policy.
 
 ## 운영 영향 및 이관 대상
 
