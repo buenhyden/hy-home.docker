@@ -1,6 +1,6 @@
 ---
 title: "Offsite Backup Target with an Enforced Size Cap"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -64,7 +64,7 @@ journal (429 to 777 MiB, 2026-09-23 to 25). No runtime state is claimed.
 - [POL-0021 Backup and restore](../../05.operations/02.policies/10.platform-and-backup/0021-backup-and-restore.md)
 - [RUN-0021 Backup and restore](../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md)
 - [Offsite entrypoint](../../../infra/09-platform-ops/restic/offsite.sh)
-- [PROD-ADR-0010 OpenBao unseal method](0010-openbao-unseal-method.md)
+- [PROD-ADR-0025 OpenBao unseal method](0025-openbao-unseal-method.md)
 - [Restic repositories](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html)
 
 ### Decision Scope
@@ -178,7 +178,7 @@ owner-run `prune` that deletes only packs no snapshot uses, because the 30-day
 lock refused the remote `forget-prune`.
 
 If a cloud KMS is later chosen for OpenBao unseal
-([PROD-ADR-0010](0010-openbao-unseal-method.md)), decide whether it shares the R2
+([PROD-ADR-0025](0025-openbao-unseal-method.md)), decide whether it shares the R2
 provider account.
 
 #### Compliance

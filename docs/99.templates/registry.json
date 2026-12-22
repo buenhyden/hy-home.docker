@@ -10493,7 +10493,9 @@
       "width": 4,
       "high_water": 25,
       "next_number": 26,
-      "reserved_history": [],
+      "reserved_history": [
+        10
+      ],
       "child_spaces": {}
     }
   },

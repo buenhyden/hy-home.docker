@@ -11,7 +11,7 @@ groups:
           domain: security
         annotations:
           summary: 'OpenBao sealed ({{ $labels.instance }})'
-          description: 'OpenBao가 sealed 상태입니다. 수동 unseal 절차(PROD-ADR-0010)를 따르세요.'
+          description: 'OpenBao가 sealed 상태입니다. 수동 unseal 절차(PROD-ADR-0025)를 따르세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/04.security-and-secrets/0085-openbao.md'
 
       - alert: OpenBaoTooManyPendingTokens

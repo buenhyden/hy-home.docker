@@ -1,6 +1,6 @@
 ---
 title: "Architecture Decision Records"
-version: "2.2.5"
+version: "2.2.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -55,7 +55,6 @@ ADR은 구현 명세나 운영 절차가 아니므로 이 디렉터리는 그것
 | [0007-observability-hardening-and-ha-expansion-strategy.md](0007-observability-hardening-and-ha-expansion-strategy.md) | 관측성 hardening과 HA 확장 전략을 정한 accepted decision |
 | [0008-local-isolated-readiness-evidence.md](0008-local-isolated-readiness-evidence.md) | local-isolated readiness evidence 전략을 채택한 accepted decision |
 | [0009-selective-native-oidc-for-native-auth-apps.md](0009-selective-native-oidc-for-native-auth-apps.md) | Keycloak을 중앙 IdP로 유지하면서 Gateway ForwardAuth와 application-native OIDC를 서비스별로 선택하고 Airflow/Kafbat UI의 이중 인증을 금지하는 accepted decision |
-| [0010-openbao-unseal-method.md](0010-openbao-unseal-method.md) | auto-unseal을 연기하고 수동 Shamir unseal을 유지하는 accepted decision |
 | [0011-capability-tiers-and-quality-boundary.md](0011-capability-tiers-and-quality-boundary.md) | Quality 신설과 관리·연구 패키지의 기능별 tier 재배치를 정한 accepted decision |
 | [0012-dev-timescale-influx-retirement-and-load-tools.md](0012-dev-timescale-influx-retirement-and-load-tools.md) | DEV TimescaleDB 결과 저장, InfluxDB 퇴역, k6 기본·Locust LAB 선택을 정한 accepted decision |
 | [0013-openbao-as-secrets-manager.md](0013-openbao-as-secrets-manager.md) | OpenBao와 `openbao-agent`를 secrets manager로 채택하며 퇴역한 ADR을 supersede한 accepted decision |
@@ -70,6 +69,7 @@ ADR은 구현 명세나 운영 절차가 아니므로 이 디렉터리는 그것
 | [0022-home-lab-membership.md](0022-home-lab-membership.md) | HOME 구성원을 root include로, LAB을 `labs/`로 나누는 퇴역한 ADR 규칙을 유지하면서 neo4j·open-notebook·pact-broker·wiremock·terrakube를 LAB으로 옮기고 comfyui와 단일 노드 opensearch 등을 퇴역시키는 accepted decision |
 | [0023-ollama-on-server-b.md](0023-ollama-on-server-b.md) | Ollama를 서버 B(192.168.0.22)의 native 설치로 옮기고 Windows 방화벽으로 서버 A만 허용하며, HOME의 `ollama`·`comfyui`를 걷어내고 `ollama-exporter`는 남기는 accepted decision |
 | [0024-openbao-native-tls-trust.md](0024-openbao-native-tls-trust.md) | OpenBao native TLS 신뢰 계약: 공용 내부 root CA 하나를 기준으로 gateway·loopback CLI·내부 network 세 경로를 계약으로 하고, server 인증서는 HOME host의 offline script로 발급(1년, 만료 30일·root 180일 전 사전 검사와 경보, 보관 변경 없음), Agent metrics 평문 HTTP는 종료 조건이 있는 예외, mTLS는 보류 |
+| [0025-openbao-unseal-method.md](0025-openbao-unseal-method.md) | OpenBao 2.7에서도 수동 Shamir unseal을 유지하는 accepted decision |
 
 #### Current Items
 
@@ -84,7 +84,6 @@ docs/02.architecture/02.decisions/
 ├── 0007-observability-hardening-and-ha-expansion-strategy.md
 ├── 0008-local-isolated-readiness-evidence.md
 ├── 0009-selective-native-oidc-for-native-auth-apps.md
-├── 0010-openbao-unseal-method.md
 ├── 0011-capability-tiers-and-quality-boundary.md
 ├── 0012-dev-timescale-influx-retirement-and-load-tools.md
 ├── 0013-openbao-as-secrets-manager.md
@@ -99,6 +98,7 @@ docs/02.architecture/02.decisions/
 ├── 0022-home-lab-membership.md
 ├── 0023-ollama-on-server-b.md
 ├── 0024-openbao-native-tls-trust.md
+├── 0025-openbao-unseal-method.md
 └── README.md
 ```
 
@@ -106,9 +106,9 @@ docs/02.architecture/02.decisions/
 
 - `PROD-ADR-0001`부터 `PROD-ADR-0008`: 기본 tier와 service selection, hardening, HA, network,
   readiness evidence decisions. 위 Current Items의 파일 목록이 현재 남은 번호이다.
-- 옛 번호 체계의 퇴역한 ADR은 P17 전환 뒤의 새 번호 체계에 남지 않으며 `adr` identity space의
-  `reserved_history`는 비어 있다. 대체된 결정에서 남길 내용은 대체 ADR의 `Supersession`이
-  요약해 소유한다(PROD-ADR-0013, PROD-ADR-0014~PROD-ADR-0019, PROD-ADR-0022, WS-ADR-0001,
+- 옛 번호 체계의 퇴역한 ADR은 P17 전환 뒤의 새 번호 체계에 남지 않는다. 전환 뒤 퇴역한 번호는
+  Registry의 `product-adr` identity space `reserved_history`가 가진다. 대체된 결정에서 남길 내용은 대체 ADR의 `Supersession`이
+  요약해 소유한다(PROD-ADR-0013, PROD-ADR-0014~PROD-ADR-0019, PROD-ADR-0022, PROD-ADR-0025, WS-ADR-0001,
   WS-ADR-0003, WS-ADR-0008). LAB 배치는 PROD-ADR-0022가 정한다.
 - [`PROD-ADR-0008`](0008-local-isolated-readiness-evidence.md):
   local-isolated readiness evidence 전략을 채택한 accepted decision.
@@ -116,9 +116,6 @@ docs/02.architecture/02.decisions/
   Keycloak을 중앙 IdP로 유지하면서 Gateway ForwardAuth와 application-native
   OIDC를 서비스별로 선택하고 Airflow/Kafbat UI의 이중 인증을 금지하는
   accepted decision.
-- [`PROD-ADR-0010`](0010-openbao-unseal-method.md):
-  auto-unseal을 연기하고 수동 Shamir unseal을 유지하는 accepted decision.
-  owner와 재검토 trigger를 담는다.
 - [`PROD-ADR-0011`](0011-capability-tiers-and-quality-boundary.md):
   Quality 신설과 관리·연구 패키지의 기능별 tier 재배치를 정한 accepted decision. LAB 배치는 PROD-ADR-0022가 정한다.
 - [`PROD-ADR-0012`](0012-dev-timescale-influx-retirement-and-load-tools.md):
@@ -147,6 +144,9 @@ docs/02.architecture/02.decisions/
   Ollama를 서버 B의 native 설치로 옮기고 HOME에는 `ollama-exporter`만 남기는 accepted decision.
 - [`PROD-ADR-0024`](0024-openbao-native-tls-trust.md):
   OpenBao native TLS 신뢰 계약을 정한 accepted decision.
+- [`PROD-ADR-0025`](0025-openbao-unseal-method.md):
+  OpenBao 2.7에서 seal plugin 전환을 검토하고 수동 Shamir unseal을 유지하는 accepted decision.
+  재검토 trigger를 담는다.
 
 #### Classification
 

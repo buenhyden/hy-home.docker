@@ -1,6 +1,6 @@
 ---
 title: "OpenBao as Secrets Manager"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -36,7 +36,7 @@ the nearest ADRs.
 #### Sources
 
 - [PROD-AD-0003](../01.descriptions/0003-security-architecture.md)
-- [PROD-ADR-0010](0010-openbao-unseal-method.md)
+- [PROD-ADR-0025](0025-openbao-unseal-method.md)
 - [OpenBao policy](../../05.operations/02.policies/04.security-and-secrets/0085-openbao.md)
 
 ### Decision Scope
@@ -75,7 +75,7 @@ implementation of consumer secret rendering.
 2. `openbao-agent` authenticates with AppRole and renders approved templates to
    the declared output volume for consumer services.
 3. Humans sign in through native Keycloak OIDC; the root token is break-glass.
-4. The unseal method is owned by [PROD-ADR-0010](0010-openbao-unseal-method.md).
+4. The unseal method is owned by [PROD-ADR-0025](0025-openbao-unseal-method.md).
    Operational controls, bootstrap, recovery and backup custody stay in the
    OpenBao guide, policy and runbook.
 
@@ -85,7 +85,7 @@ Decided by the owner, @buenhyden, who accepted it on 2026-10-29; status `accepte
 
 #### Supersession
 
-This record supersedes two Vault-era ADRs. Both were later deleted and retired before the P17 cutover. The Vault-era auto-unseal and remote-audit deferral recorded in a retired ADR was never decided and is not carried here; PROD-ADR-0010 owns the seal question.
+This record supersedes two Vault-era ADRs. Both were later deleted and retired before the P17 cutover. The Vault-era auto-unseal and remote-audit deferral recorded in a retired ADR was never decided and is not carried here; PROD-ADR-0025 owns the seal question.
 
 - **Superseded decisions**: A retired ADR adopted HashiCorp Vault as the central secrets manager, and a retired ADR ordered its hardening and HA expansion (agent template, healthcheck, CI gate; auto-unseal deferred). This decision replaces both.
 

@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate"
-version: 0.2.3
+version: 0.2.4
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
@@ -13,8 +13,8 @@ artifact_id: "SPEC-0001"
 parent_ids:
 - "REQ-0003"
 - "PROD-AD-0003"
-- "PROD-ADR-0010"
 - "PROD-ADR-0013"
+- "PROD-ADR-0025"
 created: "2026-12-17"
 ---
 
@@ -34,7 +34,7 @@ under the existing design. It makes concrete these constraints:
 
 - REQ-0003-FR-0003: unsealing stays a manual, threshold-based operator
   procedure, and shares and recovery credentials stay in their approved
-  custody (PROD-ADR-0010).
+  custody (PROD-ADR-0025).
 - REQ-0003-FR-0004: every request is audited without plaintext secret values,
   and the audit file's rotation and capacity are observed on the deployed
   server.
