@@ -176,14 +176,16 @@ class FirecrawlGateTests(unittest.TestCase):
         self.ledger = MemoryLedger()
         gate.LEDGER = self.ledger
         gate._consumer_calls.clear()
-        # The gate answers before its `finally` returns the slot, so the last
-        # test's handler thread may still be releasing; clearing first made that
-        # release raise KeyError. Wait for the slots to drain, then clear.
+        # Clearing before the last test's release made it raise KeyError.
+        self.drain()
+        gate._in_flight.clear()
+        gate.CONSUMERS_FILE = str(self.consumers)
+
+    def drain(self):
+        """Wait for the slots: the gate answers before its `finally` returns one."""
         deadline = time.monotonic() + 2
         while any(gate._in_flight.values()) and time.monotonic() < deadline:
             time.sleep(0.01)
-        gate._in_flight.clear()
-        gate.CONSUMERS_FILE = str(self.consumers)
 
     def call(self, method, path, body=None, consumer="hermes", headers=None, raw=None):
         connection = http.client.HTTPConnection(*self.server.server_address, timeout=10)
@@ -290,6 +292,7 @@ class FirecrawlGateTests(unittest.TestCase):
             ),
         ):
             with self.subTest(label=label):
+                self.drain()
                 status, payload, _ = self.call(
                     "POST", path, body, headers={"Idempotency-Key": f"k-{label}-1"}
                 )
