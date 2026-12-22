@@ -1,6 +1,6 @@
 ---
 title: "skill-creator"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
@@ -80,7 +80,7 @@ Reject unbounded, duplicate, unowned, or untestable capabilities; defer them wit
 
 - [Agentic policy](../governance/agentic.md)
 - [Provider Registry](../governance/providers/registry.yaml)
-- [Agent and function catalog](../README.md)
+- [Agent governance index](../README.md)
 
 ## 적용과 확인
 

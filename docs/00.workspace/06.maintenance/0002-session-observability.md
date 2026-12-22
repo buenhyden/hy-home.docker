@@ -1,13 +1,13 @@
 ---
 title: "Session Observability Maintenance"
-version: "2.1.0"
+version: "2.1.1"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-19"
+updated: "2026-12-22"
 artifact_id: "WS-MNT-0002"
 created: "2026-12-01"
 ---
@@ -44,8 +44,8 @@ Included: `scripts/lib/hooks/session_capture.py`, `scripts/operations/session_an
 
 `scripts/lib/hooks/session_capture.py` records this workspace's user prompts
 and visible final responses, with secret values masked, and event metadata from
-the shared hook dispatcher into the session store (`.workspace-capture/capture.sqlite3`,
-`.workspace-memory/sessions.sqlite3` after the layout migration). Each text
+the shared hook dispatcher into the session store
+(`.workspace-memory/sessions.sqlite3`). Each text
 is masked whole, cut to 16 KiB and masked again; a cut text has
 `content_state` `truncated`. The directory is mode 0700 and excluded from Git
 and backup. Text and its fingerprint are cleared 30 days after the event
@@ -109,7 +109,7 @@ never extends a content or record expiry.
 | --- | --- | --- |
 | Claude | `SessionStart`, `UserPromptSubmit`, `Stop`, `PreCompact`, `PostToolUseFailure` through the shared dispatcher | Captured; prompts and final responses can be complete |
 | Codex | The same events, with a failed shell call through `PostToolUse` | Hook-only and partial; new native observations are deferred while its subscription is ended |
-| Antigravity | `SessionStart`, `PreInvocation` (new user turn mapped to `UserPromptSubmit`), `PreToolUse`, `PostToolUse` with an `error` and `Stop` through its adapter's shared envelope, only when a `workspacePaths` entry is the canonical Git root of the payload `cwd` and of the checkout running the hook | Metadata only for capture (`conversationId`, `hookEventName`, `modelName`, `toolCall.id` and a failed tool's masked `error`; `lastUserInput` and tool arguments are not stored; surface, parent and tool result stay unobserved; no detached reconcile starts). Native `PreInvocation` request observation and `PreToolUse` brief enforcement were observed live on 2026-12-19 |
+| Antigravity | `SessionStart`, `PreInvocation` (new user turn mapped to `UserPromptSubmit`), `PreToolUse`, `PostToolUse` with an `error` and `Stop` through its adapter's shared envelope, only when a `workspacePaths` entry is the canonical Git root of the payload `cwd` and of the checkout running the hook | Metadata only for capture (`conversationId`, `hookEventName`, `modelName`, `toolCall.id` and a failed tool's masked `error`; `lastUserInput` and tool arguments are not stored; surface, parent and tool result stay unobserved; no detached reconcile starts). Hook execution and capture were observed from 2026-12-18 to 2026-12-19: the private session store holds `SessionStart`, `PreInvocation`, `PreToolUse`, failed `PostToolUse` and `Stop` events of that period. The deny effect is not observed |
 
 In the dispatcher the capture call is synchronous but bounded (a 1-second
 busy wait and a non-blocking lock in the module), its stdout and stderr are
@@ -121,7 +121,7 @@ provider and is not measured per run.
 ##### Hook inventory
 
 Every hook the repository registers, as loaded from the tracked project files
-(updated 2026-12-19). Each provider row runs
+(updated 2026-12-22). Each provider row runs
 `scripts/hooks/agent-event-hook.sh`, directly or through a one-line
 `.claude/hooks/*.sh` wrapper, so one event runs one dispatcher once. Timeouts
 are seconds in every provider. The Provider Registry owns the bindings; the
@@ -130,13 +130,14 @@ renderer writes `.agents/hooks.json` from it.
 | Provider | Event | Matcher | Handler in the dispatcher | Output (stdout) | Exit | Timeout |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude, Codex | `SessionStart` | `*` | intake context; `resume`/`compact` invalidates the request binding; capture | `additionalContext` | 0 | 15 |
-| Claude | `PreToolUse` | `Bash\|Read\|Glob\|Grep\|LS\|Edit\|Write\|MultiEdit\|NotebookEdit\|apply_patch\|ApplyPatch\|AskUserQuestion` | payload decode, request brief guard, hook rules, folder guides, question ledger | `permissionDecision` `deny` or `additionalContext` | 0; 2 when the handler itself fails; Claude `onFailure: block` | 30 |
+| Claude | `PreToolUse` | `Bash\|Read\|Glob\|Grep\|Edit\|Write\|NotebookEdit\|AskUserQuestion` | payload decode, request brief guard, hook rules, folder guides, question ledger | `permissionDecision` `deny` or `additionalContext` | 0; 2 when the handler itself fails; Claude `onFailure: block` | 30 |
 | Codex | `PreToolUse` | `Bash\|apply_patch\|exec` | the same | `permissionDecision` `deny` or `additionalContext` | as Claude | 30 |
-| Claude | `PostToolUse` | `Write\|Edit\|MultiEdit\|apply_patch\|ApplyPatch\|AskUserQuestion` | question ledger; changed-file checks (`post-tool-validate.sh --check` including `.py`/`.pyi` Ruff and optional `.md` markdownlint-cli2) | `additionalContext` | 0 | 30 |
-| Codex | `PostToolUse` | `apply_patch\|exec` | the same, plus capture of a failed shell call | `additionalContext` | 0 | 30 |
+| Claude | `PostToolUse` | `Write\|Edit\|NotebookEdit\|AskUserQuestion` | question ledger; changed-file checks (`post-tool-validate.sh --check` including `.py`/`.pyi` Ruff and optional `.md` markdownlint-cli2) | `additionalContext` | 0 | 30 |
+| Codex | `PostToolUse` | `Bash\|apply_patch\|exec` | the same, plus capture of a failed shell call | `additionalContext` | 0 | 30 |
 | Claude | `PostToolUseFailure` | `*` | question ledger; capture | none | 0 | 10 |
 | Claude, Codex | `UserPromptSubmit` | `*` (Codex: none) | request observation, skill routing; capture | `additionalContext`, or `decision: block` over 1 MiB | 0 | 10 |
-| Claude, Codex | `PreCompact` | `*` | request invalidation; capture | `systemMessage` | 0 | 10 |
+| Claude | `PreCompact` | `*` | request invalidation; capture | plain text, which Claude uses as instructions for the compaction summary | 0 | 10 |
+| Codex | `PreCompact` | `*` | request invalidation; capture | `systemMessage` | 0 | 10 |
 | Claude, Codex | `Stop` | `*` (Codex: none) | logical-commit gate, reminder; capture and a detached reconcile | `decision: block` with `reason`, or `systemMessage` | 0 | 30 |
 | Antigravity | `SessionStart` | none | intake context; capture | `injectSteps` | 0 | 15 |
 | Antigravity | `PreInvocation` | none | new user turn (`invocationNum == 0` with newly observed `lastUserInput`) mapped to `UserPromptSubmit` for request observation, skill routing and capture; follow-up calls no-op | `injectSteps`, `terminationBehavior: terminate` over 1 MiB, or `{}` on follow-up | 0 | 10 |

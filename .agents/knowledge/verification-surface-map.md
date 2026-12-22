@@ -1,13 +1,13 @@
 ---
 title: "Verification Surface Map"
-version: "1.0.1"
+version: "1.0.2"
 type: "governance/control"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: Verification Surface Map
   layer: agent
-updated: "2026-12-01"
+updated: "2026-12-22"
 created: "2026-09-06"
 observed_at: "2026-10-07"
 review_cycle: "on-gate-change"
@@ -94,6 +94,7 @@ remote protection and runtime observations require their own receipts.
 
 ##### Provenance
 
+Commits named here before the history reset of 2026-12-16 no longer resolve.
 The source owners were read on 2026-10-07 in the retired Spec worktree based on
 main `849ef009a`. The current Task owns actual patch inputs, tests, independent
 review and hosted results. This map does not promote source configuration into

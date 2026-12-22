@@ -1,6 +1,6 @@
 ---
 title: "Docker Workspace Vocabulary"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/workspace-glossary"
 status: "active"
 owner: "@buenhyden"
@@ -68,7 +68,7 @@ or grants permission to operate a service.
 | Reserved history | The Registry list of retired numbers per identity space in the current numbering namespace; it only grows within that namespace and is never a pointer for recovering a removed body | A removal record or a Git recovery source | [Documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement) |
 | Numbering baseline | The current files and Registry from which numbers are read; the P17 cutover of 2026-12-16 renumbered documents gaplessly and reset the commit and tag history of managed heads and tags to a new lineage, so no current meaning depends on past Git history | A version event or a recovery point | [Documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement), [Document versioning](../03.process/0002-document-versioning.md) |
 | Common provider | Claude, Codex and Antigravity (provider id `antigravity`); Codex stays configured but its native observations are deferred while its subscription is ended (owner decision of 2026-12-13) | A Gemini CLI or Gemini model name | [Stage authoring matrix](0002-stage-authoring-matrix.md), [Provider Registry](../../../.agents/governance/providers/registry.yaml) |
-| Question budget | At most five questions to the user per Task, summed over the parent, its children, resumes and provider changes; an answered question is not asked again | A per-agent or per-session allowance | [Agentic policy](../../../.agents/governance/agentic.md) |
+| Question budget | The limit on questions to the user per Task, whose number the interaction policy holds, summed over the parent, its children, resumes and provider changes; an answered question is not asked again | A per-agent or per-session allowance | [Approval boundaries](../04.quality/0001-approval-boundaries.md) |
 | Work branch or worktree | Repository-modifying work runs on a work branch, or in its linked worktree under `.worktrees/<branch>`; temporary request files live in the ignored `.workspace/<request-id>/` | `main`, the legacy `_workspace/` or `.workspace-memory/` | [Git workflow](../03.process/0004-git-workflow.md), [Documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement) |
 | Unobserved or unsupported, here | A provider or remote capability that was not observed is reported as unverified or `unconfirmed`, and a deferred or not-selected obligation as `DEFERRED` or `NOT_SELECTED` with its owner and date; none of these is a gap closed or a PASS | Completion or non-applicability | [Repository Vocabulary](../../../.agents/knowledge/glossary.md), [GitHub governance](../03.process/0005-github-governance.md) |
 | Promotion receipt | The Task section connecting each acceptance criterion to its durable Stage 01, 02 or 05 or governance owner, with the target commit, consumer check, acceptance row and residual owner | Promotion itself | [SDLC](../03.process/0006-sdlc.md#sequence) |

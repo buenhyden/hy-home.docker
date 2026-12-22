@@ -1,6 +1,6 @@
 ---
 title: "eval-engineer"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
@@ -81,6 +81,7 @@ Stop after the task retry limit, narrow the fixture or mark uncertainty, and esc
 #### Related Documents
 
 - [Quality standards](../../docs/00.workspace/04.quality/0002-quality-standards.md)
+- [Provider model evaluation](../skills/provider-model-evaluation/SKILL.md)
 - [Workspace audit revalidation](../skills/workspace-audit-revalidation/SKILL.md)
 - [Provider Registry](../governance/providers/registry.yaml)
 - [Agentic policy](../governance/agentic.md)

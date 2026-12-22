@@ -1,6 +1,6 @@
 ---
 title: "Diff Review Prompt"
-version: "1.2.2"
+version: "1.2.3"
 type: "governance/prompt"
 status: "active"
 owner: "@buenhyden"
@@ -36,7 +36,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 #### Purpose
 
 Review one exact diff independently of the contributor who produced it. The
-review judges the diff against the governing acceptance contract and the
+review judges the diff against the governing acceptance criteria and the
 repository's own guards, not against a general sense of code quality.
 
 #### Inputs
@@ -44,7 +44,7 @@ repository's own guards, not against a general sense of code quality.
 - The exact diff under review, produced by a named command such as
   `git diff`, `git diff --staged`, or `git diff <base>...HEAD`. The command and
   its arguments are part of the input; a paraphrased or partial diff is not.
-- The governing Spec's `Acceptance Contract` and the Plan work unit the diff
+- The governing Spec's `Acceptance Criteria` and the Plan work unit the diff
   claims to satisfy.
 - The verification results the contributor recorded, with their exit codes.
 - The frozen logical review scope, assigned expertise and any exact prior slice
@@ -62,8 +62,8 @@ repository's own guards, not against a general sense of code quality.
 - Requirements, design and known facts or failures, without an expected
   verdict or the implementer's conclusion supplied as the answer to confirm.
 
-Stop without a disposition if the diff cannot be reproduced or inputs are
-partial or stale. For missing or revoked approval, issue a `blocker` and stop
+Stop without a disposition if the supplied diff does not match the reviewed
+files, or inputs are partial or stale. For missing or revoked approval, issue a `blocker` and stop
 before reviewing merits. A prompt grants no authority.
 
 #### Instructions
@@ -158,11 +158,11 @@ only a changed semantic or authority slice receives further review.
 
 #### Failure Handling
 
-If the diff cannot be reproduced from the stated command, or inputs are partial
+If the supplied diff does not match the reviewed files, or inputs are partial
 or stale, stop and report that before reviewing anything. If approval is missing
 or revoked, or the diff touches a protected surface without the required
 evidence, raise a `blocker` naming the missing evidence and stop before merits
-rather than inferring approval. If the acceptance contract and the diff disagree about
+rather than inferring approval. If the acceptance criteria and the diff disagree about
 intent, report the conflict to the owning Spec instead of choosing a reading.
 
 #### Related Documents

@@ -1,6 +1,6 @@
 ---
 title: "Claude Provider Adapter"
-version: "2.1.4"
+version: "2.1.5"
 type: "governance/provider"
 status: "active"
 owner: "@buenhyden"
@@ -71,6 +71,10 @@ projection of either, and their absence under `.claude/` is not a defect.
   copy procedure bodies or become a second authority.
 - Generated Claude skill adapters set `disable-model-invocation: true` and are
   explicitly invoked. A discovered skill grants no additional tools or approval.
+- Claude Code cannot preload such a skill through an agent's `skills:` list
+  ([sub-agents](https://code.claude.com/docs/en/sub-agents), read 2026-12-22),
+  so each generated agent names its canonical skill files under Required
+  Procedures and reads them itself.
 - Skills are generated adapter files, not symlinks to `.agents/skills/`. A
   symlink would load the canonical `SKILL.md` as is, without
   `disable-model-invocation: true`, so Claude could start a shared skill on its

@@ -1,6 +1,6 @@
 ---
 title: "Commit Message Prompt"
-version: "1.0.1"
+version: "1.0.2"
 type: "governance/prompt"
 status: "draft"
 owner: "@buenhyden"
@@ -76,8 +76,8 @@ Do not do or include any of the following:
 
 - Roles: any role authorized to commit within its approved Task scope. Drafting
   a message grants no commit authorization by itself.
-- Skills: [change-review-execution](../skills/change-review-execution/SKILL.md)
-  owns the review-then-commit ordering; this prompt owns only the message
+- Procedure: [task checklists](../../docs/00.workspace/04.quality/0003-task-checklists.md)
+  own the review steps before a commit; this prompt owns only the message
   envelope.
 - Evaluation: the draft is adequate when every staged path is accounted for,
   the subject names one logical change, and the body states a reason that the

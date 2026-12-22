@@ -1,6 +1,6 @@
 ---
 title: "doc-writer"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
@@ -59,7 +59,7 @@ Documents satisfy their typed profile, contain no template filler, preserve one 
 
 #### Allowed Changes
 
-Workspace documentation writes are allowed in approved scope. Policy, templates, protected archives, and generated outputs require their governing approval and generator.
+Workspace documentation writes are allowed in approved scope. Policy, templates, and generated outputs require their governing approval and generator.
 
 #### Inputs and Outputs
 
@@ -75,7 +75,7 @@ Workspace documentation writes are allowed in approved scope. Policy, templates,
 
 ##### Failure and Escalation
 
-Stop when ownership, source truth, language boundary, or archive provenance is ambiguous; route the gap to the earliest canonical stage.
+Stop when ownership, source truth, language boundary, or retirement provenance is ambiguous; route the gap to the earliest canonical stage.
 
 #### Related Documents
 

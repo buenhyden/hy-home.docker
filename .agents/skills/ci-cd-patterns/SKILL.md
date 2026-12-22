@@ -1,13 +1,13 @@
 ---
 name: "ci-cd-patterns"
-description: "Use when delivery workflows need deterministic local and CI gates, least-privilege jobs, and explicit remote promotion boundaries."
+description: "Use when delivery workflows need deterministic local and CI gates, least-privilege jobs, and explicit remote promotion boundaries. Do NOT use it to design a release rollout (deployment-pipeline-design), to run or judge gate results (policy-gate-agent), or to change remote settings."
 metadata:
   title: "ci-cd-patterns"
-  version: "1.3.2"
+  version: "1.3.3"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-19"
+  updated: "2026-12-22"
   function_id: "ci-cd-patterns"
   scope: "ops"
   owner_agent: "ci-cd-engineer"
@@ -26,7 +26,7 @@ The delivery contract, repository workflow state, and protected remote-action bo
 
 ### When Not to Use
 
-None: this skill states no exclusion.
+The skill description states: "Do NOT use it to design a release rollout (deployment-pipeline-design), to run or judge gate results (policy-gate-agent), or to change remote settings."
 
 ## Procedure
 

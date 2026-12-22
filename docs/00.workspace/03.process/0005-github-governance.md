@@ -1,6 +1,6 @@
 ---
 title: "GitHub Governance Policy"
-version: "3.1.2"
+version: "3.1.3"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -109,7 +109,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | GITHUB-GOVERNANCE-R45 | Renovate PR (`renovate/**`) | Required: follow the same pull request protocol | none | none |
 | GITHUB-GOVERNANCE-R46 | Always | Required: branch protection requires up-to-date branches and stays strict | none | none |
 | GITHUB-GOVERNANCE-R47 | Bringing a Renovate branch up to date | Required: run Renovate (the `rebase` label or a new run) | none | none |
-| GITHUB-GOVERNANCE-R48 | Bringing a Renovate branch up to date | Forbidden: using GitHub update-branch | commit-message check fails its merge commit | none |
+| GITHUB-GOVERNANCE-R48 | Bringing a Renovate branch up to date | Forbidden: using GitHub update-branch | none | none |
 | GITHUB-GOVERNANCE-R49 | Merging Renovate PRs | Required: merge one dependency PR at a time, most security-relevant first | none | none |
 | GITHUB-GOVERNANCE-R50 | Renovate PR | Forbidden: closing it by hand | none | none |
 | GITHUB-GOVERNANCE-R51 | Renovate PR to be closed | Required: let Renovate close it | none | none |
@@ -256,7 +256,7 @@ rule of its own.
 - Renovate pull requests (`renovate/**`) follow the same protocol. The branch
   protection requires up-to-date branches and stays strict. Bring a Renovate
   branch up to date by running Renovate (the `rebase` label or a new run), not
-  with GitHub update-branch, whose merge commit fails the commit-message check.
+  with GitHub update-branch.
   Merge one dependency PR at a time, most security-relevant first. Never close a
   Renovate PR by hand, because closing ignores that version; let Renovate close
   it. A merged image change does not apply itself: the HOME recreate needs its
@@ -475,16 +475,16 @@ If any gate is unmet, the task status is "blocked" not "done."
 ###### Limits
 <!-- core-payload-level:4 -->
 
-Seven rules name a check the policy ties to them (R48, R60, R61, R104, R124, R125, R129); every other rule names none:
+Six rules name a check the policy ties to them (R60, R61, R104, R124, R125, R129); every other rule names none:
 
 - Protection and remote read-back: R1-R8, R130.
 - CODEOWNERS review: R9-R13, R34.
 - Issues, Tasks and Projects: R14-R20, R120-R122.
 - PR completion, review and acceptance: R21-R33, R123.
 - Recovery, merge and branch discipline: R35-R44, R54-R56, R128.
-- Renovate and dependency updates: R45-R47, R49-R53; the cooldown (R129) names the release-age gate, which proves the wait only.
+- Renovate and dependency updates: R45-R53; the cooldown (R129) names the release-age gate, which proves the wait only.
 - Remote reset writers, new-root checks and ref deletion: R131-R133; the actual freeze, run and ref read-back are recorded in the reset Task.
-- Actions security: R57-R59, R62-R65; runners and automation actors R124, R126, R127.
+- Actions security: R57-R59, R62-R65; runners and automation actors R126, R127.
 - Execution boundary, remote mutation, tracked workflow definitions and evidence by change type (R66-R88): moved to [Validation routing](../04.quality/0004-validation-routing.md) and [Approval boundaries](../04.quality/0001-approval-boundaries.md) and not reused here.
 - QA definition trust: R89-R98.
 - Local instruction authority: R99-R102.

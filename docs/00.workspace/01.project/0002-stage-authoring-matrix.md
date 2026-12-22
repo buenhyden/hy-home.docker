@@ -1,6 +1,6 @@
 ---
 title: "Stage Authoring Matrix"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/workspace-project"
 status: "active"
 owner: "@buenhyden"
@@ -115,7 +115,7 @@ Shared README profiles, native envelopes, and scoped registry/schema/template re
 | 03 | `specs` | temporary implementable change contract and execution | Spec Package: Spec contracts behavior, Plan sequences work, Task records execution and item evidence | focused tests, Task, review, then promotion to the durable owner |
 | 05 | `operations` | operational knowledge and incidents | Operations Guide, Policy, Runbook, or Incident | safe procedure and observed result |
 | 90 | `references` | non-normative evidence | Research, Audit, or Data | provenance and observation date |
-| 98 | `archive` | the disposition scheme only; holds no records | its README | retired numbers live in the Registry |
+| 98 | `archive` | the disposition scheme and any record DOCUMENTATION-PROTOCOL-R213 admits (none today) | its README | retired numbers live in the Registry |
 | 99 | — | document contracts | registry, schemas, templates | registry/schema tests |
 
 A `layer` value is the stage directory name without its numeric prefix.

@@ -57,7 +57,7 @@ Stop when failures are nondeterministic, environment-only, or outside approved s
 
 ## Required Procedures
 
-Read the following canonical skill files before applying the role.
+Read the following canonical skill files, relative to the repository root, before applying the role.
 
 - `.agents/skills/e2e-testing/SKILL.md`
 - `.agents/skills/style-validation/SKILL.md`

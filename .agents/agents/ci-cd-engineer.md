@@ -57,7 +57,7 @@ Stop when required credentials, remote authority, or runtime promotion evidence 
 
 ## Required Procedures
 
-Read the following canonical skill files before applying the role.
+Read the following canonical skill files, relative to the repository root, before applying the role.
 
 - `.agents/skills/ci-cd-patterns/SKILL.md`
 - `.agents/skills/deployment-pipeline-design/SKILL.md`

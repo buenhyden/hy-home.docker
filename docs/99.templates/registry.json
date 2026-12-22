@@ -790,7 +790,7 @@
         ]
       },
       "skills": {
-        "meaning": "Skill IDs the projected agent may invoke.",
+        "meaning": "Skill IDs of the role, for reference. Claude does not preload a skill that disables model invocation, so the body names the files to read.",
         "writer": "scripts/operations/provider_surface_renderer.py",
         "consumers": [
           "scripts/lib/document_governance/registry.py",

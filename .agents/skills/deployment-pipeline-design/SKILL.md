@@ -1,13 +1,13 @@
 ---
 name: "deployment-pipeline-design"
-description: "Use when release requirements need a pipeline design with immutable artifacts, approval gates, rollout observations, and concrete rollback."
+description: "Use when release requirements need a pipeline design with immutable artifacts, approval gates, rollout observations, and concrete rollback. Do NOT use it to edit CI gates or workflow jobs (ci-cd-patterns), to deploy, or to publish a release."
 metadata:
   title: "deployment-pipeline-design"
-  version: "1.3.2"
+  version: "1.3.3"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-19"
+  updated: "2026-12-22"
   function_id: "deployment-pipeline-design"
   scope: "ops"
   owner_agent: "ci-cd-engineer"
@@ -26,7 +26,7 @@ Release policy, deployment constraints, environments, approval authority, and ro
 
 ### When Not to Use
 
-None: this skill states no exclusion.
+The skill description states: "Do NOT use it to edit CI gates or workflow jobs (ci-cd-patterns), to deploy, or to publish a release."
 
 ## Procedure
 

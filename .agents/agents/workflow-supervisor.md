@@ -64,7 +64,7 @@ After one narrower retry or unresolved policy conflict, stop and escalate. Never
 
 ## Required Procedures
 
-Read the following canonical skill files before applying the role.
+Read the following canonical skill files, relative to the repository root, before applying the role.
 
 - `.agents/skills/execution-plan-agent/SKILL.md`
 - `.agents/skills/task-breakdown-agent/SKILL.md`

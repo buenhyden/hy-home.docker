@@ -1,6 +1,6 @@
 ---
 name: "deployment-pipeline-design"
-description: "Use when release requirements need a pipeline design with immutable artifacts, approval gates, rollout observations, and concrete rollback."
+description: "Use when release requirements need a pipeline design with immutable artifacts, approval gates, rollout observations, and concrete rollback. Do NOT use it to edit CI gates or workflow jobs (ci-cd-patterns), to deploy, or to publish a release."
 disable-model-invocation: true
 ---
 

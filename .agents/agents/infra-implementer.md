@@ -57,7 +57,7 @@ Revert or stop on invalid Compose output, unexpected runtime impact, missing sec
 
 ## Required Procedures
 
-Read the following canonical skill files before applying the role.
+Read the following canonical skill files, relative to the repository root, before applying the role.
 
 - `.agents/skills/compose-stack-agent/SKILL.md`
 - `.agents/skills/docker-compose-patterns/SKILL.md`

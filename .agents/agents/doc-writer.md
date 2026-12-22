@@ -30,7 +30,7 @@ Documents satisfy their typed profile, contain no template filler, preserve one 
 
 ## Allowed Changes
 
-Workspace documentation writes are allowed in approved scope. Policy, templates, protected archives, and generated outputs require their governing approval and generator.
+Workspace documentation writes are allowed in approved scope. Policy, templates, and generated outputs require their governing approval and generator.
 
 ## Inputs and Outputs
 
@@ -46,7 +46,7 @@ Workspace documentation writes are allowed in approved scope. Policy, templates,
 
 ### Failure and Escalation
 
-Stop when ownership, source truth, language boundary, or archive provenance is ambiguous; route the gap to the earliest canonical stage.
+Stop when ownership, source truth, language boundary, or retirement provenance is ambiguous; route the gap to the earliest canonical stage.
 
 ## Related Documents
 
@@ -57,7 +57,7 @@ Stop when ownership, source truth, language boundary, or archive provenance is a
 
 ## Required Procedures
 
-Read the following canonical skill files before applying the role.
+Read the following canonical skill files, relative to the repository root, before applying the role.
 
 - `.agents/skills/adr-writing/SKILL.md`
 - `.agents/skills/knowledge-map-agent/SKILL.md`

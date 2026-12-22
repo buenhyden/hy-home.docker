@@ -1,6 +1,6 @@
 ---
 name: "requirements-to-design-agent"
-description: "Use when approved requirements need traceable architecture inputs, coverage analysis, alternatives, and explicit unresolved decision gaps."
+description: "Use when approved requirements need traceable architecture inputs, coverage analysis, alternatives, and explicit unresolved decision gaps. Do NOT use it to write one decision record (adr-writing), to plan execution (execution-plan-agent), or to settle an open product choice."
 disable-model-invocation: true
 ---
 

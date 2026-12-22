@@ -1,6 +1,6 @@
 ---
 title: "00.workspace"
-version: "2.3.2"
+version: "2.3.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -78,7 +78,7 @@ agent만의 실행 규칙(진입, 역할 선택, 위임, 컨텍스트, 중단)�
 | [`03.process/0004-git-workflow.md`](03.process/0004-git-workflow.md) | 브랜치, 커밋, 통합 |
 | [`03.process/0005-github-governance.md`](03.process/0005-github-governance.md) | 저장소 보호와 GitHub 운영 |
 | [`04.quality/0001-approval-boundaries.md`](04.quality/0001-approval-boundaries.md) | 사람·agent 공통 승인 범위, task당 질문 예산과 보호 표면 |
-| [`04.quality/0002-quality-standards.md`](04.quality/0002-quality-standards.md) | 품질 게이트, 위험별 리뷰, 검증 매트릭스 |
+| [`04.quality/0002-quality-standards.md`](04.quality/0002-quality-standards.md) | 품질 기준, 위험별 리뷰, 포맷·린트 소유권 |
 | [`04.quality/0003-task-checklists.md`](04.quality/0003-task-checklists.md) | 시작·완료 점검 |
 | [`04.quality/0004-validation-routing.md`](04.quality/0004-validation-routing.md) | 변경 단위별 검사 경로와 단계·빈도, 관측 비용과 readiness lane |
 | [`05.environment/0001-onboarding.md`](05.environment/0001-onboarding.md) | active `ws-environment-spec` Guide: 개발 환경 준비와 첫 점검, 환경 경계, provider 세션과 host 기능 |

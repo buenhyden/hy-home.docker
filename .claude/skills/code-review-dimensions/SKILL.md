@@ -1,6 +1,6 @@
 ---
 name: "code-review-dimensions"
-description: "Use when a scoped diff needs evidence-backed correctness, security, maintainability, performance, and governance review with calibrated severity."
+description: "Use when a scoped diff needs evidence-backed correctness, security, maintainability, performance, and governance review with calibrated severity. Do NOT use it to run the whole review procedure and its evidence envelope (change-review-execution) or to edit the diff."
 disable-model-invocation: true
 ---
 

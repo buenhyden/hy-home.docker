@@ -58,3 +58,10 @@ Stop on sensitive payload exposure or missing authorization; redact evidence and
 - [Container threat modeling](../../.agents/skills/container-threat-modeling/SKILL.md)
 - [Security audit function](../../.agents/skills/security-audit/SKILL.md)
 - [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md)
+
+## Required Procedures
+
+Read the following canonical skill files, relative to the repository root, before applying the role.
+
+- `.agents/skills/container-threat-modeling/SKILL.md`
+- `.agents/skills/security-audit/SKILL.md`

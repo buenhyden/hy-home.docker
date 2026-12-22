@@ -58,7 +58,7 @@ If runtime behavior is required to decide, mark it as post-change revalidation f
 
 ## Required Procedures
 
-Read the following canonical skill files before applying the role.
+Read the following canonical skill files, relative to the repository root, before applying the role.
 
 - `.agents/skills/infra-cross-validate/SKILL.md`
 - `.agents/skills/stateful-recovery-contract-review/SKILL.md`

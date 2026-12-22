@@ -62,3 +62,10 @@ If runtime behavior is required to decide, mark it as post-change revalidation f
 - [Stateful recovery contract review](../../.agents/skills/stateful-recovery-contract-review/SKILL.md)
 - [Drift detector](../../.agents/roles/drift-detector.md)
 - [Security auditor](../../.agents/roles/security-auditor.md)
+
+## Required Procedures
+
+Read the following canonical skill files, relative to the repository root, before applying the role.
+
+- `.agents/skills/infra-cross-validate/SKILL.md`
+- `.agents/skills/stateful-recovery-contract-review/SKILL.md`

@@ -1,6 +1,6 @@
 ---
 title: "Document Relations"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -75,7 +75,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | DOCUMENT-RELATIONS-R16 | Any link in a governed document | Required: point each link forward from the document that writes it | none | none |
 | DOCUMENT-RELATIONS-R17 | Any link in a governed document | Forbidden: a link asking its target to write a link back | none | none |
 | DOCUMENT-RELATIONS-R18 | Assigning a link type | Required: the author assigns the type and the reviewer confirms it | manual | none |
-| DOCUMENT-RELATIONS-R19 | Titled inline link | Required: the title carries the type and is one of `normative`, `evidence`, `historical` or `navigation`, with no other title used | `check-document-links.py --mode alignment` (title is one of the four types) | none |
+| DOCUMENT-RELATIONS-R19 | Titled inline link | Required: the title is a link type (`normative`, `evidence`, `historical` or `navigation`), a semantic relation the documentation protocol names, or a relation followed by a type, with no other title used | `check-document-links.py --mode alignment` (title is a known type or relation) | none |
 | DOCUMENT-RELATIONS-R20 | Untitled link | Allowed: it is a Normative or Navigation link, so existing links keep their meaning without a title | manual | none |
 | DOCUMENT-RELATIONS-R21 | A required link | Required: resolve | `check-document-links.py` (the link resolves) | none |
 | DOCUMENT-RELATIONS-R22 | Evidence link whose target may later be deleted | Required: use a revision-addressed form, such as a commit-pinned repository URL or a commit and path in plain text | none | none |
@@ -157,8 +157,10 @@ write a link back. The author assigns the type and the reviewer confirms it.
 An inline link's title carries the type, such as
 `[Run](https://github.com/<owner>/<repo>/blob/<commit>/<path> "evidence")`; an
 untitled link is a Normative or Navigation link, so existing links keep their
-meaning without a title. The title is one of `normative`, `evidence`,
-`historical` or `navigation`, and no other title is used.
+meaning without a title. The title is a link type (`normative`, `evidence`,
+`historical` or `navigation`), a semantic relation the
+[documentation protocol](0003-documentation-protocol.md#role-specific-authoring)
+names, or a relation followed by a type, and no other title is used.
 
 | Type | Required | Authority | Pinned version | When the target is removed or moved |
 | --- | --- | --- | --- | --- |
@@ -239,8 +241,8 @@ profile H3, a relation derived from itself,
 an owner path that does not exist, and a retained reverse field that is not a frontmatter key. The
 checkers enforce that links resolve, that metadata keys and `parent_ids` are
 valid, that this Registry binding is valid, and, in
-`check-document-links.py --mode alignment`, that a link title is one of the
-four types and that a link titled `evidence` is commit-pinned. Whether an
+`check-document-links.py --mode alignment`, that a link title is a
+known type or relation and that a link titled `evidence` is commit-pinned. Whether an
 untitled link is Normative or Navigation, and whether an author chose the
 right type, stay a review. Full link validation is local-only by rule;
 hosted CI runs only `leaf.docs-reference-direction`. Existing links are not retyped by this rule.

@@ -60,6 +60,6 @@ Stop unsafe or unverifiable actions, preserve metadata rather than sensitive pay
 
 ## Required Procedures
 
-Read the following canonical skill files before applying the role.
+Read the following canonical skill files, relative to the repository root, before applying the role.
 
 - `.agents/skills/incident-response/SKILL.md`

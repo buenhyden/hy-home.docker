@@ -77,3 +77,10 @@ If the review package is incomplete or policy conflicts with the approved plan, 
 - [Code review dimensions](../../.agents/skills/code-review-dimensions/SKILL.md)
 - [Change review execution](../../.agents/skills/change-review-execution/SKILL.md)
 - [Agentic policy](../../.agents/governance/agentic.md)
+
+## Required Procedures
+
+Read the following canonical skill files, relative to the repository root, before applying the role.
+
+- `.agents/skills/code-review-dimensions/SKILL.md`
+- `.agents/skills/change-review-execution/SKILL.md`

@@ -1,6 +1,6 @@
 ---
 title: "Antigravity Provider Adapter"
-version: "1.3.3"
+version: "1.3.4"
 type: "governance/provider"
 status: "draft"
 owner: "@buenhyden"
@@ -75,7 +75,7 @@ place, so there is no skill projection.
   refused. `run_command`'s `Cwd` becomes the directory the push and path guards
   judge, and its documented metadata keys (`toolSummary`, `IsDaemon`,
   `NotificationTimeoutSeconds`, `SafeToAutoRun`, `WaitMsBeforeAsync`) are
-  type-checked while any unrecognised argument or malformed `Cwd` is refused.
+  type-checked, `BypassSandbox` is accepted only as `false`, while any unrecognised argument or malformed `Cwd` is refused.
   `PreToolUse` returns `decision: deny` with a reason when any guard denies or
   cannot run; otherwise `allow`, which defers to the next hook and the native
   permission policy. The adapter never returns `auto_approve` or
@@ -144,8 +144,9 @@ place, so there is no skill projection.
 Installed on this host on 2026-12-13: Antigravity CLI 1.5.30 (1.6.1 on
 2026-12-22) at `~/.local/bin/agy`, and a remote Antigravity IDE server 2.10.0 used from a
 client machine. On 2026-12-22 `agy agents` listed all 14 projected roles.
-Discovery of the other generated files, role invocation, hook execution, the
-deny effect, hook timeout, crash and malformed-output behaviour, and the
+The private session store holds hook events of 2026-12-18 to 2026-12-19, so
+hook execution and capture were observed.
+Discovery of the other generated files, role invocation, the deny effect, hook timeout, crash and malformed-output behaviour, and the
 `--sandbox` terminal restriction are NOT_RUN, and so are native skill
 discovery, one correct relevance selection and one near-miss non-selection.
 The owner observes them in an Antigravity session opened on this checkout:

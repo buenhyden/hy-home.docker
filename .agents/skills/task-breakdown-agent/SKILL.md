@@ -1,9 +1,9 @@
 ---
 name: "task-breakdown-agent"
-description: "Use when an approved plan needs reversible logical work units with one implementer, acceptance checks, dependencies, and review by risk."
+description: "Use when an approved plan needs reversible logical work units with one implementer, acceptance checks, dependencies, and review by risk. Do NOT use it to write the Plan itself (execution-plan-agent), to start the work, or to record a result that has not run."
 metadata:
   title: "task-breakdown-agent"
-  version: "1.4.1"
+  version: "1.4.2"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -26,7 +26,7 @@ An approved Plan, dependency map, acceptance criteria, and protected-surface dec
 
 ### When Not to Use
 
-None: this skill states no exclusion.
+The skill description states: "Do NOT use it to write the Plan itself (execution-plan-agent), to start the work, or to record a result that has not run."
 
 ## Procedure
 

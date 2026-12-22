@@ -1,6 +1,6 @@
 ---
 name: "container-threat-modeling"
-description: "Use when a container workload needs a read-only threat model of assets, trust boundaries, exploit paths, and owned mitigations."
+description: "Use when a container workload needs a read-only threat model of assets, trust boundaries, exploit paths, and owned mitigations. Do NOT use it to audit existing findings or secrets (security-audit), to change configuration, or to run an exploit."
 disable-model-invocation: true
 ---
 

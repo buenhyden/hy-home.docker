@@ -50,13 +50,14 @@ Stop after the task retry limit, narrow the fixture or mark uncertainty, and esc
 ## Related Documents
 
 - [Quality standards](../../docs/00.workspace/04.quality/0002-quality-standards.md)
+- [Provider model evaluation](../skills/provider-model-evaluation/SKILL.md)
 - [Workspace audit revalidation](../skills/workspace-audit-revalidation/SKILL.md)
 - [Provider Registry](../governance/providers/registry.yaml)
 - [Agentic policy](../governance/agentic.md)
 
 ## Required Procedures
 
-Read the following canonical skill files before applying the role.
+Read the following canonical skill files, relative to the repository root, before applying the role.
 
 - `.agents/skills/provider-model-evaluation/SKILL.md`
 - `.agents/skills/workspace-audit-revalidation/SKILL.md`

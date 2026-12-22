@@ -1,13 +1,13 @@
 ---
 title: "Task Execution Maintenance"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-MNT-0004"
 created: "2026-12-01"
 ---
@@ -187,7 +187,8 @@ files with their index state and mode, plus the `.git` entry, the common
 `HEAD`, `commondir`, `gitdir`, `config.worktree` and `info/sparse-checkout`; a
 change is accepted only under the unit's own paths, a running sibling's owned
 paths or the exact paths a settled sibling recorded, and an owned symlink is
-refused. Changes inside an ignored or nested-repository directory are not seen.
+refused. Changes inside an ignored or nested-repository directory are not seen, except
+in an owned path or a `.venv`, `venv`, `node_modules` or `__pycache__` folder.
 `integrate` refuses a plan it already integrated successfully, admits each
 claim's generation again, refuses any change since the first claim that no
 settled unit recorded, then runs the plan's checks with the parent's own permissions, each
@@ -264,7 +265,7 @@ resolver names (`.workspace-memory/runtime/dispatch/` after the layout switch,
 stops the workers of a shell run whose dispatcher died, removes its worktrees and
 releases its path leases only after verified owned-resource absence; a native
 lease ends at `settle`, `release` or its timeout. Native run reports stay under
-the native state directory and are not yet read by `observe`. Environment
+the native state directory and are read there by `observe`. Environment
 reservations remain charged while a child/control group is live or unknown.
 Measure a parallel gain against the same plan with one worker,
 setup and integration included, and state the sample size.

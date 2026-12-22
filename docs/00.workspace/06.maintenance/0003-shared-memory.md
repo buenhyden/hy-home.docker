@@ -1,6 +1,6 @@
 ---
 title: "Shared Memory Maintenance"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
@@ -51,7 +51,7 @@ only ledger adoption and lookup.
 <!-- core-payload-level:4 -->
 
 The memory database keeps schema 3 and its per-body and database limits, and a
-separate `.workspace-memory/capacity.sqlite3` with `capacity.lock` manages a
+separate `.workspace-memory/runtime/capacity.sqlite3` with `capacity.lock` manages a
 1 GiB logical quota. The ledger counts itself, the memory database and its
 journal; it does not count backup copies or snapshots. It is not a filesystem
 hard quota.

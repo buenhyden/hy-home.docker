@@ -1,6 +1,6 @@
 ---
 name: "ci-cd-patterns"
-description: "Use when delivery workflows need deterministic local and CI gates, least-privilege jobs, and explicit remote promotion boundaries."
+description: "Use when delivery workflows need deterministic local and CI gates, least-privilege jobs, and explicit remote promotion boundaries. Do NOT use it to design a release rollout (deployment-pipeline-design), to run or judge gate results (policy-gate-agent), or to change remote settings."
 disable-model-invocation: true
 ---
 

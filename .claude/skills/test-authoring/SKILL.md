@@ -1,6 +1,6 @@
 ---
 name: "test-authoring"
-description: "Use when a behavioral contract or reproducible defect needs a witnessed RED test, minimal correction, GREEN result, and regression coverage."
+description: "Use when a behavioral contract or reproducible defect needs a witnessed RED test, minimal correction, GREEN result, and regression coverage. Do NOT use it for a user journey across public interfaces (e2e-testing), for a refactor with no behavior change, or to weaken a failing test."
 disable-model-invocation: true
 ---
 

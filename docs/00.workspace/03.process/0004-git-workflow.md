@@ -1,6 +1,6 @@
 ---
 title: "Git Workflow Governance"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -120,7 +120,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | GIT-WORKFLOW-R70 | Always | Forbidden: pushing a tag independently | none | none |
 | GIT-WORKFLOW-R71 | Releasing | Required: the release producer is the one defined in `docs/00.workspace/03.process/0005-github-governance.md` section 8 | none | none |
 | GIT-WORKFLOW-R72 | A non-SemVer historical ref | Required: none remains in managed heads and tags, whose commit and tag history the P17 cutover reset to a new lineage after the preceding obligations completed; such a ref is never a current knowledge or recovery source | none | none |
-| GIT-WORKFLOW-R73 | Deleting or rewriting an existing non-SemVer historical ref outside P17 | Required: the owner's approval for that ref | manual | none |
+| GIT-WORKFLOW-R73 | Deleting or rewriting an existing non-SemVer historical ref | Required: the owner's approval for that ref | manual | none |
 | GIT-WORKFLOW-R74 | A specific release publication | Required: its exact version, commit, approved target and recovery path | none | none |
 | GIT-WORKFLOW-R75 | A specific release publication | Required: select `RUN-0009` through the platform and backup runbook index | none | none |
 | GIT-WORKFLOW-R76 | Repository-modifying agent work | Required: create logical Conventional Commits after verification and before declaring the task done | none | none |
@@ -260,7 +260,7 @@ the installed normal commit or remote candidate checks.
   managed heads and tags to a new lineage after the preceding obligations
   completed; GitHub pull request refs, server caches and other clones are not guaranteed
   to be erased. No ref is a current knowledge or recovery source, and deleting
-  or rewriting one outside P17 needs the owner's approval for that ref.
+  or rewriting one needs the owner's approval for that ref.
 - A specific release publication still requires its exact version, commit,
   approved target and recovery path. Select `RUN-0009` through the
   [platform and backup runbook index](../../05.operations/03.runbooks/10.platform-and-backup/README.md).

@@ -1,9 +1,9 @@
 ---
 name: "change-review-execution"
-description: "Use when an exact diff or commit range needs independent specification-compliance and quality verdicts backed by verification evidence."
+description: "Use when an exact diff or commit range needs independent specification-compliance and quality verdicts backed by verification evidence. Do NOT use it to edit the reviewed change, to define severity or review dimensions (code-review-dimensions), or to accept the change for the owner."
 metadata:
   title: "change-review-execution"
-  version: "1.5.1"
+  version: "1.5.2"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -25,6 +25,8 @@ Explicit invocation only, under the
 The review package must identify the base/head range, task requirements, and observed verification evidence.
 
 ### When Not to Use
+
+The skill description states: "Do NOT use it to edit the reviewed change, to define severity or review dimensions (code-review-dimensions), or to accept the change for the owner."
 
 Editing the implementation under review is outside this skill; the reviewer never edits it.
 
@@ -80,7 +82,8 @@ Return `cannot verify` with the missing evidence when the package is incomplete;
 
 ### Artifacts
 
-- Actionable findings and explicit PASS/APPROVED or correction-required verdicts.
+- Actionable findings, separate specification and quality verdicts, and the
+  disposition the [diff-review prompt](../../prompts/diff-review.md) defines.
 - Independence, actual scope/input identity and carried slice;
   `execution_surface`, `read_only_status` (`enforced`, `failed`, `unobserved`,
   `unsupported`) and `source_write` (`denied`, `allowed`, `unobserved`), with

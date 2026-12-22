@@ -59,3 +59,10 @@ Escalate unresolved authority or plan conflicts to `workflow-supervisor`; never 
 - [Requirements-to-design function](../../.agents/skills/requirements-to-design-agent/SKILL.md)
 - Agent governance artifacts contract (`docs/99.templates/registry.json`)
 - [Documentation index](../../docs/README.md)
+
+## Required Procedures
+
+Read the following canonical skill files, relative to the repository root, before applying the role.
+
+- `.agents/skills/policy-gate-agent/SKILL.md`
+- `.agents/skills/requirements-to-design-agent/SKILL.md`

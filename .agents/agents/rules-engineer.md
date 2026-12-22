@@ -55,7 +55,7 @@ Escalate unresolved authority or plan conflicts to `workflow-supervisor`; never 
 
 ## Required Procedures
 
-Read the following canonical skill files before applying the role.
+Read the following canonical skill files, relative to the repository root, before applying the role.
 
 - `.agents/skills/policy-gate-agent/SKILL.md`
 - `.agents/skills/requirements-to-design-agent/SKILL.md`

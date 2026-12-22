@@ -1,6 +1,6 @@
 ---
 title: "Provider Capability Matrix"
-version: "2.5.3"
+version: "2.5.4"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -118,9 +118,9 @@ requirement is never a support claim, and no row copies shared policy.
 
 | Capability | Claude | Codex | Antigravity |
 | --- | --- | --- | --- |
-| Native hook | supported for the SessionStart, PreToolUse, PostToolUse, Stop, PreCompact, UserPromptSubmit and PostToolUseFailure bindings in `.claude/settings.json`; SessionEnd output is discarded, so a SessionEnd reminder is unsupported | supported through the tracked `.codex/hooks.json`; live acceptance unobserved unless a Task records it | configured: generated `.agents/hooks.json` binds SessionStart, PreInvocation, PreToolUse, PostToolUse and Stop; PostInvocation is not bound; execution unobserved |
+| Native hook | supported for the SessionStart, PreToolUse, PostToolUse, Stop, PreCompact, UserPromptSubmit and PostToolUseFailure bindings in `.claude/settings.json`; SessionEnd output is discarded, so a SessionEnd reminder is unsupported | supported through the tracked `.codex/hooks.json`; live acceptance unobserved unless a Task records it | configured: generated `.agents/hooks.json` binds SessionStart, PreInvocation, PreToolUse, PostToolUse and Stop; PostInvocation is not bound; execution observed 2026-12-18 to 2026-12-19 through session capture, deny effect unobserved |
 | Native subagent definition | supported through generated `.claude/agents/*.md`; a repository-owned execution adapter that launches them under a lease is unsupported unless a Task observes the session run | supported through generated `.codex/agents/*.toml`; the same adapter limit applies | configured through generated `.agents/agents/*.md`; discovery observed on 2026-12-22, invocation unobserved |
-| Structured question gateway | supported: `AskUserQuestion` is in the PreToolUse and PostToolUse bindings in `.claude/settings.json`, and the shared gateway counts its `questions[]` items; live acceptance unobserved unless a Task records it; free-text questions in model output are not interceptable | unsupported: the hook bindings expose no structured question tool, so Codex questions are not counted by the gateway | not connected: `ask_question` items are not counted, because the payload's item shape is undocumented, and the adapter has no question hook point; the budget is enforced only where a Claude `AskUserQuestion` reaches the gateway |
+| Structured question gateway | supported: `AskUserQuestion` is in the PreToolUse and PostToolUse bindings in `.claude/settings.json`, and the shared gateway counts its `questions[]` items; live acceptance unobserved unless a Task records it; free-text questions in model output are not interceptable | unsupported: the hook bindings expose no structured question tool, so Codex questions are not counted by the gateway | not connected: `ask_question` items are not counted, because the adapter does not map the documented `questions` shape and has no question hook point; the budget is enforced only where a Claude `AskUserQuestion` reaches the gateway |
 | Native memory | unsupported by this repository: `autoMemoryEnabled: false` and no agent sets `memory:`; shared memory follows [environment constraints](environment-constraints.md#5-shared-agent-memory) | unsupported: `memories.generate_memories = false` in `.codex/config.toml`; shared memory follows the same owner | unobserved: no repository setting; shared memory follows the same owner |
 
 Codex stays configured. Its recorded observations keep their original version
@@ -139,13 +139,13 @@ The CLI reported version 1.6.1 on 2026-12-22.
 | --- | --- | --- |
 | Root `AGENTS.md` and `always_on` route rule | configured; loading NOT_RUN | a folder `AGENTS.md` below the workspace folder is documented as not loaded, so the rule names each folder guide |
 | Role projections `.agents/agents/*.md` | observed discovery on 2026-12-22: `agy agents` (CLI 1.6.1) in this checkout listed all 14 role names; invocation, tool limits and tier effect NOT_RUN | tool names limited to documented `read_file`, `edit_file`, `write_file`, `run_command` |
-| SessionStart intake | configured; execution NOT_RUN | context arrives as one `injectSteps` message; shown-to-user is not observed |
-| PreToolUse admission | configured; deny effect NOT_RUN | any guard denial or failure is `deny`; a tool outside the mapped and non-writing lists is `deny`; no `auto_approve` or `permissionOverrides` |
-| Request observation | configured; execution NOT_RUN | the first model call of a turn (`invocationNum` 0) with a new, non-empty `lastUserInput` starts a new brief-guard request; later calls do not, and an identical repeated input keeps the current brief; with no observed request the brief guard denies every covered edit |
-| Hook timeout, crash and malformed output | documented default 30 s timeout; fail mode NOT_RUN | no fail-closed claim without an installed observation |
+| SessionStart intake | execution observed 2026-12-18 through session capture | context arrives as one `injectSteps` message; shown-to-user is not observed |
+| PreToolUse admission | execution observed 2026-12-18 to 2026-12-19 through session capture; deny effect NOT_RUN | any guard denial or failure is `deny`; a tool outside the mapped and non-writing lists is `deny`; no `auto_approve` or `permissionOverrides` |
+| Request observation | execution observed 2026-12-19 through session capture | the first model call of a turn (`invocationNum` 0) with a new, non-empty `lastUserInput` starts a new brief-guard request; later calls do not, and an identical repeated input keeps the current brief; with no observed request the brief guard denies every covered edit |
+| Hook timeout, crash and malformed output | documented default 30 s timeout; documented to fail open on a non-zero exit, timeout or invalid JSON; observation NOT_RUN | no fail-closed claim without an installed observation |
 | Terminal sandbox (`--sandbox`) | documented; NOT_RUN | terminal isolation is not extended to file tools, MCP or hooks |
-| PostToolUse and Stop observation | configured; execution NOT_RUN | capture only; both answer `{}` on success and error, never `deny` or `continue`; a `Stop` is one response, never task end or writer drain |
-| Session capture | configured; native capture NOT_RUN | metadata of SessionStart, PreToolUse, a PostToolUse `error` and Stop, only when a `workspacePaths` entry is the canonical Git root of `cwd` and of this checkout |
+| PostToolUse and Stop observation | execution observed 2026-12-18 to 2026-12-19 through session capture | capture only; both answer `{}` on success and error, never `deny` or `continue`; a `Stop` is one response, never task end or writer drain |
+| Session capture | observed 2026-12-18 to 2026-12-19 | metadata of SessionStart, PreToolUse, a PostToolUse `error` and Stop, only when a `workspacePaths` entry is the canonical Git root of `cwd` and of this checkout |
 
 Follow-up obligation (owner decision, 2026-12-16): the package 6.1.0 acceptance
 of parallel role dispatch, hooks, skills and forecast observability closed with

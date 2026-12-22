@@ -1,13 +1,13 @@
 ---
 title: "Environment Onboarding"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/workspace-environment-spec"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-ENV-0001"
 created: "2026-11-19"
 ---
@@ -211,10 +211,10 @@ bounded execution rather than falling back to an unrestricted child. The
 representative profile is at most two actual workers,1CPU/512MiB memory and
 256MiB scratch reservation each, at most600s and any stricter plan timeout.
 This shell profile is not a provider model call or an authentication transport
-profile; P08/P12 consume the separately selected native CLI environment and
-perform only their missing feature observations within their finite budgets.
+profile.
 
-The installed Linux tools and P06 read-only Codex/Claude routes are reusable
+The installed Linux tools and the read-only Codex and Claude review routes are
+reusable
 at their recorded scopes. Native review tool removal, native permission denial,
 OS write denial, a process cgroup and a Docker LAB on the operating daemon prove
 different boundaries. A LAB/worktree does not become a whole-process sandbox
@@ -243,7 +243,7 @@ provider offer before relying on it, and record only what was observed.
 | --- | --- |
 | Claude | Authored [Claude adapter](../../../.claude/provider.md); its read-only review route is observed at its recorded scope |
 | Codex | Authored [Codex adapter](../../../.codex/provider.md) and configuration stay in place; new native observations are deferred while its subscription is ended (since 2026-12-13) |
-| Antigravity | Provider id `antigravity`, installed here as `agy` 1.5.30 with user state under `~/.gemini/antigravity`; it is neither Gemini CLI nor a Gemini model. No native behaviour has been observed yet, and each stays not observed until a bounded observation records it |
+| Antigravity | Provider id `antigravity`, installed here as `agy` (1.6.1 on 2026-12-22) with user state under `~/.gemini/antigravity`; it is neither Gemini CLI nor a Gemini model. Hook execution, session capture and role discovery were observed (see the [capability matrix](../../../.agents/governance/provider-capability-matrix.md)); every other behaviour stays not observed until a bounded observation records it |
 
 Reuse the Codex and Claude boundaries already observed at their recorded
 scopes instead of rebuilding them; observe only the environment a provider
