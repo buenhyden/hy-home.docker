@@ -18,10 +18,10 @@ one nobody looked at.
 
 | Severity | Axis | Mechanism | Evidence | Owner |
 | --- | --- | --- | --- | --- |
-| Critical / Important / Minor | `<axis>` | `<how it could be reached and used>` | `<file:line, config key, or lock entry>` | `<who fixes it>` |
+| blocker / high / medium / low | `<axis>` | `<how it could be reached and used>` | `<file:line, config key, or lock entry>` | `<who fixes it>` |
 
 Severity follows reachability, not category. An unreachable class of issue is
-`Minor` and says why it is unreachable; a reachable one is not downgraded
+`low` and says why it is unreachable; a reachable one is not downgraded
 because it is common.
 
 ## Not assessable

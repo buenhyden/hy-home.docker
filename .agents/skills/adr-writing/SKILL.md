@@ -3,11 +3,11 @@ name: "adr-writing"
 description: "Use when an approved material architecture choice needs one ADR with alternatives, consequences, and traceable decision status."
 metadata:
   title: "adr-writing"
-  version: "1.4.0"
+  version: "1.4.1"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-01"
+  updated: "2026-12-22"
   function_id: "adr-writing"
   scope: "architecture"
   owner_agent: "doc-writer"
@@ -34,12 +34,12 @@ None: this skill states no exclusion.
 
 1. Frame one decision, its status, scope, and traceable drivers without mixing implementation evidence into the record.
 2. Compare credible alternatives against the named quality attributes and document consequences, risks, and reversibility.
-3. Link the selected outcome to its governing Requirement Package and record any ADR it replaces in the supersession metadata. Do not link down to a Spec, Plan or Task; those temporary documents cite the ADR.
+3. Link the selected outcome to its governing Requirement Package and, when it replaces an ADR, follow the [documentation protocol](../../../docs/00.workspace/03.process/0003-documentation-protocol.md#retirement-preconditions): summarize the old ADR under a `Supersession` heading in Decision `Authority and Effect`, delete it in the same change and reserve its number in the Registry. Do not link down to a Spec, Plan or Task; those temporary documents cite the ADR.
 
 #### Gates
 
 - Architecture traceability resolves its upstream links and carries no link to a temporary Spec, Plan or Task.
-- Decision status and supersession semantics match the metadata contract.
+- Decision status matches the Registry lifecycle, and the ADR carries no `supersedes` or `superseded_by` metadata.
 
 #### Inputs
 
@@ -70,7 +70,7 @@ Owning role, policies and related documents:
 ### Checks
 
 - `scripts/validation/check-document-metadata.py --mode check-changed` reports no violation for the new ADR.
-- `scripts/validation/check-document-links.py --mode alignment` resolves its upstream and downstream links.
+- `scripts/validation/check-document-links.py --mode alignment` resolves its upstream links.
 - The ADR names at least two alternatives and states its consequences and reversibility.
 
 ### Limits

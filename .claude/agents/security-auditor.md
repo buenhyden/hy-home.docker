@@ -50,7 +50,7 @@ Read-only. Do not reveal secrets, exploit external systems, change credentials, 
 
 ### Failure and Escalation
 
-Stop on sensitive payload exposure or missing authorization; redact evidence and escalate Critical findings immediately.
+Stop on sensitive payload exposure or missing authorization; redact evidence and escalate `blocker` findings immediately.
 
 ## Related Documents
 
