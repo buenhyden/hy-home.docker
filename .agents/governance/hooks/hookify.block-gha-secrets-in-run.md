@@ -1,13 +1,13 @@
 ---
 title: "BLOCKED: prints a secret to logs"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'BLOCKED: prints a secret to logs'
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 action: "block"
 conditions:
 - "field": "file_path"
@@ -15,7 +15,7 @@ conditions:
   pattern: "\\.github/workflows/.*\\.ya?ml$"
 - "field": "new_text"
   operator: "regex_match"
-  pattern: "(echo|print)\\s+.*\\$\\{\\{\\s*secrets\\.|run:\\s+env\\s*$|\\$\\{\\{\\s*secrets\\.[^}]+\\}\\}\\s*>>\\s*\\$GITHUB_(OUTPUT|ENV|STEP_SUMMARY)"
+  pattern: "(?m)\\b(echo|printf?)\\b[^\\n]*\\$\\{\\{\\s*secrets\\.|run:\\s+env\\s*$|\\$\\{\\{\\s*secrets\\.[^}]+\\}\\}[^\\n]*>>\\s*[\\\"']?\\$\\{?GITHUB_(OUTPUT|ENV|STEP_SUMMARY)"
 enabled: true
 event: "file"
 name: "block-gha-secrets-in-run"

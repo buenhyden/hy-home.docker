@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -93,6 +94,167 @@ class RulePolicyTests(unittest.TestCase):
         ):
             with self.subTest(line=line):
                 self.assertNotIn(name, fired(path=workflow, text=line))
+
+    def test_command_rules_match_the_forms_they_name(self) -> None:
+        cases = {
+            "block-git-no-verify": (
+                (
+                    'git commit --no-verify -m "fix: a"',
+                    'git commit -n -m "fix: a"',
+                    'git commit -nm "fix: a"',
+                    'git commit -an -m "fix: a"',
+                    "git commit -n -F message.txt",
+                    'git -C dir commit -n -m "fix: a"',
+                    'git commit -m "fix: a" -n',
+                ),
+                (
+                    'git commit -m "fix: explain the -n flag"',
+                    "git commit -m 'docs: ban --no-verify'",
+                    "git commit -F message.txt && head -n 'x' file",
+                    "git commit --amend --no-edit",
+                ),
+            ),
+            "warn-force-push": (
+                (
+                    "git push --force origin feat/x",
+                    "git push --force-with-lease origin feat/x",
+                    "git push -uf origin feat/x",
+                    "git push origin +feat/x",
+                ),
+                (
+                    "git push -u origin feat/x",
+                    "git push origin feat/x && tail -f log",
+                    "git push --follow-tags origin feat/x",
+                ),
+            ),
+            "warn-branch-naming": (
+                (
+                    "git checkout -b foo",
+                    "git checkout -B foo",
+                    "git switch -C foo",
+                    "git switch --create foo",
+                    "git -C . checkout -b foo",
+                    "git checkout -q -b foo",
+                    "git worktree add -b foo .worktrees/foo",
+                ),
+                (
+                    "git checkout -b feat/x",
+                    "git checkout -b 'feat/x'",
+                    'git switch -c "docs/x"',
+                    "git switch main",
+                    'git switch -c "$BRANCH"',
+                ),
+            ),
+            "warn-conventional-commit": (
+                (
+                    'git commit -m "Update x"',
+                    "git commit -m Update",
+                    "git commit --message 'Update x'",
+                    "git commit --message='Update x'",
+                    "git commit -m 'Update the -C flag'",
+                    'git commit -am "Update x"',
+                ),
+                (
+                    'git commit -m "fix(hooks): a"',
+                    "git commit -m  'docs: a'",
+                    "git commit --message='chore: a'",
+                    "git commit -m \"$(cat <<'EOF'\nfix: a\nEOF\n)\"",
+                    'git commit --amend -m "Update x"',
+                    'git commit -m "fix: a" -m "Longer body"',
+                ),
+            ),
+            "warn-pre-commit-manual": (
+                (
+                    "pre-commit run --all-files",
+                    "pre-commit --color=never run -a",
+                    "python -m pre_commit run",
+                ),
+                ("pre-commit install", "pre-commit --version"),
+            ),
+        }
+        for name, (matching, passing) in cases.items():
+            for command in matching:
+                with self.subTest(rule=name, command=command):
+                    self.assertIn(name, fired(command=command))
+            for command in passing:
+                with self.subTest(rule=name, command=command):
+                    self.assertNotIn(name, fired(command=command))
+
+    def test_file_rules_match_the_forms_they_name(self) -> None:
+        compose = "infra/x/docker-compose.yml"
+        workflow = ".github/workflows/ci.yml"
+        cases = {
+            "block-plaintext-secret-compose": (
+                (
+                    (compose, "POSTGRES_PASSWORD: mysecretvalue"),
+                    (compose, 'POSTGRES_PASSWORD: "mysecretvalue"'),
+                    (compose, "- POSTGRES_PASSWORD='mysecretvalue'"),
+                    (compose, "MYSQL_ROOT_PASSWORD: hunter22"),
+                    (compose, "DJANGO_SECRET_KEY: hunter22x"),
+                ),
+                (
+                    (compose, "POSTGRES_PASSWORD_FILE: /run/secrets/pg"),
+                    (compose, "GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/g"),
+                    (compose, 'POSTGRES_PASSWORD: "${PG_PASSWORD}"'),
+                    (compose, "POSTGRES_PASSWORD: /run/secrets/pg"),
+                    (compose, 'POSTGRES_PASSWORD: ""'),
+                    (compose, "POSTGRES_PASSWORD:\n  OTHER_VALUE: x"),
+                ),
+            ),
+            "block-gha-secrets-in-run": (
+                (
+                    (workflow, "- run: env\n- run: x"),
+                    (workflow, "- run: echo ${{ secrets.A }}"),
+                    (workflow, "- run: printf '%s' ${{ secrets.A }}"),
+                    (workflow, '- run: x ${{ secrets.A }} >> "$GITHUB_OUTPUT"'),
+                ),
+                (
+                    (workflow, "- run: env FOO=1 make\n"),
+                    (workflow, "env:\n  A: ${{ secrets.A }}"),
+                ),
+            ),
+            "block-absolute-file-link": (
+                (
+                    ("docs/a.md", "[x](file:///h)"),
+                    ("docs/a.md", "[x](<file:///h>)"),
+                    ("docs/a.md", "[x]: file:///h"),
+                    ("docs/a.md", "<file:///h>"),
+                ),
+                (("docs/a.md", "The `file://` scheme is banned."),),
+            ),
+            "warn-hook-parity-edit": (
+                (
+                    (".claude/settings.json", ""),
+                    (".claude/hooks/stop.sh", ""),
+                    ("scripts/hooks/agent-event-hook.sh", ""),
+                    ("scripts/lib/hooks/antigravity_hook.py", ""),
+                ),
+                (("scripts/hooks/hook_rules.py", ""),),
+            ),
+        }
+        for name, (matching, passing) in cases.items():
+            for path, text in matching:
+                with self.subTest(rule=name, path=path, text=text):
+                    self.assertIn(name, fired(path=path, text=text))
+            for path, text in passing:
+                with self.subTest(rule=name, path=path, text=text):
+                    self.assertNotIn(name, fired(path=path, text=text))
+
+    def test_tracked_compose_files_hold_no_plaintext_secret(self) -> None:
+        listed = subprocess.run(
+            ["git", "ls-files", "*compose*.yml", "*compose*.yaml"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.split()
+        self.assertTrue(listed)
+        for path in listed:
+            with self.subTest(path=path):
+                self.assertNotIn(
+                    "block-plaintext-secret-compose",
+                    fired(path=path, text=(ROOT / path).read_text(encoding="utf-8")),
+                )
 
     def test_common_contract_headings_are_not_a_language_warning(self) -> None:
         name = "warn-korean-in-governance"

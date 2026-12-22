@@ -1,18 +1,18 @@
 ---
 title: "WARNING: branch naming rule violation"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'WARNING: branch naming rule violation'
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 action: "warn"
 enabled: true
 event: "bash"
 name: "warn-branch-naming"
-pattern: "git\\s+(checkout\\s+-b|switch\\s+-c)\\s+(?!(build|chore|ci|deps|docs|feat|fix|hotfix|perf|refactor|release|revert|style|test|renovate|codex)/)"
+pattern: "\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+(?:checkout|switch|worktree\\s+add)\\b(?:[^;&|\\n\\\"']|\\\"[^\\\"]*\\\"|'[^']*')*?\\s(?:-[bBcC]|--create|--force-create)\\s+[\\\"']?(?![\\\"'$\\s]|(build|chore|ci|deps|docs|feat|fix|perf|refactor|release|revert|style|test|hotfix|renovate|codex)/)"
 ---
 
 # WARNING: branch naming rule violation

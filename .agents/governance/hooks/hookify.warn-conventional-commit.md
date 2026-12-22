@@ -1,18 +1,18 @@
 ---
 title: "WARNING: non-Conventional Commit message"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'WARNING: non-Conventional Commit message'
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 action: "warn"
 enabled: true
 event: "bash"
 name: "warn-conventional-commit"
-pattern: "git\\s+commit(?!.*--amend|.*-C[\\s=])(?:(?!\\s-[A-Za-z]*m\\s).)*\\s-[A-Za-z]*m\\s+(\"|\\')(?!(build|chore|ci|deps|docs|feat|fix|perf|refactor|release|revert|style|test)(\\([^)]*\\))?!?:[ \\t]|Merge\\s|Revert\\s|Initial commit)"
+pattern: "git\\s+commit(?!.*\\s--amend)(?:(?!\\s(?:-[A-Za-z]*m|--message)[\\s=]).)*\\s(?:-[A-Za-z]*m|--message)[\\s=]+[\\\"']?(?![\\\"'$\\s=]|(build|chore|ci|deps|docs|feat|fix|perf|refactor|release|revert|style|test)(\\([^)]*\\))?!?:[ \\t]|Merge\\s|Revert\\s|Initial commit)"
 ---
 
 # WARNING: non-Conventional Commit message

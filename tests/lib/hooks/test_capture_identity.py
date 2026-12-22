@@ -216,7 +216,7 @@ class AntigravityEnvelopeTests(unittest.TestCase):
         self.assertEqual("toolu_9", envelope["tool_use_id"])
         self.assertEqual("fixture-model", envelope["model"])
         self.assertEqual("PreToolUse", envelope["native_event"])
-        self.assertEqual("please do the fixture thing", envelope["last_user_input"])
+        self.assertNotIn("please do the fixture thing", repr(envelope))
         self.assertIsNone(envelope["provider_surface"])
         self.assertIsNone(self.envelope(tool_call([other]))["workspace_root"])
 

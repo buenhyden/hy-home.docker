@@ -8,7 +8,7 @@ a new user turn becomes a request. The native fields are
 `conversationId`, `cwd`, `hookEventName`, `transcriptPath`, for `PreToolUse`
 and `PostToolUse` `toolCall.id`, `toolCall.name` and `toolCall.args`, and for
 `PostToolUse` its `error` text. For session capture `modelName` becomes the
-event's model, `lastUserInput` is mapped but never stored, and
+event's model, `lastUserInput` starts a request but its text is never stored, and
 `workspacePaths` names this workspace only when one entry resolves to the
 canonical Git root of `cwd` and that root is the checkout the hook runs for;
 the first entry is never taken by default. The surface, parent conversation
@@ -44,7 +44,8 @@ WRITE_TOOLS = {
 }
 READ_TOOLS = frozenset({"read_file", "view_file"})
 MULTI_EDIT_TOOLS = frozenset({"multi_replace_file_content"})
-# Documented tools that write no repository file. Any other tool name, an MCP
+# Tools that write no repository file: the documented ones plus `update_focus`
+# and `update_steps`, which the CLI also sends. Any other tool name, an MCP
 # call included, is refused: a tool this adapter cannot read is not allowed.
 NON_WRITING_TOOLS = frozenset(
     {
@@ -62,6 +63,7 @@ NON_WRITING_TOOLS = frozenset(
 )
 RUN_COMMAND_KEYS = frozenset(
     {
+        "BypassSandbox",
         "CommandLine",
         "Cwd",
         "IsDaemon",
@@ -71,8 +73,8 @@ RUN_COMMAND_KEYS = frozenset(
         "toolSummary",
     }
 )
-# ponytail: argument names of the file tools are not documented; these are the
-# legacy names plus plain forms. An unknown key leaves the edit without a
+# The documented path and text names (`Path`, `Content`, `Replacement`) plus the
+# legacy names and plain forms. An unknown key leaves the edit without a
 # target, which the shared parser refuses.
 PATH_KEYS = ("TargetFile", "AbsolutePath", "FilePath", "Path", "file_path", "path")
 TEXT_KEYS = ("CodeContent", "ReplacementContent", "Replacement", "Content", "content")
@@ -125,6 +127,10 @@ def _tool(name: str, args: dict) -> tuple[str, dict]:
             raise NativePayloadError(
                 "Antigravity run_command argument is not recognised: "
                 f"{sorted(unknown)[0]}"
+            )
+        if args.get("BypassSandbox", False) is not False:
+            raise NativePayloadError(
+                "Antigravity run_command BypassSandbox must be false"
             )
         if "toolSummary" in args and not isinstance(args["toolSummary"], str):
             raise NativePayloadError(
@@ -272,7 +278,8 @@ def to_envelope(
     if isinstance(data.get("transcriptPath"), str):
         envelope["transcript_path"] = data["transcriptPath"]
     # Capture fields: the observed model, the matched workspace, the native
-    # event name. Version, surface and parent are not in the payload.
+    # event name. The payload names no version or surface; `rootConversationId`
+    # names the top-level conversation, not the parent, and is not mapped.
     envelope["native_event"] = event
     envelope["provider_surface"] = None
     envelope["workspace_root"] = workspace_root(
@@ -281,8 +288,6 @@ def to_envelope(
     if isinstance(data.get("modelName"), str) and data["modelName"]:
         envelope["model"] = data["modelName"]
     last_input = data.get("lastUserInput")
-    if isinstance(last_input, str):
-        envelope["last_user_input"] = last_input
     if event == "PreInvocation":
         invocation_num = data.get("invocationNum")
         if (

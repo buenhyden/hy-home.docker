@@ -297,7 +297,7 @@ if not tool_name or tool_name in edit_tools:
             break
 
 # Evaluate the canonical hook rules. Their frontmatter is the machine part and
-# their body is the message; before this they were enforced by nothing.
+# their body is the message.
 denials = []
 try:
     rules_module = project / "scripts" / "hooks" / "hook_rules.py"
@@ -582,8 +582,8 @@ reason = (
     "stage only files or hunks whose current-task ownership is verified, and "
     "create small Conventional Commits by logical unit. Leave unrelated "
     "changes untouched. "
-    "If this stop is intentionally an incomplete handoff, record the reason "
-    "and set AGENT_ALLOW_UNCOMMITTED_STOP=1 for that stop attempt."
+    "If this stop is intentionally an incomplete handoff, state the reason "
+    "and stop again; the retry is not blocked."
 )
 if paths:
     reason = f"{reason}\n\nUncommitted paths:\n{paths}"
@@ -801,6 +801,7 @@ PY
 pre_compact() {
   python3 - "$PROJECT_DIR" "$HOOK_PAYLOAD_MODULE" 3<<<"$INPUT" <<'PY' || true
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -841,10 +842,20 @@ Before compaction, ensure:
 - If this session changed the repository and an active co-located Stage 03 Task exists, update that Task to reflect current progress.
 - When that condition applies, record any in-flight plan or decision in the active Task or its governing Spec/Plan."""
 
-# PreCompact accepts no hookSpecificOutput in either provider, and neither adds
-# its output to the model's context. Show the snapshot to the user; SessionStart
-# with source `compact` gives the model its reminder after compaction.
-print(json.dumps({"systemMessage": msg.strip()}))
+# PreCompact accepts no hookSpecificOutput in either provider. Codex shows
+# `systemMessage` to the user. Claude discards that field and uses plain stdout
+# as instructions for the compaction summary, so it gets the state to keep.
+# SessionStart with source `compact` reminds the model after compaction.
+if os.environ.get("HY_HOME_HOOK_PROVIDER", "claude") == "codex":
+    print(json.dumps({"systemMessage": msg.strip()}))
+else:
+    print(
+        "Keep this state snapshot in the summary: "
+        f"branch `{branch}`, last commit `{last_commit}`, "
+        f"{changed_count} uncommitted files. If this session changed the "
+        "repository and an active co-located Stage 03 Task exists, also keep "
+        "that Task's path and any in-flight plan or decision not yet in it."
+    )
 PY
 }
 

@@ -4,10 +4,8 @@ The rule files under `.agents/governance/hooks/` are not prose:
 their frontmatter is the machine part (`name`, `enabled`, `event`, `action`, and
 either a flat `pattern` or a list of `conditions`) and the body explains the
 rule. A match shows a short message naming the title, the rule id and the rule
-file, never the whole body. Until now nothing read them, so every rule declared
-`enabled: true` while being enforced by neither the shared dispatcher nor any
-external tool. This module is the reader, so the files that state the rules are
-also the files that run them.
+file, never the whole body. This module is the reader, so the files that state
+the rules are also the files that run them.
 
 Frontmatter is parsed here rather than with PyYAML on purpose. This runs inside
 `agent-event-hook.sh` on every tool call, and a hook that dies on a missing

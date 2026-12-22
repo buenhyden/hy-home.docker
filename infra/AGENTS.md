@@ -1,6 +1,6 @@
 ---
 title: "Infrastructure Agent Guide"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -81,7 +81,7 @@ canonical governance or a Stage contract.
   [`infra-cross-validate`](../.agents/skills/infra-cross-validate/SKILL.md),
   [`container-threat-modeling`](../.agents/skills/container-threat-modeling/SKILL.md).
 - Hook rules: [`block-plaintext-secret-compose`](../.agents/governance/hooks/hookify.block-plaintext-secret-compose.md);
-  Claude delivers the Compose pre-check through `.claude/hooks/docker-compose-pre.sh`,
+  Claude delivers it through its PreToolUse wrapper `.claude/hooks/docker-compose-pre.sh`,
   Codex through `.codex/hooks.json`, and Antigravity through the generated
   `.agents/hooks.json`.
 - Provider loading: [Claude adapter](../.claude/provider.md),

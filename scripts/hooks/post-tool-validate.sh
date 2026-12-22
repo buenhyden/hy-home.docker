@@ -176,9 +176,11 @@ if [[ "${#PYTHON_STYLE_FILES[@]}" -gt 0 ]]; then
     printf '%s\n' 'NOT_RUN ruff (tool not installed; the commit and CI gates still run it)' >&2
   fi
 fi
-if [[ "${#MARKDOWN_STYLE_FILES[@]}" -gt 0 ]]; then
-  if command -v markdownlint-cli2 >/dev/null 2>&1 && [[ -f .markdownlint-cli2.yaml ]]; then
+if [[ "${#MARKDOWN_STYLE_FILES[@]}" -gt 0 && -f .markdownlint-cli2.yaml ]]; then
+  if command -v markdownlint-cli2 >/dev/null 2>&1; then
     markdownlint-cli2 --config .markdownlint-cli2.yaml "${MARKDOWN_STYLE_FILES[@]}"
+  else
+    printf '%s\n' 'NOT_RUN markdownlint-cli2 (tool not installed; the commit and CI gates still run it)' >&2
   fi
 fi
 if [[ "${#EXISTING_CHANGED_FILES[@]}" -gt 0 ]]; then

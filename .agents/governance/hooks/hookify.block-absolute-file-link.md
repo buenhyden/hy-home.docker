@@ -1,13 +1,13 @@
 ---
 title: "BLOCKED: absolute file:// link"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'BLOCKED: absolute file:// link'
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 action: "block"
 conditions:
 - "field": "file_path"
@@ -15,7 +15,7 @@ conditions:
   pattern: "\\.md$"
 - "field": "new_text"
   operator: "regex_match"
-  pattern: "\\]\\(file://|href=[\"']file://"
+  pattern: "\\]\\(\\s*<?file://|\\]:\\s*<?file://|<file://|href=[\\\"']file://"
 enabled: true
 event: "file"
 name: "block-absolute-file-link"

@@ -1,18 +1,18 @@
 ---
 title: "Prefer --force-with-lease over --force."
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Prefer --force-with-lease over --force.
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 action: "warn"
 enabled: true
 event: "bash"
 name: "warn-force-push"
-pattern: "git\\s+push\\s+.*(--force\\b|--force-with-lease\\b|-f\\s|-f$)"
+pattern: "\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+push\\b(?:[^;&|\\n\\\"']|\\\"[^\\\"]*\\\"|'[^']*')*?\\s(?:--force(?:-with-lease|-if-includes)?\\b|-[A-Za-z]*f[A-Za-z]*(?=\\s|$)|[\\\"']?\\+\\S)"
 ---
 
 # Prefer --force-with-lease over --force
