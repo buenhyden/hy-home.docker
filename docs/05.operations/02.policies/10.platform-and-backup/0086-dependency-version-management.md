@@ -1,13 +1,13 @@
 ---
 title: "Dependency Version Management Policy"
-version: "1.5.0"
+version: "1.5.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-15"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0086"
 parent_ids:
@@ -153,7 +153,11 @@ Compose, Dockerfile 및 인라인 빌드 소스, derived registry, Renovate, 현
 
 datasource가 릴리스 timestamp를 제공할 때, 정기적인 patch/minor 업데이트는 설정된
 7일 soak window를 따른다. `timestamp-optional`이 있어 timestamp가 없는 registry에서도 무한정
-기다리지 않는다. 그런 업데이트는 Monday 일정과 필수 수동 검토를 유지하며 7일 age를
+기다리지 않는다. Docker Hub는 익명 조회를 10쪽(태그 1,000개)까지만 허용하고 그 뒤는 403으로
+거부하며, Renovate는 그때 timestamp가 없는 조회로 바꿔 7일 대기를 건너뛴다(2026-12-22 확인).
+그래서 `infra/09-platform-ops/renovate/config/config.js`의 `dockerMaxPages: 10`으로 조회를
+허용 범위 안에 둔다. 최근 갱신된 1,000개 밖의 태그는 후보에 나타나지 않는다. ghcr.io, quay.io,
+nvcr.io처럼 timestamp가 없는 registry의 업데이트는 여전히 대기 없이 PR이 열린다. 그런 업데이트는 Monday 일정과 필수 수동 검토를 유지하며 7일 age를
 주장하지 않는다. Major 업데이트는 별도로 다룬다. 보안 경고는
 일반 대기를 우회하고 명시적 검토를 받는다. 긴급하더라도 마이그레이션이나 롤백 증거를
 건너뛰지 않는다. 이 fast path는 설정된 manager가 실제로 수신하는 취약점 경고에
