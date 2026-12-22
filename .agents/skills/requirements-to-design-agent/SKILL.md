@@ -3,11 +3,11 @@ name: "requirements-to-design-agent"
 description: "Use when approved requirements need traceable architecture inputs, coverage analysis, alternatives, and explicit unresolved decision gaps."
 metadata:
   title: "requirements-to-design-agent"
-  version: "1.3.1"
+  version: "1.3.2"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-18"
+  updated: "2026-12-22"
   function_id: "requirements-to-design-agent"
   scope: "architecture"
   owner_agent: "rules-engineer"
@@ -34,7 +34,7 @@ Unresolved product choices and ambiguous or conflicting requirements are outside
 
 1. Map every requirement and acceptance criterion to architecture responsibilities, interfaces, data, and quality attributes.
 2. Identify design alternatives and decision points while preserving product intent and explicit non-goals.
-3. Produce traceable design inputs for ARD/ADR/Spec authors and record uncovered or contradictory requirements.
+3. Produce traceable design inputs for Architecture Description, ADR and Spec authors and record uncovered or contradictory requirements.
 
 #### Gates
 

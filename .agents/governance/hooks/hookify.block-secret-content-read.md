@@ -1,13 +1,13 @@
 ---
 title: "BLOCKED: secret content read"
-version: "2.1.0"
+version: "2.1.1"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'BLOCKED: secret content read'
   layer: agent
-updated: "2026-12-01"
+updated: "2026-12-22"
 action: "block"
 enabled: true
 event: "bash"
@@ -91,7 +91,7 @@ The declared action applies when the pattern matches.
 ##### Enforcement
 
 The shared dispatcher evaluates the rule before a provider runs the command,
-for both providers. It sees the command text only. Outside it: a quoted
+for every supported provider. It sees the command text only. Outside it: a quoted
 path, a path built at run time or held in a variable, an interpreter or
 script that reads the file (`python3`, `perl`), `find -exec`, `xargs`,
 `git show` of a revision, a recursive read of a parent directory, a hook

@@ -1,13 +1,13 @@
 ---
 title: "WARNING: parallel replacement document file"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'WARNING: parallel replacement document file'
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 action: "warn"
 conditions:
 - "field": "file_path"
@@ -93,7 +93,7 @@ docs/03.specs/NNNN-example/spec.md
 
 Before creating a file, check whether a canonical document already exists and
 edit that file directly. Record sequencing and execution evidence only in the
-same Spec Package's `plan.md` and `tasks/tsk-####-*.md`; do not create a
+same Spec Package's `plan.md` and `01.tasks/tsk-####-*.md`; do not create a
 parallel Plan, Task, progress, or handoff authority. Git history preserves the
 change record.
 

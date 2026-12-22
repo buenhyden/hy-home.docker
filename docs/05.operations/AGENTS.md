@@ -1,13 +1,13 @@
 ---
 title: "Operations Agent Guide"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Operations Agent Guide
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 
 # Operations Agent Guide
@@ -76,7 +76,8 @@ canonical governance or a Stage contract.
   [`stateful-recovery-contract-review`](../../.agents/skills/stateful-recovery-contract-review/SKILL.md).
 - Hook rules: [`warn-stage-doc-edit`](../../.agents/governance/hooks/hookify.warn-stage-doc-edit.md).
 - Provider loading: [Claude adapter](../../.claude/provider.md),
-  [Codex adapter](../../.codex/provider.md).
+  [Codex adapter](../../.codex/provider.md),
+  [Antigravity adapter](../../.agents/providers/antigravity/provider.md).
 
 ##### Execution
 

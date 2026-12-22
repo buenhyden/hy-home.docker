@@ -1,13 +1,13 @@
 ---
 title: "Docker Workspace Vocabulary"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/workspace-glossary"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-PRJ-0001"
 created: "2026-09-06"
 ---
@@ -66,7 +66,7 @@ or grants permission to operate a service.
 | Spec Package | A directory holding one bounded change's `spec.md`, optional `plan.md`, and numbered Tasks | A long-lived requirement or design | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
 | Identity space | The monotonic allocator for an artifact prefix; an issued number is never reused | A display order | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
 | Reserved history | The Registry list of retired numbers per identity space in the current numbering namespace; it only grows within that namespace and is never a pointer for recovering a removed body | A removal record or a Git recovery source | [Documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement) |
-| Numbering baseline | The current files and Registry from which numbers are read; at P17 documents are renumbered gaplessly and the commit and tag history of managed heads and tags is reset to a new lineage, so no current meaning depends on past Git history | A version event or a recovery point | [Documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement), [Document versioning](../03.process/0002-document-versioning.md) |
+| Numbering baseline | The current files and Registry from which numbers are read; the P17 cutover of 2026-12-16 renumbered documents gaplessly and reset the commit and tag history of managed heads and tags to a new lineage, so no current meaning depends on past Git history | A version event or a recovery point | [Documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement), [Document versioning](../03.process/0002-document-versioning.md) |
 | Common provider | Claude, Codex and Antigravity (provider id `antigravity`); Codex stays configured but its native observations are deferred while its subscription is ended (owner decision of 2026-12-13) | A Gemini CLI or Gemini model name | [Stage authoring matrix](0002-stage-authoring-matrix.md), [Provider Registry](../../../.agents/governance/providers/registry.yaml) |
 | Question budget | At most five questions to the user per Task, summed over the parent, its children, resumes and provider changes; an answered question is not asked again | A per-agent or per-session allowance | [Agentic policy](../../../.agents/governance/agentic.md) |
 | Work branch or worktree | Repository-modifying work runs on a work branch, or in its linked worktree under `.worktrees/<branch>`; temporary request files live in the ignored `.workspace/<request-id>/` | `main`, the legacy `_workspace/` or `.workspace-memory/` | [Git workflow](../03.process/0004-git-workflow.md), [Documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement) |

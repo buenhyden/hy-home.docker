@@ -1,13 +1,13 @@
 ---
 title: "Infrastructure Agent Guide"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Infrastructure Agent Guide
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 
 # Infrastructure Agent Guide
@@ -84,7 +84,8 @@ canonical governance or a Stage contract.
   Claude delivers the Compose pre-check through `.claude/hooks/docker-compose-pre.sh`,
   Codex through `.codex/hooks.json`.
 - Provider loading: [Claude adapter](../.claude/provider.md),
-  [Codex adapter](../.codex/provider.md).
+  [Codex adapter](../.codex/provider.md),
+  [Antigravity adapter](../.agents/providers/antigravity/provider.md).
 
 ##### Execution
 

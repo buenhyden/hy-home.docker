@@ -1,13 +1,13 @@
 ---
 title: "Repository Authority Map"
-version: "1.1.0"
+version: "1.1.1"
 type: "governance/control"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: Repository Authority Map
   layer: agent
-updated: "2026-12-01"
+updated: "2026-12-22"
 created: "2026-09-06"
 observed_at: "2026-10-07"
 review_cycle: "on-surface-change"
@@ -63,6 +63,7 @@ contents, user-global provider settings, and anything outside this repository.
 | `.agents/prompts/**` | this category's index | contract envelope only; no procedure body | document metadata, agent governance contract |
 | `.agents/governance/providers/registry.yaml` | the Provider Registry | provider, model, permission and hook facts, plus the `canonical_sources` inventory every canonical file must appear in, work profiles, projections, and `generated_roots`; it owns no agent governance policy | agent governance contract |
 | `.claude/**`, `.codex/**` | authored `provider.md` per provider; everything else is generated or native mechanics | canonical contract plus authored/native distinction | `provider_surface_renderer.py --check` |
+| `.agents/providers/antigravity/provider.md`, `.agents/hooks.json`, `.agents/rules/**`, `.agents/agents/**` | the authored `provider.md`; the other three are generated | canonical contract plus authored/native distinction | `provider_surface_renderer.py --check` |
 | `docs/01.requirements/**` | the Requirement Package | solution-independent needs only | metadata, links, traceability |
 | `docs/02.architecture/**` | Description for structure, ADR for one decision | accepted decisions are superseded, or amended in place only when the owner directs it | metadata, links, taxonomy tests |
 | `docs/03.specs/**` | the active Spec Package; its Task owns execution evidence | bounded change contract | metadata, corpus lifecycle, spec package tests |

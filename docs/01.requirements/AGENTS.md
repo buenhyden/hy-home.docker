@@ -1,13 +1,13 @@
 ---
 title: "Requirements Agent Guide"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Requirements Agent Guide
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 
 # Requirements Agent Guide
@@ -81,7 +81,8 @@ canonical governance or a Stage contract.
   and [`enforce-docs-templates`](../../.agents/governance/hooks/hookify.enforce-docs-templates.md)
   hook rules, delivered by `.claude/hooks/` and `.codex/hooks.json`.
 - Provider loading: [Claude adapter](../../.claude/provider.md),
-  [Codex adapter](../../.codex/provider.md).
+  [Codex adapter](../../.codex/provider.md),
+  [Antigravity adapter](../../.agents/providers/antigravity/provider.md).
 
 ##### Execution
 

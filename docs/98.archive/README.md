@@ -1,13 +1,13 @@
 ---
 title: "98.archive"
-version: "4.1.0"
+version: "4.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "archive"
 ---
 
@@ -43,12 +43,12 @@ layer: "archive"
 Stage 98은 활성 스테이지를 떠난 문서의 처분 체계를 정의합니다. 감사·보안 근거가
 필요한 공식 폐기 지속 문서만 읽기 전용으로 보관하며, 각 문서는 폐기 lifecycle 값과
 `archived_at`, `archive_reason`, `superseded_by`를 가집니다. Stage 02·03 임시 산출물과
-`.workspace/` 자료는 보관하지 않고 P17에서 삭제하며, P17은 이 스테이지를 이
-`README.md`만 남은 상태로 되돌립니다. 지금은 이 `README.md`만 있습니다.
+`.workspace/` 자료는 보관하지 않으며, 각 소유 정책의 조건(Stage 03 package는 제거 승인)을
+갖춘 뒤 삭제합니다. 지금은 이 `README.md`만 있습니다.
 
 활성 스테이지에서 문서를 없앨 때는 그 내용을 현재 소유자(agent governance, Stage 01,
 02, 05) 문서에 요약하고 원본을 삭제합니다. 남길 내용은 현재 소유자 문서가 가지며
-Git 이력은 복구 근거가 아닙니다(P17에서 관리 이력을 새 계보로 초기화합니다). 폐기된 번호는 [Stage 99 Registry](../99.templates/registry.json)의
+Git 이력은 복구 근거가 아닙니다(2026-12-16 P17에서 관리 이력을 새 계보로 초기화했습니다). 폐기된 번호는 [Stage 99 Registry](../99.templates/registry.json)의
 `identity_spaces.*.reserved_history`가 보관해 다시 쓰이지 않게 합니다.
 
 처분 정책은 [문서 보존 및 은퇴 정책](../00.workspace/03.process/0003-documentation-protocol.md)이

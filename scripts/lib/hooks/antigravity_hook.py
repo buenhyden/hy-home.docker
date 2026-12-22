@@ -1,9 +1,10 @@
 """Antigravity hook adapter: native payload to the shared envelope and back.
 
 `scripts/hooks/agent-event-hook.sh` calls `envelope` before its shared
-handlers run and `native` after them. `SessionStart`, `PreToolUse`,
-`PostToolUse` and `Stop` are registered; `PreInvocation` and `PostInvocation`
-repeat for every model call and are not. The native fields are
+handlers run and `native` after them. `SessionStart`, `PreInvocation`,
+`PreToolUse`, `PostToolUse` and `Stop` are registered; `PostInvocation` is
+not. `PreInvocation` repeats for every model call, so only the first call of
+a new user turn becomes a request. The native fields are
 `conversationId`, `cwd`, `hookEventName`, `transcriptPath`, for `PreToolUse`
 and `PostToolUse` `toolCall.id`, `toolCall.name` and `toolCall.args`, and for
 `PostToolUse` its `error` text. For session capture `modelName` becomes the

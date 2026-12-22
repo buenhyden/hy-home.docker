@@ -1,13 +1,13 @@
 ---
 title: "AI Agent Governance"
-version: "2.2.0"
+version: "2.2.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "agent-governance"
 ---
 
@@ -95,7 +95,7 @@ lifecycle 값, template을 소유합니다. 등록된 script는 executable check
 README 탐색과 디렉터리 목적 설명은 허용하지만, docs 밖의 현재 지침은 개별 stage
 문서에 의존하지 않습니다. 현재 agent 규칙은 해당 governance owner에 두며,
 승인된 Spec/Task 읽기와 필요한 registry/schema/template 입력은
-`governance/documentation-protocol.md`의 문서 경계 규칙에 따릅니다. 과거 결정의 출처 표시는 현재 실행 권한을 부여하지 않습니다.
+`docs/00.workspace/03.process/0003-documentation-protocol.md`의 문서 경계 규칙에 따릅니다. 과거 결정의 출처 표시는 현재 실행 권한을 부여하지 않습니다.
 
 #### Current Contents
 
@@ -116,11 +116,16 @@ README 탐색과 디렉터리 목적 설명은 허용하지만, docs 밖의 현�
 ```text
 .agents/
 ├── README.md
+├── agents/      # 생성된 Antigravity 역할 projection
+├── config/      # hook, script, 문서 검사가 읽는 machine 설정
 ├── evaluations/ # paired Skill evaluation evidence; current README only
-├── governance/  # policy, SDLC, hooks, provider registry
+├── governance/  # policy, hooks, provider registry
+├── hooks.json   # 생성된 Antigravity hook 설정
 ├── knowledge/   # 검증된 routing과 vocabulary
 ├── prompts/     # 재사용 가능한 input/output contract
+├── providers/   # authored Antigravity adapter
 ├── roles/       # 안정적인 identity와 permission
+├── rules/       # 생성된 Antigravity route rule
 └── skills/      # skill id별 호출 가능한 절차
 ```
 
@@ -152,11 +157,11 @@ surface가 도입되지 않습니다.
 ###### Policy and Templates
 <!-- core-payload-level:4 -->
 
-- `governance/sdlc.md` (SDLC)
+- `docs/00.workspace/03.process/0006-sdlc.md` (SDLC)
 - `governance/bootstrap.md` (Bootstrap)
 - `governance/providers/registry.yaml` (Provider registry)
 - Canonical-home decision (`docs/00.workspace/02.architecture/02.decisions/0001-canonical-agent-governance-home.md`)
-- `governance/documentation-protocol.md`의 `#readme-and-agentsmd`: README와 AGENTS.md의 역할 구분
+- `docs/00.workspace/03.process/0003-documentation-protocol.md`의 `#readme-and-agentsmd`: README와 AGENTS.md의 역할 구분
 - [README 템플릿 폴더](../docs/99.templates/README.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
 
 ##### Checks

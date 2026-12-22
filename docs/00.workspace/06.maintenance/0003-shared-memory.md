@@ -1,13 +1,13 @@
 ---
 title: "Shared Memory Maintenance"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-MNT-0003"
 created: "2026-12-01"
 ---
@@ -150,7 +150,7 @@ revision, provenance and conflict of those records and overwrites free SQLite
 pages, but it claims nothing about journal, filesystem or device remnants.
 Memory is not backed up, so there is no backup copy to delete.
 
-The store Claude and Codex share (`.workspace-memory/memory.sqlite3`) is ignored
+The store every provider shares (`.workspace-memory/memory.sqlite3`) is ignored
 by Git, so Git cannot restore it, and backup excludes it.
 
 #### 정기 점검 및 분석 절차
