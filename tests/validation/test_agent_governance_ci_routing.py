@@ -4093,10 +4093,21 @@ class AntigravityProviderRegistryTests(unittest.TestCase):
         for key, value in (
             ("native_outputs", self.registry["native_outputs"][:1]),
             ("native_tool_names", {"antigravity": {"Read": "view_file"}}),
-            ("native_model_tiers", {"antigravity": {"routine-validation": "flash"}}),
             (
-                "native_model_tiers",
-                {"antigravity": dict.fromkeys(self.registry["work_profiles"], "neon")},
+                "native_session_models",
+                {"antigravity": {"routine-validation": "gemini-helium-medium"}},
+            ),
+            (
+                "native_session_models",
+                {"antigravity": dict.fromkeys(self.registry["work_profiles"], "pro")},
+            ),
+            (
+                "native_session_models",
+                {
+                    "antigravity": dict.fromkeys(
+                        self.registry["work_profiles"], "Gemini Neon (High)"
+                    )
+                },
             ),
         ):
             registry = yaml.safe_load(yaml.safe_dump(self.registry))
@@ -4104,15 +4115,13 @@ class AntigravityProviderRegistryTests(unittest.TestCase):
             with self.subTest(key), self.assertRaises(self.agc.ContractLoadError):
                 self.validate(registry)
 
-    def test_rendered_agents_carry_the_registered_model_tier(self) -> None:
-        tiers = self.registry["native_model_tiers"]["antigravity"]
-        for role, profile in (
-            ("code-reviewer", "adversarial-review"),
-            ("drift-detector", "routine-validation"),
-        ):
-            with self.subTest(role):
-                text = (ROOT / f".agents/agents/{role}.md").read_text()
-                self.assertIn(f'\nmodel: "{tiers[profile]}"\n', text)
+    def test_rendered_antigravity_agents_inherit_the_session_model(self) -> None:
+        # agy 1.6.1 drops an agent file whose model is an exact ID.
+        agents = sorted((ROOT / ".agents/agents").glob("*.md"))
+        self.assertTrue(agents)
+        for path in agents:
+            with self.subTest(path.name):
+                self.assertIn('\nmodel: "inherit"\n', path.read_text())
 
     def test_every_provider_agent_names_the_skill_files_to_read(self) -> None:
         for native in (

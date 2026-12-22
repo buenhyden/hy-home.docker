@@ -361,7 +361,9 @@ class NativeTemplateProducerTests(unittest.TestCase):
                 "permissions": {"read-only": {"claude": "plan", "codex": "read-only"}},
                 "tool_profiles": {"inspection": ["Read", "Glob"]},
                 "native_tool_names": {"antigravity": {"Read": "read_file"}},
-                "native_model_tiers": {"antigravity": {"review": "pro"}},
+                "native_session_models": {
+                    "antigravity": {"review": "gemini-4-neon-high"}
+                },
                 "hook_contracts": {
                     "antigravity": {
                         "PreToolUse": {"command": "x", "timeout": 30, "matcher": "*"}

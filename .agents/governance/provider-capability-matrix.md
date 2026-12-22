@@ -1,6 +1,6 @@
 ---
 title: "Provider Capability Matrix"
-version: "2.5.4"
+version: "2.5.5"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -75,7 +75,7 @@ None: this document states no exclusion.
 | PROVIDER-CAPABILITY-MATRIX-R11 | Role intent | Required: owned by `.agents/roles/*.md`, adapted by `.claude/agents/*.md`, `.codex/agents/*.toml` and generated `.agents/agents/*.md` | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R12 | Procedures | Required: owned by `.agents/skills/*/SKILL.md`, adapted by thin generated `.claude/skills/*/SKILL.md` and Codex and Antigravity canonical native skill discovery and explicit reads | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R13 | Explicit invocation | Required: owned by skill-local control and shared approval, adapted by Claude `disable-model-invocation: true` and Codex `agents/openai.yaml` `policy.allow_implicit_invocation: false` | none | none |
-| PROVIDER-CAPABILITY-MATRIX-R14 | Model and effort | Required: owned by the Provider Registry, adapted by native model and effort (Claude) and native model and reasoning (Codex); Antigravity agents take the registered model tier | none | none |
+| PROVIDER-CAPABILITY-MATRIX-R14 | Model and effort | Required: owned by the Provider Registry, adapted by native model and effort (Claude) and native model and reasoning (Codex); Antigravity agents inherit the session model the Registry names per work profile | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R15 | Permissions | Required: owned by the role plus the Provider Registry, adapted by Claude permission mode, Codex sandbox mode and the Antigravity documented tool-name list | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R16 | Semantic events | Required: owned by the Registry plus native hook config, adapted by the Claude, Codex and Antigravity adapters | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R17 | Native skill frontmatter | Required: use `name`, `description` and nested governance `metadata` | none | none |
@@ -103,7 +103,7 @@ None: this document states no exclusion.
 | Role intent | `.agents/roles/*.md` | `.claude/agents/*.md` | `.codex/agents/*.toml` | generated `.agents/agents/*.md` |
 | Procedures | `.agents/skills/*/SKILL.md` | thin generated `.claude/skills/*/SKILL.md` | canonical native skill discovery and explicit reads | canonical native skill discovery and explicit reads |
 | Explicit invocation | skill-local control and shared approval | `disable-model-invocation: true` | `agents/openai.yaml`: `policy.allow_implicit_invocation: false` | no native control; discovery is not invocation |
-| Model and effort | Provider Registry | native model and effort | native model and reasoning | registered `model` tier (`flash` or `pro`) |
+| Model and effort | Provider Registry | native model and effort | native model and reasoning | `model: inherit`; the exact ID is given at launch with `--model` |
 | Permissions | role plus Provider Registry | permission mode | sandbox mode | documented tool names only; a `read-only` role gets no write or command tool; native command policy default |
 | Independent reviewer read-only enforcement (Claude and Codex only) | Workflow execution boundary and workspace environment guidance | Claude2.1.329 restricted CLI: an instrumented child actually received Write and outside-Read native policy refusals; the separate routine fresh CLI exposes only Read/Grep/Glob with no child, writer, shell or MCP tool. That routine removes capabilities; it made no write attempt and proves no OS write denial | the Codex0.169.0 actual read-only-parent child proof, recorded by a Spec task retired before the P17 cutover, is reusable for OS source-write refusal; writable-parent role overrides failed and remain failed | not configured; NOT_RUN |
 | Semantic events | Registry plus native hook config | Claude adapter | Codex adapter | Antigravity adapter: SessionStart, PreInvocation, PreToolUse, PostToolUse and Stop |
@@ -138,7 +138,7 @@ The CLI reported version 1.6.1 on 2026-12-22.
 | Capability | Level | Boundary |
 | --- | --- | --- |
 | Root `AGENTS.md` and `always_on` route rule | configured; loading NOT_RUN | a folder `AGENTS.md` below the workspace folder is documented as not loaded, so the rule names each folder guide |
-| Role projections `.agents/agents/*.md` | observed discovery on 2026-12-22: `agy agents` (CLI 1.6.1) in this checkout listed all 14 role names; invocation, tool limits and tier effect NOT_RUN | tool names limited to documented `read_file`, `edit_file`, `write_file`, `run_command` |
+| Role projections `.agents/agents/*.md` | observed discovery on 2026-12-22: `agy agents` (CLI 1.6.1) in this checkout listed all 14 role names; invocation as a subagent and tool limits NOT_RUN | tool names limited to documented `read_file`, `edit_file`, `write_file`, `run_command` |
 | SessionStart intake | execution observed 2026-12-18 through session capture | context arrives as one `injectSteps` message; shown-to-user is not observed |
 | PreToolUse admission | execution observed 2026-12-18 to 2026-12-19 through session capture; deny effect NOT_RUN | any guard denial or failure is `deny`; a tool outside the mapped and non-writing lists is `deny`; no `auto_approve` or `permissionOverrides` |
 | Request observation | execution observed 2026-12-19 through session capture | the first model call of a turn (`invocationNum` 0) with a new, non-empty `lastUserInput` starts a new brief-guard request; later calls do not, and an identical repeated input keeps the current brief; with no observed request the brief guard denies every covered edit |

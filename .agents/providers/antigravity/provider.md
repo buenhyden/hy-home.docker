@@ -1,6 +1,6 @@
 ---
 title: "Antigravity Provider Adapter"
-version: "1.3.4"
+version: "1.3.5"
 type: "governance/provider"
 status: "draft"
 owner: "@buenhyden"
@@ -104,12 +104,16 @@ place, so there is no skill projection.
   permission profile is not `workspace-write` gets no write or command tool,
   which the contract check enforces. It sets
   no `commandExecutionPolicy`, so the native default applies.
-- Model: an agent file names a tier (`inherit`, `flash` or `pro`), not a model
-  ID, so the Registry's `native_model_tiers` gives each work profile a tier and
-  the owner's plan decides which released model it runs. The official page does
-  not say which model a tier resolves to. A tier may draw on the Gemini quota
-  while the session runs a Claude model; that is not observed. `agy models`
-  lists what the signed-in plan offers.
+- Model: the Registry's `native_session_models` names the exact model of each
+  work profile. Start a role with it:
+  `agy --agent ROLE --model MODEL`, for example
+  `agy --agent code-reviewer --model gemini-4-carbon-high`. An agent file says
+  `model: inherit`, so the role runs that model, and a subagent is documented to
+  inherit it (not observed here). The file cannot hold the ID itself: on 2026-12-22 CLI 1.6.1 dropped a probe agent for
+  each of seven exact IDs or labels and kept only `inherit`, `flash` and `pro`, the
+  values the [subagents page](https://antigravity.google/docs/subagents)
+  documents. In the same probe the session model reached the hook payload as the
+  exact ID given. `agy models` lists what the signed-in plan offers.
 - Skills: Antigravity discovers `.agents/skills/<skill_id>/SKILL.md` one level
   deep by name and description and reads the body when it selects one. Every
   canonical skill sits at that depth, so no `.agents/skills.json` manifest is
