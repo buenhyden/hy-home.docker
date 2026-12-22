@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Policy"
-version: "1.6.1"
+version: "1.6.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -155,9 +155,9 @@ HOME secret control plane이다. 레거시 Vault는 2026-09-25 폐기되었으�
 | POL-0085-R83 | 미사용 SecretID 만료 결함(GHSA-7m59-mp95-w6ph) | 금지: TTL/wrapping/1회 사용 선언으로 해결됐다고 간주한다 | none | none |
 | POL-0085-R84 | 미사용 SecretID 만료 결함 | 금지: 수정 버전 검증과 HOME gate 전에 배포나 P06 확대를 한다 | none | none |
 | POL-0085-R85 | 미사용 SecretID 만료 결함 | 필수: 미사용 발급의 명시적 폐기와 거부를 별도로 확인한다 | none | none |
-| POL-0085-R86 | 새 renderer issuance | 필수: `schema_version: 3` journal과 `issuance_id`를 쓰고 `issuance_id`와 legacy `nonce`를 동일하게 한다 | none | none |
+| POL-0085-R86 | v3 issuer의 새 renderer issuance | 필수: `schema_version: 3` journal과 `issuance_id`를 쓰고 `issuance_id`와 legacy `nonce`를 동일하게 한다 | none | none |
 | POL-0085-R87 | v3 accessor metadata | 필수: `issuance_schema: "3"`/`issuance_id`/`sec01_nonce`를 모두 포함하고 두 identity 값을 일치시킨다 | none | none |
-| POL-0085-R88 | v1 journal과 anchor의 version 없는 역사적 정확한 형태 | 필수: 호환 대상으로 보존한다 | none | none |
+| POL-0085-R88 | v1 journal과 anchor의 version 없는 역사적 정확한 형태와 v2 형태 | 필수: 호환 대상으로 보존한다 | none | none |
 | POL-0085-R89 | 이전 발급 정합화 | 허용: journal과 활성 anchor의 version/identity가 정확히 같고 accessor metadata가 해당 journal version에서 유도한 전체 metadata와 정확히 같은 경우만 한다 | none | none |
 | POL-0085-R90 | cross-version 조합/alias 불일치/복수 accessor | 필수: accessor 폐기 전에 차단한다 | none | none |
 | POL-0085-R91 | 이전 발급을 정합화한 실행 | 금지: 같은 실행에서 새 SecretID를 발급한다 | none | none |

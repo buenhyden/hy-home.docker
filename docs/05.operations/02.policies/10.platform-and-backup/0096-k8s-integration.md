@@ -1,6 +1,6 @@
 ---
 title: "hy-home.k8s Integration Operations Policy"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -92,7 +92,7 @@ OpenBao 인증 경로를 사용한다. 이 정책은 그 집합과 인증 방식
 | POL-0096-R19 | 항상 | 필수: Prometheus UI는 SSO를 유지한다 | 런북(header 없는 API/UI의 SSO 302) | 런북 확인 결과 |
 | POL-0096-R20 | 항상 | 금지: Grafana host 포트와 익명 접근 | none | none |
 | POL-0096-R21 | 항상 | 필수: Kiali는 `secret/platform/grafana-api`의 Viewer 서비스 계정 `k8s-kiali`(90일) 토큰으로 읽는다 | none | none |
-| POL-0096-R22 | 항상 | 필수: Loki `3100`, Tempo `3200`, `mng-valkey` `26379`, `alloy` `4317`/`4318`는 gateway 인증 없이 `HOST_LAN_BIND_IP` 호스트 LAN 주소에만 게시하고, `alloy` `4322`(bearer `k8s_otlp_token`)도 그 주소에만 게시한다 | 수동 | owner 수용(2026-11-07); 이후 확인은 그 작업을 맡은 현재 Task가 기록한다 |
+| POL-0096-R22 | 항상 | 필수: Loki `3100`, Tempo `3200`, `mng-valkey` `26379`, `alloy` `4317`/`4318`는 gateway 인증 없이 `HOST_LAN_BIND_IP` 호스트 LAN 주소에만 게시하고, `alloy` `4322`(bearer `k8s_otlp_token`)도 그 주소에만 게시한다 | 수동 | owner 수용(2026-11-07), `4322`는 운영자 결정(2026-12-02); 이후 확인은 그 작업을 맡은 현재 Task가 기록한다 |
 | POL-0096-R23 | 항상 | 필수: `mng-valkey`는 비밀번호를 유지한다 | none | none |
 | POL-0096-R24 | LAN 게시 범위를 좁힐 때 | 필수: 엔드포인트 추가와 같은 수준의 검토를 받는다 | 수동 | none |
 | POL-0096-R25 | 송신자에게 token이나 인증서를 전달할 수 있는 LAB 변경 또는 이 정책 변경 시 | 필수: LAN 노출 수용을 다시 검토한다 | 수동 | none |

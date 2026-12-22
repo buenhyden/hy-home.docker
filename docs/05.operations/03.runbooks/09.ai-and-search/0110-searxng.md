@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Recovery Runbook"
-version: "2.8.3"
+version: "2.8.4"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -137,30 +137,31 @@ n8n 재생성이 함께 필요하다.
    소비자(`search_net` 합류)를 먼저 해제한 뒤 include와 문서를 정리한다.
 6. `/search` API 자격은 소비자별 사용자 `hermes`(`AI-023`)와 `openclaw`(`AI-024`)이고, Traefik hash
    (`INFRA-008`)에는 소비자마다 한 줄이 있다(`hermes`, `openclaw`, `claude-a`, `claude-b`, `codex-a`, `codex-b`, `n8n`; live 파일에 `n8n` 줄이 있는지는 아래 `cut -d: -f1`로 확인한다)(소유자 결정 2026-12-06; gate는 사용자 이름으로 예산을 나눈다:
-   `hermes` 분당 7회, `openclaw` 4회, 에이전트 풀 4회, `n8n` 4회, 전체 상한 15회; 2026-12-03 owner 결정, 퇴역한 Spec Task). 세 값 모두 owner가 만들며 `gen-secrets.sh`는 만들거나
+   `hermes` 분당 7회, `openclaw` 4회, 에이전트 풀 4회, `n8n` 4회, 전체 상한 15회; 2026-12-03 owner 결정, 퇴역한 Spec Task). 모든 값은 owner가 만들며 `gen-secrets.sh`는 만들거나
    다시 계산하지 않는다. 기존 공용 사용자(`AI-010`·`AI-011`)는 2026-12-06 02:39 UTC에 htpasswd에서
    지웠고 catalog와 registry에서도 퇴역했다. 사용자를 추가하거나 회전할 때는 새 값을 파일에 쓰고
    bcrypt hash를 표준입력으로 다시 만든 뒤 Traefik만 재생성한다(모든 route가 몇 초 끊긴다). 값은
    화면·인자·로그에 내지 않는다.
 
-   회전할 때는 그 사용자의 파일을 지우고 아래 블록을 다시 실행한다. 블록은 다른 소비자의 htpasswd 줄을 남긴다. 새 값은 0600 netrc로 200, 옛 값은 401임을
-   확인한다. 옛 값 확인이 끝나기 전에 그 사본을 지우지 않는다. 서버 B의 해당 클라이언트는 새 값으로
-   바꾼 뒤 다시 확인한다.
+   한 번에 한 사용자만 회전한다. 아래 블록은 `u` 사용자의 htpasswd 줄만 바꾸고 다른 소비자의 줄은 그대로
+   남긴다. `hermes`·`openclaw`가 아닌 사용자는 서버 A에 비밀번호 사본이 없을 수 있으므로 `f`를 저장소 밖의
+   0600 임시 파일로 두고, 소비자에게 값을 전달한 뒤 지운다.
 
    ```bash
    umask 077
+   u=hermes   # 회전할 사용자 하나
    h=secrets/auth/traefik/traefik_searxng_api_htpasswd.txt
-   for u in hermes openclaw; do
-     f=secrets/tools/searxng/searxng_api_${u}_password.txt
-     [ -s "$f" ] || openssl rand -hex 24 | tr -d '\n' > "$f"
-   done
-   { grep -v -E '^(hermes|openclaw):' "$h"
-     for u in hermes openclaw; do
-       htpasswd -iBn "$u" < "secrets/tools/searxng/searxng_api_${u}_password.txt" | head -1
-     done; } > "$h.new" && chmod 640 "$h.new" && mv "$h.new" "$h"
+   f=secrets/tools/searxng/searxng_api_${u}_password.txt
+   [ ! -s "$f" ] || cp -p "$f" "$f.old"
+   openssl rand -hex 24 | tr -d '\n' > "$f"
+   { grep -v "^${u}:" "$h"
+     htpasswd -iBn "$u" < "$f" | head -1; } > "$h.new" && chmod 640 "$h.new" && mv "$h.new" "$h"
    cut -d: -f1 "$h"   # 사용자 이름만: 다른 소비자 줄이 남았는지 확인한다
    docker compose --profile core up -d --no-deps --force-recreate traefik
    ```
+
+   새 값은 0600 netrc로 200, `$f.old`의 옛 값은 401임을 확인한 뒤에만 `$f.old`를 지운다. 서버 B의 해당
+   클라이언트는 새 값으로 바꾼 뒤 다시 확인한다.
 
    각 사용자로 0600 netrc 요청이 200이고 gate 로그의 `consumer=`가 그 이름인지 확인한다. 서버 B는
    Hermes 프록시(`127.0.0.1:8889`)의 Basic 사용자를 `hermes`로, OpenClaw를 `openclaw`로 바꾼다.

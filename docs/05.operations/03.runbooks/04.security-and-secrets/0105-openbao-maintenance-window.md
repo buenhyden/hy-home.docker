@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Maintenance Window"
-version: "1.5.1"
+version: "1.5.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -704,7 +704,7 @@ W0의 추가 선행 조건. 하나라도 없으면 window를 열지 않는다.
   들어가므로 그 파일의 최근 변경도 함께 본다. override가 고정한 참조가 로컬에서 풀리는지
   `docker image inspect --format '{{.Id}}' <override의 image>`로 확인한다.
   Traefik override 하나만 있으며 image를 되돌릴 때만 쓴다. Traefik이 Compose 고정으로 안정되면 override를 지운다.
-- **경보.** W3에서 Agent를 멈추는 순간부터 Prometheus·Gatus를 다시 만들 때까지 OpenBao·Agent
+- **경보.** W3에서 Agent를 멈추는 순간부터 Gatus를 다시 만들 때까지 OpenBao·Agent
   경보가 난다. 2026-10-14 owner 결정대로 W3 시작에 Alertmanager silence를 하나 만든다. 범위는
   예상되는 경보 `alertname=~"OpenBao(Sealed|MetricsScrapeFailing|AgentMetricsScrapeFailing|AgentAuthFailure)"`로
   한정해 `OpenBaoAuditFailure`·`OpenBaoTooManyInfinityTokens`·`OpenBaoTooManyPendingTokens`는

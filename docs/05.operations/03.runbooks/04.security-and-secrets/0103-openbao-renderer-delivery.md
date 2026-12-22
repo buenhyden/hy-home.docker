@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Renderer SecretID Delivery"
-version: "1.1.2"
+version: "1.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -184,9 +184,10 @@ v1/v2 혼합, alias 불일치, 복수 accessor가 있으면 어느 accessor도 �
 <!-- core-payload-level:5 -->
 
 journal v3는 commit `4f2e7f9badf2db592de91d20146d68f87a228213`(B4)부터 source에 있다. 실제로
-쓰이는 것은 설치된 issuer commit이며 owning Task가 그 값을 기록한다. 2026-10-28 현재 설치된 것은
-v2 `422b4adfd`이므로 위 v2 계약이 현재 동작이다. v3를 쓰려면 새 commit의 P01 승인과 2단계 설치가
-먼저 필요하다.
+쓰이는 것은 설치된 issuer commit이며 owning Task가 그 값을 기록한다. 2026-10-28에 확인한 설치본은
+v2 `422b4adfd`였다. `window-run.sh`는 window의 승인 commit에서 issuer를 설치하므로, 그 뒤의 window가
+무엇을 설치했는지는 발급 전에 `owner-window.sh status`의 `schema=`로 확인한다. 설치본이 v2면 위 v2 계약이
+적용되고, v3로 바꾸려면 새 commit의 P01 승인과 2단계 설치가 먼저 필요하다.
 
 v3 helper는 새 journal을 `schema_version: 3`으로 쓰고 metadata `issuance_schema`도 `"3"`이다.
 단계는 `prepared → issuing → delivered → verified → revoking → complete`이고, 실패하면
@@ -250,7 +251,7 @@ Service Checks의 확인 결과를 값 없이 Task에 기록한다. 전달이 �
 
 이 런북에서 아직 관측되지 않은 항목은 다음과 같다.
 
-- Journal v3 프로토콜: 문서는 이 프로토콜을 아직 HOME에서 수행하지 않았다고 기록하며 현재 설치된 것은 v2라고 한다. v3 사용에는 새 commit의 P01 승인과 설치가 필요하고, 수행 뒤 journal 단계와 이전 token 폐기 결과로 검증한다.
+- Journal v3 프로토콜: 문서는 이 프로토콜을 아직 HOME에서 수행하지 않았다고 기록하며 2026-10-28에 확인한 설치본은 v2였다. 현재 설치본은 `owner-window.sh status`로 확인한다. v3 사용에는 새 commit의 P01 승인과 설치가 필요하고, 수행 뒤 journal 단계와 이전 token 폐기 결과로 검증한다.
 - Issuer/cleanup token role의 HOME 적용: 문서는 HOME 적용 여부가 별도이며 source를 배포 증거로 쓰지 않는다고 기록한다. 적용된 role의 `lookup-self` 정책·TTL·비갱신 확인으로 검증한다.
 - 실제 전달(`agent-restart`): Agent를 멈추고 SecretID를 발급하는 런타임 변경이며 이 문서에는 실행 결과가 기록되어 있지 않다. `issue rc=0`, Agent `healthy`, 렌더 파일 mode와 KV version 일치, issuance anchor `complete`로 검증한다.
 - 중단 뒤 정합화: SIGTERM/SIGKILL·reboot 후 재실행 결과는 이 문서에 기록되어 있지 않다. 단일 accessor 폐기와 journal 상태로 검증한다.

@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Implementation"
-version: "1.1.1"
+version: "1.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -156,10 +156,10 @@ share 입력은 보호 client에서만 처리하며, 준비 확인을 발급·up
 ###### P01 versioned issuance journal compatibility
 <!-- core-payload-level:5 -->
 
-새 발급은 journal 문서에 `schema_version: 2`와 `issuance_id`를 기록합니다.
+v3 issuer의 새 발급은 journal 문서에 `schema_version: 3`과 `issuance_id`를 기록합니다.
 `issuance_id`는 기존 `nonce`와 같은 값인 호환 별칭이며, accessor metadata에는
-`issuance_schema: "2"`, `issuance_id`, 기존 `sec01_nonce`를 함께 기록합니다. 둘의 값은
-반드시 같아야 합니다. 과거 v1 journal과 anchor는 version 필드 없이 기존 정확한 형태로
+`issuance_schema: "3"`, `issuance_id`, 기존 `sec01_nonce`를 함께 기록합니다. 둘의 값은
+반드시 같아야 합니다. v2 journal은 값이 `2`인 호환 형태입니다. 과거 v1 journal과 anchor는 version 필드 없이 기존 정확한 형태로
 읽을 때 byte를 보존하고, 상태 또는 generation을 갱신할 때도 legacy 형태로 저장합니다.
 
 journal과 활성 anchor는 version·identity가 정확히 일치해야 하며, 실제 accessor metadata는

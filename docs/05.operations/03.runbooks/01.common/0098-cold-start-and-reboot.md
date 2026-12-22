@@ -1,13 +1,13 @@
 ---
 title: "Cold Start and Reboot Runbook"
-version: "1.2.1"
+version: "1.2.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0098"
 created: "2026-09-25"
@@ -88,7 +88,7 @@ Restic 백업, 그리고 `restic check`(`infra/09-platform-ops/restic/bin/hyhome
 명령과 기대 결과는 [RUN-0021 step 4](../10.platform-and-backup/0021-backup-and-restore.md#4-run-or-verify-a-backup)를
 그대로 사용한다. 실패하면 재부팅을 진행하지 않고
 [RUN-0021](../10.platform-and-backup/0021-backup-and-restore.md)의 문제 해결
-절차를 따른다(잠금, 디스크 공간, 5 GiB 예산 초과 등).
+절차를 따른다(잠금, 디스크 공간, `BACKUP_STATE_MAX_GIB` 예산 초과 등).
 
 ###### P01 external trust and bootstrap prerequisite
 <!-- core-payload-level:4 -->

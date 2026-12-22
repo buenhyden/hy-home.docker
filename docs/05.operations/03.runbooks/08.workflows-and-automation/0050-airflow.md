@@ -1,6 +1,6 @@
 ---
 title: "Airflow Runbook"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -297,7 +297,7 @@ Keycloak으로 로그인한 UI는 Airflow 자체 JWT(`_token` cookie,
    - 중단 조건: 기대와 다른 상태 코드 하나라도.
    - Rollback: 이번에 만든 canary 객체와 bucket policy만 제거한다.
      identity 선언은 건드리지 않으며 reload는 다시 승인이 필요하다. 이전부터 있던 bucket은 지우지 않는다.
-4. **코드 설치** (O1, O4, O5 필요)
+4. **코드 확인** (O1, O4, O5 필요)
    - 명령: 코드는 Airflow Compose가 repo 경로(`dags/source_manifest_ingest.py`, `workflow_lib/`)를 읽기 전용으로
      mount하므로 복사하지 않는다. `airflow-worker`의 `/run/opsflow`·`dev_data_net`·`object_net`도 base Compose에 있다.
      승인된 재생성 뒤 아래 두 확인 명령만 실행한다.
@@ -330,11 +330,11 @@ Keycloak으로 로그인한 UI는 Airflow 자체 JWT(`_token` cookie,
    - 중단 조건: 예상 밖 run.
    - Rollback: `docker exec airflow-scheduler airflow dags pause source_manifest_ingest`.
 
-전체 rollback은 설치한 파일을 제거하고 백업을 보존하며 1단계 이전부터 있던 것은 drop하지 않는다.
+전체 rollback은 DAG를 paused로 두고 승인된 이전 Compose 선언으로 재생성하며, repo 파일은 지우지 않고 백업을 보존하며 1단계 이전부터 있던 것은 drop하지 않는다.
 
 ##### Stop Conditions
 
-시나리오 5의 각 단계는 `중단 조건`을 가진다: dump 실패·크기 0·디스크 부족, 파일 오류·기존 receipt/fingerprint 불일치·역할·ACL 사전 검사 거부, 기대와 다른 상태 코드, hash 불일치·이름 충돌·import 오류·DAG unpaused, 행·객체 누락·quarantine ContentType 불일치·잘못된 입력의 게시·계획 밖 run. 시나리오 2에서 DB/secret 준비 문제가 남아 있으면 중단하고 소유자에게 넘긴다.
+시나리오 5의 각 단계는 `중단 조건`을 가진다: dump 실패·크기 0·디스크 부족, 파일 오류·기존 receipt/fingerprint 불일치·역할·ACL 사전 검사 거부, 기대와 다른 상태 코드, import 오류·DAG unpaused, 행·객체 누락·quarantine ContentType 불일치·잘못된 입력의 게시·계획 밖 run. 시나리오 2에서 DB/secret 준비 문제가 남아 있으면 중단하고 소유자에게 넘긴다.
 
 예상 밖 출력, backup 누락, dependency 실패나 승인되지 않은 부작용이면 중단하고 @buenhyden에게 넘긴다.
 

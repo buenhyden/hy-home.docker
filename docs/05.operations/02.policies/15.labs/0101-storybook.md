@@ -1,6 +1,6 @@
 ---
 title: "Storybook LAB Operations Policy"
-version: "3.0.1"
+version: "3.0.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -158,7 +158,7 @@ HOME에는 route·network·실행 인스턴스가 없다. 소비자는 hy-home.d
 현재 `/admins` 외 검토자 그룹은 없다. Keycloak의 `storybook-mcp-client`와
 `storybook-mcp` scope 생성, LAB 기동이나 HOME 승격, DNS/TLS 관찰, reviewer
 group 추가와 외부 design account 사용은 담당자 @buenhyden의 별도 운영 승인 뒤에
-수행하는 follow-up trigger다. 정적 origin의 관리자 제한을
+수행하는 follow-up trigger다. 승격된 HOME 경로의 관리자 제한을
 완화하는 예외는 이 정책에 포함되지 않는다.
 
 ###### Approval and Review

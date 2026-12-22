@@ -1,6 +1,6 @@
 ---
 title: "Grafana Provisioning and Access Recovery Runbook"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -243,7 +243,8 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 - [ ] `docker exec grafana wget -q --spider http://localhost:3000/api/health`가 성공한다.
 - [ ] Provisioned datasource identity가 변경되지 않았다: UID `Prometheus`, `Loki`, `Tempo`, `alertmanager`, Pyroscope datasource type `grafana-pyroscope-datasource`.
 - [ ] Dashboard provider가 여전히 `editable: false`이고, tracked dashboard JSON 개수가 예상값과 일치한다.
-- [ ] OAuth role mapping이 여전히 `/admins`를 `GrafanaAdmin`(Server Admin과 organization Admin)으로, `/editors`를 `Editor`로, `/viewers`를 `Viewer`로 매핑하고 이 그룹들에 속하지 않은 사용자는 strict mapping으로 거부한다.- [ ] 문서 또는 config만 바꾼 경우 관련 repository validation을 실행하고 evidence에 기록한다.
+- [ ] OAuth role mapping이 여전히 `/admins`를 `GrafanaAdmin`(Server Admin과 organization Admin)으로, `/editors`를 `Editor`로, `/viewers`를 `Viewer`로 매핑하고 이 그룹들에 속하지 않은 사용자는 strict mapping으로 거부한다.
+- [ ] 문서 또는 config만 바꾼 경우 관련 repository validation을 실행하고 evidence에 기록한다.
 
 ###### Evidence
 <!-- core-payload-level:4 -->

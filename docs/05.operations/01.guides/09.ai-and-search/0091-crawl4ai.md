@@ -1,6 +1,6 @@
 ---
 title: "Crawl4AI Usage Guide"
-version: "2.4.1"
+version: "2.4.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -52,8 +52,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ##### Outcome
 
 Crawl4AI는 `crawl4ai`로만 선택되는 OPTIONAL 크롤러다. 소비자는
-`crawl4ai-api`로 호출하는 서버 B의 Hermes·OpenClaw와 n8n이다. 선택하지 않으면 실행 자원을 소비하지 않지만 image/source 관리 비용은 남는다. 다음
-검토에도 소비자가 없으면 승인된 제거 절차로 넘긴다.
+`crawl4ai-api`로 호출하는 서버 B의 Hermes·OpenClaw와 n8n이다. 선택하지 않으면 실행 자원을 소비하지 않지만 image/source 관리 비용은 남는다.
 
 `crawl4ai`를 consumer에 연결하려는 운영자와 `@buenhyden`이 대상이다. 목표는 SSRF 방어와 인증 경계를 이해한 상태에서 승인된 consumer만 연결하는 것이다.
 
