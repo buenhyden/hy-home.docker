@@ -1,6 +1,6 @@
 ---
 title: "Selective Native OIDC for Applications with Built-in Authentication"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -122,7 +122,7 @@ Browser -> Traefik -> Application -> Keycloak
 
 Used for approved services that provide their own OIDC/RBAC.
 
-Currently approved:
+Approved by this decision (POL-0079 holds the current list):
 
 - Apache Airflow
 - Kafbat UI

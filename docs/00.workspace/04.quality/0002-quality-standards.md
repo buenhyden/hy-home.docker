@@ -1,6 +1,6 @@
 ---
 title: "Agent Quality and Security Standards"
-version: "4.1.3"
+version: "4.1.4"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -102,11 +102,11 @@ None: this document states no exclusion.
 | QUALITY-STANDARDS-R69 | Changing the canonical rule itself | Required: its owner's approval under approval boundaries | none | none |
 | QUALITY-STANDARDS-R159 | Workflow routing | Required: follow the sole load order in `bootstrap.md#canonical-load-order` | none | none |
 | QUALITY-STANDARDS-R160 | Workflow routing | Required: follow repeatable orchestration in `workflows.md` | none | none |
-| QUALITY-STANDARDS-R161 | Document language and README navigation | Required: apply the priority in `documentation-protocol.md#document-language` and the `#readme-navigation` rule | none | none |
-| QUALITY-STANDARDS-R162 | Write permission | Required: resolve it through `approval-boundaries.md` | none | none |
-| QUALITY-STANDARDS-R163 | Completion | Required: use only `task-checklists.md#before-completion` | none | none |
+| QUALITY-STANDARDS-R161 | Document language and README navigation | Required: apply the priority in `0003-documentation-protocol.md#document-language` and the `#readme-navigation` rule | none | none |
+| QUALITY-STANDARDS-R162 | Write permission | Required: resolve it through `0001-approval-boundaries.md` | none | none |
+| QUALITY-STANDARDS-R163 | Completion | Required: use only `0003-task-checklists.md#before-completion` | none | none |
 | QUALITY-STANDARDS-R164 | Completion | Required: its conditional harness, evidence, documentation and controlled-gate clauses determine which quality checks apply | none | none |
-| QUALITY-STANDARDS-R165 | PR-specific completion | Required: remains owned by the Completion Gate in `github-governance.md` | none | none |
+| QUALITY-STANDARDS-R165 | PR-specific completion | Required: remains owned by the Completion Gate in `0005-github-governance.md` | none | none |
 | QUALITY-STANDARDS-R166 | Generated artifacts | Required: regenerate them as part of QA before completion, as a verification step and not an optional cleanup | none | none |
 | QUALITY-STANDARDS-R167 | Knowledge graph | Required: keep `graphify-out/` untracked under `.gitignore` | none | none |
 | QUALITY-STANDARDS-R168 | Knowledge graph | Required: refresh with one-shot `graphify update .` when the CLI is available and report when it is skipped | none | none |

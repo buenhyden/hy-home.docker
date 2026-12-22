@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Unseal Method"
-version: "2.0.2"
+version: "2.0.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -20,7 +20,7 @@ created: "2026-09-25"
 
 ### Problem and Drivers
 
-OpenBao runs as a single-node Raft on the 2.6-series image pinned by
+OpenBao runs as a single-node Raft on the image pinned by
 [Compose](../../../infra/03-security/openbao/docker-compose.yml). Compose's
 `BAO_LOCAL_CONFIG` has no `seal` stanza, so it is the default Shamir seal. Per
 RUN-0085, there are 3 shares with a threshold of 2. By owner decision
@@ -266,3 +266,7 @@ decision text is unchanged.
 
 - The cold start runbook (RUN-0098) records the unseal method actually in use at decision time.
 - If deferred, record the owner and trigger in the current Task's Deferred Items.
+
+On 2026-12-22 noted: HOME has run the OpenBao 2.7 series since the 2026-10-22
+window, so the 2.7-upgrade trigger above has been reached. No superseding ADR
+exists; manual Shamir unseal stays in force until @buenhyden decides.

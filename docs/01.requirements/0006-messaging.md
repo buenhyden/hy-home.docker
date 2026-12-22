@@ -1,6 +1,6 @@
 ---
 title: "Messaging Tier (05-messaging) Requirements"
-version: "2.0.2"
+version: "2.0.3"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
@@ -89,7 +89,8 @@ data on dedicated persistent storage.
 - **REQ-0006-FR-0005**: Provide an HTTP access path and a metrics collection boundary for the broker and its consumers.
 
 FR number 0002 (AMQP 0-9-1 task queue on RabbitMQ) is retired because no
-RabbitMQ broker is implemented, and is not reused.
+shared RabbitMQ broker is implemented (the one in Firecrawl is its own
+private dependency), and is not reused.
 
 ### Quality Requirements
 

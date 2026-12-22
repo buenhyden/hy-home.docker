@@ -1,6 +1,6 @@
 ---
 title: "Package Waiting, Cancellation and Archive Reassessment"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -65,7 +65,7 @@ This decision covers package waiting, task cancellation and archive reassessment
 | --- | --- | --- | --- |
 | 1. Keep retained-only storage and simultaneous completion/disposition | The ADR records no benefit for this option. | Cannot express approved waiting, truthful cancellation or reassessment. | Rejected because it cannot express approved waiting, truthful cancellation or reassessment. |
 | 2. Add a waiting status and duplicate machine catalog | The ADR records no benefit for this option. | Waiting is derivable from member statuses, and a second catalog creates conflicting authority. | Rejected because a duplicate machine catalog creates conflicting authority. |
-| 3. Extend existing package judgments, Task metadata and Markdown catalog | Preserves identities and historical rows while making current management explicit. | Exact capture needs a prepared source commit, and Git availability is required for verification (Consequences). | Selected because it preserves identities and historical rows while making current management explicit. |
+| 3. Extend existing package judgments, Task metadata and Markdown catalog | Preserves identities and historical rows while making current management explicit. | Exact capture needs a prepared source commit, and Git availability is required for verification (Impacts). | Selected because it preserves identities and historical rows while making current management explicit. |
 | 4. Rewrite all old captures to exact bytes | The ADR records no benefit for this option. | Original lifecycle evidence and historical transformations cannot be retroactively manufactured. | Rejected because original lifecycle evidence cannot be retroactively manufactured. |
 
 Each rejected option is rejected for the reason stated in its entry above: retained-only storage cannot express waiting, cancellation or reassessment; a duplicate machine catalog creates conflicting authority; rewriting old captures cannot manufacture original lifecycle evidence. The selected option preserves identities and historical rows while making current management explicit.

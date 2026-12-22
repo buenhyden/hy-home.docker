@@ -1,6 +1,6 @@
 ---
 title: "Segmented Per-Flow Networks"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -27,7 +27,7 @@ PROD-AD-0022), each with an explicit `/24` in `10.250.0.0/16`: for example
 network carries only the flows named in GDE-0077, and a service joins a
 network only for a peer it uses. Fixed addresses remain only where a consumer
 needs one: Traefik at `10.250.1.2` on `edge_net`, whose dynamic range starts at
-`.128`, and a few service-local addresses (RedisInsight, Crawl4AI). No HOME
+`.128`, and the service-local addresses the Compose files declare. No HOME
 Compose file declares `infra_net`.
 
 - A flat network lets any container reach any other; segmentation limits blast

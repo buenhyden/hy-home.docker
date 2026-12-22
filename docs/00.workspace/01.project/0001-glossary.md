@@ -1,6 +1,6 @@
 ---
 title: "Docker Workspace Vocabulary"
-version: "2.0.5"
+version: "2.0.6"
 type: "governance/workspace-glossary"
 status: "active"
 owner: "@buenhyden"
@@ -74,7 +74,7 @@ or grants permission to operate a service.
 | Structural Ownership | The `rel.structural-ownership` relation: a Plan, Task, data model contract, research or audit member, or postmortem names in `parent_ids` the document that structurally contains it | The frontmatter `owner`, which names a person | [Document relations](../03.process/0001-document-relations.md#link-types-and-document-relations) |
 | Constraint | The `rel.constraint` relation: a Requirements package, Architecture description, ADR or Spec names in `parent_ids` the document that constrains it | Structural Ownership | [Document relations](../03.process/0001-document-relations.md#link-types-and-document-relations) |
 | Change Impact | The `rel.change-impact` relation from an owner to its consumers, derived from Authority, Constraint and Structural Ownership when a document is removed or moved; no document records it | A hand-kept reverse-state table | [Document relations](../03.process/0001-document-relations.md#link-types-and-document-relations) |
-| Traceability heading | The Requirement Package lineage section that holds its basis and supersession records; a workspace Architecture Description holds them in `Related Documents` / `Currentness and Lineage`, a product Architecture Description in `지속 운영 문서 승격 계획`, and an ADR in `Decision` / `Authority and Effect` | The `rel.traceability` relation, which a Task's evidence rows and links write | [Document relations](../03.process/0001-document-relations.md#link-types-and-document-relations) |
+| Traceability heading | The Requirement Package lineage section that holds its basis and supersession records; a workspace Architecture Description holds them in `Related Documents` / `Currentness and Lineage`, a product Architecture Description in `지속 운영 문서 승격 계획`, and an ADR in `Authority and Effect` | The `rel.traceability` relation, which a Task's evidence rows and links write | [Document relations](../03.process/0001-document-relations.md#link-types-and-document-relations) |
 | Promote (older Specs and labs) | In retired Specs, moving a draft operations document to `active` after it matched the source; in a retired Spec, moving a lab workload into the managed stack under its `promotion.yaml` and the lab promotion policy | The common Promotion term, which hands lasting meaning to its owner through a Plan | [SDLC](../03.process/0006-sdlc.md#sequence) |
 | HOME context | The operating-host context for this repository's HOME services; its profile combinations and operating boundaries are owned by the guide and policy linked here | A separate experiment or a sandbox result | [System operations guide](../../05.operations/01.guides/01.common/0099-system-operations.md), [POL-0078](../../05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md) |
 | LAB context | The repository's experiment context; entrypoint and isolation guarantees depend on the selected LAB owner | A Compose profile automatically providing isolation | [Environment constraints](../../../.agents/governance/environment-constraints.md) |

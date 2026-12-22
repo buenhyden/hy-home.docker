@@ -1,6 +1,6 @@
 ---
 title: "Kafka as the Only Messaging Broker"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -88,8 +88,7 @@ Redis Pub/Sub and cloud messaging services stay out of scope.
    `gateway-standard-chain@file`, with native OIDC as decided in
    [PROD-ADR-0009](0009-selective-native-oidc-for-native-auth-apps.md); its image
    tags are pinned, never floating.
-5. `scripts/hardening/check-all-hardening.sh 05-messaging` and the CI
-   `infrastructure-hardening` job guard these items. Catalog expansion (DLQ,
+5. `scripts/hardening/check-all-hardening.sh 05-messaging` and the CI `leaf.infrastructure-hardening` gate guard these items. Catalog expansion (DLQ,
    reprocessing, HA) proceeds in phases through policy, guide and runbook
    approval.
 
@@ -136,3 +135,7 @@ reconciled by its owners.
 
 `check_05_messaging` in `scripts/hardening/check-all-hardening.sh` checks the
 gateway chain and Kafbat native OIDC labels.
+
+On 2026-12-22 noted: Firecrawl (`infra/08-ai/firecrawl`) runs its own private
+`firecrawl-rabbitmq` on its internal network. It is an application dependency,
+not a platform broker; Kafka stays the only shared messaging broker.

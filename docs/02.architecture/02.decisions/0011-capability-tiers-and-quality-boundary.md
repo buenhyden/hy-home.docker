@@ -1,6 +1,6 @@
 ---
 title: "Capability Tiers and Quality Boundary"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -82,7 +82,7 @@ is a separately controlled operational handoff.
 
 ### Authority and Effect
 
-Decided by the owner, @buenhyden; status `accepted`. The Context records that the user approved option C and its implementation Plan, both of a Spec retired before the P17 cutover, on 2026-10-01. The acceptance date is not recorded; the option C approval is dated 2026-10-01.
+Decided by the owner, @buenhyden; status `accepted`. Problem and Drivers records that the user approved option C and its implementation Plan, both of a Spec retired before the P17 cutover, on 2026-10-01. The acceptance date is not recorded; the option C approval is dated 2026-10-01.
 
 ## 운영 영향 및 이관 대상
 

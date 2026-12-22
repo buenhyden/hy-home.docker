@@ -1,6 +1,6 @@
 ---
 title: "Observability Object Storage on SeaweedFS"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -122,5 +122,4 @@ None.
 
 #### Compliance
 
-`scripts/hardening/check-all-hardening.sh 06-observability` and the CI
-`infrastructure-hardening` job guard the tier.
+`scripts/hardening/check-all-hardening.sh 06-observability` and the CI `leaf.infrastructure-hardening` gate guard the tier.

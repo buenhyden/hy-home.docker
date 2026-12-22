@@ -1,6 +1,6 @@
 ---
 title: "Architecture"
-version: "2.2.2"
+version: "2.2.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -118,9 +118,9 @@ docs/02.architecture/
 #### Documentation Standards
 
 - Description은 `<4-digit-id>-<slug>.md`, `artifact_id: PROD-AD-<4-digit-id>`,
-  `type: sdlc/architecture-description`을 일치시킨다.
+  `type: sdlc/product-architecture-description`을 일치시킨다.
 - ADR은 `<4-digit-id>-<slug>.md`, `artifact_id: PROD-ADR-<4-digit-id>`,
-  `type: sdlc/architecture-decision`을 일치시킨다.
+  `type: sdlc/product-architecture-decision`을 일치시킨다.
 - 호환·redirect 문서나 병렬 용어 체계를 만들지 않는다.
 - 날짜는 경로가 아니라 typed metadata에 둔다.
 - View와 diagram은 [공통 Agent 거버넌스 작성 정책](../00.workspace/03.process/0003-documentation-protocol.md#role-specific-authoring)을 적용하고 실제 이해에 필요한 수준만 사용한다.

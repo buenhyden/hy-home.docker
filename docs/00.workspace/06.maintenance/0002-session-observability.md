@@ -1,6 +1,6 @@
 ---
 title: "Session Observability Maintenance"
-version: "2.1.2"
+version: "2.1.3"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
@@ -206,7 +206,7 @@ python3 scripts/operations/session_analysis.py candidates
 python3 scripts/operations/session_analysis.py decide "<candidate ID>" rejected --owner "<reviewer>"
 python3 scripts/operations/session_analysis.py promote
 python3 scripts/operations/session_analysis.py promote --include-earlier
-python3 scripts/operations/session_analysis.py link "<candidate ID>" --task --check "<evidence row>"
+python3 scripts/operations/session_analysis.py link "<candidate ID>" --task "<Task ID>" --check "<evidence row>"
 python3 scripts/operations/session_analysis.py effect "<candidate ID>" unchanged --sample 3
 ```
 

@@ -1,6 +1,6 @@
 ---
 title: "Architecture Descriptions"
-version: "2.2.2"
+version: "2.2.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -174,7 +174,7 @@ C4와 arc42의 비례적 적용 원칙과 diagram 품질 기준은
 #### Documentation Standards
 
 - `<4-digit-id>-<slug>.md`, `artifact_id: PROD-AD-<4-digit-id>`,
-  `type: sdlc/architecture-description`을 일치시킨다.
+  `type: sdlc/product-architecture-description`을 일치시킨다.
 - `parent_ids`는 실제 상위 Requirement Package의 `REQ-####` ID만 포함한다.
 - 관련 결정과 구현 명세가 존재하면 typed link로 연결한다.
 - Description은 selection rationale나 실행 절차를 복제하지 않는다.

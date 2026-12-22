@@ -1,6 +1,6 @@
 ---
 title: "Shared Agent Memory Store"
-version: "3.0.2"
+version: "3.0.3"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -59,7 +59,7 @@ This decision covers the memory store shared by the supported providers (Claude 
 | A store per worktree | The ADR records no benefit for this option. | A removed worktree loses its memory. | Rejected; a removed worktree loses its memory. |
 | WAL with a single-writer rule | The ADR records no benefit for this option. | Nothing enforces one writer, and two providers writing is the purpose. | Rejected; nothing enforces one writer, and two providers writing is the purpose. |
 | A remote database | The ADR records no benefit for this option. | It adds a service for a local, small store. | Rejected; it adds a service for a local, small store. |
-| One shared SQLite store `.workspace-memory/memory.sqlite3` written only through `scripts/operations/agent_memory.py`, with native provider memory off (chosen) | Every provider reads and writes the same records through one CLI, and a removed worktree keeps them. | The store is not in Git, so its backup is a runbook step and Restic coverage is deferred; native memory written before this decision stops loading unless copied into the store. | Chosen; it gives one store for every worktree and provider with no silent lost update, using a rollback journal because the host's SQLite lacks the WAL-reset fix. |
+| One shared SQLite store `.workspace-memory/memory.sqlite3` written only through `scripts/operations/agent_memory.py`, with native provider memory off (chosen) | Every provider reads and writes the same records through one CLI, and a removed worktree keeps them. | The store is not in Git and is excluded from backups; native memory written before this decision stops loading unless copied into the store. | Chosen; it gives one store for every worktree and provider with no silent lost update, using a rollback journal because the host's SQLite lacks the WAL-reset fix. |
 
 Each rejected option is rejected for the reason stated in its entry above: separate native memories keep knowledge split by provider, a per-worktree store loses memory with a removed worktree, WAL with a single-writer rule has no enforced writer, and a remote database adds a service for a local, small store.
 

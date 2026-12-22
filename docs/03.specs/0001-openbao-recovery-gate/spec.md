@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate"
-version: 0.2.2
+version: 0.2.3
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
@@ -71,9 +71,8 @@ custody, cold boot or recovery.
 5. The first backup unit after the cold boot snapshotting OpenBao.
 
 The live work runs under the existing design and runbook steps. The one source
-change is the restore client update that W2 of the Plan prepares: its pinned
-image pair and attempt identifier date from 2026-11-24, when HOME ran 2.7.1,
-and HOME now runs 2.7.3.
+change is the restore client update that W2 of the Plan prepares: its pinned image pair and attempt identifier dated from 2026-11-24, when
+  HOME ran 2.7.1, while HOME runs 2.7.3.
 
 ### Out of Scope
 

@@ -1,6 +1,6 @@
 ---
 title: "Architecture Decision Records"
-version: "2.2.4"
+version: "2.2.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -67,7 +67,7 @@ ADR은 구현 명세나 운영 절차가 아니므로 이 디렉터리는 그것
 | [0019-native-oidc-open-webui-and-airflow.md](0019-native-oidc-open-webui-and-airflow.md) | Open WebUI와 Airflow UI를 ForwardAuth 없이 native OIDC로 두고 workflow·AI 하드닝을 잇는 accepted decision |
 | [0020-hermes-report-source-contract.md](0020-hermes-report-source-contract.md) | Hermes `source_text`를 확정된 전체 일일 보고서 원문으로 두고 receipt 집합은 비공개 감사 기록으로 보존하는 accepted decision |
 | [0021-dedicated-ingress-for-sso-only-backends.md](0021-dedicated-ingress-for-sso-only-backends.md) | `sso-auth`만으로 보호되는 Traefik backend를 공유 `edge_net`에서 빼고 Traefik만 함께 붙는 전용 내부 ingress 망에 두는 accepted decision |
-| [0022-home-lab-membership.md](0022-home-lab-membership.md) | HOME 구성원을 root include로, LAB을 `labs/`로 나누는 퇴역한 ADR 규칙을 유지하면서 comfyui·neo4j·open-notebook·pact-broker·wiremock·terrakube를 LAB으로 옮기고 단일 노드 opensearch 등을 퇴역시키는 accepted decision |
+| [0022-home-lab-membership.md](0022-home-lab-membership.md) | HOME 구성원을 root include로, LAB을 `labs/`로 나누는 퇴역한 ADR 규칙을 유지하면서 neo4j·open-notebook·pact-broker·wiremock·terrakube를 LAB으로 옮기고 comfyui와 단일 노드 opensearch 등을 퇴역시키는 accepted decision |
 | [0023-ollama-on-server-b.md](0023-ollama-on-server-b.md) | Ollama를 서버 B(192.168.0.22)의 native 설치로 옮기고 Windows 방화벽으로 서버 A만 허용하며, HOME의 `ollama`·`comfyui`를 걷어내고 `ollama-exporter`는 남기는 accepted decision |
 | [0024-openbao-native-tls-trust.md](0024-openbao-native-tls-trust.md) | OpenBao native TLS 신뢰 계약: 공용 내부 root CA 하나를 기준으로 gateway·loopback CLI·내부 network 세 경로를 계약으로 하고, server 인증서는 HOME host의 offline script로 발급(1년, 만료 30일·root 180일 전 사전 검사와 경보, 보관 변경 없음), Agent metrics 평문 HTTP는 종료 조건이 있는 예외, mTLS는 보류 |
 
@@ -142,7 +142,7 @@ docs/02.architecture/02.decisions/
 - [`PROD-ADR-0021`](0021-dedicated-ingress-for-sso-only-backends.md):
   `sso-auth`만으로 보호되는 Traefik backend를 공유 `edge_net`에서 빼고 Traefik만 함께 붙는 전용 내부 ingress 망에 두는 accepted decision.
 - [`PROD-ADR-0022`](0022-home-lab-membership.md):
-  HOME 구성원을 root include로, LAB을 `labs/`로 나누는 퇴역한 ADR 규칙을 유지하면서 comfyui·neo4j·open-notebook·pact-broker·wiremock·terrakube를 LAB으로 옮기고 단일 노드 opensearch 등을 퇴역시키는 accepted decision.
+  HOME 구성원을 root include로, LAB을 `labs/`로 나누는 퇴역한 ADR 규칙을 유지하면서 neo4j·open-notebook·pact-broker·wiremock·terrakube를 LAB으로 옮기고 comfyui와 단일 노드 opensearch 등을 퇴역시키는 accepted decision.
 - [`PROD-ADR-0023`](0023-ollama-on-server-b.md):
   Ollama를 서버 B의 native 설치로 옮기고 HOME에는 `ollama-exporter`만 남기는 accepted decision.
 - [`PROD-ADR-0024`](0024-openbao-native-tls-trust.md):
@@ -189,7 +189,7 @@ docs/02.architecture/02.decisions/
 2. 기존 ADR이 같은 선택을 이미 소유하는지 확인한다.
 3. 새 ADR은 [`product-architecture-decision.template.md`](../../99.templates/02.templates/02.architecture/product-architecture-decision.template.md)를 사용하고 `PROD-ADR-####` 식별자를 쓴다.
 4. 선택, alternatives, rationale와 consequences를 보존한다.
-5. 이전 결정을 대체하면 새 ADR의 Decision `Authority and Effect` 아래
+5. 이전 결정을 대체하면 새 ADR의 `Authority and Effect` 아래
    `Supersession` 제목에 대체한 내용을 요약하고, 이전
    ADR은 삭제한 뒤 번호를 Registry `reserved_history`에 둔다. `supersedes`,
    `superseded_by` metadata와 `deprecated`·`superseded` 상태는 쓰지 않는다.
@@ -197,7 +197,7 @@ docs/02.architecture/02.decisions/
 #### Documentation Standards
 
 - `<4-digit-id>-<slug>.md`, `artifact_id: PROD-ADR-<4-digit-id>`,
-  `type: sdlc/architecture-decision`을 일치시킨다.
+  `type: sdlc/product-architecture-decision`을 일치시킨다.
 - `parent_ids`는 실제 Architecture Description만 포함한다.
 - 구현 계약과 검증 기준은 관련 Spec, 운영 절차는 Stage 05에 둔다.
 - 결정 확인 근거가 없는 runtime 상태는 주장하지 않는다.
