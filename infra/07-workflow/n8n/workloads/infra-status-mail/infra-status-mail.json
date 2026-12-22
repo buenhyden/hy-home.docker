@@ -244,7 +244,7 @@
           "parameters": [
             {
               "name": "query",
-              "value": "up == 0"
+              "value": "up{expected_state!=\"off\"} == 0"
             }
           ]
         },

@@ -190,6 +190,13 @@ class StatusFlow(unittest.TestCase):
         text = FLOW.read_text(encoding="utf-8") + REGISTER.read_text(encoding="utf-8")
         self.assertNotRegex(text, EMAIL)
 
+    def test_targets_declared_off_are_not_counted_as_down(self):
+        query = flow_node("Targets Down")["parameters"]["queryParameters"]
+        self.assertEqual(
+            [{"name": "query", "value": 'up{expected_state!="off"} == 0'}],
+            query["parameters"],
+        )
+
     def test_submit_goes_through_the_registered_general_mail_combination(self):
         q = flow_node("Submit Mail")["parameters"]["query"]
         self.assertIn(

@@ -1,6 +1,6 @@
 ---
 title: "일일 인프라 상태 메일"
-version: "1.1.1"
+version: "1.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -62,7 +62,7 @@ Hermes가 2026-12-04까지 직접 보내던 `[일일 보고] GitHub · Docker ·
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-메일 제목은 `[일일 상태] GitHub·Docker·Kubernetes | <날짜> KST · 이상 <N>건`, 본문은 요약·GitHub·Docker·Kubernetes·경보와 상태 점검·수집 실패 순의 일반 텍스트입니다. 이상 건수는 24시간 안 재시작 컨테이너, down 수집 대상, Ready가 아닌 노드, Pending·Failed·Unknown 파드 수, 재시작한 파드 컨테이너, 활성 경보, 실패 엔드포인트, 수집 실패 출처를 더한 값입니다. 이상이 없어도 "이상 없음"으로 매일 보내므로, 메일이 오지 않은 날은 장애 신호입니다. 목록은 항목마다 20건까지 싣고 나머지는 건수만 적습니다.
+메일 제목은 `[일일 상태] GitHub·Docker·Kubernetes | <날짜> KST · 이상 <N>건`, 본문은 요약·GitHub·Docker·Kubernetes·경보와 상태 점검·수집 실패 순의 일반 텍스트입니다. 이상 건수는 24시간 안 재시작 컨테이너, down 수집 대상(`expected_state="off"`로 꺼 두기로 한 대상은 제외), Ready가 아닌 노드, Pending·Failed·Unknown 파드 수, 재시작한 파드 컨테이너, 활성 경보, 실패 엔드포인트, 수집 실패 출처를 더한 값입니다. 이상이 없어도 "이상 없음"으로 매일 보내므로, 메일이 오지 않은 날은 장애 신호입니다. 목록은 항목마다 20건까지 싣고 나머지는 건수만 적습니다.
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->
