@@ -1,6 +1,6 @@
 ---
 title: "Agent Bootstrap Policy"
-version: "2.2.2"
+version: "2.2.3"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -45,11 +45,11 @@ None: this document states no exclusion.
 | BOOTSTRAP-R7 | Always | Required: the selected role's permission profile keeps governing | none | none |
 | BOOTSTRAP-R8 | A knowledge member routes to a canonical owner | Required: treat that canonical owner as the authority for what the member says | none | none |
 | BOOTSTRAP-R9 | Always | Forbidden: automatically loading evaluation data under `.agents/evaluations/` as execution instructions | none | none |
-| BOOTSTRAP-R10 | Repository changes | Required: load the governing Requirements, Architecture and Spec Package plus its current Task | none | none |
+| BOOTSTRAP-R10 | A repository change that the [SDLC record table](../../docs/00.workspace/03.process/0006-sdlc.md#sequence) records in a Spec | Required: load the governing Requirements, Architecture and Spec Package plus its current Task; for any other change the owning document and the change description are the record | none | none |
 | BOOTSTRAP-R11 | Before changing a file in a folder or below it | Required: read the nearest ancestor folder `AGENTS.md` | none | none |
 | BOOTSTRAP-R12 | Always | Forbidden: treating a folder `AGENTS.md` as adding authority; it routes to the canonical owners | none | none |
 | BOOTSTRAP-R13 | Deciding which folders carry a folder `AGENTS.md` | Required: follow the documentation protocol | none | none |
-| BOOTSTRAP-R14 | Repository changes | Required: execute the applicable registered gates and record evidence in that Task | none | Task record |
+| BOOTSTRAP-R14 | Repository changes | Required: execute the applicable registered gates and record evidence in that Task, or in the change description when no Spec applies | none | Task or change description |
 | BOOTSTRAP-R15 | Always | Forbidden: root shims or adapters defining an alternative to this load sequence | none | none |
 | BOOTSTRAP-R16 | Always | Required: keep tool-neutral rules people and agents share in `docs/00.workspace/` and agent execution rules in `.agents/governance/` | none | none |
 | BOOTSTRAP-R17 | Always | Forbidden: copying a rule into a root shim | none | none |
@@ -99,13 +99,16 @@ None: this document states no exclusion.
    still governs, and the canonical owner a knowledge member routes to remains
    the authority for what it says. Evaluation data under `.agents/evaluations/`
    is not automatically loaded as execution instructions.
-4. For repository changes, load the governing Requirements, Architecture, and
-   Spec Package plus its current Task. Before changing a file in a folder or
+4. When the [SDLC record table](../../docs/00.workspace/03.process/0006-sdlc.md#sequence)
+   records the change in a Spec, load the governing Requirements, Architecture,
+   and Spec Package plus its current Task; otherwise the owning document and the
+   change description are the record. Before changing a file in a folder or
    below it, read the nearest ancestor folder `AGENTS.md`; it routes to the
    canonical owners above and adds no authority. The
    [documentation protocol](../../docs/00.workspace/03.process/0003-documentation-protocol.md#readme-and-agentsmd)
    decides which folders carry one.
-5. Execute the applicable registered gates and record evidence in that Task.
+5. Execute the applicable registered gates and record evidence in that Task or
+   change description.
 
 Root shims and adapters route to this sequence and do not define alternatives.
 Root `AGENTS.md` and `CLAUDE.md` are entry shims: tool-neutral rules live in

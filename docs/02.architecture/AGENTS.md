@@ -1,6 +1,6 @@
 ---
 title: "Architecture Agent Guide"
-version: "1.2.4"
+version: "1.2.5"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -77,8 +77,11 @@ canonical governance or a Stage contract.
   documents under `docs/00.workspace/02.architecture/` use the
   `ws-architecture-description` and `ws-architecture-decision` profiles.
 - A new ADR enters as `proposed`, the initial status of the
-  `architecture-decision` lifecycle in the [Registry](../99.templates/registry.json);
-  the [SDLC](../00.workspace/03.process/0006-sdlc.md) owns the ADR states.
+  `architecture-decision` lifecycle in the [Registry](../99.templates/registry.json),
+  which owns the ADR states. The
+  metadata check compares with `origin/main`, so the proposal must merge first; a
+  second pull request sets `accepted` and, in the same change, deletes the ADR it
+  replaces.
 - Change a Description or ADR in place under the owner's direction, bumping
   `version`; do not add a replacement or redirect file. When a decision is
   replaced, per

@@ -1,6 +1,6 @@
 ---
 title: "Agent Knowledge"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -103,8 +103,8 @@ member는 세 종류입니다. `glossary.md`는 공통 용어와 agent·provider
    `docs/00.workspace/01.project/0001-glossary.md`가 소유합니다. 새 knowledge member 경로는
    Registry `governance-knowledge` profile의 `additional_paths`에 등록해야
    분류됩니다.
-3. 모든 claim을 tracked source에서 도출하고 그 source를 관찰 commit과
-   날짜와 함께 `Provenance` 아래에 이름 붙입니다.
+3. 모든 claim을 tracked source에서 도출하고 그 source를 `Provenance` 아래에 이름 붙입니다. 관찰 날짜는
+   frontmatter `observed_at`에 적습니다.
 4. member를 stale하게 만드는 조건을 `Refresh Triggers` 아래에 기술합니다.
 5. Provider Registry의 `canonical_sources`에 파일을 등록한 뒤 document
    metadata와 agent governance contract 점검을 실행합니다.
@@ -114,7 +114,7 @@ member는 세 종류입니다. `glossary.md`는 공통 용어와 agent·provider
 | Stage | Condition | Owner |
 | --- | --- | --- |
 | Create | agent가 같은 routing이나 vocabulary를 반복해서 재구성함 | 승인된 Task 내 `doc-writer` |
-| Verify | 모든 claim이 이름 붙은 commit의 tracked source로 추적됨 | 검토 전 작성자 |
+| Verify | 모든 claim이 이름 붙은 tracked source로 추적됨 | 검토 전 작성자 |
 | Deduplicate | 기존 governance, skill, stage document, member 중 어느 것도 이를 소유하지 않음 | `rules-engineer` 검토 |
 | Promote | 여기서 발견된 obligation은 `governance/`로, durable decision은 ADR로 이동 | 소유 stage |
 | Retrieve | bootstrap order 또는 role의 관련 문서에서 진입함 | 모든 role |

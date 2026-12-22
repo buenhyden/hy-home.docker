@@ -1636,6 +1636,17 @@ class InfraAndStyleSkillHelperTests(unittest.TestCase):
                 self.assertIn(f"input-graph BLOCKED category={category}", result.stdout)
                 self.assertFalse((tools / "docker.trace").exists())
 
+    def test_a_blocked_graph_never_reports_compose_as_not_applicable(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            repo, tools = self._repo(
+                pathlib.Path(directory),
+                "services:\n  app:\n    image: busybox\n    volumes: ['/outside:/x']\n",
+            )
+            self._track(repo, "infra/late/docker-compose.yml", "services: {}\n")
+            result = self._run(repo, tools, "--paths", "infra/late/docker-compose.yml")
+            self.assertEqual(2, result.returncode, result.stdout)
+            self.assertIn("compose-config-render BLOCKED", result.stdout)
+
     def test_static_checks_continue_lint_after_graph_block(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             repo, tools = self._repo(
@@ -3570,9 +3581,52 @@ class HookOutputAndMainPushTests(unittest.TestCase):
                 )
                 self.assertEqual(0, result.returncode, result.stderr)
                 self.assertEqual(routed, "**adr-writing**" in result.stdout)
-                self.assertEqual(
-                    routed, "**requirements-to-design-agent**" in result.stdout
+                self.assertNotIn("**requirements-to-design-agent**", result.stdout)
+
+    def test_korean_prompts_route_and_injected_prompts_do_not(self) -> None:
+        state_home = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for text, skill in (
+            ("Firecrawl 런북 수정", "ops-runbook-agent"),
+            ("compose 파일 수정해줘", "compose-stack-agent"),
+            ("이 pr 검토해줘", "change-review-execution"),
+            ("ci 실패 원인 찾아줘", "ci-cd-patterns"),
+            ("회귀 테스트 추가", "test-authoring"),
+            ("<task-notification>런북 adr</task-notification>", None),
+        ):
+            with self.subTest(text=text):
+                result = self._event(
+                    "UserPromptSubmit",
+                    {
+                        "session_id": "route-korean",
+                        "cwd": str(ROOT),
+                        "hook_event_name": "UserPromptSubmit",
+                        "prompt": text,
+                    },
+                    state_home=state_home,
                 )
+                self.assertEqual(0, result.returncode, result.stderr)
+                if skill:
+                    self.assertIn(f"**{skill}**", result.stdout)
+                else:
+                    self.assertEqual("", result.stdout.strip())
+
+    def test_an_unresolved_push_says_so(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            repo = self._feature_repo(directory)
+            for command, expected in (
+                ("git push origin $BRANCH", "cannot be determined"),
+                ("git push origin HEAD:main", "Direct push to `main`"),
+            ):
+                result = self._event(
+                    "PreToolUse",
+                    {
+                        "tool_name": "Bash",
+                        "tool_input": {"command": command},
+                        "cwd": str(repo),
+                    },
+                    cwd=repo,
+                )
+                self.assertIn(expected, result.stdout)
 
     def test_a_missing_post_edit_tool_is_named_once_not_passed(self) -> None:
         # C02A: yamllint absent from PATH is NOT_RUN, shown once per session.

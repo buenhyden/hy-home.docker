@@ -1,6 +1,6 @@
 ---
 title: "Provider Capability Matrix"
-version: "2.5.6"
+version: "2.5.7"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -147,7 +147,8 @@ or whole-home isolation. Narrow those surfaces using supported native controls;
 never infer their denial from a role name or instruction text.
 
 The current Codex carry covers the 0.169.0 read-only-parent inheritance and OS
-write refusal in a retired Spec task. The recorded secret-pattern hook refusal is historical
+write refusal, a dated observation that a newer installed CLI needs to repeat.
+The recorded secret-pattern hook refusal is historical
 and bounded; the matcher has since received focused regression fixes. Current
 CLI preflight can disable configured MCP services and app/browser/skill-MCP
 startup without changing user-global configuration. This is not a new paid

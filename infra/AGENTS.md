@@ -1,6 +1,6 @@
 ---
 title: "Infrastructure Agent Guide"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -83,6 +83,13 @@ canonical governance or a Stage contract.
 
 - Pin images through their projection or updater owner and record build pins in
   the owning Dockerfile.
+- After any edit to a root-included Compose file, comments included, run
+  `python3 -m scripts.lib.supply_chain.ledger_rebind --write`, or CI rejects the
+  stale hashes. It stops on a changed image or build, which needs the evidence
+  that the [security updates README](09-platform-ops/security-updates/README.md)
+  describes.
+- After an image change, here or in `labs/`, run
+  `bash scripts/operations/sync-tech-stack-versions.sh --write`.
 
 ## Boundaries
 

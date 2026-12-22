@@ -3,7 +3,7 @@ name: "infra-validate"
 description: "Use when an approved infrastructure change needs scoped static checks and separately authorized runtime observations with exact evidence. Reach for it when someone asks whether a Compose or infrastructure change is valid, wants only the checks that need no running services, or asks what could not be verified without touching runtime. Do NOT use it to start, restart, or deploy services, to read secret values, or to run the full product suite for a documentation-only change; runtime action waits for its exact target and this reports what it did not do."
 metadata:
   title: "infra-validate"
-  version: "1.8.3"
+  version: "1.8.4"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -106,7 +106,8 @@ Owning role, policies and related documents:
 
 ### Checks
 
-- `.agents/skills/infra-validate/scripts/static-checks.sh` exits 0, and every required record is `PASS` or `NOT_APPLICABLE`.
+- `.agents/skills/infra-validate/scripts/static-checks.sh`: every lint, Git, fixture and support-tool record is `PASS` or `NOT_APPLICABLE`.
+- `bash scripts/validation/validate-docker-compose.sh` exits 0 for a Compose change. It owns the render of this repository's root graph: the helper refuses host binds by design, and this graph has them, so its `input-graph` and Compose records are `BLOCKED` (`external-absolute-path`, exit 2). Report them as `BLOCKED`, never as `PASS`.
 - Runtime observation runs only after static validation passes, and only within the approved scope.
 - The evidence separates static, runtime-observed, CI-only, and skipped results.
 

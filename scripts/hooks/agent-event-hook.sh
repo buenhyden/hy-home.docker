@@ -209,7 +209,20 @@ if paths and data.get("session_id"):
         pass
 
 graph_tools = {"Bash", "Glob", "Grep", "Read", "LS"}
-if (project / "graphify-out" / "graph.json").is_file() and (not tool_name or tool_name in graph_tools):
+def first_graph_notice():
+    try:
+        from scripts.lib.hooks.folder_guides import once, session_key
+
+        return once(session_key(data), "graphify")
+    except Exception:
+        return True
+
+
+if (
+    (project / "graphify-out" / "graph.json").is_file()
+    and (not tool_name or tool_name in graph_tools)
+    and first_graph_notice()
+):
     additional_context.append(
         "graphify: Knowledge graph exists. For a codebase question, run `graphify query` first and "
         "read graphify-out/GRAPH_REPORT.md only for a broad architecture review; "
@@ -311,10 +324,12 @@ try:
     )
     system_messages.extend(rule.message for rule in warnings)
     denials.extend(blocks)
-    if tool_name in {"", "Bash"} and hook_rules.implicit_main_push(
-        command, pathlib.Path(str(data.get("cwd") or project))
-    ):
-        denials.append(hook_rules.IMPLICIT_MAIN_PUSH)
+    if tool_name in {"", "Bash"}:
+        push_rule = hook_rules.implicit_main_push(
+            command, pathlib.Path(str(data.get("cwd") or project))
+        )
+        if push_rule:
+            denials.append(push_rule)
 except Exception:
     deny_policy_failure(
         "Repository hook policy could not be loaded or evaluated; resolve the "
@@ -637,8 +652,10 @@ if not isinstance(data, dict):
     data = {}
 
 sys.path.insert(0, str(pathlib.Path(sys.argv[2]).resolve().parents[3]))
-from scripts.lib.hooks.request_brief import observe_request
+from scripts.lib.hooks.request_brief import is_injected_prompt, observe_request
 
+if is_injected_prompt(data.get("prompt")):
+    sys.exit(0)
 binding_context = observe_request(pathlib.Path(project), data)
 prompt = str(data.get("prompt", "")).lower()
 
@@ -650,22 +667,27 @@ ROUTES = {
     "adr-writing": [
         "adr", "architecture decision record", "decision record",
         "alternatives considered", "write a decision",
+        "아키텍처 결정", "결정 기록",
     ],
     "change-review-execution": [
         "change review", "diff review", "review this diff", "commit range",
         "specification compliance", "independent verdict",
+        "review this pr", "변경 리뷰", "변경 검토", "diff 리뷰", "pr 리뷰", "pr 검토",
     ],
     "ci-cd-patterns": [
         "ci gate", "ci/cd", "github actions", "workflow contract",
         "required check", "pipeline gate", "least-privilege job",
+        "ci is failing", "ci 실패", "ci 게이트", "워크플로 수정",
     ],
     "code-review-dimensions": [
         "code review", "review dimensions", "review checklist",
         "maintainability review",
+        "코드 리뷰",
     ],
     "compose-stack-agent": [
         "healthcheck", "health check", "restart policy",
         "compose stack", "infra tier",
+        "docker-compose", "compose 변경", "compose 수정", "compose 서비스", "compose 파일", "헬스체크",
     ],
     "container-threat-modeling": [
         "threat model", "trust boundary", "attack surface",
@@ -686,10 +708,12 @@ ROUTES = {
     "execution-plan-agent": [
         "execution plan", "spec to plan", "stage 03",
         "03.specs", "plan template", "implementation plan",
+        "구현 계획", "실행 계획",
     ],
     "incident-response": [
         "incident", "outage", "postmortem", "post-mortem", "escalation",
         "service degradation",
+        "장애", "인시던트", "사후 분석",
     ],
     "infra-cross-validate": [
         "cross validate", "cross-validate", "infra review",
@@ -698,14 +722,17 @@ ROUTES = {
     "infra-validate": [
         "infra validate", "infrastructure validation", "compose validate",
         "static infrastructure check", "runtime observation",
+        "compose 검증", "인프라 검증",
     ],
     "knowledge-map-agent": [
         "graphify", "knowledge graph", "traceability gap", "orphaned doc",
         "cross-document", "missing link", "knowledge map",
+        "깨진 링크", "문서 지도",
     ],
     "ops-runbook-agent": [
         "runbook", "stage 05", "05.operations", "backup procedure",
         "recovery procedure", "incident runbook", "ops runbook",
+        "런북", "복구 절차", "운영 절차",
     ],
     "policy-gate-agent": [
         "policy gate", "validation suite", "public gate",
@@ -718,11 +745,13 @@ ROUTES = {
     ],
     "requirements-to-design-agent": [
         "requirements to design", "architecture decision",
-        "stage 01", "stage 02", "01.requirements", "02.architecture", "adr",
+        "stage 01", "stage 02", "01.requirements", "02.architecture",
+        "요구사항을 설계",
     ],
     "security-audit": [
         "security audit", "vulnerability", "secret scan", "hardcoded secret",
         "privilege escalation", "exposed input",
+        "보안 점검", "보안 감사", "취약점",
     ],
     "stateful-recovery-contract-review": [
         "review this stateful recovery contract", "review the stateful recovery contract",
@@ -736,10 +765,12 @@ ROUTES = {
     "task-breakdown-agent": [
         "task breakdown", "task evidence", "plan to task",
         "effort estimation", "execution task", "task template",
+        "작업 분해",
     ],
     "test-authoring": [
         "red test", "failing test", "regression test", "write a test",
         "test first", "tdd", "witnessed test",
+        "테스트 작성", "테스트 추가", "회귀 테스트",
     ],
     "workspace-audit-revalidation": [
         "revalidate", "revalidation", "stale audit", "audit refresh",

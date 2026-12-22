@@ -1,6 +1,6 @@
 ---
 title: "Handoff Prompt"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/prompt"
 status: "draft"
 owner: "@buenhyden"
@@ -30,7 +30,8 @@ resolves current authorization through
   so the file cannot stay current. Report the Git value, and report a
   disagreement with the Task rather than reconciling it.
 - `git status --porcelain` output, so uncommitted work is stated rather than
-  implied.
+  implied. A read-only role such as `workflow-supervisor` cannot run Git; the
+  session controller or a `workspace-write` contributor supplies both outputs.
 - The approval scope recorded in the Task's `Inputs and Authority`.
 - The governing Spec's `Acceptance Criteria` and the Plan's work-unit labels.
 - Repository and worktree identities, relevant owned-file digests, request
@@ -95,8 +96,8 @@ A single block with exactly these labeled parts, in this order:
    partial-result state, and which paths belong to a concurrent package or
    another worker and must not be touched.
 6. **Verification state** — each check with its exit code and one of PASS,
-   FAIL, ERROR, BLOCKED, NOT_RUN, CANCELLED, or NOT_APPLICABLE, plus knowledge validity. A blocked or
-   unexecuted check names its missing input.
+   FAIL, ERROR, BLOCKED, NOT_RUN, CANCELLED, or NOT_APPLICABLE, plus knowledge validity. A skipped check is
+   NOT_RUN with its reason. A blocked or unexecuted check names its missing input.
 7. **Not executed** — checks, observations, and actions deliberately not
    performed, each with its reason.
 8. **Next action** — the single next step, expressed as a command or an edit to

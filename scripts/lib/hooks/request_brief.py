@@ -326,6 +326,23 @@ def _prior_authority(
         return None
 
 
+# Complete elements only, with whitespace between them; a body that repeats its
+# own tag is ambiguous and does not match.
+_INJECTED = re.compile(
+    r"(?:\s*<(task-notification|agent-message)(?:\s[^<>]*)?>"
+    r"(?:(?!</?\1\b).)*+</\1>)++\s*",
+    re.DOTALL,
+)
+
+
+def is_injected_prompt(prompt: object) -> bool:
+    """A task event or agent message that arrives as a prompt, not from the user.
+
+    Text the user adds before, between or after them opens a new request.
+    """
+    return isinstance(prompt, str) and _INJECTED.fullmatch(prompt) is not None
+
+
 def observe_request(root: Path, data: dict) -> str:
     """Record the native prompt fingerprint, without retaining the prompt."""
     if data.get("agent_id") or data.get("hook_event_name") != "UserPromptSubmit":
@@ -333,6 +350,8 @@ def observe_request(root: Path, data: dict) -> str:
     root = root.resolve()
     session = data.get("session_id")
     prompt = data.get("prompt")
+    if is_injected_prompt(prompt):
+        return ""
     try:
         with _session_location(root, session, create=True) as (directory, name):
             revision, previous = _rotate_revision(directory, name)
@@ -357,6 +376,12 @@ def observe_request(root: Path, data: dict) -> str:
                 )
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
         return ""
+    if previous is not None:
+        return (
+            "New request: the request brief is unbound. Rebind it before the next "
+            "edit or mutating worker handoff (`python3 -m "
+            f"scripts.lib.hooks.request_brief status {session}`)."
+        )
     return (
         "Request brief binding is available for this session. After read-only "
         "discovery, show the user the goal, scope, changes, questions and checks, "

@@ -3,7 +3,7 @@ name: "adr-writing"
 description: "Use when an approved material architecture choice needs one ADR with alternatives, consequences, and traceable decision status. Do NOT use it to map requirements to a whole design (requirements-to-design-agent), to accept a decision, or to record a routine or reversible choice."
 metadata:
   title: "adr-writing"
-  version: "1.4.4"
+  version: "1.4.5"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -36,7 +36,8 @@ reversible choice.
 
 1. Frame one decision, its status, scope, and traceable drivers without mixing implementation evidence into the record.
 2. Compare credible alternatives against the named quality attributes and document consequences, risks, and reversibility.
-3. Link the selected outcome to its governing Requirement Package and, when it replaces an ADR, follow the [documentation protocol](../../../docs/00.workspace/03.process/0003-documentation-protocol.md#retirement-preconditions): summarize the old ADR under a `Supersession` heading in `Authority and Effect`, delete it in the same change and reserve its number in the Registry. Do not link down to a Spec, Plan or Task; those temporary documents cite the ADR.
+3. Link the selected outcome to its governing Architecture Description or Requirement Package (`parent_ids`) and, when it replaces an ADR, follow the [documentation protocol](../../../docs/00.workspace/03.process/0003-documentation-protocol.md#retirement-preconditions): summarize the old ADR under a `Supersession` heading in `Authority and Effect`, delete it in the change that accepts the new ADR and add its number to `reserved_history` in the Registry. Do not link down to a Spec, Plan or Task; those temporary documents cite the ADR.
+4. Deliver in two pull requests. A new ADR must reach `main` as `proposed`; the metadata check refuses any other first status (`invalid-initial-status`) and ignores the branch's own commits. After the owner decides, a second pull request sets `accepted` and makes the replacement edits of step 3.
 
 #### Gates
 
@@ -56,7 +57,7 @@ If the choice, authority, or alternatives are not decision-ready, return a decis
 
 ### Artifacts
 
-- One typed ADR in `docs/02.architecture/02.decisions/` with decision rationale and consequences.
+- One typed ADR with decision rationale and consequences, in `docs/02.architecture/02.decisions/` or, for a workspace governance decision, `docs/00.workspace/02.architecture/02.decisions/`.
 
 ### Handoff
 
@@ -76,4 +77,4 @@ Owning role, policies and related documents:
 
 ### Limits
 
-This skill records no limit on what its checks prove.
+The checks prove form, links and lifecycle, not that the decision is right.

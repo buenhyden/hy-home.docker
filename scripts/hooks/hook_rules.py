@@ -274,6 +274,18 @@ IMPLICIT_MAIN_PUSH = Rule(
         "HEAD:refs/heads/<branch>`) and open a pull request."
     ),
 )
+UNRESOLVED_PUSH = Rule(
+    name="block-direct-main-push",
+    event="bash",
+    action="block",
+    conditions=(),
+    message=(
+        "`git push` blocked (project rule): its destination cannot be determined "
+        "from the command text, so it might be `main`. Write the branch literally, "
+        "without a variable, substitution or brace (`git push origin "
+        "HEAD:refs/heads/<branch>`)."
+    ),
+)
 _PUNCTUATION = ";&|()<>\n"
 # A heredoc body is data unless its delimiter is unquoted; either way it is
 # not judged (residual: an unquoted body's `$(...)` would run).
@@ -397,21 +409,21 @@ def _strip_comments(command: str) -> str:
     return "".join(out)
 
 
-def implicit_main_push(command: str, cwd: pathlib.Path) -> bool:
-    """Return whether any `git push` in `command` could update `main`.
+def implicit_main_push(command: str, cwd: pathlib.Path) -> Rule | None:
+    """Return the blocking rule if a `git push` in `command` could update `main`.
 
     Explicit refspecs are judged by text, `HEAD` and `@` by the current branch,
     and an implicit refspec by the branch, push target and push configuration
     of the repository the push runs in (`cd`, `pushd`/`popd`, subshells,
     `git -C`, `--git-dir`, `--work-tree`, `GIT_DIR` and `GIT_WORK_TREE`
     honoured). The check fails closed: a push whose destination it cannot
-    determine counts as a push to `main`.
+    determine is blocked too, with a message that says so.
     """
 
     try:
-        return _scan(command, cwd)
+        return IMPLICIT_MAIN_PUSH if _scan(command, cwd) else None
     except _Unknown:
-        return True
+        return UNRESOLVED_PUSH
 
 
 def _scan(
@@ -691,7 +703,7 @@ def _git_push_targets_main(
         raise _Unknown
     branch = head_branch or _git(here, location, "rev-parse", "--abbrev-ref", "HEAD")
     if branch is None:
-        return True
+        raise _Unknown
     # Without a named remote any configured remote may be used.
     pattern = rf"^remote\.{re.escape(remote) if remote else '.*'}\.(push|mirror)$"
     settings = _git(here, location, "config", "--get-regexp", pattern) or ""

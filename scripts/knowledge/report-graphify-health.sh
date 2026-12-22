@@ -224,8 +224,8 @@ def main() -> None:
     print("advisory_reasons=" + (",".join(sorted(set(advisory_reasons))) or "none"))
     print(
         "guidance="
-        "Use Graphify as a navigation aid only when status=clean. "
-        "When status=advisory, corroborate architecture and codebase claims "
+        "Use Graphify to find sources, never as evidence. "
+        "Corroborate architecture and codebase claims "
         "against tracked source files, .agents/governance, and stage docs."
     )
 

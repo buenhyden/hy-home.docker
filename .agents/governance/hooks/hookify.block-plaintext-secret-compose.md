@@ -1,6 +1,6 @@
 ---
 title: "BLOCKED: plaintext secrets"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -65,7 +65,7 @@ paths, and empty values are not flagged.
 
 `docs/00.workspace/04.quality/0002-quality-standards.md` — Requirements:
 
-> "Never commit plaintext credentials."
+> "Never commit plaintext credentials, including in source-controlled configs."
 
 **Detected pattern examples:**
 

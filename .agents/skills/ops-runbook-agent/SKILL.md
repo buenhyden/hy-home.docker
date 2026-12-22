@@ -1,13 +1,13 @@
 ---
 name: "ops-runbook-agent"
-description: "Use when implemented and verified operational behavior needs an executable runbook with expected signals, recovery, and escalation. Also use it to state the resource, external-contract and operator-acceptance boundary of an external product integration such as the Wiki. Do NOT use it to build a Wiki or record a mock acceptance."
+description: "Use when implemented and verified operational behavior needs an executable runbook with expected signals, recovery, and escalation. Also use it to state the resource, external-contract and operator-acceptance boundary  of an external product integration. Do NOT use it to build a Wiki or record a mock acceptance."
 metadata:
   title: "ops-runbook-agent"
-  version: "1.5.1"
+  version: "1.5.2"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-15"
+  updated: "2026-12-22"
   function_id: "ops-runbook-agent"
   scope: "ops"
   owner_agent: "doc-writer"
@@ -54,8 +54,6 @@ resource allocation or acceptance is written here.
 - Procedures are executable and expected outcomes are observable.
 - Rollback/recovery and escalation are explicit.
 - Recovery readiness, human approval, and operational evidence remain separate.
-- Incident packets use `docs/05.operations/04.incidents/<year>/inc-####-<slug>/`; the paired
-  postmortem filename is fixed: Filename: `postmortem.md`.
 
 #### Inputs
 
