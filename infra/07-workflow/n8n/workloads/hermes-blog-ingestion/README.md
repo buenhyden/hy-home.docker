@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.15.2"
+version: "1.15.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -40,7 +40,7 @@ updated: "2026-12-22"
 <!-- core-payload-level:4 -->
 
 Hermes가 n8n Webhook에 직접 보고서를 제출하고, n8n Worker가 서버 A의 격리된 Blog-data 수집 Gateway에
-전달하는 경로의 소스입니다. Hermes와 research-report plugin은 서버 A에서 서버 B(native Windows)로 옮기며,
+전달하는 경로의 소스입니다. Hermes와 research-report plugin은 서버 B(native Windows)에서 돌고,
 attester는 서버 A에 남습니다. Publisher는 서버 A에 설치된 적이 없고 꺼져 있으며, `ingest`는 Hermes만 허용합니다. Attester가 `publisher/` 모듈을 import하므로 이 폴더는 유지합니다. `hermes-plugin/`와 `publisher/` 파일의 원본은 이 저장소입니다(소유자 결정 2026-12-17). producer 저장소 `buenhyden/hermes-producer-plugin`은 이 저장소의 commit을 pin하고 packaging과 local pin `tools.py`만 소유하며, 서버 B 설치본은 그 저장소의 tag입니다.
 파일 기반 로컬 발행기와 영속 대기함은 직접 경로가 운영 검증될 때까지 복구 경로로
 보존합니다. Blog-data `dev` 커밋 `a6d0957ad380f179f73bdd2a60ff23792d53f7ae`의
@@ -116,7 +116,7 @@ Gateway 설정과 자격 증명, Attester 서명 키 보관은 이 저장소 소
 | Gateway `http://blog-ingestion:8787/v1/ingestions` | `blog-ingestion` Gateway | `n8n-worker` | `n8n_blog_ingest_net` 평문 HTTP와 `Authorization: Bearer` 수집 전용 Token을 쓰고 200·201 영속 수신을 반환한다. | 영속 수신 증거를 확인하기 전에는 성공을 반환하지 않으며 흐름에는 재시도가 없다. |
 | Attestation `POST /v1/ingestions/{id}/attestations`와 `GET /v1/attestation-queue` | `blog-ingestion` Gateway | `hermes-attester` 계정의 `attest-queue` | `blog-data-attestation/2` Ed25519 서명을 `attest`+`read` Token으로 제출한다. | 일시 실패는 6시간까지 재시도하고 409 `REPORT_QUARANTINED`는 건너뛰며 `rejected`가 있으면 종료 코드 1이다. |
 | Export 조회·ACK `https://blog-export.<DEFAULT_URL>` | `blog-ingestion` Gateway (`blog_export_net`) | Windows B 수신기 `scripts/ops/receive-hermes-exports.mjs` | Resource Export 2.0을 `export_read`·`export_ack` Bearer 토큰과 출발지 `<BLOG_EXPORT_RECEIVER_IP>/32`로 제공한다. | 수신기는 1.0 Manifest를 `UNSAFE_MANIFEST`로 거부하고 ACK 409는 `conflict`로 기록한다. |
-| `~/backups/metrics/hermes_research.prom` | Hermes 플러그인 | node-exporter textfile collector | 실행마다 원자 교체되는 0644 파일이며 label 값은 고정 enum뿐이다. | 지표 실패는 도구 결과를 바꾸지 않고 디렉터리가 없으면 쓰지 않는다. |
+| `~/backups/metrics/hermes_research.prom` | POSIX 호스트의 Hermes 플러그인(지금은 없음. 서버 B는 OTLP로 보냄) | node-exporter textfile collector | 실행마다 원자 교체되는 0644 파일이며 label 값은 고정 enum뿐이다. | 지표 실패는 도구 결과를 바꾸지 않고 디렉터리가 없으면 쓰지 않는다. |
 | `~/backups/metrics/hermes_attester.prom` | `hermes-attester.service`의 `ExecStopPost=+` | node-exporter textfile collector | 실행마다 `hermes_attester_last_run_success`(1/0)와 `hermes_attester_last_run_timestamp_seconds`를 원자 교체하는 0644 파일이다. | 경보 `HermesAttesterFailing`(30분 연속 실패), `HermesAttesterNotRunning`(30분 넘게 기록 없음 또는 없음) |
 | Gateway `GET /metrics` `blog-ingestion-metrics:9464` | `blog-ingestion` Gateway(API와 분리된 listener) | Prometheus job `blog-ingestion`(`blog_ingestion_metrics_net`만) | producer 라벨만 붙은 `blog_ingestion_unattested_oldest_age_seconds`, `blog_ingestion_unacknowledged_required_export_oldest_age_seconds`, `blog_ingestion_deferred_reports`, `blog_ingestion_exports{state}`, `blog_ingestion_restore_hold`. 소유자가 `deploy/gateway-metrics.json`의 `metrics`(`10.250.58.2:9464`)를 운영 설정에 넣어야 켜지며, IPv4 주소 bind는 blog-data #1392 이후 이미지가 필요하다. | 경보 `BlogIngestionReportUnsigned`(받은 뒤 30분 미서명), `BlogIngestionExportUnacknowledged`(서명 뒤 30분 미ACK), `BlogIngestionMetricsDown`(10분 수집 실패) |
 | OTLP/HTTP `POST https://hermes-otlp.hy.home.arpa/v1/metrics` | Hermes 플러그인 | Alloy `hermes` 수신기 → Prometheus | 같은 네 series를 OTLP JSON(gauge, counter는 누적 단조 sum, 단위 없음)으로 `service.name=hermes-research`와 `Authorization: Bearer`(`secrets/hermes-otlp.token`)를 붙여 한 번 보낸다. | 토큰 파일이 없거나 비공개가 아니면 보내지 않으며 실패는 도구 결과를 바꾸지 않고 재시도·로그가 없다. |
@@ -342,6 +342,7 @@ receipt·Export·ACK는 다시 정규화하거나 해시하지 않습니다. 에
   Gateway schema 되돌리기는 위 Overview의 전환 전 백업 복원 절차를 따르며, 더 높은 schema DB에
   이전 이미지를 붙이지 않습니다. 저장된 보고서 디렉터리는 지우지 않습니다.
 
+아래 두 스크립트는 systemd가 있는 Linux Hermes 호스트용이며 서버 B에서는 쓰지 않습니다.
 `deploy/update-cron-prompts.sh`는 각 작업 프롬프트에 `DIRECT RESEARCH SUBMISSION`
 표지가 정확히 한 번 있어야 진행하고, 아니면 작업 ID와 개수를 출력하고 아무 작업도
 고치지 않습니다. 표지 앞 작업 문구에 공유 scratch 파일 `email_body.html`이 남아 있어도
@@ -507,10 +508,12 @@ python3 -I -m publisher.cli attest-queue \
 - 운영 반영은 저장소 스크립트로 합니다. `sudo bash deploy/install-attester.sh`는 병합된
   `origin/main`의 Attester release를 설치하고 `.env`의 `DEFAULT_URL`로
   `/etc/hermes-attester/environment`를 만든 뒤 한 번 수동 실행해 통과할 때만 timer를 켭니다
-  (실패하면 timer를 멈춥니다). `bash deploy/update-hermes-plugin.sh`는 같은 기준의 플러그인을
-  Hermes 사용자에게 설치하고 Cron이 도는 `hermes-gateway.service`를 재시작합니다.
-  `bash deploy/update-cron-prompts.sh`는 플러그인이 허용한 Cron 세 개의 직접 제출 문단만
+  (실패하면 timer를 멈춥니다).
+- 플러그인과 Cron 프롬프트는 서버 B의 Hermes 작업공간이 반영합니다. 플러그인은 producer
+  저장소의 tag로 설치하고, 프롬프트는 `jobs.json`을 백업한 뒤 Cron 세 개의 직접 제출 문단만
   `deploy/research-submission-prompt.txt`로 바꿉니다. 문단 앞의 보고서·메일 지시, 주기, 전달 대상은 그대로입니다.
+  `deploy/update-hermes-plugin.sh`와 `deploy/update-cron-prompts.sh`는 Linux Hermes 호스트에서만
+  돌며, 앞 스크립트의 파일 목록은 플러그인 묶음 시험의 기준으로도 쓰입니다.
 - 플러그인은 n8n과 같은 필드 집합만 받고, 항목마다 기사 제목·40자 이상 요약을 요구하며
   보고서 제목·`Report submitted` 같은 자리표시 문구와 원문 URL 없는 인용을 Hermes 안에서 거부합니다.
   출처 검증 규칙(`publisher/source_check.py`)은 바꾸지 않습니다.
@@ -635,7 +638,7 @@ Companion 디렉터리는 생산자 계정만 쓸 수 있어야 합니다.
 
 ##### Prerequisites
 
-Python 패키지(`pyproject.toml`, `requirements.lock`)와 `install.py`, `deploy/`로 Hermes 호스트의 제한된 프로세스에 설치한다. Compose나 Dockerfile은 없다.
+Attester는 Python 패키지(`pyproject.toml`, `requirements.lock`)와 `install.py`, `deploy/`로 서버 A의 제한된 프로세스에 설치한다. 플러그인은 서버 B의 Hermes 작업공간이 producer tag로 설치한다. Compose나 Dockerfile은 없다.
 
 ##### Selected Start
 
@@ -711,7 +714,7 @@ Runner를 거쳐 가짜 Gateway의 `201`·합성 영속 수신을 확인했습�
 
 | 요청 상태 | 기존 정본 | 확인 위치 |
 | --- | --- | --- |
-| `produced` | Hermes Cron 실행 결과 | Hermes `~/.hermes/cron/output`(Hermes 소유) |
+| `produced` | Hermes Cron 실행 결과 | 서버 B Hermes profile home의 `cron/output`(Hermes 소유) |
 | `queued` | Publisher `awaiting_contract`·`pending` | `publisher.cli status` |
 | `ingested` | Gateway 영수증 `persisted:true`, `status:"received"`(201·200) | n8n 응답, Gateway `/v1/ingestions/{id}` |
 | `export_prepared` | Attestation 뒤 Gateway Export `ready` | `GET /v1/exports?state=ready`(`export_read`) |

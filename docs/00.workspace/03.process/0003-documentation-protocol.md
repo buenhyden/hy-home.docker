@@ -1,13 +1,13 @@
 ---
 title: "Documentation Protocol"
-version: "9.0.1"
+version: "9.0.2"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-PRC-0003"
 ---
 
@@ -238,8 +238,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 | DOCUMENTATION-PROTOCOL-R255 | Age | Allowed: trigger a disposition review, never a deletion | none | none |
 | DOCUMENTATION-PROTOCOL-R256 | Capability implemented in this workspace | Required: keep one Stage 01 Requirement owner for its obligation and one Stage 02 Description or ADR owner for its structure and durable decision | none | none |
 | DOCUMENTATION-PROTOCOL-R257 | Retiring a Stage 03 package | Required: move the implemented outcome to those owners before retirement, never removing that coverage | none | none |
-| DOCUMENTATION-PROTOCOL-R264 | Durable document | Forbidden: adding a new historical quotation or historical evidence table, or treating the `source: Git history` label as a recovery pointer; the commit and tag history of managed heads and tags is reset at P17 | none | none |
-| DOCUMENTATION-PROTOCOL-R265 | A document under a numbered subfolder of `docs/00.workspace/` (`01.project` to `06.maintenance`, including `02.architecture/01.descriptions` and `02.architecture/02.decisions`) | Required: name it `NNNN-kebab-case.md` (four-digit number, lowercase kebab-case); `README.md`, `AGENTS.md` and `CLAUDE.md` keep their reserved names; the renames and gapless numbering are applied only at P17 together with every reference, and current names stay valid until then | none | none |
+| DOCUMENTATION-PROTOCOL-R264 | Durable document | Forbidden: adding a new historical quotation or historical evidence table, or treating the `source: Git history` label as a recovery pointer; the commit and tag history of managed heads and tags was reset on 2026-12-16 (P17) | none | none |
+| DOCUMENTATION-PROTOCOL-R265 | A document under a numbered subfolder of `docs/00.workspace/` (`01.project` to `06.maintenance`, including `02.architecture/01.descriptions` and `02.architecture/02.decisions`) | Required: name it `NNNN-kebab-case.md` (four-digit number, lowercase kebab-case); `README.md`, `AGENTS.md` and `CLAUDE.md` keep their reserved names; number without gaps, and apply a rename together with every reference to the file | none | none |
 | DOCUMENTATION-PROTOCOL-R266 | Temporary request work | Required: keep it in the ignored `.workspace/<request-id>/` and remove it after its last use; the legacy `_workspace/` moves out per request; `.workspace-memory/` and `.worktrees/` keep their separate roles | none | none |
 
 ###### Authority
@@ -352,9 +352,8 @@ lifecycle procedure, including readiness and cancellation, is owned by the
     `02.architecture/01.descriptions` and `02.architecture/02.decisions`)
     `NNNN-kebab-case.md`: a four-digit number and a lowercase kebab-case
     slug. `README.md`, `AGENTS.md` and `CLAUDE.md` keep their reserved names.
-    The renames and gapless renumbering are applied only at P17, together
-    with every reference to the renamed files; until then the current names
-    stay valid (owner decision of 2026-12-13, R265).
+    Numbers have no gaps, and a rename is applied together with every
+    reference to the renamed file (owner decision of 2026-12-13, R265).
 
 ###### Document language
 <!-- core-payload-level:5 -->
@@ -459,8 +458,8 @@ its folder `AGENTS.md` instead.
 
 No durable document adds a new historical quotation or historical evidence
 table (R264): it states the current content instead, because the commit and
-tag history of managed heads and tags is reset to a new lineage at P17 and
-GitHub pull request refs, server caches and other clones are not guaranteed
+tag history of managed heads and tags was reset to a new lineage on 2026-12-16
+(P17) and GitHub pull request refs, server caches and other clones are not guaranteed
 to be erased, so Git history is never a recovery source. To retire one, move
 the still-current fact into its owner as plain current text (a dated observation
 may stay as a dated sentence), then delete the quotation or table and its
@@ -665,8 +664,8 @@ original file is removed. The current owner holds what is kept. Stage 98
 (`docs/98.archive/`) keeps only a formally deprecated durable document that an
 audit or security reason requires, read-only and carrying `archived_at`,
 `archive_reason` and `superseded_by` (R213); temporary Stage 02 and Stage 03
-artifacts and `.workspace/` material are never archived, and P17 resets Stage
-98 to its README alone. After P17 Stage 90 keeps only its README and the three
+artifacts and `.workspace/` material are never archived. The P17 cutover reset
+Stage 98 to its README alone, and Stage 90 keeps only its README and the three
 category READMEs (R267). Its
 checks are listed in the
 [quality standards](../04.quality/0002-quality-standards.md#3-reliability-baseline).

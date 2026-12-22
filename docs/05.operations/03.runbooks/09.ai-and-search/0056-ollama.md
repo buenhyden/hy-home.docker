@@ -1,13 +1,13 @@
 ---
 title: "Ollama Runbook"
-version: "2.7.0"
+version: "2.7.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0056"
 parent_ids:
@@ -224,8 +224,8 @@ HOME에는 fallback engine이 없으므로 서버 B가 내려가면 모든 소�
    `/api/ps`의 `size_vram`이 `size`와 같으면 모델이 GPU에 다 실린 것이다.
 5. 소비자. `n8n-worker`는 `n8n_net`으로 LAN에 닿으며 n8n UI의 Ollama Credential Base URL은
    `http://192.168.0.22:11434`다. Open Notebook은 Compose의 `OLLAMA_API_BASE`와 모델 정책 파일을,
-   docs retrieval eval은 기본 `--ollama`를 서버 B로 쓴다. 서버 A의 Hermes는 `~/.hermes/config.yaml`의
-   `lfm` alias(`bonsai-2:9b-q2_0`, `http://192.168.0.22:11434/v1`)를, 서버 A와 서버 B의 OpenClaw는
+   docs retrieval eval은 기본 `--ollama`를 서버 B로 쓴다. 서버 B의 Hermes는 같은 host의 Ollama를
+   부르며 모델 설정은 Hermes가 소유한다. 서버 A와 서버 B의 OpenClaw는
    `models.providers.ollama`(`api: ollama`, `gemma4:e2b`·`bonsai-2:9b-q2_0`, contextWindow 32768)를 쓴다.
    서버 B의 blog-data는 `http://127.0.0.1:11434`를 Basic 인증 없이 부른다.
 6. 되돌리기. HOME에는 Ollama engine이 없어 rollback 경로가 없다. 서버 B를 먼저 복구한다.

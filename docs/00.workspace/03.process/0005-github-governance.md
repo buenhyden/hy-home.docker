@@ -1,13 +1,13 @@
 ---
 title: "GitHub Governance Policy"
-version: "3.1.0"
+version: "3.1.1"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-19"
+updated: "2026-12-22"
 artifact_id: "WS-PRC-0005"
 ---
 
@@ -105,7 +105,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | GITHUB-GOVERNANCE-R41 | Long-lived branch other than `main` | Required: explicit user authorization | none | none |
 | GITHUB-GOVERNANCE-R42 | Before integration | Forbidden: rewriting a current Task's named recovery commit | none | none |
 | GITHUB-GOVERNANCE-R43 | Integrating referenced objects | Required: use a merge commit or fast-forward rather than rewriting them | none | none |
-| GITHUB-GOVERNANCE-R44 | History cleanup beyond the completed feature branch | Required: explicit authorization; the P17 reset of managed heads and tags to a new lineage, after the preceding obligations complete, is the planned instance | none | none |
+| GITHUB-GOVERNANCE-R44 | History cleanup beyond the completed feature branch | Required: explicit authorization; the P17 reset of managed heads and tags to a new lineage on 2026-12-16 was one such case and authorizes no other | none | none |
 | GITHUB-GOVERNANCE-R45 | Renovate PR (`renovate/**`) | Required: follow the same pull request protocol | none | none |
 | GITHUB-GOVERNANCE-R46 | Always | Required: branch protection requires up-to-date branches and stays strict | none | none |
 | GITHUB-GOVERNANCE-R47 | Bringing a Renovate branch up to date | Required: run Renovate (the `rebase` label or a new run) | none | none |
@@ -226,10 +226,10 @@ artifact it returns to (R128); it does not require past Git history. The review
   protection is a separate server setting.
 - When agents propose changes, they must list which CODEOWNERS paths are touched and which review gates apply.
 - Git history is not a durable recovery source: the commit and tag history of
-  managed heads and tags is reset to a new lineage at P17, while GitHub pull
-  request refs, server caches and other clones are not guaranteed to be
-  erased. Until then a current Task may name a temporary recovery commit, but
-  must not turn a branch tip, expected SHA, checksum, or
+  managed heads and tags was reset to a new lineage on 2026-12-16 (P17), while
+  GitHub pull request refs, server caches and other clones are not guaranteed
+  to be erased. A current Task may name a temporary recovery commit while it
+  is open (R35), but must not turn a branch tip, expected SHA, checksum, or
   commit census into a standing merge Gate.
 
 ###### 3. Merge and Branch Discipline
@@ -251,8 +251,8 @@ rule of its own.
 - Do not rewrite a current Task's named recovery commit before integration. Use
   a merge commit or fast-forward rather than rewriting referenced objects.
   History cleanup beyond the completed feature branch requires explicit
-  authorization; the P17 history reset is its planned instance and runs only
-  after the preceding obligations are complete.
+  authorization; the P17 history reset of 2026-12-16 was one such case and
+  authorizes no other.
 - Renovate pull requests (`renovate/**`) follow the same protocol. The branch
   protection requires up-to-date branches and stays strict. Bring a Renovate
   branch up to date by running Renovate (the `rebase` label or a new run), not
