@@ -1,13 +1,13 @@
 ---
 title: "MLflow Recovery Runbook"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0088"
 parent_ids:
@@ -18,36 +18,16 @@ next_review_at: "2027-05-13"
 
 # MLflow Recovery Runbook
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Trigger and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the runbook payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Trigger and Scope
-
-##### Trigger
+### Trigger
 
 MLflow tracking server의 프로비저닝 실패, 크리덴셜 회전, 복원, 업그레이드를 다루는 복구 런북이다.
 
 프로비저닝 작업 실패, 서버 시작 또는 헬스 실패, 크리덴셜 교체, 아티팩트 접근
 거부, 트래킹 저장소 복원 또는 업그레이드 시 사용한다.
 
-##### Targets
+### Targets
 
 - [Guide](../../01.guides/13.analytics-and-data-quality/0088-mlflow.md) (`GDE-0088`)
 - [Policy](../../02.policies/13.analytics-and-data-quality/0088-mlflow.md) (`POL-0088`)
@@ -58,18 +38,17 @@ MLflow tracking server의 프로비저닝 실패, 크리덴셜 회전, 복원, �
 - [관리 데이터베이스 런북](../05.databases-and-storage/0028-management-database.md)
 - [SeaweedFS 런북](../05.databases-and-storage/0024-seaweedfs.md)
 
-#### Preflight
+## Preflight
 
-##### Authority
+### Authority
 
 변경 전 승인자와 중단 영향을 기록한다. Credential rotation은 시크릿·서비스·재시작을 명시한 승인을, Tracking DB schema upgrade는 소유자의 실행을, 격리 복원 증거는 owner의 실행과 승인을 요구한다.
 
-##### Environment
+### Environment
 
 변경 전 확인할 작업 선택과 복구 전제는 다음과 같다.
 
-###### 작업 선택과 복구 전제
-<!-- core-payload-level:4 -->
+#### 작업 선택과 복구 전제
 
 변경 전에 정확한 서비스·데이터 경로·승인자·중단 영향을 기록하고 [공통 복구 전제](../10.platform-and-backup/0021-backup-and-restore.md)를
 적용한다. 격리 대상, 복구본 식별자·무결성, 여유 공간, 비밀 보관, 작성자 정지와
@@ -78,9 +57,9 @@ MLflow tracking server의 프로비저닝 실패, 크리덴셜 회전, 복원, �
 단일 파일 bind 재생성과 비밀 비노출 확인을 따른다. 재시작은 데이터 복원이나 자격 증명
 폐기 검증을 대신하지 않는다.
 
-#### Procedure
+## Procedure
 
-##### Steps
+### Steps
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
@@ -128,8 +107,7 @@ MLflow tracking server의 프로비저닝 실패, 크리덴셜 회전, 복원, �
 
 4. 두 작업이 모두 `0`으로 끝난 뒤에만 서버를 시작하거나 재시작한다.
 
-###### Credential rotation
-<!-- core-payload-level:4 -->
+#### Credential rotation
 
 1. 시크릿, 서비스, 재시작을 명시한 승인을 받는다.
 2. 등록된 시크릿 워크플로로 시크릿 파일을 교체한다.
@@ -140,8 +118,7 @@ MLflow tracking server의 프로비저닝 실패, 크리덴셜 회전, 복원, �
    중단 시간을 포함해 승인받는다.
 4. `mlflow`를 재생성하고 헬스와 아티팩트 읽기 한 건을 확인한다.
 
-###### Restore and upgrade
-<!-- core-payload-level:4 -->
+#### Restore and upgrade
 
 1. `mlflow`를 정지한다. `MLFLOW_DB_NAME`을 덤프하고 버킷을 미러링한다. 소스
    커밋, 이미지, 행 개수, 객체 개수를 기록한다.
@@ -150,8 +127,7 @@ MLflow tracking server의 프로비저닝 실패, 크리덴셜 회전, 복원, �
 3. 기존 DB upgrade는 서버 시작과 분리한다. 현재 Compose에는 migration 작업이 없으므로
    아래 `Tracking DB schema upgrade`를 따르며, 새 서버 시작으로 대체하지 않는다.
 
-###### Tracking DB schema upgrade
-<!-- core-payload-level:4 -->
+#### Tracking DB schema upgrade
 
 [Dockerfile](../../../../infra/08-ai/mlflow/Dockerfile)의 MLflow 버전을 올린 뒤 기존
 tracking DB로 서버를 처음 시작하기 전에 소유자가 실행한다. 저장소 루트의 같은 shell에서
@@ -232,8 +208,7 @@ tracking DB로 서버를 처음 시작하기 전에 소유자가 실행한다. �
    docker exec mlflow python -c 'import json, os, urllib.request as u; p = os.environ["MLFLOW_PORT"]; print(u.urlopen(f"http://127.0.0.1:{p}/health", timeout=5).read().decode()); r = u.Request(f"http://127.0.0.1:{p}/api/2.0/mlflow/experiments/search", data=b"{\"max_results\": 1000}", headers={"Content-Type": "application/json"}); print(len(json.load(u.urlopen(r, timeout=5)).get("experiments", [])))'
    ```
 
-###### Tracking 데이터와 변경 전 검토
-<!-- core-payload-level:4 -->
+#### Tracking 데이터와 변경 전 검토
 
 notebook과 job을 위해 `MLFLOW_TRACKING_URI`를 internal URL로 설정한다. 기존
 experiment와 artifact URI는 `MLFLOW_ARTIFACT_BUCKET`과 database 이름이
@@ -247,8 +222,7 @@ schema revision이 다르면 시작을 거부하며 자동 migration을 가정�
 backup·restore·upgrade는 아직 실행하지 않았다. HOME DB dump를 격리된 임시 PostgreSQL에서
 upgrade하고 새 서버로 조회한 리허설은 P17 전환 전에 퇴역한 SEC01 Task가 기록했다.
 
-###### 선언 버전의 동작 근거
-<!-- core-payload-level:4 -->
+#### 선언 버전의 동작 근거
 
 선언 버전의 공식 tagged 소스와 비교한 검토 근거에
 따르면 기존 schema revision 불일치는 명시적 DB upgrade가 필요하고 run 삭제는
@@ -257,8 +231,7 @@ lifecycle 변경이다. 따라서 artifact 자동 제거를 주장하지 않는�
 secret 파일 교체·서비스 재생성은 [공통 수명주기 정책](../../02.policies/01.common/0006-infrastructure-optimization-governance.md)을
 따르고 이전 자격 증명 거부와 새 연결·artifact 조회를 각각 확인한다.
 
-###### 격리 복원 증거(퇴역한 Spec)
-<!-- core-payload-level:4 -->
+#### 격리 복원 증거(퇴역한 Spec)
 
 2026-10-30 owner 결정으로 MLflow 격리 복원은 두 부분이다. tracking DB는 [RUN-0021](../10.platform-and-backup/0021-backup-and-restore.md) step 5의 time-target PITR clone에서 `mlflow.public` 표 5개의 count로 확인한다. artifact는 아래 명령이 운영 `mlflow-artifacts` bucket을 읽기 전용으로 새 scratch에 내려받고, 객체마다 ETag와 local MD5를 비교한다. 운영 `mlflow`는 멈추지 않으며 bucket에는 쓰지 않는다. 실행은 owner가 하며 승인 전에는 **NOT_RUN**이다.
 
@@ -316,7 +289,7 @@ echo "elapsed_seconds=$(( $(date +%s) - start ))"
 
 `copy_rc=0`이고 `result=PASS`여야 한다. PASS는 객체가 1개 이상이고 `objects_listed`, `objects_local`, `md5_match`가 모두 같으며 `multipart_unchecked`와 `unsafe_keys`가 0이라는 뜻이다. 2026-09-25 기록은 객체 2개였으므로 다른 값이면 원인을 기록한다. `copy_rc`가 0이 아니면 listing이 비었거나 일부일 수 있으므로 python 결과와 무관하게 FAIL이다. multipart 객체는 ETag가 MD5가 아니어서 이 방식으로는 PASS가 될 수 없다. 8 MB를 넘는 artifact가 생기면 backup 복원본과의 SHA-256 비교 같은 다른 확인이 필요하다. `/` 시작, `/` 끝, `..` 포함 key는 `unsafe_keys`로 세고 FAIL이며, sync 대상은 `objects/` bind뿐이라 그런 key도 `meta/`를 덮어쓸 수 없다. `runs_with_objects`는 artifact가 있는 run 수의 관측값이며 artifact가 없는 run도 정상일 수 있다. 출력에는 key 이름, 객체 내용, 비밀값이 없다. `meta/`와 `objects/`는 scratch(0700)에만 남고 artifact 내용은 민감할 수 있는 data로 취급한다. scratch 삭제는 별도 owner 승인이다.
 
-###### Repository docs retrieval evaluation
+#### Repository docs retrieval evaluation
 
 이 runbook이 소유하는 평가로 `scripts/lib/ops/docs_retrieval_eval.py`가 실행한다(P17 전환 전에 퇴역한 Spec Task가 도입). 이 저장소의 `docs/` 문서 제목을 질의로, 그 문서를 정답으로 두고
 BM25, Qdrant dense 검색(embeddinggemma), 둘의 RRF hybrid를 비교해 MLflow 실험 `docs-retrieval-eval`에 기록한다.
@@ -340,7 +313,7 @@ docker run --rm --network ai_net --user "$(id -u):$(id -g)" --group-add "${SECRE
 평가용 collection `docs_eval_<commit 12자>`는 끝나면 지운다(`--keep-collection`일 때만 남는다). 출력은 지표와
 MLflow run id뿐이다. 실패하면 collection이 남았는지 확인하고 같은 이름으로 지운다.
 
-##### Stop Conditions
+### Stop Conditions
 
 **중단 조건.** 백업 목록이 비었거나, 리허설 revision·개수가 다르거나, HOME upgrade가
 0이 아닌 코드로 끝나면 서버를 시작하지 않고 멈춘다. upgrade 도중 실패하면 DB가
@@ -350,22 +323,20 @@ MLflow run id뿐이다. 실패하면 collection이 남았는지 확인하고 같
 크리덴셜 부여 요청, 복원 개수 비교 실패, 게이트웨이 SSO 제거 요청이 있으면
 중단한다.
 
-#### Verification
+## Verification
 
-##### Expected Results
+### Expected Results
 
-###### Service Checks
-<!-- core-payload-level:4 -->
+#### Service Checks
 
 두 작업(`mlflow-db-provision`, `seaweedfs-buckets`)이 `0`으로 끝난 뒤에만 서버를 시작하며, `mlflow`가 healthy이고 아티팩트 읽기 한 건이 성공해야 한다.
 
-###### Evidence
-<!-- core-payload-level:4 -->
+#### Evidence
 
 명령 종료, 작업 종료 코드, 이미지, 소스 커밋, 개수, 체크섬을 기록한다.
 비밀번호, 액세스 키, 아티팩트 내용은 절대 기록하지 않는다.
 
-##### Unverified Conditions
+### Unverified Conditions
 
 이 runbook이 아직 관찰된 적 없는 항목은 다음과 같다.
 
@@ -375,13 +346,13 @@ MLflow run id뿐이다. 실패하면 collection이 남았는지 확인하고 같
 - artifact 복원: 문서는 이 절차가 SeaweedFS/Restic backup에서의 복원이 아니며 artifact RPO를 주장하지 않는다고 밝힌다.
 - 선언 버전의 동작 근거: 위 검토 근거를 인용하며 Dockerfile의 MLflow 버전이 바뀌면 근거를 다시 검토해야 한다.
 
-#### Escalation
+## Escalation
 
-##### Next Owner
+### Next Owner
 
 책임자는 `@buenhyden`이다. 위 중단 조건과 영향받은 서비스·대상 소유자를 함께 기록하고, 추가 변경 없이 보고한다.
 
-##### Recovery or Forward Repair
+### Recovery or Forward Repair
 
 설정 롤백은 Git에서 Compose 파일을 복원한다. 업그레이드가 실행한 데이터베이스
 마이그레이션은 업그레이드 이전 백업으로만 되돌릴 수 있으며 절차는 `Tracking DB schema
@@ -398,23 +369,3 @@ c stop mlflow
 docker exec mng-pg sh -c 'dropdb -U "$POSTGRES_USER" mlflow'
 docker exec -i mng-pg sh -c 'pg_restore -U "$POSTGRES_USER" -d postgres --create --exit-on-error' <"$B/mlflow.dump"
 ```
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

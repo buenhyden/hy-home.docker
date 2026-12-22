@@ -1,6 +1,6 @@
 ---
 title: "Document Versioning"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -14,46 +14,29 @@ created: "2026-12-01"
 
 # Document Versioning
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-#### Objective
+### Objective
 
 Keep one version grammar and one increment rule for document and contract versions, separate from lifecycle status.
 
-#### Authority
+### Authority
 
 This policy is the canonical owner of the document and contract version grammar, increment classification and the relation of contract versions to document body versions under [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence). [Documentation protocol](0003-documentation-protocol.md) owns the other document authoring rules.
 
-#### Applies To
+### Applies To
 
 The `version` of governed documents, Stage 99 contract versions and the registered versioned objects.
 
-#### Exclusions
+### Exclusions
 
 Lifecycle-only edits to `status`, `updated`, `reviewed_at` and `next_review_at` need no new version.
 
-### 책임과 적용 범위
+## 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
 
-The frontmatter and role payload own the maintained subject, owner and applicability.
+### Rules
 
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-##### Rules
-
-###### Requirements
-<!-- core-payload-level:4 -->
+#### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -86,13 +69,11 @@ Actual inputs and preconditions are those declared by the role payload below.
 | DOCUMENT-VERSIONING-R28 | Numeric version grammar | Required: author it in `semver.py`; the standalone Stage 99 schemas mirror it | the Registry regression checks the copies against the Python grammar | none |
 | DOCUMENT-VERSIONING-R29 | Contract identifiers, `lifecycle_generation`, artifact numbers, identity-space baselines, input-package labels | Forbidden: treating them as versions; a Task completion, merge or Q-07 renumbering changes no version value | none | none |
 
-###### Document content version
-<!-- core-payload-level:5 -->
+##### Document content version
 
 A new document starts its `version` at `0.1.0`. Choose the increment under Version objects below. A changed document's `version` has higher numeric precedence than the same path at the merge base: `check-document-metadata.py --mode check-changed` reports `version-unchanged` for equal precedence and `version-downgrade` for lower precedence. A new document, a document without a valid `version` on either side, a path Git does not show at the merge base (a rename is never guessed) and a path whose content is the base content are not compared. An edit confined to the lifecycle keys `status`, `updated`, `reviewed_at` and `next_review_at` is no content change, so it needs no new version. Which increment a change needs is left to review. Lifecycle status is independent of this content version. An artifact number, a numbering baseline or its reset, a Task completion and a pull request merge are not version events; none of them sets or resets a `version`.
 
-###### Version objects
-<!-- core-payload-level:5 -->
+##### Version objects
 
 Each version below has one authored value; every other place reads it. A
 SemVer value is a SemVer 2.0.0 string: `MAJOR.MINOR.PATCH`, with no `v`
@@ -153,14 +134,14 @@ the copies against the Python grammar, including rejection of a final newline.
 
 | Object ID | Version field | Current value | Rule | Canonical source | Producer | Consumers | Compatibility surface | Deploy unit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `document-content` | frontmatter `version` | per document | Numeric value; the rule above, checked by `check-document-metadata.py --mode check-changed` | The document's own frontmatter | The document's writer | `contracts/document-frontmatter.schema.json`, metadata validator | The keys, sections, tables, states and link directions its profile's consumers read | The document |
+| `document-content` | frontmatter `version` | per document | Numeric value; the rule above, checked by `check-document-metadata.py --mode check-changed` | The document's own frontmatter | The document's writer | `01.contracts/document-frontmatter.schema.json`, metadata validator | The keys, sections, tables, states and link directions its profile's consumers read | The document |
 | `new-document-start` | Registry `common.template_initial_version` | `0.1.0` | Numeric value | `docs/99.templates/registry.json` | Stage 99 owner | Profile schema, template checks | The first version a new document carries | The Registry |
 | `common-form-contract` | Registry `common.common_form_contract.contract_version` | `1.0.0` | Numeric version; `contract_id` holds `COMMON-DOC-FORM-1` separately | `docs/99.templates/registry.json` | Stage 99 owner, adopting the shared contract | `template_definition.py` | The common H1, H2 and H3 form and the empty-section rule | The shared contract, adopted per workspace |
 | `role-design-contract` | Registry `common.role_design_contract.contract_version` | `4.1.0` | Numeric version; `contract_id` holds `workspace-document-role-design`, and `source_sha256` and `schema_sha256` pin the tracked core and its schema | `docs/99.templates/01.contracts/document-role-design.json` | Stage 99 owner, adopting the shared core on the owner's decision of 2026-11-17 | `template_definition.py`, `check-document-metadata.py --mode check-contracts` | The H2, H3, requiredness and table columns of each template role that declares `core_role` | The shared core, adopted per workspace |
 | `document-core-contract` | Registry `common.document_core.contract_version` | `1.1.1` | Numeric version; the shared core is adopted byte for byte and `source_sha256` pins it | `docs/99.templates/01.contracts/common-document-contract.json` | The four workspaces' shared contract, adopted by the Stage 99 owner | `common_document.py`, `metadata/reference.py`, `template_definition.py` | Common H2/H3 names, order, section rules and payload kinds | The Registry |
 | `reference-contract` | `reference-contract.json` `version` | `1.0.0` | Numeric version; the shared contract is adopted unchanged | `docs/99.templates/01.contracts/reference-contract.json` | The four workspaces' shared contract, adopted by the Stage 99 owner | `reference_direction.py` | Reference classes, rules REF-001 to REF-010 and the transition contract | The shared contract, adopted per workspace |
 | `reference-adoption` | `reference-adoption.json` `contract_version` and `phase` | `1.0.0`, `current` | Binds one contract version; `phase` is `current`, so no pending-disposition row is allowed | `docs/99.templates/01.contracts/reference-adoption.json` | Stage 99 owner | `reference_direction.py` | Local classes and the exact pending-disposition list | This workspace |
-| `payload-encoding-adapter` | Registry `common.document_core.payload_adapter.adapter_version` | `1.0.1` | Numeric version; the adapter lists the core versions it encodes, and its marker literal stays fixed | `docs/99.templates/01.contracts/document-payload-encoding.json` | Stage 99 owner | `common_document.py`, `metadata/reference.py`, `ci_gate_contract.py` | This workspace's Markdown marker, heading shift and deep-heading annotation | The Registry |
+| `payload-encoding-adapter` | Registry `common.document_core.payload_adapter.adapter_version` | `2.0.0` | Numeric version; the adapter lists the core versions it encodes; 2.0.0 writes role sections at H2/H3 and keeps the marker only for reading the recorded 1.x form | `docs/99.templates/01.contracts/document-payload-encoding.json` | Stage 99 owner | `common_document.py`, `metadata/reference.py`, `ci_gate_contract.py` | The current Markdown form, and the marker, heading shift and deep-heading annotation of the recorded form | The Registry |
 | `legacy-form-contract` | Registry `common.contract_version` | `1.0.0` | Numeric version; `common.contract_id` holds the existing legacy identity | `docs/99.templates/registry.json` | Stage 99 owner | `template_definition.py` | The legacy form for roles without common subsections | The Registry |
 | `template-definition-projection` | Stage 99 projection schema | `3.0.0` | Major change for the split output fields | `docs/99.templates/01.contracts/template-definition.schema.json` | Stage 99 owner | `template_definition.py`, body validator | The projected role definition, including the identity and version fields | Stage 99 template definitions |
 | `vocabulary-contract` | Registry `common.vocabulary_contract.version` | `3.0.1` | Numeric value; the first adoption, from package label `v14.5`, is 1.0.0, by the owner's decision recorded in a retired Spec task; the owner approved adopting the shared 3.0.1 on 2026-11-15, and `source_label` names the adopted source | `docs/99.templates/registry.json` | Glossary owner | Glossary `Contract Version` column, `vocabulary_contract_findings` | The common Term IDs, names, order and meanings | The shared contract, adopted per workspace |
@@ -176,16 +157,14 @@ Not versions: `common.contract_id` and other contract identifiers, the
 baselines, and input-package labels such as `v14.7`. A Task completion, a
 merge or a Q-07 renumbering changes none of the values above.
 
-##### Enforcement
+### Enforcement
 
-###### Mechanisms
-<!-- core-payload-level:4 -->
+#### Mechanisms
 
 - `python scripts/validation/check-document-metadata.py --mode check-changed`
 - `python scripts/operations/release.py` for release versions
 
-###### Limits
-<!-- core-payload-level:4 -->
+#### Limits
 
 Named checks cover the rules whose Enforcement names one; the other rules name no check, and the manual rules rest on the review or manual record the policy names for them.
 
@@ -195,17 +174,13 @@ Named checks cover the rules whose Enforcement names one; the other rules name n
 - Which version increment a change needs is left to review, and version rows other than the product version have no gate that compares a changed value.
 - Rules stated under Enforcement and Mechanisms, and the Exceptions section, are outside the table.
 
-#### 상태 전이 및 승인 절차
+## 상태 전이 및 승인 절차
 
-##### Ownership
-
-###### Owner
-<!-- core-payload-level:4 -->
+### Owner
 
 `@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
 
-###### Review Triggers
-<!-- core-payload-level:4 -->
+### Review Triggers
 
 Changes land in place with Task evidence; related documents:
 
@@ -214,36 +189,12 @@ Changes land in place with Task evidence; related documents:
 - [Stage authoring matrix](../01.project/0002-stage-authoring-matrix.md)
 - Stage 99 registry (`docs/99.templates/registry.json`)
 
-#### 예외 처리 및 만료 규칙
+## 예외 처리 및 만료 규칙
 
-##### Exceptions
-
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+### Exception Conditions
 
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../04.quality/0001-approval-boundaries.md).
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+### Approval and Review
 
 None: no exception exists to approve.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

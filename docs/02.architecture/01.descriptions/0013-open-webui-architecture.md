@@ -1,6 +1,6 @@
 ---
 title: "Open WebUI Architecture Description"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -16,32 +16,9 @@ created: "2026-03-27"
 
 # Open WebUI Architecture Description
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 설계 대상과 제품 경계
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-description payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 설계 대상과 제품 경계
-
-##### Context and Boundaries
-
-###### System Boundary
-<!-- core-payload-level:4 -->
+### System Boundary
 
 - **Owns:** the web UI and backend, RAG orchestration, and user, chat, upload
   and vector-store data under `/app/backend/data`.
@@ -53,37 +30,32 @@ Actual inputs and preconditions are those declared by the role payload below.
   built-in store in its data volume.
 - **Non-goals:** model training or fine-tuning.
 
-###### Purpose and Readers
-<!-- core-payload-level:5 -->
+#### Purpose and Readers
 
 Open WebUI is an independent LAB for evaluating chat and retrieval-augmented
 generation (RAG) with a local Ollama endpoint. Its obligations are owned by
 [REQ-0013](../../01.requirements/0013-ai-open-webui.md).
 
-###### Context
-<!-- core-payload-level:5 -->
+#### Context
 
 The LAB publishes the UI on its own bind address. It uses the operator's approved Ollama endpoint and reaches the identity provider through the Keycloak gateway name. Successful browser access and authentication require a suitable LAB origin and separate runtime evidence.
 
-###### Constraints
-<!-- core-payload-level:4 -->
+### Constraints
 
 The service is stateful on local storage; horizontal scaling would first need an external database and vector store. Compose disables password login, signup, email merge and OAuth role/group management. Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose image projection](../../../infra/tech-stack.versions.json) supplies drift verification.
 
-#### 컴포넌트 및 데이터 흐름
+## 컴포넌트 및 데이터 흐름
 
-##### Structure
+### Structure
 
-###### Building Blocks
-<!-- core-payload-level:4 -->
+#### Building Blocks
 
 [`labs/open-webui/docker-compose.yml`](../../../labs/open-webui/docker-compose.yml)
 defines the `open-webui` service on `lab_open_webui_net` alone. It declares no
 gateway route or HOME network attachment. Its native OIDC entrypoint reads the
 LAB-only Compose secret. The former HOME OpenBao Agent output was removed on 2026-11-25.
 
-###### Interfaces
-<!-- core-payload-level:4 -->
+#### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -99,29 +71,22 @@ LAB-only Compose secret. The former HOME OpenBao Agent output was removed on 202
   LAB login requires a registered redirect for an approved HTTPS origin.
 - `/health` on container port `8080` reports application health.
 
-##### Runtime Behavior
+### Runtime Behavior
 
-###### Normal Flow
-<!-- core-payload-level:4 -->
-
-###### Runtime View
-<!-- core-payload-level:5 -->
+#### Normal Flow
 
 - User input -> Open WebUI -> Ollama (generation).
 - Document upload -> Open WebUI -> Ollama (embedding) -> built-in vector store.
 - Query -> built-in vector store (retrieval) -> context and prompt -> Ollama.
 
-###### Failure and Recovery
-<!-- core-payload-level:4 -->
+#### Failure and Recovery
 
 A missing or unreachable model endpoint blocks chat and embedding acceptance.
 Compose does not order Ollama startup across project boundaries. Chat state and
 RAG vectors share one data volume. A write-stopped capture and a verified
 isolated restore are separate steps under RUN-0057.
 
-#### 배포·운영 토폴로지
-
-##### Deployment View
+## 배포·운영 토폴로지
 
 The independent `lab-open-webui` profile defines `/health` on container port
 `8080`. Its host publication defaults to `127.0.0.1:18095`. It uses the CUDA
@@ -130,25 +95,17 @@ image pinned in Compose without a GPU reservation. The LAB data bind at
 session key. Root Compose excludes the LAB. HOME promotion stays undecided,
 and retirement of earlier HOME state requires separate approval under RUN-0057.
 
-#### 지속 운영 문서 승격 계획
+## 지속 운영 문서 승격 계획
 
 - [PROD-AD-0008 AI infrastructure](0008-ai-architecture.md)
 - [RUN-0057 LAB operation and separately approved HOME retirement](../../05.operations/03.runbooks/15.labs/0057-open-webui.md)
 
-##### Evolution
+### Evolution
 
 Moving RAG vectors to Qdrant would need a Compose change and a new decision;
 none is current.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-#### Quality Attributes
+## Quality Attributes
 
 - **Security:** native Keycloak OIDC with password login, signup, email merge
   and OAuth role/group management disabled. LAB login depends on approval of
@@ -157,12 +114,12 @@ Use the procedures or reading order stated in the role payload.
 - **Recoverability:** preserve the full LAB data root and the corresponding
   credential custody. HOME Restic does not cover LAB state.
 
-#### Risks
+### Risks
 
 - The service is stateful on local storage; horizontal scaling would first need
   an external database and vector store.
 
-#### Trade-offs
+### Trade-offs
 
 - The service is stateful on local storage with RAG vectors in the built-in
   store of its data volume; horizontal scaling would first need an external
@@ -176,19 +133,13 @@ Use the procedures or reading order stated in the role payload.
   a secure origin (Quality Attributes).
 - HOME Restic does not cover LAB state (Quality Attributes).
 
-## 관계와 출처
+## Related Documents
 
-### 관련 문서
-
-#### Decisions
+### Decisions
 
 - [PROD-ADR-0019 native OIDC decision](../02.decisions/0019-native-oidc-open-webui-and-airflow.md)
 - [PROD-ADR-0022 current placement](../02.decisions/0022-home-lab-membership.md)
 
-#### Requirement Mapping
+### Requirement Mapping
 
 - [REQ-0013 Open WebUI requirement](../../01.requirements/0013-ai-open-webui.md)
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

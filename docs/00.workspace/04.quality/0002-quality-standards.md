@@ -1,6 +1,6 @@
 ---
 title: "Agent Quality and Security Standards"
-version: "4.1.2"
+version: "4.1.3"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -13,46 +13,29 @@ artifact_id: "WS-QUA-0002"
 
 # Agent Quality and Security Standards
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-#### Objective
+### Objective
 
 Universal quality gate for agent-driven changes in this repository.
 
-#### Authority
+### Authority
 
 This policy is the canonical owner of change-specific verification, security, reliability, and quality routing under [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence).
 
-#### Applies To
+### Applies To
 
 Change-specific verification, security, reliability, generated freshness, and local or hosted quality routing.
 
-#### Exclusions
+### Exclusions
 
 None: this document states no exclusion.
 
-### 책임과 적용 범위
+## 품질 속성과 위험 등급
 
-The frontmatter and role payload own the maintained subject, owner and applicability.
+### Rules
 
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 품질 속성과 위험 등급
-
-##### Rules
-
-###### Requirements
-<!-- core-payload-level:4 -->
+#### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -175,8 +158,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | QUALITY-STANDARDS-R252 | Always | Forbidden: adding QA unrelated to the product's purpose | none | none |
 | QUALITY-STANDARDS-R253 | Local-isolated readiness evidence | Required: keep a redacted summary of the actual run, separate from static check results, in the current Task | none | Task record |
 
-###### 1. Documentation Quality Rubric
-<!-- core-payload-level:5 -->
+##### 1. Documentation Quality Rubric
 
 | Grade | Description | Requirements                                                           |
 | :---- | :---------- | :--------------------------------------------------------------------- |
@@ -192,8 +174,7 @@ Quality dimensions:
 - Conciseness: avoid generic filler.
 - Accuracy: references match current repository structure.
 
-###### 2. Security Baseline
-<!-- core-payload-level:5 -->
+##### 2. Security Baseline
 
 - Never commit plaintext credentials, including in source-controlled configs.
 - Prefer secret managers or mounted secret files.
@@ -216,7 +197,6 @@ A change to any of them selects its checks through the
 retired rule IDs are not reused.
 
 ###### Bounded npm risk acceptance
-<!-- core-payload-level:6 -->
 
 No npm risk acceptance is active. The single bounded acceptance for
 GHSA-vfj7-8cjw-p6xm was retired after GitHub withdrew the advisory on
@@ -232,8 +212,7 @@ omitted development audit.
 Remote PR candidate validation and review by [risk](#11-review-risk) own candidate acceptance, while
 main-push security remains a post-merge observation.
 
-###### 3. Reliability Baseline
-<!-- core-payload-level:5 -->
+##### 3. Reliability Baseline
 
 - Recurring QA covers current document forms, templates, frontmatter, identity,
   relationships, links, lifecycle and preservation, plus this workspace's
@@ -316,18 +295,15 @@ main-push security remains a post-merge observation.
   reports. When the check itself is excessive or wrong, correct it together
   with its canonical rule as above.
 
-###### 4. Execution Boundary
-<!-- core-payload-level:5 -->
+##### 4. Execution Boundary
 
 Which checks run at which boundary, how often, and the heavy-check and full-audit budgets are owned by [Validation routing](0004-validation-routing.md).
 
 ###### Canonical delivery phase matrix
-<!-- core-payload-level:6 -->
 
 The delivery phase matrix and the Git-event check stages are owned by [Validation routing](0004-validation-routing.md#canonical-delivery-phase-matrix).
 
-###### 8. Workflow and Language Routing
-<!-- core-payload-level:5 -->
+##### 8. Workflow and Language Routing
 
 - Follow the sole load order in `.agents/governance/bootstrap.md#canonical-load-order`.
 - Follow repeatable orchestration in `.agents/governance/workflows.md`.
@@ -337,16 +313,14 @@ The delivery phase matrix and the Git-event check stages are owned by [Validatio
   `docs/00.workspace/03.process/0003-documentation-protocol.md#readme-navigation`.
 - Resolve write permission through `docs/00.workspace/04.quality/0001-approval-boundaries.md`.
 
-###### 9. Completion Routing
-<!-- core-payload-level:5 -->
+##### 9. Completion Routing
 
 Use only `docs/00.workspace/04.quality/0003-task-checklists.md#before-completion`. Its conditional
 harness, evidence, documentation, and controlled-gate clauses determine which
 quality checks apply. PR-specific completion remains owned by the Completion
 Gate in `docs/00.workspace/03.process/0005-github-governance.md`.
 
-###### 6. Generated-Artifact Freshness
-<!-- core-payload-level:5 -->
+##### 6. Generated-Artifact Freshness
 
 Some artifacts are generated from repository content and must be regenerated as
 part of QA before completion. Treat regeneration as a verification step, not an
@@ -367,7 +341,6 @@ optional cleanup.
   its generator and commit the generated result as a separate logical unit.
 
 ###### Review and Evidence-Update Reuse
-<!-- core-payload-level:6 -->
 
 Final review and evidence-update reuse follow
 [Workflows](../../../.agents/governance/workflows.md#review-scope-and-evidence-updates), including affected
@@ -375,7 +348,6 @@ slice revalidation and mandatory protected-surface expertise. An evidence-only
 Task update does not create another independent source-review gate.
 
 ###### Fixture Ownership
-<!-- core-payload-level:6 -->
 
 Focused fixtures are appropriate when a current lifecycle, parser or gate
 contract changes. Reuse focused valid/invalid cases for the changed invariant; do not
@@ -383,8 +355,7 @@ require model execution or a second all-files sweep for wording-only edits.
 Retain negative cases for authorization, ownership, symlinks, and fail-closed
 execution. A smaller suite must not mean missing behavioral coverage.
 
-###### 10. Formatting and Linting Ownership
-<!-- core-payload-level:5 -->
+##### 10. Formatting and Linting Ownership
 
 At commit time, end-of-file and trailing whitespace are checked by
 read-only checkers, mixed-line-ending runs with `--fix=no`, Ruff format with
@@ -430,8 +401,7 @@ and no separate formatting tool is added.
 - Adopting or changing a formatter reformats the corpus once, in its own
   commit, after every check that the reformatting would break is fixed.
 
-###### 11. Review Risk
-<!-- core-payload-level:5 -->
+##### 11. Review Risk
 
 Every change gets the review its risk class requires (R244-R247). Classify
 actual consequence and authority, not the filename, line count or membership
@@ -477,15 +447,13 @@ excluding lockfiles and `graphify-out/`) flag high-attention surfaces and
 oversized diffs early, while actual consequence and authority remain the
 normative risk classifier under R244.
 
-#### 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
+## 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
 
-##### Enforcement
+### Enforcement
 
-###### Mechanisms
-<!-- core-payload-level:4 -->
+#### Mechanisms
 
-###### 5. Change-Type Verification Matrix
-<!-- core-payload-level:5 -->
+##### 5. Change-Type Verification Matrix
 
 The change-unit to check matrix is owned by [Validation routing](0004-validation-routing.md#change-type-verification-matrix); the evidence meaning below stays here.
 
@@ -496,8 +464,7 @@ proves arbitrary agent prose or provider performance. Missing required evidence
 remains FAIL, BLOCKED, NOT_RUN or unverified as applicable. Independent review
 reads the exact diff, contract and actual results; the current Task owns it.
 
-###### Limits
-<!-- core-payload-level:4 -->
+#### Limits
 
 Three rules name a check that rejects or fails a violation (R17, R52, R56); every other rule names none.
 
@@ -513,29 +480,25 @@ Three rules name a check that rejects or fails a violation (R17, R52, R56); ever
 - Check selection, validator failures, purpose-bound QA and readiness evidence (R248-R253) name no check.
 - Rules stated under Enforcement/Mechanisms (the evidence meaning after the matrix pointer) are outside the table.
 
-#### 실패 처리 및 예외 기준
+## 실패 처리 및 예외 기준
 
-##### Exceptions
+### Exceptions
 
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+#### Exception Conditions
 
 No exception is granted here; a separately authorized operation follows [Approval boundaries](0001-approval-boundaries.md).
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+#### Approval and Review
 
 None: no exception exists to approve.
 
-##### Ownership
+### Ownership
 
-###### Owner
-<!-- core-payload-level:4 -->
+#### Owner
 
 `@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](0001-approval-boundaries.md#authorization-source-and-records)).
 
-###### Review Triggers
-<!-- core-payload-level:4 -->
+#### Review Triggers
 
 Changes land in place with Task evidence; related documents:
 
@@ -543,23 +506,3 @@ Changes land in place with Task evidence; related documents:
 - `docs/00.workspace/03.process/0005-github-governance.md`
 - `.agents/governance/agentic.md`
 - `docs/00.workspace/03.process/0004-git-workflow.md`
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

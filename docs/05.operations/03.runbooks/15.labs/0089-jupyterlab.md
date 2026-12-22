@@ -1,13 +1,13 @@
 ---
 title: "JupyterLab Recovery Runbook"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0089"
 parent_ids:
@@ -18,36 +18,16 @@ next_review_at: "2027-05-13"
 
 # JupyterLab Recovery Runbook
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Trigger and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the runbook payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Trigger and Scope
-
-##### Trigger
+### Trigger
 
 JupyterLab의 시작 실패, 토큰 노출, 커널 정지, 작업 파일 손실, 이미지 업그레이드를 다루는 복구 런북이다.
 
 시작 실패, 토큰 노출, 멈춘 커널, 작업 파일 손실, 이미지 업그레이드 시
 사용한다.
 
-##### Targets
+### Targets
 
 - [Guide](../../01.guides/15.labs/0089-jupyterlab.md) (`GDE-0089`)
 - [Policy](../../02.policies/15.labs/0089-jupyterlab.md) (`POL-0089`)
@@ -58,18 +38,17 @@ JupyterLab의 시작 실패, 토큰 노출, 커널 정지, 작업 파일 손실,
   [파생 버전 프로젝션](../../../../infra/tech-stack.versions.json)
 - [MLflow 런북](../13.analytics-and-data-quality/0088-mlflow.md)
 
-#### Preflight
+## Preflight
 
-##### Authority
+### Authority
 
 변경 전 정확한 서비스·데이터 경로·승인자·중단 영향을 기록한다. 토큰 교체는 등록된 시크릿 워크플로와 승인된 재생성으로 하고, 이전 notebook 재배치는 별도 승인 아래 수동으로 한다.
 
-##### Environment
+### Environment
 
 변경 전 확인할 작업 선택과 복구 전제는 다음과 같다.
 
-###### 작업 선택과 복구 전제
-<!-- core-payload-level:4 -->
+#### 작업 선택과 복구 전제
 
 변경 전에 정확한 서비스·데이터 경로·승인자·중단 영향을 기록하고 [공통 복구 전제](../10.platform-and-backup/0021-backup-and-restore.md)를
 적용한다. 격리 대상, 복구본 식별자·무결성, 여유 공간, 비밀 보관, 작성자 정지와
@@ -78,9 +57,9 @@ JupyterLab의 시작 실패, 토큰 노출, 커널 정지, 작업 파일 손실,
 단일 파일 bind 재생성과 비밀 비노출 확인을 따른다. 재시작은 데이터 복원이나 자격 증명
 폐기 검증을 대신하지 않는다.
 
-#### Procedure
+## Procedure
 
-##### Steps
+### Steps
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
@@ -114,8 +93,7 @@ JupyterLab의 시작 실패, 토큰 노출, 커널 정지, 작업 파일 손실,
 4. 멈춘 커널의 경우 UI에서 커널을 재시작한다. 서버 자체가 응답하지 않을
    때만 컨테이너를 재시작한다.
 
-###### Restore and upgrade
-<!-- core-payload-level:4 -->
+#### Restore and upgrade
 
 1. 서비스를 정지하고 작업 디렉터리를 복사한다. 소스 커밋과 파일 개수를
    기록한다.
@@ -125,34 +103,31 @@ JupyterLab의 시작 실패, 토큰 노출, 커널 정지, 작업 파일 손실,
    라이브러리를 import하는 노트북을 연다. MLflow 기록 확인은 승인된
    `LAB_JUPYTERLAB_MLFLOW_TRACKING_URI`가 있을 때만 한다(소유자 승인 전 미결정 항목).
 
-###### 작업 디렉터리와 라이브러리 보존
-<!-- core-payload-level:4 -->
+#### 작업 디렉터리와 라이브러리 보존
 
 work 디렉터리를 복사하기 전에 server를 멈춘다. notebook과 output은 민감할
 수 있는 data로 취급한다. library를 바꾸려면 image를 재빌드하고, MLflow
 client version을 server와 맞춘다.
 
-##### Stop Conditions
+### Stop Conditions
 
 알 수 없는 코드 실행의 증거, JupyterHub 없이 다중 사용자 접근 요청, 토큰
 비활성화 요청이 있으면 중단한다.
 
-#### Verification
+## Verification
 
-##### Expected Results
+### Expected Results
 
-###### Service Checks
-<!-- core-payload-level:4 -->
+#### Service Checks
 
 토큰 교체 뒤에는 이전 token과 기존 cookie 거부를 각각 검증해야 회전 완료로 판정하며, 이미지 업그레이드는 고정된 모든 라이브러리를 import하는 노트북을 열어 확인한다.
 
-###### Evidence
-<!-- core-payload-level:4 -->
+#### Evidence
 
 종료 코드, 이미지 태그, 소스 커밋, 파일 개수를 기록한다. 토큰이나 노트북
 내용은 절대 기록하지 않는다.
 
-##### Unverified Conditions
+### Unverified Conditions
 
 이 runbook이 아직 관찰하지 못한 항목은 다음과 같다.
 
@@ -161,13 +136,13 @@ client version을 server와 맞춘다.
 - 작업 디렉터리 복원과 이미지 업그레이드: 실행 결과가 기록되어 있지 않다. 격리 인스턴스에서 노트북의 라이브러리 import가 관찰되면 검증된다.
 - MLflow 기록 확인: 승인된 `LAB_JUPYTERLAB_MLFLOW_TRACKING_URI`가 없으면 수행하지 않으며 소유자 승인 전 미결정 항목이다.
 
-#### Escalation
+## Escalation
 
-##### Next Owner
+### Next Owner
 
 책임자는 `@buenhyden`이다. 위 중단 조건과 영향받은 서비스·대상 소유자를 함께 기록하고, 추가 변경 없이 보고한다.
 
-##### Recovery or Forward Repair
+### Recovery or Forward Repair
 
 설정은 검토된 Compose와 requirements로 복원하고, 보존된 이전 이미지 식별자를
 우선 확인한다. 재빌드가 원래 이미지와 같다는 보장은 없다. 사용자 데이터는 먼저
@@ -175,23 +150,3 @@ client version을 server와 맞춘다.
 리허설이며 현재 사용자 데이터·kernel·의존성 복구를 증명하지 않는다.
 
 2026-09-22 작업 디렉터리 복원 리허설: 작업 디렉터리가 비어 있어 셀 하나짜리 시험 노트북을 실행·저장하고 SHA-256 매니페스트로 보관한 뒤 격리 경로로 복원했다(매니페스트 1/1). 같은 이미지의 `--network none` 컨테이너에서 `nbformat`으로 검증했고(저장된 출력 유지) 시험 노트북은 제거했다. 사용자 데이터가 없어 실행 중인 서비스는 정지하지 않았다. 사용자 데이터가 있으면 1단계대로 먼저 정지한다.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

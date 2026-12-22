@@ -1753,42 +1753,42 @@ def _common_document_view(
     """Share current common metadata/envelope validation with active and changed checks."""
     from scripts.lib.document_governance.common_document import (
         CommonDocumentError,
+        carries_common_metadata,
         common_metadata,
         is_enveloped,
         payload_text,
-        requires_envelope,
     )
 
     envelope_findings = []
     registry = profiles.get("_registry")
     try:
         enveloped = is_enveloped(text)
-        if (
-            isinstance(registry, DocumentRegistry)
-            and requires_envelope(registry, record.path.as_posix())
-            and not enveloped
-        ):
+        source = record.path.as_posix().startswith("docs/99.templates/02.templates/")
+        if source and enveloped:
             envelope_findings.append(
                 _finding(
                     record,
-                    "common-envelope-missing",
-                    "current normative document requires the common envelope",
+                    "common-envelope-retired",
+                    "a template writes role sections at H2/H3, without the envelope",
                 )
             )
-        if enveloped:
-            if isinstance(registry, DocumentRegistry):
-                values = record.metadata
-                source = record.path.as_posix().startswith(
-                    "docs/99.templates/02.templates/"
-                )
-                common_metadata(
-                    registry,
-                    record.path.as_posix(),
-                    resolve_template_placeholders(values) if source else values,
-                )
-            text = payload_text(text)
+        text = payload_text(text)
+    except CommonDocumentError as error:
+        return text, True, [_finding(record, "common-document-contract", str(error))]
+    try:
+        if isinstance(registry, DocumentRegistry) and (
+            enveloped or carries_common_metadata(registry, record.path.as_posix())
+        ):
+            values = record.metadata
+            common_metadata(
+                registry,
+                record.path.as_posix(),
+                resolve_template_placeholders(values) if source else values,
+            )
     except (CommonDocumentError, RegistryError) as error:
-        return text, False, [_finding(record, "common-document-contract", str(error))]
+        envelope_findings.append(
+            _finding(record, "common-document-contract", str(error))
+        )
 
     return text, enveloped, envelope_findings
 
@@ -1803,7 +1803,9 @@ def validate_body_contract(
 
     source_text = text
     text, enveloped, envelope_findings = _common_document_view(record, text, profiles)
-    if any(finding.code == "common-document-contract" for finding in envelope_findings):
+    if enveloped and any(
+        finding.code == "common-document-contract" for finding in envelope_findings
+    ):
         return envelope_findings
     registry = profiles.get("_registry")
 
@@ -1813,17 +1815,7 @@ def validate_body_contract(
             for role in registry.template_roles.values()
         )
         if native_definition:
-            return (
-                []
-                if enveloped
-                else [
-                    _finding(
-                        record,
-                        "common-envelope-missing",
-                        "native definition needs the common envelope",
-                    )
-                ]
-            )
+            return envelope_findings
 
         native_asset = any(
             role.get("native_source") == record.path.as_posix()

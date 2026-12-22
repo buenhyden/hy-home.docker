@@ -1,6 +1,6 @@
 ---
 title: "Storybook LAB Usage Guide"
-version: "3.0.2"
+version: "3.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -22,56 +22,34 @@ next_review_at: "2027-05-13"
 
 # Storybook LAB Usage Guide
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the guide payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose
-
-##### Audience
+### Audience
 
 공유 Storybook과 문서 MCP를 운영하거나 다른 워크스페이스에서 소비하는 운영자와 개발자가 빌드, 접근 경로, 소비 워크스페이스 설정과 점검을 수행할 때 읽는다.
 
-##### Outcome
+### Outcome
 
 Storybook LAB은 `labs/storybook/nextjs`의 UI story와 문서를 읽기 전용 정적 origin(`storybook`)과 문서 MCP(`storybook-mcp`)로 제공하는 독립 LAB이다. 2026-12-10 소유자 결정으로 HOME `experience` 서비스에서 LAB으로 옮겼고, HOME에는 route·전용망·실행 인스턴스가 없다. LAB은 기본 정지 상태다.
 
 공유 Storybook과 문서 MCP를 운영하거나 다른 워크스페이스에서 소비하는 운영자와 개발자를 위한 문서다. 빌드, 접근 경로, 소비 워크스페이스 설정과 점검 방법을 이해하는 것이 목표다.
 
-###### Traceability
-<!-- core-payload-level:4 -->
+#### Traceability
 
 - Artifact: `GDE-0101`; governing policy: `POL-0101`.
 - 역사적 source/static 완료 근거: 퇴역한 Spec. 승인된 [System Operations Guide](../01.common/0099-system-operations.md)이 아키텍처를 소유한다. HOME 배포에는 별도의 승인과 실행 증거가 필요하다.
 - Runtime declaration: `labs/storybook/docker-compose.yml`.
 
-###### Related Documents
-<!-- core-payload-level:4 -->
+#### Related Documents
 
 - [Shared Storybook policy](../../02.policies/15.labs/0101-storybook.md)
 - [Shared Storybook runbook](../../03.runbooks/15.labs/0101-storybook.md)
 - [Storybook source package](../../../../labs/storybook/nextjs/README.md)
 - [Traefik guide](../02.gateway-and-networking/0013-traefik.md)
 
-#### Prerequisites
+## Prerequisites
 
-##### Environment
+### Environment
 
 `labs/storybook/nextjs`는 공유 UI 구성요소의 story와 문서를 소유한다.
 `storybook`은 그 빌드 결과를 읽기 전용으로 제공하는 정적 origin이고, 두 서비스는
@@ -97,13 +75,13 @@ OAuth2 Proxy의 Keycloak `/admins` 제한을 적용했다. 비인증 브라우�
 경로를 다시 만들 때 이 계약은 [POL-0101](../../02.policies/15.labs/0101-storybook.md)
 R7~R12가 요구하며 승격 Task가 다시 검사한다.
 
-##### Authority
+### Authority
 
 문서 MCP만 Keycloak `/admins` 그룹이 필요하다. 정적 origin에는 인증이 없다. Keycloak scope와 client 생성은 RUN-0014 절차와 별도 승인을 따른다. 클라이언트 기기의 CA 신뢰와 hosts 수정에는 sudo 또는 관리자 권한이 필요하다.
 
-#### Procedure
+## Procedure
 
-##### Steps
+### Steps
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
@@ -120,8 +98,7 @@ R7~R12가 요구하며 승격 Task가 다시 검사한다.
 | 11 | Claude Design 전달: 상태별 story와 play 함수로 동작을 고정하고 `npm run coverage`를 실행한다 | 상호작용/a11y 시험 통과 | 문서에 기록 없음 |
 | 12 | Claude Design 전달: PR 검토와 병합 후 image를 그 커밋으로 다시 빌드하고 bundle을 다시 내보낸다 | 문서에 기록 없음 | 문서에 기록 없음 |
 
-###### 코드 재사용과 문서
-<!-- core-payload-level:4 -->
+#### 코드 재사용과 문서
 
 공유 구성요소는 [UI package](../../../../labs/storybook/nextjs/packages/ui/package.json)의
 exports·TypeScript 타입·CSS·React peer와 version을 확인해 내부 프로젝트에서
@@ -141,8 +118,7 @@ MCP는 별도 `storybook-mcp` 서비스이며 아래 절의 Keycloak bearer toke
 UI 패키지의 소비 절차와 호환되지 않는 변경은
 [UI 패키지 README](../../../../labs/storybook/nextjs/packages/ui/README.md)가 소유한다.
 
-###### 다른 워크스페이스에서 쓰는 Storybook과 문서 MCP
-<!-- core-payload-level:4 -->
+#### 다른 워크스페이스에서 쓰는 Storybook과 문서 MCP
 
 Storybook과 문서 MCP의 소비자는 hy-home.docker가 아니라 다른 워크스페이스다.
 아래 주소와 클라이언트 설정은 HOME이었던 2026-12-10까지의 경로이며 지금은 응답하지
@@ -167,8 +143,7 @@ resource_metadata=".../.well-known/oauth-protected-resource/mcp"`, 그룹이 없
 이 동작은 [MCP 인가 사양](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)의
 보호 자원 metadata(RFC 9728)와 audience 검증을 따른다.
 
-###### Keycloak 준비(운영자)
-<!-- core-payload-level:5 -->
+##### Keycloak 준비(운영자)
 
 `hy-home.realm`에 다음을 만든다. 생성과 변경은 RUN-0014 절차와 별도 승인을 따른다.
 
@@ -184,8 +159,7 @@ resource_metadata=".../.well-known/oauth-protected-resource/mcp"`, 그룹이 없
 Keycloak 26은 RFC 8707 `resource` 매개변수를 실험 기능으로만 지원하므로 audience는
 위 client scope의 Audience mapper가 넣는다.
 
-###### 소비 워크스페이스 설정
-<!-- core-payload-level:5 -->
+##### 소비 워크스페이스 설정
 
 소비 워크스페이스의 project 설정에 둔다. hy-home.docker와 사용자 전역 설정은
 바꾸지 않는다. Claude Code `.mcp.json`:
@@ -230,8 +204,7 @@ Keycloak client `storybook-mcp-client`와 scope `storybook-mcp`는 2026-12-10 �
 2026-12-10 15:25 KST에 정지했고 route는 404다. LAB에서의 다른 워크스페이스 로그인과
 tool 호출은 확인하지 않았다.
 
-###### 소비 워크스페이스 연결 확인
-<!-- core-payload-level:5 -->
+##### 소비 워크스페이스 연결 확인
 
 소비 워크스페이스에서 처음 연결할 때 다음 순서로 확인한다. token과 authorization
 code는 출력하거나 기록하지 않는다.
@@ -265,8 +238,7 @@ code는 출력하거나 기록하지 않는다.
 5. 확인한 날짜, 워크스페이스, 클라이언트 종류와 결과(성공, 401, 403)만 해당 Spec
    Task에 남긴다.
 
-###### 클라이언트 기기 조건
-<!-- core-payload-level:5 -->
+##### 클라이언트 기기 조건
 
 - `*.hy.home.arpa`가 HOME 주소(LAN)로 해석되어야 한다. HOME 밖의 클라우드 실행기나
   원격 세션은 이 이름과 주소에 닿지 않는다.
@@ -281,8 +253,7 @@ code는 출력하거나 기록하지 않는다.
 - token 수명은 Keycloak realm 설정을 따르며 client가 refresh로 갱신한다. 폐기는
   RUN-0014의 session·token 절차를 따른다.
 
-###### root CA와 환경 변수 설정
-<!-- core-payload-level:5 -->
+##### root CA와 환경 변수 설정
 
 HOME에서 `mkcert -CAROOT`가 가리키는 디렉터리의 `rootCA.pem`만 클라이언트 기기로
 복사한다. 같은 디렉터리의 `rootCA-key.pem`은 CA 개인 키이므로 어떤 기기로도
@@ -336,8 +307,7 @@ Ubuntu 절차를 따른다.
 schema가 안정 API가 아니므로, 고정된 `@storybook/mcp` 버전의 tool 목록과 manifest
 내용을 시험으로 고정해 변경을 감지한다.
 
-###### Claude Design 전달
-<!-- core-payload-level:4 -->
+#### Claude Design 전달
 
 Claude Design은 Claude Code와 별개 제품이다. Claude Code의 `/design-sync`가 현재
 저장소의 React 디자인 시스템을 Claude Design에 올리고, `/design`과 Claude
@@ -368,12 +338,11 @@ bundle은 `labs/storybook/nextjs/design-export.allowlist.json`이 이름 붙인
 계정 권한의 증거가 아니다. 공무원 학습·언어 앱의 미승인 기획을 이 Storybook의
 업무 화면이나 음성 원본으로 추가하지 않는다.
 
-###### Exceptions
-<!-- core-payload-level:4 -->
+#### Exceptions
 
 이 가이드는 Troubleshooting에 적은 내용 외의 예외를 따로 기록하지 않는다.
 
-##### Expected Results
+### Expected Results
 
 저장소 root에서 LAB 선언과 HOME 제외를 정적 확인한다.
 
@@ -388,42 +357,21 @@ Claude Design 계정 연동을 증명하지 않는다. image와 격리 인증 �
 [RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)의 `storybook_image.py`가 맡는다. HOME 경로의 격리 rehearsal은 HOME route와 함께 퇴역했다. 해당 증거와 승인 경계는
 [RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)과 승인된 운영 Task에서 구분한다.
 
-#### Troubleshooting
+## Troubleshooting
 
-##### Symptoms
+### Symptoms
 
 - LAB 정적 origin은 인증 없이 200이다. Keycloak으로의 302는 HOME 경로였을 때의 동작이다.
 - 문서 MCP의 401·403·redirect URI·metadata discovery 오류는 위 [소비 워크스페이스 연결 확인](#소비-워크스페이스-연결-확인)의 결과 해석을 따른다.
 - image가 없어 기동이 실패하면 [RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)의 `storybook_image.py build`로 같은 커밋의 image를 만든다.
 
-###### Runbook Handoff
-<!-- core-payload-level:4 -->
+#### Runbook Handoff
 
 이미지 빌드·LAB 실행 사전 점검과 rollback 순서는
 [RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)을 따른다. 운영 follow-up 소유자는
 GDE/POL/RUN-0101이며 trigger는 HOME 승격, 검토자 그룹 승인, 원격 MCP
 OIDC 승인, 외부 디자인 계정 사용 승인 또는 DNS/TLS 관찰 요청이다.
 
-##### Next Action
+### Next Action
 
 증상이 계속되면 [RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)의 이미지 빌드, LAB 실행 사전 점검과 rollback 순서를 따른다. 운영 follow-up 소유자는 GDE/POL/RUN-0101이며, Keycloak scope와 client 변경은 RUN-0014 절차와 별도 승인을 따른다.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

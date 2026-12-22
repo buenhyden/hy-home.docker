@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Usage Guide"
-version: "2.5.2"
+version: "2.5.3"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
@@ -22,33 +22,13 @@ next_review_at: "2027-05-17"
 
 # SearXNG Usage Guide
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the guide payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose
-
-##### Audience
+### Audience
 
 SearXNG 검색을 서비스나 호스트 작업에 연결하려는 운영자와 `@buenhyden`.
 
-##### Outcome
+### Outcome
 
 SearXNG는 HOME의 공유 메타검색 서비스다. 컨테이너는 internal `search_net`으로,
 다른 host의 프로그램은 Traefik `searxng-api`의 `searxng-gate`로 같은 JSON 검색 API를 쓴다.
@@ -56,8 +36,7 @@ SearXNG는 HOME의 공유 메타검색 서비스다. 컨테이너는 internal `s
 옮긴 뒤 없앴다. 현재 소비자는 n8n Assistant와 서버 B의 Hermes(Basic 사용자
 `hermes`)·OpenClaw(`openclaw`), 에이전트 풀(`claude-a`·`claude-b`·`codex-a`·`codex-b`), n8n workflow(`n8n`)이며, 새 소비자는 정책의 소비자 표에 먼저 등록한다.
 
-###### Boundaries
-<!-- core-payload-level:4 -->
+#### Boundaries
 
 - [Policy](../../02.policies/09.ai-and-search/0110-searxng.md) (`POL-0110`)
 - [Runbook](../../03.runbooks/09.ai-and-search/0110-searxng.md) (`RUN-0110`)
@@ -67,12 +46,9 @@ SearXNG는 HOME의 공유 메타검색 서비스다. 컨테이너는 internal `s
 - [n8n guide](../08.workflows-and-automation/0053-n8n.md)
 - [Crawl4AI guide](0091-crawl4ai.md)
 
-#### Prerequisites
+## Prerequisites
 
-##### Environment
-
-###### 현재 구현
-<!-- core-payload-level:4 -->
+### Environment
 
 - [SearXNG Compose](../../../../infra/08-ai/searxng/docker-compose.yml)는 Compose가
   선언한 index digest로 이미지를 고정하고 `template-infra-readonly-med`로 읽기 전용
@@ -107,17 +83,16 @@ SearXNG는 HOME의 공유 메타검색 서비스다. 컨테이너는 internal `s
   응답은 SearXNG JSON에 `search_status`, `engine_failures`, `error_contract`, `diagnostic_id`를 더한 것이다.
 - 자체 `searxng` profile로 선택하며 HOME 선택에 포함된다.
 
-##### Authority
+### Authority
 
 소비자 연결과 네트워크·게시 변경은 [정책](../../02.policies/09.ai-and-search/0110-searxng.md)의
 승인 변경이 소유하며 `@buenhyden`이 대상이다.
 
-#### Procedure
+## Procedure
 
-##### Steps
+### Steps
 
-###### 소비자 연결
-<!-- core-payload-level:4 -->
+#### 소비자 연결
 
 - **컨테이너 소비자**: 서비스를 `search_net`에 합류시키고 `http://searxng:8080`을
   호출한다. 정책의 소비자 표와 `SharedSearchContractTests.ADMITTED`를 같은 변경에서
@@ -135,8 +110,7 @@ SearXNG는 HOME의 공유 메타검색 서비스다. 컨테이너는 internal `s
   `/search`다. Hermes처럼 `SEARXNG_URL` 뒤에 `/search`를 스스로 붙이는 client에는 base URL만
   준다(`/search/search`가 되지 않게).
 
-###### 응답 해석
-<!-- core-payload-level:4 -->
+#### 응답 해석
 
 `searxng-api` 응답은 [web-access-error/1](../../../../infra/09-platform-ops/service-integration/web-access-error.schema.json)
 계약을 따른다.
@@ -154,8 +128,7 @@ SearXNG는 HOME의 공유 메타검색 서비스다. 컨테이너는 internal `s
 | 503 `upstream_engine` | 모든 웹 엔진 실패(`CHALLENGE_REQUIRED`, `UPSTREAM_RATE_LIMITED`, `UPSTREAM_BLOCKED`, `UPSTREAM_UNAVAILABLE`); `Retry-After` | 예 |
 | 502·504 `TRANSIENT_NETWORK` | gate와 SearXNG 사이 연결 실패·기한 초과 | 예(기한 안에서) |
 
-###### 호출량
-<!-- core-payload-level:4 -->
+#### 호출량
 
 2026-12-03 HOME 측정(현재 pin, 공개 질의 14개)에서 지연의 꼬리는 Wikidata timeout이었고
 timeout 4초가 같은 결과·관련성으로 p95를 6초에서 4초로 줄였다. 분당 약 20회 검색에서 Google CSE가
@@ -163,15 +136,15 @@ timeout 4초가 같은 결과·관련성으로 p95를 6초에서 4초로 줄였�
 `search_net` 소비자는 스스로 호출량을 낮춘다. 공개 검색 엔진이 차단하면 limiter나 회전 proxy를 추가하지
 않고 호출량을 낮추며, 승인된 proxy 자격이 없으므로 proxy 프로필은 설정하지 않는다(NOT_CONFIGURED).
 
-##### Expected Results
+### Expected Results
 
 - `HYHOME_COMPOSE_PROFILES=searxng bash scripts/validation/validate-docker-compose.sh`
 - `python3 -m unittest tests.validation.test_p02_service_contracts.SharedSearchContractTests`
 - 기동 뒤 `docker port searxng`가 아무것도 출력하지 않고, `searxng`가 healthy다.
 
-#### Troubleshooting
+## Troubleshooting
 
-##### Symptoms
+### Symptoms
 
 - `searxng-api` 소비자가 502·504를 받으면 `searxng`와 `searxng-gate`가 선택·기동됐는지
   [runbook](../../03.runbooks/09.ai-and-search/0110-searxng.md)으로 확인한다.
@@ -181,32 +154,11 @@ timeout 4초가 같은 결과·관련성으로 p95를 6초에서 4초로 줄였�
 - 틀린 자격에 401 대신 302가 오면 Traefik 로그의 `router defined multiple times`를 확인한다.
   `searxng-api` router는 `searxng-gate`에만 있어야 한다.
 
-###### Runbook Handoff
-<!-- core-payload-level:4 -->
+#### Runbook Handoff
 
 기동, 진단, 소비자 연결·해제는 [runbook](../../03.runbooks/09.ai-and-search/0110-searxng.md)을 사용한다.
 
-##### Next Action
+### Next Action
 
 증상이 계속되면 [runbook](../../03.runbooks/09.ai-and-search/0110-searxng.md)의 진단 단계를 따르고,
 게시 범위나 네트워크를 넓혀 해결하지 않는다.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

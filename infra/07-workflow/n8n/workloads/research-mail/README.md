@@ -1,6 +1,6 @@
 ---
 title: "연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송"
-version: "1.18.2"
+version: "1.18.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -12,29 +12,9 @@ updated: "2026-12-22"
 
 # 연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Service
 
-## 문서 개요
-
-### 목적과 독자
-
-독자는 아래 역할 본문에서 이 문서가 제공하는 정보와 판단을 확인합니다.
-
-### 책임과 적용 범위
-
-적용 대상과 유지 책임은 frontmatter와 역할 본문의 범위 선언이 소유합니다.
-
-## 내용 계약
-
-### 입력과 전제
-
-실제 입력과 전제는 아래 역할 본문의 해당 항목을 따릅니다.
-
-### 본문과 규칙
-
-#### Service
-
-##### Purpose
+### Purpose
 
 비활성 n8n 흐름 세 개와 원장 DDL입니다(2026-12-09 소유자 결정).
 
@@ -49,18 +29,15 @@ updated: "2026-12-22"
 | 결과 불명 | Gateway 5xx·timeout → `unknown`, 자동 재전송 없음. 같은 멱등키라 수동 재전송은 안전 | timeout·DATA 뒤 연결 끊김 → `unknown`, 자동 재전송 없음 |
 | 미설정 | — | 활성 수신자가 없는 job → `not_configured`, 기본 수신자 없음·소급 발송 없음 |
 
-###### Audience
-<!-- core-payload-level:4 -->
+#### Audience
 
 인프라 담당자, n8n 등록·활성화 승인자, Blog-data Gateway 설정 소유자입니다.
 
-###### Scope
-<!-- core-payload-level:4 -->
+#### Scope
 
 정의·DDL·시험만 둡니다. 연구 Email과 job별 Telegram의 송신 소유자는 n8n입니다(소유자 확정, 2026-12-09). 전환 2–3단계(Gateway 스키마 7, `delivery_read` 자격 둘)는 2026-12-09 23:32·23:35 KST에 운영에 적용됐습니다. 운영 import·활성화·원장·수신자 설정(4–10단계)은 n8n 업그레이드 뒤 소유자 승인으로 합니다.
 
-###### Structure
-<!-- core-payload-level:4 -->
+#### Structure
 
 - [`gmail-ingestion.json`](gmail-ingestion.json): Gmail 라벨 수집 흐름(25 node, `active:false`). 라벨을 번갈아 섞고(round-robin, 15분 회차마다 첫 라벨을 바꿈) 원장이 이미 본 메일을 먼저 빼며 남은 신규만 회차당 최대 10개, 300초 실행 예산 안에 들어가는 만큼(메일당 40초, 270초 전) claim합니다(v18 G-GMAIL).
   2026-12-11(v20 G-GMAIL Part B): 라벨마다 `gmail_cursor_lease`로 cursor를 빌리고(360초, 실행 제한 300초보다 김), pending ID가 있으면 그것부터 정하고, 없을 때만 저장된 `pageToken`으로 한 페이지(100개)를 받아 `gmail_cursor_save_page`로 저장합니다. 목록 호출은 라벨당 회차 1번(최대 4번)입니다. 원장이 본 ID(처리·거절·만료·결과 불명)는 `Settle Pending`이 `gmail_cursor_done`으로 지우고 `Finish Label`이 `gmail_cursor_finish`로 끝냅니다. 상한·시간·`released`로 남은 ID가 있으면 `DEFERRED_WITH_CURSOR`이고, Gmail이 거절한 token(400)은 `RESET_TOKEN_EXPIRED`로 첫 페이지부터 다시 읽습니다. 조회 fingerprint는 계정 참조(`research-mail-gmail`, 주소 아님)와 정확한 query만 묶고 회차 시각을 넣지 않아 진행 중인 스캔이 이어집니다. `internalDate`가 지금부터 2일보다 오래된 ID는 본문을 읽기 전에 `EXPIRED_OUT_OF_WINDOW`로 거절합니다. 닫는 두 node는 이 회차의 lease가 살아 있을 때만 움직여서, finish 뒤나 lease 만료 뒤의 늦은 닫기는 cursor를 바꾸지 않습니다(`NOT_LEASED`).
@@ -74,7 +51,7 @@ updated: "2026-12-22"
 - [`generate_flows.py`](generate_flows.py): 세 JSON의 유일한 원본. JSON을 직접 고치지 않고 `python3 generate_flows.py`로 다시 만듭니다. 시험이 커밋된 JSON과 생성 결과의 바이트 일치를 확인합니다.
 - [`test_n8n_research_mail.py`](../../../../../tests/validation/test_n8n_research_mail.py): 정적 계약·Code node 로직·격리 시험.
 
-##### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -83,25 +60,23 @@ updated: "2026-12-22"
 | `GET /v1/deliveries`, `GET /v1/deliveries/{id}` | 발송 흐름 | Blog-data Gateway | `delivery_read` 자격. 목록 다음 보고서별로 보내기 직전 다시 조회하고 200만 보냄 | 503은 실행 종료·`deferred`, 404는 `not_eligible` |
 | SMTP | 발송 흐름 | 등록된 SMTP, 선택적 대체 SMTP | 보고서 항목의 제목·HTTPS URL만, 모두 escape | 위 표 |
 
-###### Inputs and Outputs
-<!-- core-payload-level:4 -->
+#### Inputs and Outputs
 
 공개 JSON에는 credential이 없습니다. 실행 데이터 저장은 성공·오류·수동 모두 끕니다. 메일 본문·발신자·수신자·토큰은 실행 기록·로그·원장에 남지 않습니다. 원장에는 해시·상태·사유 코드·Gateway ID만, 수신자와 발신 주소는 소유자가 넣은 원장 표에만 있습니다.
 
-###### Security Boundary
-<!-- core-payload-level:4 -->
+#### Security Boundary
 
 메일은 비신뢰 데이터입니다. From은 위조할 수 있으므로, 주소가 하나뿐이고 Gmail이 붙인 첫 `Authentication-Results`(`mx.google.com`)가 같은 도메인으로 `dmarc=pass`인 메일, 또는 이 계정이 직접 보낸 메일(`SENT`)만 허용 목록과 대조합니다. 본문은 text/plain을 먼저, 없으면 text/html에서 script·style·head·img(추적 pixel 포함)를 지우고 태그를 벗긴 평문만 씁니다. 파일 이름·`Content-Disposition: attachment`·attachmentId만 있는 파트는 본문이 아니며, 본문이 attachmentId 뒤에만 있으면 내려받지 않고 `HELD_BODY_INSUFFICIENT`로 거절합니다. 끝 서명(RFC 3676 구분 줄 "-- " 아래), URL의 query·fragment, 메일 주소, 전화번호를 지우고, base64url 해독은 메일당 1,400,000자, 정제 본문은 32,768자까지입니다. RAW 형식과 첨부 endpoint는 쓰지 않습니다. URL은 가져오지 않고, 사용자 정보·비표준 포트·IP·내부 도메인이 없는 첫 HTTPS URL만 출처로 둡니다. PostgreSQL 값은 모두 표현식마다 하나씩 묶는 bind 값이고, HTTP 요청은 고정 origin·20초 제한·redirect 없음·자동 재시도 없음입니다. Code node는 builtin·외부 module이 막힌 runner에서 돕니다.
 
-#### Usage
+## Usage
 
-##### Prerequisites
+### Prerequisites
 
 업그레이드 뒤의 n8n(정확한 이미지와 버전은 [n8n Compose](../../docker-compose.yml) 선언이 소유), `GET /v1/deliveries`를 제공하는 Blog-data Gateway 스키마 7 이미지(검증 핀은 P17 전환 전에 퇴역한 Spec Task가 기록), 소유자 자격: Gateway `delivery_read` 자격(이메일용·Telegram용 따로, 2026-12-09 운영 Gateway에 적용), job별 Telegram bot 자격, SMTP(선택: 대체 SMTP), 원장 데이터베이스의 Postgres 자격. Gmail 라벨 수집(`gmail-ingestion`)은 이 발송 전환에 들어가지 않습니다. 운영 Gateway의 `ingest`는 Hermes만 허용하므로 수집을 켜려면 Google OAuth2 API(`gmail.readonly`), Gateway `gmail` ingest 자격, `route_producers.ingest`에 `gmail`을 더하는 별도 소유자 결정이 필요합니다. 연구 SMTP 발송에는 Gateway ingest 권한이 필요 없습니다.
 
 Telegram: 보고 흐름은 일정 trigger로만 시작하고 job별 bot의 `sendMessage`만 호출합니다. Telegram Trigger·webhook 등록·`getUpdates`가 없으므로 update를 소비하지 않습니다. update 소비자는 Hermes 대화 봇(대화·승인) 하나입니다. 보고 bot은 대화 봇과 분리하는 것이 기본이며, 같은 bot을 쓰더라도 n8n에서 그 bot에 Trigger를 만들지 않습니다(webhook이 생기면 Hermes의 polling이 끊김).
 
-##### Selected Start
+### Selected Start
 
 보고서 발송(이메일·Telegram)의 운영 전환은 채널마다 발송 주체가 하나가 되도록 다음 순서를 지키며, 단계마다 소유자 승인과 아래 되돌리기를 둡니다. Gmail 수집은 이 전환에 넣지 않습니다.
 
@@ -190,9 +165,9 @@ Gmail 라벨 수신(`gmail-ingestion`)과 알림 메일 송신은 서로 다른 
 
 원장 데이터베이스를 백업에서 복원했다면 행이 사라졌을 수 있으므로(복원 지점 이후의 `sent`·`sending`·`unknown` 행이 없습니다) 복원된 `enabled=true`·세대 값을 믿지 않고 1단계로 두 채널을 hold한 채 두고, 4단계를 끝내고 6단계의 제공자 대조를 마치기 전에는 재개하지 않습니다.
 
-#### Checks
+## Checks
 
-##### Readiness
+### Readiness
 
 ```bash
 python3 -m unittest tests.validation.test_n8n_research_mail
@@ -201,15 +176,13 @@ HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_research_mail
 
 검사 통과는 정의가 맞다는 뜻입니다. 실제 Gmail OAuth·메일 수신·SMTP 도달·운영 활성화를 뜻하지 않습니다.
 
-##### Failure Handling
+### Failure Handling
 
-###### Runbook Links
-<!-- core-payload-level:4 -->
+#### Runbook Links
 
 없음: 등록 전 정의이므로 runbook이 없습니다. n8n 자체는 RUN-0053이 소유합니다.
 
-###### Observability and Recovery
-<!-- core-payload-level:4 -->
+#### Observability and Recovery
 
 등록 전에는 관측 대상이 없습니다. 등록 뒤에는 원장의 `unknown`·`failed`·`not_configured` 행과 `next_attempt_at`이 먼 `deferred` 행이 운영자 확인 대상입니다. 실행은 300초 제한 안에서 180초가 지나면 새 발송을 시작하지 않고 남은 건을 다음 실행으로 미룹니다(`time_budget`). n8n에 번들된 Nodemailer는 자체 제한(연결 120초·인사 30초·소켓 600초)을 쓰므로 실행 제한에 걸린 발송은 미발송으로 보지 않고 아래처럼 `unknown`으로 대사합니다. 세대를 올리지 않아도 `executionTimeout`(300초)보다 오래 `sending`인 행은 실행이 중단된 것이므로 주기적으로 찾아 제공자 기록과 대조한 뒤 `unknown`으로 바꿉니다. 자동 재전송은 없습니다.
 
@@ -228,23 +201,3 @@ UPDATE research_mail.delivery_ledger l SET state = 'unknown', reason = 'executio
 ```sql
 UPDATE research_mail.delivery_ledger SET delivery_confirmed_at = now(), delivery_evidence_ref = '<evidence-ref>', updated_at = now() WHERE channel = '<email|telegram>' AND report_id = '<report_id>' AND state = 'sent' RETURNING channel, report_id::text, provider_receipt_ref;
 ```
-
-## 적용과 확인
-
-### 적용 방법
-
-역할 본문이 제시한 절차나 읽기 순서를 따릅니다.
-
-### 확인 기준
-
-이 문서가 명시한 확인 기준과 한계만 적용하며 실행·검증·수용은 서로 구분합니다.
-
-## 관계와 출처
-
-### 관련 문서
-
-역할 본문은 현재 소유자와 의존 문서 참조를 유지합니다.
-
-### 외부 근거
-
-외부 근거와 그 한계는 역할 본문의 기술을 따르며, 인용은 권한을 부여하지 않습니다.

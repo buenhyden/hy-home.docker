@@ -1,4 +1,4 @@
-"""Consume the common document envelope without changing role or native meaning."""
+"""Read the common document contract and the envelope form recorded before 2.0.0."""
 
 from __future__ import annotations
 
@@ -116,6 +116,7 @@ def decode_adapter(raw: bytes, core: Mapping) -> Mapping:
             and pinned["contract_id"] == core["contract_id"]
             and core["version"] in pinned["versions"]
             and all(is_numeric_version(value) for value in pinned["versions"])
+            and isinstance(encoding["current_form"], str)
             and isinstance(encoding["marker"], str)
             and MARKER.fullmatch(encoding["marker"]) is not None
             and encoding["heading_shift"] == 2
@@ -341,7 +342,10 @@ def compact_payload(text: str) -> str:
 
 
 def wrap_document(text: str, *, kind: str) -> str:
-    """Put an authored Markdown role payload under the shared outer sections."""
+    """Build the recorded envelope form that the reader must keep accepting.
+
+    No producer writes it any more; the reader's regression tests do.
+    """
     core = load_contract()
     if not isinstance(kind, str) or kind not in core["payload_profiles"]:
         raise CommonDocumentError(f"unknown document kind: {kind}")
@@ -455,8 +459,8 @@ def _binding(registry: object, path: str) -> Mapping:
     return result
 
 
-def requires_envelope(registry: object, path: str) -> bool:
-    """Require current normative forms; retain recorded evidence and native syntax."""
+def carries_common_metadata(registry: object, path: str) -> bool:
+    """Current normative documents; not recorded evidence or native syntax."""
     from scripts.lib.document_governance.registry import (
         classify_path,
         recorded_package_profile,

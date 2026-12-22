@@ -1,6 +1,6 @@
 ---
 title: "Approval Boundaries"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -13,47 +13,30 @@ artifact_id: "WS-QUA-0001"
 
 # Approval Boundaries
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-#### Objective
+### Objective
 
 Approval is bound to a named surface, operation, evidence route, and recovery.
 It never expands through delegation or provider handoff.
 
-#### Authority
+### Authority
 
 This policy is the canonical owner of approval of protected operations and surfaces under [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence).
 
-#### Applies To
+### Applies To
 
 Actors, owned surfaces, protected operations, and their current trusted authorization sources.
 
-#### Exclusions
+### Exclusions
 
 None: this document states no exclusion.
 
-### 책임과 적용 범위
+## 품질 속성과 위험 등급
 
-The frontmatter and role payload own the maintained subject, owner and applicability.
+### Rules
 
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 품질 속성과 위험 등급
-
-##### Rules
-
-###### Requirements
-<!-- core-payload-level:4 -->
+#### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -127,8 +110,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | APPROVAL-BOUNDARIES-R68 | An item already answered, selected or approved within the request, including its branch handoff | Forbidden: asking it again | none | none |
 | APPROVAL-BOUNDARIES-R69 | Passing automated check or independent review | Forbidden: treating it as an approval or authorization | none | none |
 
-###### Authorization Source and Records
-<!-- core-payload-level:5 -->
+##### Authorization Source and Records
 
 The current trusted user, operator, or native provider channel supplies an
 authorization only for its stated actor, operation, subject, revision or scope,
@@ -238,8 +220,7 @@ redaction boundary are defined by
   even when it routes or reviews writable work.
 - Policy changes require `rules-engineer` review.
 
-###### Approved Remote Mutation Protocol
-<!-- core-payload-level:5 -->
+##### Approved Remote Mutation Protocol
 
 When the user approves remote GitHub mutation, the action is still bound to a
 concrete repository and remote surface before state changes. Task evidence
@@ -258,12 +239,11 @@ remotely, and GitHub checks, rulesets, branch protection, environments,
 deployments, or releases are not changed, until the user names that repository
 and remote surface.
 
-#### 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
+## 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
 
-##### Enforcement
+### Enforcement
 
-###### Mechanisms
-<!-- core-payload-level:4 -->
+#### Mechanisms
 
 **Protected Surfaces**
 
@@ -277,8 +257,7 @@ and remote surface.
 | `.agents/**` | canonical contract, links, and Task evidence | restore approved authored sources; never treat them as generated cleanup |
 | `docs/99.templates/**` | registry/schema validation and Task evidence | revert logical commit |
 
-###### Limits
-<!-- core-payload-level:4 -->
+#### Limits
 
 Only R66 names an automated check, the question gateway; the other rules that require an approval or a review rest on that approval or review.
 
@@ -298,29 +277,25 @@ Only R66 names an automated check, the question gateway; the other rules that re
 - Enforcement gap: repository tools do not automatically verify the account identity behind a user message or native permission origin, and the repository does not claim to authenticate an operator's direct act or to relax the native sandbox.
 - Rules stated under Enforcement (Mechanisms) are outside this table.
 
-#### 실패 처리 및 예외 기준
+## 실패 처리 및 예외 기준
 
-##### Exceptions
+### Exceptions
 
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+#### Exception Conditions
 
 A current trusted user or native provider authorization permits only its stated operation and scope. The Authorization Source and Records rules above determine that boundary.
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+#### Approval and Review
 
 Policy changes require rules-engineer review (Documentation Write Permission); a shared contract needs the owner approval in Core Rules.
 
-##### Ownership
+### Ownership
 
-###### Owner
-<!-- core-payload-level:4 -->
+#### Owner
 
 `@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](0001-approval-boundaries.md#authorization-source-and-records)).
 
-###### Review Triggers
-<!-- core-payload-level:4 -->
+#### Review Triggers
 
 Changes land in place with Task evidence; related documents:
 
@@ -329,23 +304,3 @@ Changes land in place with Task evidence; related documents:
 - [Environment constraints](../../../.agents/governance/environment-constraints.md)
 - [Agentic policy](../../../.agents/governance/agentic.md)
 - [Provider registry](../../../.agents/governance/providers/registry.yaml)
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

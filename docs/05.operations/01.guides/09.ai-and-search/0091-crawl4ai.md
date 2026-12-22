@@ -1,6 +1,6 @@
 ---
 title: "Crawl4AI Usage Guide"
-version: "2.4.2"
+version: "2.4.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -23,41 +23,20 @@ next_review_at: "2027-05-13"
 
 # Crawl4AI Usage Guide
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the guide payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose
-
-##### Audience
+### Audience
 
 `crawl4ai`를 consumer에 연결하려는 운영자와 `@buenhyden`.
 
-##### Outcome
+### Outcome
 
 Crawl4AI는 `crawl4ai`로만 선택되는 OPTIONAL 크롤러다. 소비자는
 `crawl4ai-api`로 호출하는 서버 B의 Hermes·OpenClaw와 n8n이다. 선택하지 않으면 실행 자원을 소비하지 않지만 image/source 관리 비용은 남는다.
 
 `crawl4ai`를 consumer에 연결하려는 운영자와 `@buenhyden`이 대상이다. 목표는 SSRF 방어와 인증 경계를 이해한 상태에서 승인된 consumer만 연결하는 것이다.
 
-###### Boundaries
-<!-- core-payload-level:4 -->
+#### Boundaries
 
 - [Policy](../../02.policies/09.ai-and-search/0091-crawl4ai.md) (`POL-0091`)
 - [Runbook](../../03.runbooks/09.ai-and-search/0091-crawl4ai.md) (`RUN-0091`)
@@ -66,12 +45,9 @@ Crawl4AI는 `crawl4ai`로만 선택되는 OPTIONAL 크롤러다. 소비자는
 - [Crawl4AI self-hosting](https://docs.crawl4ai.com/core/self-hosting/)
 - [Open Notebook guide](../15.labs/0073-open-notebook.md)
 
-#### Prerequisites
+## Prerequisites
 
-##### Environment
-
-###### 현재 구현
-<!-- core-payload-level:4 -->
+### Environment
 
 - [Crawl4AI Compose](../../../../infra/08-ai/crawl4ai/docker-compose.yml)는
   2026-10-03 확인한 [공식 보안 릴리스](https://github.com/unclecode/crawl4ai/releases)에 맞춰 이미지를 고정하고 `template-infra-high`를 4 GiB 메모리와 512
@@ -86,16 +62,15 @@ Crawl4AI는 `crawl4ai`로만 선택되는 OPTIONAL 크롤러다. 소비자는
 - 이전에 추적되던 빈 `.llm.env`와 사용하지 않던 로컬 빌드 블록은
   제거했다. 프로바이더 키는 절대 커밋해서는 안 된다.
 
-##### Authority
+### Authority
 
 `crawl4ai`를 consumer에 연결하는 변경은 [정책](../../02.policies/09.ai-and-search/0091-crawl4ai.md)의 승인 변경이 소유하며 `@buenhyden`이 대상이다. 상세는 Steps의 소비자 승인과 출처 권리에 있다.
 
-#### Procedure
+## Procedure
 
-##### Steps
+### Steps
 
-###### SSRF boundary
-<!-- core-payload-level:4 -->
+#### SSRF boundary
 
 다른 host의 프로그램(서버 B의 Hermes 포함)은 자기 bearer로 `crawl4ai-api`(`https://crawl4ai.hy.home.arpa/crawl`)를 호출하고, 컨테이너 작업은 검토된 `crawl4ai_net` 합류 또는 gate로 호출한다. 새 크롤링 작업은 POL-0091의 `dedicated-crawl` 행을 먼저 추가한다. 호스트 포트는 게시하지 않는다. 서버 A의 Hermes용 loopback 전달기 `crawl4ai-loopback`(`127.0.0.1:11235`)은 Hermes가 서버 B로 옮긴 뒤 없앴다.
 
@@ -103,13 +78,11 @@ Crawl4AI는 `crawl4ai`로만 선택되는 OPTIONAL 크롤러다. 소비자는
 
 남는 위험은 세 가지다. 같은 `crawl4ai_net`의 consumer는 네트워크 계층에서 크롤러에 노출된다. DNS 질의는 relay를 거쳐 밖으로 나간다. 공인 주소가 router NAT로 LAN에 되돌아오는 host는 주소만으로 알 수 없다. 그래서 consumer는 자기 서비스를 인증하고, 등록된 출처만 수집한다.
 
-###### 소비자 승인과 출처 권리
-<!-- core-payload-level:4 -->
+#### 소비자 승인과 출처 권리
 
 consumer 연결은 [정책](../../02.policies/09.ai-and-search/0091-crawl4ai.md)의 승인 변경이 소유한다. 출처 registry, 제한된 job, 원본 출처 보존, 파생 결과 삭제는 소비 워크스페이스가 [수집 adapter](../../../../projects/crawl4ai/README.md)로 구현한다. 후보 프로젝트 세 가지(공공 API 문서 변경 감시, 허용 공지·법령 근거 노트, 라이선스 검증 학습자료)의 비교는 퇴역한 Spec 계획(삭제됨)에 기록되었으며, 그 후보 프로젝트 중 연결된 것은 없다.
 
-###### 새 보안 후보와 요청 본문 호환성
-<!-- core-payload-level:4 -->
+#### 새 보안 후보와 요청 본문 호환성
 
 2026-10-26 source 후보의 공식 보안 변경은 cache freshness HTTP 요청도 pinning
 proxy를 사용하고 Chromium의 기본 certificate-ignore flag를 제거한다. Docker
@@ -123,44 +96,23 @@ server의 untrusted 본문은 `CosineStrategy.model_name`, caller regex, JavaScr
 아니다. 기존 격리 영수증은 이전 이미지에만 적용하며 새 후보의 인증·허용 수집·
 cache·TLS·거절·응답 schema와 자원 경계는 별도 격리 실행 전까지 NOT_RUN이다.
 
-##### Expected Results
+### Expected Results
 
 - `HYHOME_COMPOSE_PROFILES=crawl4ai bash scripts/validation/validate-docker-compose.sh`
 - `bash scripts/validation/check-template-security-baseline.sh`
 - `python3 -m unittest tests.validation.test_crawl4ai_egress tests.validation.test_crawl4ai_adapter`
 
-#### Troubleshooting
+## Troubleshooting
 
-##### Symptoms
+### Symptoms
 
 - 크롤러가 기동하지 않거나 모든 크롤링이 실패하면 [runbook](../../03.runbooks/09.ai-and-search/0091-crawl4ai.md)의 진단 단계(종료 코드 `64`, `crawl4ai-egress` health, `egress refused` 로그)를 따른다.
 - 새 이미지가 요청을 HTTP 400으로 거부하면 위 요청 본문 호환성 절을 확인하고, 인증·TLS·egress 검증을 완화하지 않는다.
 
-###### Runbook Handoff
-<!-- core-payload-level:4 -->
+#### Runbook Handoff
 
 토큰, 시작, 소비자 연결 작업은 [runbook](../../03.runbooks/09.ai-and-search/0091-crawl4ai.md)을 사용한다.
 
-##### Next Action
+### Next Action
 
 크롤러 기동 실패나 크롤링 실패가 계속되면 [runbook](../../03.runbooks/09.ai-and-search/0091-crawl4ai.md)의 진단 단계(종료 코드 `64`, `crawl4ai-egress` health, `egress refused` 로그)를 따른다. HTTP 400은 요청 본문 호환성 절을 확인하고 인증·TLS·egress 검증은 완화하지 않는다.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

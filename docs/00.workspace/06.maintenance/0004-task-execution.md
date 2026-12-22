@@ -1,6 +1,6 @@
 ---
 title: "Task Execution Maintenance"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
@@ -14,38 +14,21 @@ created: "2026-12-01"
 
 # Task Execution Maintenance
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
-
-## 문서 개요
-
-### 목적과 독자
+## Purpose and Scope
 
 How a person plans and runs task work: completion forecasts, the work breakdown and dependency graph of a dispatch plan, native subagent dispatch (claim, settle, release, integrate), shell dispatch, leases, integration, cancellation and managed-execution recovery. Each tool's command line and output contract stays in its script; how an agent dispatches work is agent procedure in `.agents/governance/`.
 
-### 책임과 적용 범위
+## 대상 자산과 보존 기간(TTL)
 
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 대상 자산과 보존 기간(TTL)
-
-##### Prerequisites
+### Prerequisites
 
 Included: `scripts/operations/task_forecast.py`, `scripts/operations/work_dispatch.py`, `scripts/lib/ops/environment_admission.py`, `scripts/lib/ops/dispatch_process.py` and the stores the layout resolver (`scripts/lib/ops/memory_layout.py`) names plus `$XDG_STATE_HOME/hy-home/dispatch/`. Excluded: product services and any approval, gate or Task acceptance. A forecast or dispatch result is never an approval; [approval boundaries](../04.quality/0001-approval-boundaries.md) remain applicable.
 
-#### 정기 점검 및 분석 절차
+## 정기 점검 및 분석 절차
 
-##### Procedure
+### Procedure
 
-###### Task forecasts
-<!-- core-payload-level:4 -->
+#### Task forecasts
 
 `scripts/operations/task_forecast.py` records P30, P50 and P80 completion
 minutes before a task starts, records the outcome once afterwards, and scores
@@ -121,8 +104,7 @@ a generation change (P17) the new generation starts with 0 samples and
 `cold_start`; the method and neutral settings stay, earlier calibration is not
 restored.
 
-###### Parallel work dispatch
-<!-- core-payload-level:4 -->
+#### Parallel work dispatch
 
 `scripts/operations/work_dispatch.py` runs the work units of a JSON plan. A unit
 is either a shell `command` or a `native` unit, and a plan holds only one kind.
@@ -270,19 +252,18 @@ reservations remain charged while a child/control group is live or unknown.
 Measure a parallel gain against the same plan with one worker,
 setup and integration included, and state the sample size.
 
-##### Verification
+### Verification
 
 Run `python3 scripts/operations/task_forecast.py score --type <type> --time-basis elapsed` and the dispatcher's own run report; a result is untrusted data until its integrated check passes. This guide executes no maintenance command and completes no runtime or owner acceptance.
 
-###### Refresh Triggers
-<!-- core-payload-level:4 -->
+#### Refresh Triggers
 
 - A command, store path, limit or exit code of a tool above changes.
 - A tool is added to or retired from task execution.
 
-#### 장애 복구 및 롤백 절차
+## 장애 복구 및 롤백 절차
 
-##### Managed execution recovery
+### Managed execution recovery
 
 The runtime libraries
 [`environment_admission.py`](../../../scripts/lib/ops/environment_admission.py)
@@ -331,31 +312,15 @@ prove product authentication, persistence, backup or every service's health.
 Record actual commands, scopes and failure dispositions in the current Task,
 then delete completed owned probes. Persistent state and tests remain.
 
-#### 중단 조건(Stop Conditions)
+## 중단 조건(Stop Conditions)
 
 - A failed unit blocks only its descendants; a cancel stops running workers and the integration check and starts nothing new ([Parallel work dispatch](#parallel-work-dispatch)).
 - A `fenced` identity refuses with `WRITE_FENCED`, `maintenance` with `STATE_DISALLOWED`, a newer generation with `STALE_GENERATION` and a changed workspace with `WORKSPACE_MISMATCH` ([Parallel work dispatch](#parallel-work-dispatch)).
 - Never erase the admission store or expire a token merely to make capacity available; keep unknown or inaccessible resources charged and report the specific missing observation or permission ([Managed execution recovery](#managed-execution-recovery)).
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
+## Related Documents
 
 - [Harness maintenance](0001-harness-maintenance.md)
 - [Environment onboarding](../05.environment/0001-onboarding.md)
 - [Session observability maintenance](0002-session-observability.md)
 - [Environment constraints](../../../.agents/governance/environment-constraints.md)
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

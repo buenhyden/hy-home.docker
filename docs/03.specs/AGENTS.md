@@ -1,6 +1,6 @@
 ---
 title: "Specifications Agent Guide"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -12,32 +12,11 @@ updated: "2026-12-22"
 
 # Specifications Agent Guide
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Scope
 
-## 문서 개요
+### Allowed Scope
 
-### 목적과 독자
-
-Readers use the agent-guide payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Scope
-
-##### Allowed Scope
-
-###### Allowed Surface
-<!-- core-payload-level:4 -->
+#### Allowed Surface
 
 Stage 03 holds Spec Packages: a Spec contracts the change, a Plan sequences
 it, and Tasks record execution and evidence. This guide routes an agent that
@@ -46,13 +25,12 @@ creates or executes a package. The human guide is [README.md](README.md).
 `####-<slug>/spec.md`, `plan.md`, `01.tasks/tsk-####-<slug>.md`, `02.contracts/` and
 this folder's README.
 
-###### Non-goals
-<!-- core-payload-level:4 -->
+#### Non-goals
 
 Long-lived requirements, architecture and operating procedures belong to Stage
 01, Stage 02 and Stage 05.
 
-##### Instruction Precedence
+### Instruction Precedence
 
 When this guide and the owner of a rule it summarizes disagree, the owner wins
 and this guide is corrected
@@ -61,9 +39,9 @@ and this guide is corrected
 sets the full precedence order; a folder guide routes only and never overrides
 canonical governance or a Stage contract.
 
-#### Workflow
+## Workflow
 
-##### Intake
+### Intake
 
 - [Bootstrap](../../.agents/governance/bootstrap.md),
   [SDLC](../00.workspace/03.process/0006-sdlc.md),
@@ -81,10 +59,9 @@ canonical governance or a Stage contract.
   [Codex adapter](../../.codex/provider.md),
   [Antigravity adapter](../../.agents/providers/antigravity/provider.md).
 
-##### Execution
+### Execution
 
-###### Inspect and Change
-<!-- core-payload-level:4 -->
+#### Inspect and Change
 
 - Load the governing Spec, Plan and current Task before any repository change,
   and record progress, decisions and evidence in that Task.
@@ -104,77 +81,52 @@ canonical governance or a Stage contract.
   and the [SDLC](../00.workspace/03.process/0006-sdlc.md#sequence) readiness and
   approval sequence define it.
 
-###### Local Obligations
-<!-- core-payload-level:4 -->
+#### Local Obligations
 
 - Write prose in English, per the profile `language`.
 
-#### Boundaries
+## Boundaries
 
-##### Authority
+### Authority
 
-###### Stop and Escalate
-<!-- core-payload-level:4 -->
+#### Stop and Escalate
 
 Stop and report when this guide and its canonical owner disagree (the owner
 wins and this guide is corrected), when an action needs an approval that
 [approval boundaries](../00.workspace/04.quality/0001-approval-boundaries.md)
 has not granted, or when a required check fails.
 
-###### Protected Actions
-<!-- core-payload-level:4 -->
+#### Protected Actions
 
 - Never edit the body of a terminal Task. Record a later correction in the
   current Task instead.
 
-##### Secrets and External Effects
+### Secrets and External Effects
 
 This guide adds no secret or external-effect rule;
 [approval boundaries](../00.workspace/04.quality/0001-approval-boundaries.md) owns both.
 
-#### Verification
+## Verification
 
-##### Checks
+### Checks
 
 - `python3 scripts/validation/check-document-corpus-lifecycle.py`
 - `python3 scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main`
 - `python3 scripts/validation/check-document-links.py --mode alignment`
 - `python3 scripts/validation/check-document-links.py --mode commands`
 
-##### Reporting
+### Reporting
 
-###### Evidence and Limits
-<!-- core-payload-level:4 -->
+#### Evidence and Limits
 
 Record each check's command, revision and exit in the current Task. These
 checks are static or local; they do not prove runtime state, native provider
 delivery, remote enforcement or owner acceptance.
 
-###### Handoff
-<!-- core-payload-level:4 -->
+#### Handoff
 
 Record progress, decisions and evidence in the current Task, and leave the
 next owner named there. Human-facing and related documents:
 
 - [Specifications README](README.md)
 - [Task template](../99.templates/02.templates/03.specs/task.template.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

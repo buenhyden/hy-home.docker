@@ -1,13 +1,13 @@
 ---
 title: "08-AI Optimization Hardening Usage Guide"
-version: "2.2.0"
+version: "2.2.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0058"
 parent_ids:
@@ -18,33 +18,13 @@ next_review_at: "2027-05-13"
 
 # 08-AI Optimization Hardening Usage Guide
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the guide payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose
-
-##### Audience
+### Audience
 
 `08-ai` 계층의 최적화/하드닝 변경을 적용하는 SRE/Platform Operator, DevOps Engineer, AI Platform Owner.
 
-##### Outcome
+### Outcome
 
 이 문서는 `08-ai` 계층의 최적화/하드닝 변경을 운영자와 개발자가 재현 가능하게 적용하기 위한 가이드다. gateway 경계 보안, GPU concurrency 제어, stateful 템플릿 일관성, health 기반 검증 절차를 제공한다.
 
@@ -62,8 +42,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - AI 하드닝 회귀를 script/CI로 조기 차단한다.
 - 카탈로그 확장 항목(모델 승격/접근 분리/로그 정책)을 운영 기준으로 반영한다.
 
-###### Boundaries
-<!-- core-payload-level:4 -->
+#### Boundaries
 
 - Declared parent: [08-AI Optimization Hardening Operations Policy](../../02.policies/09.ai-and-search/0058-ai-optimization-hardening.md) (`POL-0058`)
 - Governing authority: [08-AI Optimization Hardening Operations Policy](../../02.policies/09.ai-and-search/0058-ai-optimization-hardening.md)
@@ -74,18 +53,16 @@ Actual inputs and preconditions are those declared by the role payload below.
 - [Operations index](../../README.md)
 - [Operations policy](../../02.policies/09.ai-and-search/0058-ai-optimization-hardening.md)
 
-#### Prerequisites
+## Prerequisites
 
-##### Environment
+### Environment
 
-###### 사전 조건
-<!-- core-payload-level:4 -->
+#### 사전 조건
 
 - Docker / Docker Compose 실행 환경
 - Traefik middleware(`gateway-standard-chain`, `sso-errors`, `sso-auth`) 준비
 
-###### 현재 08-ai 실행 흐름
-<!-- core-payload-level:4 -->
+#### 현재 08-ai 실행 흐름
 
 - **추론(외부)**: 모델 저장소와 GPU는 서버 B의 native Ollama에 있다. HOME 서비스와 서버 A host 프로그램은 `http://192.168.0.22:11434`를 호출하고, HOME에는 추론 container나 fallback engine이 없다. HOME은 `ollama-exporter`(`ai`·`ai-llm`·`ollama` profile)만 두며 이 exporter가 서버 B API를 읽어 `obs_net`에 지표를 낸다. 서버 B가 내려가면 모든 모델 호출자가 실패한다.
 - **이미지 생성**: ComfyUI는 퇴역했으며 HOME에 서비스가 없다.
@@ -94,13 +71,13 @@ Actual inputs and preconditions are those declared by the role payload below.
 - **Vector store**: Qdrant는 `04-data`가 소유하고 `ai`·`ai-llm` profile이 함께 선택한다. 사용 여부는 명시적으로 설정한 소비자별 계약으로 판단한다. Open WebUI LAB은 Qdrant가 아닌 자체 embedded store를 쓴다.
 - **모델 상태**: 소비자 설정에 모델 이름이 있어도 다운로드·적재·동작이 확인된 것은 아니다. 판단은 [Ollama 정책](../../02.policies/09.ai-and-search/0056-ollama.md)의 관측 규칙을 따른다. API를 직접 호출하는 제품 소비자와 agent의 구독 기반 native 모델 위임은 서로 다른 경로다.
 
-##### Authority
+### Authority
 
 - `infra/08-ai` 수정 권한
 
-#### Procedure
+## Procedure
 
-##### Steps
+### Steps
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
@@ -112,8 +89,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | 6 | `bash scripts/validation/check-template-security-baseline.sh`와 `python3 scripts/validation/check-document-links.py --mode traceability`로 기준선을 검증한다. | Expected Results의 Common Checks가 통과한다. | 문서에 기록 없음 |
 | 7 | 카탈로그 확장 운영 기준(모델 승격 절차, Open WebUI 모델 접근 권한 분리, 대화 로그 보존/마스킹)을 tasks/operations에 반영한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 
-###### 사용 절차
-<!-- core-payload-level:4 -->
+#### 사용 절차
 
 1. 정적 구성 점검
    - `bash scripts/hardening/check-all-hardening.sh 08-ai`
@@ -139,57 +115,34 @@ Actual inputs and preconditions are those declared by the role payload below.
    - Open WebUI 모델 접근 권한 분리 기준을 반영한다.
    - 대화 로그 보존/마스킹 정책을 반영한다.
 
-###### Control evidence boundary
-<!-- core-payload-level:4 -->
+#### Control evidence boundary
 
 AI hardening은 일부 소스 문자열만 검사하며 GPU 여유, 사용자별 모델 권한, chat 보존·삭제, password 거부와 추론 성공을 증명하지 않는다. 모델 승격, 역할·환경별 접근 분리, 대화 masking/retention 요구는 유지한다. 소스에는 자동 chat retention과 완성된 모델 접근 분리를 입증할 설정이 부족하다. @buenhyden의 별도 통제·구현 변경과 검증 전에는 준수를 주장하지 않는다. 근거를 채우려고 비공개 대화를 로그에 남기지 않는다. Crawl4AI 격리는(ComfyUI는 퇴역했다) 각 Runbook의 통제를 따른다.
 
-##### Expected Results
+### Expected Results
 
-###### Common Checks
-<!-- core-payload-level:4 -->
+#### Common Checks
 
 - `bash scripts/hardening/check-all-hardening.sh 08-ai`
 - `HYHOME_COMPOSE_PROFILES="core ai" bash scripts/validation/validate-docker-compose.sh`
 - `bash scripts/validation/check-template-security-baseline.sh`
 - `python3 scripts/validation/check-document-links.py --mode traceability`
 
-#### Troubleshooting
+## Troubleshooting
 
-##### Symptoms
+### Symptoms
 
 - Open WebUI LAB에 gateway route를 다시 붙이거나 Ollama에서 proxy auth를 누락하는 실수
 - Ollama 상한 없이 고동시성 부하를 허용해 GPU OOM을 유발하는 실수
 - Open WebUI LAB을 stateless 템플릿으로 운용해 상태 드리프트를 유발하는 실수
 - exporter health 계약 없이 모니터링 신뢰도를 낮추는 실수
 
-###### Runbook Handoff
-<!-- core-payload-level:4 -->
+#### Runbook Handoff
 
 반복 실행 절차, 장애 대응, rollback 또는 escalation 기준은 [recovery runbook](../../03.runbooks/09.ai-and-search/0058-ai-optimization-hardening.md)을 따른다.
 
 - [Recovery runbook](../../03.runbooks/09.ai-and-search/0058-ai-optimization-hardening.md)
 
-##### Next Action
+### Next Action
 
 증상이 계속되면 [recovery runbook](../../03.runbooks/09.ai-and-search/0058-ai-optimization-hardening.md)의 장애 대응, rollback, escalation 기준을 따른다. 소스에 없는 chat retention과 모델 접근 분리는 `@buenhyden`의 별도 통제·구현 변경과 검증이 필요하다.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

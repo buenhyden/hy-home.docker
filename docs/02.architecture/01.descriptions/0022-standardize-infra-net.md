@@ -1,6 +1,6 @@
 ---
 title: "Compose Network Segmentation Architecture Description"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -16,32 +16,9 @@ created: "2026-04-01"
 
 # Compose Network Segmentation Architecture Description
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 설계 대상과 제품 경계
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-description payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 설계 대상과 제품 경계
-
-##### Context and Boundaries
-
-###### System Boundary
-<!-- core-payload-level:4 -->
+### System Boundary
 
 - Root `docker-compose.yml` owns the network definitions and their explicit
   `10.250.x.0/24` subnets, so Docker's automatic pool cannot take one first.
@@ -55,8 +32,7 @@ Actual inputs and preconditions are those declared by the role payload below.
   architecture's ownership. No service joins `k3d-hyhome`; the owner removed
   the k3d integration on 2026-09-23. This removes shared-bridge membership, not the separately approved Kubernetes LAN endpoints governed by POL-0096.
 
-###### Purpose and Readers
-<!-- core-payload-level:5 -->
+#### Purpose and Readers
 
 The Compose services once shared one bridge network, `infra_net`, so every
 container could reach every other one. A retired Spec replaced that mesh with
@@ -64,28 +40,24 @@ networks that each carry one kind of flow. Maintainers and operators need to
 know which network owns a flow, who declares membership, and what still holds a
 fixed address.
 
-###### Context
-<!-- core-payload-level:5 -->
+#### Context
 
 Traefik routes gateway traffic to backends over `edge_net` and the per-backend ingress networks, and Prometheus and Alloy scrape targets over `obs_net` and the consumer-only metrics networks. Restic offsite traffic leaves for Cloudflare R2, and the Crawl4AI and n8n egress networks reach public addresses.
 
-###### Constraints
-<!-- core-payload-level:4 -->
+### Constraints
 
 Fixed addresses are the exception and each has a stated reason; a service joins a segmented network only for a peer it uses. Duplicate or out-of-subnet static addresses fail validation, and runtime inspection is allowed only in an approved environment.
 
-#### 컴포넌트 및 데이터 흐름
+## 컴포넌트 및 데이터 흐름
 
-##### Structure
+### Structure
 
-###### Building Blocks
-<!-- core-payload-level:4 -->
+#### Building Blocks
 
 `infra_net` was removed in two phases: services first joined their target
 networks beside it, then it left the services and the root.
 
-###### Networks
-<!-- core-payload-level:5 -->
+##### Networks
 
 | Network | Subnet | Members | Flow |
 | --- | --- | --- | --- |
@@ -150,8 +122,7 @@ network. WireMock also uses it until a named consumer exists;
 that network is then its trust boundary, and the consumer gets a scoped network. `restic`, `backup-sqlite-export` and Conftest keep
 `network_mode: none`, and `node-exporter` uses `network_mode: host`; only `restic-offsite` has egress. Registry joins `obs_net` for its metrics scrape; its loopback host publication remains separately declared. Mailpit uses `mailpit_ingress_net` for its routed UI and `mail_net` for SMTP. LABs, including Stalwart, declare their own networks in their standalone projects.
 
-###### Interfaces
-<!-- core-payload-level:4 -->
+#### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -169,13 +140,9 @@ that network is then its trust boundary, and the consumer gets a scoped network.
 - Services resolve names through Docker DNS and use static addresses only where tracked Compose declares them.
 - A multi-homed server listens on `0.0.0.0`, and a listener without its own authentication binds only to its fixed `.2` address.
 
-##### Runtime Behavior
+### Runtime Behavior
 
-###### Normal Flow
-<!-- core-payload-level:4 -->
-
-###### Runtime View
-<!-- core-payload-level:5 -->
+#### Normal Flow
 
 Services resolve names through Docker DNS and use static addresses only where
 tracked Compose explicitly declares them. New allocation selects an unused
@@ -199,14 +166,11 @@ resolves to, because that resolves on only one of its networks. The exception
 is a listener without its own authentication: it binds only to its fixed `.2`
 address on its consumer-only internal network, so no other network reaches it.
 
-###### Failure and Recovery
-<!-- core-payload-level:4 -->
+#### Failure and Recovery
 
 Internal and isolated networks keep a flow from reaching any other member, and a listener without its own authentication binds only to its consumer-only network. A network named here but absent from the root definition, or a member list that drifts from the leaf Compose files, misleads allocation; the leaf files win.
 
-#### 배포·운영 토폴로지
-
-##### Deployment View
+## 배포·운영 토폴로지
 
 Docker Compose creates every network from the root definition. Static
 verification uses `scripts/validation/validate-docker-compose.sh`, the
@@ -215,7 +179,7 @@ verification uses `scripts/validation/validate-docker-compose.sh`, the
 environment and compares `docker network inspect` output with the tracked
 Compose configuration.
 
-#### 지속 운영 문서 승격 계획
+## 지속 운영 문서 승격 계획
 
 - HOME development convergence and a later network Spec, both retired before the P17 cutover; this document holds their outcome
 - [IP address management guide](../../05.operations/01.guides/02.gateway-and-networking/0077-ip-address-management.md)
@@ -224,21 +188,13 @@ Compose configuration.
 - ComfyUI is retired (PROD-ADR-0023): `comfyui_ingress_net` (10.250.27.0/24) and `comfyui_egress_net` (10.250.42.0/24) are released and may be reused.
 - This document carries the retired Spec secondary-listener hardening outcome; that package was retired before the P17 cutover.
 
-##### Evolution
+### Evolution
 
 - WireMock moves to a scoped network once a named consumer exists.
 
 Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose image projection](../../../infra/tech-stack.versions.json) supplies Compose-image drift verification.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-#### Quality Attributes
+## Quality Attributes
 
 - Reliability: duplicate or out-of-subnet static addresses fail validation.
 - Security: services are exposed through the gateway unless their architecture
@@ -248,13 +204,13 @@ Use the procedures or reading order stated in the role payload.
 - Operability: one Architecture Description and one Operations subject own the
   structural map and procedure.
 
-#### Risks
+### Risks
 
 - A network named here but absent from the root definition, or a member list
   that drifts from the leaf Compose files, misleads allocation; the leaf files
   win.
 
-#### Trade-offs
+### Trade-offs
 
 - Replacing the shared `infra_net` mesh with per-flow networks isolates each
   flow, at the cost of explicit membership: a service joins a segmented
@@ -276,19 +232,13 @@ Use the procedures or reading order stated in the role payload.
 - A member list here that drifts from the leaf Compose files misleads
   allocation; the leaf files win (Risks).
 
-## 관계와 출처
+## Related Documents
 
-### 관련 문서
-
-#### Decisions
+### Decisions
 
 - [PROD-ADR-0017 Segmented per-flow networks](../02.decisions/0017-segmented-per-flow-networks.md)
 - [PROD-ADR-0022 current HOME and LAB membership](../02.decisions/0022-home-lab-membership.md)
 
-#### Requirement Mapping
+### Requirement Mapping
 
 - [REQ-0014 Compose network segmentation](../../01.requirements/0014-standardize-infra-net.md)
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

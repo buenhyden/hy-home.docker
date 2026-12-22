@@ -1,45 +1,22 @@
 ---
 title: "Canonical Knowledge and Prompt Surfaces"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-ADR-0002"
 created: "2026-09-06"
 ---
 
 # Canonical Knowledge and Prompt Surfaces
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 현재 맥락과 결정 동인
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-decision payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 현재 맥락과 결정 동인
-
-##### Context
-
-###### Problem and Drivers
-<!-- core-payload-level:4 -->
+### Problem and Drivers
 
 `.agents/` owns three registered categories: `governance/` for policy,
 `roles/` for identity and permission, and `skills/` for callable procedure.
@@ -77,8 +54,7 @@ in tracked text.
 - A new category must not become a place to duplicate policy, design, or
   runbook bodies.
 
-###### Sources
-<!-- core-payload-level:5 -->
+#### Sources
 
 - **Requirement**: [REQ-0015 Agent Governance Standardization](../../../01.requirements/0015-agent-governance-standardization.md)
 - **Architecture**: [WS-AD-0001 Agent Governance Canonical Adapter](../01.descriptions/0001-agent-governance-canonical-adapter.md)
@@ -86,17 +62,13 @@ in tracked text.
 - **Governance entry**: [canonical agent governance](../../../../.agents/README.md)
 - **Prior decision**: [WS-ADR-0001 Canonical Agent Governance Home](0001-canonical-agent-governance-home.md)
 
-###### Decision Scope
-<!-- core-payload-level:4 -->
+### Decision Scope
 
 The decision covers two new canonical categories under `.agents/`, `knowledge/` and `prompts/`. It leaves out execution state, which stays in the current Spec Package Task, and the consolidation of the Stage 90 curated repository map, which is decided separately. Affected consumers are the agent governance contract, the Stage 99 profiles and templates, and the readers of every supported provider.
 
-#### 검토한 대안
+## 검토한 대안
 
-##### Options
-
-###### Considered Options
-<!-- core-payload-level:4 -->
+### Considered Options
 
 **Option A — Add `knowledge/` and `prompts/` as canonical categories.**
 Both become registered roots under `.agents/` with their own Stage 99
@@ -123,8 +95,7 @@ Rejected: the routing knowledge and prompt contracts continue to be
 reconstructed per session, and the agency-agents capability-intake decision
 boundary stays without a current owner.
 
-###### Trade-offs
-<!-- core-payload-level:4 -->
+### Trade-offs
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -135,12 +106,9 @@ boundary stays without a current owner.
 
 Option A costs four new Stage 99 profiles, two templates, and a contract change. Option B was not chosen because it makes routing summaries and prompt envelopes read as normative policy. Option C was not chosen because a living routing map does not fit the Stage 90 freshness model and a prompt contract does not fit a skill's `Preconditions`/`Procedure`/`Gates` sections. Option D was not chosen because the routing knowledge and prompt contracts would keep being reconstructed per session.
 
-#### 선택된 결정과 이유
+## 선택된 결정과 이유
 
-##### Decision
-
-###### Chosen Option
-<!-- core-payload-level:4 -->
+### Chosen Option
 
 Adopt Option A.
 
@@ -167,17 +135,13 @@ template, a `living` lifecycle mapping, a `canonical_sources` entry per file,
 and an entry in the canonical root inventory the agent governance contract
 pins.
 
-###### Authority and Effect
-<!-- core-payload-level:4 -->
+### Authority and Effect
 
 Decided by the owner, @buenhyden; status `accepted`. No separate approval record is linked; the transition from `proposed` to `accepted` is recorded under Follow-up. Effective from 2026-09-06.
 
-#### 긍정적·부정적 영향 및 후속 조치
+## 긍정적·부정적 영향 및 후속 조치
 
-##### Consequences
-
-###### Impacts
-<!-- core-payload-level:4 -->
+### Impacts
 
 **Enabling.** An agent resolves surface ownership and repository vocabulary by
 reading one registered file instead of inferring it. Handoff, review, commit
@@ -203,16 +167,14 @@ translations, hook bindings, public suite names, and the two public validation
 profiles are unchanged. No provider gains a permission, tool, or model it did
 not have. Discovery of a new canonical file grants no approval.
 
-###### Follow-up
-<!-- core-payload-level:4 -->
+### Follow-up
 
 On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
 options table under Trade-offs was derived from the options it records. The
 decision text is unchanged.
 
-###### Compliance
-<!-- core-payload-level:5 -->
+#### Compliance
 
 `scripts/validation/check-agent-governance-contract.py` proves the canonical
 root inventory and the registered profile set agree. The document metadata and
@@ -246,23 +208,6 @@ or remote branch protection.
   RES-0002-m0003 is reduced to its identifier because the P17 cutover deleted that package.
   The decision body is unchanged.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
+## Related Documents
 
 Parent trace (formerly the `parent_ids` frontmatter): [WS-AD-0001 Agent Governance Canonical Adapter Architecture](../01.descriptions/0001-agent-governance-canonical-adapter.md).
-The role payload retains the other owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

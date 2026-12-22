@@ -1,6 +1,6 @@
 ---
 title: 'Service Interface Network Runbook'
-version: "0.6.1"
+version: "0.6.2"
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
@@ -16,48 +16,28 @@ next_review_at: '2027-05-27'
 
 # Service Interface Network Runbook
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Trigger and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-독자는 아래 역할 본문에서 이 문서가 제공하는 정보와 판단을 확인합니다.
-
-### 책임과 적용 범위
-
-적용 대상과 유지 책임은 frontmatter와 역할 본문의 범위 선언이 소유합니다.
-
-## 내용 계약
-
-### 입력과 전제
-
-실제 입력과 전제는 아래 역할 본문의 해당 항목을 따릅니다.
-
-### 본문과 규칙
-
-#### Trigger and Scope
-
-##### Trigger
+### Trigger
 
 서버 B가 `<서비스>.hy.home.arpa`를 LAN DNS로 풀게 하거나, `restricted-direct` LAN 포트(Loki 3100, Tempo 3200, Alloy OTLP 4317·4318·4322, mng-valkey 26379)를 서버 A 안의 소비자만 쓰게 제한할 때 쓴다. 끝나면 B는 A의 DNS에서 `hy.home.arpa` 이름만 받고, LAN의 다른 호스트는 위 포트에 새 연결을 맺지 못한다.
 
 SSO에만 의존하는 routed backend의 ingress network나 backend binding을 추가·변경·복구할 때도 아래 "SSO 전용 backend ingress 변경" 절을 쓴다.
 
-##### Targets
+### Targets
 
 - 서버 A(`enp4s0` `192.168.0.13`)의 host 설정만 다룬다: `/etc/dnsmasq-hy-home-lan.conf`, `dnsmasq-hy-home-lan.service`, `/usr/local/sbin/lan-port-guard.sh`, `hyhome-lan-port-guard.service`. 원본은 `infra/01-gateway/lan-access/`와 `infra/01-gateway/lan-access/lan-port-guard.sh`다.
 - 기존 loopback dnsmasq(`/etc/dnsmasq-hy-home.conf`, `127.0.0.1:5353`)와 systemd-resolved 설정은 바꾸지 않는다.
 - 서버 B(Windows `192.168.0.22`)의 클라이언트 설정: 9~12단계의 NRPT 규칙, HOME root CA 신뢰, 이름별 hosts 줄 정리. 소비자별 계약은 원장의 `clients`가 소유한다.
 - 정책 정본: [POL-0111](../../02.policies/02.gateway-and-networking/0111-service-interface-network.md). 분류 원장은 `infra/09-platform-ops/service-integration/interface-policy.json`이다.
 
-#### Preflight
+## Preflight
 
-##### Authority
+### Authority
 
 서버 A의 root 권한이 필요하고 소유자 @buenhyden이 직접 실행한다. 이 runbook은 secret을 읽지 않는다. 실행 전 SSH 관리 세션을 하나 더 열어 둔다(규칙은 22번 포트를 건드리지 않지만 복구 경로를 남긴다).
 
-##### Environment
+### Environment
 
 읽기 전용으로 시작 상태를 기록한다.
 
@@ -71,9 +51,9 @@ docker info --format '{{json .FirewallBackend}}'    # Driver가 iptables여야 �
 
 nftables backend이면 이 runbook을 멈춘다. iptables 규칙을 그대로 옮기지 않는다.
 
-#### Procedure
+## Procedure
 
-##### Steps
+### Steps
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
@@ -160,8 +140,7 @@ Node 프로그램(OpenClaw, MCP client)은 시작 환경에 `NODE_EXTRA_CA_CERTS
 
 13단계(수용 확인): 서버 B의 PowerShell 7에서 `infra/09-platform-ops/service-integration/b-acceptance.ps1`을 실행한다. 실제 자격 없이 routed FQDN마다 LAN DNS 응답·TLS 검증·기대 상태를, 그리고 틀린 자격·A 전용 경로·위조 전달 헤더·AAAA·재귀·포트 17개(열려야 할 80·443 포함)를 확인하고 `N PASS, M FAIL`과 `hy-home-b-acceptance.csv`를 남긴다. 서버 A의 Traefik 접근 로그에서 같은 시각의 출발지 `192.168.0.22` 응답 코드로 대조한다.
 
-###### SSO 전용 backend ingress 변경
-<!-- core-payload-level:4 -->
+#### SSO 전용 backend ingress 변경
 
 `sso-auth@file`만으로 보호되는 backend의 network 연결을 바꿀 때 쓴다. 자체 login·native OIDC·API
 credential이 있는 backend는 `edge_net`에 남으므로 이 절의 대상이 아니다.
@@ -185,32 +164,32 @@ credential이 있는 backend는 `edge_net`에 남으므로 이 절의 대상이 
 Compose profile이나 read-only Docker socket mount는 보안 경계가 아니다. 경계는 peer별 network membership과
 router 인증이다.
 
-##### Stop Conditions
+### Stop Conditions
 
 - `DOCKER-USER` chain이 없거나 firewall backend가 iptables가 아니다.
 - 192.168.0.13:53을 다른 프로세스가 이미 쓰고 있다.
 - 적용 뒤 `hy-home.k8s` 수집이 실패하거나 관리 세션이 끊긴다.
 - B에서 443까지 막힌다.
 
-#### Verification
+## Verification
 
-##### Expected Results
+### Expected Results
 
 - 각 단계의 명령·시각·종료 코드와 `iptables -S DOCKER-USER` 전후, B의 `Test-NetConnection`·`Resolve-DnsName` 결과를 현재 Task에 기록한다. secret과 전체 렌더링 설정은 기록하지 않는다.
 - 재부팅이나 Docker 재시작 뒤 `systemctl status hyhome-lan-port-guard`와 `lan-port-guard.sh verify`가 다시 통과한다.
 
-##### Unverified Conditions
+### Unverified Conditions
 
 - root 단계와 B 설정은 적용됐다(원장 NET-W02-H01·H02, NET-W03-H03). 다시 설치할 때 각 단계를 다시 확인한다. 적용 전 2026-11-29에 저장소에서 확인한 것은 dnsmasq 설정의 문법과 loopback 시험 포트에서의 응답(A 192.168.0.13, AAAA 없음, 외부 이름 REFUSED), 그리고 `lan-port-guard.sh plan`의 규칙이다.
 - Docker 재시작 시 `DOCKER-USER`의 jump 유지는 관찰하지 않았다. unit의 `PartOf=docker.service`가 다시 적용하는지 재시작 뒤 확인한다.
 
-#### Escalation
+## Escalation
 
-##### Next Owner
+### Next Owner
 
 root 단계는 @buenhyden, B 쪽 resolver와 CA는 NET-W03, 통합 수용은 NET-W04가 받는다.
 
-##### Recovery or Forward Repair
+### Recovery or Forward Repair
 
 ```bash
 sudo /usr/local/sbin/lan-port-guard.sh rollback
@@ -222,23 +201,3 @@ sudo systemctl daemon-reload
 서버 B 쪽 되돌리기(관리자 PowerShell): `Get-DnsClientNrptRule | Where-Object Namespace -Contains ".hy.home.arpa" | Remove-DnsClientNrptRule -Force`, 이름별 hosts 줄 복원. CA 신뢰를 거두려면 `Cert:\CurrentUser\Root`에서 같은 지문의 인증서를 지운다.
 
 롤백은 데이터를 바꾸지 않는다. loopback DNS와 Docker가 만든 규칙은 그대로 남는다.
-
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할 본문의 절차나 탐색 순서에 따라 사용합니다.
-
-### 확인 기준
-
-해당 문서에 선언된 확인 기준과 한계만 적용하며 실행·검증·인수를 구분합니다.
-
-## 관계와 출처
-
-### 관련 문서
-
-현재 소유자와 의존 문서의 연결은 아래 역할 본문의 링크가 소유합니다.
-
-### 외부 근거
-
-외부 출처와 적용 한계는 아래 역할 본문에 선언된 범위이며 권한을 부여하지 않습니다.

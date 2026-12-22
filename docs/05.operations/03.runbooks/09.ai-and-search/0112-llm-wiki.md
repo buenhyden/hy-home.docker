@@ -1,13 +1,13 @@
 ---
 title: 'LLM Wiki Operations Runbook'
-version: 0.6.0
+version: 0.6.1
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: '2026-12-15'
+updated: '2026-12-22'
 layer: operations
 artifact_id: RUN-0112
 created: '2026-11-30'
@@ -16,49 +16,29 @@ next_review_at: '2027-05-28'
 
 # LLM Wiki Operations Runbook
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Trigger and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-독자는 아래 역할 본문에서 이 문서가 제공하는 정보와 판단을 확인합니다.
-
-### 책임과 적용 범위
-
-적용 대상과 유지 책임은 frontmatter와 역할 본문의 범위 선언이 소유합니다.
-
-## 내용 계약
-
-### 입력과 전제
-
-실제 입력과 전제는 아래 역할 본문의 해당 항목을 따릅니다.
-
-### 본문과 규칙
-
-#### Trigger and Scope
-
-##### Trigger
+### Trigger
 
 `alert_rules.local.wiki.yml`의 경보가 울리거나, 독립 LLM Wiki(project `hy-home-llm-wiki`)의 데이터를 복원해야 할 때 씁니다. 목표는 원인을 좁혀 회복시키고, 회복하지 못하면 공개 세대를 그대로 두고 다음 소유자에게 넘기는 것입니다.
 
-##### Targets
+### Targets
 
 서버 B Ollama와 임베딩 모델, Wiki 앱이 보내는 지표, dev-pg의 Wiki DB, Qdrant의 Wiki 세대와 alias가 대상입니다. Wiki 앱 코드와 container는 Wiki workspace가 소유하므로 여기서는 상태 확인과 Docker 쪽 자원만 다룹니다. 계약은 `infra/09-platform-ops/project-registration/wiki-consumer/operations-contract.json`, 경보 규칙은 `infra/06-observability/prometheus/config/alert_rules/alert_rules.local.wiki.yml`, 서버 B 모델 자체의 복구는 [Ollama 런북](0056-ollama.md)이 소유합니다.
 
-#### Preflight
+## Preflight
 
-##### Authority
+### Authority
 
 읽기 확인은 운영자가 바로 할 수 있습니다. 서비스 재시작, alias 전환, DB 복원, dead letter 재처리는 각각 소유자 승인이 필요합니다. 필요한 비밀은 이름으로만 다룹니다: `qdrant_api_key`(관리 키, 서버 A 전용), `dev_pg_admin_password`, Wiki AppRole의 secret ID. 값은 출력하지 않습니다.
 
-##### Environment
+### Environment
 
 경보 이름, 시작 시각, 마지막 검증 세대와 현재 alias가 가리키는 collection을 먼저 적습니다. 복원 전에는 원본을 덮지 않을 독립 대상을 준비합니다.
 
-#### Procedure
+## Procedure
 
-##### Steps
+### Steps
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
@@ -91,17 +71,17 @@ next_review_at: '2027-05-28'
 7. n8n DB(관리 PostgreSQL)를 복원했다면 dispatch 흐름을 다시 켜기 전에 열린 송신 의도(`wiki_dispatch_intent`, `state=open`)를 모두 `last_outcome=unknown`으로 바꿉니다. 복원본의 의도는 Wiki 작업 저장소보다 오래됐을 수 있으므로, 다시 보내기 전에 멱등키로 먼저 조회하게 합니다.
 8. 허용 조회와 거부 조회를 함께 실행하고, 같은 멱등키 작업이 다시 적용되지 않는지 확인한 뒤 소비자를 전환합니다.
 
-##### Stop Conditions
+### Stop Conditions
 
 digest가 다르거나, 삭제된 본문이 조회되거나, 독립 대상이 아닌 원본에 쓰기가 필요하면 멈춥니다. 서버 B가 회복되지 않은 상태에서 새 세대를 공개하지 않습니다.
 
-#### Verification
+## Verification
 
-##### Expected Results
+### Expected Results
 
 경보 해제 시각, 공개 세대와 alias, 복원 digest와 조회 결과를 Task에 기록합니다. 비밀값과 렌더링된 설정 전체는 기록하지 않습니다.
 
-##### Unverified Conditions
+### Unverified Conditions
 
 Wiki 앱이 아직 없어서 앱 지표 경보, 실제 Wiki 데이터 복원, 실제 장애에서 알림이 가는 경로는 관찰하지 않았습니다. 규칙은 promtool, 복원 순서는 합성 자료의 격리 drill로만 확인했습니다. 앱 배포 뒤 실제 경보 한 번과 독립 복원 한 번이 관찰되면 확인됩니다.
 
@@ -118,32 +98,12 @@ Wiki 앱이 아직 없어서 앱 지표 경보, 실제 Wiki 데이터 복원, �
 
 비공개 경로·commit·listing·자격 증명은 이 문서나 공개 issue에 적지 않습니다. 실제 Wiki 통합 인수와 Blog의 종단 간 인수는 이 준비와 별개이며 각 담당이 닫습니다. Docker 쪽 실제 Wiki 통합 의무는 소유자가 2026-12-13에 선택하지 않았으므로(`NOT_SELECTED`, 결정 Q11) Docker 기본 인수와 P17은 이를 기다리지 않습니다. 위 준비 상태와 재개 조건은 Wiki 앱이 다시 선택될 때 그대로 씁니다.
 
-#### Escalation
+## Escalation
 
-##### Next Owner
+### Next Owner
 
 Wiki 앱 문제는 Wiki workspace 소유자, 서버 B 모델은 [Ollama 런북](0056-ollama.md), 공유 dev-pg·Qdrant 장애는 각 서비스 런북으로 넘깁니다.
 
-##### Recovery or Forward Repair
+### Recovery or Forward Repair
 
 복원은 독립 대상에서만 하며 원본을 덮지 않습니다. alias 전환은 `--rollback`으로 이전 세대로 되돌릴 수 있고, 이전 세대는 확인이 끝날 때까지 지우지 않습니다.
-
-## 적용과 확인
-
-### 적용 방법
-
-역할 본문이 제시한 절차나 읽기 순서를 따릅니다.
-
-### 확인 기준
-
-이 문서가 명시한 확인 기준과 한계만 적용하며 실행·검증·수용은 서로 구분합니다.
-
-## 관계와 출처
-
-### 관련 문서
-
-역할 본문은 현재 소유자와 의존 문서 참조를 유지합니다.
-
-### 외부 근거
-
-외부 근거와 그 한계는 역할 본문의 기술을 따르며, 인용은 권한을 부여하지 않습니다.

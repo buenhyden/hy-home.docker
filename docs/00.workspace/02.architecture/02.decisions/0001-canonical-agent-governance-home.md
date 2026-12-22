@@ -1,6 +1,6 @@
 ---
 title: "Canonical Agent Governance Home"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -14,32 +14,9 @@ created: "2026-09-06"
 
 # WS-ADR-0001: Canonical Agent Governance Home
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 현재 맥락과 결정 동인
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-decision payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 현재 맥락과 결정 동인
-
-##### Context
-
-###### Problem and Drivers
-<!-- core-payload-level:4 -->
+### Problem and Drivers
 
 A retired ADR separated the responsibilities of common norms, document machine
 contracts, executors, and native adapters. While keeping that separation, the
@@ -56,24 +33,19 @@ resulting location model, and the policy owners keep the procedures.
 - Keep role and skill identifiers stable.
 - Document validation and CI must not miss the hidden canonical source.
 
-###### Sources
-<!-- core-payload-level:5 -->
+#### Sources
 
 - [Agent governance requirement](../../../01.requirements/0015-agent-governance-standardization.md)
 - [Canonical adapter architecture](../01.descriptions/0001-agent-governance-canonical-adapter.md)
 - [Shared agent memory decision](0006-shared-agent-memory-store.md)
 
-###### Decision Scope
-<!-- core-payload-level:4 -->
+### Decision Scope
 
 The decision covers the location and loading of the common canonical source: `.agents/` replaces the old governance directory as the home of common policy, roles, skills, and the provider mapping. It does not grant execution approval to access operational input, and archived Tasks and already-frozen bodies are not modified.
 
-#### 검토한 대안
+## 검토한 대안
 
-##### Options
-
-###### Considered Options
-<!-- core-payload-level:4 -->
+### Considered Options
 
 | Alternative | Effect and cost | Judgment |
 | --- | --- | --- |
@@ -81,8 +53,7 @@ The decision covers the location and loading of the common canonical source: `.a
 | Keep the canonical source at the current document Stage | Preserves existing explicit reads; misses the requested canonical location/discovery goal | Not adopted for this request |
 | Full duplication or root symlink | Duplicate authority, format mixing, output/input cycle and boundary risk | Not adopted |
 
-###### Trade-offs
-<!-- core-payload-level:4 -->
+### Trade-offs
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -92,12 +63,9 @@ The decision covers the location and loading of the common canonical source: `.a
 
 Moving the canonical source aligns native skill discovery with ownership but requires converting all consumers. Keeping it at the current document Stage preserves existing explicit reads but misses the requested location/discovery goal. Full duplication or a root symlink brings duplicate authority, format mixing, and output/input cycle and boundary risk.
 
-#### 선택된 결정과 이유
+## 선택된 결정과 이유
 
-##### Decision
-
-###### Chosen Option
-<!-- core-payload-level:4 -->
+### Chosen Option
 
 Adopt the following location model after an independent design review.
 
@@ -127,8 +95,7 @@ Adopt the following location model after an independent design review.
 - The old common directory is not a reading, generation, linking or fallback
   target. An old path survives only as a regression-test negative example.
 
-###### Authority and Effect
-<!-- core-payload-level:4 -->
+### Authority and Effect
 
 Decided by the owner, @buenhyden; status `accepted`. The approval basis is the explicit relocation request in the current
 conversation and the actual independent review recorded in the Task. No
@@ -136,17 +103,13 @@ commit, remote, operations, secret, or global setting changes are approved.
 Protected-path writes are performed only through the normal approval procedure
 with a bounded target and action. Effective from 2026-09-06.
 
-###### Supersession
-<!-- core-payload-level:5 -->
+#### Supersession
 
 - **Superseded decisions**: two earlier ADRs, retired before the P17 cutover, first defined the Stage 00 canonical adapter model and then replaced it with a separated workspace governance authority model. This decision replaces the second; it and the [canonical adapter architecture](../01.descriptions/0001-agent-governance-canonical-adapter.md) hold what remains current.
 
-#### 긍정적·부정적 영향 및 후속 조치
+## 긍정적·부정적 영향 및 후속 조치
 
-##### Consequences
-
-###### Impacts
-<!-- core-payload-level:4 -->
+### Impacts
 
 - Common skills become native discovery targets, so controls that block
   implicit execution expansion must be checked separately from actual
@@ -162,8 +125,7 @@ with a bounded target and action. Effective from 2026-09-06.
 - Local syntax/contract success, native discovery, invocation, permission
   enforcement, and actual hook receipt are separate pieces of evidence.
 
-###### Follow-up
-<!-- core-payload-level:4 -->
+### Follow-up
 
 On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
@@ -177,30 +139,12 @@ current location model rather than as steps to run again.
 On 2026-12-22, with the owner's approval, the record names the adopted
 Antigravity adapter instead of describing its adoption as a future step.
 
-###### Compliance
-<!-- core-payload-level:5 -->
+#### Compliance
 
 Required static checks, protected-path
 approval status, and pending native verification continue to be tracked in the
 current Task.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
+## Related Documents
 
 Parent trace (formerly the `parent_ids` frontmatter): [WS-AD-0001 Agent Governance Canonical Adapter Architecture](../01.descriptions/0001-agent-governance-canonical-adapter.md).
-The role payload retains the other owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

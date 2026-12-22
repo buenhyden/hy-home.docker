@@ -1,6 +1,6 @@
 ---
 title: "Ollama Runbook"
-version: "2.7.2"
+version: "2.7.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -18,29 +18,9 @@ next_review_at: "2027-05-13"
 
 # Ollama Runbook
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Trigger and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the runbook payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Trigger and Scope
-
-##### Trigger
+### Trigger
 
 이 런북은 서버 B의 Ollama 추론 계층 장애에 대한 실행 절차를 제공한다. API 무응답, GPU 미적재(CPU fallback), VRAM 부족, 모델 누락을 진단하고 소비자 영향을 최소화한다.
 
@@ -51,7 +31,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - 소비자(n8n, Open Notebook, Hermes, OpenClaw, blog-data)에서 모델 목록 미표시.
 - Gatus `Ollama (server B)` 또는 Prometheus `ollama-exporter` 경고.
 
-##### Targets
+### Targets
 
 - Declared parent: [Ollama Usage Guide](../../01.guides/09.ai-and-search/0056-ollama.md) (`GDE-0056`)
 - Governing authority: [Ollama Operations Policy](../../02.policies/09.ai-and-search/0056-ollama.md)
@@ -65,38 +45,35 @@ Actual inputs and preconditions are those declared by the role payload below.
 - [Operations policy](../../02.policies/09.ai-and-search/0056-ollama.md)
 - [Ollama release notes](https://github.com/ollama/ollama/releases)
 
-#### Preflight
+## Preflight
 
-##### Authority
+### Authority
 
 승인과 실행 경계는 아래 항목에 따른다.
 
-###### Execution Boundary
-<!-- core-payload-level:4 -->
+#### Execution Boundary
 
 서버 A에서 하는 확인은 읽기 전용 `curl`이다. 서버 B의 설치·환경 변수·방화벽·모델 변경은 owner가 서버 B에서 직접 수행하며 이 문서가 승인을 대신하지 않는다. HOME에서 다루는 것은 `ollama-exporter`뿐이며 저장소 root에서 `docker compose --profile ollama` 아래 그 service만 선택한다. 재시작은 요청 중단·모델 재적재를 일으키므로 진행 중인 추론과 소비자 영향을 먼저 확인한다.
 
 로그를 보존하기 전에 payload·credential·header/cookie·private path를 제거하고 명령·시각·상태·제한된 시험 증거만 남긴다. 예상 밖 출력이나 승인되지 않은 부작용이면 중단하고 @buenhyden에게 넘긴다. 전체 기동·중지는 [cold-start Runbook](../01.common/0098-cold-start-and-reboot.md)을 따른다. 시크릿 값은 증거로 요구하지 않으며 Ollama 자체에는 인증이 없다.
 
-##### Environment
+### Environment
 
 작업 전 점검은 아래 항목에 따른다.
 
-###### Service lifecycle prerequisites
-<!-- core-payload-level:4 -->
+#### Service lifecycle prerequisites
 
 서버 B의 트레이 앱 `ollama app.exe`가 로그인 때 server를 시작하므로 서버 B가 로그인 상태여야 한다. `ollama-exporter`는 서버 B API를 읽기만 하며 자체 영속 상태·모델 복원이 없다. 목록 조회를 추론 성공으로 처리하지 않는다.
 
-###### 사전 점검
-<!-- core-payload-level:4 -->
+#### 사전 점검
 
 - [ ] 서버 A에서 `curl -fsS http://192.168.0.22:11434/api/version` 응답 확인
 - [ ] 최근 모델 변경·Ollama 업데이트 이력 확인
 - [ ] 소비자 영향 범위 확인
 
-#### Procedure
+## Procedure
 
-##### Steps
+### Steps
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
@@ -111,8 +88,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 절차는 아래 항목에 따른다.
 
-###### Initial Health & API Check
-<!-- core-payload-level:4 -->
+#### Initial Health & API Check
 
 ```bash
 B=http://192.168.0.22:11434
@@ -122,8 +98,7 @@ curl -fsS $B/api/tags
 
 Ollama에는 Traefik 경로도 Basic 자격도 없다. 응답이 없으면 서버 B의 트레이 앱, 환경 변수, 방화벽(`Ollama from server A`) 순으로 본다.
 
-###### GPU and VRAM Check
-<!-- core-payload-level:4 -->
+#### GPU and VRAM Check
 
 ```bash
 curl -fsS $B/api/ps
@@ -131,8 +106,7 @@ curl -fsS $B/api/ps
 
 `size_vram`이 `size`와 같으면 모델이 GPU에 다 실린 것이다. 작으면 일부가 CPU에 있다. 8 GB 카드에서는 `OLLAMA_MAX_LOADED_MODELS=2`, `OLLAMA_NUM_PARALLEL=2`, 32k context, `OLLAMA_KV_CACHE_TYPE=q8_0` 설정이 한도 안인지 확인한다. 서버 B 안의 `nvidia-smi`는 owner가 서버 B에서 본다.
 
-###### VRAM Pressure Mitigation
-<!-- core-payload-level:4 -->
+#### VRAM Pressure Mitigation
 
 ```bash
 # keep_alive=0으로 상주 모델 언로드(예시)
@@ -143,8 +117,7 @@ curl -fsS $B/api/generate -d '{"model":"gemma4:e2b","prompt":"","keep_alive":0}'
 
 빈 prompt와 `keep_alive: 0`만 unload 검사다. 메모리가 부족할 때 새 모델을 불러오지 말고 이미 load된 승인 모델을 선택한다. `/api/tags`는 목록을, `/api/ps`는 적재 상태를 보여준다. 복구 판정 전 제한된 승인 추론과 GPU 적재를 따로 확인한다.
 
-###### Model Integrity Check
-<!-- core-payload-level:4 -->
+#### Model Integrity Check
 
 ```bash
 curl -fsS $B/api/tags | python3 -c 'import json,sys; [print(m["name"], m["digest"][:12]) for m in json.load(sys.stdin)["models"]]'
@@ -153,8 +126,7 @@ curl -fsS $B/api/tags | python3 -c 'import json,sys; [print(m["name"], m["digest
 - 사용 모델 `embeddinggemma-2:740m-q8_0`, `gemma4:e2b`, `tev1:0.8b-q8_0`, `bonsai-2:9b-q2_0`이 있는지 확인한다. 그 밖의 설치 모델은 3단계 표를 따른다.
 - 소비자 설정에 모델 이름이 있어도 다운로드·적재·동작이 확인된 것은 아니다. `/api/tags`(존재), `/api/ps`(적재), `/api/chat`·`/api/embed`(동작)의 결과를 각각 기록하고, 관측하지 않은 항목은 미확인으로 남긴다.
 
-###### Consumer Dependency Recheck
-<!-- core-payload-level:4 -->
+#### Consumer Dependency Recheck
 
 ```bash
 # LAB 소비자(Open Notebook) 컨테이너에서 서버 B 접근 확인
@@ -163,8 +135,7 @@ docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env exe
 
 Open WebUI는 HOME network 밖의 독립 LAB이며 승인된 endpoint(이제 서버 B)로만 Ollama에 닿는다.
 
-###### Server B Ollama
-<!-- core-payload-level:4 -->
+#### Server B Ollama
 
 Ollama 정책에 따라 Ollama는 서버 B(192.168.0.22, Windows, RTX 4060 8 GB)의 native 설치로 운영한다.
 이 저장소는 서버 B의 Ollama를 배포·관리하지 않고 이 절차만 기록한다. HOME 서비스와 서버 A의
@@ -230,18 +201,15 @@ HOME에는 fallback engine이 없으므로 서버 B가 내려가면 모든 소�
    서버 B의 blog-data는 `http://127.0.0.1:11434`를 Basic 인증 없이 부른다.
 6. 되돌리기. HOME에는 Ollama engine이 없어 rollback 경로가 없다. 서버 B를 먼저 복구한다.
 
-###### Server B Update Check
-<!-- core-payload-level:4 -->
+#### Server B Update Check
 
 Ollama 버전의 기준은 서버 B에 설치된 Ollama for Windows(현재 0.40.19)다. <!-- runtime-version-exception: advisory — 서버 B에 설치된 버전의 기록이며 이 저장소가 pin하지 않는다 --> 갱신은 owner가 서버 B에서 수행하고, 그 뒤 위 4번 확인을 다시 실행한다. version, 모델 digest(특히 embedding `f4981a15b998`), 환경 변수 7종, 방화벽 규칙 한 줄, `/api/ps` GPU 적재, exporter 수집을 갱신 전과 비교한다. 이 저장소는 서버 B 설치를 pin하지 않는다.
 
-###### Model and exporter capacity boundary
-<!-- core-payload-level:4 -->
+#### Model and exporter capacity boundary
 
 용량·exporter 경계는 [가이드의 Model and exporter capacity boundary](../../01.guides/09.ai-and-search/0056-ollama.md#model-and-exporter-capacity-boundary)를 따른다. 모델 삭제·download·driver 변경은 서버 B에서 owner가 수행한다.
 
-###### Agent Operations
-<!-- core-payload-level:4 -->
+#### Agent Operations
 
 - **Prompt Rollback**: 모델별 기본 프롬프트를 직전 안정값으로 복원
 - **Model Fallback**: operator approval을 받은 뒤에만 경량 모델로 전환
@@ -249,18 +217,17 @@ Ollama 버전의 기준은 서버 B에 설치된 Ollama for Windows(현재 0.40.
 - **Eval Re-run**: 추론 smoke test + 소비자 연동 테스트 재실행
 - **Trace Capture**: 장애 시간대 API/리소스 로그 보존
 
-##### Stop Conditions
+### Stop Conditions
 
 예상 밖 출력이나 승인되지 않은 부작용이면 중단한다. 검증 실패, secret 노출 위험, 파괴적 변경 필요, 예상 절차와 다른 상태도 중단 사유다. 서버 B가 응답하지 않으면 HOME에서 대체할 수단이 없으므로 서버 B 복구를 owner에게 넘기고, HOME에서 engine을 다시 만들지 않는다.
 
 검증 실패, secret 노출 위험, 파괴적 변경 필요, 예상 절차와 다른 상태는 Escalation에 기록한 중단 조건이다. Authority의 `Execution Boundary`도 예상 밖 출력이나 승인되지 않은 부작용이면 중단하도록 한다.
 
-#### Verification
+## Verification
 
-##### Expected Results
+### Expected Results
 
-###### Service Checks
-<!-- core-payload-level:4 -->
+#### Service Checks
 
 - [ ] `curl -fsS http://192.168.0.22:11434/api/tags` 성공
 - [ ] `/api/ps`에서 `size_vram`이 `size`와 같음
@@ -268,13 +235,11 @@ Ollama 버전의 기준은 서버 B에 설치된 Ollama for Windows(현재 0.40.
 - [ ] HOME 소비자에서 모델 조회 성공
 - [ ] Gatus `Ollama (server B)` 정상, Prometheus `ollama-exporter` 수집
 
-###### Evidence
-<!-- core-payload-level:4 -->
+#### Evidence
 
 증거 기록은 아래 항목에 따른다.
 
-###### Observability and Evidence Sources
-<!-- core-payload-level:4 -->
+#### Observability and Evidence Sources
 
 - **Signals**:
   - Gatus `Ollama (server B)`(`/api/version`), Prometheus job `ollama-exporter`, Grafana 대시보드 Applications/ollama
@@ -285,7 +250,7 @@ Ollama 버전의 기준은 서버 B에 설치된 Ollama for Windows(현재 0.40.
   - 복구 전후 지표 스냅샷
   - 실패 검사, 관찰 증상과 최종 복구·에스컬레이션 상태는 관련 Task/Incident에 남긴다
 
-##### Unverified Conditions
+### Unverified Conditions
 
 이 런북이 아직 관찰하지 못한 항목은 다음과 같다.
 
@@ -293,42 +258,21 @@ Ollama 버전의 기준은 서버 B에 설치된 Ollama for Windows(현재 0.40.
 - VRAM 부족 완화(`keep_alive: 0` 언로드)와 경량 모델 전환(승인 필요): 실행 결과가 기록되어 있지 않다.
 - 서버 B 재부팅 뒤 트레이 앱 자동 시작과 소비자 복귀: 별도 관찰이 필요하다.
 
-#### Escalation
+## Escalation
 
-##### Next Owner
+### Next Owner
 
 검증 실패, secret 노출 위험, 파괴적 변경 필요 또는 예상 절차와 다른 상태이면 중단하고 @buenhyden에게 넘긴다. 정제된 증거, 시도한 단계와 현재 상태를 함께 전달한다.
 
-##### Recovery or Forward Repair
+### Recovery or Forward Repair
 
 - 서버 B가 내려가면 모든 소비자가 실패한다. 서버 B를 복구(트레이 앱 시작, 환경 변수, 방화벽 규칙 확인)한 뒤 Service Checks를 다시 실행한다.
 - 관찰한 장애가 문서화된 절차와 다르면 변경을 중지하고 증거를 보존한 뒤 위 Next Owner에 따라 보고한다.
 
-###### Safe Rollback or Recovery Procedure
-<!-- core-payload-level:4 -->
+#### Safe Rollback or Recovery Procedure
 
 - [ ] 직전 안정 모델 세트로 복원(서버 B에서 `ollama pull`, digest 확인)
 - [ ] 임시 변경(대형 모델 상주, 디버그 설정) 제거
 - [ ] 환경 변수와 방화벽 규칙을 이 문서의 기준값으로 재정렬
 
 HOME 쪽 되돌리기는 없다. 모델은 서버 B에만 있고 HOME restic은 Ollama 모델 catalog를 백업하지 않는다. 모델은 이름으로 다시 받고 digest를 비교한다. digest가 다르면 upstream tag가 바뀐 것이므로 승인을 받는다.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

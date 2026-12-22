@@ -1,40 +1,20 @@
 ---
 title: "LLM Wiki 소비 계약"
-version: "1.7.1"
+version: "1.7.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-04"
+updated: "2026-12-22"
 ---
 
 # LLM Wiki 소비 계약
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Service
 
-## 문서 개요
-
-### 목적과 독자
-
-독자는 아래 역할 본문에서 이 문서가 제공하는 정보와 판단을 확인합니다.
-
-### 책임과 적용 범위
-
-적용 대상과 유지 책임은 frontmatter와 역할 본문의 범위 선언이 소유합니다.
-
-## 내용 계약
-
-### 입력과 전제
-
-실제 입력과 전제는 아래 역할 본문의 해당 항목을 따릅니다.
-
-### 본문과 규칙
-
-#### Service
-
-##### Purpose
+### Purpose
 
 독립 LLM Wiki가 이 워크스페이스에서 소비할 것을 한 파일에 기록하는 계약입니다.
 기본 Git 원천 4개의 ref·불변 revision·권리·수집 경로, Git 수집 완전성 규칙, 공유 자원과
@@ -50,19 +30,16 @@ updated: "2026-12-04"
 인계 상태 `PRODUCER_READY`는 생산자 쪽 직접 수용만 끝났다는 뜻이며 소비자 통합
 완료가 아닙니다. `BLOCKED_DEPENDENCY`는 다른 생산자의 산출물을 기다리는 상태입니다.
 
-###### Audience
-<!-- core-payload-level:4 -->
+#### Audience
 
 인프라 담당자, 독립 Wiki 앱 작성자, blog-data·Project-Template 소유자와 WIKI-02~07 실행자입니다.
 
-###### Scope
-<!-- core-payload-level:4 -->
+#### Scope
 
 계약 문서와 검사만 둡니다. 자원 생성·자격 발급·Wiki 저장소 생성·일정 활성화는 하지 않습니다.
 준비 패키지(`wiki-preparation/`)의 합성 schema·helper·fixture는 그대로 재사용하며 바꾸지 않습니다.
 
-###### Structure
-<!-- core-payload-level:4 -->
+#### Structure
 
 - [`contract.schema.json`](contract.schema.json): 알 수 없는 필드를 거부하는 계약 형식.
 - [`wiki-consumer.json`](wiki-consumer.json): 2026-11-30 기준 실제 계약.
@@ -74,14 +51,13 @@ updated: "2026-12-04"
 - [`check-wiki-access.py`](../../../../scripts/validation/check-wiki-access.py)와 [`test_wiki_access.py`](../../../../tests/validation/test_wiki_access.py): 접근 계약·응답 상태 검사기와 격리 OpenBao 시험. OpenBao 정책은 프로젝트 namespace 안쪽만 보지 않고 모든 `path` 블록을 읽어, 선언된 저장소가 요구하는 정확한 data·metadata 경로 집합과 비교합니다. 다른 프로젝트·`sys/`·`auth/` 경로, 중복 블록, 블록 밖 구문은 거부합니다. 응답의 span과 해석된 시간 범위는 시작이 끝보다 늦으면 거부합니다.
 - 작업 기록: P17 전환 전에 퇴역한 Spec Task가 남겼고 이후 작업은 현재 Task가 기록합니다 ([문서 색인](../../../../docs/README.md)).
 
-##### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | `wiki-consumer.json` | 이 워크스페이스(WIKI-01) | 독립 Wiki 앱, WIKI-02~07 | 원천·자원·소비자·소유권·운영 값과 인계 상태 | 검사기가 위반을 하나씩 출력하고 종료 코드 1을 반환 |
 
-###### Inputs and Outputs
-<!-- core-payload-level:4 -->
+#### Inputs and Outputs
 
 검사기는 계약, schema, 서비스 interface 원장
 (`infra/09-platform-ops/service-integration/interface-policy.json`)과 재사용 schema 3개(consumer-manifest·source-artifact·job-outbox-handoff; blog-data-handoff는 2026-12-01 은퇴)만 읽고 아무것도 쓰지 않습니다.
@@ -98,19 +74,18 @@ updated: "2026-12-04"
 
 Generic 등록 schema(`../schema.json`)는 project ID와 자원이 승인된 뒤 등록 문서로 사용하며, 이 계약은 등록 문서를 대신하지 않습니다.
 
-###### Security Boundary
-<!-- core-payload-level:4 -->
+#### Security Boundary
 
 비밀값·토큰·실제 환경 변수를 기록하지 않습니다. Qdrant는 collection 단위 r/rw 권한만 계약하고 관리 토큰과 master key는 앱이나 데스크톱에 두지 않습니다.
 Compose 서비스·포트·네트워크·Docker Secret을 정의하지 않습니다.
 
-#### Usage
+## Usage
 
-##### Prerequisites
+### Prerequisites
 
 Python과 저장소의 기존 `jsonschema` 의존성만 사용합니다.
 
-##### Selected Start
+### Selected Start
 
 값이 정해지면 같은 변경에서 상태를 `CONFIRMED`로 바꾸고 값을 채운 뒤 검사기를 실행합니다.
 원천 revision을 갱신할 때는 tree의 잘림 여부, 항목 수, submodule·symlink·LFS를 다시 확인해 함께 기록합니다.
@@ -121,9 +96,9 @@ blog-data는 비공개 저장소이고 이 저장소는 공개이므로 여기�
 모델 자원은 `transport`에 local/cloud 구분, endpoint, 자격 참조, 송신 범위와 `fail-partial` fallback을 둡니다. cloud는 자격 참조와 승인이 없으면 거부합니다. 임베딩(`wiki-embedding`)과 추론(`wiki-generation`)은 서로 다른 자원입니다.
 공개 항목에 판본·범위·tree·주제를 다시 적으면 검사기가 거부합니다.
 
-#### Checks
+## Checks
 
-##### Readiness
+### Readiness
 
 ```bash
 python3 scripts/validation/check-wiki-consumer.py
@@ -132,39 +107,16 @@ python3 -m unittest tests.validation.test_wiki_consumer_contract
 
 검사 통과는 계약의 형식과 참조가 맞다는 뜻입니다. 자원 생성, 검색 성공이나 운영 완료를 뜻하지 않습니다.
 
-##### Failure Handling
+### Failure Handling
 
-###### Runbook Links
-<!-- core-payload-level:4 -->
+#### Runbook Links
 
 계약 검사가 실패하면 검사기 출력의 위반 항목을 계약에서 고친 뒤 다시 실행합니다. Wiki 경보 대응은 RUN-0112를 따릅니다.
 
-###### Alert responses
-<!-- core-payload-level:4 -->
+#### Alert responses
 
 Wiki 경보 대응과 복원 순서는 RUN-0112(LLM Wiki Operations Runbook)가 소유합니다([문서 색인](../../../../docs/README.md)).
 
-###### Observability and Recovery
-<!-- core-payload-level:4 -->
+#### Observability and Recovery
 
 계약 자체는 관측 대상이 아닙니다. 잘못된 변경은 해당 commit을 되돌려 복구합니다. Wiki 데이터 복원은 `operations-contract.json`의 `restore_order`를 따릅니다.
-
-## 적용과 확인
-
-### 적용 방법
-
-역할 본문이 제시한 절차나 읽기 순서를 따릅니다.
-
-### 확인 기준
-
-이 문서가 명시한 확인 기준과 한계만 적용하며 실행·검증·수용은 서로 구분합니다.
-
-## 관계와 출처
-
-### 관련 문서
-
-역할 본문은 현재 소유자와 의존 문서 참조를 유지합니다.
-
-### 외부 근거
-
-외부 근거와 그 한계는 역할 본문의 기술을 따르며, 인용은 권한을 부여하지 않습니다.

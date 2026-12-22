@@ -1,6 +1,6 @@
 ---
 title: "Firecrawl Operations Policy"
-version: "1.2.2"
+version: "1.2.3"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
@@ -18,50 +18,30 @@ next_review_at: "2027-06-01"
 
 # Firecrawl Operations Policy
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the policy payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose and Scope
-
-##### Objective
+### Objective
 
 Firecrawl은 임의 공개 URL을 가져오는 SSRF 가능 서비스다. 고정 판본과 검토된 패치로 빌드하고,
 전용 저장소와 전용 egress만으로 격리해 운영한다.
 
-###### Authority
-<!-- core-payload-level:4 -->
+#### Authority
+
 - [Firecrawl Usage Guide](../../01.guides/09.ai-and-search/0113-firecrawl.md)
 - ['Service Interface Network Policy'](../02.gateway-and-networking/0111-service-interface-network.md)
 - [Firecrawl Compose source](../../../../infra/08-ai/firecrawl/docker-compose.yml)
 
-##### Applies To
+### Applies To
 
 이미지 빌드·판본, profile 선택, 망 배치, 저장소, 비밀, 소비자 연결, 제거.
 
-###### Exclusions
-<!-- core-payload-level:4 -->
+#### Exclusions
+
 서버 소유 profile(3단계)은 이후 개정에서 다룬다.
 
-#### Rules
+## Rules
 
-##### Requirements
+### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -88,55 +68,35 @@ Firecrawl은 임의 공개 URL을 가져오는 SSRF 가능 서비스다. 고정 
   Redis 키에는 공통 접두사가 없어 공유 valkey의 접두사 ACL로 격리할 수 없다.
 - 소비자는 Hermes·OpenClaw·n8n(사용자 결정, 2026-12-04)이며 각자의 `firecrawl-gate` Bearer로 연결한다(D-CLIENT·D-N8N 인계).
 
-##### Exceptions
+### Exceptions
 
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+#### Exception Conditions
+
 없음: 이 정책은 예외를 두지 않는다.
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+#### Approval and Review
+
 없음: 승인할 예외가 없다.
 
-#### Enforcement
+## Enforcement
 
-##### Mechanisms
+### Mechanisms
 
 `tests.validation.test_firecrawl_stack`이 profile·이미지 고정·게시 없음·망·DNS·전용 저장소·검색 설정·
 동시성·비밀 전달을 정적으로 확인한다. 런타임 확인은 [runbook](../../03.runbooks/09.ai-and-search/0113-firecrawl.md)을 따른다.
 
-##### Limits
+### Limits
 
 - 로그 가림(R9)과 빌드 장소(R10)는 패치 검토와 runbook 절차에 의존한다.
 - 정적 검사는 실제 egress 거부나 수집 성공을 증명하지 않는다.
 
-#### Ownership
+## Ownership
 
-##### Owner
+### Owner
 
 책임 소유자는 **@buenhyden**이다.
 
-##### Review Triggers
+### Review Triggers
 
 - [Guide](../../01.guides/09.ai-and-search/0113-firecrawl.md) (`GDE-0113`)
 - [Runbook](../../03.runbooks/09.ai-and-search/0113-firecrawl.md) (`RUN-0113`)
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

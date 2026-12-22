@@ -1,6 +1,6 @@
 ---
 title: "Stage 99 Document Contracts and Templates"
-version: "3.3.3"
+version: "3.3.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -13,32 +13,11 @@ layer: "templates"
 
 # Stage 99 Document Contracts and Templates
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Responsibility
 
-## 문서 개요
+### Purpose
 
-### 목적과 독자
-
-독자는 아래 역할 본문에서 이 문서가 제공하는 정보와 판단을 확인합니다.
-
-### 책임과 적용 범위
-
-적용 대상과 유지 책임은 frontmatter와 역할 본문의 범위 선언이 소유합니다.
-
-## 내용 계약
-
-### 입력과 전제
-
-실제 입력과 전제는 아래 역할 본문의 해당 항목을 따릅니다.
-
-### 본문과 규칙
-
-#### Responsibility
-
-##### Purpose
-
-###### Purpose and Readers
-<!-- core-payload-level:4 -->
+#### Purpose and Readers
 
 Stage 99는 문서 경로, profile, identifier, section, lifecycle 상태와 전이,
 traceability 형태, 복사용 template의 유일한 권위입니다. machine authority는
@@ -51,8 +30,7 @@ registry와 문서 frontmatter를 검증합니다. 사람과 AI agent를 위한 
 이전 계약은 현재 작성이나 검증 입력이 아니며 Git history를 복구 근거로 쓰지
 않습니다.
 
-###### Inputs and Outputs
-<!-- core-payload-level:4 -->
+#### Inputs and Outputs
 
 Stage 99가 소유하는 것:
 
@@ -69,8 +47,7 @@ Stage 99가 소유하는 것:
 - 정확한 Stage 03 package-index와 contract-payload 파일명 및 media type;
 - 네 자리 Operations subject route 형태.
 
-###### Authority Model
-<!-- core-payload-level:4 -->
+#### Authority Model
 
 | Surface | Authority | Purpose |
 | :--- | :--- | :--- |
@@ -79,7 +56,7 @@ Stage 99가 소유하는 것:
 | [`contracts/document-frontmatter.schema.json`](01.contracts/document-frontmatter.schema.json) | machine | typed frontmatter value shape |
 | [`contracts/template-definition.schema.json`](01.contracts/template-definition.schema.json) | machine | TemplateDefinition 출력 계약 3.0.0. `scripts/lib/document_governance/template_definition.py`가 각 `template_roles` 항목을 이 형식으로 투영합니다 |
 | [`contracts/common-document-contract.json`](01.contracts/common-document-contract.json) | machine | 네 workspace가 공유하는 공통 문서 계약 `WORKSPACE-DOCUMENT-CORE`. 공통 원본과 같은 바이트이며 판본과 SHA-256은 Registry `common.document_core`가 고정합니다 |
-| [`contracts/document-payload-encoding.json`](01.contracts/document-payload-encoding.json) | machine | 이 workspace의 로컬 어댑터. 공통 외피를 Markdown에 싣는 marker, heading 이동, 깊은 heading 표시를 소유하며 지원하는 공통 판본을 명시합니다. marker 문자열은 기존 문서와의 호환을 위해 바꾸지 않습니다 |
+| [`contracts/document-payload-encoding.json`](01.contracts/document-payload-encoding.json) | machine | 이 workspace의 로컬 어댑터. 현재 Markdown 양식(역할 절을 H2/H3로 직접 씀)과, 과거 양식을 읽기 위한 marker·heading 이동 규칙을 소유하며 지원하는 공통 판본을 명시합니다 |
 | [`contracts/reference-contract.json`](01.contracts/reference-contract.json) | machine | 네 workspace가 공유하는 참조 방향 계약(1.0.0)을 그대로 채택한 사본입니다. 지속 문서가 일시 산출물을 참조하지 못하게 하는 규칙과 전환 계약을 소유합니다 |
 | [`contracts/reference-adoption.json`](01.contracts/reference-adoption.json) | machine | 이 workspace의 채택 binding입니다. phase, 지역 분류, 정확한 pending-disposition 목록만 소유합니다. phase는 `current`이므로 목록은 비어 있어야 합니다 |
 | [`contracts/document-role-design.json`](01.contracts/document-role-design.json) | machine | 공통 문서 역할 설계 core `workspace-document-role-design`. 거버넌스 패키지 원본과 같은 바이트이며 판본과 SHA-256은 Registry `common.role_design_contract`가 고정합니다 |
@@ -90,7 +67,7 @@ Stage 99가 소유하는 것:
 TemplateDefinition의 공통 `contract_id`와 `contract_version`은
 [공통 문서 계약](01.contracts/common-document-contract.json)의 독립 의미를 나타냅니다.
 Registry `common.document_core`는 실제 파일의 ID·판본·SHA-256과 각 profile의
-kind/lifecycle/scope adapter를 결합합니다. 상위 `headings`는 네 공통 H2와 여덟 H3이며,
+kind/lifecycle/scope adapter를 결합합니다. `headings`는 역할 H2/H3이며,
 `payload`는 기존 역할 계약 ID·판본·절·실제 출력 source·형식을 보존합니다.
 기존 공통 definition20개 필드, section13개 필드와 역할별 조건·표는 유지합니다.
 네이티브 정의의 `source`와 `native_source`는 구분되며, 실제 생성기는 후자의
@@ -110,17 +87,16 @@ fallback을 뜻하며 현재 작성 대상이 아닙니다. Stage 01~03 lifecycl
 `deprecated`, `superseded`, `retired`, `archived` 상태를 두지 않습니다.
 대체되거나 철회된 문서는 현재 owner에 요약한 뒤 삭제하고 번호를 예약합니다.
 
-##### Excluded Responsibilities
+### Excluded Responsibilities
 
 Stage 99는 agent 행동, 제품 사실, 아키텍처 결정, 구현 증거, 운영 정책,
 reference finding을 소유하지 않습니다.
 
-#### Current Contents
+## Current Contents
 
-##### Paths
+### Paths
 
-###### Current Items
-<!-- core-payload-level:4 -->
+#### Current Items
 
 | Path | Purpose |
 | --- | --- |
@@ -157,16 +133,12 @@ docs/99.templates/
     └── 93.common/
 ```
 
-###### Common Role Forms
-<!-- core-payload-level:4 -->
+#### Common Role Forms
 
-공통 외피의 이름·순서·뜻과 작성 안내는 공통 문서 계약이 소유합니다.
-Registry의 역할 H2/H3 이름은 공통 외피 안의 논리 payload 절이며 실제
-Markdown에서는 H4/H5로 표현됩니다. 깊은 절은 H6와 구조 표식으로 보존하고,
-소비자는 공통 reader로 원래 역할 깊이를 복원합니다.
+Registry의 역할 H2/H3 이름을 Markdown에서도 그대로 H2/H3로 씁니다. 공통 문서
+계약의 공통 절은 제목으로 적지 않으며, 그 뜻은 frontmatter와 역할 절이 담습니다.
 [문서 프로토콜](../00.workspace/03.process/0003-documentation-protocol.md#role-specific-authoring)은
-각 역할의 책임, 네이티브 경계, 과거 증거 보존을 정합니다. 완료한 역할별 양식은
-외피 안의 payload로 유지하며 다른 저장소의 채택·실행 성공을 추정하지 않습니다.
+각 역할의 책임, 네이티브 경계, 과거 양식을 읽는 범위를 정합니다.
 
 workspace의 환경 준비와 harness 유지보수는 각각 번호가 붙은 `ws-environment-spec`,
 `ws-maintenance-guide` profile이 분류합니다. 두 profile은 각자의 영문 template
@@ -178,8 +150,7 @@ active maintenance profile의 실제 script 사용만 runtime 문서 소유권 �
 onboarding은 해당 소유권을 갖지 않습니다. 이 계약은 실행 권한이나 기능 인수를
 부여하지 않습니다. 제품 Operations Guide의 Runbook 이관 의무는 별도로 유지합니다.
 
-###### Stage 03 Evidence
-<!-- core-payload-level:4 -->
+#### Stage 03 Evidence
 
 Task 상태는 frontmatter 하나에 둡니다. 여러 항목을 따로 추적하는 Task는
 Execution Log의 Work Performed 아래 `Execution Items` 표의 각 행이 상태를
@@ -206,15 +177,13 @@ Lifecycle Events는 실제 직접 전이와 같은 Task의 evidence anchor만 �
 승인 source를 인증하지 않습니다. 승인·검토·실행의 의미는
 [SDLC](../00.workspace/03.process/0006-sdlc.md)가 소유합니다.
 
-###### Registered Identity Shapes
-<!-- core-payload-level:4 -->
+#### Registered Identity Shapes
 
 `registry.json`은 profile별 identity 형태를 `artifact_id_pattern`에,
 소유 container를 `identity_relation`에 명시합니다. 이 절은 그 필드들이
 표현하는 규칙을 설명할 뿐, 필드 자체를 다시 정의하지 않습니다.
 
-###### Required Frontmatter Envelope
-<!-- core-payload-level:4 -->
+#### Required Frontmatter Envelope
 
 profile의 `required_frontmatter`와 `optional_frontmatter`는 문서가
 선언해야 하는 key를, `common.frontmatter_order`는 순서를,
@@ -280,21 +249,19 @@ profile `id`는 하나의 고유한 `type`에 명시적으로 매핑되며, 추�
   180일 이내여야 합니다.
   terminal 상태에는 나가는 전이가 없습니다.
 
-##### Owners
+### Owners
 
 이 README의 소유자는 frontmatter `owner`의 `@buenhyden`입니다. 목록에 있는 각 항목의 소유자는 이 README가 따로 기록하지 않습니다.
 
-#### Usage
+## Usage
 
-##### Entry Points
+### Entry Points
 
-###### Upstream and Downstream
-<!-- core-payload-level:4 -->
+#### Upstream and Downstream
 
 [docs 색인](../README.md)이 stage 전체의 진입점이며, Stage 99는 다른 stage 문서의 profile, 경로, 식별자, template을 등록합니다.
 
-###### Policy and Templates
-<!-- core-payload-level:4 -->
+#### Policy and Templates
 
 - [에이전트 작업 규칙](AGENTS.md)
 - [Template catalog](02.templates/README.md)
@@ -302,10 +269,9 @@ profile `id`는 하나의 고유한 `type`에 명시적으로 매핑되며, 추�
 - [문서 작성 계약](../00.workspace/03.process/0003-documentation-protocol.md#readme-and-agentsmd): README와 AGENTS.md의 역할 구분
 - [README 템플릿](02.templates/93.common/readme-stage.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
 
-##### Checks
+### Checks
 
-###### Create and Review
-<!-- core-payload-level:4 -->
+#### Create and Review
 
 1. 등록된 profile과 template 역할을 선택합니다.
 2. 선언된 `type` 계약을 바꾸지 않고 등록된 source를 복사합니다.
@@ -315,8 +281,7 @@ profile `id`는 하나의 고유한 `type`에 명시적으로 매핑되며, 추�
 6. 계약 자체가 바뀔 때는 Registry, schema, template, consumer, test를 하나의
    검토된 논리적 단위에서 함께 바꿉니다.
 
-###### Template Rules
-<!-- core-payload-level:4 -->
+#### Template Rules
 
 - `template_id`/template 역할이 등록한 source를 복사합니다.
 - Markdown template frontmatter는 profile의 `type`을 선언하며 구체적인
@@ -337,8 +302,7 @@ profile `id`는 하나의 고유한 `type`에 명시적으로 매핑되며, 추�
 - `DESIGN.md`는 root UI/design-system 권위로 남으며 Stage 03 design
   artifact가 아닙니다.
 
-###### Transition and Exit
-<!-- core-payload-level:4 -->
+#### Transition and Exit
 
 의미적 흐름은 profile마다 다릅니다: Requirement는 검토 후 승인하고, ADR은
 수락하거나 거부합니다. Spec과 Plan은 계약·계획의 승인 권한만 나타내며,
@@ -350,8 +314,7 @@ active로 유지됩니다. `registry.json`이 모든 진입 상태, edge, termin
 전체 Git history 발급 검증은 전체 문서 계약 profile이 소유합니다. 변경
 검증은 저장된 Registry 발급 상태를 사용합니다.
 
-###### Cancellation
-<!-- core-payload-level:4 -->
+#### Cancellation
 
 `cancelled` Task에는 `cancellation`이 필요합니다. 실제 `reason`과 `authorization_ref`,
 `criteria_disposition`을 작성합니다. 각 `criterion`에는 `successor` 또는 승인된
@@ -364,23 +327,3 @@ Package의 `Traceability`, workspace Architecture Description의 `Adoption Bound
 product Architecture Description의 `지속 운영 문서 승격 계획`, ADR의
 `Authority and Effect`)에 요약하고 원본을 삭제한 뒤, 그 번호를 `reserved_history`에 추가합니다. Stage 98은 기록을 담지
 않습니다.
-
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할 본문의 절차나 탐색 순서에 따라 사용합니다.
-
-### 확인 기준
-
-해당 문서에 선언된 확인 기준과 한계만 적용하며 실행·검증·인수를 구분합니다.
-
-## 관계와 출처
-
-### 관련 문서
-
-현재 소유자와 의존 문서의 연결은 아래 역할 본문의 링크가 소유합니다.
-
-### 외부 근거
-
-외부 출처와 적용 한계는 아래 역할 본문에 선언된 범위이며 권한을 부여하지 않습니다.

@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Native TLS Trust Contract"
-version: "1.1.1"
+version: "1.1.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-21"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0024"
 parent_ids:
 - "PROD-AD-0003"
@@ -16,32 +16,9 @@ created: "2026-12-17"
 
 # PROD-ADR-0024: OpenBao Native TLS Trust Contract
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 개발 맥락과 제약
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the decision payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 개발 맥락과 제약
-
-##### Context
-
-###### Problem and Drivers
-<!-- core-payload-level:4 -->
+### Problem and Drivers
 
 [REQ-0003](../../01.requirements/0003-security.md) carried forward on
 2026-12-16 an open obligation: one coherent native TLS endpoint and CA
@@ -98,14 +75,12 @@ Drivers:
 - No new long-running service for a single-host lab.
 - Existing working trust paths change only where a gap exists.
 
-###### Sources
-<!-- core-payload-level:5 -->
+#### Sources
 
 - [POL-0085](../../05.operations/02.policies/04.security-and-secrets/0085-openbao.md)
 - [RUN-0105](../../05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md)
 
-###### Decision Scope
-<!-- core-payload-level:4 -->
+### Decision Scope
 
 This decision covers four questions: how the server certificate is issued and
 rotated, which trust anchor and paths are the contract, whether the Agent
@@ -114,12 +89,9 @@ does not change the unseal method, the custody of shares or of the root key,
 or the gateway's public certificate. It was implemented and verified on
 2026-12-21.
 
-#### 검토한 기술 대안
+## 검토한 기술 대안
 
-##### Options
-
-###### Considered Options
-<!-- core-payload-level:4 -->
+### Considered Options
 
 - Issuance: (1a) keep manual issuance and add a runbook, look-ahead and
   alert; (1b) an offline script on the HOME host issues the server
@@ -134,8 +106,7 @@ or the gateway's public certificate. It was implemented and verified on
 - Client certificates: (4a) not now; (4b) require mTLS for the backend and
   clients.
 
-###### Trade-offs
-<!-- core-payload-level:4 -->
+### Trade-offs
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -150,12 +121,9 @@ or the gateway's public certificate. It was implemented and verified on
 | 4a no mTLS now | No client certificate fleet | Clients authenticate by token and policy only | Selected |
 | 4b mTLS | Stronger transport identity | A certificate for every client | Deferred |
 
-#### 선택과 근거
+## 선택과 근거
 
-##### Decision
-
-###### Chosen Option
-<!-- core-payload-level:4 -->
+### Chosen Option
 
 1. **Issuance (1b).** An offline script, run by the owner on the HOME host
    outside every container and with no call to OpenBao, issues the server
@@ -184,8 +152,7 @@ or the gateway's public certificate. It was implemented and verified on
    tokens and policies; mTLS is reconsidered when a consumer outside the host
    joins (P06).
 
-###### Authority and Effect
-<!-- core-payload-level:4 -->
+### Authority and Effect
 
 @buenhyden decided options 1b, 2a, 3a and 4a on 2026-12-17, the shared-root
 form after the fingerprint comparison of that day. The decision was accepted
@@ -197,12 +164,9 @@ and new material is applied only under per-window approval. On
 (the owned image cannot read certificate dates offline), instead of warning
 at the look-aheads.
 
-#### 운영 영향 및 이관 대상
+## 운영 영향 및 이관 대상
 
-##### Consequences
-
-###### Impacts
-<!-- core-payload-level:4 -->
+### Impacts
 
 - Positive: issuance becomes reproducible without trusting the store and
   without a custody change; expiry is seen 30 days (server) and 180 days
@@ -221,8 +185,7 @@ at the look-aheads.
 - Neutral: the metrics exception and the absence of mTLS are recorded limits
   with closing conditions.
 
-###### Follow-up
-<!-- core-payload-level:4 -->
+### Follow-up
 
 - Done on 2026-12-21: the issuance script, the look-ahead checks in window
   preflight, the alerts, the Gatus trust choice, and the final verification
@@ -230,31 +193,10 @@ at the look-aheads.
 - The contract is in POL-0085 (rules and the metrics exception) and RUN-0105
   (issuance, rotation and verification steps).
 
-###### Compliance
-<!-- core-payload-level:5 -->
+#### Compliance
 
 Reviewed against the server, Agent, Traefik, Prometheus and Gatus
 configuration, `owner-window.sh`, the `protected-*.py` helpers and the backup
 script at this revision, and against the owner's fingerprint comparison of
 2026-12-17. The External Secrets configuration is outside this repository and
 unverified. The documentation checks do not prove any runtime condition.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

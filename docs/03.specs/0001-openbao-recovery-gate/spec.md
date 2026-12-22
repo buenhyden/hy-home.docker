@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Recovery Gate"
-version: 0.2.1
+version: 0.2.2
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-21"
+updated: "2026-12-22"
 layer: specs
 artifact_id: "SPEC-0001"
 parent_ids:
@@ -20,29 +20,9 @@ created: "2026-12-17"
 
 # OpenBao Recovery Gate
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Overview
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the spec payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Overview
-
-##### Goal
+### Goal
 
 This Spec closes the recovery half of the OpenBao trust and recovery
 obligation that [REQ-0003](../../01.requirements/0003-security.md) carried
@@ -67,7 +47,7 @@ The value is a recovery claim backed by observations on the real host instead
 of isolated synthetic trials, which RUN-0105 states are not evidence of HOME
 custody, cold boot or recovery.
 
-##### Consumers
+### Consumers
 
 - @buenhyden, who judges each criterion and accepts the requirement.
 - The operator who runs the owner-approved windows described in the Plan.
@@ -78,9 +58,9 @@ custody, cold boot or recovery.
 - The future consumer owners of P06 (RUN-0106), who wait on this Spec;
   the native TLS half of the obligation passed on 2026-12-21.
 
-#### Scope
+## Scope
 
-##### In Scope
+### In Scope
 
 1. HOME cold boot (RUN-0105 W8) after a valid custody record.
 2. An accepted real snapshot restore, with its elapsed time.
@@ -95,7 +75,7 @@ change is the restore client update that W2 of the Plan prepares: its pinned
 image pair and attempt identifier date from 2026-11-24, when HOME ran 2.7.1,
 and HOME now runs 2.7.3.
 
-##### Out of Scope
+### Out of Scope
 
 - The second half of the obligation: one native TLS endpoint and CA trust
   contract for the store, its agent, metrics, operational clients and the
@@ -115,9 +95,9 @@ and HOME now runs 2.7.3.
   approval per window, and an agent never unseals, holds a share, or prints a
   secret value.
 
-#### Behavior Contract
+## Behavior Contract
 
-##### Inputs and Outputs
+### Inputs and Outputs
 
 Preconditions for any live step:
 
@@ -145,7 +125,7 @@ treated as data recovery; in-place downgrade of a newer data directory is
 never a rollback; every root token created in a window is revoked in that
 window.
 
-##### Failure Behavior
+### Failure Behavior
 
 - A failed or indeterminate step stops the window. Cleanup, abort records and
   forward repair follow RUN-0105
@@ -165,9 +145,9 @@ window.
   returns to the owner; restoring into an older-version image is a separate
   approval.
 
-#### Acceptance Criteria
+## Acceptance Criteria
 
-##### Criteria
+### Criteria
 
 - **AC-0001**: A real HOME cold boot runs in its own owner-approved window
   after a valid custody record. The backup timer is disabled before the
@@ -209,7 +189,7 @@ window.
   completes its OpenBao snapshot successfully (no `snapshot token absent`,
   non-empty snapshot, server unsealed), and the backup timer is enabled.
 
-##### Verification Strategy
+### Verification Strategy
 
 | Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
 | --- | --- | --- | --- | --- | --- |
@@ -223,23 +203,3 @@ window.
 Each criterion is accepted only by the owner's decision in the current Task,
 against a PASS row and no unresolved required non-PASS row. The static
 documentation checks of the package do not prove any runtime condition.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

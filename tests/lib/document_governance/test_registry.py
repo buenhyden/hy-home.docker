@@ -1906,15 +1906,15 @@ class DocumentRegistryTests(unittest.TestCase):
         contract = load_registry().common["task_lifecycle_events"]
         form = load_registry().common["section_forms"][contract["section"]]
         lines = source.splitlines()
-        log = lines.index("#### " + form["section"])
-        work = lines.index("##### " + form["subsection"], log)
+        log = lines.index("## " + form["section"])
+        work = lines.index("### " + form["subsection"], log)
         end = next(
             index
             for index in range(work + 1, len(lines))
-            if re.match(r"#{1,5} ", lines[index])
+            if re.match(r"#{1,3} ", lines[index])
         )
         block = lines[work:end]
-        self.assertIn("###### " + contract["subsection"], block)
+        self.assertIn("#### " + contract["subsection"], block)
         header = "| " + " | ".join(contract["table_headers"]) + " |"
         self.assertIn(header, block)
 

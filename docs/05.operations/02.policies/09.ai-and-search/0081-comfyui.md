@@ -1,13 +1,13 @@
 ---
 title: "ComfyUI Policy (retired service)"
-version: "3.0.2"
+version: "3.0.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0081"
 parent_ids:
@@ -18,52 +18,30 @@ next_review_at: "2027-05-13"
 
 # ComfyUI Policy
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the policy payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose and Scope
-
-##### Objective
+### Objective
 
 ComfyUI는 HOME에서 퇴역했다(PROD-ADR-0023). 이 정책은 퇴역 상태와 재도입 조건을 정한다.
 
-###### Authority
-<!-- core-payload-level:4 -->
+#### Authority
 
 - 상위 아키텍처: [ComfyUI Guide (retired service record)](../../01.guides/09.ai-and-search/0081-comfyui.md)
 - 퇴역 결정: [Ollama Operations Policy](0056-ollama.md)
 - 설정 기록: [GDE-0081](../../01.guides/09.ai-and-search/0081-comfyui.md)가 제거된 Dockerfile과 Compose 원본을 보존한다.
 
-##### Applies To
+### Applies To
 
 HOME 루트 Compose에는 `comfyui` 서비스, `ai-image` 프로필 서비스, `comfyui_*` 네트워크가 없다.
 이 정책은 그 퇴역 상태, 남은 자원의 정리, 나중의 재도입에 적용한다.
 
-###### Exclusions
-<!-- core-payload-level:4 -->
+#### Exclusions
 
 없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
-#### Rules
+## Rules
 
-##### Requirements
+### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -98,57 +76,35 @@ HOME 루트 Compose에는 `comfyui` 서비스, `ai-image` 프로필 서비스, `
 - R2-R22는 재도입한 ComfyUI에 적용하는 조건이며 퇴역 이전 규칙의 의미를 이어 간다.
 - R23과 R26은 퇴역 후 남은 컨테이너, volume, 호스트 데이터 `~/storage/volumes/ai/comfyui`의 정리를 다룬다.
 
-##### Exceptions
+### Exceptions
 
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+#### Exception Conditions
 
 예외에는 소유자, 범위, 위험, 만료, 복구 조건이 있어야 한다.
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+#### Approval and Review
 
 재도입 결정 시, 그리고 이 기록을 바꾸기 전에 검토한다. 예외·통제 변경에는 기존 범위별 승인 기록이 필요하며 문서 수정은 승인 근거가 아니다.
 
-#### Enforcement
+## Enforcement
 
-##### Mechanisms
+### Mechanisms
 
 퇴역 상태는 배포 전 소스·메타데이터 점검과 운영 카탈로그 검사가 확인한다. 런타임 정리와 재도입에는 별도로 승인된 대상과 마스킹된 증거가 필요하다.
 
-##### Limits
+### Limits
 
 - 정책은 규칙별 검사를 지정하지 않는다. R3-R4, R6, R9, R23-R26은 수동 검토나 승인에 의존하고 나머지에는 지정된 검사가 없다.
 - 정적 점검은 호스트 데이터 삭제나 live 자원 제거를 증명하지 않는다.
 - 재도입 규칙(R2-R22)은 실행된 적 없는 계획이며 `NOT_RUN` 상태다.
 
-#### Ownership
+## Ownership
 
-##### Owner
+### Owner
 
 책임 소유자는 **@buenhyden**이다.
 
-##### Review Triggers
+### Review Triggers
 
 - [가이드](../../01.guides/09.ai-and-search/0081-comfyui.md), [런북](../../03.runbooks/09.ai-and-search/0081-comfyui.md)
 - [중앙 백업 정책](../10.platform-and-backup/0021-backup-and-restore.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

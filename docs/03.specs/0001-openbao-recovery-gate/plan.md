@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Plan"
-version: 0.2.2
+version: 0.2.3
 type: sdlc/plan
 status: approved
 owner: "@buenhyden"
@@ -17,29 +17,9 @@ created: "2026-12-17"
 
 # OpenBao Recovery Gate Plan
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Overview
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the plan payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Overview
-
-##### Outcome
+### Outcome
 
 This Plan orders the five criteria of [SPEC-0001](spec.md) into six work
 units: W1 custody and site A restore, W2 the restore client update, W3 a real
@@ -53,7 +33,7 @@ and define no new live procedure; W2 is the one source change. The work unit
 names W1 to W6 are not RUN-0105 step names; RUN-0105 steps are always written
 with the prefix "RUN-0105", for example RUN-0105 W3a.
 
-##### Constraints
+### Constraints
 
 Facts, from RUN-0105, the scripts and the host at this revision:
 
@@ -109,9 +89,9 @@ record value-free owner statements. Credential handling follows
 [POL-0085](../../05.operations/02.policies/04.security-and-secrets/0085-openbao.md#maintenance-window-credential-handling).
 This Plan grants no approval.
 
-#### Dependencies
+## Dependencies
 
-##### Prerequisites
+### Prerequisites
 
 - A valid custody record (CHK-0001), an approved window time, and the owner
   present for any share entry.
@@ -132,7 +112,7 @@ This Plan grants no approval.
 - The clean shell and path variables of
   [Window Shell and Path Variables](../../05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md#window-shell-and-path-variables).
 
-##### Shared Resources
+### Shared Resources
 
 - The HOME OpenBao server, its Raft mount and the audit mount, used by W3 to
   W6. No two live windows overlap; W5 and W6 only read.
@@ -142,9 +122,9 @@ This Plan grants no approval.
 - The Task [SPEC-0001-TSK-0001](01.tasks/tsk-0001-recovery-gate.md), the only
   place evidence is written.
 
-#### Work Breakdown
+## Work Breakdown
 
-##### Work Units
+### Work Units
 
 | Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -155,7 +135,7 @@ This Plan grants no approval.
 | W5 | A natural audit rotation and 14 daily capacity samples within the limits | None | SPEC-0001-TSK-0001 | Task evidence; owner-run privileged reads | AC-0004 | CHK-0005 |
 | W6 | The first backup unit after W4 snapshots OpenBao | W4 | SPEC-0001-TSK-0001 | Task evidence; read-only host observation | AC-0005 | CHK-0006 |
 
-##### Dependency Edges
+### Dependency Edges
 
 Abort handling for every live window is RUN-0105
 [Abort and Cleanup Rules](../../05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md#abort-and-cleanup-rules):
@@ -301,9 +281,9 @@ A stop in W2 or W3 holds W4 and W6; a stop in W4 holds W6. W1 and W5 are
 independent. Only W2 changes repository source, and a source revert is never
 treated as data recovery.
 
-#### Verification Plan
+## Verification Plan
 
-##### Selected Checks
+### Selected Checks
 
 | Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
 | --- | --- | --- | --- | --- | --- |
@@ -314,7 +294,7 @@ treated as data recovery.
 | CHK-0005 | A natural rotation and 14 daily capacity samples stay within the limits | Inode, size and capacity samples | Not an optimal retention | W5 | Observation rows |
 | CHK-0006 | The first backup after W4 snapshotted OpenBao | Unit journal and snapshot metadata | Not a restore proof | W6 | Observation row |
 
-##### Evidence Plan
+### Evidence Plan
 
 All evidence goes to the Task, value-free, one Evidence row per observation
 with an honest result from the Registry result domain. Live checks run only in
@@ -324,9 +304,9 @@ markdownlint) validate this package as static text only, and W2's source
 change runs its own tests and gates. A window that did not finish leaves its
 rows `NOT_RUN` or `FAIL`, never `PASS`.
 
-#### Promotion Map
+## Promotion Map
 
-##### Durable Owners
+### Durable Owners
 
 On acceptance, the observations become durable in RUN-0105 Unverified
 Conditions (the recovery items leave that list), in the REQ-0003 open
@@ -334,7 +314,7 @@ obligation paragraph (the recovery half is removed; the trust half left it on
 2026-12-21) and in POL-0085 where it names them as open. The new attempt
 identifier is recorded in RUN-0105 W3a.
 
-##### Consumer Updates
+### Consumer Updates
 
 - RUN-0105 Unverified Conditions and W3a attempt record: update after
   acceptance, with the receipt in
@@ -343,23 +323,3 @@ identifier is recorded in RUN-0105 W3a.
   receipt.
 - The P06 block is lifted by the owner once this package passes; this Plan does
   not lift it.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

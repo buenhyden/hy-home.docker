@@ -1,13 +1,13 @@
 ---
 title: "Administration and Experimentation Architecture Description"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-17"
+updated: "2026-12-22"
 artifact_id: "PROD-AD-0011"
 parent_ids:
 - "REQ-0012"
@@ -16,32 +16,9 @@ created: "2026-03-26"
 
 # Administration and Experimentation Architecture Description
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 설계 대상과 제품 경계
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-description payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 설계 대상과 제품 경계
-
-##### Context and Boundaries
-
-###### System Boundary
-<!-- core-payload-level:4 -->
+### System Boundary
 
 - **Dozzle:** `admin`/`admin-logs`; reads Docker logs through a read-only socket,
   stores settings under `/data`, and uses both native OIDC configuration and the
@@ -57,28 +34,24 @@ Actual inputs and preconditions are those declared by the role payload below.
   logs, production notebook workloads, or Metabase. No current Metabase service is
   declared in this tier.
 
-###### Purpose and Readers
-<!-- core-payload-level:5 -->
+#### Purpose and Readers
 
 The former Laboratory capabilities now reside in their owning Data, Observability, AI and Analytics tiers; a Spec retired before the P17 cutover moved them there. This description records the structure of those operator and knowledge-work services; their obligations are owned by [REQ-0012](../../01.requirements/0012-laboratory.md).
 
-###### Context
-<!-- core-payload-level:5 -->
+#### Context
 
 Operators reach Dozzle and RedisInsight through the gateway and the Open Notebook LAB on the LAB bind address; Dozzle reads the Docker API/logs, RedisInsight connects to Redis/Valkey targets, and Open Notebook calls approved model/provider APIs and persists records in SurrealDB.
 
-###### Constraints
-<!-- core-payload-level:4 -->
+### Constraints
 
 Preserve gateway/allowlist/authentication controls, protect local settings databases, and never expose provider credentials, target passwords, logs, notebook content, or encryption keys in evidence. Provider/API egress is a distinct authorization boundary, and a read-only Docker socket does not restrict Docker API reads. Runtime pins are owned by Compose/Dockerfile declarations; the
 [derived Compose image projection](../../../infra/tech-stack.versions.json) supplies drift verification.
 
-#### 컴포넌트 및 데이터 흐름
+## 컴포넌트 및 데이터 흐름
 
-##### Structure
+### Structure
 
-###### Building Blocks
-<!-- core-payload-level:4 -->
+#### Building Blocks
 
 ```mermaid
 flowchart LR
@@ -90,8 +63,7 @@ flowchart LR
   Notebook --> Providers[approved model/provider APIs]
 ```
 
-###### Interfaces
-<!-- core-payload-level:4 -->
+#### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -107,27 +79,20 @@ flowchart LR
 - Dozzle uses native OIDC configuration with the tracked gateway controls; MLflow's browser uses ForwardAuth.
 - Open Notebook uses LAB copies of its password/encryption-key secrets and connects to SurrealDB within the `labs/open-notebook` LAB.
 
-##### Runtime Behavior
+### Runtime Behavior
 
-###### Normal Flow
-<!-- core-payload-level:4 -->
-
-###### Runtime View
-<!-- core-payload-level:5 -->
+#### Normal Flow
 
 Dozzle requests Docker log streams, RedisInsight opens operator-defined target
 connections, and Open Notebook sends approved provider requests while persisting
 application records in SurrealDB. These flows are independent; selecting one
 narrow profile must not grant another tool's target or API access.
 
-###### Failure and Recovery
-<!-- core-payload-level:4 -->
+#### Failure and Recovery
 
 Runtime flows are independent: selecting one narrow profile must not grant another tool's target or API access. Restore rehearsals block provider egress, production Docker API, and production data targets until sanitized acceptance passes; recovery per service is described under Recoverability in Scenarios.
 
-#### 배포·운영 토폴로지
-
-##### Deployment View
+## 배포·운영 토폴로지
 
 `admin` selects Dozzle and RedisInsight; `admin-logs`/`admin-data` select each
 separately. Dozzle has its own Observability Compose leaf, included by the
@@ -137,7 +102,7 @@ moved from HOME on 2026-12-05 as PROD-ADR-0022 planned; its promotion record has
 provisioner. JupyterLab is the standalone `labs/jupyterlab` LAB; its promotion
 record has `kind: undecided`.
 
-#### 지속 운영 문서 승격 계획
+## 지속 운영 문서 승격 계획
 
 The description reflects the current tree at its `updated` date and history lives in Git. Operations guides:
 
@@ -152,15 +117,7 @@ The description reflects the current tree at its `updated` date and history live
   current under this description, Open Notebook with SurrealDB as a LAB; Homer and
   Portainer have no current service.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-#### Quality Attributes
+## Quality Attributes
 
 - **Security:** preserve gateway/allowlist/authentication controls, protect local
   settings databases, and never expose provider credentials, target passwords,
@@ -173,7 +130,7 @@ Use the procedures or reading order stated in the role payload.
 - **Isolation:** restore rehearsals block provider egress, production Docker API,
   and production data targets until sanitized acceptance passes.
 
-#### Trade-offs
+### Trade-offs
 
 - Dozzle reads Docker logs through a read-only socket, which does not restrict
   Docker API reads (System Boundary, Constraints).
@@ -185,18 +142,12 @@ Use the procedures or reading order stated in the role payload.
 - Current Compose does not declare `RI_ENCRYPTION_KEY` for RedisInsight
   (System Boundary).
 
-## 관계와 출처
+## Related Documents
 
-### 관련 문서
-
-#### Decisions
+### Decisions
 
 - [PROD-ADR-0022 HOME Membership and Planned LABs](../02.decisions/0022-home-lab-membership.md)
 
-#### Requirement Mapping
+### Requirement Mapping
 
 - [Laboratory requirement](../../01.requirements/0012-laboratory.md)
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

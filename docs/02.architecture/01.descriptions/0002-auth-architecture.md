@@ -1,6 +1,6 @@
 ---
 title: "02-Auth Architecture Description"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -16,32 +16,9 @@ created: "2026-03-26"
 
 # 02-Auth Architecture Description
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 설계 대상과 제품 경계
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-description payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 설계 대상과 제품 경계
-
-##### Context and Boundaries
-
-###### System Boundary
-<!-- core-payload-level:4 -->
+### System Boundary
 
 - **Owns:** the Keycloak identity boundary, the choice between ForwardAuth and
   native OIDC, the OAuth2 Proxy session boundary, and the OIDC issuer and
@@ -57,8 +34,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 A retired architecture description, the former auth hardening description, is retired into this document;
 its hardening substance is owned by PROD-ADR-0006.
 
-###### Purpose and Readers
-<!-- core-payload-level:5 -->
+#### Purpose and Readers
 
 `02-auth` centers on Keycloak, the central identity provider, and OAuth2 Proxy,
 the gateway authentication layer. Services with their own OIDC and RBAC connect
@@ -68,8 +44,7 @@ enforcement per service, no ForwardAuth in front of a native-OIDC service by
 default, fail-closed access, and file-based secrets. Stakeholders are the
 platform, DevOps and security owners.
 
-###### Context
-<!-- core-payload-level:5 -->
+#### Context
 
 Browsers reach HOME's Keycloak-backed services through `01-gateway` (Traefik).
 Keycloak stores state in `mng-pg` and OAuth2 Proxy sessions live in
@@ -77,17 +52,15 @@ Keycloak stores state in `mng-pg` and OAuth2 Proxy sessions live in
 The standalone Open WebUI LAB reaches Keycloak through its configured issuer
 and has its own browser entrypoint.
 
-###### Constraints
-<!-- core-payload-level:4 -->
+### Constraints
 
 Access is fail-closed with one identity source (Keycloak), OIDC as the protocol, and file-based secrets read from `/run/secrets`. No ForwardAuth sits in front of a native-OIDC service by default, and a fail-open default is a non-goal.
 
-#### 컴포넌트 및 데이터 흐름
+## 컴포넌트 및 데이터 흐름
 
-##### Structure
+### Structure
 
-###### Building Blocks
-<!-- core-payload-level:4 -->
+#### Building Blocks
 
 ```mermaid
 graph TD
@@ -127,8 +100,7 @@ OpenBao maps the Keycloak group `/openbao-admins` to its OIDC role
 `home-admin`, which issues a token under the `hy-home-operator` policy.
 Keycloak groups and OpenBao roles and policies are separate objects.
 
-###### Interfaces
-<!-- core-payload-level:4 -->
+#### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -142,13 +114,9 @@ Keycloak groups and OpenBao roles and policies are separate objects.
 
 ForwardAuth services use the `/oauth2/auth` check through `gateway-standard-chain@file,sso-errors@file,sso-auth@file`; native-OIDC applications talk OIDC to Keycloak directly and receive no injected `Authorization` header. OpenBao maps the Keycloak group `/openbao-admins` to its OIDC role `home-admin`.
 
-##### Runtime Behavior
+### Runtime Behavior
 
-###### Normal Flow
-<!-- core-payload-level:4 -->
-
-###### Runtime View
-<!-- core-payload-level:5 -->
+#### Normal Flow
 
 ```text
 HOME ForwardAuth:  Browser -> Traefik -> /oauth2/auth check -> Traefik -> service
@@ -162,23 +130,20 @@ sessions in `mng-valkey`. Compose-injected client, cookie, database and JWT
 secrets are read from `/run/secrets`. The OpenBao OIDC client secret lives in
 the OpenBao auth backend and is not in Compose files or documents.
 
-###### Failure and Recovery
-<!-- core-payload-level:4 -->
+#### Failure and Recovery
 
 An outage of Keycloak or its single `mng-pg` instance blocks new logins
 that depend on Keycloak. A ForwardAuth route that loses its middleware label
 loses that gateway protection. Keycloak, Valkey and PostgreSQL health are
 checked separately from each application's login flow.
 
-#### 배포·운영 토폴로지
-
-##### Deployment View
+## 배포·운영 토폴로지
 
 `keycloak` (`infra/02-auth/keycloak/`) and `oauth2-proxy`
 (`infra/02-auth/oauth2-proxy/`) are selected by `core`, `auth`, `dev` and
 `local`. Its session store is the shared `mng-valkey`.
 
-#### 지속 운영 문서 승격 계획
+## 지속 운영 문서 승격 계획
 
 Moving a service between patterns follows PROD-ADR-0009 and the application
 authentication guide.
@@ -188,15 +153,7 @@ authentication guide.
 - [Application authentication integration](../../05.operations/01.guides/03.identity-and-access/0079-application-auth-integration.md)
 - [Derived Compose image projection](../../../infra/tech-stack.versions.json)
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-#### Quality Attributes
+## Quality Attributes
 
 - **Performance:** ForwardAuth uses the lightweight `/oauth2/auth` check.
 - **Security:** native-OIDC applications do not receive injected
@@ -206,13 +163,13 @@ Use the procedures or reading order stated in the role payload.
 - **Observability:** failures must be attributable to Keycloak, OAuth2 Proxy
   or the application from their logs.
 
-#### Risks
+### Risks
 
 Keycloak and `mng-pg` are single-instance dependencies for Keycloak-backed
 login. A ForwardAuth route loses its gateway protection if its middleware
 label is removed.
 
-#### Trade-offs
+### Trade-offs
 
 - Keycloak and `mng-pg` are single-instance dependencies for Keycloak-backed
   login; an outage blocks new logins that depend on Keycloak (Risks, Failure
@@ -223,21 +180,15 @@ label is removed.
   its gateway protection if its middleware label is removed (Risks).
 - Access is fail-closed; a fail-open default is a non-goal (Constraints).
 
-## 관계와 출처
+## Related Documents
 
-### 관련 문서
-
-#### Decisions
+### Decisions
 
 - [PROD-ADR-0002 Keycloak and OAuth2 Proxy choice](../02.decisions/0002-keycloak-oauth2-proxy-choice.md)
 - [PROD-ADR-0006 Runtime hardening and fail-closed](../02.decisions/0006-auth-hardening-runtime-and-fail-closed.md)
 - [PROD-ADR-0009 Selective Native OIDC](../02.decisions/0009-selective-native-oidc-for-native-auth-apps.md)
 - [PROD-ADR-0022 Open WebUI and Kafka CDC LAB moves](../02.decisions/0022-home-lab-membership.md)
 
-#### Requirement Mapping
+### Requirement Mapping
 
 - [REQ-0002 Auth requirements](../../01.requirements/0002-auth.md)
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

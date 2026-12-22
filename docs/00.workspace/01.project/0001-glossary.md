@@ -1,6 +1,6 @@
 ---
 title: "Docker Workspace Vocabulary"
-version: "2.0.4"
+version: "2.0.5"
 type: "governance/workspace-glossary"
 status: "active"
 owner: "@buenhyden"
@@ -14,29 +14,7 @@ created: "2026-09-06"
 
 # Docker Workspace Vocabulary
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
-
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the glossary payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 용어 정의 규칙
-
-##### Overview
+## 용어 정의 규칙
 
 This file owns narrower meanings and concrete bindings in this Docker
 workspace. Common Term IDs, foundation concepts and agent/provider terms
@@ -45,12 +23,11 @@ have one meaning owner in the
 A local binding names its policy owner and never changes the common meaning
 or grants permission to operate a service.
 
-#### 로컬 용어 표 (용어 · 정의 · 사용 맥락 · 정본 소유자)
+## 로컬 용어 표 (용어 · 정의 · 사용 맥락 · 정본 소유자)
 
-##### Rules
+### Rules
 
-###### Local Terms
-<!-- core-payload-level:4 -->
+#### Local Terms
 
 | Term | Definition | Not to Confuse | Policy Owner |
 | --- | --- | --- | --- |
@@ -103,9 +80,9 @@ or grants permission to operate a service.
 | LAB context | The repository's experiment context; entrypoint and isolation guarantees depend on the selected LAB owner | A Compose profile automatically providing isolation | [Environment constraints](../../../.agents/governance/environment-constraints.md) |
 | Compose profile, local binding | A selection name registered by POL-0078, distinct from this file's gate-profile sense | A Document Profile, permission profile or security boundary | [POL-0078](../../05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md) |
 
-#### 공통 용어집과의 경계
+## 공통 용어집과의 경계
 
-##### Scope
+### Scope
 
 Included: this repository's document lifecycle, gate names and operational
 context. Excluded: common definitions, service inventories, runtime state,
@@ -113,10 +90,9 @@ secrets and provider settings. Product profile names remain owned by
 [POL-0078](../../05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md);
 this vocabulary routes to that owner instead of copying its table.
 
-##### Evidence
+### Evidence
 
-###### Provenance
-<!-- core-payload-level:4 -->
+#### Provenance
 
 Read from tracked source on 2026-11-20: the previous Repository Vocabulary's
 Local Extensions, PROD-AD-0024, POL-0078 and the linked policy owners. The rows
@@ -127,33 +103,16 @@ merges the six agent-only rows there, and retains these local bindings here.
 No common Term ID or definition is copied into this local owner. The
 Historical Audit ID entry explains old references without reopening them.
 
-###### Refresh Triggers
-<!-- core-payload-level:4 -->
+#### Refresh Triggers
 
 - A linked policy changes a local binding or its authoritative location.
 - The adopted vocabulary or a public suite/profile name changes.
 - A local meaning becomes shared; migrate it rather than defining it twice.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
+## Related Documents
 
 - [Repository Vocabulary](../../../.agents/knowledge/glossary.md)
 - [Workspace index](../README.md)
 - [Documentation protocol](../03.process/0003-documentation-protocol.md)
 - [SDLC](../03.process/0006-sdlc.md)
 - [Quality standards](../04.quality/0002-quality-standards.md)
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

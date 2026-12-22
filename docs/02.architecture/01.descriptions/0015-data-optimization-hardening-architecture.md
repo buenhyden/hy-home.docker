@@ -1,6 +1,6 @@
 ---
 title: "Data Optimization and Hardening Architecture"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -16,32 +16,9 @@ created: "2026-03-28"
 
 # Data Optimization and Hardening Architecture
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 설계 대상과 제품 경계
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-description payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 설계 대상과 제품 경계
-
-##### Context and Boundaries
-
-###### System Boundary
-<!-- core-payload-level:4 -->
+### System Boundary
 
 - `infra/04-data/**` owns the data service Compose topology and per-engine
   configuration.
@@ -52,32 +29,28 @@ Actual inputs and preconditions are those declared by the role payload below.
 - Product business schema/query and cloud migration are outside this
   architecture.
 
-###### Purpose and Readers
-<!-- core-payload-level:5 -->
+#### Purpose and Readers
 
 This document describes the relational, cache, object storage, and
 graph/vector service structure of `infra/04-data/`. The
 maintainer and operator manage the common Compose contract and the per-engine
 lifecycle/recovery procedure separately.
 
-###### Context
-<!-- core-payload-level:5 -->
+#### Context
 
 Gateway routing, `03-security` secret supply, and `06-observability` telemetry collection come from their own layers.
 
-###### Constraints
-<!-- core-payload-level:4 -->
+### Constraints
 
 Each engine combines the common optimization, secret, healthcheck, and network contract in Compose; credentials are injected through the Compose secret contract. Additional HA, lifecycle automation, and failover drills are not treated as implemented for every engine and need a separately approved current Requirement and ADR.
 
 Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose image projection](../../../infra/tech-stack.versions.json) supplies Compose-image drift verification.
 
-#### 컴포넌트 및 데이터 흐름
+## 컴포넌트 및 데이터 흐름
 
-##### Structure
+### Structure
 
-###### Building Blocks
-<!-- core-payload-level:4 -->
+#### Building Blocks
 
 - Development databases: `dev-db` (PostgreSQL and Valkey with provisioners
   and exporters)
@@ -94,8 +67,7 @@ promoted.
 Each component keeps its own configuration and volume, and combines the
 common optimization, secret, healthcheck, and network contract in Compose.
 
-###### Interfaces
-<!-- core-payload-level:4 -->
+#### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -110,13 +82,9 @@ common optimization, secret, healthcheck, and network contract in Compose.
 
 Services connect through SQL, Redis/Valkey, S3-compatible, vector, and graph protocols, with credentials injected through the Compose secret contract (see Runtime View).
 
-##### Runtime Behavior
+### Runtime Behavior
 
-###### Normal Flow
-<!-- core-payload-level:4 -->
-
-###### Runtime View
-<!-- core-payload-level:5 -->
+#### Normal Flow
 
 Services connect explicitly through SQL, Redis/Valkey, S3-compatible,
 vector, and graph protocols. Compose declares the state path of each service.
@@ -124,16 +92,13 @@ Management PostgreSQL and Valkey use `${DEFAULT_MANAGEMENT_DIR}`; development
 PostgreSQL and Valkey use `${DEFAULT_DATA_DIR}`. The Compose secret contract
 supplies credentials.
 
-###### Failure and Recovery
-<!-- core-payload-level:4 -->
+#### Failure and Recovery
 
 Separate volume paths delimit service state. The [Data hardening runbook](../../05.operations/03.runbooks/05.databases-and-storage/0030-data-optimization-hardening.md)
 owns per-engine recovery. Healthchecks and volume definitions do not establish
 restorability.
 
-#### 배포·운영 토폴로지
-
-##### Deployment View
+## 배포·운영 토폴로지
 
 The current implementation combines `infra/common-optimizations.yml` with
 each engine Compose file. The hardening and Compose validators check secret,
@@ -142,7 +107,7 @@ automation, and failover drills are not treated as implemented for every
 engine today, and are introduced only through a separately approved current
 Requirement and ADR.
 
-#### 지속 운영 문서 승격 계획
+## 지속 운영 문서 승격 계획
 
 - [PROD-AD-0004 Data Tier (04-data) Architecture Description](0004-data-architecture.md)
 
@@ -154,15 +119,7 @@ Operations documents:
 - [Data hardening policy](../../05.operations/02.policies/05.databases-and-storage/0030-data-optimization-hardening.md)
 - [Data hardening runbook](../../05.operations/03.runbooks/05.databases-and-storage/0030-data-optimization-hardening.md)
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-#### Quality Attributes
+## Quality Attributes
 
 - **Security**: keeps credential injection consistent and reduces unnecessary
   exposure.
@@ -172,7 +129,7 @@ Use the procedures or reading order stated in the role payload.
 - **Operability**: the static gate, capability Spec, and Operations subject
   must describe the same topology and failure boundary.
 
-#### Trade-offs
+### Trade-offs
 
 - The tier keeps one common Compose contract (optimization, secret, healthcheck
   and network) for every engine and accepts that additional HA, lifecycle
@@ -185,18 +142,12 @@ Use the procedures or reading order stated in the role payload.
 - Scalability is bounded by the common Compose boundary: an approved
   per-engine expansion must fit it without breaking it (Quality Attributes).
 
-## 관계와 출처
+## Related Documents
 
-### 관련 문서
-
-#### Decisions
+### Decisions
 
 - [PROD-ADR-0022](../02.decisions/0022-home-lab-membership.md)
 
-#### Requirement Mapping
+### Requirement Mapping
 
 - [REQ-0004](../../01.requirements/0004-data.md)
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

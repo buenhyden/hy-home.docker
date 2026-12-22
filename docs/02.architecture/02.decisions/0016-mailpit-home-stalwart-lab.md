@@ -1,13 +1,13 @@
 ---
 title: "Mailpit in HOME and Stalwart as a LAB"
-version: "2.0.0"
+version: "2.0.1"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0016"
 parent_ids:
 - "PROD-AD-0010"
@@ -16,32 +16,9 @@ created: "2026-11-06"
 
 # PROD-ADR-0016: Mailpit in HOME and Stalwart as a LAB
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 개발 맥락과 제약
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-decision payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 개발 맥락과 제약
-
-##### Context
-
-###### Problem and Drivers
-<!-- core-payload-level:4 -->
+### Problem and Drivers
 
 Development mail must never reach a real recipient. The HOME SMTP trap is
 Mailpit (`infra/11-quality/mailpit/`, root-included). Stalwart is a
@@ -54,8 +31,7 @@ deployed.
   home host does not provide today.
 - HOME should hold only services that run every day.
 
-###### Sources
-<!-- core-payload-level:5 -->
+#### Sources
 
 Evidence is the current repository configuration and
 `scripts/hardening/check-all-hardening.sh`, which checks
@@ -66,18 +42,14 @@ claimed.
 - [PROD-AD-0010 Communication architecture](../01.descriptions/0010-communication-architecture.md)
 - [POL-0107 LAB promotion](../../05.operations/02.policies/15.labs/0107-lab-promotion.md)
 
-###### Decision Scope
-<!-- core-payload-level:4 -->
+### Decision Scope
 
 This decision covers the development SMTP trap, the Stalwart LAB and the
 `10-communication` tier name. No production mail server is selected.
 
-#### 검토한 기술 대안
+## 검토한 기술 대안
 
-##### Options
-
-###### Considered Options
-<!-- core-payload-level:4 -->
+### Considered Options
 
 - Keep MailHog: rejected; the tree runs Mailpit, the maintained successor with
   the same capture model.
@@ -85,8 +57,7 @@ This decision covers the development SMTP trap, the Stalwart LAB and the
   consumer needs outbound mail.
 - Mailpit in HOME, Stalwart as a LAB until promoted: selected.
 
-###### Trade-offs
-<!-- core-payload-level:4 -->
+### Trade-offs
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -97,12 +68,9 @@ This decision covers the development SMTP trap, the Stalwart LAB and the
 - Trade-off: no real outbound or inbound mail exists until Stalwart is
   promoted.
 
-#### 선택과 근거
+## 선택과 근거
 
-##### Decision
-
-###### Chosen Option
-<!-- core-payload-level:4 -->
+### Chosen Option
 
 1. Mailpit in `11-quality` is the HOME SMTP trap. It captures mail without
    relaying it, and its UI sits behind
@@ -115,14 +83,12 @@ This decision covers the development SMTP trap, the Stalwart LAB and the
 4. `10-communication` keeps its tier name and README only; it owns no HOME
    service.
 
-###### Authority and Effect
-<!-- core-payload-level:4 -->
+### Authority and Effect
 
 Decided by the owner, @buenhyden; status `accepted`. No separate approval
 record is linked. Effective from 2026-11-06.
 
-###### Supersession
-<!-- core-payload-level:5 -->
+#### Supersession
 
 This record replaces an earlier ADR, deleted in the same change (WS-ADR-0007)
 and retired before the P17 cutover. That ADR
@@ -133,18 +99,14 @@ port 1025) and Stalwart as the production mail server under
 TLS and DNS deliverability verified before production). It named no rejected
 candidates. The trap is now Mailpit, and Stalwart is an unpromoted LAB.
 
-#### 운영 영향 및 이관 대상
+## 운영 영향 및 이관 대상
 
-##### Consequences
-
-###### Impacts
-<!-- core-payload-level:4 -->
+### Impacts
 
 - Positive: development mail cannot leave the host.
 - Positive: HOME carries no mail server to secure or monitor.
 
-###### Follow-up
-<!-- core-payload-level:4 -->
+### Follow-up
 
 On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
@@ -154,28 +116,7 @@ decision text is unchanged.
 Communication requirement and description text that still names MailHog or a
 production Stalwart is reconciled by its owners.
 
-###### Compliance
-<!-- core-payload-level:5 -->
+#### Compliance
 
 `check_11_quality` and the Stalwart checks in
 `scripts/hardening/check-all-hardening.sh` guard both boundaries.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

@@ -1,13 +1,13 @@
 ---
 title: "07-Workflow Optimization Hardening Architecture Description"
-version: "3.0.0"
+version: "3.0.1"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-AD-0018"
 parent_ids:
 - "REQ-0008"
@@ -16,32 +16,9 @@ created: "2026-03-28"
 
 # 07-Workflow Optimization Hardening Architecture Description
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 설계 대상과 제품 경계
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-description payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 설계 대상과 제품 경계
-
-##### Context and Boundaries
-
-###### System Boundary
-<!-- core-payload-level:4 -->
+### System Boundary
 
 The workflow tier operates with two execution planes.
 
@@ -68,32 +45,28 @@ UI uses ForwardAuth.
   - immediate multi-region/cluster workflow operation
   - immediate full activation of a new workflow service deployment
 
-###### Purpose and Readers
-<!-- core-payload-level:5 -->
+#### Purpose and Readers
 
 This document defines the optimization/hardening reference architecture of
 the `07-workflow` layer. It organizes the gateway boundary security,
 health-based dependency, n8n image hardening, and catalog-based expansion
 roadmap from an architecture perspective.
 
-###### Context
-<!-- core-payload-level:5 -->
+#### Context
 
 The tier consumes the `01-gateway` Traefik middleware chain, `02-auth` SSO middleware and `04-data` management PostgreSQL; clients reach the Airflow and n8n UIs through Traefik.
 
-###### Constraints
-<!-- core-payload-level:4 -->
+### Constraints
 
 The gateway-standard-chain is enforced (plus the SSO chain on Flower only; Airflow and n8n use their own login), and n8n runs non-root with a secret guard.
 
 Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose image projection](../../../infra/tech-stack.versions.json) supplies Compose-image drift verification.
 
-#### 컴포넌트 및 데이터 흐름
+## 컴포넌트 및 데이터 흐름
 
-##### Structure
+### Structure
 
-###### Building Blocks
-<!-- core-payload-level:4 -->
+#### Building Blocks
 
 - **Ingress path**:
   - Client -> Traefik(websecure) -> workflow routers -> Airflow/n8n UI
@@ -103,8 +76,7 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
 - **Data/control dependencies**:
   - PostgreSQL (metadata), Valkey (queue/broker), SSO middleware
 
-###### Interfaces
-<!-- core-payload-level:4 -->
+#### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -116,13 +88,9 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
 - Ingress path: Client -> Traefik(websecure) -> workflow routers -> Airflow/n8n UI.
 - Data/control dependencies: PostgreSQL (metadata), Valkey (queue/broker), SSO middleware.
 
-##### Runtime Behavior
+### Runtime Behavior
 
-###### Normal Flow
-<!-- core-payload-level:4 -->
-
-###### Runtime View
-<!-- core-payload-level:5 -->
+#### Normal Flow
 
 - **Key Entities / Flows**:
   - DAG metadata, workflow executions, queue tasks
@@ -132,14 +100,11 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
   - the workflow tier owns orchestration metadata, and each domain owns its
     business payload schema.
 
-###### Failure and Recovery
-<!-- core-payload-level:4 -->
+#### Failure and Recovery
 
 Health-based boot order reduces initial failure/restart bursts, and worker/task-runner healthcheck and dependency gating strengthen stability. The description records no failure boundary beyond the linked operations documents under Interfaces.
 
-#### 배포·운영 토폴로지
-
-##### Deployment View
+## 배포·운영 토폴로지
 
 - **Runtime / Platform**: Docker Compose (`infra/07-workflow/*`)
 - **Deployment Model**:
@@ -149,14 +114,14 @@ Health-based boot order reduces initial failure/restart bursts, and worker/task-
 - **Verification**: the registered `infrastructure-hardening` gate in
   `.github/workflow-contract.yml` and Compose validation
 
-#### 지속 운영 문서 승격 계획
+## 지속 운영 문서 승격 계획
 
 - **Tier Architecture Description**: [PROD-AD-0007 Workflow Tier (07-workflow) Architecture Description](0007-workflow-architecture.md)
 - **Guide**: [Workflow optimization hardening guide](../../05.operations/01.guides/08.workflows-and-automation/0054-workflow-optimization-hardening.md)
 - **Policy**: [Workflow optimization hardening policy](../../05.operations/02.policies/08.workflows-and-automation/0054-workflow-optimization-hardening.md)
 - **Runbook**: [Workflow optimization hardening runbook](../../05.operations/03.runbooks/08.workflows-and-automation/0054-workflow-optimization-hardening.md)
 
-##### Evolution
+### Evolution
 
 - **Airflow**:
   - DAG quality gate (parse/schedule/delay) CI
@@ -167,15 +132,7 @@ Health-based boot order reduces initial failure/restart bursts, and worker/task-
 
 A new workflow service without a tracked infra artifact is excluded from the active workflow architecture scope.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-#### Quality Attributes
+## Quality Attributes
 
 - **Performance**: reduces initial failure/restart bursts through
   health-based boot order.
@@ -189,7 +146,7 @@ Use the procedures or reading order stated in the role payload.
 - **Observability**: verifies workflow stack health at the compose/CI level.
 - **Operability**: uses the registered hardening gate as the baseline.
 
-#### Trade-offs
+### Trade-offs
 
 - The SSO chain applies to Flower only; Airflow and n8n keep their own login
   behind the gateway standard chain (Constraints, Quality Attributes).
@@ -203,19 +160,13 @@ Use the procedures or reading order stated in the role payload.
 - The description records no failure boundary beyond the linked operations
   documents (Failure and Recovery).
 
-## 관계와 출처
+## Related Documents
 
-### 관련 문서
-
-#### Decisions
+### Decisions
 
 - **ADR**: [PROD-ADR-0019 Native OIDC for Open WebUI and the Airflow UI](../02.decisions/0019-native-oidc-open-webui-and-airflow.md)
 - **ADR**: [PROD-ADR-0022 optional Flower activation](../02.decisions/0022-home-lab-membership.md)
 
-#### Requirement Mapping
+### Requirement Mapping
 
 - **Requirement**: [REQ-0008 Workflow](../../01.requirements/0008-workflow.md)
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

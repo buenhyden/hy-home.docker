@@ -1,6 +1,6 @@
 ---
 title: "Validation Routing"
-version: "2.3.2"
+version: "2.3.3"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -14,46 +14,29 @@ created: "2026-12-01"
 
 # Validation Routing
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-#### Objective
+### Objective
 
 Route each change unit to the checks that consume it, and fix when, where and how often each check runs.
 
-#### Authority
+### Authority
 
 This policy is the canonical owner of change-unit to check routing, the checks that run at commit, push, pull request, merge and after, heavy-check frequency and time budgets, and full-audit frequency under [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence).
 
-#### Applies To
+### Applies To
 
 Change-unit check selection, Git-event check stages, local, hosted and post-merge check boundaries, heavy-check and full-audit frequency and budgets.
 
-#### Exclusions
+### Exclusions
 
 None: this document states no exclusion.
 
-### 책임과 적용 범위
+## 품질 속성과 위험 등급
 
-The frontmatter and role payload own the maintained subject, owner and applicability.
+### Rules
 
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 품질 속성과 위험 등급
-
-##### Rules
-
-###### Requirements
-<!-- core-payload-level:4 -->
+#### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -211,8 +194,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | VALIDATION-ROUTING-R152 | Every changed path is an `infra/` `docker-compose.yml` or a pin manifest in `public_gate.image_pin_route`, at least one Compose `image:` line changed, and every changed Compose line is an `image:` line | Required: keep the supply-chain, Compose static, hardening, tech-stack drift and `leaf.image-pin-regressions` leaves (which include the n8n ledger and build-input binding check) and omit only the route's optional bundles (Compose-baseline, wiki, execution-environment, repository-integrity); a manifest-only change, an added value not ending in `@sha256:` and 64 lowercase hex (digest removal, `:latest` or another floating tag), a value containing `$`, a removed and added image line not paired in the same hunk with the same indentation and repository, an added or initial file, or an old or new image value read by any other tracked file keeps the broad route, and `--explain` names the reason | `ci_gate_runner.py` `image_pin_change`; `ci_gate_contract.py` refuses a route omitting a required, aggregate or pin leaf; `test_ci_gate_plan`, `test_ci_gate_contract` | none |
 | VALIDATION-ROUTING-R153 | Local changed selection | Required: compare branch work with its merge-base with `origin/main`; a new parentless root beside `origin/main` compares its whole HEAD tree, a repository without `origin/main` keeps the working-tree view, and an unverifiable HEAD, ref or merge-base fails closed instead of reading as no change; `--explain` names the comparison base. The metadata check's implicit base reads an unrelated history's whole committed tree from the empty tree and names that base, and a push whose `before` a parentless HEAD cannot resolve is an initial push, the parent count read from the HEAD commit object itself in a complete clone (a shallow boundary or a replace graft is not parentless); otherwise an unresolvable `before` still fails closed | `ci_gate_runner.py` `local_lineage` and `_reset_root_push`; `metadata/lifecycle.py` `resolve_base_selection`; `test_ci_gate_plan`, `metadata/test_lifecycle` | none |
 
-###### Execution Boundary
-<!-- core-payload-level:5 -->
+##### Execution Boundary
 
 - **Authoring**: explicit formatting may write eligible authored files. Focused
   RED/GREEN and selected read-only lint help diagnose a change. Observe actual
@@ -324,7 +306,6 @@ Actual inputs and preconditions are those declared by the role payload below.
   pipe and descendant cleanup; do not hide environment failures by skipping it.
 
 ###### Canonical Delivery Phase Matrix
-<!-- core-payload-level:6 -->
 
 | Boundary | Automatic owner | Distinct evidence |
 | --- | --- | --- |
@@ -370,8 +351,7 @@ CodeQL and external security integrations are distinct remote observations;
 source edits do not prove that their server-side settings changed. Actual
 protection settings require approved mutation and authenticated read-back.
 
-###### Git Action Stages
-<!-- core-payload-level:5 -->
+##### Git Action Stages
 
 Each Git action is checked before, during or after it only where a real
 trigger exists. A check after the fact records; it never claims to have
@@ -406,8 +386,7 @@ list.
 SDLC phases and document Stages are separate axes from these cells, and the
 current Task records each binding's evidence.
 
-###### Local QA/CI Orchestration
-<!-- core-payload-level:5 -->
+##### Local QA/CI Orchestration
 
 Use `python3 scripts/validation/run-ci-gate.py --profile changed --explain` to render the
 selected public suite-to-validator mapping without execution. The public runner
@@ -467,7 +446,6 @@ diagnosis is needed. Isolated wrapper regressions do not substitute for an
 observed local or hosted execution.
 
 ###### Explicit Full Audit
-<!-- core-payload-level:6 -->
 
 `full` is an explicitly scoped comprehensive audit, not a commit, feature-push,
 PR, main or release completion ritual. Record its selected context, tools,
@@ -478,7 +456,6 @@ Unknown changed inputs still expand fail-closed within their actual context.
 Do not follow successful selected verification with an unconditional full run.
 
 ###### Observed Cost and Readiness Lanes
-<!-- core-payload-level:6 -->
 
 The `candidate-quality` aggregate accepts only a successful routing job and
 each selected candidate shard; a missing, failed or cancelled job fails it.
@@ -507,7 +484,6 @@ dependencies, is checked by `scripts/hardening/check-all-hardening.sh` through
 Its PASS proves static configuration only.
 
 ###### Gate Ownership
-<!-- core-payload-level:6 -->
 
 A gate owns one current invariant, not a historical document count, a copied
 command list, or a Task's observed commit. The workflow manifest owns composition;
@@ -526,8 +502,7 @@ it validates every declared selection independently, including port-collision
 checks. An explicit operator-selected combination belongs to the standalone
 Compose validator, not a second required leaf with the same command.
 
-###### Local, Remote and Main Boundary
-<!-- core-payload-level:5 -->
+##### Local, Remote and Main Boundary
 
 - **Local**: explicit formatting, focused RED/GREEN, message validation and
   read-only diagnostic checks. The shared
@@ -540,8 +515,7 @@ Compose validator, not a second required leaf with the same command.
   second candidate run. The sole manual release producer runs only once the user
   names its exact version and trusted main revision.
 
-###### Evidence Boundary by Change Type
-<!-- core-payload-level:5 -->
+##### Evidence Boundary by Change Type
 
 Use the [change-type verification matrix](#change-type-verification-matrix)
 for local checks, selected public suites, and skipped-check rationale. This
@@ -556,15 +530,13 @@ not passing evidence.
 No task is complete by citing a CI-only gate alone when a cheap local check is
 available, and no local-only check replaces required protected-branch gates.
 
-#### 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
+## 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
 
-##### Enforcement
+### Enforcement
 
-###### Mechanisms
-<!-- core-payload-level:4 -->
+#### Mechanisms
 
-###### Change-Type Verification Matrix
-<!-- core-payload-level:5 -->
+##### Change-Type Verification Matrix
 
 Use the smallest meaningful selected checks. This is the sole matrix for all
 providers; Task evidence names each input, result, acceptance and unexecuted lane.
@@ -579,8 +551,7 @@ providers; Task evidence names each input, result, acceptance and unexecuted lan
 | Historical QA retirement | Caller/registration closure and continuing-owner proof | Applicable current document/runner checks |
 | Remote setting or high-risk runtime | Concrete approved target, before-state and recovery | Actual read-back or runtime receipt; source-only evidence is insufficient |
 
-###### Limits
-<!-- core-payload-level:4 -->
+#### Limits
 
 Ten rules name a check that rejects or fails a violation (R75, R92, R105, R125, R143, R144, R145, R146, R152, R153); every other rule names none.
 
@@ -595,29 +566,25 @@ Ten rules name a check that rejects or fails a violation (R75, R92, R105, R125, 
 - The image-pin route and local lineage (R152-R153) are checked by the runner, the gate contract and their plan tests; whether a value's consumer appears only as a literal is a review, so a consumer that derives the value elsewhere needs its own route.
 - Rules stated under Enforcement (the change-type verification matrix) are outside this table.
 
-#### 실패 처리 및 예외 기준
+## 실패 처리 및 예외 기준
 
-##### Exceptions
+### Exceptions
 
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+#### Exception Conditions
 
 No exception is granted here; a separately authorized operation follows [Approval boundaries](0001-approval-boundaries.md).
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+#### Approval and Review
 
 None: no exception exists to approve.
 
-##### Ownership
+### Ownership
 
-###### Owner
-<!-- core-payload-level:4 -->
+#### Owner
 
 `@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](0001-approval-boundaries.md#authorization-source-and-records)).
 
-###### Review Triggers
-<!-- core-payload-level:4 -->
+#### Review Triggers
 
 Changes land in place with Task evidence; related documents:
 
@@ -626,23 +593,3 @@ Changes land in place with Task evidence; related documents:
 - [GitHub governance](../03.process/0005-github-governance.md)
 - [Task checklists](0003-task-checklists.md)
 - [Bootstrap policy](../../../.agents/governance/bootstrap.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

@@ -202,7 +202,7 @@ class TemplateRoleInferenceTests(unittest.TestCase):
             path = pathlib.Path(path)
             text = (ROOT / path).read_text(encoding="utf-8")
             record = metadata._record_from_text(path, text, profiles=self.profiles)
-            first = "#### " + self.registry.profiles[profile_id]["required_sections"][0]
+            first = "## " + self.registry.profiles[profile_id]["required_sections"][0]
             with self.subTest(profile=profile_id):
                 self.assertEqual(profile_id, record.artifact_type)
                 self.assertIn(first, text)
@@ -218,7 +218,7 @@ class TemplateRoleInferenceTests(unittest.TestCase):
                         item.code
                         for item in metadata.validate_body_contract(
                             record,
-                            text.replace(first, "#### Unsupported", 1),
+                            text.replace(first, "## Unsupported", 1),
                             self.profiles,
                             changed_boundary=True,
                         )
@@ -268,15 +268,13 @@ class TemplateMetadataTests(unittest.TestCase):
                     continue
                 profile = self.registry.profiles[str(role["profiles"][0])]
                 text = source.read_text(encoding="utf-8")
-                self.assertEqual(
-                    {f"## {title}" for title in load_contract()["headings"]},
-                    {line for line in text.splitlines() if line.startswith("## ")},
-                )
                 headings = [
-                    line
-                    for line in payload_text(text).splitlines()
-                    if line.startswith("## ")
+                    line for line in text.splitlines() if line.startswith("## ")
                 ]
+                self.assertFalse(
+                    {f"## {title}" for title in load_contract()["headings"]}
+                    & set(headings)
+                )
                 if role.get("native_source"):
                     self.assertEqual(
                         {"## Native Payload", "## Consumption"}, set(headings)

@@ -1,6 +1,6 @@
 ---
 title: "Storybook LAB Operations Policy"
-version: "3.0.2"
+version: "3.0.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -18,29 +18,9 @@ next_review_at: "2027-05-13"
 
 # Storybook LAB Operations Policy
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the policy payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose and Scope
-
-##### Objective
+### Objective
 
 Storybook LAB은 검토된 UI 구성요소의 정적 문서 origin과, 같은 빌드의 manifest를
 다른 워크스페이스의 Codex·Claude Code에 제공하는 원격 문서 MCP(`storybook-mcp`)다.
@@ -48,26 +28,24 @@ Storybook LAB은 검토된 UI 구성요소의 정적 문서 origin과, 같은 �
 HOME에는 route·network·실행 인스턴스가 없다. 소비자는 hy-home.docker가 아닌 다른 워크스페이스다. 코드 재사용은 별도 패키지
 계약이 소유한다.
 
-###### Authority
-<!-- core-payload-level:4 -->
+#### Authority
 
 - Artifact: `POL-0101`. 역사적 source/static 완료 근거: 퇴역한 Spec. 승인된 [System Operations Guide](../../01.guides/01.common/0099-system-operations.md)이 아키텍처를 소유하며 HOME 배포 승인과 실행 증거는 별도로 기록한다.
 - Runtime declaration: [Storybook Compose](../../../../labs/storybook/docker-compose.yml).
 
-##### Applies To
+### Applies To
 
 `labs/storybook/docker-compose.yml`의 LAB `storybook`과
 `storybook-mcp` 서비스, LAB 게시 주소, 승격 시의 Traefik 경로, 정적 자산, image revision, 디자인 도구 전달과
 운영 검증에 적용한다. 퇴역한 Spec은 source/static completion의 역사적 근거이며, 운영 승인과 반복 절차는 이 Stage 05 subject가 소유한다.
 
-###### Exclusions
-<!-- core-payload-level:4 -->
+#### Exclusions
 
 프로젝트 업무 앱은 포함하지 않는다.
 
-#### Rules
+## Rules
 
-##### Requirements
+### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -150,10 +128,9 @@ HOME에는 route·network·실행 인스턴스가 없다. 소비자는 hy-home.d
   실행하고 저장소에서 직접 실행하지 않는다. 외부 저장소 전체, 내부 URL, 환경 파일,
   cookie, 사용자 데이터는 전송 대상이 아니다.
 
-##### Exceptions
+### Exceptions
 
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+#### Exception Conditions
 
 현재 `/admins` 외 검토자 그룹은 없다. Keycloak의 `storybook-mcp-client`와
 `storybook-mcp` scope 생성, LAB 기동이나 HOME 승격, DNS/TLS 관찰, reviewer
@@ -161,15 +138,14 @@ group 추가와 외부 design account 사용은 담당자 @buenhyden의 별도 �
 수행하는 follow-up trigger다. 승격된 HOME 경로의 관리자 제한을
 완화하는 예외는 이 정책에 포함되지 않는다.
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+#### Approval and Review
 
 Storybook image, Compose route/profile, OAuth2 Proxy 허용 그룹, manifest, package export,
 MCP 도구 또는 디자인 공유 범위를 변경할 때 검토한다.
 
-#### Enforcement
+## Enforcement
 
-##### Mechanisms
+### Mechanisms
 
 HOME render에 Storybook 서비스·route·전용망이 없음을
 `test_storybook_is_not_in_home`이, LAB render의 profile·network·port·label·health를
@@ -178,7 +154,7 @@ HOME render에 Storybook 서비스·route·전용망이 없음을
 다시 확인한다. 로컬 MCP 성공을 원격 MCP의
 인증 성공으로 기록하지 않는다.
 
-##### Limits
+### Limits
 
 다음 규칙은 정책이 이름 있는 자동 검사를 연결하지 않았다.
 
@@ -194,35 +170,15 @@ HOME render에 Storybook 서비스·route·전용망이 없음을
 - 정책이 스스로 밝힌 한계: 정적 origin에는 인증이 없어 LAB bind 주소에 닿는 사용자는 내용을 볼 수 있으므로 bind 주소 선택이 접근 통제다.
 - 실제 HOME DNS/TLS/OIDC와 관리자 세션은 운영 실행 승인 후에만 관찰하며, 로컬 MCP 성공은 원격 MCP의 인증 성공으로 기록하지 않는다.
 
-#### Ownership
+## Ownership
 
-##### Owner
+### Owner
 
 이 정책의 소유자는 frontmatter의 `owner`인 `@buenhyden`이다.
 
-##### Review Triggers
+### Review Triggers
 
 - [Storybook LAB guide](../../01.guides/15.labs/0101-storybook.md)
 - [Storybook LAB runbook](../../03.runbooks/15.labs/0101-storybook.md)
 - [Compose profile vocabulary](../01.common/0078-compose-profile-vocabulary.md)
 - [Traefik policy](../02.gateway-and-networking/0013-traefik.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

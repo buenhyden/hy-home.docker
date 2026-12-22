@@ -1,6 +1,6 @@
 ---
 title: "Document Lifecycle Governance Architecture"
-version: "5.0.4"
+version: "5.0.5"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -14,29 +14,9 @@ created: "2026-09-01"
 
 # Document Lifecycle Governance Architecture
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 이해관계자와 관심사
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-description payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 이해관계자와 관심사
-
-##### Purpose and Readers
+### Purpose and Readers
 
 The Registry defines document shape and retired numbers; current stage owners
 retain durable meaning, and Tasks record actual execution; a removed body's
@@ -48,12 +28,7 @@ reassessed, and may be removed from the working tree. This Description explains
 which components read which authority and what their checks establish.
 Maintainers and agents use the same contracts before claiming completion.
 
-#### 제어 평면 및 시스템 경계
-
-##### Context and Boundaries
-
-###### System Boundary
-<!-- core-payload-level:4 -->
+## 제어 평면 및 시스템 경계
 
 Inside the boundary are the Stage 99 Registry, current stage trees, and
 registered document validators. Stage 98 holds only its README today (R213). Current
@@ -63,17 +38,13 @@ required input. CI chooses trusted comparison snapshots but does not grant
 retirement authority. Runtime systems, secret
 access, and remote integration remain separately authorized actions.
 
-###### Context
-<!-- core-payload-level:5 -->
+### Context
 
 Maintainers and agents read the Stage 99 Registry, current stage trees and registered validators. CI chooses trusted comparison snapshots; current owners and the current Task, not Git history, supply kept meaning and approval.
 
-#### 구성 요소와 인터페이스
+## 구성 요소와 인터페이스
 
-##### Structure
-
-###### Building Blocks
-<!-- core-payload-level:4 -->
+### Building Blocks
 
 - `scripts/lib/document_governance/registry.py` loads profiles, lifecycles, and
   identity spaces, including each space's `reserved_history` of retired
@@ -105,8 +76,7 @@ Maintainers and agents read the Stage 99 Registry, current stage trees and regis
   these judgments through gate profiles. `metadata/heading.py` enforces the
   Registry's section contracts so authored declarations and checks agree.
 
-###### Interfaces
-<!-- core-payload-level:4 -->
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -120,15 +90,11 @@ Maintainers and agents read the Stage 99 Registry, current stage trees and regis
 - Metadata, document-link and corpus-lifecycle entrypoints expose the judgments through gate profiles registered in `scripts/manifest.yaml` and selected by `scripts/validation/run-ci-gate.py`.
 - `metadata/heading.py` enforces the Registry's section contracts.
 
-#### 실행·수명주기 관점
+## 실행·수명주기 관점
 
-##### Runtime Behavior
+### Normal Flow
 
-###### Normal Flow
-<!-- core-payload-level:4 -->
-
-###### Runtime View
-<!-- core-payload-level:5 -->
+#### Runtime View
 
 Load Registry contracts before classifying documents. Enumerate the selected
 current snapshot and read the comparison base through bounded Git operations.
@@ -188,8 +154,7 @@ with references and the actual stage and profile consumers, and reset the
 managed Git commit and tag history
 ([WS-ADR-0007](../02.decisions/0007-summarize-and-delete-retirement.md)).
 
-###### Deployment View
-<!-- core-payload-level:5 -->
+#### Deployment View
 
 Validators are registered in `scripts/manifest.yaml` and selected by
 `scripts/validation/run-ci-gate.py`. Local comparison normally uses `HEAD`; CI
@@ -198,8 +163,7 @@ worktree, index, target commit, or historical source context. These read-only
 checks do not write documents or operate services. Full gate or remote runs
 retain their own authorization and execution evidence requirements.
 
-###### Failure and Recovery
-<!-- core-payload-level:4 -->
+### Failure and Recovery
 
 Unsafe traversal, unresolved required approval references, unsupported source
 labels, and a missing, symlinked, unreadable or invalid Registry yield findings.
@@ -207,21 +171,13 @@ Exceeding a resource limit is a diagnostic. A missing comparison object or
 insufficient history is reported as a limit; current meaning is recovered from
 the current owner, not from history.
 
-#### 품질 속성 및 제약
+## 품질 속성 및 제약
 
-##### Constraints
+### Constraints
 
 Runtime systems, secret access and remote integration remain separately authorized actions. Validators are read-only, fail closed on unsafe traversal or an invalid Registry, and keep Git reads, enumeration and file data within resource limits.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-#### Quality Attributes
+### Quality Attributes
 
 - Fail closed: unsafe traversal, invalid recorded approval references and
   a missing, symlinked, unreadable or invalid Registry yield findings.
@@ -234,7 +190,7 @@ Use the procedures or reading order stated in the role payload.
 - Separable: governance explains the rule without loading a package; this
   Description explains enforcement without relying on a past execution Task.
 
-#### Risks
+### Risks
 
 - Metadata `check-changed` compares current and base bodies with
   `changed_boundary=True` to reject newly introduced template instructions and
@@ -256,7 +212,7 @@ Use the procedures or reading order stated in the role payload.
   GitHub pull request refs, server caches, other clones or forks. Security
   response remains a separate workflow.
 
-#### Trade-offs
+### Trade-offs
 
 - Retirement summarizes and deletes instead of keeping copies, so the
   current owner holds what is kept and no recovery from history is required,
@@ -272,25 +228,22 @@ Use the procedures or reading order stated in the role payload.
   pull request refs, caches, clones or forks; security response remains a
   separate workflow (Risks).
 
-## 관계와 출처
-
-### 관련 문서
+## Related Documents
 
 Parent trace (formerly the `parent_ids` frontmatter): [REQ-0017 Document Retention and Retirement Requirements](../../../01.requirements/0017-document-retention-and-retirement.md).
-The role payload retains the other owner and dependency references.
 
-#### Decisions
+### Decisions
 
 - [WS-ADR-0003 Package waiting and Task cancellation](../02.decisions/0003-package-disposition-wait-and-task-cancellation.md)
 - [WS-ADR-0007 Summarize-and-delete retirement](../02.decisions/0007-summarize-and-delete-retirement.md)
 - [WS-ADR-0001 Canonical agent governance home](../02.decisions/0001-canonical-agent-governance-home.md)
 - [WS-ADR-0005 Authority parents and criterion acceptance](../02.decisions/0005-authority-parents-and-criterion-acceptance.md)
 
-#### Requirement Mapping
+### Requirement Mapping
 
 - [REQ-0017 Document retention and retirement](../../../01.requirements/0017-document-retention-and-retirement.md)
 
-#### Currentness and Lineage
+### Currentness and Lineage
 
 - Five archive-model ADRs were retired before the P17 cutover; the `adr` space reserves no number after it. WS-ADR-0003 (Supersession) summarizes them and WS-ADR-0007 owns the current retirement rule.
 - Retired Specs delivered the second implementation-alignment corrections of paths, links, Registry exceptions and secret names, and the REQ-0018 approval with the promotion of its dependent documents.
@@ -300,11 +253,7 @@ The role payload retains the other owner and dependency references.
 - [Documentation protocol](../../03.process/0003-documentation-protocol.md)
 - [Document relations](../../03.process/0001-document-relations.md)
 
-#### Evolution
+### Evolution
 
 - A new lifecycle rule enters through the Registry and its validator together,
   so the declaration and the check never diverge.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

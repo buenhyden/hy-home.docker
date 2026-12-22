@@ -1781,9 +1781,9 @@
       "source_sha256": "8a31d0f1a0fe999798538abcc6c7a8195dcbb1e15dfee32666cb57d188079c80",
       "payload_adapter": {
         "adapter_id": "HY-HOME-DOCKER-PAYLOAD-ENCODING",
-        "adapter_version": "1.0.1",
+        "adapter_version": "2.0.0",
         "source_path": "docs/99.templates/01.contracts/document-payload-encoding.json",
-        "source_sha256": "e8b2c7cf43396dd8b90ea93932ed1f96597de97f06086b8274dd48f88bbb95fe"
+        "source_sha256": "443478e6d63070a70e2e810d3ba009b03138d7c52324b66ab244d37ca397758c"
       },
       "adoption": "verified",
       "profile_bindings": {
@@ -5194,7 +5194,10 @@
         "지원 범위와 비대상",
         "디렉터리 및 책임 경계"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Related Documents"
+      ],
       "lifecycle_id": "living",
       "traceability": {},
       "exceptions": [],
@@ -5230,7 +5233,10 @@
         "로컬 용어 표 (용어 · 정의 · 사용 맥락 · 정본 소유자)",
         "공통 용어집과의 경계"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Related Documents"
+      ],
       "lifecycle_id": "living",
       "traceability": {},
       "exceptions": [],
@@ -5268,7 +5274,10 @@
         "실행·수명주기 관점",
         "품질 속성 및 제약"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Related Documents"
+      ],
       "lifecycle_id": "architecture-description",
       "traceability": {},
       "exceptions": [],
@@ -5305,7 +5314,10 @@
         "선택된 결정과 이유",
         "긍정적·부정적 영향 및 후속 조치"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Related Documents"
+      ],
       "lifecycle_id": "architecture-decision",
       "traceability": {},
       "exceptions": [],
@@ -5341,7 +5353,10 @@
         "상태 전이 및 승인 절차",
         "예외 처리 및 만료 규칙"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Related Documents"
+      ],
       "lifecycle_id": "operational-policy",
       "traceability": {},
       "exceptions": [],
@@ -5377,7 +5392,10 @@
         "단계별 검증 매트릭스 (Commit · Push · PR · Merge)",
         "실패 처리 및 예외 기준"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Related Documents"
+      ],
       "lifecycle_id": "operational-policy",
       "traceability": {},
       "exceptions": [],
@@ -5414,7 +5432,10 @@
         "러너(Runner) 및 시크릿 경계",
         "미지원·미관측 경계"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Related Documents"
+      ],
       "lifecycle_id": "living",
       "traceability": {},
       "exceptions": [],
@@ -5451,7 +5472,10 @@
         "장애 복구 및 롤백 절차",
         "중단 조건(Stop Conditions)"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Related Documents"
+      ],
       "lifecycle_id": "living",
       "traceability": {},
       "exceptions": [],
@@ -5488,7 +5512,11 @@
         "배포·운영 토폴로지",
         "지속 운영 문서 승격 계획"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Quality Attributes",
+        "Related Documents"
+      ],
       "lifecycle_id": "architecture-description",
       "traceability": {
         "allowed_parent_profiles": [
@@ -5529,7 +5557,10 @@
         "선택과 근거",
         "운영 영향 및 이관 대상"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Related Documents"
+      ],
       "lifecycle_id": "architecture-decision",
       "traceability": {
         "allowed_parent_profiles": [
@@ -8416,7 +8447,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],
@@ -8472,7 +8503,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],
@@ -8528,7 +8559,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],
@@ -8584,7 +8615,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],
@@ -8640,7 +8671,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],
@@ -8696,7 +8727,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],
@@ -8752,7 +8783,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],
@@ -8809,7 +8840,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],
@@ -8866,7 +8897,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],
@@ -8924,7 +8955,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],

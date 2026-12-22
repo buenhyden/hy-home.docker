@@ -1,6 +1,6 @@
 ---
 title: "Airflow (07-workflow)"
-version: "2.1.4"
+version: "2.1.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -13,34 +13,13 @@ created: "2025-11-12"
 
 # Airflow (07-workflow)
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
-
-## 문서 개요
-
-### 목적과 독자
-
-독자는 아래 역할 본문에서 이 문서가 제공하는 정보와 판단을 확인합니다.
-
-### 책임과 적용 범위
-
-적용 대상과 유지 책임은 frontmatter와 역할 본문의 범위 선언이 소유합니다.
-
-## 내용 계약
-
-### 입력과 전제
-
-실제 입력과 전제는 아래 역할 본문의 해당 항목을 따릅니다.
-
-### 본문과 규칙
-
 > Apache Airflow + CeleryExecutor + 네이티브 Keycloak Auth Manager입니다.
 
-#### Service
+## Service
 
-##### Purpose
+### Purpose
 
-###### Overview
-<!-- core-payload-level:4 -->
+#### Overview
 
 Airflow는 `hy-home.docker`의 code-first 워크플로우 오케스트레이션 엔진입니다.
 Compose 파일 하나에서 핵심 서비스를 구성하고, broker는 공유 `mng-valkey`의 `airflow` 이름 계정을 씁니다.
@@ -48,17 +27,14 @@ Compose 파일 하나에서 핵심 서비스를 구성하고, broker는 공유 `
 UI/API 인증은 OAuth2 Proxy ForwardAuth가 아니라
 `KeycloakAuthManager`를 통해 Keycloak에 직접 연결합니다.
 
-###### Audience
-<!-- core-payload-level:4 -->
+#### Audience
 
 - Data Engineers
 - SREs
 
-###### Scope
-<!-- core-payload-level:4 -->
+#### Scope
 
-###### In Scope
-<!-- core-payload-level:5 -->
+##### In Scope
 
 - apiserver
 - scheduler
@@ -69,14 +45,12 @@ UI/API 인증은 OAuth2 Proxy ForwardAuth가 아니라
 - StatsD
 - DB/broker/auth wiring
 
-###### Out of Scope
-<!-- core-payload-level:5 -->
+##### Out of Scope
 
 - 개별 DAG 비즈니스 로직
 - 외부 소스 인프라
 
-###### Structure
-<!-- core-payload-level:4 -->
+#### Structure
 
 ```text
 airflow/
@@ -92,8 +66,7 @@ airflow/
 
 개별 배치 소스는 [workloads/](workloads/README.md)에서 탐색합니다.
 
-###### Current Implementation Notes
-<!-- core-payload-level:4 -->
+#### Current Implementation Notes
 
 - base: [Dockerfile declaration](Dockerfile)
 - image: [declared runtime image](../../tech-stack.versions.json)
@@ -113,8 +86,7 @@ airflow/
   `traefik.http.routers.airflow.middlewares: gateway-standard-chain@file`
 - OAuth2 Proxy ForwardAuth: **Airflow에는 적용되지 않음**
 
-###### Token Boundary
-<!-- core-payload-level:5 -->
+##### Token Boundary
 
 Keycloak token:
 
@@ -128,7 +100,7 @@ Airflow internal JWT:
 
 두 토큰은 별개입니다.
 
-##### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -138,13 +110,11 @@ Airflow internal JWT:
 | MNG DB `mng-pg`(`${POSTGRES_PORT:-5432}`) | `mng-pg` | Airflow role 서비스 | Airflow 메타데이터 DB로 쓰인다. | DB migration 문제는 동일 이미지에서 `airflow db migrate`를 실행한다. |
 | broker `mng-valkey`(`${VALKEY_PORT:-6379}`) | `mng-valkey` | Airflow CeleryExecutor | `AIRFLOW_VALKEY_HOST`/`AIRFLOW_VALKEY_SECRET`의 기본 `mng-valkey`·`mng_valkey_airflow_password`(사용자 `airflow`)와 rollback `mng_valkey_password`(default 사용자)만 허용한다. | `connection_uri.py`가 다른 조합을 거부한다. |
 
-###### Inputs and Outputs
-<!-- core-payload-level:4 -->
+#### Inputs and Outputs
 
 호스트로 게시하는 포트 선언이 없다. 연결 네트워크는 `airflow_net`, `dev_data_net`, `edge_net`, `flower_ingress_net`, `mng_data_net`, `object_net`, `obs_net`이다. (출처: `infra/07-workflow/airflow/docker-compose.yml`의 `airflow-apiserver`, `airflow-scheduler`, `airflow-dag-processor`, `airflow-worker`, `airflow-triggerer`, `airflow-init`, `flower`, `airflow-statsd-exporter` 서비스)
 
-###### Keycloak Bootstrap
-<!-- core-payload-level:4 -->
+#### Keycloak Bootstrap
 
 Required realm roles:
 
@@ -166,12 +136,9 @@ docker compose exec airflow-apiserver   airflow keycloak-auth-manager create-all
 docker compose exec airflow-apiserver   airflow keycloak-auth-manager create-permissions     --username keycloak_admin     --user-realm master     --password
 ```
 
-#### Usage
+## Usage
 
-##### Prerequisites
-
-###### Tech Stack
-<!-- core-payload-level:4 -->
+### Prerequisites
 
 | Category | Technology | Version |
 | --- | --- | --- |
@@ -181,10 +148,9 @@ docker compose exec airflow-apiserver   airflow keycloak-auth-manager create-per
 | Broker | Valkey | 공유 `mng-valkey`, `airflow` 이름 계정 |
 | DB | PostgreSQL | 관리용 DB |
 
-##### Selected Start
+### Selected Start
 
-###### Usage
-<!-- core-payload-level:4 -->
+#### Usage
 
 1. Airflow guide/policy/runbook 확인.
 2. DAG lifecycle guide 확인.
@@ -193,8 +159,7 @@ docker compose exec airflow-apiserver   airflow keycloak-auth-manager create-per
 5. provider upgrade 시 Keycloak permission migration 검토.
 6. failure는 endpoint matrix로 authentication vs authorization을 구분.
 
-###### Available Scripts
-<!-- core-payload-level:4 -->
+#### Available Scripts
 
 ```bash
 HYHOME_COMPOSE_PROFILES='workflow dev' bash scripts/validation/validate-docker-compose.sh
@@ -203,23 +168,21 @@ docker compose exec airflow-apiserver airflow db check
 docker compose exec airflow-apiserver airflow dags list
 ```
 
-#### Checks
+## Checks
 
-##### Readiness
+### Readiness
 
 루트에서 `HYHOME_COMPOSE_PROFILES`를 지정해 `scripts/validation/validate-docker-compose.sh`로 구성을 검증한다. 개별 leaf Compose는 루트 network와 secret 선언에 의존하므로 leaf 단독으로 검증하지 않는다(`infra/README.md` 참조).
 
-##### Failure Handling
+### Failure Handling
 
-###### Runbook Links
-<!-- core-payload-level:4 -->
+#### Runbook Links
 
 이 서비스의 런북은 다음과 같다.
 
 - RUN-0050: `docs/05.operations/03.runbooks/08.workflows-and-automation/0050-airflow.md`
 
-###### Related Documents
-<!-- core-payload-level:4 -->
+#### Related Documents
 
 - [운영 문서 탐색](../../../docs/05.operations/README.md)
 - [Guide 탐색](../../../docs/05.operations/01.guides/08.workflows-and-automation/README.md)
@@ -229,8 +192,7 @@ docker compose exec airflow-apiserver airflow dags list
 
 런타임 고정 값은 Compose/Dockerfile 선언이 소유하고 [파생된 Compose 이미지 프로젝션](../../tech-stack.versions.json)으로 드리프트를 검증합니다.
 
-###### Service Readiness
-<!-- core-payload-level:4 -->
+#### Service Readiness
 
 | Field | Evidence |
 | --- | --- |
@@ -248,8 +210,7 @@ Broker 계정은 `mng-valkey`의 `airflow` ACL 역할입니다. Kombu
 허용합니다. 접두사를 바꾸면 대기 중인 메시지가 남으므로 queue를 비운 뒤 바꿉니다. 전용
 broker는 PROD-ADR-0022로 제거되어 지원하지 않습니다.
 
-###### SEC01 업데이트 검증 경계
-<!-- core-payload-level:5 -->
+##### SEC01 업데이트 검증 경계
 
 2026-11-27 공식 [Airflow release](https://github.com/apache/airflow/releases/tag/3.4.0)와 <!-- runtime-version-exception: compatibility — immutable source evidence reference; Compose/Dockerfile owns the deployment pin -->
 [Keycloak provider PyPI](https://pypi.org/project/apache-airflow-providers-keycloak/0.13.0/)를 조회했습니다. <!-- runtime-version-exception: compatibility — immutable source evidence reference; Compose/Dockerfile owns the deployment pin -->
@@ -299,8 +260,7 @@ Dockerfile lint에서 pipeline shell의 명시 선언 누락을 확인해 upstre
 선택하는 위 manifest에서 전체 8건을 새로 실행했습니다. 이전 후보의 시험 결과나 scan을
 새 digest의 증거로 재사용하지 않습니다. 새 digest의 서명·SBOM·scan은 NOT_RUN입니다.
 
-###### 독립 게시 워크로드의 native 검증
-<!-- core-payload-level:5 -->
+##### 독립 게시 워크로드의 native 검증
 
 고정 캐시 이미지의 import·provider 검사는 ISOLATED 증거입니다. 별도 opt-in Celery
 게시·재실행·빈 대상 복원 시험의 첫 전체 실행은 migration 세션의 role 선택 오류로
@@ -321,8 +281,7 @@ FAIL과 별도 exact reconciliation PASS를 유지하며 새 config 수정이 �
 Seaweed 내부 원인은 UNKNOWN이며 게시 수용·복원 성공 증거는 없습니다. Docker 잔여는
 없고 자동 cleanup FAIL은 보호된 진단 보존이며 별도 reconciliation·독립 확인은 그 작업을 맡은 현재 Task가 기록합니다.
 
-###### Troubleshooting
-<!-- core-payload-level:4 -->
+#### Troubleshooting
 
 - config PermissionError -> 공유 볼륨 소유자/런타임 UID 확인
 - DB migration -> 동일 이미지에서 `airflow db migrate` 실행
@@ -332,30 +291,9 @@ Seaweed 내부 원인은 UNKNOWN이며 게시 수용·복원 성공 증거는 �
 - callback 403 -> `_oauth_state` 확인
 - Pool/DAG/Asset only 403 -> 리소스 authorization 확인
 
-###### Convergence contract
-<!-- core-payload-level:5 -->
+##### Convergence contract
 
 - Airflow core/StatsD 서비스는 `workflow`/`workflow-airflow`에서 **HOME**입니다. Flower는 2026-11-10 owner 결정(7일간 요청 0건)으로 opt-in `airflow-flower` profile로 옮겼고 HOME이 시작하지 않습니다. Prometheus job `flower`는 `expected_state: "off"`이며 Flower를 시작하면 `on`으로 바꿉니다. 앱별 전용 Valkey는 PROD-ADR-0022 결정 10으로 제거되었습니다.
 - Root preflight: `docker compose --profile workflow config --quiet`. Root start: `docker compose --profile workflow up -d airflow-apiserver airflow-scheduler airflow-dag-processor airflow-worker airflow-triggerer airflow-statsd-exporter`.
 - Broker는 `mng-valkey`의 `airflow` 이름 계정(`mng_valkey_airflow_password`)이 기본이고 `mng_valkey_password`는 rollback 전용이며, `connection_uri.py`가 다른 조합을 거부합니다.
 - 운영 문서는 Runbook Links의 탐색점의 `GDE-0050`, `POL-0050`, `RUN-0050`을 사용합니다. HOME 격리 복구는 미실행입니다.
-
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할 본문의 절차나 탐색 순서에 따라 사용합니다.
-
-### 확인 기준
-
-해당 문서에 선언된 확인 기준과 한계만 적용하며 실행·검증·인수를 구분합니다.
-
-## 관계와 출처
-
-### 관련 문서
-
-현재 소유자와 의존 문서의 연결은 아래 역할 본문의 링크가 소유합니다.
-
-### 외부 근거
-
-외부 출처와 적용 한계는 아래 역할 본문에 선언된 범위이며 권한을 부여하지 않습니다.

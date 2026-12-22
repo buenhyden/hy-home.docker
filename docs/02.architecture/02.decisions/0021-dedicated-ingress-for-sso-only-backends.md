@@ -1,13 +1,13 @@
 ---
 title: "Dedicated Ingress for SSO-Only Backends"
-version: "2.0.0"
+version: "2.0.1"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0021"
 parent_ids:
 - "PROD-AD-0001"
@@ -17,32 +17,9 @@ created: "2026-11-07"
 
 # PROD-ADR-0021: Dedicated Ingress for SSO-Only Backends
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 개발 맥락과 제약
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-decision payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 개발 맥락과 제약
-
-##### Context
-
-###### Problem and Drivers
-<!-- core-payload-level:4 -->
+### Problem and Drivers
 
 PROD-ADR-0017 segments the root Compose into per-flow networks and states that a
 compromised container reaches only the peers it is wired to. Traefik reaches
@@ -61,26 +38,21 @@ listener to its Traefik-only ingress address.
 - Change only what lacks its own authentication.
 - Stay within Compose, without a service mesh or extra proxy.
 
-###### Sources
-<!-- core-payload-level:5 -->
+#### Sources
 
 - [PROD-ADR-0017](0017-segmented-per-flow-networks.md)
 - [PROD-AD-0022](../01.descriptions/0022-standardize-infra-net.md)
 - [PROD-AD-0001](../01.descriptions/0001-gateway-architecture.md)
 
-###### Decision Scope
-<!-- core-payload-level:4 -->
+### Decision Scope
 
 This decision covers routed backends whose only access control is the gateway
 `sso-auth` middleware. Backends with their own login, OIDC or API credential
 stay on `edge_net`.
 
-#### 검토한 기술 대안
+## 검토한 기술 대안
 
-##### Options
-
-###### Considered Options
-<!-- core-payload-level:4 -->
+### Considered Options
 
 - Keep the shared `edge_net` and accept the risk: rejected; one compromised
   backend opens every SSO-only one.
@@ -95,8 +67,7 @@ stay on `edge_net`.
 - One internal ingress network per SSO-only backend, shared only with Traefik:
   selected.
 
-###### Trade-offs
-<!-- core-payload-level:4 -->
+### Trade-offs
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -111,12 +82,9 @@ stay on `edge_net`.
 - Trade-off: each moved backend needs a `traefik.docker.network` label, and a
   missing label shows up as a broken route.
 
-#### 선택과 근거
+## 선택과 근거
 
-##### Decision
-
-###### Chosen Option
-<!-- core-payload-level:4 -->
+### Chosen Option
 
 1. Each routed backend whose only access control is `sso-auth` is attached to
    one internal ingress network that only Traefik shares, and sets
@@ -130,26 +98,21 @@ stay on `edge_net`.
 5. PROD-ADR-0017's rules for subnets, `internal: true` and GDE-0077 updates apply to
    every new network.
 
-###### Authority and Effect
-<!-- core-payload-level:4 -->
+### Authority and Effect
 
 Decided by the owner, @buenhyden; status `accepted`. The owner accepted this
 decision on 2026-11-07 together with the Spec and Plan that implemented it. Effective
 from 2026-11-07.
 
-#### 운영 영향 및 이관 대상
+## 운영 영향 및 이관 대상
 
-##### Consequences
-
-###### Impacts
-<!-- core-payload-level:4 -->
+### Impacts
 
 - Positive: a compromised backend no longer reaches an SSO-only backend unless
   a declared flow connects them.
 - Positive: the network graph states each backend's real peers.
 
-###### Follow-up
-<!-- core-payload-level:4 -->
+### Follow-up
 
 On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
@@ -161,29 +124,8 @@ and applied the change in HOME under its own approval; it was completed and reti
 before the P17 cutover. This record and the Compose network declarations hold what
 remains current.
 
-###### Compliance
-<!-- core-payload-level:5 -->
+#### Compliance
 
 A render test in `tests/validation/test_p02_service_contracts.py` fails when an
 SSO-only backend is on `edge_net` or shares a network with anything other than
 Traefik and its declared flow peers.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

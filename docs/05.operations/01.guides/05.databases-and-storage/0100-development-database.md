@@ -1,6 +1,6 @@
 ---
 title: "Development Database Usage Guide"
-version: "1.2.2"
+version: "1.2.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -28,33 +28,13 @@ next_review_at: "2027-05-13"
 
 # Development Database Usage Guide
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the guide payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose
-
-##### Audience
+### Audience
 
 미래 외부 프로젝트의 개발 DB를 준비하는 운영자와 프로젝트 소유자. `dev-db`의 구성 경계, 최소 권한 원칙, 정적 검사 방법, HOME 실행 전 승인 범위를 이해할 때 읽는다.
 
-##### Outcome
+### Outcome
 
 `dev-db`는 미래 외부 프로젝트의 업무 데이터를 위한 선택형 개발 엔진이다.
 관리 서비스 metadata·세션·관리 queue는 `mng-db`에 계속 남는다. `app_db`는 신규
@@ -65,8 +45,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 `dev-db`의 구성 경계, 최소 권한 원칙, 정적 검사 방법과 HOME 실행 전에 필요한 승인
 범위를 이해하는 것이다.
 
-###### Boundaries
-<!-- core-payload-level:4 -->
+#### Boundaries
 
 - Artifact: `GDE-0100`; governing policy: `POL-0100`.
 - Source contract: POL-0100과 REQ-0018; architecture context: `PROD-AD-0024`.
@@ -77,9 +56,9 @@ Actual inputs and preconditions are those declared by the role payload below.
 - [Management database guide](0028-management-database.md)
 - [Development database package](../../../../infra/04-data/dev-db/README.md)
 
-#### Prerequisites
+## Prerequisites
 
-##### Environment
+### Environment
 
 [`infra/04-data/dev-db/docker-compose.yml`](../../../../infra/04-data/dev-db/docker-compose.yml)은
 TimescaleDB Community 기반 `dev-pg`, 승인된 내부 fixture의 계정·DB를 만드는
@@ -109,21 +88,19 @@ schema를 준비한다. 해당 job의 실행과 프로젝트별 결과 writer/re
 앱 provision이나 HOME cutover가 아니다. runtime과 reader는 schema/database owner가
 아니며 migration 계정도 아니다.
 
-##### Authority
+### Authority
 
 필요한 secret은 `dev_pg_platform_migrator_password`, `dev_pg_platform_runtime_password`, `dev_pg_platform_reader_password`와 `dev_pg_opsflow_{migrator,ingest,notifier,reader}_password`다. Opsflow 적용, credential 발급·회전, `quality-results` provision은 각각 별도 owner 승인 범위다.
 
-#### Procedure
+## Procedure
 
-##### Steps
+### Steps
 
-###### Actions
-<!-- core-payload-level:4 -->
+#### Actions
 
 정상 사용 절차는 아래 항목에 정리한다.
 
-###### 시간 데이터 계약
-<!-- core-payload-level:4 -->
+#### 시간 데이터 계약
 
 현재 `platform_dev`에는 승인된 hypertable이 없고 provision은 Timescale 확장만 준비한다. 외부 앱 migration이 시간 이력 테이블을 소유할 때 다음 항목을 프로젝트 계약에 명시한다. 사용자·권한·구독·outbox는 필요가 입증되지 않으면 일반 관계형 테이블로 유지한다.
 
@@ -138,8 +115,7 @@ pgBackRest repository mount와 secret reference는 소스에 선언되어 있다
 restore canary는 2026-10-08 통과했다([GDE-0021](../10.platform-and-backup/0021-backup-and-restore.md)). HOME PITR, R2 복구, 실데이터 이관·전환은
 `NOT_RUN`이다. 관리 DB 복구, HOME 서비스 기동·정지·재시작, 기존 자격 증명 회전은 실행하지 않았으며 별도 승인 범위다.
 
-###### 앱 DB 계정 만들기
-<!-- core-payload-level:4 -->
+#### 앱 DB 계정 만들기
 
 개발 중인 앱이 DB 계정을 필요로 하면, 앱 이름·대상 클러스터·계정·실행 위치가 아직 정해지지 않았더라도 같은 절차로 시작한다. 먼저 `project_id`(예: `hyhome-<앱>`)만 정하고 계획을 출력한다.
 
@@ -166,12 +142,11 @@ python3 scripts/operations/app-db-account.py plan --project-id hyhome-<앱> --cl
 
 실제 계정을 만드는 순서는 [RUN-0100](../../03.runbooks/05.databases-and-storage/0100-development-database.md#steps)이 소유한다. 비밀 파일과 공개 registry 행은 소유자가 만들고, 계정 생성은 운영 DB 변경이므로 소유자 승인 뒤 소유자가 job을 실행한다.
 
-###### Exceptions
-<!-- core-payload-level:4 -->
+#### Exceptions
 
 이 가이드는 별도 예외 절을 두지 않으며, 한계와 경계는 Environment와 Actions의 해당 본문과 Troubleshooting에 함께 적혀 있다.
 
-##### Expected Results
+### Expected Results
 
 저장소 root에서 정적 Compose와 permission contract만 확인한다. 명령은
 [RUN-0100 절차](../../03.runbooks/05.databases-and-storage/0100-development-database.md#steps)가 소유한다. 이 검사는
@@ -186,40 +161,19 @@ RUN-0021의 순서대로 repository 최상위 디렉터리를 `70:70 0750`으로
 만든다. stanza 없이 시작하면 `archive_timeout`(300초)마다 archive가 실패하고, `pg_wal`이 쌓인다.
 `archive-push-queue-max=2GiB`를 넘는 WAL은 버려지고 그 구간은 PITR 공백이 된다([POL-0021](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md)).
 
-#### Troubleshooting
+## Troubleshooting
 
-##### Symptoms
+### Symptoms
 
 - `dev-pg` 디스크 증가·archive 실패 로그: `dev` stanza와 `${BACKUP_STATE_REPO_DIR}/dev-pgbackrest` 권한을 확인하고 [RUN-0100](../../03.runbooks/05.databases-and-storage/0100-development-database.md)과 RUN-0021로 넘긴다.
 - exporter `pg_up`/`redis_up`이 0: `dev-pg-monitor-provision` 종료 코드와 monitor secret을 확인한다.
 
-###### Runbook Handoff
-<!-- core-payload-level:4 -->
+#### Runbook Handoff
 
 정적 소스 사전 검사와 HOME 실행 경계는 [RUN-0100](../../03.runbooks/05.databases-and-storage/0100-development-database.md)이
 소유한다. 합성 격리 검사 증거는 퇴역한 Spec Task가 기록했다(삭제됨). HOME stanza·WAL·첫 full backup·격리 restore
 canary는 2026-10-08 통과했다([GDE-0021](../10.platform-and-backup/0021-backup-and-restore.md)). HOME PITR, R2 복구, 실데이터 이관·전환, HOME 기동, 실제 프로젝트 provision은 `NOT_RUN`이며 별도 승인이 필요하다.
 
-##### Next Action
+### Next Action
 
 디스크 증가·archive 실패는 [RUN-0100](../../03.runbooks/05.databases-and-storage/0100-development-database.md)과 RUN-0021로 넘긴다. HOME 기동, 프로젝트 provision, 백업/복원, 이관, 전환은 별도 승인이 필요하다.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

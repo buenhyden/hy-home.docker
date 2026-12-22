@@ -1,6 +1,6 @@
 ---
 title: "ComfyUI Guide (retired service record)"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -18,33 +18,13 @@ next_review_at: "2027-05-13"
 
 # ComfyUI Guide
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the guide payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose
-
-##### Audience
+### Audience
 
 ComfyUI를 나중에 다시 도입할지 검토하는 `@buenhyden`과 운영자.
 
-##### Outcome
+### Outcome
 
 > **ComfyUI는 HOME에서 퇴역했다** (PROD-ADR-0023). 이 Guide는 실행 중인
 > 서비스를 운영하는 문서가 아니라, 나중에 다시 설치할 때 쓸 설정 기록이다.
@@ -62,8 +42,7 @@ restic 백업 트리 `ai/comfyui/*`, hardening 예외, tech-stack 행과 SEC01 l
 이 문서는 ComfyUI의 내용과 설정을 남기는 유일한 현재 위치이다. 다시 도입하려면 새 ADR과
 Spec이 먼저 필요하며 순서는 [Runbook](../../03.runbooks/09.ai-and-search/0081-comfyui.md)이 소유한다.
 
-###### Boundaries
-<!-- core-payload-level:4 -->
+#### Boundaries
 
 - Governing architecture: [ComfyUI Policy (retired service)](../../02.policies/09.ai-and-search/0081-comfyui.md)
 - [Policy](../../02.policies/09.ai-and-search/0081-comfyui.md), [Runbook](../../03.runbooks/09.ai-and-search/0081-comfyui.md)
@@ -71,12 +50,11 @@ Spec이 먼저 필요하며 순서는 [Runbook](../../03.runbooks/09.ai-and-sear
 - [버전 레지스트리](../../../../infra/tech-stack.versions.json)는 현재 Compose의 파생 프로젝션이며 제거된 이 서비스를 담지 않는다.
 - 아래 코드 블록은 기록이며 현재 Compose 권한이 아니다. 이 Guide는 `implementation_services`를 선언하지 않는다.
 
-#### Prerequisites
+## Prerequisites
 
-##### Environment
+### Environment
 
-###### 제거된 소스 (2026-11-29)
-<!-- core-payload-level:4 -->
+#### 제거된 소스 (2026-11-29)
 
 `FROM`과 `# image:` 줄 끝의 `runtime-version-exception` 주석만 이 문서가 덧붙인 것이고 나머지는 원본 그대로다. 경로 `infra/08-ai/comfyui/`, Git 리비전 `origin/main`(PR 이전)에서 2026-11-29에 제거한
 원본이다. 같은 내용은 `git show origin/main:<path>` 또는 PR 이전 커밋 이력에서 다시 읽을 수 있다.
@@ -332,8 +310,7 @@ services:
       - "127.0.0.1:8188:${COMFYUI_PORT:-8188}"
 ```
 
-###### 이전 README의 운영 사실
-<!-- core-payload-level:4 -->
+#### 이전 README의 운영 사실
 
 - **이미지**: <!-- runtime-version-exception: advisory — 제거된 소스의 기록이며 이 저장소가 pin하지 않는다 --> Compose는 `yanwk/comfyui-boot:cu126-slim`(digest 고정)을 실행했다. 로컬 Dockerfile(`nvidia/cuda` 12.9 cudnn-runtime 기반, ComfyUI `v0.36.0`, PyTorch cu126, GTX 10-series Pascal용 `TORCH_CUDA_ARCH_LIST=6.1`)은 선택되지 않은 빌드 입력이었고 Compose의 `build:` 블록은 주석이었다.
 - **GPU**: `gpus: all`, `NVIDIA_DRIVER_CAPABILITIES=compute,utility`, `shm_size: 2gb`, `mem_limit: 4g`, `cpus: 2.00`. Ollama와 GPU를 나누는 동시성은 검증된 적이 없다.
@@ -345,50 +322,29 @@ services:
 - **Healthcheck**: `/system_stats` 응답만 확인하며 모델 로드나 워크플로 안전은 증명하지 않는다.
 - **라이선스**: ComfyUI는 GPL-3.0이며 custom node와 모델은 별도 라이선스를 갖는다.
 
-##### Authority
+### Authority
 
 재도입과 남은 자원 삭제는 새 ADR·Spec과 @buenhyden의 승인을 따른다([Policy](../../02.policies/09.ai-and-search/0081-comfyui.md)).
 
-#### Procedure
+## Procedure
 
-##### Steps
+### Steps
 
-###### 재도입 시 참고
-<!-- core-payload-level:4 -->
+#### 재도입 시 참고
 
 운영 중인 HOME ComfyUI를 다루는 절차는 없다. 다시 도입하려면 [Policy](../../02.policies/09.ai-and-search/0081-comfyui.md)에 따라 새 ADR과 Spec을 먼저 만들고, [Runbook](../../03.runbooks/09.ai-and-search/0081-comfyui.md)의 복원 순서를 따른다. 위 기록의 이미지 digest, 버전, IP 대역은 2026-11-29 시점 값이므로 재도입 때 다시 확인한다.
 
-##### Expected Results
+### Expected Results
 
 - 이 기록만으로 제거된 Compose와 Dockerfile을 그대로 다시 만들 수 있다.
 - 호스트 데이터는 삭제되었으므로 모델과 산출물은 복원되지 않고 다시 받아야 한다.
 
-#### Troubleshooting
+## Troubleshooting
 
-##### Symptoms
+### Symptoms
 
 현재 HOME에는 ComfyUI 컨테이너, 라우트, 백업 트리가 없다. 이것들이 보이면 퇴역이 되돌려졌거나 잔존 자원이므로 [Runbook](../../03.runbooks/09.ai-and-search/0081-comfyui.md)과 [Policy](../../02.policies/09.ai-and-search/0081-comfyui.md)를 따른다.
 
-##### Next Action
+### Next Action
 
 [Runbook](../../03.runbooks/09.ai-and-search/0081-comfyui.md)의 재도입·복원 순서를 확인한다.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

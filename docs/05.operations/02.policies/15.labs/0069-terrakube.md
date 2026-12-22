@@ -1,6 +1,6 @@
 ---
 title: "Terrakube Operations Policy"
-version: "3.0.3"
+version: "3.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -18,54 +18,32 @@ next_review_at: "2027-05-13"
 
 # Terrakube Operations Policy
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the policy payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose and Scope
-
-##### Objective
+### Objective
 
 Terrakube는 독립 LAB(`labs/terrakube`, `lab-terrakube` profile)인 IaC 협업 플랫폼이다(PROD-ADR-0022 item 9).
 Apache-2.0 프로젝트 라이선스가 이 단일 호스트 배포의 지원, SLA, 엔터프라이즈
 기능, HA를 보장하지는 않는다.
 
-###### Authority
-<!-- core-payload-level:4 -->
+#### Authority
 
 - [Tooling Optimization Hardening Policy](../../02.policies/10.platform-and-backup/0063-tooling-optimization-hardening.md)
 
 - [Terrakube LAB Compose 소스](../../../../labs/terrakube/docker-compose.yml)
 
-##### Applies To
+### Applies To
 
 LAB 기동, 네이티브 OIDC, provider 권한, LAB 전용 PostgreSQL·Valkey·state 데이터, 협조된 복구,
 업그레이드, 제거.
 
-###### Exclusions
-<!-- core-payload-level:4 -->
+#### Exclusions
 
 없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
-#### Rules
+## Rules
 
-##### Requirements
+### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -112,35 +90,32 @@ LAB 기동, 네이티브 OIDC, provider 권한, LAB 전용 PostgreSQL·Valkey·s
 - **Removal:** 승인된 후속 시스템이 소유하기 전까지 workspace, run, 상태, 출력,
   VCS 매핑, 복구 보관을 유지한다. 컨테이너 삭제만으로는 충분하지 않다.
 
-###### 현재 실행 경로의 제한
-<!-- core-payload-level:4 -->
+#### 현재 실행 경로의 제한
 
 gateway route를 두지 않고 로그인·health 성공을 실행 가능 증거로 기록하지 않는다. 인증 경로 제한의 세부 내용은 [Guide](../../01.guides/15.labs/0069-terrakube.md#구현과-데이터-흐름)를 따른다.
 
-##### Exceptions
+### Exceptions
 
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+#### Exception Conditions
 
 예외는 provider/apply 승인, Docker 소켓 검토, 시크릿 취급, 협조된 백업을
 우회할 수 없다. 만료 시점과 복구 담당자를 기록한다.
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+#### Approval and Review
 
 각 릴리스, 인증 변경, 저장소/백엔드 변경, Docker 소켓 권한 변경 전에
 검토한다.
 
-#### Enforcement
+## Enforcement
 
-##### Mechanisms
+### Mechanisms
 
 정적 Compose와 컴포넌트 헬스는 부분적인 신호다. 엔드투엔드 증거에는
 로그인/권한 부여, DB/객체 접근 가능성, executor 등록, 그리고 검토된
 비적용(non-applying) plan이 필요하다. 복구는 리허설하기 전까지 검증되지
 않은 상태로 남는다.
 
-##### Limits
+### Limits
 
 정책은 정적 Compose와 헬스를 부분 신호로만 인정하며 아래 규칙은 지정된 검사가 없거나 수동에 의존한다.
 
@@ -159,13 +134,13 @@ gateway route를 두지 않고 로그인·health 성공을 실행 가능 증거�
 - 단일 호스트 단일 replica LAB 배포이며 HA/재해 복구는 제공되지 않는다.
 - POL-0069-R3: 수동 검증에 맡겨진다.
 
-#### Ownership
+## Ownership
 
-##### Owner
+### Owner
 
 책임 소유자는 frontmatter `owner`인 **@buenhyden**이다.
 
-##### Review Triggers
+### Review Triggers
 
 - [가이드](../../01.guides/15.labs/0069-terrakube.md) (`GDE-0069`)
 - [런북](../../03.runbooks/15.labs/0069-terrakube.md) (`RUN-0069`)
@@ -173,23 +148,3 @@ gateway route를 두지 않고 로그인·health 성공을 실행 가능 증거�
 - [Terrakube 문서](https://docs.terrakube.io/)
 - [Terrakube 라이선스](https://github.com/terrakube-io/terrakube/blob/main/LICENSE)
 - [운영 인덱스](../../README.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

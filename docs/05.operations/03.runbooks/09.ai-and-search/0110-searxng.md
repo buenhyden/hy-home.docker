@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Recovery Runbook"
-version: "2.8.4"
+version: "2.8.5"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -18,36 +18,16 @@ next_review_at: "2027-05-17"
 
 # SearXNG Recovery Runbook
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Trigger and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the runbook payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Trigger and Scope
-
-##### Trigger
+### Trigger
 
 이 런북은 공유 `searxng`(profile `searxng`)의 기동 실패, 소비자의 연결 거부, 빈
 검색 결과, 소비자 연결·해제와 제거를 다룬다.
 
 기동 실패, 다른 host 소비자의 `connection refused`, JSON API 오류, 소비자 연결·해제 시 사용한다.
 
-##### Targets
+### Targets
 
 - [Guide](../../01.guides/09.ai-and-search/0110-searxng.md) (`GDE-0110`)
 - [Policy](../../02.policies/09.ai-and-search/0110-searxng.md) (`POL-0110`)
@@ -55,14 +35,13 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 - [SearXNG documentation](https://docs.searxng.org/)
 
-#### Preflight
+## Preflight
 
-##### Authority
+### Authority
 
 승인과 실행 경계는 아래 항목에 따른다.
 
-###### Execution Boundary
-<!-- core-payload-level:4 -->
+#### Execution Boundary
 
 저장소 root에서 `searxng` service와 profile만 선택한다. 기동·재생성은 별도 승인을
 받는다. `restart`는 바뀐 Compose 설정이나 `settings.yml` bind를 다시 읽지 않으므로
@@ -70,20 +49,19 @@ Actual inputs and preconditions are those declared by the role payload below.
 시간(Hermes 매일 07:00 KST)을 피한다. Log를 보존할 때 검색어와 결과 본문은 남기지 않는다.
 전체 기동·중지는 [cold-start Runbook](../01.common/0098-cold-start-and-reboot.md)을 따른다.
 
-##### Environment
+### Environment
 
 작업 전 점검은 아래 항목에 따른다.
 
-###### Service lifecycle prerequisites
-<!-- core-payload-level:4 -->
+#### Service lifecycle prerequisites
 
 durable volume은 없고 cache는 tmpfs다. secret key는 시작마다 새로 만들므로 재생성으로
 잃는 상태가 없다. n8n main이 `search_net`에 합류해 있으므로 네트워크를 지우거나 바꾸면
 n8n 재생성이 함께 필요하다.
 
-#### Procedure
+## Procedure
 
-##### Steps
+### Steps
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
@@ -96,8 +74,7 @@ n8n 재생성이 함께 필요하다.
 | 7 | 엔진 차단 복구: 기록하고 기다리며, 계속되면 수동 CAPTCHA 절차 | 제한 probe 1회가 결과를 낸다 | suspension을 0으로 바꾸거나 재시작으로 초기화하지 않고 에스컬레이션한다 |
 | 8 | 설정 조정: 같은 질의 집합으로 전후를 측정한다 | 결과·관련성 유지, 제한 증가 없음, 지연 개선 | 이전 `settings.yml`로 되돌린다 |
 
-###### 진단과 복구 단계
-<!-- core-payload-level:4 -->
+#### 진단과 복구 단계
 
 1. 점검한다.
 
@@ -270,62 +247,40 @@ n8n 재생성이 함께 필요하다.
     상한은 없다. 검색 한 번이 엔진마다 요청 하나를 보내므로 동시성 4 이하에서는 값을 바꿔도
     차이가 없다.
 
-##### Stop Conditions
+### Stop Conditions
 
 `0.0.0.0`이나 LAN 주소 게시, 인증 없는 Traefik route, `search_net`에 승인되지 않은 서비스
 합류, 예상 밖 출력, 복구 실패이면 중단한다.
 
-#### Verification
+## Verification
 
-##### Expected Results
+### Expected Results
 
-###### Service Checks
-<!-- core-payload-level:4 -->
+#### Service Checks
 
 `searxng`가 healthy이고, `docker port searxng`가 아무것도 보이지 않으며, 컨테이너 안
 JSON 호출이 결과를 반환한다. n8n Assistant 검색은 n8n 쪽에서 별도로 확인한다.
 
-###### Evidence
-<!-- core-payload-level:4 -->
+#### Evidence
 
 명령, 시각, health 상태, 결과 건수만 기록한다. 검색어 외 결과 본문은 기록하지 않는다.
 
-##### Unverified Conditions
+### Unverified Conditions
 
 이 런북이 아직 관찰하지 못한 항목은 다음과 같다.
 
 - 실제 엔진의 CAPTCHA를 SSH SOCKS로 푼 기록은 아직 없다.
 - 이름을 바꾼 `search_net`에 n8n main이 합류한 상태의 Assistant 검색: n8n 재생성 뒤 확인이 필요하다.
 
-#### Escalation
+## Escalation
 
-##### Next Owner
+### Next Owner
 
 공개 노출, 승인되지 않은 합류, 복구 실패이면 중단하고 @buenhyden에게 정제된 증거로 넘긴다.
 
-##### Recovery or Forward Repair
+### Recovery or Forward Repair
 
 자체 영속 데이터가 없으므로 이전 승인 Compose 선언과 image로 되돌린 뒤 재생성한다.
 [RUN-0086](../10.platform-and-backup/0086-dependency-version-management.md)의 image 변경 절차를
 따른다. 재생성 뒤 health와 JSON 호출을 다시 확인하고, 실패하면 다른 host 소비자는 각자의
 대체 검색 경로(Hermes는 Firecrawl)로 계속 동작하게 둔 채 에스컬레이션한다.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

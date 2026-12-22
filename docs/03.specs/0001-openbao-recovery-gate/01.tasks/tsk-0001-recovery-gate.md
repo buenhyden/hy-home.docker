@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.5.1
+version: 0.5.2
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -18,29 +18,9 @@ created: "2026-12-17"
 
 # OpenBao Recovery Gate Task
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the task payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Scope
-
-##### Objective and Parent
+### Objective and Parent
 
 This Task executes and records the work units W1 to W6 of
 [SPEC-0001-PLAN-0001](../plan.md) for the criteria AC-0001 to AC-0005 of
@@ -48,10 +28,9 @@ This Task executes and records the work units W1 to W6 of
 the package are written. No live window has run; W2 (a source change) and W5 (a
 read-only observation) are in progress.
 
-##### Inputs and Authority
+### Inputs and Authority
 
-###### Package Approval
-<!-- core-payload-level:4 -->
+#### Package Approval
 
 Source: user. @buenhyden approved SPEC-0001 and SPEC-0001-PLAN-0001 on
 2026-12-17 ("SPEC-0001 승인"), after the package merged in PR #1735, so both
@@ -63,8 +42,7 @@ starting W2 (decision N2, the restore client update as a reviewed source
 change) and W5 (decision N3, the daily owner-run audit sample), so this Task
 is `in-progress`.
 
-###### Window Authority
-<!-- core-payload-level:4 -->
+#### Window Authority
 
 No live step is authorized by this Task. Each live window needs the owner's
 approval for that window, recorded here with its exact scope when given;
@@ -77,14 +55,13 @@ at commit `cd5f6cf7d8b48025805436cea635396913e756f5`: root token issue and
 revocation, stop and restart of three Kubernetes controllers and the Agent,
 the R2 artifact, and one isolated restore. The approval is used up.
 
-#### Execution Log
+## Execution Log
 
-##### Work Performed
+### Work Performed
 
 W1 to W3 are done, W5 is in progress, and W4 and W6 have not started.
 
-###### Lifecycle Events
-<!-- core-payload-level:4 -->
+#### Lifecycle Events
 
 | Artifact | From | To | Evidence |
 | --- | --- | --- | --- |
@@ -144,8 +121,7 @@ W1 to W3 are done, W5 is in progress, and W4 and W6 have not started.
   and W5 only, so this window does not need it. The window itself is not
   approved.
 
-###### W2 Restore Client Update
-<!-- core-payload-level:4 -->
+#### W2 Restore Client Update
 
 Started 2026-12-17 under owner decision N2 (see Package Approval). The restore client now uses the
 running image ID `sha256:240e4a88…` (2.7.3 r1, the Compose pin) as its old
@@ -161,8 +137,7 @@ images are the same, the second W3a phase is a same-version reopen, not
 upgrade evidence; RUN-0105 W3a says so. The change merges through its own
 pull request; its merge commit becomes the new `P01_APPROVED_COMMIT`.
 
-###### W5 Observation Start
-<!-- core-payload-level:4 -->
+#### W5 Observation Start
 
 Started 2026-12-17 under owner decision N3 (see Package Approval). The owner runs one read-only
 sample a day with sudo and passes the value-free output on; samples are
@@ -171,8 +146,7 @@ recorded here as owner-attested rows every few days.
 No sample was taken from 2026-12-18 to 2026-12-20, so the 14-day period grows
 by those three days (AC-0004). The host outage below also falls in that gap.
 
-###### Combined Window Result
-<!-- core-payload-level:4 -->
+#### Combined Window Result
 
 Owner-run on 2026-12-21, T0 22:08:42 KST, finished 22:34 KST, from the approved
 commit; statuses pasted by the owner and re-read by the agent afterwards.
@@ -203,8 +177,7 @@ commit; statuses pasted by the owner and re-read by the agent afterwards.
 - Two driver stops had no effect: one prompt was not answered `yes`, and one
   restart named `sweep` instead of `resume` and was interrupted at its prompt.
 
-###### Retired Packages
-<!-- core-payload-level:4 -->
+#### Retired Packages
 
 Source: user. On 2026-12-21 @buenhyden asked for the change that removes the two
 completed packages. Their numbers are reserved in the Registry; where this Task
@@ -215,8 +188,7 @@ names SPEC-0003 it means the second one.
 | SPEC-0002, Hermes plugin hotfixes | AC-0001 to AC-0003 accepted 2026-12-21 | The Hermes ingestion workload README: source relation, pins and report directory |
 | SPEC-0003, OpenBao native TLS | AC-0001 to AC-0010 accepted 2026-12-21 | POL-0085 R117 to R122 and exceptions; RUN-0105 Server Certificate Rotation, Native TLS Probes and Unverified Conditions; PROD-ADR-0024; REQ-0003 |
 
-###### Unplanned Host Restart
-<!-- core-payload-level:4 -->
+#### Unplanned Host Restart
 
 The host restarted on 2026-12-20 (08:16 to 13:41 KST, new kernel) outside any
 approved window. OpenBao sealed at 2026-12-19T23:15Z and stayed sealed until
@@ -242,7 +214,7 @@ still inside the 30-day keep window. Owner decision (2026-12-22, option A):
 leave the cap unchanged, expect the R2 copy to be refused from about
 2026-12-25 while local backups continue, and run `forget-prune` on 2026-12-28.
 
-##### Blockers and Decisions
+### Blockers and Decisions
 
 Owner decisions of 2026-12-17, applied in the Plan: the full RUN-0105 root
 procedure runs in the snapshot window with `roles-apply` every time; the tampered-HMAC check moves to
@@ -257,9 +229,9 @@ only and is not AC-0002 evidence, because it measured no elapsed time, restored
 the pre-upgrade server's snapshot, and its record lived only in Tasks retired
 at P17; W3 still runs. No live window is approved yet.
 
-#### Verification Evidence
+## Verification Evidence
 
-##### Results
+### Results
 
 E01 is the required evidence for AC-0003, which the owner accepted, and E08 for
 AC-0002; no other criterion has its evidence. E02 to E05 are W2 source checks and E04 the first W5 sample, none of
@@ -282,13 +254,13 @@ no runtime condition.
 | E09 | AC-0004 | W5 | observation | Sample S4, 2026-12-21T22:46:22Z: `audit.json` inode 115607686 at 82,897,736 bytes; `audit.json.1` inode 115610106 at 38,870,393 bytes, last written 2026-12-22 00:00 KST; 15 files, 245.6 MiB; `/dev/sdb` 17% | stat, ls, du in the `openbao` container; df on the host | - | 0 | PASS | This Task, agent-read; no secret content read | false | - |
 | E08 | AC-0002 | W3 | observation | Snapshot `9f8a536d…` of the HOME server and the empty target `p01-restore-20261217-08` | Owner-run `window-run.sh` at `cd5f6cf` | `window-run.sh cd5f6cf7…`: `SAVED`, `W3B_STORED`, `RESTORE_ACCEPTED`, `ROOT_REVOKED_OPERATOR_HEALTHY` | 0 | PASS | This Task, owner-attested and re-read by the agent; 195 s against the 1800 s target | true | - |
 
-##### Resolution Links
+### Resolution Links
 
 None: no row resolves an earlier failure.
 
-#### Acceptance Decision
+## Acceptance Decision
 
-##### Criterion Decisions
+### Criterion Decisions
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -298,41 +270,21 @@ None: no row resolves an earlier failure.
 | AC-0004 | undecided | pending | - | - | - | @buenhyden | - |
 | AC-0005 | undecided | pending | - | - | - | @buenhyden | - |
 
-##### Remaining Conditions
+### Remaining Conditions
 
 AC-0002 and AC-0003 are accepted; AC-0001, AC-0004 and AC-0005 are open. The trust half of the OpenBao obligation and the
 tampered-HMAC check passed in SPEC-0003, now retired; consumer expansion (P06)
 stays blocked until this package passes.
 
-#### Handoff
+## Handoff
 
-##### Promotion Receipt
+### Promotion Receipt
 
 None yet. The durable targets are named in the Plan Promotion Map: RUN-0105
 Unverified Conditions and the W3a attempt record, the REQ-0003 open
 obligation and POL-0085.
 
-##### Next Owner
+### Next Owner
 
 @buenhyden: open the W4 cold boot window at the next planned host restart. The daily W5 sample
 continues after S4 (2026-12-22).
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

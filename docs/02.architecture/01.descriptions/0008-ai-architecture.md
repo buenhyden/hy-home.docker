@@ -1,6 +1,6 @@
 ---
 title: "AI Infrastructure Architecture Description"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -16,32 +16,9 @@ created: "2026-03-26"
 
 # AI Infrastructure Architecture Description
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 설계 대상과 제품 경계
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-description payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 설계 대상과 제품 경계
-
-##### Context and Boundaries
-
-###### System Boundary
-<!-- core-payload-level:4 -->
+### System Boundary
 
 - **Owns:** MLflow tracking and its feature-owned PostgreSQL provisioning;
   Crawl4AI with its separate egress gateway; Firecrawl with its
@@ -54,8 +31,7 @@ Actual inputs and preconditions are those declared by the role payload below.
   notebooks (Analytics LAB).
 - **Non-goals:** multi-node GPU clusters and model training environments.
 
-###### Purpose and Readers
-<!-- core-payload-level:5 -->
+#### Purpose and Readers
 
 `08-ai` owns privacy-preserving local inference and the interfaces that use
 it: GPU allocation, service boundaries and data flow for local LLM inference,
@@ -63,22 +39,19 @@ RAG chat, image workflows, knowledge notebooks, experiment tracking and web
 extraction. Local inference uses NVIDIA GPUs; provider or API egress needs
 separate authorization.
 
-###### Context
-<!-- core-payload-level:5 -->
+#### Context
 
 The root Compose declares a gateway route for MLflow when its optional profiles are selected; Open Notebook with SurrealDB left HOME for the `labs/open-notebook` LAB on 2026-12-05. The tier consumes Ollama on server B over the LAN, `mng-pg` and SeaweedFS for MLflow, Keycloak for SSO, and Qdrant only for explicitly configured consumers. Crawl4AI reaches the internet only through `crawl4ai-egress`. The independent Open WebUI LAB requires a separately approved and reachable Ollama endpoint.
 
-###### Constraints
-<!-- core-payload-level:4 -->
+### Constraints
 
 Inference uses server B's NVIDIA GPU, which only server A may reach, and provider or API egress needs separate authorization. Multi-node GPU clusters and model training environments are non-goals; Compose resource declarations are source limits, not measured shared-GPU headroom.
 
-#### 컴포넌트 및 데이터 흐름
+## 컴포넌트 및 데이터 흐름
 
-##### Structure
+### Structure
 
-###### Building Blocks
-<!-- core-payload-level:4 -->
+#### Building Blocks
 
 1. **Inference (external):** Ollama on server B holds the model store and the
    GPU and serves its native and OpenAI-compatible API at
@@ -103,8 +76,7 @@ weights or the GPU driver. The proposed Notebook registration names
 embeddings; the declaration does not prove either model is downloaded,
 registered or working.
 
-###### Interfaces
-<!-- core-payload-level:4 -->
+#### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -117,13 +89,9 @@ registered or working.
 
 Ollama serves an OpenAI-compatible API that consumers use instead of touching model weights or the GPU driver. The Open WebUI LAB declares native OIDC. The MLflow browser route uses ForwardAuth; Ollama has no authentication and relies on the server B firewall. The Open Notebook LAB uses password-file authentication on the LAB bind address.
 
-##### Runtime Behavior
+### Runtime Behavior
 
-###### Normal Flow
-<!-- core-payload-level:4 -->
-
-###### Runtime View
-<!-- core-payload-level:5 -->
+#### Normal Flow
 
 ```text
 Authorized caller -> approved Ollama endpoint (inference or embedding) -> response
@@ -133,14 +101,11 @@ Authorized caller -> approved Ollama endpoint (inference or embedding) -> respon
 - The isolated LAB owns Open WebUI state and its access and deployment conditions.
 - MLflow coordinates `mng-pg` metadata with SeaweedFS artifacts.
 
-###### Failure and Recovery
-<!-- core-payload-level:4 -->
+#### Failure and Recovery
 
 MLflow's SDK path is not authenticated like its browser route (see Risks below). Health checks are process and application signals and do not alone restart a container or prove recovery; Open Notebook and MLflow recovery are coordinated as described under Runtime View.
 
-#### 배포·운영 토폴로지
-
-##### Deployment View
+## 배포·운영 토폴로지
 
 `ai` and `ai-llm` select the `ollama-exporter` and Qdrant. `ollama` selects
 only the `ollama-exporter`. The `ai-image` profile has no service because ComfyUI is retired.
@@ -149,25 +114,17 @@ only the `ollama-exporter`. The `ai-image` profile has no service because ComfyU
 does not select them. Compose resource declarations are source limits, not
 measured shared-GPU headroom.
 
-#### 지속 운영 문서 승격 계획
+## 지속 운영 문서 승격 계획
 
 - [Derived Compose image projection](../../../infra/tech-stack.versions.json)
 - This document carries the retired Spec secondary-listener hardening outcome; that package was retired before the P17 cutover.
 
-##### Evolution
+### Evolution
 
 Switching Open WebUI to Qdrant or enabling a cloud model path each needs a
 Stage 03 change and egress approval.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-#### Quality Attributes
+## Quality Attributes
 
 - **Performance:** CUDA acceleration and quantization are workload choices; no
   measured latency or shared-GPU capacity is established.
@@ -181,14 +138,14 @@ Use the procedures or reading order stated in the role payload.
 - **Observability:** `ollama-exporter` reports model and API metrics; VRAM is
   covered by `dcgm-exporter` under `obs-gpu`.
 
-#### Risks
+### Risks
 
 - MLflow's SDK path on `edge_net`, `ai_net`, `mng_data_net` and `object_net`
   is not authenticated like its browser route.
 - `ai` and `ai-llm` select Qdrant. Treat use by any given consumer as a
   separate configuration and runtime question.
 
-#### Trade-offs
+### Trade-offs
 
 - Ollama inference on server B's NVIDIA GPU is the source-default model path for
   privacy-preserving inference; provider or API egress needs separate
@@ -201,19 +158,13 @@ Use the procedures or reading order stated in the role payload.
 - MLflow's SDK path on `edge_net`, `ai_net`, `mng_data_net` and `object_net`
   is not authenticated like its browser route (Risks).
 
-## 관계와 출처
+## Related Documents
 
-### 관련 문서
-
-#### Decisions
+### Decisions
 
 - [PROD-ADR-0005 original local AI decision](../02.decisions/0005-ollama-openwebui-local-ai.md)
 - [PROD-ADR-0022 current HOME and LAB membership](../02.decisions/0022-home-lab-membership.md)
 
-#### Requirement Mapping
+### Requirement Mapping
 
 - [REQ-0009 AI requirements](../../01.requirements/0009-ai.md)
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

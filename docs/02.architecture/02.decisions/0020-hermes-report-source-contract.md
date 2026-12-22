@@ -1,13 +1,13 @@
 ---
 title: "Hermes Report Source Contract"
-version: "2.0.0"
+version: "2.0.1"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0020"
 parent_ids:
 - "PROD-AD-0004"
@@ -17,32 +17,9 @@ created: "2026-11-06"
 
 # PROD-ADR-0020: Hermes Report Source Contract
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 개발 맥락과 제약
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-decision payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 개발 맥락과 제약
-
-##### Context
-
-###### Problem and Drivers
-<!-- core-payload-level:4 -->
+### Problem and Drivers
 
 The Hermes `research-report` plugin (0.3.0) sends the Gateway an `ingestion-v1`
 request whose `source_text` is the canonical JSON of the collector receipt rows
@@ -93,14 +70,12 @@ untracked draft, treated as data). On 2026-11-06 the owner answered "초안 작�
   independent Attestation, and the Attester verifies items by independent fetch
   without reading `source_text`. These trust boundaries stay distinct.
 
-###### Sources
-<!-- core-payload-level:5 -->
+#### Sources
 
 - [Workload README](../../../infra/07-workflow/n8n/workloads/hermes-blog-ingestion/README.md)
 - [Home and Development Host Architecture](../01.descriptions/0024-home-development-host.md)
 
-###### Decision Scope
-<!-- core-payload-level:4 -->
+### Decision Scope
 
 This decision covers the meaning of `source_text`, `source_sha256` and
 `source_ref` in the Hermes `research-report` plugin's `ingestion-v1` request,
@@ -108,12 +83,9 @@ and how the plugin stores the report. `ingestion-v1`, attestation/2 and the
 export contract do not change. The sidecar `84d3f689378b` failure streak is out
 of scope here.
 
-#### 검토한 기술 대안
+## 검토한 기술 대안
 
-##### Options
-
-###### Considered Options
-<!-- core-payload-level:4 -->
+### Considered Options
 
 1. **Receipt JSON as `source_text` (status quo).** No change. Rejected: it
    violates the ADR-0097 meaning of `source_text`, publishes a JSON array as the
@@ -136,8 +108,7 @@ of scope here.
    report once to `submit_research_report`; the plugin stores it immutably and
    derives the other outputs from the stored file.
 
-###### Trade-offs
-<!-- core-payload-level:4 -->
+### Trade-offs
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -151,12 +122,9 @@ Each rejected option carries its reason in the list above; the chosen option
 keeps one stored byte string as the source of the Gateway, email and Telegram
 outputs.
 
-#### 선택과 근거
+## 선택과 근거
 
-##### Decision
-
-###### Chosen Option
-<!-- core-payload-level:4 -->
+### Chosen Option
 
 1. `source_text` is the finalized full daily report Markdown, its exact UTF-8
    bytes after one change: each CRLF becomes LF. A lone CR stays, and no other
@@ -191,19 +159,15 @@ outputs.
    in the report body (its section 3); the sidecar `84d3f689378b` failure
    streak is a separate defect, out of scope here (its section 4).
 
-###### Authority and Effect
-<!-- core-payload-level:4 -->
+### Authority and Effect
 
 Decided by the owner, @buenhyden; status `accepted`. On 2026-11-06 the owner
 answered "초안 작성 (권장)" to drafting this contract. The owner approved the implementing Spec's work on 2026-11-06 ("승인"), and this ADR moved to `accepted` after #774 merged it as `proposed`; an accepted ADR is replaced only by a new ADR.
 Effective from 2026-11-06.
 
-#### 운영 영향 및 이관 대상
+## 운영 영향 및 이관 대상
 
-##### Consequences
-
-###### Impacts
-<!-- core-payload-level:4 -->
+### Impacts
 
 - The vault note shows the real report. Report size is bounded by the Gateway
   limits (524288 code points; the whole request at most 1 MiB), so a larger
@@ -218,8 +182,7 @@ Effective from 2026-11-06.
   cutover restores the schema-4 backup and loses later records.
 - The 16 existing reports keep their fragments and stay out of the vault.
 
-###### Follow-up
-<!-- core-payload-level:4 -->
+### Follow-up
 
 On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
@@ -243,30 +206,9 @@ the Telegram text.
   `backfill-reports`, and its runbook correction (server A state is stale).
 - Owner-approved operations for the schema 5 rollout, outside this change.
 
-###### Compliance
-<!-- core-payload-level:5 -->
+#### Compliance
 
 This record holds the testable criteria first stated by a Spec retired before the P17
 cutover: the same stored bytes feed the Gateway,
 the email and the Telegram text; a pre-final or oversized submission is
 rejected; a receipt-set record exists beside every submission.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

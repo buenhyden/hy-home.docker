@@ -1,45 +1,22 @@
 ---
 title: "README Navigation and Document Language"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-ADR-0004"
 created: "2026-09-27"
 ---
 
 # WS-ADR-0004: README Navigation and Document Language
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 현재 맥락과 결정 동인
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-decision payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 현재 맥락과 결정 동인
-
-##### Context
-
-###### Problem and Drivers
-<!-- core-payload-level:4 -->
+### Problem and Drivers
 
 On 2026-09-27 the owner asked for README navigation and document language to be
 one enforced contract across the workspace. An audit of the 186 tracked READMEs
@@ -66,24 +43,19 @@ rule now owns.
 - Rules must be enforced by the existing validators, not left in prose.
 - Template sources and generated adapters keep their own contracts.
 
-###### Sources
-<!-- core-payload-level:5 -->
+#### Sources
 
 - Requirements: [REQ-0015](../../../01.requirements/0015-agent-governance-standardization.md),
   [REQ-0017](../../../01.requirements/0017-document-retention-and-retirement.md)
 - Architecture: [WS-AD-0002](../01.descriptions/0002-document-lifecycle-governance.md)
 
-###### Decision Scope
-<!-- core-payload-level:4 -->
+### Decision Scope
 
 This decision covers README navigation and document language across the workspace, for every managed README and every Registry profile that governs human prose. Template sources and generated adapters keep their own contracts.
 
-#### 검토한 대안
+## 검토한 대안
 
-##### Options
-
-###### Considered Options
-<!-- core-payload-level:4 -->
+### Considered Options
 
 1. **Prose-only correction.** Edit the READMEs and the policy text. This is
    cheap, but nothing stops a regression, and the validators that require
@@ -96,8 +68,7 @@ This decision covers README navigation and document language across the workspac
    strong, but it replaces authored explanation with generated lists, and the
    request needs purpose and workflow prose.
 
-###### Trade-offs
-<!-- core-payload-level:4 -->
+### Trade-offs
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -107,12 +78,9 @@ This decision covers README navigation and document language across the workspac
 
 Prose-only correction is cheap but nothing stops a regression; generated routers are strong but replace authored explanation with generated lists; role-contract enforcement (option 2) was chosen. The reasons are stated in each option above.
 
-#### 선택된 결정과 이유
+## 선택된 결정과 이유
 
-##### Decision
-
-###### Chosen Option
-<!-- core-payload-level:4 -->
+### Chosen Option
 
 Adopt option 2.
 
@@ -135,17 +103,13 @@ field.
 type-to-template owner, and the `template_catalog` key and its check are
 retired.
 
-###### Authority and Effect
-<!-- core-payload-level:4 -->
+### Authority and Effect
 
 Decided by the owner, @buenhyden, who asked for the contract on 2026-09-27; status `accepted`. No separate approval record is linked. Effective from 2026-09-27.
 
-#### 긍정적·부정적 영향 및 후속 조치
+## 긍정적·부정적 영향 및 후속 조치
 
-##### Consequences
-
-###### Impacts
-<!-- core-payload-level:4 -->
+### Impacts
 
 - Positive: routers stop drifting from the members their children own. The
   language rule is testable. One validator run proves both rules.
@@ -156,8 +120,7 @@ Decided by the owner, @buenhyden, who asked for the contract on 2026-09-27; stat
 - Language judgment is a heuristic over prose characters. Its limits are
   stated in the validator and in the documentation protocol.
 
-###### Follow-up
-<!-- core-payload-level:4 -->
+### Follow-up
 
 On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
@@ -173,29 +136,11 @@ rule.
   done by a retired Spec.
 - Script and legacy-code cleanup found by the same audit.
 
-###### Compliance
-<!-- core-payload-level:5 -->
+#### Compliance
 
 `check-document-links.py --mode all` enforces navigation.
 `check-document-metadata.py` enforces declared language. The Registry schema rejects an undeclared `language` value.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
+## Related Documents
 
 Parent trace (formerly the `parent_ids` frontmatter): [WS-AD-0002 Document Lifecycle Governance Architecture](../01.descriptions/0002-document-lifecycle-governance.md).
-The role payload retains the other owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

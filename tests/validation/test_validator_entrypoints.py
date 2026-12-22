@@ -573,11 +573,12 @@ class NativeTemplateProducerTests(unittest.TestCase):
     def test_wrapped_role_and_readme_keep_native_and_owned_boundaries(self) -> None:
         from dataclasses import replace
 
+        from scripts.lib.document_governance.common_document import wrap_document
         from scripts.lib.document_governance.frontmatter import parse_frontmatter_text
 
         role = replace(
             self.role,
-            source_text=self.renderer.wrap_document(self.role.source_text, kind="role"),
+            source_text=wrap_document(self.role.source_text, kind="role"),
         )
         self.assertEqual(
             self.renderer._description(self.role), self.renderer._description(role)
@@ -596,7 +597,7 @@ class NativeTemplateProducerTests(unittest.TestCase):
             pathlib.PurePosixPath(".codex/provider.md"),
             pathlib.PurePosixPath(".codex/README.md"),
         )
-        self.assertIn("## 문서 개요", pointer.decode())
+        self.assertNotIn("## 문서 개요", pointer.decode())
         self.assertNotIn("\n\n\n", pointer.decode())
         self.assertEqual(
             "provider",

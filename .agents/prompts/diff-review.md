@@ -1,6 +1,6 @@
 ---
 title: "Diff Review Prompt"
-version: "1.2.3"
+version: "1.2.4"
 type: "governance/prompt"
 status: "active"
 owner: "@buenhyden"
@@ -13,33 +13,13 @@ created: "2026-09-06"
 
 # Diff Review Prompt
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
-
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the prompt payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose
+## Purpose
 
 Review one exact diff independently of the contributor who produced it. The
 review judges the diff against the governing acceptance criteria and the
 repository's own guards, not against a general sense of code quality.
 
-#### Inputs
+## Inputs
 
 - The exact diff under review, produced by a named command such as
   `git diff`, `git diff --staged`, or `git diff <base>...HEAD`. The command and
@@ -66,9 +46,9 @@ Stop without a disposition if the supplied diff does not match the reviewed
 files, or inputs are partial or stale. For missing or revoked approval, issue a `blocker` and stop
 before reviewing merits. A prompt grants no authority.
 
-#### Instructions
+## Instructions
 
-##### Constraints
+### Constraints
 
 Do not do any of the following:
 
@@ -93,7 +73,7 @@ Verify the actual automated check outcomes instead, and focus review effort on
 specification compliance, security/trust boundaries, logic/edge-case test
 adequacy, maintainability, and rollback safety.
 
-##### Applies To
+### Applies To
 
 - Roles: `code-reviewer`, `security-auditor` and `iac-reviewer` consume this
   prompt within their own read-only permission profile. The reviewer is never the implementer of the same change.
@@ -105,7 +85,7 @@ adequacy, maintainability, and rollback safety.
   failure scenario, every non-pre-review claim cites a location inside the
   reviewed diff, and the uncovered area is stated rather than left implicit.
 
-#### Outputs
+## Outputs
 
 A findings list, most severe first. Each finding carries:
 
@@ -156,7 +136,7 @@ An empty findings list is a valid result and is stated explicitly; it covers
 only the examined scope. Result-only evidence keeps applicable prior review;
 only a changed semantic or authority slice receives further review.
 
-#### Failure Handling
+## Failure Handling
 
 If the supplied diff does not match the reviewed files, or inputs are partial
 or stale, stop and report that before reviewing anything. If approval is missing
@@ -165,29 +145,9 @@ evidence, raise a `blocker` naming the missing evidence and stop before merits
 rather than inferring approval. If the acceptance criteria and the diff disagree about
 intent, report the conflict to the owning Spec instead of choosing a reading.
 
-#### Related Documents
+## Related Documents
 
 - [Prompt index](README.md)
 - [Quality standards](../../docs/00.workspace/04.quality/0002-quality-standards.md)
 - [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md)
 - [Workflows](../governance/workflows.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

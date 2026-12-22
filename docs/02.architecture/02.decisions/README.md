@@ -1,6 +1,6 @@
 ---
 title: "Architecture Decision Records"
-version: "2.2.3"
+version: "2.2.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -13,59 +13,36 @@ layer: "architecture"
 
 # Architecture Decision Records
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Responsibility
 
-## 문서 개요
+### Purpose
 
-### 목적과 독자
-
-독자는 아래 역할 본문에서 이 문서가 제공하는 정보와 판단을 확인합니다.
-
-### 책임과 적용 범위
-
-적용 대상과 유지 책임은 frontmatter와 역할 본문의 범위 선언이 소유합니다.
-
-## 내용 계약
-
-### 입력과 전제
-
-실제 입력과 전제는 아래 역할 본문의 해당 항목을 따릅니다.
-
-### 본문과 규칙
-
-#### Responsibility
-
-##### Purpose
-
-###### Purpose and Readers
-<!-- core-payload-level:4 -->
+#### Purpose and Readers
 
 `docs/02.architecture/02.decisions`는 중요한 아키텍처 선택의 맥락과 동인,
 고려한 대안, 선택, 근거, 결과, 확인 방법과 supersession을 기록한다.
 ADR은 구현 명세나 운영 절차가 아니다.
 
-###### Audience
-<!-- core-payload-level:4 -->
+#### Audience
 
 - System Architects
 - Developers
 - Reviewers
 
-###### Inputs and Outputs
-<!-- core-payload-level:4 -->
+#### Inputs and Outputs
 
 이 디렉터리는 개발 중인 ADR을 보유한다. 각 ADR은 하나의 material
 choice를 소유하고 실제 Architecture Description을 parent로 연결한다.
 개수는 유지 기준이 아니므로 아래 Current Inventory와 실제 파일 목록이
 권위이다.
 
-##### Excluded Responsibilities
+### Excluded Responsibilities
 
 ADR은 구현 명세나 운영 절차가 아니므로 이 디렉터리는 그것을 소유하지 않는다.
 
-#### Current Contents
+## Current Contents
 
-##### Paths
+### Paths
 
 | Path | Purpose |
 | --- | --- |
@@ -94,8 +71,7 @@ ADR은 구현 명세나 운영 절차가 아니므로 이 디렉터리는 그것
 | [0023-ollama-on-server-b.md](0023-ollama-on-server-b.md) | Ollama를 서버 B(192.168.0.22)의 native 설치로 옮기고 Windows 방화벽으로 서버 A만 허용하며, HOME의 `ollama`·`comfyui`를 걷어내고 `ollama-exporter`는 남기는 accepted decision |
 | [0024-openbao-native-tls-trust.md](0024-openbao-native-tls-trust.md) | OpenBao native TLS 신뢰 계약: 공용 내부 root CA 하나를 기준으로 gateway·loopback CLI·내부 network 세 경로를 계약으로 하고, server 인증서는 HOME host의 offline script로 발급(1년, 만료 30일·root 180일 전 사전 검사와 경보, 보관 변경 없음), Agent metrics 평문 HTTP는 종료 조건이 있는 예외, mTLS는 보류 |
 
-###### Current Items
-<!-- core-payload-level:4 -->
+#### Current Items
 
 ```text
 docs/02.architecture/02.decisions/
@@ -126,8 +102,7 @@ docs/02.architecture/02.decisions/
 └── README.md
 ```
 
-###### Current Inventory
-<!-- core-payload-level:4 -->
+#### Current Inventory
 
 - `PROD-ADR-0001`부터 `PROD-ADR-0008`: 기본 tier와 service selection, hardening, HA, network,
   readiness evidence decisions. 위 Current Items의 파일 목록이 현재 남은 번호이다.
@@ -173,8 +148,7 @@ docs/02.architecture/02.decisions/
 - [`PROD-ADR-0024`](0024-openbao-native-tls-trust.md):
   OpenBao native TLS 신뢰 계약을 정한 accepted decision.
 
-###### Classification
-<!-- core-payload-level:4 -->
+#### Classification
 
 이 디렉터리의 문서는 모두 ADR 유형이며 `PROD-ADR-NNNN` 식별자를 쓴다. 새 번호 체계에서 삭제되는 번호는 Registry `reserved_history`가 보관하며, 삭제된 본문은 현재 지식이나 복구 경로로 쓰지 않는다.
 
@@ -184,16 +158,15 @@ docs/02.architecture/02.decisions/
 뒤 삭제하고 이 README에서 링크를 지운다. 새 작업은 최종 새 번호 체계의 1번부터
 시작한다. `accepted`·`approved` 같은 상태 표기만으로 살아 있는 의무가 완료되지 않는다.
 
-##### Owners
+### Owners
 
 이 README의 소유자는 frontmatter `owner`의 `@buenhyden`이다. 목록에 있는 각 항목의 소유자는 이 README가 따로 기록하지 않는다.
 
-#### Usage
+## Usage
 
-##### Entry Points
+### Entry Points
 
-###### Upstream and Downstream
-<!-- core-payload-level:4 -->
+#### Upstream and Downstream
 
 - [Architecture](../README.md)
 - [Architecture Descriptions](../01.descriptions/README.md)
@@ -201,18 +174,16 @@ docs/02.architecture/02.decisions/
 - [Specifications](../../03.specs/README.md)
 - [Operations](../../05.operations/README.md)
 
-###### Policy and Templates
-<!-- core-payload-level:4 -->
+#### Policy and Templates
 
 - [에이전트 작업 규칙](../AGENTS.md)
 - [Product ADR Template](../../99.templates/02.templates/02.architecture/product-architecture-decision.template.md)
 - [문서 작성 계약](../../00.workspace/03.process/0003-documentation-protocol.md#readme-and-agentsmd): README와 AGENTS.md의 역할 구분
 - [README 템플릿](../../99.templates/02.templates/93.common/readme-stage.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
 
-##### Checks
+### Checks
 
-###### Authoring Flow
-<!-- core-payload-level:4 -->
+#### Authoring Flow
 
 1. 상위 [Architecture Description](../01.descriptions/README.md)을 확인한다.
 2. 기존 ADR이 같은 선택을 이미 소유하는지 확인한다.
@@ -223,8 +194,7 @@ docs/02.architecture/02.decisions/
    ADR은 삭제한 뒤 번호를 Registry `reserved_history`에 둔다. `supersedes`,
    `superseded_by` metadata와 `deprecated`·`superseded` 상태는 쓰지 않는다.
 
-###### Documentation Standards
-<!-- core-payload-level:4 -->
+#### Documentation Standards
 
 - `<4-digit-id>-<slug>.md`, `artifact_id: PROD-ADR-<4-digit-id>`,
   `type: sdlc/architecture-decision`을 일치시킨다.
@@ -232,27 +202,6 @@ docs/02.architecture/02.decisions/
 - 구현 계약과 검증 기준은 관련 Spec, 운영 절차는 Stage 05에 둔다.
 - 결정 확인 근거가 없는 runtime 상태는 주장하지 않는다.
 
-###### Transition and Exit
-<!-- core-payload-level:4 -->
+#### Transition and Exit
 
 ADR는 `architecture-decision` 수명주기를 따라 proposed에서 accepted 또는 rejected로 전이하며 둘 다 종료 상태이다. 승격이 끝났거나 다른 ADR이 대체한 ADR은 남아야 할 내용을 현재 소유자나 대체 ADR에 두고 삭제하며 번호를 Registry `reserved_history`에 추가한다.
-
-## 적용과 확인
-
-### 적용 방법
-
-아래 역할 본문의 절차나 탐색 순서에 따라 사용합니다.
-
-### 확인 기준
-
-해당 문서에 선언된 확인 기준과 한계만 적용하며 실행·검증·인수를 구분합니다.
-
-## 관계와 출처
-
-### 관련 문서
-
-현재 소유자와 의존 문서의 연결은 아래 역할 본문의 링크가 소유합니다.
-
-### 외부 근거
-
-외부 출처와 적용 한계는 아래 역할 본문에 선언된 범위이며 권한을 부여하지 않습니다.

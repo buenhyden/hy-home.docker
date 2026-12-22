@@ -1,6 +1,6 @@
 ---
 title: "Firecrawl Recovery Runbook"
-version: "1.3.2"
+version: "1.3.3"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -18,62 +18,42 @@ next_review_at: "2027-06-01"
 
 # Firecrawl Recovery Runbook
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Trigger and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the runbook payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Trigger and Scope
-
-##### Trigger
+### Trigger
 
 Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 때, 또는 수집·검색이 실패할 때.
 
-##### Targets
+### Targets
 
 `infra/08-ai/firecrawl/docker-compose.yml`의 여덟 서비스와 그 volume(`firecrawl-nuq-postgres-data`,
 `firecrawl-redis-data`, `firecrawl-rabbitmq-data`).
 
-#### Preflight
+## Preflight
 
-##### Authority
+### Authority
 
 기동·재생성·빌드는 `@buenhyden`의 승인을 받는다.
 
-###### Execution Boundary
-<!-- core-payload-level:4 -->
+#### Execution Boundary
+
 대상은 Firecrawl 서비스로 한정한다. 다른 서비스의 재생성이 필요하면 별도로 승인받는다.
 비밀 값은 화면·인자·로그에 내지 않는다.
 
-##### Environment
+### Environment
 
 비밀 파일 여섯 개가 `secrets/tools/firecrawl/`에 있어야 한다. `firecrawl_nuq_db_password`,
 `firecrawl_rabbitmq_password`, `firecrawl_redis_password`, `firecrawl_redis_inspector_password`는 각각
 16자 이상 영숫자이고, gate가 쓰는 `firecrawl_gate_db_password`(`firecrawl-nuq-postgres`도 mount)와
 `firecrawl_gate_consumers`가 더해진다. owner가 만든다.
 
-###### Service lifecycle prerequisites
-<!-- core-payload-level:4 -->
+#### Service lifecycle prerequisites
+
 기동 순서는 egress·저장소 → Playwright → API다(`depends_on`이 healthy를 기다린다).
 
-#### Procedure
+## Procedure
 
-##### Steps
+### Steps
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
@@ -82,8 +62,8 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
 | 3 | 진단: health, 내부 scrape·search, egress 로그 | liveness 200, 수집 성공 | 중단 조건을 따른다 |
 | 4 | 설정 확인: PostgreSQL SHOW | 명령줄 값이 적용됨 | 재생성 전 원인을 확인한다 |
 
-###### 진단과 복구 단계
-<!-- core-payload-level:4 -->
+#### 진단과 복구 단계
+
 1. 빌드한다. Docker 데이터 디스크가 HDD라 `pnpm install`의 작은 파일 쓰기가 디스크를 포화시킨다
    (2026-12-04, I/O 압력 60~70%, 다른 DB의 COMMIT이 멈춤). BuildKit 상태를 SSD에 둔 임시 빌더를 쓴다.
 
@@ -175,57 +155,37 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
    `firecrawl-nuq-postgres`에 적용하고 API·gate 순서로 다시 띄운다. 복원 지점 뒤에 접수한 작업은 사라지므로
    소비자에게 그 구간의 job ID를 다시 조회하게 한다.
 
-##### Stop Conditions
+### Stop Conditions
 
 host 포트 게시, internal 망 밖의 연결, 공유 저장소 사용, 비밀 노출, I/O 압력 지속, 예상 밖 출력이면 중단한다.
 
-#### Verification
+## Verification
 
-##### Expected Results
+### Expected Results
 
-###### Service Checks
-<!-- core-payload-level:4 -->
+#### Service Checks
+
 여덟 서비스가 healthy이고, `docker port`가 비어 있으며, 내부 scrape·search가 성공하고, metadata·사설
 주소·만료 TLS 대상은 실패한다.
 
-###### Evidence
-<!-- core-payload-level:4 -->
+#### Evidence
+
 명령, 시각, health 상태, 결과 건수와 오류 코드만 기록한다. 검색어와 수집 본문은 기록하지 않는다.
 
-##### Unverified Conditions
+### Unverified Conditions
 
 - 소비자 연결: Hermes·OpenClaw(D-CLIENT), n8n worker(D-N8N).
 - metrics 수집: harness가 포트를 `NUQ_WORKER_START_PORT`부터 차례로 배정해 NuQ worker는 3006, prefetch는 3007, reconciler는 3008에서 `/health`·`/metrics`에 응답한다(코드 기본값 3011·3012는 단독 실행용). 수집은 `firecrawl-metrics-proxy`를 거쳐 Prometheus가 한다.
 - 백업·복원: 9단계의 일일 export는 소스에 있으나 HOME 첫 run의 snapshot과 이 절차의 격리 복원은 아직 기록되지 않았다.
   운영 복원은 실행하지 않았다.
 
-#### Escalation
+## Escalation
 
-##### Next Owner
+### Next Owner
 
 공개 노출, 공유 저장소 접근, 복구 실패이면 중단하고 @buenhyden에게 정제된 증거로 넘긴다.
 
-##### Recovery or Forward Repair
+### Recovery or Forward Repair
 
 이전 이미지와 Compose로 되돌린 뒤 재생성한다. volume은 지우지 않는다. 불확실한 작업은 자동으로 다시
 접수하지 않는다.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

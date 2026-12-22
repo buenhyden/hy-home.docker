@@ -1,6 +1,6 @@
 ---
 title: "Session Observability Maintenance"
-version: "2.1.1"
+version: "2.1.2"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
@@ -14,33 +14,17 @@ created: "2026-12-01"
 
 # Session Observability Maintenance
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
-
-## 문서 개요
-
-### 목적과 독자
+## Purpose and Scope
 
 How a person keeps session capture, scheduled session analysis, candidate expiry, run logs and improvement candidates healthy, and reads the observe report. Each tool's command line and output contract stays in its script; capture retains its agent-policy owner. Captures and candidates are evidence only, never memory, policy, approval or Task acceptance.
 
-### 책임과 적용 범위
+## 대상 자산과 보존 기간(TTL)
 
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 대상 자산과 보존 기간(TTL)
-
-##### Prerequisites
+### Prerequisites
 
 Included: `scripts/lib/hooks/session_capture.py`, `scripts/operations/session_analysis.py`, `scripts/operations/observe.py` and the session stores the [layout resolver](0003-shared-memory.md#store-layout-and-migration) names: `.workspace-capture/` before the layout migration, `.workspace-memory/` after it. Excluded: product services, backups and any approval, gate or Task acceptance. [Approval boundaries](../04.quality/0001-approval-boundaries.md) remain applicable.
 
-##### Session capture
+### Session capture
 
 `scripts/lib/hooks/session_capture.py` records this workspace's user prompts
 and visible final responses, with secret values masked, and event metadata from
@@ -97,7 +81,7 @@ policy, approval or Task acceptance. A test that runs a real hook points
 `HY_HOME_CAPTURE_DIR` at a temporary directory so no test session lands in the
 operating capture.
 
-##### Provider coverage and capture cost
+### Provider coverage and capture cost
 
 The event ID names the source event only. Re-masking or re-cutting a stored
 text, as the upgrade migration does, changes the stored body in place and
@@ -118,7 +102,7 @@ result. `Stop` and a `SessionStart` with source `resume` or `compact` start a
 detached reconcile process with no output; its cost is not reported to the
 provider and is not measured per run.
 
-##### Hook inventory
+### Hook inventory
 
 Every hook the repository registers, as loaded from the tracked project files
 (updated 2026-12-22). Each provider row runs
@@ -189,9 +173,9 @@ OIDs and revoked afterwards, never a disabled hook or an unrestricted
 permission. User-level hooks outside this repository are not
 inventoried here and are not changed by it.
 
-#### 정기 점검 및 분석 절차
+## 정기 점검 및 분석 절차
 
-##### Scheduled session analysis
+### Scheduled session analysis
 
 `scripts/operations/session_analysis.py` analyses the capture with
 deterministic rules and no language model (owner decision, 2026-11-18). It
@@ -258,7 +242,7 @@ null and counted as unobserved, never as a success or a zero. Missing capture or
 or other work. Remove the timer with
 `systemctl --user disable --now hy-home-session-analysis-<workspace key>.timer`.
 
-##### Observe report
+### Observe report
 
 `scripts/operations/observe.py report` counts what happened in a time window
 (default the last 24 hours) across the capture store, session analysis runs,
@@ -305,47 +289,30 @@ check or an approval, and each failure is resolved in its owner record.
 python3 scripts/operations/observe.py report --since 2026-11-12T00:00:00+00:00
 ```
 
-#### 장애 복구 및 롤백 절차
+## 장애 복구 및 롤백 절차
 
 Each failure names its owner document and next step: backup failures go to RUN-0021, the others to this guide ([Observe report](#observe-report)). A refused promotion write stays `pending` with its reason; rerun `promote`, which reuses the same request key. The analysis service has no `Restart`, so a failed run does not repeat; `Persistent=true` catches up a missed run at the next start, and the next run continues from its cursor ([Scheduled session analysis](#scheduled-session-analysis)).
 
-##### Verification
+### Verification
 
 Run `python3 -m scripts.lib.hooks.session_capture status` and `python3 scripts/operations/session_analysis.py status`; a failure is resolved in its owner record. This guide executes no maintenance command and completes no runtime or owner acceptance.
 
-###### Refresh Triggers
-<!-- core-payload-level:4 -->
+#### Refresh Triggers
 
 - A command, store path, retention period or exit code of a tool above changes.
 - A tool is added to or retired from the session observability set.
 
-#### 중단 조건(Stop Conditions)
+## 중단 조건(Stop Conditions)
 
 - While a lease holds, a duplicate analysis run exits 75; a run that lost its lease writes nothing ([Scheduled session analysis](#scheduled-session-analysis)).
 - `install-timer` refuses a linked worktree ([Scheduled session analysis](#scheduled-session-analysis)).
 - `status` reads only and never creates or migrates a missing store ([Session capture](#session-capture)); the observe report never creates a missing store and leaves a store of another purpose unchanged ([Observe report](#observe-report)).
 - Missing capture or a failed analysis never blocks a commit, push or other work; a failure is resolved in its owner record.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
+## Related Documents
 
 - [Harness maintenance](0001-harness-maintenance.md)
 - [Shared memory maintenance](0003-shared-memory.md)
 - [Task execution maintenance](0004-task-execution.md)
 - [RUN-0021 Backup and Restore](../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md)
 - [Environment constraints](../../../.agents/governance/environment-constraints.md)
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

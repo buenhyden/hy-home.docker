@@ -240,10 +240,9 @@ assert not {'yaml', 'markdown_it', 'jsonschema'} & sys.modules.keys()
             with_metadata, compact_payload(wrap_document(with_metadata, kind="policy"))
         )
 
-    def test_current_normative_source_cannot_drop_envelope_and_scope(self) -> None:
+    def test_current_normative_source_cannot_drop_its_scope(self) -> None:
         import dataclasses
 
-        from scripts.lib.document_governance.common_document import compact_payload
         from scripts.lib.document_governance.metadata.heading import (
             validate_body_contract,
         )
@@ -258,7 +257,7 @@ assert not {'yaml', 'markdown_it', 'jsonschema'} & sys.modules.keys()
 
         profiles = build_registry_profiles(load_registry())
         path = pathlib.Path(".agents/governance/bootstrap.md")
-        source = compact_payload((ROOT / path).read_text())
+        source = (ROOT / path).read_text()
         source = re.sub(r"(?m)^document_scope:\n(?:  .*\n)+", "", source)
         record = dataclasses.replace(
             _record_from_text(path, source),
@@ -271,7 +270,7 @@ assert not {'yaml', 'markdown_it', 'jsonschema'} & sys.modules.keys()
         codes = {
             item.code for item in validate_body_contract(record, source, profiles, True)
         }
-        self.assertIn("common-envelope-missing", codes)
+        self.assertIn("common-document-contract", codes)
 
     def test_formal_contract_is_bound_by_identity_version_and_content(self) -> None:
         import hashlib
@@ -334,16 +333,17 @@ assert not {'yaml', 'markdown_it', 'jsonschema'} & sys.modules.keys()
         self.assertEqual("draft", actual["lifecycle"])
         self.assertEqual("task", actual["kind"])
 
-    def test_every_definition_has_common_outer_and_a_typed_payload(self) -> None:
+    def test_every_definition_shows_its_role_sections_and_a_typed_payload(self) -> None:
         from scripts.lib.document_governance.common_document import load_contract
 
         registry = load_registry()
-        expected = load_contract()["headings"]
+        common = set(load_contract()["headings"])
         for template_id in registry.template_roles:
             with self.subTest(template=template_id):
                 definition = template_definition(registry, template_id)
+                self.assertFalse(common & {h["title"] for h in definition["headings"]})
                 self.assertEqual(
-                    list(expected), [h["title"] for h in definition["headings"]]
+                    definition["payload"]["headings"], definition["headings"]
                 )
                 self.assertIn(
                     definition["payload"]["kind"], load_contract()["payload_profiles"]
@@ -540,7 +540,11 @@ class TemplateDefinitionTests(unittest.TestCase):
                 self.assertEqual("en", profile["language"])
                 self.assertEqual(
                     list(profile["required_sections"]),
-                    [heading["title"] for heading in definition["payload"]["headings"]],
+                    [
+                        heading["title"]
+                        for heading in definition["payload"]["headings"]
+                        if heading["requiredness"] == "required"
+                    ],
                 )
                 payload = (ROOT / entry["source"]).read_text(encoding="utf-8")
                 self.assertIn(f"type: {role}", payload)
@@ -566,7 +570,7 @@ class TemplateDefinitionTests(unittest.TestCase):
 
     def test_section_ids_are_unique(self) -> None:
         for role, definition in self.definitions.items():
-            headings = [*definition["headings"], *definition["payload"]["headings"]]
+            headings = definition["headings"]
             ids = [h["section_id"] for h in headings] + [
                 c["section_id"] for h in headings for c in h["children"]
             ]
@@ -608,18 +612,9 @@ class TemplateDefinitionTests(unittest.TestCase):
                 "required_sections"
             ):
                 continue
-            text = (ROOT / source).read_text(encoding="utf-8")
             found = _template_headings(template_payload(self.registry, role))
             h2 = [title for level, title in found if level == 2]
             with self.subTest(role=role):
-                self.assertEqual(
-                    [
-                        (item["level"], item["title"])
-                        for heading in definition["headings"]
-                        for item in (heading, *heading["children"])
-                    ],
-                    _template_headings(text),
-                )
                 payload_headings = definition["payload"]["headings"]
                 derived = [h["title"] for h in payload_headings]
                 required = [
@@ -1450,7 +1445,7 @@ class A02bPayloadSectionTests(unittest.TestCase):
     PROSE = "This section states the fixture content in plain English prose. "
     # The A02B contract table (sections 3.1 and 3.2), stated independently of
     # the Registry so a dropped profile section cannot pass unnoticed.
-    CONTRACT_H4: ClassVar[dict[str, tuple[str, ...]]] = {
+    CONTRACT_H2: ClassVar[dict[str, tuple[str, ...]]] = {
         "ws-project-doc": (
             "프로젝트 정체성과 목적",
             "지원 범위와 비대상",
@@ -1567,16 +1562,16 @@ class A02bPayloadSectionTests(unittest.TestCase):
             with self.subTest(profile=profile_id):
                 self.assertEqual(profile_id, classify_path(path, self.registry))
                 self.assertEqual(
-                    list(self.CONTRACT_H4[profile_id]),
+                    list(self.CONTRACT_H2[profile_id]),
                     list(self.registry.profiles[profile_id]["required_sections"]),
                 )
                 self.assertEqual([], self._codes(profile_id, self._filled(profile_id)))
 
-    def test_a_missing_required_h4_is_reported(self) -> None:
+    def test_a_missing_required_h2_is_reported(self) -> None:
         for profile_id in self.PATHS:
-            for section in self.CONTRACT_H4[profile_id]:
+            for section in self.CONTRACT_H2[profile_id]:
                 body = self._filled(profile_id)
-                start = body.index(f"#### {section}\n")
+                start = body.index(f"## {section}\n")
                 end = body.index("\n#", start + 1)
                 with self.subTest(profile=profile_id, section=section):
                     self.assertIn(
