@@ -1,13 +1,13 @@
 ---
 title: "Harness / Agent-first Engineering Operations Policy"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0004"
 parent_ids:
@@ -71,7 +71,7 @@ role이 각자의 tier와 work profile을 소유한다. 이 문서는 운영 측
 - `.agents/**`
 - `docs/03.specs/**`
 - `docs/03.specs/[0-9][0-9][0-9][0-9]-*/plan.md`
-- `docs/03.specs/[0-9][0-9][0-9][0-9]-*/tasks/tsk-[0-9][0-9][0-9][0-9]-*.md`
+- `docs/03.specs/[0-9][0-9][0-9][0-9]-*/01.tasks/tsk-[0-9][0-9][0-9][0-9]-*.md`
 - `docs/05.operations/01.guides/*/[0-9][0-9][0-9][0-9]-*.md`
 - `docs/05.operations/02.policies/*/[0-9][0-9][0-9][0-9]-*.md`
 - `docs/05.operations/03.runbooks/*/[0-9][0-9][0-9][0-9]-*.md`

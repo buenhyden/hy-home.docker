@@ -1,13 +1,13 @@
 ---
 title: "Summarize-and-Delete Retirement"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-ADR-0007"
 created: "2026-11-03"
 ---
@@ -115,7 +115,9 @@ Each rejected alternative is rejected for the reason stated in its entry above: 
    of its Stage 01 or Stage 02 owner and deleted in the same change.
 2. The current owner holds what is kept; no recovery of the removed body is
    required. No recovery ledger, catalog, Tombstone, or Migration record is kept.
-   A finished or cancelled package is removed at P17, as [SDLC](../../03.process/0006-sdlc.md) states.
+   A finished or cancelled package is removed once its removal is approved, as
+   [SDLC](../../03.process/0006-sdlc.md) states; the P17 cutover of 2026-12-16
+   removed every earlier one.
 3. Each top-level identity space records retired numbers in the Registry
    `reserved_history`. A reserved number is never issued again, and the list
    only grows.
