@@ -1,13 +1,13 @@
 ---
 title: "Stage Authoring Matrix"
-version: "3.0.0"
+version: "3.0.1"
 type: "governance/workspace-project"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-PRJ-0002"
 ---
 
@@ -161,8 +161,7 @@ generated `.claude/skills/` adapters; Codex discovers the canonical
 `.agents/skills/<skill_id>/SKILL.md` packages and stays configured, though its
 native observations are deferred while its subscription is ended (owner
 decision of 2026-12-13); Antigravity (provider id `antigravity`) discovers
-through the route its Provider Registry entry declares, and no native
-Antigravity surface is claimed before that entry exists. Each route only
+through the route its Provider Registry entry declares. Each route only
 references the canonical `.agents/` policy and skill procedure bodies and
 copies none. Claude and Codex require explicit
 invocation and keep canonical role-selected reads available. Native entry fields

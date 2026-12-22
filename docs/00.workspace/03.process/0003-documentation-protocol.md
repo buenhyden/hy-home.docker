@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "9.0.3"
+version: "9.0.4"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -59,7 +59,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | DOCUMENTATION-PROTOCOL-R1 | Always | Required: treat the Stage 99 registry as the only machine authority for paths, profiles, required sections, lifecycle values and identifier relations | none | none |
 | DOCUMENTATION-PROTOCOL-R2 | Always | Required: agent governance owns authoring behavior and `scripts/` owns executable validation | none | none |
 | DOCUMENTATION-PROTOCOL-R3 | Placing content in a stage | Required: keep each stage to the content the stage authoring matrix maps to it | none | none |
-| DOCUMENTATION-PROTOCOL-R4 | Stage 98 | Forbidden: holding records in Stage 98; retired numbers live in the Registry | none | none |
+| DOCUMENTATION-PROTOCOL-R4 | Stage 98 | Forbidden: holding any record other than the one R213 allows; retired numbers live in the Registry | none | none |
 | DOCUMENTATION-PROTOCOL-R5 | Canonical package already owns the content | Forbidden: creating parallel PRD, SRS, interface-requirement, design, tests, release, progress or handoff authorities | none | none |
 | DOCUMENTATION-PROTOCOL-R6 | Always | Required: root `DESIGN.md` remains UI and design-system authority only | none | none |
 | DOCUMENTATION-PROTOCOL-R46 | Creating or moving a document | Required: select the registry profile first | none | none |
@@ -117,9 +117,9 @@ Actual inputs and preconditions are those declared by the role payload below.
 | DOCUMENTATION-PROTOCOL-R103 | Adding a folder guide | Required: add its path to Registry `folder-agent-guide` `path_pattern` or `additional_paths`, the only list | a test keeps the tracked guides equal to that list | none |
 | DOCUMENTATION-PROTOCOL-R104 | Root `AGENTS.md` and `CLAUDE.md` | Required: stay the bootstrap entry shims, not folder guides | none | none |
 | DOCUMENTATION-PROTOCOL-R105 | Folder whose only agent rule is never handling a secret value | Required: keep `README.md` only | none | none |
-| DOCUMENTATION-PROTOCOL-R106 | Folder `AGENTS.md` | Required: follow the `common/agent-guide` template (Scope, Required Policies, Workflow, Verification and Safety) with the Registry H3 sections | none | none |
-| DOCUMENTATION-PROTOCOL-R107 | Folder `AGENTS.md` Canonical Sources | Required: name the applicable `.agents/` policies, roles, skills, prompts and hook rules and the `.claude/` and `.codex/` adapters and hooks | none | none |
-| DOCUMENTATION-PROTOCOL-R108 | Folder `AGENTS.md` Required Checks | Required: name only registered commands that exist | none | none |
+| DOCUMENTATION-PROTOCOL-R106 | Folder `AGENTS.md` | Required: follow the `common/agent-guide` template (Scope, Workflow, Boundaries and Verification) with the Registry H3 sections | none | none |
+| DOCUMENTATION-PROTOCOL-R107 | Folder `AGENTS.md` Intake | Required: name the applicable `.agents/` policies, roles, skills, prompts and hook rules and the `.claude/` and `.codex/` adapters and hooks | none | none |
+| DOCUMENTATION-PROTOCOL-R108 | Folder `AGENTS.md` Checks | Required: name only registered commands that exist | none | none |
 | DOCUMENTATION-PROTOCOL-R109 | Folder `AGENTS.md` | Forbidden: copying a policy body | none | none |
 | DOCUMENTATION-PROTOCOL-R110 | Folder guide summary disagrees with its owner | Required: the owner wins and the guide is corrected | none | none |
 | DOCUMENTATION-PROTOCOL-R111 | Folder `AGENTS.md` | Forbidden: granting a tool, path, permission or approval | none | none |
@@ -490,7 +490,7 @@ selection follows changed paths and affected inbound links, without reciprocal
 links or external HTTP checks at commit.
 
 - Every Markdown template definition and new governed Markdown output uses
-  `WORKSPACE-DOCUMENT-CORE` 1.1.0's four shared H2/eight H3 sections, each
+  `WORKSPACE-DOCUMENT-CORE`'s four shared H2/eight H3 sections, each
   carrying its shared section rule as the template's authoring comment.
   Stage99's formal common document contract owns their names, order and meaning.
   Role-specific headings, tables, conditions and prohibitions remain inside

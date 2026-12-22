@@ -1,13 +1,13 @@
 ---
 title: "Git Workflow Governance"
-version: "3.0.0"
+version: "3.0.1"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-PRC-0004"
 ---
 
@@ -300,7 +300,7 @@ The check run, observed or reused at each commit, push, pull request and merge s
 ###### Limits
 <!-- core-payload-level:4 -->
 
-Only the commit grammar rows and the merge-subject exemption name a check, and deleting a historical ref rests on owner approval; the other rules name none.
+Only the commit grammar rows, the merge-subject exemption, the local staged diagnosis (R82) and the pre-push guard (R83) name a check, and deleting a historical ref rests on owner approval; the other rules name none.
 
 - Commit standards outside the grammar (R2, R6-R8, R11-R14) name no check; the `cz check` route is an optional diagnosis, not enforcement.
 - Ordinary-commit and local-staged diagnosis rules (R15-R21) name no check; the local-staged run is an optional diagnosis.

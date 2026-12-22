@@ -1,13 +1,13 @@
 ---
 title: "Agent Quality and Security Standards"
-version: "4.1.1"
+version: "4.1.2"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-19"
+updated: "2026-12-22"
 artifact_id: "WS-QUA-0002"
 ---
 
@@ -99,7 +99,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | QUALITY-STANDARDS-R49 | Always | Forbidden: forcing a threshold on every project | none | none |
 | QUALITY-STANDARDS-R50 | Non-functional requirements | Forbidden: adding a separate compliance gate | none | none |
 | QUALITY-STANDARDS-R51 | Retiring one-time QA | Required: transfer a continuing guarantee to its current owner, remove callers and registration, remove exclusive helpers, fixtures and tests, then preserve useful actual results in existing Task/history | none | none |
-| QUALITY-STANDARDS-R52 | Stage 98 | Required: hold no records; any tracked file there other than the README fails | corpus lifecycle occupancy check | none |
+| QUALITY-STANDARDS-R52 | Stage 98 | Required: hold only a deprecated durable record that DOCUMENTATION-PROTOCOL-R213 admits; any other tracked file except the README fails | corpus lifecycle occupancy check | none |
 | QUALITY-STANDARDS-R53 | Stage 98 README | Required: check it like any other README | none | none |
 | QUALITY-STANDARDS-R54 | Shared libraries under `scripts/lib/` and executable QA owners | Required: retain meaningful test evidence | none | none |
 | QUALITY-STANDARDS-R55 | Nonmutating companion library outside the shared surface | Allowed: retain it through a proven current consumer without a dedicated purpose-excluded QA suite | none | none |
@@ -279,10 +279,10 @@ main-push security remains a post-merge observation.
 - Retire one-time QA in this order: transfer a continuing guarantee to its
   current owner; remove callers and registration; remove exclusive helpers,
   fixtures and tests; preserve useful actual results in existing Task/history.
-- Stage 98 holds no records, as the
+- Stage 98 holds only the deprecated durable records that the
   [documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement)
-  defines. Its only Stage 98-specific check is corpus lifecycle occupancy,
-  which fails on any tracked file there other than the README; the README is
+  admits (R213), and none today. Its Stage 98-specific check is corpus lifecycle
+  occupancy, which fails on any other tracked file except the README; the README is
   checked like any other README. No archive integrity, retention, recovery,
   Tombstone, migration-ledger or archive-link check exists.
 - Shared implementation libraries under `scripts/lib/` and executable QA

@@ -1,13 +1,13 @@
 ---
 title: "Validation Routing"
-version: "2.3.0"
+version: "2.3.1"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-19"
+updated: "2026-12-22"
 artifact_id: "WS-QUA-0004"
 created: "2026-12-01"
 ---
@@ -62,7 +62,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | VALIDATION-ROUTING-R3 | Authoring | Required: observe actual installed Git hooks separately from tracked configuration | none | none |
 | VALIDATION-ROUTING-R4 | Always | Forbidden: SKIP, fake CI variables or `--no-verify` | none | none |
 | VALIDATION-ROUTING-R5 | Local implementation verification | Required: the workflow contract's typed `public_gate.local_only_gate_ids` owns local preflight, local diff hygiene, pre-commit wrapper regressions and full local links | none | none |
-| VALIDATION-ROUTING-R6 | Closed hosted-unit set | Required: CI gate-contract, Compose-baseline, hook-rule, Conftest policy-verify, execution-environment and repository-integrity regressions run in both selected local verification and hosted candidate validation | none | none |
+| VALIDATION-ROUTING-R6 | Closed hosted-unit set | Required: the gates in `HOSTED_UNIT_GATE_IDS` (`scripts/lib/gate/ci_gate_contract.py`) run in both selected local verification and hosted candidate validation | none | none |
 | VALIDATION-ROUTING-R7 | Inspecting the complementary local-only plan | Required: use `scripts/validation/run-ci-gate.py --profile changed --local-only --explain` | none | none |
 | VALIDATION-ROUTING-R8 | A changed owner selects a promoted regression | Required: run `scripts/validation/run-ci-gate.py --profile changed --explain`, then the same command without `--explain` once on the final implementation input | none | none |
 | VALIDATION-ROUTING-R9 | Execution route | Required: the shared runner and registered path owners remain the execution route | none | none |
@@ -81,7 +81,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | VALIDATION-ROUTING-R22 | Changes to the workflow contract, Compose baselines, Airflow SQL, n8n workflows and their registered owners | Required: select the applicable hosted regression leaf | none | none |
 | VALIDATION-ROUTING-R23 | A selected hosted regression leaf | Required: a nonzero leaf result fails the candidate | none | none |
 | VALIDATION-ROUTING-R24 | Remote QA | Required: retain actual document content and catalog, diff/style/commit, machine contracts, selected Docker/security, frontend build/HTTP/browser integration and actual release configuration checks | none | none |
-| VALIDATION-ROUTING-R25 | Mocked release/service/supply-chain negative cases | Required: keep them intact and selected locally; hosted PRs do not execute those unit behaviors | none | none |
+| VALIDATION-ROUTING-R25 | Mocked release/service/supply-chain negative cases | Required: keep them intact; they run in selected local verification and in the PR candidate | none | none |
 | VALIDATION-ROUTING-R26 | Optional native Compose cases | Allowed: remain explicit skips or separately authorized observations | none | none |
 | VALIDATION-ROUTING-R27 | Hosted Compose-baseline unit leaf | Forbidden: starting HOME resources or turning a skipped native case into a pass | none | none |
 | VALIDATION-ROUTING-R28 | Candidate acceptance | Required: production guards and independent exact-source review still apply | none | none |
@@ -224,11 +224,9 @@ Actual inputs and preconditions are those declared by the role payload below.
   whitespace/conflict checks are already owned remotely by
   `leaf.changed-style`) and full local links. Full local runs deduplicate
   `leaf.local-candidate-preflight` when `leaf.repo-document-metadata` is already
-  selected, while `--local-only` retains it. The closed hosted-unit set covers
-  CI gate-contract, Compose-baseline, hook-rule (`leaf.local-hook-rule-tests`),
-  Conftest policy-verify (`leaf.conftest-policy-tests`), image pin,
-  execution-environment and repository-integrity regressions in both selected
-  local verification and hosted candidate validation. Use
+  selected, while `--local-only` retains it. The closed hosted-unit set
+  is `HOSTED_UNIT_GATE_IDS` in `scripts/lib/gate/ci_gate_contract.py`; it runs in
+  both selected local verification and hosted candidate validation. Use
   `scripts/validation/run-ci-gate.py --profile changed --local-only --explain`
   to inspect the complementary local-only plan. Use
   `scripts/validation/run-ci-gate.py --profile changed --explain` and then the
@@ -257,8 +255,8 @@ Actual inputs and preconditions are those declared by the role payload below.
   hosted regression leaf; a nonzero leaf result fails the candidate. Remote QA retains actual document content and
   catalog, diff/style/commit, machine contracts, selected Docker/security,
   frontend build/HTTP/browser integration and actual release configuration checks.
-  Mocked release/service/supply-chain negative cases stay intact and selected
-  locally; hosted PRs do not execute those unit behaviors. Optional native
+  Mocked release/service/supply-chain negative cases stay intact and run
+  in selected local verification and in the PR candidate. Optional native
   Compose cases remain explicit skips or separately authorized observations;
   the hosted Compose-baseline unit leaf does not start HOME resources or turn a
   skipped native case into a pass. Production guards
@@ -334,7 +332,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | Feature push | No repeated public QA | New commits become PR candidate input |
 | Agent Stop | Diagnostics only | Working tree; no second aggregate run |
 | Before submission | Selected local-only implementation and link leaves once | Final source/index, base/history, tools and actual local result |
-| PR to main | One candidate job including pr-merge lint/format before selected builds; excludes local-only leaves | Authenticated base/head/merge, pins, prerequisites and hosted result |
+| PR to main | Candidate shard jobs and the `candidate-quality` aggregate, including pr-merge lint/format before selected builds; excludes local-only leaves | Authenticated base/head/merge, pins, prerequisites and hosted result |
 | Main push | Separate security/SARIF observation | Merged SHA and hosted security trust; no candidate suite repeat |
 | Release preparation PR | Same candidate owner selects changelog/release checks | Main-targeted CHANGELOG and reviewed source |
 | Approved release dispatch | Sole main-only SemVer producer | Exact commit, create-only tag, complete draft assets, publication receipt |
@@ -574,7 +572,7 @@ providers; Task evidence names each input, result, acceptance and unexecuted lan
 | Change | Focused authoring feedback | Remote candidate or distinct observation |
 | --- | --- | --- |
 | Ordinary documents/templates | Local-only registered links; scoped metadata and read-only style feedback | Profile, relationships and lifecycle; operations catalog when applicable; no link or implementation regression rerun |
-| Validator/parser/Registry implementation | RED/GREEN, relevant style and selected local-only implementation regressions | Actual content checks; no local implementation suite repeat |
+| Validator/parser/Registry implementation | RED/GREEN, relevant style and selected local-only implementation regressions | Actual content checks and the selected document-governance regressions |
 | Gate/workflow/style controller | Selected local-only selection, trust, failure and cleanup regressions | Actual workflow/contract validators; exact hosted job/event evidence |
 | Docker/Compose/service configuration | Relevant syntax/render/hardening feedback | Selected configuration checks; live HOME/smoke/restore only for a named exact target |
 | Commit/changelog/release implementation | Commitizen and SemVer/changelog/draft-asset regression | PR candidate checks; release publication only for its approved exact version |

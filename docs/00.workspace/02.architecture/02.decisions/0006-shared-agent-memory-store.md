@@ -1,13 +1,13 @@
 ---
 title: "Shared Agent Memory Store"
-version: "3.0.0"
+version: "3.0.1"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-ADR-0006"
 created: "2026-10-13"
 ---
@@ -102,12 +102,13 @@ Each rejected option is rejected for the reason stated in its entry above: separ
 1. The supported providers share one SQLite store,
    `.workspace-memory/memory.sqlite3` in the main checkout. Git ignores it,
    and every linked worktree reaches it through the Git common directory.
-   Antigravity consumes it through the same CLI once its native surface is
-   adopted; Codex stays configured while its native observations are deferred.
+   Antigravity consumes it through the same CLI; Codex stays
+   configured while its native observations are deferred.
 2. Native provider memory is off where the provider exposes a control:
    `autoMemoryEnabled` is `false` in `.claude/settings.json`, and
    `.codex/config.toml` turns Codex memory generation and use off.
-   Antigravity's control is recorded by its authored adapter when adopted.
+   No repository setting that turns Antigravity's off was found; its authored
+   adapter records that.
    Native memory files are not deleted.
 3. `scripts/operations/agent_memory.py` is the only sanctioned writer. Every
    update names the revision it expects, and a stale one changes nothing.
@@ -179,6 +180,9 @@ cutover implemented and verified it; WS-MNT-0003 now owns the store's operation.
 WS-ADR-0005 and WS-ADR-0006). A new ADR must enter the repository as `proposed`, so
 the status changed to `accepted` in the first change after that Spec merged
 (#450, `40f194e99`).
+
+On 2026-12-22, with the owner's approval, decision items 1 and 2 were updated in
+place for the adopted Antigravity adapter.
 
 ###### Compliance
 <!-- core-payload-level:5 -->

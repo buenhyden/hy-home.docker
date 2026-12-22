@@ -1,6 +1,6 @@
 ---
 title: "Summarize-and-Delete Retirement"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -124,9 +124,10 @@ Each rejected alternative is rejected for the reason stated in its entry above: 
 4. A Stage 01 gap and a Stage 03 removal are legitimate only when their number
    is reserved in the checked tree's own Registry. No archive copy or branch
    receipt substitutes.
-5. Stage 98 holds no records. Its README describes the disposition scheme, and
-   any other tracked file under `docs/98.archive/` fails the corpus lifecycle
-   occupancy check.
+5. Stage 98 holds only a formally deprecated durable document that an audit or
+   security reason requires, as DOCUMENTATION-PROTOCOL-R213 admits it. Its
+   README describes the disposition scheme, and any other tracked file under
+   `docs/98.archive/` fails the corpus lifecycle occupancy check.
 6. Current documents do not link into Stage 98 or name a retired identity in a
    typed reference; prose may name it to explain lineage.
 7. Durable meaning lives in current owners: `docs/00.workspace/` for the
@@ -201,10 +202,14 @@ and the final renumbering; this replaces an earlier answer that kept Git history
 unchanged. Decision items 7 to 9, the scope sentence, the drivers and the
 Impacts were amended in place to state that choice and the durable owners.
 
+On 2026-12-22 the owner, @buenhyden, approved aligning decision item 5 and the
+Compliance text with DOCUMENTATION-PROTOCOL-R213, the Registry and the occupancy
+check, which already admit a deprecated durable record.
+
 ###### Compliance
 <!-- core-payload-level:5 -->
 
-`check-document-corpus-lifecycle.py` enforces the empty Stage 98 and the
+`check-document-corpus-lifecycle.py` enforces the Stage 98 occupancy and the
 reserved-number rule for Stage 03; the Requirement loader enforces it for Stage
 01; allocation-transition checks reject dropping a reserved number.
 

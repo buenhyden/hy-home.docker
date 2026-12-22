@@ -1,6 +1,6 @@
 ---
 title: "Document Lifecycle Governance Architecture"
-version: "5.0.2"
+version: "5.0.3"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -88,7 +88,8 @@ Maintainers and agents read the Stage 99 Registry, current stage trees and regis
   when its number is reserved, and `identity_history.py` rejects dropping a
   reserved number against the trusted base.
 - `scripts/lib/document_governance/lifecycle/occupancy.py` judges Stage 03
-  package occupancy and fails on any tracked Stage 98 file but its README.
+  package occupancy and fails on any tracked Stage 98 file but its README
+  and an admitted deprecated durable record.
 - `scripts/lib/document_governance/references.py` derives Stage 90 package
   membership.
 - `scripts/lib/document_governance/links.py` checks current links, anchors,

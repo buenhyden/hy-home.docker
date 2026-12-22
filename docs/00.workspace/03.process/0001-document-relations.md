@@ -1,6 +1,6 @@
 ---
 title: "Document Relations"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -242,8 +242,8 @@ valid, that this Registry binding is valid, and, in
 `check-document-links.py --mode alignment`, that a link title is one of the
 four types and that a link titled `evidence` is commit-pinned. Whether an
 untitled link is Normative or Navigation, and whether an author chose the
-right type, stay a review. The link checker runs in the local profile;
-its hosted CI route is not wired yet. Existing links are not retyped by this rule.
+right type, stay a review. Full link validation is local-only by rule;
+hosted CI runs only `leaf.docs-reference-direction`. Existing links are not retyped by this rule.
 
 ##### Enforcement
 
@@ -264,7 +264,7 @@ Named checks cover the rules whose Enforcement names one; the other rules name n
 - Links: no named check (R15, R16, R17, R22, R25, R26, R27, R30, R31, R32, R33, R35, R36, R39).
 - Rest on review or a manual record, as the policy states: R5, R8, R18, R20, R24, R29, R34.
 - Authority dependence of outside-docs text on stage documents is not inferred by `check-document-links.py` and is reviewed separately.
-- Whether an untitled link is Normative or Navigation and whether an author chose the right type stay a review; the link checker runs in the local profile and its hosted CI route is not wired yet.
+- Whether an untitled link is Normative or Navigation and whether an author chose the right type stay a review; full link validation is local-only by rule, and hosted CI runs only `leaf.docs-reference-direction`.
 - `check-document-links.py --impact` reports reverse lookups and Change Impact but fails on nothing it finds; the reviewer decides which consumers change.
 - Reference direction (R41-R46, and R49 for links) is checked by `--mode direction`; REF-004 (R47) and the current-content rule (R48) rest on review; REF-006 has no case because templates use typed placeholders; REF-007 has no public content here.
 - Rules stated under Enforcement and Mechanisms, and the Exceptions section, are outside the table.

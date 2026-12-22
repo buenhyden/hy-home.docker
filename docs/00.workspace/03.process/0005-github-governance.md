@@ -1,6 +1,6 @@
 ---
 title: "GitHub Governance Policy"
-version: "3.1.1"
+version: "3.1.2"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -371,12 +371,14 @@ implicitly.
   - folder agent guides: the `AGENTS.md` files the Registry
     `folder-agent-guide` profile lists, ranked below canonical governance and
     routing only, per the [documentation protocol](0003-documentation-protocol.md#readme-and-agentsmd)
-  - authored adapters: `.claude/provider.md`, `.codex/provider.md`
+  - authored adapters: `.claude/provider.md`, `.codex/provider.md`,
+    `.agents/providers/antigravity/provider.md`
 - Native runtime controls and generated projections consume that authority and
   own none of it, per [bootstrap](../../../.agents/governance/bootstrap.md#authority-and-precedence):
   `.claude/settings.json`, `.claude/hooks/`, `.claude/agents/`,
   `.claude/skills/`, `.claude/output-styles/`, `.codex/hooks.json`,
-  `.codex/config.toml`.
+  `.codex/config.toml`, `.codex/agents/`, `.agents/hooks.json`,
+  `.agents/rules/`, `.agents/agents/`.
 - GitHub is used here for repository protection, PR workflow, and Actions execution; it is not the canonical home of agent instruction policy.
 - Any future GitHub-native instruction file must be treated as out-of-scope until the repository governance explicitly adopts it.
 

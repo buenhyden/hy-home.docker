@@ -1,13 +1,13 @@
 ---
 title: "Agent Governance Canonical Adapter Architecture"
-version: "3.0.0"
+version: "3.0.1"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-AD-0001"
 created: "2026-06-01"
 ---
@@ -70,7 +70,7 @@ verifies projection drift.
   bodies, and neither owns execution progress state.
 - The supported providers are Claude, Codex and Antigravity (`antigravity`).
   Each has an authored provider document (`.claude/provider.md`,
-  `.codex/provider.md`, and Antigravity's when its native surface is adopted)
+  `.codex/provider.md`, `.agents/providers/antigravity/provider.md`)
   that owns its loading and syntax differences and connects its native
   directory to the features and settings it actually supports
   ([capability matrix](../../../../.agents/governance/provider-capability-matrix.md)). Generated README, role, and Claude skill adapters,
