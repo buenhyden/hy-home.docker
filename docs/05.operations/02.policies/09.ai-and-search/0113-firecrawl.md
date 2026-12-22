@@ -1,6 +1,6 @@
 ---
 title: "Firecrawl Operations Policy"
-version: "1.2.3"
+version: "1.2.4"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
@@ -66,7 +66,8 @@ Firecrawl은 임의 공개 URL을 가져오는 SSRF 가능 서비스다. 고정 
 - 판본과 이미지는 [Compose](../../../../infra/08-ai/firecrawl/docker-compose.yml), [api.Dockerfile](../../../../infra/08-ai/firecrawl/api.Dockerfile), [playwright.Dockerfile](../../../../infra/08-ai/firecrawl/playwright.Dockerfile), [nuq-postgres.Dockerfile](../../../../infra/08-ai/firecrawl/nuq-postgres.Dockerfile)가 소유한다.
 - 공유 저장소를 쓰지 않는 이유: NuQ는 고정 PostgreSQL 주 판본과 pg_cron, 큰 `ALTER SYSTEM`이 필요하고, Firecrawl의
   Redis 키에는 공통 접두사가 없어 공유 valkey의 접두사 ACL로 격리할 수 없다.
-- 소비자는 Hermes·OpenClaw·n8n(사용자 결정, 2026-12-04)이며 각자의 `firecrawl-gate` Bearer로 연결한다(D-CLIENT·D-N8N 인계).
+- 소비자는 Hermes·OpenClaw·n8n(사용자 결정, 2026-12-04)과 에이전트 풀 `claude-a`·`claude-b`·`codex-a`·`codex-b`
+  (소유자 결정 Q-02, 2026-12-09)이며 각자의 `firecrawl-gate` Bearer로 연결한다(D-CLIENT·D-N8N 인계).
 
 ### Exceptions
 

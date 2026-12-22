@@ -1,6 +1,6 @@
 ---
 title: "Firecrawl Recovery Runbook"
-version: "1.3.7"
+version: "1.3.8"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -169,7 +169,8 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
 
    - dump에서 `active`였던 작업은 lock이 오래됐으므로 `pg_cron`이 `queued`로 되돌려 다시 실행한다. 이미 끝난 수집이
      한 번 더 돌 수 있다.
-   - RabbitMQ만 함께 잃었으면 추가 작업이 없다. 진행 중이던 크롤이 이어서 끝난다.
+   - RabbitMQ만 함께 잃었으면 추가 작업이 없다. 진행 중이던 크롤이 이어서 끝난다. snapshot 뒤에 접수한 크롤은 Redis에
+     남아 있어도 404이므로 소비자가 다시 접수한다.
    - Redis도 잃었거나 비었으면 API를 띄우기 전에 아래 SQL로 진행 중이던 크롤을 `cancelled`로 바꾼다. 크롤 설정은
      Redis에만 있어 남은 페이지가 모두 실패하는데, 실패는 `total`에서 빠져서 그대로 두면 크롤이 일부만 가진 채
      `completed`로 보고된다. 이미 받은 페이지와 끝난 크롤은 그대로 조회된다. 소비자는 `cancelled`인 크롤을 다시 접수한다.
@@ -218,8 +219,9 @@ host 포트 게시, internal 망 밖의 연결, 공유 저장소 사용, 비밀 
 - Redis·RabbitMQ 유실: 2026-12-22에 같은 image로 만든 격리 스택과 합성 사이트에서 확인했다. 41페이지 크롤이 5페이지를
   받은 시점의 dump로 복원했다. 셋을 모두 잃으면 남은 페이지가 모두 실패하고 크롤이 5/5 `completed`로 끝났다. 9단계의
   SQL을 먼저 실행하면 `cancelled`로 보고됐다. Redis가 남아 있으면 21페이지 크롤이 21/21로 끝났다. 셋을
-  모두 잃은 복원 뒤 새 크롤(6/6)과 새 scrape가 성공했다. dump는 유실 직전 것이었으므로, Redis가 하루 지난 snapshot보다
-  앞서 있는 경우는 확인하지 않았다. Playwright와 gate도 이 시험에 넣지 않았다.
+  모두 잃은 복원 뒤 새 크롤(6/6)과 새 scrape가 성공했다. Redis가 snapshot보다
+  앞서 있어도 snapshot에 있던 크롤은 누락과 중복 없이 13/13으로 끝났고, snapshot 뒤에 접수한 크롤은 404였다.
+  Playwright와 gate는 이 시험에 넣지 않았다.
 
 ## Escalation
 
