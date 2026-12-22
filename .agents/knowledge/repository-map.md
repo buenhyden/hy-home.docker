@@ -87,15 +87,11 @@ here grants no tool, path, approval or broader permission profile.
 
 ### Provenance
 
-Commits named here before the history reset of 2026-12-16 no longer resolve.
-Derived by reading tracked sources at repository commit
-`9ede309a5b1feba91e6f8b973a729716b14c55ab` on 2026-09-06: the canonical
-governance policies, the Provider Registry, the Stage 99 registry, the workflow
-contract's `public_gate` section, `scripts/manifest.yaml`, and the stage index
-documents. The knowledge graph under `graphify-out/` was not used as evidence
-because its build commit differs from HEAD. The `docs/98.archive/README.md` row
-was re-read from the documentation protocol's retention section on 2026-11-03,
-in the change that removed the Stage 98 records. Obsolete scorer paths are no longer loading routes.
+Derived from tracked sources: the canonical governance policies, the Provider
+Registry, the Stage 99 registry, the workflow contract's `public_gate` section,
+`scripts/manifest.yaml`, and the stage index documents. The knowledge graph
+under `graphify-out/` is not evidence for this map, because its build can lag
+behind HEAD.
 
 ### Knowledge Validity
 

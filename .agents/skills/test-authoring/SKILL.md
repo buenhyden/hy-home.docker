@@ -3,7 +3,7 @@ name: "test-authoring"
 description: "Use when a behavioral contract or reproducible defect needs a witnessed RED test, minimal correction, GREEN result, and regression coverage. Do NOT use it for a user journey across public interfaces (e2e-testing), for a refactor with no behavior change, or to weaken a failing test."
 metadata:
   title: "test-authoring"
-  version: "1.4.3"
+  version: "1.4.4"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -26,7 +26,8 @@ A behavioral contract and reproducible failure or not-yet-implemented expectatio
 
 ### When Not to Use
 
-The skill description states: "Do NOT use it for a user journey across public interfaces (e2e-testing), for a refactor with no behavior change, or to weaken a failing test."
+Do not use it for a user journey across public interfaces (e2e-testing), for a
+refactor with no behavior change, or to weaken a failing test.
 
 ## Procedure
 

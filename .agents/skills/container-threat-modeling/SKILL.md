@@ -3,7 +3,7 @@ name: "container-threat-modeling"
 description: "Use when a container workload needs a read-only threat model of assets, trust boundaries, exploit paths, and owned mitigations. Do NOT use it to audit existing findings or secrets (security-audit), to change configuration, or to run an exploit."
 metadata:
   title: "container-threat-modeling"
-  version: "1.3.3"
+  version: "1.3.4"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -26,7 +26,8 @@ Workload boundaries, assets, actors, data flows, and deployment assumptions must
 
 ### When Not to Use
 
-The skill description states: "Do NOT use it to audit existing findings or secrets (security-audit), to change configuration, or to run an exploit."
+Do not use it to audit existing findings or secrets (security-audit), to change
+configuration, or to run an exploit.
 
 ## Procedure
 

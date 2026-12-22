@@ -3,7 +3,7 @@ name: "security-audit"
 description: "Use when an exact change needs read-only analysis of trust boundaries, exposed inputs, privileges, dependencies, and plausible security findings. Reach for it when someone asks whether a change has a security problem, wants exposed inputs or privilege paths examined, or asks whether a new dependency is safe to take. Do NOT use it to exploit a finding, to call an external system, to read or rotate a secret, or to sign off a release; it describes a mechanism and its evidence and changes nothing."
 metadata:
   title: "security-audit"
-  version: "1.4.4"
+  version: "1.4.5"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -26,7 +26,9 @@ The exact change boundary, security contract, trust assumptions, and read-only a
 
 ### When Not to Use
 
-The skill description states: "Do NOT use it to exploit a finding, to call an external system, to read or rotate a secret, or to sign off a release; it describes a mechanism and its evidence and changes nothing."
+Do not use it to exploit a finding, to call an external system, to read or
+rotate a secret, or to sign off a release; it describes a mechanism and its
+evidence and changes nothing.
 
 ## Procedure
 

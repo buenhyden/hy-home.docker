@@ -3,11 +3,11 @@ name: "provider-model-evaluation"
 description: "Use when a provider or model decision needs dated official-source comparison, native-schema review, and explicit observation boundaries. Reach for it when someone asks whether to switch the default model, whether a model is actually usable here, whether the provider registry is current, or what a model change would cost in evidence. Do NOT use it to call a provider, to benchmark quality or latency, or to grant an entitlement; it reports a sourced disposition and stops."
 metadata:
   title: "provider-model-evaluation"
-  version: "1.6.1"
+  version: "1.6.2"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-01"
+  updated: "2026-12-22"
   function_id: "provider-model-evaluation"
   scope: "qa"
   owner_agent: "eval-engineer"
@@ -27,7 +27,8 @@ must be explicit before evaluation begins.
 
 ### When Not to Use
 
-The skill description states: "Do NOT use it to call a provider, to benchmark quality or latency, or to grant an entitlement; it reports a sourced disposition and stops."
+Do not use it to call a provider, to benchmark quality or latency, or to grant
+an entitlement; it reports a sourced disposition and stops.
 
 A manual comparison is not a recurring workspace scoring gate.
 

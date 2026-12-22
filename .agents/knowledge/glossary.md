@@ -126,49 +126,18 @@ narrowings are defined only in the linked local vocabulary.
 
 ### Provenance
 
-Commits named here before the history reset of 2026-12-16 no longer resolve.
-Compiled from tracked sources at repository commit
-`9ede309a5b1feba91e6f8b973a729716b14c55ab` on 2026-09-06 and revalidated on
-2026-09-08 and 2026-11-03. On 2026-11-12 a retired Spec task moved it to the
-Repository Vocabulary form at `main` `4cd25b95b`. The common terms follow
-the four-repository target published under package label `v14.5`. The policy owners were
-read at the lines cited in that Task. The local terms carry the earlier rows
-unchanged in meaning. On 2026-11-13 a retired Spec task restored
-twenty common rows to the contract wording and moved their local
-narrowings into Local Extensions. On 2026-11-14 a retired Spec task pinned
-the adopted contract's ID, version, source hash and Term ID to Term pairs in
-the Registry `common.vocabulary_contract`; a Registry test fails when the
-Repository Vocabulary rows differ from it in ID, order, Term or Contract
-Version, or when a common Term ID appears under Local Extensions. Meaning
-stays an independent review against the contract. On the owner's decision of
-2026-11-14 the contract is versioned in SemVer: the first adoption (package
-label `v14.5`) is 1.0.0, and 1.1.0 adds the eight SemVer terms from Public
-Contract to Baseline Namespace. On 2026-11-15 the owner approved adopting the
-shared contract `repository-vocabulary` 3.0.1 (package
-`workspace_governance_3_0_1_20261115`) in this repository, recorded in a
-retired Spec task: the table gains the Korean column, Draft, Readiness and
-Design Fitness join the common terms, and Historical Audit ID moves to Local
-Extensions because the contract no longer carries it. Every common row cites
-3.0.1, and the Korean labels are the contract's. Other repositories record
-their own adoption. The same day each common row was compared with the
-contract's meaning, and the rows that differed were rewritten as English
-renderings of 3.0.1.
-On 2026-11-19 a retired Spec task moved this vocabulary from
-`.agents/knowledge/glossary.md` to the workspace project folder, because its
-terms are shared by people and agents alike. No common row changed: the Term
-IDs, order, Terms, Korean labels, definitions and Contract Version 3.0.1 are
-byte-identical. Six agent- and provider-only Local Extensions (Adapter, Native
-mechanics, Quarantine, Work profile, Permission profile, Explicit invocation)
-moved unchanged to the then-current Agent Glossary, and Canonical location then named
-`docs/00.workspace/` beside `.agents/`.
+The Repository Vocabulary rows are the shared contract `repository-vocabulary`
+3.0.1, adopted on the owner's approval of 2026-11-15. The Registry
+`common.vocabulary_contract` pins its ID, version, source hash and Term ID to
+Term pairs, and a Registry test fails when a row differs in ID, order, Term or
+Contract Version, or when a common Term ID appears under Local Extensions.
+Meaning is reviewed against the contract. Other repositories record their own
+adoption.
 
-On 2026-11-20 the direct P03 1.1.0 requirement replaces only that glossary
-placement: this file again owns common meanings, the six agent rows reunite
-here unchanged, and repository-specific extensions stay in the local
-vocabulary. WS-ADR-0009 records the scoped replacement. The 43 adopted rows,
-Term IDs, names, Korean labels, definitions, order and contract version remain
-unchanged apart from rebased links. Supplemental foundation meanings are
-not a new version of the adopted shared contract.
+This file owns the common meanings and the agent and provider terms;
+repository-specific extensions for people and agents stay in the
+[local vocabulary](../../docs/00.workspace/01.project/0001-glossary.md).
+WS-ADR-0009 records that placement.
 
 ### Refresh Triggers
 

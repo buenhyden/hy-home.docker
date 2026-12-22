@@ -3,7 +3,7 @@ name: "requirements-to-design-agent"
 description: "Use when approved requirements need traceable architecture inputs, coverage analysis, alternatives, and explicit unresolved decision gaps. Do NOT use it to write one decision record (adr-writing), to plan execution (execution-plan-agent), or to settle an open product choice."
 metadata:
   title: "requirements-to-design-agent"
-  version: "1.3.3"
+  version: "1.3.4"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -26,7 +26,8 @@ Requirements must be approved, testable, and traceable; unresolved product choic
 
 ### When Not to Use
 
-The skill description states: "Do NOT use it to write one decision record (adr-writing), to plan execution (execution-plan-agent), or to settle an open product choice."
+Do not use it to write one decision record (adr-writing), to plan execution
+(execution-plan-agent), or to settle an open product choice.
 
 Unresolved product choices and ambiguous or conflicting requirements are outside this skill; they return to Stage 01.
 

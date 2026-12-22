@@ -74,11 +74,9 @@ remote protection and runtime observations require their own receipts.
 
 ### Provenance
 
-Commits named here before the history reset of 2026-12-16 no longer resolve.
-The source owners were read on 2026-10-07 in the retired Spec worktree based on
-main `849ef009a`. The current Task owns actual patch inputs, tests, independent
-review and hosted results. This map does not promote source configuration into
-an executed workflow or runtime acceptance.
+Derived from the source owners this map names. The current Task owns actual
+patch inputs, tests, independent review and hosted results. This map does not
+promote source configuration into an executed workflow or runtime acceptance.
 
 ### Knowledge Validity
 

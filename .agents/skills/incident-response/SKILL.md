@@ -3,7 +3,7 @@ name: "incident-response"
 description: "Use when an authorized incident owner needs a sanitized response timeline, bounded recovery actions, escalation, and postmortem handoff. Do NOT use it to write a routine runbook (ops-runbook-agent), to review a recovery contract (stateful-recovery-contract-review), or to run a recovery action without approval."
 metadata:
   title: "incident-response"
-  version: "1.6.2"
+  version: "1.6.3"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -26,7 +26,9 @@ An incident boundary, authorized response owner, current runbook, and safe evide
 
 ### When Not to Use
 
-The skill description states: "Do NOT use it to write a routine runbook (ops-runbook-agent), to review a recovery contract (stateful-recovery-contract-review), or to run a recovery action without approval."
+Do not use it to write a routine runbook (ops-runbook-agent), to review a
+recovery contract (stateful-recovery-contract-review), or to run a recovery
+action without approval.
 
 ## Procedure
 
