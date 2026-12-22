@@ -1,6 +1,6 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.6.6"
+version: "2.6.7"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -498,6 +498,10 @@ artifact(`hy-home-openbao-w3` tag)는 이 정책으로 줄이지 않고 모두 �
 로컬에는 daily 30·weekly 13개가 남으므로, 여기서 지운 snapshot이 로컬에 있으면 다음 `copy`가 다시 올리고
 30일 lock도 새로 시작한다. 계속 줄이려면 아래 `trim`을 로컬과 R2에 같은 날짜로 쓴다.
 Evidence에는 실행 시각, 지운 snapshot 수, 전후 `R2 repository size`를 적는다.
+
+현재 용량과 다음 실행(소유자 결정, 2026-12-22): 2026-12-22 03:52 KST 백업 뒤 R2는 7,326,094,643 byte이고 하루 약
+66.6 MB 늘어난다. 모든 R2 snapshot이 아직 30일 보존 기간 안이라 `prune`으로 줄지 않았다. 상한은 그대로 두며,
+2026-12-25쯤부터 R2 copy가 거부될 수 있고 로컬 백업은 계속된다. `forget-prune`은 2026-12-28에 실행한다.
 
 snapshot은 그대로 두고 어떤 snapshot도 쓰지 않는 pack만 지우려면 owner가 `prune`을 실행한다(approval:
 원격 삭제). `forget-prune`이 lock에 거부된 snapshot 때문에 prune에 닿지 못할 때, 또는 상한에 가까울 때 쓴다:
