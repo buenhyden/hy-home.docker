@@ -1,6 +1,6 @@
 ---
 title: "Firecrawl Recovery Runbook"
-version: "1.3.5"
+version: "1.3.6"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -167,6 +167,11 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
    복원 지점 뒤에 접수한 작업은 사라지므로 소비자에게 그 구간의 job ID를 다시 조회하게 한다. 복원 뒤 gate role이
    `firecrawl_gate.jobs`를 읽는지, 내부 scrape가 성공하는지, 잘못된 Bearer가 401인지 확인한다.
 
+   - dump에서 `active`였던 작업은 lock이 오래됐으므로 `pg_cron`이 `queued`로 되돌려 다시 실행한다. 이미 끝난 수집이
+     한 번 더 돌 수 있다.
+   - volume을 잃어 새로 만들었으면 같은 명령으로 복원한 뒤 소유자가 6단계의 `gate-ledger-password.psql`을 실행한다.
+     dump에는 role 비밀번호가 없어 그 전에는 gate가 503으로 닫힌다.
+
 ### Stop Conditions
 
 host 포트 게시, internal 망 밖의 연결, 공유 저장소 사용, 비밀 노출, I/O 압력 지속, 예상 밖 출력이면 중단한다.
@@ -189,8 +194,10 @@ host 포트 게시, internal 망 밖의 연결, 공유 저장소 사용, 비밀 
 - 소비자 연결: Hermes·OpenClaw(D-CLIENT), n8n worker(D-N8N).
 - metrics 수집: harness가 포트를 `NUQ_WORKER_START_PORT`부터 차례로 배정해 NuQ worker는 3006, prefetch는 3007, reconciler는 3008에서 `/health`·`/metrics`에 응답한다(코드 기본값 3011·3012는 단독 실행용). 수집은 `firecrawl-metrics-proxy`를 거쳐 Prometheus가 한다.
 - 운영 복원의 한계: 2026-12-22에 일일 snapshot의 dump로 실행해 통과했다(복원 2초, 접수 중단 124초). 작업이 없던
-  때라 `nuq` 표 4개는 0행이었고 `firecrawl_gate`의 두 표는 2행씩이었다. 데이터가 많거나 유실된 상태에서의 복원은
-  실행하지 않았다.
+  때라 `nuq` 표 4개는 0행이었고 `firecrawl_gate`의 두 표는 2행씩이었다. 데이터가 있을 때의 복원은 같은 날 격리
+  컨테이너에서 합성 데이터 101,000행(DB 97 MB, dump 18 MB)으로 확인했다. 행 일부 유실, schema 삭제, 빈 새 volume에서
+  11~16초에 모든 행이 돌아왔고, 잘린 dump는 실패하면서 기존 데이터를 그대로 두었다. 운영에서 실제 유실을 복원한
+  적은 없고, Redis·RabbitMQ까지 함께 잃은 상태의 재개도 확인하지 않았다.
 
 ## Escalation
 
