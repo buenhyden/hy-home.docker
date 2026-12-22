@@ -1,13 +1,13 @@
 ---
 title: 'Service Interface Network Policy'
-version: "0.7.0"
+version: "0.7.1"
 type: operation/policy
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: operations
 artifact_id: POL-0111
 parent_ids:
@@ -94,7 +94,7 @@ next_review_at: '2027-05-27'
 ###### 서버 A 접근
 <!-- core-payload-level:4 -->
 
-서버 A의 "사용 가능"은 각 router 행의 `a_access`에 적은 기능만을 뜻한다. SSO 경로는 브라우저 로그인 뒤 UI를, 자체 인증 경로는 그 서비스의 로그인이나 자격 증명으로 쓰는 기능을 쓴다. blog-export 조회·ACK, OpenClaw OTLP, qdrant vault-notes API는 A 전용 source allowlist를 유지하고, attestation은 B 전용으로 남고, Hermes webhook과 `hermes-otlp`는 A의 Hermes가 쓴다(B 허용은 HERMES-MOVE-H01 종료까지). `ADMIN_UI_ALLOWED_CIDRS`를 쓰는 dozzle·redisinsight는 실제 값이 A를 포함하는지 NET-W02-H01이 확인한다.
+서버 A의 "사용 가능"은 각 router 행의 `a_access`에 적은 기능만을 뜻한다. SSO 경로는 브라우저 로그인 뒤 UI를, 자체 인증 경로는 그 서비스의 로그인이나 자격 증명으로 쓰는 기능을 쓴다. blog-export 조회·ACK, OpenClaw OTLP, qdrant vault-notes API는 A 전용 source allowlist를 유지하고, attestation은 B 전용으로 남고, Hermes webhook과 `hermes-otlp`는 A의 Hermes만 쓴다. `ADMIN_UI_ALLOWED_CIDRS`를 쓰는 dozzle·redisinsight는 실제 값이 A를 포함하는지 NET-W02-H01이 확인한다.
 
 ###### 최소 연결과 egress
 <!-- core-payload-level:4 -->
