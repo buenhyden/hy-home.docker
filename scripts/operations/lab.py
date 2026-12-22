@@ -100,6 +100,7 @@ def run(
     # fail the command instead of waiting forever.
     kwargs.setdefault("stdin", subprocess.DEVNULL)
     kwargs.setdefault("timeout", 30)
+    cwd = kwargs.pop("cwd", ROOT)
     environment = {
         "PATH": "/usr/bin:/bin",
         "HOME": str(pathlib.Path.home()),
@@ -118,14 +119,14 @@ def run(
 
         return run_registered_docker(
             argv,
-            cwd=ROOT,
+            cwd=cwd,
             timeout=kwargs["timeout"],
             admission=admission,
             token=token,
             env=kwargs["env"],
         )
     return subprocess.run(
-        argv, cwd=ROOT, text=True, capture_output=True, check=False, **kwargs
+        argv, cwd=cwd, text=True, capture_output=True, check=False, **kwargs
     )
 
 
@@ -2309,11 +2310,17 @@ def stop(args, env, name: str, *, expected_token=None, snapshot_token=None) -> i
         )
     _owned_project(args, entry)
     # By project label only (no render, so lost inputs cannot block a stop),
-    # and no -v: data and volumes stay for review.
+    # and no -v: data and volumes stay for review. Run from /, because Compose
+    # would load the root docker-compose.yml from ROOT, find no LAB service in
+    # it and exit 0 without stopping anything.
     command = [args.docker, "compose", "-p", entry["project"], "down"]
     command += ["--timeout", "30"]
     result = run(
-        command, timeout=60, admission=admission, token=entry["admission_token"]
+        command,
+        cwd="/",
+        timeout=60,
+        admission=admission,
+        token=entry["admission_token"],
     )
     gone = result.returncode == 0 and _owned_project(args, entry, absent=True)
     released = gone and admission.release(

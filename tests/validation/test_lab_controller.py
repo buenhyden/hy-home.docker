@@ -1444,7 +1444,10 @@ class LifecycleTests(unittest.TestCase):
             self.assertEqual("starting", self.ledger()["state"])
             self.active_project = True
         if "down" in command and self.compose_rc == 0:
-            self.active_project = False
+            # Compose loads a file it finds from its directory upward. The root
+            # one names no LAB service, so a down there stops nothing.
+            if kwargs.get("cwd") == "/":
+                self.active_project = False
         if "config" in command:
             payload = (
                 self.rendered
