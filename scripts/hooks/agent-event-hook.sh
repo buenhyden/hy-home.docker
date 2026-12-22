@@ -279,8 +279,8 @@ if not tool_name or tool_name in edit_tools:
                 system_messages.append(
                     "Infra service README edit detected.\n\n"
                     f"Path: `{short_path}`\n\n"
-                    "Use `docs/99.templates/02.templates/93.common/readme-stage.template.md` with the Infra Service "
-                    "Readiness snippet. Include Purpose, Config files, Config values, "
+                    "Follow the Service Documentation Rubric in `infra/README.md`. "
+                    "Include Purpose, Config files, Config values, "
                     "Compose linkage, Networks, Volumes, Ports, Labels, Secret refs, "
                     "Healthcheck, Operations, Validation, and Troubleshooting. Record "
                     "secret names and mount paths only; never read or paste secret values."
@@ -291,7 +291,7 @@ if not tool_name or tool_name in edit_tools:
                     f"Path: `{short_path}`\n\n"
                     "Use `docs/99.templates/02.templates/93.common/readme-stage.template.md` as the target-path guide. "
                     "Decide whether this README is a folder index or service leaf before "
-                    "editing, preserve `## Related Documents`, and calculate links from "
+                    "editing, keep the headings that template declares, and calculate links from "
                     "the README target path rather than from `docs/99.templates/`."
                 )
             break
@@ -615,6 +615,7 @@ user_prompt_submit() {
   python3 - "$PROJECT_DIR" "$HOOK_PAYLOAD_MODULE" 3<<<"$INPUT" <<'PY'
 import json
 import pathlib
+import re
 import sys
 
 project = sys.argv[1]
@@ -658,7 +659,6 @@ ROUTES = {
     ],
     "compose-stack-agent": [
         "healthcheck", "health check", "restart policy",
-        "qw-001", "qw-002", "qw-003", "qw-004", "qw-005", "quickwin",
         "compose stack", "infra tier",
     ],
     "container-threat-modeling": [
@@ -711,7 +711,7 @@ ROUTES = {
         "model evaluation", "llm provider", "native schema",
     ],
     "requirements-to-design-agent": [
-        "prd", "ard", "requirements to design", "architecture decision",
+        "requirements to design", "architecture decision",
         "stage 01", "stage 02", "01.requirements", "02.architecture", "adr",
     ],
     "security-audit": [
@@ -774,7 +774,8 @@ def canonical_summary(skill_id):
 matched = [
     skill_id
     for skill_id, keywords in ROUTES.items()
-    if any(keyword in prompt for keyword in keywords)
+    # A keyword starts at a word boundary, so "adr" does not match "quadrant".
+    if any(re.search(r"(?<![a-z0-9])" + re.escape(keyword), prompt) for keyword in keywords)
 ]
 
 if not matched and not binding_context:

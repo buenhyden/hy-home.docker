@@ -3534,6 +3534,30 @@ class HookOutputAndMainPushTests(unittest.TestCase):
         )
         self.assertIn("NOT_RUN", json.loads(stop.stdout)["systemMessage"])
 
+    def test_prompt_routes_match_only_at_a_word_start(self) -> None:
+        state_home = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for text, routed in (
+            ("refresh the dashboard panels and the coding standard", False),
+            ("read the quadrant chart", False),
+            ("write an ADR for this", True),
+        ):
+            with self.subTest(text=text):
+                result = self._event(
+                    "UserPromptSubmit",
+                    {
+                        "session_id": "route-fixture",
+                        "cwd": str(ROOT),
+                        "hook_event_name": "UserPromptSubmit",
+                        "prompt": text,
+                    },
+                    state_home=state_home,
+                )
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertEqual(routed, "**adr-writing**" in result.stdout)
+                self.assertEqual(
+                    routed, "**requirements-to-design-agent**" in result.stdout
+                )
+
     def test_a_missing_post_edit_tool_is_named_once_not_passed(self) -> None:
         # C02A: yamllint absent from PATH is NOT_RUN, shown once per session.
         state_home = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
