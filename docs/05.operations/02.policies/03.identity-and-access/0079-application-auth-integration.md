@@ -1,13 +1,13 @@
 ---
 title: "Application Authentication Integration Policy"
-version: "1.2.0"
+version: "1.2.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0079"
 parent_ids:
@@ -184,7 +184,7 @@ RBAC, 다른 경로, 다른 host 또는 다른 method로 넓어지지 않는다.
 
 리스크는 인증 없는 응답이 두 정적 경로에 남는 것이다. 기존 초당 100회, burst
 200의 서비스 rate limit은 유지하며 사용자별 제한으로 표현하지 않는다. 이 예외는
-2026-12-02에 재검토하고, 경로·메서드 범위 확대, 인증 체인 변경 또는 관련 보안
+2026-12-22에 owner가 재검토해 같은 범위로 연장했다. 다음 재검토일은 2027-06-22이며, 경로·메서드 범위 확대, 인증 체인 변경 또는 관련 보안
 권고가 있으면 즉시 종료 또는 재승인한다. source와 테스트를 이 문서 변경만으로
 수정 또는 통과했다고 주장하지 않으며, 정적 계약은 Grafana 접근·로그인·권한·backend
 호출의 운영 검증이 아니다. LAN/TLS 도달 경계와 제한의 구현 증거는

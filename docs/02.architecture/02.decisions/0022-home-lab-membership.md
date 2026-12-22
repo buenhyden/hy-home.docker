@@ -1,6 +1,6 @@
 ---
 title: "HOME Membership and Planned LABs"
-version: "2.0.2"
+version: "2.0.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -52,7 +52,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 HOME is the set of services the root `docker-compose.yml` includes; they are
 the always-on tier members. A LAB is a standalone package under `labs/<name>/`
 with its own entrypoint, README and `promotion.yaml`; it is never
-root-included, uses `lab-*` profiles and the isolated `${LAB_DATA_DIR}` root,
+root-included, uses LAB-only profiles and the isolated `${LAB_DATA_DIR}` root,
 and becomes HOME only through the LAB promotion policy (POL-0107). A retired Spec
 moved the analytics engines into LABs.
 
@@ -183,7 +183,7 @@ steps.
 1. HOME is exactly the root Compose includes. A tier owns its HOME members by
    capability; tier numbers are a namespace, not start order or an isolation
    guarantee.
-2. A LAB lives in `labs/<name>/`, is never root-included, uses `lab-*`
+2. A LAB lives in `labs/<name>/`, is never root-included, uses LAB-only
    profiles and `${LAB_DATA_DIR}`, and joins HOME only through POL-0107.
 3. Data owns storage: dev-db (with DEV TimescaleDB for time series, PROD-ADR-0012),
    mng-db, qdrant, redisinsight and the shared seaweedfs. neo4j becomes a LAB.
@@ -350,7 +350,9 @@ decision text is unchanged.
 On 2026-12-22, within the owner's request to correct stale documents, the
 planned and existing LAB lists were updated (comfyui was retired instead of
 moved, PROD-ADR-0023) and the Open Notebook clause that the 2026-12-05
-amendment already removed was deleted from decision 7.
+amendment already removed was deleted from decision 7. The owner, @buenhyden,
+also decided that a LAB uses LAB-only profiles whose names need no `lab-`
+prefix, because nine LABs already use other names.
 
 One change per move (comfyui, neo4j, open-notebook with surrealdb,
 pact-broker, wiremock, terrakube), plus the opensearch retirement and the
