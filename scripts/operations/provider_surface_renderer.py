@@ -44,7 +44,6 @@ from scripts.lib.agent_governance.agent_governance_contract import (  # noqa: E4
 from scripts.lib.document_governance.common_document import (  # noqa: E402
     compact_payload,
     template_payload,
-    wrap_document,
 )
 from scripts.lib.document_governance.frontmatter import (  # noqa: E402
     parse_frontmatter_text,
@@ -401,10 +400,10 @@ def _codex_agent(
 def _antigravity_agent(
     state: AgentGovernanceState, role: RoleRecord, output: pathlib.PurePosixPath
 ) -> bytes:
-    """A native Antigravity agent: documented tool names, inherited model.
+    """A native Antigravity agent: documented tool names, no `model` key.
 
-    The CLI drops an agent file that names an exact model, so the Registry's
-    session model is given at launch instead.
+    The CLI drops an agent file whose `model` is an exact ID, so a comment names
+    the Registry's model and the launch gives it with `--model`.
     """
 
     names = state.registry["native_tool_names"]["antigravity"]
@@ -419,7 +418,8 @@ def _antigravity_agent(
         f"description: {_yaml_scalar(_description(role))}",
         "tools:",
         *(f"- {_yaml_scalar(tool)}" for tool in tools),
-        'model: "inherit"',
+        "# Launch with --model "
+        + state.registry["native_session_models"]["antigravity"][role.work_profile],
         "---",
     ]
     body = _rebase_links(_body(role.source_text), role.source_path, output).rstrip()
@@ -496,7 +496,7 @@ def _pointer(
         envelope = (
             "---\n"
             f'title: "{title}"\n'
-            'version: "2.0.0"\n'
+            'version: "2.0.1"\n'
             'type: "common/readme"\n'
             'status: "active"\n'
             'owner: "@buenhyden"\n'
@@ -514,7 +514,7 @@ def _pointer(
     )
     if is_readme:
         content = (
-            f"{envelope}# {title}\n\n"
+            f"{envelope}{_marker(source)}\n\n# {title}\n\n"
             "## Purpose\n\n### Audience\n\n"
             f"`{source.parent}/` 디렉터리를 여는 독자가 대상입니다.\n\n"
             f"### Outcome\n\n{route_sentence}\n\n"
@@ -535,16 +535,7 @@ def _pointer(
             "### Related Documentation\n\n"
             f"- [`{source}`](../{source})\n"
         )
-        wrapped = wrap_document(content, kind="readme")
-        marker = _marker(source)
-        boundary = wrapped.index("\n---\n", 4) + 5
-        return (
-            wrapped[:boundary]
-            + "\n"
-            + marker
-            + "\n\n"
-            + wrapped[boundary:].lstrip("\n")
-        ).encode()
+        return content.encode()
     return f"{envelope}{_marker(source)}\n\n# {title}\n\n{route_sentence}\n".encode()
 
 

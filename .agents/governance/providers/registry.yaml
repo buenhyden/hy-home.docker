@@ -161,21 +161,25 @@ native_outputs:
   - provider_id: antigravity
     path: .agents/rules/antigravity-workspace.md
     source: .agents/providers/antigravity/provider.md
+# One tier and one effort per work profile, the same for every provider:
+# frontier (Opus, Astra, Carbon), balanced (Sonnet, Sol, Neon) and fast (Haiku,
+# Luna, Helium). Carbon stops at `high`, so no profile asks for more. The
+# contract check refuses a row whose tier or effort differs between providers.
 work_profiles:
   adversarial-review:
     claude: {model: claude-opus-5-6, control: effort, value: high}
-    codex: {model: gpt-6.3-astra, control: model_reasoning_effort, value: xhigh}
+    codex: {model: gpt-6.3-astra, control: model_reasoning_effort, value: high}
   complex-implementation:
     claude: {model: claude-sonnet-5-6, control: effort, value: high}
     codex: {model: gpt-6.2-sol, control: model_reasoning_effort, value: high}
   evidence-research:
-    claude: {model: claude-sonnet-5-6, control: effort, value: low}
-    codex: {model: gpt-6.1-terra, control: model_reasoning_effort, value: medium}
+    claude: {model: claude-sonnet-5-6, control: effort, value: medium}
+    codex: {model: gpt-6.2-sol, control: model_reasoning_effort, value: medium}
   long-horizon-supervision:
-    claude: {model: claude-opus-5-6, control: effort, value: xhigh}
-    codex: {model: gpt-6.3-astra, control: model_reasoning_effort, value: xhigh}
+    claude: {model: claude-opus-5-6, control: effort, value: high}
+    codex: {model: gpt-6.3-astra, control: model_reasoning_effort, value: high}
   routine-validation:
-    claude: {model: claude-haiku-5-5, control: effort, value: medium}
+    claude: {model: claude-haiku-5-5, control: effort, value: high}
     codex: {model: gpt-6-luna, control: model_reasoning_effort, value: high}
 models:
   claude-haiku-5-5:
@@ -214,15 +218,6 @@ models:
     supported_values: [high, low, max, medium, none, xhigh]
     work_profiles: [routine-validation]
     source_url: https://developers.openai.com/api/docs/models
-  gpt-6.1-terra:
-    provider: codex
-    lifecycle: stable
-    entitlement: needs_revalidation
-    runtime_acceptance: needs_revalidation
-    control: model_reasoning_effort
-    supported_values: [high, low, medium, xhigh]
-    work_profiles: [evidence-research]
-    source_url: https://developers.openai.com/api/docs/models
   gpt-6.2-sol:
     provider: codex
     lifecycle: stable
@@ -230,7 +225,7 @@ models:
     runtime_acceptance: needs_revalidation
     control: model_reasoning_effort
     supported_values: [high, low, max, medium, xhigh]
-    work_profiles: [complex-implementation]
+    work_profiles: [complex-implementation, evidence-research]
     source_url: https://developers.openai.com/api/docs/models
   gpt-6.3-astra:
     provider: codex
@@ -262,19 +257,20 @@ tool_profiles:
 native_tool_names:
   antigravity: {Read: read_file, Edit: edit_file, Write: write_file, Bash: run_command}
 # The exact Antigravity model each work profile runs, given at launch as
-# `agy --agent ROLE --model MODEL`. An agent file cannot hold it: CLI 1.6.1 drops
-# an agent whose `model` is anything but `inherit`, `flash` or `pro`, so the
-# renderer writes `inherit` and the agent takes the session's model. IDs are from
-# `agy models` on the owner's plan; release notes (Carbon 2026-11-10, Neon
-# 2026-11-18, Helium 2026-12-18): https://antigravity.google/docs/models. Read
+# `agy --agent ROLE --model MODEL`; the suffix is the effort. An agent file cannot
+# hold it: CLI 1.6.1 drops an agent whose `model` is anything but `inherit`,
+# `flash` or `pro`, so the renderer leaves the key out, the agent takes the
+# session's model, and a comment names this ID. IDs are from `agy models` on the
+# owner's plan; tiers from https://antigravity.google/docs/models and the Neon
+# launch post (Carbon deepest, Neon between, Helium replacing Hydrogen). Read
 # 2026-12-22.
 native_session_models:
   antigravity:
     adversarial-review: gemini-4-carbon-high
     complex-implementation: gemini-4-neon-high
-    evidence-research: gemini-helium-high
+    evidence-research: gemini-4-neon-medium
     long-horizon-supervision: gemini-4-carbon-high
-    routine-validation: gemini-helium-medium
+    routine-validation: gemini-helium-high
 semantic_events:
   claude: [SessionStart, PreToolUse, PostToolUse, Stop, PreCompact, UserPromptSubmit, PostToolUseFailure]
   codex: [SessionStart, PreToolUse, PostToolUse, Stop, PreCompact, UserPromptSubmit]

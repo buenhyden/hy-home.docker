@@ -9,7 +9,7 @@ tools:
 - "Write"
 - "Bash"
 model: "claude-sonnet-5-6"
-effort: "low"
+effort: "medium"
 permissionMode: "acceptEdits"
 skills:
 - "adr-writing"

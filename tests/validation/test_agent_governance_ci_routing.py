@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import glob
 import json
 import os
@@ -4076,14 +4077,14 @@ class AntigravityProviderRegistryTests(unittest.TestCase):
             "agent path": ("native_agent_pattern", ".gemini/agents/{agent_id}.md"),
         }
         for name, (key, value) in cases.items():
-            registry = yaml.safe_load(yaml.safe_dump(self.registry))
+            registry = copy.deepcopy(self.registry)
             registry["providers"][2][key] = value
             with self.subTest(name), self.assertRaises(self.agc.ContractLoadError):
                 self.validate(registry)
 
     def test_a_model_name_never_becomes_a_runtime_provider(self) -> None:
         for provider in ("gemini", "antigravity"):
-            registry = yaml.safe_load(yaml.safe_dump(self.registry))
+            registry = copy.deepcopy(self.registry)
             model = registry["work_profiles"]["routine-validation"]["codex"]["model"]
             registry["models"][model]["provider"] = provider
             with self.subTest(provider), self.assertRaises(self.agc.ContractLoadError):
@@ -4110,18 +4111,51 @@ class AntigravityProviderRegistryTests(unittest.TestCase):
                 },
             ),
         ):
-            registry = yaml.safe_load(yaml.safe_dump(self.registry))
+            registry = copy.deepcopy(self.registry)
             registry[key] = value
             with self.subTest(key), self.assertRaises(self.agc.ContractLoadError):
                 self.validate(registry)
 
-    def test_rendered_antigravity_agents_inherit_the_session_model(self) -> None:
-        # agy 1.6.1 drops an agent file whose model is an exact ID.
+    def test_rendered_antigravity_agents_name_the_launch_model(self) -> None:
+        # agy 1.6.1 drops an agent file whose `model` is an exact ID.
+        exact = set(self.registry["native_session_models"]["antigravity"].values())
         agents = sorted((ROOT / ".agents/agents").glob("*.md"))
         self.assertTrue(agents)
         for path in agents:
             with self.subTest(path.name):
-                self.assertIn('\nmodel: "inherit"\n', path.read_text())
+                front = path.read_text().split("\n---\n", 1)[0]
+                self.assertNotRegex(front, r"(?m)^model:")
+                named = re.findall(r"(?m)^# Launch with --model (\S+)$", front)
+                self.assertEqual(1, len(named))
+                self.assertIn(named[0], exact)
+
+    def test_providers_share_one_tier_and_effort_per_work_profile(self) -> None:
+        def effort(registry: dict) -> None:
+            registry["work_profiles"]["evidence-research"]["claude"]["value"] = "low"
+
+        def suffix(registry: dict) -> None:
+            registry["native_session_models"]["antigravity"]["evidence-research"] = (
+                "gemini-4-neon-high"
+            )
+
+        def tier(registry: dict) -> None:
+            registry["native_session_models"]["antigravity"]["evidence-research"] = (
+                "gemini-helium-medium"
+            )
+
+        self.validate(copy.deepcopy(self.registry))
+        for change, code in (
+            (effort, "AGC-MODEL-EFFORT-PARITY"),
+            (suffix, "AGC-MODEL-EFFORT-PARITY"),
+            (tier, "AGC-MODEL-TIER-PARITY"),
+        ):
+            registry = copy.deepcopy(self.registry)
+            change(registry)
+            with (
+                self.subTest(change.__name__),
+                self.assertRaisesRegex(self.agc.ContractLoadError, code),
+            ):
+                self.validate(registry)
 
     def test_every_provider_agent_names_the_skill_files_to_read(self) -> None:
         for native in (
@@ -4138,7 +4172,7 @@ class AntigravityProviderRegistryTests(unittest.TestCase):
                 self.assertNotIn("Required Procedures", text)
 
     def test_hook_command_must_route_through_the_shared_dispatcher(self) -> None:
-        registry = yaml.safe_load(yaml.safe_dump(self.registry))
+        registry = copy.deepcopy(self.registry)
         binding = registry["hook_contracts"]["antigravity"]["PreToolUse"]
         binding["command"] = binding["command"].replace("antigravity", "codex", 1)
         with self.assertRaises(self.agc.ContractLoadError):
