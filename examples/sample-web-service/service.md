@@ -63,7 +63,7 @@ copyable scaffold를 설명하지만, accepted current SDLC truth나 active 서�
   실행하며 interval 30초, timeout 3초, retry 3회, start period 5초를 사용한다.
 - restart policy는 `unless-stopped`다.
 - `json-file` logging driver의 `max-size: 10m`, `max-file: 3` 제한을 적용한다.
-- Spec 127의 local delivery override는 build path를 reset하고
+- local delivery override는 build path를 reset하고
   `pull_policy: never`와 검증된 local image config digest만 사용한다. Wrapper는
   두 digest가 exact local image object ID인지 확인한 뒤
   `--pull never --no-build`로 시작하며, task/role ownership label과 loopback
@@ -76,7 +76,7 @@ copyable scaffold를 설명하지만, accepted current SDLC truth나 active 서�
 - repository root에서 `docker compose -f examples/sample-web-service/docker-compose.yml config`
   명령으로 정적 구성을 검증한다.
 - live `healthy` 상태 확인은 서비스를 시작하는 별도 runtime acceptance 범위다.
-- accepted Spec 126 fixture는 contract test 전용이다. canonical accepted pair가
+- accepted fixture는 contract test 전용이다. canonical accepted pair가
   없으면 실제 rehearsal은 Docker 호출 전에 class `10`으로 중단된다.
 
 ## Related Documents

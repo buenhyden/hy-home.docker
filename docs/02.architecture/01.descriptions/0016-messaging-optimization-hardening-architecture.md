@@ -1,13 +1,13 @@
 ---
 title: "05-Messaging Optimization Hardening Architecture Description"
-version: "3.0.0"
+version: "3.0.1"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-AD-0016"
 parent_ids:
 - "REQ-0006"
@@ -16,32 +16,9 @@ created: "2026-03-28"
 
 # 05-Messaging Optimization Hardening Architecture Description
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 설계 대상과 제품 경계
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-description payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 설계 대상과 제품 경계
-
-##### Context and Boundaries
-
-###### System Boundary
-<!-- core-payload-level:4 -->
+### System Boundary
 
 The HOME messaging data plane uses the internal `kafka_net`. Kafbat uses
 Traefik TLS and the gateway standard chain with native Keycloak OIDC.
@@ -64,8 +41,7 @@ interfaces on `lab_kafka_net`.
   - Immediate multi-region/multi-cluster migration
   - App-level reprocessing code implementation
 
-###### Purpose and Readers
-<!-- core-payload-level:5 -->
+#### Purpose and Readers
 
 This document defines the optimization/hardening reference architecture of
 the `05-messaging` layer. It describes the structure that aligns the
@@ -73,15 +49,13 @@ currently implemented Kafka management traffic path with the gateway
 standard chain and the authentication boundary, and blocks operational
 regression through CI baseline verification.
 
-###### Context
-<!-- core-payload-level:5 -->
+#### Context
 
 HOME uses the `01-gateway` middleware chain, `02-auth` Keycloak OIDC and
 `06-observability` metrics and alerts. Any downstream persistent store or
 analytics pipeline belongs to its consumer.
 
-###### Constraints
-<!-- core-payload-level:4 -->
+### Constraints
 
 Security requires TLS and native OIDC on the HOME management route and
 pinned images. This architecture does not introduce a multi-region HOME
@@ -89,12 +63,11 @@ topology. The linked policy and runbook own operational checks and recovery.
 
 Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose image projection](../../../infra/tech-stack.versions.json) supplies Compose-image drift verification.
 
-#### 컴포넌트 및 데이터 흐름
+## 컴포넌트 및 데이터 흐름
 
-##### Structure
+### Structure
 
-###### Building Blocks
-<!-- core-payload-level:4 -->
+#### Building Blocks
 
 - HOME `messaging` selects `kafka-1`, `kafbat-ui`, `kafka-exporter` and
   `kafka-init`. Kafbat is the gateway management route.
@@ -102,8 +75,7 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
   init, Schema Registry and Connect. Its CDC endpoints stay on the LAB
   network and carry no configured source connector.
 
-###### Interfaces
-<!-- core-payload-level:4 -->
+#### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -120,13 +92,9 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
   publishes its PLAINTEXT EXTERNAL listener and JMX exporter on loopback.
   LAB Schema Registry and Connect have no HOME gateway route.
 
-##### Runtime Behavior
+### Runtime Behavior
 
-###### Normal Flow
-<!-- core-payload-level:4 -->
-
-###### Runtime View
-<!-- core-payload-level:5 -->
+#### Normal Flow
 
 - **Key Entities / Flows**:
   - Kafka topics (event/log streams)
@@ -137,15 +105,12 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
   - Broker topic state stays in its project. Consumers own downstream
     retention and processing.
 
-###### Failure and Recovery
-<!-- core-payload-level:4 -->
+#### Failure and Recovery
 
 Healthchecks order dependent starts. The single HOME broker provides no broker
 redundancy. The linked runbook owns recovery and its separate evidence.
 
-#### 배포·운영 토폴로지
-
-##### Deployment View
+## 배포·운영 토폴로지
 
 - **Runtime / Platform**:
   - Docker Compose + `infra/common-optimizations.yml`
@@ -156,7 +121,7 @@ redundancy. The linked runbook owns recovery and its separate evidence.
 - **Verification**: the registered `infrastructure-hardening` gate in
   `.github/workflow-contract.yml` checks the tracked messaging configuration.
 
-#### 지속 운영 문서 승격 계획
+## 지속 운영 문서 승격 계획
 
 The description reflects the current tree at its `updated` date and history lives in Git.
 
@@ -165,15 +130,7 @@ The description reflects the current tree at its `updated` date and history live
 - **Policy**: [Messaging optimization hardening policy](../../05.operations/02.policies/06.messaging-and-cdc/0037-messaging-optimization-hardening.md)
 - **Runbook**: [Messaging optimization hardening runbook](../../05.operations/03.runbooks/06.messaging-and-cdc/0037-messaging-optimization-hardening.md)
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-#### Quality Attributes
+## Quality Attributes
 
 - **Performance**: burst traffic control and transient-failure absorption
   through the gateway standard chain
@@ -186,7 +143,7 @@ Use the procedures or reading order stated in the role payload.
 - **Operability**: a single operational contract kept through standard
   scripts + runbook + policy documents
 
-#### Trade-offs
+### Trade-offs
 
 - HOME runs a single broker and accepts that it provides no broker redundancy;
   the linked runbook owns recovery and its separate evidence (Failure and
@@ -201,19 +158,13 @@ Use the procedures or reading order stated in the role payload.
   gateway route, and their CDC endpoints carry no configured source connector
   (Building Blocks, Interfaces).
 
-## 관계와 출처
+## Related Documents
 
-### 관련 문서
-
-#### Decisions
+### Decisions
 
 - **ADR**: [PROD-ADR-0014 Kafka as the only messaging broker](../02.decisions/0014-kafka-only-messaging-broker.md)
 - **ADR**: [PROD-ADR-0022 HOME and LAB placement](../02.decisions/0022-home-lab-membership.md)
 
-#### Requirement Mapping
+### Requirement Mapping
 
 - **Requirement**: [REQ-0006 Messaging](../../01.requirements/0006-messaging.md)
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

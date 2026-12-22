@@ -1,6 +1,6 @@
 ---
 title: "Agent Governance Canonical Adapter Architecture"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -14,29 +14,9 @@ created: "2026-06-01"
 
 # Agent Governance Canonical Adapter Architecture
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 이해관계자와 관심사
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-description payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 이해관계자와 관심사
-
-##### Purpose and Readers
+### Purpose and Readers
 
 Policy, provider translation, document shape and execution evidence have
 separate canonical owners. Every supported provider discovers the same
@@ -49,12 +29,7 @@ reviews the norm in `.agents/`, the agent consumes the same norm through the
 provider adapter in native runtime form, and the reviewer independently
 verifies projection drift.
 
-#### 제어 평면 및 시스템 경계
-
-##### Context and Boundaries
-
-###### System Boundary
-<!-- core-payload-level:4 -->
+## 제어 평면 및 시스템 경계
 
 - `.agents/` owns agent behavior rules, canonical roles/skills, and the provider
   boundary. `docs/00.workspace/` owns the workspace contract that people and
@@ -88,17 +63,13 @@ verifies projection drift.
   `.agents/evaluations/` is evidence, not instructions; agentic policy owns
   evaluation authority and the current Task owns execution and acceptance.
 
-###### Context
-<!-- core-payload-level:5 -->
+### Context
 
 The maintainer reviews the norm in `.agents/`, the agent consumes it through the provider adapter in native runtime form, and the reviewer verifies projection drift. Claude, Codex and Antigravity read the same repository-owned instructions and share one memory store through `scripts/operations/agent_memory.py`.
 
-#### 구성 요소와 인터페이스
+## 구성 요소와 인터페이스
 
-##### Structure
-
-###### Building Blocks
-<!-- core-payload-level:4 -->
+### Building Blocks
 
 | Component | Responsibility |
 | --- | --- |
@@ -118,8 +89,7 @@ Governance, role, skill, knowledge and prompt documents are English and every
 the documentation protocol owns the rule. Native adapters consume the same
 meaning without creating another language or policy authority.
 
-###### Interfaces
-<!-- core-payload-level:4 -->
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -134,15 +104,11 @@ meaning without creating another language or policy authority.
 - The Provider Registry carries provider identity and translation facts, and the Stage 99 Registry carries document shape and lifecycle.
 - The canonical `SKILL.md` uses `name`, `description` and `metadata`, and native adapters require explicit invocation.
 
-#### 실행·수명주기 관점
+## 실행·수명주기 관점
 
-##### Runtime Behavior
+### Normal Flow
 
-###### Normal Flow
-<!-- core-payload-level:4 -->
-
-###### Runtime View
-<!-- core-payload-level:5 -->
+#### Runtime View
 
 Bootstrap moves from the root shim to the shared agent governance policy and
 the matching provider adapter. It selectively loads only the canonical
@@ -158,34 +124,24 @@ the reviewed Git diff. Handoff is a derived Task view; resumption follows
 [Approval Boundaries](../../04.quality/0001-approval-boundaries.md#authorization-source-and-records),
 and a material mismatch stops dependent work until it is reconciled.
 
-###### Deployment View
-<!-- core-payload-level:5 -->
+#### Deployment View
 
 The implementation surface is tracked Markdown, YAML, JSON, TOML, and
 validation scripts. Provider sync and governance tests check projection
 freshness. A document or adapter change alone does not require Docker
 runtime, a remote service, or secret mutation.
 
-###### Failure and Recovery
-<!-- core-payload-level:4 -->
+### Failure and Recovery
 
 This description records no failure boundary beyond its Risks: static renderer parity proves tracked configuration only, and a provider runtime change can alter the loading behavior that an authored adapter describes. An adapter cannot relax the shared approval boundary.
 
-#### 품질 속성 및 제약
+## 품질 속성 및 제약
 
-##### Constraints
+### Constraints
 
 Policy, roles, skills, SDLC and approval boundaries must stay single even when several AI providers modify the same repository. The canonical `.agents/` sources are never generated output, native Claude memory is off, and user-global configuration, credentials and deployment state are outside this architecture.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-#### Quality Attributes
+### Quality Attributes
 
 - **Determinism**: the same source and registry must produce the same
   projection and verdict.
@@ -199,14 +155,14 @@ Use the procedures or reading order stated in the role payload.
   state; a reviewed Git diff shows a change, but no current knowledge or
   recovery depends on Git history, snapshots or SHA pins.
 
-#### Risks
+### Risks
 
 - Static renderer parity proves tracked configuration only; native invocation, hook
   trust and runtime acceptance need direct evidence.
 - A provider runtime change can alter loading behavior that the authored
   adapter describes.
 
-#### Trade-offs
+### Trade-offs
 
 - Keeping one canonical `.agents/` source with generated native adapters
   gives single ownership and deterministic projection, but static renderer
@@ -219,23 +175,20 @@ Use the procedures or reading order stated in the role payload.
 - Recoverability relies on the canonical sources and the current Task, not on
   Git history, snapshots or SHA pins (Quality Attributes).
 
-## 관계와 출처
-
-### 관련 문서
+## Related Documents
 
 Parent trace (formerly the `parent_ids` frontmatter): [REQ-0015 Agent Governance Standardization Requirements](../../../01.requirements/0015-agent-governance-standardization.md).
-The role payload retains the other owner and dependency references.
 
-#### Decisions
+### Decisions
 
 - [WS-ADR-0001 Canonical Agent Governance Home](../02.decisions/0001-canonical-agent-governance-home.md)
 - [WS-ADR-0002 Canonical Knowledge and Prompt Surfaces](../02.decisions/0002-canonical-knowledge-and-prompt-surfaces.md)
 
-#### Requirement Mapping
+### Requirement Mapping
 
 - [REQ-0015 Agent Governance Standardization](../../../01.requirements/0015-agent-governance-standardization.md)
 
-#### Currentness and Lineage
+### Currentness and Lineage
 
 - [canonical agent governance bootstrap](../../../../.agents/governance/bootstrap.md)
 - [Stage 99 Registry](../../../99.templates/registry.json)
@@ -245,11 +198,7 @@ The role payload retains the other owner and dependency references.
 - A retired Spec delivered the plain-text stage identities in infra READMEs, the agent-governance suite selection for folder guide edits, the `common/agent-guide` type and the active folder guides.
 - A retired Spec split folder README (people) from folder AGENTS.md (agents), added the placement rule and the nine first folder guides.
 
-#### Evolution
+### Evolution
 
 - A new provider enters through a Provider Registry entry and an authored
   adapter, never a second policy copy.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

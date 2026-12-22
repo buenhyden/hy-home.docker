@@ -1,13 +1,13 @@
 ---
 title: "08-AI Optimization Hardening Architecture Description"
-version: "3.0.0"
+version: "3.0.1"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-AD-0019"
 parent_ids:
 - "REQ-0009"
@@ -16,32 +16,9 @@ created: "2026-03-28"
 
 # 08-AI Optimization Hardening Architecture Description
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 설계 대상과 제품 경계
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-description payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 설계 대상과 제품 경계
-
-##### Context and Boundaries
-
-###### System Boundary
-<!-- core-payload-level:4 -->
+### System Boundary
 
 - **Owns**: the Open WebUI LAB access and stateful storage boundaries, the
   `ollama-exporter` metrics view of Ollama on server B (PROD-ADR-0023), and the `08-ai` checks of the hardening gate.
@@ -54,8 +31,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - **Non-goals**: a distributed GPU scheduler and parallel external LLM
   providers.
 
-###### Purpose and Readers
-<!-- core-payload-level:5 -->
+#### Purpose and Readers
 
 This Description records the hardening scope for the HOME `ollama-exporter` (Ollama itself runs on server B, PROD-ADR-0023) and the independent Open WebUI LAB. It covers
 their distinct access and identity boundaries, GPU concurrency limits,
@@ -63,28 +39,25 @@ stateful storage and the shared hardening gate.
 Requirement owners, implementers and operators share these concerns; the tier
 structure itself is in [PROD-AD-0008](0008-ai-architecture.md).
 
-###### Context
-<!-- core-payload-level:5 -->
+#### Context
 
 HOME has no Ollama route; the engine runs on server B behind a Windows firewall that admits only server A. Open WebUI uses a separate
 LAB bind, native Keycloak OIDC, and an approved, reachable Ollama endpoint
 for generation and embedding. The LAB has no gateway route or HOME network
 attachment.
 
-###### Constraints
-<!-- core-payload-level:4 -->
+### Constraints
 
 LAB login requires a separately approved HTTPS origin and matching identity
 redirect.
 Static hardening evidence covers configuration, while service health and
 login require an actual runtime check.
 
-#### 컴포넌트 및 데이터 흐름
+## 컴포넌트 및 데이터 흐름
 
-##### Structure
+### Structure
 
-###### Building Blocks
-<!-- core-payload-level:4 -->
+#### Building Blocks
 
 - **Ingress**: no Ollama route exists in HOME. Open WebUI uses the bind in
   [`labs/open-webui/docker-compose.yml`](../../../labs/open-webui/docker-compose.yml)
@@ -95,8 +68,7 @@ login require an actual runtime check.
 - **Control**: the gateway and identity middleware, the hardening script and
   CI job, and the Operations guide, policy and runbook.
 
-###### Interfaces
-<!-- core-payload-level:4 -->
+#### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -109,13 +81,9 @@ login require an actual runtime check.
 - Open WebUI uses `LAB_OPEN_WEBUI_OLLAMA_BASE_URL` for generation and embedding.
 - Ollama concurrency and context limits are set on server B (RUN-0056).
 
-##### Runtime Behavior
+### Runtime Behavior
 
-###### Normal Flow
-<!-- core-payload-level:4 -->
-
-###### Runtime View
-<!-- core-payload-level:5 -->
+#### Normal Flow
 
 - **Entities**: model artifacts, conversation and session metadata, and
   embedding vectors.
@@ -125,17 +93,14 @@ login require an actual runtime check.
 - **Concurrency**: Ollama on server B runs `OLLAMA_NUM_PARALLEL=2` and
   `OLLAMA_MAX_LOADED_MODELS=2` (RUN-0056).
 
-###### Failure and Recovery
-<!-- core-payload-level:4 -->
+#### Failure and Recovery
 
 LAB health checks do not order startup across projects. Verify access to the
 approved Ollama endpoint before accepting chat or embedding. Losing the Open WebUI data bind
 loses the embedded RAG index and application state. The operations owners
 linked under 지속 운영 문서 승격 계획 govern change and recovery.
 
-#### 배포·운영 토폴로지
-
-##### Deployment View
+## 배포·운영 토폴로지
 
 - **Platform**: root Compose includes `infra/08-ai/ollama` (`ollama-exporter` only). Open WebUI lives in a separate Compose project and
   `lab-open-webui` profile with its own network and data root.
@@ -144,7 +109,7 @@ linked under 지속 운영 문서 승격 계획 govern change and recovery.
   `infrastructure-hardening` job. These are static checks; they prove no
   running service or login.
 
-#### 지속 운영 문서 승격 계획
+## 지속 운영 문서 승격 계획
 
 - **Tier Architecture Description**: [PROD-AD-0008 AI Infrastructure Architecture Description](0008-ai-architecture.md)
 - **Open WebUI Architecture Description**: [PROD-AD-0013](0013-open-webui-architecture.md)
@@ -152,7 +117,7 @@ linked under 지속 운영 문서 승격 계획 govern change and recovery.
 - **Policy**: [AI optimization hardening policy](../../05.operations/02.policies/09.ai-and-search/0058-ai-optimization-hardening.md)
 - **Runbook**: [AI optimization hardening runbook](../../05.operations/03.runbooks/09.ai-and-search/0058-ai-optimization-hardening.md)
 
-##### Evolution
+### Evolution
 
 - **Ollama**: a model cache and storage policy, a GPU scheduling ceiling and a
   model promotion procedure from experiment to production.
@@ -161,15 +126,7 @@ linked under 지속 운영 문서 승격 계획 govern change and recovery.
 
 Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose image projection](../../../infra/tech-stack.versions.json) supplies Compose-image drift verification.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-#### Quality Attributes
+## Quality Attributes
 
 - **Performance**: the Ollama concurrency ceiling on server B bounds GPU load.
 - **Security**: Ollama has no authentication and relies on the server B firewall.
@@ -179,18 +136,18 @@ Use the procedures or reading order stated in the role payload.
 - **Observability**: `ollama-exporter` supplies metrics, and the hardening gate
   detects contract drift.
 
-#### Risks
+### Risks
 
 - Open WebUI relies on its own OIDC configuration rather than gateway
   ForwardAuth, so a change to that configuration changes its access boundary.
 - The embedded vector store shares the Open WebUI volume; losing it loses the
   RAG index along with the application state.
 
-#### Trade-offs
+### Trade-offs
 
 - The Ollama concurrency ceiling on server B (`OLLAMA_NUM_PARALLEL=2`,
   `OLLAMA_MAX_LOADED_MODELS=2`) bounds GPU load; a
-  distributed GPU scheduler is a non-goal (Runtime View, System Boundary).
+  distributed GPU scheduler is a non-goal (Normal Flow, System Boundary).
 - Open WebUI relies on its own OIDC configuration rather than gateway
   ForwardAuth, so a change to that configuration changes its access boundary
   (Risks).
@@ -200,19 +157,13 @@ Use the procedures or reading order stated in the role payload.
 - Static hardening evidence covers configuration only; service health and
   login require an actual runtime check (Constraints).
 
-## 관계와 출처
+## Related Documents
 
-### 관련 문서
-
-#### Decisions
+### Decisions
 
 - **Identity decision**: [PROD-ADR-0019](../02.decisions/0019-native-oidc-open-webui-and-airflow.md)
 - **Current placement**: [PROD-ADR-0022](../02.decisions/0022-home-lab-membership.md)
 
-#### Requirement Mapping
+### Requirement Mapping
 
 - **PRD**: [REQ-0009](../../01.requirements/0009-ai.md)
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

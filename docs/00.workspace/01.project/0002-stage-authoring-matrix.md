@@ -1,6 +1,6 @@
 ---
 title: "Stage Authoring Matrix"
-version: "3.0.2"
+version: "3.0.3"
 type: "governance/workspace-project"
 status: "active"
 owner: "@buenhyden"
@@ -13,57 +13,27 @@ artifact_id: "WS-PRJ-0002"
 
 # Stage Authoring Matrix
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
-
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the knowledge payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 프로젝트 정체성과 목적
-
-##### Purpose and Scope
-
-###### Objective
-<!-- core-payload-level:4 -->
+## 프로젝트 정체성과 목적
 
 Map each stage to its layer, canonical owner, and completion evidence.
 
-###### Authority
-<!-- core-payload-level:5 -->
+### Authority
 
 This policy is the canonical owner of the stage ownership and document type family map under [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence).
 
-#### 지원 범위와 비대상
-
-##### Applies To
+## 지원 범위와 비대상
 
 Current stage roles, document families, canonical ownership, and verification routes.
 
-###### Exclusions
-<!-- core-payload-level:4 -->
+### Exclusions
 
 Shared README profiles, native envelopes, and scoped registry/schema/template reads keep the exceptions the documentation protocol registers.
 
-#### 디렉터리 및 책임 경계
+## 디렉터리 및 책임 경계
 
-##### Rules
+### Rules
 
-###### Requirements
-<!-- core-payload-level:4 -->
+#### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -133,8 +103,7 @@ Reference direction for files outside docs, including the narrow scoped-read
 and registry/schema/template exceptions, is owned by
 [document relations](../03.process/0001-document-relations.md#entry-point-for-documents-outside-docs).
 
-###### Document Type Families
-<!-- core-payload-level:5 -->
+##### Document Type Families
 
 `type` is a `family/kind` pair. The family names the authority that owns the
 document; the kind names its role inside that family.
@@ -178,8 +147,7 @@ observed evidence and never authenticates an approval source. The Registry owns
 document-family state vocabulary, direct parent cardinality, result and review
 table shapes, and lifecycle generation; the SDLC owns their execution meaning.
 
-###### Responsibility Layers
-<!-- core-payload-level:5 -->
+##### Responsibility Layers
 
 Each common rule has one meaning owner. A layer is a responsibility, not a
 directory to create.
@@ -198,30 +166,25 @@ A machine check implements the rule its owner states and never becomes a
 second owner. Hookify rules and native bindings are I and A inputs and stay
 with their loaders.
 
-###### Exceptions
-<!-- core-payload-level:4 -->
+#### Exceptions
 
-###### Exception Conditions
-<!-- core-payload-level:5 -->
+##### Exception Conditions
 
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../04.quality/0001-approval-boundaries.md).
 
-###### Approval and Review
-<!-- core-payload-level:5 -->
+##### Approval and Review
 
 None: no exception exists to approve.
 
-##### Enforcement
+### Enforcement
 
-###### Mechanisms
-<!-- core-payload-level:4 -->
+#### Mechanisms
 
 The canonical home contains only registered canonical category sources.
 Unknown or unsafe entries fail closed and are preserved for review; they are not
 stale generated files eligible for automatic deletion.
 
-###### Limits
-<!-- core-payload-level:4 -->
+#### Limits
 
 The policy names no check that enforces or verifies any rule in this table; every row records `none`.
 
@@ -233,15 +196,13 @@ The policy names no check that enforces or verifies any rule in this table; ever
 - Temporary-stage and release rules (R37-R38) name no check.
 - Rules stated under Enforcement/Mechanisms (the canonical home and its unknown or unsafe entries) are outside the table.
 
-##### Ownership
+### Ownership
 
-###### Owner
-<!-- core-payload-level:4 -->
+#### Owner
 
 `@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
 
-###### Review Triggers
-<!-- core-payload-level:4 -->
+#### Review Triggers
 
 Changes land in place with Task evidence; related documents:
 
@@ -250,23 +211,3 @@ Changes land in place with Task evidence; related documents:
 - [SDLC](../03.process/0006-sdlc.md)
 - Stage 99 registry (`docs/99.templates/registry.json`)
 - [Documentation index](../../README.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

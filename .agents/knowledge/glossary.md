@@ -1,6 +1,6 @@
 ---
 title: "Repository Vocabulary"
-version: "1.1.2"
+version: "1.1.3"
 type: "governance/vocabulary"
 status: "draft"
 owner: "@buenhyden"
@@ -15,27 +15,7 @@ review_cycle: "on-contract-change"
 
 # Repository Vocabulary
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
-
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the glossary payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose
+## Purpose
 
 Together with the Docker [local vocabulary](../../docs/00.workspace/01.project/0001-glossary.md) this file forms the Repository Vocabulary pair; each term has one owner and the other file links to it. This is the meaning owner for the shared governance terms used in this
 repository. Each entry gives the meaning and names the policy that owns the
@@ -43,7 +23,7 @@ rule. The policy owns the procedure, the allowed commands, the state
 transitions and the check algorithm; this file never restates them. A passing
 check does not stand in for a policy approval or an owner acceptance.
 
-#### Scope
+## Scope
 
 Included: the adopted common Term IDs and shared execution, review and
 agent/provider meanings. The pinned Repository Vocabulary table remains the
@@ -54,7 +34,7 @@ bindings and narrower local uses belong to the
 Excluded: policy procedures, vendor identities owned by the Provider Registry,
 service inventories and private session content.
 
-#### Normative Language
+## Normative Language
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY in governance
 documents are interpreted as described in RFC 2119 and RFC 8174 when, and only
@@ -64,7 +44,7 @@ user and the canonical owner named in
 not from the RFCs. A stronger keyword does not make an unenforced rule
 enforced.
 
-#### Repository Vocabulary
+## Repository Vocabulary
 
 | Term ID | Term | Korean | Definition | Not to Confuse | Policy Owner | Contract Version |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -112,7 +92,7 @@ enforced.
 | TERM-READINESS | Readiness | 착수 준비 | The state in which the current inputs, environment, permissions and scope meet the conditions to start a piece of work | Approval or acceptance | [Task checklists](../../docs/00.workspace/04.quality/0003-task-checklists.md#before-editing) | 3.0.1 |
 | TERM-DESIGN-FIT | Design Fitness | 설계 적합성 | The result of comparing the target design derived from the current requirement with an existing implementation in meaning, interface and guarantee | Past completion or identical structure | [SDLC](../../docs/00.workspace/03.process/0006-sdlc.md#sequence) | 3.0.1 |
 
-#### Local Extensions
+## Local Extensions
 
 These supplemental shared meanings are outside the pinned table above; the
 registered heading is retained for its existing form. Repository-specific
@@ -129,7 +109,7 @@ narrowings are defined only in the linked local vocabulary.
 | Shared Memory | Repository-governed reusable knowledge recalled across agent sessions | A raw transcript, policy authority or provider-private memory | [Environment constraints](../governance/environment-constraints.md#5-shared-agent-memory) |
 | Session | One bounded agent conversation or execution context with its own identity | A Work Unit, repository or authorization | [Agentic policy](../governance/agentic.md) |
 | Work Unit | A bounded outcome with an owner, inputs, dependencies and verification | A Session or an entire long-lived project | [SDLC](../../docs/00.workspace/03.process/0006-sdlc.md) |
-| Lease | A time-bounded, fenced claim to execute a named unit or write scope | User authority, permanent ownership or a role name | [Agentic policy](../governance/agentic.md) |
+| Lease | A time-bounded, fenced claim to execute a named unit or write scope | User authority, permanent ownership or a role name | [Environment constraints](../governance/environment-constraints.md) |
 | Gate | A named verification or decision boundary whose required conditions control progression | Any successful command | [Quality standards](../../docs/00.workspace/04.quality/0002-quality-standards.md) |
 | Independent Review | A separate assessment by a nonimplementer with the required expertise and actual permission boundary | Self-review or a role label alone | [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md) |
 | Current Baseline | The actual revision, request and relevant inputs against which a claim or change is assessed | A prompt's input order or an older successful run | [Task checklists](../../docs/00.workspace/04.quality/0003-task-checklists.md) |
@@ -142,62 +122,31 @@ narrowings are defined only in the linked local vocabulary.
 | Status | A document's current value within its profile's lifecycle | Acceptance or completion | [SDLC](../../docs/00.workspace/03.process/0006-sdlc.md) |
 | Explicit invocation | A skill runs only when named; discovery alone never selects or empowers it | Discovery | [Agentic policy](../governance/agentic.md) |
 
-#### Maintenance
+## Maintenance
 
-##### Provenance
+### Provenance
 
-Commits named here before the history reset of 2026-12-16 no longer resolve.
-Compiled from tracked sources at repository commit
-`9ede309a5b1feba91e6f8b973a729716b14c55ab` on 2026-09-06 and revalidated on
-2026-09-08 and 2026-11-03. On 2026-11-12 a retired Spec task moved it to the
-Repository Vocabulary form at `main` `4cd25b95b`. The common terms follow
-the four-repository target published under package label `v14.5`. The policy owners were
-read at the lines cited in that Task. The local terms carry the earlier rows
-unchanged in meaning. On 2026-11-13 a retired Spec task restored
-twenty common rows to the contract wording and moved their local
-narrowings into Local Extensions. On 2026-11-14 a retired Spec task pinned
-the adopted contract's ID, version, source hash and Term ID to Term pairs in
-the Registry `common.vocabulary_contract`; a Registry test fails when the
-Repository Vocabulary rows differ from it in ID, order, Term or Contract
-Version, or when a common Term ID appears under Local Extensions. Meaning
-stays an independent review against the contract. On the owner's decision of
-2026-11-14 the contract is versioned in SemVer: the first adoption (package
-label `v14.5`) is 1.0.0, and 1.1.0 adds the eight SemVer terms from Public
-Contract to Baseline Namespace. On 2026-11-15 the owner approved adopting the
-shared contract `repository-vocabulary` 3.0.1 (package
-`workspace_governance_3_0_1_20261115`) in this repository, recorded in a
-retired Spec task: the table gains the Korean column, Draft, Readiness and
-Design Fitness join the common terms, and Historical Audit ID moves to Local
-Extensions because the contract no longer carries it. Every common row cites
-3.0.1, and the Korean labels are the contract's. Other repositories record
-their own adoption. The same day each common row was compared with the
-contract's meaning, and the rows that differed were rewritten as English
-renderings of 3.0.1.
-On 2026-11-19 a retired Spec task moved this vocabulary from
-`.agents/knowledge/glossary.md` to the workspace project folder, because its
-terms are shared by people and agents alike. No common row changed: the Term
-IDs, order, Terms, Korean labels, definitions and Contract Version 3.0.1 are
-byte-identical. Six agent- and provider-only Local Extensions (Adapter, Native
-mechanics, Quarantine, Work profile, Permission profile, Explicit invocation)
-moved unchanged to the then-current Agent Glossary, and Canonical location then named
-`docs/00.workspace/` beside `.agents/`.
+The Repository Vocabulary rows are the shared contract `repository-vocabulary`
+3.0.1, adopted on the owner's approval of 2026-11-15. The Registry
+`common.vocabulary_contract` pins its ID, version, source hash and Term ID to
+Term pairs, and a Registry test fails when a row differs in ID, order, Term or
+Contract Version, or when a common Term ID appears under Local Extensions.
+Meaning is reviewed against the contract. Other repositories record their own
+adoption.
 
-On 2026-11-20 the direct P03 1.1.0 requirement replaces only that glossary
-placement: this file again owns common meanings, the six agent rows reunite
-here unchanged, and repository-specific extensions stay in the local
-vocabulary. WS-ADR-0009 records the scoped replacement. The 43 adopted rows,
-Term IDs, names, Korean labels, definitions, order and contract version remain
-unchanged apart from rebased links. Supplemental foundation meanings are
-not a new version of the adopted shared contract.
+This file owns the common meanings and the agent and provider terms;
+repository-specific extensions for people and agents stay in the
+[local vocabulary](../../docs/00.workspace/01.project/0001-glossary.md).
+WS-ADR-0009 records that placement.
 
-##### Refresh Triggers
+### Refresh Triggers
 
 - A governance policy introduces, renames or retires a term.
 - The shared Repository Vocabulary contract changes version.
 - A Stage 99 lifecycle, profile or identity relation changes.
 - A public suite or profile name changes in the workflow contract.
 
-#### References
+## References
 
 - [Knowledge index](README.md)
 - [Repository authority map](repository-map.md)
@@ -206,23 +155,3 @@ not a new version of the adopted shared contract.
 - [SDLC](../../docs/00.workspace/03.process/0006-sdlc.md)
 - [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md)
 - [Quality standards](../../docs/00.workspace/04.quality/0002-quality-standards.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

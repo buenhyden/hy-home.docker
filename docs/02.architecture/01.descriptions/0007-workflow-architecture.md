@@ -1,6 +1,6 @@
 ---
 title: "Workflow Tier (07-workflow) Architecture Description"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -16,32 +16,9 @@ created: "2026-03-26"
 
 # Workflow Tier (07-workflow) Architecture Description
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 설계 대상과 제품 경계
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-description payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 설계 대상과 제품 경계
-
-##### Context and Boundaries
-
-###### System Boundary
-<!-- core-payload-level:4 -->
+### System Boundary
 
 - **Owns:** the Airflow services (`airflow-apiserver`, `airflow-scheduler`,
   `airflow-dag-processor`, `airflow-worker`, `airflow-triggerer`,
@@ -54,30 +31,26 @@ Actual inputs and preconditions are those declared by the role payload below.
 - **Does not own:** business logic inside DAGs or n8n workflows, external
   CI/CD, or stream processing.
 
-###### Purpose and Readers
-<!-- core-payload-level:5 -->
+#### Purpose and Readers
 
 `07-workflow` is the owner-confirmed always-on HOME orchestration layer. It
 runs Apache Airflow for code-first DAGs, authenticated natively through the
 Keycloak Auth Manager, and n8n for low-code automation with its own login and no
 gateway SSO.
 
-###### Context
-<!-- core-payload-level:5 -->
+#### Context
 
 Browsers reach Airflow, Flower and n8n through Traefik. The tier consumes `mng-pg` and `mng-valkey` (`04-data`), Keycloak and OAuth2 Proxy (`02-auth`), and Prometheus and Loki (`06-observability`).
 
-###### Constraints
-<!-- core-payload-level:4 -->
+### Constraints
 
 The tier is owner-confirmed always-on HOME orchestration. Airflow authenticates natively through the Keycloak Auth Manager, n8n through its own login with no gateway SSO, and both share `mng-valkey` as broker with no per-app broker (PROD-ADR-0022 decision 10).
 
-#### 컴포넌트 및 데이터 흐름
+## 컴포넌트 및 데이터 흐름
 
-##### Structure
+### Structure
 
-###### Building Blocks
-<!-- core-payload-level:4 -->
+#### Building Blocks
 
 - **Airflow** (`infra/07-workflow/airflow/`) uses `CeleryExecutor`. The image
   is built from `airflow/Dockerfile`, which pins Airflow and the Keycloak
@@ -93,8 +66,7 @@ The tier is owner-confirmed always-on HOME orchestration. Airflow authenticates 
 - **Broker:** both use the shared `mng-valkey`; no per-app broker exists
   (PROD-ADR-0022 decision 10).
 
-###### Interfaces
-<!-- core-payload-level:4 -->
+#### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -107,13 +79,9 @@ The tier is owner-confirmed always-on HOME orchestration. Airflow authenticates 
 
 Airflow uses `CeleryExecutor` and a Keycloak `home-airflow` client with Authorization Services; its internal JWT is separate from the Keycloak access token. Flower routes through ForwardAuth, and n8n runs in queue mode with its own login.
 
-##### Runtime Behavior
+### Runtime Behavior
 
-###### Normal Flow
-<!-- core-payload-level:4 -->
-
-###### Runtime View
-<!-- core-payload-level:5 -->
+#### Normal Flow
 
 ```text
 Browser -> Traefik TLS -> airflow-apiserver -> Keycloak OIDC + Authorization Services
@@ -127,21 +95,18 @@ PostgreSQL metadata and the application encryption key are the durable
 recovery authority; the Valkey queue is in-flight coordination, not a recovery
 record.
 
-###### Failure and Recovery
-<!-- core-payload-level:4 -->
+#### Failure and Recovery
 
 Airflow, n8n and OAuth2 Proxy share `mng-valkey`, so its outage stops queued work in both engines (see Risks below). PostgreSQL metadata and the application encryption key are the durable recovery authority; the Valkey queue is in-flight coordination only.
 
-#### 배포·운영 토폴로지
-
-##### Deployment View
+## 배포·운영 토폴로지
 
 `workflow` selects Airflow and n8n; `workflow-airflow` and `workflow-n8n`
 select one each; core services are HOME. The `blog-ingestion`
 capability profile selects the blog ingestion gateway, which shares isolated
 internal networks only with `n8n-worker` and Traefik.
 
-#### 지속 운영 문서 승격 계획
+## 지속 운영 문서 승격 계획
 
 The description reflects the current tree at its `updated` date and history lives in Git.
 
@@ -149,15 +114,7 @@ The description reflects the current tree at its `updated` date and history live
 - [Application authentication integration](../../05.operations/01.guides/03.identity-and-access/0079-application-auth-integration.md)
 - [Derived Compose image projection](../../../infra/tech-stack.versions.json)
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-#### Quality Attributes
+## Quality Attributes
 
 - **Reliability:** scheduler, worker and triggerer health and broker
   availability.
@@ -167,34 +124,28 @@ Use the procedures or reading order stated in the role payload.
 - **Operability:** provider, database migration and auth bootstrap procedures
   live in Stage 05.
 
-#### Risks
+### Risks
 
 Airflow, n8n and OAuth2 Proxy share `mng-valkey`;
 its outage stops queued work in both engines.
 
-#### Trade-offs
+### Trade-offs
 
 - Airflow and n8n share `mng-valkey` as broker with no per-app broker
   (PROD-ADR-0022 decision 10); the accepted cost is that a `mng-valkey` outage,
   shared also with OAuth2 Proxy, stops queued work in both engines (Risks).
 - The Valkey queue is in-flight coordination, not a recovery record;
   PostgreSQL metadata and the application encryption key are the durable
-  recovery authority (Runtime View).
+  recovery authority (Normal Flow).
 - n8n uses its own login with no gateway SSO (Constraints).
 
-## 관계와 출처
+## Related Documents
 
-### 관련 문서
-
-#### Decisions
+### Decisions
 
 - [PROD-ADR-0004 Airflow and n8n hybrid](../02.decisions/0004-airflow-n8n-hybrid-workflow.md)
 - [PROD-ADR-0009 Selective Native OIDC](../02.decisions/0009-selective-native-oidc-for-native-auth-apps.md)
 
-#### Requirement Mapping
+### Requirement Mapping
 
 - [REQ-0008 Workflow](../../01.requirements/0008-workflow.md)
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

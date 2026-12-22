@@ -1,6 +1,6 @@
 ---
 title: "Admin and Experiment Tools Hardening Architecture Description"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -16,32 +16,9 @@ created: "2026-03-28"
 
 # Admin and Experiment Tools Hardening Architecture Description
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 설계 대상과 제품 경계
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-description payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 설계 대상과 제품 경계
-
-##### Context and Boundaries
-
-###### System Boundary
-<!-- core-payload-level:4 -->
+### System Boundary
 
 - **Owns**: the per-tool ingress contract (gateway chain, authentication and
   allowlist), the no-direct-host-exposure rule for HOME tools, Dozzle's read-only
@@ -55,8 +32,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - **Non-goals**: promoting an experimental service to the HOME tier and
   replatforming the management tools.
 
-###### Purpose and Readers
-<!-- core-payload-level:5 -->
+#### Purpose and Readers
 
 This Description records the hardening structure of the administration and
 experimentation tools spread across the Data, Observability and AI tiers, and
@@ -68,22 +44,19 @@ password file on the LAB bind address with no gateway route (moved from HOME on
 relocation recorded in POL-0073, and the move grants no new exemption. The
 tier structure is in [PROD-AD-0011](0011-laboratory-architecture.md).
 
-###### Context
-<!-- core-payload-level:5 -->
+#### Context
 
 The tools consume the `01-gateway` Traefik middleware, the `02-auth` SSO middleware and Keycloak, the Docker Engine, and the Valkey/Redis endpoints. Dozzle reads the Docker socket, RedisInsight reaches Valkey and Redis, and the Open Notebook LAB reaches its own SurrealDB.
 
-###### Constraints
-<!-- core-payload-level:4 -->
+### Constraints
 
 Each tool keeps its own authentication, and no HOME tool is exposed on a host port; a LAB publishes only on the LAB bind address. POL-0107 owns the LAB promotion contract, and the hardening checks are static source-drift checks, not live access acceptance.
 
-#### 컴포넌트 및 데이터 흐름
+## 컴포넌트 및 데이터 흐름
 
-##### Structure
+### Structure
 
-###### Building Blocks
-<!-- core-payload-level:4 -->
+#### Building Blocks
 
 | Tool | Package | Ingress chain | Authentication |
 | --- | --- | --- | --- |
@@ -107,8 +80,7 @@ Compose project, with secrets under `secrets/labs/<name>/`;
 `labs/README.md` lists the current LABs. No LAB is promoted; the owner
 decides promotion.
 
-###### Interfaces
-<!-- core-payload-level:4 -->
+#### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -125,27 +97,20 @@ decides promotion.
 - The Open Notebook LAB UI and API are published on the LAB bind address only, and SurrealDB publishes no host port.
 - Each LAB is one folder `labs/<name>/` with `docker-compose.yml`, `README.md` and `promotion.yaml`.
 
-##### Runtime Behavior
+### Runtime Behavior
 
-###### Normal Flow
-<!-- core-payload-level:4 -->
-
-###### Runtime View
-<!-- core-payload-level:5 -->
+#### Normal Flow
 
 This architecture introduces no production data ownership. Data access is
 limited to management metadata, Docker socket visibility, log streams,
 Valkey/Redis inspection, MLflow tracking metadata and the Open Notebook LAB's
 local state.
 
-###### Failure and Recovery
-<!-- core-payload-level:4 -->
+#### Failure and Recovery
 
 Peer services on a shared network can reach a tool without the gateway, and Dozzle and Open Notebook rely on their own authentication. Regression recovery follows the CI gate and the runbook linked under 지속 운영 문서 승격 계획.
 
-#### 배포·운영 토폴로지
-
-##### Deployment View
+## 배포·운영 토폴로지
 
 - **Platform**: the root `docker-compose.yml` includes the three HOME packages
   above under their own profiles; `infra/common-optimizations.yml` supplies the
@@ -154,14 +119,14 @@ Peer services on a shared network can reach a tool without the gateway, and Dozz
   06-observability 08-ai` and the CI `infrastructure-hardening` job. These are
   static source-drift checks, not live access acceptance.
 
-#### 지속 운영 문서 승격 계획
+## 지속 운영 문서 승격 계획
 
 - **Tier Architecture Description**: [PROD-AD-0011 Administration and Experimentation Architecture Description](0011-laboratory-architecture.md)
 - **Guide**: [Laboratory optimization hardening guide](../../05.operations/01.guides/10.platform-and-backup/0074-laboratory-optimization-hardening.md)
 - **Policy**: [Laboratory optimization hardening policy](../../05.operations/02.policies/10.platform-and-backup/0074-laboratory-optimization-hardening.md)
 - **Runbook**: [Laboratory optimization hardening runbook](../../05.operations/03.runbooks/10.platform-and-backup/0074-laboratory-optimization-hardening.md)
 
-##### Evolution
+### Evolution
 
 - **Management UIs**: an expiry policy for experimental services.
 - **Dozzle**: narrowing the visible log scope and reviewing least privilege.
@@ -172,15 +137,7 @@ Peer services on a shared network can reach a tool without the gateway, and Dozz
 
 Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose image projection](../../../infra/tech-stack.versions.json) supplies Compose-image drift verification.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-#### Quality Attributes
+## Quality Attributes
 
 - **Security**: each declared gateway and authentication boundary holds, and
   no HOME tool has a host publication.
@@ -188,14 +145,14 @@ Use the procedures or reading order stated in the role payload.
   stability.
 - **Operability**: regression recovery follows the CI gate and the runbook.
 
-#### Risks
+### Risks
 
 - Peer services on a shared network can reach a tool without the gateway;
   proving no bypass needs separate runtime evidence.
 - Dozzle and Open Notebook do not use gateway ForwardAuth, so their own
   authentication configuration is their access boundary.
 
-#### Trade-offs
+### Trade-offs
 
 - Each tool keeps its own authentication instead of one gateway scheme;
   Dozzle and Open Notebook do not use gateway ForwardAuth, so their own
@@ -203,21 +160,15 @@ Use the procedures or reading order stated in the role payload.
   Risks).
 - Peer services on a shared network can reach a tool without the gateway;
   the hardening checks are static source-drift checks, so proving no bypass
-  needs separate runtime evidence (Risks, Deployment View).
+  needs separate runtime evidence (Risks, 배포·운영 토폴로지).
 
-## 관계와 출처
+## Related Documents
 
-### 관련 문서
-
-#### Decisions
+### Decisions
 
 - **ADR**: [PROD-ADR-0022](../02.decisions/0022-home-lab-membership.md)
 
-#### Requirement Mapping
+### Requirement Mapping
 
 - **PRD**: [REQ-0012](../../01.requirements/0012-laboratory.md)
 - **LAB promotion**: the manifest `labs/<name>/promotion.yaml`
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

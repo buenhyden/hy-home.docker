@@ -96,10 +96,13 @@ class CurrentBodyContractTests(unittest.TestCase):
                 if profile.get("template_id") is None:
                     continue
                 source = template_payload(registry, profile["template_id"])
+                shown = heading_module.extract_markdown_headings(source)[1]
+                extra = [f"## {name}" for name in profile["optional_sections"]]
                 self.assertEqual(
                     [f"## {name}" for name in headings],
-                    heading_module.extract_markdown_headings(source)[1],
+                    [name for name in shown if name not in extra],
                 )
+                self.assertLessEqual(set(extra), set(shown))
                 optional = profile.get("optional_subsections") or {}
                 for parent, children in (
                     profile.get("required_subsections") or {}
@@ -601,7 +604,6 @@ class RegisteredSectionContractTests(unittest.TestCase):
                 ("## Decisions", "body-heading-forbidden"),
                 ("## Traceability", "body-heading-forbidden"),
                 ("## Quality and Risks", "body-heading-forbidden"),
-                ("## Related Documents", "body-heading-forbidden"),
             ),
             "guide": (
                 ("## Overview", "body-heading-forbidden"),
@@ -879,7 +881,6 @@ class RegisteredSectionContractTests(unittest.TestCase):
                 ("## Decision Drivers", "body-heading-forbidden"),
                 ("## Alternatives", "body-heading-forbidden"),
                 ("## Traceability", "body-heading-forbidden"),
-                ("## Related Documents", "body-heading-forbidden"),
             ),
         }
         for profile_id, cases in old_forms.items():

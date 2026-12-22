@@ -169,9 +169,9 @@ class OperationsCatalogTopologyTests(unittest.TestCase):
             domain_text = (
                 domain_index.read_text(encoding="utf-8")
                 if domain_index.exists()
-                else "# 실험 문서\n"
+                else "# 실험 문서\n\n## Usage\n"
             )
-            payload_end = "\n## 적용과 확인\n"
+            payload_end = "\n## Usage\n"
             row = "[합성 예제](0999-lab-example.md)\n"
             updated_domain_text = domain_text.replace(
                 payload_end, f"\n{row}{payload_end}", 1

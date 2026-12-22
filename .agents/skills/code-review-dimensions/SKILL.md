@@ -3,7 +3,7 @@ name: "code-review-dimensions"
 description: "Use when a scoped diff needs evidence-backed correctness, security, maintainability, performance, and governance review with calibrated severity. Do NOT use it to run the whole review procedure and its evidence envelope (change-review-execution) or to edit the diff."
 metadata:
   title: "code-review-dimensions"
-  version: "1.4.3"
+  version: "1.4.4"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -26,7 +26,8 @@ An exact diff and governing specification must be available; review scope and no
 
 ### When Not to Use
 
-The skill description states: "Do NOT use it to run the whole review procedure and its evidence envelope (change-review-execution) or to edit the diff."
+Do not use it to run the whole review procedure and its evidence envelope
+(change-review-execution) or to edit the diff.
 
 ## Procedure
 

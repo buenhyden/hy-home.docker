@@ -3,7 +3,7 @@ name: "infra-cross-validate"
 description: "Use when a proposed infrastructure diff needs independent read-only cross-file review against architecture, operations, security, and rollback contracts. Do NOT use it to run static checks (infra-validate), to apply the change, or to answer a runtime-only question."
 metadata:
   title: "infra-cross-validate"
-  version: "1.4.1"
+  version: "1.4.2"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -26,7 +26,8 @@ A proposed infrastructure diff, declared runtime contract, and static validation
 
 ### When Not to Use
 
-The skill description states: "Do NOT use it to run static checks (infra-validate), to apply the change, or to answer a runtime-only question."
+Do not use it to run static checks (infra-validate), to apply the change, or to
+answer a runtime-only question.
 
 Applying the infrastructure change is outside this read-only review. Runtime-only questions go to `drift-detector` and security-sensitive gaps to `security-auditor`.
 

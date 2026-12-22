@@ -7,7 +7,7 @@ tools:
 - "Glob"
 - "Bash"
 model: "claude-haiku-5-5"
-effort: "medium"
+effort: "high"
 permissionMode: "plan"
 skills: []
 ---

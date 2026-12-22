@@ -1,6 +1,6 @@
 ---
 title: "Authority Parents and Criterion Acceptance"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -14,32 +14,9 @@ created: "2026-10-13"
 
 # WS-ADR-0005: Authority Parents and Criterion Acceptance
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 현재 맥락과 결정 동인
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-decision payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 현재 맥락과 결정 동인
-
-##### Context
-
-###### Problem and Drivers
-<!-- core-payload-level:4 -->
+### Problem and Drivers
 
 Lifecycle generation 5 records execution state twice: a Task's frontmatter
 `status`, and Spec and Plan statuses that must project it as `in-progress`,
@@ -54,24 +31,19 @@ One writer per fact; no status copied between documents. Acceptance decided
 once per criterion. Readiness computed, never stored. Frozen records keep the
 meaning of the generation that wrote them.
 
-###### Sources
-<!-- core-payload-level:5 -->
+#### Sources
 
 - [WS-AD-0002](../01.descriptions/0002-document-lifecycle-governance.md)
 - [WS-ADR-0003](0003-package-disposition-wait-and-task-cancellation.md)
 - [SDLC](../../03.process/0006-sdlc.md#sequence)
 
-###### Decision Scope
-<!-- core-payload-level:4 -->
+### Decision Scope
 
 This decision covers execution state, criterion acceptance, removal readiness, package waiting and Task cancellation for Spec, Plan and Task documents. It affects REQ-0017-FR-0009 and WS-AD-0002, and it owns the current meaning of WS-ADR-0003's waiting and cancellation rules.
 
-#### 검토한 대안
+## 검토한 대안
 
-##### Options
-
-###### Considered Options
-<!-- core-payload-level:4 -->
+### Considered Options
 
 - Keep projected parent statuses and only relax the waiting rule: rejected;
   the duplicate execution state stays.
@@ -79,8 +51,7 @@ This decision covers execution state, criterion acceptance, removal readiness, p
   criterion would still carry several independent decisions.
 - Defer the multi-item mode: rejected by the owner on 2026-10-13.
 
-###### Trade-offs
-<!-- core-payload-level:4 -->
+### Trade-offs
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -91,12 +62,9 @@ This decision covers execution state, criterion acceptance, removal readiness, p
 
 Each rejected option is rejected for the reason stated in its entry above: projected parent statuses keep the duplicate execution state, per-row acceptance still carries several independent decisions per criterion, and deferring the multi-item mode was rejected by the owner on 2026-10-13.
 
-#### 선택된 결정과 이유
+## 선택된 결정과 이유
 
-##### Decision
-
-###### Chosen Option
-<!-- core-payload-level:4 -->
+### Chosen Option
 
 1. Spec and Plan statuses record authority only: `draft`, `in-review`,
    `approved`, `cancelled`. A Plan is never ahead of its Spec,
@@ -136,13 +104,11 @@ Each rejected option is rejected for the reason stated in its entry above: proje
    [approval boundaries](../../04.quality/0001-approval-boundaries.md#authorization-source-and-records)
    require. The [SDLC](../../03.process/0006-sdlc.md#sequence) owns the procedure.
 
-###### Authority and Effect
-<!-- core-payload-level:4 -->
+### Authority and Effect
 
 Decided by the owner, @buenhyden; status `accepted`. The Follow-up records that the owner accepted this decision on 2026-10-13. Effective from 2026-10-13.
 
-###### Supersession
-<!-- core-payload-level:5 -->
+#### Supersession
 
 This decision owns the current meaning of
 [WS-ADR-0003](0003-package-disposition-wait-and-task-cancellation.md): its
@@ -150,12 +116,9 @@ waiting, cancellation and terminality rules live in decision 5, and the P17
 cutover kept WS-ADR-0003 as the record of the original decision. [WS-ADR-0007](0007-summarize-and-delete-retirement.md) replaced
 the archive model, so a ready package is deleted once its removal is approved.
 
-#### 긍정적·부정적 영향 및 후속 조치
+## 긍정적·부정적 영향 및 후속 조치
 
-##### Consequences
-
-###### Impacts
-<!-- core-payload-level:4 -->
+### Impacts
 
 Lifecycle generation 6 adds a Registry migration and a Git-bound proof. Active
 Tasks were rewritten mechanically; terminal Tasks unchanged since the source
@@ -163,8 +126,7 @@ revision keep their generation's reader. A branch still writing generation 5
 Evidence must take the same rewrite. REQ-0017-FR-0009 and WS-AD-0002 state the
 new waiting rule.
 
-###### Follow-up
-<!-- core-payload-level:4 -->
+### Follow-up
 
 On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
@@ -181,31 +143,13 @@ retired before the P17 cutover, implemented and verified it and later corrected
 its reader and text; this record holds the decision. The owner accepted this
 decision on 2026-10-13.
 
-###### Compliance
-<!-- core-payload-level:5 -->
+#### Compliance
 
 A Spec retired before the P17 cutover proved each rule with passing and failing
 fixtures, loaded every then-active package under generation 6 and kept generation
 4 and 5 terminal Tasks byte-identical. The registered metadata suites now hold
 these checks.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
+## Related Documents
 
 Parent trace (formerly the `parent_ids` frontmatter): [WS-AD-0002 Document Lifecycle Governance Architecture](../01.descriptions/0002-document-lifecycle-governance.md).
-The role payload retains the other owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

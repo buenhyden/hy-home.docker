@@ -1,13 +1,13 @@
 ---
 title: "OpenSearch Cluster LAB Usage Guide"
-version: "1.1.0"
+version: "1.1.1"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0109"
 parent_ids:
@@ -24,33 +24,13 @@ next_review_at: "2027-05-13"
 
 # OpenSearch Cluster LAB Usage Guide
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the guide payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose
-
-##### Audience
+### Audience
 
 세 node OpenSearch cluster와 Dashboards LAB의 구성, 인증서·secret·network 경계와 정적 검증을 이해하려는 운영자, 개발자, AI Agent가 읽는다.
 
-##### Outcome
+### Outcome
 
 [`labs/opensearch-cluster/docker-compose.yml`](../../../../labs/opensearch-cluster/docker-compose.yml)은
 독립 Compose project `hy-home-lab-opensearch`의 세 node OpenSearch cluster와 Dashboards LAB이다.
@@ -61,15 +41,13 @@ Actual inputs and preconditions are those declared by the role payload below.
 목적: OpenSearch LAB의 구성, 인증서·secret·network 경계와 정적 검증을 현재 Compose와
 맞춰 이해한다. HOME 단일 node는 2026-12-05 퇴역했다.
 
-###### Traceability
-<!-- core-payload-level:4 -->
+#### Traceability
 
 - Artifact: `GDE-0109`; governing policy: `POL-0109`.
 - Version projection: [tech-stack versions](../../../../infra/tech-stack.versions.json)는 Compose에서 파생된 drift 증거이며 정확한 pin은 Compose가 소유한다.
 - Runtime authority: `labs/opensearch-cluster/docker-compose.yml`.
 
-###### Related Documents
-<!-- core-payload-level:4 -->
+#### Related Documents
 
 - [Operations policy](../../02.policies/15.labs/0109-opensearch-cluster.md)
 - [OpenSearch LAB README](../../../../labs/opensearch-cluster/README.md)
@@ -77,9 +55,9 @@ Actual inputs and preconditions are those declared by the role payload below.
 - [LAB promotion policy](../../02.policies/15.labs/0107-lab-promotion.md)
 - [OpenSearch Docker](https://docs.opensearch.org/latest/install-and-configure/install-opensearch/docker/)
 
-#### Prerequisites
+## Prerequisites
 
-##### Environment
+### Environment
 
 `opensearch-cluster` profile이 네 서비스를 선택한다.
 
@@ -106,16 +84,15 @@ Actual inputs and preconditions are those declared by the role payload below.
   [공통 template](../../../../infra/common-optimizations.yml)이 소유한다.
 - host disk가 OpenSearch high watermark(90%)를 넘으면 security index를 배치하지 못한다.
 
-##### Authority
+### Authority
 
 실제 secret·인증서는 문서에 적지 않으며 합성 경로로만 render한다. LAB secret 사본 LAB-012부터 LAB-015는 승격되지 않았다.
 
-#### Procedure
+## Procedure
 
-##### Steps
+### Steps
 
-###### Operator input
-<!-- core-payload-level:4 -->
+#### Operator input
 
 `LAB_OPENSEARCH_CERT_DIR`는 필수이며 값이 없으면 정적 render도 실패한다. 현재 HOME
 입력의 render는 `NOT_RUN`이다. 2026-11-05 controller 보고에 따르면 `labs/.env`에 이 값이 없다(agent는
@@ -124,8 +101,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 LAB README는 퇴역한 Spec Task의 이전 기동 기록을 담고 있으나, 이 가이드는 현재 layout에서 그
 결과를 다시 관찰하지 않았다.
 
-###### Static check
-<!-- core-payload-level:4 -->
+#### Static check
 
 repository root에서 합성 경로로 render한다. 이 경로는 정적 render용이며 실제 secret·인증서가 아니다.
 
@@ -136,8 +112,7 @@ LAB_DATA_DIR=/tmp/synthetic-lab-data LAB_SECRET_DIR=/tmp/synthetic-lab-secrets L
 
 기동과 정지는 [RUN-0109](../../03.runbooks/15.labs/0109-opensearch-cluster.md)의 `lab.py` 절차만 쓴다.
 
-###### Promotion
-<!-- core-payload-level:4 -->
+#### Promotion
 
 [LAB Promotion Policy](../../02.policies/15.labs/0107-lab-promotion.md)는 검색 실험을
 이 LAB에 두고 HOME 단일 node의 퇴역을 결정했고, 2026-12-05 퇴역했다.
@@ -145,49 +120,27 @@ LAB_DATA_DIR=/tmp/synthetic-lab-data LAB_SECRET_DIR=/tmp/synthetic-lab-secrets L
 검토하려면 현행 구조 결정의 변경을 승인받고 [POL-0107](../../02.policies/15.labs/0107-lab-promotion.md)의
 별도 Task 절차를 따른다. LAB secret 사본 LAB-012부터 LAB-015는 LAB에 남는다.
 
-###### Exceptions
-<!-- core-payload-level:4 -->
+#### Exceptions
 
 이 가이드는 Troubleshooting에 적은 내용 외의 예외를 따로 기록하지 않는다.
 
-##### Expected Results
+### Expected Results
 
 profile, 네 data 경로, internal network, 읽기 전용 인증서 mount, secret 경로가
 `secrets/labs/opensearch-cluster/` 아래인지 render로 확인한다. 정적 통과는 configuration 증거일 뿐이다.
 
-#### Troubleshooting
+## Troubleshooting
 
-##### Symptoms
+### Symptoms
 
 - render가 `set isolated LAB certificate directory`로 실패하면 `LAB_OPENSEARCH_CERT_DIR`가 없다.
 - node가 서로를 거부하면 인증서 subject와 `nodes_dn`을 확인한다.
 - node가 bind 디렉터리에 쓰지 못하면 그 LAB 경로만 uid 1000(`opensearch`) 소유로 맞춘다.
 
-###### Runbook Handoff
-<!-- core-payload-level:4 -->
+#### Runbook Handoff
 
 정적 점검, 기동·정지, 진단과 복구 계획은 [RUN-0109](../../03.runbooks/15.labs/0109-opensearch-cluster.md)를 따른다.
 
-##### Next Action
+### Next Action
 
 증상이 계속되면 [RUN-0109](../../03.runbooks/15.labs/0109-opensearch-cluster.md)를 따른다. 진단과 복구 계획도 이 runbook이 맡는다.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

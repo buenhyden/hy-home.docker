@@ -1,6 +1,6 @@
 ---
 title: "Docker Workspace Vocabulary"
-version: "2.0.4"
+version: "2.0.5"
 type: "governance/workspace-glossary"
 status: "active"
 owner: "@buenhyden"
@@ -14,29 +14,7 @@ created: "2026-09-06"
 
 # Docker Workspace Vocabulary
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
-
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the glossary payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 용어 정의 규칙
-
-##### Overview
+## 용어 정의 규칙
 
 This file owns narrower meanings and concrete bindings in this Docker
 workspace. Common Term IDs, foundation concepts and agent/provider terms
@@ -45,12 +23,11 @@ have one meaning owner in the
 A local binding names its policy owner and never changes the common meaning
 or grants permission to operate a service.
 
-#### 로컬 용어 표 (용어 · 정의 · 사용 맥락 · 정본 소유자)
+## 로컬 용어 표 (용어 · 정의 · 사용 맥락 · 정본 소유자)
 
-##### Rules
+### Rules
 
-###### Local Terms
-<!-- core-payload-level:4 -->
+#### Local Terms
 
 | Term | Definition | Not to Confuse | Policy Owner |
 | --- | --- | --- | --- |
@@ -61,7 +38,7 @@ or grants permission to operate a service.
 | Historical Audit ID | A key such as OPEN-01 to OPEN-14 that names an item of an earlier audit. It is not a current state, file name or issue number | A currently open work item | This vocabulary; current verdicts live in the owning Task |
 | Registry file | The Registry is `docs/99.templates/registry.json` | A template | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
 | Document Profile entry | A Registry entry binding a path pattern to a role's required frontmatter, sections, identity, lifecycle and template | Profile, gate sense | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
-| Supersession lineage | Outside Stages 01 to 03, the newer document lists predecessors in `supersedes` and the older names its one successor in `superseded_by`; Stage 01 to 03 successors record the replaced substance in their lineage section instead: `Traceability` in a Requirement Package, `Adoption Boundaries` in a workspace Architecture Description, `지속 운영 문서 승격 계획` in a product Architecture Description, and a `Supersession` heading in an ADR's `Authority and Effect` | A one-way mention | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
+| Supersession lineage | Outside Stages 01 to 03, the newer document lists predecessors in `supersedes` and the older names its one successor in `superseded_by`; Stage 01 to 03 successors record the replaced substance in their lineage section instead: `Traceability` in a Requirement Package, `Related Documents` / `Currentness and Lineage` in a workspace Architecture Description, `지속 운영 문서 승격 계획` in a product Architecture Description, and a `Supersession` heading in an ADR's `Authority and Effect` | A one-way mention | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
 | Resolves row | In a Task Evidence table, a later required PASS row for a shared criterion, on the same Work Unit, with the same Check (Method and Command from lifecycle generation 8), a declared equivalent one, or, when the earlier procedure was removed or replaced, a declared replacement with the same method that cites the changing commit, names the earlier non-PASS row in its `Resolves` column | Any newer PASS, or a newer review of other content | [SDLC](../03.process/0006-sdlc.md#sequence) |
 | Spec Package | A directory holding one bounded change's `spec.md`, optional `plan.md`, and numbered Tasks | A long-lived requirement or design | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
 | Identity space | The monotonic allocator for an artifact prefix; an issued number is never reused | A display order | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
@@ -97,15 +74,15 @@ or grants permission to operate a service.
 | Structural Ownership | The `rel.structural-ownership` relation: a Plan, Task, data model contract, research or audit member, or postmortem names in `parent_ids` the document that structurally contains it | The frontmatter `owner`, which names a person | [Document relations](../03.process/0001-document-relations.md#link-types-and-document-relations) |
 | Constraint | The `rel.constraint` relation: a Requirements package, Architecture description, ADR or Spec names in `parent_ids` the document that constrains it | Structural Ownership | [Document relations](../03.process/0001-document-relations.md#link-types-and-document-relations) |
 | Change Impact | The `rel.change-impact` relation from an owner to its consumers, derived from Authority, Constraint and Structural Ownership when a document is removed or moved; no document records it | A hand-kept reverse-state table | [Document relations](../03.process/0001-document-relations.md#link-types-and-document-relations) |
-| Traceability heading | The Requirement Package lineage section that holds its basis and supersession records; a workspace Architecture Description holds them in `Decisions and Adoption` / `Adoption Boundaries`, a product Architecture Description in `지속 운영 문서 승격 계획`, and an ADR in `Decision` / `Authority and Effect` | The `rel.traceability` relation, which a Task's evidence rows and links write | [Document relations](../03.process/0001-document-relations.md#link-types-and-document-relations) |
+| Traceability heading | The Requirement Package lineage section that holds its basis and supersession records; a workspace Architecture Description holds them in `Related Documents` / `Currentness and Lineage`, a product Architecture Description in `지속 운영 문서 승격 계획`, and an ADR in `Decision` / `Authority and Effect` | The `rel.traceability` relation, which a Task's evidence rows and links write | [Document relations](../03.process/0001-document-relations.md#link-types-and-document-relations) |
 | Promote (older Specs and labs) | In retired Specs, moving a draft operations document to `active` after it matched the source; in a retired Spec, moving a lab workload into the managed stack under its `promotion.yaml` and the lab promotion policy | The common Promotion term, which hands lasting meaning to its owner through a Plan | [SDLC](../03.process/0006-sdlc.md#sequence) |
 | HOME context | The operating-host context for this repository's HOME services; its profile combinations and operating boundaries are owned by the guide and policy linked here | A separate experiment or a sandbox result | [System operations guide](../../05.operations/01.guides/01.common/0099-system-operations.md), [POL-0078](../../05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md) |
 | LAB context | The repository's experiment context; entrypoint and isolation guarantees depend on the selected LAB owner | A Compose profile automatically providing isolation | [Environment constraints](../../../.agents/governance/environment-constraints.md) |
 | Compose profile, local binding | A selection name registered by POL-0078, distinct from this file's gate-profile sense | A Document Profile, permission profile or security boundary | [POL-0078](../../05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md) |
 
-#### 공통 용어집과의 경계
+## 공통 용어집과의 경계
 
-##### Scope
+### Scope
 
 Included: this repository's document lifecycle, gate names and operational
 context. Excluded: common definitions, service inventories, runtime state,
@@ -113,10 +90,9 @@ secrets and provider settings. Product profile names remain owned by
 [POL-0078](../../05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md);
 this vocabulary routes to that owner instead of copying its table.
 
-##### Evidence
+### Evidence
 
-###### Provenance
-<!-- core-payload-level:4 -->
+#### Provenance
 
 Read from tracked source on 2026-11-20: the previous Repository Vocabulary's
 Local Extensions, PROD-AD-0024, POL-0078 and the linked policy owners. The rows
@@ -127,33 +103,16 @@ merges the six agent-only rows there, and retains these local bindings here.
 No common Term ID or definition is copied into this local owner. The
 Historical Audit ID entry explains old references without reopening them.
 
-###### Refresh Triggers
-<!-- core-payload-level:4 -->
+#### Refresh Triggers
 
 - A linked policy changes a local binding or its authoritative location.
 - The adopted vocabulary or a public suite/profile name changes.
 - A local meaning becomes shared; migrate it rather than defining it twice.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
+## Related Documents
 
 - [Repository Vocabulary](../../../.agents/knowledge/glossary.md)
 - [Workspace index](../README.md)
 - [Documentation protocol](../03.process/0003-documentation-protocol.md)
 - [SDLC](../03.process/0006-sdlc.md)
 - [Quality standards](../04.quality/0002-quality-standards.md)
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

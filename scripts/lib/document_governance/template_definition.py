@@ -82,52 +82,6 @@ def _slug(title: str) -> str:
     return re.sub(r"[\W_]+", "-", title.lower()).strip("-")
 
 
-def _common_headings(template_id: str, core: Mapping) -> list[dict[str, object]]:
-    """Project the one common outer contract; role sections remain its payload."""
-    check = "tests.lib.document_governance.test_template_definition:CommonDocumentContractTests"
-
-    def section(
-        title: str, level: int, parent: str | None, order: int, children: list
-    ) -> dict:
-        rule = core["section_rules"].get(
-            title,
-            "Provide the stated common child sections without duplicating role responsibility.",
-        )
-        identity = f"{template_id}-core-{_slug(title)}"
-        return {
-            "section_id": identity,
-            "level": level,
-            "parent_id": parent,
-            "title": title,
-            "order": order,
-            "requiredness": "required",
-            "condition": "always",
-            "content": rule,
-            "required_content": [rule],
-            "prohibited_content": [_EMPTY_SECTION_RULE, _STAND_IN_RULE],
-            "empty_policy": "explain_none_or_not_applicable",
-            "validation_ids": [check],
-            "children": children,
-        }
-
-    result = []
-    for order, (title, children) in enumerate(core["headings"].items(), 1):
-        identity = f"{template_id}-core-{_slug(title)}"
-        result.append(
-            section(
-                title,
-                2,
-                None,
-                order,
-                [
-                    section(child, 3, identity, index, [])
-                    for index, child in enumerate(children, 1)
-                ],
-            )
-        )
-    return result
-
-
 def _words(token: str) -> str:
     return token.lower().replace("_", " ")
 
@@ -746,7 +700,7 @@ def template_definition(
     if not isinstance(document_core, Mapping):
         return definition
     try:
-        core = load_contract(root=root)
+        load_contract(root=root)
     except ValueError as error:
         raise RegistryError(str(error)) from error
     binding = document_core["profile_bindings"][profile_id]
@@ -774,7 +728,6 @@ def template_definition(
         **definition,
         "contract_id": document_core["contract_id"],
         "contract_version": document_core["contract_version"],
-        "headings": _common_headings(template_id, core),
         "payload": {
             "contract_id": definition["contract_id"],
             "contract_version": definition["contract_version"],

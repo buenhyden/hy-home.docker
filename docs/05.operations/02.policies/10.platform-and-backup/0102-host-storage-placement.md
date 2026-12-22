@@ -1,13 +1,13 @@
 ---
 title: "Host Storage Placement Policy"
-version: "1.1.2"
+version: "1.1.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-08"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0102"
 created: "2026-10-27"
@@ -16,34 +16,13 @@ next_review_at: "2027-05-13"
 
 # Host Storage Placement Policy
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the policy payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose and Scope
-
-##### Objective
+### Objective
 
 이 정책은 개인 PC 호스트에서 Docker·containerd 저장소와 서비스 데이터를 SSD와 HDD 중 어디에 둘지, 그리고 저장소를 SSD로 옮기는 조건을 정한다. 퇴역한 Spec에서 측정·이전·수용한 배치를 현재 운영 기준으로 정한 문서다.
 
-###### Authority
-<!-- core-payload-level:4 -->
+#### Authority
 
 - 근거와 수용 기록: P17 전환 전에 퇴역한 Spec의
   C1–C6은 모두 소유자가 수용했다.
@@ -55,20 +34,19 @@ Actual inputs and preconditions are those declared by the role payload below.
   - C6(2026-10-27): 읽기 전용 확인 뒤 소유자가 수용했다. Prometheus·Tempo volume은 SSD `fast-volumes/obs/*`에 bind되고 둘 다 healthy이며 이전 HDD 사본은 없다. Loki·Alloy·Pyroscope는 HDD에 남는다.
 - `POL-0102-R7`, `R19`, `R20`: 2026-12-06 개정(소유자 결정).
 
-##### Applies To
+### Applies To
 
 - 호스트의 containerd `root`, Docker `data-root`, BuildKit build cache, 서비스 named volume과 bind 경로
 - 로컬 registry blob, 쓰기가 많은 관측 저장소(Prometheus, Loki, Tempo, Pyroscope, Alloy)
 - 루트 파일시스템 여유 공간과 SSD 내구성 예산
 
-###### Exclusions
-<!-- core-payload-level:4 -->
+#### Exclusions
 
 - k3s·k3d와 다른 저장소의 데이터는 범위 밖이다.
 
-#### Rules
+## Rules
 
-##### Requirements
+### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -93,8 +71,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | POL-0102-R19 | 항상 | 필수: 대용량·보관·백업 데이터는 HDD에 둔다. Kafka는 측정값이 달리 보이지 않는 한 HDD에 둔다 | none | none |
 | POL-0102-R20 | dataset 배치를 정할 때 | 필수: 24시간 이상 떨어진 두 snapshot의 비교가 나오기 전에는 모든 dataset 결정을 `DEFERRED`로 둔다 | `scripts/operations/storage-write-rate.py` compare | Task 기록 |
 
-###### 배치
-<!-- core-payload-level:4 -->
+#### 배치
 
 | 저장소 | 계층 | 위치 | 증가 통제 |
 | --- | --- | --- | --- |
@@ -110,8 +87,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 변수가 비어 있으면 Compose fallback이 HDD 경로를 쓴다. 따라서 SSD 배치는 로컬 `.env`의 저장소별 변수로만 켜지며, 공개 기본값은 바뀌지 않는다.
 
-###### SSD로 옮기는 조건
-<!-- core-payload-level:4 -->
+#### SSD로 옮기는 조건
 
 - 서비스는 측정된 지연 문제가 그 서비스를 지목하고, 옮긴 뒤에도 SSD 여유 공간이 기존 경보 임계값보다 클 때만 SSD로 옮긴다.
 - 쓰기가 많은 저장소는 24시간 쓰기율과 SMART 사용률(percent used) 추이로 예측한 SSD 잔여 수명이 5년 이상일 때만 옮긴다. 이 예측은 제조사 정격 TBW와 다른 값이다. 저장소별 적격성을 단순히 합산해 모두 옮기지 않고, 이미 SSD에 있는 저장소의 쓰기율을 더해 판단한다.
@@ -120,30 +96,27 @@ Actual inputs and preconditions are those declared by the role payload below.
 - 24시간 이상 떨어진 두 snapshot을 비교하기 전에는 모든 dataset 결정이 `DEFERRED`다.
 - 이전은 대상 저장소를 멈춘 뒤 복사·권한·mount·health·데이터 조회를 확인하고, 검증된 복구 원본을 남긴 상태에서만 이전 위치를 지운다. 이전 위치 삭제는 호스트 소유자가 실행한다.
 
-###### 실행 경계
-<!-- core-payload-level:4 -->
+#### 실행 경계
 
 - `containerd`와 `docker` unit은 `RequiresMountsFor=/home/hyunyoun/storage`를 선언해 HDD 경로가 mount되지 않은 상태로 시작하지 않는다.
 - 이미지는 registry에 저장된 manifest digest가 push한 digest와 같을 때만 보관 처리한다.
 - root 권한이 필요한 호스트 변경은 소유자가 실행하고, 소스 변경과 검증은 에이전트가 실행한다. 누가 어떤 단계를 실행했는지 Task에 기록한다.
 - 무차별 `docker system prune`, volume 일괄 삭제, 검증 없는 `rsync --delete`는 쓰지 않는다. 소유가 확인되지 않은 항목은 지우지 않는다.
 
-##### Exceptions
+### Exceptions
 
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+#### Exception Conditions
 
 없음. 새 저장소를 SSD로 옮기려면 위 조건의 측정값과 소유자 결정을 해당 Task에 기록한다.
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+#### Approval and Review
 
 - SSD 쓰기율이나 SMART 마모가 바뀌었다고 판단될 때, 또는 새 쓰기 집중 저장소가 추가될 때 다시 측정한다.
 - 저장소 이전, 디스크 교체, Docker·containerd root 변경 때 검토한다.
 
-#### Enforcement
+## Enforcement
 
-##### Mechanisms
+### Mechanisms
 
 - `docker info`의 Docker Root Dir와 containerd 설정의 `root`가 위 경로와 같은지 확인한다.
 - `docker volume inspect hy-home-infra_prometheus-data hy-home-infra_tempo-data`의 device가 SSD 경로인지 확인한다.
@@ -151,15 +124,13 @@ Actual inputs and preconditions are those declared by the role payload below.
 - 쓰기율 측정은 `scripts/operations/storage-write-rate.py`의 collect/compare를 쓴다. collect는 실행 중인 모든 컨테이너를 기록하고 receipt(boot ID·컨테이너·image ID·장치·원본 sha256)를 남긴다. compare는 재부팅·교체 컨테이너·쓰기 0·24시간 미만 창을 `DEFER`로 둔다. 수집기 3판(2026-12-08)은 장치별 기록 파일(`<label>.cgroup-devices.json`)을 더 남긴다. sysfs로 dm·파티션을 상위 디스크에 연결해 같은 쓰기를 두 번 세지 않고, 저장소마다 SSD·HDD 쓰기를 나누며, 컨테이너 밖 호스트 쓰기(`user.slice`, `system.slice`의 서비스, 나머지 미귀속)를 보고한다. compare의 `--rated-tbw-bytes`를 주면 정격 TBW 기준 잔여 연수가 배치 판정 기준(`binding_basis: rated_tbw`)이 되고, 마모 지표 기준은 `ssd_years_wear_indicator`로 함께 남는다. 2판 snapshot은 2판 회계(상한)로 비교한다.
 - dataset과 물리 장치 대조는 `python3 scripts/operations/storage-inventory.py`(읽기 전용, `--sizes`는 경로별 사용량)를 쓴다.
 
-###### Stage 2 re-examination
-<!-- core-payload-level:4 -->
+#### Stage 2 re-examination
 
 `HostSystemDiskLow`의 여유 25 GiB와 SSD 잔여 수명 5년 기준은 유지하되 이 정책 아래의 다음 Task가 다시 검토한다. 2026-12-06 소유자가 실행한 SMART는 두 관점이 다르다. 마모 지표(26% 사용, 약 4.7년)로는 누적 평균에서 약 13년이 남는다. 정격 TBW 80 TB(제조사 자료로 확인 전)로는 쓴 양 약 44.8 TB, 일 평균 약 26 GB로 약 3.7년이 남아 이미 5년보다 짧다. 따라서 SSD로 옮기는 dataset은 일일 쓰기를 거의 더하지 않아야 한다. 두 디스크 모두 약 4.7년 사용했으므로 dataset 백업을 다른 물리 장치에 두는 조건(POL-0021)을 그 검토의 기준으로 둔다.
 
 2026-12-06 확인: 운영 SSD(Crucial MX300 275 GB)의 제조사 정격은 80 TBW다(공식 제품 flyer). 누적 쓰기 44.78 TB를 빼면 약 35.2 TB가 남고, 하루 약 26 GB면 약 3.7년이다. 지금 쓰기율로도 5년 기준보다 짧으므로 SSD로 옮기는 데이터셋의 추가 쓰기는 그 다음 검토에서 엄격히 본다.
 
-###### Current reconciliation boundary
-<!-- core-payload-level:4 -->
+#### Current reconciliation boundary
 
 2026-11-03 P09는 이 정책과 위 Authority에 요약한 퇴역한 Spec C1–C6 수용 기록을 읽기 전용으로 대조한다.
 그 작업의 Docker root metadata와 짧은 사용량 표본은 현재 배치·실행 상태를 바꾸거나
@@ -168,7 +139,7 @@ mount 표시는 호스트 mount 실패로 해석하지 않는다. Prometheus·Te
 Loki·Alloy·Pyroscope와 containerd/Docker/BuildKit HDD의 수용된 배치는 새로운 측정된
 drift와 명시적 소유자 승인이 없는 한 유지한다.
 
-##### Limits
+### Limits
 
 다음 규칙은 정책이 이름 있는 자동 검사를 연결하지 않았다.
 
@@ -185,34 +156,14 @@ drift와 명시적 소유자 승인이 없는 한 유지한다.
 - SMART 기반 잔여 수명 예측은 제조사 정격 TBW와 다른 값이다.
 - 2026-11-03 읽기 전용 대조의 짧은 사용량 표본은 용량, RPO/RTO, 피크, 에너지 예산을 수용하는 근거가 아니다.
 
-#### Ownership
+## Ownership
 
-##### Owner
+### Owner
 
 책임 소유자는 frontmatter `owner`인 **@buenhyden**이다.
 
-##### Review Triggers
+### Review Triggers
 
 - 같은 번호 `0102`의 Guide/Runbook은 없다.
 - [Prometheus Guide](../../01.guides/07.observability/0045-prometheus.md)
 - [Backup and Restore Policy](0021-backup-and-restore.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

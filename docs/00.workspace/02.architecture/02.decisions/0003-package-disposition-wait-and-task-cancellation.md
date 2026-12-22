@@ -1,45 +1,22 @@
 ---
 title: "Package Waiting, Cancellation and Archive Reassessment"
-version: "3.0.0"
+version: "3.0.1"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-ADR-0003"
 created: "2026-09-17"
 ---
 
 # WS-ADR-0003: Package Waiting, Cancellation and Archive Reassessment
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 현재 맥락과 결정 동인
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-decision payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 현재 맥락과 결정 동인
-
-##### Context
-
-###### Problem and Drivers
-<!-- core-payload-level:4 -->
+### Problem and Drivers
 
 A retired ADR admitted completed Tasks inside unfinished packages but rejected
 cancelled Tasks and completed packages in Stage 03. Completion and disposition
@@ -58,25 +35,20 @@ completion approval, and exact capture preparation difficult.
 - Current citation permission depends on assessment before source-profile exceptions.
 - Registry owns shapes, states and ordered judgments; code implements those contracts.
 
-###### Sources
-<!-- core-payload-level:5 -->
+#### Sources
 
 - [WS-AD-0002](../01.descriptions/0002-document-lifecycle-governance.md)
 - [WS-ADR-0005](0005-authority-parents-and-criterion-acceptance.md)
 - [REQ-0017](../../../01.requirements/0017-document-retention-and-retirement.md)
 - [Retention policy](../../03.process/0003-documentation-protocol.md#retention-by-status)
 
-###### Decision Scope
-<!-- core-payload-level:4 -->
+### Decision Scope
 
 This decision covers package waiting, task cancellation and archive reassessment for Stage 03 packages, and was implemented by a Spec retired before the P17 cutover. Its approval does not authorize actual payload removal, commits, remote integration, runtime operations or secret access.
 
-#### 검토한 대안
+## 검토한 대안
 
-##### Options
-
-###### Considered Options
-<!-- core-payload-level:4 -->
+### Considered Options
 
 1. **Keep retained-only storage and simultaneous completion/disposition.** Rejected:
    this cannot express approved waiting, truthful cancellation or reassessment.
@@ -87,8 +59,7 @@ This decision covers package waiting, task cancellation and archive reassessment
 4. **Rewrite all old captures to exact bytes.** Rejected: original lifecycle evidence
    and historical transformations cannot be retroactively manufactured.
 
-###### Trade-offs
-<!-- core-payload-level:4 -->
+### Trade-offs
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -99,12 +70,9 @@ This decision covers package waiting, task cancellation and archive reassessment
 
 Each rejected option is rejected for the reason stated in its entry above: retained-only storage cannot express waiting, cancellation or reassessment; a duplicate machine catalog creates conflicting authority; rewriting old captures cannot manufacture original lifecycle evidence. The selected option preserves identities and historical rows while making current management explicit.
 
-#### 선택된 결정과 이유
+## 선택된 결정과 이유
 
-##### Decision
-
-###### Chosen Option
-<!-- core-payload-level:4 -->
+### Chosen Option
 
 1. A completed Spec may wait in Stage 03 when its Plan is completed and
    every Task is completed or validly cancelled. Nonterminal members fail. Waiting
@@ -163,8 +131,7 @@ Each rejected option is rejected for the reason stated in its entry above: retai
     Postmortem `reviewed_at`, whole-unit preservation and external-route-only records
     remain required. No new document ID or second recovery ledger is needed.
 
-###### Authority and Effect
-<!-- core-payload-level:4 -->
+### Authority and Effect
 
 On 2026-09-28 the repository owner explicitly approved this decision's acceptance,
 waiting/cancellation, reassessment/history-only adoption, and completing Standard
@@ -174,8 +141,7 @@ commits, remote integration, runtime operations or secret access.
 
 Decided by the owner, @buenhyden; status `accepted`. No separate approval record is linked. The effective date is not recorded separately; the document was created on 2026-09-17.
 
-###### Supersession
-<!-- core-payload-level:5 -->
+#### Supersession
 
 Status: the current meaning of this record is owned by
 [WS-ADR-0005](0005-authority-parents-and-criterion-acceptance.md) decision 5;
@@ -202,12 +168,9 @@ completion-receipt clauses.
 
 - **Superseded archive-model decisions**: A retired ADR made a Tombstone the record of a retirement; a retired ADR made Stage 98 a preserved record keyed by Retired Path; a retired ADR preserved whole Spec packages; a retired ADR introduced Stage 98 retention classes and route dispositions; a retired ADR added occupancy, citation, and frozen identity rules. This decision replaces the last of them. The Stage 98 records were later summarized into Stage 01 and Stage 02 and deleted; their current content lives in those owners, and after the P17 cutover the `adr` space reserves none of their numbers.
 
-#### 긍정적·부정적 영향 및 후속 조치
+## 긍정적·부정적 영향 및 후속 조치
 
-##### Consequences
-
-###### Impacts
-<!-- core-payload-level:4 -->
+### Impacts
 
 - Authors can record cancellation and completion without inventing execution states.
 - Assessment is mutable management information; captured lifecycle facts are immutable.
@@ -220,8 +183,7 @@ completion-receipt clauses.
 - Rollback restores the scoped current-contract diff before integration; later rollback
   uses an approved change and never rewrites frozen records or published history.
 
-###### Follow-up
-<!-- core-payload-level:4 -->
+### Follow-up
 
 On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
@@ -233,8 +195,7 @@ registered integration edges; the adoption approval does not fabricate interveni
 commits or authorize remote integration. A real unit disposition remains a separate
 scoped operation after recoverability and consumer checks.
 
-###### Compliance
-<!-- core-payload-level:5 -->
+#### Compliance
 
 Policy owns meaning; Registry owns shapes and generation boundaries; validators own
 executable judgments. A retired Spec recorded actual RED/GREEN, snapshot, metadata, corpus,
@@ -246,23 +207,6 @@ the Spec that owned these was retired, so the two sentences above
 now say it owned and recorded these, in the past tense. The decision does not
 change.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
+## Related Documents
 
 Parent trace (formerly the `parent_ids` frontmatter): [WS-AD-0002 Document Lifecycle Governance Architecture](../01.descriptions/0002-document-lifecycle-governance.md).
-The role payload retains the other owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

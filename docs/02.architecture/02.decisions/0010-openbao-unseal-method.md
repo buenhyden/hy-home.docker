@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Unseal Method"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0010"
 parent_ids:
 - "PROD-AD-0003"
@@ -16,32 +16,9 @@ created: "2026-09-25"
 
 # PROD-ADR-0010: OpenBao Unseal Method
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 개발 맥락과 제약
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-decision payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 개발 맥락과 제약
-
-##### Context
-
-###### Problem and Drivers
-<!-- core-payload-level:4 -->
+### Problem and Drivers
 
 OpenBao runs as a single-node Raft on the 2.6-series image pinned by
 [Compose](../../../infra/03-security/openbao/docker-compose.yml). Compose's
@@ -107,8 +84,7 @@ The current sequence after a reboot or OpenBao restart is as follows.
 - The effect on the cold start runbook (RUN-0098) and the Agent SecretID delivery
   method.
 
-###### Sources
-<!-- core-payload-level:5 -->
+#### Sources
 
 - Parent: [PROD-AD-0003 Security Architecture](../01.descriptions/0003-security-architecture.md)
 - Lineage: the Spec that recorded this decision, its exposure correction and
@@ -119,8 +95,7 @@ The current sequence after a reboot or OpenBao restart is as follows.
 - Runtime sources: [OpenBao Compose](../../../infra/03-security/openbao/docker-compose.yml),
   [Agent configuration](../../../infra/03-security/openbao/config/agent.hcl)
 
-###### Official references
-<!-- core-payload-level:5 -->
+#### Official references
 
 - [OpenBao seal configuration (2.6.x)](https://openbao.org/docs/2.6.x/configuration/seal/)
 - [Static Key seal](https://openbao.org/docs/configuration/seal/static/)
@@ -128,17 +103,13 @@ The current sequence after a reboot or OpenBao restart is as follows.
 - [PKCS#11 seal (2.6.x)](https://openbao.org/docs/2.6.x/configuration/seal/pkcs11/)
 - [AWS KMS seal](https://openbao.org/docs/configuration/seal/awskms/)
 
-###### Decision Scope
-<!-- core-payload-level:4 -->
+### Decision Scope
 
 This decision covers the unseal method of the single-node OpenBao Raft described above, which currently uses the default Shamir seal. It affects the cold start runbook (RUN-0098) and the Agent SecretID delivery method.
 
-#### 검토한 기술 대안
+## 검토한 기술 대안
 
-##### Options
-
-###### Considered Options
-<!-- core-payload-level:4 -->
+### Considered Options
 
 | Option | Unattended reboot | Key location | New dependency | Cold start runbook impact |
 | --- | --- | --- | --- | --- |
@@ -148,8 +119,7 @@ This decision covers the unseal method of the single-node OpenBao Raft described
 | (d) Static Key or PKCS#11 (same host) | Yes | Host file or SoftHSM | None (Static) or HSM build/plugin | Unseal step disappears |
 | (e) Defer (record owner and trigger) | No | Current | None | Same as (a) |
 
-###### (a) Keep manual Shamir unseal (current)
-<!-- core-payload-level:5 -->
+#### (a) Keep manual Shamir unseal (current)
 
 - **Good**: No change. The seal key is not in container config or
   environment. No external dependency.
@@ -158,8 +128,7 @@ This decision covers the unseal method of the single-node OpenBao Raft described
 - **Agent SecretID**: No change. The owner also delivers the SecretID at every
   reboot.
 
-###### (b) Transit auto-unseal from a second OpenBao/Vault
-<!-- core-payload-level:5 -->
+#### (b) Transit auto-unseal from a second OpenBao/Vault
 
 - **Method**: Keep a transit engine and key on another instance, and give
   this server's `seal "transit"` the address, key name, and a periodic orphan
@@ -175,8 +144,7 @@ This decision covers the unseal method of the single-node OpenBao Raft described
   management, TLS, and a network path are newly needed.
 - **Agent SecretID**: No change.
 
-###### (c) Cloud KMS auto-unseal
-<!-- core-payload-level:5 -->
+#### (c) Cloud KMS auto-unseal
 
 - **Method**: `awskms`, `gcpckms`, `azurekeyvault`, etc., built into the
   current 2.6 series. Credentials are supplied via environment variables or a
@@ -193,8 +161,7 @@ This decision covers the unseal method of the single-node OpenBao Raft described
   cloud credentials (a new SEC row) and egress on the OpenBao container.
 - **Agent SecretID**: No change.
 
-###### (d) Static Key or PKCS#11 seal (same host)
-<!-- core-payload-level:5 -->
+#### (d) Static Key or PKCS#11 seal (same host)
 
 - **Method**: Give `seal "static"` a 32-byte key via `file://` and mount that
   file as a Docker Secret. PKCS#11 keeps the key in a software token like
@@ -213,8 +180,7 @@ This decision covers the unseal method of the single-node OpenBao Raft described
   a seal transition (`-migrate`) and a recovery key scheme change.
 - **Agent SecretID**: No change.
 
-###### (e) Defer (record owner and trigger)
-<!-- core-payload-level:5 -->
+#### (e) Defer (record owner and trigger)
 
 Keep (a) while recording an owner and review trigger per the review-trigger requirement of the earlier acceptance criteria.
 Candidate triggers:
@@ -227,8 +193,7 @@ Candidate triggers:
   (creating grounds to review KMS on the same account).
 - OpenBao 2.7 upgrade (when the seal method shifts to a plugin).
 
-###### Trade-offs
-<!-- core-payload-level:4 -->
+### Trade-offs
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -240,12 +205,9 @@ Candidate triggers:
 
 The Good and Bad entries of each option above record its benefits and costs. Option (e) was chosen because auto-unseal alone does not give an unattended reboot, a same-host key (d) widens the key-exposure surface with no security gain, and another device (b) or cloud (c) creates a new availability dependency whose cost outweighs the benefit at the current scale.
 
-#### 선택과 근거
+## 선택과 근거
 
-##### Decision
-
-###### Chosen Option
-<!-- core-payload-level:4 -->
+### Chosen Option
 
 **(e) Defer, keep (a) manual Shamir unseal** (owner decision, 2026-09-25). The
 owner is @buenhyden. Whichever of the following triggers comes first opens a
@@ -269,17 +231,13 @@ Rationale:
   Another device (b) or cloud (c) creates a new availability dependency. At
   the current scale, this cost outweighs the benefit.
 
-###### Authority and Effect
-<!-- core-payload-level:4 -->
+### Authority and Effect
 
 Decided by the owner, @buenhyden (owner decision, 2026-09-25); status `accepted`. No separate approval record is linked. Effective from 2026-09-25.
 
-#### 운영 영향 및 이관 대상
+## 운영 영향 및 이관 대상
 
-##### Consequences
-
-###### Impacts
-<!-- core-payload-level:4 -->
+### Impacts
 
 - **cold start runbook (RUN-0098)**:
   - (a)/(e): The order is OpenBao start -> owner unseal (2 shares, hidden
@@ -299,8 +257,7 @@ Decided by the owner, @buenhyden (owner decision, 2026-09-25); status `accepted`
   be updated together. A protected Raft snapshot and an isolated recovery
   rehearsal are needed before the transition.
 
-###### Follow-up
-<!-- core-payload-level:4 -->
+### Follow-up
 
 On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
@@ -309,23 +266,3 @@ decision text is unchanged.
 
 - The cold start runbook (RUN-0098) records the unseal method actually in use at decision time.
 - If deferred, record the owner and trigger in the current Task's Deferred Items.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

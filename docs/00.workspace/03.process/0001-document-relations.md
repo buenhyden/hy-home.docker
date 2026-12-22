@@ -1,6 +1,6 @@
 ---
 title: "Document Relations"
-version: "2.0.4"
+version: "2.0.5"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -14,46 +14,29 @@ created: "2026-12-01"
 
 # Document Relations
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-#### Objective
+### Objective
 
 Keep one reference direction per document kind: which documents may link to which, how a link is typed and which relation a link or metadata key records.
 
-#### Authority
+### Authority
 
 This policy is the canonical owner of document reference direction, link types and document relations under [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence). [Documentation protocol](0003-documentation-protocol.md) owns the other document authoring rules.
 
-#### Applies To
+### Applies To
 
 Links and relation records in governed documents, and the entry route for documents outside `docs/`.
 
-#### Exclusions
+### Exclusions
 
 A provider-owned runtime projection is exempt. Operator-created files under `secrets/` and the body of a terminal Task at a registered Task path are outside the fenced-path check of `check-document-links.py`.
 
-### 책임과 적용 범위
+## 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
 
-The frontmatter and role payload own the maintained subject, owner and applicability.
+### Rules
 
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-##### Rules
-
-###### Requirements
-<!-- core-payload-level:4 -->
+#### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -107,8 +90,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | DOCUMENT-RELATIONS-R48 | A durable document relies on a revision-addressed reference (commit-pinned URL, commit and path, or past Git state) | Required: state the current content the reader needs in the document itself; the commit and tag history of managed heads and tags was reset to a new lineage on 2026-12-16 (P17), so such a reference is a pointer only and never a recovery source | Review; no deterministic check | none |
 | DOCUMENT-RELATIONS-R49 | Registry and schema bindings, document tables and checks that record a relation | Required: consume the same direction as R41-R46; progress links inside a temporary package stay allowed (R43) | `check-document-links.py --mode direction` for links; review for tables | none |
 
-###### Entry point for documents outside `docs/`
-<!-- core-payload-level:5 -->
+##### Entry point for documents outside `docs/`
 
 Inside `docs/`, a document may link to Stage 99 templates and Stage 05
 operations documents for their shape or procedure; anything else it relies on
@@ -148,8 +130,7 @@ instruction dependencies. Links inside `docs/` keep their existing rules;
 [Document Retention and Retirement](0003-documentation-protocol.md#document-retention-and-retirement) governs
 retired identities.
 
-###### Link types and document relations
-<!-- core-payload-level:5 -->
+##### Link types and document relations
 
 Every link in a governed document has one of four types, and every link points
 forward from the document that writes it. A link never asks its target to
@@ -206,7 +187,7 @@ The frontmatter `owner` names an accountable person, not a related document,
 and historical and navigation links carry no relation; their link types above
 still govern them. A Stage 01 or Stage 02 document holds its basis and
 supersession records in its lineage section: `Traceability` in a Requirement
-Package, `Decisions and Adoption` / `Adoption Boundaries` in a workspace
+Package, `Related Documents` / `Currentness and Lineage` in a workspace
 Architecture Description, `지속 운영 문서 승격 계획` in a product Architecture
 Description and `Decision` / `Authority and Effect` in an ADR. A
 `Traceability` heading is a section name, not the `rel.traceability` relation.
@@ -247,18 +228,16 @@ untitled link is Normative or Navigation, and whether an author chose the
 right type, stay a review. Full link validation is local-only by rule;
 hosted CI runs only `leaf.docs-reference-direction`. Existing links are not retyped by this rule.
 
-##### Enforcement
+### Enforcement
 
-###### Mechanisms
-<!-- core-payload-level:4 -->
+#### Mechanisms
 
 - `python scripts/validation/check-document-links.py --mode all` (links, entry
   points, fenced command paths, navigation, language)
 - `python scripts/validation/check-document-metadata.py --mode check-active`
 - `python scripts/validation/check-document-links.py --mode direction` (reference direction under the adopted contract; hosted CI runs it as `leaf.docs-reference-direction` in the documents job, and the local-only `leaf.docs-traceability` runs it within `--mode all`; the other link modes stay local-only)
 
-###### Limits
-<!-- core-payload-level:4 -->
+#### Limits
 
 Named checks cover the rules whose Enforcement names one; the other rules name no check, and the manual rules rest on the review or manual record the policy names for them.
 
@@ -271,17 +250,13 @@ Named checks cover the rules whose Enforcement names one; the other rules name n
 - Reference direction (R41-R46, and R49 for links) is checked by `--mode direction`; REF-004 (R47) and the current-content rule (R48) rest on review; REF-006 has no case because templates use typed placeholders; REF-007 has no public content here.
 - Rules stated under Enforcement and Mechanisms, and the Exceptions section, are outside the table.
 
-#### 상태 전이 및 승인 절차
+## 상태 전이 및 승인 절차
 
-##### Ownership
-
-###### Owner
-<!-- core-payload-level:4 -->
+### Owner
 
 `@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
 
-###### Review Triggers
-<!-- core-payload-level:4 -->
+### Review Triggers
 
 Changes land in place with Task evidence; related documents:
 
@@ -290,36 +265,12 @@ Changes land in place with Task evidence; related documents:
 - [Stage authoring matrix](../01.project/0002-stage-authoring-matrix.md)
 - Stage 99 registry (`docs/99.templates/registry.json`)
 
-#### 예외 처리 및 만료 규칙
+## 예외 처리 및 만료 규칙
 
-##### Exceptions
-
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+### Exception Conditions
 
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../04.quality/0001-approval-boundaries.md).
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+### Approval and Review
 
 None: no exception exists to approve.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

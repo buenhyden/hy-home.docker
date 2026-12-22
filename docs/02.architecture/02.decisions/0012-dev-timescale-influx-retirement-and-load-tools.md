@@ -1,13 +1,13 @@
 ---
 title: "DEV Timescale, InfluxDB Retirement and Load Tools"
-version: "2.0.0"
+version: "2.0.1"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0012"
 parent_ids:
 - "PROD-AD-0004"
@@ -17,32 +17,9 @@ created: "2026-10-07"
 
 # PROD-ADR-0012: DEV Timescale, InfluxDB Retirement and Load Tools
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 개발 맥락과 제약
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-decision payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 개발 맥락과 제약
-
-##### Context
-
-###### Problem and Drivers
-<!-- core-payload-level:4 -->
+### Problem and Drivers
 
 The 2026-10-07 user request asks for one time-series and test-result store,
 removal of every active InfluxDB surface, a single default load tool, and
@@ -59,24 +36,19 @@ duplicate raw results across stores. Keep normal startup free of lab topology.
 Removal must be complete in source while data disposal stays a separate,
 verified operation.
 
-###### Sources
-<!-- core-payload-level:5 -->
+#### Sources
 
 - [PROD-AD-0004](../01.descriptions/0004-data-architecture.md)
 - [PROD-AD-0024](../01.descriptions/0024-home-development-host.md)
 - [PROD-ADR-0022](0022-home-lab-membership.md)
 
-###### Decision Scope
-<!-- core-payload-level:4 -->
+### Decision Scope
 
 This decision covers the DEV TimescaleDB time-series and test-result store, the retirement of InfluxDB from every active surface, the default load tool, and the placement of HA/replica topologies. It affected the Data tier list of an ADR since retired, REQ-0005, PROD-AD-0004/PROD-AD-0012, POL-0078 and the InfluxDB guide, policy and runbook.
 
-#### 검토한 기술 대안
+## 검토한 기술 대안
 
-##### Options
-
-###### Considered Options
-<!-- core-payload-level:4 -->
+### Considered Options
 
 - Keep InfluxDB as an optional service: rejected; the request retires it and
   it would remain a second time-series owner.
@@ -88,8 +60,7 @@ This decision covers the DEV TimescaleDB time-series and test-result store, the 
 - Root profiles for HA services: rejected; explicit service targeting
   activates a profiled service, so a profile cannot keep lab services out.
 
-###### Trade-offs
-<!-- core-payload-level:4 -->
+### Trade-offs
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -102,12 +73,9 @@ This decision covers the DEV TimescaleDB time-series and test-result store, the 
 
 Each option's reason for rejection or deferral is stated in its entry above. The chosen decisions reuse running engines and contracts, keep one owner per data role, and keep normal startup free of lab topology.
 
-#### 선택과 근거
+## 선택과 근거
 
-##### Decision
-
-###### Chosen Option
-<!-- core-payload-level:4 -->
+### Chosen Option
 
 1. DEV TimescaleDB is the store for project time-series history and for
    `perf_db` results. Run, attempt, verdict and checksum records stay ordinary
@@ -126,17 +94,13 @@ Each option's reason for rejection or deferral is stated in its entry above. The
    their own project, network, data root, secrets and ports. They are never
    root-included; a profile is a selector, not an isolation boundary.
 
-###### Authority and Effect
-<!-- core-payload-level:4 -->
+### Authority and Effect
 
 Decided by the owner, @buenhyden; status `accepted`. No separate approval record is linked. Effective from 2026-10-07, the date the Follow-up records for acceptance.
 
-#### 운영 영향 및 이관 대상
+## 운영 영향 및 이관 대상
 
-##### Consequences
-
-###### Impacts
-<!-- core-payload-level:4 -->
+### Impacts
 
 The retired ADR's Data tier list lost InfluxDB when the retirement change landed;
 its storage/processing boundary is otherwise unchanged. REQ-0005,
@@ -145,8 +109,7 @@ in that same follow-on package. A DEV-only engine shares CPU and I/O between
 projects; a separate quality instance is considered only after measured
 interference, never by moving load to MNG.
 
-###### Follow-up
-<!-- core-payload-level:4 -->
+### Follow-up
 
 On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
@@ -159,30 +122,9 @@ Locust and HA topologies in standalone LAB files); the live load metric path
 is completed by the follow-on quality package. Real data export, purge and HOME container removal
 need a confirmed target and recovery path; until then they stay `NOT_RUN`.
 
-###### Compliance
-<!-- core-payload-level:5 -->
+#### Compliance
 
 The retirement package proves an empty active reference set outside history,
 a root model without `influxdb`, and passing replacement regressions. The
 LAB package proves no LAB key or network in the root `--profile '*'` model
 and a standalone render for each LAB file.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

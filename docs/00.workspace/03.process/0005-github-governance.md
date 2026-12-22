@@ -1,6 +1,6 @@
 ---
 title: "GitHub Governance Policy"
-version: "3.1.3"
+version: "3.1.4"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -13,47 +13,30 @@ artifact_id: "WS-PRC-0005"
 
 # GitHub Governance Policy
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-#### Objective
+### Objective
 
 Normative policy baseline aligning agent behavior with GitHub repository operations.
 A stricter rule in another canonical governance owner prevails over this document.
 
-#### Authority
+### Authority
 
 This policy is the canonical owner of repository protection, pull requests, hosted workflows, and remote actions under [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence).
 
-#### Applies To
+### Applies To
 
 Repository protection, pull requests, hosted workflows, and separately authorized remote actions.
 
-#### Exclusions
+### Exclusions
 
 None: this document states no exclusion.
 
-### 책임과 적용 범위
+## 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
 
-The frontmatter and role payload own the maintained subject, owner and applicability.
+### Rules
 
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-##### Rules
-
-###### Requirements
-<!-- core-payload-level:4 -->
+#### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -168,8 +151,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | GITHUB-GOVERNANCE-R132 | First push and PR on a new root | Required: accept a required context only from a run on the new head SHA; an old check suite, status or runner registration is never inherited; a job that never got a runner (account, billing or policy block) is reported `BLOCKED` with its owner, not `FAIL`, and no check is bypassed | none | the reset Task's run URLs and SHAs |
 | GITHUB-GOVERNANCE-R133 | Deleting tags or refs on the remote | Required: confirm the deletion by re-reading the remote ref set (`git ls-remote --refs origin`, without the provider read-only `refs/pull/*` namespace) and comparing it with the expected set; a tag's expected value is its ref object OID (the tag object of an annotated tag, never its peeled commit); forbidden: counting deletion events or notifications as proof | none | the reset Task's before and after ref sets |
 
-###### 1. Repository Protection Contract
-<!-- core-payload-level:5 -->
+##### 1. Repository Protection Contract
 
 - Agents must treat `main` as a protected branch: no direct pushes, no force pushes, no bypass of required checks.
 - This is an agent behavior contract, not evidence of applied GitHub settings.
@@ -187,8 +169,7 @@ Actual inputs and preconditions are those declared by the role payload below.
   remote verification is unavailable.
 - CODEOWNERS-triggered reviews are mandatory wherever remote protection enforces them. Agents must read the enforced state rather than assume it: when `require_code_owner_reviews` is enabled, an owned path's review must be obtained before merge; when it is disabled, `.github/CODEOWNERS` remains the ownership and review-routing record and no longer gates merges. Report which of the two applies; never record a review that protection did not require and no person gave.
 
-###### 2. Pull Request and Review Contract
-<!-- core-payload-level:5 -->
+##### 2. Pull Request and Review Contract
 
 Issues provide intake, coordination, and branch links. The current Task owns
 approval, evidence, and lifecycle state; closing an Issue, by hand or through
@@ -232,8 +213,7 @@ artifact it returns to (R128); it does not require past Git history. The review
   is open (R35), but must not turn a branch tip, expected SHA, checksum, or
   commit census into a standing merge Gate.
 
-###### 3. Merge and Branch Discipline
-<!-- core-payload-level:5 -->
+##### 3. Merge and Branch Discipline
 
 This section is the single owner of merge and branch-lifecycle rules. Both the
 Git workflow policy and `.github/rulesets/main-protection.md` defer here; the
@@ -271,8 +251,7 @@ rule of its own.
   remaining work in the PR template.
 - Agents must never modify another agent's in-progress branch without explicit coordination.
 
-###### 4. GitHub Actions Security Contract
-<!-- core-payload-level:5 -->
+##### 4. GitHub Actions Security Contract
 
 - Workflows must use least-privilege `GITHUB_TOKEN` — request only the permissions the job actually needs.
 - Prefer OIDC-based cloud credentials over long-lived secrets stored as repository secrets. When proposing or reviewing workflow changes, flag any use of long-lived cloud secrets as a `medium` finding.
@@ -288,8 +267,7 @@ rule of its own.
 - Untrusted input into `$GITHUB_ENV`, `$GITHUB_OUTPUT`, or `run:` interpolation is a security injection risk — raise a `blocker` finding.
 - Reusable workflows called from external repositories must be pinned and reviewed before use.
 
-###### 4.1 Runners and Automation Actors
-<!-- core-payload-level:5 -->
+##### 4.1 Runners and Automation Actors
 
 Observed read-only on 2026-12-02 from the workflows, the repository settings
 and the pull request history; a later change needs a fresh read-back.
@@ -311,8 +289,7 @@ required check and review (R127), never from the name. No workflow uses
 `pull_request_target` or `workflow_run`, so a fork PR gets a read-only token
 and no secret; Dependabot is absent and is not added.
 
-###### 4.2 Writer Freeze and Resume Interface
-<!-- core-payload-level:5 -->
+##### 4.2 Writer Freeze and Resume Interface
 
 These are the writers a remote reset must stop (R131). The freeze and its
 one-time exception run only in the approved reset step; this table is the
@@ -332,13 +309,11 @@ expected-OID lease push included; an agent cannot run that push. The owner
 runs it in the approved reset step, and neither guard is changed or bypassed
 for it.
 
-###### 5. Execution Boundary and Remote Mutation
-<!-- core-payload-level:5 -->
+##### 5. Execution Boundary and Remote Mutation
 
 The local, remote PR and main execution boundary and the evidence boundary by change type are owned by [Validation routing](../04.quality/0004-validation-routing.md); the approved remote mutation protocol and tracked workflow definition boundary are owned by [Approval boundaries](../04.quality/0001-approval-boundaries.md#approved-remote-mutation-protocol).
 
-###### 5.3 QA Definition Trust and Amendment
-<!-- core-payload-level:5 -->
+##### 5.3 QA Definition Trust and Amendment
 
 A change to a QA definition ties the current owner's actual acceptance to
 that diff and revision, and records in the Task the source and revision of
@@ -361,8 +336,7 @@ never checks out or runs candidate code in a privileged
 `pull_request_target` runner, and never creates a new App or credential
 implicitly.
 
-###### 6. Local Instruction Authority
-<!-- core-payload-level:5 -->
+##### 6. Local Instruction Authority
 
 - This repository does not adopt a GitHub-native instruction hierarchy for agent execution.
 - Instruction authority lives in repo-local assets only:
@@ -382,8 +356,7 @@ implicitly.
 - GitHub is used here for repository protection, PR workflow, and Actions execution; it is not the canonical home of agent instruction policy.
 - Any future GitHub-native instruction file must be treated as out-of-scope until the repository governance explicitly adopts it.
 
-###### 8. CI/CD Job Taxonomy
-<!-- core-payload-level:5 -->
+##### 8. CI/CD Job Taxonomy
 
 The [canonical phase matrix](../04.quality/0004-validation-routing.md#canonical-delivery-phase-matrix)
 owns stage responsibility. `.github/workflow-contract.yml` owns exact job
@@ -436,8 +409,7 @@ workflow YAML and tracked protection target together, then observe the remote
 state separately. A proposed required context is not effective protection.
 Never introduce an administrative bypass when source and remote state differ.
 
-###### Issues and Projects
-<!-- core-payload-level:5 -->
+##### Issues and Projects
 
 Issue forms (`.github/ISSUE_TEMPLATE/`) collect problem/request, priority and
 optional contract/execution links. Specs retain AC/contracts; Tasks retain
@@ -446,21 +418,18 @@ actual commands, results, acceptance and authorization. The Project rule is in
 just to mirror Task state. See
 [Project automation](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/automating-projects-using-actions).
 
-###### References
-<!-- core-payload-level:5 -->
+##### References
 
 - <https://docs.github.com/en/enterprise-cloud@latest/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets>
 - <https://docs.github.com/en/actions/reference/security/secure-use>
 - <https://docs.github.com/en/actions/how-tos/monitor-workflows>
 - <https://github.com/zizmorcore/zizmor/releases/tag/v1.28.0>
 
-##### Enforcement
+### Enforcement
 
-###### Mechanisms
-<!-- core-payload-level:4 -->
+#### Mechanisms
 
-###### 7. Completion Gate (GitHub-Specific)
-<!-- core-payload-level:5 -->
+##### 7. Completion Gate (GitHub-Specific)
 
 Before an agent declares any PR-related task complete, it must confirm:
 
@@ -472,8 +441,7 @@ Before an agent declares any PR-related task complete, it must confirm:
 
 If any gate is unmet, the task status is "blocked" not "done."
 
-###### Limits
-<!-- core-payload-level:4 -->
+#### Limits
 
 Six rules name a check the policy ties to them (R60, R61, R104, R124, R125, R129); every other rule names none:
 
@@ -493,17 +461,13 @@ Six rules name a check the policy ties to them (R60, R61, R104, R124, R125, R129
 - Enforcement gap: remote enforcement of QA definition trust needs a separately approved, applied and read-back verification definition and protection settings; a local revision of this policy observes none of it.
 - Rules stated under Enforcement (the GitHub-specific Completion Gate) are outside this table.
 
-#### 상태 전이 및 승인 절차
+## 상태 전이 및 승인 절차
 
-##### Ownership
-
-###### Owner
-<!-- core-payload-level:4 -->
+### Owner
 
 `@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
 
-###### Review Triggers
-<!-- core-payload-level:4 -->
+### Review Triggers
 
 Changes land in place with Task evidence; related documents:
 
@@ -519,36 +483,12 @@ Changes land in place with Task evidence; related documents:
 - [AI agent standards](../../../.agents/governance/standards.md)
 - [Bootstrap policy](../../../.agents/governance/bootstrap.md)
 
-#### 예외 처리 및 만료 규칙
+## 예외 처리 및 만료 규칙
 
-##### Exceptions
-
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+### Exception Conditions
 
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../04.quality/0001-approval-boundaries.md).
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+### Approval and Review
 
 None: no exception exists to approve.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

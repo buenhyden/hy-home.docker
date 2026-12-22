@@ -1,6 +1,6 @@
 ---
 title: "Provider Capability Matrix"
-version: "2.5.5"
+version: "2.5.6"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -12,29 +12,9 @@ updated: "2026-12-22"
 
 # Provider Capability Matrix
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the policy payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose and Scope
-
-##### Objective
+### Objective
 
 Canonical agent governance supports exactly Claude, Codex and Antigravity.
 Antigravity is not Gemini CLI, and a model name never names a runtime
@@ -42,23 +22,21 @@ provider. Capability
 documentation separates provider support, repository adoption, and observed
 runtime acceptance.
 
-###### Authority
-<!-- core-payload-level:4 -->
+#### Authority
 
 This policy is the canonical owner of the provider capability matrix and authority namespaces under [bootstrap precedence](bootstrap.md#authority-and-precedence).
 
-##### Applies To
+### Applies To
 
 Canonical ownership, provider adapters, tracked configuration, and observed runtime capabilities.
 
-###### Exclusions
-<!-- core-payload-level:4 -->
+#### Exclusions
 
 None: this document states no exclusion.
 
-#### Rules
+## Rules
 
-##### Requirements
+### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -75,7 +53,7 @@ None: this document states no exclusion.
 | PROVIDER-CAPABILITY-MATRIX-R11 | Role intent | Required: owned by `.agents/roles/*.md`, adapted by `.claude/agents/*.md`, `.codex/agents/*.toml` and generated `.agents/agents/*.md` | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R12 | Procedures | Required: owned by `.agents/skills/*/SKILL.md`, adapted by thin generated `.claude/skills/*/SKILL.md` and Codex and Antigravity canonical native skill discovery and explicit reads | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R13 | Explicit invocation | Required: owned by skill-local control and shared approval, adapted by Claude `disable-model-invocation: true` and Codex `agents/openai.yaml` `policy.allow_implicit_invocation: false` | none | none |
-| PROVIDER-CAPABILITY-MATRIX-R14 | Model and effort | Required: owned by the Provider Registry, adapted by native model and effort (Claude) and native model and reasoning (Codex); Antigravity agents inherit the session model the Registry names per work profile | none | none |
+| PROVIDER-CAPABILITY-MATRIX-R14 | Model and effort | Required: owned by the Provider Registry, adapted by native model and effort (Claude) and native model and reasoning (Codex); Antigravity agents run the session model the Registry names per work profile; tier and effort are the same for every provider | `check-agent-governance-contract.py` refuses a different effort or an inconsistent model pairing | none |
 | PROVIDER-CAPABILITY-MATRIX-R15 | Permissions | Required: owned by the role plus the Provider Registry, adapted by Claude permission mode, Codex sandbox mode and the Antigravity documented tool-name list | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R16 | Semantic events | Required: owned by the Registry plus native hook config, adapted by the Claude, Codex and Antigravity adapters | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R17 | Native skill frontmatter | Required: use `name`, `description` and nested governance `metadata` | none | none |
@@ -87,8 +65,7 @@ None: this document states no exclusion.
 | PROVIDER-CAPABILITY-MATRIX-R23 | Unknown or unsafe entries | Required: preserve them for review | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R24 | Canonical files | Forbidden: deleting or quarantining them as stale projections | none | none |
 
-###### Authority Namespaces
-<!-- core-payload-level:4 -->
+#### Authority Namespaces
 
 | Namespace | Owns | Does not own |
 | --- | --- | --- |
@@ -103,13 +80,12 @@ None: this document states no exclusion.
 | Role intent | `.agents/roles/*.md` | `.claude/agents/*.md` | `.codex/agents/*.toml` | generated `.agents/agents/*.md` |
 | Procedures | `.agents/skills/*/SKILL.md` | thin generated `.claude/skills/*/SKILL.md` | canonical native skill discovery and explicit reads | canonical native skill discovery and explicit reads |
 | Explicit invocation | skill-local control and shared approval | `disable-model-invocation: true` | `agents/openai.yaml`: `policy.allow_implicit_invocation: false` | no native control; discovery is not invocation |
-| Model and effort | Provider Registry | native model and effort | native model and reasoning | `model: inherit`; the exact ID is given at launch with `--model` |
+| Model and effort | Provider Registry | native model and effort | native model and reasoning | no `model` key; the exact ID is given at launch with `--model` |
 | Permissions | role plus Provider Registry | permission mode | sandbox mode | documented tool names only; a `read-only` role gets no write or command tool; native command policy default |
 | Independent reviewer read-only enforcement (Claude and Codex only) | Workflow execution boundary and workspace environment guidance | Claude2.1.329 restricted CLI: an instrumented child actually received Write and outside-Read native policy refusals; the separate routine fresh CLI exposes only Read/Grep/Glob with no child, writer, shell or MCP tool. That routine removes capabilities; it made no write attempt and proves no OS write denial | the Codex0.169.0 actual read-only-parent child proof, recorded by a Spec task retired before the P17 cutover, is reusable for OS source-write refusal; writable-parent role overrides failed and remain failed | not configured; NOT_RUN |
 | Semantic events | Registry plus native hook config | Claude adapter | Codex adapter | Antigravity adapter: SessionStart, PreInvocation, PreToolUse, PostToolUse and Stop |
 
-###### Native Capability Status
-<!-- core-payload-level:4 -->
+#### Native Capability Status
 
 Status words mean: supported, repository-configured and tracked; unsupported,
 no repository adapter exists or the provider discards the result; unobserved,
@@ -127,8 +103,7 @@ Codex stays configured. Its recorded observations keep their original version
 and scope; new Codex native observation is deferred because the subscription
 used for it ended.
 
-###### Antigravity Evidence Levels
-<!-- core-payload-level:4 -->
+#### Antigravity Evidence Levels
 
 Levels: documented (official documentation), configured (tracked repository
 file), observed (seen in an installed runtime), NOT_RUN (not yet attempted).
@@ -147,7 +122,7 @@ The CLI reported version 1.6.1 on 2026-12-22.
 | PostToolUse and Stop observation | execution observed 2026-12-18 to 2026-12-19 through session capture | capture only; both answer `{}` on success and error, never `deny` or `continue`; a `Stop` is one response, never task end or writer drain |
 | Session capture | observed 2026-12-18 to 2026-12-19 | metadata of SessionStart, PreToolUse, a PostToolUse `error` and Stop, only when a `workspacePaths` entry is the canonical Git root of `cwd` and of this checkout |
 
-Follow-up obligation (owner decision, 2026-12-16): the package 6.1.0 acceptance
+Follow-up obligation (owner decision, 2026-12-16): the acceptance
 of parallel role dispatch, hooks, skills and forecast observability closed with
 no Antigravity coverage, because the account quota was exhausted (`agy usage`
 2026-12-15T22:44:23Z: 0% remaining; resets 2026-12-18T09:56:55Z for Gemini and
@@ -187,21 +162,19 @@ not invocation or approval. No skill adds tool grants or installers.
 roots. Unknown or unsafe entries fail closed and are preserved for review;
 canonical files are never deleted or quarantined as stale projections.
 
-##### Exceptions
+### Exceptions
 
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+#### Exception Conditions
 
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md).
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+#### Approval and Review
 
 None: no exception exists to approve.
 
-#### Enforcement
+## Enforcement
 
-##### Mechanisms
+### Mechanisms
 
 Provider-native files may narrow behavior to actual capabilities. They cannot
 invent shared policy, roles, skills, approvals, or unsupported parity. A documented capability, configured source, observed runtime result, and
@@ -212,24 +185,24 @@ limits remain unknown until directly observed. Git hooks, provider hooks, editor
 actions, and CI are separate surfaces; an editor action requires its observed
 version and action ID.
 
-##### Limits
+### Limits
 
-The policy names no check for any rule in Requirements.
+Only the model and effort rule (R14) names a check.
 
 - Authority namespaces (R1-R10): no check is named.
-- Capability ownership (R11-R16): no check is named.
+- Capability ownership (R11-R13, R15, R16): no check is named.
 - Native skills (R17-R20): no check is named.
 - Canonical source (R21-R24): no check is named.
 - Enforcement gap: a configured event or discoverable source proves tracked configuration only, and runtime acceptance and account or subscription limits stay unknown until directly observed.
 - Rules stated under Enforcement (Mechanisms) are outside this table.
 
-#### Ownership
+## Ownership
 
-##### Owner
+### Owner
 
 `@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
 
-##### Review Triggers
+### Review Triggers
 
 Changes land in place with Task evidence; related documents:
 
@@ -238,23 +211,3 @@ Changes land in place with Task evidence; related documents:
 - [Claude adapter](../../.claude/provider.md)
 - [Codex adapter](../../.codex/provider.md)
 - [Antigravity adapter](../providers/antigravity/provider.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

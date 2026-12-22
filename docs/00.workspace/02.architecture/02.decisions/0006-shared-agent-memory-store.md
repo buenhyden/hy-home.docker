@@ -1,6 +1,6 @@
 ---
 title: "Shared Agent Memory Store"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -14,32 +14,9 @@ created: "2026-10-13"
 
 # WS-ADR-0006: Shared Agent Memory Store
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 현재 맥락과 결정 동인
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-decision payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 현재 맥락과 결정 동인
-
-##### Context
-
-###### Problem and Drivers
-<!-- core-payload-level:4 -->
+### Problem and Drivers
 
 Each supported provider (Claude Code, Codex and Antigravity) keeps native
 memory in its own home directory. What one provider learns about this
@@ -54,24 +31,19 @@ One store for every worktree and provider. No silent lost update. No claim of
 a limit or a concurrency guarantee the host cannot keep. Memory never becomes
 a second owner of Task state or governance rules.
 
-###### Sources
-<!-- core-payload-level:5 -->
+#### Sources
 
 - [WS-AD-0001](../01.descriptions/0001-agent-governance-canonical-adapter.md)
 - [WS-ADR-0001](0001-canonical-agent-governance-home.md)
 - [REQ-0015](../../../01.requirements/0015-agent-governance-standardization.md)
 
-###### Decision Scope
-<!-- core-payload-level:4 -->
+### Decision Scope
 
 This decision covers the memory store shared by the supported providers (Claude Code, Codex and Antigravity) for this repository and all of its worktrees, and its boundary to temporary request work and to any Wiki database. Memory is context only and never becomes a second owner of Task state or governance rules.
 
-#### 검토한 대안
+## 검토한 대안
 
-##### Options
-
-###### Considered Options
-<!-- core-payload-level:4 -->
+### Considered Options
 
 - Keep separate native memories: rejected; knowledge stays split by provider.
 - A store per worktree: rejected; a removed worktree loses its memory.
@@ -79,8 +51,7 @@ This decision covers the memory store shared by the supported providers (Claude 
   two providers writing is the purpose.
 - A remote database: rejected; it adds a service for a local, small store.
 
-###### Trade-offs
-<!-- core-payload-level:4 -->
+### Trade-offs
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -92,12 +63,9 @@ This decision covers the memory store shared by the supported providers (Claude 
 
 Each rejected option is rejected for the reason stated in its entry above: separate native memories keep knowledge split by provider, a per-worktree store loses memory with a removed worktree, WAL with a single-writer rule has no enforced writer, and a remote database adds a service for a local, small store.
 
-#### 선택된 결정과 이유
+## 선택된 결정과 이유
 
-##### Decision
-
-###### Chosen Option
-<!-- core-payload-level:4 -->
+### Chosen Option
 
 1. The supported providers share one SQLite store,
    `.workspace-memory/memory.sqlite3` in the main checkout. Git ignores it,
@@ -133,24 +101,19 @@ Each rejected option is rejected for the reason stated in its entry above: separ
     is not mounted into it, and neither grants write access to the other. This
     decision creates no Wiki database platform.
 
-###### Authority and Effect
-<!-- core-payload-level:4 -->
+### Authority and Effect
 
 Decided by the owner, @buenhyden, who decided on 2026-10-13 to accept it; status `accepted`, set in change #450 (`40f194e99`) as the Follow-up records. Effective from 2026-10-13.
 
-###### Supersession
-<!-- core-payload-level:5 -->
+#### Supersession
 
 This narrows WS-ADR-0001's rule against creating memory or `.codex/config.toml`
 for these two items only. The rest of that rule, on plugins, servers and
 extra common directories, stays in force.
 
-#### 긍정적·부정적 영향 및 후속 조치
+## 긍정적·부정적 영향 및 후속 조치
 
-##### Consequences
-
-###### Impacts
-<!-- core-payload-level:4 -->
+### Impacts
 
 Every supported provider reads and writes the same records through one CLI,
 and a removed worktree keeps them. The store is not in Git and is excluded from
@@ -158,8 +121,7 @@ backups; the remote copies of the earlier memory export were removed before the 
 Native memory written before this decision stops
 loading unless it is copied into the store.
 
-###### Follow-up
-<!-- core-payload-level:4 -->
+### Follow-up
 
 On 2026-12-13, at the owner's direction, the record was amended in place for
 the three supported providers, the same-request re-briefing boundary, the
@@ -184,30 +146,12 @@ the status changed to `accepted` in the first change after that Spec merged
 On 2026-12-22, with the owner's approval, decision items 1 and 2 were updated in
 place for the adopted Antigravity adapter.
 
-###### Compliance
-<!-- core-payload-level:5 -->
+#### Compliance
 
 The `environment-constraints.md` section 5 policy owns the rules. The memory
 CLI tests and the edit hook tests check the store contract; live two-provider
 acceptance is separate evidence.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
+## Related Documents
 
 Parent trace (formerly the `parent_ids` frontmatter): [WS-AD-0001 Agent Governance Canonical Adapter Architecture](../01.descriptions/0001-agent-governance-canonical-adapter.md).
-The role payload retains the other owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

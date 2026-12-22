@@ -1,6 +1,6 @@
 ---
 title: "Agent Bootstrap Policy"
-version: "2.2.1"
+version: "2.2.2"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -12,49 +12,27 @@ updated: "2026-12-22"
 
 # Agent Bootstrap Policy
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the policy payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose and Scope
-
-##### Objective
+### Objective
 
 Provide the sole repository bootstrap sequence for supported agents.
 
-###### Authority
-<!-- core-payload-level:4 -->
+#### Authority
 
 This policy is the sole bootstrap authority.
 
-##### Applies To
+### Applies To
 
 Supported agent entry shims, authored provider adapters, and request-scoped canonical loading.
 
-###### Exclusions
-<!-- core-payload-level:4 -->
+#### Exclusions
 
 None: this document states no exclusion.
 
-#### Rules
+## Rules
 
-##### Requirements
+### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -106,8 +84,7 @@ None: this document states no exclusion.
 | BOOTSTRAP-R46 | Always | Required: use in-place canonical edits | none | none |
 | BOOTSTRAP-R47 | Always | Forbidden: creating legacy redirects or parallel authority copies | none | none |
 
-###### Canonical Load Order
-<!-- core-payload-level:4 -->
+#### Canonical Load Order
 
 1. Enter through root `AGENTS.md` or `CLAUDE.md`.
 2. Load this policy, the matching authored `.claude/provider.md`,
@@ -143,8 +120,7 @@ stage document. Current agent rules live in their canonical governance owner;
 README navigation, historical provenance and typed machine inputs follow the
 [document relations policy](../../docs/00.workspace/03.process/0001-document-relations.md#entry-point-for-documents-outside-docs).
 
-###### Authority and Precedence
-<!-- core-payload-level:4 -->
+#### Authority and Precedence
 
 1. Direct system and user instructions.
 2. Canonical governance policies, including workflow and approval behavior.
@@ -177,8 +153,7 @@ current owner holds what is kept. A temporary package path is never a
 permanent required input, and the direction a document may reference another
 follows the [document relations](../../docs/00.workspace/03.process/0001-document-relations.md).
 
-###### Hard Constraints
-<!-- core-payload-level:4 -->
+#### Hard Constraints
 
 - Governance, role, skill, knowledge, and prompt documents and provider
   guidance are written in English; every `README.md` is Korean. Native
@@ -192,30 +167,27 @@ follows the [document relations](../../docs/00.workspace/03.process/0001-documen
 - Use in-place canonical edits; do not create legacy redirects or parallel
   authority copies.
 
-##### Exceptions
+### Exceptions
 
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+#### Exception Conditions
 
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md).
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+#### Approval and Review
 
 None: no exception exists to approve.
 
-#### Enforcement
+## Enforcement
 
-##### Mechanisms
+### Mechanisms
 
-###### Verification Routing
-<!-- core-payload-level:4 -->
+#### Verification Routing
 
 Use [task-checklists.md](../../docs/00.workspace/04.quality/0003-task-checklists.md) for completion and
 [approval-boundaries.md](../../docs/00.workspace/04.quality/0001-approval-boundaries.md) for protected surfaces. Stage
 99 owns document shapes; registered scripts own executable checks.
 
-##### Limits
+### Limits
 
 The Requirements prose ties no named check, gate or review to any of its rules.
 
@@ -226,13 +198,13 @@ The Requirements prose ties no named check, gate or review to any of its rules.
 - Hard constraints on language, read-only stage documents, root shims, secrets, the Graphify report and in-place edits (R38-R47) name no check.
 - Statements under Enforcement / Mechanisms are outside this table and are not restated here.
 
-#### Ownership
+## Ownership
 
-##### Owner
+### Owner
 
 `@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
 
-##### Review Triggers
+### Review Triggers
 
 Changes land in place with Task evidence; related documents:
 
@@ -240,23 +212,3 @@ Changes land in place with Task evidence; related documents:
 - [Completion checklist](../../docs/00.workspace/04.quality/0003-task-checklists.md)
 - [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md)
 - [Documentation protocol](../../docs/00.workspace/03.process/0003-documentation-protocol.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

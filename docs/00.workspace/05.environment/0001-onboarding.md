@@ -1,6 +1,6 @@
 ---
 title: "Environment Onboarding"
-version: "3.0.2"
+version: "3.0.3"
 type: "governance/workspace-environment-spec"
 status: "active"
 owner: "@buenhyden"
@@ -14,11 +14,7 @@ created: "2026-11-19"
 
 # Environment Onboarding
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
-
-## 문서 개요
-
-### 목적과 독자
+## Purpose and Scope
 
 What a contributor prepares once to work in this workspace, and the first
 checks that show the environment is ready. The setup steps themselves stay with
@@ -27,21 +23,9 @@ their owners: the [repository README](../../../README.md) for the Docker host,
 validation toolchain, and the [tests README](../../../tests/README.md) for test
 runs. This guide connects them and names the boundaries between environments.
 
-### 책임과 적용 범위
+## 지원 OS 및 툴체인 매트릭스
 
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 지원 OS 및 툴체인 매트릭스
-
-##### Prerequisites
+### Prerequisites
 
 Included: a local development checkout on Linux with Git, Docker Engine and
 the Docker Compose CLI plugin, Python 3 and Bash. Excluded: the operating host's services,
@@ -53,7 +37,7 @@ is not a runtime authority for harness mutations. Document adoption, a local
 check and a link to a command do not authorize that command or accept a feature;
 [approval boundaries](../04.quality/0001-approval-boundaries.md) remain applicable.
 
-##### Supported environment
+### Supported environment
 
 | Need | Source of truth |
 | --- | --- |
@@ -61,7 +45,7 @@ check and a link to a command do not authorize that command or accept a feature;
 | Python validation dependencies | `scripts/requirements.txt`, installed from the hash lock `scripts/requirements-controller.lock` |
 | Opt-in integration tests | `tests/requirements-integration.txt` and a Docker daemon |
 
-##### Python environment
+### Python environment
 
 Install the hash lock into its own venv and put that venv's `bin` first on
 `PATH` before running scripts or tests. Distribution Python packages can be
@@ -79,7 +63,7 @@ export PATH="$PWD/.venv/bin:$PATH"
 `.venv/` is ignored by Git. Never install into the system interpreter to make a
 check pass.
 
-##### First checks
+### First checks
 
 Run these from the repository root after the setup above. None of them changes
 a running service.
@@ -95,9 +79,9 @@ directories and external networks without creating them. The gate explain
 lists what a change would run without running it. A local result is local
 evidence only; the pull request's hosted checks own candidate acceptance.
 
-#### AI Agent 샌드박스 및 권한 경계
+## AI Agent 샌드박스 및 권한 경계
 
-##### Environment boundaries
+### Environment boundaries
 
 - A worktree, the HOME operating checkout and a LAB topology are different
   environments; a result in one is not evidence for another.
@@ -116,7 +100,7 @@ evidence only; the pull request's hosted checks own candidate acceptance.
   never start the full stack to obtain readiness evidence. A runtime that was
   not observed is reported as not observed, never as ready.
 
-##### Independent review environment
+### Independent review environment
 
 Use the [review risk standard](../04.quality/0002-quality-standards.md#11-review-risk)
 and [review procedure](../../../.agents/governance/workflows.md#review-risk)
@@ -161,9 +145,9 @@ current Task, then remove owned snapshots, dummy targets and temporary
 outputs. Preserve persistent tests and other active work; do not retain raw
 review-session streams or create another approval ledger.
 
-#### 러너(Runner) 및 시크릿 경계
+## 러너(Runner) 및 시크릿 경계
 
-##### Managed execution and shared resource admission
+### Managed execution and shared resource admission
 
 The registered Compose/LAB and dispatcher entrypoints share the private
 host admission implemented by `scripts/lib/ops/environment_admission.py`.
@@ -230,9 +214,9 @@ mtime authorizes deletion. Keep source, runtime readiness, observed permission
 results and actual human acceptance separate. Environment adoption never
 converts a prior failed Desktop/writable-parent surface into a successful one.
 
-#### 미지원·미관측 경계
+## 미지원·미관측 경계
 
-##### Provider sessions and host capability
+### Provider sessions and host capability
 
 Each provider runs under its owner's current subscription session; the
 repository stores no provider credential, and an authenticated session is not
@@ -252,10 +236,9 @@ worker requires `/usr/bin/systemd-run --user` control groups and
 `/usr/bin/bwrap`, and refuses to run when either is missing
 ([task execution](../06.maintenance/0004-task-execution.md)).
 
-##### Verification
+### Verification
 
-###### Provenance
-<!-- core-payload-level:4 -->
+#### Provenance
 
 Written on 2026-11-19 by a retired Spec task from the repository, scripts and
 tests READMEs on `main`. On that day nine test modules failed under
@@ -266,25 +249,12 @@ The original observations above remain dated to their actual inputs. The
 current guide, not a Task, owns this procedure. This guide executes no maintenance
 command and does not complete any outstanding runtime or owner acceptance.
 
-###### Refresh Triggers
-<!-- core-payload-level:4 -->
+#### Refresh Triggers
 
 - A prerequisite, lock file or first-check command changes in its owner README.
 - A new environment class is added.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
+## Related Documents
 
 - [Harness maintenance](../06.maintenance/0001-harness-maintenance.md)
 - [Shared memory maintenance](../06.maintenance/0003-shared-memory.md)
@@ -292,7 +262,3 @@ Apply only this document's stated checks and limits; execution, verification and
 - [Repository README](../../../README.md)
 - [Scripts README](../../../scripts/README.md)
 - [Tests README](../../../tests/README.md)
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

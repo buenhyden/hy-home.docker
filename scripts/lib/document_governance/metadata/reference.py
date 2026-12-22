@@ -385,11 +385,9 @@ def _ownership_findings(root: pathlib.Path) -> list[Finding]:
 _COMMON_DOCUMENT_MAX_BYTES = 256 * 1024
 
 
-def _common_definition_findings(
-    root, registry, template_id, role, core
-) -> list[Finding]:
+def _common_definition_findings(root, registry, template_id, role) -> list[Finding]:
     """Check the real Markdown definition, independently of native output."""
-    from scripts.lib.document_governance.common_document import _headings
+    from scripts.lib.document_governance.common_document import _headings, is_enveloped
 
     source = str(role.get("source", ""))
     try:
@@ -418,29 +416,10 @@ def _common_definition_findings(
         findings.append(
             Finding(source, "document-core-definition-binding", template_id)
         )
-    expected = [
-        pair
-        for parent, children in core["headings"].items()
-        for pair in [(2, parent), *((3, child) for child in children)]
-    ]
-    headings = _headings(text)
-    if (
-        core["payload_encoding"]["marker"] not in text
-        or sum(level == 1 for _, level, _ in headings) != 1
-        or [(level, title) for _, level, title in headings if level in (2, 3)]
-        != expected
-    ):
+    if is_enveloped(text) or sum(level == 1 for _, level, _ in _headings(text)) != 1:
         findings.append(
             Finding(source, "document-core-definition-envelope", template_id)
         )
-    # Each common H3 carries its shared section rule as authoring guidance.
-    lines = text.splitlines()
-    for index, level, title in headings:
-        if level != 3 or title not in core["section_rules"]:
-            continue
-        following = next((line for line in lines[index + 1 :] if line.strip()), "")
-        if following != f"<!-- 작성 규칙: {core['section_rules'][title]} -->":
-            findings.append(Finding(source, "document-core-definition-guidance", title))
     return findings
 
 
@@ -645,9 +624,7 @@ def _common_core_findings(
                     "role and output profile bindings differ",
                 )
             )
-        findings.extend(
-            _common_definition_findings(root, registry, template_id, role, core)
-        )
+        findings.extend(_common_definition_findings(root, registry, template_id, role))
         findings.extend(_common_native_findings(root, registry, template_id, role))
     return findings
 
@@ -1546,8 +1523,6 @@ def render_report(
 ) -> str:
     """Render the current advisory inventory with its actual observation date."""
 
-    from scripts.lib.document_governance.common_document import wrap_document
-
     _, profile_map = _profile_mapping(profiles)
     observed_on = date.today().isoformat()
     profile_counts = collections.Counter(record.artifact_type for record in records)
@@ -1721,7 +1696,7 @@ def render_report(
             "",
         ]
     )
-    return wrap_document("\n".join(lines), kind="reference-pack")
+    return "\n".join(lines)
 
 
 def _managed_document_change(path: str) -> str | None:

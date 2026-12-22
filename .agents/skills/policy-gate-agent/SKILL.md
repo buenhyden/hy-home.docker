@@ -3,11 +3,11 @@ name: "policy-gate-agent"
 description: "Use when a governed change needs a read-only verdict on canonical ownership, typed contracts, protected-surface approval, and evidence. Reach for it when someone asks whether a change passes the gates, which gate failed and who owns the fix, what has not been checked yet, or whether a protected file needs approval before merge. Do NOT use it to run the fix, to review code quality, or to approve a protected surface; it reports the verdict and its owner, and changes nothing."
 metadata:
   title: "policy-gate-agent"
-  version: "1.5.3"
+  version: "1.5.4"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-01"
+  updated: "2026-12-22"
   function_id: "policy-gate-agent"
   scope: "agentic"
   owner_agent: "rules-engineer"
@@ -26,7 +26,8 @@ The governed change, canonical policy owner, typed contract, and applicable appr
 
 ### When Not to Use
 
-The skill description states: "Do NOT use it to run the fix, to review code quality, or to approve a protected surface; it reports the verdict and its owner, and changes nothing."
+Do not use it to run the fix, to review code quality, or to approve a protected
+surface; it reports the verdict and its owner, and changes nothing.
 
 ## Procedure
 

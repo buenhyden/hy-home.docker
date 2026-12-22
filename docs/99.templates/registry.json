@@ -1781,9 +1781,9 @@
       "source_sha256": "8a31d0f1a0fe999798538abcc6c7a8195dcbb1e15dfee32666cb57d188079c80",
       "payload_adapter": {
         "adapter_id": "HY-HOME-DOCKER-PAYLOAD-ENCODING",
-        "adapter_version": "1.0.1",
+        "adapter_version": "2.0.0",
         "source_path": "docs/99.templates/01.contracts/document-payload-encoding.json",
-        "source_sha256": "e8b2c7cf43396dd8b90ea93932ed1f96597de97f06086b8274dd48f88bbb95fe"
+        "source_sha256": "443478e6d63070a70e2e810d3ba009b03138d7c52324b66ab244d37ca397758c"
       },
       "adoption": "verified",
       "profile_bindings": {
@@ -5194,7 +5194,10 @@
         "지원 범위와 비대상",
         "디렉터리 및 책임 경계"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Related Documents"
+      ],
       "lifecycle_id": "living",
       "traceability": {},
       "exceptions": [],
@@ -5230,7 +5233,10 @@
         "로컬 용어 표 (용어 · 정의 · 사용 맥락 · 정본 소유자)",
         "공통 용어집과의 경계"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Related Documents"
+      ],
       "lifecycle_id": "living",
       "traceability": {},
       "exceptions": [],
@@ -5268,7 +5274,10 @@
         "실행·수명주기 관점",
         "품질 속성 및 제약"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Related Documents"
+      ],
       "lifecycle_id": "architecture-description",
       "traceability": {},
       "exceptions": [],
@@ -5305,7 +5314,10 @@
         "선택된 결정과 이유",
         "긍정적·부정적 영향 및 후속 조치"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Related Documents"
+      ],
       "lifecycle_id": "architecture-decision",
       "traceability": {},
       "exceptions": [],
@@ -5341,7 +5353,10 @@
         "상태 전이 및 승인 절차",
         "예외 처리 및 만료 규칙"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Related Documents"
+      ],
       "lifecycle_id": "operational-policy",
       "traceability": {},
       "exceptions": [],
@@ -5377,7 +5392,10 @@
         "단계별 검증 매트릭스 (Commit · Push · PR · Merge)",
         "실패 처리 및 예외 기준"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Related Documents"
+      ],
       "lifecycle_id": "operational-policy",
       "traceability": {},
       "exceptions": [],
@@ -5414,7 +5432,10 @@
         "러너(Runner) 및 시크릿 경계",
         "미지원·미관측 경계"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Related Documents"
+      ],
       "lifecycle_id": "living",
       "traceability": {},
       "exceptions": [],
@@ -5451,7 +5472,10 @@
         "장애 복구 및 롤백 절차",
         "중단 조건(Stop Conditions)"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Related Documents"
+      ],
       "lifecycle_id": "living",
       "traceability": {},
       "exceptions": [],
@@ -5488,7 +5512,11 @@
         "배포·운영 토폴로지",
         "지속 운영 문서 승격 계획"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Quality Attributes",
+        "Related Documents"
+      ],
       "lifecycle_id": "architecture-description",
       "traceability": {
         "allowed_parent_profiles": [
@@ -5529,7 +5557,10 @@
         "선택과 근거",
         "운영 영향 및 이관 대상"
       ],
-      "optional_sections": [],
+      "optional_sections": [
+        "Purpose and Scope",
+        "Related Documents"
+      ],
       "lifecycle_id": "architecture-decision",
       "traceability": {
         "allowed_parent_profiles": [
@@ -8386,7 +8417,7 @@
         "ws-project-doc"
       ],
       "purpose": "English WS-PRJ-#### workspace document under docs/00.workspace/01.project/ (A02B ws-project-doc template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (프로젝트 정체성과 목적, 지원 범위와 비대상, 디렉터리 및 책임 경계).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (프로젝트 정체성과 목적, 지원 범위와 비대상, 디렉터리 및 책임 경계).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8416,7 +8447,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],
@@ -8442,7 +8473,7 @@
         "ws-glossary"
       ],
       "purpose": "English WS-PRJ-#### workspace document under docs/00.workspace/01.project/ (A02B ws-glossary template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (용어 정의 규칙, 로컬 용어 표 (용어 · 정의 · 사용 맥락 · 정본 소유자), 공통 용어집과의 경계).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (용어 정의 규칙, 로컬 용어 표 (용어 · 정의 · 사용 맥락 · 정본 소유자), 공통 용어집과의 경계).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8472,7 +8503,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],
@@ -8498,7 +8529,7 @@
         "ws-architecture-description"
       ],
       "purpose": "English WS-AD-#### workspace document under docs/00.workspace/02.architecture/01.descriptions/ (A02B ws-architecture-description template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (이해관계자와 관심사, 제어 평면 및 시스템 경계, 구성 요소와 인터페이스, 실행·수명주기 관점, 품질 속성 및 제약).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (이해관계자와 관심사, 제어 평면 및 시스템 경계, 구성 요소와 인터페이스, 실행·수명주기 관점, 품질 속성 및 제약).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8528,7 +8559,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],
@@ -8554,7 +8585,7 @@
         "ws-architecture-decision"
       ],
       "purpose": "English WS-ADR-#### workspace document under docs/00.workspace/02.architecture/02.decisions/ (A02B ws-architecture-decision template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (현재 맥락과 결정 동인, 검토한 대안, 선택된 결정과 이유, 긍정적·부정적 영향 및 후속 조치).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (현재 맥락과 결정 동인, 검토한 대안, 선택된 결정과 이유, 긍정적·부정적 영향 및 후속 조치).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8584,7 +8615,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],
@@ -8610,7 +8641,7 @@
         "ws-process-policy"
       ],
       "purpose": "English WS-PRC-#### workspace document under docs/00.workspace/03.process/ (A02B ws-process-policy template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거), 상태 전이 및 승인 절차, 예외 처리 및 만료 규칙).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거), 상태 전이 및 승인 절차, 예외 처리 및 만료 규칙).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8640,7 +8671,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],
@@ -8666,7 +8697,7 @@
         "ws-quality-standard"
       ],
       "purpose": "English WS-QUA-#### workspace document under docs/00.workspace/04.quality/ (A02B ws-quality-standard template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (품질 속성과 위험 등급, 단계별 검증 매트릭스 (Commit · Push · PR · Merge), 실패 처리 및 예외 기준).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (품질 속성과 위험 등급, 단계별 검증 매트릭스 (Commit · Push · PR · Merge), 실패 처리 및 예외 기준).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8696,7 +8727,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],
@@ -8722,7 +8753,7 @@
         "ws-environment-spec"
       ],
       "purpose": "English WS-ENV-#### workspace document under docs/00.workspace/05.environment/ (A02B ws-environment-spec template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (지원 OS 및 툴체인 매트릭스, AI Agent 샌드박스 및 권한 경계, 러너(Runner) 및 시크릿 경계, 미지원·미관측 경계).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (지원 OS 및 툴체인 매트릭스, AI Agent 샌드박스 및 권한 경계, 러너(Runner) 및 시크릿 경계, 미지원·미관측 경계).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8752,7 +8783,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],
@@ -8778,7 +8809,7 @@
         "ws-maintenance-guide"
       ],
       "purpose": "English WS-MNT-#### workspace document under docs/00.workspace/06.maintenance/ (A02B ws-maintenance-guide template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (대상 자산과 보존 기간(TTL), 정기 점검 및 분석 절차, 장애 복구 및 롤백 절차, 중단 조건(Stop Conditions)).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (대상 자산과 보존 기간(TTL), 정기 점검 및 분석 절차, 장애 복구 및 롤백 절차, 중단 조건(Stop Conditions)).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8809,7 +8840,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],
@@ -8835,7 +8866,7 @@
         "product-architecture-description"
       ],
       "purpose": "English PROD-AD-#### product document under docs/02.architecture/01.descriptions/ (A02B product-architecture-description template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (설계 대상과 제품 경계, 컴포넌트 및 데이터 흐름, 배포·운영 토폴로지, 지속 운영 문서 승격 계획).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (설계 대상과 제품 경계, 컴포넌트 및 데이터 흐름, 배포·운영 토폴로지, 지속 운영 문서 승격 계획).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8866,7 +8897,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],
@@ -8893,7 +8924,7 @@
         "product-architecture-decision"
       ],
       "purpose": "English PROD-ADR-#### product document under docs/02.architecture/02.decisions/ (A02B product-architecture-decision template).",
-      "responsibility": "Give a new document the common envelope, its role-specific guide comments and the required A02B payload sections (개발 맥락과 제약, 검토한 기술 대안, 선택과 근거, 운영 영향 및 이관 대상).",
+      "responsibility": "Give a new document the common frontmatter, its role-specific guide comments and the required A02B payload sections (개발 맥락과 제약, 검토한 기술 대안, 선택과 근거, 운영 영향 및 이관 대상).",
       "non_goals": [
         "Granting execution permission or owner acceptance."
       ],
@@ -8924,7 +8955,7 @@
           "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_each_template_payload_passes_its_profile"
         ],
         "negative": [
-          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h4_is_reported",
+          "tests.lib.document_governance.test_template_definition:A02bPayloadSectionTests.test_a_missing_required_h2_is_reported",
           "tests.lib.document_governance.test_metadata_validator:FolderIdentityPrefixTests.test_a_new_document_with_a_foreign_prefix_is_rejected",
           "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected"
         ],

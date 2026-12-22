@@ -1,13 +1,13 @@
 ---
 title: "Observability Object Storage on SeaweedFS"
-version: "2.0.0"
+version: "2.0.1"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0015"
 parent_ids:
 - "PROD-AD-0006"
@@ -16,32 +16,9 @@ created: "2026-11-06"
 
 # PROD-ADR-0015: Observability Object Storage on SeaweedFS
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 개발 맥락과 제약
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-decision payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 개발 맥락과 제약
-
-##### Context
-
-###### Problem and Drivers
-<!-- core-payload-level:4 -->
+### Problem and Drivers
 
 The observability tier runs the Grafana LGTM stack (Loki, Grafana, Tempo,
 Prometheus) with Grafana Alloy as the collector. Loki and Tempo store their
@@ -57,8 +34,7 @@ Compose.
 - Object storage should be the shared S3 service the platform already runs,
   not a second one.
 
-###### Sources
-<!-- core-payload-level:5 -->
+#### Sources
 
 Evidence is the current repository configuration; no runtime state is
 claimed.
@@ -67,20 +43,16 @@ claimed.
 - [PROD-AD-0006 Observability architecture](../01.descriptions/0006-observability-architecture.md)
 - [PROD-ADR-0007 Observability hardening](0007-observability-hardening-and-ha-expansion-strategy.md)
 
-###### Decision Scope
-<!-- core-payload-level:4 -->
+### Decision Scope
 
 This decision covers the observability tier (06-observability): the LGTM
 stack, the Alloy collector and the object storage backend of Loki and Tempo.
 ELK is not excluded for a specialized search need, which is evaluated on its
 own; commercial SaaS migration is out of scope.
 
-#### 검토한 기술 대안
+## 검토한 기술 대안
 
-##### Options
-
-###### Considered Options
-<!-- core-payload-level:4 -->
+### Considered Options
 
 - ELK stack: rejected; high memory and storage footprint and weak tracing
   integration.
@@ -90,8 +62,7 @@ own; commercial SaaS migration is out of scope.
   SeaweedFS S3 service.
 - LGTM with Alloy on the shared SeaweedFS S3: selected.
 
-###### Trade-offs
-<!-- core-payload-level:4 -->
+### Trade-offs
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -104,12 +75,9 @@ own; commercial SaaS migration is out of scope.
   outage stops log and trace ingestion.
 - Trade-off: Alloy's configuration language must be learned.
 
-#### 선택과 근거
+## 선택과 근거
 
-##### Decision
-
-###### Chosen Option
-<!-- core-payload-level:4 -->
+### Chosen Option
 
 1. Adopt the Grafana LGTM stack for metrics, logs and traces, navigated from
    one Grafana.
@@ -120,14 +88,12 @@ own; commercial SaaS migration is out of scope.
 4. The Loki and Tempo SeaweedFS collections are excluded from the backup state
    set; telemetry is rebuildable, not backed up.
 
-###### Authority and Effect
-<!-- core-payload-level:4 -->
+### Authority and Effect
 
 Decided by the owner, @buenhyden; status `accepted`. No separate approval
 record is linked. Effective from 2026-11-06.
 
-###### Supersession
-<!-- core-payload-level:5 -->
+#### Supersession
 
 This record replaces an earlier ADR, deleted in the same change (WS-ADR-0007)
 and retired before the P17 cutover. That ADR
@@ -137,19 +103,15 @@ Collector (weaker Grafana ecosystem integration), and chose an S3 (MinIO)
 backend for Loki and Tempo. The LGTM and Alloy decisions carry forward
 unchanged; the backend is now SeaweedFS.
 
-#### 운영 영향 및 이관 대상
+## 운영 영향 및 이관 대상
 
-##### Consequences
-
-###### Impacts
-<!-- core-payload-level:4 -->
+### Impacts
 
 - Positive: one Grafana UI for every signal; one collector to manage.
 - Positive: object storage reuses the shared SeaweedFS service and its
   operations documents.
 
-###### Follow-up
-<!-- core-payload-level:4 -->
+### Follow-up
 
 On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
@@ -158,28 +120,7 @@ decision text is unchanged.
 
 None.
 
-###### Compliance
-<!-- core-payload-level:5 -->
+#### Compliance
 
 `scripts/hardening/check-all-hardening.sh 06-observability` and the CI
 `infrastructure-hardening` job guard the tier.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

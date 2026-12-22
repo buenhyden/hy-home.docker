@@ -1,18 +1,19 @@
 {
   "adapter_id": "HY-HOME-DOCKER-PAYLOAD-ENCODING",
-  "version": "1.0.1",
-  "authority": "Local adapter of this workspace. It owns only how a Markdown definition or output carries the common envelope; the common contract owns names, order and meaning.",
+  "version": "2.0.0",
+  "authority": "Local adapter of this workspace. It owns only how a Markdown definition or output carries the common contract; the common contract owns names, order and meaning.",
   "core": {
     "contract_id": "WORKSPACE-DOCUMENT-CORE",
     "versions": [
       "1.1.1"
     ]
   },
-  "marker_note": "The marker literal was fixed when this workspace first adopted the core (1.0.0). It identifies this adapter's encoding, not the current core version, so existing documents keep it unchanged.",
+  "marker_note": "Marks the recorded form only. Definitions and documents written from 2.0.0 on carry no marker.",
   "payload_encoding": {
+    "current_form": "A Markdown definition or output writes its role sections at H2/H3 and no common section heading. The meanings of the common sections are carried by the frontmatter (title, owner, document_scope), by the role sections and by an optional Purpose and Scope or Related Documents section. A sentence that only points at another section is not written.",
     "marker": "<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->",
     "heading_shift": 2,
     "deep_heading_annotation": "core-payload-level",
-    "rule": "Role H2/H3 become H4/H5. Role H4/H5/H6 become valid Markdown H6 followed immediately by a separate core-payload-level:4/5/6 comment line. Only that structurally associated annotation is blanked in the line-preserving semantic view and omitted from compact role output; it never enters a heading title or anchor. Fenced, quoted and commented examples remain literal. Pre-H1 comment preambles stay above the H1. Native output assets are read separately, never wrapped."
+    "rule": "Recorded form (adapter 1.x), read but no longer written, in Git history and in a document not yet rewritten: role H2/H3 sit at H4/H5 under the common sections, and role H4/H5/H6 are H6 followed by a core-payload-level:4/5/6 comment line. The reader restores the role levels without changing diagnostic lines. Fenced, quoted and commented examples remain literal. Native output assets are read separately."
   }
 }

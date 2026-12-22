@@ -1,45 +1,22 @@
 ---
 title: "Numbered Classification Folders and Workspace Ownership"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-ADR-0009"
 created: "2026-11-19"
 ---
 
 # WS-ADR-0009: Numbered Classification Folders and Workspace Ownership
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 현재 맥락과 결정 동인
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-decision payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 현재 맥락과 결정 동인
-
-##### Context
-
-###### Problem and Drivers
-<!-- core-payload-level:4 -->
+### Problem and Drivers
 
 Classification folders under `docs/` had bare names (`descriptions/`,
 `guides/`, `tasks/`, `01-common/`) beside numbered Stage folders, and
@@ -51,8 +28,7 @@ Stage 02. People and agents shared one vocabulary that lived under `.agents/`.
 - Shared terms have one owner that people and agents both read.
 - Issued identities, versions and history never change because of a move.
 
-###### Sources
-<!-- core-payload-level:5 -->
+#### Sources
 
 No runtime state is claimed.
 
@@ -61,19 +37,15 @@ No runtime state is claimed.
 - [Document relations](../../03.process/0001-document-relations.md)
 - A retired Spec task (move plan and rehearsal) and a retired Spec task (cutover)
 
-###### Decision Scope
-<!-- core-payload-level:4 -->
+### Decision Scope
 
 Classification folders under `docs/`, the placement of workspace-scope
 architecture documents and the shared vocabulary. Native provider paths,
 `infra/`, document identities and allocators are outside it.
 
-#### 검토한 대안
+## 검토한 대안
 
-##### Options
-
-###### Considered Options
-<!-- core-payload-level:4 -->
+### Considered Options
 
 - Keep bare classification names: rejected; folder order and level stay implicit.
 - Number every classification folder `NN.name`, keep identities: selected.
@@ -83,8 +55,7 @@ architecture documents and the shared vocabulary. Native provider paths,
   Registry binds one template source to one role and one profile, so a second
   profile needs a copied form.
 
-###### Trade-offs
-<!-- core-payload-level:4 -->
+### Trade-offs
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -98,12 +69,9 @@ architecture documents and the shared vocabulary. Native provider paths,
 - Negative: a workspace AD or ADR carries `layer: architecture`, the layer of
   its document role, while its folder states its workspace scope.
 
-#### 선택된 결정과 이유
+## 선택된 결정과 이유
 
-##### Decision
-
-###### Chosen Option
-<!-- core-payload-level:4 -->
+### Chosen Option
 
 1. Classification folders are numbered `NN.name`: Stage 02 `01.descriptions`
    and `02.decisions`; a Spec Package's `01.tasks` and `02.contracts`; Stage
@@ -138,15 +106,13 @@ architecture documents and the shared vocabulary. Native provider paths,
    references and the actual stage and profile consumers; until then current
    names stay valid and no number changes.
 
-###### Authority and Effect
-<!-- core-payload-level:4 -->
+### Authority and Effect
 
 Decided by the owner, @buenhyden, who accepted it in this chat on 2026-11-19
 after PR #1124 merged; status `accepted`, effective from 2026-11-19. Executed
 by retired Spec tasks.
 
-###### Supersession
-<!-- core-payload-level:5 -->
+#### Supersession
 
 The P03-OWNERSHIP 1.1.0 requirement of 2026-11-20 replaced the original
 placement of Chosen Option 4, which split the vocabulary between the workspace
@@ -156,19 +122,15 @@ a redirect, and item 4 states the current placement.
 WS-ADR-0008's role-and-domain layout carries forward; only its folder names
 `<role>/<NN-domain>/` become `<NN.role>/<NN.domain>/`.
 
-#### 긍정적·부정적 영향 및 후속 조치
+## 긍정적·부정적 영향 및 후속 조치
 
-##### Consequences
-
-###### Impacts
-<!-- core-payload-level:4 -->
+### Impacts
 
 - Positive: every folder level sorts and reads the same way.
 - Positive: workspace structure, shared vocabulary and approval boundaries
   each have one canonical owner; the current vocabulary placement follows the scoped amendment above.
 
-###### Follow-up
-<!-- core-payload-level:4 -->
+### Follow-up
 
 A retired Spec task moved the workspace sections of RUN-0021 to
 `docs/00.workspace/06.maintenance/0001-harness-maintenance.md` and added
@@ -181,30 +143,12 @@ glossary ownership, item 6 stopped current writing from depending on the route
 map, and item 8 recorded the `NNNN-kebab-case.md` naming rule and its P17
 renumbering; no file was renamed before the P17 cutover.
 
-###### Compliance
-<!-- core-payload-level:5 -->
+#### Compliance
 
 `check-document-links.py --mode all`, `check-document-corpus-lifecycle.py`,
 `check-document-metadata.py`, `check-operations-catalog.py` and
 `tests/lib/document_governance/test_numbered_folders.py`.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
+## Related Documents
 
 Parent trace (formerly the `parent_ids` frontmatter): [WS-AD-0002 Document Lifecycle Governance Architecture](../01.descriptions/0002-document-lifecycle-governance.md).
-The role payload retains the other owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

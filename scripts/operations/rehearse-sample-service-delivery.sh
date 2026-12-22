@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local-only sample service promotion/rollback rehearsal for Spec 127.
+# Local-only sample service promotion/rollback rehearsal.
 
 set -uo pipefail
 

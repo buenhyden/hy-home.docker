@@ -3,11 +3,11 @@ name: "style-validation"
 description: "Use when changed authored files need scoped deterministic formatting, lint, syntax, and metadata checks while preserving generated ownership. Reach for it when someone says the files they just changed need a style or lint pass, asks which checks apply to a change, asks whether an all-files run is allowed, or wants to be sure a formatter has not rewritten a generated file. Do NOT use it to judge whether the code is correct, to review a design, or to decide whether a change should ship; those are review questions, not style ones."
 metadata:
   title: "style-validation"
-  version: "1.5.3"
+  version: "1.5.4"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-01"
+  updated: "2026-12-22"
   function_id: "style-validation"
   scope: "qa"
   owner_agent: "qa-engineer"
@@ -26,7 +26,8 @@ Changed authored files and their language/document style contracts must be ident
 
 ### When Not to Use
 
-The skill description states: "Do NOT use it to judge whether the code is correct, to review a design, or to decide whether a change should ship; those are review questions, not style ones."
+Do not use it to judge whether the code is correct, to review a design, or to
+decide whether a change should ship; those are review questions, not style ones.
 
 ## Procedure
 

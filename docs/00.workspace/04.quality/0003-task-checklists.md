@@ -1,58 +1,41 @@
 ---
 title: "Task Checklists"
-version: "3.0.0"
+version: "3.0.1"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-QUA-0003"
 ---
 
 # Task Checklists
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-#### Objective
+### Objective
 
 Check scope, implementation evidence, and completion before changing repository state.
 
-#### Authority
+### Authority
 
 This policy is the canonical owner of the task checklists for editing, work, and completion under [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence).
 
-#### Applies To
+### Applies To
 
 Approved repository edits, ongoing implementation, and completion evidence.
 
-#### Exclusions
+### Exclusions
 
 None: this document states no exclusion.
 
-### 책임과 적용 범위
+## 품질 속성과 위험 등급
 
-The frontmatter and role payload own the maintained subject, owner and applicability.
+### Rules
 
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 품질 속성과 위험 등급
-
-##### Rules
-
-###### Requirements
-<!-- core-payload-level:4 -->
+#### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -73,8 +56,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | TASK-CHECKLISTS-R15 | Always | Forbidden: restating Git, QA or cleanup policy in a checklist; the item links its owner | none | none |
 | TASK-CHECKLISTS-R16 | Always | Forbidden: adding a separate approval ledger or a new mandatory report through a checklist | none | none |
 
-###### Before Editing
-<!-- core-payload-level:5 -->
+##### Before Editing
 
 - [ ] Confirm the approved objective, editable paths, protected surfaces, and exclusions.
 - [ ] Load only the Requirement, Architecture, Spec, Plan, Task, policy, and skill
@@ -83,8 +65,7 @@ Actual inputs and preconditions are those declared by the role payload below.
       provider changes to explicit approval, validation, and recovery.
 - [ ] Define acceptance checks and inspect the shared worktree.
 
-###### During Work
-<!-- core-payload-level:5 -->
+##### During Work
 
 - [ ] Keep changes traceable to the approved Plan Task.
 - [ ] Keep canonical sources separate from generated provider projections.
@@ -95,15 +76,13 @@ Actual inputs and preconditions are those declared by the role payload below.
 - [ ] Link the owner of a Git, QA or cleanup rule instead of restating it, and
       add no separate approval ledger or new mandatory report.
 
-#### 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
+## 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
 
-##### Enforcement
+### Enforcement
 
-###### Mechanisms
-<!-- core-payload-level:4 -->
+#### Mechanisms
 
-###### Before Completion
-<!-- core-payload-level:5 -->
+##### Before Completion
 
 - [ ] Run the checks [Validation routing](0004-validation-routing.md) selects for the change unit and the Git stage; do not restate its rules or budgets here.
 - [ ] Run focused tests and validators for each changed authority surface.
@@ -126,8 +105,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 - [ ] Clean up task-owned temporary output as
       [harness maintenance](../06.maintenance/0001-harness-maintenance.md#end-of-work-cleanup) sets.
 
-###### Limits
-<!-- core-payload-level:4 -->
+#### Limits
 
 No check, script or review is tied to any rule in Requirements.
 
@@ -136,29 +114,25 @@ No check, script or review is tied to any rule in Requirements.
 - Checklist scope (R15-R16): no check is named.
 - Rules stated under Enforcement (Mechanisms) are outside this table.
 
-#### 실패 처리 및 예외 기준
+## 실패 처리 및 예외 기준
 
-##### Exceptions
+### Exceptions
 
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+#### Exception Conditions
 
 No exception is granted here; a separately authorized operation follows [Approval boundaries](0001-approval-boundaries.md).
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+#### Approval and Review
 
 None: no exception exists to approve.
 
-##### Ownership
+### Ownership
 
-###### Owner
-<!-- core-payload-level:4 -->
+#### Owner
 
 `@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](0001-approval-boundaries.md#authorization-source-and-records)).
 
-###### Review Triggers
-<!-- core-payload-level:4 -->
+#### Review Triggers
 
 Changes land in place with Task evidence; related documents:
 
@@ -167,23 +141,3 @@ Changes land in place with Task evidence; related documents:
 - [Git workflow](../03.process/0004-git-workflow.md)
 - [Validation routing](0004-validation-routing.md)
 - [Postflight checklist](../../../.agents/governance/postflight-checklist.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

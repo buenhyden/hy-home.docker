@@ -1,6 +1,6 @@
 ---
 title: "Native OIDC for Open WebUI and the Airflow UI"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -18,32 +18,9 @@ created: "2026-11-06"
 
 # PROD-ADR-0019: Native OIDC for Open WebUI and the Airflow UI
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 개발 맥락과 제약
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-decision payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 개발 맥락과 제약
-
-##### Context
-
-###### Problem and Drivers
-<!-- core-payload-level:4 -->
+### Problem and Drivers
 
 [PROD-ADR-0009](0009-selective-native-oidc-for-native-auth-apps.md) decided that an
 application with its own OIDC and authorization does not also get Traefik
@@ -63,8 +40,7 @@ its state in the `open-webui` volume at `/app/backend/data`, and no
 - Keycloak stays the single identity provider.
 - Services without their own authentication keep ForwardAuth.
 
-###### Sources
-<!-- core-payload-level:5 -->
+#### Sources
 
 Evidence is the current repository configuration; no runtime state is
 claimed.
@@ -77,19 +53,15 @@ claimed.
 - [PROD-ADR-0005 Ollama and Open WebUI local AI](0005-ollama-openwebui-local-ai.md)
 - [PROD-ADR-0009 Selective native OIDC](0009-selective-native-oidc-for-native-auth-apps.md)
 
-###### Decision Scope
-<!-- core-payload-level:4 -->
+### Decision Scope
 
 This decision covers the router authentication of the Open WebUI, Airflow,
 Flower, n8n and Ollama endpoints, and the 07-workflow and 08-ai hardening items
 listed below. Services without their own authentication keep ForwardAuth.
 
-#### 검토한 기술 대안
+## 검토한 기술 대안
 
-##### Options
-
-###### Considered Options
-<!-- core-payload-level:4 -->
+### Considered Options
 
 - Keep ForwardAuth on Open WebUI and Airflow as well as their OIDC: rejected;
   double sign-in and header conflicts (PROD-ADR-0009).
@@ -98,8 +70,7 @@ listed below. Services without their own authentication keep ForwardAuth.
 - Native OIDC without ForwardAuth for Open WebUI and the Airflow web UI, SSO
   ForwardAuth for the rest: selected.
 
-###### Trade-offs
-<!-- core-payload-level:4 -->
+### Trade-offs
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -111,12 +82,9 @@ listed below. Services without their own authentication keep ForwardAuth.
   UIs; the application's login is the only authentication boundary.
 - Negative: the concurrency ceilings can limit short-term throughput.
 
-#### 선택과 근거
+## 선택과 근거
 
-##### Decision
-
-###### Chosen Option
-<!-- core-payload-level:4 -->
+### Chosen Option
 
 1. Open WebUI is the primary AI and RAG interface, with Ollama as its primary
    inference engine. It authenticates users through Keycloak OIDC, and its
@@ -144,15 +112,13 @@ listed below. Services without their own authentication keep ForwardAuth.
    promotion, model access separation and conversation log retention proceed
    in phases.
 
-###### Authority and Effect
-<!-- core-payload-level:4 -->
+### Authority and Effect
 
 Decided by the owner, @buenhyden; status `accepted`. No separate approval
 record is linked. Effective from 2026-11-06. On 2026-11-09 the owner directed
 an in-place amendment: n8n leaves ForwardAuth and keeps only its own login.
 
-###### Supersession
-<!-- core-payload-level:5 -->
+#### Supersession
 
 This record replaces three accepted ADRs, deleted in the same change
 (WS-ADR-0007); all three are historical and non-authoritative.
@@ -199,19 +165,15 @@ On 2026-12-22, within the owner's request to correct stale documents, noted:
 PROD-ADR-0022 decision 10 removed the `dedicated-valkey` profile; Airflow and
 n8n use the shared `mng-valkey`.
 
-#### 운영 영향 및 이관 대상
+## 운영 영향 및 이관 대상
 
-##### Consequences
-
-###### Impacts
-<!-- core-payload-level:4 -->
+### Impacts
 
 - Positive: one sign-in for Open WebUI and Airflow, and no header conflict.
 - Positive: application RBAC (Airflow Keycloak Authorization Services, Open
   WebUI roles) is used as designed.
 
-###### Follow-up
-<!-- core-payload-level:4 -->
+### Follow-up
 
 On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
@@ -224,29 +186,8 @@ and keeps only its own login. The Context and Decision item 3 state this.
 Confirm in PROD-AD-0013 that the Open WebUI store is the application default in its
 volume.
 
-###### Compliance
-<!-- core-payload-level:5 -->
+#### Compliance
 
 `scripts/hardening/check-all-hardening.sh` checks the router middleware labels
 for 07-workflow and 08-ai. OIDC client secrets are injected as Docker Secrets
 (PROD-ADR-0009 guardrails).
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

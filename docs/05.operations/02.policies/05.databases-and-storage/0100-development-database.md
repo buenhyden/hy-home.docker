@@ -1,6 +1,6 @@
 ---
 title: "Development Database Operations Policy"
-version: "1.2.1"
+version: "1.2.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -18,48 +18,26 @@ next_review_at: "2027-05-13"
 
 # Development Database Operations Policy
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the policy payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose and Scope
-
-##### Objective
+### Objective
 
 현재 source 인계 소유자는 [REQ-0018](../../../01.requirements/0018-home-development-host.md)과 PROD-AD-0024이며, 합성 격리 검증은 P17 전환 전에 삭제된 Spec의 역사적 근거이다.
 
 이 정책은 source-only `dev-pg`와 `dev-valkey`의 관리 데이터 분리, 최소 권한
 provision, 그리고 승인 전 실행 금지 경계를 정한다.
 
-###### Authority
-<!-- core-payload-level:4 -->
+#### Authority
 
 - Artifact: `POL-0100`; parents: `REQ-0018`, `PROD-AD-0024`.
 - Runtime declaration: `infra/04-data/dev-db/docker-compose.yml`.
 
-##### Applies To
+### Applies To
 
 적용 대상은 `dev-pg`, `dev-platform-provision`, `dev-perf-provision`, `dev-valkey`, 지표용 `dev-pg-monitor-provision`·`dev-pg-exporter`·`dev-valkey-exporter`와 그 선언된 state,
 network, secret reference다.
 
-###### Exclusions
-<!-- core-payload-level:4 -->
+#### Exclusions
 
 `dev-pg`는 failover 없는 단일 노드이고 Spilo/Patroni HA는 독립 LAB `labs/postgresql-ha`에만 있다. DEV 시계열 workload는 단일 개발 PostgreSQL의 TimescaleDB Community를 쓰며 그 TSL 조건은 PostgreSQL 라이선스와 별개다. 프로젝트는 legacy `app_db`를 확장하지 않고 명시적 database/role과 Valkey ACL 계약을 쓴다. Compose profile은 보안 격리 경계가 아니며 같은 Docker daemon 장애를 공유한다. InfluxDB는 폐기되었으며 시계열 이력은 DEV TimescaleDB가 소유한다. `perf_db`는 프로젝트 범위 접근으로 시험 결과만 보관하고 raw 업무 데이터를 management database에 두지 않으며 자동 수집 파이프라인은 없다.
 
@@ -67,9 +45,9 @@ network, secret reference다.
 queue, 기존 PGDATA와 backup chain은 이 정책으로 변경하지 않는다. LAB entrypoint와
 외부 업무 앱도 범위 밖이다.
 
-#### Rules
+## Rules
 
-##### Requirements
+### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -121,8 +99,7 @@ queue, 기존 PGDATA와 backup chain은 이 정책으로 변경하지 않는다.
 - secret은 Docker secret reference로만 소비한다. 값, rendered private configuration, raw
   database payload를 source evidence나 문서에 기록하지 않는다.
 
-###### Storage roles
-<!-- core-payload-level:4 -->
+#### Storage roles
 
 DEV TimescaleDB는 프로젝트 시계열 이력과 `perf_db` 시험 결과의 저장소다. `mng-pg`는 서비스
 metadata용 일반 PostgreSQL로 남으며 TimescaleDB extension이나 시험 raw data를 받지 않는다. DEV
@@ -141,25 +118,23 @@ source 제거와 별개이며 확정된 대상과 복구 경로, 별도 승인�
 정책의 DB·role·ACL로만 DEV 자원을 받는다. 이 권한은 `mng-db` 같은 HOME 운영 state에 미치지 않으며,
 Compose profile은 선택자일 뿐 sandbox나 host HA가 아니다.
 
-##### Exceptions
+### Exceptions
 
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+#### Exception Conditions
 
 내부 `platform_dev` fixture는 dbt/CDC contract 확인에 한정된다. 외부 project DB·schema·계정
 생성 또는 writer 전환의 근거가 되지 않는다. 예외는 @buenhyden의 승인, 대상 manifest,
 rollback 보존 기간과 검증 결과를 기록할 때만 종료한다.
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+#### Approval and Review
 
 Compose image/profile/network/mount/secret reference, project provision schema, 권한 계약,
 backup declaration 또는 external consumer가 바뀔 때 검토한다. runtime acceptance 전에는
 각 실행 요청에서 Docker context, resource, port, network, volume과 cleanup 범위를 재확인한다.
 
-#### Enforcement
+## Enforcement
 
-##### Mechanisms
+### Mechanisms
 
 source change는 Compose render(`docker compose --env-file .env.example --profile dev-data config --quiet`)와 permission regression test를 통과해야 한다([RUN-0100](../../03.runbooks/05.databases-and-storage/0100-development-database.md#steps)). fresh PGDATA,
 repeat provision, app A/B isolation, reader write/DDL rejection, Timescale behavior, Valkey ACL,
@@ -167,7 +142,7 @@ backup/restore, CDC replay와 external consumer switching은 runtime task에서 
 퇴역한 Spec Task는 합성 격리 엔진의 백업/복원과 일부 권한 거절만 증명했다.
 정적 통과나 격리 시험을 HOME deployment, 운영 recovery 또는 data migration 증거로 사용하지 않는다.
 
-##### Limits
+### Limits
 
 이 정책에서 이름 붙은 검사는 Compose render와 permission regression test뿐이며(검증 행에만 연결), 아래 규칙은 자동 검사 없이 검토·승인에 의존합니다.
 
@@ -182,35 +157,15 @@ backup/restore, CDC replay와 external consumer switching은 runtime task에서 
 - 정책이 밝힌 공백: fresh PGDATA/repeat provision/app A/B isolation/reader write·DDL rejection/Timescale behavior/Valkey ACL/backup·restore/CDC replay/external consumer switching은 runtime task에서 별도 증명 전까지 미검증이다.
 - 정책이 밝힌 공백: 퇴역한 Spec Task는 합성 격리 엔진의 백업/복원과 일부 권한 거절만 증명했다.
 
-#### Ownership
+## Ownership
 
-##### Owner
+### Owner
 
 정책 소유자는 @buenhyden이다.
 
-##### Review Triggers
+### Review Triggers
 
 - [Development database guide](../../01.guides/05.databases-and-storage/0100-development-database.md)
 - [Development database source preflight](../../03.runbooks/05.databases-and-storage/0100-development-database.md)
 - [Backup and restore policy](../10.platform-and-backup/0021-backup-and-restore.md)
 - [Management database policy](0028-management-database.md)
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

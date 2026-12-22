@@ -1,13 +1,13 @@
 ---
 title: "Offsite Backup Target with an Enforced Size Cap"
-version: "2.0.0"
+version: "2.0.1"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0018"
 parent_ids:
 - "PROD-AD-0004"
@@ -16,32 +16,9 @@ created: "2026-11-06"
 
 # PROD-ADR-0018: Offsite Backup Target with an Enforced Size Cap
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 개발 맥락과 제약
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-decision payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 개발 맥락과 제약
-
-##### Context
-
-###### Problem and Drivers
-<!-- core-payload-level:4 -->
+### Problem and Drivers
 
 Per POL-0021 control 1, the Restic and pgBackRest repositories sit on a
 different physical disk from their source, but every copy is on one host. Host
@@ -78,8 +55,7 @@ Drivers:
 - The remote copy must not be deletable by ransomware or mistake.
 - The remote repository must never pass the owner's 10 GB ceiling.
 
-###### Sources
-<!-- core-payload-level:5 -->
+#### Sources
 
 Size evidence was the `repository sizes` line of the `hyhome-backup.service`
 journal (429 to 777 MiB, 2026-09-23 to 25). No runtime state is claimed.
@@ -91,20 +67,16 @@ journal (429 to 777 MiB, 2026-09-23 to 25). No runtime state is claimed.
 - [PROD-ADR-0010 OpenBao unseal method](0010-openbao-unseal-method.md)
 - [Restic repositories](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html)
 
-###### Decision Scope
-<!-- core-payload-level:4 -->
+### Decision Scope
 
 This decision covers the offsite copy of the local Restic and pgBackRest
 repositories: the remote target, its size cap, its credentials and its egress
 boundary. WAL-level remote RPO through `repo2-type=s3` is left to a new
 decision.
 
-#### 검토한 기술 대안
+## 검토한 기술 대안
 
-##### Options
-
-###### Considered Options
-<!-- core-payload-level:4 -->
+### Considered Options
 
 Costs are order-of-magnitude list-price estimates from 2026-09-25.
 
@@ -115,8 +87,7 @@ Costs are order-of-magnitude list-price estimates from 2026-09-25.
 | (c) SFTP or rest-server on a peer device | Peer device | Covered if remote | Peer maintenance and VPN | SSH key or account |
 | (d) Defer | $0 | None | None | None |
 
-###### Trade-offs
-<!-- core-payload-level:4 -->
+### Trade-offs
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -140,12 +111,9 @@ Costs are order-of-magnitude list-price estimates from 2026-09-25.
 - Trade-off: the R2 account is a new single point of failure for the offsite
   copy.
 
-#### 선택과 근거
+## 선택과 근거
 
-##### Decision
-
-###### Chosen Option
-<!-- core-payload-level:4 -->
+### Chosen Option
 
 1. One remote Restic repository in a Cloudflare R2 bucket receives the state
    and host snapshots by `restic copy` after the local backup and `check`.
@@ -169,15 +137,13 @@ Costs are order-of-magnitude list-price estimates from 2026-09-25.
    as Docker Secrets) plus an offline copy; they are never stored in OpenBao.
 6. Only `restic-offsite` has egress, on `restic_offsite_net`.
 
-###### Authority and Effect
-<!-- core-payload-level:4 -->
+### Authority and Effect
 
 Decided by the owner, @buenhyden; status `accepted`. The owner ruled the 10 GB
 ceiling on 2026-10-20; no separate approval record is linked. Effective from
 2026-11-06.
 
-###### Supersession
-<!-- core-payload-level:5 -->
+#### Supersession
 
 This record replaces an earlier offsite ADR, deleted in the same change (WS-ADR-0007)
 and retired before the P17 cutover. That ADR, decided by the owner on 2026-09-25, chose an S3-compatible cloud, Cloudflare
@@ -192,18 +158,14 @@ OpenBao. It sized the copy against a 5 GiB cap that "fits inside the free tier
 limit under the owner's 10 GB ceiling, 9 GB at adoption and 7.5 GB since
 2026-11-25.
 
-#### 운영 영향 및 이관 대상
+## 운영 영향 및 이관 대상
 
-##### Consequences
-
-###### Impacts
-<!-- core-payload-level:4 -->
+### Impacts
 
 - Positive: host loss no longer loses every copy.
 - Positive: the size cap keeps the copy inside the free tier and fails closed.
 
-###### Follow-up
-<!-- core-payload-level:4 -->
+### Follow-up
 
 On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
@@ -219,29 +181,8 @@ If a cloud KMS is later chosen for OpenBao unseal
 ([PROD-ADR-0010](0010-openbao-unseal-method.md)), decide whether it shares the R2
 provider account.
 
-###### Compliance
-<!-- core-payload-level:5 -->
+#### Compliance
 
 `offsite.sh`, `hyhome-backup.sh` and the Compose baseline tests enforce the cap,
 the egress boundary and the no-delete daily run. POL-0021 control 1 records the
 remote copy and its RPO; RUN-0021 holds the host-loss recovery order.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

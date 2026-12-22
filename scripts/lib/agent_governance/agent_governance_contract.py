@@ -504,6 +504,28 @@ def _hook_command_matches_registration(
     return command == expected
 
 
+def _require_model_parity(
+    work_profiles: Mapping[str, Mapping[str, Mapping[str, object]]],
+    session_models: Mapping[str, str],
+) -> None:
+    """Refuse different efforts, or a model paired with two tiers.
+
+    A tier is the set of models used together, so each provider's model must
+    always meet the same model of every other provider. Whether one such set
+    really is one tier is for review; no field states it.
+    """
+
+    tiers = set()
+    for name, profile in work_profiles.items():
+        family, _, effort = session_models[name].rpartition("-")
+        efforts = {row["value"] for row in profile.values()} - {None} | {effort}
+        if len(efforts) != 1:
+            raise ContractLoadError(f"AGC-MODEL-EFFORT-PARITY field={name}")
+        tiers.add((*(str(profile[key]["model"]) for key in sorted(profile)), family))
+    if any(len(set(column)) != len(tiers) for column in zip(*tiers, strict=True)):
+        raise ContractLoadError("AGC-MODEL-TIER-PARITY")
+
+
 def _validate_registry(
     root: pathlib.Path,
     registry: Mapping[str, object],
@@ -798,6 +820,7 @@ def _validate_registry(
             selected.add(model_id)
     if selected != set(models):
         raise ContractLoadError("AGC-MODEL-SELECTION")
+    _require_model_parity(work_profiles, antigravity_models)
     for model_id, raw in models.items():
         model = _mapping(raw, field=f"models.{model_id}")
         expected_model_keys = {

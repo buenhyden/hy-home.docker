@@ -96,8 +96,6 @@ class MetadataValidatorCompatibilityTests(unittest.TestCase):
     def test_generated_inventory_has_registered_audit_metadata(self) -> None:
         from scripts.lib.document_governance.common_document import (
             common_metadata,
-            load_contract,
-            payload_text,
         )
         from scripts.lib.document_governance.registry import validate_frontmatter
 
@@ -140,10 +138,6 @@ class MetadataValidatorCompatibilityTests(unittest.TestCase):
             {"subject": "hy-home.docker", "layer": "reference"}, dict(common["scope"])
         )
         _, h2 = extract_markdown_headings(rendered)
-        self.assertEqual(
-            [f"## {title}" for title in load_contract()["headings"]], list(h2)
-        )
-        _, h2 = extract_markdown_headings(payload_text(rendered))
         headings = {heading.removeprefix("## ") for heading in h2}
         self.assertLessEqual(
             set(current_profiles()["_registry"].profiles["audit"]["required_sections"]),
@@ -442,26 +436,6 @@ class RepositoryContractIntegrationTests(unittest.TestCase):
                     )
                 self.assertIn(expected, self.common_codes(root, registry))
 
-    def test_template_guidance_must_match_the_common_section_rules(self):
-        # R02: each common H3's authoring comment is the pinned section rule.
-        with tempfile.TemporaryDirectory() as directory:
-            root = pathlib.Path(directory)
-            registry = self.common_fixture(root)
-            source = root / registry.template_roles["sdlc/task"]["source"]
-            text = source.read_text(encoding="utf-8")
-            changed = re.sub(
-                r"(### 확인 기준\n\n<!-- 작성 규칙: ).*?( -->)",
-                r"\1Drifted local guidance.\2",
-                text,
-                count=1,
-            )
-            self.assertNotEqual(text, changed)
-            source.write_text(changed, encoding="utf-8")
-            self.assertIn(
-                "document-core-definition-guidance",
-                self.common_codes(root, registry),
-            )
-
     def test_common_core_requires_exact_profile_coverage_and_known_payload_kinds(self):
         for change in ("missing", "extra", "unknown-kind", "wrong-role"):
             with (
@@ -500,9 +474,11 @@ class RepositoryContractIntegrationTests(unittest.TestCase):
                     "document-core-profile-binding", self.common_codes(root, registry)
                 )
 
-    def test_common_core_definition_sources_must_be_wrapped_and_bound_to_the_role(self):
+    def test_common_core_definition_sources_must_be_flat_and_bound_to_the_role(self):
+        from scripts.lib.document_governance.common_document import wrap_document
+
         for change, expected in (
-            ("unwrapped", "document-core-definition-envelope"),
+            ("wrapped", "document-core-definition-envelope"),
             ("wrong-template", "document-core-definition-binding"),
         ):
             with (
@@ -511,12 +487,10 @@ class RepositoryContractIntegrationTests(unittest.TestCase):
             ):
                 root = pathlib.Path(directory)
                 registry = self.common_fixture(root)
-                name = (
-                    "sdlc/task" if change == "unwrapped" else "governance/codex-agent"
-                )
+                name = "sdlc/task" if change == "wrapped" else "governance/codex-agent"
                 source = root / registry.template_roles[name]["source"]
-                if change == "unwrapped":
-                    source.write_text("# Unwrapped\n\n## Scope\n\nExisting content.\n")
+                if change == "wrapped":
+                    source.write_text(wrap_document(source.read_text(), kind="task"))
                 else:
                     text = source.read_text()
                     self.assertIn("template_id: governance/codex-agent", text)
@@ -1256,7 +1230,7 @@ This synthetic fixture names no next owner.
                 f"docs/03.specs/{fixture_number:04d}-fixture-evidence-integrity"
             )
             # The package index lists no package, so the fixture opens its table.
-            index_anchor = "###### 현재 package\n<!-- core-payload-level:4 -->\n"
+            index_anchor = "#### 현재 package\n"
             index_row = (
                 "| ID | Package | 목적 |\n| --- | --- | --- |\n"
                 f"| {fixture_id} | [{fixture_number:04d}-fixture-evidence-integrity/]"

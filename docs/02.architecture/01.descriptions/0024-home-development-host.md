@@ -1,6 +1,6 @@
 ---
 title: "Home and Development Host Architecture"
-version: "2.0.2"
+version: "2.0.3"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -16,32 +16,9 @@ created: "2026-09-19"
 
 # Home and Development Host Architecture
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 설계 대상과 제품 경계
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-description payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 설계 대상과 제품 경계
-
-##### Context and Boundaries
-
-###### System Boundary
-<!-- core-payload-level:4 -->
+### System Boundary
 
 The root Compose owns include, and the service profile owns activation. The
 canonical owner of the vocabulary is
@@ -55,8 +32,7 @@ prove complete network isolation.
 Storage and Redis administration packages are flat under `04-data`; processing, data quality, BI, dbt and JupyterLab are standalone LAB entrypoints under `labs/`. Software verification and development mail capture belong to `11-quality`; platform tools remain in `09-platform-ops`. Dozzle belongs to Observability; Open Notebook/SurrealDB and MLflow belong to AI. This is source organization only and does
 not change HOME selection or the root Compose project (PROD-ADR-0022).
 
-###### Purpose and Readers
-<!-- core-payload-level:5 -->
+#### Purpose and Readers
 
 One Linux server shares HOME service and development experiments. The user
 also designated AI and workflow as always-on HOME capabilities. The goal is
@@ -64,22 +40,19 @@ to keep the service within the scope where one operator can explain state
 and the recovery path. An optional capability with no confirmed real
 consumer does not push its always-on startup cost onto HOME.
 
-###### Context
-<!-- core-payload-level:5 -->
+#### Context
 
-The operator and development experiments share one Linux server. Traefik fronts the HOME services, external Project-Template-derived workspaces register through the project-registration contract, and the Mermaid diagram in the Runtime View shows the user, gateway, identity, application, state, object, GPU and observability flows.
+The operator and development experiments share one Linux server. Traefik fronts the HOME services, external Project-Template-derived workspaces register through the project-registration contract, and the Mermaid diagram in the Normal Flow shows the user, gateway, identity, application, state, object, GPU and observability flows.
 
-###### Constraints
-<!-- core-payload-level:4 -->
+### Constraints
 
 Profiles are not a security isolation boundary and share the same Docker daemon failure, and the shared Compose network is an existing trust boundary, not proven isolation. Root Compose never includes external application source, no secret values belong in diagrams or evidence, and runtime pins come from Compose and Dockerfile declarations.
 
-#### 컴포넌트 및 데이터 흐름
+## 컴포넌트 및 데이터 흐름
 
-##### Structure
+### Structure
 
-###### Building Blocks
-<!-- core-payload-level:4 -->
+#### Building Blocks
 
 | Class | Retained capability | Activation and limitation |
 | --- | --- | --- |
@@ -113,14 +86,13 @@ and [development database policy](../../05.operations/02.policies/05.databases-a
 own the current interfaces; metadata approval does not deploy or issue secrets.
 The independent 07/08 product-planning tracks grant no runtime resource authority.
 
-###### Interfaces
-<!-- core-payload-level:4 -->
+#### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | Project registration for external workspaces | Infrastructure (`infra/09-platform-ops/project-registration`) | External Project-Template-derived workspaces | [registration contract](../../../infra/09-platform-ops/project-registration/README.md) | The description records no failure handling for this interface. |
 | Development database and Valkey ACL | DEV TimescaleDB Community PostgreSQL and Valkey (`dev-data`) | Projects | [development database policy](../../05.operations/02.policies/05.databases-and-storage/0100-development-database.md) | The description records no failure handling for this interface. |
-| Shared gateway ingress | Traefik | User (Runtime View diagram) | The description links no contract for this interface. | The description records no failure handling for this interface. |
+| Shared gateway ingress | Traefik | User (Normal Flow diagram) | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Secret delivery | OpenBao rendered outputs and Docker Secret bootstrap | AI and workflow applications | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Compose profile selection | Root Compose and service profiles | The description names no consumer for this interface. | [POL-0078](../../05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md) | The description records no failure handling for this interface. |
 
@@ -128,13 +100,9 @@ The independent 07/08 product-planning tracks grant no runtime resource authorit
 - Projects use explicit database/role and Valkey ACL contracts rather than the legacy `app_db`.
 - [POL-0078](../../05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md) owns the profile vocabulary.
 
-##### Runtime Behavior
+### Runtime Behavior
 
-###### Normal Flow
-<!-- core-payload-level:4 -->
-
-###### Runtime View
-<!-- core-payload-level:5 -->
+#### Normal Flow
 
 ```mermaid
 flowchart LR
@@ -152,8 +120,7 @@ OpenBao rendered outputs and Docker Secret consumers are distinct existing paths
 a migration must verify consumer mounts and permissions before claiming automatic
 rotation or complete secret delivery. No secret values belong in diagrams or evidence.
 
-###### Failure and Recovery
-<!-- core-payload-level:4 -->
+#### Failure and Recovery
 
 Single-host power, storage, Docker daemon and GPU failure affect multiple HOME
 capabilities. Git configuration rollback cannot undo database migrations.
@@ -162,12 +129,10 @@ jobs. Deployment requires isolated backup and restore evidence for the affected
 data. The dated MLflow recovery receipt
 covers the named MLflow target on 2026-10-28.
 
-#### 배포·운영 토폴로지
-
-##### Deployment View
+## 배포·운영 토폴로지
 
 The source-controlled selection is validated before deployment. `core mng ai
-workflow storage obs-core obs-host availability logs alerting tracing profiling
+workflow n8n-sandbox searxng storage obs-core obs-host availability logs alerting tracing profiling
 obs-gpu registry` describes the
 current HOME candidate; it is not a new competing profile vocabulary or approval.
 Use exact services for approved incremental deployment. Exclude cluster variants,
@@ -178,28 +143,20 @@ is a derived Compose image projection; source inventory separately inspects
 Dockerfile build sources. Documents route to the applicable source or projection
 instead of repeating patch pins without context.
 Renovate is the sole dependency updater: it owns the enabled infrastructure managers and
-npm for Storybook and the OpsflowSmtp node. Dependabot version updates are retired.
+npm for the OpsflowSmtp node only; the Storybook LAB is updated by hand. Dependabot version updates are retired.
 
-#### 지속 운영 문서 승격 계획
+## 지속 운영 문서 승격 계획
 
 - [Infrastructure implementation](../../../infra/README.md)
 
-##### Evolution
+### Evolution
 
 Measure actual application usage and restore evidence before removing persistent
 services or changing storage engines. Promote only validated optional capabilities;
 retire migrations through the summarize-and-delete retirement contract, never
 by rewriting history or deleting unverified data.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-#### Quality Attributes
+## Quality Attributes
 
 - Availability: initialization completion, daemon health and application readiness
   are separate evidence. Unseal and authenticated functional checks are explicit.
@@ -212,14 +169,14 @@ Use the procedures or reading order stated in the role payload.
 - Security: prefer authenticated gateway ingress and loopback diagnostic ports;
   document remaining host publications and shared network grants as residual risk.
 
-#### Risks
+### Risks
 
 Single-host power, storage, Docker daemon and GPU failure affect multiple HOME
 capabilities. Existing shared networks and host-level capabilities limit isolation.
 Current backup/restore, OpenBao bootstrap and resource acceptance are not yet
 proven by this redesign. Keep these as deployment prerequisites, not PASS claims.
 
-#### Trade-offs
+### Trade-offs
 
 - HOME service and development experiments share one Linux server, so
   single-host power, storage, Docker daemon and GPU failure affect multiple
@@ -238,19 +195,13 @@ proven by this redesign. Keep these as deployment prerequisites, not PASS claims
 - Remaining host publications and shared network grants are documented as
   residual risk (Quality Attributes).
 
-## 관계와 출처
+## Related Documents
 
-### 관련 문서
-
-#### Decisions
+### Decisions
 
 - [PROD-ADR-0022](../02.decisions/0022-home-lab-membership.md)
 
-#### Requirement Mapping
+### Requirement Mapping
 
 - [REQ-0018](../../01.requirements/0018-home-development-host.md)
 - Analytics LAB migration: a Spec retired before the P17 cutover; this document and POL-0107 hold its outcome
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

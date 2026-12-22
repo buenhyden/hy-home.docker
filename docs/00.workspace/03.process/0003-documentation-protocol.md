@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "9.0.5"
+version: "9.0.6"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -13,46 +13,29 @@ artifact_id: "WS-PRC-0003"
 
 # Documentation Protocol
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-#### Objective
+### Objective
 
 Keep one document authority per role and preserve truthful provenance throughout authoring and retirement.
 
-#### Authority
+### Authority
 
 This policy is the canonical owner of document authority, authoring, and retirement under [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence).
 
-#### Applies To
+### Applies To
 
 Current authored documents, registered machine inputs, and retained historical units.
 
-#### Exclusions
+### Exclusions
 
 A provider-owned runtime projection is exempt from the metadata envelope. Operator-created files under `secrets/` and the body of a terminal Task at a registered Task path are outside the fenced-path check of `check-document-links.py`.
 
-### 책임과 적용 범위
+## 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
 
-The frontmatter and role payload own the maintained subject, owner and applicability.
+### Rules
 
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-##### Rules
-
-###### Requirements
-<!-- core-payload-level:4 -->
+#### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -73,7 +56,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | DOCUMENTATION-PROTOCOL-R54 | Naming a member | Required: name a Stage 90 member `m####-<slug>.md`; a Task keeps `tsk-####-<slug>.md` and an incident packet `inc-####-<slug>/` | none | none |
 | DOCUMENTATION-PROTOCOL-R55 | A document is retired | Required: record its number in its identity space Registry `reserved_history` | none | none |
 | DOCUMENTATION-PROTOCOL-R56 | Authored Markdown profile | Required: declare the frontmatter its profile requires in `common.frontmatter_order`, beginning `title`, `version`, `type`, `status`, `owner`, `updated`, string, date, version and identifier scalars double-quoted, profile fields after in Registry order | none | none |
-| DOCUMENTATION-PROTOCOL-R57 | Frontmatter keys and values | Required: the registry decides which keys a profile requires and permits, and `contracts/document-frontmatter.schema.json` their value shapes | none | none |
+| DOCUMENTATION-PROTOCOL-R57 | Frontmatter keys and values | Required: the registry decides which keys a profile requires and permits, and `01.contracts/document-frontmatter.schema.json` their value shapes | none | none |
 | DOCUMENTATION-PROTOCOL-R58 | Frontmatter `type` | Required: carry the `family/kind` document role | none | none |
 | DOCUMENTATION-PROTOCOL-R59 | Frontmatter `title` | Forbidden: repeating the artifact identity | none | none |
 | DOCUMENTATION-PROTOCOL-R65 | Canonical path already states the authority | Required: omit `layer` | none | none |
@@ -134,7 +117,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | DOCUMENTATION-PROTOCOL-R120 | Historical heading | Forbidden: treating the heading alone as an exception | none | none |
 | DOCUMENTATION-PROTOCOL-R121 | Existing machine-consumed historical table in a Stage 90 package (none remains: the P17 cutover summarized every package into its current owners and deleted it) | Required: place `<!-- Historical evidence table (not current authority; source: Git history). -->` immediately before the table header and separator | none | none |
 | DOCUMENTATION-PROTOCOL-R122 | Instructions around a historical evidence table | Required: remain current and validated normally | none | none |
-| DOCUMENTATION-PROTOCOL-R123 | Governed Markdown definition/output | Required: use the common core outer sections and the Registry role payload | the validator checks the order of required sections and subsections | none |
+| DOCUMENTATION-PROTOCOL-R123 | Governed Markdown definition/output | Required: write the Registry role sections at H2/H3 right after the H1, without the common core sections as headings | the validator checks the order of required sections and subsections | none |
 | DOCUMENTATION-PROTOCOL-R124 | Different role payloads | Forbidden: merging their distinct responsibilities | none | none |
 | DOCUMENTATION-PROTOCOL-R125 | A role moves to the common form | Required: move in one change covering current normative sources while preserving past Task bodies and dated evidence | none | none |
 | DOCUMENTATION-PROTOCOL-R126 | A role moves to the common form | Required: keep existing procedures, commands and evidence in the matching section | none | none |
@@ -150,7 +133,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | DOCUMENTATION-PROTOCOL-R261 | Workspace setup or harness maintenance guidance | Required: use the registered workspace guide role; runtime documentation ownership requires the active maintenance profile, its declared type and workspace scope, and actual script use | Registry and TemplateDefinition contract checks; `check-script-manifest.py` (maintenance admission) | none |
 | DOCUMENTATION-PROTOCOL-R133 | Architecture authority | Required: a Description owns current structure and an ADR owns one consequential choice | none | none |
 | DOCUMENTATION-PROTOCOL-R134 | Decision changes | Required: preserve accepted decisions and use explicit supersession | none | none |
-| DOCUMENTATION-PROTOCOL-R135 | Architecture views | Required: use the Description core (`Context and Boundaries`, `Structure`, `Runtime Behavior`, `Quality Scenarios`) | none | none |
+| DOCUMENTATION-PROTOCOL-R135 | Architecture views | Required: place context, building blocks, runtime, deployment and quality content in the registered sections of the Description profile | none | none |
 | DOCUMENTATION-PROTOCOL-R136 | Architecture views | Allowed: add registered optional content only when it helps the reader | none | none |
 | DOCUMENTATION-PROTOCOL-R137 | Architecture views | Forbidden: imposing an empty full architecture framework | none | none |
 | DOCUMENTATION-PROTOCOL-R138 | System-level Description | Required: consider system context and container diagrams; use dynamic diagrams for interactions and deployment diagrams for environment topology | none | none |
@@ -226,7 +209,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | DOCUMENTATION-PROTOCOL-R242 | No Stage 03 package remains | Allowed: Stage 03 is empty | none | none |
 | DOCUMENTATION-PROTOCOL-R243 | Retiring a package or standalone document | Required: its profile/status pair is eligible in `archive_retention.disposition_entry_statuses`, or it is an ADR or Description whose replacement carrying its summary lands in the same change | none | none |
 | DOCUMENTATION-PROTOCOL-R244 | Lifecycle terminality or disposition eligibility | Forbidden: treating either as granting an automatic removal | none | none |
-| DOCUMENTATION-PROTOCOL-R245 | Retiring a package or standalone document | Required: write every still-current obligation, decision, structure or procedure to its canonical owner and summarize lineage in that owner's lineage section (Traceability, Adoption Boundaries in a workspace Architecture Description, 지속 운영 문서 승격 계획 in a product Architecture Description, or Authority and Effect) | none | none |
+| DOCUMENTATION-PROTOCOL-R245 | Retiring a package or standalone document | Required: write every still-current obligation, decision, structure or procedure to its canonical owner and summarize lineage in that owner's lineage section (Traceability, Related Documents / Currentness and Lineage in a workspace Architecture Description, 지속 운영 문서 승격 계획 in a product Architecture Description, or Authority and Effect) | none | none |
 | DOCUMENTATION-PROTOCOL-R246 | Retiring a package or standalone document | Required: update every inbound consumer in the same logical change | none | none |
 | DOCUMENTATION-PROTOCOL-R247 | Retiring a package or standalone document | Required: add its artifact number to the identity space `reserved_history` in the same change | none | none |
 | DOCUMENTATION-PROTOCOL-R262 | Numbering cutover to the next identity namespace | Required: record the closed namespace's last commit as the Registry `identity_namespaces.predecessor_commit`; history up to that commit is no longer an input of allocation or of the history check, so each space of the new namespace starts at 1 without knowing the earlier numbers | `tests/lib/document_governance/test_identity_history.py` | none |
@@ -242,15 +225,13 @@ Actual inputs and preconditions are those declared by the role payload below.
 | DOCUMENTATION-PROTOCOL-R265 | A document under a numbered subfolder of `docs/00.workspace/` (`01.project` to `06.maintenance`, including `02.architecture/01.descriptions` and `02.architecture/02.decisions`) | Required: name it `NNNN-kebab-case.md` (four-digit number, lowercase kebab-case); `README.md`, `AGENTS.md` and `CLAUDE.md` keep their reserved names; number without gaps, and apply a rename together with every reference to the file | none | none |
 | DOCUMENTATION-PROTOCOL-R266 | Temporary request work | Required: keep it in the ignored `.workspace/<request-id>/` and remove it after its last use; the legacy `_workspace/` moves out per request; `.workspace-memory/` and `.worktrees/` keep their separate roles | none | none |
 
-###### Authority
-<!-- core-payload-level:5 -->
+##### Authority
 
 The Stage 99 registry is the only machine authority for paths, profiles,
 required sections, lifecycle values, and identifier relations. agent governance owns
 authoring behavior and `scripts/` owns executable validation.
 
-###### Document Boundaries
-<!-- core-payload-level:5 -->
+##### Document Boundaries
 
 Each stage's purpose, owner and completion evidence are mapped once in the
 [stage authoring matrix](../01.project/0002-stage-authoring-matrix.md); this policy does not restate that map. Stage 98 holds only a record R213 admits, and
@@ -260,8 +241,7 @@ Do not create parallel PRD, SRS, interface-requirement, design, tests, release,
 progress, or handoff authorities when the canonical package already owns the
 content. Root `DESIGN.md` remains UI and design-system authority only.
 
-###### Document relations and versions
-<!-- core-payload-level:5 -->
+##### Document relations and versions
 
 Reference direction, link types, the entry route for documents outside `docs/`
 and the seven document relations are owned by
@@ -271,8 +251,7 @@ are owned by [Document Versioning](0002-document-versioning.md). Status and
 lifecycle procedure, including readiness and cancellation, is owned by the
 [SDLC](0006-sdlc.md#sequence), and the stage map by the [stage authoring matrix](../01.project/0002-stage-authoring-matrix.md).
 
-###### Authoring Rules
-<!-- core-payload-level:5 -->
+##### Authoring Rules
 
 1. Select the registry profile before creating or moving a document.
 2. Use four-digit numbered slugs where the profile requires an identity.
@@ -289,7 +268,7 @@ lifecycle procedure, including readiness and cancellation, is owned by the
    sets out.
 9. Declare the frontmatter its registry profile requires, in the registry's
    `common.frontmatter_order`. The registry owns which keys a profile requires
-   and permits; `contracts/document-frontmatter.schema.json` owns their value shapes.
+   and permits; `01.contracts/document-frontmatter.schema.json` owns their value shapes.
    Every authored Markdown profile begins with `title`, `version`, `type`,
    `status`, `owner`, and `updated` in that exact order. String, date,
    version, and identifier scalars are double-quoted. Profile-specific fields
@@ -355,8 +334,7 @@ lifecycle procedure, including readiness and cancellation, is owned by the
     Numbers have no gaps, and a rename is applied together with every
     reference to the renamed file (owner decision of 2026-12-13, R265).
 
-###### Document language
-<!-- core-payload-level:5 -->
+##### Document language
 
 The Registry `language` field of a document's profile decides the language of
 its prose. The profiles follow one priority order:
@@ -398,8 +376,7 @@ every document whose profile declares a language, and the metadata body
 contract applies the same judgment to each changed document. Conversational responses are not artifacts and
 follow [output style](../../../.agents/governance/output-style.md).
 
-###### README navigation
-<!-- core-payload-level:5 -->
+##### README navigation
 
 A README whose directory holds at least one subdirectory and no direct files,
 apart from itself and placeholders such as `.gitkeep`, is a folder router. Within its own directory,
@@ -414,8 +391,7 @@ citation rules in this protocol apply to it. The `navigation` mode of
 `check-document-links.py` enforces this rule. A folder `AGENTS.md` does not
 count as a direct file, so it leaves a folder router a router.
 
-###### README and AGENTS.md
-<!-- core-payload-level:5 -->
+##### README and AGENTS.md
 
 A `README.md` is written for people: what the folder is for, what it holds,
 and how to find or use it. A folder `AGENTS.md` is written for AI agents: the
@@ -475,8 +451,7 @@ For machine-consumed historical tables, place
 immediately before the table header and separator. Only that contiguous table is
 evidence; surrounding instructions remain current and validated normally.
 
-###### Role-Specific Authoring
-<!-- core-payload-level:5 -->
+##### Role-Specific Authoring
 
 Cross-link semantics are explicit link titles: `requires`, `designs`,
 `implements`, `verifies`, `operates`, `defines`, or `cites`; a semantic title
@@ -489,21 +464,25 @@ checks; examples/placeholders are not fabricated file dependencies. Daily
 selection follows changed paths and affected inbound links, without reciprocal
 links or external HTTP checks at commit.
 
-- Every Markdown template definition and new governed Markdown output uses
-  `WORKSPACE-DOCUMENT-CORE`'s four shared H2/eight H3 sections, each
-  carrying its shared section rule as the template's authoring comment.
-  Stage99's formal common document contract owns their names, order and meaning.
-  Role-specific headings, tables, conditions and prohibitions remain inside
-  `내용 계약` / `본문과 규칙`; Registry section names identify this logical
-  payload, restored by the common reader without changing diagnostic lines.
-  The pinned role-design core and `COMMON-DOC-FORM-1` keep owning payload
-  semantics, not a competing outer form. Native SKILL/agent Markdown and typed
-  interface assets keep their native syntax through separate definitions and
-  payload producers. A definition's authoring comments never enter actual docs.
-  Current normative sources migrate together with their readers. Past Task
-  bodies and dated terminal evidence retain their observed form; their P05 and
-  P17 disposition is complete and changed no past verification or acceptance.
-  Empty required payload sections remain invalid; inapplicable content says why.
+- A Markdown template and a governed Markdown document write their role
+  sections at H2 and H3, right after the H1. They do not write the common
+  sections of `WORKSPACE-DOCUMENT-CORE` as headings: frontmatter carries title,
+  owner and scope, the role sections carry the rest, and the workspace and
+  product architecture forms add an optional `Purpose and Scope`, `Quality
+  Attributes` or `Related Documents` section when they have something to say.
+  The shared contract keeps owning the common meanings, and the local payload
+  adapter owns this form.
+- Do not write a sentence whose only content is that another section or the
+  frontmatter holds the information, and do not nest a heading that repeats its
+  parent.
+- The common reader still accepts the recorded form, with role sections below
+  the common ones, for Git history and for a document not yet rewritten.
+- The pinned role-design core and `COMMON-DOC-FORM-1` own payload semantics.
+  Native SKILL and agent Markdown and typed interface assets keep their native
+  syntax through separate definitions and payload producers. A definition's
+  authoring comments never enter actual docs. Current normative sources migrate
+  together with their readers. Empty required sections remain invalid;
+  inapplicable content says why.
 - A Requirement Package combines PRD, SRS, and implementation-independent
   interface perspectives. An interface need is written as a functional
   requirement and a quality need under Quality Requirements; no separate
@@ -516,10 +495,11 @@ links or external HTTP checks at commit.
   Description owns current structure; an ADR owns one
   consequential choice. Preserve accepted decisions and use explicit
   supersession when the choice changes.
-- Use the Description core for architecture views: context and scope
-  in `Context and Boundaries`, building blocks and interfaces in `Structure`,
-  runtime interaction and topology in `Runtime Behavior`, and quality
-  scenarios and trade-offs in `Quality Scenarios`. Add registered optional
+- Place architecture views in the sections the Description profile registers:
+  context and scope in the boundary section, building blocks, interfaces and
+  runtime interaction in the component section, topology in the deployment or
+  runtime section, and quality attributes, risks and trade-offs in the quality
+  section. Add registered optional
   content only when it helps the reader; do not impose an empty full
   architecture framework.
 - Consider system context and container diagrams for system-level Descriptions.
@@ -582,8 +562,7 @@ links or external HTTP checks at commit.
   applicable. Registered generators own generated outputs, whose freshness is
   verified without turning evidence into current policy.
 
-###### Release Evidence Boundary
-<!-- core-payload-level:5 -->
+##### Release Evidence Boundary
 
 The repository uses `external-release-evidence`: release readiness,
 execution and evidence are not a document responsibility of this policy. The
@@ -603,8 +582,7 @@ and a template role whose purpose, responsibility or applicability does, so a
 role for release records is rejected under any ID, type or template. A generator is checked
 by review.
 
-###### Reference Framework Adoption
-<!-- core-payload-level:5 -->
+##### Reference Framework Adoption
 
 These sources inform the rules above; they do not replace stage taxonomy or
 machine contracts. Templates use concise repository-specific forms, not copies
@@ -619,8 +597,7 @@ of external templates.
 | [arc42](https://arc42.org/) | partial | proportionate context, structure, flow, deployment, quality, and risk views in registered Description sections |
 | [Google SRE incident management](https://sre.google/resources/practices-and-processes/incident-management-guide/) | partial | factual Incident coordination and blameless Postmortem follow-through; no implied live-response authority |
 
-###### Gap-to-Stage Routing
-<!-- core-payload-level:5 -->
+##### Gap-to-Stage Routing
 
 | Gap Type | Owner | Rule |
 | --- | --- | --- |
@@ -638,8 +615,7 @@ of external templates.
 | Shape or lifecycle | `docs/99.templates/` | Change the registry, schema, or copyable template. |
 | Protected or ambiguous change | `docs/03.specs/####-<slug>/01.tasks/tsk-####-<slug>.md` Task/audit gap first | Stop mutation and bind approval, scope, and recovery first. |
 
-###### Document Retention and Retirement
-<!-- core-payload-level:5 -->
+##### Document Retention and Retirement
 
 Retirement is a disposition inside the current approved Task, never a new Spec
 project of its own, and a closed Spec gets no new standing verification
@@ -687,8 +663,7 @@ Current documents do not link into `docs/98.archive/` and do not name a retired
 identity in `parent_ids`, `supersedes`, or `superseded_by`. A retired identity
 may still appear in prose where it explains lineage.
 
-###### Retention by status
-<!-- core-payload-level:5 -->
+##### Retention by status
 
 The Registry owns each profile's entry state, transition edges, and terminal
 states. Apply that lifecycle before disposition; do not infer permission from
@@ -727,8 +702,7 @@ No rule here renames lifecycle statuses or applies a union of terminal sets to
 other stages.
 Stage 03 may be empty when no package remains.
 
-###### Retirement preconditions
-<!-- core-payload-level:5 -->
+##### Retirement preconditions
 
 Retire a package or a standalone document only when all of these hold.
 
@@ -741,7 +715,7 @@ Retire a package or a standalone document only when all of these hold.
 2. Every still-current obligation, decision, structure, or procedure it owns is
    written to its canonical agent governance, 01, 02, or 05 owner, and its
    lineage is summarized in that owner's lineage section: Traceability in a
-   Requirement Package, Decisions and Adoption / Adoption Boundaries in a
+   Requirement Package, Related Documents / Currentness and Lineage in a
    workspace Architecture Description, 지속 운영 문서 승격 계획 in a product
    Architecture Description, and Decision / Authority and Effect in an ADR.
 3. Every inbound consumer is updated in the same logical change.
@@ -758,8 +732,7 @@ investigate, not permission to delete. Record the summary map and consumer
 cutover in the current Task. Age may trigger a disposition review. It never
 triggers a deletion.
 
-###### Implementation coverage
-<!-- core-payload-level:5 -->
+##### Implementation coverage
 
 Every capability implemented in this workspace has one Stage 01 Requirement
 owner for its obligation and one Stage 02 Description or ADR owner for its
@@ -767,10 +740,9 @@ structure and durable decision. Retiring a Stage 03 package never removes that
 coverage: the package's implemented outcome moves to those owners before the
 package is retired.
 
-##### Enforcement
+### Enforcement
 
-###### Mechanisms
-<!-- core-payload-level:4 -->
+#### Mechanisms
 
 - `python scripts/validation/check-document-metadata.py --mode check-active`
 - `python scripts/validation/check-document-links.py --mode all` (links, entry
@@ -778,8 +750,7 @@ package is retired.
 - Stage checks selected by the
   [change-type verification matrix](../04.quality/0004-validation-routing.md#change-type-verification-matrix).
 
-###### Limits
-<!-- core-payload-level:4 -->
+#### Limits
 
 Named checks cover the rules whose Enforcement names one; the other rules name no check, and the manual rules rest on the review or manual record the policy names for them.
 
@@ -800,17 +771,13 @@ Named checks cover the rules whose Enforcement names one; the other rules name n
 - The language check is a heuristic: it cannot judge meaning, does not judge text too short to measure, and counts an unrecognized structure token as Latin letters.
 - Rules stated under Enforcement and Mechanisms, and the Exceptions section, are outside the table.
 
-#### 상태 전이 및 승인 절차
+## 상태 전이 및 승인 절차
 
-##### Ownership
-
-###### Owner
-<!-- core-payload-level:4 -->
+### Owner
 
 `@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
 
-###### Review Triggers
-<!-- core-payload-level:4 -->
+### Review Triggers
 
 Changes land in place with Task evidence; related documents:
 
@@ -822,36 +789,12 @@ Changes land in place with Task evidence; related documents:
 - [Stage authoring matrix](../01.project/0002-stage-authoring-matrix.md)
 - Stage 99 registry (`docs/99.templates/registry.json`)
 
-#### 예외 처리 및 만료 규칙
+## 예외 처리 및 만료 규칙
 
-##### Exceptions
-
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+### Exception Conditions
 
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../04.quality/0001-approval-boundaries.md).
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+### Approval and Review
 
 None: no exception exists to approve.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

@@ -1,45 +1,22 @@
 ---
 title: "Operations Documents in Role and Domain Folders"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-ADR-0008"
 created: "2026-11-06"
 ---
 
 # WS-ADR-0008: Operations Documents in Role and Domain Folders
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 현재 맥락과 결정 동인
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-decision payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 현재 맥락과 결정 동인
-
-##### Context
-
-###### Problem and Drivers
-<!-- core-payload-level:4 -->
+### Problem and Drivers
 
 Stage 05 is organized by role first, then by domain. Under
 `docs/05.operations/`, the role folders `01.guides/`, `02.policies/` and
@@ -56,8 +33,7 @@ Incidents keep `04.incidents/`.
 - One fact has one owning role; the role documents of a subject do not repeat
   each other.
 
-###### Sources
-<!-- core-payload-level:5 -->
+#### Sources
 
 No runtime state is claimed.
 
@@ -65,19 +41,15 @@ No runtime state is claimed.
 - [Operations README](../../../05.operations/README.md)
 - [WS-ADR-0007 Summarize-and-delete retirement](0007-summarize-and-delete-retirement.md)
 
-###### Decision Scope
-<!-- core-payload-level:4 -->
+### Decision Scope
 
 This decision covers the paths of Guides, Policies and Runbooks under
 `docs/05.operations/`. Incident and postmortem paths are unchanged, and links
 from other repositories are outside it.
 
-#### 검토한 대안
+## 검토한 대안
 
-##### Options
-
-###### Considered Options
-<!-- core-payload-level:4 -->
+### Considered Options
 
 - Keep the domain-first catalog: rejected; answering "what may I do" means
   opening every domain.
@@ -87,8 +59,7 @@ from other repositories are outside it.
 - Role directories with numbered domain folders, one README per domain folder:
   selected.
 
-###### Trade-offs
-<!-- core-payload-level:4 -->
+### Trade-offs
 
 | Option | Benefit | Cost and Risk | Reason |
 | --- | --- | --- | --- |
@@ -102,12 +73,9 @@ from other repositories are outside it.
 - Negative: each new domain needs a README in every role directory that uses
   it.
 
-#### 선택된 결정과 이유
+## 선택된 결정과 이유
 
-##### Decision
-
-###### Chosen Option
-<!-- core-payload-level:4 -->
+### Chosen Option
 
 1. A Guide, Policy or Runbook lives at `<NN.role>/<NN.domain>/####-<slug>.md`
    under `docs/05.operations/`. Incident and postmortem paths are unchanged.
@@ -126,14 +94,12 @@ from other repositories are outside it.
    written once in the role that owns it; the other role documents of the
    subject link to it instead of repeating it.
 
-###### Authority and Effect
-<!-- core-payload-level:4 -->
+### Authority and Effect
 
 Decided by the owner, @buenhyden; status `accepted`. No separate approval
 record is linked. Effective from 2026-11-06.
 
-###### Supersession
-<!-- core-payload-level:5 -->
+#### Supersession
 
 This record replaced a retired ADR, which moved Stage 05
 out of the domain-first catalog into role-first paths. Its kept choices carry
@@ -144,18 +110,14 @@ and its removal of domain READMEs were replaced by domain folders with one
 README each. [WS-ADR-0009](0009-numbered-folders-and-workspace-ownership.md)
 later numbered the role and domain folders `NN.name`.
 
-#### 긍정적·부정적 영향 및 후속 조치
+## 긍정적·부정적 영향 및 후속 조치
 
-##### Consequences
-
-###### Impacts
-<!-- core-payload-level:4 -->
+### Impacts
 
 - Positive: a reader finds a document by role, then domain, without a parallel
   index.
 
-###### Follow-up
-<!-- core-payload-level:4 -->
+### Follow-up
 
 On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
@@ -168,29 +130,11 @@ which kind of content.
 
 Links from other repositories are fixed by those repositories' owners.
 
-###### Compliance
-<!-- core-payload-level:5 -->
+#### Compliance
 
 `scripts/validation/check-operations-catalog.py`, the Registry taxonomy check,
 and `check-document-links.py --mode all` enforce the layout.
 
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
+## Related Documents
 
 Parent trace (formerly the `parent_ids` frontmatter): [WS-AD-0002 Document Lifecycle Governance Architecture](../01.descriptions/0002-document-lifecycle-governance.md).
-The role payload retains the other owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

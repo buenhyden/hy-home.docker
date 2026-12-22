@@ -1,6 +1,6 @@
 ---
 title: "Git Workflow Governance"
-version: "3.0.2"
+version: "3.0.3"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -13,46 +13,29 @@ artifact_id: "WS-PRC-0004"
 
 # Git Workflow Governance
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-#### Objective
+### Objective
 
 This rule defines the mandatory git workflow for all contributors and agents.
 
-#### Authority
+### Authority
 
 This policy is the canonical owner of local Git authoring, branch integration, commits, review, and remote delivery boundaries under [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence).
 
-#### Applies To
+### Applies To
 
 Local Git authoring, branch integration, commits, review, and remote delivery boundaries.
 
-#### Exclusions
+### Exclusions
 
 None: this document states no exclusion.
 
-### 책임과 적용 범위
+## 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
 
-The frontmatter and role payload own the maintained subject, owner and applicability.
+### Rules
 
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-##### Rules
-
-###### Requirements
-<!-- core-payload-level:4 -->
+#### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -136,8 +119,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | GIT-WORKFLOW-R86 | Reusing a check result | Allowed: only for a source-equivalent input (the same staged tree or candidate); otherwise re-run (R19) | none | none |
 | GIT-WORKFLOW-R87 | Starting or resuming work | Required: bring the branch up to date with its base, confirm the planned change still applies to the current state, and optimize only a measured bottleneck | none | none |
 
-###### 1. Commit Standards
-<!-- core-payload-level:5 -->
+##### 1. Commit Standards
 
 Use Conventional Commits with explicit scopes where possible.
 
@@ -188,8 +170,7 @@ diagnosis uses an unreferenced empty base for that worktree and does not
 create or advance a source branch. These diagnostic results do not replace
 the installed normal commit or remote candidate checks.
 
-###### 2. Branching Strategy
-<!-- core-payload-level:5 -->
+##### 2. Branching Strategy
 
 - Protected baseline: `main`
 - Short-lived human branches use `<type>/<short-description>`, where `type` is
@@ -220,8 +201,7 @@ the installed normal commit or remote candidate checks.
   stash, reset, discard, or force-commit uncommitted user work to make room;
   stop and ask instead.
 
-###### 3. Pull Request Protocol
-<!-- core-payload-level:5 -->
+##### 3. Pull Request Protocol
 
 1. Self-review changes before opening or updating a PR.
 2. Which checks run before push, on the pull request and after merge, and how often, is owned by [Validation routing](../04.quality/0004-validation-routing.md).
@@ -238,8 +218,7 @@ the installed normal commit or remote candidate checks.
 9. Request review only after self-review and programmatic checks pass. Summarize scope, risk, and how to verify so reviewers can act efficiently.
 10. Incorporate review feedback explicitly: resolve or reply to each finding, re-run affected checks, and record what changed before re-requesting review.
 
-###### 4. Operational Best Practices
-<!-- core-payload-level:5 -->
+##### 4. Operational Best Practices
 
 - Use `fix` for user-visible or operational defect corrections and include regression evidence.
 - Use `refactor` only for behavior-preserving structure changes and list checks that demonstrate unchanged behavior.
@@ -265,8 +244,7 @@ the installed normal commit or remote candidate checks.
   approved target and recovery path. Select `RUN-0009` through the
   [platform and backup runbook index](../../05.operations/03.runbooks/10.platform-and-backup/README.md).
 
-###### 5. Agent Completion Commit Discipline
-<!-- core-payload-level:5 -->
+##### 5. Agent Completion Commit Discipline
 
 - For repository-modifying agent work, the completion default is to create
   logical Conventional Commits after verification and before declaring the task
@@ -281,24 +259,20 @@ the installed normal commit or remote candidate checks.
   would include secrets or unrelated changes. In that case, report the reason and
   remaining state.
 
-##### Enforcement
+### Enforcement
 
-###### Mechanisms
-<!-- core-payload-level:4 -->
+#### Mechanisms
 
-###### 6. Enforcement
-<!-- core-payload-level:5 -->
+##### 6. Enforcement
 
 Changes that bypass checks or violate secret safety must not be merged.
 GitHub-specific enforcement rules (branch protection, required checks, CODEOWNERS, Actions security) are governed by `docs/00.workspace/03.process/0005-github-governance.md`.
 
-###### 7. Git action stages
-<!-- core-payload-level:5 -->
+##### 7. Git action stages
 
 The check run, observed or reused at each commit, push, pull request and merge stage is owned by [Validation routing](../04.quality/0004-validation-routing.md#git-action-stages). A commit's local-staged check keeps its staged-snapshot meaning in section 1: it checks an isolated copy of the staged snapshot, the index tree that `git write-tree` writes.
 
-###### Limits
-<!-- core-payload-level:4 -->
+#### Limits
 
 Only the commit grammar rows, the merge-subject exemption, the local staged diagnosis (R82) and the pre-push guard (R83) name a check, and deleting a historical ref rests on owner approval; the other rules name none.
 
@@ -313,17 +287,13 @@ Only the commit grammar rows, the merge-subject exemption, the local staged diag
 - The policy states that client hooks, including the `commit-msg` hook named for the grammar rows, can be bypassed with `--no-verify`.
 - Rules stated under Enforcement / Mechanisms are outside this table.
 
-#### 상태 전이 및 승인 절차
+## 상태 전이 및 승인 절차
 
-##### Ownership
-
-###### Owner
-<!-- core-payload-level:4 -->
+### Owner
 
 `@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
 
-###### Review Triggers
-<!-- core-payload-level:4 -->
+### Review Triggers
 
 Changes land in place with Task evidence; related documents:
 
@@ -333,36 +303,12 @@ Changes land in place with Task evidence; related documents:
 - [GitHub governance](0005-github-governance.md)
 - [Bootstrap policy](../../../.agents/governance/bootstrap.md)
 
-#### 예외 처리 및 만료 규칙
+## 예외 처리 및 만료 규칙
 
-##### Exceptions
-
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+### Exception Conditions
 
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../04.quality/0001-approval-boundaries.md).
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+### Approval and Review
 
 None: no exception exists to approve.
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

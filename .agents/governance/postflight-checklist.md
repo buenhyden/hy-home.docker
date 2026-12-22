@@ -1,60 +1,38 @@
 ---
 title: "Postflight Routing"
-version: "2.1.0"
+version: "2.1.1"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Postflight Routing
   layer: agent
-updated: "2026-12-01"
+updated: "2026-12-22"
 ---
 
 # Postflight Routing
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the policy payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose and Scope
-
-##### Objective
+### Objective
 
 Route completion verification to the actual changed authority surface.
 
-###### Authority
-<!-- core-payload-level:4 -->
+#### Authority
 
 This policy is the canonical owner of completion verification routing for changed authority surfaces under [bootstrap precedence](bootstrap.md#authority-and-precedence).
 
-##### Applies To
+### Applies To
 
 Completion verification selected for the changed canonical and protected surfaces.
 
-###### Exclusions
-<!-- core-payload-level:4 -->
+#### Exclusions
 
 None: this document states no exclusion.
 
-#### Rules
+## Rules
 
-##### Requirements
+### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -77,28 +55,26 @@ reports exit 20 for unexpected paths. The completion checks follow
 and removing a retired document follows the
 [retirement preconditions](../../docs/00.workspace/03.process/0003-documentation-protocol.md#retirement-preconditions).
 
-##### Exceptions
+### Exceptions
 
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+#### Exception Conditions
 
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md).
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+#### Approval and Review
 
 None: no exception exists to approve.
 
-#### Enforcement
+## Enforcement
 
-##### Mechanisms
+### Mechanisms
 
-`task-checklists.md` is the completion authority. Apply only validators mapped
+`docs/00.workspace/04.quality/0003-task-checklists.md` is the completion authority. Apply only validators mapped
 to the changed canonical source and protected surface. For provider projections,
 run the agent governance contract and renderer check; write mode is used only through
 the registered renderer.
 
-##### Limits
+### Limits
 
 Postflight routes to other owners and ties no check to any rule in Requirements.
 
@@ -106,13 +82,13 @@ Postflight routes to other owners and ties no check to any rule in Requirements.
 - All-files gate (R4-R5): no check is named.
 - Rules stated under Enforcement (Mechanisms) are outside this table.
 
-#### Ownership
+## Ownership
 
-##### Owner
+### Owner
 
 `@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
 
-##### Review Triggers
+### Review Triggers
 
 Changes land in place with Task evidence; related documents:
 
@@ -120,23 +96,3 @@ Changes land in place with Task evidence; related documents:
 - [Validation routing](../../docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary)
 - [Documentation protocol](../../docs/00.workspace/03.process/0003-documentation-protocol.md)
 - [Provider registry](providers/registry.yaml)
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

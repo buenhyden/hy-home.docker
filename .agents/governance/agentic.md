@@ -1,6 +1,6 @@
 ---
 title: "Agentic Engineering Policy"
-version: "4.5.4"
+version: "4.5.5"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -12,51 +12,29 @@ updated: "2026-12-22"
 
 # Agentic Engineering Policy
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## Purpose and Scope
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the policy payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Purpose and Scope
-
-##### Objective
+### Objective
 
 Agent governance defines auditable, provider-neutral AI-agent execution. Canonical
 roles live in `.agents/roles/`, reusable procedures live in `.agents/skills/`, and provider
 selection and permission mappings live in `.agents/governance/providers/registry.yaml`.
 
-###### Authority
-<!-- core-payload-level:4 -->
+#### Authority
 
 This policy is the canonical owner of provider-neutral agent execution, delegation, capability intake, and Task evidence under [bootstrap precedence](bootstrap.md#authority-and-precedence).
 
-##### Applies To
+### Applies To
 
 Provider-neutral agent execution, delegation, capability intake, and Task evidence.
 
-###### Exclusions
-<!-- core-payload-level:4 -->
+#### Exclusions
 
 None: this document states no exclusion.
 
-#### Rules
+## Rules
 
-##### Requirements
+### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -161,8 +139,7 @@ None: this document states no exclusion.
 | AGENTIC-R99 | Another session, provider, branch or worktree continues the same task | Required: join its ledger with `python3 -m scripts.lib.hooks.question_ledger task SESSION TASK_ID GENERATION` instead of starting a new task | Ledger refuses a new task without a new user request | none |
 | AGENTIC-R100 | The question budget is exhausted | Required: record the open item under `unresolved_questions` so only its affected actions are held | Brief validator holds the affected actions | none |
 
-###### Execution Rules
-<!-- core-payload-level:4 -->
+#### Execution Rules
 
 - Discover repository evidence and the approved Spec, Plan, and Task before mutation.
 - Keep one primary owner for each logical unit and, for high-risk work, independent review separate.
@@ -218,8 +195,7 @@ None: this document states no exclusion.
   rewriting them. Adding any of these needs an approved Spec that names its
   command, permission, inputs, and output.
 
-###### Request Brief
-<!-- core-payload-level:4 -->
+#### Request Brief
 
 After read-only discovery, state the goal, scope, acceptance checks and
 material assumptions of the current request. Ask about a material ambiguity
@@ -297,8 +273,7 @@ output before it is shown, and a provider whose hook payload exposes no
 structured question tool (see the
 [capability matrix](provider-capability-matrix.md)) asks outside the gateway.
 
-###### Delegation Contract
-<!-- core-payload-level:4 -->
+#### Delegation Contract
 
 For a registered brief, include the session, prepared request revision, brief
 revision and exact owned paths in the worker envelope. Before dispatch and
@@ -348,8 +323,7 @@ evidence. This contract does not infer account RPM, TPM, price, or a provider
 enforcement mechanism; only a supported native observation can show hard
 enforcement.
 
-###### External Capability Intake
-<!-- core-payload-level:4 -->
+#### External Capability Intake
 
 An external agent catalog, prompt collection, or role library is a discovery
 input, never an install source or a local authority. Taking in an external
@@ -372,8 +346,7 @@ Record the decision and its evidence in the current Task. Stage 90 research may
 describe an external catalog and recommend intake, but it never records the
 decision itself.
 
-###### Lifecycle
-<!-- core-payload-level:4 -->
+#### Lifecycle
 
 The sequence is discovery, applicability, approved execution, focused
 verification, independent review, and completion evidence. Failed verification
@@ -387,24 +360,21 @@ and time forecasts, WBS and native subagent placement procedure by
 [task execution](../../docs/00.workspace/06.maintenance/0004-task-execution.md); this
 policy keeps the request brief, ambiguity, delegation and session rules.
 
-##### Exceptions
+### Exceptions
 
-###### Exception Conditions
-<!-- core-payload-level:4 -->
+#### Exception Conditions
 
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md).
 
-###### Approval and Review
-<!-- core-payload-level:4 -->
+#### Approval and Review
 
 None: no exception exists to approve.
 
-#### Enforcement
+## Enforcement
 
-##### Mechanisms
+### Mechanisms
 
-###### Evaluation Evidence
-<!-- core-payload-level:4 -->
+#### Evaluation Evidence
 
 A paired Skill evaluation is a separately scoped experiment, not recurring
 repository QA. Before execution, the owning Task selects the same task/input and
@@ -431,7 +401,7 @@ Evaluation scores do not authorize publication, provider calls or remote writes.
 Execution and acceptance stay in the Task; aggregate scores are not a second
 progress ledger.
 
-##### Limits
+### Limits
 
 Only the first-edit brief guard (R37), the BriefRecord validator (R39), the delegation consistency check (R60) and the question gateway, ledger and brief validator (R97-R100) are tied to a rule; the other rules name no check.
 
@@ -444,13 +414,13 @@ Only the first-edit brief guard (R37), the BriefRecord validator (R39), the dele
 - The delegation check verifies consistency only; the shared pre-tool hook covers recognized exact file edits in the workspace and refuses them without a valid session id or an observed request, and unrecognized writes, native dispatch and provider-internal task transitions have no such interception.
 - Statements under Enforcement / Mechanisms are outside this table and are not restated here.
 
-#### Ownership
+## Ownership
 
-##### Owner
+### Owner
 
 `@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
 
-##### Review Triggers
+### Review Triggers
 
 Changes land in place with Task evidence; related documents:
 
@@ -460,23 +430,3 @@ Changes land in place with Task evidence; related documents:
 - [Workflows](workflows.md)
 - [Task checklists](../../docs/00.workspace/04.quality/0003-task-checklists.md)
 - [Provider registry](providers/registry.yaml)
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

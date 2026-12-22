@@ -1,13 +1,13 @@
 ---
 title: "Gateway Tier Architecture Description"
-version: "3.0.0"
+version: "3.0.1"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-AD-0001"
 parent_ids:
 - "REQ-0001"
@@ -16,36 +16,13 @@ created: "2026-03-26"
 
 # Gateway Tier Architecture Description
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
+## 설계 대상과 제품 경계
 
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the architecture-description payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### 설계 대상과 제품 경계
-
-##### Context and Boundaries
-
-###### System Boundary
-<!-- core-payload-level:4 -->
+### System Boundary
 
 - **Owns:** the `web` (80), `websecure` (443) and `metrics` (8082) entrypoints;
   TLS termination with the local certificate; routing to internal services; the
-  file-provided middleware (rate limit, security headers, request buffering,
+  file-provided middleware (rate limit, retry, circuit breaker, `Forwarded` stripping,
   ForwardAuth wiring). Admin IP allow lists are per-service Docker labels.
 - **Consumes:** the Docker socket (read-only) for discovery, the local
   certificate files, OAuth2 Proxy for ForwardAuth, and Tempo for traces.
@@ -53,30 +30,26 @@ Actual inputs and preconditions are those declared by the role payload below.
   identity management.
 - **Non-goals:** full payload logging and service-mesh control.
 
-###### Purpose and Readers
-<!-- core-payload-level:5 -->
+#### Purpose and Readers
 
 The Gateway tier is the single ingress of `hy-home.docker`. Traefik provides
 Docker-label service discovery, TLS termination and shared middleware. The
 former alternative Nginx leaf was retired on 2026-11-10. Requirement owners,
 implementers and operators share this view.
 
-###### Context
-<!-- core-payload-level:5 -->
+#### Context
 
-Clients reach the tier over HTTPS from the internet. Traefik discovers services through the read-only Docker socket, calls OAuth2 Proxy for ForwardAuth, and sends traces to Tempo.
+Clients reach the tier over HTTPS from the LAN. Traefik discovers services through the read-only Docker socket, calls OAuth2 Proxy for ForwardAuth, and sends traces to Tempo.
 
-###### Constraints
-<!-- core-payload-level:4 -->
+### Constraints
 
 The tier is the only ingress and has no state of its own. Traefik sets no TLS minimum version, so Go defaults apply; changing it is covered under Evolution. Full payload logging and service-mesh control are non-goals.
 
-#### 컴포넌트 및 데이터 흐름
+## 컴포넌트 및 데이터 흐름
 
-##### Structure
+### Structure
 
-###### Building Blocks
-<!-- core-payload-level:4 -->
+#### Building Blocks
 
 - `traefik` (`infra/01-gateway/traefik/`) joins `edge_net`, `obs_net` and the
   dedicated ingress networks; its static config is `config/traefik.yml` and its
@@ -87,12 +60,11 @@ the `nginx` profile; `/oauth2/`, `/keycloak/` and SeaweedFS `/cdn/` paths) was
 retired on 2026-11-10 by owner decision: no Nginx container existed in HOME and
 the seven-day Traefik router metrics showed every live route on Traefik.
 
-###### Interfaces
-<!-- core-payload-level:4 -->
+#### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| `web` (80) and `websecure` (443) entrypoints | Traefik | Internet clients over HTTPS | `config/traefik.yml` static config and Docker labels with the file-provided middleware under `dynamic/` | A Traefik outage affects every routed UI; the description records no other failure handling for this interface. |
+| `web` (80) and `websecure` (443) entrypoints | Traefik | LAN clients over HTTPS | `config/traefik.yml` static config and Docker labels with the file-provided middleware under `dynamic/` | A Traefik outage affects every routed UI; the description records no other failure handling for this interface. |
 | `metrics` (8082) entrypoint | Traefik | Prometheus | Prometheus metrics with router and service labels | The description records no failure handling for this interface. |
 | OTLP traces to `tempo:4317` | Traefik | Tempo | OTLP | The description records no failure handling for this interface. |
 | Docker socket (read-only) discovery | The description names no producer for this interface. | Traefik | Docker labels | The Docker provider adds and removes routes as containers change health and state. |
@@ -101,55 +73,41 @@ the seven-day Traefik router metrics showed every live route on Traefik.
 
 Traefik exposes the `web` (80), `websecure` (443) and `metrics` (8082) entrypoints. Routes come from Docker labels and the file-provided middleware under `dynamic/`; metrics go to Prometheus and OTLP traces to `tempo:4317`.
 
-##### Runtime Behavior
+### Runtime Behavior
 
-###### Normal Flow
-<!-- core-payload-level:4 -->
-
-###### Runtime View
-<!-- core-payload-level:5 -->
+#### Normal Flow
 
 ```text
-Internet -> Traefik (TLS termination, middleware) -> service container
+LAN client -> Traefik (TLS termination, middleware) -> service container
 ```
 
 The gateway forwards or rewrites request metadata (headers, path) and does not
 persist request bodies. Configuration and certificates arrive through mounts;
 the gateway keeps no state of its own.
 
-###### Failure and Recovery
-<!-- core-payload-level:4 -->
+#### Failure and Recovery
 
 A Traefik outage affects every routed UI (see Risks below). The Docker provider adds and removes routes as containers change health and state; the description records no other failure boundary.
 
-#### 배포·운영 토폴로지
-
-##### Deployment View
+## 배포·운영 토폴로지
 
 The root Compose includes the Traefik leaf unconditionally; a profile decides
 whether it starts. `traefik` is selected by `core`, `dev` or `local` and
 publishes host ports 80/443. The Traefik image is pinned by digest.
 
-#### 지속 운영 문서 승격 계획
+## 지속 운영 문서 승격 계획
 
 - [Derived Compose image projection](../../../infra/tech-stack.versions.json)
 
-##### Evolution
+### Evolution
 
 A Traefik TLS minimum version needs a Stage 03 change.
 
-## 적용과 확인
+## Quality Attributes
 
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-#### Quality Attributes
-
-- **Security:** HSTS (`stsSeconds: 31536000`), rate limiting and request
-  buffering come from `dynamic/middleware.yml`. Traefik sets no TLS minimum
+- **Security:** rate limiting, retry, circuit breaking and `Forwarded`
+  stripping come from `dynamic/middleware.yml`; request body limits are set per
+  route. No HSTS header is configured. Traefik sets no TLS minimum
   version, so Go defaults apply.
 - **Reliability:** the Docker provider adds and removes routes as containers
   change health and state.
@@ -159,11 +117,11 @@ Use the procedures or reading order stated in the role payload.
 - **Operability:** the Traefik dashboard (`dashboard.${DEFAULT_URL}`) is behind
   `dashboard-auth@file`.
 
-#### Risks
+### Risks
 
 - Traefik is the single ingress, so a Traefik outage affects every routed UI.
 
-#### Trade-offs
+### Trade-offs
 
 - Traefik is the single ingress and keeps no state of its own; the accepted cost
   (Risks) is that a Traefik outage affects every routed UI.
@@ -171,18 +129,12 @@ Use the procedures or reading order stated in the role payload.
   Quality Attributes); setting one needs a Stage 03 change (Evolution).
 - Full payload logging and service-mesh control are non-goals (Constraints).
 
-## 관계와 출처
+## Related Documents
 
-### 관련 문서
-
-#### Decisions
+### Decisions
 
 - [PROD-ADR-0001 Traefik and Nginx hybrid](../02.decisions/0001-traefik-nginx-hybrid.md) (Nginx half retired 2026-11-10)
 
-#### Requirement Mapping
+### Requirement Mapping
 
 - [REQ-0001 Gateway requirements](../../01.requirements/0001-gateway.md)
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

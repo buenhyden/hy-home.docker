@@ -192,7 +192,7 @@ class OutboxContractTests(unittest.TestCase):
         )
         receipt = (ROOT / receipt_path).read_text()
         self.assertEqual("restore-stable-source-handoff", heading)
-        self.assertIn("\n###### Restore-stable source handoff\n", receipt)
+        self.assertIn("\n#### Restore-stable source handoff\n", receipt)
         self.assertIn(
             "independent source/security review approved the narrow "
             "ACL-normalization correction",
@@ -207,7 +207,7 @@ class OutboxContractTests(unittest.TestCase):
         ].split("#")
         self.assertEqual(receipt_path, safety_path)
         self.assertEqual("sql004-safety-review", safety_heading)
-        self.assertIn("\n###### SQL004 safety review\n", receipt)
+        self.assertIn("\n#### SQL004 safety review\n", receipt)
 
 
 class OutboxWorkerPlacementTests(unittest.TestCase):

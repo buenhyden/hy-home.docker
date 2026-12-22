@@ -1,6 +1,6 @@
 ---
 title: "Antigravity Provider Adapter"
-version: "1.3.5"
+version: "1.3.6"
 type: "governance/provider"
 status: "draft"
 owner: "@buenhyden"
@@ -13,27 +13,7 @@ runtime: "antigravity"
 
 # Antigravity Provider Adapter
 
-<!-- document-core: WORKSPACE-DOCUMENT-CORE/1.0.0 -->
-
-## 문서 개요
-
-### 목적과 독자
-
-Readers use the provider payload below for this document's information and judgments.
-
-### 책임과 적용 범위
-
-The frontmatter and role payload own the maintained subject, owner and applicability.
-
-## 내용 계약
-
-### 입력과 전제
-
-Actual inputs and preconditions are those declared by the role payload below.
-
-### 본문과 규칙
-
-#### Overview
+## Overview
 
 Translate provider-neutral canonical governance into Antigravity native
 syntax. Antigravity is a separate product from Gemini CLI: a Gemini CLI
@@ -43,7 +23,7 @@ sits under `.agents/providers/`, this repository's adapter location, which
 Antigravity does not discover natively; it is read only through the bootstrap
 load order.
 
-#### Loading
+## Loading
 
 Antigravity loads root `AGENTS.md`, which routes to the
 [bootstrap policy](../../governance/bootstrap.md) and this authored adapter.
@@ -56,7 +36,7 @@ repository state changes, and read the selected canonical role and skill
 before acting. Antigravity discovers `.agents/skills/<skill_id>/SKILL.md` in
 place, so there is no skill projection.
 
-#### Native Controls
+## Native Controls
 
 - The renderer writes `.agents/hooks.json`, `.agents/rules/antigravity-workspace.md`
   and `.agents/agents/<agent_id>.md` from the
@@ -74,8 +54,8 @@ place, so there is no skill projection.
   of documented non-writing tools passes as is, and any other tool name is
   refused. `run_command`'s `Cwd` becomes the directory the push and path guards
   judge, and its documented metadata keys (`toolSummary`, `IsDaemon`,
-  `NotificationTimeoutSeconds`, `SafeToAutoRun`, `WaitMsBeforeAsync`) are
-  type-checked, `BypassSandbox` is accepted only as `false`, while any unrecognised argument or malformed `Cwd` is refused.
+  `NotificationTimeoutSeconds`) are type-checked, `SafeToAutoRun` and
+  `WaitMsBeforeAsync` are accepted without a type check, `BypassSandbox` is accepted only as `false`, while any unrecognised argument or malformed `Cwd` is refused.
   `PreToolUse` returns `decision: deny` with a reason when any guard denies or
   cannot run; otherwise `allow`, which defers to the next hook and the native
   permission policy. The adapter never returns `auto_approve` or
@@ -107,9 +87,10 @@ place, so there is no skill projection.
 - Model: the Registry's `native_session_models` names the exact model of each
   work profile. Start a role with it:
   `agy --agent ROLE --model MODEL`, for example
-  `agy --agent code-reviewer --model gemini-4-carbon-high`. An agent file says
-  `model: inherit`, so the role runs that model, and a subagent is documented to
-  inherit it (not observed here). The file cannot hold the ID itself: on 2026-12-22 CLI 1.6.1 dropped a probe agent for
+  `agy --agent code-reviewer --model gemini-4-carbon-high`. An agent file has no `model`
+  key, whose documented default is the session's model, so the role runs that
+  model; a comment in the file names it. A subagent is documented to do the same
+  (not observed here). The key cannot hold the ID itself: on 2026-12-22 CLI 1.6.1 dropped a probe agent for
   each of seven exact IDs or labels and kept only `inherit`, `flash` and `pro`, the
   values the [subagents page](https://antigravity.google/docs/subagents)
   documents. In the same probe the session model reached the hook payload as the
@@ -143,7 +124,7 @@ place, so there is no skill projection.
 - No `GEMINI.md` and no `.gemini/settings.json` exist; the contract rejects
   both as an unsupported provider surface.
 
-#### Limitations
+## Limitations
 
 Installed on this host on 2026-12-13: Antigravity CLI 1.5.30 (1.6.1 on
 2026-12-22) at `~/.local/bin/agy`, and a remote Antigravity IDE server 2.10.0 used from a
@@ -172,29 +153,9 @@ message, a folder-guide reminder and other advisory context have no native
 [shared verification matrix](../../../docs/00.workspace/04.quality/0004-validation-routing.md#change-type-verification-matrix);
 this adapter adds no gate and cannot present `NOT_RUN` as completion.
 
-#### Related Documents
+## Related Documents
 
 - [Capability matrix](../../governance/provider-capability-matrix.md)
 - <https://antigravity.google/docs/hooks/>
 - <https://antigravity.google/docs/rules/>
 - <https://antigravity.google/docs/subagents/>
-
-## 적용과 확인
-
-### 적용 방법
-
-Use the procedures or reading order stated in the role payload.
-
-### 확인 기준
-
-Apply only this document's stated checks and limits; execution, verification and acceptance remain separate.
-
-## 관계와 출처
-
-### 관련 문서
-
-The role payload retains the current owner and dependency references.
-
-### 외부 근거
-
-External basis and its limits remain those stated in the role payload; a citation grants no authority.

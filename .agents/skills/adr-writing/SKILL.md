@@ -3,7 +3,7 @@ name: "adr-writing"
 description: "Use when an approved material architecture choice needs one ADR with alternatives, consequences, and traceable decision status. Do NOT use it to map requirements to a whole design (requirements-to-design-agent), to accept a decision, or to record a routine or reversible choice."
 metadata:
   title: "adr-writing"
-  version: "1.4.2"
+  version: "1.4.3"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -26,7 +26,9 @@ Use only when a material architecture choice has approved context, explicit driv
 
 ### When Not to Use
 
-The skill description states: "Do NOT use it to map requirements to a whole design (requirements-to-design-agent), to accept a decision, or to record a routine or reversible choice."
+Do not use it to map requirements to a whole design
+(requirements-to-design-agent), to accept a decision, or to record a routine or
+reversible choice.
 
 ## Procedure
 
