@@ -126,7 +126,9 @@ SOURCES = [
         800,
         'changes(container_start_time_seconds{name!=""}[24h]) > 0',
     ),
-    prom("Targets Down", 1000, "up == 0"),
+    # A target declared off is not a problem, as in the Prometheus alert rules.
+    # != also keeps the targets that carry no expected_state label.
+    prom("Targets Down", 1000, 'up{expected_state!="off"} == 0'),
     prom(
         "K8s Nodes",
         1200,
