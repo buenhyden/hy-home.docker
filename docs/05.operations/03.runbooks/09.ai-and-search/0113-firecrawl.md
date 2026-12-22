@@ -1,6 +1,6 @@
 ---
 title: "Firecrawl Recovery Runbook"
-version: "1.3.4"
+version: "1.3.5"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -151,10 +151,21 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
    docker rm -f fcnuq-restore
    ```
 
-   운영 복원은 gate와 firecrawl-api를 멈춰 새 접수를 막은 뒤, 같은 dump를 `--no-owner --no-acl` 없이(gate role의
-   소유권을 되살리기 위해) `pg_restore --clean --if-exists`로
-   `firecrawl-nuq-postgres`에 적용하고 API·gate 순서로 다시 띄운다. 복원 지점 뒤에 접수한 작업은 사라지므로
-   소비자에게 그 구간의 job ID를 다시 조회하게 한다.
+   운영 복원은 owner 승인을 받아 gate와 API를 멈춘 뒤 한다. gate role의 소유권을 되살리도록 `--no-owner --no-acl`을
+   빼고, 실패하면 원래 상태로 돌아가도록 한 트랜잭션으로 실행한다.
+
+   ```bash
+   docker stop -t 30 firecrawl-gate firecrawl-api
+   # 되돌리기용: 접수를 멈춘 시점의 dump. 복원이 끝나고 확인할 때까지 보관한다.
+   docker exec firecrawl-nuq-postgres pg_dump -U postgres -d postgres -Fc -n nuq -n firecrawl_gate > before-restore.dump
+   docker exec -i firecrawl-nuq-postgres pg_restore -U postgres -d postgres --clean --if-exists \
+     --single-transaction --exit-on-error < firecrawl-nuq.dump
+   docker start firecrawl-api    # healthy를 확인한 뒤 gate를 띄운다
+   docker start firecrawl-gate
+   ```
+
+   복원 지점 뒤에 접수한 작업은 사라지므로 소비자에게 그 구간의 job ID를 다시 조회하게 한다. 복원 뒤 gate role이
+   `firecrawl_gate.jobs`를 읽는지, 내부 scrape가 성공하는지, 잘못된 Bearer가 401인지 확인한다.
 
 ### Stop Conditions
 
@@ -177,8 +188,9 @@ host 포트 게시, internal 망 밖의 연결, 공유 저장소 사용, 비밀 
 
 - 소비자 연결: Hermes·OpenClaw(D-CLIENT), n8n worker(D-N8N).
 - metrics 수집: harness가 포트를 `NUQ_WORKER_START_PORT`부터 차례로 배정해 NuQ worker는 3006, prefetch는 3007, reconciler는 3008에서 `/health`·`/metrics`에 응답한다(코드 기본값 3011·3012는 단독 실행용). 수집은 `firecrawl-metrics-proxy`를 거쳐 Prometheus가 한다.
-- 운영 복원: 실행하지 않았다. 격리 복원은 2026-12-22에 state snapshot `cf284dc9`의 dump로 통과했고
-  (오류 0건), `nuq`와 `firecrawl_gate`의 표 6개 행 수가 운영과 같았다.
+- 운영 복원의 한계: 2026-12-22에 일일 snapshot의 dump로 실행해 통과했다(복원 2초, 접수 중단 124초). 작업이 없던
+  때라 `nuq` 표 4개는 0행이었고 `firecrawl_gate`의 두 표는 2행씩이었다. 데이터가 많거나 유실된 상태에서의 복원은
+  실행하지 않았다.
 
 ## Escalation
 
