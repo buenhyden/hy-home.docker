@@ -63,7 +63,7 @@ created: "2025-11-12"
 
 #### Networking (Ports)
 
-정확한 포트 번호와 프로토콜은 각 서비스의 서비스 준비성 정보가 소유합니다: [traefik/](traefik/). Traefik은 HTTP/HTTPS 진입점과 메트릭 진입점을 게시합니다.
+정확한 포트 번호와 프로토콜은 각 서비스의 서비스 준비성 정보가 소유합니다: [traefik/](traefik/). Traefik은 HTTP/HTTPS 진입점만 호스트에 게시하고, 메트릭 진입점은 내부 `traefik_metrics_net`에만 엽니다.
 
 #### Security Boundary
 

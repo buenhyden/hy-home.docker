@@ -39,7 +39,7 @@ None: this document states no exclusion.
 | ENVIRONMENT-CONSTRAINTS-R1 | Always | Required: keep `_workspace` an ignored repo-support staging surface whose only tracked files are the seven contract READMEs listed in `_workspace/README.md` | none | none |
 | ENVIRONMENT-CONSTRAINTS-R2 | `_workspace` runtime artifacts | Required: keep them under `_workspace/diagnostics/` or `_workspace/repo-support/` | none | none |
 | ENVIRONMENT-CONSTRAINTS-R3 | `_workspace` runtime artifacts | Forbidden: diagnostics dumps, local or raw logs, auth files, tokens, credentials, private keys, shell history or secret values in them | none | none |
-| ENVIRONMENT-CONSTRAINTS-R4 | Protected operation | Required: resolve its authority through `approval-boundaries.md#authorization-source-and-records` | none | none |
+| ENVIRONMENT-CONSTRAINTS-R4 | Protected operation | Required: resolve its authority through `docs/00.workspace/04.quality/0001-approval-boundaries.md#authorization-source-and-records` | none | none |
 | ENVIRONMENT-CONSTRAINTS-R5 | Always | Forbidden: treating this policy's Task evidence fields as authenticating an approval | none | none |
 | ENVIRONMENT-CONSTRAINTS-R6 | Session bootstrap | Required: limit it to repository-context inspection | none | none |
 | ENVIRONMENT-CONSTRAINTS-R7 | Session bootstrap | Forbidden: running `docker ps`, probing live services or implying runtime readiness | none | none |

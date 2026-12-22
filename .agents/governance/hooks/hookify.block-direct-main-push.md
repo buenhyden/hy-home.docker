@@ -61,7 +61,7 @@ git push origin HEAD:refs/heads/feat/42-my-feature
 # Create a GitHub PR, then review and merge through the governed flow.
 ```
 
-**PR completion gate (`github-governance.md` — Completion Gate):**
+**PR completion gate (`docs/00.workspace/03.process/0005-github-governance.md` — Completion Gate):**
 
 1. All required status checks pass.
 2. All required reviews are approved.

@@ -124,7 +124,7 @@ current operation.
 
 ### SDLC Workflow
 
-The [SDLC sequence](../../docs/00.workspace/03.process/0006-sdlc.md#sequence) owns the stage order. `sdlc.md` owns stage boundaries, the Stage 99 registry owns document shapes
+The [SDLC sequence](../../docs/00.workspace/03.process/0006-sdlc.md#sequence) owns the stage order. It also owns stage boundaries, the Stage 99 registry owns document shapes
 and lifecycle values, and `scripts/` owns executable validation.
 
 ### Supporting Workflows

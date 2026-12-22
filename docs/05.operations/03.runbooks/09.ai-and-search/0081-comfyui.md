@@ -64,7 +64,7 @@ Git 이력 읽기와 문서 검토는 승인 없이 할 수 있다. Compose 변�
 #### 재도입 복원 순서
 
 1. 새 ADR과 Spec을 승인받는다(POL-0081-R24).
-2. Git 이력에서 `infra/08-ai/comfyui/`를 읽는다. 예: `git show origin/main:infra/08-ai/comfyui/docker-compose.yml`(PR 병합 이후에는 병합 이전 커밋을 쓴다). 이미지 digest, 버전, IP 대역은 그대로 믿지 말고 다시 확인한다.
+2. [GDE-0081](../../01.guides/09.ai-and-search/0081-comfyui.md)의 기록에서 Dockerfile과 Compose 파일을 읽는다. P17 이력 재설정으로 Git 이력에는 없다. 이미지 digest, 버전, IP 대역은 그대로 믿지 말고 다시 확인한다.
 3. 파일을 복원한다: `infra/08-ai/comfyui/{Dockerfile,docker-compose.yml,docker-compose.egress.yml}`, README.
 4. root `docker-compose.yml`의 include를 되살린다.
 5. 네트워크를 되살린다: `comfyui_ingress_net`(`10.250.27.0/24`), 유지보수 overlay용 `comfyui_egress_net`(`10.250.42.0/24`). 대역은 이후 다른 네트워크가 쓰는지 [IP 관리 Guide](../../01.guides/02.gateway-and-networking/0077-ip-address-management.md)로 먼저 확인한다.

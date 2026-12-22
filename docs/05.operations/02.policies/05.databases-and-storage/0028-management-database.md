@@ -32,7 +32,7 @@ next_review_at: "2027-05-13"
 
 ### Applies To
 
-여섯 개의 `mng-db` 서비스(`mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`, `mng-valkey`, `mng-valkey-exporter`)는 HOME 대상이다. 공유 의존성이므로 database,
+상시 구성인 여섯 개의 `mng-db` 서비스(`mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`, `mng-valkey`, `mng-valkey-exporter`)는 HOME 대상이다. 공유 의존성이므로 database,
 role, broker, credential 변경은 consumer를 인지하는 유지보수와 rollback을
 요구한다.
 

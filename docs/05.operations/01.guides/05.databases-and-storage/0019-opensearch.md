@@ -101,7 +101,6 @@ HOME의 선택형 단일 노드 `opensearch`와 `opensearch-dashboards`(`infra/0
 
    ```bash
    test -f labs/opensearch-cluster/docker-compose.yml
-   test -f labs/opensearch-cluster/docker-compose.yml
    ```
 
 2. Cluster health는 HTTPS와 admin secret으로 확인한다. 인증된 cluster 읽기는 [해당 Runbook](../../03.runbooks/05.databases-and-storage/0019-opensearch.md#steps)의 private TTY/client prompt 절차를 따른다. source build/config 한계를 해결·검증하기 전에는 성공을 가정하지 않는다.
@@ -120,7 +119,6 @@ HOME의 선택형 단일 노드 `opensearch`와 `opensearch-dashboards`(`infra/0
 
 ### Expected Results
 
-- `test -f labs/opensearch-cluster/docker-compose.yml`
 - `test -f labs/opensearch-cluster/docker-compose.yml`
 - `docker compose --env-file labs/.env.example -f labs/opensearch-cluster/docker-compose.yml --profile opensearch-cluster config --quiet`
 - 원격 PR public `changed` 검사 ([quality policy](../../../00.workspace/04.quality/0004-validation-routing.md#canonical-delivery-phase-matrix))

@@ -149,13 +149,13 @@ docker compose ps            # 상태 확인
 docker compose down          # 중지
 ```
 
-Spec 127 delivery rehearsal은 별도의 task 소유 project 이름, loopback 포트
+delivery rehearsal은 별도의 task 소유 project 이름, loopback 포트
 `18080`과 `18081`, 불변 로컬 이미지 config digest를 사용합니다. 병합된
 runtime topology는 build 경로를 초기화하고 `pull_policy: never`를 사용합니다.
 wrapper는 또한 승인된 각 digest에 대해 정확한 로컬 image-object ID를 요구하며
 `--pull never --no-build`로 시작합니다. 승인된 verdict fixture는 계약
 테스트용일 뿐 실제 project 시작을 승인하지 않습니다. canonical
-Spec 126 baseline/candidate 쌍이 존재하고 모든 상위 게이트를 통과할 때까지
+baseline/candidate 쌍이 존재하고 모든 상위 게이트를 통과할 때까지
 runtime 명령은 fail-closed 상태를 유지합니다.
 
 #### Troubleshooting

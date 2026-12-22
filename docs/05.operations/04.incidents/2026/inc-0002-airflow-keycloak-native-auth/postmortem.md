@@ -1,6 +1,6 @@
 ---
 title: "Airflow Keycloak Native Authentication Migration Postmortem"
-version: "1.2.2"
+version: "1.2.3"
 type: "operation/postmortem"
 status: "published"
 owner: "@buenhyden"
@@ -100,8 +100,8 @@ Pool/DAG/Asset `403`을 마지막으로 해소한 조치가 provider 0.9.0 upgra
 `reviewed_at`(2026-09-27)이다. 근거 기록은 다음과 같다.
 
 - Incident: [inc-2026-0002](incident.md)
-- Runbooks: [RUN-0050](../../../runbooks/08-workflows-and-automation/0050-airflow.md), [RUN-0014](../../../runbooks/03-identity-and-access/0014-keycloak.md)
-- Policy and Guide: [POL-0079](../../../policies/03-identity-and-access/0079-application-auth-integration.md), [GDE-0079](../../../guides/03-identity-and-access/0079-application-auth-integration.md)
+- Runbooks: [RUN-0050](../../../03.runbooks/08.workflows-and-automation/0050-airflow.md), [RUN-0014](../../../03.runbooks/03.identity-and-access/0014-keycloak.md)
+- Policy and Guide: [POL-0079](../../../02.policies/03.identity-and-access/0079-application-auth-integration.md), [GDE-0079](../../../01.guides/03.identity-and-access/0079-application-auth-integration.md)
 - Decision: PROD-ADR-0009; current rule in [POL-0079](../../../02.policies/03.identity-and-access/0079-application-auth-integration.md)
 
 2026-11-12 owner 결정에 따라 본문을 공통 양식 `COMMON-DOC-FORM-1`의 절로

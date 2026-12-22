@@ -25,8 +25,8 @@ created: "2026-03-26"
   telemetry collection (Alloy), availability checks (Gatus), and optional
   Docker-log inspection (Dozzle, a separate leaf).
 - **Consumes:** SeaweedFS (`04-data`) S3 storage for logs and traces;
-  Keycloak (`02-auth`) OIDC for Grafana, Gatus and Dozzle; `mng-pg` for
-  Grafana state. Gatus keeps a local SQLite store.
+  Keycloak (`02-auth`) OIDC for Grafana, Gatus and Dozzle; `mng-pg` as a
+  read-only Grafana datasource. Grafana and Gatus keep local SQLite stores.
 - **Does not own:** application security logs (`03-security`) or business
   statistics.
 - **Non-goals:** dependence on external cloud monitoring vendors.
@@ -72,10 +72,10 @@ datasource. Traefik sends its own traces straight to Tempo.
 | pprof scrape targets | Declared Alloy pprof targets | Pyroscope | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | S3 object storage on `object_net` | SeaweedFS (`04-data`) | Loki (`loki-bucket`) and Tempo (`tempo-bucket`) | [PROD-ADR-0015 Observability object storage on SeaweedFS](../02.decisions/0015-observability-storage-on-seaweedfs.md) | Bucket history is excluded from HOME Restic state; lost history is outside backup recovery and services collect new data. |
 | Keycloak OIDC | Keycloak (`02-auth`) | Grafana, Gatus and Dozzle | OIDC | The description records no failure handling for this interface. |
-| Grafana state store | `mng-pg` (`04-data`) | Grafana | The description links no contract for this interface. | The description records no failure handling for this interface. |
+| Read-only SQL datasources (`n8n`, `airflow`) | `mng-pg` (`04-data`) | Grafana | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Prometheus API route | Prometheus | The description names no consumer for this interface. | `prometheus-api-auth@file` | The description records no failure handling for this interface. |
 
-Scrapes and datasource queries use `obs_net`, object storage uses `object_net`, and UI routes use `edge_net`. The Alloy receiver is authenticated; the Prometheus API route uses `prometheus-api-auth@file`.
+Scrapes and datasource queries use `obs_net`, object storage uses `object_net`, the native-OIDC UIs (Grafana, Gatus, Dozzle) use `edge_net`, and each SSO-only UI uses its own `<service>_ingress_net`. The Alloy receiver is authenticated; the Prometheus API route uses `prometheus-api-auth@file`.
 
 ### Runtime Behavior
 
@@ -94,7 +94,7 @@ Scrapes and datasource queries use `obs_net`, object storage uses `object_net`, 
   backend); collection success is not verified.
 
 Prometheus keeps a local TSDB. Scrapes and datasource queries use `obs_net`,
-object storage `object_net`, UI routes `edge_net`. Approved Kubernetes LAN
+object storage `object_net`, native-OIDC UI routes `edge_net`, and SSO-only UI routes their own `<service>_ingress_net`. Approved Kubernetes LAN
 ingress and query exceptions stay under POL-0096.
 
 #### Failure and Recovery

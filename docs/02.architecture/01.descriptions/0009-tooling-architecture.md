@@ -24,7 +24,7 @@ created: "2026-03-26"
   Registry (private images); Renovate (manual dependency updates); Restic,
   `restic-offsite` and the SQLite export job (cross-platform backup); k6 (the
   default load tool); Pact Broker, WireMock, Conftest and Mailpit.
-- **Consumes:** `04-data` `mng-pg` and SeaweedFS; `02-auth` Keycloak through
+- **Consumes:** `04-data` `mng-pg` (Pact Broker); `02-auth` Keycloak through
   ForwardAuth; `06-observability` for k6 and Registry metrics.
 - **Does not own:** business application services, the monitoring stack, or
   live-service routing (Gateway).
@@ -41,7 +41,7 @@ boundary, and only services that need it use the data tier.
 
 #### Context
 
-Public admin UIs sit behind the gateway SSO boundary through ForwardAuth. The tier consumes `mng-pg` and SeaweedFS (`04-data`), Keycloak (`02-auth`), and `06-observability` for k6 and Registry metrics.
+Public admin UIs sit behind the gateway SSO boundary through ForwardAuth. The tier consumes `mng-pg` (`04-data`, Pact Broker), Keycloak (`02-auth`), and `06-observability` for k6 and Registry metrics.
 
 ### Constraints
 

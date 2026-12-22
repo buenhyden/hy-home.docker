@@ -79,7 +79,7 @@ S3 consumer를 선택하는 모든 profile(`storage`, `obs`, `logs`, `tracing`,
 | POL-0024-R28 | 수집 | 필수: Prometheus가 job `seaweedfs-s3`와 `seaweedfs_metrics_net`으로 `seaweedfs-master`/`seaweedfs-volume`/`seaweedfs-filer`(9324/9325/9326)를 수집한다 | none | none |
 | POL-0024-R29 | 알림 | 필수: `SeaweedFSS3Down`/`SeaweedFSNodeMetricsDown`/`SeaweedFSDataDiskLow`를 `alert_rules.local.datastores.yml`에 둔다 | none | none |
 | POL-0024-R30 | `DEFAULT_MOUNT_VOLUME_PATH` 이동 시 | 필수: disk rule의 data-disk node-exporter mountpoint를 함께 갱신한다 | 수동 | none |
-| POL-0024-R31 | data disk 여유 공간 20 GiB 미만 | 필수: volume server가 쓰기를 중단한다(`-minFreeSpace`, POL-0035) | none | none |
+| POL-0024-R31 | data disk 여유 공간 20 GiB 미만 | 필수: volume server가 쓰기를 중단한다(`-minFreeSpace`, RUN-0035) | none | none |
 | POL-0024-R32 | 항상 | 필수: replication을 `000`으로 둔다(동일 host replica는 host 가용성이 아니다) | none | none |
 | POL-0024-R33 | 일일 백업 | 필수: RUN-0021 orchestrator가 vacuum을 멈추고 `fs.meta.save`로 filer metadata를 저장하며 Restic이 volume과 master tree를 읽게 하고 종료 시 vacuum을 다시 활성화한다 | none | none |
 | POL-0024-R34 | 복원 | 필수: `volume.fsck`로 확인한다 | none | none |
@@ -151,7 +151,7 @@ S3 consumer를 선택하는 모든 profile(`storage`, `obs`, `logs`, `tracing`,
   node-exporter mountpoint를 고정하며, `DEFAULT_MOUNT_VOLUME_PATH`가 이동하면
   함께 갱신해야 한다.
 - **용량.** Volume server는 data disk의 여유 공간이 20 GiB 아래로 내려가면
-  쓰기를 중단한다(`-minFreeSpace`, POL-0035). 동일 host replica는 host
+  쓰기를 중단한다(`-minFreeSpace`, RUN-0035). 동일 host replica는 host
   가용성이 아니므로 replication은 `000`이다.
 
 #### Backup and restore

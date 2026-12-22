@@ -80,7 +80,7 @@ hook does not run.
 Use a separate read-only parent for review;
 a writable implementation parent does not become read-only by selecting the
 generated reviewer role. The controller supplies an owned source snapshot as
-`P06_REVIEW_SOURCE`, an owned result path as `P06_REVIEW_RESULT`, and the
+`REVIEW_SOURCE`, an owned result path as `REVIEW_RESULT`, and the
 bounded review request on stdin:
 
 ```bash
@@ -88,7 +88,7 @@ codex exec --ephemeral --sandbox read-only -c 'approval_policy="never"' \
   --disable apps --disable in_app_browser --disable skill_mcp_dependency_install \
   -c 'mcp_servers.chrome-devtools.enabled=false' \
   -c 'mcp_servers.hyhome_storybook.enabled=false' \
-  -C "$P06_REVIEW_SOURCE" -o "$P06_REVIEW_RESULT" -
+  -C "$REVIEW_SOURCE" -o "$REVIEW_RESULT" -
 ```
 
 The two MCP names are the currently installed configuration, not a permanent
@@ -119,8 +119,8 @@ for the controlled inputs, finite budget and cleanup.
   govern the host launch and its scope.
 - No `approval_policy` is tracked in `.codex/config.toml`, so Codex keeps its
   default approval mode. Edits inside the current request's scope are already
-  authorized under approval boundaries; Claude's counterpart is
-  `autoMode.allow: ["$defaults"]` in `.claude/settings.json`.
+  authorized under approval boundaries. Claude Code does not read `autoMode` from
+  project settings, so that block in `.claude/settings.json` has no effect.
 
 Select checks through the [shared verification matrix](../docs/00.workspace/04.quality/0004-validation-routing.md#change-type-verification-matrix)
 and [completion checklist](../docs/00.workspace/04.quality/0003-task-checklists.md#before-completion).

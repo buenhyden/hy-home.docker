@@ -49,7 +49,7 @@ Python 3와 [scripts/README.md](../../scripts/README.md)의 hash lock(`requireme
    Script Manifest는 허용 경로·추적 여부·실제 API/fixture 사용을 검사하며,
    같은 보장을 위한 별도 mirror smoke를 요구하지 않습니다. 빈 디렉터리,
    bytecode cache, placeholder는 테스트 근거가 아닙니다.
-   unit 모듈은 LOCAL full 계획에서 도달 가능해야 하며 hosted 계획에서는 제외됩니다.
+   unit 모듈은 LOCAL full 계획에서 도달 가능해야 하며, hosted unit으로 등록된 gate는 PR 후보에서도 실행됩니다.
 2. 새 library 모듈을 추가하면 같은 변경에서 Script Manifest의 `tests`에
    테스트를 연결합니다.
 3. 등록된 suite는 정확한 dotted module 이름으로 실행되므로, 모듈 경로를

@@ -161,6 +161,9 @@ controller's bounded time and worker limits and record unobservable usage.
   brief with `prior_authority_ref` and the same scope; a wider scope needs a
   new user message, so list every path in the first brief.
 - Commit only when no subagent is writing: `pre-commit` stashes unstaged files.
+- The document governance tests take minutes in one process. Run the modules
+  under `tests/lib/document_governance/` as separate parallel
+  `python3 -m unittest MODULE` processes.
 - After the first push, `check-document-metadata.py --mode check-changed`
   compares with `@{upstream}`, so raise `version` again for each pushed change.
 - An edit to a root-included Compose file, comments included, needs

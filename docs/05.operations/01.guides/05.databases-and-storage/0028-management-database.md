@@ -35,7 +35,7 @@ management database를 사용하는 서비스 소유자와 운영자. 서비스 
 
 ### Outcome
 
-management database는 인증, 워크플로, 도구를 위한 6개 서비스(PG 엔진·init·monitor provision·exporter, Valkey 엔진·exporter)로 구성된 HOME
+management database는 인증, 워크플로, 도구를 위한 상시 구성 6개 서비스(PG 엔진·init·monitor provision·exporter, Valkey 엔진·exporter)와 명시 실행 전용 `mng-pg-windows-reader-provision`으로 구성된 HOME
 의존성이다. `mng-pg`는 `n8n`, `keycloak`, `airflow`, `sonarqube`,
 `postgres`를 저장한다. 기존 `app_db`는 소유자 진술상 자료·앱 소비자가 없는
 기술적 이관 대상으로 보존하며 새 업무 앱의 공용 DB로 사용하지 않는다. `mng-valkey`는

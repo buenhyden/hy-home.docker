@@ -69,7 +69,7 @@ None: no exception exists to approve.
 
 ### Mechanisms
 
-`task-checklists.md` is the completion authority. Apply only validators mapped
+`docs/00.workspace/04.quality/0003-task-checklists.md` is the completion authority. Apply only validators mapped
 to the changed canonical source and protected surface. For provider projections,
 run the agent governance contract and renderer check; write mode is used only through
 the registered renderer.

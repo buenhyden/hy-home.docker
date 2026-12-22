@@ -47,7 +47,7 @@ layer: "operations"
 
 | 문서 | 식별자 | 한 줄 역할 |
 | --- | --- | --- |
-| [OpenSearch Operations Policy](0019-opensearch.md) | `POL-0019` | 2026-12-05 퇴역한 HOME 단일 노드 OpenSearch의 기록이다. 실행 중인 서비스가 아니다. |
+| [OpenSearch Operations Policy (retired service)](0019-opensearch.md) | `POL-0019` | 2026-12-05 퇴역한 HOME 단일 노드 OpenSearch의 기록이다. 실행 중인 서비스가 아니다. |
 | [SeaweedFS Operations Policy](0024-seaweedfs.md) | `POL-0024` | 이 정책은 현재 소스 구성을 데이터 보호, 보안, 리소스, 생명주기와 독립적으로 검증 가능한 운영 통제에 묶는다. |
 | [Management Database Operations Policy](0028-management-database.md) | `POL-0028` | 이 정책은 현재 소스 구성을 데이터 보호, 보안, 리소스, 생명주기와 독립적으로 검증 가능한 운영 통제에 묶는다. |
 | [04-Data Optimization Hardening Operations Policy](0030-data-optimization-hardening.md) | `POL-0030` | 이 정책은 현재 소스 구성을 데이터 보호, 보안, 리소스, 생명주기와 독립적으로 검증 가능한 운영 통제에 묶는다. |

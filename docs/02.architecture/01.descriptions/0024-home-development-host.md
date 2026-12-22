@@ -132,7 +132,7 @@ covers the named MLflow target on 2026-10-28.
 ## 배포·운영 토폴로지
 
 The source-controlled selection is validated before deployment. `core mng ai
-workflow storage obs-core obs-host availability logs alerting tracing profiling
+workflow n8n-sandbox searxng storage obs-core obs-host availability logs alerting tracing profiling
 obs-gpu registry` describes the
 current HOME candidate; it is not a new competing profile vocabulary or approval.
 Use exact services for approved incremental deployment. Exclude cluster variants,
@@ -143,7 +143,7 @@ is a derived Compose image projection; source inventory separately inspects
 Dockerfile build sources. Documents route to the applicable source or projection
 instead of repeating patch pins without context.
 Renovate is the sole dependency updater: it owns the enabled infrastructure managers and
-npm for Storybook and the OpsflowSmtp node. Dependabot version updates are retired.
+npm for the OpsflowSmtp node only; the Storybook LAB is updated by hand. Dependabot version updates are retired.
 
 ## 지속 운영 문서 승격 계획
 

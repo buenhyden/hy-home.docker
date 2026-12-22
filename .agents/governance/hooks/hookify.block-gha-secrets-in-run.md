@@ -61,7 +61,7 @@ None.
 
 - GitHub Actions logs are retained.
 - Exposed secrets can bypass masking.
-- `github-governance.md` prohibits secrets in log output.
+- `docs/00.workspace/03.process/0005-github-governance.md` prohibits secrets in log output.
 
 **Safe alternative:**
 

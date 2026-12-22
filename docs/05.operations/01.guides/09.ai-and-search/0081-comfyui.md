@@ -57,7 +57,7 @@ Spec이 먼저 필요하며 순서는 [Runbook](../../03.runbooks/09.ai-and-sear
 #### 제거된 소스 (2026-11-29)
 
 `FROM`과 `# image:` 줄 끝의 `runtime-version-exception` 주석만 이 문서가 덧붙인 것이고 나머지는 원본 그대로다. 경로 `infra/08-ai/comfyui/`, Git 리비전 `origin/main`(PR 이전)에서 2026-11-29에 제거한
-원본이다. 같은 내용은 `git show origin/main:<path>` 또는 PR 이전 커밋 이력에서 다시 읽을 수 있다.
+원본이다. P17 이력 재설정으로 Git 이력에서는 읽을 수 없으며 이 문서의 기록이 유일하다.
 
 `infra/08-ai/comfyui/Dockerfile`:
 

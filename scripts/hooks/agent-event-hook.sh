@@ -289,7 +289,7 @@ if not tool_name or tool_name in edit_tools:
                 system_messages.append(
                     "README edit detected.\n\n"
                     f"Path: `{short_path}`\n\n"
-                    "Use `docs/99.templates/02.templates/93.common/readme-stage.template.md` as the target-path guide. "
+                    "Use the template `docs/99.templates/registry.json` maps to this README's profile. "
                     "Decide whether this README is a folder index or service leaf before "
                     "editing, keep the headings that template declares, and calculate links from "
                     "the README target path rather than from `docs/99.templates/`."

@@ -213,7 +213,7 @@ hosted-unit 집합이므로 로컬과 PR 후보에서 모두 실행합니다. �
 
 Conftest는 같은 `scripts/validation/check-conftest-policy.sh`의 닫힌
 `--mode verify`와 `--mode corpus`를 서로 다른 gate ID로 등록합니다.
-`verify`는 Rego unit만(로컬과 PR 후보), `corpus`는 원격의 현재 Compose·Dockerfile 내용만
+`verify`는 Rego unit만(로컬과 PR 후보), `corpus`는 현재 Compose·Dockerfile 내용만(로컬과 원격)
 검사합니다. 옵션이 없는 직접 실행과 `--mode all`은 두 검사를 유지합니다.
 잘못된 mode나 추가 인자는 Docker 접근 전에 거부합니다. 실행 동일성은 gate ID와
 argv의 mode를 함께 사용하며 격리·읽기 전용 mount·cleanup 경계를 유지합니다.

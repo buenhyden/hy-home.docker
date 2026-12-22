@@ -22,7 +22,7 @@ created: "2026-03-26"
 
 - **Owns:** the `web` (80), `websecure` (443) and `metrics` (8082) entrypoints;
   TLS termination with the local certificate; routing to internal services; the
-  file-provided middleware (rate limit, security headers, request buffering,
+  file-provided middleware (rate limit, retry, circuit breaker, `Forwarded` stripping,
   ForwardAuth wiring). Admin IP allow lists are per-service Docker labels.
 - **Consumes:** the Docker socket (read-only) for discovery, the local
   certificate files, OAuth2 Proxy for ForwardAuth, and Tempo for traces.
@@ -39,7 +39,7 @@ implementers and operators share this view.
 
 #### Context
 
-Clients reach the tier over HTTPS from the internet. Traefik discovers services through the read-only Docker socket, calls OAuth2 Proxy for ForwardAuth, and sends traces to Tempo.
+Clients reach the tier over HTTPS from the LAN. Traefik discovers services through the read-only Docker socket, calls OAuth2 Proxy for ForwardAuth, and sends traces to Tempo.
 
 ### Constraints
 
@@ -64,7 +64,7 @@ the seven-day Traefik router metrics showed every live route on Traefik.
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| `web` (80) and `websecure` (443) entrypoints | Traefik | Internet clients over HTTPS | `config/traefik.yml` static config and Docker labels with the file-provided middleware under `dynamic/` | A Traefik outage affects every routed UI; the description records no other failure handling for this interface. |
+| `web` (80) and `websecure` (443) entrypoints | Traefik | LAN clients over HTTPS | `config/traefik.yml` static config and Docker labels with the file-provided middleware under `dynamic/` | A Traefik outage affects every routed UI; the description records no other failure handling for this interface. |
 | `metrics` (8082) entrypoint | Traefik | Prometheus | Prometheus metrics with router and service labels | The description records no failure handling for this interface. |
 | OTLP traces to `tempo:4317` | Traefik | Tempo | OTLP | The description records no failure handling for this interface. |
 | Docker socket (read-only) discovery | The description names no producer for this interface. | Traefik | Docker labels | The Docker provider adds and removes routes as containers change health and state. |
@@ -78,7 +78,7 @@ Traefik exposes the `web` (80), `websecure` (443) and `metrics` (8082) entrypoin
 #### Normal Flow
 
 ```text
-Internet -> Traefik (TLS termination, middleware) -> service container
+LAN client -> Traefik (TLS termination, middleware) -> service container
 ```
 
 The gateway forwards or rewrites request metadata (headers, path) and does not
@@ -105,8 +105,9 @@ A Traefik TLS minimum version needs a Stage 03 change.
 
 ## Quality Attributes
 
-- **Security:** HSTS (`stsSeconds: 31536000`), rate limiting and request
-  buffering come from `dynamic/middleware.yml`. Traefik sets no TLS minimum
+- **Security:** rate limiting, retry, circuit breaking and `Forwarded`
+  stripping come from `dynamic/middleware.yml`; request body limits are set per
+  route. No HSTS header is configured. Traefik sets no TLS minimum
   version, so Go defaults apply.
 - **Reliability:** the Docker provider adds and removes routes as containers
   change health and state.

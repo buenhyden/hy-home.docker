@@ -24,7 +24,7 @@ created: "2026-03-28"
   membership, the k6 runtime contract and the `09-platform-ops` and
   `11-quality` checks of the hardening gate.
 - **Consumes**: the `01-gateway` middleware chain, the `02-auth` SSO
-  middleware, and `04-data` management PostgreSQL, Valkey and SeaweedFS.
+  middleware, and `04-data` management PostgreSQL (Pact Broker only).
 - **Does not own**: each tool's domain logic, and the standalone LABs
   SonarQube (`labs/sonarqube/`) and Locust (`labs/locust/`), which run outside
   the root Compose project.
@@ -42,7 +42,7 @@ itself is in [PROD-AD-0009](0009-tooling-architecture.md).
 
 #### Context
 
-The Description consumes the `01-gateway` middleware chain, the `02-auth` SSO middleware, and `04-data` management PostgreSQL, Valkey and SeaweedFS. Traefik `websecure` routes the Mailpit UI, and Keycloak serves it through the SSO middleware.
+The Description consumes the `01-gateway` middleware chain, the `02-auth` SSO middleware, and `04-data` management PostgreSQL (Pact Broker only). Traefik `websecure` routes the Mailpit UI, and Keycloak serves it through the SSO middleware.
 
 ### Constraints
 
@@ -66,8 +66,8 @@ Every routed tooling UI passes the gateway chain and SSO, and the registry stays
   (`infra/11-quality/mailpit/docker-compose.yml`). The registry has no
   Traefik route; it publishes only on loopback
   (`infra/09-platform-ops/registry/docker-compose.yml:29`).
-- **Shared dependencies**: management PostgreSQL and Valkey on `mng_data_net`,
-  SeaweedFS on `object_net`, and Keycloak through the SSO middleware.
+- **Shared dependencies**: management PostgreSQL on `mng_data_net` (Pact
+  Broker only) and Keycloak through the SSO middleware.
 
 #### Interfaces
 
@@ -75,12 +75,12 @@ Every routed tooling UI passes the gateway chain and SSO, and the registry stays
 | --- | --- | --- | --- | --- |
 | Mailpit UI route (Traefik `websecure`) | Mailpit | The description names no consumer for this interface. | `gateway-standard-chain`, `sso-errors` and `sso-auth` (`infra/11-quality/mailpit/docker-compose.yml`) | The description records no failure handling for this interface. |
 | Registry loopback publication | Image registry | The description names no consumer for this interface. | `infra/09-platform-ops/registry/docker-compose.yml:29` | The description records no failure handling for this interface. |
-| Management PostgreSQL and Valkey on `mng_data_net` | `04-data` management PostgreSQL and Valkey | The `09-platform-ops` and `11-quality` tooling | The description links no contract for this interface. | The description records no failure handling for this interface. |
+| Management PostgreSQL on `mng_data_net` | `04-data` management PostgreSQL | Pact Broker (`11-quality`) | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | SSO middleware | `02-auth` SSO middleware and Keycloak | Routed tooling UIs | The description links no contract for this interface. | The description records no failure handling for this interface. |
 
 - Traefik `websecure` routes the Mailpit UI through `gateway-standard-chain`, `sso-errors` and `sso-auth`, per the Ingress item in Building Blocks.
 - The registry has no Traefik route and publishes only on loopback.
-- Management PostgreSQL and Valkey are reached on `mng_data_net`, SeaweedFS on `object_net`.
+- Pact Broker reaches management PostgreSQL on `mng_data_net`; no tooling service joins `object_net`.
 
 ### Runtime Behavior
 

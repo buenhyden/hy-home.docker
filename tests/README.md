@@ -60,7 +60,7 @@ Python 3와 [scripts/README.md](../scripts/README.md)의 hash lock(`requirements
 3. `scripts/lib/<domain>/`의 주 책임을 검증하는 테스트는 같은 이름의
    `tests/lib/<domain>/`에 두고, CLI·entrypoint·실행 context 검증은
    `tests/validation/`에 둡니다.
-4. 새 unit·implementation fixture 테스트 파일은 workflow contract의 해당 LOCAL suite에 등록합니다. 실제 corpus·브라우저·HTTP 통합 검증은 등록된 hosted owner가 유지합니다. 실행·결과·미실행 범위는 소유 Task에 기록하며 CLI/API·README에 별도 명령 목록이나 결과 원장을 복제하지 않습니다.
+4. 새 unit·implementation fixture 테스트 파일은 workflow contract의 해당 suite에 등록합니다. 실제 corpus·브라우저·HTTP 통합 검증은 등록된 hosted owner가 유지합니다. 실행·결과·미실행 범위는 소유 Task에 기록하며 CLI/API·README에 별도 명령 목록이나 결과 원장을 복제하지 않습니다.
 5. 테스트가 특정 service 또는 package에만 해당하면 해당 디렉터리 README에 위치와 실행법을 기록합니다.
 
 #### 통합 테스트 (opt-in)
@@ -87,8 +87,8 @@ suite는 사유와 함께 skip하므로, daemon이 없는 환경에서도 전체
 Renovate 범위 밖이고 `scripts/requirements.txt`와 같은 수동 갱신 대상입니다.
 
 전체 테스트 모듈의 도달 가능성과 중복 등록은 LOCAL full 계획이 소유합니다.
-모든 hosted context는 unit·구현 fixture·문서 링크 검사를 제외하며, 원격 PR은
-현재 입력의 내용·구성 검증을 한 번 수행합니다. 실제 실행하지 않은 opt-in
+PR 후보는 workflow contract가 hosted unit으로 등록한 회귀와 현재 입력의 내용·구성 검증을
+한 번 수행하고, 문서 링크 검사 같은 LOCAL 전용 leaf는 제외합니다. 실제 실행하지 않은 opt-in
 runtime은 skip/NOT_RUN이며 live 서비스 성공으로 표현하지 않습니다.
 
 일반 개발에서는 canonical runner의 `--profile changed --local-only --explain`으로

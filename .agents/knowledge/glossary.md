@@ -109,7 +109,7 @@ narrowings are defined only in the linked local vocabulary.
 | Shared Memory | Repository-governed reusable knowledge recalled across agent sessions | A raw transcript, policy authority or provider-private memory | [Environment constraints](../governance/environment-constraints.md#5-shared-agent-memory) |
 | Session | One bounded agent conversation or execution context with its own identity | A Work Unit, repository or authorization | [Agentic policy](../governance/agentic.md) |
 | Work Unit | A bounded outcome with an owner, inputs, dependencies and verification | A Session or an entire long-lived project | [SDLC](../../docs/00.workspace/03.process/0006-sdlc.md) |
-| Lease | A time-bounded, fenced claim to execute a named unit or write scope | User authority, permanent ownership or a role name | [Agentic policy](../governance/agentic.md) |
+| Lease | A time-bounded, fenced claim to execute a named unit or write scope | User authority, permanent ownership or a role name | [Environment constraints](../governance/environment-constraints.md) |
 | Gate | A named verification or decision boundary whose required conditions control progression | Any successful command | [Quality standards](../../docs/00.workspace/04.quality/0002-quality-standards.md) |
 | Independent Review | A separate assessment by a nonimplementer with the required expertise and actual permission boundary | Self-review or a role label alone | [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md) |
 | Current Baseline | The actual revision, request and relevant inputs against which a claim or change is assessed | A prompt's input order or an older successful run | [Task checklists](../../docs/00.workspace/04.quality/0003-task-checklists.md) |

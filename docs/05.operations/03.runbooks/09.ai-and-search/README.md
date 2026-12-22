@@ -53,7 +53,7 @@ AI와 검색의 상황별 전제, 명령, 기대 결과, 중단 조건, 검증�
 | [AI GPU Recovery Runbook](0055-gpu-recovery.md) | `RUN-0055` | 서버 A HOME의 GPU 컨테이너(현재 `dcgm-exporter`) 가속 복구 절차다. |
 | [Ollama Runbook](0056-ollama.md) | `RUN-0056` | 이 런북은 서버 B의 Ollama 추론 계층 장애에 대한 실행 절차를 제공한다. API 무응답, GPU 미적재(CPU fallback), VRAM 부족, 모델 누락을 진단하고 소비자 영향을 최소화한다. |
 | [08-AI Optimization Hardening Runbook](0058-ai-optimization-hardening.md) | `RUN-0058` | 이 런북은 `08-ai` 하드닝 항목에서 발생하는 회귀를 즉시 복구하기 위한 실행 절차를 제공한다. gateway/SSO 체인 누락, HOME에 되살아난 Ollama route·서비스, Open WebUI LAB 경계 드리프트, exporter 지표 실패, CI 게이트 실패를 중심으로 점검/복구한다. |
-| [ComfyUI Runbook](0081-comfyui.md) | `RUN-0081` | 퇴역한 ComfyUI의 재도입·복원 순서를 다룬다. 실행 중인 서비스의 런북이 아니다. |
+| [ComfyUI Runbook (reinstall and restore)](0081-comfyui.md) | `RUN-0081` | 퇴역한 ComfyUI의 재도입·복원 순서를 다룬다. 실행 중인 서비스의 런북이 아니다. |
 | [Crawl4AI Recovery Runbook](0091-crawl4ai.md) | `RUN-0091` | 이 런북은 OPTIONAL `crawl4ai`(`crawl4ai`, `crawl4ai-egress`, profile `crawl4ai`)의 시작 실패, 토큰 노출, 메모리 압박 대응과 consumer 연결·해제, 제거 절차를 다룬다. |
 | [SearXNG Recovery Runbook](0110-searxng.md) | `RUN-0110` | 이 런북은 공유 `searxng`(profile `searxng`)의 기동 실패, 소비자의 연결 거부, 빈 검색 결과, 소비자 연결·해제와 제거를 다룬다. |
 | [Firecrawl Recovery Runbook](0113-firecrawl.md) | `RUN-0113` | Firecrawl 빌드(SSD 빌더)·기동·진단·설정 확인 절차다. |

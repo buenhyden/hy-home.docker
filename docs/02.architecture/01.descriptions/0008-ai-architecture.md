@@ -35,7 +35,7 @@ created: "2026-03-26"
 
 `08-ai` owns privacy-preserving local inference and the interfaces that use
 it: GPU allocation, service boundaries and data flow for local LLM inference,
-RAG chat, image workflows, knowledge notebooks, experiment tracking and web
+RAG chat, experiment tracking and web
 extraction. Local inference uses NVIDIA GPUs; provider or API egress needs
 separate authorization.
 
@@ -129,7 +129,7 @@ Stage 03 change and egress approval.
 - **Performance:** CUDA acceleration and quantization are workload choices; no
   measured latency or shared-GPU capacity is established.
 - **Security:** The Open WebUI LAB declares native OIDC. The MLflow
-  browser route uses ForwardAuth; Ollama relies on the server B firewall. Crawl4AI egress and loopback
+  browser route uses ForwardAuth; Ollama relies on the server B firewall. Crawl4AI egress
   publications keep their explicit boundaries.
 - **Reliability:** health checks are process and application signals; an
   unhealthy status alone neither restarts a container nor proves recovery.
@@ -140,7 +140,7 @@ Stage 03 change and egress approval.
 
 ### Risks
 
-- MLflow's SDK path on `edge_net`, `ai_net`, `mng_data_net` and `object_net`
+- MLflow's SDK path on `mlflow_ingress_net`, `ai_net`, `mng_data_net` and `object_net`
   is not authenticated like its browser route.
 - `ai` and `ai-llm` select Qdrant. Treat use by any given consumer as a
   separate configuration and runtime question.
@@ -155,7 +155,7 @@ Stage 03 change and egress approval.
   provided; more capacity needs approved resource and topology changes, and no
   measured latency or shared-GPU capacity is established (Constraints,
   Quality Attributes).
-- MLflow's SDK path on `edge_net`, `ai_net`, `mng_data_net` and `object_net`
+- MLflow's SDK path on `mlflow_ingress_net`, `ai_net`, `mng_data_net` and `object_net`
   is not authenticated like its browser route (Risks).
 
 ## Related Documents

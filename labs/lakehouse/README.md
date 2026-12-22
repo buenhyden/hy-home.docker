@@ -19,7 +19,7 @@ created: "2026-11-05"
 
 이 폴더는 root Compose에서 분리된 lakehouse LAB의 진입점과 엔진별 build·설정
 source를 보관한다. Spark·Trino·Flink·Great Expectations가 HOME SeaweedFS의
-Iceberg REST 카탈로그를 같이 쓰며, LAB은 HOME network에 연결하지 않고
+Iceberg REST 카탈로그를 같이 쓰도록 구성했지만, 그 카탈로그는 2026-11-28부터 꺼져 있어(`-port.iceberg=0`) 다시 켜기 전에는 엔진을 실행하지 않습니다. LAB은 HOME network에 연결하지 않고
 `LAB_LAKEHOUSE_*` endpoint 입력으로만 대상을 지정한다.
 
 #### Audience
@@ -57,7 +57,7 @@ labs/lakehouse/
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | `LAB_LAKEHOUSE_S3_ENDPOINT` | HOME SeaweedFS(승인된 S3 endpoint) | lakehouse LAB 엔진 | LAB은 HOME network에 연결하지 않고 이 endpoint 입력으로만 대상을 지정한다. | 복구는 RUN-0094 lakehouse 런북을 따른다. |
-| `LAB_LAKEHOUSE_CATALOG_URI` | HOME SeaweedFS의 Iceberg REST 카탈로그 | Spark, Trino, Flink, Great Expectations | 승인된 Iceberg REST 카탈로그 endpoint를 입력으로 받는다. | 복구는 RUN-0094 lakehouse 런북을 따른다. |
+| `LAB_LAKEHOUSE_CATALOG_URI` | HOME SeaweedFS의 Iceberg REST 카탈로그(2026-11-28부터 꺼짐) | Spark, Trino, Flink, Great Expectations | 승인된 Iceberg REST 카탈로그 endpoint를 입력으로 받는다. | 복구는 RUN-0094 lakehouse 런북을 따른다. |
 | loopback `LAB_TRINO_HOST_PORT` | `trino` | 이 README는 소비자를 기록하지 않는다. | 대화형 SQL용 loopback 호스트 노출이다. | 이 README는 실패 처리를 기록하지 않는다. |
 | loopback `LAB_FLINK_HOST_PORT` | `flink-jobmanager` | 이 README는 소비자를 기록하지 않는다. | 스트리밍용 loopback 호스트 노출이다. | 이 README는 실패 처리를 기록하지 않는다. |
 

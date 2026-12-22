@@ -126,7 +126,7 @@ HOME secret control plane이다. 레거시 Vault는 2026-09-25 폐기되었으�
 | POL-0085-R76 | audit | 금지: 비활성화로 성공시킨다 | none | none |
 | POL-0085-R77 | audit 운영 | 필수: 실제 filesystem 용량/rotation owner·schedule·보존/실패 알림을 HOME에서 검증한다 | none | none |
 | POL-0085-R78 | audit rotation | 필수: host logrotate 규칙(`/etc/logrotate.d/openbao`)과 기존 `logrotate.timer`의 시간 단위 drop-in이 맡는다 | none | none |
-| POL-0085-R79 | audit 파일 정체 경보 공백 | 필수: owner @buenhyden이 맡고 logrotate 실패나 audit 파일 정체 경보를 더하면 닫는다 | none | none |
+| POL-0085-R79 | audit 회전 실패·중단 | 필수: `HostLogrotateFailed`·`HostLogrotateNotRunning` 경보를 유지한다 | none | none |
 | POL-0085-R80 | 기존 single-file custody 예외 | 필수: 미해결 상태로 보존한다 | none | none |
 | POL-0085-R81 | P01 격리 시험 | 금지: single-file custody 예외를 종료하거나 HOME 복구 자료를 만들어낸다 | none | none |
 | POL-0085-R82 | P06 확대 | 허용: 실제 cold boot/RUN-0105 5단계 custody 기록/선정 snapshot 복구 수용 이후에만 한다 | none | RUN-0105 5단계 custody 기록 |
@@ -305,9 +305,8 @@ config-owned HMAC file audit를 유지하며 모든 필수 backend 실패 시 �
 실패/지연을 수용한다. health 응답은 audit 증거가 아니며 audit 비활성화로 성공시키지
 않는다. 실제 filesystem 용량, rotation owner/schedule/보존, 실패 알림을 HOME에서
 검증해야 한다. rotation은 host logrotate 규칙(`/etc/logrotate.d/openbao`)과 기존
-`logrotate.timer`의 시간 단위 drop-in이 맡는다. 회전이 멈춰 `audit.json.1`이 계속 커지는 경우를
-알리는 경보는 아직 없으며, 이 운영 공백은 owner @buenhyden이 맡고 logrotate 실패나 audit 파일
-정체 경보를 더하면 닫는다. 기존 single-file custody 예외는 미해결 상태로 보존한다. P01 격리 시험은
+`logrotate.timer`의 시간 단위 drop-in이 맡는다. 회전 실패와 중단은
+`HostLogrotateFailed`와 `HostLogrotateNotRunning` 경보가 알린다. 이 경보의 HOME 적용 여부는 별도로 확인한다. 기존 single-file custody 예외는 미해결 상태로 보존한다. P01 격리 시험은
 그 예외를 종료하거나 HOME 복구 자료를 만들어내지 않는다. P06 확대는 실제 cold boot·
 RUN-0105 5단계 custody 기록·선정 snapshot 복구 수용 이후만 허용한다.
 

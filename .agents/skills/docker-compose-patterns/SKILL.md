@@ -3,7 +3,7 @@ name: "docker-compose-patterns"
 description: "Use when workload requirements need a Compose-native topology and configuration pattern consistent with repository constraints. Do NOT use it to start every service at once or to design a service the owner has not selected, such as the Docker Wiki."
 metadata:
   title: "docker-compose-patterns"
-  version: "1.4.0"
+  version: "1.4.1"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -28,7 +28,7 @@ Compose requirements and workspace conventions must identify whether the task is
 
 A requirement that no Compose-native pattern meets is outside this skill; it escalates to architecture design.
 A service the owner has not selected (the Docker Wiki is `NOT_SELECTED`,
-package 6.1.0 Q11) gets no pattern, and implementing the chosen pattern
+owner decision, 2026-12-13) gets no pattern, and implementing the chosen pattern
 belongs to [compose stack](../compose-stack-agent/SKILL.md).
 
 ## Procedure

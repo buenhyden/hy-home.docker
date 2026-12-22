@@ -48,9 +48,9 @@ layer: "operations"
 
 | 문서 | 식별자 | 한 줄 역할 |
 | --- | --- | --- |
-| [OpenSearch Recovery Runbook](0019-opensearch.md) | `RUN-0019` | 2026-12-05 퇴역한 HOME 단일 노드 OpenSearch의 기록이다. 실행 중인 서비스가 아니다. |
-| [SeaweedFS Stack Health and Recovery Runbook](0024-seaweedfs.md) | `RUN-0024` | SeaweedFS 스택의 정적 진단, 경보 대응, 최초 활성화, 백업·격리 복구 절차를 다룬다. |
-| [Management Database Health and Recovery Runbook](0028-management-database.md) | `RUN-0028` | management database의 정적 진단, 계획된 백업·격리 복구, monitor 계정과 경보 대응 절차를 다룬다. |
+| [OpenSearch Recovery Runbook (retired service)](0019-opensearch.md) | `RUN-0019` | 2026-12-05 퇴역한 HOME 단일 노드 OpenSearch의 기록이다. 실행 중인 서비스가 아니다. |
+| [SeaweedFS Stack Health Runbook](0024-seaweedfs.md) | `RUN-0024` | SeaweedFS 스택의 정적 진단, 경보 대응, 최초 활성화, 백업·격리 복구 절차를 다룬다. |
+| [Management Database Health and Init Runbook](0028-management-database.md) | `RUN-0028` | management database의 정적 진단, 계획된 백업·격리 복구, monitor 계정과 경보 대응 절차를 다룬다. |
 | [04-Data Optimization Hardening Runbook](0030-data-optimization-hardening.md) | `RUN-0030` | data tier(`infra/04-data`)의 정적 hardening 점검 절차와 회귀 대응을 다룬다. 서비스 실행과 데이터 복구는 포함하지 않는다. |
 | [Neo4j Health and Recovery Triage Runbook](0033-neo4j.md) | `RUN-0033` | 단일 Community `neo4j`의 health triage와 offline dump 격리 복원 rehearsal 계약을 다룬다. |
 | [04-Data Storage Exhaustion Runbook](0035-storage-exhaustion.md) | `RUN-0035` | 디스크 부족 경보·쓰기 거부 시 데이터를 삭제하지 않고 원인 owner를 가려 조치를 정하는 triage 절차다. |

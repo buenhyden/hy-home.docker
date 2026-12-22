@@ -45,7 +45,7 @@ None: this document states no exclusion.
 | STANDARDS-R7 | Always | Required: prefer small, isolated changes with explicit verification evidence | none | none |
 | STANDARDS-R8 | Editable scope | Required: remove stale commands and dead links immediately | none | none |
 | STANDARDS-R9 | GitHub repository, PR and CI matters | Required: follow `docs/00.workspace/03.process/0005-github-governance.md` for branch protection, PR completion gate, GitHub Actions security baseline and the local instruction authority boundary | none | none |
-| STANDARDS-R10 | Always | Required: treat `docs/01` to `docs/99` as project SSoT | none | none |
+| STANDARDS-R10 | Always | Required: treat Stage 00, 01, 02, 03, 05 and 99 documents as project SSoT; Stage 90 is evidence only | none | none |
 | STANDARDS-R11 | Implementation work | Forbidden: bypassing `docs/01.requirements` and `docs/03.specs` | none | none |
 | STANDARDS-R12 | Always | Required: keep purpose-bearing directional traceability and required structural relations under the documentation protocol; no universal reciprocal-link or artifact-set obligation is added | none | none |
 
@@ -81,7 +81,7 @@ This section is intentionally thin to avoid duplication. Refer to that document 
 
 #### Stage-Gate Compliance
 
-- Treat `docs/01` to `docs/99` as project SSoT.
+- Treat Stage 00, 01, 02, 03, 05 and 99 documents as project SSoT; Stage 90 is evidence only.
 - Do not bypass `docs/01.requirements` and `docs/03.specs` for implementation work.
 - Keep purpose-bearing directional traceability and required structural
   relations under the [documentation protocol](../../docs/00.workspace/03.process/0003-documentation-protocol.md).
@@ -112,7 +112,7 @@ The policy states no separate check (`Mechanisms` is `None`), so no rule in Requ
 - Execution discipline (R5-R8): no check is named.
 - GitHub standards (R9): no check is named.
 - Stage-gate compliance (R10-R12): no check is named.
-- GitHub, CI and PR standards (R9) are delegated to `github-governance.md`; their enforcement is not stated here.
+- GitHub, CI and PR standards (R9) are delegated to `docs/00.workspace/03.process/0005-github-governance.md`; their enforcement is not stated here.
 - Rules stated under Enforcement (Mechanisms) are outside this table.
 
 ## Ownership
