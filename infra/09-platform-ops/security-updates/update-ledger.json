@@ -165,7 +165,7 @@
     },
     {
       "path": "infra/08-ai/firecrawl/docker-compose.yml",
-      "sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816"
+      "sha256": "db64ca7d7e349501cd73f7f2024f2161fad693d3a3f9b8d0ea1dfbf85e54cc04"
     },
     {
       "path": "infra/08-ai/mlflow/docker-compose.yml",
@@ -4585,7 +4585,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view v2.11.162 --repo firecrawl/firecrawl --json tagName,publishedAt,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
+      "source_input_sha256": "db64ca7d7e349501cd73f7f2024f2161fad693d3a3f9b8d0ea1dfbf85e54cc04",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -4814,7 +4814,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-12-16T02:03:25+09:00",
-      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
+      "source_input_sha256": "db64ca7d7e349501cd73f7f2024f2161fad693d3a3f9b8d0ea1dfbf85e54cc04",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -5076,7 +5076,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "curl -fsS https://pypi.org/pypi/pg8000/json",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
+      "source_input_sha256": "db64ca7d7e349501cd73f7f2024f2161fad693d3a3f9b8d0ea1dfbf85e54cc04",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5294,7 +5294,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "BLOCKED: no release lookup or artifact inspection has been run for this service",
       "source_refreshed_at": "2026-12-16T02:03:25+09:00",
-      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
+      "source_input_sha256": "db64ca7d7e349501cd73f7f2024f2161fad693d3a3f9b8d0ea1dfbf85e54cc04",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
@@ -5486,7 +5486,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view v2.11.162 --repo firecrawl/firecrawl --json tagName,publishedAt,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
+      "source_input_sha256": "db64ca7d7e349501cd73f7f2024f2161fad693d3a3f9b8d0ea1dfbf85e54cc04",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5707,7 +5707,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view v2.11.162 --repo firecrawl/firecrawl --json tagName,publishedAt,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
+      "source_input_sha256": "db64ca7d7e349501cd73f7f2024f2161fad693d3a3f9b8d0ea1dfbf85e54cc04",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5877,7 +5877,7 @@
       "service": "firecrawl-rabbitmq",
       "scope": "root",
       "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
-      "current_declared": "rabbitmq:4.4.1-alpine@sha256:c71e1fed771e837b535e8dc6f54f09b6048190b71e85003d02afc07e6542f0df",
+      "current_declared": "rabbitmq:4.4.1-alpine@sha256:b88d9adc356e6b754d0e22610752aec36b9f79f472ed3bdc6b99fc7e898dca1b",
       "profiles_declared": [
         "firecrawl"
       ],
@@ -5911,8 +5911,8 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-24T16:42:44+09:00",
-        "next_validation_due": "2026-12-01T16:42:44+09:00",
+        "discovered_at": "2026-12-22T21:36:29+09:00",
+        "next_validation_due": "2026-12-29T21:36:29+09:00",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
@@ -5923,8 +5923,8 @@
       "current_image_ids": [],
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "next_fact_command": "gh release list --repo rabbitmq/rabbitmq-server --limit 5",
-      "source_refreshed_at": "2026-11-24T16:42:44+09:00",
-      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
+      "source_refreshed_at": "2026-12-22T21:36:29+09:00",
+      "source_input_sha256": "db64ca7d7e349501cd73f7f2024f2161fad693d3a3f9b8d0ea1dfbf85e54cc04",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5995,14 +5995,14 @@
         },
         "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
       },
-      "target_source_image": "rabbitmq:4.4.1-alpine@sha256:c71e1fed771e837b535e8dc6f54f09b6048190b71e85003d02afc07e6542f0df",
+      "target_source_image": "rabbitmq:4.4.1-alpine@sha256:b88d9adc356e6b754d0e22610752aec36b9f79f472ed3bdc6b99fc7e898dca1b",
       "target_build_materials": [],
       "target_declared_digest": "UNKNOWN",
       "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
-        "source_version": "3.15.2",
-        "source_image": "python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
+        "source_version": "4.4.1",
+        "source_image": "rabbitmq:4.4.1-alpine@sha256:b88d9adc356e6b754d0e22610752aec36b9f79f472ed3bdc6b99fc7e898dca1b",
         "status": "UNBOUND_CURRENT_TARGET",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
@@ -6164,7 +6164,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo valkey-io/valkey --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-12-11T03:31:48.295303+00:00",
-      "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
+      "source_input_sha256": "db64ca7d7e349501cd73f7f2024f2161fad693d3a3f9b8d0ea1dfbf85e54cc04",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -74716,6 +74716,221 @@
       ],
       "previous_service_source_bindings": [],
       "meaning": "1 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 0 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance."
+    },
+    {
+      "source_revision": "3ff5f6a1e3899a6943a2c2feb34b97b254dacce0",
+      "refreshed_at": "2026-12-22T21:36:29+09:00",
+      "revision_scope": "Renovate-proposed image pins and Compose file hash re-binding",
+      "input_manifest_sha256": "51664902a81034849589329fe22edde133281bd746fbf5cc71e267daab67b439",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "d21e83e96f5848aa642f15e1c57d5a313618042b246eaf966efd1012bd118580"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "17314e083c34eb7bd4a8fb8da55b448b05e8ab4067630eb1b2b12d834400f3a1"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "27207140e8e14f93a2c390a286044e5f7bce51c82cbe8df87a3bade2307b721f"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "96ecf480b97bfe9c30775f65f16ed0b60c5fb1b013e7870e0fdea809e2a78610"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "c69fadc765558eb1dd310ac8b7cf3ad2430284c0dc56055bfd358efe883b0638"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "e98f8406ec188c7c1cef6ad600af6f8de349ac10c919182a7ab3ab605b6408e0"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "31cb986ca2de64827e515d9545ade6b160ec5eabea6b1fab8616f4a2a3d3fdb7"
+        },
+        {
+          "path": "infra/04-data/neo4j/docker-compose.yml",
+          "sha256": "d14b4a6bbb0b16784483088eed48b302aaf64f191a4f2a8abd7eecd017ff520b"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "2dbef9df704e9298d40213f33e28fce4c8cefa6d7fc4ea26dc14c246b8644576"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "b931a8ab3b9d595df8948daecdb3ad9964f04f83f488549bca5045221ac0823f"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "f3c10cead2ac8f8dab494b0400ead78461e8b8c6dc105b5da49ac28a1109d073"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "b21a0590313e3889d1dd31a334361cae24daa8ff1bde7dbecec45e0b07cea7fe"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "4f4e2661b70fc09f1265af9d6d3777b2d48fa3b928cbcd14c352b4927bde547a"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "f7d0dd6288f0dce841106be1d05f4a3a38424fc78c7feba31e010574efbce93c"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "869931d59a0eef7d357c05f90fe0a70cbbe61b8d08b8dd093aad153e682fdd8f"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "1097f6fdbbc5644e1b434d4e614767714ed9acdc8445ea3fd2bffb1219da2a8c"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "1b6eba1039ef05f5e6bb78f379886bdffb933ef3a93644258f1c252737f72009"
+        },
+        {
+          "path": "infra/08-ai/firecrawl/docker-compose.yml",
+          "sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "cdf234f335592b0d87335db7189ccd0db1d9fbfcffe37ad221f14313ff28e6a7"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "62f6de423e085e43a70cb09922afd8445b05e8f472e4478bf82452d2215e657a"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "3545d18508569dbd574ce1505f5865044239638ed3e1b301eb2230653b47f6b0"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "ec2800d7bc7365a3b737aa509fadad26f601120bdf74a79100377fd50addb003"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "7e4e1b9d586dce32342118e62389182246bfceaeb6716fd597cb4aa019a4667c"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "aa6b97f49fe3d22483c050beab973512c147433d99050bc24883a0cc91e62c9e"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "a87408f58b8dcaa68f2862ae6f1dcbb0733e153263a31d50aba36069c0fae6fb"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "9f6838486cab994d53148e685385baed5dc51bf0c2d949261cb79b0e14eab9d3"
+        },
+        {
+          "path": "infra/11-quality/pact-broker/docker-compose.yml",
+          "sha256": "4b8cbc3dd32d0ec322fff6b08367ce9bed54465e60d9fa02707ec8f01f33023d"
+        },
+        {
+          "path": "infra/11-quality/wiremock/docker-compose.yml",
+          "sha256": "2db0e30ac05c10278f8d949a45cc5fdc208c54cc901cb4f6154b6775e2999445"
+        }
+      ],
+      "changed_inputs": [
+        "infra/08-ai/firecrawl/docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [
+        {
+          "service": "firecrawl-api",
+          "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        },
+        {
+          "service": "firecrawl-egress",
+          "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
+          "source_refreshed_at": "2026-12-16T02:03:25+09:00"
+        },
+        {
+          "service": "firecrawl-gate",
+          "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        },
+        {
+          "service": "firecrawl-metrics-proxy",
+          "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
+          "source_refreshed_at": "2026-12-16T02:03:25+09:00"
+        },
+        {
+          "service": "firecrawl-nuq-postgres",
+          "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        },
+        {
+          "service": "firecrawl-playwright",
+          "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        },
+        {
+          "service": "firecrawl-rabbitmq",
+          "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
+          "source_refreshed_at": "2026-11-24T16:42:44+09:00"
+        },
+        {
+          "service": "firecrawl-redis",
+          "source_input_sha256": "bf981d46db653fefb61b30187a822d8d214123248bd64f0a1700a175d5807816",
+          "source_refreshed_at": "2026-12-11T03:31:48.295303+00:00"
+        }
+      ],
+      "meaning": "1 rows now declare a Renovate-proposed image (a full name:tag@sha256 reference of the same repository, or a locally built tag renamed to its Dockerfile base version). The digest was not verified against a registry and the signature and provenance were not verified: their target digests are UNKNOWN, review, scan and acceptance fields are NOT_RUN and the previous values are kept in previous_service_images. Include hashes and the source_input_sha256 of 8 rows were re-bound. No vendor lookup, SBOM, scan, native, deployment or recovery acceptance.",
+      "updated_services": [
+        "firecrawl-rabbitmq"
+      ],
+      "previous_service_images": [
+        {
+          "service": "firecrawl-rabbitmq",
+          "current_declared": "rabbitmq:4.4.1-alpine@sha256:c71e1fed771e837b535e8dc6f54f09b6048190b71e85003d02afc07e6542f0df",
+          "proposed_declared": "rabbitmq:4.4.1-alpine@sha256:b88d9adc356e6b754d0e22610752aec36b9f79f472ed3bdc6b99fc7e898dca1b",
+          "previous_fields": {
+            "target_version": "4.4.1",
+            "target_source_image": "rabbitmq:4.4.1-alpine@sha256:c71e1fed771e837b535e8dc6f54f09b6048190b71e85003d02afc07e6542f0df",
+            "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-24T16:42:44+09:00",
+              "next_validation_due": "2026-12-01T16:42:44+09:00",
+              "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-11-24T16:42:44+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        }
+      ]
     }
   ],
   "delivery_preconditions": {
