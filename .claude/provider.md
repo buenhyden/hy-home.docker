@@ -1,6 +1,6 @@
 ---
 title: "Claude Provider Adapter"
-version: "2.1.5"
+version: "2.1.6"
 type: "governance/provider"
 status: "active"
 owner: "@buenhyden"
@@ -174,6 +174,19 @@ in print mode, but no existing numeric per-call cap is known here; an estimate
 is not a billing guarantee. Do not invent a `--max-turns` option from its
 presence in bundled strings: installed help does not expose it. Use the
 controller's bounded time and worker limits and record unobservable usage.
+
+##### Session notes
+
+- Every background-task notification rotates the request revision. Rebind the
+  brief with `prior_authority_ref` and the same scope; a wider scope needs a
+  new user message, so list every path in the first brief.
+- Commit only when no subagent is writing: `pre-commit` stashes unstaged files.
+- After the first push, `check-document-metadata.py --mode check-changed`
+  compares with `@{upstream}`, so raise `version` again for each pushed change.
+- An edit to a root-included Compose file, comments included, needs
+  `python3 -m scripts.lib.supply_chain.ledger_rebind`.
+- `gh pr edit` fails here on Projects (classic); use
+  `gh api -X PATCH repos/OWNER/REPO/pulls/N -F body=@FILE`.
 
 #### Limitations
 

@@ -3,7 +3,7 @@ name: "incident-response"
 description: "Use when an authorized incident owner needs a sanitized response timeline, bounded recovery actions, escalation, and postmortem handoff. Do NOT use it to write a routine runbook (ops-runbook-agent), to review a recovery contract (stateful-recovery-contract-review), or to run a recovery action without approval."
 metadata:
   title: "incident-response"
-  version: "1.6.1"
+  version: "1.6.2"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -53,7 +53,7 @@ The skill description states: "Do NOT use it to write a routine runbook (ops-run
 - Affected services, timestamps, impact, authority, and escalation contacts.
 - Earlier evidence the incident needs, copied into the incident record with its
   source and time, so the record is complete without a reader following
-  version history; Stage 98 holds no records. The
+  version history; Stage 98 is not a place for it. The
   [documentation protocol](../../../docs/00.workspace/03.process/0003-documentation-protocol.md#document-retention-and-retirement)
   owns retention.
 
