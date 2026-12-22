@@ -929,7 +929,9 @@ def main() -> None:
         f"scope mode={scope_mode} changed={len(changed)} lint={len(lint_candidates)}"
         f" graph={','.join(reasons)[:2048] or 'none'}"
     )  # fmt: skip
-    if changed is not None and not reasons:
+    # An unfinished walk cannot show that a change is outside the graph.
+    graph_known = results.get("input-graph", ("BLOCKED", "", None))[0] == "PASS"
+    if changed is not None and not reasons and graph_known:
         for check in ("compose-plugin", "compose-config-render", "compose-structure"):
             add(check, "NOT_APPLICABLE", "no-graph-input-changed")
         return

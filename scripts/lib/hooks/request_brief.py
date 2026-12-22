@@ -326,6 +326,19 @@ def _prior_authority(
         return None
 
 
+def is_injected_prompt(prompt: object) -> bool:
+    """A task event or agent message that arrives as a prompt, not from the user.
+
+    Only a prompt that is one from start to end counts, so text the user adds
+    still opens a new request.
+    """
+    text = prompt.strip() if isinstance(prompt, str) else ""
+    return any(
+        text.startswith(f"<{tag}") and text.endswith(f"</{tag}>")
+        for tag in ("task-notification", "agent-message")
+    )
+
+
 def observe_request(root: Path, data: dict) -> str:
     """Record the native prompt fingerprint, without retaining the prompt."""
     if data.get("agent_id") or data.get("hook_event_name") != "UserPromptSubmit":
@@ -333,6 +346,8 @@ def observe_request(root: Path, data: dict) -> str:
     root = root.resolve()
     session = data.get("session_id")
     prompt = data.get("prompt")
+    if is_injected_prompt(prompt):
+        return ""
     try:
         with _session_location(root, session, create=True) as (directory, name):
             revision, previous = _rotate_revision(directory, name)
@@ -357,6 +372,12 @@ def observe_request(root: Path, data: dict) -> str:
                 )
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
         return ""
+    if previous is not None:
+        return (
+            "New request: the request brief is unbound. Rebind it before the next "
+            "edit or mutating worker handoff (`python3 -m "
+            f"scripts.lib.hooks.request_brief status {session}`)."
+        )
     return (
         "Request brief binding is available for this session. After read-only "
         "discovery, show the user the goal, scope, changes, questions and checks, "

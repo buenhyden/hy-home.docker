@@ -153,6 +153,22 @@ class RequestBriefTests(unittest.TestCase):
         self.enroll()
         self.assertIsNone(self.guard("example.txt"))
 
+    def test_injected_prompts_keep_the_bound_brief(self) -> None:
+        self.enroll()
+        for prompt in (
+            "<task-notification>\n<task-id>x</task-id>\n</task-notification>",
+            '<agent-message from="x">\nreport\n</agent-message>',
+        ):
+            event = {**self.event, "prompt": prompt}
+            self.assertEqual("", request_brief.observe_request(self.root, event))
+            self.assertIsNone(self.guard("example.txt"))
+        # Text the user adds is a request, and later requests get a short notice.
+        event["prompt"] += "\nNow change the other file"
+        notice = request_brief.observe_request(self.root, event)
+        self.assertIn("status session-a", notice)
+        self.assertLess(len(notice), 250)
+        self.assertIsNotNone(self.guard("example.txt"))
+
     def test_brief_drafts_stay_writable_before_and_after_binding(self) -> None:
         # A permission-restricted native session writes its BriefRecord here
         # and binds with `bind SESSION < .request-brief/FILE.json`.
