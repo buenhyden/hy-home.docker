@@ -1,6 +1,6 @@
 ---
 title: "hy-home.docker"
-version: "2.2.2"
+version: "2.2.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -288,7 +288,7 @@ hy-home.docker/
 | --- | --- | --- |
 | Orchestration | Docker Compose | 루트 `include` 기반 통합 실행 |
 | Infrastructure | 계층형 Compose 스택 | `infra/01`~`infra/13` 서비스 정의 |
-| Documentation | Markdown + stage-based docs | `docs/01`~`docs/05`, `docs/90`, `docs/98`, `docs/99` |
+| Documentation | Markdown + stage-based docs | `docs/00`~`docs/03`, `docs/05`, `docs/90`, `docs/98`, `docs/99` |
 | Automation | Bash scripts | 사전 점검, 검증, 하드닝, 추적성 검사 |
 | CI / Quality | GitHub Actions + pre-commit + zizmor | 문서/보안/품질 게이트 자동화 |
 | Version Drift Gate | [`infra/tech-stack.versions.json`](./infra/tech-stack.versions.json) | Compose image 선언에서 파생한 기계 판독 projection의 drift 검사. 런타임 pin 원본은 Compose/Dockerfile 선언 |

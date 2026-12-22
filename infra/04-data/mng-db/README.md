@@ -1,6 +1,6 @@
 ---
 title: "Management Database (mng-db)"
-version: "2.3.3"
+version: "2.3.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -86,7 +86,8 @@ PostgreSQL은 `mng_postgres_password`와 `pgbackrest_cipher_pass`를 읽습니�
 init은 서비스 database password secret을 읽습니다. Valkey는 시작할 때
 `valkey/scripts/render-acl.sh`로 `/run/valkey` tmpfs에 ACL을 만듭니다. OAuth2 Proxy·n8n·Airflow는
 각자의 이름 계정(`oauth2proxy`, `n8n`, `airflow`)으로 인증하고, `default`는 `mng_valkey_password`로
-관리·health·backup·rollback에만 씁니다(Gatus는 인증 없는 TCP 검사). RedisInsight 조회용
+관리·health·backup·rollback에 씁니다. LAN 외부 클라이언트용 이름 계정은 없어 외부 k8s의
+Argo CD cache도 `default`로 인증합니다(GDE-0096, Gatus는 인증 없는 TCP 검사). RedisInsight 조회용
 `mnginspector`는 `mng_valkey_inspector_password`로 읽기만 합니다. 지표 수집용
 `mngmonitor`는 `mng_valkey_monitor_password`로 `PING`·`INFO`와 로그 길이만 읽습니다.
 두 exporter는 관리자 비밀을 받지 않습니다. `mng-pg-monitor-provision`이 만드는
@@ -137,7 +138,7 @@ grant를 자신의 패키지에 둡니다. 그 외 엔진 설정은 Compose에 �
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | `127.0.0.1:${POSTGRES_HOST_PORT:-25432}:${POSTGRES_PORT:-5432}` (`mng-pg`) | `mng-pg` | n8n, Keycloak, Airflow, SonarQube 등 MNG 소비자 | `mng_data_net`에서 init job이 만든 서비스별 role/database로 접속한다. | `pg_isready` 헬스체크를 쓰며 복구는 RUN-0028을 따른다. |
-| `${HOST_LAN_BIND_IP:-192.168.0.13}:${VALKEY_MNG_HOST_PORT:-26379}:${VALKEY_PORT:-6379}` (`mng-valkey`) | `mng-valkey` | OAuth2 Proxy·n8n·Airflow, LAN 외부 클라이언트, Gatus, RedisInsight(`mnginspector`) | OAuth2 Proxy·n8n·Airflow는 각자의 이름 계정으로 인증하고, `default`는 `mng_valkey_password`로 관리·health·backup·rollback에만 쓰며, `mnginspector`는 읽기만 하며 Gatus는 인증 없는 TCP 검사다. | 인증된 `PING` 헬스체크를 쓰며 `noeviction`으로 한도 전에 쓰기를 거부한다. |
+| `${HOST_LAN_BIND_IP:-192.168.0.13}:${VALKEY_MNG_HOST_PORT:-26379}:${VALKEY_PORT:-6379}` (`mng-valkey`) | `mng-valkey` | OAuth2 Proxy·n8n·Airflow, LAN 외부 클라이언트, Gatus, RedisInsight(`mnginspector`) | OAuth2 Proxy·n8n·Airflow는 각자의 이름 계정으로 인증하고, `default`는 `mng_valkey_password`로 관리·health·backup·rollback과 LAN 외부 클라이언트(Argo CD cache)에 쓰며, `mnginspector`는 읽기만 하며 Gatus는 인증 없는 TCP 검사다. | 인증된 `PING` 헬스체크를 쓰며 `noeviction`으로 한도 전에 쓰기를 거부한다. |
 | `mng-pg-exporter`·`mng-valkey-exporter` | `mng-pg-exporter`, `mng-valkey-exporter` | 이 README는 소비자를 기록하지 않는다. | 내부용이며 `mng_pg_monitor` role과 `mngmonitor` 사용자로만 접속하고 관리자 비밀을 받지 않는다. | HTTP 헬스체크를 쓴다. |
 | pgBackRest stanza `mng` repository(`${BACKUP_STATE_REPO_DIR}/pgbackrest`) | `mng-pg`의 `archive_command` | 호스트 백업 job | 연속 WAL 아카이빙과 물리 백업을 암호화된 repository에 저장하고 point-in-time restore에 쓴다. | 비어 있는 cipher secret은 exit 64로 중지하며 복원은 먼저 격리된 target에만 한다. |
 

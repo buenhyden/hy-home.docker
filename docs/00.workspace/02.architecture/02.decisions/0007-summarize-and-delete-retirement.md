@@ -1,6 +1,6 @@
 ---
 title: "Summarize-and-Delete Retirement"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -73,7 +73,7 @@ preservation model has no records left to govern.
 ###### Decision Scope
 <!-- core-payload-level:4 -->
 
-This decision covers how a document that leaves an active stage is retired: Stage 98 (`docs/98.archive/`) holds no records, retired numbers are kept in the Registry, and durable meaning lives in current owners. It affects the lineage sections of Stage 01 and Stage 02 owners, Stage 03 removals, the checks that read Stage 98 and the final cutover (P17).
+This decision covers how a document that leaves an active stage is retired: Stage 98 (`docs/98.archive/`) holds only a record that DOCUMENTATION-PROTOCOL-R213 admits, retired numbers are kept in the Registry, and durable meaning lives in current owners. It affects the lineage sections of Stage 01 and Stage 02 owners, Stage 03 removals, the checks that read Stage 98 and the final cutover (P17).
 
 #### 검토한 대안
 
@@ -202,8 +202,8 @@ and the final renumbering; this replaces an earlier answer that kept Git history
 unchanged. Decision items 7 to 9, the scope sentence, the drivers and the
 Impacts were amended in place to state that choice and the durable owners.
 
-On 2026-12-22 the owner, @buenhyden, approved aligning decision item 5 and the
-Compliance text with DOCUMENTATION-PROTOCOL-R213, the Registry and the occupancy
+On 2026-12-22 the owner, @buenhyden, approved aligning the Decision
+Scope, decision item 5 and the Compliance text with DOCUMENTATION-PROTOCOL-R213, the Registry and the occupancy
 check, which already admit a deprecated durable record.
 
 ###### Compliance

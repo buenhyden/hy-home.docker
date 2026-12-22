@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "9.0.4"
+version: "9.0.5"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -253,7 +253,7 @@ authoring behavior and `scripts/` owns executable validation.
 <!-- core-payload-level:5 -->
 
 Each stage's purpose, owner and completion evidence are mapped once in the
-[stage authoring matrix](../01.project/0002-stage-authoring-matrix.md); this policy does not restate that map. Stage 98 holds no records, and
+[stage authoring matrix](../01.project/0002-stage-authoring-matrix.md); this policy does not restate that map. Stage 98 holds only a record R213 admits, and
 retired numbers live in the Registry.
 
 Do not create parallel PRD, SRS, interface-requirement, design, tests, release,

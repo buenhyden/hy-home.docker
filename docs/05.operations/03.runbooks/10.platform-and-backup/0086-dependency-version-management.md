@@ -1,13 +1,13 @@
 ---
 title: "Dependency Version Management Runbook"
-version: "1.0.1"
+version: "1.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0086"
 parent_ids:
@@ -85,7 +85,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | 6 | Renovate PR 처리: 보안 영향이 큰 PR부터 한 번에 하나씩 머지하고 남은 PR은 Renovate 실행으로 rebase한다 | 문서에 기록 없음 | 문서에 기록 없음 |
 | 7 | Renovate PR 처리: PR을 손으로 닫지 않고 Renovate가 자동으로 닫게 둔다 | 문서에 기록 없음 | 문서에 기록 없음 |
 | 8 | Renovate PR 처리: 머지는 적용이 아니므로 HOME 적용(recreate)은 별도 승인으로 진행하고 해당 서비스 Runbook으로 확인한다 | 문서에 기록 없음 | 문서에 기록 없음 |
-| 9 | Dependabot 보안 업데이트 중단: Renovate 첫 정상 실행 확인 후 owner가 Dependabot automatic security fixes만 끈다 (alerts는 유지) | Dependency Dashboard 생성과 대상 PR 제안이 확인된다 | owner의 별도 승인 없이는 수행하지 않고 첫 실행 전에는 설정을 유지 |
+| 9 | Dependabot 보안 업데이트 중단: Renovate 첫 정상 실행 확인 후 owner가 Dependabot automatic security fixes만 끈다 (alerts는 유지; 2026-12-02 꺼짐 확인) | Dependency Dashboard 생성과 대상 PR 제안이 확인된다 | owner의 별도 승인 없이는 수행하지 않고 첫 실행 전에는 설정을 유지 |
 | 10 | Static configuration validation: 승인된 public/sanitized checkout에서 `validate-docker-compose.sh`를 실행한다 | 선택별 성공과 host-port 충돌 없음 | 입력이나 도구 승인이 부족하면 `NOT_RUN`/`BLOCKED`로 남기고 가능한 공개 source 검사를 계속 |
 | 11 | Runtime configuration apply: 승인된 service를 `docker compose up -d --no-deps --no-build --pull never --force-recreate <service>`로 재생성한다 | 문서에 기록 없음 | 승인 범위 밖이면 수행하지 않고 중단 |
 | 12 | Runtime configuration apply: `check-config-mount-hashes.py --root <checkout>`로 hash를 확인한다 | 기대한 config mount 전부 `MATCH`이고 unreadable0/diff0 | `DIFF`/`UNREADABLE`/행0/exit2는 표의 판단에 따라 중단하거나 확인 후 승인된 재생성 |
@@ -156,7 +156,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 Renovate의 첫 정상 실행(Dependency Dashboard 생성, 대상 PR 제안)을 확인한 뒤, owner가
 GitHub 저장소 설정에서 Dependabot automatic security fixes만 끈다. Dependabot alerts는
 Renovate `vulnerabilityAlerts`의 입력이므로 켜 둔다. 이 문서는 해당 원격 설정을 바꾸지
-않으며, 실행은 owner의 별도 승인과 기록으로만 한다. 첫 실행 전에는 설정을 유지한다.
+않으며, 실행은 owner의 별도 승인과 기록으로만 한다. 이 단계는 끝났고 2026-12-02 읽기 확인에서
+설정이 꺼져 있었다.
 
 ###### Static configuration validation
 <!-- core-payload-level:4 -->

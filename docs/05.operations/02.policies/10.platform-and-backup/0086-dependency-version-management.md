@@ -1,6 +1,6 @@
 ---
 title: "Dependency Version Management Policy"
-version: "1.5.2"
+version: "1.5.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -171,7 +171,7 @@ Renovate가 유일한 의존성 버전 updater다(#850). Dependabot version upda
 updater나 manager 범위가 같은 파일을 겹쳐 소유하게 만들지 않는다. GitHub Actions는
 검증만 하며 updater 역할이 없다. GitHub 취약점 경고(Dependabot alerts)는 Renovate의
 `vulnerabilityAlerts` 입력이므로 켜 둔다. 반면 저장소의 Dependabot 보안 업데이트
-(automatic security fixes)는 꺼진 상태로 유지한다(2026-12-02 확인).
+(automatic security fixes)는 R31에 따라 owner가 껐다(2026-12-02 읽기 확인).
 이 문서는 그 원격 설정을 바꾸지 않으며 승인도 주지 않는다.
 
 ###### Renovate 운영 규칙

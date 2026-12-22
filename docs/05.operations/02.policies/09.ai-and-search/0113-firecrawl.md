@@ -1,6 +1,6 @@
 ---
 title: "Firecrawl Operations Policy"
-version: "1.2.1"
+version: "1.2.2"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
@@ -57,7 +57,7 @@ Firecrawl은 임의 공개 URL을 가져오는 SSRF 가능 서비스다. 고정 
 
 ###### Exclusions
 <!-- core-payload-level:4 -->
-서버 소유 profile과 차단 분류(3단계)는 이후 개정에서 다룬다.
+서버 소유 profile(3단계)은 이후 개정에서 다룬다.
 
 #### Rules
 

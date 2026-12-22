@@ -630,13 +630,12 @@ secrets:
 include:
   # Every file below is included unconditionally; Compose profiles decide what
   # starts. Selecting no profile resolves no service. The profile vocabulary is
-  # docs/05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md.
+  # docs/05.operations/policies/01-common/0078-compose-profile-vocabulary.md.
   #
   # Six former sibling-pair files are gone rather than excluded: each declared
   # the same service names as its partner, and include: merges before profiles
   # are evaluated. A retired Spec folded them into the file they duplicated and is
-  # completed, so every Compose file under infra/ except an
-  # optional overlay appears in this list.
+  # completed, so every Compose file under infra/ appears in this list.
   # 01-gateway
   - infra/01-gateway/traefik/docker-compose.yml
   # 02-auth

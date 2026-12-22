@@ -1,6 +1,6 @@
 ---
 title: "Docker Workspace Vocabulary"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/workspace-glossary"
 status: "active"
 owner: "@buenhyden"
@@ -57,7 +57,7 @@ or grants permission to operate a service.
 | Canonical location | Here a canonical source is an authored file under `docs/00.workspace/` or `.agents/`, or the Stage owner a policy names | A generated projection | [Agent governance index](../../../.agents/README.md) |
 | Adoption record | This repository records each adoption, with its revision and effective date, in its own Task; a configured surface alone is tracked configuration, not adoption | Adoption by another repository | [Approval boundaries](../04.quality/0001-approval-boundaries.md) |
 | Acceptance record | Acceptance is recorded only in a Task's Criterion Acceptance table; a runtime accepting a value or a risk acceptance is not Acceptance | Runtime acceptance | [SDLC](../03.process/0006-sdlc.md#sequence) |
-| Retirement and archive, here | Defined by TERM-RETIREMENT and TERM-ARCHIVE in the Repository Vocabulary; the current owner holds what is kept and Stage 98 holds only its README | A tracked archive copy | [Documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement) |
+| Retirement and archive, here | Defined by TERM-RETIREMENT and TERM-ARCHIVE in the Repository Vocabulary; the current owner holds what is kept and Stage 98 holds only its README today | A tracked archive copy | [Documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement) |
 | Historical Audit ID | A key such as OPEN-01 to OPEN-14 that names an item of an earlier audit. It is not a current state, file name or issue number | A currently open work item | This vocabulary; current verdicts live in the owning Task |
 | Registry file | The Registry is `docs/99.templates/registry.json` | A template | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
 | Document Profile entry | A Registry entry binding a path pattern to a role's required frontmatter, sections, identity, lifecycle and template | Profile, gate sense | [Documentation protocol](../03.process/0003-documentation-protocol.md) |

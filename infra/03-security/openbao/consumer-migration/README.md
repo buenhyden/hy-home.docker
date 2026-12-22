@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Consumer Migration Contracts"
-version: "1.1.2"
+version: "1.1.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -383,16 +383,17 @@ HOME의 `renderer`·`hy-home-operator` 정책도 좁혔습니다. 같은 window�
 Agent와 소비자에 영향이 없습니다.
 
 1~3단계(정책 적용·KV 반입·병합과 Agent 재시작)는 2026-10-28에 끝났고(RUN-0106) 아래는 기록입니다.
+당시 대상은 7개였고, 2026-11-25에 Open WebUI와 Superset이 빠져 지금은 5개입니다.
 서비스별 상태는 catalog를 따릅니다.
 
 1. 정책 적용(RUN-0105 W1 → W1c → W7): RUN-0105의 `owner-window.sh` 단계로 W1 root ceremony,
-   이전 root 정리, W1c `roles-plan`·`roles-diff`(`renderer`·`hy-home-operator`의 차이가 새 5개
+   이전 root 정리, W1c `roles-plan`·`roles-diff`(`renderer`·`hy-home-operator`의 차이가 새 7개
    경로뿐인지 확인하고 Task에 기록)·`roles-apply`, W7 `revoke-root`를 실행합니다. helper·정책과
    script는 이 PR head에서 manifest로 받습니다(manifest hash가 이 revision에 고정됨).
 2. KV 반입(operator 인증): W7 token처럼 W1c 뒤에 받은 operator token 파일로, window의 승인 commit
    (`$P01_COMMIT`) 객체에서 RUN-0085 Reviewed Script Runner의 `p01_run`으로 실행합니다. window의
    `cleanup`은 이 token을 폐기하므로 반입 뒤에 합니다. 경로마다
-   `secrets/auth/<서비스>/<파일>`을 stdin으로 넣고 5개 경로의 metadata를 확인합니다. `-cas=0`은
+   `secrets/auth/<서비스>/<파일>`을 stdin으로 넣고 7개 경로의 metadata를 확인합니다. `-cas=0`은
    경로가 이미 있으면 거부하므로 다른 field를 지우지 않습니다. `put FAIL`이면 멈추고
    `kv patch -method=rw`로 바꿉니다. 값을 출력하지 않습니다. token은 window의 `cleanup`이 폐기합니다.
 
@@ -401,10 +402,10 @@ Agent와 소비자에 영향이 없습니다.
      import "$XDG_RUNTIME_DIR/p01-op-w7.token"
    ```
 
-   병합 전 종료 조건: 5개 경로 모두 `bao kv metadata get`이 성공해야 합니다. 하나라도 빠지면 그
+   병합 전 종료 조건: 7개 경로 모두 `bao kv metadata get`이 성공해야 합니다. 하나라도 빠지면 그
    template이 렌더링되지 않아 3단계 Agent 재시작이 90초 health 조건에서 `BLOCKED`로 끝납니다.
 3. 병합 → 출력 디렉터리 생성 → main fast-forward → Agent 재시작(RUN-0103 SecretID 전달).
-   - 병합하면 5개 소비자 정의에 새 bind가 생겨 다음 `docker compose up -d`가 변수와 상관없이 모두
+   - 병합하면 7개 소비자 정의에 새 bind가 생겨 다음 `docker compose up -d`가 변수와 상관없이 모두
      다시 만듭니다. bind는 `create_host_path: false`이므로 디렉터리가 없으면 container를 만들지
      못하고, 기존 container는 이미 지워진 뒤라 그 서비스가 멈춥니다(`oauth2-proxy`면 SSO 전체).
      fast-forward 전에 Agent 사용자로 디렉터리를 만듭니다. health는 디렉터리를 보지 않습니다.
@@ -421,7 +422,7 @@ Agent와 소비자에 영향이 없습니다.
      group/other-readable 파일을 찾으므로, `prepare`가 마지막에 출력하는 읽기 가능 파일이 현재
      `.txt` 3개뿐인지 확인한 뒤 fast-forward합니다.
    - 재시작은 RUN-0103 Renderer SecretID Delivery 3단계의 `owner-window.sh agent-restart`로 합니다.
-     끝에 출력되는 Agent health(최대 90초 대기)가 `healthy`이고 5개 디렉터리의 `.txt`가 `0640`, `.version`이 `0600`인지
+     끝에 출력되는 Agent health(최대 90초 대기)가 `healthy`이고 7개 디렉터리의 `.txt`가 `0640`, `.version`이 `0600`인지
      확인합니다.
 4. 서비스마다 전환 전 검사:
    `bash infra/03-security/openbao/consumer-migration/verify-oidc-client-secret.sh <서비스>`.

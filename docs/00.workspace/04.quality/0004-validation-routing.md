@@ -1,6 +1,6 @@
 ---
 title: "Validation Routing"
-version: "2.3.1"
+version: "2.3.2"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -62,7 +62,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | VALIDATION-ROUTING-R3 | Authoring | Required: observe actual installed Git hooks separately from tracked configuration | none | none |
 | VALIDATION-ROUTING-R4 | Always | Forbidden: SKIP, fake CI variables or `--no-verify` | none | none |
 | VALIDATION-ROUTING-R5 | Local implementation verification | Required: the workflow contract's typed `public_gate.local_only_gate_ids` owns local preflight, local diff hygiene, pre-commit wrapper regressions and full local links | none | none |
-| VALIDATION-ROUTING-R6 | Closed hosted-unit set | Required: the gates in `HOSTED_UNIT_GATE_IDS` (`scripts/lib/gate/ci_gate_contract.py`) run in both selected local verification and hosted candidate validation | none | none |
+| VALIDATION-ROUTING-R6 | Closed hosted-unit set | Required: the gates in `HOSTED_UNIT_GATE_IDS` (`scripts/lib/gate/ci_gate_contract.py`) run in both selected local verification and hosted candidate validation; removing a member needs the same review as changing this rule | none | none |
 | VALIDATION-ROUTING-R7 | Inspecting the complementary local-only plan | Required: use `scripts/validation/run-ci-gate.py --profile changed --local-only --explain` | none | none |
 | VALIDATION-ROUTING-R8 | A changed owner selects a promoted regression | Required: run `scripts/validation/run-ci-gate.py --profile changed --explain`, then the same command without `--explain` once on the final implementation input | none | none |
 | VALIDATION-ROUTING-R9 | Execution route | Required: the shared runner and registered path owners remain the execution route | none | none |
