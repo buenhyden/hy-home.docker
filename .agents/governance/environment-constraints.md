@@ -1,6 +1,6 @@
 ---
 title: "Environment Constraints"
-version: "2.14.0"
+version: "2.14.1"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -100,7 +100,7 @@ None: this document states no exclusion.
 | ENVIRONMENT-CONSTRAINTS-R40 | After modifying code files, `graphify` unavailable | Required: report that graph refresh was skipped | none | none |
 | ENVIRONMENT-CONSTRAINTS-R41 | CLI refuses to overwrite a graph with a smaller build | Required: treat the refusal as a third outcome, not as unavailability | none | none |
 | ENVIRONMENT-CONSTRAINTS-R42 | CLI refuses to overwrite a graph with a smaller build | Required: record the refusal with both node counts | none | none |
-| ENVIRONMENT-CONSTRAINTS-R43 | CLI refuses to overwrite a graph with a smaller build | Required: leave the tracked graph as it stands | none | none |
+| ENVIRONMENT-CONSTRAINTS-R43 | CLI refuses to overwrite a graph with a smaller build | Required: leave the existing graph as it stands | none | none |
 | ENVIRONMENT-CONSTRAINTS-R44 | CLI refuses to overwrite a graph with a smaller build | Forbidden: passing `--force` to silence the guard | none | none |
 | ENVIRONMENT-CONSTRAINTS-R45 | Dated snapshot written alongside a refusal | Forbidden: committing it without checking its node count against the tracked graph | none | none |
 | ENVIRONMENT-CONSTRAINTS-R46 | Every supported provider | Required: share one memory store, `.workspace-memory/memory.sqlite3` in the main checkout | none | none |
@@ -335,10 +335,8 @@ This project has a graphify knowledge graph at `graphify-out/`.
   `graphify-out/GRAPH_REPORT.md` only for a broad architecture review or when a
   query is not enough: the report covers the whole corpus, so reading it for
   every question fills the context with unrelated text.
-- `graphify-out/wiki/index.md` has never existed in this repository, and the
-  tracked index that used to stand in for it was retired on 2026-09-10 with its
-  generator. No generated path index exists now, so navigation runs through the
-  canonical entry points in `llms.txt` and the per-surface READMEs.
+- No generated path index exists, so navigation runs through the canonical
+  entry points in `llms.txt` and the per-surface READMEs.
 - Use Graphify as a navigation aid only when corpus health is clean.
 - If Graphify output includes `volumes/`, gitlink/submodule content, minified/generated artifacts, meaningless god nodes, or unrelated cross-root inferred edges, treat it as advisory only.
 - Corroborate architecture and codebase conclusions against tracked source files, `.agents/`, and active stage docs.
@@ -348,7 +346,7 @@ This project has a graphify knowledge graph at `graphify-out/`.
   graph when the new build has fewer nodes, naming missing chunk files as the
   likely cause, and it names `--force` as the override. Treat that refusal as
   a third outcome rather than as unavailability: record the refusal with both
-  node counts, leave the tracked graph as it stands, and do not pass `--force`
+  node counts, leave the existing graph as it stands, and do not pass `--force`
   to silence a guard that is reporting a smaller corpus. A dated snapshot the
   tool writes alongside a refusal is a byproduct, not a release, and is not
   committed without checking its node count against the tracked graph.
