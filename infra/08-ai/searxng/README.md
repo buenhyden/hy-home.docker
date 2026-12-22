@@ -1,13 +1,13 @@
 ---
 title: "SearXNG 공유 메타검색"
-version: "2.4.3"
+version: "2.4.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-11"
+updated: "2026-12-22"
 created: "2026-11-18"
 ---
 
@@ -52,7 +52,7 @@ URL 수집은 [Crawl4AI](../crawl4ai/README.md)가 맡습니다.
 ###### Scope
 <!-- core-payload-level:4 -->
 
-- 포함: SearXNG 컨테이너, 읽기 전용 `settings.yml`, `search_net`과 `searxng_outbound_net`, 호스트 loopback 게시, Prometheus `/metrics`
+- 포함: SearXNG 컨테이너, 읽기 전용 `settings.yml`, `search_net`과 `searxng_outbound_net`, Traefik SSO·Basic 라우트와 `searxng-gate`, Prometheus `/metrics`
 - 제외: 소비자 쪽 설정(Hermes `~/.hermes/config.yaml`·`.env`, n8n 환경 변수)
 
 ###### Structure

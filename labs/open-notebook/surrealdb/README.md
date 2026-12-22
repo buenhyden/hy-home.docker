@@ -1,13 +1,13 @@
 ---
 title: "SurrealDB Implementation"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-22"
 ---
 
 # SurrealDB Implementation
@@ -147,7 +147,7 @@ v3 호환성 및 데이터 이전을 검증하고 별도 변경 승인을 받기
 ###### Runbook Links
 <!-- core-payload-level:4 -->
 
-- [05-databases-and-storage runbooks](../../../docs/05.operations/03.runbooks/15.labs/README.md): RUN-0080 SurrealDB
+- [15-labs runbooks](../../../docs/05.operations/03.runbooks/15.labs/README.md): RUN-0080 SurrealDB
 - [Open Notebook README](../README.md)
 - [Documentation index](../../../docs/README.md)
 - [Infrastructure index](../../../infra/README.md)

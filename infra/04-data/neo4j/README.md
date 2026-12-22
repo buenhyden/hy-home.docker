@@ -1,13 +1,13 @@
 ---
 title: "Neo4j"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2025-11-12"
 ---
 
@@ -160,7 +160,7 @@ Enterprise online-backup이나 cluster 명령은 이 배포 범위 밖입니다.
 | Field | Evidence |
 | --- | --- |
 | Purpose | `04-data`의 Neo4j 서비스 leaf; services: `neo4j`; [root docker-compose.yml](../../../docker-compose.yml)을 통해 root include 활성화 -> `infra/04-data/neo4j/docker-compose.yml` |
-| Config files | `docker-compose.yml` |
+| Config files | `docker-compose.yml`, `scripts/neo4j-entrypoint-with-secrets.sh` |
 | Config values | 환경 키는 Compose가 소유함; exact profile: `graph` |
 | Compose linkage | [root docker-compose.yml](../../../docker-compose.yml)을 통해 root include 활성화 -> `infra/04-data/neo4j/docker-compose.yml` |
 | Networks | `edge_net` |

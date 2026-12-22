@@ -1,13 +1,13 @@
 ---
 title: "Opsflow SMTP 개발 캡처 노드"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 ---
 
 # Opsflow SMTP 개발 캡처 노드
@@ -131,14 +131,14 @@ API와 동일한 `n8n-workflow` package pin을 개발·peer metadata에 둡니�
 서비스 버전과 package 버전은 서로 다릅니다. 검증된 compiler·Nodemailer pin은
 package/lock에만 선언합니다. `npm ci --ignore-scripts`는 dependency lifecycle을 실행하지 않습니다.
 
-개발용 workflow API dependency의 Axios advisory를
-[공식 수정 release](https://github.com/axios/axios/releases/tag/v1.20.0)의 <!-- runtime-version-exception: advisory — immutable upstream remediation evidence; package and lock own the dependency pin -->
-package-scoped override로 수정합니다. API package 자체를 downgrade하지 않습니다.
+개발용 workflow API dependency의 Axios advisory는
+[공식 수정 release](https://github.com/axios/axios/releases/tag/v1.20.0)에서 <!-- runtime-version-exception: advisory — immutable upstream remediation evidence; package and lock own the dependency pin -->
+수정됐고 package-scoped override로 반영합니다. 현재 pin은 package/lock이 소유합니다. API package 자체를 downgrade하지 않습니다.
 이 수정은 설치된 n8n 이미지의 dependency를 바꾸지 않으며 그 수용은 SEC01 담당입니다.
 
-Nodemailer의 주소 parser 보안 수정은 검토된
-[공식 수정 release](https://github.com/nodemailer/nodemailer/releases/tag/v10.1.4)의 <!-- runtime-version-exception: advisory — immutable upstream remediation evidence; package and lock own the dependency pin -->
-정확한 package/lock pin으로 반영합니다. 고정 발신·수신·envelope와 기존 socket 수명은
+Nodemailer의 주소 parser 보안 문제는 검토된
+[공식 수정 release](https://github.com/nodemailer/nodemailer/releases/tag/v10.1.4)에서 <!-- runtime-version-exception: advisory — immutable upstream remediation evidence; package and lock own the dependency pin -->
+수정됐고 현재 pin은 package/lock이 소유합니다. 고정 발신·수신·envelope와 기존 socket 수명은
 유지합니다. 공개 dependency 감사에서 Nodemailer 항목은 제거됐습니다.
 
 개발용으로 설치된 `n8n-workflow` → expression runtime → Zod 경로의

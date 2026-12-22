@@ -1,13 +1,13 @@
 ---
 title: "Wiki 준비 계약 목록"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 ---
 
 # Wiki 준비 계약 목록
@@ -89,7 +89,7 @@ blog-data 후보 인계는 이 패키지에서 은퇴했습니다(2026-12-01). W
 ###### Idempotency Result Contract
 <!-- core-payload-level:4 -->
 
-helper는 `admission_idempotency_key`, `admission_sha256`, versioned receipt entries와 `state_record`를 반환합니다. Source `admission_idempotency_key`는 `H(project_id, contract, repository, ref, path)`이며 raw source idempotency key는 현재 content SHA로 보존하되 admission scope에는 넣지 않습니다. Source revision, content hash, timestamp와 processing version은 admission digest에서 제외합니다. Job admission은 raw dedup key를 유지한 stable non-state anchor를 사용합니다. Versioned receipt는 admission scope/anchor와 revision receipt를 함께 보존합니다. Source `state_record`는 `{admission_sha256, request_sha256, revision, state, history, surface_watermarks, artifact}`이고 `artifact`는 `{source_revision, content_sha256, versions}`입니다. Raw job dedup key와 blog document receipt key는 보존합니다.
+helper는 `admission_idempotency_key`, `admission_sha256`, versioned receipt entries와 `state_record`를 반환합니다. Source `admission_idempotency_key`는 `H(project_id, contract, repository, ref, path)`이며 raw source idempotency key는 현재 content SHA로 보존하되 admission scope에는 넣지 않습니다. Source revision, content hash, timestamp와 processing version은 admission digest에서 제외합니다. Job admission은 raw dedup key를 유지한 stable non-state anchor를 사용합니다. Versioned receipt는 admission scope/anchor와 revision receipt를 함께 보존합니다. Source `state_record`는 `{admission_sha256, request_sha256, revision, state, history, surface_watermarks, artifact}`이고 `artifact`는 `{source_revision, content_sha256, versions}`입니다. Raw job dedup key는 보존합니다.
 
 다음 source/job 호출은 `admission_idempotency_key`로 key된 parsed `prior_states`와 complete `prior_receipts`를 제공해야 합니다. Source revision은 `generation`과 `evaluated_sequence`, 모든 surface watermark의 단조 증가를 포함합니다. caller policy의 `versions`는 최대 128개의 정확한 `{parser, chunker, embedding}` mapping allowlist이며, 각 값은 비어 있지 않고 `*` 문자를 포함할 수 없으며 중복 mapping은 허용하지 않습니다. 값은 exact 문자열로만 비교합니다. document `versions`는 그 중 하나와 정확히 같아야 합니다. 같은 generation에서는 `{source_revision, content_sha256, versions}` artifact 전체가 불변이고, 더 높은 source generation에서만 갱신된 caller policy가 허용하는 artifact revision/content/version 조합으로 바꿀 수 있습니다. allowed는 revoked/deleted로만, revoked는 revoked/deleted로만 진행하고 deleted는 terminal이며 history는 prior history의 prefix여야 합니다. Job revision은 `generation`, `transition_count`, `outbox_sequence`, `attempt`, `deletion_watermark`, `generation_watermark`의 단조 증가와 history prefix를 포함하며 terminal state는 reopen하지 않습니다. Stable admission anchor는 job의 non-state field와 backfill/retry/timeout/outbox identity를 묶습니다. Immutable admission digest 변경은 충돌이며, 같은 state revision에서 전체 payload가 다르면 충돌입니다.
 

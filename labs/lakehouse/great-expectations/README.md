@@ -1,13 +1,13 @@
 ---
 title: "Great Expectations (lakehouse data quality)"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2026-09-23"
 ---
 
@@ -77,7 +77,7 @@ Traefik route도 없습니다. `suites/`의 suite 파일마다 대상 table과 e
 great-expectations/
 ├── README.md             # 이 파일
 ├── Dockerfile            # python base와 requirements.txt
-├── requirements.txt      # GX Core와 Trino SQLAlchemy dialect(Renovate)
+├── requirements.txt      # GX Core와 Trino SQLAlchemy dialect
 ├── hyhome-gx.py          # list | validate [SUITE...]
 └── suites/
     └── lakehouse-rehearsal.json   # rehearsal이 test.gx_rehearsal에 대해 실행하는 suite
@@ -155,7 +155,7 @@ provisioning과 Trino가 이미 준비된 경우에만 씁니다.
 <!-- core-payload-level:4 -->
 
 1. `suites/` 아래에 JSON 파일 하나로 suite를 추가하십시오. rehearsal용 `test.gx_rehearsal`은 유지합니다.
-2. Renovate가 `requirements.txt`와 `FROM` 이미지를 갱신합니다. GX 버전이 오르면 `labs/lakehouse/docker-compose.yml`의 `image:` tag와 버전 투영(`scripts/operations/sync-tech-stack-versions.sh`)도 바뀝니다. 어느 쪽이든 변경 후 재빌드하고 rehearsal을 다시 실행하십시오.
+2. `labs/**`는 Renovate 대상이 아니므로 `requirements.txt`와 `FROM` 이미지는 수동으로 갱신합니다. GX 버전이 오르면 `labs/lakehouse/docker-compose.yml`의 `image:` tag와 버전 투영(`scripts/operations/sync-tech-stack-versions.sh`)도 바뀝니다. 어느 쪽이든 변경 후 재빌드하고 rehearsal을 다시 실행하십시오.
 3. Suite는 table을 읽기만 합니다. 쓰기가 필요한 검사는 Spark나 Trino의 몫입니다.
 
 런타임 이미지 권한은 [labs/lakehouse/docker-compose.yml](../docker-compose.yml)이 소유하며
@@ -216,7 +216,7 @@ suite·SQL asset API가 후보 릴리스 소스에 존재한다.
 | Config values | profiles: `lab-lakehouse` |
 | Compose linkage | 독립 Compose project `hy-home-lab-lakehouse`([labs/lakehouse/docker-compose.yml](../docker-compose.yml)); root include 없음 |
 | Networks | `lab_lakehouse_net`(`hy-home-lab-lakehouse`); HOME network 없음 |
-| Volumes | `./lakehouse/great-expectations/suites:/opt/hyhome/suites:ro` |
+| Volumes | `./great-expectations/suites:/opt/hyhome/suites:ro` |
 | Ports | 없음 |
 | Labels | `hy-home.tier: lab`, `traefik.enable: 'false'` |
 | Secret refs | 없음 |

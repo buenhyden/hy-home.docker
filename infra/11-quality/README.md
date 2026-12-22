@@ -1,13 +1,13 @@
 ---
 title: "품질 계층 (11-quality)"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2026-10-01"
 ---
 
@@ -49,7 +49,7 @@ created: "2026-10-01"
 ###### Scope
 <!-- core-payload-level:4 -->
 
-- [k6](k6/README.md)는 root의 1회성 기본 부하 작업입니다.
+- [k6](k6/README.md)는 root에서 버전만 확인하는 1회성 작업이며, 부하는 승인된 격리 runner가 실행합니다.
 - [WireMock](wiremock/README.md)은 추적 합성 HTTP stub을 제공합니다. 기능 모드는
   loopback에만 게시하고 부하 모드는 같은 서비스를 override하여 host port와 요청
   journal을 제거합니다.
@@ -94,7 +94,7 @@ created: "2026-10-01"
 | [k6](k6/) | **testing** | root는 비트래픽 버전 확인; 승인된 격리 runner가 부하 실행 |
 | [wiremock](wiremock/) | **api-mock**, load override | 한 Compose model에 기능·부하 중 한 모드만 존재 |
 | [pact-broker](pact-broker/) | **contract-testing** | 기능 전용 DB provisioner와 Broker |
-| [conftest](conftest/) | **policy-check** | 읽기 전용 infra 검증, network 없음 |
+| [conftest](conftest/) | **policy-check** | 읽기 전용 infra·labs 검증, network 없음 |
 | [mailpit](mailpit/) | **dev**, **local**, **mail-dev** | 테스트 메시지 SQLite capture |
 
 ##### Selected Start

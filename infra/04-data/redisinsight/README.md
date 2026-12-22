@@ -1,13 +1,13 @@
 ---
 title: "RedisInsight"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2026-03-26"
 ---
 
@@ -84,7 +84,7 @@ RedisInsight는 Redis 데이터를 시각화, 분석, 관리할 수 있는 강�
 
 게이트웨이 SSO·CIDR 제한은 해당 라우트에 적용된다. RedisInsight에는 자체
 로그인이 없으므로 `RI_APP_HOST`로 listener를 Traefik만 함께 붙는
-`redisinsight_ingress_net` 주소에만 열어 edge·데이터 망 peer의 직접 접속을 막는다. 사전 등록 연결 `DEV / dev-valkey`와 `MNG / mng-valkey`는
+`redisinsight_ingress_net` 주소에만 열어 edge·데이터 망 peer의 직접 접속을 막는다. 사전 등록 연결 `DEV / dev-valkey`, `MNG / mng-valkey`, `FIRECRAWL / firecrawl-redis`는
 읽기 전용 inspector 계정을 쓰며, `scripts/start.sh`가 inspector 비밀번호와
 `RI_ENCRYPTION_KEY`를 secret에서 읽어 저장 비밀번호를 암호화한다. `/data` 백업은
 연결 대상 Redis/Valkey의 데이터 복구를 대신하지 않는다.
@@ -101,17 +101,17 @@ labels:
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | `https://redisinsight.${DEFAULT_URL}` 웹 UI (내부 `5540`) | `redisinsight` 서비스 | Traefik이 `redisinsight_ingress_net`으로 연결하며 operator와 developer가 접속한다. | 게이트웨이 SSO·CIDR 제한 미들웨어를 거치며 자체 로그인은 없다. | healthcheck `/api/health/`의 `{"status":"up"}`을 보고, 하드닝 점검과 런북을 확인한다. |
-| 사전 등록 연결 `DEV / dev-valkey`, `MNG / mng-valkey` | `redisinsight` 서비스 | `dev_data_net`, `mng_data_net`의 dev·mng Valkey | 읽기 전용 inspector 계정을 쓰며 쓰기는 거부된다. | 이 README는 실패 처리를 기록하지 않는다. |
+| 사전 등록 연결 `DEV / dev-valkey`, `MNG / mng-valkey`, `FIRECRAWL / firecrawl-redis` | `redisinsight` 서비스 | `dev_data_net`, `mng_data_net`의 dev·mng Valkey와 `firecrawl_inspect_net`의 `firecrawl-redis` | 읽기 전용 inspector 계정을 쓰며 쓰기는 거부된다. | 이 README는 실패 처리를 기록하지 않는다. |
 
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-호스트로 게시하는 포트 선언이 없다. 연결 네트워크는 `dev_data_net`, `mng_data_net`, `redisinsight_ingress_net`이다. (출처: `infra/04-data/redisinsight/docker-compose.yml`의 `redisinsight` 서비스)
+호스트로 게시하는 포트 선언이 없다. 연결 네트워크는 `dev_data_net`, `mng_data_net`, `firecrawl_inspect_net`, `redisinsight_ingress_net`이다. (출처: `infra/04-data/redisinsight/docker-compose.yml`의 `redisinsight` 서비스)
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-Compose가 참조하는 secret은 `dev_valkey_inspector_password`, `mng_valkey_inspector_password`, `redisinsight_encryption_key`이며 값은 저장소에 두지 않는다. 호스트로 게시하는 포트 선언은 없다. (출처: `infra/04-data/redisinsight/docker-compose.yml`의 `redisinsight` 서비스)
+Compose가 참조하는 secret은 `dev_valkey_inspector_password`, `mng_valkey_inspector_password`, `firecrawl_redis_inspector_password`, `redisinsight_encryption_key`이며 값은 저장소에 두지 않는다. 호스트로 게시하는 포트 선언은 없다. (출처: `infra/04-data/redisinsight/docker-compose.yml`의 `redisinsight` 서비스)
 
 #### Usage
 
@@ -129,7 +129,7 @@ Compose가 참조하는 secret은 `dev_valkey_inspector_password`, `mng_valkey_i
 
 1. `HYHOME_COMPOSE_PROFILES=admin bash scripts/validation/validate-docker-compose.sh`로 루트에서 활성화되는 admin 프로필을 검증합니다.
 2. 승인된 실행 환경에서만 `https://redisinsight.${DEFAULT_URL}`에 접속합니다.
-3. 사전 등록된 `DEV / dev-valkey`와 `MNG / mng-valkey`만 보이는지 확인합니다. 연결은 수동으로 추가하지 않습니다.
+3. 사전 등록된 `DEV / dev-valkey`, `MNG / mng-valkey`, `FIRECRAWL / firecrawl-redis`만 보이는지 확인합니다. 연결은 수동으로 추가하지 않습니다.
 
 ###### 2. Basic Usage
 <!-- core-payload-level:5 -->
@@ -175,11 +175,11 @@ Compose가 참조하는 secret은 `dev_valkey_inspector_password`, `mng_valkey_i
 | Config files | `docker-compose.yml`, `scripts/start.sh` |
 | Config values | 프로필: `admin`, `admin-data` |
 | Compose linkage | [root docker-compose.yml](../../../docker-compose.yml) -> `infra/04-data/redisinsight/docker-compose.yml` 경로로 루트 include가 활성화됨 |
-| Networks | `redisinsight_ingress_net`(Traefik 전용, 고정 `10.250.18.3`), `mng_data_net`, `dev_data_net` |
+| Networks | `redisinsight_ingress_net`(Traefik 전용, 고정 `10.250.18.3`), `mng_data_net`, `dev_data_net`, `firecrawl_inspect_net` |
 | Volumes | `redisinsight-data:/data:rw`, `redisinsight-data` |
 | Ports | 선언되지 않음 |
-| Labels | `hy-home.tier`, `traefik.enable`, `traefik.http.routers.redisinsight-static.rule`, `traefik.http.routers.redisinsight-static.entrypoints`, `traefik.http.routers.redisinsight-static.tls`, `traefik.http.routers.redisinsight-static.priority`, `traefik.http.routers.redisinsight-static.service`, `traefik.http.routers.redisinsight.rule`, 외 7개 |
-| Secret refs | `dev_valkey_inspector_password`, `mng_valkey_inspector_password`, `redisinsight_encryption_key` |
+| Labels | `hy-home.tier`, `traefik.enable`, `traefik.http.routers.redisinsight-static.rule`, `traefik.http.routers.redisinsight-static.entrypoints`, `traefik.http.routers.redisinsight-static.tls`, `traefik.http.routers.redisinsight-static.priority`, `traefik.http.routers.redisinsight-static.service`, `traefik.http.routers.redisinsight.rule`, 외 9개 |
+| Secret refs | `dev_valkey_inspector_password`, `mng_valkey_inspector_password`, `firecrawl_redis_inspector_password`, `redisinsight_encryption_key` |
 | Healthcheck | `/api/health/`의 `{"status":"up"}`(UI 상태만, DB 접속은 별도 확인) |
 | Operations | Guide (`docs/05.operations/01.guides/05.databases-and-storage/0076-redisinsight.md`), Policy (`docs/05.operations/02.policies/05.databases-and-storage/0076-redisinsight.md`), Runbook (`docs/05.operations/03.runbooks/05.databases-and-storage/0076-redisinsight.md`) |
 | Validation | [check-all-hardening.sh](../../../scripts/hardening/check-all-hardening.sh) `04-data` tier; [validate-docker-compose.sh](../../../scripts/validation/validate-docker-compose.sh) 루트 `admin` 프로필; [run-ci-gate.py](../../../scripts/validation/run-ci-gate.py) (`python3 scripts/validation/run-ci-gate.py --profile changed`) |

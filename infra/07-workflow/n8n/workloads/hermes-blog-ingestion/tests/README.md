@@ -1,13 +1,13 @@
 ---
 title: "Hermes 수집 전송 합성 시험"
-version: "1.3.0"
+version: "1.3.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-04"
+updated: "2026-12-22"
 ---
 
 # Hermes 수집 전송 합성 시험
@@ -75,10 +75,10 @@ updated: "2026-12-04"
   `b372de374ec589b1bec2ff8096ae2f7272461248`의 `scripts/lib/ingestion/contracts/attestation-v2.vectors.json`을
   바이트 단위로 그대로 복사한 v2 증명 벡터입니다. 합성 키만 담으며 수정하지 않습니다.
 
-- [test_ingress_route.py](test_ingress_route.py): 제안 Traefik 경로가 흐름의 정확한
-  경로·POST·호스트 출발지·본문·속도 제한만 허용하는지 확인합니다.
-- [test_export_route.py](test_export_route.py): 제안 Export 경로가 Windows 조회·ACK와
-  호스트 Attestation 쓰기·조회 네 요청 형태, 출발지, 본문, 속도 제한만 허용하는지 확인합니다.
+- [test_ingress_route.py](test_ingress_route.py): 적용된 Traefik 경로가 흐름의 정확한
+  경로·POST·서버 B 출발지·본문·속도 제한만 허용하는지 확인합니다.
+- [test_export_route.py](test_export_route.py): 적용된 Export 경로가 Windows 조회·ACK와
+  호스트 Attestation 쓰기·조회의 허용된 요청 형태, 출발지, 본문, 속도 제한만 허용하는지 확인합니다.
 - [test_attestation.py](test_attestation.py): Blog-data 코드로 계산한
   [교차 언어 벡터](fixtures/attestation-v2.vectors.json)와의 메시지 일치, 신뢰 판정,
   서명 키 보관, 응답 분류를 검증합니다.
@@ -91,8 +91,8 @@ updated: "2026-12-04"
 - [e2e-ingress.sh](e2e-ingress.sh): 일회용 Traefik·n8n·Gateway로 직접 제출 경로와
   Attestation·Export·ACK 경로 전체를 합성 Token과 합성 키로 확인합니다.
 - [e2e_attest_harness.py](e2e_attest_harness.py): 일회용 E2E에서 실제 `GatewayReader`와 `attester.run`을
-  가짜 원본으로 구동하는 시험 전용 도구입니다(TLS 검증 생략은 이 파일에만 있음).
-- [e2e-upgrade.sh](e2e-upgrade.sh): 이전 고정본의 schema 2 저장소를 백업·제자리
+  가짜 원본으로 구동하는 시험 전용 도구입니다(TLS 검증 생략은 이 파일과 `e2e_collect_harness.py`에만 있음).
+- [e2e-upgrade.sh](e2e-upgrade.sh): 이전 고정본의 schema 3 저장소를 백업·제자리
   업그레이드·새 볼륨 복원하는 일회용 시험입니다.
 
 그 밖의 준비·대기함·전송 시험 파일은 이 디렉터리의 전체 탐색 명령으로 함께
@@ -108,7 +108,7 @@ updated: "2026-12-04"
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-이 디렉터리는 서비스 포트나 Compose 정의를 두지 않고 경계를 시험으로 검증합니다. `test_ingress_route.py`는 제안 Traefik 경로가 정확한 경로·POST·호스트 출발지·본문·속도 제한만 허용하는지, `test_export_route.py`는 Export 경로의 네 요청 형태·출발지·본문·속도 제한을, `test_attestation.py`는 서명 키 보관과 신뢰 판정을, `test_source_fetch.py`는 원본 가져오기 방어를 확인합니다. 시험은 합성 Token·합성 키와 가짜 전송 연결만 쓰고, 일회용 E2E는 임의 접미사의 네트워크·볼륨·컨테이너를 만든 뒤 종료 시 지우며 운영 스택·비밀·Traefik 디렉터리는 건드리지 않습니다(Selected Start 참조).
+이 디렉터리는 서비스 포트나 Compose 정의를 두지 않고 경계를 시험으로 검증합니다. `test_ingress_route.py`는 적용된 Traefik 경로가 정확한 경로·POST·서버 B 출발지·본문·속도 제한만 허용하는지, `test_export_route.py`는 Export 경로의 허용된 요청 형태·출발지·본문·속도 제한을, `test_attestation.py`는 서명 키 보관과 신뢰 판정을, `test_source_fetch.py`는 원본 가져오기 방어를 확인합니다. 시험은 합성 Token·합성 키와 가짜 전송 연결만 쓰고, 일회용 E2E는 임의 접미사의 네트워크·볼륨·컨테이너를 만든 뒤 종료 시 지우며 운영 스택·비밀·Traefik 디렉터리는 건드리지 않습니다(Selected Start 참조).
 
 #### Usage
 

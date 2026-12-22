@@ -1,13 +1,13 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.9.0"
+version: "2.9.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-10"
+updated: "2026-12-22"
 created: "2026-01-12"
 ---
 
@@ -77,8 +77,10 @@ grafana/
 ├── dashboards/       # Provisioned dashboard JSON tree
 ├── provisioning/
 │   ├── alerting/     # empty.yaml only: alert routing is Alertmanager's
+│   ├── contracts/    # 비활성 perf_db 소비 계약 예시
 │   ├── dashboards/   # Dashboard provider YAML
 │   ├── datasources/  # Datasource provisioning YAML
+│   ├── db/           # grafana_reader provision SQL
 │   └── plugins/      # Empty on purpose: no provisioned plugin apps
 └── README.md         # This file
 ```
@@ -94,10 +96,10 @@ grafana/
 | Container | `grafana` |
 | Image | [declared runtime image](../../tech-stack.versions.json) |
 | Config files | `provisioning/datasources/datasource.yml`, `provisioning/dashboards/dashboards.yml`, 대시보드 JSON 파일 |
-| Config values | 데이터소스 UID `Prometheus`, `Loki`, `Tempo`, `alertmanager`; Pyroscope 데이터소스 타입 `grafana-pyroscope-datasource`; 대시보드 프로바이더 `editable: false`; `/admins`, `/editors` 역할 매핑 |
+| Config values | 데이터소스 UID `Prometheus`, `Loki`, `Tempo`, `alertmanager`; Pyroscope 데이터소스 타입 `grafana-pyroscope-datasource`; 대시보드 프로바이더 `editable: false`; `/admins`, `/editors`, `/viewers` 역할 매핑 |
 | Volumes | `./grafana/provisioning:/etc/grafana/provisioning:ro`, `./grafana/dashboards:/etc/grafana/dashboards:ro`, `grafana-data:/var/lib/grafana:rw` |
-| Secret refs | `grafana_admin_password`, `grafana_client_secret` |
-| Networks | `edge_net`, `obs_net` |
+| Secret refs | `grafana_admin_password`, `grafana_client_secret`, `grafana_metrics_password`, `grafana_reader_password` |
+| Networks | `edge_net`, `obs_net`, `grafana_pprof_net`, `mng_data_net` |
 | Ports | `traefik.http.services.grafana-svc.loadbalancer.server.port: ${GRAFANA_PORT:-3000}` |
 | Labels | `traefik.http.routers.grafana.*`, `traefik.http.routers.grafana-static.*`, `traefik.http.services.grafana-svc.*` |
 | Healthcheck | `http://localhost:${GRAFANA_PORT:-3000}/api/health` |
@@ -109,7 +111,7 @@ grafana/
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| `https://grafana.${DEFAULT_URL}`(`${GRAFANA_PORT:-3000}`) | `grafana` | 이 README는 소비자를 기록하지 않는다. | Keycloak Generic OAuth로 `/admins`·`/editors`·`/viewers`를 `Admin`·`Editor`·`Viewer`에 strict 매핑한다. | SSO 실패 시 마스킹된 OAuth/역할 매핑 로그와 그룹 소속을 확인한다. |
+| `https://grafana.${DEFAULT_URL}`(`${GRAFANA_PORT:-3000}`) | `grafana` | 이 README는 소비자를 기록하지 않는다. | Keycloak Generic OAuth로 `/admins`는 `GrafanaAdmin`(Server Admin과 조직 Admin), `/editors`는 `Editor`, `/viewers`는 `Viewer`에 strict 매핑한다. | SSO 실패 시 마스킹된 OAuth/역할 매핑 로그와 그룹 소속을 확인한다. |
 | 헬스 `http://localhost:${GRAFANA_PORT:-3000}/api/health` | `grafana` | Compose healthcheck | 이 README는 계약을 따로 기록하지 않는다. | Grafana 런북 RUN-0041의 준비 상태·재시작·롤백 절차를 따른다. |
 | 데이터소스 `Prometheus`·`Loki`·`Tempo`·`alertmanager`·`Pyroscope` | `prometheus`, `loki`, `tempo`, `alertmanager`, `pyroscope` | `grafana` | `provisioning/datasources/datasource.yml`의 UID와 URL(`http://prometheus:9090` 등)로 조회한다. | 데이터소스 오류 시 프로비저닝 YAML의 UID와 백엔드 엔드포인트를 확인한다. |
 | 대시보드 마운트 `/etc/grafana/dashboards/*` | 이 패키지의 `dashboards/` JSON 트리 | `grafana` 대시보드 프로바이더 | 읽기 전용 마운트이며 프로바이더 `editable: false`로 코드 소유 상태를 유지한다. | 대시보드 로딩 오류 시 프로바이더 경로와 JSON 파일을 검증한다. |
@@ -125,6 +127,7 @@ grafana/
 - **Tempo**: `uid: Tempo`, URL `http://tempo:3200`, `tracesToLogsV2`가 `Loki`와 연결됨
 - **Alertmanager**: `uid: alertmanager`, URL `http://alertmanager:9093`
 - **Pyroscope**: `uid: Pyroscope`, 데이터소스 타입 `grafana-pyroscope-datasource`, URL `http://pyroscope:4040`, `minStep: 60s`(Alloy scrape 간격). 데이터소스는 한 개뿐이며 파일 맨 위 `deleteDatasources`는 UID 없이 만든 옛 항목을 한 번 지우는 마이그레이션이다. Drilldown > Profiles 앱은 Grafana 기본 preinstall로 설치되므로 provisioning이 없다
+- **n8n DB / Airflow DB**: `uid: n8n-db`, `airflow-db`, 타입 `grafana-postgresql-datasource`, `mng-pg`에 읽기 전용 `grafana_reader`로 연결
 
 ###### Dashboards and Access
 <!-- core-payload-level:5 -->
@@ -132,7 +135,7 @@ grafana/
 - 대시보드 프로바이더는 `/etc/grafana/dashboards/*`에서 JSON 파일을 마운트합니다.
 - 프로바이더 `editable: false`는 대시보드를 코드 소유 상태로 유지합니다.
 - 대시보드 보유 현황과 서비스별 매핑은 아래 Service Coverage와 Dashboard Sources 표가 기준이며, `tests/validation/test_compose_baseline_gates.py`의 대시보드 계약 테스트가 표와 파일을 대조합니다.
-- Keycloak 그룹 `/admins`, `/editors`, `/viewers`는 각각 Grafana `Admin`, `Editor`, `Viewer`로 매핑됩니다. OAuth role mapping은 strict이므로 역할이 없는 사용자의 `Viewer` fallback을 보장하지 않습니다. 일반 조직 기본 역할과 OAuth 수용 조건을 구분합니다.
+- Keycloak 그룹 `/admins`, `/editors`, `/viewers`는 각각 Grafana `GrafanaAdmin`(Server Admin과 조직 Admin), `Editor`, `Viewer`로 매핑됩니다. OAuth role mapping은 strict이므로 역할이 없는 사용자의 `Viewer` fallback을 보장하지 않습니다. 일반 조직 기본 역할과 OAuth 수용 조건을 구분합니다.
 - `grafana_admin_password`와 `grafana_client_secret`은 Docker Secret 파일 참조를 통해 주입됩니다.
 - 공개 예외는 `/favicon.ico`와 `/robots.txt`의 `GET`/`HEAD`에만 priority 200으로 적용됩니다. 같은 경로의 다른 메서드는 priority 201의 `noop@internal` 라우터가 종료하며, 두 라우터 모두 기존 `gateway-standard-chain@file`의 `100 req/s`, burst `200` 제한을 사용합니다. 이 예외의 재검토일은 2026-12-02입니다.
 
@@ -196,7 +199,7 @@ grafana/
 | 07-workflow | `airflow-worker` | `airflow-monitor` | `Applications/airflow`, `Infrastructure/containers` |  |
 | 07-workflow | `blog-ingestion` | `blog-ingestion` | `Infrastructure/containers`, `Infrastructure/service-logs` | own `blog-ingestion` profile; Gateway metrics listener bound to `blog_ingestion_metrics_net` (`10.250.58.2:9464`) gives per-producer unsigned and unacknowledged ages for the two-step alerts; no dashboard yet |
 | 07-workflow | `flower` | `flower` | `Applications/flower`, `Infrastructure/containers` | opt-in `airflow-flower`; job `expected_state` is `off` until started |
-| 07-workflow | `n8n` | `n8n-monitor` | `Applications/n8n-system-health`, `Applications/n8n-workflow-analytics`, `Applications/hermes-research`, `Infrastructure/containers` | `Applications/hermes-research`는 Hermes 플러그인이 node-exporter textfile로 쓰는 지표 |
+| 07-workflow | `n8n` | `n8n-monitor` | `Applications/n8n-system-health`, `Applications/n8n-workflow-analytics`, `Applications/hermes-research`, `Infrastructure/containers` | `Applications/hermes-research`는 서버 B Hermes 플러그인이 OTLP(`hermes-otlp`)로 보내는 `hermes_research_*` 지표 |
 | 07-workflow | `n8n-task-runner-worker` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; its isolated runner network keeps Gatus out |
 | 07-workflow | `n8n-worker` | `n8n-worker` | `Applications/n8n-worker`, `Infrastructure/containers`, `Infrastructure/service-logs` | worker server bound to `n8n_worker_metrics_net`; queue counts stay on the `n8n-monitor` job |
 | 07-workflow | `n8n-sandbox-api` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; the service's own metrics are off |
@@ -205,7 +208,7 @@ grafana/
 | 08-ai | `crawl4ai` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `crawl4ai-egress` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; egress decisions in its log |
 | 08-ai | `crawl4ai-gate` | log-derived `hy_search_gate_requests_total` on job `alloy` | `Infrastructure/containers`, `Infrastructure/service-logs`, `Applications/search-gates` | one line per request with diagnostic ID, consumer and classes; Alloy counts it by bounded labels |
-| 08-ai | `firecrawl-api` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; worker metrics on 3006-3008 are not scraped: the pinned code binds every port on all addresses, so a shared network would expose the unauthenticated API (a GET-/metrics-only proxy is D-OBS stage 2); logs carry no query, URL path or credential |
+| 08-ai | `firecrawl-api` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; worker metrics on 3006-3008 are scraped only through `firecrawl-metrics-proxy`, because the pinned code binds every port on all addresses; logs carry no query, URL path or credential |
 | 08-ai | `firecrawl-playwright` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; logs carry the target origin, never a path, header or cookie |
 | 08-ai | `firecrawl-nuq-postgres` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; no exporter |
 | 08-ai | `firecrawl-redis` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; RedisInsight inspects it read-only |
@@ -286,7 +289,7 @@ project/run/attempt는 SQL literal escaping을 사용하고 결과는 500행으�
 | `Applications/airflow` | `hyhome-airflow` | monitoring-mixins apache-airflow/apache-airflow-overview.json (2026-03-26) |
 | `Applications/airflow-db` | `hyhome-airflow-db` | Local dashboard: no external dashboard matches airflow metadata database (read-only) |
 | `Applications/flower` | `hyhome-flower` | Local dashboard: no external dashboard matches flower |
-| `Applications/hermes-research` | `hyhome-hermes-research` | Local dashboard: no external dashboard matches the Hermes plugin textfile metrics (`hermes_research.prom`) |
+| `Applications/hermes-research` | `hyhome-hermes-research` | Local dashboard: no external dashboard matches the Hermes plugin `hermes_research_*` OTLP metrics |
 | `Applications/hermes-agent` | `hyhome-hermes-agent` | Local dashboard: no external dashboard matches the hermes-otel metric names and the Alloy Hermes receiver labels |
 | `Applications/openclaw-gateway` | `hyhome-openclaw-gateway` | Local dashboard: no external dashboard matches the OpenClaw diagnostics-otel metric names and the Alloy OpenClaw receiver labels |
 | `Applications/n8n-system-health` | `applications-n8n-system-health` | grafana.com dashboard 24474 revision 1 (2025-11-26) |
@@ -400,7 +403,7 @@ datasource/dashboard mount를 유지합니다. 새 이미지의 DB·plugin·OAut
 
 - 네트워크, 볼륨, 시크릿, 환경, 레이블 참조가 올바르게 렌더링되는지 `docker compose --profile obs config --quiet`로 먼저 확인합니다.
 - 설정이나 시크릿 참조를 변경하기 전에 컨테이너 로그와 연결된 런북을 확인합니다.
-- SSO 실패 시 마스킹된 OAuth/역할 매핑 로그를 확인하고 `/admins` 또는 `/editors` 그룹 소속을 별도로 확인합니다.
+- SSO 실패 시 마스킹된 OAuth/역할 매핑 로그를 확인하고 `/admins`, `/editors`, `/viewers` 그룹 소속을 별도로 확인합니다.
 - 데이터소스 오류 시 프로비저닝 YAML에서 데이터소스 UID와 백엔드 엔드포인트를 확인합니다.
 - 대시보드 로딩 오류 시 대시보드 프로바이더 경로와 대시보드 JSON 파일을 검증합니다.
 

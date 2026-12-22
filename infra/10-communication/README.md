@@ -1,13 +1,13 @@
 ---
 title: "Communication Tier (10-communication)"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2025-11-12"
 ---
 
@@ -58,7 +58,7 @@ PROD-ADR-0022 capability tier 이름과 메일 경계 안내만 유지한다. �
 
 | 대상 | 위치 | 운영 소유자 |
 | --- | --- | --- |
-| Stalwart LAB | [labs/stalwart/docker-compose.yml](../../labs/stalwart/docker-compose.yml), [설정 자산](../../labs/stalwart/README.md) | `GDE-0070`, `POL-0070`, `RUN-0070` (`docs/05.operations/*/15-labs/`) |
+| Stalwart LAB | [labs/stalwart/docker-compose.yml](../../labs/stalwart/docker-compose.yml), [설정 자산](../../labs/stalwart/README.md) | `GDE-0070`, `POL-0070`, `RUN-0070` (`docs/05.operations/*/15.labs/`) |
 | Mailpit | [11 Quality](../11-quality/mailpit/README.md) | `GDE-0084`, `POL-0084`, `RUN-0084` |
 
 ##### Interfaces

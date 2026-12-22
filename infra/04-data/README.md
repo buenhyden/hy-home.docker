@@ -1,13 +1,13 @@
 ---
 title: "데이터 계층 (04-data)"
-version: "2.1.0"
+version: "2.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-22"
 created: "2025-11-12"
 ---
 
@@ -61,7 +61,7 @@ HOME 공유 상태와 개발 DB, 오브젝트·벡터 저장소, OPTIONAL 데이
 | --- | --- | --- | --- |
 | [mng-db](mng-db/) | 공유 PostgreSQL·Valkey | HOME | 관리 metadata·세션·큐; 패키지의 profile 참조 |
 | [dev-db](dev-db/) | 개발 PostgreSQL·Valkey | OPTIONAL | `dev-data`; 프로젝트별 업무 데이터 provision |
-| [seaweedfs](seaweedfs/) | 공유 S3·Iceberg REST catalog | HOME | `storage`; 관측·AI·Analytics가 함께 사용 |
+| [seaweedfs](seaweedfs/) | 공유 S3(Iceberg REST catalog는 2026-11-28부터 꺼짐) | HOME | `storage`; 관측·AI·Analytics가 함께 사용 |
 | [neo4j](neo4j/) | 그래프 저장소 | OPTIONAL | `graph` |
 | [redisinsight](redisinsight/) | Redis/Valkey 관리 UI | OPTIONAL | `admin`, `admin-data`; 대상 데이터는 각 엔진 소유 |
 | [qdrant](qdrant/) | 벡터 저장소 | HOME | `ai`, `ai-llm`, `qdrant` |
@@ -70,8 +70,8 @@ SurrealDB는 Open Notebook과 함께 독립 LAB [`labs/open-notebook`](../../lab
 옮겼습니다(2026-12-05). HOME 단일 OpenSearch는 같은 날 퇴역했고 다중 노드 실험은 LAB
 [`labs/opensearch-cluster`](../../labs/opensearch-cluster/README.md)에 있습니다. Data가 플랫폼의 모든 영속 상태를 소유하는 것은 아닙니다.
 
-RedisInsight `/data`는 민감한 연결·설정 메타데이터를 보관합니다. 현재 추적된
-`RI_ENCRYPTION_KEY`는 없으며 대상 데이터 백업과 별도로 복구합니다. Gateway·
+RedisInsight `/data`는 민감한 연결·설정 메타데이터를 보관합니다. 저장 비밀번호는
+`redisinsight_encryption_key` secret(`RI_ENCRYPTION_KEY`)으로 암호화하며, 이 키와 `/data`는 대상 데이터 백업과 별도로 복구합니다. Gateway·
 admin CIDR·SSO 경계를 유지하고 내부 네트워크 접근도 별도로 검토합니다.
 
 ##### Interfaces
@@ -104,8 +104,8 @@ PostgreSQL·Valkey·SeaweedFS·Qdrant와 선택형 데이터 엔진의 버전은
   데이터 의존성 전체가 기동되지는 않습니다.
 - 모든 상태 소유자는 named consumer, 용량·보존 경계, 엔진 지원 백업, 별도 암호화
   목적지와 격리된 복구 절차가 필요합니다. named volume 자체는 백업이 아닙니다.
-- SeaweedFS는 소비자별 bucket identity를 사용합니다. 이전 MinIO 데이터는 기존
-  복구 절차에 따라 보존하며 폴더 정리 때문에 제거하지 않습니다.
+- SeaweedFS는 소비자별 bucket identity를 사용합니다. 이전 MinIO 데이터는
+  2026-09-25에 폐기했습니다(POL-0021).
 - runtime 버전은 각 Compose/Dockerfile 선언을 따릅니다. 서비스별 설정·secret
   참조·운영 문서는 정상 패키지 README에서 찾습니다.
 

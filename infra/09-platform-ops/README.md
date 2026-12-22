@@ -1,13 +1,13 @@
 ---
 title: "09-platform-ops: Platform Operations Tier"
-version: "2.1.0"
+version: "2.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-22"
 created: "2025-11-12"
 ---
 
@@ -43,7 +43,7 @@ IaC·아티팩트 배포·의존성 유지보수·플랫폼 공통 백업을 소
 
 | Profile | Services | Runtime class |
 | --- | --- | --- |
-| `tooling` | `registry`, Quality의 `sonarqube` | 여러 tier에 걸친 기존 선택 조합 |
+| `tooling` | `registry` | 기존 선택 프로필(SonarQube는 독립 LAB `sast`로 이동) |
 | `registry` | `registry` | OCI 저장소 |
 | `iac` | `opentofu` | 명시적 인프라 도구 |
 | `dependency-update` | `renovate` | 1회성 원격 저장소 유지보수 |
@@ -64,7 +64,7 @@ dbt 변환 작업은 독립 [dbt LAB](../../labs/dbt/docker-compose.yml)에서 �
 이 tier는 공통 플랫폼의 IaC, 아티팩트 배포, 의존성 유지보수와 백업·복구
 조율을 담당합니다. 애플리케이션 Workflow, 소프트웨어 Quality, Data 저장 엔진,
 Security·Auth 및 Observability의 역할은 각 tier에 유지합니다. `tooling`은
-Registry와 SonarQube를 선택하는 기존 Compose 프로필이므로 이름을 바꾸지 않습니다.
+Registry를 선택하는 기존 Compose 프로필이므로 이름을 바꾸지 않습니다.
 
 ###### Scope
 <!-- core-payload-level:4 -->
@@ -91,6 +91,7 @@ Registry와 SonarQube를 선택하는 기존 Compose 프로필이므로 이름�
 - [서비스 연결·포트 계약](service-integration/README.md)은 비밀값 없는 네 위치 선언과 합성 시험을 제공합니다. 실제 listener·HOME 검증은 별도입니다.
 - [자원 최적화 준비](resource-optimization/README.md)는 범위가 제한된 공개 측정
   계약·합성 fixture·평가기를 제공합니다. 실제 부하·권한·HOME 수용은 별도입니다.
+- [외부 프로젝트 등록 계약](project-registration/README.md)은 비밀값 없는 자원 등록 형식과 Wiki 계약을 소유합니다.
 
 ###### Structure
 <!-- core-payload-level:4 -->
@@ -98,6 +99,7 @@ Registry와 SonarQube를 선택하는 기존 Compose 프로필이므로 이름�
 ```text
 09-platform-ops/
 ├── opentofu/    # IaC CLI job
+├── project-registration/ # 외부 프로젝트 등록 계약과 Wiki 준비·소비 계약
 ├── registry/    # OCI Distribution storage
 ├── renovate/    # dependency-update job
 ├── restic/      # backup jobs, exclude lists, host orchestrator and timer

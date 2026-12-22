@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Consumer Migration Contracts"
-version: "1.1.1"
+version: "1.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 created: "2026-10-11"
 ---
 
@@ -73,6 +73,8 @@ created: "2026-10-11"
 - [verify-grafana-consumption.sh](verify-grafana-consumption.sh): 첫 소비자 Grafana의
   관리자 비밀번호 소비 검사입니다. Agent가 렌더링한 값과 Grafana에 mount된 값의 일치,
   렌더링 version, 관리자 로그인 HTTP 상태만 출력하고 값·hash·길이는 출력하지 않습니다.
+- [verify-grafana-client-secret.sh](verify-grafana-client-secret.sh): Grafana OIDC client secret의 소비 검사입니다.
+- [verify-keycloak-consumption.sh](verify-keycloak-consumption.sh): Keycloak 관리자 비밀번호의 소비 검사입니다.
 - [verify-oidc-client-secret.sh](verify-oidc-client-secret.sh): OIDC client secret 소비자 하나의
   검사입니다. 렌더링 파일, 서비스 파일, Keycloak client secret의 일치를 container 안에서 비교합니다.
 - [oidc-client-secrets.sh](oidc-client-secrets.sh): OIDC client secret 일괄 전환의 owner 단계입니다.
@@ -245,8 +247,8 @@ Grafana는 Compose secret 대신 Agent 출력 디렉터리를 `/run/openbao/obse
 bind하고 `GF_SECURITY_ADMIN_PASSWORD__FILE`을 `GRAFANA_ADMIN_PASSWORD_FILE`로 고릅니다.
 비어 있으면 기존 `/run/secrets/grafana_admin_password`를 씁니다.
 
-1. 선행 조건: Agent는 Grafana 비밀번호 파일만 `0640`(group 1000 읽기)으로 렌더링하고
-   `health-agent.sh`도 그 파일에만 `640`을 요구합니다. 이 소스를 반영한 뒤 `openbao-agent`를
+1. 선행 조건: Agent는 Grafana 비밀번호 파일을 `0640`(group 1000 읽기)으로 렌더링하고
+   `health-agent.sh`는 `agent.hcl`의 모든 `.txt`에 `640`, `.version`에 `600`을 요구합니다. 이 소스를 반영한 뒤 `openbao-agent`를
    다시 만들고 healthy를 확인합니다.
 2. 전환 전 검사: `bash infra/03-security/openbao/consumer-migration/verify-grafana-consumption.sh`
    결과가 모두 `PASS`여야 합니다. 검사는 먼저 Grafana가 healthy가 될 때까지 최대 180초 기다리고(`grafana_healthy`),
@@ -277,7 +279,7 @@ Keycloak(UID 1000, group 1000)은 Agent의 `out/auth` 디렉터리를 `/run/open
 bind하고(`create_host_path: false`), entrypoint가 `KEYCLOAK_ADMIN_PASSWORD_FILE`이 가리키는 파일을
 읽습니다. 비어 있으면 기존 `/run/secrets/keycloak_admin_password`를 씁니다. DB 비밀번호는 그대로
 `./secrets`의 Compose secret입니다. Agent는 `keycloak_admin_password.txt`를 `0640`으로 렌더링하고
-`health-agent.sh`는 두 `.txt`에 `640`, `.version`에 `600`을 요구하며 `out/auth`에 그 파일 외의
+`health-agent.sh`는 `agent.hcl`의 모든 `.txt`에 `640`, `.version`에 `600`을 요구하며 `out/auth`에 그 파일 외의
 group-readable 파일이 있으면 실패합니다.
 
 `KC_BOOTSTRAP_ADMIN_PASSWORD`는 master realm에 관리자가 없을 때만 적용됩니다. 파일 경로를
@@ -346,10 +348,10 @@ bootstrap 값과 달리 KV를 바꾸면 다음 Grafana 기동부터 새 값이 �
 - 보호 복구 bundle은 새 template을 포함합니다. 반입 이전 snapshot으로 복구하면 field가 없어 health가
   실패하므로, 이 revision 이후의 복구 계약에는 반입 이후 snapshot이 필요합니다.
 
-###### OIDC client secret 일괄 전환(7개)
+###### OIDC client secret 일괄 전환(5개)
 <!-- core-payload-level:5 -->
 
-남은 OIDC client secret 7개를 한 번에 Agent 출력으로 옮깁니다. 소비자마다 KV 경로와 출력
+남은 OIDC client secret 5개를 한 번에 Agent 출력으로 옮깁니다. 소비자마다 KV 경로와 출력
 디렉터리가 하나씩이고, Compose 파일은 그 디렉터리만 `/run/openbao/<디렉터리>`에 읽기 전용으로
 bind합니다(`create_host_path: false`). 각 `<stem>.txt`는 `0640`, `<stem>.version`은 `0600`입니다.
 변수가 비어 있으면 기존 `/run/secrets/<secret>`을 씁니다.
@@ -365,8 +367,8 @@ bind합니다(`create_host_path: false`). 각 `<stem>.txt`는 `0640`, `<stem>.ve
 퇴역한 Spec 이후 Superset은 `labs/superset/docker-compose.yml` LAB이고, PROD-ADR-0022 개정(2026-11-10)
 이후 Open WebUI도 `labs/open-webui/docker-compose.yml` LAB이며 둘 다 LAB 전용 secret을 읽습니다.
 root 소비자가 없으므로 2026-11-25 D07에서 renderer 정책의 `08-ai/open-webui`·`12-analytics/superset`
-읽기 권한과 Agent template, 이 스크립트와 verifier의 두 행을 소스에서 제거했습니다. KV 데이터는
-그대로 둡니다. 같은 날 owner가 남은 `/openbao/out/{open-webui,superset}`를 지우고
+읽기 권한과 Agent template, 이 스크립트와 verifier의 두 행을 소스에서 제거했습니다.
+같은 날 owner가 남은 `/openbao/out/{open-webui,superset}`를 지우고
 Agent를 재생성해 Agent는 이 두 경로를 더 render하지 않으며, 두 template 파일도 삭제했습니다.
 `operator.hcl`의 두 경로 쓰기 권한도 소스에서 뺐고, 같은 날 owner window의 `roles-apply`로
 HOME의 `renderer`·`hy-home-operator` 정책도 좁혔습니다. 같은 window에서 owner가 root로 두 KV 경로를
@@ -380,14 +382,17 @@ HOME의 `renderer`·`hy-home-operator` 정책도 좁혔습니다. 같은 window�
 같고 1~3단계는 owner가 실행합니다. 정책은 권한을 더하기만 하므로 병합 전에 적용해도 실행 중인
 Agent와 소비자에 영향이 없습니다.
 
+1~3단계(정책 적용·KV 반입·병합과 Agent 재시작)는 2026-10-28에 끝났고(RUN-0106) 아래는 기록입니다.
+서비스별 상태는 catalog를 따릅니다.
+
 1. 정책 적용(RUN-0105 W1 → W1c → W7): RUN-0105의 `owner-window.sh` 단계로 W1 root ceremony,
-   이전 root 정리, W1c `roles-plan`·`roles-diff`(`renderer`·`hy-home-operator`의 차이가 새 7개
+   이전 root 정리, W1c `roles-plan`·`roles-diff`(`renderer`·`hy-home-operator`의 차이가 새 5개
    경로뿐인지 확인하고 Task에 기록)·`roles-apply`, W7 `revoke-root`를 실행합니다. helper·정책과
    script는 이 PR head에서 manifest로 받습니다(manifest hash가 이 revision에 고정됨).
 2. KV 반입(operator 인증): W7 token처럼 W1c 뒤에 받은 operator token 파일로, window의 승인 commit
    (`$P01_COMMIT`) 객체에서 RUN-0085 Reviewed Script Runner의 `p01_run`으로 실행합니다. window의
    `cleanup`은 이 token을 폐기하므로 반입 뒤에 합니다. 경로마다
-   `secrets/auth/<서비스>/<파일>`을 stdin으로 넣고 7개 경로의 metadata를 확인합니다. `-cas=0`은
+   `secrets/auth/<서비스>/<파일>`을 stdin으로 넣고 5개 경로의 metadata를 확인합니다. `-cas=0`은
    경로가 이미 있으면 거부하므로 다른 field를 지우지 않습니다. `put FAIL`이면 멈추고
    `kv patch -method=rw`로 바꿉니다. 값을 출력하지 않습니다. token은 window의 `cleanup`이 폐기합니다.
 
@@ -396,14 +401,14 @@ Agent와 소비자에 영향이 없습니다.
      import "$XDG_RUNTIME_DIR/p01-op-w7.token"
    ```
 
-   병합 전 종료 조건: 7개 경로 모두 `bao kv metadata get`이 성공해야 합니다. 하나라도 빠지면 그
+   병합 전 종료 조건: 5개 경로 모두 `bao kv metadata get`이 성공해야 합니다. 하나라도 빠지면 그
    template이 렌더링되지 않아 3단계 Agent 재시작이 90초 health 조건에서 `BLOCKED`로 끝납니다.
 3. 병합 → 출력 디렉터리 생성 → main fast-forward → Agent 재시작(RUN-0103 SecretID 전달).
-   - 병합하면 7개 소비자 정의에 새 bind가 생겨 다음 `docker compose up -d`가 변수와 상관없이 모두
+   - 병합하면 5개 소비자 정의에 새 bind가 생겨 다음 `docker compose up -d`가 변수와 상관없이 모두
      다시 만듭니다. bind는 `create_host_path: false`이므로 디렉터리가 없으면 container를 만들지
      못하고, 기존 container는 이미 지워진 뒤라 그 서비스가 멈춥니다(`oauth2-proxy`면 SSO 전체).
      fast-forward 전에 Agent 사용자로 디렉터리를 만듭니다. health는 디렉터리를 보지 않습니다.
-     main checkout에는 아직 script가 없으므로, script를 담은 PR이 병합된 commit의 전체 SHA에서
+     script를 담은 PR이 병합된 commit의 전체 SHA에서
      `p01_run`으로 읽어 실행합니다. 그 commit에 script가 없으면 실패하고 아무것도 하지 않습니다.
 
      ```sh
@@ -416,7 +421,7 @@ Agent와 소비자에 영향이 없습니다.
      group/other-readable 파일을 찾으므로, `prepare`가 마지막에 출력하는 읽기 가능 파일이 현재
      `.txt` 3개뿐인지 확인한 뒤 fast-forward합니다.
    - 재시작은 RUN-0103 Renderer SecretID Delivery 3단계의 `owner-window.sh agent-restart`로 합니다.
-     끝에 출력되는 Agent health(최대 90초 대기)가 `healthy`이고 7개 디렉터리의 `.txt`가 `0640`, `.version`이 `0600`인지
+     끝에 출력되는 Agent health(최대 90초 대기)가 `healthy`이고 5개 디렉터리의 `.txt`가 `0640`, `.version`이 `0600`인지
      확인합니다.
 4. 서비스마다 전환 전 검사:
    `bash infra/03-security/openbao/consumer-migration/verify-oidc-client-secret.sh <서비스>`.
@@ -432,18 +437,18 @@ Agent와 소비자에 영향이 없습니다.
 6. 되돌리기: `oidc-client-secrets.sh rollback <서비스>`가 그 변수 줄을 지우고 그 서비스만 다시
    만든 뒤 검사합니다. `consumed_file`이 `/run/secrets/…`여야 합니다.
 
-실행 중이 아닌 서비스(`kafbat-ui`, `superset`, `airflow-apiserver`)는
+실행 중이 아닌 서비스(`kafbat-ui`, `airflow-apiserver`)는
 다음에 기동할 때 4~5단계를 합니다. 변수를 비워도 bind는 남으므로 Agent 출력 디렉터리가 없으면
 그 서비스는 만들어지지 않습니다. Grafana client secret과 같이 KV 값과 Keycloak client를 함께
 바꾸지 않으면 OIDC 로그인이 실패하므로 회전은 별도 단계입니다. 코드 되돌리기는 모든 서비스를
-`/run/secrets`로 되돌림 → 병합 revert → 멈춘 것을 포함해 7개 서비스를 되돌린 정의로 다시 만듦 →
-남은 `out` 디렉터리 7개 삭제 → Agent 재시작 순서입니다. 다시 만들지 않은 container는 예전 bind를
+`/run/secrets`로 되돌림 → 병합 revert → 멈춘 것을 포함해 5개 서비스를 되돌린 정의로 다시 만듦 →
+남은 `out` 디렉터리 5개 삭제 → Agent 재시작 순서입니다. 다시 만들지 않은 container는 예전 bind를
 그대로 가지므로 디렉터리를 지운 뒤에는 `docker start`나 재부팅에서 실패합니다.
 
 출력 파일 group은 Agent image의 group(1000)이고 소비자는 `group_add: ${SECRETS_GID:-1000}`으로 읽습니다.
-`SECRETS_GID`가 1000이 아니면 7개 소비자 모두 읽지 못합니다. `kafbat-ui`는
+`SECRETS_GID`가 1000이 아니면 5개 소비자 모두 읽지 못합니다. `kafbat-ui`는
 경로를 잘못 주면 빈 값으로 시작하므로 검사의 `mounted_equals_rendered`로 확인합니다.
-보호 복구 bundle은 21개 파일을 요구하므로 이 revision의 bundle 영수증과 반입 이후 off-host snapshot이
+보호 복구 bundle은 18개 파일을 요구하므로 이 revision의 bundle 영수증과 반입 이후 off-host snapshot이
 생기기 전까지 복구 계약은 `BLOCKED`입니다. 복구 값 비교는 아직 두 관리자 비밀번호만 대상입니다.
 
 ###### `./secrets` 사본 제거 계획
@@ -471,7 +476,7 @@ catalog에서 확정 lane이 있는 항목은 `gen-secrets`가 `keep-catalog-pro
 2. 병합 후 그 서비스만 다시 만들고 검사합니다. 이때부터 rollback은 소스 revert입니다.
 3. owner가 파일을 삭제합니다. 되돌릴 수 없는 단계이므로 2단계 검사 결과를 확인한 뒤에만 합니다.
 
-순서: 영향이 작은 `dozzle`·`gatus` → `open-webui`·`kafbat-ui`·`superset`·`airflow-apiserver` →
+순서: 영향이 작은 `dozzle`·`gatus` → `kafbat-ui`·`airflow-apiserver` →
 `oauth2-proxy`(모든 SSO 앞단) → Grafana 두 값 → Keycloak 관리자 비밀번호.
 
 위험:

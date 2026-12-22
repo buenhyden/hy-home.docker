@@ -1,13 +1,13 @@
 ---
 title: "독립 LAB source"
-version: "1.4.0"
+version: "1.4.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-10"
+updated: "2026-12-22"
 created: "2026-10-12"
 ---
 
@@ -39,8 +39,8 @@ created: "2026-10-12"
 
 이 디렉터리는 정상 root Compose와 분리된 LAB entrypoint, 공개 안내와
 LAB 전용 build·bind source를 보관합니다. LAB 운영 문서는
-`docs/05.operations/`의 역할별 `15-labs/` 폴더에 있으며 이 runtime source family와 구분합니다.
-승격 통제와 절차는 `15-labs`의 LAB 승격 정책과 런북(OPS-0107)이 소유하며,
+`docs/05.operations/`의 역할별 `15.labs/` 폴더에 있으며 이 runtime source family와 구분합니다.
+승격 통제와 절차는 `15.labs`의 LAB 승격 정책과 런북(OPS-0107)이 소유하며,
 각 LAB의 Guide와 Runbook도 같은 폴더에 있습니다. [운영 문서 탐색](../docs/05.operations/README.md)에서 찾습니다.
 
 ###### Audience
@@ -100,6 +100,7 @@ build source·설정·helper·Grafana 대시보드가 함께 있습니다. `labs
 | [Cassandra](cassandra/README.md) | wide-column 저장소 | `cassandra` | 독립 LAB |
 | [CouchDB](couchdb/README.md) | 문서 동기화 저장소 | `couchdb` | 독립 LAB |
 | [MongoDB](mongodb/README.md) | 문서 저장소·replica set | `mongodb` | 독립 LAB |
+| [Kafka Cluster](kafka-cluster/README.md) | 세 broker KRaft·Schema Registry·Connect 토폴로지 | `lab-kafka` | HOME 단일 broker와 별개 |
 | [OpenSearch Cluster](opensearch-cluster/README.md) | 세 노드 검색 토폴로지 | `opensearch-cluster` | HOME 단일 노드는 2026-12-05 퇴역 |
 | [Open Notebook](open-notebook/README.md) | 노트북 워크스페이스와 전용 SurrealDB | `lab-open-notebook` | 2026-12-05 HOME에서 이전 |
 | [Storybook](storybook/README.md) | 정적 Storybook·`packages/ui`·읽기 전용 문서 MCP | `lab-storybook` | 2026-12-10 HOME에서 이전 |

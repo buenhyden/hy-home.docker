@@ -1,13 +1,13 @@
 ---
 title: "Crawl4AI 웹 크롤러"
-version: "2.1.2"
+version: "2.1.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-08"
+updated: "2026-12-22"
 created: "2026-09-21"
 ---
 
@@ -65,7 +65,7 @@ Crawl4AI는 요청에 따라 임의의 URL을 가져오므로 서버 측 요청 
 
 ```text
 .
-├── docker-compose.yml  # crawl4ai, crawl4ai-egress and their three networks
+├── docker-compose.yml  # crawl4ai, crawl4ai-gate, crawl4ai-egress and three networks
 ├── egress_gateway.py   # DNS relay and forward proxy run by crawl4ai-egress
 ├── crawl4ai_gate.py    # consumer-authenticated POST /crawl gate behind Traefik
 └── README.md
@@ -75,7 +75,7 @@ Crawl4AI는 요청에 따라 임의의 URL을 가져오므로 서버 측 요청 
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| 크롤링 API `crawl4ai:11235` (`crawl4ai_net`) | `crawl4ai` | `crawl4ai_net`에 승인 추가된 소비자(현재 Hermes 리서치 수집 대체 경로) | `crawl4ai_api_token` Bearer 토큰을 요구하며 페이지를 렌더링해 Markdown을 반환한다 | 복구는 RUN-0091을 따른다 |
+| 크롤링 API `crawl4ai:11235` (`crawl4ai_net`) | `crawl4ai` | `crawl4ai_net`에 승인 추가된 소비자(현재 `crawl4ai-gate`뿐) | `crawl4ai_api_token` Bearer 토큰을 요구하며 페이지를 렌더링해 Markdown을 반환한다 | 복구는 RUN-0091을 따른다 |
 | 기계 API `https://crawl4ai.hy.home.arpa/crawl` (`crawl4ai-api`) | `crawl4ai-gate` | Hermes·OpenClaw·n8n worker(소비자별 bearer, D-CLIENT·D-N8N이 연결) | `POST /crawl`만, 본문은 `urls`(공개 http(s) 1~5개)와 서버 소유 `profile_id`; 결과는 URL별 `outcome`과 `web-access-error/1` 오류; Traefik retry 없음 | 무토큰·폐기 401, 다른 경로·방법·필드 404/405/400, 소비자 목록 누락 503(닫힌 실패), 응답 유실 504 `UNKNOWN_OUTCOME` |
 | Health `GET /health` | `crawl4ai` | Compose healthcheck | 설계상 인증 없이 API 응답 여부만 증명한다 | 브라우저 렌더링은 증명하지 않으며 복구는 RUN-0091을 따른다 |
 | Egress gateway `10.250.200.2:3128` 및 DNS 중계 | `crawl4ai-egress` | `crawl4ai`(`dns`와 `CRAWL4AI_UPSTREAM_PROXY`) | 전역 IPv4의 80·443만 허용하고 AAAA에는 빈 응답을 주며 확인한 주소로만 연결한다 | IPv6는 모두 거절하며 Compose 헬스체크가 `10.250.200.2:3128` TCP 연결을 확인한다 |
@@ -105,6 +105,7 @@ Crawl4AI는 요청에 따라 임의의 URL을 가져오므로 서버 측 요청 
 | Component | Source | Purpose |
 | --- | --- | --- |
 | `crawl4ai` | [Compose](docker-compose.yml)에 선언된 업스트림 이미지 | 헤드리스 Chromium을 사용한 크롤링 API |
+| `crawl4ai-gate` | [Compose](docker-compose.yml)와 [crawl4ai_gate.py](crawl4ai_gate.py) | Traefik 뒤의 소비자 인증 `POST /crawl` gate |
 | `crawl4ai-egress` | [Compose](docker-compose.yml)에 선언된 Python alpine 이미지와 [egress_gateway.py](egress_gateway.py) | 크롤러의 유일한 외부 경로: DNS 중계와 forward proxy |
 
 런타임 고정 값은 Compose 선언이 소유하고

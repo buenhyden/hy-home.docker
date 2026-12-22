@@ -1,13 +1,13 @@
 ---
 title: "Tempo Distributed Tracing"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-02"
+updated: "2026-12-22"
 created: "2026-01-12"
 ---
 
@@ -76,6 +76,7 @@ tempo/
 ├── README.md           # This file
 ├── config/
 │   └── tempo.yaml      # Main configuration file
+├── docker-entrypoint.sh  # Docker Secret에서 S3_SECRET_KEY를 내보냄
 └── Dockerfile          # Custom Tempo image build
 ```
 
@@ -210,7 +211,7 @@ vParquet4로 명시한다. 이는 이전 쓰기 형식을 보존하며 최신 �
 | --- | --- |
 | Purpose | `06-observability`의 Tempo Distributed Tracing 서비스 leaf; compose 서비스 `tempo`, 이미지 출처는 [Compose](../docker-compose.yml) |
 | Config files | `config`, `config/tempo.yaml` |
-| Config values | compose에 선언된 비밀이 아닌 설정 키 없음 |
+| Config values | `S3_ACCESS_KEY`(`tempo`), `S3_SECRET_KEY_FILE`(secret 파일 경로) |
 | Compose linkage | `../docker-compose.yml`에 선언되고 루트 파일이 이를 무조건 include합니다. `tempo`는 `obs`, `tracing` 프로필에서 해석됩니다 |
 | Networks | `tempo_ingress_net`(Traefik만 함께 붙는 전용 내부 ingress망), `object_net`, `obs_net` |
 | Volumes | `./tempo/config/tempo.yaml:/etc/tempo.yaml:ro`, `tempo-data:/var/tempo:rw` |

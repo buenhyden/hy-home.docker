@@ -1,13 +1,13 @@
 ---
 title: "합성 준비 schema"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 ---
 
 # 합성 준비 schema
@@ -36,7 +36,7 @@ updated: "2026-12-01"
 
 ##### Purpose
 
-네 문서는 closed-object JSON Schema 2020-12입니다. consumer-manifest만 기존 registration schema의 메모리 URN을 사용합니다. caller는 허용 URN mapping을 제공하며 외부 $ref는 거절합니다. consumer의 Qdrant RBAC은 project-scoped collection과 non-admin role을 구조화하고, helper가 trusted caller policy와 project scope를 확인합니다. schema는 입력 형식, helper는 hash·선택·generation 등 교차 필드 정합을 검사합니다.
+세 문서는 closed-object JSON Schema 2020-12입니다. consumer-manifest만 기존 registration schema의 메모리 URN을 사용합니다. caller는 허용 URN mapping을 제공하며 외부 $ref는 거절합니다. consumer의 Qdrant RBAC은 project-scoped collection과 non-admin role을 구조화하고, helper가 trusted caller policy와 project scope를 확인합니다. schema는 입력 형식, helper는 hash·선택·generation 등 교차 필드 정합을 검사합니다.
 
 ###### Audience
 <!-- core-payload-level:4 -->

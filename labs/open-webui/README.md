@@ -1,13 +1,13 @@
 ---
 title: "Open WebUI"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 created: "2025-11-12"
 ---
 
@@ -45,8 +45,8 @@ HOME network에 연결되지 않으며 Traefik route도 없습니다. UI는
 `${LAB_HOST_BIND_IP}:${LAB_OPEN_WEBUI_HOST_PORT:-18095}`에만 게시됩니다.
 
 HOME에서는 로컬 LLM 채팅을 Hermes와 n8n Assistant/Agents가, 웹 검색을 n8n Assistant의 SearXNG가,
-RAG를 Qdrant와 n8n이 맡습니다. Ollama endpoint(`LAB_OPEN_WEBUI_OLLAMA_BASE_URL`)는 HOME이 LAB network에
-게시하지 않으므로 owner 승인 전까지 이 LAB은 render 검증만 합니다.
+RAG를 Qdrant와 n8n이 맡습니다. Ollama endpoint(`LAB_OPEN_WEBUI_OLLAMA_BASE_URL`)는 승인된 값이
+없으므로 owner 승인 전까지 이 LAB은 render 검증만 합니다.
 
 ###### Audience
 <!-- core-payload-level:4 -->
@@ -65,7 +65,7 @@ RAG를 Qdrant와 n8n이 맡습니다. Ollama endpoint(`LAB_OPEN_WEBUI_OLLAMA_BAS
 ###### Out of Scope
 <!-- core-payload-level:4 -->
 
-- 모델 가중치와 Ollama 운영: HOME [ollama](../../infra/08-ai/ollama/README.md).
+- 모델 가중치와 Ollama 운영: 서버 B의 native Ollama(HOME [ollama](../../infra/08-ai/ollama/README.md)는 exporter만 소유).
 - HOME Qdrant(LAB에서 도달할 수 없으므로 `VECTOR_DB`를 설정하지 않음).
 - HOME에 남은 컨테이너·volume의 정지·이전·삭제(별도 승인 단계).
 
@@ -85,7 +85,7 @@ labs/open-webui/
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | `${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_OPEN_WEBUI_HOST_PORT:-18095}` -> 8080 UI | Open WebUI 웹 서버 | 이 README는 소비자를 기록하지 않는다. | Keycloak native OIDC(client `home-openwebui`, PKCE S256) 로그인이며 password login과 signup은 꺼져 있다. | 필수 입력이 비면 render가 거부되고 장애 대응은 RUN-0057을 따른다. |
-| Ollama endpoint `LAB_OPEN_WEBUI_OLLAMA_BASE_URL` | HOME Ollama | Open WebUI | 필수 입력이지만 HOME이 LAB network에 게시하지 않아 owner 승인 전까지 render 검증만 한다. | 필수 입력이 비면 render가 거부된다. |
+| Ollama endpoint `LAB_OPEN_WEBUI_OLLAMA_BASE_URL` | 서버 B Ollama | Open WebUI | 필수 입력이지만 승인된 endpoint가 없어 owner 승인 전까지 render 검증만 한다. | 필수 입력이 비면 render가 거부된다. |
 
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->

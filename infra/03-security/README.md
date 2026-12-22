@@ -1,13 +1,13 @@
 ---
 title: "Security Tier (03-security)"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-30"
+updated: "2026-12-22"
 created: "2025-11-12"
 ---
 
@@ -68,7 +68,7 @@ OpenBao 상시 서비스의 선언, Agent 출력 계약과 운영 문서 연결�
 ###### Configuration
 <!-- core-payload-level:4 -->
 
-OpenBao는 `core`, `local`, `dev`, `security`, `secrets`에서 선택된다. `${DEFAULT_SECURITY_DIR}/openbao`와 보존된 `${DEFAULT_SECURITY_DIR}/vault` 경로를 공유하지 않는다. 외부 UI는 `openbao.${DEFAULT_URL}`이다.
+OpenBao는 `core`, `local`, `dev`, `security`, `secrets`에서 선택된다. OpenBao 상태는 `${DEFAULT_SECURITY_DIR}/openbao`에 둔다. 외부 UI는 `openbao.${DEFAULT_URL}`이다.
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->
@@ -90,7 +90,7 @@ OpenBao는 `core`, `local`, `dev`, `security`, `secrets`에서 선택된다. `${
 <!-- core-payload-level:4 -->
 
 1. 새 소비자는 [OpenBao 가이드 — 문서 인덱스](../../docs/README.md) (`GDE-0085`)를 따른다.
-2. 보존된 Vault 데이터 경로와 OpenBao 데이터 경로를 분리해 둔다. 백업·복원 및 현재 데이터 상태는 별도 검증 전까지 미확인으로 기록한다.
+2. 백업·복원 및 현재 데이터 상태는 별도 검증 전까지 미확인으로 기록한다.
 3. seal 상태, Agent 인증 및 소비자 연결을 각각 확인한다. healthcheck 성공만으로 전체 준비 완료를 판단하지 않는다.
 
 ###### Change Impact

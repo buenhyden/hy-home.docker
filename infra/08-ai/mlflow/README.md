@@ -1,13 +1,13 @@
 ---
 title: "MLflow Tracking Server"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2026-09-21"
 ---
 
@@ -44,7 +44,7 @@ MLflow는 실행(run), 파라미터, 메트릭, 등록된 모델, 아티팩트�
 `mlflow-artifacts` SeaweedFS 버킷에 저장되고 서버를 통해 프록시되므로
 (`--serve-artifacts`), SDK 클라이언트는 오브젝트 스토리지 자격 증명을
 보유하지 않습니다. Lifecycle: **OPTIONAL**이며 `mlops` 또는 `data-science`
-프로필에서만 선택됩니다. HOME이나 현재 8개 프로필 운영 선택에는 포함되지
+프로필에서만 선택됩니다. HOME 선택(POL-0078)에는 포함되지
 않습니다.
 
 ###### Audience
