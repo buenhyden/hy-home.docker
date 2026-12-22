@@ -124,11 +124,6 @@
       }
     ]
   },
-  "autoMode": {
-    "allow": [
-      "$defaults"
-    ]
-  },
   "deniedMcpServers": [
     {
       "serverName": "MCP_DOCKER"

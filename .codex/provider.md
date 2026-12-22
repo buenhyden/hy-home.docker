@@ -1,6 +1,6 @@
 ---
 title: "Codex Provider Adapter"
-version: "2.2.3"
+version: "2.2.4"
 type: "governance/provider"
 status: "active"
 owner: "@buenhyden"
@@ -120,7 +120,7 @@ for the controlled inputs, finite budget and cleanup.
 - No `approval_policy` is tracked in `.codex/config.toml`, so Codex keeps its
   default approval mode. Edits inside the current request's scope are already
   authorized under approval boundaries. Claude Code does not read `autoMode` from
-  project settings, so that block in `.claude/settings.json` has no effect.
+  project settings, so `.claude/settings.json` tracks no such block.
 
 Select checks through the [shared verification matrix](../docs/00.workspace/04.quality/0004-validation-routing.md#change-type-verification-matrix)
 and [completion checklist](../docs/00.workspace/04.quality/0003-task-checklists.md#before-completion).
