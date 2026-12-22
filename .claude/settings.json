@@ -3,7 +3,6 @@
   "autoMemoryEnabled": false,
   "permissions": {
     "allow": [
-      "$defaults",
       "Bash(docker ps:*)",
       "Bash(docker compose ps:*)",
       "Bash(docker image ls:*)",
