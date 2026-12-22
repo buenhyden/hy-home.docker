@@ -1,13 +1,13 @@
 ---
 title: "Tests Agent Guide"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Tests Agent Guide
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 
 # Tests Agent Guide
@@ -73,7 +73,8 @@ canonical governance or a Stage contract.
   [`e2e-testing`](../.agents/skills/e2e-testing/SKILL.md).
 - Prompt: [test design](../.agents/prompts/test-design.md).
 - Provider loading: [Claude adapter](../.claude/provider.md),
-  [Codex adapter](../.codex/provider.md).
+  [Codex adapter](../.codex/provider.md),
+  [Antigravity adapter](../.agents/providers/antigravity/provider.md).
 
 ##### Execution
 

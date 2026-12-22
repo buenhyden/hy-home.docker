@@ -3,11 +3,11 @@ name: "security-audit"
 description: "Use when an exact change needs read-only analysis of trust boundaries, exposed inputs, privileges, dependencies, and plausible security findings. Reach for it when someone asks whether a change has a security problem, wants exposed inputs or privilege paths examined, or asks whether a new dependency is safe to take. Do NOT use it to exploit a finding, to call an external system, to read or rotate a secret, or to sign off a release; it describes a mechanism and its evidence and changes nothing."
 metadata:
   title: "security-audit"
-  version: "1.4.2"
+  version: "1.4.3"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-19"
+  updated: "2026-12-22"
   function_id: "security-audit"
   scope: "security"
   owner_agent: "security-auditor"
@@ -50,7 +50,7 @@ The skill description states: "Do NOT use it to exploit a finding, to call an ex
 
 ### Failure Handling
 
-Stop and redact on accidental sensitive-data exposure; escalate Critical risk or missing authorization without probing external systems.
+Stop and redact on accidental sensitive-data exposure; escalate a `blocker` risk or missing authorization without probing external systems.
 
 ## Outputs
 

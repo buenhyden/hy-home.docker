@@ -1,13 +1,13 @@
 ---
 title: "Utilities and Automation Scripts"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 created: "2026-02-21"
 ---
 
@@ -280,7 +280,7 @@ active stage 점유 결과를 함께 보고합니다. Stage 98에 대한 검사�
 
 `scripts/validation/run-agent-precommit-all-files.sh`는 전체 파일 대상 pre-commit 실행을
 위한 승인된 wrapper입니다. 승인된 최종 QA 게이트에서 초기 상태가 깨끗한 linked worktree에서
-tracked된 `docs/03.specs/####-<slug>/tasks/tsk-####-<slug>.md` 경로 하나와 저장소 상대
+tracked된 `docs/03.specs/####-<slug>/01.tasks/tsk-####-<slug>.md` 경로 하나와 저장소 상대
 경로인 `--allow-prefix` 값 하나 이상을 함께 넘겨 실행합니다. agent 실행 규칙은
 [scripts/AGENTS.md](AGENTS.md)가 정합니다. 이 wrapper는 훅 출력을 임시 파일에 담고 보고하는 것은 명령,
 prefix, 훅 exit, 값이 없는 first-failure 결과, 변경 전/후/새로 변경된

@@ -1,13 +1,13 @@
 ---
 title: "Specifications Agent Guide"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Specifications Agent Guide
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 
 # Specifications Agent Guide
@@ -78,7 +78,8 @@ canonical governance or a Stage contract.
   [`change-review-execution`](../../.agents/skills/change-review-execution/SKILL.md).
 - Prompt: [handoff](../../.agents/prompts/handoff.md).
 - Provider loading: [Claude adapter](../../.claude/provider.md),
-  [Codex adapter](../../.codex/provider.md).
+  [Codex adapter](../../.codex/provider.md),
+  [Antigravity adapter](../../.agents/providers/antigravity/provider.md).
 
 ##### Execution
 

@@ -1,13 +1,13 @@
 ---
 title: "Repository Vocabulary"
-version: "1.1.0"
+version: "1.1.1"
 type: "governance/vocabulary"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 created: "2026-09-06"
 observed_at: "2026-11-20"
 review_cycle: "on-contract-change"
@@ -133,7 +133,7 @@ narrowings are defined only in the linked local vocabulary.
 | Gate | A named verification or decision boundary whose required conditions control progression | Any successful command | [Quality standards](../../docs/00.workspace/04.quality/0002-quality-standards.md) |
 | Independent Review | A separate assessment by a nonimplementer with the required expertise and actual permission boundary | Self-review or a role label alone | [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md) |
 | Current Baseline | The actual revision, request and relevant inputs against which a claim or change is assessed | A prompt's input order or an older successful run | [Task checklists](../../docs/00.workspace/04.quality/0003-task-checklists.md) |
-| Adapter | An authored provider file that owns loading and syntax differences only | A Projection | `.claude/provider.md`, `.codex/provider.md` |
+| Adapter | An authored provider file that owns loading and syntax differences only | A Projection | `.claude/provider.md`, `.codex/provider.md`, `.agents/providers/antigravity/provider.md` |
 | Native mechanics | Provider runtime configuration such as settings and hook registration | Native Runtime Evidence | [Providers index](../governance/providers/README.md) |
 | Quarantine | The renderer's nonzero cleanup handoff | A successful regeneration | [Providers index](../governance/providers/README.md) |
 | Work profile | A named workload class mapped to a provider model and reasoning control | A Document Profile | Provider Registry |

@@ -15,7 +15,7 @@ body:
     attributes:
       label: Requirement / Architecture Link
       description:
-        Provide a link to the PRD (`docs/01.requirements`) or ARD (`docs/02.architecture/requirements`) for this feature.
+        Provide a link to the Requirement (`docs/01.requirements`) or architecture document (`docs/02.architecture`) for this feature.
     validations:
       required: false
   - type: input

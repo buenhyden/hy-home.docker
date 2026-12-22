@@ -1,13 +1,13 @@
 ---
 title: "00.workspace"
-version: "2.3.1"
+version: "2.3.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 created: "2026-11-18"
 layer: "workspace"
 ---
@@ -67,25 +67,25 @@ agent만의 실행 규칙(진입, 역할 선택, 위임, 컨텍스트, 중단)�
 
 | Path | Purpose |
 | --- | --- |
-| [`01.project/stage-authoring-matrix.md`](01.project/0002-stage-authoring-matrix.md) | 책임 계층과 Stage별 소유자 |
-| [`01.project/glossary.md`](01.project/0001-glossary.md) | Docker workspace 로컬 용어와 정책 바인딩 |
+| [`01.project/0002-stage-authoring-matrix.md`](01.project/0002-stage-authoring-matrix.md) | 책임 계층과 Stage별 소유자 |
+| [`01.project/0001-glossary.md`](01.project/0001-glossary.md) | Docker workspace 로컬 용어와 정책 바인딩 |
 | `02.architecture/01.descriptions/` | workspace 구조 설명(WS-AD-0001 agent governance, WS-AD-0002 문서 생명주기) |
-| `02.architecture/02.decisions/` | workspace 구조 결정(WS-ADR-0001·0034·0037·0044·0048·0049·0051·0057·0063) |
-| [`03.process/sdlc.md`](03.process/0006-sdlc.md) | 요구에서 인수까지의 공통 수명주기 |
-| [`03.process/documentation-protocol.md`](03.process/0003-documentation-protocol.md) | 문서 권위, 언어, 링크, 은퇴 |
-| [`03.process/document-relations.md`](03.process/0001-document-relations.md) | 문서 종류별 참조 방향과 임시 산출물 참조 금지 |
-| [`03.process/document-versioning.md`](03.process/0002-document-versioning.md) | 문서 버전 문법과 판정 |
-| [`03.process/git-workflow.md`](03.process/0004-git-workflow.md) | 브랜치, 커밋, 통합 |
-| [`03.process/github-governance.md`](03.process/0005-github-governance.md) | 저장소 보호와 GitHub 운영 |
-| [`04.quality/approval-boundaries.md`](04.quality/0001-approval-boundaries.md) | 사람·agent 공통 승인 범위, task당 질문 예산과 보호 표면 |
-| [`04.quality/quality-standards.md`](04.quality/0002-quality-standards.md) | 품질 게이트, 위험별 리뷰, 검증 매트릭스 |
-| [`04.quality/task-checklists.md`](04.quality/0003-task-checklists.md) | 시작·완료 점검 |
-| [`04.quality/validation-routing.md`](04.quality/0004-validation-routing.md) | 변경 단위별 검사 경로와 단계·빈도, 관측 비용과 readiness lane |
-| [`05.environment/onboarding.md`](05.environment/0001-onboarding.md) | active `ws-environment-spec` Guide: 개발 환경 준비와 첫 점검, 환경 경계, provider 세션과 host 기능 |
-| [`06.maintenance/shared-memory.md`](06.maintenance/0003-shared-memory.md) | 공유 메모리 저장소 운영과 수명 |
-| [`06.maintenance/session-observability.md`](06.maintenance/0002-session-observability.md) | 세션 수집·비식별화·보존·분석 |
-| [`06.maintenance/task-execution.md`](06.maintenance/0004-task-execution.md) | 작업시간 예측, WBS/DAG, subagent 배치와 취소 절차 |
-| [`06.maintenance/harness-maintenance.md`](06.maintenance/0001-harness-maintenance.md) | active `ws-maintenance-guide` Guide: agent 도구 유지보수와 등록된 harness script의 문서 소유자 |
+| `02.architecture/02.decisions/` | workspace 구조 결정(WS-ADR-0001~0009) |
+| [`03.process/0006-sdlc.md`](03.process/0006-sdlc.md) | 요구에서 인수까지의 공통 수명주기 |
+| [`03.process/0003-documentation-protocol.md`](03.process/0003-documentation-protocol.md) | 문서 권위, 언어, 링크, 은퇴 |
+| [`03.process/0001-document-relations.md`](03.process/0001-document-relations.md) | 문서 종류별 참조 방향과 임시 산출물 참조 금지 |
+| [`03.process/0002-document-versioning.md`](03.process/0002-document-versioning.md) | 문서 버전 문법과 판정 |
+| [`03.process/0004-git-workflow.md`](03.process/0004-git-workflow.md) | 브랜치, 커밋, 통합 |
+| [`03.process/0005-github-governance.md`](03.process/0005-github-governance.md) | 저장소 보호와 GitHub 운영 |
+| [`04.quality/0001-approval-boundaries.md`](04.quality/0001-approval-boundaries.md) | 사람·agent 공통 승인 범위, task당 질문 예산과 보호 표면 |
+| [`04.quality/0002-quality-standards.md`](04.quality/0002-quality-standards.md) | 품질 게이트, 위험별 리뷰, 검증 매트릭스 |
+| [`04.quality/0003-task-checklists.md`](04.quality/0003-task-checklists.md) | 시작·완료 점검 |
+| [`04.quality/0004-validation-routing.md`](04.quality/0004-validation-routing.md) | 변경 단위별 검사 경로와 단계·빈도, 관측 비용과 readiness lane |
+| [`05.environment/0001-onboarding.md`](05.environment/0001-onboarding.md) | active `ws-environment-spec` Guide: 개발 환경 준비와 첫 점검, 환경 경계, provider 세션과 host 기능 |
+| [`06.maintenance/0003-shared-memory.md`](06.maintenance/0003-shared-memory.md) | 공유 메모리 저장소 운영과 수명 |
+| [`06.maintenance/0002-session-observability.md`](06.maintenance/0002-session-observability.md) | 세션 수집·비식별화·보존·분석 |
+| [`06.maintenance/0004-task-execution.md`](06.maintenance/0004-task-execution.md) | 작업시간 예측, WBS/DAG, subagent 배치와 취소 절차 |
+| [`06.maintenance/0001-harness-maintenance.md`](06.maintenance/0001-harness-maintenance.md) | active `ws-maintenance-guide` Guide: agent 도구 유지보수와 등록된 harness script의 문서 소유자 |
 
 표에는 현재 실존하는 책임 문서만 링크합니다. 새 책임 문서가 생기면 해당 분류의 행으로
 안내하고, 규칙과 절차 본문은 이 README에 복제하지 않습니다.

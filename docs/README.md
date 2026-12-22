@@ -1,13 +1,13 @@
 ---
 title: "Documentation Space"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 ---
 
 # docs
@@ -112,7 +112,7 @@ docs/
 | 기술 명세를 작성 | `03.specs/####-<slug>/spec.md` |
 | 실행 가능한 interface 계약을 선언 | `03.specs/####-<slug>/contracts/` |
 | 구현 작업을 계획 | `03.specs/####-<slug>/plan.md` |
-| Task 증거를 기록 | `03.specs/####-<slug>/tasks/` |
+| Task 증거를 기록 | `03.specs/####-<slug>/01.tasks/` |
 | 서비스를 운영하거나 설정 | `05.operations/guides/` |
 | 운영 통제를 정의 | `05.operations/policies/` |
 | 복구나 반복 절차를 실행 | `05.operations/runbooks/` |

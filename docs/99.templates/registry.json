@@ -2515,7 +2515,7 @@
       "pre_p17_exceptions": []
     },
     "archive_record_contract": {
-      "rule": "A02B: docs/98.archive holds only formally deprecated durable documents kept for an audit or security basis, read-only. Each carries its local lifecycle value that the WORKSPACE-DOCUMENT-CORE binding maps to deprecated, plus archived_at, archive_reason and superseded_by (an artifact id or none). Stage 02 and Stage 03 material and .workspace output are never archived; P17 resets Stage 98 to its README.",
+      "rule": "A02B: docs/98.archive holds only formally deprecated durable documents kept for an audit or security basis, read-only. Each carries its local lifecycle value that the WORKSPACE-DOCUMENT-CORE binding maps to deprecated, plus archived_at, archive_reason and superseded_by (an artifact id or none). Stage 02 and Stage 03 material and .workspace output are never archived; Stage 98 has held only its README since the P17 cutover.",
       "root": "docs/98.archive/",
       "navigation_files": [
         "docs/98.archive/README.md"

@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "9.0.2"
+version: "9.0.3"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -198,7 +198,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | DOCUMENTATION-PROTOCOL-R210 | Deciding retention | Forbidden: age or document count as a retention criterion | none | none |
 | DOCUMENTATION-PROTOCOL-R211 | Operational data, backups, shared agent memory | Forbidden: deleting them under this section; they keep their owners' retention | none | none |
 | DOCUMENTATION-PROTOCOL-R212 | Retired document | Required: summarize its still-current meaning into its canonical owner and remove the original file | none | none |
-| DOCUMENTATION-PROTOCOL-R213 | Stage 98 (`docs/98.archive/`) | Allowed: only a formally deprecated durable document that needs an audit or security basis, read-only, with the deprecated lifecycle value, `archived_at`, `archive_reason` and `superseded_by` (an artifact ID or `none`); temporary Stage 02 and Stage 03 artifacts and `.workspace/` material are deleted at P17, never archived; P17 resets Stage 98 to its README alone | the document metadata check rejects an archive document missing the archive fields | none |
+| DOCUMENTATION-PROTOCOL-R213 | Stage 98 (`docs/98.archive/`) | Allowed: only a formally deprecated durable document that needs an audit or security basis, read-only, with the deprecated lifecycle value, `archived_at`, `archive_reason` and `superseded_by` (an artifact ID or `none`); temporary Stage 02 and Stage 03 artifacts and `.workspace/` material are never archived and are deleted only as their owners allow (a Stage 03 package after its removal is approved); Stage 98 holds its README alone | the document metadata check rejects an archive document missing the archive fields | none |
 | DOCUMENTATION-PROTOCOL-R214 | Retired artifact number | Required: keep it in the identity space `reserved_history`, which no current document carries | the allocation check rejects dropping a reserved number | none |
 | DOCUMENTATION-PROTOCOL-R215 | Retired artifact number | Forbidden: issuing a reserved number again | none | none |
 | DOCUMENTATION-PROTOCOL-R216 | Stage 01 numbering gap | Allowed: only when its number is reserved | none | none |
@@ -501,8 +501,8 @@ links or external HTTP checks at commit.
   interface assets keep their native syntax through separate definitions and
   payload producers. A definition's authoring comments never enter actual docs.
   Current normative sources migrate together with their readers. Past Task
-  bodies and dated terminal evidence retain their observed form; P05/P17 own
-  their subsequent disposition, without changing past verification or acceptance.
+  bodies and dated terminal evidence retain their observed form; their P05 and
+  P17 disposition is complete and changed no past verification or acceptance.
   Empty required payload sections remain invalid; inapplicable content says why.
 - A Requirement Package combines PRD, SRS, and implementation-independent
   interface perspectives. An interface need is written as a functional
@@ -631,12 +631,12 @@ of external templates.
 | Structure or durable decision | `docs/02.architecture/` | Update a description or ADR. |
 | Change contract | `docs/03.specs/` | Update the bounded Spec Package. |
 | Implementation sequencing | `docs/03.specs/####-<slug>/plan.md` | Record the approved implementation order. |
-| Implementation evidence | `docs/03.specs/####-<slug>/tasks/tsk-####-<slug>.md` | Record result, deviation, and validation evidence. |
+| Implementation evidence | `docs/03.specs/####-<slug>/01.tasks/tsk-####-<slug>.md` | Record result, deviation, and validation evidence. |
 | Operator knowledge | `docs/05.operations/` | Update the applicable guide, policy, runbook, or incident. |
 | External evidence | `docs/90.references/` | Preserve non-normative research, audit, or data. |
 | Missing current meaning | The current owner and its lineage section | Write the still-current meaning into its current owner; Git history is not a recovery source. |
 | Shape or lifecycle | `docs/99.templates/` | Change the registry, schema, or copyable template. |
-| Protected or ambiguous change | `docs/03.specs/####-<slug>/tasks/tsk-####-<slug>.md` Task/audit gap first | Stop mutation and bind approval, scope, and recovery first. |
+| Protected or ambiguous change | `docs/03.specs/####-<slug>/01.tasks/tsk-####-<slug>.md` Task/audit gap first | Stop mutation and bind approval, scope, and recovery first. |
 
 ###### Document Retention and Retirement
 <!-- core-payload-level:5 -->
@@ -749,7 +749,8 @@ Retire a package or a standalone document only when all of these hold.
    identity space in the same change.
 5. Everything a reader will still need is already in its current owner. The
    removal does not rely on Git history to recover the body: the commit and
-   tag history of managed heads and tags is reset to a new lineage at P17.
+   tag history of managed heads and tags was reset to a new lineage on
+   2026-12-16 (P17).
 
 A package is never retired because it is old, because a count was exceeded, or
 because nothing currently links to it. Missing inbound links are a defect to

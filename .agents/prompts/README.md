@@ -1,13 +1,13 @@
 ---
 title: "Agent Prompts"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Agent Prompts
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2026-09-06"
 ---
 
@@ -45,7 +45,7 @@ contract를 보관합니다. prompt는 무엇이 필요한지, 무엇을 산출�
 무엇을 해서는 안 되는지, 진행할 수 없을 때 무엇을 해야 하는지를 선언합니다.
 작업 자체가 아니라 작업을 감싸는 envelope입니다.
 
-두 provider 모두 같은 canonical path에서 이 파일을 읽으므로, prompt는
+모든 provider가 같은 canonical path에서 이 파일을 읽으므로, prompt는
 session 경계와 provider 전환을 넘어 유지됩니다.
 
 ###### Inputs and Outputs

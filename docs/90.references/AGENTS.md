@@ -1,13 +1,13 @@
 ---
 title: "References Agent Guide"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: References Agent Guide
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 
 # References Agent Guide
@@ -72,7 +72,8 @@ canonical governance or a Stage contract.
   [`workspace-audit-revalidation`](../../.agents/skills/workspace-audit-revalidation/SKILL.md).
 - Knowledge routes: [repository map](../../.agents/knowledge/repository-map.md).
 - Provider loading: [Claude adapter](../../.claude/provider.md),
-  [Codex adapter](../../.codex/provider.md).
+  [Codex adapter](../../.codex/provider.md),
+  [Antigravity adapter](../../.agents/providers/antigravity/provider.md).
 
 ##### Execution
 

@@ -153,7 +153,7 @@ class TransitionOverrideEvidencePathTests(unittest.TestCase):
 
     `load_transition_overrides` required `docs/03.specs/spec-<slug>/task.md`.
     This repository has zero documents in that form and fifteen in the
-    co-located `docs/03.specs/####-<slug>/tasks/tsk-####-<slug>.md` form, so
+    co-located `docs/03.specs/####-<slug>/01.tasks/tsk-####-<slug>.md` form, so
     every override was rejected while the error text said the evidence "must be
     an existing co-located Task". A Spec retired before the P17 cutover made the
     correction (its acceptance item 13); this test holds it.

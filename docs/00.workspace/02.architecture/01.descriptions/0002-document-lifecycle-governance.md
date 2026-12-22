@@ -1,13 +1,13 @@
 ---
 title: "Document Lifecycle Governance Architecture"
-version: "5.0.1"
+version: "5.0.2"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-AD-0002"
 created: "2026-09-01"
 ---
@@ -154,7 +154,7 @@ their owners, without a stored completion census or a second progress ledger.
 Completion and disposition are separate. Write permanent outcomes into current
 owners and final evidence into the Task. A package with an approved Spec and
 Plan may wait once it is ready for removal review as WS-ADR-0005 defines it, and
-is deleted once its removal is approved, at P17 at the latest. In an
+is deleted once its removal is approved. In an
 unfinished package, completed and validly cancelled Tasks may remain, but a
 terminal Plan may not. Cancelled Specs keep no members in active Stage 03.
 Stage 01 to 03 documents use no deprecated, superseded, retired, or archived
@@ -181,10 +181,10 @@ typed reference.
 Stage 02 product designs and Stage 03 Spec packages are temporary. When their
 work ends, still-current substance is promoted into a durable owner
 (`docs/00.workspace/`, Stage 05 operations or the product's own files) and the
-temporary document is deleted; a durable owner does not cite it. P17 is the
-last step: after every earlier obligation ends it applies the gapless
-renumbering atomically with references and the actual stage and profile
-consumers, and resets the managed Git commit and tag history
+temporary document is deleted; a durable owner does not cite it. The P17
+cutover, completed on 2026-12-16, applied the gapless renumbering atomically
+with references and the actual stage and profile consumers, and reset the
+managed Git commit and tag history
 ([WS-ADR-0007](../02.decisions/0007-summarize-and-delete-retirement.md)).
 
 ###### Deployment View

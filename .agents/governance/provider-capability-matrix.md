@@ -1,13 +1,13 @@
 ---
 title: "Provider Capability Matrix"
-version: "2.5.0"
+version: "2.5.1"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Provider Capability Matrix
   layer: agent
-updated: "2026-12-16"
+updated: "2026-12-22"
 ---
 
 # Provider Capability Matrix
@@ -106,7 +106,7 @@ None: this document states no exclusion.
 | Model and effort | Provider Registry | native model and effort | native model and reasoning | `model: inherit` |
 | Permissions | role plus Provider Registry | permission mode | sandbox mode | documented tool names only; a `read-only` role gets no write or command tool; native command policy default |
 | Independent reviewer read-only enforcement (Claude and Codex only) | Workflow execution boundary and workspace environment guidance | Claude2.1.329 restricted CLI: an instrumented child actually received Write and outside-Read native policy refusals; the separate routine fresh CLI exposes only Read/Grep/Glob with no child, writer, shell or MCP tool. That routine removes capabilities; it made no write attempt and proves no OS write denial | the Codex0.169.0 actual read-only-parent child proof, recorded by a Spec task retired before the P17 cutover, is reusable for OS source-write refusal; writable-parent role overrides failed and remain failed | not configured; NOT_RUN |
-| Semantic events | Registry plus native hook config | Claude adapter | Codex adapter | Antigravity adapter: SessionStart, PreToolUse, PostToolUse and Stop |
+| Semantic events | Registry plus native hook config | Claude adapter | Codex adapter | Antigravity adapter: SessionStart, PreInvocation, PreToolUse, PostToolUse and Stop |
 
 ###### Native Capability Status
 <!-- core-payload-level:4 -->
@@ -118,7 +118,7 @@ requirement is never a support claim, and no row copies shared policy.
 
 | Capability | Claude | Codex | Antigravity |
 | --- | --- | --- | --- |
-| Native hook | supported for the PreToolUse and Stop bindings in `.claude/settings.json`; SessionEnd output is discarded, so a SessionEnd reminder is unsupported | supported through the tracked `.codex/hooks.json`; live acceptance unobserved unless a Task records it | configured: generated `.agents/hooks.json` binds SessionStart, PreToolUse, PostToolUse and Stop; PreInvocation and PostInvocation are not bound; execution unobserved |
+| Native hook | supported for the PreToolUse and Stop bindings in `.claude/settings.json`; SessionEnd output is discarded, so a SessionEnd reminder is unsupported | supported through the tracked `.codex/hooks.json`; live acceptance unobserved unless a Task records it | configured: generated `.agents/hooks.json` binds SessionStart, PreInvocation, PreToolUse, PostToolUse and Stop; PostInvocation is not bound; execution unobserved |
 | Native subagent definition | supported through generated `.claude/agents/*.md`; a repository-owned execution adapter that launches them under a lease is unsupported unless a Task observes the session run | supported through generated `.codex/agents/*.toml`; the same adapter limit applies | configured through generated `.agents/agents/*.md`; discovery unobserved |
 | Structured question gateway | supported: `AskUserQuestion` is in the PreToolUse and PostToolUse bindings in `.claude/settings.json`, and the shared gateway counts its `questions[]` items; live acceptance unobserved unless a Task records it; free-text questions in model output are not interceptable | unsupported: the hook bindings expose no structured question tool, so Codex questions are not counted by the gateway | not connected: `ask_question` items are not counted, because the payload's item shape is undocumented, and the adapter has no question hook point; the budget is enforced only where a Claude `AskUserQuestion` reaches the gateway |
 | Native memory | unsupported by this repository: `autoMemoryEnabled: false` and no agent sets `memory:`; shared memory follows [environment constraints](environment-constraints.md#5-shared-agent-memory) | unsupported: `memories.generate_memories = false` in `.codex/config.toml`; shared memory follows the same owner | unobserved: no repository setting; shared memory follows the same owner |
@@ -140,7 +140,7 @@ Installed on 2026-12-13: CLI 1.5.30 and a remote IDE server 2.10.0 on Linux.
 | Role projections `.agents/agents/*.md` | configured; discovery NOT_RUN | tool names limited to documented `read_file`, `edit_file`, `write_file`, `run_command` |
 | SessionStart intake | configured; execution NOT_RUN | context arrives as one `injectSteps` message; shown-to-user is not observed |
 | PreToolUse admission | configured; deny effect NOT_RUN | any guard denial or failure is `deny`; a tool outside the mapped and non-writing lists is `deny`; no `auto_approve` or `permissionOverrides` |
-| Request observation | unsupported | PreInvocation is not registered and is never a new request; with no observed request the brief guard denies every covered edit, so Antigravity writes stay blocked until a transcript-bound observation exists |
+| Request observation | configured; execution NOT_RUN | the first model call of a turn (`invocationNum` 0) with a new, non-empty `lastUserInput` starts a new brief-guard request; later calls do not, and an identical repeated input keeps the current brief; with no observed request the brief guard denies every covered edit |
 | Hook timeout, crash and malformed output | documented default 30 s timeout; fail mode NOT_RUN | no fail-closed claim without an installed observation |
 | Terminal sandbox (`--sandbox`) | documented; NOT_RUN | terminal isolation is not extended to file tools, MCP or hooks |
 | PostToolUse and Stop observation | configured; execution NOT_RUN | capture only; both answer `{}` on success and error, never `deny` or `continue`; a `Stop` is one response, never task end or writer drain |

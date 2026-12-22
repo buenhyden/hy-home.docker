@@ -345,8 +345,8 @@ class DispatcherTests(unittest.TestCase):
         )
 
     def test_edit_without_an_observed_request_is_denied(self) -> None:
-        # No PreInvocation handler observes the request, so the brief guard
-        # refuses every covered edit: the fail-closed state until A04/A06.
+        # This session sent no PreInvocation, so no request was observed and
+        # the brief guard refuses every covered edit.
         result = self.run_hook(
             "PreToolUse", tool("write_file", TargetFile="tests/agy-probe.txt")
         )

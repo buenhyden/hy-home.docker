@@ -1,6 +1,6 @@
 ---
 title: "Environment Constraints"
-version: "2.14.1"
+version: "2.14.2"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -102,7 +102,7 @@ None: this document states no exclusion.
 | ENVIRONMENT-CONSTRAINTS-R42 | CLI refuses to overwrite a graph with a smaller build | Required: record the refusal with both node counts | none | none |
 | ENVIRONMENT-CONSTRAINTS-R43 | CLI refuses to overwrite a graph with a smaller build | Required: leave the existing graph as it stands | none | none |
 | ENVIRONMENT-CONSTRAINTS-R44 | CLI refuses to overwrite a graph with a smaller build | Forbidden: passing `--force` to silence the guard | none | none |
-| ENVIRONMENT-CONSTRAINTS-R45 | Dated snapshot written alongside a refusal | Forbidden: committing it without checking its node count against the tracked graph | none | none |
+| ENVIRONMENT-CONSTRAINTS-R45 | Dated snapshot written alongside a refusal | Forbidden: committing it; `graphify-out/` stays untracked | none | none |
 | ENVIRONMENT-CONSTRAINTS-R46 | Every supported provider | Required: share one memory store, `.workspace-memory/memory.sqlite3` in the main checkout | none | none |
 | ENVIRONMENT-CONSTRAINTS-R47 | Linked worktree | Required: reach the store through `git rev-parse --git-common-dir` | none | none |
 | ENVIRONMENT-CONSTRAINTS-R48 | Linked worktree | Forbidden: keeping its own store | none | none |
@@ -348,8 +348,8 @@ This project has a graphify knowledge graph at `graphify-out/`.
   a third outcome rather than as unavailability: record the refusal with both
   node counts, leave the existing graph as it stands, and do not pass `--force`
   to silence a guard that is reporting a smaller corpus. A dated snapshot the
-  tool writes alongside a refusal is a byproduct, not a release, and is not
-  committed without checking its node count against the tracked graph.
+  tool writes alongside a refusal is a byproduct, not a release, and is never
+  committed, because `graphify-out/` stays untracked.
 
 ###### 5. Shared Agent Memory
 <!-- core-payload-level:4 -->

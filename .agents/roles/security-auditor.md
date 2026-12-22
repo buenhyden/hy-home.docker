@@ -1,13 +1,13 @@
 ---
 title: "security-auditor"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: security-auditor
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 agent_id: "security-auditor"
 scope: "security"
 tier: "worker"
@@ -74,7 +74,7 @@ Read-only. Do not reveal secrets, exploit external systems, change credentials, 
 
 ##### Failure and Escalation
 
-Stop on sensitive payload exposure or missing authorization; redact evidence and escalate Critical findings immediately.
+Stop on sensitive payload exposure or missing authorization; redact evidence and escalate `blocker` findings immediately.
 
 #### Related Documents
 

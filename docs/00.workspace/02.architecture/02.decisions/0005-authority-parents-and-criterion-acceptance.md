@@ -1,13 +1,13 @@
 ---
 title: "Authority Parents and Criterion Acceptance"
-version: "3.0.0"
+version: "3.0.1"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-ADR-0005"
 created: "2026-10-13"
 ---
@@ -116,8 +116,8 @@ Each rejected option is rejected for the reason stated in its entry above: proje
    accepted or `not-required`, and no `FAIL` is unresolved. Readiness is
    derived on read, never stored, and is not removal approval. An approved
    removal deletes the package and reserves its number
-   ([WS-ADR-0007](0007-summarize-and-delete-retirement.md)); a finished or
-   cancelled package is removed at P17 at the latest.
+   ([WS-ADR-0007](0007-summarize-and-delete-retirement.md)); the P17
+   cutover of 2026-12-16 removed every earlier package.
 5. Waiting and cancellation, carried from WS-ADR-0003: a ready package with an
    approved Spec may wait in Stage 03; waiting is a derived label, not a
    status and not permission to resume execution, and a cancelled Spec keeps

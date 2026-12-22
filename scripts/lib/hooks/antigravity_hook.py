@@ -1,9 +1,10 @@
 """Antigravity hook adapter: native payload to the shared envelope and back.
 
 `scripts/hooks/agent-event-hook.sh` calls `envelope` before its shared
-handlers run and `native` after them. `SessionStart`, `PreToolUse`,
-`PostToolUse` and `Stop` are registered; `PreInvocation` and `PostInvocation`
-repeat for every model call and are not. The native fields are
+handlers run and `native` after them. `SessionStart`, `PreInvocation`,
+`PreToolUse`, `PostToolUse` and `Stop` are registered; `PostInvocation` is
+not. `PreInvocation` repeats for every model call, so only the first call of
+a new user turn becomes a request. The native fields are
 `conversationId`, `cwd`, `hookEventName`, `transcriptPath`, for `PreToolUse`
 and `PostToolUse` `toolCall.id`, `toolCall.name` and `toolCall.args`, and for
 `PostToolUse` its `error` text. For session capture `modelName` becomes the
@@ -214,7 +215,12 @@ def _is_new_user_turn(
     *,
     record: bool,
 ) -> bool:
-    """Return True once per distinct user prompt so continuation wakeups do not reset a bound brief."""
+    """True when the prompt differs from the last one, for the brief guard only.
+
+    A continuation wakeup and the same text sent again look alike here, so both
+    keep the bound brief. The digest is never a stored event identity: session
+    capture uses the transcript position.
+    """
     prompt_digest = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
     state_file = _turn_state_file(project, session_id)
     previous = None

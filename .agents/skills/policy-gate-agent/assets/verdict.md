@@ -24,7 +24,7 @@ gate that was skipped, from a remote-only job, or from a tool that is missing.
 
 | Severity | Gate | Finding | Correction owner |
 | --- | --- | --- | --- |
-| Critical / Important / Minor | `<gate id>` | `<what failed and why it matters>` | `<canonical owner that must fix it>` |
+| blocker / high / medium / low | `<gate id>` | `<what failed and why it matters>` | `<canonical owner that must fix it>` |
 
 ## Unresolved approvals
 

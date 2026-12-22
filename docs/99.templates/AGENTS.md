@@ -1,13 +1,13 @@
 ---
 title: "Templates Agent Guide"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Templates Agent Guide
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 
 # Templates Agent Guide
@@ -73,7 +73,8 @@ canonical governance or a Stage contract.
 - Skills: [`policy-gate-agent`](../../.agents/skills/policy-gate-agent/SKILL.md),
   [`test-authoring`](../../.agents/skills/test-authoring/SKILL.md).
 - Provider loading: [Claude adapter](../../.claude/provider.md),
-  [Codex adapter](../../.codex/provider.md).
+  [Codex adapter](../../.codex/provider.md),
+  [Antigravity adapter](../../.agents/providers/antigravity/provider.md).
 
 ##### Execution
 

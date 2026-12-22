@@ -1,13 +1,13 @@
 ---
 title: "Diff Review Prompt"
-version: "1.2.0"
+version: "1.2.1"
 type: "governance/prompt"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Diff Review Prompt
   layer: agent
-updated: "2026-12-19"
+updated: "2026-12-22"
 created: "2026-09-06"
 ---
 
@@ -92,9 +92,8 @@ before reviewing merits. A prompt grants no authority.
 
 ##### Applies To
 
-- Roles: `code-reviewer`, `security-auditor`, `iac-reviewer`, and
-  `qa-engineer` consume this prompt within their own read-only permission
-  profile. The reviewer is never the implementer of the same change.
+- Roles: `code-reviewer`, `security-auditor` and `iac-reviewer` consume this
+  prompt within their own read-only permission profile. The reviewer is never the implementer of the same change.
 - Skills: [code-review-dimensions](../skills/code-review-dimensions/SKILL.md)
   and [change-review-execution](../skills/change-review-execution/SKILL.md) own
   the review dimensions and execution procedure; this prompt owns only the

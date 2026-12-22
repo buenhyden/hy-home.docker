@@ -1,13 +1,13 @@
 ---
 title: "Infrastructure Agent Guide"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Infrastructure Agent Guide
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 
 # Infrastructure Agent Guide
@@ -84,7 +84,8 @@ canonical governance or a Stage contract.
   Claude delivers the Compose pre-check through `.claude/hooks/docker-compose-pre.sh`,
   Codex through `.codex/hooks.json`.
 - Provider loading: [Claude adapter](../.claude/provider.md),
-  [Codex adapter](../.codex/provider.md).
+  [Codex adapter](../.codex/provider.md),
+  [Antigravity adapter](../.agents/providers/antigravity/provider.md).
 
 ##### Execution
 
@@ -119,8 +120,11 @@ has not granted, or when a required check fails.
 
 - Reference secrets only by file or secret name. Never write a secret value
   in Compose, configuration or a README.
-- `docker compose up`, `down`, `restart` or any change to live data needs its
-  own approval; static validation is the default.
+- `docker compose up`, `down`, `restart` or any change to live data waits for
+  its exact target; once the user names the target, run it without asking
+  again. Static validation is the default. The
+  [approval boundaries](../docs/00.workspace/04.quality/0001-approval-boundaries.md#authorization-source-and-records)
+  own the rule.
 
 #### Verification
 
