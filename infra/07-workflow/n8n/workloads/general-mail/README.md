@@ -1,13 +1,13 @@
 ---
 title: "일반 이메일 발송 계약"
-version: "1.2.0"
+version: "1.2.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-11"
+updated: "2026-12-22"
 ---
 
 # 일반 이메일 발송 계약
@@ -41,7 +41,7 @@ updated: "2026-12-11"
 ###### Scope
 <!-- core-payload-level:4 -->
 
-1단계는 SQL 계약과 격리 시험입니다. 2단계 소스(v20)는 템플릿 일치 검사, 시간대와 무관한 payload hash, 비활성 n8n 발송 workflow입니다. 운영 DB 적용·자격 연결·수신처·발신·템플릿 등록과 실제 발송은 아직 하지 않았습니다.
+1단계는 SQL 계약과 격리 시험입니다. 2단계 소스(v20)는 템플릿 일치 검사, 시간대와 무관한 payload hash, 비활성 n8n 발송 workflow입니다. 2026-12-12부터 운영 중입니다. 2026-12-22 읽기 전용 조회로 확인한 상태는 아래 Usage의 Selected Start에 적습니다.
 
 ###### Structure
 <!-- core-payload-level:4 -->
@@ -76,7 +76,9 @@ updated: "2026-12-11"
 
 ##### Selected Start
 
-소스만 있습니다. 소유자에게 남은 일: 운영 DB에 이 SQL 적용과 role별 권한 부여, `general-mail-send` 비활성 import 뒤 연구 Email과 같은 SMTP credential과 발송 role의 Postgres credential 연결, 수신처·발신 프로필(`main`)·템플릿(`ops-notice` 1판)·등록 조합(`n8n-ops`) 행 입력, 승인된 실제 발송 한 건과 그 영수증 확인, 그 뒤 활성화입니다.
+운영 DB에 적용되어 있습니다(2026-12-22 읽기 전용 조회). 원장은 `research_mail` DB에 있고, 발송 workflow `General Mail: Send`가 활성이며, 계정 한도는 이동 24시간 50건이고, 등록 조합은 `n8n-ops`의 `ops-notice` 1판 하나, 실제 발송은 2026-12-12의 `sent` 한 건입니다. 생산자 `n8n-ops`와 발송 workflow는 같은 DB role `research_mail`을 씁니다. 위 Security Boundary의 생산자·발송 role 분리는 적용되어 있지 않습니다.
+
+새 환경에 다시 적용할 때의 순서: 운영 DB에 이 SQL 적용과 role별 권한 부여, `general-mail-send` 비활성 import 뒤 연구 Email과 같은 SMTP credential과 발송 role의 Postgres credential 연결, 수신처·발신 프로필(`main`)·템플릿(`ops-notice` 1판)·등록 조합(`n8n-ops`) 행 입력, 승인된 실제 발송 한 건과 그 영수증 확인, 그 뒤 활성화입니다.
 
 #### Checks
 

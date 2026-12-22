@@ -1,7 +1,7 @@
 """Daily infra status mail: GitHub, Docker, Kubernetes.
 
-The flow only reads (GitHub REST with a read-only token, Prometheus,
-Alertmanager, Gatus on obs_net) and submits one templated request to the
+The flow only reads (GitHub REST with a read-only token, Prometheus and
+Alertmanager on obs_net) and submits one templated request to the
 general-mail ledger; it never holds an SMTP credential or an address. The
 integration class loads both ledgers and ``register.sql`` into a throwaway
 PostgreSQL with no network and submits exactly what the flow's query sends.
@@ -32,7 +32,6 @@ INTERNAL = (
     "https://api.github.com/",
     "http://prometheus:9090/",
     "http://alertmanager:9093/",
-    "http://gatus:8080/",
 )
 
 
@@ -119,9 +118,7 @@ def healthy_refs(pushed="2026-12-13T21:00:00Z"):
         "K8s Pods": vector(({"phase": "Running"}, 38), ({"phase": "Pending"}, 0)),
         "K8s Restarts": vector(),
         "Alertmanager Alerts": ok([]),
-        "Gatus Statuses": ok(
-            [{"group": "core", "name": "traefik", "results": [{"success": True}]}]
-        ),
+        "Gatus Statuses": vector(({"group": "core", "name": "traefik"}, 1)),
     }
 
 
@@ -237,8 +234,9 @@ class StatusFlow(unittest.TestCase):
         refs["Alertmanager Alerts"] = ok(
             [{"labels": {"alertname": "HostIoPressure", "severity": "warning"}}]
         )
-        refs["Gatus Statuses"] = ok(
-            [{"group": "core", "name": "kiali {{x}}", "results": [{"success": False}]}]
+        refs["Gatus Statuses"] = vector(
+            ({"group": "core", "name": "traefik"}, 1),
+            ({"group": "core", "name": "kiali {{x}}"}, 0),
         )
         refs["GitHub Repos"] = ok({"message": "Bad credentials"}, status=401)
         out = run("Build Report", refs)["ok"][0]
@@ -253,17 +251,21 @@ class StatusFlow(unittest.TestCase):
             "Failed 2",
             "istiod-1",
             "HostIoPressure",
+            "Gatus 실패 엔드포인트: 1건",
+            "core/kiali",
             "GitHub Repos",
         ):
             self.assertIn(text, body)
         self.assertNotIn("{{", body, "a template placeholder in data would fail render")
 
-    def test_empty_kubernetes_data_is_a_failed_source(self):
-        refs = healthy_refs()
-        refs["K8s Nodes"] = vector()
-        out = run("Build Report", refs)["ok"][0]
-        self.assertEqual("1", out["issues"])
-        self.assertIn("K8s Nodes", out["body"])
+    def test_empty_required_data_is_a_failed_source(self):
+        for source in ("K8s Nodes", "Gatus Statuses"):
+            with self.subTest(source=source):
+                refs = healthy_refs()
+                refs[source] = vector()
+                out = run("Build Report", refs)["ok"][0]
+                self.assertEqual("1", out["issues"])
+                self.assertIn(f"[수집 실패] {source}", out["body"])
 
     def test_check_submit_fails_the_run_on_a_refusal(self):
         for outcome in ("accepted", "duplicate", "idempotency_conflict"):

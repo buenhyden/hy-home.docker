@@ -7,7 +7,7 @@ execution data, inactive.
 
 The flow replaces the GitHub, Docker and Kubernetes daily report that Hermes
 mailed until 2026-12-04. It only reads (GitHub REST with a read-only token;
-Prometheus, Alertmanager and Gatus on obs_net) and submits one request to the
+Prometheus and Alertmanager on obs_net) and submits one request to the
 general-mail ledger, whose sender flow does the SMTP work, the account budget
 and the result record. It holds no SMTP credential and no address.
 """
@@ -144,7 +144,14 @@ SOURCES = [
         "http://alertmanager:9093/api/v2/alerts",
         [("active", "true"), ("silenced", "false"), ("inhibited", "false")],
     ),
-    get("Gatus Statuses", 2000, "http://gatus:8080/api/v1/endpoints/statuses", []),
+    # Gatus answers its own API only to an OIDC session, so its results are read
+    # from the metric Prometheus scrapes. Every endpoint is returned, not just
+    # the failing ones: an empty answer then means the scrape is gone.
+    prom(
+        "Gatus Statuses",
+        2000,
+        'min by (group, name) (gatus_results_endpoint_success{job="gatus"})',
+    ),
 ]
 
 BUILD = r"""
@@ -247,11 +254,11 @@ if (Array.isArray(alerts)) {
   lines.push(...list(alerts, (a) => `${clean(a.labels?.alertname)} (${clean(a.labels?.severity ?? '-')})`));
   issues += alerts.length;
 }
-const statuses = body('Gatus Statuses');
-if (Array.isArray(statuses)) {
-  const bad = statuses.filter((e) => Array.isArray(e.results) && e.results.length && e.results.at(-1).success === false);
+const statuses = vec('Gatus Statuses', true);
+if (statuses) {
+  const bad = statuses.filter((e) => e.v !== 1);
   lines.push(`- Gatus 실패 엔드포인트: ${bad.length ? `${bad.length}건` : '없음'}`);
-  lines.push(...list(bad, (e) => `${clean(e.group)}/${clean(e.name)}`));
+  lines.push(...list(bad, (e) => `${clean(e.m.group)}/${clean(e.m.name)}`));
   issues += bad.length;
 }
 
