@@ -1,13 +1,13 @@
 ---
 title: "Architecture"
-version: "2.2.0"
+version: "2.2.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "architecture"
 ---
 
@@ -147,9 +147,9 @@ docs/02.architecture/
 ###### Documentation Standards
 <!-- core-payload-level:4 -->
 
-- Description은 `<4-digit-id>-<slug>.md`, `artifact_id: AD-<4-digit-id>`,
+- Description은 `<4-digit-id>-<slug>.md`, `artifact_id: PROD-AD-<4-digit-id>`,
   `type: sdlc/architecture-description`을 일치시킨다.
-- ADR은 `<4-digit-id>-<slug>.md`, `artifact_id: ADR-<4-digit-id>`,
+- ADR은 `<4-digit-id>-<slug>.md`, `artifact_id: PROD-ADR-<4-digit-id>`,
   `type: sdlc/architecture-decision`을 일치시킨다.
 - 호환·redirect 문서나 병렬 용어 체계를 만들지 않는다.
 - 날짜는 경로가 아니라 typed metadata에 둔다.

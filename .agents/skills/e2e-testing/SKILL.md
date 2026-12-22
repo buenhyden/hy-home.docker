@@ -1,13 +1,13 @@
 ---
 name: "e2e-testing"
-description: "Use when approved acceptance criteria need reproducible end-to-end scenarios through public interfaces within an authorized runtime boundary."
+description: "Use when approved acceptance criteria need reproducible end-to-end scenarios through public interfaces within an authorized runtime boundary. Do NOT use it for a unit or regression test of one behavior (test-authoring) or to run against a live service without approval."
 metadata:
   title: "e2e-testing"
-  version: "1.3.2"
+  version: "1.3.3"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-19"
+  updated: "2026-12-22"
   function_id: "e2e-testing"
   scope: "qa"
   owner_agent: "qa-engineer"
@@ -26,7 +26,7 @@ Acceptance criteria, runnable boundary, deterministic fixture strategy, and runt
 
 ### When Not to Use
 
-None: this skill states no exclusion.
+The skill description states: "Do NOT use it for a unit or regression test of one behavior (test-authoring) or to run against a live service without approval."
 
 ## Procedure
 

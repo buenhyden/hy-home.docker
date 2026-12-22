@@ -1,13 +1,13 @@
 ---
 title: "Prometheus Usage Guide"
-version: "2.1.0"
+version: "2.1.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0045"
 parent_ids:
@@ -161,7 +161,7 @@ graph TD
 - **Gateway, auth, security**: Traefik, Keycloak, OAuth2 Proxy(`:44180`), OpenBao.
 - **Datastores and tooling**: `mng-pg`와 `mng-valkey` exporter, Qdrant, SeaweedFS S3·master·volume·filer, registry(debug listener `:5001`).
 - **Workflow and AI**: Airflow statsd exporter(`airflow-monitor`), Flower, n8n, Ollama exporter.
-- **On-demand**: Kafka broker·Connect·Schema Registry(JMX agent), Kafka exporter, 보조 Valkey exporter. Valkey cluster, PostgreSQL HA/HAProxy, etcd, MongoDB, Cassandra, OpenSearch는 독립 LAB(`labs/`)으로 옮겨져 HOME이 수집하지 않는다. 이 서비스가 멈춰 있으면 target이 down인 것이 정상이며, `up`을 보는 alert는 이 job을 감시하지 않는다.
+- **On-demand**: Kafka broker(JMX agent), Kafka exporter. Valkey cluster, PostgreSQL HA/HAProxy, etcd, MongoDB, Cassandra, OpenSearch는 독립 LAB(`labs/`)으로 옮겨져 HOME이 수집하지 않는다. 이 서비스가 멈춰 있으면 target이 down인 것이 정상이며, `up`을 보는 alert는 이 job을 감시하지 않는다.
 
 규칙:
 
@@ -179,8 +179,8 @@ HOME에 추가했으므로 HOME이 이를 시작한다(POL-0078). Compose device
 추가 capability 없이 실행되며(host GPU가 제공할 수 없어 DCP profiling field용
 `SYS_ADMIN` grant는 제거됨), `obs_net`에서만 `9400`을 노출한다. `prometheus.yml`과
 `prometheus.dev.yml` 모두 항상 `domain="gpu"` label로 `dcgm-exporter:9400`을
-scrape한다. 그래서 profile이 꺼져 있으면 target은 그냥 down 상태이고 per-target down
-alert는 없다.
+scrape한다. 그래서 profile이 꺼져 있으면 target은 down 상태가 되고
+`PrometheusInfraTargetsMissing`(10분, warning)이 울린다.
 
 Grafana dashboard `Infrastructure/dcgm-exporter.json`과 `alert_rules.local.gpu.yml`
 rule(temperature, framebuffer; XID rule은 이 GPU가 XID series를 내지 않아 퇴역한 Spec에서 제거)은 DCGM metric만 읽는다. Dashboard가 있거나
@@ -265,7 +265,7 @@ host port는 publish되지 않는다. hy-home.k8s는 External Secrets를 통해 
 <!-- core-payload-level:5 -->
 
 Prometheus는 현재 config에서 `domain: "auth"` label로
-`keycloak:${KEYCLOAK_MANAGEMENT_PORT:-9000}`을 scrape한다. 이 관리 listener는
+`keycloak-management:${KEYCLOAK_MANAGEMENT_PORT:-9000}`(`keycloak_management_net`)을 scrape한다. 이 관리 listener는
 Keycloak application listener와 다르며, 기본값이 `9000`이라는 선언은 현재 scrape
 성공이나 Keycloak 전체 준비 상태를 뜻하지 않는다.
 
@@ -274,7 +274,7 @@ Keycloak application listener와 다르며, 기본값이 `9000`이라는 선언�
 
 - **목적/분류/출처**: `prometheus`는 `HOME` metrics/rules service이며, mapping된 `node-exporter`도 `HOME`이다. `obs`/`obs-core`/`dev`와 더 좁은 alerting/batch profile이 이를 선택한다. [Compose](../../../../infra/06-observability/docker-compose.yml), scrape config, rule file이 authoritative하다.
 - **Flow/state**: Prometheus는 exporter/service를 scrape하고, rule을 평가하고, Alertmanager로 alert를 보내며, explicit하게 설정된 remote-write를 받아들이고, `prometheus-data:/prometheus`에 local TSDB block/WAL을 저장한다. External long-term metrics store는 선언되어 있지 않다.
-- **Secrets/dependencies/security**: Qdrant read-only key `qdrant_read_only_api_key`(AI-009), staged `openbao_token`이 scrape secret이다. Tracked token/policy contract는 실행 중인 target이 이를 loading했음을 증명하지 않는다. Exporter, Alertmanager, gateway auth, root CA, storage, `obs_net`이 dependency이며, secret이 포함된 rendered config는 절대 노출하지 않는다.
+- **Secrets/dependencies/security**: Qdrant read-only key `qdrant_read_only_api_key`(AI-009), staged `openbao_token`, `grafana_metrics_password`, `searxng_metrics_password`가 scrape secret이다. Tracked token/policy contract는 실행 중인 target이 이를 loading했음을 증명하지 않는다. Exporter, Alertmanager, gateway auth, root CA, storage, `obs_net`이 dependency이며, secret이 포함된 rendered config는 절대 노출하지 않는다.
 - **Resources/normal use**: source의 retention/resource flag는 headroom이 아니라 configuration이다. Root에서 render하고, `promtool` config/rules check을 실행하고, readiness, target, rule health, bounded query를 변경 전에 확인한다.
 - **Lifecycle**: `--web.enable-lifecycle`과 remote-write receiver는 활성화되어 있지만 `--web.enable-admin-api`는 아니다. 따라서 online snapshot endpoint를 처방하지 않는다. 승인된 stopped consistent copy/storage snapshot을 사용하거나 admin-API design을 별도로 승인하고 검증한다. TSDB 호환성을 검토하며 upgrade하고 WAL replay, query, rule, alert, remote-write를 검증한다.
 - **Upstream/license**: 공식 [Prometheus storage and backup](https://prometheus.io/docs/prometheus/latest/storage/) 가이드를 따른다. Prometheus는 Apache-2.0 라이선스다.
@@ -289,7 +289,7 @@ Keycloak application listener와 다르며, 기본값이 `9000`이라는 선언�
 
 `node-exporter`는 `obs`/`obs-host`/`dev`로 선택하는 HOME host 관측기다. Host PID와 읽기 전용 root/proc/sys/textfile mount는 민감한 host 정보를 노출하므로, Compose에 정의된 읽기 전용 권한과 제한된 collector를 바꾸기 전에 검토한다. Network collector가 host를 보도록 host network namespace에서 실행하며, `obs_net` gateway 주소 `10.250.5.1:9100`에만 listen한다. Prometheus와 Alloy는 `extra_hosts`로 이 주소를 `node-exporter` 이름에 연결하므로 scrape target과 `instance` label은 그대로다. Backup textfile 경로는 `create_host_path: false`여서 소유자가 미리 준비해야 한다. 자세한 전제와 복구는 [RUN-0045](../../03.runbooks/07.observability/0045-prometheus.md), 통제는 [POL-0045](../../02.policies/07.observability/0045-prometheus.md#host-and-gpu-exporter-boundary)를 따른다.
 
-`dcgm-exporter`는 POL-0078에 따라 HOME에 포함되는 `obs-gpu` 전용 서비스다. 선언된 GPU를 예약하고 Compose healthcheck는 없다. GPU, DCGM metric, scrape 상태를 구분해서 본다. GPU 유지보수는 [RUN-0055](../../03.runbooks/09.ai-and-search/0055-gpu-recovery.md)가 맡는다.
+`dcgm-exporter`는 POL-0078에 따라 HOME에 포함되는 `obs-gpu` 전용 서비스다. 선언된 GPU를 예약하고 Compose healthcheck는 `/metrics` HTTP 200만 확인한다. GPU, DCGM metric, scrape 상태를 구분해서 본다. GPU 유지보수는 [RUN-0055](../../03.runbooks/09.ai-and-search/0055-gpu-recovery.md)가 맡는다.
 
 `PROMETHEUS_CONFIG_FILE`이 마운트 파일을 선택하며 Compose 기본값은 `prometheus.dev.yml`이다. 두 tracked config의 job은 현재 동일하다. Retention flag가 없어 선언 버전의 15d 기본값이 적용되며 무기한 보존을 약속하지 않는다. Admin snapshot API는 비활성 상태다. 일관된 정지 TSDB 백업은 [RUN-0045](../../03.runbooks/07.observability/0045-prometheus.md)와 백업 소유자 절차를 따른다.
 

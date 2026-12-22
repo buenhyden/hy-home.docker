@@ -1,13 +1,13 @@
 ---
 title: "Infrastructure Surface"
-version: "2.3.0"
+version: "2.3.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-10"
+updated: "2026-12-22"
 created: "2025-11-24"
 ---
 
@@ -102,7 +102,7 @@ created: "2025-11-24"
 
 ```bash
 # 구성 검증만 수행하며 컨테이너를 시작하지 않는다.
-HYHOME_COMPOSE_PROFILES="core mng ai workflow storage obs-core obs-host availability logs alerting tracing profiling obs-gpu registry" \
+HYHOME_COMPOSE_PROFILES="core mng ai workflow n8n-sandbox searxng storage obs-core obs-host availability logs alerting tracing profiling obs-gpu registry" \
   bash scripts/validation/validate-docker-compose.sh
 ```
 
@@ -128,16 +128,16 @@ AI 및 워크플로우, 기본 관측을 상시 제공한다. 사용자는 AI와
 | `core` | 게이트웨이, 인증, OpenBao 부트스트랩 선택; 전체 HOME 선택은 아님 |
 | `mng` | 선택된 HOME 서비스에 필요한 공유 관리 데이터베이스/브로커 및 exporter |
 | `ai workflow storage` | 상시 확인된 AI/워크플로우 기능과 그 오브젝트/벡터/상태 의존성 |
+| `n8n-sandbox searxng` | HOME n8n Assistant 코드 sandbox와 공유 메타검색 |
 | `obs-core obs-host availability logs alerting` | HOME 메트릭, 호스트 가시성, 가용성, 로그, 알림 |
 | `tracing profiling obs-gpu` | HOME Alloy, Traefik, Grafana, Prometheus가 이미 전송하거나 스크레이프하는 HOME 트레이스(Tempo), 프로파일(Pyroscope), GPU 메트릭(DCGM exporter) |
 | `registry` | HOME 개발용 컨테이너 레지스트리 |
-| `tooling` | Registry와 SonarQube; HOME에서 제외됨(registry만 `registry`를 통해 HOME에 합류) |
+| `tooling` | 개발용 Registry; SonarQube는 LAB `sast`. HOME은 `registry` 프로필로 Registry를 선택함 |
 | `testing` | k6의 1회성 작업; HOME에서 제외됨 |
 | `iac` | OpenTofu만 포함; HOME에서 제외됨 |
 | `dependency-update` | Renovate 업데이트 작업만; `tooling`과 HOME에서 제외됨 |
-| `experience` | 공유 Storybook 정적 origin; HOME에서 제외되고 관리자 로그인 필요 |
 
-HOME은 `core mng ai workflow storage obs-core obs-host availability logs alerting tracing profiling obs-gpu registry`의
+HOME은 `core mng ai workflow n8n-sandbox searxng storage obs-core obs-host availability logs alerting tracing profiling obs-gpu registry`의
 profile 조합이다. 현재 서비스 목록은 공개 예제 환경의 `docker compose config --services`로 조회한다. 위 조합은 검토 대상 HOME 선택이며 배포 승인이 아니다. OpenBao 초기화·unseal·
 AppRole provisioning, bind directory 권한, GPU 준비, 데이터 백업을 먼저 확인한다.
 초기화 job의 성공 종료와 daemon의 health를 구분한다. cluster·maintenance
@@ -161,7 +161,7 @@ AppRole provisioning, bind directory 권한, GPU 준비, 데이터 백업을 먼
 | [10-communication/](10-communication/README.md) | Communication tier 색인(현재 root 패키지 없음) |
 | [11-quality/](11-quality/README.md) | Quality tier 패키지 |
 | [12-analytics/](12-analytics/README.md) | Analytics tier 색인(현재 root 패키지 없음) |
-| [13-experience/](13-experience/README.md) | Experience tier 패키지 |
+| [13-experience/](13-experience/README.md) | Experience tier 색인(현재 root 패키지 없음) |
 
 ###### Directories
 <!-- core-payload-level:4 -->
@@ -198,7 +198,7 @@ infra/
 ├── 10-communication/  # 현재 root 패키지 없음(Stalwart는 LAB)
 ├── 11-quality/        # 소프트웨어·설정·성능·계약 검증과 테스트 메일
 ├── 12-analytics/      # 현재 root 패키지 없음(분석 엔진은 LAB)
-├── 13-experience/     # 공유 Storybook 정적 UI 검토
+├── 13-experience/     # 현재 root 패키지 없음(Storybook은 LAB)
 ├── common-optimizations.yml # Shared Docker templates
 └── README.md          # This file
 ```

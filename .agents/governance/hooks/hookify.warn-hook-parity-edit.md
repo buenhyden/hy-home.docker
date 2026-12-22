@@ -1,6 +1,6 @@
 ---
 title: "WARNING: hook parity contract review required"
-version: "2.2.0"
+version: "2.2.1"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
@@ -12,7 +12,7 @@ action: "warn"
 conditions:
 - "field": "file_path"
   operator: "regex_match"
-  pattern: "(\\.claude/settings\\.json|\\.codex/hooks\\.json|\\.agents/hooks\\.json)$"
+  pattern: "(\\.claude/settings\\.json|\\.codex/hooks\\.json|\\.agents/hooks\\.json|\\.claude/hooks/[^/]+\\.sh|scripts/hooks/agent-event-hook\\.sh|scripts/lib/hooks/antigravity_hook\\.py|\\.agents/governance/providers/registry\\.yaml)$"
 enabled: true
 event: "file"
 name: "warn-hook-parity-edit"

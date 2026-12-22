@@ -1,13 +1,13 @@
 ---
 title: "워크플로와 자동화 정책"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 layer: "operations"
 ---
 
@@ -59,7 +59,7 @@ layer: "operations"
 | --- | --- |
 | `0050-airflow.md` | 이 문서는 `hy-home.docker` 플랫폼의 Apache Airflow 운영 정책을 정의한다. 현재 구현은 Airflow와 `airflow-apiserver` 기반 Airflow 3 서비스 구성을 기준으로 한다. |
 | `0052-airflow-dag-lifecycle.md` | 이 문서는 Airflow DAG의 배포 및 승격 정책을 정의합니다. 소스 코드 관리, 정적 분석 필수 항목 및 운영 환경 반영 절차를 규정합니다. |
-| `0053-n8n.md` | 이 문서는 n8n 서비스의 안정적인 운영을 위한 정책과 통제 항목을 정의한다. 현재 구현은 `n8n`, `n8n-worker`, `n8n-task-runner`, `n8n-task-runner-worker` queue-mode 구성을 기준으로 한다.  |
+| `0053-n8n.md` | 이 문서는 n8n 서비스의 안정적인 운영을 위한 정책과 통제 항목을 정의한다. 현재 구현은 `n8n`, `n8n-worker`, `n8n-task-runner-worker` queue-mode 구성을 기준으로 한다.  |
 | `0054-workflow-optimization-hardening.md` | 이 문서는 `07-workflow` 계층의 최적화/하드닝 운영 정책을 정의한다. gateway 경계 보안, health 기반 의존성, n8n 컨테이너 하드닝, 카탈로그 기반 확장 승인 기준을 통제한다. |
 
 ###### Current Items
@@ -69,7 +69,7 @@ layer: "operations"
 | --- | --- | --- |
 | [Airflow Operations Policy](0050-airflow.md) | `POL-0050` | 이 문서는 `hy-home.docker` 플랫폼의 Apache Airflow 운영 정책을 정의한다. 현재 구현은 Airflow와 `airflow-apiserver` 기반 Airflow 3 서비스 구성을 기준으로 한다. |
 | [DAG Deployment Operations Policy](0052-airflow-dag-lifecycle.md) | `POL-0052` | 이 문서는 Airflow DAG의 배포 및 승격 정책을 정의합니다. 소스 코드 관리, 정적 분석 필수 항목 및 운영 환경 반영 절차를 규정합니다. |
-| [n8n Operations Policy](0053-n8n.md) | `POL-0053` | 이 문서는 n8n 서비스의 안정적인 운영을 위한 정책과 통제 항목을 정의한다. 현재 구현은 `n8n`, `n8n-worker`, `n8n-task-runner`, `n8n-task-runner-worker` queue-mode 구성을 기준으로 한다.  |
+| [n8n Operations Policy](0053-n8n.md) | `POL-0053` | 이 문서는 n8n 서비스의 안정적인 운영을 위한 정책과 통제 항목을 정의한다. 현재 구현은 `n8n`, `n8n-worker`, `n8n-task-runner-worker` queue-mode 구성을 기준으로 한다.  |
 | [07-Workflow Optimization Hardening Operations Policy](0054-workflow-optimization-hardening.md) | `POL-0054` | 이 문서는 `07-workflow` 계층의 최적화/하드닝 운영 정책을 정의한다. gateway 경계 보안, health 기반 의존성, n8n 컨테이너 하드닝, 카탈로그 기반 확장 승인 기준을 통제한다. |
 
 ###### Classification

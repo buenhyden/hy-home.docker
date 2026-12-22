@@ -1,13 +1,13 @@
 ---
 title: "Infrastructure Optimization Governance Policy"
-version: "3.2.0"
+version: "3.2.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0006"
 created: "2026-06-04"
@@ -183,7 +183,7 @@ plan의 고유한 현재 사실을 하나의 canonical owner로 통합합니다.
 | Item | Current evidence | Current disposition |
 | :-- | :-- | :-- |
 | Quick Wins 001–005 | 2026-03-28 baseline은 승인된 예외 반영 후 `restart`, `healthcheck`, `no-new-privileges`, `cpus`/`mem_limit`, `secrets` 누락 0건을 기록합니다. | Implemented baseline; regression gates를 유지합니다. |
-| Workflow definition gap | 미구현 workflow 서비스는 active Operations chain에서 제거되고 archive ledger로만 추적됩니다. | Implemented active-chain cleanup. |
+| Workflow definition gap | 미구현 workflow 서비스는 active Operations chain에서 제거되며, 남길 내용은 현재 소유자 문서에 요약하고 삭제합니다. | Implemented active-chain cleanup. |
 | Traceability | 문서 traceability validator가 standing gate를 소유합니다. | Enforced. |
 | 2026 Q2 roadmap | recovery rehearsal calendar, SLO/Alert alignment report, 전체 Tier A closure를 하나의 완료 deliverable로 증명한 후속 evidence가 없습니다. | Unclosed; elapsed time으로 완료를 추론하지 않습니다. |
 | 2026 Q3 roadmap | performance backlog report, policy-validation CI, security-hardening checklist의 전체 완료 evidence가 없습니다. | Planned until implemented, superseded, or explicitly retired. |

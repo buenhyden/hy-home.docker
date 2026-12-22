@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Maintenance Window"
-version: "1.5.0"
+version: "1.5.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -178,7 +178,7 @@ server 인증서는 1년짜리이고, 현재 인증서는 2027-12-17까지 유�
 ###### Audit Backend Declaration
 <!-- core-payload-level:5 -->
 
-현재 candidate 2.7.1에는 config-owned `p01-file` audit backend를 선언한다. 로그는 별도
+현재 고정 image에는 config-owned `p01-file` audit backend를 선언한다. 로그는 별도
 `openbao-audit` bind에 0600으로 보관하고 stdout으로 보내지 않는다. `log_raw=false`,
 `hmac_accessor=true`, `unsafe_allow_api_audit_creation=false`를 유지한다. HMAC은 주로
 JSON string을 보호하며 숫자·boolean·일부 metadata까지 모두 비밀화하는 보장은 아니다.
@@ -230,7 +230,7 @@ identity·용량·network·rollback을 묶어 별도로 검토한다. Git revert
 
 이전 2.6.2의 만료된 미사용 SecretID 수용과 abandoned issuance 정리 결함은 보존된 P01
 Task의 역사 증거다. [공식 release notes](https://openbao.org/community/release-notes/2-6-0/#v264)가
-보안 수정 범위를 소유한다. SEC01 candidate는 2.7.1이며 Raft·Shamir·TLS·config-owned
+보안 수정 범위를 소유한다. SEC01 candidate는 Compose가 고정한 image이며 Raft·Shamir·TLS·config-owned
 file audit를 보존한다. 2.7의 제거된 file **storage** backend와 file **audit** backend를
 혼동하지 않는다. Agent와 snapshot CLI는 같은 server image 묶음으로 정렬한다.
 
@@ -259,8 +259,8 @@ P06 확대는 실제 HOME cold boot·5단계 custody 기록·복구 gate가 통�
 3. snapshot 전용으로 제한한 identity와 token을 발급한다(credential 발급 승인). operator policy는 `sys/policies/acl` 쓰기와 orphan token 발급을 허용하지 않으므로(2026-10-13 HTTP 403) 복구 share ceremony로 만든 임시 root가 필요하다. owner 결정으로 8단계 업그레이드 window의 같은 ceremony에서 발급했다. 2026-10-22 window에서 W2가 끝나 그 뒤로는 일일 backup이 OpenBao snapshot을 뜬다(2026-11-09~11 실행에 `snapshot token absent`가 없음, 2026-11-11 확인). 다음 window는 그 token이 갱신되는지 확인한 뒤 W2를 건너뛴다.
 4. 그 token이 일반 secret을 읽지 못하고 갱신되는지 확인한 뒤, 쓰기를 멈춘 상태에서 새 업그레이드 전 snapshot을 만든다(backup 실행 승인).
 5. BKP-003·R2 자격 증명·BKP-002·Cloudflare 계정 접근의 off-host 보관 기록이 유효한지 확인한다(owner 확인). 유효 조건은 [POL-0085 위험 비례 재조정](../../02.policies/04.security-and-secrets/0085-openbao.md#existing-custody-decision-and-missing-closure)의 변경 사건 없음과 반기 확인 기한이다. 유효한 기록이 없으면 미실행이며, P01은 계속 차단된다. 배치와 확인은 아래 [1인 관리자 custody 절차](#1인-관리자-custody-절차)를 따른다.
-6. 새 attempt 식별자로 빈 대상에 의미 있는 restore를 하고 canary 읽기와 renderer 재인증을 확인한다(독립 READY 검토 후 사용자 승인). 이전 attempt 04의 도구는 추적되지 않았다. 지금은 추적되는 `protected-semantic-restore.py`가 있고, 퇴역한 Spec이 합성 자원에서 전체 `perform()`을 native로 리허설했다. HOME의 실제 restore와 canary는 아직 실행되지 않았다.
-7. audit 용량을 측정하고 logrotate를 등록한다(sudo가 필요한 host 변경 승인). 규칙과 drop-in은 2026-10-15에 설치됐다. 기록된 상태(위 2026-10-22 window의 REPOSITORY_REPORTED 적용)와 별개로 audit mount의 현재 존재는 이 문서가 확인하지 않았으므로, 용량 측정은 8단계 업그레이드 window로 미룬다.
+6. 새 attempt 식별자로 빈 대상에 의미 있는 restore를 하고 canary 읽기와 renderer 재인증을 확인한다(독립 READY 검토 후 사용자 승인). 이전 attempt 04의 도구는 추적되지 않았다. 지금은 추적되는 `protected-semantic-restore.py`가 있고, 퇴역한 Spec이 합성 자원에서 전체 `perform()`을 native로 리허설했다. HOME snapshot의 격리 restore는 `-06`, `-07`, `-08`에서 accepted로 끝났다.
+7. audit 용량을 측정하고 logrotate를 등록한다(sudo가 필요한 host 변경 승인). 규칙과 drop-in은 2026-10-15에 설치됐다. 2026-12-16 이후 live audit 파일과 일 단위 회전이 관측됐다. 매 실행 전에 mount 존재를 다시 확인한다.
 8. maintenance window 안에서 server 업그레이드, 지정 운영자의 수동 unseal, wrapped 재발급을 포함한 Agent 업그레이드를 진행한다(승인된 runtime 변경 의도의 새 검토).
 9. HOME cold boot를 한다(별도 승인).
 10. 현재 버전 인증과 consumer 읽기를 위한 consumer와 ACL을 고른다(P06 담당자 선택).
@@ -268,7 +268,7 @@ P06 확대는 실제 HOME cold boot·5단계 custody 기록·복구 gate가 통�
 ###### Agent Telemetry Deployment State
 <!-- core-payload-level:5 -->
 
-변조된 HMAC의 audit 검증은 미실행이다. Agent 인증 실패 alert는 퇴역한 Spec(PR #463, #466)로 source에 들어왔다. `agent.hcl`이 `metrics_only` listener(8100)로 `/agent/v1/metrics`를 열고, Prometheus job `openbao-agent`가 scrape하며, `OpenBaoAgentMetricsScrapeFailing`과 `OpenBaoAgentAuthFailure`가 알린다. 2026-10-14 owner 결정에 따라 server보다 Agent가 먼저 업그레이드되지 않도록 유지보수 창의 W5(Agent 업그레이드와 wrapped 재발급)에서 함께 배포하기로 했고, 아래 Current Status의 2026-10-22 W5 Agent 적용 보고가 그 실행이다. 실제 scrape `up{job="openbao-agent"}`는 그 확인을 맡은 현재 Task의 관찰로 확인한다. 인증은 되는데 렌더만 낡는 경우는 metric이 없어서 배포 뒤에도 Docker healthcheck(token lookup·KV 읽기·렌더 bytes 일치)의 `unhealthy`로만 드러나고 알림은 없다.
+변조된 HMAC의 audit 검증은 2026-12-21 window의 `hmac-probe`로 통과했다. Agent 인증 실패 alert는 퇴역한 Spec(PR #463, #466)로 source에 들어왔다. `agent.hcl`이 `metrics_only` listener(8100)로 `/agent/v1/metrics`를 열고, Prometheus job `openbao-agent`가 scrape하며, `OpenBaoAgentMetricsScrapeFailing`과 `OpenBaoAgentAuthFailure`가 알린다. 2026-10-14 owner 결정에 따라 server보다 Agent가 먼저 업그레이드되지 않도록 유지보수 창의 W5(Agent 업그레이드와 wrapped 재발급)에서 함께 배포하기로 했고, 아래 Current Status의 2026-10-22 W5 Agent 적용 보고가 그 실행이다. 실제 scrape `up{job="openbao-agent"}`는 그 확인을 맡은 현재 Task의 관찰로 확인한다. 인증은 되는데 렌더만 낡는 경우는 metric이 없어서 배포 뒤에도 Docker healthcheck(token lookup·KV 읽기·렌더 bytes 일치)의 `unhealthy`로만 드러나고 알림은 없다.
 
 ###### 1인 관리자 custody 절차
 <!-- core-payload-level:5 -->
@@ -283,8 +283,8 @@ P06 확대는 실제 HOME cold boot·5단계 custody 기록·복구 gate가 통�
 비밀번호 관리자 계정이나 owner의 별도 데스크탑이다. 2026-10-14 기준 백업·R2 값은 별도
 데스크탑에, Cloudflare 계정 접근은 비밀번호 관리자 계정에 있다. 이 배치는 장소 분리로
 threshold를 지키지 않는다. 그 대신 host를 잃어도 R2 사본에서 모두 복구할 수 있게 하려는
-것이다. 장소 A의 값만으로 한 R2 복원은 아래 반기 확인이 처음 실행될 때까지 미실행이므로,
-그 전까지는 보장된 상태가 아니다. OpenBao 일일 snapshot은 2026-10-22 W2 이후 성공하고 있다.
+것이다. 장소 A의 값만으로 한 R2 복원은 2026-12-17에 owner가
+확인했다(목록과 파일 1개). 다음 반기 확인까지 유효하다. OpenBao 일일 snapshot은 2026-10-22 W2 이후 성공하고 있다.
 
 **배치.**
 
@@ -394,7 +394,7 @@ BKP-003·R2 자격 증명·BKP-002·Cloudflare 계정 접근이 1인 관리자 c
 | W3b | R2 artifact 보관(W3 직후, W3a 전) | 10분 | owner(off-host 전송) |
 | W3a | 입력 준비와 격리 semantic restore | 25분(성공한 restore는 최대 약 16분) | 정확한 새 artifact·빈 대상의 독립 검토와 owner |
 | W4 | server 업그레이드와 수동 unseal | 10분 | owner(runtime 변경) |
-| W5 | Agent 업그레이드, 재발급, Prometheus·Gatus 재생성 | 15분 | owner(runtime 변경) |
+| W5 | Agent 업그레이드, 재발급, Gatus 재생성 | 15분 | owner(runtime 변경) |
 | W6 | audit 쓰기·mode·성장 확인(회전은 사후) | 5분 | owner |
 | W7 | 사후 점검과 root 폐기(다음 backup은 사후) | 10분 | owner |
 | W8 | cold boot | 별도 window | owner(별도 승인) |
@@ -512,7 +512,7 @@ W0에서는 audit 디렉터리와 rotation 계약도 server 재생성 전에 준
 해당 filesystem 가용 공간 약2.5TiB. 전용 rotation 규칙은 2026-10-15에 등록됐습니다.
 `infra/03-security/openbao/docker-compose.yml`은 `openbao-audit` volume,
 `/openbao/audit` mount와 file audit device(`/openbao/audit/audit.json`)를 이미 선언합니다.
-다만 HOME에서 관찰된 live 상태는 아니므로, 매 실행 전 실제 volume·mount·audit device를
+2026-12-16 이후 live audit 파일과 일 단위 회전이 관측됐습니다. 매 실행 전 실제 volume·mount·audit device를
 확인하기 전에는 존재한다고 단정하지 않습니다. W6는 사후 쓰기·reopen 검증 단계이며 audit 디렉터리의 최초 준비를
 그때까지 미루지 않습니다. 매 실행 전 같은 path/device/inode·권한과 실제 mount 용량을
 다시 확인하고, 원본 데이터 volume `hy-home-infra_openbao-data`의 bind device
@@ -601,8 +601,8 @@ RUN-0045 절차로 Prometheus rule을 reload해 두 경보가 inactive인지 확
 <!-- core-payload-level:6 -->
 
 Traefik의 내부 OpenBao CA mount는 2026-10-15 Compose 고정 재생성으로 배포됐고,
-Prometheus·Gatus의 mount는 아직 미배포입니다. 검토된 동일
-서비스 image를 유지하는 scoped override 또는 해당 image의 SEC01 수용이 있어야
+Prometheus의 mount는 2026-10-20 재생성으로 배포됐고, Gatus의 mount는 Compose에
+선언돼 있으니 `docker inspect gatus`로 확인합니다. 해당 image의 SEC01 수용이 있어야
 재생성합니다. Traefik은 backend CA/transport를 먼저 준비하고 public gateway를 확인합니다.
 Prometheus/Gatus의 HTTPS-only OpenBao target 전환은 server의 내부 TLS가 실제 동작한
 뒤 수행합니다. 준비되지 않은 monitoring을 먼저 바꾸거나 전체 스택을 재시작하지 않습니다.
@@ -691,21 +691,20 @@ W0의 추가 선행 조건. 하나라도 없으면 window를 열지 않는다.
   [Traefik window overlay](../../../../infra/01-gateway/traefik/compose.window-ca.override.yml)로
   `docker compose -f docker-compose.yml -f infra/01-gateway/traefik/compose.window-ca.override.yml --profile core up -d --no-deps --no-build --pull never --force-recreate traefik`이다.
   실행 중 Traefik이 Compose 고정이 아니면 W4를 열지 않는다. Prometheus는 window 전에 다시 만들지
-  않는다. 지금 설정은 OpenBao scrape를 HTTPS로 바꾸므로 W4 전에는 scrape 경보만 낸다.
+  않는다.
 - **실행 중 설정과 디스크의 차이.** Prometheus·Gatus·Traefik의 실행 중 image·mount·설정을
   Compose 선언과 비교한다. 차이가 있으면 재생성이 다른 변경까지 배포하므로 먼저 검토한다.
   명령은 worktree가 아니라 `.env`가 있는 main checkout에서 실행한다. 서비스마다
   `docker inspect`의 `.Mounts`(source·destination·RW), `.NetworkSettings.Networks` 이름,
   `.HostConfig`의 memory·CPU·pids와
   `docker compose config --format json <service>`의 volumes·networks·자원을 나란히 비교한다.
-  image는 Compose 고정과 비교한다. Traefik은 이미 그 image로 실행 중이고, Prometheus는 W5에서
-  그 image로 올라간다. 실행 중 `Config.Image`는 tag만 담으므로 image는
+  image는 Compose 고정과 비교한다. Traefik과 Prometheus 모두 Compose 고정 image로 실행 중이어야
+  한다. 실행 중 `Config.Image`는 tag만 담으므로 image는
   ID로 비교하고 config hash는 쓰지 않는다. 단일 파일 bind는 재생성 때 지금 파일 내용이
   들어가므로 그 파일의 최근 변경도 함께 본다. override가 고정한 참조가 로컬에서 풀리는지
-  `docker image inspect --format '{{.Id}}' <override의 image>`로 두 서비스 모두 확인한다.
-  2026-10-15 SEC01 수용으로 Traefik·Prometheus는 Compose 고정으로 올리며, 두 override는 이전
-  image로 되돌릴 때만 쓴다. 두 서비스가 Compose 고정으로 안정되면 override를 지운다.
-- **경보.** W3에서 Agent를 멈추는 순간부터 Prometheus·Gatus를 다시 만들 때까지 OpenBao·Agent
+  `docker image inspect --format '{{.Id}}' <override의 image>`로 확인한다.
+  Traefik override 하나만 있으며 image를 되돌릴 때만 쓴다. Traefik이 Compose 고정으로 안정되면 override를 지운다.
+- **경보.** W3에서 Agent를 멈추는 순간부터 Gatus를 다시 만들 때까지 OpenBao·Agent
   경보가 난다. 2026-10-14 owner 결정대로 W3 시작에 Alertmanager silence를 하나 만든다. 범위는
   예상되는 경보 `alertname=~"OpenBao(Sealed|MetricsScrapeFailing|AgentMetricsScrapeFailing|AgentAuthFailure)"`로
   한정해 `OpenBaoAuditFailure`·`OpenBaoTooManyInfinityTokens`·`OpenBaoTooManyPendingTokens`는
@@ -744,7 +743,7 @@ mount accessor 대조는 이 도구의 API 허용 목록을 넓혀야 하고 ope
 2026-10-14 최신 답변에서 unseal share와 보관 준비를 확인했습니다. 이는 5단계 기록이 아닌 운영자 확인이며
 실제 인증·발급·복구가 실행됐다는 증거는 아닙니다. 실제 W1의 현재 OIDC 인증과 서로 다른
 share 2개는 보호 client로 입력합니다. 보관 위치 참조와 복구 계약도 값 없이 기록합니다.
-아직 ceremony는 **NOT_RUN**이며 실제 값은 채팅으로 보내지 않습니다.
+ceremony는 2026-10-22와 2026-12-21 window에서 실행됐습니다. 다음 창은 새 승인으로 다시 실행합니다. 실제 값은 채팅으로 보내지 않습니다.
 
 ###### W1 Source Bootstrap
 <!-- core-payload-level:6 -->
@@ -1211,7 +1210,7 @@ window 안에 끝나지 않으면 server를 sealed 또는 정지 상태로 두�
 파일로 계속 동작하며, 남은 단계는 다음 window로 넘긴다. 유일한 예외는 Raft 데이터 손상처럼
 새 owned image에서 고칠 수 없는 경우다. 그때만 HOME을 보류하고 @buenhyden에게 반환하며, 별도 승인으로
 W3 snapshot을 이전 버전 image의 빈 대상에 복원하는 경로를 연다([RUN-0085 Rollback or Recovery](0085-openbao.md#rollback-or-recovery)).
-지금의 restore 도구는 격리 target-05에 고정돼 있으므로, HOME을 복원된 volume으로 바꾸는
+지금의 restore 도구는 격리 attempt 하나(현재 `-08`)에 고정돼 있으므로, HOME을 복원된 volume으로 바꾸는
 절차는 그때 따로 검토한다.
 
 ###### W5 Agent Upgrade and Reissue
@@ -1458,7 +1457,7 @@ server를 바꾸지 않고 멈춘다.
 - 기록된 관측: P17 전환 전에 퇴역한 Spec이 `-06` semantic restore accepted, HOME 버전 상향·TLS·audit·Agent 적용(W4/W5), 수동 backup 성공을 보고했고, 그 Task가 W0 preflight 12초 `PASS`를 기록했다. 2026-11-09~11 일일 backup 실행에 `snapshot token absent`가 없었다고 문서에 기록되어 있다. 이 문서는 이 적용을 `REPOSITORY_REPORTED`로 표시하며 원시 운영 영수증은 제공되지 않았으므로 이 문서만으로는 검증되지 않았다. 각 단계의 상태 문자열(`DELIVERED`, `RENDERER_ROLES_APPLIED`, `SNAPSHOT_TOKEN_DELIVERED`, `SAVED`, `RESTORE_ACCEPTED`, `W3B_STORED`, `ROOT_REVOKED_OPERATOR_HEALTHY`, `ESO_GATE_PASS`)과 Task의 receipt가 검증 근거가 된다.
 - 다음 window 계획: 문서는 이 계획이 문서일 뿐 실행 증거가 아니라고 기록한다. 새 현재 버전, 빈 attempt, source pin 검토, 창별 승인 뒤의 실행 결과로 검증한다.
 - Finish의 ESO gate(`k8s-writers.sh finish`, `ESO_GATE_PASS`): 대상은 여덟(2026-12-21 discovery)이며 정확한 namespace/name은 저장소 기록만으로 확정되지 않아 `discover`와 운영자 검토가 필요하다. 2026-10-22 12:54-12:56의 ESO lookup/read 403 원인은 UNKNOWN이고 실제 ESO/provider cache 재현은 `NOT_RUN`이다. 이 runbook의 command syntax와 합성 gate 확인은 실제 cluster recovery 증거가 아니다.
-- HOME의 cold boot(W8)와 5단계 custody 기록을 포함한 복구 gate: 별도 승인이 필요하며 실행 결과가 기록되어 있지 않다. P06 확대는 이 gate가 통과할 때까지 보류된다.
+- HOME cold boot(W8)와 그 뒤 첫 backup: 별도 승인이 필요하며 아직 실행되지 않았다. custody 기록은 2026-12-21에 닫혔다. P06 확대는 이 gate가 통과할 때까지 보류된다.
 - 첫 자연 audit 회전/회전 inode와 HOME 용량 추세: 문서에 미확보로 기록되어 있다. window 뒤 새 inode의 성장과 회전된 inode가 더 커지지 않는지의 관찰로 검증한다. 2026-12-16 소유자 관측: 설치 규칙이 소스와 같고 root `logrotate -d`가 오류 없이 하루 1회·14개 보관·512 MiB 조기 회전을 보고했으며, `ls -lni`에서 회전 파일이 12-02부터 매일 15:00 UTC에 하나씩 서로 다른 inode로 남았다. 용량 추세는 아직 관찰 항목이다.
 - OpenBao 신뢰·복구 계약 잔여(2026-12-16 이관, 2026-12-21 축소): native TLS 계약과 새 입력 검증(잘못된 CA/SAN, 만료·거부, 제한 snapshot token 발급·갱신, HMAC audit과 audit 실패), 실제 snapshot의 빈 대상 복원과 수동 unseal, 새 SecretID를 쓴 Agent 재시작, 독립 custody는 2026-12-21까지 통과해 닫혔다. HOME cold boot와 그 뒤 첫 backup은 아직 닫히지 않았다. 남은 소유자 결정은 OIDC entity·alias·provider와 identity 정책, 정리·보존 입력, 이전 token 세대의 custody와 구현이다. renderer token 범위는 2026-12-22에 일곱 경로로 결정했고, POL-0085 window 잔여의 기한은 그 정책이 소유한다. window 동안 host swap을 끄는 절차는 다음 window에서 처음 수행하며 아직 실행 증거가 없다. 2026-10-22의 ESO 403은 원인이 UNKNOWN으로 남아 있고 2026-12-21 window에서는 나타나지 않았다. 버려진 wrapped 발급 정리는 여전히 수용 전제다. P06 확대는 이 계약의 나머지가 통과할 때까지 보류된다. 각 항목은 창별 소유자 승인으로 실행하고 결과를 이 절에 기록한다. 소유자: @buenhyden.
 - 변조된 HMAC의 audit 검증: 2026-12-21 window의 `hmac-probe`가 통과했다(owner-attested).

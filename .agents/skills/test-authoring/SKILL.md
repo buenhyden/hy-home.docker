@@ -1,13 +1,13 @@
 ---
 name: "test-authoring"
-description: "Use when a behavioral contract or reproducible defect needs a witnessed RED test, minimal correction, GREEN result, and regression coverage."
+description: "Use when a behavioral contract or reproducible defect needs a witnessed RED test, minimal correction, GREEN result, and regression coverage. Do NOT use it for a user journey across public interfaces (e2e-testing), for a refactor with no behavior change, or to weaken a failing test."
 metadata:
   title: "test-authoring"
-  version: "1.4.2"
+  version: "1.4.3"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-19"
+  updated: "2026-12-22"
   function_id: "test-authoring"
   scope: "qa"
   owner_agent: "qa-engineer"
@@ -26,7 +26,7 @@ A behavioral contract and reproducible failure or not-yet-implemented expectatio
 
 ### When Not to Use
 
-None: this skill states no exclusion.
+The skill description states: "Do NOT use it for a user journey across public interfaces (e2e-testing), for a refactor with no behavior change, or to weaken a failing test."
 
 ## Procedure
 

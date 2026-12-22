@@ -1,13 +1,13 @@
 ---
 title: "Gatus Implementation"
-version: "1.2.0"
+version: "1.2.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-21"
+updated: "2026-12-22"
 ---
 
 # Gatus
@@ -77,7 +77,7 @@ Lifecycle: **HOME**. 운영 통제와 복구는 [documentation index](../../../d
 ###### Configuration
 <!-- core-payload-level:4 -->
 
-프로필: `availability / obs / dev`. 루트 Compose가 이 정의를 include하지만 include 자체만으로는 서비스가 시작되지 않습니다. 네트워크는 `edge_net`과 `obs_net`입니다. 비공개 값을 출력하지 않고 [공개 환경 변수 키](../../../.env.example)와 [시크릿 참조](../../../secrets/README.md)를 검토합니다.
+프로필: `availability / obs / dev`. 루트 Compose가 이 정의를 include하지만 include 자체만으로는 서비스가 시작되지 않습니다. 네트워크는 `edge_net`, `mng_data_net`, `obs_net`, `keycloak_management_net`입니다. 비공개 값을 출력하지 않고 [공개 환경 변수 키](../../../.env.example)와 [시크릿 참조](../../../secrets/README.md)를 검토합니다.
 
 내부 상태 대상은 Provider의 실제 listener를 따릅니다. Keycloak readiness는
 `${KEYCLOAK_MANAGEMENT_PORT:-9000}`, OAuth2 Proxy ping은

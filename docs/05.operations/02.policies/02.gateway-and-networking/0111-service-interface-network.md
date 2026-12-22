@@ -1,6 +1,6 @@
 ---
 title: 'Service Interface Network Policy'
-version: "0.8.0"
+version: "0.8.1"
 type: operation/policy
 status: draft
 owner: '@buenhyden'
@@ -94,18 +94,18 @@ next_review_at: '2027-05-27'
 ###### 서버 B 접근
 <!-- core-payload-level:4 -->
 
-서버 B의 "사용 가능"은 각 router 행의 `b_access`에 적은 기능만을 뜻한다. SSO 경로는 브라우저 로그인 뒤 UI를, 자체 인증 경로는 그 서비스의 로그인이나 자격 증명으로 쓰는 기능을 쓴다. blog-export 조회·ACK, OpenClaw OTLP, qdrant vault-notes API는 B 전용 source allowlist를 유지하고, attestation은 A 전용으로 남고, Hermes webhook과 `hermes-otlp`는 B의 Hermes만 쓴다. `ADMIN_UI_ALLOWED_CIDRS`를 쓰는 dozzle·redisinsight는 실제 값이 B를 포함하는지 NET-W02-H01이 확인한다.
+서버 B의 "사용 가능"은 각 router 행의 `b_access`에 적은 기능만을 뜻한다. SSO 경로는 브라우저 로그인 뒤 UI를, 자체 인증 경로는 그 서비스의 로그인이나 자격 증명으로 쓰는 기능을 쓴다. blog-export 조회·ACK, OpenClaw OTLP, qdrant vault-notes API는 B 전용 source allowlist를 유지하고, attestation은 A 전용으로 남고, Hermes webhook과 `hermes-otlp`는 B의 Hermes만 쓴다. `ADMIN_UI_ALLOWED_CIDRS`를 쓰는 dozzle·redisinsight는 실제 값이 B를 포함하는지는 NET-W02-H01의 확인 항목이며, 완료 상태에 그 결과는 적혀 있지 않으므로 값이 바뀌면 다시 확인한다.
 
 ###### 최소 연결과 egress
 <!-- core-payload-level:4 -->
 
-필요한 흐름은 원장 `flows`의 FL-01부터 FL-12(FL-09 없음)와 B의 Hermes 흐름 FL-23이다. 외부로 나가는 흐름은 서버 B Ollama(FL-07)와 선언된 egress network(FL-10)뿐이다. 관찰 시점에 내부 network와 non-internal data network(`obs_net`, `mng_data_net`, `object_net` 등)에 함께 가입한 서비스가 25개다. Docker 문서상 non-internal network로 외부 통신이 가능하므로, 어느 data network를 `internal`로 바꿀지는 NET-W02-H04가 정한다.
+필요한 흐름은 원장 `flows`의 FL-01부터 FL-12(FL-09 없음)와 B의 Hermes 흐름 FL-23이다. 외부로 나가는 흐름은 서버 B Ollama(FL-07)와 선언된 egress network(FL-10)뿐이다. 관찰 시점에 내부 network와 non-internal data network(`obs_net`, `mng_data_net`, `object_net` 등)에 함께 가입한 서비스가 25개다. Docker 문서상 non-internal network로 외부 통신이 가능하므로, data network를 `internal`로 바꾸지 않기로 NET-W02-H04가 2026-11-30에 정했다.
 
 ##### Exceptions
 
 | 예외 | 담당 | 위험 | 종료 조건 |
 | --- | --- | --- | --- |
-| Loki 3100, Tempo 3200, Alloy 4317·4318·4322, mng-valkey 26379의 A LAN 주소 publication | @buenhyden | `HYHOME-LAN-GUARD`가 LAN으로 들어오는 새 연결을 막아 A 자신과 k3d만 닿는다. B 거부는 4322를 뺀 다섯 포트에서 관찰했다(NET-W02-H02, NET-W04-H02; 4322는 D-WLAN-H02) | `hy-home.k8s`가 host 주소 방식(그쪽 ADR-0046)을 그만둘 때 |
+| Loki 3100, Tempo 3200, Alloy 4317·4318·4322, mng-valkey 26379의 A LAN 주소 publication | @buenhyden | `HYHOME-LAN-GUARD`가 LAN으로 들어오는 새 연결을 막아 A 자신과 k3d만 닿는다. B 거부는 여섯 포트 모두에서 관찰했다(NET-W02-H02, NET-W04-H02; 4322는 D-WLAN-H02) | `hy-home.k8s`가 host 주소 방식(그쪽 ADR-0046)을 그만둘 때 |
 | loopback host publication 10개(2026-12-11: dev-pg, mng-pg, kafka-1 2개, mailpit 2개, pact-broker, pyroscope, registry, wiremock; searxng 게시는 HERMES-MOVE-H01로 제거) | @buenhyden | 같은 호스트 프로세스만 닿는다 | 해당 호스트 소비자가 없어질 때. dev-pg·mng-pg의 Windows .22 접속(사용자 결정 Q13-DB-SCOPE)은 수용된 SSH 터널로 이 loopback 게시에 붙는다(D-WLAN-H01 종료). SSH를 쓸 수 없는 이름 있는 프로그램이 확인될 때만 LAN TLS 경로를 따로 설계한다 |
 
 #### Enforcement
@@ -119,7 +119,7 @@ next_review_at: '2027-05-27'
 ##### Limits
 
 - R4, R6, R7, R10, R17~R19는 검토에 의존한다.
-- 실제 listener, 방화벽, DNS, CA, 인증 성공과 B의 실제 사용은 정적 검사가 증명하지 않는다. router 행의 `NOT_RUN`은 NET-W04-H01이 해소한다.
+- 실제 listener, 방화벽, DNS, CA, 인증 성공과 B의 실제 사용은 정적 검사가 증명하지 않는다. NET-W04-H01(2026-11-30 완료) 뒤에도 router 행에 남은 `NOT_RUN`은 그 행의 담당 확인이 해소한다.
 - 각 내부 행은 서비스 단위다. 포트별 listener 분리는 [포트 계약](../../../../infra/09-platform-ops/service-integration/README.md)의 listener 관측이 생길 때 나눈다.
 
 #### Ownership

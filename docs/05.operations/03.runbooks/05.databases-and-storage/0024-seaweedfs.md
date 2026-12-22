@@ -1,13 +1,13 @@
 ---
 title: "SeaweedFS Stack Health Runbook"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-28"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0024"
 parent_ids:
@@ -51,7 +51,7 @@ SeaweedFS 스택의 정적 진단, 경보 대응, 최초 활성화, 백업·격�
 
 - Runtime source: [SeaweedFS Compose](../../../../infra/04-data/seaweedfs/docker-compose.yml).
 - Artifact: `RUN-0024`; parent guide: `GDE-0024`.
-- isolated rehearsal은 2026-09-22에 실행했다(퇴역한 Spec). HOME activation과 HOME restore는 아직 실행하지 않았다.
+- isolated rehearsal은 2026-09-22에 실행했다(퇴역한 Spec). HOME은 2026-09-22 전환했다. HOME restore는 아직 실행하지 않았다.
 
 - [Domain catalog](../../README.md)
 - [Policy](../../02.policies/05.databases-and-storage/0024-seaweedfs.md)
@@ -217,7 +217,7 @@ gap을 기록한다. secret, raw payload, 비공개 resolved 경로는 제외한
 
 이 runbook은 아래 항목을 아직 관측하지 않았다.
 
-- disposable runtime rehearsal: 별도 승인된 경우에만 실행하며 이 문서에는 실행 결과가 기록되어 있지 않다. `HYHOME_SEAWEEDFS_REHEARSAL=1`의 `SeaweedfsRehearsalTests` 통과 결과가 있으면 보호 요청 거부, JWT/client certificate 요구, persistence, backup/restore가 검증된다.
+- disposable runtime rehearsal: 별도 승인된 경우에만 실행한다. 2026-09-22 rehearsal 기록은 위와 [GDE-0024](../../01.guides/05.databases-and-storage/0024-seaweedfs.md)에 있다. `HYHOME_SEAWEEDFS_REHEARSAL=1`의 `SeaweedfsRehearsalTests` 통과 결과가 있으면 보호 요청 거부, JWT/client certificate 요구, persistence, backup/restore가 검증된다.
 - First activation: 승인된 task에서만 하는 live 변경이며 실행 결과가 기록되어 있지 않다. disposable bucket 생성/삭제와 anonymous 403 관측이 필요하다.
 - Backup(RUN-0021)과 Restore: 이 문서에는 실제 backup/restore 실행 기록이 없다. 격리 target에서 `fs.meta.load`, `volume.fsck`, manifest 대비 count/byte 비교 결과가 있으면 검증된다.
 - 알림 대응(`SeaweedFSS3Down`, `SeaweedFSNodeMetricsDown`, `SeaweedFSDataDiskLow`): 실제 알림 발생 시 대응한 기록이 없다. 해당 알림 시 `ps`/로그/network 확인 결과가 필요하다.

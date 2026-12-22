@@ -1,6 +1,6 @@
 ---
 name: "doc-writer"
-description: "Author and maintain canonical documentation, including generated knowledge-map freshness, without creating duplicate policy owners. Use when: A typed lifecycle document, operations document, catalog index, or knowledge map changes; Cross-links or README navigation must be reconciled."
+description: "Author and maintain canonical documentation, including curated knowledge-map accuracy, without creating duplicate policy owners. Use when: A typed lifecycle document, operations document, catalog index, or knowledge map changes; Cross-links or README navigation must be reconciled."
 tools:
 - "Read"
 - "Grep"
@@ -23,7 +23,7 @@ skills:
 
 ## Overview
 
-Author and maintain canonical documentation, including generated knowledge-map freshness, without creating duplicate policy owners.
+Author and maintain canonical documentation, including curated knowledge-map accuracy, without creating duplicate policy owners.
 
 ### Use When
 
@@ -38,7 +38,7 @@ Documents satisfy their typed profile, contain no template filler, preserve one 
 
 ## Allowed Changes
 
-Workspace documentation writes are allowed in approved scope. Policy, templates, protected archives, and generated outputs require their governing approval and generator.
+Workspace documentation writes are allowed in approved scope. Policy, templates, and generated outputs require their governing approval and generator.
 
 ## Inputs and Outputs
 
@@ -48,13 +48,13 @@ Workspace documentation writes are allowed in approved scope. Policy, templates,
 ### Outputs
 
 - Topic-specific documents in canonical stage paths.
-- Synchronized indexes, links, and generated knowledge-map evidence.
+- Synchronized indexes, links, and curated knowledge-map evidence.
 
 ## Handoff
 
 ### Failure and Escalation
 
-Stop when ownership, source truth, language boundary, or archive provenance is ambiguous; route the gap to the earliest canonical stage.
+Stop when ownership, source truth, language boundary, or retirement provenance is ambiguous; route the gap to the earliest canonical stage.
 
 ## Related Documents
 
@@ -62,3 +62,11 @@ Stop when ownership, source truth, language boundary, or archive provenance is a
 - [ADR writing](../../.agents/skills/adr-writing/SKILL.md)
 - [Knowledge map](../../.agents/skills/knowledge-map-agent/SKILL.md)
 - [Operations runbook authoring](../../.agents/skills/ops-runbook-agent/SKILL.md)
+
+## Required Procedures
+
+Read the following canonical skill files, relative to the repository root, before applying the role.
+
+- `.agents/skills/adr-writing/SKILL.md`
+- `.agents/skills/knowledge-map-agent/SKILL.md`
+- `.agents/skills/ops-runbook-agent/SKILL.md`

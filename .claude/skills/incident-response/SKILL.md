@@ -1,6 +1,6 @@
 ---
 name: "incident-response"
-description: "Use when an authorized incident owner needs a sanitized response timeline, bounded recovery actions, escalation, and postmortem handoff."
+description: "Use when an authorized incident owner needs a sanitized response timeline, bounded recovery actions, escalation, and postmortem handoff. Do NOT use it to write a routine runbook (ops-runbook-agent), to review a recovery contract (stateful-recovery-contract-review), or to run a recovery action without approval."
 disable-model-invocation: true
 ---
 

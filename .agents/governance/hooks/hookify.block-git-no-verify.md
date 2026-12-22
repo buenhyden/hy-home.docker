@@ -1,18 +1,18 @@
 ---
 title: "BLOCKED: git commit --no-verify"
-version: "2.0.1"
+version: "2.0.3"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'BLOCKED: git commit --no-verify'
   layer: agent
-updated: "2026-12-01"
+updated: "2026-12-22"
 action: "block"
 enabled: true
 event: "bash"
 name: "block-git-no-verify"
-pattern: "git\\s+commit\\s+.*(--no-verify|-n\\s+-m|-n\\s+['\"]|-n$)"
+pattern: "\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+commit\\b(?:\\\\[\\s\\S]|[^\\\\;&|\\n\\\"']|\\\"(?:\\\\[\\s\\S]|[^\\\"\\\\])*\\\"|'[^']*')*?(?:\\s|\\\\\\n)(?:--no-verify\\b|-[aeiopqsvz]*n[A-Za-z]*(?=[\\s;&|)\\\"'`]|$))"
 ---
 
 # Git Commit Check Bypass Rule
@@ -98,7 +98,7 @@ git commit -m "fix(scope): Actual fix"
 
 ##### Enforcement
 
-The declared Bash event and unchanged native pattern identify matching commands.
+The declared Bash event and native pattern identify matching commands.
 
 #### Exceptions
 

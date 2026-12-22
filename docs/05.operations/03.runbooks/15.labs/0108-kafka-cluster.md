@@ -1,13 +1,13 @@
 ---
 title: "Kafka Cluster LAB Runbook"
-version: "1.0.0"
+version: "1.0.1"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0108"
 parent_ids:
@@ -89,7 +89,7 @@ LAB_DATA_DIR=/tmp/hyhome-lab-kafka-synthetic LAB_KAFKA_CLUSTER_ID=MkU3OEVBNTcwNT
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | Start and stop: 승인된 경우에만 `lab.py check/up/down kafka-cluster` 실행 | 충돌과 limit 예산 검사 후 정리 대상을 ledger에 기록, `down`은 volume을 남김 | `down -v`와 volume prune은 쓰지 않음 |
+| 1 | Start and stop: 승인된 경우에만 `lab.py check/up/down kafka-cluster` 실행 | 충돌과 reservation 예산 검사 후 정리 대상을 ledger에 기록, `down`은 volume을 남김 | `down -v`와 volume prune은 쓰지 않음 |
 | 2 | Diagnosis: 활성 lease에서 LAB project를 지정해 세 broker와 companion 상태(`ps`) 확인 | 세 broker가 healthy | 중단하고 @buenhyden에게 보고 |
 | 3 | Diagnosis: broker unhealthy 시 log에서 cluster ID 불일치, data 디렉터리 권한, quorum 연결 실패 확인 | 문서에 기록 없음 | log 원문은 evidence에 붙이지 않음 |
 | 4 | Diagnosis: `lab-kafka-init` 실패 시 세 broker healthy 확인 후 재실행 | 문서에 기록 없음 | init은 `--if-not-exists`이므로 broker 회복 뒤 재실행 가능 |
@@ -109,7 +109,7 @@ LAB_DATA_DIR=/tmp/hyhome-lab-kafka-synthetic LAB_KAFKA_CLUSTER_ID=MkU3OEVBNTcwNT
 ###### Start and stop
 <!-- core-payload-level:4 -->
 
-승인된 경우에만 `lab.py`로 기동·정지한다. 이 명령은 HOME·다른 LAB과의 충돌과 선언 limit 예산을 먼저
+승인된 경우에만 `lab.py`로 기동·정지한다. 이 명령은 HOME·다른 LAB과의 충돌과 선언 reservation 예산을 먼저
 검사하고 정리 대상을 ledger에 남긴다.
 
 ```bash

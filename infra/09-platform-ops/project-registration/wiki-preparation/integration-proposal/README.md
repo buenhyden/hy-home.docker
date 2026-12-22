@@ -1,13 +1,13 @@
 ---
 title: "공통 등록 통합 인계"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 
 # 공통 등록 통합 인계
@@ -40,7 +40,7 @@ P09는 기존 generic registration schema와 validator를 그대로 재사용합
 
 공통 등록은 coordinator single-writer가 구현했습니다. `scripts/manifest.yaml`은 public helper와 private semantics module을 P09 library surface로, 두 전용 테스트를 consumers/tests로 등록합니다. `.github/workflow-contract.yml`은 두 테스트를 `repository-integrity` regression에 추가하고, public helper 및 private semantics module과 전용 test 경로를 두 precise changed-path rules에 등록합니다. package root `infra/09-platform-ops/project-registration/wiki-preparation/`는 기존 `infra/` rule의 document-contract/document-graph/document-lifecycle/operations/repository-integrity suite를 유지합니다. Parent registration README는 preparation-only·실제 resource 변경 0·공통 등록 owner를 기록합니다. 당시 Spec/Plan/Task는 P17 전환 전에 퇴역했으며 historical proposal, RED/GREEN 및 Gitleaks receipt도 그때 함께 삭제되었습니다. 이후 변경은 현재 Task가 기록합니다.
 
-caller policy는 parsed mapping이며 trusted `project_id`, source repository/ref/revision/path allowlist, identity issuer/audience, resource namespace(DB/Valkey/Qdrant/S3), blog repository/base SHA/selected candidate/exact write-set allowlist를 제공합니다. registration refs `infra_ref`, `template_ref`, `project_ref`는 모두 caller가 제공한 exact 40-hex immutable SHA이며 source/ref 이름에서 파생하지 않습니다. permission은 `read`/`append-candidate`만, ACL reader는 `example-project-reader`만 받습니다. DB는 exact `example_project_db`/`example_project_app`/네 `example_project_*` role이고 top-level `allowed_networks`는 `example-project-net` subset입니다. quota는 CPU 500m, memory 512MiB, storage 2GiB, 60 requests/minute를 넘지 않습니다. registration endpoint는 parsed exact map으로 비교합니다: 합성 policy는 `same_daemon.db`의 `scheme=postgresql`, `host=dev-pg`, `port=5432`, `path=/example_project_db`입니다. policy는 `retention_days` 최대 30 및 backup exact 값 `owner=project`, `rpo_seconds=3600`, `rto_seconds=7200`, `restore_drill=NOT_RUN`, job exact identity `job_id=example-job`, `dedup_key`, `outbox.event_id=example-event`도 제공합니다. 이는 generic validator semantics의 복제가 아니라 caller가 승인한 입력 범위를 독립 비교해 admission을 제한하는 것입니다. `prior_receipts`는 `{idempotency_key: request_sha256}` mapping입니다. helper는 candidate와 write-set 순서를 canonicalize한 request SHA-256을 만들고, 같은 key가 같은 request SHA-256에만 idempotent임을 인정하며 다른 값은 거절합니다.
+caller policy는 parsed mapping이며 trusted `project_id`, source repository/ref/revision/path allowlist, identity issuer/audience, resource namespace(DB/Valkey/Qdrant/S3)를 제공합니다. registration refs `infra_ref`, `template_ref`, `project_ref`는 모두 caller가 제공한 exact 40-hex immutable SHA이며 source/ref 이름에서 파생하지 않습니다. permission은 `read`/`append-candidate`만, ACL reader는 `example-project-reader`만 받습니다. DB는 exact `example_project_db`/`example_project_app`/네 `example_project_*` role이고 top-level `allowed_networks`는 `example-project-net` subset입니다. quota는 CPU 500m, memory 512MiB, storage 2GiB, 60 requests/minute를 넘지 않습니다. registration endpoint는 parsed exact map으로 비교합니다: 합성 policy는 `same_daemon.db`의 `scheme=postgresql`, `host=dev-pg`, `port=5432`, `path=/example_project_db`입니다. policy는 `retention_days` 최대 30 및 backup exact 값 `owner=project`, `rpo_seconds=3600`, `rto_seconds=7200`, `restore_drill=NOT_RUN`, job exact identity `job_id=example-job`, `dedup_key`, `outbox.event_id=example-event`도 제공합니다. 이는 generic validator semantics의 복제가 아니라 caller가 승인한 입력 범위를 독립 비교해 admission을 제한하는 것입니다. `prior_receipts`는 `{idempotency_key: request_sha256}` mapping입니다. helper는 집합형 목록 순서를 canonicalize한 request SHA-256을 만들고, 같은 key가 같은 request SHA-256에만 idempotent임을 인정하며 다른 값은 거절합니다.
 
 원본 키·scoped helper 결과 키·prior receipt key의 canonical 정의는 [준비 계약의 Idempotency Result Contract](../contracts/README.md#idempotency-result-contract)가 소유합니다.
 

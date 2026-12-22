@@ -1,13 +1,13 @@
 ---
 title: "Native OIDC for Open WebUI and the Airflow UI"
-version: "2.0.0"
+version: "2.0.1"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0019"
 parent_ids:
 - "PROD-AD-0013"
@@ -194,6 +194,10 @@ native Ollama on 192.168.0.22 (PROD-ADR-0023): the `ollama` service, its gateway
 route and SSO chain and the `OLLAMA_*` ceilings in HOME Compose no longer
 exist, and only `ollama-exporter` remains, reading that host. The Airflow,
 Flower and n8n router decisions are unchanged.
+
+On 2026-12-22, within the owner's request to correct stale documents, noted:
+PROD-ADR-0022 decision 10 removed the `dedicated-valkey` profile; Airflow and
+n8n use the shared `mng-valkey`.
 
 #### 운영 영향 및 이관 대상
 

@@ -60,4 +60,11 @@ Stop when required credentials, remote authority, or runtime promotion evidence 
 - [Quality standards](../../docs/00.workspace/04.quality/0002-quality-standards.md)
 - [CI/CD patterns](../../.agents/skills/ci-cd-patterns/SKILL.md)
 - [Deployment pipeline design](../../.agents/skills/deployment-pipeline-design/SKILL.md)
-- [Subagent protocol](../../.agents/governance/agentic.md)
+- [Agentic policy](../../.agents/governance/agentic.md)
+
+## Required Procedures
+
+Read the following canonical skill files, relative to the repository root, before applying the role.
+
+- `.agents/skills/ci-cd-patterns/SKILL.md`
+- `.agents/skills/deployment-pipeline-design/SKILL.md`

@@ -1,6 +1,6 @@
 ---
 title: "Utilities and Automation Scripts"
-version: "2.0.2"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -127,8 +127,8 @@ argv, 실행 컨텍스트가 필요하며 adapter 경로와 미분류 경로도 
 행을 렌더링합니다. workflow contract는 구성과 실행 정책의 drift를
 거부합니다. workflow contract가 닫힌 집합으로 선언한 회귀 unit은 변경 경로가
 선택할 때 로컬과 hosted candidate에서 모두 실행하고, 나머지 네 leaf
-(`ci-precommit-regressions`, `local-hook-rule-tests`,
-`local-candidate-preflight`, `conftest-policy-tests`)만 LOCAL 전용입니다.
+(`ci-precommit-regressions`, `docs-traceability`,
+`local-diff-hygiene`, `local-candidate-preflight`)만 LOCAL 전용입니다.
 hosted leaf는 `public_gate.hosted_jobs`가 정확히 한 job에 배정합니다.
 `candidate-documents`가 문서 거버넌스 leaf를 실행하고 `candidate-core`가 그
 외 모두를 실행하며, `run-ci-gate.py --job <name>`이 선택된 계획과 그 job의
@@ -231,13 +231,13 @@ active-corpus metadata 모드를 사용합니다.
 `.github/workflow-contract.yml`의 typed `local_only_gate_ids`가 겹치는 leaf만 공용
 executor로 전달합니다. 인증된 hosted
 context에서는 거부되며 원격 후보의 content·infra·릴리스 구성 검증을 대체하지
-않습니다. 릴리스 helper mock, 서비스 fixture와 합성 공급망 unit도 이 로컬
-목록이 소유합니다. 실제 구성·corpus·빌드·HTTP·브라우저 통합 검사는 원격에
+않습니다. 릴리스 helper mock, 서비스 fixture와 합성 공급망 unit은 닫힌
+hosted-unit 집합이므로 로컬과 PR 후보에서 모두 실행합니다. 실제 구성·corpus·빌드·HTTP·브라우저 통합 검사는 원격에
 남으므로 로컬 unit의 PASS를 원격 수용으로 표시하지 않습니다. 로컬 changed 계획은 `origin/main`과의 merge-base 이후 커밋된 branch 작업도 변경으로 보고, `leaf.local-candidate-preflight`가 그 merge-base 기준의 `check-document-metadata.py --mode check-changed`와 tech-stack drift `--check`를 실행합니다. 원격 후보가 다시 실행하는 검사를 미리 확인할 뿐이며 원격 수용을 대신하지 않습니다.
 
 Conftest는 같은 `scripts/validation/check-conftest-policy.sh`의 닫힌
 `--mode verify`와 `--mode corpus`를 서로 다른 gate ID로 등록합니다.
-`verify`는 로컬 Rego unit만, `corpus`는 원격의 현재 Compose·Dockerfile 내용만
+`verify`는 Rego unit만(로컬과 PR 후보), `corpus`는 원격의 현재 Compose·Dockerfile 내용만
 검사합니다. 옵션이 없는 직접 실행과 `--mode all`은 두 검사를 유지합니다.
 잘못된 mode나 추가 인자는 Docker 접근 전에 거부합니다. 실행 동일성은 gate ID와
 argv의 mode를 함께 사용하며 격리·읽기 전용 mount·cleanup 경계를 유지합니다.
@@ -271,7 +271,8 @@ list 안의 등록된 angle-bracket 토큰을 재귀적으로 탐지하며, 날�
 `scripts/validation/check-document-corpus-lifecycle.py`는 lifecycle 전용
 companion입니다. mode 없이 한 경로만 실행하며 Spec Package lifecycle 결과와
 active stage 점유 결과를 함께 보고합니다. Stage 98에 대한 검사는 점유 규칙
-하나뿐이며, README가 아닌 tracked 파일이 있으면 실패합니다.
+하나뿐이며, 보관 필드와 폐기 lifecycle 값이 없거나 Stage 02·03 임시 산출물인
+파일이 있으면 실패합니다.
 `--mode` 인자는 없으며 argparse 오류가 됩니다. parser, contract, Git, path, redaction,
 내부 안전성 실패는 여전히 fail-closed로 처리됩니다. 집중 인벤토리는
 `python3 -m unittest discover -s tests/validation/lifecycle -p 'test_*.py' -v`로

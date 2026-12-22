@@ -1,13 +1,13 @@
 ---
 title: "Test Design Prompt"
-version: "1.0.0"
+version: "1.0.1"
 type: "governance/prompt"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: Test Design Prompt
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2026-09-06"
 ---
 
@@ -59,6 +59,8 @@ observable outcome or the criterion is partial or stale.
 
 ##### Constraints
 
+Do not do any of the following:
+
 - Building a fixture by copying the implementation's own output, which makes the
   assertion tautological.
 - Asserting a hardcoded count, file total, past commit identifier, or line
@@ -74,7 +76,7 @@ observable outcome or the criterion is partial or stale.
 ##### Applies To
 
 - Roles: `qa-engineer` owns authoring and running these tests within its
-  approved Task scope; `eval-engineer` owns deterministic evaluation fixtures.
+  approved Task scope.
 - Skills: [test-authoring](../skills/test-authoring/SKILL.md) owns the authoring
   procedure and [e2e-testing](../skills/e2e-testing/SKILL.md) owns end-to-end
   flow; this prompt owns only the derivation envelope.

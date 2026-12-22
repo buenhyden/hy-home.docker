@@ -1,13 +1,13 @@
 ---
 title: "Keycloak IAM"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2025-11-12"
 ---
 
@@ -82,6 +82,7 @@ Canonical realm:
 
 ```text
 keycloak/
+├── Dockerfile
 ├── docker-compose.yml
 └── README.md
 ```
@@ -104,7 +105,7 @@ keycloak/
 | Kafbat UI | `home-kafbat` | 애플리케이션 native OAuth2/OIDC |
 | Airflow | `home-airflow` | Native Keycloak Auth Manager + Authorization Services |
 
-이 표는 `02-auth` tier 안에서 확인 가능한 client만 담습니다. Open WebUI, Gatus, OpenBao 같은 다른 tier의 native OIDC 통합은 각 서비스의 compose/config가 근거 문서입니다.
+이 표는 `02-auth` tier 안에서 확인 가능한 client만 담습니다. Grafana, Dozzle, Gatus, OpenBao 같은 다른 tier의 native OIDC 통합은 각 서비스의 compose/config가 근거 문서입니다.
 
 ###### Configuration
 <!-- core-payload-level:4 -->
@@ -212,9 +213,9 @@ bash scripts/hardening/check-all-hardening.sh 02-auth
 | --- | --- |
 | Service | `keycloak` |
 | Image | [Compose 선언](docker-compose.yml) |
-| Profiles | `core`, `auth`, `dev` |
+| Profiles | `core`, `auth`, `dev`, `local` |
 | Database | `mng-pg` |
-| Network | `edge_net`, `mng_data_net`, `obs_net` |
+| Network | `edge_net`, `mng_data_net`, `obs_net`, `keycloak_management_net` |
 | Public Host | `keycloak.${DEFAULT_URL}` |
 | Listener | 앱 `${KEYCLOAK_PORT:-8080}`, management `${KEYCLOAK_MANAGEMENT_PORT:-9000}` |
 | Health | management 포트 `${KEYCLOAK_MANAGEMENT_PORT:-9000}/health/ready`. management listener는 Prometheus·Gatus만 함께 붙는 `keycloak_management_net`의 `10.250.44.2`(alias `keycloak-management`)에만 bind하며, container healthcheck도 그 주소를 씀 |

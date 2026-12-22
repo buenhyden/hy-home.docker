@@ -1,13 +1,13 @@
 ---
 title: "AI Infrastructure Tier (08-ai)"
-version: "2.2.1"
+version: "2.2.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-22"
 created: "2025-11-12"
 ---
 
@@ -53,9 +53,8 @@ created: "2025-11-12"
 ###### In Scope
 <!-- core-payload-level:4 -->
 
-- Ollama (LLM 추론 엔진)
-- NVIDIA CUDA 통합
-- 로컬 모델 관리
+- 서버 B Ollama 지표(`ollama-exporter`)
+- Crawl4AI·Firecrawl·SearXNG 검색·수집
 - MLflow 실험·모델 메타데이터와 아티팩트 관리
 
 ###### Out of Scope
@@ -71,8 +70,9 @@ created: "2025-11-12"
 ```text
 08-ai/
 ├── mlflow/             # 선택적 실험 추적과 DB provisioner
-├── ollama/             # Inference engine (Go-based)
+├── ollama/             # 서버 B Ollama의 지표 exporter
 ├── crawl4ai/           # Opt-in isolated crawler (profile crawl4ai)
+├── firecrawl/          # Opt-in self-hosted Firecrawl (profile firecrawl)
 ├── searxng/            # 공유 HOME 메타검색 (profile searxng)
 └── README.md           # This file
 ```
@@ -82,8 +82,11 @@ created: "2025-11-12"
 
 | Service | Protocol | Profile | Port |
 | :--- | :--- | :--- | :--- |
-| `ollama-exporter` | HTTP metrics | `ai`, `dev` | `obs_net` 내부에서 `${OLLAMA_EXPORTER_PORT}`로 노출됨 |
+| `ollama-exporter` | HTTP metrics | `ai`, `ai-llm`, `ollama` | `obs_net` 내부에서 `${OLLAMA_EXPORTER_PORT}`로 노출됨 |
 | `searxng` | HTTP JSON | `searxng` | `search_net`의 `searxng:8080`(컨테이너), Traefik `searxng-api`(`searxng-gate`, 다른 host) |
+| `crawl4ai` | HTTP | `crawl4ai` | `crawl4ai_net`의 `crawl4ai:11235`, Traefik `crawl4ai-api`(`crawl4ai-gate`) |
+| `firecrawl-*` | HTTP | `firecrawl` | Traefik 경유 `firecrawl-gate` |
+| `mlflow` | HTTP | `mlops`, `data-science` | `mlflow_ingress_net` 내부의 `${MLFLOW_PORT:-5000}` |
 
 ##### Interfaces
 
@@ -102,7 +105,7 @@ created: "2025-11-12"
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-서버 B의 Ollama API는 Windows 방화벽이 서버 A 두 주소만 허용하며 인증이 없습니다. `OLLAMA_NO_CLOUD=1`로 클라우드 모델과 로그인을 끕니다. Open Notebook·MLflow·Crawl4AI의 인증·비밀 경계는 각 서비스 README에 있습니다.
+서버 B의 Ollama API는 Windows 방화벽이 서버 A 두 주소만 허용하며 인증이 없습니다. `OLLAMA_NO_CLOUD=1`로 클라우드 모델과 로그인을 끕니다. MLflow·Crawl4AI·SearXNG의 인증·비밀 경계는 각 서비스 README에 있습니다.
 
 #### Usage
 
@@ -113,7 +116,7 @@ ComfyUI는 HOME에서 퇴역했고(PROD-ADR-0023) 설정은 GDE-0081에 기록�
 | Category | Technology | Notes |
 | :--- | :--- | :--- |
 | Inference | Ollama | 서버 B에서 실행되며 HOME Compose에는 없음 |
-| Acceleration | NVIDIA CUDA | NVIDIA Container Toolkit 필요 |
+| Acceleration | NVIDIA CUDA | 서버 B의 Ollama가 사용; 이 tier의 HOME 서비스는 GPU를 쓰지 않음 |
 | Vector store | Qdrant(`04-data`) | embedding은 클라이언트가 Ollama `/api/embed`로 만들어 Qdrant에 쓴다. 현재 소비자는 문서 검색 평가뿐이다([AI·검색 가이드 목록](../../docs/05.operations/01.guides/09.ai-and-search/README.md)의 Qdrant 가이드) |
 
 ##### Selected Start
@@ -164,7 +167,7 @@ HOME에는 더 이상 이 서비스가 없고, 예전 데이터 디렉터리는 
 
 [MLflow](mlflow/README.md)와 DB provisioner는 `mlops`·`data-science`를 유지합니다.
 추적 DB는 mng-pg, 아티팩트는 전용 SeaweedFS bucket identity를 사용합니다.
-브라우저 SSO는 `edge_net`·`ai_net`·`mng_data_net`·`object_net`의 직접 SDK 접근을
+브라우저 SSO는 `ai_net`·`mng_data_net`·`object_net`의 직접 SDK 접근을
 보호하지 않습니다. 이 이동은 인증·학습·서빙 기능을 새로 구현하지 않습니다.
 운영 subject0073,0080,0088이 해당 통제와 복구를 소유합니다.
 

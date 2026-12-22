@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.6.3"
+version: "2.6.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-17"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0021"
 parent_ids:
@@ -109,6 +109,8 @@ bash scripts/operations/gen-secrets.sh
 state=/home/hyunyoun/backups                 # the BACKUP_STATE_REPO_DIR value (SSD)
 host=/home/hyunyoun/storage/backups          # the BACKUP_HOST_REPO_DIR value (data disk)
 sudo install -d -o 70 -g 70 -m 0750 "$state/pgbackrest"
+sudo install -d -o 70 -g 70 -m 0750 "$state/dev-pgbackrest"
+# restic mount는 /var/lib/hermes-attester도 있어야 한다(create_host_path: false)
 install -d -m 0700 "$state/restic" "$state/staging" "$host/restic"
 install -d -m 0755 "$state/metrics"          # before node-exporter is (re)created
 ```
@@ -726,7 +728,7 @@ Cloudflare에는 사용을 멈추는 지출 상한이 없다. 대신 다음을 �
    rollback은 source revert와 운영 중단/cutover 승인을 구분하며 실패 scratch와
    원본 repository는 보존합니다. cleanup·데이터 삭제는 별도 승인입니다.
 
-이 절차의 HOME 실행·offsite/운영 실복구는 NOT_RUN입니다. 합성 scheduler shim은
+HOME stanza·WAL·첫 full·격리 복원 canary는 2026-10-08 통과했고 2026-10-29 수용됐습니다. HOME PITR과 R2 복구는 NOT_RUN입니다. 합성 scheduler shim은
 분기와 실패 전달만 검증합니다. 별도로 2026-10-04 새 합성 DB를 정지해 offline
 full backup하고 현재 Restic state chain으로 snapshot/복원한 repository에서
 선택 label을 새 빈 볼륨에 복구했습니다. row·extension·migration·role 비교와
@@ -820,8 +822,6 @@ lock 해제 날짜가 지났거나 계획·문서가 생긴 것은 완료 증거
 
 이 런북이 아직 관찰하지 못한 항목은 다음과 같다. 문서는 static source 점검만 승인된 경우 모든 runtime command가 `NOT_RUN`이라고 기록하며, 2단계 예시는 W4에서 실행하지 않았다고 밝힌다.
 
-- 2단계 `mng-pg` pgBackRest image 전환(공유 DB 중단, owner 승인 필요): 승인된 dump 파일의 성공 종료/hash와 전환 뒤 `mng-pg` 상태 관찰이 필요하다.
-- 4단계 backup 실행: exit 0, 새 pgBackRest backup, 새 Restic snapshot 두 개, `restic check`의 "no errors were found", 빈 `staging/`이 필요하다.
 - 5/5a단계 PITR 격리 복원과 6단계 Restic 복원: 소유 scratch에서 target 도달, DB 목록, count 안정성 확인이 필요하다.
 - 7단계 old snapshot 삭제와 8.5 원격 forget-prune(되돌릴 수 없음, 승인 필요): 승인 기록과 실행 결과가 필요하다.
 - 8단계 R2 offsite copy와 8.3 R2 복원 리허설: 8.4 검증 항목과 소요 시간 기록이 필요하며, 이 문서는 오프사이트 복구 검증을 기록하지 않는다.

@@ -1,13 +1,13 @@
 ---
 title: "PostgreSQL HA LAB"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2025-11-12"
 ---
 
@@ -52,7 +52,7 @@ created: "2025-11-12"
 <!-- core-payload-level:4 -->
 
 - Patroni/etcd/HAProxy와 exporter/init topology의 학습·render 계약
-- 보조 config·init SQL: `./postgresql-ha/`
+- 보조 config·init SQL: `./config/`, `./init-scripts/`, `./scripts/`
 
 ###### Out of Scope
 <!-- core-payload-level:4 -->
@@ -101,7 +101,7 @@ HOME Grafana는 `infra/06-observability/grafana/dashboards/`만 provisioning하�
 | Variable | Required | Description |
 | --- | ---: | --- |
 | `LAB_DATA_DIR` | Yes for bind-backed LAB state | isolated LAB data root; unset이면 fail fast |
-| `LAB_SECRET_DIR` | No | unset이면 `../secrets/labs` reference path 사용 |
+| `LAB_SECRET_DIR` | No | unset이면 `../../secrets/labs` reference path 사용 |
 | LAB-specific port/network keys | No | Compose의 LAB default만 사용하며 root key와 공유하지 않음 |
 
 ###### Security Boundary
@@ -117,7 +117,7 @@ secret은 `lab_pg_haproxy_stats_password`, `lab_pg_superuser_password`, `lab_pg_
 | --- | --- | --- |
 | Compose | [docker-compose.yml](./docker-compose.yml) | 독립 LAB project |
 | State | `${LAB_DATA_DIR:?set isolated LAB data root}` bind | HOME 상태와 미공유 |
-| Secrets | `${LAB_SECRET_DIR:-../secrets/labs}` 아래 LAB 전용 reference | 값은 문서화하지 않음 |
+| Secrets | `${LAB_SECRET_DIR:-../../secrets/labs}` 아래 LAB 전용 reference | 값은 문서화하지 않음 |
 | Networks | LAB 전용 network declarations | root network와 미공유 |
 
 ##### Selected Start

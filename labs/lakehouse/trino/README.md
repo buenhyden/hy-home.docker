@@ -1,13 +1,13 @@
 ---
 title: "Trino (Iceberg)"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2026-09-23"
 ---
 
@@ -148,7 +148,7 @@ Secret은 `${LAB_SECRET_DIR}/lakehouse/s3_lakehouse_secret_key.txt`의 LAB 전�
 <!-- core-payload-level:4 -->
 
 1. Trino는 자체 Iceberg 라이브러리를 포함합니다. 둘 중 하나를 업그레이드한 뒤에는 Spark가 쓴 table을 읽는지 확인하십시오.
-2. Renovate가 이미지 tag를 갱신합니다.
+2. `labs/**`는 Renovate 대상이 아니므로 이미지 tag는 수동으로 갱신합니다.
 3. Table 삭제와 snapshot 만료는 named table과 기록된 사유가 있을 때만 실행합니다.
 
 런타임 이미지 권한은 [labs/lakehouse/docker-compose.yml](../docker-compose.yml)이 소유하며
@@ -189,7 +189,7 @@ Secret은 `${LAB_SECRET_DIR}/lakehouse/s3_lakehouse_secret_key.txt`의 LAB 전�
 | Config values | profiles: `lab-lakehouse` |
 | Compose linkage | 독립 Compose project `hy-home-lab-lakehouse`([labs/lakehouse/docker-compose.yml](../docker-compose.yml)); root include 없음 |
 | Networks | `lab_lakehouse_net`(`hy-home-lab-lakehouse`); HOME network 없음 |
-| Volumes | `./lakehouse/trino/hyhome-trino.sh:/opt/hyhome/hyhome-trino.sh:ro`, `./lakehouse/trino/catalog/lakehouse.properties:/etc/trino/catalog/lakehouse.properties:ro` |
+| Volumes | `./trino/hyhome-trino.sh:/opt/hyhome/hyhome-trino.sh:ro`, `./trino/catalog/lakehouse.properties:/etc/trino/catalog/lakehouse.properties:ro` |
 | Ports | `127.0.0.1:${LAB_TRINO_HOST_PORT:-18090}:8080` |
 | Labels | `hy-home.tier: lab`, `traefik.enable: 'false'` |
 | Secret refs | `lab_lakehouse_s3_lakehouse_secret_key` -> `seaweedfs_s3_lakehouse_secret_key` |

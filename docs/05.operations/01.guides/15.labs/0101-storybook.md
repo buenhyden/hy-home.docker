@@ -1,13 +1,13 @@
 ---
 title: "Storybook LAB Usage Guide"
-version: "3.0.1"
+version: "3.0.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-10"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0101"
 parent_ids:
@@ -99,7 +99,7 @@ R7~R12가 요구하며 승격 Task가 다시 검사한다.
 
 ##### Authority
 
-브라우저와 문서 MCP 모두 Keycloak `/admins` 그룹이 필요하다. Keycloak scope와 client 생성은 RUN-0014 절차와 별도 승인을 따른다. 클라이언트 기기의 CA 신뢰와 hosts 수정에는 sudo 또는 관리자 권한이 필요하다.
+문서 MCP만 Keycloak `/admins` 그룹이 필요하다. 정적 origin에는 인증이 없다. Keycloak scope와 client 생성은 RUN-0014 절차와 별도 승인을 따른다. 클라이언트 기기의 CA 신뢰와 hosts 수정에는 sudo 또는 관리자 권한이 필요하다.
 
 #### Procedure
 
@@ -110,7 +110,7 @@ R7~R12가 요구하며 승격 Task가 다시 검사한다.
 | 1 | Keycloak 준비(운영자): `hy-home.realm`에 client scope `storybook-mcp`를 만든다 | Audience mapper와 `groups` Group Membership mapper가 설정된 optional scope | 문서에 기록 없음 |
 | 2 | Keycloak 준비(운영자): client `storybook-mcp-client`를 public client로 만든다 | Standard flow와 PKCE `S256`, 두 redirect URI, optional scope `storybook-mcp`가 설정된 client | 문서에 기록 없음 |
 | 3 | Keycloak 준비(운영자): 읽기 권한을 `/admins` 그룹으로 둔다 | `/admins` 그룹이 읽기 권한을 가진다 | 문서에 기록 없음 |
-| 4 | 소비 워크스페이스 연결 확인: 클라이언트 기기에서 `/.well-known/oauth-protected-resource/mcp`를 확인한다 | 200과 `"resource": "https://storybook-mcp.hy.home.arpa/mcp"` | 이름 해석이나 인증서 오류면 클라이언트 기기 조건부터 맞춘다 |
+| 4 | 소비 워크스페이스 연결 확인: 클라이언트 기기에서 `/.well-known/oauth-protected-resource/mcp`를 확인한다 | 200과 `"resource": "https://<LAB_STORYBOOK_MCP_HOST>/mcp"` | 이름 해석이나 인증서 오류면 클라이언트 기기 조건부터 맞춘다 |
 | 5 | 소비 워크스페이스 연결 확인: project 설정을 넣고 Claude Code는 `/mcp`, Codex는 `codex mcp login hyhome_storybook`으로 `/admins` 계정 로그인한다 | 브라우저 로그인 완료 | 7단계 결과 해석의 redirect URI와 callback 항목을 따른다 |
 | 6 | 소비 워크스페이스 연결 확인: `docs-list`를 호출하고 `docs-show`로 문서 하나를 연다 | 문서 목록이 오고 문서 하나가 열린다 | 7단계의 결과 해석을 따른다 |
 | 7 | 소비 워크스페이스 연결 확인: 결과를 읽는다 | 문서에 기록 없음 | 401은 `storybook-mcp` scope 요청 확인, 403 `insufficient_scope`는 `/admins` 그룹 확인, 그 밖의 오류는 해당 항목의 조치를 따른다 |
@@ -236,8 +236,8 @@ tool 호출은 확인하지 않았다.
 소비 워크스페이스에서 처음 연결할 때 다음 순서로 확인한다. token과 authorization
 code는 출력하거나 기록하지 않는다.
 
-1. 클라이언트 기기에서 `https://storybook-mcp.hy.home.arpa/.well-known/oauth-protected-resource/mcp`가
-   200과 `"resource": "https://storybook-mcp.hy.home.arpa/mcp"`를 돌려주는지 본다.
+1. 클라이언트 기기에서 `https://<LAB_STORYBOOK_MCP_HOST>/.well-known/oauth-protected-resource/mcp`가
+   200과 `"resource": "https://<LAB_STORYBOOK_MCP_HOST>/mcp"`를 돌려주는지 본다.
    이름 해석이나 인증서 오류가 나면 아래 클라이언트 기기 조건부터 맞춘다.
 2. 위 예시대로 project 설정을 넣는다. Claude Code는 `/mcp`에서
    `hyhome-storybook`을 골라 로그인하고, Codex는 `codex mcp login hyhome_storybook`을
@@ -392,7 +392,7 @@ Claude Design 계정 연동을 증명하지 않는다. image와 격리 인증 �
 
 ##### Symptoms
 
-- 브라우저가 Storybook 내용 대신 Keycloak으로 302를 받으면 정상이다. 로그인 뒤 403이면 계정이 `/admins` 그룹에 없다.
+- LAB 정적 origin은 인증 없이 200이다. Keycloak으로의 302는 HOME 경로였을 때의 동작이다.
 - 문서 MCP의 401·403·redirect URI·metadata discovery 오류는 위 [소비 워크스페이스 연결 확인](#소비-워크스페이스-연결-확인)의 결과 해석을 따른다.
 - image가 없어 기동이 실패하면 [RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)의 `storybook_image.py build`로 같은 커밋의 image를 만든다.
 

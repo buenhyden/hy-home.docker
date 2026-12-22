@@ -3,7 +3,7 @@ name: "security-audit"
 description: "Use when an exact change needs read-only analysis of trust boundaries, exposed inputs, privileges, dependencies, and plausible security findings. Reach for it when someone asks whether a change has a security problem, wants exposed inputs or privilege paths examined, or asks whether a new dependency is safe to take. Do NOT use it to exploit a finding, to call an external system, to read or rotate a secret, or to sign off a release; it describes a mechanism and its evidence and changes nothing."
 metadata:
   title: "security-audit"
-  version: "1.4.3"
+  version: "1.4.4"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -33,7 +33,7 @@ The skill description states: "Do NOT use it to exploit a finding, to call an ex
 ### Steps
 
 1. Trace exposed inputs, privileges, credentials, data flows, dependencies, and execution sinks affected by the change.
-2. Reproduce plausible weaknesses using safe static or approved local checks and distinguish exploit paths from policy hardening.
+2. Reproduce plausible weaknesses using static reading, or the output of approved local checks a contributor ran, and distinguish exploit paths from policy hardening.
 3. Rank findings by impact and reachability, cite evidence, and assign remediation or residual-risk ownership.
 
 #### Gates

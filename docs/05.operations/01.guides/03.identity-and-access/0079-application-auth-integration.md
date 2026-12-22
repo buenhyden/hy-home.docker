@@ -1,13 +1,13 @@
 ---
 title: "Application Authentication Integration Guide"
-version: "1.10.0"
+version: "1.10.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0079"
 parent_ids:
@@ -454,7 +454,7 @@ TCP router는 두지 않는다.
 | `n8n` | n8n 자체 로그인과 API 인증(owner 결정 2026-11-09, `gateway-standard-chain@file`만 사용); 요청 본문은 `N8N_PAYLOAD_SIZE_MAX`로 제한 |
 | `keycloak`, `oauth2-proxy` | identity provider와 ForwardAuth 서비스 자체 |
 | `neo4j` | application 관리자 credential |
-| `dashboard`(Traefik), `prometheus-api`, `searxng-api`, `qdrant-api` | Traefik basic auth(`prometheus-api`, `searxng-api`, `qdrant-api`는 `Authorization: Basic` 헤더가 있는 요청만 받고, 헤더 없는 요청은 SSO router로 간다. `qdrant-api`는 서버 B만 받고 Qdrant `api-key`도 필요하다. `searxng-api`는 `searxng-gate`로 가며 htpasswd 사용자 이름별 예산(분당 10회, burst 5, 동시 2)과 retry 없는 `gateway-machine-chain@file`을 쓴다(POL-0110-R12~R15)) |
+| `dashboard`(Traefik), `prometheus-api`, `searxng-api`, `qdrant-api` | Traefik basic auth(`prometheus-api`, `searxng-api`, `qdrant-api`는 `Authorization: Basic` 헤더가 있는 요청만 받고, 헤더 없는 요청은 SSO router로 간다. `qdrant-api`는 서버 B만 받고 Qdrant `api-key`도 필요하다. `searxng-api`는 `searxng-gate`로 가며 htpasswd 사용자 이름별 예산(값은 POL-0110-R14)과 retry 없는 `gateway-machine-chain@file`을 쓴다(POL-0110-R12~R15)) |
 | `s3` | S3 SigV4 identity |
 | `hermes-blog-ingestion-webhook` | n8n 헤더 인증; `POST /webhook/hermes-blog-ingestion` 정확한 경로만, 출발지 `HERMES_WEBHOOK_SOURCE_IP`(서버 B `192.168.0.22/32`) |
 | `blog-receiver-otlp` | Alloy `blog_receiver` 수신기의 Bearer(`blog_receiver_signal_token`, 수신기 전용, Hermes 토큰과 별개); `blog-receiver-otlp.<domain>`의 `POST /v1/metrics`만, 출발지 `HERMES_OTLP_SOURCE_IP`(서버 B의 수신기, Hermes와 같은 호스트) |
@@ -516,7 +516,7 @@ Guide의 실제 Compose/build와 그 릴리스 공식 근거를 다시 확인해
 `Host(grafana.${DEFAULT_URL})`의 `/favicon.ico` 또는 `/robots.txt` GET/HEAD만 SSO
 인증 예외이며 `gateway-standard-chain@file`은 유지한다. 다른 메서드는 더 높은 우선순위의
 `grafana-static-deny` router가 `noop@internal`으로 종료해 `418`을 반환한다. 리스크·rate
-limit·재검토일(2026-12-02)과 종료 조건은 [POL-0079](../../02.policies/03.identity-and-access/0079-application-auth-integration.md#exception-conditions)가
+limit·재검토일(2027-06-22)과 종료 조건은 [POL-0079](../../02.policies/03.identity-and-access/0079-application-auth-integration.md#exception-conditions)가
 소유한다. 이 정적 소스 계약은 실제 Grafana 접근·로그인·권한·backend 호출의 새 운영
 검증을 의미하지 않는다.
 

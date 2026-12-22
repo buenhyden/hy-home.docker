@@ -1,13 +1,13 @@
 ---
 title: "Open WebUI Runbook"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0057"
 parent_ids:
@@ -107,7 +107,7 @@ backup 누락, 승인되지 않은 부작용이면 중단하고 @buenhyden에게
 | 5 | HOME retirement steps - 최종 backup: HOME 컨테이너 정지 후 SQLite/upload/`.webui_secret_key`를 일관 backup | 퇴역 단계마다 대상 상태와 backup checksum 기록 | backup 누락 시 중단하고 @buenhyden에게 escalation |
 | 6 | HOME retirement steps - 컨테이너 제거: HOME ID 재확인 후 컨테이너 제거 (이미지 제거는 별도 승인) | 퇴역 단계마다 대상 상태 기록 | 승인되지 않은 부작용이면 중단하고 @buenhyden에게 escalation |
 | 7 | HOME retirement steps - volume 처리: `hy-home-infra_open-webui`의 이전/보관/삭제를 소유자가 결정 | 이전 시 원본 checksum을 남김 | 삭제는 되돌릴 수 없으므로 소유자 결정 전에는 중단 |
-| 8 | HOME retirement steps - Keycloak client: `home-openwebui` client를 LAB용으로 유지하거나 비활성화/삭제 결정 | 문서에 기록 없음 | 결정 전까지 HOME OpenBao `08-ai/open-webui` 출력과 `IAM-011` 유지 |
+| 8 | HOME retirement steps - Keycloak client: `home-openwebui` client를 LAB용으로 유지하거나 비활성화/삭제 결정 | 문서에 기록 없음 | 결정 전까지 `IAM-011` 유지 (HOME OpenBao Agent `08-ai/open-webui` 출력은 2026-11-25에 제거) |
 | 9 | HOME retirement steps - DNS/router: `chat.${DEFAULT_URL}` DNS 기록과 인증서 SAN 정리는 별도 변경 | Traefik router는 컨테이너 제거와 함께 사라짐 | 별도 변경으로 분리하며 예상 밖 상태면 중단하고 @buenhyden에게 escalation |
 
 LAB 기동·점검과 데이터 보존, HOME 퇴역 단계는 다음 순서를 따른다.
@@ -166,7 +166,7 @@ docker ps -aq --no-trunc --filter 'label=com.docker.compose.project=hy-home-infr
 3. **volume 처리**: `hy-home-infra_open-webui`를 LAB data root로 이전할지, 보관할지, 삭제할지 소유자가
    정한다. 이전은 data를 `${LAB_DATA_DIR}/open-webui/data`로 복사하고 원본 checksum을 남긴다. 삭제는 되돌릴 수 없다.
 4. **Keycloak client**: `home-openwebui` client를 LAB용으로 유지하며 LAB origin redirect를 등록할지,
-   비활성화·삭제할지 정한다. HOME OpenBao의 `08-ai/open-webui` 출력과 `IAM-011`은 그 결정 전까지 유지한다.
+   비활성화·삭제할지 정한다. `IAM-011`은 그 결정 전까지 유지한다(Agent 출력은 2026-11-25에 이미 제거했다).
 5. **DNS·router**: Traefik router는 컨테이너 label이었으므로 컨테이너 제거와 함께 사라진다.
    `chat.${DEFAULT_URL}` DNS 기록과 인증서 SAN 정리는 별도 변경이다.
 

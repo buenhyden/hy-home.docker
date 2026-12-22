@@ -58,9 +58,13 @@ for path in "${changed[@]}"; do
   [[ -f "$current" ]] || fail marker-input
   # A generated file is owned by its generator. Reporting it separately is the
   # point: a formatter that rewrites one produces a diff its owner did not make.
-  # The marker sits after frontmatter in every generated surface here, so a
+  # The marker sits after frontmatter in every generated Markdown surface here, so a
   # five-line window misses it. Twenty covers frontmatter plus the marker while
   # still refusing to read whole files.
+  # JSON carries no comment marker, so the one generated JSON file is named.
+  if [[ "$path" == .agents/hooks.json ]]; then
+    generated+=("$path"); continue
+  fi
   # Consume the full window: -q can SIGPIPE head, and shell variables lose NULs.
   if head -n 20 -- "$current" 2>/dev/null | grep -aiE "$marker" >/dev/null 2>&1; then
     generated+=("$path"); continue

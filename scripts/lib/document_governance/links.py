@@ -61,7 +61,6 @@ _ROOT_FILES = frozenset(
         "README.md",
         "AGENTS.md",
         "CLAUDE.md",
-        "RTK.md",
         "docker-compose.yml",
         "llms.txt",
         ".env.example",

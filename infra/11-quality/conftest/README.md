@@ -1,13 +1,13 @@
 ---
 title: "Conftest"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2026-09-23"
 ---
 
@@ -35,7 +35,7 @@ created: "2026-09-23"
 
 ### 본문과 규칙
 
-> `infra/` 하위 Compose 파일과 Dockerfile에 대한 온디맨드 **OPTIONAL** 정책 테스트(Open Policy Agent Rego)입니다.
+> `infra/`·`labs/` 하위 Compose 파일과 Dockerfile에 대한 온디맨드 **OPTIONAL** 정책 테스트(Open Policy Agent Rego)입니다.
 
 #### Service
 
@@ -66,7 +66,7 @@ profile만 준비한 뒤, 정책 단위 테스트와 해당 Compose·Dockerfile 
 <!-- core-payload-level:4 -->
 
 - 컨테이너, 이미지, Docker 데몬의 런타임 검사.
-- 시크릿, `.env`, `infra/` 밖의 모든 것.
+- 시크릿, `.env`, `infra/`·`labs/` 밖의 모든 것.
 
 ###### Structure
 <!-- core-payload-level:4 -->

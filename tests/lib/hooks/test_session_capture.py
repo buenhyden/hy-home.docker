@@ -240,6 +240,14 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(
             ("token=[REDACTED] x", 0), capture.redact("token=[REDACTED] x")
         )
+        for raw in (
+            "POSTGRES_PASSWORD=hunter2",
+            "PGPASSWORD=hunter2 psql",
+            '{"password": "hunter2"}',
+            "MY_API_KEY: hunter2",
+        ):
+            with self.subTest(raw=raw):
+                self.assertNotIn("hunter2", capture.redact(raw)[0])
         text, count = capture.redact("token=[REDACTED]hunter2")
         self.assertNotIn("hunter2", text)
         self.assertEqual(1, count)
@@ -376,6 +384,9 @@ class CaptureTests(unittest.TestCase):
 
         self.assertIsNone(codex("Exit code: 0\nOutput:\nfine"))
         self.assertIsNone(codex({"exit_code": 0, "output": "fine"}, "c2"))
+        # Only the status header counts, never a code quoted in the output.
+        self.assertIsNone(codex("Exit code: 0\nOutput:\nexited with code 1", "c5"))
+        self.assertIsNone(codex("log line\nProcess exited with code 1", "c6"))
         self.assertIsNotNone(codex("Process exited with code 2\nOutput:\nboom", "c3"))
         self.assertIsNotNone(codex({"exit_code": 1, "output": "bad"}, "c4"))
         self.assertIsNone(

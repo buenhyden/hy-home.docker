@@ -1,13 +1,13 @@
 ---
 title: "OAuth2 Proxy"
-version: "2.1.0"
+version: "2.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-26"
+updated: "2026-12-22"
 created: "2025-11-29"
 ---
 
@@ -92,7 +92,7 @@ oauth2-proxy/
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| ForwardAuth listener `0.0.0.0:${OAUTH2_PROXY_PORT:-4180}` | `oauth2-proxy` | Traefik ForwardAuth middleware(Flower, n8n 등 자체 OIDC가 없는 서비스 앞단) | Keycloak issuer `https://keycloak.${DEFAULT_URL}/realms/hy-home.realm`의 OIDC client `home-proxy-client`로 인증하고 세션은 공유 `mng-valkey`에 둔다 | Troubleshooting에서 issuer/redirect/cookie domain, Valkey 연결, ForwardAuth middleware route를 점검하고 OAuth2 Proxy 런북을 따른다 |
+| ForwardAuth listener `0.0.0.0:${OAUTH2_PROXY_PORT:-4180}` | `oauth2-proxy` | Traefik ForwardAuth middleware(Flower, Prometheus 등 자체 OIDC가 없는 서비스 앞단) | Keycloak issuer `https://keycloak.${DEFAULT_URL}/realms/hy-home.realm`의 OIDC client `home-proxy-client`로 인증하고 세션은 공유 `mng-valkey`에 둔다 | Troubleshooting에서 issuer/redirect/cookie domain, Valkey 연결, ForwardAuth middleware route를 점검하고 OAuth2 Proxy 런북을 따른다 |
 | Health endpoint `/ping` | `oauth2-proxy` | healthcheck와 운영자 readiness 확인 | ForwardAuth와 같은 `OAUTH2_PROXY_PORT` 포트에서 HTTP GET으로 응답한다 | 이 README는 실패 처리를 기록하지 않는다. |
 
 ###### Inputs and Outputs
@@ -154,13 +154,16 @@ upstream 바이너리 태그와 공개 OCI index digest는 [Dockerfile](Dockerfi
 ForwardAuth 대상:
 
 - Flower
-- n8n
 - 자체 OIDC가 없는 서비스
 
 Native OIDC 대상:
 
 - Airflow
+- Dozzle
+- Gatus
+- Grafana
 - Kafbat UI
+- OpenBao
 
 Native OIDC app에는 `sso-auth@file`/`sso-errors@file`을 중복 적용하지 않는다.
 

@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Policy"
-version: "1.6.0"
+version: "1.6.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -91,13 +91,13 @@ HOME secret control plane이다. 레거시 Vault는 2026-09-25 폐기되었으�
 | POL-0085-R19 | 추적되는 policy/Compose/scrape 설정 | 금지: 실제 credential/runtime 변경의 증거로 취급한다(소스 계약만 증명한다) | none | none |
 | POL-0085-R20 | hy-home.k8s 클러스터 | 필수: `kubernetes` auth method로 인증한다 | none | none |
 | POL-0085-R21 | External Secrets service account(`external-secrets`/namespace `external-secrets`/audience `vault`) | 필수: 이 주체만 role `eso-read-platform`을 통해 로그인한다 | none | none |
-| POL-0085-R22 | `eso-read-platform` policy | 필수: `secret/platform/{argocd,postgres-app,notifications,prometheus-api,grafana-api}`의 정확한 KV v2 data/metadata 경로만 읽는다 | none | none |
+| POL-0085-R22 | `eso-read-platform` policy | 필수: `secret/platform/{argocd,postgres-app,notifications,prometheus-api,grafana-api,k8s-otlp}`의 정확한 KV v2 data/metadata 경로만 읽는다 | none | none |
 | POL-0085-R23 | `eso-read-platform` policy | 금지: wildcard/list/create/update/delete/sudo를 부여한다 | none | none |
 | POL-0085-R24 | 클러스터 부트스트랩 토큰 | 필수: `k8s-bootstrap` 토큰 role에서만 발급한다(orphan/2시간 TTL/policy `k8s-bootstrap`의 `platform/argocd` 읽기) | none | none |
 | POL-0085-R25 | 클러스터 재구축 | 허용: OIDC operator가 `auth/kubernetes/config`를 갱신하고 부트스트랩 토큰을 발급한다 | none | none |
 | POL-0085-R26 | method 활성화/policy·role 작성/KV 항목 작성 | 필수: 승인된 root 세션을 요구한다 | 수동 | none |
 | POL-0085-R27 | OpenBao Traefik route | 필수: 클러스터가 도달할 수 있도록 SSO나 IP allowlist 없이 유지한다 | none | none |
-| POL-0085-R28 | 다섯 경로의 읽기 권한 | 필수: 사람이 쓰는 operator의 create/update 권한과 구분한다 | none | none |
+| POL-0085-R28 | 여섯 경로의 읽기 권한 | 필수: 사람이 쓰는 operator의 create/update 권한과 구분한다 | none | none |
 | POL-0085-R29 | ESO 주체 | 필수: exact service-account/namespace/audience 바인딩을 유지한다 | none | none |
 | POL-0085-R30 | 실제 설치된 정책/role과 경로 밖 거부 | 필수: 별도로 검증한다 | none | none |
 | POL-0085-R31 | source나 문자열 하드닝 통과 | 금지: 실제 설치된 정책/role/경로 밖 거부의 증명으로 취급한다 | none | none |
@@ -155,9 +155,9 @@ HOME secret control plane이다. 레거시 Vault는 2026-09-25 폐기되었으�
 | POL-0085-R83 | 미사용 SecretID 만료 결함(GHSA-7m59-mp95-w6ph) | 금지: TTL/wrapping/1회 사용 선언으로 해결됐다고 간주한다 | none | none |
 | POL-0085-R84 | 미사용 SecretID 만료 결함 | 금지: 수정 버전 검증과 HOME gate 전에 배포나 P06 확대를 한다 | none | none |
 | POL-0085-R85 | 미사용 SecretID 만료 결함 | 필수: 미사용 발급의 명시적 폐기와 거부를 별도로 확인한다 | none | none |
-| POL-0085-R86 | 새 renderer issuance | 필수: `schema_version: 2` journal과 `issuance_id`를 쓰고 `issuance_id`와 legacy `nonce`를 동일하게 한다 | none | none |
-| POL-0085-R87 | v2 accessor metadata | 필수: `issuance_schema: "2"`/`issuance_id`/`sec01_nonce`를 모두 포함하고 두 identity 값을 일치시킨다 | none | none |
-| POL-0085-R88 | v1 journal과 anchor의 version 없는 역사적 정확한 형태 | 필수: 호환 대상으로 보존한다 | none | none |
+| POL-0085-R86 | v3 issuer의 새 renderer issuance | 필수: `schema_version: 3` journal과 `issuance_id`를 쓰고 `issuance_id`와 legacy `nonce`를 동일하게 한다 | none | none |
+| POL-0085-R87 | v3 accessor metadata | 필수: `issuance_schema: "3"`/`issuance_id`/`sec01_nonce`를 모두 포함하고 두 identity 값을 일치시킨다 | none | none |
+| POL-0085-R88 | v1 journal과 anchor의 version 없는 역사적 정확한 형태와 v2 형태 | 필수: 호환 대상으로 보존한다 | none | none |
 | POL-0085-R89 | 이전 발급 정합화 | 허용: journal과 활성 anchor의 version/identity가 정확히 같고 accessor metadata가 해당 journal version에서 유도한 전체 metadata와 정확히 같은 경우만 한다 | none | none |
 | POL-0085-R90 | cross-version 조합/alias 불일치/복수 accessor | 필수: accessor 폐기 전에 차단한다 | none | none |
 | POL-0085-R91 | 이전 발급을 정합화한 실행 | 금지: 같은 실행에서 새 SecretID를 발급한다 | none | none |
@@ -241,7 +241,7 @@ policy 적용, 토큰 발급/폐기, 파일 작성, Prometheus 재생성은 별�
 
 hy-home.k8s 클러스터는 `kubernetes` auth method로 인증한다. External Secrets service
 account (`external-secrets`, namespace `external-secrets`, audience `vault`)만 role
-`eso-read-platform`을 통해 로그인할 수 있으며, 그 policy는 `secret/platform/{argocd,postgres-app,notifications,prometheus-api,grafana-api}`의
+`eso-read-platform`을 통해 로그인할 수 있으며, 그 policy는 `secret/platform/{argocd,postgres-app,notifications,prometheus-api,grafana-api,k8s-otlp}`의
 정확한 KV v2 data/metadata 경로만 읽는다. wildcard, list, create/update/delete/sudo를
 부여하지 않는다. 클러스터 부트스트랩 토큰은 오직
 `k8s-bootstrap` 토큰 role에서 나온다: orphan, 2시간 TTL, policy `k8s-bootstrap`
@@ -250,13 +250,14 @@ account (`external-secrets`, namespace `external-secrets`, audience `vault`)만 
 승인된 root 세션이 필요하다. 클러스터가 도달할 수 있도록 OpenBao Traefik route는 SSO나
 IP allowlist 없이 유지한다.
 
-이 다섯 경로는 [추적 ACL](../../../../infra/03-security/openbao/config/policies/eso-read-platform.hcl)의
+이 여섯 경로는 [추적 ACL](../../../../infra/03-security/openbao/config/policies/eso-read-platform.hcl)의
 범위이며 사람이 쓰는 operator의 create/update 권한과 구분한다. 기존 세 경로 설명
 이후 owner-authored 변경 `e3d811870`과 `5fb725b2a`(2026-09-23)가 Prometheus와
 Kiali Grafana 읽기를 추가했고, 완료된 퇴역한 Spec Task의
 해당 경로·통합/merge 기록과 2026-09-24 owner 완료 결정이
-그 제한된 추가의 역사적 근거다. 이 교정은 임의 권한 확대를 허용하지 않는다.
-ESO 주체가 침해되면 이 다섯 항목에 대한 읽기가 함께 영향을 받으므로 exact
+그 제한된 추가의 역사적 근거다. 2026-12-02 운영자 결정으로 `k8s-otlp` 읽기를 추가했다
+([Alloy README](../../../../infra/06-observability/alloy/README.md)). 이 교정은 임의 권한 확대를 허용하지 않는다.
+ESO 주체가 침해되면 이 여섯 항목에 대한 읽기가 함께 영향을 받으므로 exact
 service-account/namespace/audience 바인딩을 유지한다. 실제 설치된 정책·role과
 경로 밖 거부는 별도 검증하며 source나 문자열 하드닝 통과로 증명하지 않는다.
 
@@ -345,10 +346,10 @@ RUN-0105 5단계 custody 기록·선정 snapshot 복구 수용 이후만 허용�
 ###### Versioned issuance identity control
 <!-- core-payload-level:4 -->
 
-새 renderer issuance는 `schema_version: 2` journal과 `issuance_id`를 사용하며,
-`issuance_id`와 legacy `nonce`는 동일해야 한다. v2 accessor metadata는
-`issuance_schema: "2"`, `issuance_id`, `sec01_nonce`를 모두 포함하고 두 identity 값을
-일치시켜야 한다. v1 journal과 anchor의 version 없는 역사적 정확한 형태는 호환 대상으로
+새 renderer issuance는 `schema_version: 3` journal과 `issuance_id`를 사용하며,
+`issuance_id`와 legacy `nonce`는 동일해야 한다. v3 accessor metadata는
+`issuance_schema: "3"`, `issuance_id`, `sec01_nonce`를 모두 포함하고 두 identity 값을
+일치시켜야 한다. v1 journal과 anchor의 version 없는 역사적 정확한 형태와 v2 형태는 호환 대상으로
 보존한다.
 
 journal과 활성 anchor의 version·identity가 정확히 같고, accessor metadata가 해당 journal
@@ -426,7 +427,7 @@ unseal 방식은 수동 Shamir(share 3개, threshold 2)이며 auto-unseal(KMS/HS
 배치를 정했다. share와 CA key는 host `secrets/`와 owner의 host 보조 사본에 두고
 host 백업에 포함한다. BKP-003·R2 자격 증명·BKP-002·Cloudflare 계정 접근과 secret이 아닌 R2
 식별자만 owner가 관리하는 host 밖 장소(비밀번호 관리자 계정이나 별도 데스크탑)에 둔다. host를
-잃어도 R2에서 모두 복구하려는 배치이지만(R2 원격 복구는 아직 미실행), 그 장소가 뚫리면 모든 secret과 share가 노출되고 off-host 사본을 지울 수도 있으며, host를 읽는 한 주체가 threshold를 넘는다. owner는 이 노출을
+잃어도 R2에서 모두 복구하려는 배치이지만(2026-12-17에 장소 A 값으로 R2 목록과 파일 1개 복원만 확인, 전체 복구는 미실행), 그 장소가 뚫리면 모든 secret과 share가 노출되고 off-host 사본을 지울 수도 있으며, host를 읽는 한 주체가 threshold를 넘는다. owner는 이 노출을
 받아들였고 rekey는 하지 않는다(RUN-0105). 이 결정은 이 예외를 닫지 않는다. 이 문서는
 결정을 기록할 뿐 그 실행이나 새 credential 처리, 이 결정을 넘는 예외 확대를 승인하지 않는다.
 파일을 읽거나 이동하거나 share를 재발급해 이 문서 불일치를 자동 해결하지 않는다.

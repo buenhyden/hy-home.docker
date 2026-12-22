@@ -1,13 +1,13 @@
 ---
 title: "Approval Boundaries"
-version: "3.0.0"
+version: "3.0.1"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-QUA-0001"
 ---
 
@@ -280,7 +280,7 @@ and remote surface.
 ###### Limits
 <!-- core-payload-level:4 -->
 
-No rule here names an automated check; the rules that require an approval or a review rest on that approval or review.
+Only R66 names an automated check, the question gateway; the other rules that require an approval or a review rest on that approval or review.
 
 - Authorization source and records (R1-R12): no check is named.
 - Secrets, request scope and exact-target waits (R13-R14, R16-R21): no check is named.

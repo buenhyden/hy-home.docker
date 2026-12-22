@@ -62,3 +62,11 @@ Stop when failures are nondeterministic, environment-only, or outside approved s
 - [E2E testing](../../.agents/skills/e2e-testing/SKILL.md)
 - [Style validation](../../.agents/skills/style-validation/SKILL.md)
 - [Test authoring](../../.agents/skills/test-authoring/SKILL.md)
+
+## Required Procedures
+
+Read the following canonical skill files, relative to the repository root, before applying the role.
+
+- `.agents/skills/e2e-testing/SKILL.md`
+- `.agents/skills/style-validation/SKILL.md`
+- `.agents/skills/test-authoring/SKILL.md`

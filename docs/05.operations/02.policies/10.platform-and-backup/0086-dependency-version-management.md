@@ -1,6 +1,6 @@
 ---
 title: "Dependency Version Management Policy"
-version: "1.5.1"
+version: "1.5.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -105,11 +105,11 @@ Compose, Dockerfile 및 인라인 빌드 소스, derived registry, Renovate, 현
 | POL-0086-R34 | digest 추가(`pinDigest`)와 갱신(`digest`) | 필수: 각각 한 PR로 묶는다 | none | none |
 | POL-0086-R35 | 항상 | 금지: digest를 임의로 만들거나 다른 registry의 것으로 대체 | none | none |
 | POL-0086-R36 | 상태 비저장 tier(01, 02, 03, 07, 08, 09, 11, 13)의 non-major 이미지 업데이트 | 필수: 한 PR로 묶는다 | none | none |
-| POL-0086-R37 | 데이터(04)·메시징(05) tier 이미지, `apache/airflow`, `quay.io/keycloak/keycloak`, `n8nio/**` 업데이트 | 필수: 이미지당 PR 하나를 유지한다 | none | none |
+| POL-0086-R37 | 데이터(04)·메시징(05) tier 이미지, `apache/airflow`, `quay.io/keycloak/keycloak`, `n8nio/**` 업데이트 | 필수: 이미지당 PR 하나를 유지한다. 단 `n8nio/n8n-sandbox-service-*` 세 이미지는 한 PR로 묶는다 | none | none |
 | POL-0086-R38 | 관측성 tier 업데이트 | 필수: patch/minor 그룹으로 처리한다 | none | none |
 | POL-0086-R39 | 항상 | 금지: `nvidia/cuda` 13 이상 갱신(12.x 유지) | none | `renovate.json5` 설명 |
 | POL-0086-R40 | 항상 | 금지: `surrealdb/surrealdb` 3.x 이상 갱신(v2.x 유지) | none | `renovate.json5` 설명 |
-| POL-0086-R41 | 항상 | 금지: TypeScript 7 이상 갱신 | none | `renovate.json5` 설명 |
+| POL-0086-R41 | Storybook LAB(`labs/storybook/nextjs`) | 금지: TypeScript 7 이상 갱신(typescript-eslint가 거부) | none | none |
 | POL-0086-R42 | 항상 | 금지: Renovate가 n8n core/runners 이미지와 `n8n-workflow`를 갱신 | none | none |
 | POL-0086-R43 | n8n core/runners 이미지와 `n8n-workflow` 변경 시 | 필수: 하나의 수동 호환성 묶음으로 바꾼다 | none | none |
 | POL-0086-R44 | 항상 | 필수: `minimumReleaseAge` 7일(major는 14일 packageRule), `prConcurrentLimit` 5, `prHourlyLimit` 2를 유지하고, 대기 일수는 `infra/09-platform-ops/renovate/release-age-policy.json`과 같아야 한다 | `tests.lib.supply_chain.test_release_age_gate`(Renovate parity) | none |
@@ -166,12 +166,12 @@ infra automerge를 활성화하거나 self-host allowedCommands를 넓히지 않
 저장소/전역 모드를 분리한 공식 strict validator를 통과해야 한다.
 
 Renovate가 유일한 의존성 버전 updater다(#850). Dependabot version updates는 폐지했고
-`.github/dependabot.yml`은 존재하지 않는다. Renovate `npm` manager는 위 두 대상의
+`.github/dependabot.yml`은 존재하지 않는다. Renovate `npm` manager는 위 OpsflowSmtp 대상의
 `managerFilePatterns`로만 제한하며 `labs/**`는 계속 `ignorePaths`로 제외한다. 새
 updater나 manager 범위가 같은 파일을 겹쳐 소유하게 만들지 않는다. GitHub Actions는
 검증만 하며 updater 역할이 없다. GitHub 취약점 경고(Dependabot alerts)는 Renovate의
 `vulnerabilityAlerts` 입력이므로 켜 둔다. 반면 저장소의 Dependabot 보안 업데이트
-(automatic security fixes)는 Renovate의 첫 정상 실행을 확인한 뒤 owner가 별도 단계로 끈다.
+(automatic security fixes)는 R31에 따라 owner가 껐다(2026-12-02 읽기 확인).
 이 문서는 그 원격 설정을 바꾸지 않으며 승인도 주지 않는다.
 
 ###### Renovate 운영 규칙
@@ -188,11 +188,12 @@ updater나 manager 범위가 같은 파일을 겹쳐 소유하게 만들지 않�
 - **그룹**: 상태 비저장 tier(01, 02, 03, 07, 08, 09, 11, 13)의 non-major 이미지 업데이트는
   한 PR이다. 모든 이미지 업데이트가 공유 SEC01 ledger를 다시 쓰므로 PR을 나누면 머지마다 충돌한다.
   데이터(04)·메시징(05) tier 이미지, `apache/airflow`(constraints bundle),
-  `quay.io/keycloak/keycloak`(시작 시 DB schema migration), `n8nio/**`는 이미지당 PR 하나를 유지한다.
+  `quay.io/keycloak/keycloak`(시작 시 DB schema migration), `n8nio/**`는 이미지당 PR 하나를 유지한다
+  (`n8nio/n8n-sandbox-service-*` 세 이미지는 한 PR).
   관측성 tier는 patch/minor 그룹이다. Storybook LAB npm은 Renovate 대상이 아니다.
 - **보류**: `nvidia/cuda`는 12.x(GTX 1060 Pascal은 CUDA 13 미지원), `surrealdb/surrealdb`는
   v2.x(open-notebook이 v2만 지원하고 3.x는 2.x 데이터를 export 마이그레이션 없이 읽지 못함),
-  TypeScript는 7 미만이다. 해제 조건은 `renovate.json5`의 설명이 가진 근거가 바뀔 때다.
+  Storybook LAB의 TypeScript는 7 미만이다(수동 갱신). 해제 조건은 typescript-eslint가 TypeScript 7을 받아들일 때다.
   n8n core/runners 이미지와 `n8n-workflow`는 Renovate가 건드리지 않고 하나의 수동 호환성 묶음으로 바꾼다.
 - **속도 제한**: `minimumReleaseAge` 7일, major는 `matchUpdateTypes: ["major"]` packageRule로 14일,
   `prConcurrentLimit` 5, `prHourlyLimit` 2. 대기 일수의 정본은 `release-age-policy.json`(R63)이며

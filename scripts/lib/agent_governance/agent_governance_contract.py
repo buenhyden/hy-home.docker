@@ -24,8 +24,9 @@ REGISTRY = PROVIDERS / "registry.yaml"
 CANONICAL_SKILL_PATTERN = ".agents/skills/{skill_id}/SKILL.md"
 SUPPORTED_PROVIDERS = ("claude", "codex", "antigravity")
 # Providers whose roles carry a registered model and permission translation.
-# Antigravity agents inherit the session model and parent permissions.
+# Antigravity agents take a model tier instead and inherit parent permissions.
 TRANSLATED_PROVIDERS = ("claude", "codex")
+ANTIGRAVITY_MODEL_TIERS = frozenset({"inherit", "flash", "pro"})
 ANTIGRAVITY_ADAPTER = pathlib.PurePosixPath(".agents/providers/antigravity/provider.md")
 # Antigravity discovers these native paths under `.agents/`. They are the
 # authored adapter or renderer-owned outputs, never canonical sources, and each
@@ -103,6 +104,7 @@ REGISTRY_KEYS = {
     "projections",
     "native_outputs",
     "native_tool_names",
+    "native_model_tiers",
     "generated_roots",
 }
 MAX_TEXT_BYTES = 4 * 1024 * 1024
@@ -729,6 +731,18 @@ def _validate_registry(
     models = _mapping(registry.get("models"), field="models")
     if not work_profiles or not models:
         raise ContractLoadError("AGC-MODEL-SELECTION")
+    tiers = _mapping(registry.get("native_model_tiers"), field="native_model_tiers")
+    antigravity_tiers = tiers.get("antigravity")
+    if (
+        set(tiers) != {"antigravity"}
+        or not isinstance(antigravity_tiers, dict)
+        or set(antigravity_tiers) != set(work_profiles)
+        or any(
+            not isinstance(tier, str) or tier not in ANTIGRAVITY_MODEL_TIERS
+            for tier in antigravity_tiers.values()
+        )
+    ):
+        raise ContractLoadError("AGC-NATIVE-MODEL-TIERS")
     selected: set[str] = set()
     for profile_name, raw in work_profiles.items():
         profile = _mapping(raw, field=f"work_profiles.{profile_name}")

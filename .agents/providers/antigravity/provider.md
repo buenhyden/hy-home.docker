@@ -1,6 +1,6 @@
 ---
 title: "Antigravity Provider Adapter"
-version: "1.3.1"
+version: "1.3.4"
 type: "governance/provider"
 status: "draft"
 owner: "@buenhyden"
@@ -75,7 +75,7 @@ place, so there is no skill projection.
   refused. `run_command`'s `Cwd` becomes the directory the push and path guards
   judge, and its documented metadata keys (`toolSummary`, `IsDaemon`,
   `NotificationTimeoutSeconds`, `SafeToAutoRun`, `WaitMsBeforeAsync`) are
-  type-checked while any unrecognised argument or malformed `Cwd` is refused.
+  type-checked, `BypassSandbox` is accepted only as `false`, while any unrecognised argument or malformed `Cwd` is refused.
   `PreToolUse` returns `decision: deny` with a reason when any guard denies or
   cannot run; otherwise `allow`, which defers to the next hook and the native
   permission policy. The adapter never returns `auto_approve` or
@@ -103,8 +103,13 @@ place, so there is no skill projection.
   profile; a tool without a documented name is left out, and a role whose
   permission profile is not `workspace-write` gets no write or command tool,
   which the contract check enforces. It sets
-  `model: inherit` and no `commandExecutionPolicy`, so the native default
-  applies; no Gemini model row is registered.
+  no `commandExecutionPolicy`, so the native default applies.
+- Model: an agent file names a tier (`inherit`, `flash` or `pro`), not a model
+  ID, so the Registry's `native_model_tiers` gives each work profile a tier and
+  the owner's plan decides which released model it runs. The official page does
+  not say which model a tier resolves to. A tier may draw on the Gemini quota
+  while the session runs a Claude model; that is not observed. `agy models`
+  lists what the signed-in plan offers.
 - Skills: Antigravity discovers `.agents/skills/<skill_id>/SKILL.md` one level
   deep by name and description and reads the body when it selects one. Every
   canonical skill sits at that depth, so no `.agents/skills.json` manifest is
@@ -136,10 +141,12 @@ place, so there is no skill projection.
 
 #### Limitations
 
-Installed on this host on 2026-12-13: Antigravity CLI 1.5.30 at
-`~/.local/bin/agy`, and a remote Antigravity IDE server 2.10.0 used from a
-client machine. Native discovery of the generated files, hook execution, the
-deny effect, hook timeout, crash and malformed-output behaviour, and the
+Installed on this host on 2026-12-13: Antigravity CLI 1.5.30 (1.6.1 on
+2026-12-22) at `~/.local/bin/agy`, and a remote Antigravity IDE server 2.10.0 used from a
+client machine. On 2026-12-22 `agy agents` listed all 14 projected roles.
+The private session store holds hook events of 2026-12-18 to 2026-12-19, so
+hook execution and capture were observed.
+Discovery of the other generated files, role invocation, the deny effect, hook timeout, crash and malformed-output behaviour, and the
 `--sandbox` terminal restriction are NOT_RUN, and so are native skill
 discovery, one correct relevance selection and one near-miss non-selection.
 The owner observes them in an Antigravity session opened on this checkout:
@@ -155,8 +162,9 @@ fixtures are not native observation. The hook command resolves the repository
 with `git rev-parse --show-toplevel` because the hook process working
 directory is not documented; inside, the dispatcher uses the checkout holding
 the script, never the process working directory, and the payload `cwd` only
-for what the tool itself touches. A first-edit brief notice has no native
-`PreToolUse` field and is not shown. Select checks through the
+for what the tool itself touches. A first-edit brief notice, a `warn` rule
+message, a folder-guide reminder and other advisory context have no native
+`PreToolUse` field and are not shown; only a denial reaches the session. Select checks through the
 [shared verification matrix](../../../docs/00.workspace/04.quality/0004-validation-routing.md#change-type-verification-matrix);
 this adapter adds no gate and cannot present `NOT_RUN` as completion.
 

@@ -1,13 +1,13 @@
 ---
 title: "Auth Tier (02-auth)"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2025-11-12"
 ---
 
@@ -44,7 +44,7 @@ created: "2025-11-12"
 
 `02-auth` tier는 `hy-home.docker` 생태계의 보안 기반을 맡습니다. Keycloak은 중앙
 Identity Provider입니다. OAuth2 Proxy는 적절한 내장 OIDC가 없는 서비스에 Gateway
-ForwardAuth를 제공하며 Airflow, Kafbat UI, Open WebUI, Gatus, OpenBao 같은 승인된
+ForwardAuth를 제공하며 Airflow, Dozzle, Gatus, Grafana, Kafbat UI, OpenBao 같은 승인된
 애플리케이션은 애플리케이션 native OIDC로 Keycloak에 직접 인증합니다.
 
 ###### Audience
@@ -88,8 +88,8 @@ ForwardAuth를 제공하며 Airflow, Kafbat UI, Open WebUI, Gatus, OpenBao 같�
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| Gateway ForwardAuth | OAuth2 Proxy(Keycloak 인증) | Flower, n8n, 자체 OIDC가 없는 내부 UI | `Browser -> Traefik -> OAuth2 Proxy -> Keycloak -> Service` 경로로 인증한다. | 이 README는 실패 처리를 기록하지 않는다. |
-| Application-native OIDC | Keycloak(중앙 Identity Provider) | Airflow, Kafbat UI, Open WebUI, Gatus, OpenBao | `Browser -> Traefik -> Application -> Keycloak` 경로이며 앞에 OAuth2 Proxy ForwardAuth를 중복 적용하지 않는다. | 이 README는 실패 처리를 기록하지 않는다. |
+| Gateway ForwardAuth | OAuth2 Proxy(Keycloak 인증) | Flower, Prometheus, RedisInsight 등 자체 OIDC가 없는 내부 UI | `Browser -> Traefik -> OAuth2 Proxy -> Keycloak -> Service` 경로로 인증한다. | 이 README는 실패 처리를 기록하지 않는다. |
+| Application-native OIDC | Keycloak(중앙 Identity Provider) | Airflow, Dozzle, Gatus, Grafana, Kafbat UI, OpenBao | `Browser -> Traefik -> Application -> Keycloak` 경로이며 앞에 OAuth2 Proxy ForwardAuth를 중복 적용하지 않는다. | 이 README는 실패 처리를 기록하지 않는다. |
 
 ###### Configuration
 <!-- core-payload-level:4 -->
@@ -116,7 +116,6 @@ Browser -> Traefik -> OAuth2 Proxy -> Keycloak -> Service
 현재 예:
 
 - Flower
-- n8n
 - 자체 OIDC가 없는 내부 UI
 
 ###### Application-native OIDC
@@ -129,9 +128,10 @@ Browser -> Traefik -> Application -> Keycloak
 현재:
 
 - Airflow
-- Kafbat UI
-- Open WebUI
+- Dozzle
 - Gatus
+- Grafana
+- Kafbat UI
 - OpenBao
 
 Native OIDC 서비스 앞에 OAuth2 Proxy ForwardAuth를 기본적으로 중복 적용하지 않는다.
@@ -147,7 +147,7 @@ Native OIDC 서비스 앞에 OAuth2 Proxy ForwardAuth를 기본적으로 중복 
 | --- | --- | --- |
 | IAM | Keycloak | 중앙 OIDC/SAML IdP |
 | ForwardAuth | OAuth2 Proxy | Gateway 인증 |
-| Native OIDC | Airflow, Kafbat UI, Open WebUI, Gatus, OpenBao | Keycloak 직접 client |
+| Native OIDC | Airflow, Dozzle, Gatus, Grafana, Kafbat UI, OpenBao | Keycloak 직접 client |
 | Database | PostgreSQL | Identity 영속성 |
 | Session | Valkey | OAuth2 Proxy 세션 |
 | Gateway | Traefik | TLS/라우팅/미들웨어 |
@@ -187,7 +187,7 @@ bash scripts/hardening/check-all-hardening.sh 02-auth
 런타임:
 
 ```bash
-docker compose --profile auth exec keycloak sh -c   'exec 3<>/dev/tcp/127.0.0.1/9000; printf "GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3; cat <&3'
+docker compose --profile auth exec keycloak sh -c   'exec 3<>/dev/tcp/10.250.44.2/9000; printf "GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3; cat <&3'
 docker compose --profile auth exec oauth2-proxy   wget -qO- http://127.0.0.1:4180/ping
 ```
 

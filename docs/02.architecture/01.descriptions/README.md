@@ -1,13 +1,13 @@
 ---
 title: "Architecture Descriptions"
-version: "2.2.0"
+version: "2.2.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "architecture"
 ---
 
@@ -83,18 +83,18 @@ Description은 구현 계획이나 운영 절차를 소유하지 않고, 실제�
 | [0011-laboratory-architecture.md](0011-laboratory-architecture.md) | Administration and Experimentation Architecture Description |
 | [0012-data-analytics-architecture.md](0012-data-analytics-architecture.md) | Analytics Tier Architecture Description |
 | [0013-open-webui-architecture.md](0013-open-webui-architecture.md) | Open WebUI Architecture Description |
-| [0018-security-optimization-hardening-architecture.md](0014-security-optimization-hardening-architecture.md) | Security Optimization and Hardening Architecture |
-| [0019-data-optimization-hardening-architecture.md](0015-data-optimization-hardening-architecture.md) | Data Optimization and Hardening Architecture |
-| [0020-messaging-optimization-hardening-architecture.md](0016-messaging-optimization-hardening-architecture.md) | 05-Messaging Optimization Hardening Architecture Description |
-| [0021-observability-optimization-hardening-architecture.md](0017-observability-optimization-hardening-architecture.md) | 06-Observability Optimization Hardening Architecture Description |
-| [0022-workflow-optimization-hardening-architecture.md](0018-workflow-optimization-hardening-architecture.md) | 07-Workflow Optimization Hardening Architecture Description |
-| [0023-ai-optimization-hardening-architecture.md](0019-ai-optimization-hardening-architecture.md) | 08-AI Optimization Hardening Architecture Description |
-| [0024-tooling-optimization-hardening-architecture.md](0020-tooling-optimization-hardening-architecture.md) | Platform Operations and Quality Optimization Hardening Architecture Description |
-| [0025-laboratory-optimization-hardening-architecture.md](0021-laboratory-optimization-hardening-architecture.md) | Admin and Experiment Tools Hardening Architecture Description |
-| [0026-standardize-infra-net.md](0022-standardize-infra-net.md) | Compose Network Segmentation Architecture Description |
-| [0028-operational-readiness-closure.md](0023-operational-readiness-closure.md) | Operational Readiness Closure Architecture |
-| [0031-home-development-host.md](0024-home-development-host.md) | Home and Development Host Architecture |
-| [0032-experience-architecture.md](0025-experience-architecture.md) | Experience Tier Architecture Description |
+| [0014-security-optimization-hardening-architecture.md](0014-security-optimization-hardening-architecture.md) | Security Optimization and Hardening Architecture |
+| [0015-data-optimization-hardening-architecture.md](0015-data-optimization-hardening-architecture.md) | Data Optimization and Hardening Architecture |
+| [0016-messaging-optimization-hardening-architecture.md](0016-messaging-optimization-hardening-architecture.md) | 05-Messaging Optimization Hardening Architecture Description |
+| [0017-observability-optimization-hardening-architecture.md](0017-observability-optimization-hardening-architecture.md) | 06-Observability Optimization Hardening Architecture Description |
+| [0018-workflow-optimization-hardening-architecture.md](0018-workflow-optimization-hardening-architecture.md) | 07-Workflow Optimization Hardening Architecture Description |
+| [0019-ai-optimization-hardening-architecture.md](0019-ai-optimization-hardening-architecture.md) | 08-AI Optimization Hardening Architecture Description |
+| [0020-tooling-optimization-hardening-architecture.md](0020-tooling-optimization-hardening-architecture.md) | Platform Operations and Quality Optimization Hardening Architecture Description |
+| [0021-laboratory-optimization-hardening-architecture.md](0021-laboratory-optimization-hardening-architecture.md) | Admin and Experiment Tools Hardening Architecture Description |
+| [0022-standardize-infra-net.md](0022-standardize-infra-net.md) | Compose Network Segmentation Architecture Description |
+| [0023-operational-readiness-closure.md](0023-operational-readiness-closure.md) | Operational Readiness Closure Architecture |
+| [0024-home-development-host.md](0024-home-development-host.md) | Home and Development Host Architecture |
+| [0025-experience-architecture.md](0025-experience-architecture.md) | Experience Tier Architecture Description |
 
 ###### Current Items
 <!-- core-payload-level:4 -->
@@ -104,9 +104,9 @@ docs/02.architecture/01.descriptions/
 ├── 0001-gateway-architecture.md
 ├── 0002-auth-architecture.md
 ├── ...
-├── 0028-operational-readiness-closure.md
-├── 0031-home-development-host.md
-├── 0032-experience-architecture.md
+├── 0023-operational-readiness-closure.md
+├── 0024-home-development-host.md
+├── 0025-experience-architecture.md
 └── README.md
 ```
 
@@ -203,7 +203,7 @@ C4와 arc42의 비례적 적용 원칙과 diagram 품질 기준은
 ###### Documentation Standards
 <!-- core-payload-level:4 -->
 
-- `<4-digit-id>-<slug>.md`, `artifact_id: AD-<4-digit-id>`,
+- `<4-digit-id>-<slug>.md`, `artifact_id: PROD-AD-<4-digit-id>`,
   `type: sdlc/architecture-description`을 일치시킨다.
 - `parent_ids`는 실제 상위 Requirement Package의 `REQ-####` ID만 포함한다.
 - 관련 결정과 구현 명세가 존재하면 typed link로 연결한다.

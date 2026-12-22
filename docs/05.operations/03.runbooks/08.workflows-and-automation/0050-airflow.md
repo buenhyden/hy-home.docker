@@ -1,13 +1,13 @@
 ---
 title: "Airflow Runbook"
-version: "2.0.3"
+version: "2.0.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0050"
 parent_ids:
@@ -89,7 +89,7 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 ###### Service lifecycle prerequisites
 <!-- core-payload-level:4 -->
 
-처음 기동하거나 이미지를 바꾸기 전에 DB·broker, CA, DAG/plugin/config/log host 경로와 비root 쓰기 권한을 확인한다. `airflow-init`은 migration 가능한 root 일회성 작업이므로 DB backup·schema 계획 승인 뒤에만 실행한다. init은 chown이나 사용자 역할 배정을 하지 않는다. init 완료 뒤 API·scheduler·processor·triggerer, API 준비 뒤 worker·Flower가 요구하는 조건을 각각 검증한다. StatsD exporter도 init 완료에 의존하며 healthcheck는 `:9102/metrics` 응답만 확인하므로 이벤트가 생긴 뒤 metric을 확인한다. 전용 Valkey·exporter를 선택하면 RUN-0028의 broker backup·인증 절차를 적용하되 workflow 이력 복원으로 간주하지 않는다. 중지는 예약·입력을 먼저 차단하고 실행 작업의 외부 효과를 대조한 뒤 한다.
+처음 기동하거나 이미지를 바꾸기 전에 DB·broker, CA, DAG/plugin/config/log host 경로와 비root 쓰기 권한을 확인한다. `airflow-init`은 migration 가능한 root 일회성 작업이므로 DB backup·schema 계획 승인 뒤에만 실행한다. init은 chown이나 사용자 역할 배정을 하지 않는다. init 완료 뒤 API·scheduler·processor·triggerer, API 준비 뒤 worker·Flower가 요구하는 조건을 각각 검증한다. StatsD exporter도 init 완료에 의존하며 healthcheck는 `:9102/metrics` 응답만 확인하므로 이벤트가 생긴 뒤 metric을 확인한다. broker는 공유 `mng-valkey`이며 RUN-0028의 broker backup·인증 절차를 적용하되 workflow 이력 복원으로 간주하지 않는다. 중지는 예약·입력을 먼저 차단하고 실행 작업의 외부 효과를 대조한 뒤 한다.
 
 ###### 사전 점검
 <!-- core-payload-level:4 -->
@@ -126,8 +126,8 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 | 16 | 시나리오 4: 기존 cookie 요청과 새 로그인 결과 확인 | 기존 cookie 요청은 `401`, 새 로그인은 DAGs, Pools, Assets, HITL이 `403` 없이 열림 | 문서에 기록 없음 |
 | 17 | 시나리오 5 백업: dev-pg와 mng-pg dump, `opsflow-dev` 목록, `SHA256SUMS` 생성 (O6 필요) | 파일 크기가 0이 아니고 `SHA256SUMS`에 모든 백업 파일이 기록됨 | dump 실패, 크기 0, 디스크 부족이면 중단. Rollback 없음(백업은 삭제하지 않음) |
 | 18 | 시나리오 5 SQL: migration `001`·`003`·`004`·`005`·`007` 적용과 `008` 검사 (O1, O2, O8 필요) | 다섯 migration이 각각 commit되고 `008`이 읽기 전용 transaction을 오류 없이 ROLLBACK으로 끝냄 | 오류, receipt/fingerprint 불일치, 역할·ACL 사전 검사 거부이면 중단. commit 뒤에는 DAG를 pause하고 1단계 백업을 빈 대상에서 검증 |
-| 19 | 시나리오 5 Bucket: `opsflow-dev` bucket, worker identity, bucket policy 설정과 canary 실행 (O3 필요) | allowed_read·allowed_write 200, foreign_bucket·foreign_prefix·input_write·foreign_write·delete·list 403 | 기대와 다른 상태 코드가 하나라도 있으면 중단. canary 객체, bucket policy, 추가한 identity 항목만 제거 |
-| 20 | 시나리오 5 코드 설치: DAG 파일과 `workflow_lib` 설치 후 import 오류와 paused 상태 확인 (O1, O4, O5 필요) | import 오류가 없고 DAG가 paused | hash 불일치, 이름 충돌, import 오류, DAG unpaused이면 중단. `installed-files.txt`의 파일만 제거 |
+| 19 | 시나리오 5 Bucket: `opsflow-dev` bucket, worker identity, bucket policy 설정과 canary 실행 (O3 필요) | allowed_read·allowed_write 200, foreign_bucket·foreign_prefix·input_write·foreign_write·delete·list 403 | 기대와 다른 상태 코드가 하나라도 있으면 중단. canary 객체와 bucket policy만 제거 |
+| 20 | 시나리오 5 코드 확인: 읽기 전용 mount된 DAG와 `workflow_lib`의 import 오류와 paused 상태 확인 (O1, O4, O5 필요) | import 오류가 없고 DAG가 paused | import 오류, DAG unpaused이면 중단. DAG를 paused로 둠 |
 | 21 | 시나리오 5 Pool·합성 실행: pool 설정 후 합성 입력과 잘못된 입력으로 단일 run 실행 (O7 필요) | `opsflow_dev`에 raw·validated·published·outbox 행과 validated 객체가 생기고 잘못된 입력은 quarantine에 격리되어 게시 행이 없음 | 행·객체 누락, ContentType 불일치, 잘못된 입력 게시, 계획 밖 run이면 중단. pool과 합성 객체만 제거하고 DAG를 paused로 둠 |
 | 22 | 시나리오 5 Unpause: `source_manifest_ingest` unpause | paused=False이며 계획 밖 run이 생기지 않음(`schedule=None`) | 예상 밖 run이면 중단하고 `airflow dags pause source_manifest_ingest`로 rollback |
 
@@ -285,8 +285,9 @@ Keycloak으로 로그인한 UI는 Airflow 자체 JWT(`_token` cookie,
    - Rollback: commit 전 실패는 transaction이 되돌린다. Commit 뒤에는 schema를 임의로 지우지 않고
      DAG를 pause한 채 1단계 백업을 별도 빈 대상에서 검증한다. 이전부터 있던 객체는 drop하지 않는다.
 3. **Bucket·정책·canary** (O3 필요)
-   - 명령: 승인된 admin 자격으로 `opsflow-dev` bucket을 만들고 공유 `seaweedfs-s3` 설정에 worker identity
-     하나(manifest-input 읽기, manifest-validated·manifest-quarantine 읽기/쓰기)를 추가한다.
+   - 명령: 승인된 admin 자격으로 `opsflow-dev` bucket을 만들고 공유 `seaweedfs-s3`의 worker identity
+     `opsflow-worker`(manifest-input 읽기, manifest-validated·manifest-quarantine 읽기/쓰기)를 확인한다. 이 identity는
+     `infra/04-data/seaweedfs/config/s3-identities.conf`에 이미 선언되어 있으므로 추가하지 않는다.
      `WorkerCannotDelete` bucket policy는 `tests/validation/_opsflow_airflow_native_data.py`의
      `worker_bucket_policy` 모양을 따르되, 시험용 principal
      `arn:aws:iam::000000000000:user/synthetic-worker`를 O3의 실제 worker identity로 바꾼다.
@@ -294,22 +295,19 @@ Keycloak으로 로그인한 UI는 Airflow 자체 JWT(`_token` cookie,
      `manifest-input/permission-canary`에 `synthetic` body를 admin으로 올린 뒤 worker 자격으로 canary를 실행한다.
    - 기대 결과: allowed_read·allowed_write 200, foreign_bucket·foreign_prefix·input_write·foreign_write·delete·list 403.
    - 중단 조건: 기대와 다른 상태 코드 하나라도.
-   - Rollback: 이번에 만든 canary 객체와 bucket policy, 공유 설정에서 추가한 worker identity 항목 하나만 제거한다.
-     다른 identity는 건드리지 않으며 reload는 다시 승인이 필요하다. 이전부터 있던 bucket은 지우지 않는다.
-4. **코드 설치** (O1, O4, O5 필요)
-   - 명령: 설치 방식은 O4 결정을 따른다. 복사 방식이면 subtree로 풀어 저장소 상대 경로를 없앤다:
-     `git -C <저장소> archive --format=tar "$REV:$W" dags/source_manifest_ingest.py workflow_lib | tar -x -C <임시 디렉터리>`.
-     `dags/README.md`는 넣지 않는다. 임시 디렉터리의 `dags/source_manifest_ingest.py`와 `workflow_lib/`를
-     `${DEFAULT_WORKFLOW_DIR}/airflow/dags/`(`/opt/airflow/dags`로 bind) 바로 아래에 두고,
-     설치한 모든 파일 경로를 `"$BK/installed-files.txt"`에 기록한다. 대상에 같은 이름이 이미 있으면 중단한다.
-     각 파일 `sha256sum`을 commit의 blob과 비교한다. `airflow-worker`의 `/run/opsflow`와 `dev_data_net`·`object_net`은 O4 결정 없이는 붙이지 않는다.
+   - Rollback: 이번에 만든 canary 객체와 bucket policy만 제거한다.
+     identity 선언은 건드리지 않으며 reload는 다시 승인이 필요하다. 이전부터 있던 bucket은 지우지 않는다.
+4. **코드 확인** (O1, O4, O5 필요)
+   - 명령: 코드는 Airflow Compose가 repo 경로(`dags/source_manifest_ingest.py`, `workflow_lib/`)를 읽기 전용으로
+     mount하므로 복사하지 않는다. `airflow-worker`의 `/run/opsflow`·`dev_data_net`·`object_net`도 base Compose에 있다.
+     승인된 재생성 뒤 아래 두 확인 명령만 실행한다.
      workload override는 base Compose에 합쳐져 있고 overlay는 쓰지 않는다([규칙](../../02.policies/01.common/0078-compose-profile-vocabulary.md#home-compose-overlay-등록부와-적용-규칙),
      [점검 절차](../01.common/0098-cold-start-and-reboot.md#overlay-적용-점검-절차)).
      확인: `docker exec airflow-scheduler airflow dags list-import-errors`,
      `docker exec airflow-scheduler airflow dags details source_manifest_ingest`.
    - 기대 결과: import 오류가 없고 DAG가 paused다.
-   - 중단 조건: hash 불일치, 이름 충돌, import 오류, DAG unpaused.
-   - Rollback: `"$BK/installed-files.txt"`에 적힌 파일만 제거한다. 디렉터리의 기존 파일은 건드리지 않는다.
+   - 중단 조건: import 오류, DAG unpaused.
+   - Rollback: DAG를 paused로 두고, 승인된 이전 Compose 선언으로 재생성한다. repo의 파일은 지우지 않는다.
 5. **Pool·합성 실행** (O7 필요)
    - DAG task는 `/run/opsflow/pg.json`과 `s3.json`을 읽고 DEV DB와 object network가 필요하다.
      이것은 `airflow-worker`만 받으므로 scheduler에서 `airflow dags test`로 실행하지 않는다.
@@ -332,11 +330,11 @@ Keycloak으로 로그인한 UI는 Airflow 자체 JWT(`_token` cookie,
    - 중단 조건: 예상 밖 run.
    - Rollback: `docker exec airflow-scheduler airflow dags pause source_manifest_ingest`.
 
-전체 rollback은 설치한 파일을 제거하고 백업을 보존하며 1단계 이전부터 있던 것은 drop하지 않는다.
+전체 rollback은 DAG를 paused로 두고 승인된 이전 Compose 선언으로 재생성하며, repo 파일은 지우지 않고 백업을 보존하며 1단계 이전부터 있던 것은 drop하지 않는다.
 
 ##### Stop Conditions
 
-시나리오 5의 각 단계는 `중단 조건`을 가진다: dump 실패·크기 0·디스크 부족, 파일 오류·기존 receipt/fingerprint 불일치·역할·ACL 사전 검사 거부, 기대와 다른 상태 코드, hash 불일치·이름 충돌·import 오류·DAG unpaused, 행·객체 누락·quarantine ContentType 불일치·잘못된 입력의 게시·계획 밖 run. 시나리오 2에서 DB/secret 준비 문제가 남아 있으면 중단하고 소유자에게 넘긴다.
+시나리오 5의 각 단계는 `중단 조건`을 가진다: dump 실패·크기 0·디스크 부족, 파일 오류·기존 receipt/fingerprint 불일치·역할·ACL 사전 검사 거부, 기대와 다른 상태 코드, import 오류·DAG unpaused, 행·객체 누락·quarantine ContentType 불일치·잘못된 입력의 게시·계획 밖 run. 시나리오 2에서 DB/secret 준비 문제가 남아 있으면 중단하고 소유자에게 넘긴다.
 
 예상 밖 출력, backup 누락, dependency 실패나 승인되지 않은 부작용이면 중단하고 @buenhyden에게 넘긴다.
 
@@ -410,7 +408,7 @@ Keycloak으로 로그인한 UI는 Airflow 자체 JWT(`_token` cookie,
 상태: **계획됨·미실행**. 이 문서는 Airflow 복원 성공 증거를 주장하지 않는다.
 
 1. 이미지 digest, profile·환경변수 이름(값 제외), Airflow 버전, 마이그레이션 수준, DAG 목록, 실행·대기 작업 목록, 백업 산출물 checksum을 기록한다. 예약과 입력 생산자를 일시 중지한 뒤 작업 완료를 기다리거나 상태를 명시적으로 대조한다.
-2. PostgreSQL 소유자에게 `airflow` DB의 일관된 논리 백업을 요청한다. `airflow-dags`, `airflow-plugins`, `airflow-config`, 필요한 `airflow-logs`와 정확히 일치하는 `airflow_fernet_key`, JWT secret, Keycloak client secret, DB secret, `mng_valkey_password` 참조를 승인된 secret 절차로 보존한다. 실행 중인 Valkey 복사본에 정확한 복구를 의존하지 않는다.
+2. PostgreSQL 소유자에게 `airflow` DB의 일관된 논리 백업을 요청한다. `airflow-dags`, `airflow-plugins`, `airflow-config`, 필요한 `airflow-logs`와 정확히 일치하는 `airflow_fernet_key`, JWT secret, Keycloak client secret, DB secret, `mng_valkey_airflow_password` 참조를 승인된 secret 절차로 보존한다. 실행 중인 Valkey 복사본에 정확한 복구를 의존하지 않는다.
 3. 운영 경로·예약·webhook·외부 실행기가 없는 별도 Compose 프로젝트와 격리 네트워크에 복원 복사본을 준비한다. PostgreSQL을 먼저 복원하고 같은 Fernet 키와 마운트 산출물을 복원한 뒤 broker 호스트·secret 쌍을 일치시킨다.
 4. 의존 서비스를 기동하고 지원되는 Airflow DB 점검·마이그레이션을 수행한 뒤 processor·scheduler·API·worker를 기동한다. DAG 파싱, DB 상태, 값을 출력하지 않는 Connections 복호화, worker ping, Keycloak 네이티브 로그인, 작업 로그 접근, 외부 효과가 없는 canary DAG를 확인한다.
 5. 불일치하면 격리 프로젝트를 중지하고 로그·checksum을 보존한 뒤 변경하지 않은 원본 백업으로 돌아간다. 운영 교체나 DNS·경로 변경에는 별도 변경 승인이 필요하다.

@@ -1,13 +1,13 @@
 ---
 title: "Harness Maintenance"
-version: "3.0.1"
+version: "3.0.2"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-MNT-0001"
 created: "2026-11-19"
 ---
@@ -39,7 +39,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Prerequisites
 
-Included: the local stores under `.workspace-memory/` and `.workspace-capture/` and the tools the three area guides name. Excluded: product services, backups (the shared memory store is excluded from backup, as RUN-0021 records), and any approval, gate or Task acceptance. No store here is evidence of approval or acceptance.
+Included: the local stores under `.workspace-memory/` and the tools the three area guides name. Excluded: product services, backups (the shared memory store is excluded from backup, as RUN-0021 records), and any approval, gate or Task acceptance. No store here is evidence of approval or acceptance.
 
 This active `ws-maintenance-guide` document and its three area guides are the registered documentation owners for the manifest entries that name them. Session capture retains its agent-policy owner. This registration does not grant execution permission or accept those tools;
 [approval boundaries](../04.quality/0001-approval-boundaries.md) remain applicable.

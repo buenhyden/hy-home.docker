@@ -1,13 +1,13 @@
 ---
 title: "02-Auth Keycloak Runbook"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0014"
 parent_ids:
@@ -246,7 +246,7 @@ provider 설치만으로 저장된 permission이 바뀌지 않는다. 실패 시
 초기화는 금지하며 변경 전 client/권한 복구 자료로 owner가 복원 범위를 정한다.
 CLI는 사용자에게 realm role을 배정하지 않으므로 의도한 사용자에게 역할을 별도로
 부여하고 최소 권한을 검증한다. 근거는 선언 provider의
-[권한 관리 문서](https://raw.githubusercontent.com/apache/airflow/providers-keycloak/0.9.0/providers/keycloak/docs/auth-manager/manage/permissions.rst)와 <!-- runtime-version-exception: compatibility — official evidence pinned to the declared release; not an installed runtime observation -->
+[권한 관리 문서(migration 경계 0.9.0)](https://raw.githubusercontent.com/apache/airflow/providers-keycloak/0.9.0/providers/keycloak/docs/auth-manager/manage/permissions.rst)와 <!-- runtime-version-exception: compatibility — official evidence pinned to the declared release; not an installed runtime observation -->
 [CLI 정의](https://raw.githubusercontent.com/apache/airflow/providers-keycloak/0.9.0/providers/keycloak/src/airflow/providers/keycloak/cli/definition.py)다. <!-- runtime-version-exception: compatibility — official evidence pinned to the declared release; not an installed runtime observation -->
 Compose의 명시적 build args가 Dockerfile 기본값보다 우선하며 현재 source 조합의
 설치 성공은 관찰하지 않았다. 로그인 성공 외에 Pool/DAG/Asset별 허용·거부를 확인하고

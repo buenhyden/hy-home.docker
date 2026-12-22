@@ -1,13 +1,13 @@
 ---
 title: "Qdrant"
-version: "2.6.0"
+version: "2.6.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-10"
+updated: "2026-12-22"
 created: "2025-11-12"
 ---
 
@@ -176,13 +176,13 @@ force가 아닌 한 존재하지 않는 목적지 collection, snapshot 크기의
 | Field | Evidence |
 | --- | --- |
 | Purpose | `04-data`의 Qdrant 서비스 leaf; services: `qdrant`; [root docker-compose.yml](../../../docker-compose.yml)을 통해 root include 활성화 -> `infra/04-data/qdrant/docker-compose.yml` |
-| Config files | `docker-compose.yml` |
+| Config files | `docker-compose.yml`, `provision/collection.py`, `provision/hy-home-llm-wiki.json` |
 | Config values | 환경 키는 Compose가 소유함; exact profiles: `ai`, `ai-llm`, `qdrant` |
 | Compose linkage | [root docker-compose.yml](../../../docker-compose.yml)을 통해 root include 활성화 -> `infra/04-data/qdrant/docker-compose.yml` |
 | Networks | `ai_net`, `edge_net`, `obs_net` |
 | Volumes | `qdrant-data:/qdrant/storage:rw`, `qdrant-data` |
 | Ports | `${QDRANT_PORT:-6333}`, `${QDRANT_GRPC_PORT:-6334}` |
-| Labels | `hy-home.tier`, `traefik.enable`, `traefik.http.routers.qdrant.rule`, `traefik.http.routers.qdrant.entrypoints`, `traefik.http.routers.qdrant.tls`, `traefik.http.routers.qdrant.middlewares`, `traefik.http.services.qdrant.loadbalancer.server.port` |
+| Labels | `hy-home.tier`, `traefik.enable`, `traefik.http.routers.qdrant.rule`, `traefik.http.routers.qdrant.entrypoints`, `traefik.http.routers.qdrant.tls`, `traefik.http.routers.qdrant.middlewares`, `traefik.http.services.qdrant.loadbalancer.server.port`, `traefik.http.routers.qdrant-api.*` |
 | Secret refs | `qdrant_api_key`, `qdrant_read_only_api_key` |
 | Healthcheck | `qdrant`에 Compose healthcheck 선언됨 |
 | Operations | Guide (`docs/05.operations/01.guides/09.ai-and-search/0034-qdrant.md`), Policy (`docs/05.operations/02.policies/09.ai-and-search/0034-qdrant.md`), Runbook (`docs/05.operations/03.runbooks/09.ai-and-search/0034-qdrant.md`) |

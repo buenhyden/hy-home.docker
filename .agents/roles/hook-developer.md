@@ -1,13 +1,13 @@
 ---
 title: "hook-developer"
-version: "2.1.0"
+version: "2.1.1"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hook-developer
   layer: agent
-updated: "2026-12-14"
+updated: "2026-12-22"
 agent_id: "hook-developer"
 scope: "agentic"
 tier: "worker"
@@ -93,8 +93,7 @@ Disable or revert the affected adapter when it blocks legitimate work, loops rec
 
 - [Agentic policy](../governance/agentic.md)
 - [Provider capability matrix](../governance/provider-capability-matrix.md)
-- [Subagent protocol](../governance/agentic.md)
-- [Agent catalog contract](../governance/providers/registry.yaml)
+- [Provider Registry](../governance/providers/registry.yaml)
 - [Stateful recovery contract review](../skills/stateful-recovery-contract-review/SKILL.md)
 
 ## 적용과 확인

@@ -1,13 +1,13 @@
 ---
 title: "Mailpit Policy"
-version: "1.3.0"
+version: "1.3.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0084"
 parent_ids:
@@ -119,7 +119,7 @@ Mailpit은 개발용 이메일을 캡처한다. 일부러 느슨하게 둔 SMTP 
 ###### 접근 경계의 의미
 <!-- core-payload-level:4 -->
 
-gateway 경로만 SSO를 거친다. 직접 loopback UI와 두 네트워크의 peer listener에는
+gateway 경로만 SSO를 거친다. 직접 loopback UI와 연결된 네트워크의 peer listener에는
 동등한 네이티브 UI 인증이 선언되지 않았다. 테스트용 SMTP의 임의 인증 수락을
 실제 인증으로 해석하지 않는다. 책임자 `@buenhyden`은 이 경계와 테스트 데이터
 소유자를 확인해야 하며 신뢰하지 않는 consumer의 연결을 허용해서는 안 된다.
@@ -162,7 +162,7 @@ gateway 경로만 SSO를 거친다. 직접 loopback UI와 두 네트워크의 pe
 - 수동 검토·승인에 의존(제거): `POL-0084-R19`
 - 수동 검토·승인에 의존(접근 경계): `POL-0084-R21`
 - 정책이 스스로 밝힌 한계: 정적 검사는 메일 캡처나 restore를 증명하지 않으며 런타임 증거는 메시지 내용 없이 합성 식별자/개수와 최종 상태만 남긴다.
-- gateway 경로만 SSO를 거치며 직접 loopback UI와 두 네트워크의 peer listener에는 동등한 네이티브 UI 인증이 선언되지 않았다.
+- gateway 경로만 SSO를 거치며 직접 loopback UI와 연결된 네트워크의 peer listener에는 동등한 네이티브 UI 인증이 선언되지 않았다.
 
 #### Ownership
 

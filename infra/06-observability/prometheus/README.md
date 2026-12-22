@@ -1,13 +1,13 @@
 ---
 title: "Prometheus"
-version: "2.3.0"
+version: "2.3.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-10"
+updated: "2026-12-22"
 created: "2026-01-12"
 ---
 
@@ -90,18 +90,18 @@ infra/06-observability/prometheus/
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | `https://prometheus.${DEFAULT_URL}` | `prometheus` | 이 README는 소비자를 기록하지 않는다. | Traefik을 경유하는 Prometheus 인터페이스이며 호스트 게시 포트는 없다. | 이 README는 실패 처리를 기록하지 않는다. |
-| 스크레이프 대상(`config/prometheus.yml`) | `obs_net`에서 접근 가능한 대상 서비스 | `prometheus` | `scrape_configs`에 정의되며 전역 간격은 `30s`이다. | 스크레이프 오류 시 설정을 검증하고 대상 엔드포인트가 Prometheus 컨테이너에서 접근 가능한지 확인한다. |
+| 스크레이프 대상(`config/prometheus.yml`) | `obs_net` 또는 전용 metrics 망에서 접근 가능한 대상 서비스 | `prometheus` | `scrape_configs`에 정의되며 전역 간격은 `30s`이다. | 스크레이프 오류 시 설정을 검증하고 대상 엔드포인트가 Prometheus 컨테이너에서 접근 가능한지 확인한다. |
 | file-SD 대상(`/etc/prometheus/targets/`) | `scripts/start.sh` | `prometheus` | `PROMETHEUS_DEV_DATA_EXPECTED`(`on`/`off`)로 DEV 대상을 렌더링하고 OpenBao·Keycloak 대상을 원자적으로 교체한다. | 그 밖의 값이나 잘못된 포트면 기존 대상 파일을 보존한 채 시작을 거부한다. |
 
 ###### Inputs and Outputs
 <!-- core-payload-level:4 -->
 
-호스트로 게시하는 포트 선언이 없다. 연결 네트워크는 `blog_ingestion_metrics_net`, `kafbat_ui_metrics_net`, `keycloak_management_net`, `mailpit_metrics_net`, `n8n_worker_metrics_net`, `oauth2_proxy_metrics_net`, `obs_net`, `prometheus_ingress_net`, `seaweedfs_metrics_net`, `seaweedfs_s3_metrics_net`, `traefik_metrics_net`이다. (출처: `infra/06-observability/docker-compose.yml`의 `prometheus` 서비스)
+호스트로 게시하는 포트 선언이 없다. 연결 네트워크는 `blog_ingestion_metrics_net`, `firecrawl_metrics_net`, `kafbat_ui_metrics_net`, `keycloak_management_net`, `mailpit_metrics_net`, `n8n_worker_metrics_net`, `oauth2_proxy_metrics_net`, `obs_net`, `prometheus_ingress_net`, `seaweedfs_metrics_net`, `seaweedfs_s3_metrics_net`, `traefik_metrics_net`이다. (출처: `infra/06-observability/docker-compose.yml`의 `prometheus` 서비스)
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-Compose가 참조하는 secret은 `grafana_metrics_password`, `openbao_token`, `qdrant_read_only_api_key`이며 값은 저장소에 두지 않는다. 호스트로 게시하는 포트 선언은 없다. (출처: `infra/06-observability/docker-compose.yml`의 `prometheus` 서비스)
+Compose가 참조하는 secret은 `grafana_metrics_password`, `openbao_token`, `qdrant_read_only_api_key`, `searxng_metrics_password`이며 값은 저장소에 두지 않는다. 호스트로 게시하는 포트 선언은 없다. (출처: `infra/06-observability/docker-compose.yml`의 `prometheus` 서비스)
 
 #### Usage
 
@@ -154,7 +154,7 @@ Prometheus runbook(`docs/05.operations/03.runbooks/07.observability/0045-prometh
 1. **PromQL Optimization**: 비용이 큰 대시보드 쿼리에는 Recording Rules를 사용합니다.
 2. **Rule Management**: 변경 사항을 적용하기 전에 항상 `promtool`로 검증합니다.
 3. **Scrape Settings**: 전역 간격은 `30s`이며 Prometheus의 `15s`나 cAdvisor의 `1m`처럼 서비스별 재정의는 의도적으로 유지해야 합니다.
-4. **Networking**: 스크레이프 대상은 `obs_net`에서 접근 가능해야 합니다.
+4. **Networking**: 스크레이프 대상은 `obs_net` 또는 Prometheus가 참여한 전용 `*_metrics_net`·`keycloak_management_net`에서 접근 가능해야 합니다.
 
 #### Checks
 

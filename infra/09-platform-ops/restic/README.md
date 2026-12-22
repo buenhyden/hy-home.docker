@@ -1,13 +1,13 @@
 ---
 title: "Restic Backup Jobs"
-version: "2.1.0"
+version: "2.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-15"
+updated: "2026-12-22"
 ---
 
 # Restic Backup Jobs
@@ -38,7 +38,7 @@ updated: "2026-12-15"
 
 HOME 상태를 서로 다른 물리 디스크에 있는 두 개의 암호화된 Restic 저장소로
 스냅샷하고, 두 저장소를 오프사이트의 Cloudflare R2 저장소 하나로 복사하는
-1회성 작업입니다(PROD-ADR-0018). `mng-pg`의 pgBackRest도 함께 구동하는 호스트
+1회성 작업입니다(PROD-ADR-0018). `mng-pg`와 `dev-pg`의 pgBackRest도 함께 구동하는 호스트
 오케스트레이터와 타이머를 포함합니다.
 
 ###### Audience
@@ -51,7 +51,7 @@ HOME 상태를 서로 다른 물리 디스크에 있는 두 개의 암호화된 
 
 범위 내: [`sets/state-include.txt`](sets/state-include.txt)에 allowlist로
 등록된 파일 안전 data-disk 트리, 일관된 내보내기 결과(PostgreSQL globals,
-Valkey RDB, SQLite 데이터베이스 세 개와 blog-ingestion Gateway의 online backup(정상 사본이면 정수 수량과 `integrity=ok`만 journal에 한 줄로 남김), Firecrawl NuQ의 `nuq`·`firecrawl_gate` schema dump),
+Valkey RDB, SQLite 데이터베이스 두 개(Grafana, Gatus)와 blog-ingestion Gateway의 online backup(정상 사본이면 정수 수량과 `integrity=ok`만 journal에 한 줄로 남김), Firecrawl NuQ의 `nuq`·`firecrawl_gate` schema dump, dev-pg globals·schema, dev-valkey RDB, OpenBao Raft snapshot, SeaweedFS filer metadata), Hermes attester 상태,
 `secrets/`와 `.env`.
 범위 외: allowlist에 없는 모든 것, 특히 POL-0021에 별도 방식이 정의된 live
 엔진 디렉터리. pgBackRest 저장소는 state Restic 저장소에 담겨 R2로 갑니다
@@ -92,11 +92,12 @@ restic/
   UID 1000이 소유하는 0600 복사본을 staging에 씁니다.
 - `restic`은 저장소 인덱스와 tmpfs 캐시에 `mem_limit: 1g`를 가지며, 측정 전이므로
   reservation은 limit과 같다(POL-0107). `cmd`는 읽기 명령만 전달하고
-  `--no-lock`으로 저장소의 잠금 객체도 만들지 않습니다. 삭제는 기존
-  `forget-prune`과 확인 절차를 통해서만 실행됩니다.
+  `--no-lock`으로 저장소의 잠금 객체도 만들지 않습니다. 삭제는 확인 값이 필요한
+  `forget-prune`과 `trim`을 통해서만 실행됩니다.
 - 환경 변수 키: `BACKUP_STATE_REPO_DIR`, `BACKUP_HOST_REPO_DIR`,
   `BACKUP_STATE_MAX_GIB`,
   `DEFAULT_MOUNT_VOLUME_PATH`, `DEFAULT_OBSERVABILITY_DIR`,
+  `BACKUP_OFFSITE_R2_ACCOUNT_ID`, `BACKUP_OFFSITE_R2_BUCKET`,
   `SECRETS_GID`. Secret: `restic_password` (BKP-002).
 - 오케스트레이터는 경로를 `docker compose config`에서 읽고 `.env`를 직접
   소싱하지 않으며 `flock` 잠금을 사용합니다(사용 중이면 종료 코드 75).
@@ -110,8 +111,8 @@ restic/
   `s3:https://<BACKUP_OFFSITE_R2_ACCOUNT_ID>.r2.cloudflarestorage.com/<BACKUP_OFFSITE_R2_BUCKET>`에
   복사합니다. secret은 `restic_password`(원본), `restic_offsite_password`
   (BKP-003), `r2_access_key_id`(BKP-004), `r2_secret_access_key`(BKP-005)이며,
-  스크립트는 R2 키를 출력하지 않고 환경 변수로만 넘깁니다. 두 키 중 하나라도
-  비어 있으면 오케스트레이터는 이 단계를 건너뜁니다. 로컬 backup과 check가
+  스크립트는 R2 키를 출력하지 않고 환경 변수로만 넘깁니다. `BACKUP_OFFSITE_R2_ACCOUNT_ID`나
+  `BACKUP_OFFSITE_R2_BUCKET`이 비어 있으면 오케스트레이터는 이 단계를 건너뜁니다. 로컬 backup과 check가
   성공한 뒤 `copy`를 실행하고, 일요일에는 `check --read-data-subset 10%`도
   실행합니다. 실패하면 unit도 실패합니다. `copy`와 `artifact`는 올린 뒤 원격이
   7.5 GB를 넘을 수 있으면 아무것도 올리지 않고 exit 66으로 끝납니다(owner 상한 10 GB,
@@ -149,7 +150,7 @@ Restic과 Python 이미지는 [`docker-compose.yml`](docker-compose.yml)에 고�
 새 소스를 추가할 때는 먼저 일관된 방식을 결정합니다. 파일 안전 트리는
 allowlist 한 줄을 추가하고, live 엔진은 `bin/hyhome-backup.sh`에 내보내기
 단계를 추가하며 안전하게 복사할 수 있게 되기 전까지는 줄을 추가하지
-않습니다. 삭제는 `forget-prune`의 확인 변수 뒤에 유지합니다. 설정, 실행,
+않습니다. 삭제는 `forget-prune`과 `trim`의 확인 값 뒤에 유지합니다. 설정, 실행,
 복구는 백업 Runbook을 따릅니다.
 
 소스 경로를 `09-platform-ops`로 이전해도 호스트에 복사해 설치한
@@ -175,7 +176,7 @@ systemd-analyze verify infra/09-platform-ops/restic/systemd/hyhome-backup.servic
 <!-- core-payload-level:4 -->
 
 [documentation entry point](../../../docs/README.md)를 통해 Stage 05 대상
-`04-data/0021-backup-and-restore`(GDE/POL/RUN-0021)로 이동합니다. 오프사이트
+`10.platform-and-backup/0021-backup-and-restore`(GDE/POL/RUN-0021)로 이동합니다. 오프사이트
 대상 결정은 `docs/05.operations/02.policies/10.platform-and-backup/0021-backup-and-restore.md`(백업·복구 정책)를 참고합니다.
 
 - [10-platform-and-backup runbooks](../../../docs/05.operations/03.runbooks/10.platform-and-backup/README.md): RUN-0021 backup-and-restore

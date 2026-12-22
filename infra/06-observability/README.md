@@ -1,13 +1,13 @@
 ---
 title: "Observability Tier (06-observability)"
-version: "2.1.2"
+version: "2.1.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-09"
+updated: "2026-12-22"
 created: "2025-11-12"
 ---
 
@@ -114,7 +114,7 @@ created: "2025-11-12"
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-Compose가 참조하는 secret은 `blog_receiver_signal_token`, `gatus_oidc_client_secret`, `grafana_admin_password`, `grafana_client_secret`, `grafana_metrics_password`, `grafana_reader_password`, `hermes_otlp_token`, `mng_postgres_password`, `openbao_token`, `qdrant_read_only_api_key`, `quality_otlp_token`, `seaweedfs_s3_loki_secret_key`, `seaweedfs_s3_tempo_secret_key`, `slack_webhook`, `smtp_password`, `smtp_username`이며 값은 저장소에 두지 않는다. 호스트로 게시되는 포트는 `${HOST_LAN_BIND_IP:-192.168.0.13}:${LOKI_HOST_PORT:-3100}:${LOKI_PORT:-3100}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${TEMPO_HOST_PORT:-3200}:${TEMPO_PORT:-3200}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_GRPC_HOST_PORT:-4317}:${ALLOY_OTLP_GRPC_PORT:-4317}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_HTTP_HOST_PORT:-4318}:${ALLOY_OTLP_HTTP_PORT:-4318}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_K8S_OTLP_HOST_PORT:-4322}:4322`, `127.0.0.1:${PYROSCOPE_HOST_PORT:-4040}:${PYROSCOPE_PORT:-4040}`이다. (출처: `infra/06-observability/docker-compose.yml`의 `prometheus`, `loki`, `tempo`, `alloy`, `grafana`, `grafana-db-provision`, `node-exporter`, `cadvisor`, `gatus`, `pyroscope`, `alertmanager`, `pushgateway`, `dcgm-exporter` 서비스)
+Compose가 참조하는 secret은 `blog_receiver_signal_token`, `gatus_oidc_client_secret`, `grafana_admin_password`, `grafana_client_secret`, `grafana_metrics_password`, `grafana_reader_password`, `hermes_otlp_token`, `mng_postgres_password`, `k8s_otlp_token`, `openbao_token`, `openclaw_otlp_token`, `qdrant_read_only_api_key`, `quality_otlp_token`, `searxng_metrics_password`, `seaweedfs_s3_loki_secret_key`, `seaweedfs_s3_tempo_secret_key`, `slack_webhook`, `smtp_password`, `smtp_username`이며 값은 저장소에 두지 않는다. 호스트로 게시되는 포트는 `${HOST_LAN_BIND_IP:-192.168.0.13}:${LOKI_HOST_PORT:-3100}:${LOKI_PORT:-3100}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${TEMPO_HOST_PORT:-3200}:${TEMPO_PORT:-3200}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_GRPC_HOST_PORT:-4317}:${ALLOY_OTLP_GRPC_PORT:-4317}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_HTTP_HOST_PORT:-4318}:${ALLOY_OTLP_HTTP_PORT:-4318}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_K8S_OTLP_HOST_PORT:-4322}:4322`, `127.0.0.1:${PYROSCOPE_HOST_PORT:-4040}:${PYROSCOPE_PORT:-4040}`이다. (출처: `infra/06-observability/docker-compose.yml`의 `prometheus`, `loki`, `tempo`, `alloy`, `grafana`, `grafana-db-provision`, `node-exporter`, `cadvisor`, `gatus`, `pyroscope`, `alertmanager`, `pushgateway`, `dcgm-exporter` 서비스)
 
 #### Usage
 
@@ -173,7 +173,7 @@ Compose가 참조하는 secret은 `blog_receiver_signal_token`, `gatus_oidc_clie
 docker exec prometheus wget -qO- http://localhost:9090/-/healthy
 
 # Verify Alloy configuration
-docker exec alloy alloy run --test /etc/alloy/config.alloy
+docker exec alloy alloy validate --stability.level=experimental /etc/alloy/config.alloy
 ```
 
 ###### Validation
@@ -206,12 +206,12 @@ docker exec alloy alloy run --test /etc/alloy/config.alloy
 | Config files | `docker-compose.yml` |
 | Config values | 비밀이 아닌 S3 액세스 키 ID(`loki`, `tempo`), Grafana 서버/OAuth 설정, 서비스 포트를 사용함. 프로필: 아래 서비스별 선택 표 참조; `obs-gpu`는 별도 선택 |
 | Compose linkage | 루트 include는 [root docker-compose.yml](../../docker-compose.yml) -> `infra/06-observability/docker-compose.yml` 경로로 활성화됨. `PROMETHEUS_CONFIG_FILE`, `CADVISOR_CPUS`, `CADVISOR_MEM_LIMIT`가 과거에는 별도 파일이었던 토폴로지를 선택함. |
-| Networks | `edge_net`(Grafana 등 자체 인증 서비스), `mng_data_net`, `object_net`, `obs_net`, `seaweedfs_s3_metrics_net`(Prometheus·Alloy); 자체 인증이 없는 Prometheus·Loki·Tempo·Alloy·Alertmanager·cAdvisor·Pyroscope·Pushgateway는 `edge_net` 대신 각자의 `<service>_ingress_net`. Prometheus는 `oauth2_proxy_metrics_net`·`keycloak_management_net`·`traefik_metrics_net`에, Alloy는 `grafana_pprof_net`에, Gatus는 `keycloak_management_net`에 붙어 각 보조 listener의 alias로 scrape·probe함. Grafana `/metrics`는 basic auth를 요구하고 Prometheus는 `grafana_metrics_password`로 scrape함 |
+| Networks | `edge_net`(Grafana 등 자체 인증 서비스), `mng_data_net`, `object_net`, `obs_net`, `seaweedfs_s3_metrics_net`(Prometheus·Alloy); 자체 인증이 없는 Prometheus·Loki·Tempo·Alloy·Alertmanager·cAdvisor·Pyroscope·Pushgateway는 `edge_net` 대신 각자의 `<service>_ingress_net`. Prometheus는 `oauth2_proxy_metrics_net`·`keycloak_management_net`·`traefik_metrics_net`·`seaweedfs_metrics_net`·`kafbat_ui_metrics_net`·`mailpit_metrics_net`·`firecrawl_metrics_net`·`n8n_worker_metrics_net`·`blog_ingestion_metrics_net`에, Alloy는 `grafana_pprof_net`·`quality_otlp_net`에, Gatus는 `keycloak_management_net`에 붙어 각 보조 listener의 alias로 scrape·probe함. Grafana `/metrics`는 basic auth를 요구하고 Prometheus는 `grafana_metrics_password`로 scrape함 |
 | Volumes | Prometheus/Loki/Tempo/Alloy/Grafana/Pyroscope 설정 마운트와 `${DEFAULT_OBSERVABILITY_DIR}` 하위 바인드 기반 명명 데이터 볼륨. `PROMETHEUS_DATA_DIR`, `TEMPO_DATA_DIR`로 SSD 경로를 재지정합니다. Pyroscope의 v2 metastore·raft 상태는 `/data`의 명명 볼륨 `pyroscope-metastore`(`${DEFAULT_OBSERVABILITY_DIR}/pyroscope-metastore`)에 둠 |
-| Ports | `${LOKI_HOST_PORT:-3100}:${LOKI_PORT:-3100}`, `${TEMPO_HOST_PORT:-3200}:${TEMPO_PORT:-3200}`, `${ALLOY_OTLP_GRPC_HOST_PORT:-4317}:${ALLOY_OTLP_GRPC_PORT:-4317}`, `${ALLOY_OTLP_HTTP_HOST_PORT:-4318}:${ALLOY_OTLP_HTTP_PORT:-4318}`, `${CADVISOR_PORT:-8080}`, `${PUSHGATEWAY_PORT:-9091}`, `${PYROSCOPE_HOST_PORT:-4040}:${PYROSCOPE_PORT:-4040}` |
+| Ports | `${LOKI_HOST_PORT:-3100}:${LOKI_PORT:-3100}`, `${TEMPO_HOST_PORT:-3200}:${TEMPO_PORT:-3200}`, `${ALLOY_OTLP_GRPC_HOST_PORT:-4317}:${ALLOY_OTLP_GRPC_PORT:-4317}`, `${ALLOY_OTLP_HTTP_HOST_PORT:-4318}:${ALLOY_OTLP_HTTP_PORT:-4318}`, `${ALLOY_K8S_OTLP_HOST_PORT:-4322}:4322`, `${CADVISOR_PORT:-8080}`, `${PUSHGATEWAY_PORT:-9091}`, `${PYROSCOPE_HOST_PORT:-4040}:${PYROSCOPE_PORT:-4040}` |
 | Labels | `hy-home.tier`와 Prometheus, Loki, Tempo, Alloy, Grafana, cAdvisor, Pyroscope, Alertmanager, Pushgateway용 Traefik 라우터/서비스 레이블 |
-| Secret refs | 이름: `openbao_token`, `qdrant_read_only_api_key`, `seaweedfs_s3_loki_secret_key`, `seaweedfs_s3_tempo_secret_key`, `grafana_admin_password`, `grafana_client_secret`, `smtp_username`, `smtp_password`, `slack_webhook`; 마운트: `/run/secrets/opensearch_exporter_password`, `/run/secrets/openbao_token`, `/run/secrets/qdrant_read_only_api_key`, `/run/secrets/seaweedfs_s3_loki_secret_key`, `/run/secrets/seaweedfs_s3_tempo_secret_key`, `/run/secrets/grafana_admin_password`, `/run/secrets/grafana_client_secret`, `/run/secrets/smtp_username`, `/run/secrets/smtp_password`, `/run/secrets/slack_webhook` |
-| Healthcheck | `prometheus`, `loki`, `tempo`, `alloy`, `grafana`, `cadvisor`, `pyroscope`, `alertmanager`, `pushgateway`에 Compose 헬스체크가 선언되어 있음 |
+| Secret refs | 이름: `openbao_token`, `qdrant_read_only_api_key`, `seaweedfs_s3_loki_secret_key`, `seaweedfs_s3_tempo_secret_key`, `grafana_admin_password`, `grafana_client_secret`, `smtp_username`, `smtp_password`, `slack_webhook`, `grafana_metrics_password`, `grafana_reader_password`, `mng_postgres_password`, `searxng_metrics_password`, `gatus_oidc_client_secret`, `quality_otlp_token`, `hermes_otlp_token`, `blog_receiver_signal_token`, `openclaw_otlp_token`, `k8s_otlp_token`; 마운트: `/run/secrets/openbao_token`, `/run/secrets/qdrant_read_only_api_key`, `/run/secrets/seaweedfs_s3_loki_secret_key`, `/run/secrets/seaweedfs_s3_tempo_secret_key`, `/run/secrets/grafana_admin_password`, `/run/secrets/grafana_client_secret`, `/run/secrets/smtp_username`, `/run/secrets/smtp_password`, `/run/secrets/slack_webhook` |
+| Healthcheck | `prometheus`, `loki`, `tempo`, `alloy`, `grafana`, `cadvisor`, `pyroscope`, `alertmanager`, `pushgateway`, `node-exporter`, `gatus`, `dcgm-exporter`에 Compose 헬스체크가 선언되어 있음 |
 | Operations | Guide 색인(`docs/05.operations/README.md`), Policy 색인(`docs/05.operations/README.md`), Runbook 색인(`docs/05.operations/README.md`) |
 | Validation | [validate-docker-compose.sh](../../scripts/validation/validate-docker-compose.sh); [run-ci-gate.py](../../scripts/validation/run-ci-gate.py) (`python3 scripts/validation/run-ci-gate.py --profile changed`) |
 | Troubleshooting | 저장소 루트에서 `docker compose --profile obs config --quiet`를 실행한 뒤 서비스 로그와 연결된 운영/런북 근거를 확인합니다. |

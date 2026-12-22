@@ -1,13 +1,13 @@
 ---
 title: "Scripts Agent Guide"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Scripts Agent Guide
   layer: agent
-updated: "2026-12-13"
+updated: "2026-12-22"
 ---
 
 # Scripts Agent Guide
@@ -81,7 +81,8 @@ canonical governance or a Stage contract.
   `.agents/hooks.json` (Antigravity, through
   `scripts/lib/hooks/antigravity_hook.py`) call
   `scripts/hooks/agent-event-hook.sh`, which calls
-  `scripts/hooks/post-tool-validate.sh` for post-edit validation.
+  `scripts/hooks/post-tool-validate.sh` for post-edit validation on Claude and
+  Codex; the Antigravity PostToolUse route only captures.
 - Provider loading: [Claude adapter](../.claude/provider.md),
   [Codex adapter](../.codex/provider.md),
   [Antigravity adapter](../.agents/providers/antigravity/provider.md).

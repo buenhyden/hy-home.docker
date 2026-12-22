@@ -1,13 +1,13 @@
 ---
 title: "Commit Message Prompt"
-version: "1.0.0"
+version: "1.0.2"
 type: "governance/prompt"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: Commit Message Prompt
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2026-09-06"
 ---
 
@@ -61,6 +61,8 @@ approval. This prompt never commits or claims check results.
 
 ##### Constraints
 
+Do not do or include any of the following:
+
 - Describing unstaged, planned, or intended work.
 - Claiming a verification result the commit does not carry. A message never
   asserts that a check passed; the Task owns that evidence.
@@ -74,8 +76,8 @@ approval. This prompt never commits or claims check results.
 
 - Roles: any role authorized to commit within its approved Task scope. Drafting
   a message grants no commit authorization by itself.
-- Skills: [change-review-execution](../skills/change-review-execution/SKILL.md)
-  owns the review-then-commit ordering; this prompt owns only the message
+- Procedure: [task checklists](../../docs/00.workspace/04.quality/0003-task-checklists.md)
+  own the review steps before a commit; this prompt owns only the message
   envelope.
 - Evaluation: the draft is adequate when every staged path is accounted for,
   the subject names one logical change, and the body states a reason that the

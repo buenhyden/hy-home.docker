@@ -1,6 +1,6 @@
 ---
 title: "Document Lifecycle Governance Architecture"
-version: "5.0.2"
+version: "5.0.4"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -56,7 +56,7 @@ Maintainers and agents use the same contracts before claiming completion.
 <!-- core-payload-level:4 -->
 
 Inside the boundary are the Stage 99 Registry, current stage trees, and
-registered document validators. Stage 98 holds only its README. Current
+registered document validators. Stage 98 holds only its README today (R213). Current
 owners hold the kept meaning of removed bodies, and the current Task and the
 approval boundaries are the current approval source; Git history is not a
 required input. CI chooses trusted comparison snapshots but does not grant
@@ -88,7 +88,8 @@ Maintainers and agents read the Stage 99 Registry, current stage trees and regis
   when its number is reserved, and `identity_history.py` rejects dropping a
   reserved number against the trusted base.
 - `scripts/lib/document_governance/lifecycle/occupancy.py` judges Stage 03
-  package occupancy and fails on any tracked Stage 98 file but its README.
+  package occupancy and fails on any tracked Stage 98 file but its README
+  and an admitted deprecated durable record.
 - `scripts/lib/document_governance/references.py` derives Stage 90 package
   membership.
 - `scripts/lib/document_governance/links.py` checks current links, anchors,

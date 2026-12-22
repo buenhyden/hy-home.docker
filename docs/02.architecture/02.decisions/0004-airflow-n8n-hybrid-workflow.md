@@ -1,13 +1,13 @@
 ---
 title: "Airflow & n8n Hybrid Workflow Strategy"
-version: "3.0.0"
+version: "3.0.1"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-ADR-0004"
 parent_ids:
 - "PROD-AD-0007"
@@ -148,6 +148,10 @@ On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
 options table under Trade-offs was derived from the options it records. The
 decision text is unchanged.
+
+On 2026-12-22, within the owner's request to correct stale documents, noted:
+PROD-ADR-0022 decision 10 removed the `dedicated-valkey` profile; Airflow and
+n8n use the shared `mng-valkey`.
 
 No follow-up work is recorded in this decision.
 

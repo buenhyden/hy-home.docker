@@ -1,13 +1,13 @@
 ---
 title: "Alloy Usage Guide"
-version: "2.4.1"
+version: "2.4.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-11"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0040"
 parent_ids:
@@ -90,7 +90,7 @@ Alloy 자체 지표는 Prometheus job `alloy`가 직접 scrape한다. 두 설정
 | 파일 | 역할 |
 | --- | --- |
 | [`config.alloy`](../../../../infra/06-observability/alloy/config/config.alloy) | 기본 파이프라인이다. Docker 로그를 Loki로, OTLP trace를 Tempo로, pprof를 Pyroscope로 보낸다. 품질 metric 수신기는 없다. |
-| [`config.home.alloy`](../../../../infra/06-observability/alloy/config/config.home.alloy) | 기본 파이프라인에 품질 OTLP metric 전용 경로를 더한 HOME 설정이다. 인증 수신기(HTTP 4319, host 비공개, secret `quality_otlp_token`)가 받은 metric을 속성 제한, delta-to-cumulative 변환, label 제한을 거쳐 Prometheus로 remote write한다. 같은 설정이 host에서 도는 Hermes agent용 인증 OTLP HTTP 수신기(4320, host loopback 공개, secret `hermes_otlp_token`)도 갖는다. trace는 기본 Tempo 경로로, log는 Loki로, metric은 label 제한과 `service_name=~"hermes-(agent\|gateway)"` 확인을 거쳐 Prometheus로 간다. |
+| [`config.home.alloy`](../../../../infra/06-observability/alloy/config/config.home.alloy) | 기본 파이프라인에 품질 OTLP metric 전용 경로를 더한 HOME 설정이다. 인증 수신기(HTTP 4319, host 비공개, secret `quality_otlp_token`)가 받은 metric을 속성 제한, delta-to-cumulative 변환, label 제한을 거쳐 Prometheus로 remote write한다. 같은 설정이 서버 B Hermes agent용 인증 OTLP HTTP 수신기(4320, host 비공개, Traefik `hermes-otlp` 경유, secret `hermes_otlp_token`)도 갖는다. trace는 기본 Tempo 경로로, log는 Loki로, metric은 label 제한과 `service_name=~"hermes-(agent\|gateway\|research)"` 확인을 거쳐 Prometheus로 간다. |
 
 두 파일이 공유하는 동작은 다음과 같다.
 
@@ -133,7 +133,7 @@ Docker socket 접근은 민감하며, Hermes 수신기는 `Authorization: Bearer
 <!-- core-payload-level:4 -->
 
 - **흐름·의존성**: 읽기 전용 Docker socket과 container log를 Loki로, OTLP 입력을 Tempo로 보낸다. `depends_on`의 Prometheus, Loki, Tempo는 `required: false`이므로 일부 구성만 선택해도 시작된다. Docker와 선언된 network는 여전히 전제 조건이다.
-- **네트워크**: `edge_net`, `obs_net`, `quality_otlp_net`에 붙는다. OTLP 4317/4318은 `${HOST_LAN_BIND_IP:-192.168.0.13}`에 publish하고, Hermes 수신기 4320은 게시하지 않고 Traefik `hermes-otlp`만 닿는다. Alloy UI는 Traefik 경로(`gateway-standard-chain@file,sso-errors@file,sso-auth@file`)로 노출한다.
+- **네트워크**: `alloy_ingress_net`, `obs_net`, `quality_otlp_net`, `seaweedfs_s3_metrics_net`, `grafana_pprof_net`에 붙는다. OTLP 4317/4318과 k8s 수신기 4322는 `${HOST_LAN_BIND_IP:-192.168.0.13}`에 publish하고, Hermes 수신기 4320은 게시하지 않고 Traefik `hermes-otlp`만 닿는다. Alloy UI는 Traefik 경로(`gateway-standard-chain@file,sso-errors@file,sso-auth@file`)로 노출한다.
 - **node-exporter 접근**: 퇴역한 Spec 이후 node-exporter는 host network namespace에서 `obs_net` gateway에 bind한다. Alloy는 `extra_hosts`로 `node-exporter:10.250.5.1`을 선언해 pprof 대상 이름을 그대로 유지한다.
 - **상태·보안**: config와 host log mount는 읽기 전용이다. Docker socket 접근은 민감하다. `alloy-data:/var/lib/alloy`와 `--storage.path=/var/lib/alloy/data`, UID/GID `473:473`을 유지한다. 전송 중 telemetry는 복구 자산이 아니다. 파일 inode가 바뀌었거나 port, mount, Compose 설정이 바뀌면 restart만으로 적용을 보장하지 않으며 승인된 recreate와 state 보존 검토가 필요하다.
 
@@ -165,7 +165,7 @@ Docker socket 접근은 민감하며, Hermes 수신기는 `Authorization: Bearer
 - `service_name` 또는 `scope` relabel regex가 틀리면 log, profile 조회가 갈라진다.
 - Docker discovery는 Compose project `hy-home-infra`만 유지한다. 이 밖의 컨테이너는 network 이름과 관계없이 의도적으로 제외한다.
 - backend가 unhealthy이면 pipeline이 정상이어도 telemetry가 보이지 않을 수 있다.
-- `pyroscope.write` endpoint가 있다고 profile이 자동 수집되지는 않는다. 선언된 pprof 대상(10개 + SeaweedFS 1개)만 수집한다.
+- `pyroscope.write` endpoint가 있다고 profile이 자동 수집되지는 않는다. 선언된 pprof 대상(11개 + SeaweedFS 1개)만 수집한다.
 - `ALLOY_CONFIG_FILE` 공개 기본값으로 비공개 runtime 선택을 단정하지 않는다. 지원하는 두 파일을 검토하고 RUN-0040에서 승인한 선택 설정만 적용한다.
 
 ###### Runbook Handoff

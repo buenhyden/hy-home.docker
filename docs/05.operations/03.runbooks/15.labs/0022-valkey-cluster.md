@@ -1,13 +1,13 @@
 ---
 title: "Valkey Cluster Health Runbook"
-version: "3.0.0"
+version: "3.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0022"
 parent_ids:
@@ -94,7 +94,7 @@ live write, restore, cutover, cleanup, credential 변경은 별도로
 | 10 | Planned isolated restore: slot/key count와 선택 값을 manifest와 비교하고 disposable client로 read/write 및 key 제거 test | 문서에 기록 없음 | 불일치 시 target을 보존하고 중단 후 @buenhyden에게 escalation |
 | 11 | Planned isolated restore: 관찰된 recovery point와 소요 시간 기록 (cutover는 별도 승인) | recovery point/time 기록 | 실패한 cutover는 client를 보존된 원본 cluster로 되돌리고 backup 세트와 target 보존 |
 
-LAB 기동·정지는 `scripts/operations/lab.py`만 사용한다(`up valkey-cluster --purpose ... --lease ...`, `down valkey-cluster`, 만료 lease는 `reap`). 이 명령은 다른 LAB·HOME과의 충돌, 선언 한도 예산과 동시 LAB 수를 먼저 검사하고 `${LAB_DATA_DIR}/.ledger/valkey-cluster.json`에 정리 대상을 남기며, 정지는 이 project만 `-v` 없이 수행한다. 2026-10-08 합성 data·secret root로 `up`·`check`·`reap`을 실제 실행해 6 node `cluster_state:ok`, 동시 LAB 거부, container·network 0개 정리와 data 보존을 확인했다.
+LAB 기동·정지는 `scripts/operations/lab.py`만 사용한다(`up valkey-cluster --purpose ... --lease ...`, `down valkey-cluster`, 만료 lease는 `reap`). 이 명령은 다른 LAB·HOME과의 충돌, 선언 reservation 예산과 동시 LAB 수를 먼저 검사하고 `${LAB_DATA_DIR}/.ledger/valkey-cluster.json`에 정리 대상을 남기며, 정지는 이 project만 `-v` 없이 수행한다. 2026-10-08 합성 data·secret root로 `up`·`check`·`reap`을 실제 실행해 6 node `cluster_state:ok`, 동시 LAB 거부, container·network 0개 정리와 data 보존을 확인했다.
 
 정적 검사는 `labs/.env.example`과 `labs/valkey-cluster/docker-compose.yml`을 사용한다. 실제 점검은 승인된 Docker context·project·port·network·volume·용량·정리 범위를 확인하고, 비공개 `labs/.env`를 준비한 뒤 `LAB_ENV_FILE`을 그 파일로 설정해야 한다. 이번 소스 작업에서 컨테이너 실행과 복구는 `NOT_RUN`이다.
 

@@ -1,13 +1,13 @@
 ---
 title: "Workflow Tier (07-workflow) Architecture Description"
-version: "3.0.0"
+version: "3.0.1"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-AD-0007"
 parent_ids:
 - "REQ-0008"
@@ -46,7 +46,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 - **Owns:** the Airflow services (`airflow-apiserver`, `airflow-scheduler`,
   `airflow-dag-processor`, `airflow-worker`, `airflow-triggerer`,
   `airflow-init`, `flower`, `airflow-statsd-exporter`); the n8n services (`n8n`,
-  `n8n-worker`, `n8n-task-runner-worker`); the optional
+  `n8n-worker`, `n8n-task-runner-worker`, `n8n-sandbox-certs`,
+  `n8n-sandbox-api`, `n8n-sandbox-runner-1`); the optional
   `blog-ingestion` job; broker wiring; and the Airflow authentication boundary.
 - **Consumes:** `04-data` `mng-pg` and `mng-valkey`; `02-auth` Keycloak and
   OAuth2 Proxy; `06-observability` Prometheus and Loki.

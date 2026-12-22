@@ -1,13 +1,13 @@
 ---
 title: "RedisInsight Usage Guide"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0076"
 parent_ids:
@@ -116,15 +116,16 @@ DEV/MNG Valkey의 키와 상태를 읽기 전용으로 조회하는 관리자를
 ###### 사전 등록 연결
 <!-- core-payload-level:4 -->
 
-RedisInsight는 시작할 때마다 아래 두 연결을 다시 만든다. 목록에서 빠진 사전 등록
+RedisInsight는 시작할 때마다 아래 세 연결을 다시 만든다. 목록에서 빠진 사전 등록
 연결은 자동으로 지워지므로 UI에서 고친 값은 다음 시작에 되돌아간다.
 
 | 이름 | Host | Port | DB | Username | 비밀번호 secret |
 | --- | --- | --- | --- | --- | --- |
 | `DEV / dev-valkey` | `dev-valkey` | `6379` | `0` | `devinspector` | `secrets/db/dev-valkey/inspector_password.txt` |
 | `MNG / mng-valkey` | `mng-valkey` | `6379` | `0` | `mnginspector` | `secrets/db/mng-valkey/inspector_password.txt` |
+| `FIRECRAWL / firecrawl-redis` | `firecrawl-redis` | `6379` | `0` | `fcinspector` | `secrets/tools/firecrawl/firecrawl_redis_inspector_password.txt` |
 
-- 두 inspector는 같은 규칙(`~* resetchannels -@all +@read +@connection -@dangerous +info`)을
+- 세 inspector는 같은 규칙(`~* resetchannels -@all +@read +@connection -@dangerous +info`)을
   쓴다. 키 브라우저, 키 정보, 값 조회, overview는 되고 `SET`·`DEL`·`KEYS`·`CONFIG`·
   `ACL`·`FLUSHALL`·`EVAL`·`PUBLISH`는 거부된다.
 - 관리자(`devadmin`, MNG `default`)와 지표 수집(`devmonitor`) 비밀번호는 RedisInsight에

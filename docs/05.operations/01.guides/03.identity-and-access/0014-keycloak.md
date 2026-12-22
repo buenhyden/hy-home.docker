@@ -1,13 +1,13 @@
 ---
 title: "02-Auth Keycloak Usage Guide"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0014"
 parent_ids:
@@ -137,7 +137,7 @@ HTTP/cache histogram과 사용자 event metrics, Alloy OTLP tracing도 선언되
 수집 성공은 별도 증거다. readiness·DB 오류·로그인 거부·메모리/DB 연결 포화를
 구분한다. 로그 원문과 사용자·token·cookie 식별자는 증거에 넣지 않는다.
 
-선언 tag에 대응하는 [health 문서](https://raw.githubusercontent.com/keycloak/keycloak/26.7.4/docs/guides/observability/health.adoc)와 <!-- runtime-version-exception: compatibility — official evidence pinned to the declared release; not an installed runtime observation -->
+당시 선언 tag(26.7.4)에 대응하는 [health 문서](https://raw.githubusercontent.com/keycloak/keycloak/26.7.4/docs/guides/observability/health.adoc)와 <!-- runtime-version-exception: compatibility — official evidence pinned to the declared release; not an installed runtime observation -->
 [export/import 문서](https://raw.githubusercontent.com/keycloak/keycloak/26.7.4/docs/guides/server/importExport.adoc)를 <!-- runtime-version-exception: compatibility — official evidence pinned to the declared release; not an installed runtime observation -->
 확인했다. release pin은 [Compose](../../../../infra/02-auth/keycloak/docker-compose.yml)가
 소유하며 현재 실행 버전·provider 호환성·로그인은 다시 측정하지 않았다.

@@ -3192,14 +3192,25 @@ class HookOutputAndMainPushTests(unittest.TestCase):
             check=False,
         )
 
-    def test_pre_compact_emits_only_fields_both_providers_accept(self) -> None:
-        for provider in ("claude", "codex"):
-            with self.subTest(provider=provider):
-                result = self._event("PreCompact", {}, provider=provider)
-                self.assertEqual(0, result.returncode, result.stderr)
-                output = json.loads(result.stdout)
-                self.assertNotIn("hookSpecificOutput", output)
-                self.assertIn("state snapshot", output["systemMessage"])
+    def test_pre_compact_uses_the_output_each_provider_reads(self) -> None:
+        codex = self._event("PreCompact", {}, provider="codex")
+        self.assertEqual(0, codex.returncode, codex.stderr)
+        output = json.loads(codex.stdout)
+        self.assertEqual({"systemMessage"}, set(output))
+        self.assertIn("state snapshot", output["systemMessage"])
+        # Claude discards systemMessage here and reads plain stdout as
+        # instructions for the compaction summary.
+        claude = self._event("PreCompact", {}, provider="claude")
+        self.assertEqual(0, claude.returncode, claude.stderr)
+        self.assertTrue(claude.stdout.startswith("Keep this state snapshot"))
+        self.assertLess(len(claude.stdout), 10_000)
+
+    def test_codex_post_tool_binding_matches_the_shell_tool_name(self) -> None:
+        hooks = json.loads((ROOT / ".codex/hooks.json").read_text())["hooks"]
+        (group,) = hooks["PostToolUse"]
+        # Codex names shell and unified exec calls `Bash`, the only tool the
+        # Codex failure capture reads.
+        self.assertIsNotNone(re.fullmatch(group["matcher"], "Bash"))
 
     def test_task_update_reminders_are_conditional_on_repository_work(self) -> None:
         for provider in ("claude", "codex"):
@@ -3208,7 +3219,11 @@ class HookOutputAndMainPushTests(unittest.TestCase):
                     "PreCompact", {"work_kind": "read_only"}, provider=provider
                 )
                 self.assertEqual(0, result.returncode, result.stderr)
-                message = json.loads(result.stdout)["systemMessage"]
+                message = (
+                    json.loads(result.stdout)["systemMessage"]
+                    if provider == "codex"
+                    else result.stdout
+                )
                 self.assertIn(
                     "If this session changed the repository and an active "
                     "co-located Stage 03 Task exists",
@@ -3533,6 +3548,30 @@ class HookOutputAndMainPushTests(unittest.TestCase):
             },
         )
         self.assertIn("NOT_RUN", json.loads(stop.stdout)["systemMessage"])
+
+    def test_prompt_routes_match_only_at_a_word_start(self) -> None:
+        state_home = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for text, routed in (
+            ("refresh the dashboard panels and the coding standard", False),
+            ("read the quadrant chart", False),
+            ("write an ADR for this", True),
+        ):
+            with self.subTest(text=text):
+                result = self._event(
+                    "UserPromptSubmit",
+                    {
+                        "session_id": "route-fixture",
+                        "cwd": str(ROOT),
+                        "hook_event_name": "UserPromptSubmit",
+                        "prompt": text,
+                    },
+                    state_home=state_home,
+                )
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertEqual(routed, "**adr-writing**" in result.stdout)
+                self.assertEqual(
+                    routed, "**requirements-to-design-agent**" in result.stdout
+                )
 
     def test_a_missing_post_edit_tool_is_named_once_not_passed(self) -> None:
         # C02A: yamllint absent from PATH is NOT_RUN, shown once per session.
@@ -4054,11 +4093,40 @@ class AntigravityProviderRegistryTests(unittest.TestCase):
         for key, value in (
             ("native_outputs", self.registry["native_outputs"][:1]),
             ("native_tool_names", {"antigravity": {"Read": "view_file"}}),
+            ("native_model_tiers", {"antigravity": {"routine-validation": "flash"}}),
+            (
+                "native_model_tiers",
+                {"antigravity": dict.fromkeys(self.registry["work_profiles"], "neon")},
+            ),
         ):
             registry = yaml.safe_load(yaml.safe_dump(self.registry))
             registry[key] = value
             with self.subTest(key), self.assertRaises(self.agc.ContractLoadError):
                 self.validate(registry)
+
+    def test_rendered_agents_carry_the_registered_model_tier(self) -> None:
+        tiers = self.registry["native_model_tiers"]["antigravity"]
+        for role, profile in (
+            ("code-reviewer", "adversarial-review"),
+            ("drift-detector", "routine-validation"),
+        ):
+            with self.subTest(role):
+                text = (ROOT / f".agents/agents/{role}.md").read_text()
+                self.assertIn(f'\nmodel: "{tiers[profile]}"\n', text)
+
+    def test_every_provider_agent_names_the_skill_files_to_read(self) -> None:
+        for native in (
+            ".claude/agents/{}.md",
+            ".codex/agents/{}.toml",
+            ".agents/agents/{}.md",
+        ):
+            with self.subTest(native):
+                text = (ROOT / native.format("code-reviewer")).read_text()
+                self.assertIn("## Required Procedures", text)
+                self.assertIn(".agents/skills/change-review-execution/SKILL.md", text)
+                # drift-detector has no skill, so it gets no empty list.
+                text = (ROOT / native.format("drift-detector")).read_text()
+                self.assertNotIn("Required Procedures", text)
 
     def test_hook_command_must_route_through_the_shared_dispatcher(self) -> None:
         registry = yaml.safe_load(yaml.safe_dump(self.registry))

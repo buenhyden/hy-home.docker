@@ -1,13 +1,13 @@
 ---
 title: "Alloy Operations Policy"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0040"
 parent_ids:
@@ -55,7 +55,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 이 정책은 `infra/06-observability`의 Alloy Compose 서비스와 두 설정 파일에 선언된 운영 기준을 다룬다.
 
-- **Systems**: compose service `alloy`, container `alloy`, image [Compose image declaration](../../../../infra/06-observability/docker-compose.yml), 설정 `infra/06-observability/alloy/config/config.alloy`(기본 pipeline)와 `config.home.alloy`(기본 pipeline에 품질 metric 수신기 추가), secret `quality_otlp_token`, volume `alloy-data`, Docker socket/container log 읽기 전용 mount
+- **Systems**: compose service `alloy`, container `alloy`, image [Compose image declaration](../../../../infra/06-observability/docker-compose.yml), 설정 `infra/06-observability/alloy/config/config.alloy`(기본 pipeline)와 `config.home.alloy`(기본 pipeline에 품질·Hermes·blog-data·OpenClaw·k8s 인증 수신기 추가), 각 수신기의 token secret, volume `alloy-data`, Docker socket/container log 읽기 전용 mount
 - **Environments**: 로컬, 개발, 홈랩 운영
 
 ###### Exclusions

@@ -1,13 +1,13 @@
 ---
 title: "Grafana Provisioning and Access Recovery Runbook"
-version: "2.0.1"
+version: "2.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0041"
 parent_ids:
@@ -212,7 +212,7 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 ###### Authentication and provisioning limits
 <!-- core-payload-level:4 -->
 
-이 항목은 [POL-0041](../../02.policies/07.observability/0041-grafana.md#authentication-and-provisioning-limits)이 소유한다. 요약: `GF_AUTH_DISABLE_LOGIN_FORM`은 로그인 폼만 숨기며 Basic API 인증을 끄지 않는다. `GF_AUTH_GENERIC_OAUTH_GRAFANA_ADMIN_ATTRIBUTE_PATH`는 server-admin 부여 증거가 아니다. `grafana-db-provision`은 일회성 PostgreSQL 클라이언트이고 재실행하면 DB role과 grant가 바뀌므로 단순 조회 진단으로 쓰지 않는다.
+이 항목은 [POL-0041](../../02.policies/07.observability/0041-grafana.md#authentication-and-provisioning-limits)이 소유한다. 요약: `GF_AUTH_DISABLE_LOGIN_FORM`은 로그인 폼만 숨기며 Basic API 인증을 끄지 않는다. `/admins`의 Server Admin은 role path의 `GrafanaAdmin`과 `ALLOW_ASSIGN_GRAFANA_ADMIN=true`로만 부여되며 별도 attribute path 설정은 없다. `grafana-db-provision`은 일회성 PostgreSQL 클라이언트이고 재실행하면 DB role과 grant가 바뀌므로 단순 조회 진단으로 쓰지 않는다.
 
 ###### Planned isolated restore rehearsal
 <!-- core-payload-level:4 -->
@@ -243,7 +243,7 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 - [ ] `docker exec grafana wget -q --spider http://localhost:3000/api/health`가 성공한다.
 - [ ] Provisioned datasource identity가 변경되지 않았다: UID `Prometheus`, `Loki`, `Tempo`, `alertmanager`, Pyroscope datasource type `grafana-pyroscope-datasource`.
 - [ ] Dashboard provider가 여전히 `editable: false`이고, tracked dashboard JSON 개수가 예상값과 일치한다.
-- [ ] OAuth role mapping이 여전히 `/admins`를 `Admin`으로, `/editors`를 `Editor`로, `/viewers`를 `Viewer`로 매핑하고 이 그룹들에 속하지 않은 사용자는 strict mapping으로 거부한다. `Admin`은 organization role이며 server-admin 승격 증거가 아니다.
+- [ ] OAuth role mapping이 여전히 `/admins`를 `GrafanaAdmin`(Server Admin과 organization Admin)으로, `/editors`를 `Editor`로, `/viewers`를 `Viewer`로 매핑하고 이 그룹들에 속하지 않은 사용자는 strict mapping으로 거부한다.
 - [ ] 문서 또는 config만 바꾼 경우 관련 repository validation을 실행하고 evidence에 기록한다.
 
 ###### Evidence

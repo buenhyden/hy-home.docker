@@ -1,6 +1,6 @@
 ---
 title: "Repository Vocabulary"
-version: "1.1.1"
+version: "1.1.2"
 type: "governance/vocabulary"
 status: "draft"
 owner: "@buenhyden"
@@ -100,14 +100,14 @@ enforced.
 | TERM-UNVERIFIED | Unverified | 미검증 | The state of a claim whose needed evidence was not obtained. It asserts neither a gap, nor non-applicability, nor completion | A confirmed missing implementation | [Output style](../governance/output-style.md) | 3.0.1 |
 | TERM-KEEP | Keep | 구현 유지 | A change action meaning the current target and real consumers were confirmed to fit, so no change is needed; open acceptance stays separate | Exempting an approved artifact from reform | This vocabulary; the verdict lives in the owning Task | 3.0.1 |
 | TERM-RELEASE-OPERATION | Release Operation | 배포 버전 발행 | The operational work on tags, artifacts, GitHub Releases and public delivery. Release is not a document role | Bringing back a separate document type for releases | [Documentation protocol](../../docs/00.workspace/03.process/0003-documentation-protocol.md#release-evidence-boundary) | 3.0.1 |
-| TERM-PUBLIC-CONTRACT | Public Contract | 공개 계약 | The observable promise a consumer depends on: the keys, types, requiredness, headings, table columns, reference directions, states, diagnostics or generated output it reads | An implementation detail no consumer reads | [Documentation protocol](../../docs/00.workspace/03.process/0002-document-versioning.md#version-objects) | 3.0.1 |
-| TERM-COMPATIBILITY | Compatibility | 호환성 | Whether an earlier valid producer and consumer still work against a new revision without breaking its public contract | Fixing every consumer in the same PR | [Documentation protocol](../../docs/00.workspace/03.process/0002-document-versioning.md#version-objects) | 3.0.1 |
-| TERM-CONTRACT-VERSION | Contract Version | 계약 판본 | The three-number version of the meaning and form under one contract ID | An input-package label such as v14.7 | [Documentation protocol](../../docs/00.workspace/03.process/0002-document-versioning.md#version-objects) | 3.0.1 |
-| TERM-REGISTRY-SCHEMA-VERSION | Registry Schema Version | 레지스트리 스키마 판본 | The version of the data structure that code reading the Registry relies on, separate from the content of its profiles | An internal database migration integer | [Documentation protocol](../../docs/00.workspace/03.process/0002-document-versioning.md#version-objects) | 3.0.1 |
-| TERM-DOCUMENT-REVISION | Document Revision | 문서 개정 판본 | The three-number `version` that records a revision of one document's content | A product version or a document issue number | [Documentation protocol](../../docs/00.workspace/03.process/0002-document-versioning.md#version-objects) | 3.0.1 |
-| TERM-PRERELEASE | Prerelease | 사전 배포판 | SemVer's hyphen extension, such as -rc.1. The document and contract number profile does not use it | A draft status | [Documentation protocol](../../docs/00.workspace/03.process/0002-document-versioning.md#version-objects) | 3.0.1 |
-| TERM-BUILD-METADATA | Build Metadata | 빌드 메타데이터 | SemVer's plus extension, such as +build.7. The document and contract number profile does not use it | A document content revision | [Documentation protocol](../../docs/00.workspace/03.process/0002-document-versioning.md#version-objects) | 3.0.1 |
-| TERM-BASELINE-NAMESPACE | Baseline Namespace | 기준선 번호 공간 | The current scope that separates document identity numbers so that two issued identities never collide | A version reset | [Documentation protocol](../../docs/00.workspace/03.process/0002-document-versioning.md#version-objects) | 3.0.1 |
+| TERM-PUBLIC-CONTRACT | Public Contract | 공개 계약 | The observable promise a consumer depends on: the keys, types, requiredness, headings, table columns, reference directions, states, diagnostics or generated output it reads | An implementation detail no consumer reads | [Document versioning](../../docs/00.workspace/03.process/0002-document-versioning.md#version-objects) | 3.0.1 |
+| TERM-COMPATIBILITY | Compatibility | 호환성 | Whether an earlier valid producer and consumer still work against a new revision without breaking its public contract | Fixing every consumer in the same PR | [Document versioning](../../docs/00.workspace/03.process/0002-document-versioning.md#version-objects) | 3.0.1 |
+| TERM-CONTRACT-VERSION | Contract Version | 계약 판본 | The three-number version of the meaning and form under one contract ID | An input-package label such as v14.7 | [Document versioning](../../docs/00.workspace/03.process/0002-document-versioning.md#version-objects) | 3.0.1 |
+| TERM-REGISTRY-SCHEMA-VERSION | Registry Schema Version | 레지스트리 스키마 판본 | The version of the data structure that code reading the Registry relies on, separate from the content of its profiles | An internal database migration integer | [Document versioning](../../docs/00.workspace/03.process/0002-document-versioning.md#version-objects) | 3.0.1 |
+| TERM-DOCUMENT-REVISION | Document Revision | 문서 개정 판본 | The three-number `version` that records a revision of one document's content | A product version or a document issue number | [Document versioning](../../docs/00.workspace/03.process/0002-document-versioning.md#version-objects) | 3.0.1 |
+| TERM-PRERELEASE | Prerelease | 사전 배포판 | SemVer's hyphen extension, such as -rc.1. The document and contract number profile does not use it | A draft status | [Document versioning](../../docs/00.workspace/03.process/0002-document-versioning.md#version-objects) | 3.0.1 |
+| TERM-BUILD-METADATA | Build Metadata | 빌드 메타데이터 | SemVer's plus extension, such as +build.7. The document and contract number profile does not use it | A document content revision | [Document versioning](../../docs/00.workspace/03.process/0002-document-versioning.md#version-objects) | 3.0.1 |
+| TERM-BASELINE-NAMESPACE | Baseline Namespace | 기준선 번호 공간 | The current scope that separates document identity numbers so that two issued identities never collide | A version reset | [Document versioning](../../docs/00.workspace/03.process/0002-document-versioning.md#version-objects) | 3.0.1 |
 | TERM-DRAFT | Draft | 초안 | A document that may be written, revised and reviewed. On its own it is neither authority nor evidence for implementation, an operational action or a completion decision; document status, a separate execution approval and actual completion or acceptance are different facts | Implementation authority, an operational action or completion | [SDLC](../../docs/00.workspace/03.process/0006-sdlc.md#sequence) | 3.0.1 |
 | TERM-READINESS | Readiness | 착수 준비 | The state in which the current inputs, environment, permissions and scope meet the conditions to start a piece of work | Approval or acceptance | [Task checklists](../../docs/00.workspace/04.quality/0003-task-checklists.md#before-editing) | 3.0.1 |
 | TERM-DESIGN-FIT | Design Fitness | 설계 적합성 | The result of comparing the target design derived from the current requirement with an existing implementation in meaning, interface and guarantee | Past completion or identical structure | [SDLC](../../docs/00.workspace/03.process/0006-sdlc.md#sequence) | 3.0.1 |
@@ -146,6 +146,7 @@ narrowings are defined only in the linked local vocabulary.
 
 ##### Provenance
 
+Commits named here before the history reset of 2026-12-16 no longer resolve.
 Compiled from tracked sources at repository commit
 `9ede309a5b1feba91e6f8b973a729716b14c55ab` on 2026-09-06 and revalidated on
 2026-09-08 and 2026-11-03. On 2026-11-12 a retired Spec task moved it to the

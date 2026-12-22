@@ -1,13 +1,13 @@
 ---
 title: "개발 데이터베이스 (dev-db)"
-version: "1.1.2"
+version: "1.1.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-06"
+updated: "2026-12-22"
 created: "2026-10-02"
 ---
 
@@ -53,7 +53,7 @@ created: "2026-10-02"
 
 [`docker-compose.yml`](docker-compose.yml)은 `dev-pg`, `dev-platform-provision`,
 `dev-perf-provision`, `dev-valkey`와 지표 수집용 `dev-pg-monitor-provision`,
-`dev-pg-exporter`, `dev-valkey-exporter`를 정의합니다. exporter는 관리자 비밀을
+`dev-pg-exporter`, `dev-valkey-exporter`와 명시 실행용 `dev-pg-windows-reader-provision`을 정의합니다. exporter는 관리자 비밀을
 받지 않고 통계·설정·WAL 디렉터리 조회만 하는 읽기 전용 `dev_pg_monitor` role과
 `PING`·`INFO`·로그 길이만 읽는 `devmonitor` ACL 사용자로만 접속하며, Prometheus `dev-pg-exporter`·`dev-valkey-exporter` job이
 소비합니다. 실제 외부 프로젝트 DB·계정·ACL은 승인된 프로젝트
@@ -87,7 +87,7 @@ Windows 운영자(.22)의 DBeaver는 SSH 터널로 loopback `25433`에 붙는다
 
 개발 중인 앱의 DB 계정은 `scripts/operations/app-db-account.py plan`으로 계획을 출력한 뒤 RUN-0100의 "앱 DB 계정 생성" 순서로 만든다.
 
-Compose가 참조하는 secret은 `dev_pg_admin_password`, `dev_pg_monitor_password`, `dev_pg_opsflow_ingest_password`, `dev_pg_opsflow_migrator_password`, `dev_pg_opsflow_notifier_password`, `dev_pg_opsflow_reader_password`, `dev_pg_platform_migrator_password`, `dev_pg_platform_reader_password`, `dev_pg_platform_runtime_password`, `dev_pg_win_opsflow_reader_password`, `dev_pgbackrest_cipher_pass`, `dev_valkey_admin_password`, `dev_valkey_inspector_password`, `dev_valkey_monitor_password`이며 값은 저장소에 두지 않는다. 호스트로 게시되는 포트는 `127.0.0.1:${DEV_PG_HOST_PORT:-25433}:5432`이다. (출처: `infra/04-data/dev-db/docker-compose.yml`의 `dev-pg`, `dev-platform-provision`, `dev-perf-provision`, `dev-pg-monitor-provision`, `dev-pg-exporter`, `dev-valkey`, `dev-valkey-exporter` 서비스)
+Compose가 참조하는 secret은 `dev_pg_admin_password`, `dev_pg_monitor_password`, `dev_pg_opsflow_ingest_password`, `dev_pg_opsflow_migrator_password`, `dev_pg_opsflow_notifier_password`, `dev_pg_opsflow_reader_password`, `dev_pg_platform_migrator_password`, `dev_pg_platform_reader_password`, `dev_pg_platform_runtime_password`, `dev_pg_win_opsflow_reader_password`, `dev_pgbackrest_cipher_pass`, `dev_valkey_admin_password`, `dev_valkey_inspector_password`, `dev_valkey_monitor_password`이며 값은 저장소에 두지 않는다. 호스트로 게시되는 포트는 `127.0.0.1:${DEV_PG_HOST_PORT:-25433}:5432`이다. (출처: `infra/04-data/dev-db/docker-compose.yml`의 `dev-pg`, `dev-platform-provision`, `dev-perf-provision`, `dev-pg-monitor-provision`, `dev-pg-exporter`, `dev-pg-windows-reader-provision`, `dev-valkey`, `dev-valkey-exporter` 서비스)
 
 #### Usage
 

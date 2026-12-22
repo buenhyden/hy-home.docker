@@ -3,7 +3,7 @@ name: "infra-validate"
 description: "Use when an approved infrastructure change needs scoped static checks and separately authorized runtime observations with exact evidence. Reach for it when someone asks whether a Compose or infrastructure change is valid, wants only the checks that need no running services, or asks what could not be verified without touching runtime. Do NOT use it to start, restart, or deploy services, to read secret values, or to run the full product suite for a documentation-only change; runtime action waits for its exact target and this reports what it did not do."
 metadata:
   title: "infra-validate"
-  version: "1.8.1"
+  version: "1.8.2"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -54,7 +54,8 @@ Formatting and lint routing of non-infrastructure files belongs to
    reviewed inputs must also exclude credentials disguised under ordinary names.
 3. Read every result record. Required Git, Bash, Python/PyYAML, Docker Compose,
    YAML lint and conditional shell lint evidence is `PASS`, `FAIL` or
-   `BLOCKED`; zero eligible tracked shell inputs is `NOT_APPLICABLE`.
+   `BLOCKED`; a check with no eligible input, or a Compose check with no
+   changed graph input, is `NOT_APPLICABLE`.
    Runtime observation and secret access remain `NOT_RUN`. Exit 1 means an
    executed failure, exit 2 means incomplete required evidence, and exit 0
    means every applicable required check passed. Executed failure takes

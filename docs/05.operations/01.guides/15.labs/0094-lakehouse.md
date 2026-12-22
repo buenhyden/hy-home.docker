@@ -1,13 +1,13 @@
 ---
 title: "Lakehouse Usage Guide"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0094"
 parent_ids:
@@ -91,7 +91,9 @@ Apache Iceberg이며 SeaweedFS 내장 Iceberg REST 카탈로그가 관리한다.
 ###### Current implementation
 <!-- core-payload-level:4 -->
 
-- **Catalog.** HOME `seaweedfs-s3`가 REST 카탈로그를 제공하며 요청은 S3 identity로 SigV4
+- **Catalog.** 2026-11-28부터 HOME Iceberg 카탈로그는 GHSA-25hp-4mw7-9c75 때문에 꺼져
+  있다(`-port.iceberg=0`). 수정된 SeaweedFS로 다시 켜기 전에는 카탈로그 점검과 엔진 실행을
+  하지 않는다. HOME `seaweedfs-s3`가 REST 카탈로그를 제공하며 요청은 S3 identity로 SigV4
   서명된다. `lakehouse` 테이블 버킷은 `dev`와 `test` 네임스페이스를 가지며, LAB 작업
   `seaweedfs-table-bucket`([lakehouse LAB Compose](../../../../labs/lakehouse/docker-compose.yml))이 설정된
   S3 endpoint에 버킷, 정책, 네임스페이스를 생성한다.

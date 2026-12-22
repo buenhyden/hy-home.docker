@@ -1,6 +1,6 @@
 ---
 title: "Claude Provider Adapter"
-version: "2.1.3"
+version: "2.1.6"
 type: "governance/provider"
 status: "active"
 owner: "@buenhyden"
@@ -71,6 +71,10 @@ projection of either, and their absence under `.claude/` is not a defect.
   copy procedure bodies or become a second authority.
 - Generated Claude skill adapters set `disable-model-invocation: true` and are
   explicitly invoked. A discovered skill grants no additional tools or approval.
+- Claude Code cannot preload such a skill through an agent's `skills:` list
+  ([sub-agents](https://code.claude.com/docs/en/sub-agents), read 2026-12-22),
+  so each generated agent names its canonical skill files under Required
+  Procedures and reads them itself.
 - Skills are generated adapter files, not symlinks to `.agents/skills/`. A
   symlink would load the canonical `SKILL.md` as is, without
   `disable-model-invocation: true`, so Claude could start a shared skill on its
@@ -159,7 +163,7 @@ operating file or actual secret. An instrumented parent/child case proves only
 its recorded catalog and permission configuration; it is not evidence that
 the no-Writer/no-Agent routine route attempted a Write call. The routine
 route's actual catalog and review need their own bounded observation. Keep
-older2.1.326/327 witnesses and any current instrumented case at their original
+older 2.1.326/327 witnesses and any current instrumented case at their original
 scope, without silently relabelling them as this routine route's result.
 
 Consume a required structured stream in memory and retain only the selected,
@@ -170,6 +174,19 @@ in print mode, but no existing numeric per-call cap is known here; an estimate
 is not a billing guarantee. Do not invent a `--max-turns` option from its
 presence in bundled strings: installed help does not expose it. Use the
 controller's bounded time and worker limits and record unobservable usage.
+
+##### Session notes
+
+- Every background-task notification rotates the request revision. Rebind the
+  brief with `prior_authority_ref` and the same scope; a wider scope needs a
+  new user message, so list every path in the first brief.
+- Commit only when no subagent is writing: `pre-commit` stashes unstaged files.
+- After the first push, `check-document-metadata.py --mode check-changed`
+  compares with `@{upstream}`, so raise `version` again for each pushed change.
+- An edit to a root-included Compose file, comments included, needs
+  `python3 -m scripts.lib.supply_chain.ledger_rebind`.
+- `gh pr edit` fails here on Projects (classic); use
+  `gh api -X PATCH repos/OWNER/REPO/pulls/N -F body=@FILE`.
 
 #### Limitations
 

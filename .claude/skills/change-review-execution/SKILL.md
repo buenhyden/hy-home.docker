@@ -1,6 +1,6 @@
 ---
 name: "change-review-execution"
-description: "Use when an exact diff or commit range needs independent specification-compliance and quality verdicts backed by verification evidence."
+description: "Use when an exact diff or commit range needs independent specification-compliance and quality verdicts backed by verification evidence. Do NOT use it to edit the reviewed change, to define severity or review dimensions (code-review-dimensions), or to accept the change for the owner."
 disable-model-invocation: true
 ---
 

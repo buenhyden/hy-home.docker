@@ -1,13 +1,13 @@
 ---
 title: "Lakehouse Recovery Runbook"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0094"
 parent_ids:
@@ -87,6 +87,9 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 | 5 | 잘못된 쓰기 시 writer를 quiesce하고 snapshot 목록/보존 기간 확인 후 승인된 Iceberg rollback 수행 | 문서에 기록 없음 | 롤백은 스냅샷이 만료되기 전에만 동작하며 정확한 table/snapshot과 영향 승인 후에만 수행 |
 | 6 | Trino `Failed to list views` 시 카탈로그 파일에 `iceberg.rest-catalog.view-endpoints-enabled=false` 누락 확인 | 문서에 기록 없음 | 문서에 기록 없음 |
 | 7 | Flink 체크포인트 `AccessDeniedException` 시 운영자 권한으로 checkpoints 디렉터리 생성, `RESTARTING` 작업은 `flink cancel <job_id>` | 이전 체크포인트에서 커밋된 행은 테이블에 남음 | 이전 체크포인트 재배치는 별도 승인 아래 수동 |
+
+2026-11-28부터 HOME Iceberg 카탈로그는 GHSA-25hp-4mw7-9c75 때문에 꺼져 있다(`-port.iceberg=0`).
+수정된 SeaweedFS로 다시 켜기 전에는 카탈로그 점검과 엔진 실행을 하지 않는다.
 
 1. 저장소 루트에서 승인된 대상만 점검한다. 이 엔진들은 독립 LAB `labs/lakehouse/docker-compose.yml`에
    있으며 아래에서 `LAB`은

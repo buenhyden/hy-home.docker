@@ -9,7 +9,6 @@
 # Root shims, Compose entrypoint, QA pins, and release ledger
 CLAUDE.md @buenhyden
 AGENTS.md @buenhyden
-RTK.md @buenhyden
 docker-compose.yml @buenhyden
 .pre-commit-config.yaml @buenhyden
 CHANGELOG.md @buenhyden

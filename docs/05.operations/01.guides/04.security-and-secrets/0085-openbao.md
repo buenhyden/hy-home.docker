@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Guide"
-version: "1.1.1"
+version: "1.1.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -195,8 +195,7 @@ bao login -no-print -method=oidc -path=oidc role=home-admin
 그 CLI는 token helper로 OpenBao token을 local 파일에 저장하므로 그 파일을 보호한다. 유지보수
 window에서는 token helper를 쓰지 않는다. UI에서 받은 token을 숨김 입력으로 tmpfs의 0600 파일에
 넣고 보호된 FD나 명령 하나에만 붙는 환경 변수로만 넘긴다([POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md#maintenance-window-credential-handling),
-RUN-0085). gateway browser SSO는 public route에서 non-browser API access를
-막을 수 있다. gateway 인증이나 TLS 검증을 우회하지 말고 승인된 API transport를
+RUN-0085). OpenBao route에는 gateway SSO가 없다(POL-0085-R27). gateway 인증이나 TLS 검증을 우회하지 말고 승인된 API transport를
 사용한다. 구성된 callback은 정확한 UI path인
 `https://openbao.hy.home.arpa/ui/vault/auth/oidc/oidc/callback`와 CLI
 callback인 `http://localhost:8250/oidc/callback`이다. client는 S256 PKCE를
@@ -208,11 +207,11 @@ Airflow) 값 읽기/갱신, renderer issuer/cleanup token role을 통한 SecretI
 읽기, 인증된 quorum root recovery 시작/취소, 그리고
 `auth/kubernetes/config` 갱신, `k8s-bootstrap` role을 통한 token 생성,
 Prometheus API credential의 `secret/platform/prometheus-api`, Kiali Grafana token의
-`secret/platform/grafana-api`, notification credential의 `secret/platform/notifications`에
-대한 create/read/update와 해당 metadata read를 현재 source가 허용한다. ESO의
+`secret/platform/grafana-api`, notification credential의 `secret/platform/notifications`,
+k8s OTLP token의 `secret/platform/k8s-otlp`에 대한 create/read/update와 해당 metadata read를 현재 source가 허용한다. ESO의
 read-only 주체와 이 사람 운영자 권한은 별개다. source ACL은 배포된 권한의 증거가 아니다.
-ESO는 이 사람 operator와 달리 `secret/platform/{argocd,postgres-app,notifications,prometheus-api,grafana-api}`의
-정확한 data/metadata read만 받는다. 다섯 항목이 한 ESO 주체에 묶이므로 해당 주체
+ESO는 이 사람 operator와 달리 `secret/platform/{argocd,postgres-app,notifications,prometheus-api,grafana-api,k8s-otlp}`의
+정확한 data/metadata read만 받는다. 여섯 항목이 한 ESO 주체에 묶이므로 해당 주체
 침해의 범위도 함께 검토한다. 승인 provenance와 Kubernetes 바인딩은
 [Policy](../../02.policies/04.security-and-secrets/0085-openbao.md#hy-homek8s-kubernetes-auth)가 소유한다.
 root 권한, secret 삭제, 임의 secret access, policy 변경, 그 밖의 auth 설정
@@ -261,15 +260,16 @@ render 사이의 순환을 피한다. 실제 consumer 전환은 P06 gate 이후�
 한 config-owned file audit의 용량/권한 장애는 audited 요청을 막을 수 있으며 system
 health가 성공해도 audit 성공을 뜻하지 않는다. 값·raw audit/auth 로그 대신 status와
 KV version/결과만 전달한다. 정확한 실행·복구는 [RUN-0105](../../03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md#native-tls-audit-and-recovery-gate)의
-Native TLS, Audit and Recovery Gate를 따른다. HOME custody·cold boot·실제 복구는
-현재 미검증이며 격리 synthetic PASS를 복사하지 않는다.
+Native TLS, Audit and Recovery Gate를 따른다. cold boot와
+HOME 데이터 교체 복구는 미검증이다. custody 기록과 격리 restore는 2026-12-21까지 확인됐다.
+격리 synthetic PASS를 복사하지 않는다.
 
 ###### P01 versioned issuance journal
 <!-- core-payload-level:4 -->
 
-새 renderer 발급은 journal에 `schema_version: 2`와 `issuance_id`를 남긴다.
+새 renderer 발급은 journal에 `schema_version: 3`과 `issuance_id`를 남긴다.
 `issuance_id`는 기존 `nonce`의 동일한 호환 별칭이다. accessor metadata에는 문자열
-`issuance_schema: "2"`, `issuance_id`, 기존 `sec01_nonce`가 함께 있으며 두 identity 값은
+`issuance_schema: "3"`, `issuance_id`, 기존 `sec01_nonce`가 함께 있으며 두 identity 값은
 같아야 한다. 반면 과거 v1 journal과 anchor는 version 필드 없이 기존 정확한 문서 형태를
 그대로 유지한다.
 
@@ -324,8 +324,8 @@ server의 기존 bootstrap 기록은 threshold2, Shamir share3개다. 현재 cus
 만료·종료 조건은 충족된 것으로 보지 않는다. 사람 OIDC 수용, renderer
 확인, 수정된 recovery 절차는
 보존된 follow-up Task에
-기록되어 있다. snapshot 생성과 server 재시작/unseal은 검증되었으며, 격리된
-restore와 share의 오프라인 전달은 별도의 운영자 책임으로 남아 있다.
+기록되어 있다. snapshot 생성과 server 재시작/unseal은 검증되었으며, 격리
+restore는 2026-12-21까지 확인됐다. HOME cold boot는 별도의 운영자 책임으로 남아 있다.
 
 ##### Expected Results
 

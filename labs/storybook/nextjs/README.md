@@ -1,13 +1,13 @@
 ---
 title: "Storybook Next.js Workspace"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2026-02-01"
 ---
 
@@ -72,7 +72,7 @@ Storybook story, 검토된 `Button`·`AsyncState` 패키지와 디자인 토큰,
 문서 MCP 서버(`mcp/server.ts`)는 `@storybook/mcp`의 `docs-list`, `docs-show`, `docs-show-story`만 등록하고 manifest를 `revision.json`의 SHA-256과 대조한 뒤 읽습니다. 두 방식으로 실행합니다.
 
 - 로컬 개발: `npm run mcp:docs`는 `127.0.0.1:7613/mcp`에서 인증 없이 loopback만 받습니다. 선택형 `STORYBOOK_MCP_PORT`는 1024~65535 범위입니다.
-- 원격: `STORYBOOK_MCP_RESOURCE`(https 공개 URL), `STORYBOOK_MCP_ISSUER`(https Keycloak realm), `STORYBOOK_MCP_SCOPE`, `STORYBOOK_MCP_READER_GROUP`를 주면 모든 주소에서 듣고 Host를 공개 URL로 제한하며, RS256 서명·issuer·자기 URL audience·만료·그룹을 확인한 bearer token만 받습니다. 보호 자원 metadata를 `/.well-known/oauth-protected-resource/mcp`에 제공합니다. `npm run build:mcp`가 서버를 의존성까지 한 파일로 묶고 Dockerfile의 `mcp` target이 그 파일과 manifest만 담습니다. 배포 설정은 `infra/13-experience/storybook`, 클라이언트 설정은 GDE-0101이 소유합니다.
+- 원격: `STORYBOOK_MCP_RESOURCE`(https 공개 URL), `STORYBOOK_MCP_ISSUER`(https Keycloak realm), `STORYBOOK_MCP_SCOPE`, `STORYBOOK_MCP_READER_GROUP`를 주면 모든 주소에서 듣고 Host를 공개 URL로 제한하며, RS256 서명·issuer·자기 URL audience·만료·그룹을 확인한 bearer token만 받습니다. 보호 자원 metadata를 `/.well-known/oauth-protected-resource/mcp`에 제공합니다. `npm run build:mcp`가 서버를 의존성까지 한 파일로 묶고 Dockerfile의 `mcp` target이 그 파일과 manifest만 담습니다. 배포 설정은 `labs/storybook/docker-compose.yml`, 클라이언트 설정은 GDE-0101이 소유합니다.
 
 브라우저 로그인 쿠키를 MCP 인증으로 사용하지 않습니다.
 
@@ -120,12 +120,12 @@ TypeScript는 6.0.3에 고정합니다. 2026-10-09 기준 7.0.2와 7.1 nightly�
 
 - [상위 Storybook 작업공간](../README.md)
 - [문서 인덱스](../../../docs/README.md)
-- [14-design-system runbooks](../../../docs/05.operations/03.runbooks/14.design-system/README.md): RUN-0101 storybook
+- [15-labs runbooks](../../../docs/05.operations/03.runbooks/15.labs/README.md): RUN-0101 storybook
 
 ###### Observability and Recovery
 <!-- core-payload-level:4 -->
 
-없음: 소스 트리라 직접 관측 대상이 없다. 실행 중인 origin의 운영과 복구는 [14-design-system runbooks](../../../docs/05.operations/03.runbooks/14.design-system/README.md)의 RUN-0101 Storybook Runbook을 따른다.
+없음: 소스 트리라 직접 관측 대상이 없다. 실행 중인 origin의 운영과 복구는 [15-labs runbooks](../../../docs/05.operations/03.runbooks/15.labs/README.md)의 RUN-0101 Storybook Runbook을 따른다.
 
 ## 적용과 확인
 

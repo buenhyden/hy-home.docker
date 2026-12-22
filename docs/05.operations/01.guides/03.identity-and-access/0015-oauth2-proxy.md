@@ -1,13 +1,13 @@
 ---
 title: "02-Auth OAuth2 Proxy Usage Guide"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0015"
 parent_ids:
@@ -64,7 +64,8 @@ Infra/DevOps 엔지니어, 운영자, 기여자가 OAuth2 Proxy를 Traefik `Forw
 - 공유 `mng-valkey` 세션 저장소 준비
 - `OAUTH2_PROXY_VALKEY_HOST`(기본 `mng-valkey`) 및 이미지/entrypoint의 세션 시크릿
   경로 확인. 기본 경로(`dev.Dockerfile`/`docker-entrypoint.dev.sh`)와
-  `Dockerfile`/`docker-entrypoint.sh` 대안 모두 `mng_valkey_password`를 사용한다.
+  `Dockerfile`/`docker-entrypoint.sh` 대안 모두 기본은 `oauth2proxy` 사용자와
+  `mng_valkey_oauth2_proxy_password`이고, 되돌릴 때만 빈 사용자와 `mng_valkey_password`를 쓴다.
   이미지 선택은 기존 `OAUTH2_PROXY_DOCKERFILE` 구성에 따른다.
 
 ###### Boundaries
@@ -105,7 +106,7 @@ Alpine 최종 stage로 복사한다. 추가 package 설치는 없다. non-root �
 
 `OAUTH2_PROXY_DOCKERFILE=Dockerfile`인 대안은 같은 upstream/Alpine FROM,
 UID 100/GID 101과 [대안 entrypoint](../../../../infra/02-auth/oauth2-proxy/docker-entrypoint.sh)를
-사용해 같은 `mng_valkey_password`를 읽는다. private override의 실제 선택은 미확인이다.
+사용해 같은 Valkey 사용자와 secret을 읽는다. private override의 실제 선택은 미확인이다.
 이미지 생성 결과와 설치 버전은 build를 실행하기 전까지 미검증이다.
 
 ###### Services, inputs and persistence
@@ -113,7 +114,7 @@ UID 100/GID 101과 [대안 entrypoint](../../../../infra/02-auth/oauth2-proxy/do
 
 | 서비스 | 선택·연결·상태·정상 신호 |
 | --- | --- |
-| `oauth2-proxy` | HOME, `core`/`auth`/`dev`/`local`; `edge_net`, `obs_net`, `mng_data_net`; host port 없음. Keycloak과 공유 `mng-valkey`가 필요하지만 `depends_on` 없음. `/ping`은 process, `/ready`는 backend 연결, 인증된 callback/거부는 별도 검사. 내부 metrics 44180은 route하지 않는다. |
+| `oauth2-proxy` | HOME, `core`/`auth`/`dev`/`local`; `edge_net`, `obs_net`, `mng_data_net`, `oauth2_proxy_metrics_net`; host port 없음. Keycloak과 공유 `mng-valkey`가 필요하지만 `depends_on` 없음. `/ping`은 process, `/ready`는 backend 연결, 인증된 callback/거부는 별도 검사. 내부 metrics 44180은 route하지 않는다. |
 
 필수 입력은 `OAUTH2_PROXY_CLIENT_ID`, `DEFAULT_URL`, `DEFAULT_CERT_DIR`와
 client/cookie Secret, 저장소 password다. `OAUTH2_PROXY_VALKEY_HOST`와
@@ -127,7 +128,7 @@ Proxy의 cfg와 CA는 읽기 전용, 세션은 외부 Valkey가 소유한다. Pr
 거부한다. AOF·세션 증가와 디스크 여유는 함께 본다. exporter는 `redis_up`과 target
 `UP`을 구분한다. 전체 inspect/environment 출력은 수집하지 않는다. 영속성·삭제·자원 기준은 [Policy](../../02.policies/03.identity-and-access/0015-oauth2-proxy.md)가 소유한다.
 
-공식 [선언 릴리스의 endpoint 문서](https://raw.githubusercontent.com/oauth2-proxy/oauth2-proxy/v7.15.5/docs/docs/features/endpoints.md)와 <!-- runtime-version-exception: compatibility — official evidence pinned to the declared release; not an installed runtime observation -->
+공식 [당시 선언 릴리스(v7.15.5)의 endpoint 문서](https://raw.githubusercontent.com/oauth2-proxy/oauth2-proxy/v7.15.5/docs/docs/features/endpoints.md)와 <!-- runtime-version-exception: compatibility — official evidence pinned to the declared release; not an installed runtime observation -->
 [provider 문서](https://raw.githubusercontent.com/oauth2-proxy/oauth2-proxy/v7.15.5/docs/docs/configuration/providers/keycloak_oidc.md)를 <!-- runtime-version-exception: compatibility — official evidence pinned to the declared release; not an installed runtime observation -->
 대조했다. Valkey의 AOF 선언은 backup·HA 보장이 아니다.
 
@@ -190,8 +191,8 @@ The tracked config requests `openid email profile offline_access groups`, uses P
    - Compose command override는 없고 선택 entrypoint가 기본 `--config /etc/oauth2-proxy.cfg`를 추가하는지 확인
    - `OAUTH2_PROXY_OIDC_ISSUER_URL`, `OAUTH2_PROXY_REDIRECT_URL`, `OAUTH2_PROXY_COOKIE_DOMAINS`, `OAUTH2_PROXY_WHITELIST_DOMAINS` 확인
 2. 엔트리포인트 시크릿 주입 확인
-   - root-active `docker-entrypoint.dev.sh`에서 `mng_valkey_password`를 읽어 환경 변수에 export하는지 확인
-   - 대안 `docker-entrypoint.sh`에서도 `mng_valkey_password`를 읽어 환경 변수에 export하는지 확인
+   - root-active `docker-entrypoint.dev.sh`에서 `mng_valkey_oauth2_proxy_password`(되돌린 경우 `mng_valkey_password`)를 읽어 환경 변수에 export하는지 확인
+   - 대안 `docker-entrypoint.sh`에서도 같은 secret을 읽어 환경 변수에 export하는지 확인
 3. 이미지 권한 모델 확인
    - local/full `Dockerfile`에서 UID 100/GID 101을 명시적으로 생성하고 `USER 100:101`을 적용하는지 확인
    - root-active `dev.Dockerfile`에서 `USER oauth2proxy:oauth2proxy`를 적용하는지 확인

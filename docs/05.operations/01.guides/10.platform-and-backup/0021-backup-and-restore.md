@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Guide"
-version: "2.0.5"
+version: "2.0.6"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-17"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0021"
 parent_ids:
@@ -76,7 +76,7 @@ HOME의 백업은 도구마다 소유 범위가 다르다. 이 문서는 pgBackR
 | Restic (`restic` job) | `sets/state-include.txt`에 allowlist된 file-safe tree의 encrypted, deduplicated snapshot, consistent export, `secrets/`와 `.env` | allowlist되지 않은 모든 것, 특히 live engine directory(PostgreSQL, Valkey, Kafka, OpenBao Raft, TSDB, log, search, LAB store). ComfyUI는 퇴역해 백업 트리가 없다 |
 | `restic-offsite` job | 로컬 Restic repository 두 개(state set의 `pgbackrest/`와 `dev-pgbackrest/` 포함)를 Cloudflare R2 repository 하나로 `restic copy`, 원격 `check` | 로컬 쓰기, 자동 원격 snapshot 삭제(owner-run 승인 prune는 RUN-0021) |
 | `backup-sqlite-export` job | Online Backup API를 통한 Grafana, Gatus SQLite database의 consistent copy(Open WebUI는 2026-11-10 LAB 이전으로 제외) | 다른 SQLite 파일 |
-| Host orchestrator `hyhome-backup.sh` | 순서, single-run lock, cross-disk preflight, PostgreSQL globals와 Valkey RDB export | retention delete (`forget-prune`) |
+| Host orchestrator `hyhome-backup.sh` | 순서, single-run lock, cross-disk preflight, PostgreSQL globals와 Valkey RDB export, OpenBao Raft snapshot, dev-valkey RDB, Firecrawl NuQ dump, blog-ingestion Gateway 사본, SeaweedFS filer metadata export | retention delete (`forget-prune`) |
 
 실행 중인 PostgreSQL data directory의 복사본은 database backup이 아니다.
 구현된 자동 PostgreSQL 경로는 pgBackRest이며 database별 logical 복구 요구를 대체하지 않는다.
@@ -103,9 +103,8 @@ HOME의 백업은 도구마다 소유 범위가 다르다. 이 문서는 pgBackR
 orchestrator는 자신이 보호하는 데이터와 같은 filesystem이나 그 내부에 있는
 repository를 거부한다. 오프사이트로는 로컬 Restic backup/check가 성공하면(앞선 export 실패 여부와 별개로)
 `restic-offsite`가 두 Restic repository(state set에 `pgbackrest/`와 `dev-pgbackrest/` 포함)를
-Cloudflare R2 repository 하나로 복사한다. owner가
-[RUN-0021](../../03.runbooks/10.platform-and-backup/0021-backup-and-restore.md) 8단계의 R2 설정을 마치기
-전까지는 모든 복사본이 한 host에 있어 offsite recovery를 할 수 없다.
+Cloudflare R2 repository 하나로 복사한다. R2 설정과 일일 copy는 동작 중이며, 전체 host/state 복원
+리허설([RUN-0021](../../03.runbooks/10.platform-and-backup/0021-backup-and-restore.md) 8.3)은 아직 기록이 없다.
 
 ###### Schedule and load
 <!-- core-payload-level:4 -->

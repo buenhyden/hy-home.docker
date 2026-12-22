@@ -1,13 +1,13 @@
 ---
 title: "Flink (Iceberg)"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2026-09-23"
 ---
 
@@ -149,7 +149,7 @@ Compose의 `-D` 인자로 지정하며 이미지 설정 파일은 수정하지 �
 <!-- core-payload-level:4 -->
 
 1. Flink와 Spark Dockerfile의 Iceberg 버전을 함께 올리십시오. Flink runtime jar 이름에는 Flink minor 버전이 들어갑니다.
-2. Renovate는 `FROM` 이미지만 갱신하며 jar는 새 checksum으로 수동 갱신합니다. Flink minor 버전이 오르면 대응하는 `iceberg-flink-runtime-<minor>`와 Kafka connector jar도 필요합니다.
+2. `labs/**`는 Renovate 대상이 아니므로 `FROM` 이미지는 수동으로, jar는 새 checksum으로 수동 갱신합니다. Flink minor 버전이 오르면 대응하는 `iceberg-flink-runtime-<minor>`와 Kafka connector jar도 필요합니다.
 3. 스트리밍 `INSERT`는 취소될 때까지 실행되며 각 checkpoint(wrapper 기본값 60초)마다 커밋됩니다. job ID와 대상 table을 기록하십시오.
 
 런타임 이미지 권한은 [labs/lakehouse/docker-compose.yml](../docker-compose.yml)이 소유하며
@@ -192,7 +192,7 @@ Compose의 `-D` 인자로 지정하며 이미지 설정 파일은 수정하지 �
 | Config values | profiles: `lab-lakehouse` |
 | Compose linkage | 독립 Compose project `hy-home-lab-lakehouse`([labs/lakehouse/docker-compose.yml](../docker-compose.yml)); root include 없음 |
 | Networks | `lab_lakehouse_net`(`hy-home-lab-lakehouse`); HOME network 없음 |
-| Volumes | `./lakehouse/flink/hyhome-flink.sh:/opt/hyhome/hyhome-flink.sh:ro`, `flink-checkpoints:/opt/flink/checkpoints`(`${LAB_DATA_DIR}/lakehouse/flink/checkpoints`) |
+| Volumes | `./flink/hyhome-flink.sh:/opt/hyhome/hyhome-flink.sh:ro`, `flink-checkpoints:/opt/flink/checkpoints`(`${LAB_DATA_DIR}/lakehouse/flink/checkpoints`) |
 | Ports | `127.0.0.1:${LAB_FLINK_HOST_PORT:-18091}:8081`(JobManager) |
 | Labels | `hy-home.tier: lab`, `traefik.enable: 'false'` |
 | Secret refs | `lab_lakehouse_s3_lakehouse_secret_key` -> `seaweedfs_s3_lakehouse_secret_key` |

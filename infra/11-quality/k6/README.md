@@ -1,13 +1,13 @@
 ---
 title: "k6 성능 시험 인프라"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2026-03-26"
 ---
 
@@ -223,10 +223,9 @@ finalizer는 raw summary의 key와 문자열에서 URL, IP, Authorization, cooki
 못합니다. 정적 검사는 PII 의미를 판별할 수 없으므로 외부 프로젝트가 scenario와
 custom metric 이름을 검토할 책임은 남습니다.
 
-격리 executor는 단일 WireMock peer 조건 때문에 Prometheus remote write를
-사용하지 않습니다. 소비자가 없는 기존 Compose remote-write 환경 선언도
-제거했습니다. 따라서 격리 실행의 실시간 dashboard 지표는 아직 `BLOCKED`이며
-종료 후 perf_db 적재만 source 계약이 있습니다.
+격리 executor는 Prometheus remote write를 사용하지 않습니다. 실시간 지표는
+manifest v2의 `telemetry.mode=otlp`일 때 run별 OTLP relay로만 보내고, 종료 후
+결과는 perf_db에 적재합니다.
 
 ###### 객체 보관 경계
 <!-- core-payload-level:4 -->
@@ -266,8 +265,8 @@ receipt 없는 로컬 적재의 object_ref는 `null`이며, 이미 적재된 ide
 
 - k6 실행 이미지는 [Dockerfile](Dockerfile)이 소유합니다.
 - 결과 계약 CLI는 Python 표준 라이브러리만 사용합니다.
-- 종료 후 계약은 `perf_db` importer로 전달합니다. 실시간 Prometheus remote
-  write는 승인된 격리 adapter가 없어 현재 구성에서 제거했습니다.
+- 종료 후 계약은 `perf_db` importer로 전달합니다. 실시간 지표는 remote write가
+  아니라 OTLP relay(`metrics_relay.py`)로 보냅니다.
 
 ##### Selected Start
 
@@ -345,7 +344,7 @@ Compose의 `version` inventory 명령·읽기 전용 scenario mount·restart 제
 | Networks | `obs_net` |
 | Volumes | root inventory job은 `k6-data:/scripts:ro`; 격리 executor가 승인된 scenario file(ro)과 summary file(rw)을 직접 mount |
 | Ports | 선언되지 않음; k6는 CLI로 구동되며 호스트 포트를 게시하지 않음 |
-| Labels | `hy-home.tier` |
+| Labels | `hy-home.tier`, `hy-home.role: job` |
 | Secret refs | 선언되지 않음 |
 | Healthcheck | 선언되지 않음; `k6`는 시나리오 하나를 실행하고 종료하므로 `restart`는 `no` |
 | Operations | Guide (`docs/05.operations/01.guides/12.testing-and-quality/0061-k6.md`), Policy (`docs/05.operations/02.policies/12.testing-and-quality/0061-k6.md`), Runbook (`docs/05.operations/03.runbooks/12.testing-and-quality/0061-k6.md`) |

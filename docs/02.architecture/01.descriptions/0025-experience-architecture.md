@@ -1,13 +1,13 @@
 ---
 title: "Experience Tier Architecture Description"
-version: "3.0.0"
+version: "3.0.1"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-AD-0025"
 parent_ids:
 - "REQ-0018"
@@ -158,8 +158,8 @@ Use the procedures or reading order stated in the role payload.
 
 #### Quality Attributes
 
-Delivery is reproducible from one commit. The static origin serves content only
-to administrators, and the MCP authorizes by token alone. Static validation
+Delivery is reproducible from one commit. The static origin serves anyone who
+can reach the LAB bind address, and the MCP authorizes by token alone. Static validation
 infers no runtime, TLS or browser result.
 
 #### Risks

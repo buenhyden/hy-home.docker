@@ -1,13 +1,13 @@
 ---
 title: "ComfyUI Guide (retired service record)"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0081"
 parent_ids:
@@ -57,7 +57,7 @@ Traefik의 `comfyui_ingress_net` 연결(따라서 `comfyui` SSO 라우트도 없
 restic 백업 트리 `ai/comfyui/*`, hardening 예외, tech-stack 행과 SEC01 ledger 행을
 제거했다. 프로필 `ai-image`에는 서비스가 없다. 정지된 컨테이너와 Docker volume 7개
 (`hy-home-infra_comfyui-{models,custom-nodes,input,output,user,hf-cache,torch-cache}`)는
-이후 live에서 제거하고, 호스트 데이터 `~/storage/volumes/ai/comfyui`는 소유자가 삭제한다.
+이후 live에서 제거하고, 호스트 데이터 `~/storage/volumes/ai/comfyui`는 소유자가 삭제했다.
 
 이 문서는 ComfyUI의 내용과 설정을 남기는 유일한 현재 위치이다. 다시 도입하려면 새 ADR과
 Spec이 먼저 필요하며 순서는 [Runbook](../../03.runbooks/09.ai-and-search/0081-comfyui.md)이 소유한다.

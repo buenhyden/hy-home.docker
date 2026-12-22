@@ -1,13 +1,13 @@
 ---
 title: "GitHub Control Surface"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-19"
+updated: "2026-12-22"
 created: "2026-02-14"
 ---
 
@@ -101,7 +101,7 @@ python3 scripts/validation/run-ci-gate.py --profile changed --explain
    계약이 새 형태를 명시한다.
 3. 선언에 맞춰 워크플로 정의를 편집한다 → 워크플로와 계약이 필드 단위로 일치한다.
 4. 변경된 동작의 집중 회귀와 정적 검사를 실행하고, 원격 PR 후보의 선택된 결과를 Task에 기록한다.
-5. 새 정의를 위 인벤토리에 추가한다 → 이 문서에서 이 폴더의 추적 대상 파일
+5. 새 정의를 아래 인벤토리에 추가한다 → 이 문서에서 이 폴더의 추적 대상 파일
    전체로 갈 수 있다.
 
 브랜치 보호 변경은

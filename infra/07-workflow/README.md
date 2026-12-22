@@ -1,13 +1,13 @@
 ---
 title: "Workflow Tier (07-workflow)"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2025-11-12"
 ---
 
@@ -49,7 +49,7 @@ created: "2025-11-12"
 
 - Airflow: Native Keycloak Auth Manager
 - Flower: OAuth2 Proxy ForwardAuth
-- n8n: OAuth2 Proxy ForwardAuth
+- n8n: n8n 자체 로그인(gateway SSO 없음)
 
 ###### Audience
 <!-- core-payload-level:4 -->
@@ -86,7 +86,7 @@ created: "2025-11-12"
 | `airflow-scheduler` | internal | `workflow` | internal |
 | `airflow-worker` | internal | `workflow` | internal |
 | `flower` | HTTP | `airflow-flower`(opt-in) | OAuth2 Proxy ForwardAuth |
-| `n8n` | HTTP | `workflow` | OAuth2 Proxy ForwardAuth |
+| `n8n` | HTTP | `workflow` | n8n 자체 로그인 |
 | `n8n-worker` | internal | `workflow` | internal |
 
 ##### Interfaces
@@ -95,7 +95,7 @@ created: "2025-11-12"
 | --- | --- | --- | --- | --- |
 | `airflow-apiserver` HTTP | `airflow-apiserver` | 이 README는 소비자를 기록하지 않는다. | `workflow` profile에서 Native Keycloak Auth Manager로 인증한다. | 이 README는 실패 처리를 기록하지 않는다. |
 | `flower` HTTP | `flower` | 이 README는 소비자를 기록하지 않는다. | `airflow-flower`(opt-in) profile에서 OAuth2 Proxy ForwardAuth로 인증한다. | 이 README는 실패 처리를 기록하지 않는다. |
-| `n8n` HTTP | `n8n` | 이 README는 소비자를 기록하지 않는다. | `workflow` profile에서 OAuth2 Proxy ForwardAuth로 인증한다. | 이 README는 실패 처리를 기록하지 않는다. |
+| `n8n` HTTP | `n8n` | 이 README는 소비자를 기록하지 않는다. | `workflow` profile에서 n8n 자체 로그인으로 인증한다. | 이 README는 실패 처리를 기록하지 않는다. |
 
 ###### Configuration
 <!-- core-payload-level:4 -->
@@ -103,7 +103,8 @@ created: "2025-11-12"
 - Airflow/n8n DB: `mng-pg`
 - 기본 브로커: `mng-valkey`
 - Airflow UI 인증: Keycloak 직접 연동
-- Flower/n8n UI 인증: ForwardAuth
+- Flower UI 인증: ForwardAuth
+- n8n UI 인증: n8n 자체 로그인
 
 ###### Security Boundary
 <!-- core-payload-level:4 -->
@@ -121,7 +122,7 @@ created: "2025-11-12"
 | --- | --- | --- |
 | Orchestration | Airflow | CeleryExecutor |
 | Automation | n8n | queue mode |
-| Broker | Valkey | shared/dedicated |
+| Broker | Valkey | 공유 `mng-valkey` |
 | Database | PostgreSQL | `mng-pg` |
 
 ##### Selected Start
@@ -131,7 +132,7 @@ created: "2025-11-12"
 
 1. Airflow/n8n 운영 문서를 확인합니다.
 2. Airflow 인증 변경 시에는 Native OIDC 계약을 확인합니다.
-3. Flower/n8n 인증 변경 시에는 ForwardAuth 계약을 확인합니다.
+3. Flower 인증 변경 시에는 ForwardAuth 계약을, n8n 인증 변경 시에는 자체 로그인 설정을 확인합니다.
 4. 브로커 프로필과 host/secret 쌍을 함께 검토합니다.
 5. hardening/compose 검증을 실행합니다.
 
@@ -152,6 +153,8 @@ created: "2025-11-12"
 | Airflow core, StatsD exporter | HOME | `workflow`, `workflow-airflow` |
 | Flower | opt-in(2026-11-10 owner 결정) | `airflow-flower` |
 | n8n core, workers, task runners | HOME | `workflow`, `workflow-n8n` |
+| n8n Assistant sandbox | HOME | `n8n-sandbox` |
+| Blog-data Gateway | opt-in | `blog-ingestion` |
 
 안정적인 문서 진입점은 [docs/README.md](../../docs/README.md)이며 정확한 Stage 05 대상은 `docs/05.operations/01.guides/08.workflows-and-automation/0050-airflow.md`의 `GDE/POL/RUN-0050`과 `docs/05.operations/01.guides/08.workflows-and-automation/0053-n8n.md`의 `GDE/POL/RUN-0053`입니다.
 

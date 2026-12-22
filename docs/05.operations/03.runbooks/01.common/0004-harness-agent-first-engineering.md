@@ -1,13 +1,13 @@
 ---
 title: "Harness / Agent-first Engineering Runbook"
-version: "2.0.1"
+version: "2.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0004"
 parent_ids:
@@ -126,8 +126,8 @@ Actual inputs and preconditions are those declared by the role payload below.
    python3 scripts/validation/run-ci-gate.py --profile changed --local-only --explain
    ```
 
-   원격 후보는 등록된 문서 content와 변경 style 검사를 수행한다. 링크, 문서 library와
-   모의 실행 회귀는 [검증 정책](../../../00.workspace/04.quality/0004-validation-routing.md#execution-boundary)의
+   원격 후보는 등록된 문서 content와 변경 style 검사를 수행한다. 전체 링크 검사는
+   [검증 정책](../../../00.workspace/04.quality/0004-validation-routing.md#execution-boundary)의
    로컬 전용 범위를 따른다. 변경 폴더와 검증 목적에 맞는 검사만 실행하고 동일 입력의 링크 결과를 재사용한다.
 
 4. hook quoting/parsing 자체를 변경했고 해당 수동 관측이 Task에 선택·승인된 경우에만 아래 simulation을 수행한다. 일반 문서 변경에는 적용하지 않는다.
@@ -278,7 +278,7 @@ QA가 아니다. 현재 [품질 정책](../../../00.workspace/04.quality/0002-qu
 - validation script의 command 출력.
 - `git diff --stat`.
 - `scripts/knowledge/report-graphify-health.sh`의 상태와 contamination count.
-- `scripts/validation/run-ci-gate.py`의 runtime agent/function catalog 섹션.
+- `scripts/validation/run-ci-gate.py`의 선택된 검사 출력.
 - hook payload simulation 출력.
 - 새 구현 변경이 진행 중일 때의 현재 co-located Task.
 

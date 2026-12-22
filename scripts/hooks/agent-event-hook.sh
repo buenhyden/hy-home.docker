@@ -279,8 +279,8 @@ if not tool_name or tool_name in edit_tools:
                 system_messages.append(
                     "Infra service README edit detected.\n\n"
                     f"Path: `{short_path}`\n\n"
-                    "Use `docs/99.templates/02.templates/93.common/readme-stage.template.md` with the Infra Service "
-                    "Readiness snippet. Include Purpose, Config files, Config values, "
+                    "Follow the Service Documentation Rubric in `infra/README.md`. "
+                    "Include Purpose, Config files, Config values, "
                     "Compose linkage, Networks, Volumes, Ports, Labels, Secret refs, "
                     "Healthcheck, Operations, Validation, and Troubleshooting. Record "
                     "secret names and mount paths only; never read or paste secret values."
@@ -291,13 +291,13 @@ if not tool_name or tool_name in edit_tools:
                     f"Path: `{short_path}`\n\n"
                     "Use `docs/99.templates/02.templates/93.common/readme-stage.template.md` as the target-path guide. "
                     "Decide whether this README is a folder index or service leaf before "
-                    "editing, preserve `## Related Documents`, and calculate links from "
+                    "editing, keep the headings that template declares, and calculate links from "
                     "the README target path rather than from `docs/99.templates/`."
                 )
             break
 
 # Evaluate the canonical hook rules. Their frontmatter is the machine part and
-# their body is the message; before this they were enforced by nothing.
+# their body is the message.
 denials = []
 try:
     rules_module = project / "scripts" / "hooks" / "hook_rules.py"
@@ -407,6 +407,12 @@ PY
 }
 
 post_tool_use() {
+  # Codex binds its shell tool for failure capture only, which already ran.
+  # An escaped quote inside a tool result never matches this key.
+  if [[ "${HY_HOME_HOOK_PROVIDER:-claude}" == codex ]] &&
+    grep -Eq '"tool_name"[[:space:]]*:[[:space:]]*"Bash"' <<<"$INPUT"; then
+    return 0
+  fi
   # A structured question's answers mark its ledger items answered or unknown.
   python3 -m scripts.lib.hooks.question_ledger hook PostToolUse \
     <<<"$INPUT" >/dev/null 2>&1 || true
@@ -582,8 +588,8 @@ reason = (
     "stage only files or hunks whose current-task ownership is verified, and "
     "create small Conventional Commits by logical unit. Leave unrelated "
     "changes untouched. "
-    "If this stop is intentionally an incomplete handoff, record the reason "
-    "and set AGENT_ALLOW_UNCOMMITTED_STOP=1 for that stop attempt."
+    "If this stop is intentionally an incomplete handoff, state the reason "
+    "and stop again; the retry is not blocked."
 )
 if paths:
     reason = f"{reason}\n\nUncommitted paths:\n{paths}"
@@ -615,6 +621,7 @@ user_prompt_submit() {
   python3 - "$PROJECT_DIR" "$HOOK_PAYLOAD_MODULE" 3<<<"$INPUT" <<'PY'
 import json
 import pathlib
+import re
 import sys
 
 project = sys.argv[1]
@@ -658,7 +665,6 @@ ROUTES = {
     ],
     "compose-stack-agent": [
         "healthcheck", "health check", "restart policy",
-        "qw-001", "qw-002", "qw-003", "qw-004", "qw-005", "quickwin",
         "compose stack", "infra tier",
     ],
     "container-threat-modeling": [
@@ -711,7 +717,7 @@ ROUTES = {
         "model evaluation", "llm provider", "native schema",
     ],
     "requirements-to-design-agent": [
-        "prd", "ard", "requirements to design", "architecture decision",
+        "requirements to design", "architecture decision",
         "stage 01", "stage 02", "01.requirements", "02.architecture", "adr",
     ],
     "security-audit": [
@@ -774,7 +780,8 @@ def canonical_summary(skill_id):
 matched = [
     skill_id
     for skill_id, keywords in ROUTES.items()
-    if any(keyword in prompt for keyword in keywords)
+    # A keyword starts at a word boundary, so "adr" does not match "quadrant".
+    if any(re.search(r"(?<![a-z0-9])" + re.escape(keyword), prompt) for keyword in keywords)
 ]
 
 if not matched and not binding_context:
@@ -800,6 +807,7 @@ PY
 pre_compact() {
   python3 - "$PROJECT_DIR" "$HOOK_PAYLOAD_MODULE" 3<<<"$INPUT" <<'PY' || true
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -840,10 +848,20 @@ Before compaction, ensure:
 - If this session changed the repository and an active co-located Stage 03 Task exists, update that Task to reflect current progress.
 - When that condition applies, record any in-flight plan or decision in the active Task or its governing Spec/Plan."""
 
-# PreCompact accepts no hookSpecificOutput in either provider, and neither adds
-# its output to the model's context. Show the snapshot to the user; SessionStart
-# with source `compact` gives the model its reminder after compaction.
-print(json.dumps({"systemMessage": msg.strip()}))
+# PreCompact accepts no hookSpecificOutput in either provider. Codex shows
+# `systemMessage` to the user. Claude discards that field and uses plain stdout
+# as instructions for the compaction summary, so it gets the state to keep.
+# SessionStart with source `compact` reminds the model after compaction.
+if os.environ.get("HY_HOME_HOOK_PROVIDER", "claude") == "codex":
+    print(json.dumps({"systemMessage": msg.strip()}))
+else:
+    print(
+        "Keep this state snapshot in the summary: "
+        f"branch `{branch}`, last commit `{last_commit}`, "
+        f"{changed_count} uncommitted files. If this session changed the "
+        "repository and an active co-located Stage 03 Task exists, also keep "
+        "that Task's path and any in-flight plan or decision not yet in it."
+    )
 PY
 }
 

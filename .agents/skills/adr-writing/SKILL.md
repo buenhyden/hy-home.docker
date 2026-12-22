@@ -1,9 +1,9 @@
 ---
 name: "adr-writing"
-description: "Use when an approved material architecture choice needs one ADR with alternatives, consequences, and traceable decision status."
+description: "Use when an approved material architecture choice needs one ADR with alternatives, consequences, and traceable decision status. Do NOT use it to map requirements to a whole design (requirements-to-design-agent), to accept a decision, or to record a routine or reversible choice."
 metadata:
   title: "adr-writing"
-  version: "1.4.1"
+  version: "1.4.2"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
@@ -22,11 +22,11 @@ metadata:
 Explicit invocation only, under the
 [agent execution rules](../../governance/agentic.md#execution-rules).
 
-Use only when a material architecture choice has approved context, explicit drivers, and at least one viable alternative.
+Use only when a material architecture choice has approved context, explicit drivers, and at least two viable alternatives, the chosen one included.
 
 ### When Not to Use
 
-None: this skill states no exclusion.
+The skill description states: "Do NOT use it to map requirements to a whole design (requirements-to-design-agent), to accept a decision, or to record a routine or reversible choice."
 
 ## Procedure
 
@@ -62,8 +62,7 @@ Owning role, policies and related documents:
 
 - [Documentation writer](../../roles/doc-writer.md)
 - [Documentation protocol](../../../docs/00.workspace/03.process/0003-documentation-protocol.md)
-- [Documentation scope](../../../docs/00.workspace/03.process/0003-documentation-protocol.md)
-- [Agent catalog](../../README.md)
+- [Agent governance index](../../README.md)
 
 ## Verification
 

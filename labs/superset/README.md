@@ -1,13 +1,13 @@
 ---
 title: "Superset"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2026-09-23"
 ---
 
@@ -86,7 +86,7 @@ labs/superset/
 ├── promotion.yaml          # 승격 manifest (POL-0107)
 ├── README.md               # 이 파일
 ├── Dockerfile              # apache/superset와 requirements.txt
-├── requirements.txt        # PostgreSQL driver, Authlib, Trino dialect(Renovate)
+├── requirements.txt        # PostgreSQL driver, Authlib, Trino dialect
 ├── superset_config.py      # 파일 기반 secret, OIDC, proxy 설정
 └── provisioning/
     └── mng-pg.sql          # feature 소유 role과 database
@@ -162,7 +162,7 @@ provisioning 전용 `lab_superset_mng_postgres_password` -> `mng_postgres_passwo
 ###### Usage
 <!-- core-payload-level:4 -->
 
-1. Renovate가 `requirements.txt`와 `FROM` 이미지를 갱신합니다. Superset 버전이 오르면 `image:` tag와 버전 투영도 바뀌며 `superset-init`이 필요합니다.
+1. `labs/**`는 Renovate 대상이 아니므로 `requirements.txt`와 `FROM` 이미지는 수동으로 갱신합니다. Superset 버전이 오르면 `image:` tag와 버전 투영도 바뀌며 `superset-init`이 필요합니다.
 2. 모든 credential은 `superset_config.py`가 읽는 secret 파일에 유지하십시오.
 3. named user에게만 role을 부여하십시오. 등록은 계속 `Gamma`입니다.
 
@@ -206,7 +206,7 @@ provisioning 전용 `lab_superset_mng_postgres_password` -> `mng_postgres_passwo
 | Config values | profiles: `lab-superset` |
 | Compose linkage | 독립 Compose project `hy-home-lab-superset`([labs/superset/docker-compose.yml](docker-compose.yml)); root include 없음 |
 | Networks | `lab_superset_net`(`hy-home-lab-superset`); HOME network 없음 |
-| Volumes | `./superset/superset_config.py:/app/pythonpath/superset_config.py:ro`, `${LAB_SUPERSET_CA_FILE}:/etc/ssl/certs/hy-home-rootCA.pem:ro` |
+| Volumes | `./superset_config.py:/app/pythonpath/superset_config.py:ro`, `${LAB_SUPERSET_CA_FILE}:/etc/ssl/certs/hy-home-rootCA.pem:ro` |
 | Ports | `${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_SUPERSET_HOST_PORT:-18092}:8088`; Traefik route 없음 |
 | Labels | `hy-home.tier: lab`, `traefik.enable: 'false'` |
 | Secret refs | `lab_superset_secret_key`, `lab_superset_db_password`, `lab_superset_oidc_client_secret`, `lab_superset_mng_postgres_password`(provisioning 전용) |

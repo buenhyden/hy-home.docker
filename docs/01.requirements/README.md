@@ -1,13 +1,13 @@
 ---
 title: "Requirement Packages"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "requirements"
 ---
 
@@ -85,11 +85,11 @@ Requirement Package는 문제와 이해관계자, 요구사항, 수용 기준, �
 | [0011-communication.md](0011-communication.md) | Communication Tier (10-communication) Requirements |
 | [0012-laboratory.md](0012-laboratory.md) | Administration and Experimentation Requirements |
 | [0013-ai-open-webui.md](0013-ai-open-webui.md) | Open WebUI Requirements |
-| [0023-standardize-infra-net.md](0014-standardize-infra-net.md) | Compose Network Segmentation Requirements |
-| [0024-agent-governance-standardization.md](0015-agent-governance-standardization.md) | Agent Governance Standardization Requirements |
-| [0025-operational-readiness-closure.md](0016-operational-readiness-closure.md) | Operational Readiness Closure Requirements |
-| [0026-document-retention-and-retirement.md](0017-document-retention-and-retirement.md) | Document Retention and Retirement Requirements |
-| [0027-home-development-host.md](0018-home-development-host.md) | Home and Development Host Requirements |
+| [0014-standardize-infra-net.md](0014-standardize-infra-net.md) | Compose Network Segmentation Requirements |
+| [0015-agent-governance-standardization.md](0015-agent-governance-standardization.md) | Agent Governance Standardization Requirements |
+| [0016-operational-readiness-closure.md](0016-operational-readiness-closure.md) | Operational Readiness Closure Requirements |
+| [0017-document-retention-and-retirement.md](0017-document-retention-and-retirement.md) | Document Retention and Retirement Requirements |
+| [0018-home-development-host.md](0018-home-development-host.md) | Home and Development Host Requirements |
 
 ###### Package Index
 <!-- core-payload-level:4 -->
@@ -120,10 +120,10 @@ docs/01.requirements/
 ├── 0001-gateway.md
 ├── 0002-auth.md
 ├── ...
-├── 0024-agent-governance-standardization.md
-├── 0025-operational-readiness-closure.md
-├── 0026-document-retention-and-retirement.md
-├── 0027-home-development-host.md
+├── 0015-agent-governance-standardization.md
+├── 0016-operational-readiness-closure.md
+├── 0017-document-retention-and-retirement.md
+├── 0018-home-development-host.md
 ├── AGENTS.md
 ├── CLAUDE.md
 └── README.md

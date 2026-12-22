@@ -172,17 +172,12 @@ There is no feature-push QA, title-edit validation, or main full-profile repeat.
 Main security/SARIF uses merged input and a different trust purpose; it is not
 candidate acceptance. Manual SemVer publication is a separate approved action.
 
-The current 2026-10-16 KST authenticated read-back has `strict=true` and the
+The 2026-10-16 KST authenticated read-back, re-confirmed on 2026-12-19, has `strict=true` and the
 single required check `candidate-quality` from GitHub Actions app ID `15368`;
 the API contexts are `candidate-quality`. It followed an observed successful
 PR check, a first automatic-review rejection because the setting affects all
 future main PRs, and a new exact user approval. The scoped PATCH changed only
-`branches/main/protection/required_status_checks`; the before, after, PATCH,
-and rollback scratch receipts are supplementary only at
-`/tmp/hyhome-r13-main-protection-before.json`,
-`/tmp/hyhome-r13-main-protection-after.json`,
-`/tmp/hyhome-r13-required-status-checks-patch.json`, and
-`/tmp/hyhome-r13-required-status-checks-rollback.json`. This document retains
+`branches/main/protection/required_status_checks`. This document retains
 the canonical normalized before state `{"strict":true,"contexts":[],"checks":[]}`,
 after state `{"strict":true,"contexts":["candidate-quality"],"checks":[{"context":"candidate-quality","app_id":15368}]}`, and rollback
 `{"strict":true,"contexts":[],"checks":[]}`. Read-back confirmed

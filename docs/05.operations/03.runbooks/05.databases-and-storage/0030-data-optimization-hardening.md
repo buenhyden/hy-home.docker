@@ -1,13 +1,13 @@
 ---
 title: "04-Data Optimization Hardening Runbook"
-version: "2.2.0"
+version: "2.2.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0030"
 parent_ids:
@@ -60,7 +60,7 @@ data tier(`infra/04-data`)의 정적 hardening 점검 절차와 회귀 대응을
 
 실 쓰기, 복원, cutover, 정리, credential 변경은 별도 승인된 task가 필요하다.
 
-대상: 0022/0024/0025/0026/0027/0028/0029/0031/0033/0034/0076/0100의 명명된 data identities. 운영 checkout의 repository root와 승인된 Docker context를 확인한다. static source 점검만 승인된 경우 모든 runtime command는 NOT_RUN이다. raw log, rendered Compose, SQL/문서/벡터 payload, credential URI는 evidence에 붙이지 않고 결과·시간·target·source revision·종료 코드만 요약한다.
+대상: 0024/0028/0033/0034/0076/0100의 명명된 data identities. 운영 checkout의 repository root와 승인된 Docker context를 확인한다. static source 점검만 승인된 경우 모든 runtime command는 NOT_RUN이다. raw log, rendered Compose, SQL/문서/벡터 payload, credential URI는 evidence에 붙이지 않고 결과·시간·target·source revision·종료 코드만 요약한다.
 
 기동/정지는 [GDE-0099](../../01.guides/01.common/0099-system-operations.md#selection-and-readiness)와 [POL-0006](../../02.policies/01.common/0006-infrastructure-optimization-governance.md#source-and-lifecycle-boundary)의 consumer 영향·graceful shutdown 계약을 적용한다. 아래 재기동 예시는 정확한 daemon과 의존성 정상 상태를 owner가 승인했을 때만 사용한다. init/key-generator/provisioning job은 DDL·cluster identity·bucket policy를 변경하므로 routine restart 대상에서 제외한다. `--no-deps`는 이미 준비된 dependency를 유지할 때만 쓰며 최초 provisioning을 대신하지 않는다.
 
@@ -74,13 +74,13 @@ Steps 2번의 `config --quiet` 명령은 렌더링 검증이며, 완전히 치�
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | 영향받은 서비스의 현재 root profile을 Compose 파일과 M0021 disposition에서 식별 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 1 | 영향받은 서비스의 현재 root profile을 Compose 파일과 [POL-0078](../../02.policies/01.common/0078-compose-profile-vocabulary.md)에서 식별 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 2 | 각 profile `config --quiet`와 `check-all-hardening.sh 04-data` 실행 | root configuration parse 성공, scoped hardening 성공 | parse 실패는 소유 root include/leaf source/shared template에서 수정, 누락 secret은 secret-management 절차로 복원 |
 | 3 | 서비스/profile/네트워크/secret/volume/health check/리소스 제한/port publication 검사 | 문서에 기록 없음 | 완전히 치환된 configuration을 evidence에 남기지 않음 |
 | 4 | 소유 policy/runbook의 백업 범위/destination/isolation/검증/rollback 명시 여부 확인 | 정확한 classification/profile 문서화와 명시적 recovery owner | 미검증 runtime 속성을 기록, 불명확하면 escalation |
 | 5 | 정확한 diff 검토 후 소유 source만 수정하고 확인 반복 | 문서에 기록 없음 | state-path 충돌 시 ownership 입증 전까지 변경 중단, 데이터 손실/손상 시 쓰기를 중단하고 엔진별 runbook 사용 |
 
-1. 영향받은 서비스와 소유 Compose 파일 및 M0021 disposition으로부터 현재 root
+1. 영향받은 서비스와 소유 Compose 파일 및 [POL-0078](../../02.policies/01.common/0078-compose-profile-vocabulary.md)로부터 현재 root
    profile을 식별한다.
 2. 저장소 루트에서 관련 명령을 실행한다.
 

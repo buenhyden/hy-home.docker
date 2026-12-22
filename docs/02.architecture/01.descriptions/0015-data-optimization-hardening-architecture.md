@@ -1,13 +1,13 @@
 ---
 title: "Data Optimization and Hardening Architecture"
-version: "3.0.0"
+version: "3.0.1"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-AD-0015"
 parent_ids:
 - "REQ-0004"
@@ -55,7 +55,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 ###### Purpose and Readers
 <!-- core-payload-level:5 -->
 
-This document describes the relational, cache, object storage, search, and
+This document describes the relational, cache, object storage, and
 graph/vector service structure of `infra/04-data/`. The
 maintainer and operator manage the common Compose contract and the per-engine
 lifecycle/recovery procedure separately.
@@ -108,7 +108,7 @@ common optimization, secret, healthcheck, and network contract in Compose.
 | Gateway routing | Gateway layer | The description names no consumer for this interface. | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Telemetry collection | The description names no producer for this interface. | `06-observability` layer | The description links no contract for this interface. | The description records no failure handling for this interface. |
 
-Services connect through SQL, Redis/Valkey, S3-compatible, search, vector, and graph protocols, with credentials injected through the Compose secret contract (see Runtime View).
+Services connect through SQL, Redis/Valkey, S3-compatible, vector, and graph protocols, with credentials injected through the Compose secret contract (see Runtime View).
 
 ##### Runtime Behavior
 
@@ -118,7 +118,7 @@ Services connect through SQL, Redis/Valkey, S3-compatible, search, vector, and g
 ###### Runtime View
 <!-- core-payload-level:5 -->
 
-Services connect explicitly through SQL, Redis/Valkey, S3-compatible, search,
+Services connect explicitly through SQL, Redis/Valkey, S3-compatible,
 vector, and graph protocols. Compose declares the state path of each service.
 Management PostgreSQL and Valkey use `${DEFAULT_MANAGEMENT_DIR}`; development
 PostgreSQL and Valkey use `${DEFAULT_DATA_DIR}`. The Compose secret contract

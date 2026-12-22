@@ -1,13 +1,13 @@
 ---
 title: "n8n 워크플로 자동화"
-version: "2.4.0"
+version: "2.4.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-11"
+updated: "2026-12-22"
 created: "2025-11-12"
 ---
 
@@ -81,6 +81,9 @@ n8n/
 ├── docker-compose.yml  # n8n, worker, task runner, and queue wiring
 ├── docker-entrypoint*.sh
 ├── custom/
+├── n8n-task-runners.json
+├── n8n-runner-vm-hardening.cjs
+├── workloads/
 └── README.md           # This file
 ```
 
@@ -191,7 +194,7 @@ fontconfig·Noto·DejaVu·Liberation·emoji 패키지는 조회한 Alpine 안정
 
 n8n의 OpenTelemetry 모듈은 license 없이 켜지며 `N8N_OTEL_ENABLED=true`와 `N8N_OTEL_EXPORTER_OTLP_ENDPOINT=http://alloy:4318`, service별 `N8N_OTEL_EXPORTER_SERVICE_NAME`(`n8n`, `n8n-worker`)만 설정합니다. 나머지 `N8N_OTEL_*` 옵션은 기본값이라 production 실행만, 100% sampling, node span 포함, start marker span 없음입니다. 속성은 workflow·node ID와 이름, 실행 mode·상태·오류 형식, node item 수이고 credential과 실행 payload는 없지만, 실패 span에는 오류 메시지와 stack이 exception 이벤트로 실리고 외부 HTTP 요청에는 `traceparent` 헤더가 붙습니다. Alloy가 없으면 시작 연결 확인이 오류를 로그에 남기고 추적만 건너뜁니다.
 
-n8n Assistant는 UI provider connection에서 고른 모델(`anthropic/claude-sonnet-5`)과 공유 웹 검색 `searxng`(`N8N_INSTANCE_AI_SEARXNG_URL`, `GDE-0110`)를 씁니다. 모델과 Anthropic key는 UI에서 관리하며, `N8N_INSTANCE_AI_MODEL`을 설정하면 UI 변경이 거부되므로 Compose에 두지 않습니다. SearXNG 설정·네트워크·게시는 `GDE-0110`이 다룹니다. 코드 sandbox는 opt-in profile `n8n-sandbox`로 `n8n-sandbox-certs`·`n8n-sandbox-api`·privileged `n8n-sandbox-runner-1`(owner 결정 2026-11-09)을 쓰며, 세 service 모두 host port와 route가 없고 runner는 `n8n_sandbox_runner_net`과 `n8n_sandbox_outbound_net`만 사용합니다. secret 파일 3개(`n8n_sandbox_api_key`, `n8n_sandbox_runner_registration_token`, `n8n_sandbox_runner_api_key`)가 `secrets/automation/n8n/`에 있어야 `n8n`이 시작하며 자세한 보안 주의는 GDE-0053을 따릅니다. env로 설정한 sandbox 설정은 Assistant UI에서 잠기며, 이는 의도한 동작입니다.
+n8n Assistant는 UI provider connection에서 고른 모델(`anthropic/claude-sonnet-5`)과 공유 웹 검색 `searxng`(`N8N_INSTANCE_AI_SEARXNG_URL`, `GDE-0110`)를 씁니다. 모델과 Anthropic key는 UI에서 관리하며, `N8N_INSTANCE_AI_MODEL`을 설정하면 UI 변경이 거부되므로 Compose에 두지 않습니다. SearXNG 설정·네트워크·게시는 `GDE-0110`이 다룹니다. 코드 sandbox는 HOME 선택에 포함된 별도 profile `n8n-sandbox`로 `n8n-sandbox-certs`·`n8n-sandbox-api`·privileged `n8n-sandbox-runner-1`(owner 결정 2026-11-09)을 쓰며, 세 service 모두 host port와 route가 없고 runner는 `n8n_sandbox_runner_net`과 `n8n_sandbox_outbound_net`만 사용합니다. secret 파일 3개(`n8n_sandbox_api_key`, `n8n_sandbox_runner_registration_token`, `n8n_sandbox_runner_api_key`)가 `secrets/automation/n8n/`에 있어야 `n8n`이 시작하며 자세한 보안 주의는 GDE-0053을 따릅니다. env로 설정한 sandbox 설정은 Assistant UI에서 잠기며, 이는 의도한 동작입니다.
 
 UNIT의 네 role 정합 검사는 native workflow import·실행이나 HOME 배포를 입증하지 않습니다.
 deprecated node import 거부·JSON typeVersion·webhook·Code runner·queue·PostgreSQL·SMTP·실패 경로는 NOT_RUN입니다.
@@ -277,16 +280,16 @@ Build source authority: [Dockerfile](Dockerfile), [dev.Dockerfile](dev.Dockerfil
 
 | Field | Evidence |
 | --- | --- |
-| Purpose | n8n Low-code Automation 서비스 leaf. [root docker-compose.yml](../../../docker-compose.yml) -> `infra/07-workflow/n8n/docker-compose.yml` 경로로 루트 include가 활성화됨. 선택형 Ollama overlay는 root include 밖에서 명시적으로 결합함 |
+| Purpose | n8n Low-code Automation 서비스 leaf. [root docker-compose.yml](../../../docker-compose.yml) -> `infra/07-workflow/n8n/docker-compose.yml` 경로로 루트 include가 활성화됨. |
 | Config files | `docker-compose.yml` |
-| Config values | env 키: `GENERIC_TIMEZONE`, `TZ`, `DB_TYPE`, `DB_POSTGRESDB_HOST`, `DB_POSTGRESDB_PORT`, `DB_POSTGRESDB_DATABASE`, `DB_POSTGRESDB_USER`, `DB_POSTGRESDB_PASSWORD_FILE` 외 다수; 프로필: `workflow`, `workflow-n8n`, Blog-data 수집 Gateway 전용 `blog-ingestion` |
-| Compose linkage | [root docker-compose.yml](../../../docker-compose.yml) -> `infra/07-workflow/n8n/docker-compose.yml` 경로로 무조건 루트 include되며 프로필(`workflow`, `workflow-n8n`)로 선택됨 |
-| Networks | `edge_net`, `mng_data_net`, `n8n_net`, `obs_net`; `n8n-worker`도 Alloy OTLP 전송을 위해 `obs_net`에 붙고, `n8n-worker`와 `blog-ingestion`만 내부·격리 `n8n_blog_ingest_net`을, Traefik과 `blog-ingestion`만 내부·격리 `blog_export_net`을 공유함. Prometheus와 `blog-ingestion`만 내부·격리 `blog_ingestion_metrics_net`(`10.250.58.0/24`)을 공유하고, Gateway 지표 listener는 소유자 전용 설정의 `metrics`로 그 망 주소 `10.250.58.2:9464`에만 bind함(`deploy/gateway-metrics.json`). runner는 `n8n_net`에 없고 `n8n-worker`와 `n8n-task-runner-worker`만 내부·격리 `n8n_worker_runner_net`을 공유함. worker의 task broker는 그 망 주소 `10.250.23.2`에만 bind하고 worker healthcheck도 그 주소를 씀. worker server(health, Prometheus metrics, 5678)는 Prometheus와만 공유하는 내부·격리 `n8n_worker_metrics_net`의 `10.250.53.2`에만 bind함. main은 queue mode에서 수동 실행을 worker로 넘기므로(n8n 3부터 항상 그렇고, 이전의 `OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS` 변수는 없어짐) task runner를 시작하지 않고 runner도 두지 않음 |
+| Config values | env 키: `GENERIC_TIMEZONE`, `TZ`, `DB_TYPE`, `DB_POSTGRESDB_HOST`, `DB_POSTGRESDB_PORT`, `DB_POSTGRESDB_DATABASE`, `DB_POSTGRESDB_USER`, `DB_POSTGRESDB_PASSWORD_FILE` 외 다수; 프로필: `workflow`, `workflow-n8n`, `n8n-sandbox`, Blog-data 수집 Gateway 전용 `blog-ingestion` |
+| Compose linkage | [root docker-compose.yml](../../../docker-compose.yml) -> `infra/07-workflow/n8n/docker-compose.yml` 경로로 무조건 루트 include되며 프로필(`workflow`, `workflow-n8n`, `n8n-sandbox`)로 선택됨 |
+| Networks | `edge_net`, `mng_data_net`, `n8n_net`, `obs_net`(main은 `search_net`, `n8n_sandbox_net`도); `n8n-worker`도 Alloy OTLP 전송을 위해 `obs_net`에 붙고, `n8n-worker`와 `blog-ingestion`만 내부·격리 `n8n_blog_ingest_net`을, Traefik과 `blog-ingestion`만 내부·격리 `blog_export_net`을 공유함. Prometheus와 `blog-ingestion`만 내부·격리 `blog_ingestion_metrics_net`(`10.250.58.0/24`)을 공유하고, Gateway 지표 listener는 소유자 전용 설정의 `metrics`로 그 망 주소 `10.250.58.2:9464`에만 bind함(`deploy/gateway-metrics.json`). runner는 `n8n_net`에 없고 `n8n-worker`와 `n8n-task-runner-worker`만 내부·격리 `n8n_worker_runner_net`을 공유함. worker의 task broker는 그 망 주소 `10.250.23.2`에만 bind하고 worker healthcheck도 그 주소를 씀. worker server(health, Prometheus metrics, 5678)는 Prometheus와만 공유하는 내부·격리 `n8n_worker_metrics_net`의 `10.250.53.2`에만 bind함. main은 queue mode에서 수동 실행을 worker로 넘기므로(n8n 3부터 항상 그렇고, 이전의 `OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS` 변수는 없어짐) task runner를 시작하지 않고 runner도 두지 않음 |
 | Volumes | `n8n-data:/home/node/.n8n:rw`, `./custom:/home/node/.n8n/custom:ro`; worker 쪽 runner(`n8n-task-runner-worker`)는 `./n8n-task-runners.json:/etc/n8n-task-runners.json:ro`, JS runner가 `--require`로 읽는 `./n8n-runner-vm-hardening.cjs:/etc/n8n-runner-vm-hardening.cjs:ro`(Code node vm context에서 문자열 코드 생성 차단)와 `/tmp` tmpfs만 마운트함. 이전 runner 데이터 볼륨 `n8n-task-runner-data`, `n8n-task-runner-worker-data`는 2026-12-01에 은퇴함 |
-| Ports | `${N8N_PORT:-5678}`, `${N8N_BROKER_PORT:-5679}`, `${N8N_TASK_RUNNER_PORT:-5680}`, `${VALKEY_PORT:-6379}`(공유 `mng-valkey`). `N8N_BROKER_PORT`는 main·worker의 `N8N_RUNNERS_BROKER_PORT`로, `N8N_TASK_RUNNER_PORT`는 두 runner의 `N8N_RUNNERS_LAUNCHER_HEALTH_CHECK_PORT`로 전달됩니다. |
+| Ports | `${N8N_PORT:-5678}`, `${N8N_BROKER_PORT:-5679}`, `${N8N_TASK_RUNNER_PORT:-5680}`, `${VALKEY_PORT:-6379}`(공유 `mng-valkey`). `N8N_BROKER_PORT`는 main·worker의 `N8N_RUNNERS_BROKER_PORT`로, `N8N_TASK_RUNNER_PORT`는 `n8n-task-runner-worker`의 `N8N_RUNNERS_LAUNCHER_HEALTH_CHECK_PORT`로 전달됩니다. |
 | Labels | `hy-home.tier`, `traefik.enable`, `traefik.http.routers.n8n.rule`, `traefik.http.routers.n8n.entrypoints`, `traefik.http.routers.n8n.middlewares`, `traefik.http.routers.n8n.tls`, `traefik.http.routers.n8n.service`, `traefik.http.services.n8n.loadbalancer.server.port` |
-| Secret refs | main/worker는 선택된 `mng_valkey_n8n_password`(기본) 또는 rollback `mng_valkey_password` 하나와 `n8n_db_password`, `n8n_encryption_key`, `n8n_runner_auth_token`을 마운트함. runner 둘은 `n8n_runner_auth_token`만 마운트함 |
-| Healthcheck | `n8n`, `n8n-worker`, `n8n-task-runner-worker`, `blog-ingestion`(인증 없는 `/v1/summary`의 401)에 Compose 헬스체크가 선언되어 있음. main은 `/healthz/readiness`, worker·runner는 각 선언된 `/healthz`를 사용하며 같은 신호가 아님; probe 통과가 작업 실행 성공이나 runner 호환성을 입증하지 않음 |
+| Secret refs | main/worker는 선택된 `mng_valkey_n8n_password`(기본) 또는 rollback `mng_valkey_password` 하나와 `n8n_db_password`, `n8n_encryption_key`, `n8n_runner_auth_token`을 마운트함. main은 `n8n_sandbox_api_key`도, sandbox API·runner는 각자의 sandbox secret을 마운트함. runner는 `n8n_runner_auth_token`만 마운트함 |
+| Healthcheck | `n8n`, `n8n-worker`, `n8n-task-runner-worker`, `blog-ingestion`(인증 없는 `/v1/summary`의 401), `n8n-sandbox-api`, `n8n-sandbox-runner-1`에 Compose 헬스체크가 선언되어 있음. main은 `/healthz/readiness`, worker·runner는 각 선언된 `/healthz`를 사용하며 같은 신호가 아님; probe 통과가 작업 실행 성공이나 runner 호환성을 입증하지 않음 |
 | Operations | Runbook Links의 Related Documents의 Guide·Policy·Runbook 탐색점에서 `GDE-0053`·`POL-0053`·`RUN-0053`을 선택합니다. |
 | Validation | [validate-docker-compose.sh](../../../scripts/validation/validate-docker-compose.sh); [run-ci-gate.py](../../../scripts/validation/run-ci-gate.py) (`python3 scripts/validation/run-ci-gate.py --profile changed`) |
 | Troubleshooting | `HYHOME_COMPOSE_PROFILES='workflow-n8n' bash scripts/validation/validate-docker-compose.sh`로 시작한 뒤 서비스 로그와 연결된 런북 근거를 확인합니다. |
@@ -302,7 +305,7 @@ Build source authority: [Dockerfile](Dockerfile), [dev.Dockerfile](dev.Dockerfil
 
 - n8n core/worker/task runner는 `workflow`/`workflow-n8n`에서 **HOME**입니다. 앱별 전용 Valkey는 PROD-ADR-0022 결정 10으로 제거되었습니다.
 - Root preflight: `docker compose --profile workflow config --quiet`. Root start: `docker compose --profile workflow up -d n8n n8n-worker n8n-task-runner-worker`.
-- Broker는 `N8N_VALKEY_HOST`와 `N8N_VALKEY_SECRET`의 지원 쌍(기본 이름 계정과 rollback 공유 default 계정)뿐입니다. 두 entrypoint는 선택된 파일의 존재를 확인하고, 두 runner는 마운트된 `n8n_runner_auth_token`을 launcher에 전달합니다. 선언 버전은 모두 일치하지만 Code 노드와 DB upgrade의 격리 실행은 별도로 검증해야 합니다.
+- Broker는 `N8N_VALKEY_HOST`와 `N8N_VALKEY_SECRET`의 지원 쌍(기본 이름 계정과 rollback 공유 default 계정)뿐입니다. 두 entrypoint는 선택된 파일의 존재를 확인하고, runner는 마운트된 `n8n_runner_auth_token`을 launcher에 전달합니다. 선언 버전은 모두 일치하지만 Code 노드와 DB upgrade의 격리 실행은 별도로 검증해야 합니다.
 - 운영 문서는 Runbook Links의 탐색점의 `GDE-0053`, `POL-0053`, `RUN-0053`을 사용합니다. HOME 격리 복구는 미실행입니다.
 
 ## 적용과 확인

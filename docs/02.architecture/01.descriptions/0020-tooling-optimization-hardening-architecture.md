@@ -1,13 +1,13 @@
 ---
 title: "Platform Operations and Quality Optimization Hardening Architecture Description"
-version: "4.0.0"
+version: "4.0.1"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "PROD-AD-0020"
 parent_ids:
 - "REQ-0010"
@@ -90,7 +90,7 @@ Every routed tooling UI passes the gateway chain and SSO, and the registry stays
   Mailpit (`dev`).
 - **Ingress**: Traefik `websecure` routes the Mailpit UI through
   `gateway-standard-chain`, `sso-errors` and `sso-auth`
-  (`infra/11-quality/mailpit/docker-compose.yml:53`). The registry has no
+  (`infra/11-quality/mailpit/docker-compose.yml`). The registry has no
   Traefik route; it publishes only on loopback
   (`infra/09-platform-ops/registry/docker-compose.yml:29`).
 - **Shared dependencies**: management PostgreSQL and Valkey on `mng_data_net`,
@@ -101,7 +101,7 @@ Every routed tooling UI passes the gateway chain and SSO, and the registry stays
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| Mailpit UI route (Traefik `websecure`) | Mailpit | The description names no consumer for this interface. | `gateway-standard-chain`, `sso-errors` and `sso-auth` (`infra/11-quality/mailpit/docker-compose.yml:53`) | The description records no failure handling for this interface. |
+| Mailpit UI route (Traefik `websecure`) | Mailpit | The description names no consumer for this interface. | `gateway-standard-chain`, `sso-errors` and `sso-auth` (`infra/11-quality/mailpit/docker-compose.yml`) | The description records no failure handling for this interface. |
 | Registry loopback publication | Image registry | The description names no consumer for this interface. | `infra/09-platform-ops/registry/docker-compose.yml:29` | The description records no failure handling for this interface. |
 | Management PostgreSQL and Valkey on `mng_data_net` | `04-data` management PostgreSQL and Valkey | The `09-platform-ops` and `11-quality` tooling | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | SSO middleware | `02-auth` SSO middleware and Keycloak | Routed tooling UIs | The description links no contract for this interface. | The description records no failure handling for this interface. |

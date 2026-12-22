@@ -1,13 +1,13 @@
 ---
 title: "Airflow Usage Guide"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0050"
 parent_ids:
@@ -89,12 +89,12 @@ Airflow의 Celery broker는 공유 `mng-valkey`다. 앱별 전용 Valkey와 expo
 <!-- core-payload-level:4 -->
 
 - **Docker/Compose**: 로컬 실행 환경
-- **Network**: `airflow_net`과 `mng_data_net`; `airflow-apiserver`·`flower`는 `edge_net`, `flower`는 `obs_net`에도 연결된다
+- **Network**: `airflow_net`과 `mng_data_net`; `airflow-apiserver`는 `edge_net`, `flower`는 `flower_ingress_net`과 `obs_net`에도 연결된다
 
 ###### Service readiness and build selection
 <!-- core-payload-level:4 -->
 
-로컬 Airflow build를 공유하는 서비스는 `airflow-apiserver`, `airflow-scheduler`, `airflow-dag-processor`, `airflow-worker`, `airflow-triggerer`, `airflow-init`, `flower` 7개다. 별도 이미지인 `airflow-statsd-exporter`와 함께 HOME 8개를 구성한다.
+로컬 Airflow build를 공유하는 서비스는 `airflow-apiserver`, `airflow-scheduler`, `airflow-dag-processor`, `airflow-worker`, `airflow-triggerer`, `airflow-init`, `flower` 7개다. HOME은 별도 이미지인 `airflow-statsd-exporter`를 포함한 7개(일회성 init 포함)이고 `flower`는 opt-in이다.
 
 | Identity | 정상 역할과 기대 신호 | 상태·준비 상태의 한계 |
 | --- | --- | --- |
@@ -199,7 +199,7 @@ docker compose --profile workflow-airflow exec airflow-apiserver airflow dags li
 ###### Source-backed operating contract
 <!-- core-payload-level:4 -->
 
-- **Purpose/classification**: Airflow 코어 8개 서비스는 owner-confirmed `HOME` orchestration capability다.
+- **Purpose/classification**: Airflow 코어 7개 서비스(일회성 init 포함, `flower`는 opt-in)는 owner-confirmed `HOME` orchestration capability다.
 - **Profiles/source**: 코어는 `workflow`/`workflow-airflow`; authoritative source는 [Compose](../../../../infra/07-workflow/airflow/docker-compose.yml)와 [Dockerfile](../../../../infra/07-workflow/airflow/Dockerfile)이다.
 - **상태 흐름**: DAG는 `dags` mount를 통해 들어온다. scheduler/processor는 PostgreSQL database `airflow`에 기준이 되는 metadata를 영속 저장하며 이 database는 `mng-pg`에 있다. Celery message는 공유 `mng-valkey`를 거치며 worker는 task log를 `airflow-logs`에 쓴다. queue 내용은 처리 중인 작업을 조율하는 상태이며 영속 workflow 기록이 아니다.
 - **secret·환경 설정**: `airflow_db_password`, `airflow_fernet_key`, `airflow_api_jwt_secret`, `airflow_keycloak_client_secret`과 `mng_valkey_airflow_password`를 보존한다. Fernet key는 암호화된 Connections와 분리하여 복구할 수 없다.

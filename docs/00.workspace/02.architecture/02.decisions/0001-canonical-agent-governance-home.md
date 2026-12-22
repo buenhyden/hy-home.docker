@@ -1,13 +1,13 @@
 ---
 title: "Canonical Agent Governance Home"
-version: "3.0.0"
+version: "3.0.1"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-ADR-0001"
 created: "2026-09-06"
 ---
@@ -112,7 +112,7 @@ Adopt the following location model after an independent design review.
 - The governance/providers Registry owns the common provider mapping. The
   supported providers are Claude, Codex and Antigravity (`antigravity`). Each
   provider's authored description (`.claude/provider.md`, `.codex/provider.md`,
-  and Antigravity's when its native surface is adopted) owns loading and syntax
+  `.agents/providers/antigravity/provider.md`) owns loading and syntax
   differences, and generated READMEs and role/skill adapters use the native
   locations. Generated output is not an input canonical source.
 - Stage 99 is the sole machine authority for document path, profile, ID,
@@ -173,6 +173,9 @@ decision text is unchanged.
 On 2026-12-13, at the owner's direction, the record was amended in place to
 name the three supported providers and to state the completed relocation as the
 current location model rather than as steps to run again.
+
+On 2026-12-22, with the owner's approval, the record names the adopted
+Antigravity adapter instead of describing its adoption as a future step.
 
 ###### Compliance
 <!-- core-payload-level:5 -->

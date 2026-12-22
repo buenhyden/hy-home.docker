@@ -1,13 +1,13 @@
 ---
 title: "Git Workflow Governance"
-version: "3.0.0"
+version: "3.0.2"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 artifact_id: "WS-PRC-0004"
 ---
 
@@ -120,7 +120,7 @@ Actual inputs and preconditions are those declared by the role payload below.
 | GIT-WORKFLOW-R70 | Always | Forbidden: pushing a tag independently | none | none |
 | GIT-WORKFLOW-R71 | Releasing | Required: the release producer is the one defined in `docs/00.workspace/03.process/0005-github-governance.md` section 8 | none | none |
 | GIT-WORKFLOW-R72 | A non-SemVer historical ref | Required: none remains in managed heads and tags, whose commit and tag history the P17 cutover reset to a new lineage after the preceding obligations completed; such a ref is never a current knowledge or recovery source | none | none |
-| GIT-WORKFLOW-R73 | Deleting or rewriting an existing non-SemVer historical ref outside P17 | Required: the owner's approval for that ref | manual | none |
+| GIT-WORKFLOW-R73 | Deleting or rewriting an existing non-SemVer historical ref | Required: the owner's approval for that ref | manual | none |
 | GIT-WORKFLOW-R74 | A specific release publication | Required: its exact version, commit, approved target and recovery path | none | none |
 | GIT-WORKFLOW-R75 | A specific release publication | Required: select `RUN-0009` through the platform and backup runbook index | none | none |
 | GIT-WORKFLOW-R76 | Repository-modifying agent work | Required: create logical Conventional Commits after verification and before declaring the task done | none | none |
@@ -260,7 +260,7 @@ the installed normal commit or remote candidate checks.
   managed heads and tags to a new lineage after the preceding obligations
   completed; GitHub pull request refs, server caches and other clones are not guaranteed
   to be erased. No ref is a current knowledge or recovery source, and deleting
-  or rewriting one outside P17 needs the owner's approval for that ref.
+  or rewriting one needs the owner's approval for that ref.
 - A specific release publication still requires its exact version, commit,
   approved target and recovery path. Select `RUN-0009` through the
   [platform and backup runbook index](../../05.operations/03.runbooks/10.platform-and-backup/README.md).
@@ -300,7 +300,7 @@ The check run, observed or reused at each commit, push, pull request and merge s
 ###### Limits
 <!-- core-payload-level:4 -->
 
-Only the commit grammar rows and the merge-subject exemption name a check, and deleting a historical ref rests on owner approval; the other rules name none.
+Only the commit grammar rows, the merge-subject exemption, the local staged diagnosis (R82) and the pre-push guard (R83) name a check, and deleting a historical ref rests on owner approval; the other rules name none.
 
 - Commit standards outside the grammar (R2, R6-R8, R11-R14) name no check; the `cz check` route is an optional diagnosis, not enforcement.
 - Ordinary-commit and local-staged diagnosis rules (R15-R21) name no check; the local-staged run is an optional diagnosis.

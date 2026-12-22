@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.15.3"
+version: "1.15.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -100,7 +100,7 @@ Gateway 설정과 자격 증명, Attester 서명 키 보관은 이 저장소 소
 
 - [workflow.json](workflow.json): 인증 수신, 입력 선별, 내부 Gateway 전달과 영속 수신 응답 확인을 담은 비활성 흐름입니다.
 - [hermes-webhook.yml](../../../../01-gateway/traefik/dynamic/hermes-webhook.yml): Hermes Webhook 정확한 경로 하나만 SSO 없이 허용하는 Traefik 경로입니다. 2026-11-01 운영 디렉터리에 적용했고, 2026-12-07부터 B의 주소에서 오는 요청만 허용합니다.
-- [blog-export.yml](../../../../01-gateway/traefik/dynamic/blog-export.yml): Windows B의 Export 조회·ACK와 서버 A 호스트의 Attestation 세 요청 형태만 허용하는 Traefik 경로입니다. 2026-11-01 운영 디렉터리에 적용했습니다.
+- [blog-export.yml](../../../../01-gateway/traefik/dynamic/blog-export.yml): Windows B의 Export 조회·ACK와 후보 조회·triage, 서버 A 호스트의 Attestation 쓰기·조회·deferral만 정확한 경로로 허용하는 Traefik 경로입니다. 2026-11-01 운영 디렉터리에 적용했습니다.
 - [publisher/](publisher/README.md): 제한된 파일 읽기, 로컬 대기함과 전송 상태 처리입니다.
 - [tests/](tests/README.md): 합성 시험과 소스 경계 검증입니다.
 - [install.py](install.py): 커밋 하나를 root 소유 불변 release로 설치합니다. `--role publisher`(기본, `/opt/hermes-publisher`)와 `--role attester`(`/opt/hermes-attester`, 서명·원본 수집 모듈 포함)가 있습니다.
@@ -412,15 +412,16 @@ Hermes(호스트) ─HTTPS─▶ Traefik 정확한 경로 ─▶ n8n ─Queue─
    ─HTTP(n8n_blog_ingest_net)─▶ blog-ingestion ─▶ SQLite(로컬 디스크)
 ```
 
-- 진입: 기존 `n8n` 라우터와 SSO는 그대로 둡니다. [운영 경로](../../../../01-gateway/traefik/dynamic/hermes-webhook.yml)는
+- 진입: `n8n` 라우터에는 gateway SSO가 없고 이 경로 접두사를 제외합니다. [운영 경로](../../../../01-gateway/traefik/dynamic/hermes-webhook.yml)는
   `Host` + 정확한 `Path(/webhook/hermes-blog-ingestion)` + `POST`만 일치시키고,
   출발지 `HERMES_WEBHOOK_SOURCE_IP`(서버 B `192.168.0.22/32`; Hermes는 native Windows로
   이전)만 허용하고(A의 과도기 허용은 HERMES-MOVE-H01에서 제거), 본문 1 MiB, 분당 6회로 제한합니다. Traefik은 LAN
   클라이언트의 자기 주소를 봅니다. Hermes, OpenClaw, blog-data가 모두 `192.168.0.22`에서
   보내고 `edge_net` 컨테이너는 n8n 컨테이너에 직접 닿을 수 있으므로 실제 인증
   경계는 출발지 제한이 아니라 n8n `headerAuth`입니다. 같은
-  경로의 GET, 다른 Webhook 경로, n8n 화면은 SSO 라우터로, LAN 출발지는 403으로
-  남습니다. `/webhook/*` 전체를 열지 않습니다. 운영 `dynamic/` 반영은 승인 단위입니다.
+  경로의 다른 메서드와 후행 슬래시 변형은 `n8n` 라우터에 일치하지 않고, 다른 LAN 출발지는
+  403입니다. 다른 Webhook 경로와 n8n 화면은 `n8n` 라우터를 탑니다. 이 경로는
+  `/webhook/*` 전체를 열지 않습니다. 운영 `dynamic/` 반영은 승인 단위입니다.
 - 인증 분리: Hermes→n8n은 Webhook `headerAuth`(헤더 `X-Hermes-Ingest-Token`),
   n8n→Gateway는 `Authorization: Bearer`의 수집 전용 Token입니다. 둘은 별도 n8n
   자격 증명이며 Gateway 설정에는 SHA-256 다이제스트만 둡니다. Windows 조회·ACK는
@@ -647,7 +648,7 @@ Attester는 Python 패키지(`pyproject.toml`, `requirements.lock`)와 `install.
 
 로컬 준비·상태 명령은 발행기 설명, 재현 가능한 시험 명령은 시험 설명을 봅니다.
 배포 단위는 제한된 호스트 프로세스이며 설치물은 Interfaces의 "보호 설치"를 따릅니다.
-운영 계정 생성, 설치, 서비스·예약 실행 등록은 아직 수행하지 않았습니다. `dispatch` 명령은 있으나 추적 키 저장소가 비어 있어
+Publisher의 운영 계정·설치·예약 실행은 없습니다(Attester는 서버 A에서 운영 중). `dispatch` 명령은 있으나 추적 키 저장소가 비어 있어
 세 작업은 실제 인증 입력이나 네트워크 요청 없이 `blocked`를 반환합니다.
 
 흐름은 `headerAuth` 수신 후 입력을 선별하고 Gateway에 전달한 응답을 확인합니다.
@@ -662,8 +663,8 @@ Webhook 경로는 `hermes-blog-ingestion`, 대상은 내부 격리망의
 격리 시험에서는 고정된 `webhookId`를 가진 합성 흐름을 게시해 Webhook을 등록한 뒤,
 추적된 흐름의 정확한 경로를 native helper로 확인하고, Worker와 외부 JavaScript
 Runner를 거쳐 가짜 Gateway의 `201`·합성 영속 수신을 확인했습니다. 이는 추적된
-흐름의 운영 요청이나 운영 Gateway 요청이 아닙니다. 실제 주소, 인증, TLS, 재시도·복구와
-영속 수신은 운영 검증 대기입니다.
+흐름의 운영 요청이나 운영 Gateway 요청이 아닙니다. 이 격리 시험은 운영 수용을 뜻하지
+않으며, 운영 상태는 위 상태 표를 따릅니다.
 
 정확한 대상과 승인 조건이 확정되면 운영자가 암호화된 기본 인증 저장소와
 승인된 비밀 관리 경로로 인증을 연결합니다. 저장소와 공개 흐름에는 비밀값이나
@@ -732,8 +733,8 @@ Traefik 라우터 지표(`addRoutersLabels`)의 `hermes-blog-ingestion-webhook` 
 가장 오래된 `ready`의 `created_at`이 미수신 시간이고, `acknowledged` 항목의
 `updated_at`이 마지막 ACK 시각입니다. 서명 실패는 `attest-queue` 종료 코드와 Traefik
 `blog-attestation` 422, 반복 429·5xx는 `blog-export-*` 라우터 지표로 봅니다.
-Gateway에는 지표 엔드포인트가 없으므로 Prometheus 수집은 Blog-data와 지표 계약을
-정한 뒤 붙입니다(DEFER). 경보 기준은 운영 주기 확인 후 승인으로 정합니다.
+Gateway 지표는 별도 listener(`blog-ingestion-metrics:9464`)를 Prometheus job
+`blog-ingestion`이 수집합니다. 경보 기준은 운영 주기 확인 후 승인으로 정합니다.
 
 ## 적용과 확인
 

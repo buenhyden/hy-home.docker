@@ -1,13 +1,13 @@
 ---
 title: "OpenSearch Cluster LAB"
-version: "1.1.0"
+version: "1.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-05"
+updated: "2026-12-22"
 created: "2026-10-03"
 ---
 
@@ -58,6 +58,9 @@ OpenSearch 클러스터입니다. 이 파일 자체를 별도 Compose entrypoint
 ```text
 labs/opensearch-cluster/
 ├── docker-compose.yml                   # 독립 LAB entrypoint
+├── Dockerfile                           # OpenSearch node 이미지
+├── opensearch/                          # security 설정·entrypoint
+├── dashboards/                          # LAB 전용 Grafana 대시보드
 ├── opensearch-cluster-dashboards.config # LAB Dashboards 설정
 ├── promotion.yaml                       # 승격 manifest (POL-0107)
 └── README.md                            # 서비스 README

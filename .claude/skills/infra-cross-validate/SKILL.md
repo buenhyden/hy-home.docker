@@ -1,6 +1,6 @@
 ---
 name: "infra-cross-validate"
-description: "Use when a proposed infrastructure diff needs independent read-only cross-file review against architecture, operations, security, and rollback contracts."
+description: "Use when a proposed infrastructure diff needs independent read-only cross-file review against architecture, operations, security, and rollback contracts. Do NOT use it to run static checks (infra-validate), to apply the change, or to answer a runtime-only question."
 disable-model-invocation: true
 ---
 

@@ -1,13 +1,13 @@
 ---
 title: "Lakehouse Operations Policy"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0094"
 parent_ids:
@@ -75,7 +75,7 @@ root `lakehouse` profile은 HOME SeaweedFS만 선택하므로 이 정책의 LAB 
 | POL-0094-R6 | 소유자가 endpoint를 승인하기 전 | 금지: HOME 카탈로그나 S3를 LAB network/host port/route에 임의로 게시 | 수동 | none |
 | POL-0094-R7 | 항상 | 필수: HOME 카탈로그는 `object_net`에서만 접근 가능해야 한다 | none | none |
 | POL-0094-R8 | 항상 | 금지: HOME 카탈로그의 route와 host port | none | none |
-| POL-0094-R9 | 별도 구현 수정 전 | 금지: all-interface S3 listener 상태(`POL-0024` 미준수)를 compliant로 인정 | none | none |
+| POL-0094-R9 | 별도 구현 수정 전 | 금지: all-interface S3 listener 상태(`POL-0024` 미준수, 카탈로그를 다시 켜면 8181에도 적용)를 compliant로 인정 | none | none |
 | POL-0094-R10 | 항상 | 필수: 엔진은 `lakehouse` identity로 서명한다 | none | none |
 | POL-0094-R11 | 항상 | 필수: 이 identity의 S3 액션과 테이블 버킷 정책은 lakehouse 버킷만 다룬다 | 격리된 실행(범위가 한정된 identity의 테이블 생성/쓰기/compact/삭제 가능과 다른 버킷 읽기 불가 증명) | none |
 | POL-0094-R12 | 항상 | 필수: 정책은 열 개의 namespace 및 테이블 액션을 나열하고 정책 변경과 버킷 삭제는 제외한다 | none | none |
@@ -117,7 +117,7 @@ root `lakehouse` profile은 HOME SeaweedFS만 선택하므로 이 정책의 LAB 
   찾는다. 소유자가 LAB에서 도달 가능한 endpoint를 승인하기 전까지 LAB은 렌더링 전용이며, 이를
   위해 HOME 카탈로그나 S3를 LAB network·host port·route에 임의로 게시하지 않는다(미결정, 별도
   승인). Kafka bootstrap endpoint도 같다.
-- HOME 카탈로그는 `object_net`에서만 접근 가능해야 하고 라우트/host port를 금지한다. 현재 all-interface S3 listener는 edge_net/seaweed_internal에도 8181을 열어 이 통제가 미준수다(POL-0024). route/host port 부재와 authenticated catalog 동작은 더 좁은 통제이며 network 격리를 대신하지 않는다. 별도 구현 수정 전 compliant로 인정하지 않는다. 2026-11-28부터 HOME 카탈로그는 GHSA-25hp-4mw7-9c75 때문에 꺼져 있어(`-port.iceberg=0`) LAB 엔진은 수정된 SeaweedFS와 격리 구현 전까지 카탈로그를 쓸 수 없다. 엔진은
+- HOME 카탈로그는 `object_net`에서만 접근 가능해야 하고 라우트/host port를 금지한다. 카탈로그가 꺼져 있어 현재 8181 listener는 없다. 다시 켤 때 all-interface bind를 먼저 해소한다(POL-0024). route/host port 부재와 authenticated catalog 동작은 더 좁은 통제이며 network 격리를 대신하지 않는다. 별도 구현 수정 전 compliant로 인정하지 않는다. 2026-11-28부터 HOME 카탈로그는 GHSA-25hp-4mw7-9c75 때문에 꺼져 있어(`-port.iceberg=0`) LAB 엔진은 수정된 SeaweedFS와 격리 구현 전까지 카탈로그를 쓸 수 없다. 엔진은
   `lakehouse` identity로 서명하며, 이 identity의 S3 액션과 테이블 버킷
   정책은 lakehouse 버킷만 다룬다. 정책은 열 개의 namespace 및 테이블 액션을
   나열하며 정책 변경과 버킷 삭제는 제외한다. 새 엔진은 이 identity를 재사용
@@ -177,7 +177,7 @@ Compose 렌더링, 카탈로그 확인, 그리고 범위가 한정된 identity�
 - 엔진 노출/동작: 수동 검토 `POL-0094-R21`, `POL-0094-R27`; 강제 수단 없음 `POL-0094-R17`~`R20`, `POL-0094-R22`~`R26`
 - build/호환성: 강제 수단 없음 `POL-0094-R28`~`R30`
 - 책임/수명주기 경계: 수동 검토 `POL-0094-R33`, `POL-0094-R41`; 강제 수단 없음 `POL-0094-R31`~`R32`, `POL-0094-R34`~`R40`, `POL-0094-R42`
-- HOME 카탈로그 `object_net` 격리는 현재 all-interface S3 listener 때문에 미준수(`POL-0024`)이다.
+- HOME 카탈로그는 꺼져 있다. all-interface S3 listener(`POL-0024` 미준수)를 해소하기 전에 다시 켜면 `object_net` 격리는 미준수다.
 - Trino/Flink API는 인증이 없고 Trino username은 인증/authorization 경계가 아니므로 SQL 권한 강제는 미구현이다.
 - LAB 도달 가능한 S3/catalog/Kafka endpoint 승인은 미결정이며 그 전까지 LAB은 렌더링 전용이다.
 - build input은 Flink 5개/Spark 2개 JAR checksum만 고정하며 base image tag와 OS/Python 의존성은 불변 lock이 아니다.

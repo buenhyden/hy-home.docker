@@ -1,13 +1,13 @@
 ---
 title: "05-Messaging Optimization Hardening Usage Guide"
-version: "2.0.0"
+version: "2.0.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0037"
 parent_ids:
@@ -91,7 +91,7 @@ secret은 `kafbat_client_secret` 이름으로만 다룬다. TLS/SASL, credential
 소유한다. 렌더링된 서비스를 점검하고 다음을 확인한다.
 
 - 정확한 Kafka-family profile과 제거된 broker family가 없는지;
-- 분리된 broker/Connect volume과 경로 재사용이 없는지;
+- broker volume이 분리되어 있고 경로를 재사용하지 않는지;
 - healthcheck와 공유 CPU/메모리 제한;
 - `kafka_net`, 의도된 host 포트 게시, PLAINTEXT listener 위험;
 - `kafbat_client_secret`, native `auth.type: OAUTH2`, local CA 신뢰, RBAC

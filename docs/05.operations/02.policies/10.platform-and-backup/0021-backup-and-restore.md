@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Policy"
-version: "2.6.1"
+version: "2.6.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-17"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0021"
 parent_ids:
@@ -74,7 +74,9 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 | Management PostgreSQL: `${POSTGRES_DEFAULT_DB}`(기본 `postgres`), `n8n`, `keycloak`, `airflow`, `sonarqube`(init script), MLflow DB(MLflow provisioning), 기존 `app_db`(현재 소비자 없음, rollback 보류) | `mng-pg-data` → `${DEFAULT_MANAGEMENT_DIR}/pg`; role과 grant는 cluster-wide | server image 내 pgBackRest: 일요일 full backup, 그 외 날은 incremental(직전 backup 이후 변경분), 지속적인 WAL archive(`archive_timeout`)를 system SSD의 `${BACKUP_STATE_REPO_DIR}/pgbackrest`로(예산은 control 2); globals-only export와 pgBackRest repository 자체는 state Restic set에 들어가 R2로 간다(control 1); live `PGDATA` tree는 절대 복사하지 않는다 | BKP-001로 `aes-256-cbc` repository; full backup 두 개와 그 WAL 보존; Restic daily 30 / weekly 13 / monthly 12 | WAL archive 기준 RPO 5분, RTO 4시간은 planning target; 2026-09-25 격리 PITR에서 선택 시점과 약 8분 18초를 관측했으나 지속 보장은 미검증 | Synthetic full/diff/PITR rehearsal(2026-09-22)과 실제 HOME pgBackRest 저장소의 격리 PITR(2026-09-25) 통과. 후자는 선택 backup/WAL과 제한된 MLflow·dbt·heartbeat count만 검증했다; 현재 backup, 전체 앱, offsite, 실제 cutover 증거는 아니다. 절차: [RUN-0021](../../03.runbooks/10.platform-and-backup/0021-backup-and-restore.md); service recovery: [RUN-0028](../../03.runbooks/05.databases-and-storage/0028-management-database.md) |
 | Development PostgreSQL: `dev-pg`와 승인된 외부 프로젝트 database | `dev-pg-data` → `${DEFAULT_DATA_DIR}/dev-pg`; management `app_db`는 비어 있는 legacy 기본값이며 개발 프로젝트 공용 database가 아니다 | `${BACKUP_STATE_REPO_DIR}/dev-pgbackrest`의 별도 stanza `dev`: 연속 WAL archive(`archive_mode=on`, `archive_timeout=300`, `archive-push-queue-max=2GiB`), management와 같은 야간 scheduler(일요일 full, 그 외 `check` 후 incremental), globals/schema export, Restic 포함; live `PGDATA` tree는 절대 복사하지 않는다 | `dev_pgbackrest_cipher_pass`는 별개의 secret reference; `repo1-retention-full=2`, `repo1-retention-diff=6`과 해당 WAL; Restic 보존은 state set과 동일 | 계획 목표일 뿐: archive가 성공하는 동안 WAL archive가 손실 구간을 약 5분으로 제한한다; RTO는 측정되지 않았다 | 합성 offline 복구는 2026-10-04 통과. HOME stanza, WAL 활성화, 첫 full backup, 격리 복원 canary는 2026-10-08 HOME에서 통과했고 소유자가 2026-10-29 수용했다(삭제됨). HOME PITR과 offsite(R2) 복구는 `NOT_RUN`이며, 그 검증은 이 정책이 소유한다. |
 | Management Valkey: OAuth2 Proxy session과 Airflow/n8n broker/cache | `mng-valkey-data` → `${DEFAULT_MANAGEMENT_DIR}/valkey`; AOF 활성화 | Point-in-time RDB stream(`valkey-cli --rdb -`)을 export staging으로, 이후 Restic snapshot; live AOF 디렉터리는 제외; queued work를 replay할지 discard할지 기록 | BKP-002로 Restic encryption; daily 30 / weekly 13 / monthly 12 | RPO 24시간, RTO 4시간; queued-job semantics는 incident 승인 필요 | Synthetic RDB export/reload rehearsal 2026-09-22; HOME-data restore 없음. Recovery: [RUN-0028](../../03.runbooks/05.databases-and-storage/0028-management-database.md) |
-| OpenBao secrets와 Raft state | `openbao-data` → `${DEFAULT_SECURITY_DIR}/openbao/data` | 별도 offline custody로 authenticated Raft snapshot; seal/recovery material은 해당 security runbook을 따른다 | Barrier encryption은 encrypted backup custody를 대체하지 않는다; daily 30일, monthly 1년 | RPO 24시간, RTO 4시간; planning target, 미검증 | No rehearsal. OpenBao security operations가 recovery를 소유한다. `openbao-agent-data`와 `openbao-agent-out`은 생성된 secret material을 담으며 일반 archive 밖에 있다. |
+| DEV Valkey: queue와 cache | `dev-valkey` | 실행 중이면 RDB stream(`valkey-cli --rdb -`)을 export staging으로, 이후 Restic snapshot; 정지 상태면 건너뛴다 | BKP-002로 Restic encryption; daily 30 / weekly 13 / monthly 12 | 별도 목표 없음(일일 export) | 기록 없음 |
+| Firecrawl NuQ queue와 gate 원장 | `firecrawl-nuq-postgres`의 `postgres` database, `nuq`·`firecrawl_gate` schema | 실행 중이면 `pg_dump -Fc`를 export staging으로, 이후 Restic snapshot; `pg_cron` job은 포함하지 않는다 | BKP-002로 Restic encryption; daily 30 / weekly 13 / monthly 12 | 별도 목표 없음(일일 export) | 격리 복원 기록 없음([RUN-0113](../../03.runbooks/09.ai-and-search/0113-firecrawl.md)) |
+| OpenBao secrets와 Raft state | `openbao-data` → `${DEFAULT_SECURITY_DIR}/openbao/data` | 일일 run이 scoped token으로 Raft snapshot을 받아 state Restic set에 넣고 R2로 복사; seal/recovery material은 해당 security runbook을 따른다 | Barrier encryption은 encrypted backup custody를 대체하지 않는다; daily 30 / weekly 13 / monthly 12 | RPO 24시간, RTO 4시간; planning target, 미검증 | 2026-12-21 격리 복원 수용(195초, 목표 1800초). HOME cold boot는 미실행([RUN-0105](../../03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md)). OpenBao security operations가 recovery를 소유한다. `openbao-agent-data`와 `openbao-agent-out`은 생성된 secret material을 담으며 일반 archive 밖에 있다. |
 | OpenBao Agent 생성 auth/render state | `openbao-agent-data` → `${DEFAULT_SECURITY_DIR}/openbao/agent`; `openbao-agent-out` → `${DEFAULT_SECURITY_DIR}/openbao/out` | rendered secret output은 일반적으로 backup하지 않는다. agent를 재인증하고 restore된 OpenBao에서 다시 render해 recovery한다; non-secret template source는 별도로 보존한다 | Output은 secret을 담고 source-at-rest encryption은 미검증; 일반 retention 없음 | derived output에는 data RPO가 적용되지 않는다; recovery target 4시간, 미검증 | No rehearsal. Security operations가 재인증, template 검증, stale output의 안전한 폐기를 소유한다. |
 | Open WebUI application state | 2026-11-10 LAB 이전으로 HOME 백업 대상 아님; `${LAB_DATA_DIR}/open-webui/data` | HOME Restic·`backup-sqlite-export`에서 제외. HOME volume `${DEFAULT_AI_MODEL_DIR}/open-webui`는 퇴역 승인 전 최종 일관 backup이 필요([RUN-0057](../../03.runbooks/15.labs/0057-open-webui.md#home-retirement-steps)) | 이전 snapshot은 BKP-002 Restic 보존 정책을 따름 | 해당 없음 | 2026-09-22 synthetic export rehearsal은 이력 |
 | SeaweedFS object와 filer metadata | `seaweedfs-{master,volume,filer}` → `${DEFAULT_DATA_DIR}/seaweedfs/{master,volume,filer}` | Orchestrator가 vacuum을 일시 중지하고, `fs.meta.save`로 filer metadata를 export하며, Restic이 volume과 master tree를 읽고, 종료 시 vacuum을 재개한다; live leveldb2 filer store는 file-copy하지 않는다 | BKP-002로 Restic encryption; daily 30 / weekly 13 / monthly 12; 8 GiB state budget에 포함; `loki-bucket`·`tempo-bucket` collection volume file은 제외 | RPO 24시간, RTO 8시간; planning target | Isolated rehearsal 2026-09-22: 빈 store로의 restore가 동일한 object를 반환; 아직 HOME data 없음. GDE/RUN-0024가 validation을 소유한다. |
@@ -170,14 +172,14 @@ telemetry 제외는 SeaweedFS `loki-bucket`·`tempo-bucket` collection volume fi
    성공하면 `restic-offsite`가 두 Restic repository의 snapshot을, state
    set 안의 pgBackRest repository까지 포함해 bucket lock이 걸린 Cloudflare R2
    repository 하나로 복사한다. host의 token은 object를 쓸 수 있지만 bucket을
-   관리하거나 지우지 못한다. owner가 RUN-0021의 R2 설정을 마치고 첫 copy가
-   성공하면 원격 사본이 생긴다. 전체 export 성공과 격리 restore를 별도로 확인하기 전 recoverability는 미검증이며 원격 RPO 하루는 계획 목표다. R2
+   관리하거나 지우지 못한다. R2 설정과 일일 copy는
+   동작 중이다. 전체 export 성공과 격리 restore를 별도로 확인하기 전 recoverability는 미검증이며 원격 RPO 하루는 계획 목표다. R2
    repository는 10 GB를 절대 넘지 않는다(owner 2026-10-20). 올린 뒤 저장 byte가
    7.5 GB(2026-11-25 owner가 9 GB에서 하향)를 넘을 수 있으면 업로드를 거부하고 run이 실패한다. 그동안 원격 RPO는 지켜지지
    않는다. bucket은 30일 lock을 유지하고 매일 실행은 아무것도 지우지 않으며, 올림 여부는 저장 byte에 5%를 더해 추정한다. 원격 보존은 owner가 매달 실행하는 `forget-prune`(최근 30일 전부와 월 1개씩
    12개월)이고, 상한에 가까우면 snapshot을 지우지 않는 `prune`으로 쓰이지 않는 pack을 지운다. 상한은 이 repository의 파일만 세므로 같은 계정의 다른 R2 사용은 따로
-   확인한다(RUN-0021 8.2, 8.5, 8.6). 그 전까지는 모든
-   복사본이 한 host에 있어 **offsite recovery는 제공되지 않는다**.
+   확인한다(RUN-0021 8.2, 8.5, 8.6). 전체 host/state 복원
+   리허설(RUN-0021 8.3)은 아직 기록이 없어 offsite recovery는 검증되지 않았다.
 2. SSD repository의 크기 예산은 `BACKUP_STATE_MAX_GIB`(8 GiB, owner 2026-10-10; 이전 5 GiB, 2026-09-22)
    이다. pgBackRest와 export 이후 검사에서 초과하면 run이 실패하고 해당 Restic 단계를 건너뛴다. 실행 중 quota는 아니며 후속 쓰기로 초과할 수 있다;
    예산을 맞추려고 snapshot을 자동으로 삭제하지도 않는다.
@@ -296,7 +298,7 @@ restore를 요구한다. 미검증 runtime 속성은 명시적으로 기록한�
 - 날짜가 기록된 rehearsal report가 입증하기 전까지 모든 restore는 계획된 절차이며 recoverability는 미검증이다.
 - `restic_ok`는 Restic backup/check만 gate하므로 앞선 단계 실패에도 partial snapshot/copy가 생길 수 있고 자동 skip 강화는 별도 구현 사항이다.
 - 서로 다른 filesystem이 같은 physical disk일 수 있어 물리 매핑 검증은 별도 필수이며 이 정책은 검사를 지정하지 않는다.
-- 오프사이트 복사와 원격 RPO 하루는 계획 목표이며 R2 설정과 첫 copy 성공 전에는 offsite recovery가 제공되지 않는다.
+- 오프사이트 복사와 원격 RPO 하루는 계획 목표이며, 전체 host/state 복원 리허설(RUN-0021 8.3)이 기록되기 전에는 offsite recovery가 검증되지 않았다.
 - SSD repository 크기 예산은 실행 중 quota가 아니어서 후속 쓰기로 초과할 수 있다.
 - `archive_timeout` 5분은 성공 archive RPO를 보장하지 않는다.
 - 미검증 runtime 속성은 명시적으로 기록해야 한다.

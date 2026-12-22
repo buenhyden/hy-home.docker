@@ -1,13 +1,13 @@
 ---
 title: "Handoff Prompt"
-version: "2.0.0"
+version: "2.0.2"
 type: "governance/prompt"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: Handoff Prompt
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2026-09-06"
 ---
 
@@ -52,7 +52,7 @@ resolves current authorization through
 - `git status --porcelain` output, so uncommitted work is stated rather than
   implied.
 - The approval scope recorded in the Task's `Inputs and Authority`.
-- The governing Spec's `Acceptance Contract` and the Plan's work-unit labels.
+- The governing Spec's `Acceptance Criteria` and the Plan's work-unit labels.
 - Repository and worktree identities, relevant owned-file digests, request
   identity and revision when supplied by the trusted origin, authorization
   source, scope and current applicability, exclusive writer, partial-result state,
@@ -73,6 +73,8 @@ only when it is needed for the dependent work.
 #### Instructions
 
 ##### Constraints
+
+Do not do or include any of the following:
 
 - Conversation transcripts, chat excerpts, or reasoning narration.
 - Secret values, credentials, private keys, tokens, auth files, raw logs, or
@@ -113,7 +115,7 @@ A single block with exactly these labeled parts, in this order:
    partial-result state, and which paths belong to a concurrent package or
    another worker and must not be touched.
 6. **Verification state** — each check with its exit code and one of PASS,
-   FAIL, BLOCKED, NOT_RUN, or N/A, plus knowledge validity. A blocked or
+   FAIL, ERROR, BLOCKED, NOT_RUN, CANCELLED, or NOT_APPLICABLE, plus knowledge validity. A blocked or
    unexecuted check names its missing input.
 7. **Not executed** — checks, observations, and actions deliberately not
    performed, each with its reason.

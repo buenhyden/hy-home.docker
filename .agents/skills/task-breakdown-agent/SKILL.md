@@ -1,13 +1,13 @@
 ---
 name: "task-breakdown-agent"
-description: "Use when an approved plan needs reversible logical work units with one implementer, acceptance checks, dependencies, and review by risk."
+description: "Use when an approved plan needs reversible logical work units with one implementer, acceptance checks, dependencies, and review by risk. Do NOT use it to write the Plan itself (execution-plan-agent), to start the work, or to record a result that has not run."
 metadata:
   title: "task-breakdown-agent"
-  version: "1.4.0"
+  version: "1.4.2"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-11-17"
+  updated: "2026-12-22"
   function_id: "task-breakdown-agent"
   scope: "agentic"
   owner_agent: "workflow-supervisor"
@@ -26,7 +26,7 @@ An approved Plan, dependency map, acceptance criteria, and protected-surface dec
 
 ### When Not to Use
 
-None: this skill states no exclusion.
+The skill description states: "Do NOT use it to write the Plan itself (execution-plan-agent), to start the work, or to record a result that has not run."
 
 ## Procedure
 
@@ -62,7 +62,7 @@ Owning role, policies and related documents:
 
 - [Workflow supervisor](../../roles/workflow-supervisor.md)
 - [Execution plan function](../execution-plan-agent/SKILL.md)
-- [Subagent protocol](../../governance/agentic.md)
+- [Agentic policy](../../governance/agentic.md)
 
 ## Verification
 

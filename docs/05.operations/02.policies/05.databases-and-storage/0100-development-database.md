@@ -1,13 +1,13 @@
 ---
 title: "Development Database Operations Policy"
-version: "1.2.0"
+version: "1.2.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0100"
 parent_ids:
@@ -73,7 +73,7 @@ queue, 기존 PGDATA와 backup chain은 이 정책으로 변경하지 않는다.
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| POL-0100-R1 | 새 개발 엔진 선택 | 필수: `dev-data`와 목적별 `analytics-engineering`/`cdc`/`quality-results` profile만 사용한다 | none | none |
+| POL-0100-R1 | 새 개발 엔진 선택 | 필수: `dev-data`와 목적별 `analytics-engineering`/`quality-results` profile만 사용한다 | none | none |
 | POL-0100-R2 | 항상 | 금지: HOME root profile 또는 기존 `dev` selector 확대 | none | none |
 | POL-0100-R3 | 프로젝트 provision | 필수: 승인된 manifest의 명시적 DB·role·ACL 이름만 수용한다 | none | none |
 | POL-0100-R4 | 항상 | 금지: shell 문자열 조합/DB-number 격리/공유 runtime password/PUBLIC privilege 확대 | none | none |
@@ -103,7 +103,7 @@ queue, 기존 PGDATA와 backup chain은 이 정책으로 변경하지 않는다.
 | POL-0100-R28 | 폐기 서비스의 잔존 data | 필수: source 제거와 별개로 확정된 대상·복구 경로·별도 승인으로만 export·삭제한다 | 수동 | none |
 | POL-0100-R29 | HOME 운영 state | 금지: 외부 프로젝트 등록이나 DEV DB 권한으로 `mng-db` 등 HOME 운영 state에 접근 권한을 준다 | none | none |
 
-- `dev-data`와 목적별 `analytics-engineering`/`cdc`/`quality-results` profile만 새 개발 엔진을 선택한다.
+- `dev-data`와 목적별 `analytics-engineering`/`quality-results` profile만 새 개발 엔진을 선택한다.
   HOME root profile 또는 기존 `dev` selector를 확대하지 않는다.
 - 프로젝트 provision은 승인된 manifest의 명시적 DB·role·ACL 이름만 수용한다. shell
   문자열 조합, DB-number 격리, 공유 runtime password, PUBLIC privilege 확대를 허용하지 않는다.

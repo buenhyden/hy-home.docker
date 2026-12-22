@@ -1,13 +1,13 @@
 ---
 title: "성능 시험 결과 데이터베이스"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 ---
 
 # 성능 시험 결과 데이터베이스
@@ -92,8 +92,8 @@ INSERT만 받습니다. UPDATE, DELETE, 소유권, `BYPASSRLS`는 부여하지 �
 적용됩니다. 전체 프로젝트를 읽는 Grafana login이나 secret은 이 패키지가 미리
 만들지 않습니다.
 
-`quality-results` profile은 `dev-pg`와 `dev-perf-provision` one-shot job을
-선택합니다. 기존 `testing` profile의 k6 one-shot 의미는 유지되며 결과 적재가
+`quality-results` profile은 `dev-pg`, `dev-perf-provision` one-shot job,
+`dev-pg-monitor-provision`, `dev-pg-exporter`를 선택합니다. 기존 `testing` profile의 k6 one-shot 의미는 유지되며 결과 적재가
 필요한 실행은 두 profile을 명시적으로 함께 선택합니다. job은 admin secret을
 프로세스 환경으로만 전달하고 별도 PostgreSQL 세션의 `pg_try_advisory_lock`을
 bootstrap 종료까지 유지합니다. 동시 job은 exit 75로 종료되며 재실행이

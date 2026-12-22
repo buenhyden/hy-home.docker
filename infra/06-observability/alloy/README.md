@@ -1,13 +1,13 @@
 ---
 title: "Grafana Alloy Unified Collector"
-version: "2.5.0"
+version: "2.5.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-09"
+updated: "2026-12-22"
 created: "2026-01-12"
 ---
 
@@ -95,7 +95,7 @@ alloy/
 | blog-data 수신기 `alloy:4323`(Traefik `blog-receiver-otlp` 경유) | 서버 B blog-data 수신기 | Alloy | `Authorization: Bearer` header(`blog_receiver_signal_token`)로 실행마다 gauge 둘만 한 번 보낸다. | 이 README는 실패 처리를 기록하지 않는다. |
 | Hermes OTLP `alloy:4320`(Traefik `hermes-otlp` 경유) | 서버 B의 Hermes agent | Alloy | `Authorization: Bearer` header(`hermes_otlp_token`)로 trace·log·metric을 누적 temporality로 보낸다. | 이 README는 실패 처리를 기록하지 않는다. |
 | OpenClaw OTLP `alloy:4321`(Traefik `openclaw-otlp` 경유) | 서버 B OpenClaw gateway | Alloy | `Authorization: Bearer` header(`openclaw_otlp_token`)로 trace·log·metric을 보낸다. | 이 README는 실패 처리를 기록하지 않는다. |
-| k8s OTLP `${HOST_LAN_BIND_IP}:${ALLOY_K8S_OTLP_HOST_PORT:-4322}:4322` | hy-home.k8s in-cluster Alloy | Alloy | `Authorization: Bearer` header(`k8s_otlp_token`)로 trace·log·metric을 보낸다. token 없는 요청은 401이다. | 이 README는 실패 처리를 기록하지 않는다. |
+| k8s OTLP `${HOST_LAN_BIND_IP}:${ALLOY_K8S_OTLP_HOST_PORT:-4322}:4322` | hy-home.k8s in-cluster Alloy | Alloy | `Authorization: Bearer` header(`k8s_otlp_token`)로 trace·log만 보낸다(metric은 Prometheus remote_write). token 없는 요청은 401이다. | 이 README는 실패 처리를 기록하지 않는다. |
 | Alloy UI `${ALLOY_PORT}`(기본 12345), `https://alloy.${DEFAULT_URL}` | Alloy | 운영자 | 파이프라인 디버깅과 컴포넌트 상태 확인을 제공한다. | 수집기 설정 오류 시 HCL 문법을 검증하고 UI에서 컴포넌트 상태를 확인한다. |
 | Alloy `/metrics` | Alloy | Prometheus | Prometheus가 직접 scrape하며 self remote-write는 제거되었다. | 이 README는 실패 처리를 기록하지 않는다. |
 | 내보내기(Loki, Tempo, Prometheus remote write, Pyroscope) | Alloy | Loki, Tempo, Prometheus, Pyroscope | logs는 Loki, traces는 Tempo, 품질·Hermes metrics는 remote write, pprof는 Pyroscope writer로 보낸다. | 다운스트림 접근 가능 여부와 `config.alloy` 내보내기 대상 일치를 확인한다. |
@@ -120,7 +120,7 @@ alloy/
 ###### Security Boundary
 <!-- core-payload-level:4 -->
 
-Compose가 참조하는 secret은 `blog_receiver_signal_token`, `hermes_otlp_token`, `quality_otlp_token`이며 값은 저장소에 두지 않는다. 호스트로 게시되는 포트는 `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_GRPC_HOST_PORT:-4317}:${ALLOY_OTLP_GRPC_PORT:-4317}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_HTTP_HOST_PORT:-4318}:${ALLOY_OTLP_HTTP_PORT:-4318}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_K8S_OTLP_HOST_PORT:-4322}:4322`이다. (출처: `infra/06-observability/docker-compose.yml`의 `alloy` 서비스)
+Compose가 참조하는 secret은 `blog_receiver_signal_token`, `hermes_otlp_token`, `quality_otlp_token`, `openclaw_otlp_token`, `k8s_otlp_token`이며 값은 저장소에 두지 않는다. 호스트로 게시되는 포트는 `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_GRPC_HOST_PORT:-4317}:${ALLOY_OTLP_GRPC_PORT:-4317}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_HTTP_HOST_PORT:-4318}:${ALLOY_OTLP_HTTP_PORT:-4318}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_K8S_OTLP_HOST_PORT:-4322}:4322`이다. (출처: `infra/06-observability/docker-compose.yml`의 `alloy` 서비스)
 
 #### Usage
 
@@ -145,14 +145,14 @@ Compose가 참조하는 secret은 `blog_receiver_signal_token`, `hermes_otlp_tok
 공통 실행 및 문서 규칙은 [공통 Agent 거버넌스 agentic governance](../../../.agents/governance/agentic.md)와 [documentation protocol](../../../docs/00.workspace/03.process/0003-documentation-protocol.md)을 따른다.
 
 1. Alloy 가이드(`docs/05.operations/01.guides/07.observability/0040-alloy.md`)를 따릅니다.
-2. 새로운 파이프라인 컴포넌트나 재레이블링 규칙을 추가하려면 `config.alloy`를 수정합니다.
+2. 새로운 파이프라인 컴포넌트나 재레이블링 규칙을 추가하려면 `config/config.home.alloy`를 수정합니다(HOME은 `ALLOY_CONFIG_FILE=config.home.alloy`를 쓰며 `config/config.alloy`는 Compose 기본값입니다).
 3. 파이프라인을 디버깅하고 컴포넌트 상태를 확인하려면 `https://alloy.${DEFAULT_URL}`의 Alloy UI에 접속합니다.
 4. 변경 사항은 Alloy Operation Policy(`docs/05.operations/02.policies/07.observability/0040-alloy.md`)에서 확인합니다.
 5. 컨테이너 메타데이터를 자동으로 보강하려면 Alloy의 `discovery.docker`를 사용합니다.
 
 6. **OTLP First**: 향후 호환성을 보장하도록 새로운 애플리케이션 계측에는 `OTLP` 수집을 우선 사용합니다.
 7. **Performance**: 고부하 기간의 데이터 손실이나 지연을 방지하려면 Alloy UI로 `batch` 처리 메트릭을 모니터링합니다.
-8. **Relabeling Rules**: 새 서비스를 추가할 때는 `config.alloy`의 재레이블링 규칙이 `scope`(infra vs app)를 올바르게 지정하는지 확인합니다.
+8. **Relabeling Rules**: 새 서비스를 추가할 때는 `config/config.home.alloy`의 재레이블링 규칙이 `scope`(infra vs app)를 올바르게 지정하는지 확인합니다.
 
 ###### Available Scripts
 <!-- core-payload-level:4 -->
@@ -171,8 +171,8 @@ Compose가 참조하는 secret은 `blog_receiver_signal_token`, `hermes_otlp_tok
 
 - Compose 또는 설정 참조를 변경한 후에는 `bash scripts/validation/validate-docker-compose.sh`를 실행합니다.
 - 문서를 준비 완료로 표시하기 전에 `bash scripts/hardening/check-all-hardening.sh`를 실행합니다.
-- `config.alloy` 변경 후 `docker logs --tail=200 alloy`로 OTLP 파이프라인 상태를 확인합니다.
-- Loki/Tempo 전달, Prometheus의 Alloy scrape, 선언된 pprof 소스의 Pyroscope 전달을 각각 확인합니다. 추적 설정 `config/config.alloy`에 scrape 소스가 있어도 실제 수집 성공은 별도 관찰로 검증합니다.
+- `config/config.home.alloy` 변경 후 `docker logs --tail=200 alloy`로 OTLP 파이프라인 상태를 확인합니다.
+- Loki/Tempo 전달, Prometheus의 Alloy scrape, 선언된 pprof 소스의 Pyroscope 전달을 각각 확인합니다. 추적 설정 `config/config.home.alloy`에 scrape 소스가 있어도 실제 수집 성공은 별도 관찰로 검증합니다.
 
 ##### Failure Handling
 

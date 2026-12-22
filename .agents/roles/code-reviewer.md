@@ -1,13 +1,13 @@
 ---
 title: "code-reviewer"
-version: "2.2.0"
+version: "2.2.1"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: code-reviewer
   layer: agent
-updated: "2026-12-14"
+updated: "2026-12-22"
 agent_id: "code-reviewer"
 scope: "common"
 tier: "worker"
@@ -100,7 +100,7 @@ If the review package is incomplete or policy conflicts with the approved plan, 
 - [Quality standards](../../docs/00.workspace/04.quality/0002-quality-standards.md)
 - [Code review dimensions](../skills/code-review-dimensions/SKILL.md)
 - [Change review execution](../skills/change-review-execution/SKILL.md)
-- [Subagent protocol](../governance/agentic.md)
+- [Agentic policy](../governance/agentic.md)
 
 ## 적용과 확인
 

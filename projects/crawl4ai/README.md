@@ -1,10 +1,10 @@
 ---
 title: "Crawl4AI 수집 adapter"
-version: "0.1.0"
+version: "0.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
-updated: "2026-10-09"
+updated: "2026-12-22"
 created: "2026-10-09"
 ---
 
@@ -29,11 +29,11 @@ Crawl4AI 소비를 계획하는 외부 워크스페이스 소유자와, 소비�
 
 ## Tech Stack
 
-Python 3.12 이상 표준 라이브러리(`sqlite3`, `urllib`, `hashlib`)와 Crawl4AI 0.9.4의 `POST /crawl` API입니다.
+Python 3.12 이상 표준 라이브러리(`sqlite3`, `urllib`, `hashlib`)와 Crawl4AI의 `POST /crawl` API입니다(버전은 `infra/08-ai/crawl4ai/docker-compose.yml`이 소유).
 
 ## Configuration
 
-registry의 각 출처는 제공자, 접근 방식(`api` 또는 `web-fallback`), 정확한 host 목록, 이용약관과 license, robots 확인 결과, 분당 rate와 일일 quota, 가공·재배포·모델 학습 허용 여부, 보존 일수, 삭제 책임자, 소비자를 적습니다. `web-fallback`은 API가 없는 이유(`fallback_reason`)가 있어야 합니다. robots 허용은 수집 예의일 뿐 저작권 허가가 아니므로, license와 약관 항목이 따로 필요합니다. registry 등록은 네트워크 접근 권한이 아니며, `crawl4ai_net` 합류는 Crawl4AI 정책(`docs/05.operations/02.policies/0091-crawl4ai.md`)의 승인 변경으로만 합니다.
+registry의 각 출처는 제공자, 접근 방식(`api` 또는 `web-fallback`), 정확한 host 목록, 이용약관과 license, robots 확인 결과, 분당 rate와 일일 quota, 가공·재배포·모델 학습 허용 여부, 보존 일수, 삭제 책임자, 소비자를 적습니다. `web-fallback`은 API가 없는 이유(`fallback_reason`)가 있어야 합니다. robots 허용은 수집 예의일 뿐 저작권 허가가 아니므로, license와 약관 항목이 따로 필요합니다. registry 등록은 네트워크 접근 권한이 아니며, `crawl4ai_net` 합류는 Crawl4AI 정책(`docs/05.operations/02.policies/09.ai-and-search/0091-crawl4ai.md`)의 승인 변경으로만 합니다.
 
 ## Validation
 
@@ -53,6 +53,6 @@ jobs.run_once(Crawl4AI("http://crawl4ai:11235", token))
 
 ## Related Documents
 
-- Crawl4AI 정책(`docs/05.operations/02.policies/0091-crawl4ai.md`)
-- Crawl4AI 가이드(`docs/05.operations/01.guides/0091-crawl4ai.md`)
+- Crawl4AI 정책(`docs/05.operations/02.policies/09.ai-and-search/0091-crawl4ai.md`)
+- Crawl4AI 가이드(`docs/05.operations/01.guides/09.ai-and-search/0091-crawl4ai.md`)
 - [문서 인덱스](../../docs/README.md)

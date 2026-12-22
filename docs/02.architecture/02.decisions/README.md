@@ -1,13 +1,13 @@
 ---
 title: "Architecture Decision Records"
-version: "2.2.2"
+version: "2.2.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-17"
+updated: "2026-12-22"
 layer: "architecture"
 ---
 
@@ -69,6 +69,13 @@ ADR은 구현 명세나 운영 절차가 아니므로 이 디렉터리는 그것
 
 | Path | Purpose |
 | --- | --- |
+| [0001-traefik-nginx-hybrid.md](0001-traefik-nginx-hybrid.md) | Traefik과 Nginx hybrid gateway를 정한 accepted decision |
+| [0002-keycloak-oauth2-proxy-choice.md](0002-keycloak-oauth2-proxy-choice.md) | IAM·SSO에 Keycloak과 OAuth2 Proxy를 택한 accepted decision |
+| [0003-postgresql-ha-patroni.md](0003-postgresql-ha-patroni.md) | PostgreSQL HA에 Spilo/Patroni를 택한 accepted decision |
+| [0004-airflow-n8n-hybrid-workflow.md](0004-airflow-n8n-hybrid-workflow.md) | Airflow와 n8n의 hybrid workflow 전략을 정한 accepted decision |
+| [0005-ollama-openwebui-local-ai.md](0005-ollama-openwebui-local-ai.md) | 로컬 AI 인프라에 Ollama와 Open WebUI를 택한 accepted decision |
+| [0006-auth-hardening-runtime-and-fail-closed.md](0006-auth-hardening-runtime-and-fail-closed.md) | 02-Auth runtime hardening과 fail-closed 정책을 정한 accepted decision |
+| [0007-observability-hardening-and-ha-expansion-strategy.md](0007-observability-hardening-and-ha-expansion-strategy.md) | 관측성 hardening과 HA 확장 전략을 정한 accepted decision |
 | [0008-local-isolated-readiness-evidence.md](0008-local-isolated-readiness-evidence.md) | local-isolated readiness evidence 전략을 채택한 accepted decision |
 | [0009-selective-native-oidc-for-native-auth-apps.md](0009-selective-native-oidc-for-native-auth-apps.md) | Keycloak을 중앙 IdP로 유지하면서 Gateway ForwardAuth와 application-native OIDC를 서비스별로 선택하고 Airflow/Kafbat UI의 이중 인증을 금지하는 accepted decision |
 | [0010-openbao-unseal-method.md](0010-openbao-unseal-method.md) | auto-unseal을 연기하고 수동 Shamir unseal을 유지하는 accepted decision |
@@ -84,7 +91,7 @@ ADR은 구현 명세나 운영 절차가 아니므로 이 디렉터리는 그것
 | [0020-hermes-report-source-contract.md](0020-hermes-report-source-contract.md) | Hermes `source_text`를 확정된 전체 일일 보고서 원문으로 두고 receipt 집합은 비공개 감사 기록으로 보존하는 accepted decision |
 | [0021-dedicated-ingress-for-sso-only-backends.md](0021-dedicated-ingress-for-sso-only-backends.md) | `sso-auth`만으로 보호되는 Traefik backend를 공유 `edge_net`에서 빼고 Traefik만 함께 붙는 전용 내부 ingress 망에 두는 accepted decision |
 | [0022-home-lab-membership.md](0022-home-lab-membership.md) | HOME 구성원을 root include로, LAB을 `labs/`로 나누는 퇴역한 ADR 규칙을 유지하면서 comfyui·neo4j·open-notebook·pact-broker·wiremock·terrakube를 LAB으로 옮기고 단일 노드 opensearch 등을 퇴역시키는 accepted decision |
-| [0023-ollama-on-server-b.md](0023-ollama-on-server-b.md) | Ollama를 서버 B(192.168.0.22)의 native 설치로 옮기고 Windows 방화벽으로 서버 A만 허용하며, HOME의 `ollama`·`ollama-exporter`·`comfyui`를 걷어내는 결정(proposed) |
+| [0023-ollama-on-server-b.md](0023-ollama-on-server-b.md) | Ollama를 서버 B(192.168.0.22)의 native 설치로 옮기고 Windows 방화벽으로 서버 A만 허용하며, HOME의 `ollama`·`comfyui`를 걷어내고 `ollama-exporter`는 남기는 accepted decision |
 | [0024-openbao-native-tls-trust.md](0024-openbao-native-tls-trust.md) | OpenBao native TLS 신뢰 계약: 공용 내부 root CA 하나를 기준으로 gateway·loopback CLI·내부 network 세 경로를 계약으로 하고, server 인증서는 HOME host의 offline script로 발급(1년, 만료 30일·root 180일 전 사전 검사와 경보, 보관 변경 없음), Agent metrics 평문 HTTP는 종료 조건이 있는 예외, mTLS는 보류 |
 
 ###### Current Items
@@ -161,6 +168,10 @@ docs/02.architecture/02.decisions/
   `sso-auth`만으로 보호되는 Traefik backend를 공유 `edge_net`에서 빼고 Traefik만 함께 붙는 전용 내부 ingress 망에 두는 accepted decision.
 - [`PROD-ADR-0022`](0022-home-lab-membership.md):
   HOME 구성원을 root include로, LAB을 `labs/`로 나누는 퇴역한 ADR 규칙을 유지하면서 comfyui·neo4j·open-notebook·pact-broker·wiremock·terrakube를 LAB으로 옮기고 단일 노드 opensearch 등을 퇴역시키는 accepted decision.
+- [`PROD-ADR-0023`](0023-ollama-on-server-b.md):
+  Ollama를 서버 B의 native 설치로 옮기고 HOME에는 `ollama-exporter`만 남기는 accepted decision.
+- [`PROD-ADR-0024`](0024-openbao-native-tls-trust.md):
+  OpenBao native TLS 신뢰 계약을 정한 accepted decision.
 
 ###### Classification
 <!-- core-payload-level:4 -->

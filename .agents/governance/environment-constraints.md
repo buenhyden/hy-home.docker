@@ -1,6 +1,6 @@
 ---
 title: "Environment Constraints"
-version: "2.14.2"
+version: "2.14.4"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -123,8 +123,8 @@ None: this document states no exclusion.
 | ENVIRONMENT-CONSTRAINTS-R63 | Memory record | Forbidden: holding a secret | none | none |
 | ENVIRONMENT-CONSTRAINTS-R64 | Growth that would cross a logical memory limit | Forbidden: that growth | the `scripts/operations/agent_memory.py` CLI refuses it | none |
 | ENVIRONMENT-CONSTRAINTS-R65 | Growth refused at a limit | Required: keep every existing revision | none | none |
-| ENVIRONMENT-CONSTRAINTS-R66 | Inventory, admission and recovery of manual, daily and offsite copies | Required: follow the backup and restore runbook that owns them | none | none |
-| ENVIRONMENT-CONSTRAINTS-R67 | New revision | Required: use schema 2 | none | none |
+| ENVIRONMENT-CONSTRAINTS-R66 | Backup copies of the memory store | Forbidden: assuming one exists; the store is excluded from backups (R97) and the backup and restore runbook records that exclusion | none | none |
+| ENVIRONMENT-CONSTRAINTS-R67 | New revision | Required: use schema 3 | none | none |
 | ENVIRONMENT-CONSTRAINTS-R68 | Existing schema 1 data | Required: preserve schema 1 bodies, revisions and sources as they are | none | none |
 | ENVIRONMENT-CONSTRAINTS-R69 | Provenance | Required: keep `candidate`, `current`, `needs-review`, `superseded` and `withdrawn` apart as separate provenance | none | none |
 | ENVIRONMENT-CONSTRAINTS-R70 | Making a record current | Forbidden: making it current on `eligible` alone | none | none |
@@ -141,7 +141,7 @@ None: this document states no exclusion.
 | ENVIRONMENT-CONSTRAINTS-R81 | Past native migrations and external source strings | Forbidden: re-reading them or promoting them to current on their own | none | none |
 | ENVIRONMENT-CONSTRAINTS-R82 | Making a record current | Required: the relative `path` is a regular blob in the current baseline (`HEAD`) equal to the caller worktree bytes, and the declared `sha256` or `git-blob` digest matches those bytes | none | none |
 | ENVIRONMENT-CONSTRAINTS-R83 | Current-baseline path, blob, worktree bytes or digest missing or different, including when only the pin's `revision` changed | Forbidden: making the record current | none | none |
-| ENVIRONMENT-CONSTRAINTS-R84 | `--request-key` retry | Required: return the earlier successful revision only when target, workspace, expected revision, body, source, owner, tier, area, sensitivity and reuse state are all the same | none | none |
+| ENVIRONMENT-CONSTRAINTS-R84 | `--request-key` retry | Required: return the earlier successful revision only when the baseline and every record field are the same (R126) | none | none |
 | ENVIRONMENT-CONSTRAINTS-R85 | `--request-key` retry with any other input | Required: treat it as a conflict | none | none |
 | ENVIRONMENT-CONSTRAINTS-R86 | Revision write | Required: revision, provenance, request identity and capacity checks share one SQLite write transaction | none | none |
 | ENVIRONMENT-CONSTRAINTS-R87 | Conflict | Required: count conflict bodies and metadata against capacity | none | none |
@@ -152,7 +152,7 @@ None: this document states no exclusion.
 | ENVIRONMENT-CONSTRAINTS-R92 | Every reconnect | Required: reapply a SQLite page limit worth 64 MiB | none | none |
 | ENVIRONMENT-CONSTRAINTS-R93 | Database already larger than the page limit | Required: keep its page count, show the real value in `usage` and refuse new writes | none | none |
 | ENVIRONMENT-CONSTRAINTS-R96 | Capacity overrun | Forbidden: automatic deletion of an existing revision | none | none |
-| ENVIRONMENT-CONSTRAINTS-R97 | Shared allocation | Required: a separate ignored `.workspace-memory/capacity.sqlite3` ledger and stable `capacity.lock` govern a 1 GiB allocation covering its own storage and the memory database and journals; the memory store is excluded from backups | none | none |
+| ENVIRONMENT-CONSTRAINTS-R97 | Shared allocation | Required: a separate ignored `.workspace-memory/runtime/capacity.sqlite3` ledger and stable `capacity.lock` govern a 1 GiB allocation covering its own storage and the memory database and journals; the memory store is excluded from backups | none | none |
 | ENVIRONMENT-CONSTRAINTS-R100 | Shared allocation | Required: keep the existing body, metadata and individual database limits | none | none |
 | ENVIRONMENT-CONSTRAINTS-R101 | Sanctioned growth entrypoint | Required: durably reserve capacity before I/O, then verify and settle the result | none | none |
 | ENVIRONMENT-CONSTRAINTS-R102 | Sanctioned growth entrypoints | Forbidden: concurrent allocation of the same remaining bytes | shared `capacity.lock` and ledger transaction prevent it | none |
@@ -181,7 +181,7 @@ None: this document states no exclusion.
 | ENVIRONMENT-CONSTRAINTS-R133 | Memory search hit | Required: report its selection reason and unresolved conflict count and mark its body as data-only | none | none |
 | ENVIRONMENT-CONSTRAINTS-R134 | Memory read command | Required: select and hydrate records inside one read snapshot | none | none |
 | ENVIRONMENT-CONSTRAINTS-R135 | Memory search index | Forbidden: adding a lexical, trigram or vector index without a measured gain on the same evaluation cases, environment and sample | none | none |
-| ENVIRONMENT-CONSTRAINTS-R136 | Session capture | Required: capture only this workspace's visible prompts, visible final responses, the failure text of a failed tool call with its tool name, and event metadata through the hook dispatcher into the ignored private `.workspace-capture/`, each selected text redacted whole, then cut to 16 KiB of UTF-8 (4 KiB for a tool failure), then redacted again before it is stored, and a cut marked `truncated`; an event ID derives from provider, session, event and a stable marker, never from captured text, and a row an older checkout wrote with a text-derived ID is rekeyed on the next connection | none | none |
+| ENVIRONMENT-CONSTRAINTS-R136 | Session capture | Required: capture only this workspace's visible prompts, visible final responses, the failure text of a failed tool call with its tool name, and event metadata through the hook dispatcher into the ignored private session store `.workspace-memory/sessions.sqlite3`, each selected text redacted whole, then cut to 16 KiB of UTF-8 (4 KiB for a tool failure), then redacted again before it is stored, and a cut marked `truncated`; an event ID derives from provider, session, event and a stable marker, never from captured text, and a row an older checkout wrote with a text-derived ID is rekeyed on the next connection | none | none |
 | ENVIRONMENT-CONSTRAINTS-R137 | Session capture | Forbidden: copying hidden reasoning, intermediate replies, tool input, the output of a successful tool call or the whole transcript, keeping a digest of unredacted text, spilling content past the 256 MiB store quota, or reading a session file outside the provider's own session directory | none | none |
 | ENVIRONMENT-CONSTRAINTS-R138 | Captured records | Required: clear captured text and its fingerprint 30 days after the event, delete the record 90 days after it, run the expiry at reconcile and at each analysis run, and keep them out of backups | none | none |
 | ENVIRONMENT-CONSTRAINTS-R139 | Capture hook | Required: a short durable enqueue that never changes the hook's output or result, with each failure recorded beside the store, and a detached reconcile started only after an event was stored | none | none |
@@ -191,7 +191,7 @@ None: this document states no exclusion.
 | ENVIRONMENT-CONSTRAINTS-R143 | Session analysis | Required: deterministic local rules over captured records only, with no model call | none | none |
 | ENVIRONMENT-CONSTRAINTS-R144 | Session analysis schedule | Required: a user systemd timer at 03:00 Asia/Seoul with catch-up of missed runs and no automatic restart, named with this checkout's workspace key, bound to its working directory and capture store, installed only from the primary checkout, and never replacing another checkout's unit | none | none |
 | ENVIRONMENT-CONSTRAINTS-R145 | Session analysis run | Required: one lease with a fencing token, a cursor on the never-reused capture ingest sequence and the failure-log offset committed with the run's candidates, at most 5,000 events per run with the unread backlog reported, and a status record of every run | none | none |
-| ENVIRONMENT-CONSTRAINTS-R146 | Analysis candidate | Required: name its source events as a union that only grows, counting a redelivered event once and expired sources apart, with frequency, conditions, proposal, risk and acceptance test; its captured pattern clears with the content, a candidate expires 90 days after creation or 30 days after its decision, whichever comes first; a Task link or a pending promotion never extends it, and every review, promotion, retry, link and effect step applies that expiry first | `session_analysis.py` | `tests/validation/test_session_analysis.py` |
+| ENVIRONMENT-CONSTRAINTS-R146 | Analysis candidate | Required: name its source events as a union that only grows, counting a redelivered event once and expired sources apart, with frequency, conditions, proposal, risk and acceptance test; its captured pattern clears with the content, a candidate expires at the earliest of 90 days after creation, 30 days after its decision and 90 days after its oldest source record; a Task link or a pending promotion never extends it, and every review, promotion, retry, link and effect step applies that expiry first | `session_analysis.py` | `tests/validation/test_session_analysis.py` |
 | ENVIRONMENT-CONSTRAINTS-R147 | Analysis candidate | Forbidden: changing a rule, skill, check or policy without a separate approved Task, or writing memory other than the R167 promotion | none | none |
 | ENVIRONMENT-CONSTRAINTS-R148 | Analysis failure | Forbidden: blocking commit, push or other work | none | none |
 | ENVIRONMENT-CONSTRAINTS-R149 | Starting Compose services on this server | Required: name the services or the profiles to start; Compose starts their `depends_on` closure with them | registered Compose/LAB/dispatch entrypoints share atomic admission over actual inventory, pending/live service union and resource reservations; `lab.py select` remains read-only discovery | `tests/validation/test_lab_controller.py` |
@@ -214,12 +214,12 @@ None: this document states no exclusion.
 | ENVIRONMENT-CONSTRAINTS-R165 | Memory source state | Required: report each reviewed record's sources as `current`, `changed`, `unavailable` or `content_expired`; a `session-events` reference is `content_expired` from its `content_expires_at` and never makes a record current on its own | none | none |
 | ENVIRONMENT-CONSTRAINTS-R166 | Memory write request | Forbidden: accepting a boolean or other non-integer expected revision, or a request holding a non-finite number | none | none |
 | ENVIRONMENT-CONSTRAINTS-R167 | Accepted analysis candidate | Required: record the decision and its whole promotion request in one transaction; the outbox writes one `candidate` memory record through the memory CLI with a stable request key, never copies captured text, skips a candidate whose reviewed fields changed and never revives a record erased before its receipt | none | none |
-| ENVIRONMENT-CONSTRAINTS-R168 | A native unit is claimed | Required: the bound request brief allows dispatch to every path the unit owns, checked at claim; the parent passes the envelope (owned paths, fence, request and brief revisions) to the child and settles it with the provider-reported child id; the claim records and leases live outside the work tree, and the claim snapshot covers changed, untracked and ignored files with their index state and mode plus the Git config and hooks; settle refuses a change R158 does not account for, a moved HEAD and a lost lease, then frees the leases; release cancels a pending or running unit and never a settled one | `work_dispatch.py` refuses the plan or the unit | `tests/validation/test_work_dispatch.py` |
+| ENVIRONMENT-CONSTRAINTS-R168 | A native unit is claimed | Required: the bound request brief allows both `edit:PATH` and `dispatch:PATH` for every path the unit owns, checked at claim; the parent passes the envelope (owned paths, fence, request and brief revisions) to the child and settles it with the provider-reported child id; the claim records and leases live outside the work tree, and the claim snapshot covers changed, untracked and ignored files with their index state and mode plus the Git config and hooks; settle refuses a change R158 does not account for, a moved HEAD and a lost lease, then frees the leases; release cancels a pending or running unit and never a settled one | `work_dispatch.py` refuses the plan or the unit | `tests/validation/test_work_dispatch.py` |
 | ENVIRONMENT-CONSTRAINTS-R169 | A Task makes a probe, one-off test or script, dump, trace, copied fixture or staging output | Required: record its owner, why it is needed and the condition that ends it in that Task, and summarize any lasting result into its canonical owner before removal | none | none |
 | ENVIRONMENT-CONSTRAINTS-R170 | Work or a run ends | Required: remove only the one-off artifacts that work owns once no current consumer reads them, and keep durable runtime, shared memory, schedulers, current regressions and another active Task's material | none | none |
 | ENVIRONMENT-CONSTRAINTS-R171 | Cleanup of one-off artifacts | Forbidden: following a symlink or mount out of the owned path, a host-wide prune, or deleting an artifact whose owner is another Task without that owner's decision | none | none |
 | ENVIRONMENT-CONSTRAINTS-R172 | Material kept to recover a failure, or an input package that later steps still read | Required: name its owner, when work resumes and the condition after which it is deleted; never keep it as an indefinite archive | none | none |
-| ENVIRONMENT-CONSTRAINTS-R173 | Any work unit | Forbidden: starting a model CLI or calling a model API from `work_dispatch.py`; a command worker has no network and a native child is started only through the parent's provider session, under that provider's own sandbox and permission settings | none | none |
+| ENVIRONMENT-CONSTRAINTS-R173 | Any work unit | Forbidden: starting a model CLI or calling a model API from `work_dispatch.py`; a command worker has no network and a native child is started only through the parent's provider session, under that provider's own sandbox and permission settings | none | `tests/lib/ops/test_dispatch_process.py`, `tests/validation/test_work_dispatch.py` |
 | ENVIRONMENT-CONSTRAINTS-R119 | After an approved canonical agent governance or Provider Registry change | Allowed: provider surface `--write`, once only | none | none |
 | ENVIRONMENT-CONSTRAINTS-R120 | Ordinary postflight and CI | Required: use `python3 scripts/operations/provider_surface_renderer.py --check` | none | none |
 | ENVIRONMENT-CONSTRAINTS-R121 | Hooks and validation commands | Forbidden: regenerating provider surfaces implicitly | none | none |
@@ -388,12 +388,11 @@ This project has a graphify knowledge graph at `graphify-out/`.
   the reason the record exists; a record that only repeats Task status adds
   nothing.
 - A record never holds a secret. This rests on the writer's care: the CLI
-  does not scan bodies, and `export` and backups are plaintext.
+  does not scan bodies, and `export` is plaintext.
 - Limits are logical: the CLI refuses growth that would cross them and keeps
   every existing revision. No filesystem quota enforces them, so none is
-  claimed. The backup and restore runbook owns inventory, admission and
-  recovery for manual, daily and offsite copies.
-- A new revision uses schema 2; existing schema 1 bodies, revisions, and
+  claimed. The store is excluded from backups (R97).
+- A new revision uses schema 3; existing schema 1 bodies, revisions, and
   sources are preserved as they are. `candidate`, `current`, `needs-review`,
   `superseded`, and `withdrawn` are kept apart as separate provenance.
   `eligible` alone never makes a record current. Default `get` and `list`
@@ -427,8 +426,7 @@ This project has a graphify knowledge graph at `graphify-out/`.
   `revision` never makes it current, and an owner whose content changed or
   that left the baseline is re-reviewed with a new pin.
 - A `--request-key` retry returns the earlier successful revision only when
-  the target, workspace, expected revision, body, source, owner, tier, area,
-  sensitivity, and reuse state are all the same. Any other input is a
+  the baseline and every record field are the same (R126). Any other input is a
   conflict. The revision, provenance, request identity, and capacity checks
   share one SQLite write transaction, and conflict bodies and metadata count
   against capacity too.
@@ -446,7 +444,7 @@ This project has a graphify knowledge graph at `graphify-out/`.
   for the database and the rollback journal are not filesystem hard quotas,
   and the journal budget is observed only. No capacity overrun ever
   allows an existing revision to be deleted automatically.
-- A separate ignored `.workspace-memory/capacity.sqlite3` ledger and stable
+- A separate ignored `.workspace-memory/runtime/capacity.sqlite3` ledger and stable
   `capacity.lock` govern a 1 GiB (1,073,741,824-byte) shared allocation. The
   ledger includes its own storage and the memory database and journals. By
   the owner's decision of 2026-11-18 the memory store is excluded from
@@ -518,7 +516,7 @@ Separately authorized operations follow the [Approval boundaries](../../docs/00.
 
 ##### Limits
 
-Most rules name no check; named mechanisms cover only the memory writer, expected revisions, logical growth limits and concurrent allocation.
+Most rules name no check; the Enforcement column and the list below name the mechanisms that exist.
 
 - Workspace, authority and session (R1-R12): no check is named.
 - Infrastructure (R13-R20, R22-R24): no check is named.
@@ -532,7 +530,7 @@ Most rules name no check; named mechanisms cover only the memory writer, expecte
 - Memory record semantics (R124-R131, R165, R166): no check is named.
 - Memory recall (R132-R135): no check is named.
 - Session capture (R136-R142): no check is named.
-- Session analysis (R143-R148, R167): no check is named.
+- Session analysis (R143-R145, R147, R148, R167): no check is named; `session_analysis.py` enforces R146.
 - Compose start selection (R149): the registered start/dispatch consumers reserve through shared host admission before effects; selection-only reporting grants no reservation. Guarantees require complete live/external observations and the actual inventory. Unmanaged callers and another user are outside this entrypoint boundary; tool-text hooks alone are not a Docker access ACL.
 - Sandbox claims (R163): no check is named.
 - Secret content reads (R164): the hookify rule sees only the command text; a quoted path, a variable, an interpreter or script that reads the file, `find -exec`, `xargs`, `git show`, a recursive read of a parent directory, `docker compose config` without `--services` or a hook bypass is outside it. An approved secret operation runs through a registered script that never prints the value, or the user runs the command.

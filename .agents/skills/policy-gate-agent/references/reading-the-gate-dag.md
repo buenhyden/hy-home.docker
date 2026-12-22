@@ -8,10 +8,12 @@ verdict table, and it defers to that file wherever the two could disagree.
 
 The contract is JSON with four parts that matter here.
 
-- `gate_nodes` lists every gate. A node is a `leaf` (one entrypoint plus argv)
-  or an aggregate that names ordered `children`.
+- `gate_nodes` lists every gate. A node is a `leaf` (one entrypoint plus argv),
+  an aggregate that names ordered `children`, or a `setup` step, which prepares
+  tools and is not a gate result.
 - `public_gate.suite_roots` groups gates into the named suites a profile runs.
-- `public_gate.validators` lists standalone validators outside the leaf tree.
+- `public_gate.validators` repeats the suite, entrypoint and contexts of
+  validators that are already leaves; do not add a second row for them.
 - `workflows` maps the hosted jobs onto those suites.
 
 ## Turning it into rows
@@ -33,7 +35,7 @@ The contract is JSON with four parts that matter here.
   gate produces no failure output and reads like silence.
 - A job that only exists in the hosted workflow is `REMOTE_ONLY` until its run
   is read back from the pull request.
-- A leaf that was never invoked is `NOT_RUN`, whatever the reason.
+- A selected leaf that was never invoked is `NOT_RUN`, whatever the reason.
 
 ## Why the distinction is load-bearing
 

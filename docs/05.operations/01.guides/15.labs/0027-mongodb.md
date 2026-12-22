@@ -1,13 +1,13 @@
 ---
 title: "MongoDB Usage Guide"
-version: "3.0.2"
+version: "3.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0027"
 parent_ids:
@@ -46,7 +46,7 @@ MongoDB replica set LAB의 서비스명, keyfile volume, init job, Mongo Express
 
 ##### Outcome
 
-이 문서는 [MongoDB Compose 구현](../../../../labs/mongodb/docker-compose.yml)의 replica set 사용 기준을 설명한다. 일곱 서비스는 모두 정확히 `mongodb` profile과 선언된 network에서 동작한다. frozen classification은 `LAB`이고 두 data-bearing member와 arbiter가 한 host에 있으므로 host-level HA가 아니다.
+이 문서는 [MongoDB Compose 구현](../../../../labs/mongodb/docker-compose.yml)의 replica set 사용 기준을 설명한다. 여섯 서비스는 모두 정확히 `mongodb` profile과 선언된 network에서 동작한다. frozen classification은 `LAB`이고 두 data-bearing member와 arbiter가 한 host에 있으므로 host-level HA가 아니다.
 
 대상 독자: 운영자, 개발자, AI Agent.
 
@@ -87,7 +87,7 @@ MongoDB replica set LAB의 서비스명, keyfile volume, init job, Mongo Express
 | 흐름·의존성 | `mongo-init`이 `MyReplicaSet`을 생성한다. client는 두 data member에 접속하며 arbiter는 data 없이 투표한다. |
 | 노출·영속성 | Mongo Express만 loopback port `${LAB_MONGO_EXPRESS_HOST_PORT:-38081}`에 게시하고 HOME Traefik label은 없다. member는 내부에 둔다. data/key는 `${LAB_DATA_DIR}/mongodb/` bind에 저장한다. |
 | 환경 설정·secret | root/UI username은 환경 식별자이고 root/UI password는 Docker Secret이다. keyfile은 `mongo-key`에 생성한다. |
-| Health·자원 | member healthcheck, `rs.status()`, init log; data member는 `template-stateful-high`를 확장한다. |
+| Health·자원 | member healthcheck, `rs.status()`, init log; data member는 `template-stateful-db-high`를 확장한다. |
 | 보안 | 내부 keyfile 인증과 secret 기반 root/UI password를 사용한다. 같은 host의 topology는 DR이 아니다. |
 | Backup·upgrade | `mongodump --oplog`와 격리된 `--oplogReplay`를 사용한다. upgrade/제거 전에 tool/server 호환성과 restore evidence가 필요하다. |
 | License·edition | MongoDB Community에는 SSPL 조건이 적용된다. 이 topology는 Enterprise backup이나 관리 기능을 제공한다고 주장하지 않는다. |
@@ -108,11 +108,11 @@ secret은 `lab_mongodb_root_password`와 `lab_mongo_express_basicauth_password`�
 ###### Identity-specific behavior
 <!-- core-payload-level:4 -->
 
-rep1/rep2 는 data member, arbiter 는 투표만 담당하며 data backup 이 아니다. mongo-key 는 `${LAB_DATA_DIR}/mongodb/mongo-key` bind volume 이며 key-generator 는 공식 mongo 이미지의 Node crypto로 내부 key를 만들거나 보존한다. mongo-init 는 두 data node와 arbiter health를 기다린 뒤 replica set을 확인한다. ping health 는 credential/replica readiness 가 아니다. express 와 exporter 는 별도 image/client 이고 자체 healthcheck 는 없다.선언 release tag 의 전체 integration 은 미검증이다. source의 credential 전달은 argv를 피하지만 실제 인증은 미검증이다.
+rep1/rep2 는 data member, arbiter 는 투표만 담당하며 data backup 이 아니다. mongo-key 는 `${LAB_DATA_DIR}/mongodb/mongo-key` bind volume 이며 key-generator 는 공식 mongo 이미지의 Node crypto로 내부 key를 만들거나 보존한다. mongo-init 는 두 data node와 arbiter health를 기다린 뒤 replica set을 확인한다. ping health 는 credential/replica readiness 가 아니다. `mongo-express`는 TCP 8081 healthcheck만 있으며 DB 연결은 증명하지 않는다. 선언 release tag 의 전체 integration 은 미검증이다. source의 credential 전달은 argv를 피하지만 실제 인증은 미검증이다.
 
 | 정확한 식별자 | 목적·상태·기동 차이 | 준비 상태 판단의 한계 | 구현 소유자 |
 | --- | --- | --- | --- |
-| `mongo-express` | 관리 UI; Basic Auth와 DB credential 경계 분리 | 자체 healthcheck 없음; process와 해당 기능/metrics 별도 확인 | [선택·의존·접속·입력·mount](../../../../labs/mongodb/docker-compose.yml) |
+| `mongo-express` | 관리 UI; Basic Auth와 DB credential 경계 분리 | TCP 8081 healthcheck; DB 연결과 해당 기능은 별도 확인 | [선택·의존·접속·입력·mount](../../../../labs/mongodb/docker-compose.yml) |
 | `mongo-init` | replica initialization job; data node와 arbiter health 대기, membership mutation | HTTP health 없음; 종료 코드와 변경된 대상의 실제 상태 확인 | [선택·의존·접속·입력·mount](../../../../labs/mongodb/docker-compose.yml) |
 | `mongo-key-generator` | 내부 인증 key 생성/permission 변경 job | HTTP health 없음; 종료 코드와 변경된 대상의 실제 상태 확인 | [선택·의존·접속·입력·mount](../../../../labs/mongodb/docker-compose.yml) |
 | `mongodb-arbiter` | 투표용 arbiter; data backup member 아님 | healthcheck 선언; replica 투표 기능 별도 확인 | [선택·의존·접속·입력·mount](../../../../labs/mongodb/docker-compose.yml) |
@@ -157,7 +157,7 @@ rep1/rep2 는 data member, arbiter 는 투표만 담당하며 data backup 이 �
 
 - `mongodb-arbiter`는 투표 전용 구성원이다. 데이터 보관 노드로 설명하거나 백업 대상으로 취급하지 않는다.
 - keyfile은 `mongo-key-generator`가 `mongo-key` bind volume에 생성한다. repository 경로의 `configdb/` 디렉터리를 전제로 하지 않는다.
-- `mongodb-rep1`, `mongodb-rep2`, `mongodb-arbiter`에 compose healthcheck가 있다. `mongo-init`, `mongo-express`의 readiness는 logs와 dependency 상태로 확인한다.
+- `mongodb-rep1`, `mongodb-rep2`, `mongodb-arbiter`, `mongo-express`(TCP 8081)에 compose healthcheck가 있다. `mongo-init`의 readiness와 `mongo-express`의 DB 연결은 logs와 dependency 상태로 확인한다.
 - replica-set backup은 primary에서 authenticated `mongodump --oplog`로 일관성을 잡고 `mongorestore --oplogReplay`로 빈 격리 replica set에 검증한다. arbiter는 data backup 대상이 아니다.
 
 ###### Runbook Handoff

@@ -1,13 +1,13 @@
 ---
 title: "ci-cd-engineer"
-version: "2.0.0"
+version: "2.0.1"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: ci-cd-engineer
   layer: agent
-updated: "2026-11-20"
+updated: "2026-12-22"
 agent_id: "ci-cd-engineer"
 scope: "ops"
 tier: "worker"
@@ -81,7 +81,7 @@ Stop when required credentials, remote authority, or runtime promotion evidence 
 - [Quality standards](../../docs/00.workspace/04.quality/0002-quality-standards.md)
 - [CI/CD patterns](../skills/ci-cd-patterns/SKILL.md)
 - [Deployment pipeline design](../skills/deployment-pipeline-design/SKILL.md)
-- [Subagent protocol](../governance/agentic.md)
+- [Agentic policy](../governance/agentic.md)
 
 ## 적용과 확인
 

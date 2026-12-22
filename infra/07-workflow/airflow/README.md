@@ -1,13 +1,13 @@
 ---
 title: "Airflow (07-workflow)"
-version: "2.1.2"
+version: "2.1.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 created: "2025-11-12"
 ---
 
@@ -81,6 +81,9 @@ UI/API 인증은 OAuth2 Proxy ForwardAuth가 아니라
 ```text
 airflow/
 ├── Dockerfile
+├── Dockerfile.dockerignore
+├── connection_uri.py
+├── constraints-upstream-*.txt
 ├── docker-compose.yml
 ├── config/
 ├── workloads/

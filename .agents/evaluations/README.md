@@ -1,13 +1,13 @@
 ---
 title: "Agent Evaluation Evidence"
-version: "2.0.0"
+version: "2.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-20"
+updated: "2026-12-22"
 created: "2026-09-03"
 ---
 
@@ -85,7 +85,7 @@ Skill 구성원 계약은 각각의 원본 소유 문서에서 확인합니다.
 제공된 예시의 7개 하네스, `pre-publish-review-current`, `context-handoff-validation`
 평가 묶음은 현재 저장소나 전체 ref 이력에서 확인되지 않았습니다. 이 저장소의
 대표 결과나 보존 완료로 기록하지 않습니다. 과거 `evals/` 경로는 당시 provenance이며
-현재 경로의 실행 지시가 아닙니다. 폐기한 채점기·fixture는 Git history에서 복구할 수 있습니다.
+현재 경로의 실행 지시가 아닙니다. 폐기한 채점기·fixture는 현재 Git history에 남아 있지 않습니다.
 
 Provider Registry는 현재 이 README만 canonical entry로 등록합니다. 새 증거·template의
 분류와 등록은 해당 변경 계약에서 함께 수행하고, 실행 파일은 script manifest의

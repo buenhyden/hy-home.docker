@@ -62,3 +62,11 @@ Revert or stop on invalid Compose output, unexpected runtime impact, missing sec
 - [Compose stack function](../../.agents/skills/compose-stack-agent/SKILL.md)
 - [Docker Compose patterns](../../.agents/skills/docker-compose-patterns/SKILL.md)
 - [Infrastructure validation](../../.agents/skills/infra-validate/SKILL.md)
+
+## Required Procedures
+
+Read the following canonical skill files, relative to the repository root, before applying the role.
+
+- `.agents/skills/compose-stack-agent/SKILL.md`
+- `.agents/skills/docker-compose-patterns/SKILL.md`
+- `.agents/skills/infra-validate/SKILL.md`

@@ -1,13 +1,13 @@
 ---
 title: "Crawl4AI Operations Policy"
-version: "2.3.0"
+version: "2.3.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-04"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "POL-0091"
 parent_ids:
@@ -42,8 +42,8 @@ Actual inputs and preconditions are those declared by the role payload below.
 
 ##### Objective
 
-Crawl4AI는 SSRF가 가능한 서비스다. 검토된 consumer가 필요로 할 때까지 격리하고
-인증을 적용한 채 사용하지 않는 상태로 유지한다.
+Crawl4AI는 SSRF가 가능한 서비스다. 격리와 인증을 유지하고
+`crawl4ai_allowed_consumers`에 등록된 consumer만 쓴다(R26).
 
 ###### Authority
 <!-- core-payload-level:4 -->
@@ -97,7 +97,7 @@ Crawl4AI는 SSRF가 가능한 서비스다. 검토된 consumer가 필요로 할 
 | POL-0091-R28 | `crawl4ai-api` 경로 | 금지: 자동 재전송. Traefik은 retry 없는 `gateway-machine-chain`을 쓰고 gate는 응답 유실을 `UNKNOWN_OUTCOME`으로 반환한다. 결과는 `web-access-error/1`로 분류하고 challenge·로그인 HTML을 성공으로 반환하지 않는다 | `tests.validation.test_crawl4ai_gate` | none |
 
 - `crawl4ai`를 통해서만 선택한다. `ai`, `notebook`, HOME에 절대 추가하지 않는다.
-- `crawl4ai`는 internal인 `crawl4ai_net`과 `crawl4ai_egress_net`에만 연결하고, 밖으로 나가는 경로는 `crawl4ai-egress` 하나로 둔다. gateway는 전역 라우팅되는 IPv4의 80·443만 허용하고 IPv6는 모두 거절하며, 확인한 주소로만 연결한다. 공유 서비스 네트워크 연결은 하지 않는다. route는 Q07로 승인된 `crawl4ai-api` 하나다: Traefik은 internal `crawl4ai_ingress_net`으로 `crawl4ai-gate`에만 닿고, gate가 소비자 인증·요청 형태·profile을 집행한 뒤 `crawl4ai_net`으로 크롤러를 부른다. host 포트 게시는 아래 `crawl4ai-loopback` 예외만 허용한다.
+- `crawl4ai`는 internal인 `crawl4ai_net`과 `crawl4ai_egress_net`에만 연결하고, 밖으로 나가는 경로는 `crawl4ai-egress` 하나로 둔다. gateway는 전역 라우팅되는 IPv4의 80·443만 허용하고 IPv6는 모두 거절하며, 확인한 주소로만 연결한다. 공유 서비스 네트워크 연결은 하지 않는다. route는 Q07로 승인된 `crawl4ai-api` 하나다: Traefik은 internal `crawl4ai_ingress_net`으로 `crawl4ai-gate`에만 닿고, gate가 소비자 인증·요청 형태·profile을 집행한 뒤 `crawl4ai_net`으로 크롤러를 부른다. host 포트는 게시하지 않는다.
 - 이미지 안의 egress broker, 전용 bridge, Bearer token은 외부로 나가는 요청 제한을 대신하지 않는다. gateway나 internal 네트워크를 완화하는 변경은 승인 변경으로만 한다.
 - 항상 token secret과 함께 실행한다. provider key를 추적되는 파일로 전달하지 않는다.
 - consumer는 이름, 토큰 출처, 호출 경로를 밝힌 검토된 변경으로만 `crawl4ai_net`에 합류한다. 출처 registry 등록은 네트워크 접근 권한이 아니다. 크롤러에는 관리 데이터, token 외 secret, Docker socket, 공유 volume을 주지 않는다. 같은 망의 consumer는 네트워크 계층에서 크롤러에 노출되므로 자기 서비스를 직접 인증한다.
@@ -117,7 +117,7 @@ Crawl4AI는 SSRF가 가능한 서비스다. 검토된 consumer가 필요로 할 
 ###### Exception Conditions
 <!-- core-payload-level:4 -->
 
-선언 버전의 `/health`, `/token`, root/monitor 및 UI/static shell 예외를 인정하되 protected data/admin API 인증은 유지한다. `/token`은 별도 key/email 검증을 하며 임의 token 발급 예외가 아니다. 새로운 예외는 승인된 변경 없이는 추가하지 않는다. `crawl4ai-loopback`은 소유자가 승인한 유일한 host 게시로, `127.0.0.1:11235`에서 받은 연결을 `crawl4ai:11235`로만 전달한다. 호스트 consumer는 등록된 작업만 이 경로를 쓰며 Bearer token을 추적되지 않는 자기 설정으로 보관한다(Hermes: `~/.hermes/.env`의 `CRAWL4AI_API_TOKEN`). 컨테이너 consumer는 기존처럼 `crawl4ai_net` 합류 검토를 따른다. 크롤러는 internal 네트워크에 그대로 둔다. Loopback 예외는 D-CLIENT가 Hermes를 `crawl4ai-api`로 옮기고 남은 loopback 소비자가 0임을 확인할 때까지만 유지한다(interface-policy `D-NET-H01`).
+선언 버전의 `/health`, `/token`, root/monitor 및 UI/static shell 예외를 인정하되 protected data/admin API 인증은 유지한다. `/token`은 별도 key/email 검증을 하며 임의 token 발급 예외가 아니다. 새로운 예외는 승인된 변경 없이는 추가하지 않는다. host 포트 게시는 없다. 서버 A의 Hermes용 `crawl4ai-loopback` 예외는 interface-policy `D-NET-H01` 완료로 2026-12-06에 끝났다. 컨테이너 consumer는 `crawl4ai_net` 합류 검토를 따르고, 크롤러는 internal 네트워크에 그대로 둔다.
 
 ###### Approval and Review
 <!-- core-payload-level:4 -->

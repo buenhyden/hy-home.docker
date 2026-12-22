@@ -1,13 +1,13 @@
 ---
 title: "Template Catalog"
-version: "4.2.0"
+version: "4.2.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "templates"
 ---
 
@@ -60,8 +60,8 @@ layer: "templates"
 
 ##### Excluded Responsibilities
 
-- 제외: 완성된 문서, 과거 template, category별 README. 과거 template은 Git
-  history로만 복구하며 현재 작성에 복사하지 않습니다.
+- 제외: 완성된 문서, 과거 template, category별 README. 과거 template은 현재
+  작성에 복사하지 않습니다.
 
 #### Current Contents
 
@@ -85,7 +85,7 @@ layer: "templates"
 ###### Classification
 <!-- core-payload-level:4 -->
 
-각 category 안의 template 원본만 정본이며 완성된 문서와 과거 template은 두지 않습니다(과거 template은 Git history로만 복구). template은 복사용 source이므로 복사해 만든 문서가 자기 profile의 수명주기를 시작합니다.
+각 category 안의 template 원본만 정본이며 완성된 문서와 과거 template은 두지 않습니다. template은 복사용 source이므로 복사해 만든 문서가 자기 profile의 수명주기를 시작합니다.
 
 ##### Owners
 
@@ -105,7 +105,7 @@ layer: "templates"
 
 - [Registry](../registry.json)
 - [Documentation protocol](../../00.workspace/03.process/0003-documentation-protocol.md)
-- 이 README의 양식 원본은 `common/readme-stage.template.md`이며 형식은 [Stage 99 Registry](../registry.json)의 profile이 소유합니다
+- 이 README의 양식 원본은 `93.common/readme-stage.template.md`이며 형식은 [Stage 99 Registry](../registry.json)의 profile이 소유합니다
 
 ##### Checks
 

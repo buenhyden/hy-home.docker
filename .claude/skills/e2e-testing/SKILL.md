@@ -1,6 +1,6 @@
 ---
 name: "e2e-testing"
-description: "Use when approved acceptance criteria need reproducible end-to-end scenarios through public interfaces within an authorized runtime boundary."
+description: "Use when approved acceptance criteria need reproducible end-to-end scenarios through public interfaces within an authorized runtime boundary. Do NOT use it for a unit or regression test of one behavior (test-authoring) or to run against a live service without approval."
 disable-model-invocation: true
 ---
 

@@ -1,13 +1,13 @@
 ---
 title: "01-Gateway Traefik Runbook"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-01"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "RUN-0013"
 parent_ids:
@@ -88,7 +88,7 @@ bash scripts/hardening/check-all-hardening.sh 01-gateway
 ```
 
 exit 0이더라도 `gateway-standard-chain`의 실제 멤버십을 따로 확인한다.
-chain 멤버는 `req-rate-limit`, `req-retry`, `req-circuit-breaker` 순서여야 하며
+chain 멤버는 `req-rate-limit`, `req-retry`, `req-circuit-breaker`, `strip-forwarded` 순서여야 하며
 `tests.validation.test_compose_baseline_gates.RouteAuthContractTests`가 이를 파싱해 확인한다.
 HOME 적용은 실행 중인 Traefik의 실제 429 응답으로 별도로 확인한다
 ([POL-0013](../../02.policies/02.gateway-and-networking/0013-traefik.md#rate-limit-basis)).

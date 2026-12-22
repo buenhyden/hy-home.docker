@@ -179,6 +179,10 @@ class EnvelopeTests(unittest.TestCase):
             "PreToolUse", json.dumps(tool("run_command", CommandLine="ls", Cwd="/x"))
         )
         self.assertEqual("/x", absolute["cwd"])
+        adapter.to_envelope(
+            "PreToolUse",
+            json.dumps(tool("run_command", CommandLine="ls", BypassSandbox=False)),
+        )
 
     def test_unknown_tools_and_arguments_are_refused(self) -> None:
         for payload in (
@@ -191,6 +195,8 @@ class EnvelopeTests(unittest.TestCase):
             tool("run_command", CommandLine="ls", Cwd=".."),
             tool("run_command", CommandLine="ls", Env={"GIT_DIR": "/x"}),
             tool("run_command", CommandLine="ls", toolSummary=123),
+            tool("run_command", CommandLine="ls", BypassSandbox=True),
+            tool("run_command", CommandLine="ls", BypassSandbox=0),
             tool("run_command", CommandLine="ls", IsDaemon="yes"),
             tool("run_command", CommandLine="ls", NotificationTimeoutSeconds=True),
             tool("edit_file", Path="a.md", Edits=[]),
@@ -480,6 +486,12 @@ class DispatcherTests(unittest.TestCase):
         )
         self.assertEqual("deny", denied["decision"])
         self.assertIn("Show the request brief", denied["reason"])
+        # The turn is captured as metadata; its text is never stored.
+        (turn,) = [
+            row for row in self.captured() if row["event_kind"] == "UserPromptSubmit"
+        ]
+        self.assertIsNone(turn["prompt"])
+        self.assertNotIn("Optimize CI gates", repr(self.captured()))
 
     def captured(self) -> list[dict]:
         from scripts.lib.ops import memory_layout

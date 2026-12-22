@@ -1,13 +1,13 @@
 ---
 title: "연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송"
-version: "1.18.1"
+version: "1.18.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-16"
+updated: "2026-12-22"
 ---
 
 # 연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송
@@ -64,7 +64,7 @@ updated: "2026-12-16"
 
 - [`gmail-ingestion.json`](gmail-ingestion.json): Gmail 라벨 수집 흐름(25 node, `active:false`). 라벨을 번갈아 섞고(round-robin, 15분 회차마다 첫 라벨을 바꿈) 원장이 이미 본 메일을 먼저 빼며 남은 신규만 회차당 최대 10개, 300초 실행 예산 안에 들어가는 만큼(메일당 40초, 270초 전) claim합니다(v18 G-GMAIL).
   2026-12-11(v20 G-GMAIL Part B): 라벨마다 `gmail_cursor_lease`로 cursor를 빌리고(360초, 실행 제한 300초보다 김), pending ID가 있으면 그것부터 정하고, 없을 때만 저장된 `pageToken`으로 한 페이지(100개)를 받아 `gmail_cursor_save_page`로 저장합니다. 목록 호출은 라벨당 회차 1번(최대 4번)입니다. 원장이 본 ID(처리·거절·만료·결과 불명)는 `Settle Pending`이 `gmail_cursor_done`으로 지우고 `Finish Label`이 `gmail_cursor_finish`로 끝냅니다. 상한·시간·`released`로 남은 ID가 있으면 `DEFERRED_WITH_CURSOR`이고, Gmail이 거절한 token(400)은 `RESET_TOKEN_EXPIRED`로 첫 페이지부터 다시 읽습니다. 조회 fingerprint는 계정 참조(`research-mail-gmail`, 주소 아님)와 정확한 query만 묶고 회차 시각을 넣지 않아 진행 중인 스캔이 이어집니다. `internalDate`가 지금부터 2일보다 오래된 ID는 본문을 읽기 전에 `EXPIRED_OUT_OF_WINDOW`로 거절합니다. 닫는 두 node는 이 회차의 lease가 살아 있을 때만 움직여서, finish 뒤나 lease 만료 뒤의 늦은 닫기는 cursor를 바꾸지 않습니다(`NOT_LEASED`).
-  2026-12-12(blog-data SPEC-0174): Gateway에 보내는 요청은 `report_kind`와 항목 `kind`가 `mail`이고, `source_ref`·멱등키·`run_id`는 원장이 claim 때 계산한 identity v2(`SHA-256('gmail-identity:v2:'||계정||':'||메시지 ID)`)로 만듭니다. 라벨은 `job_id`(`gmail-label-<라벨>`)에만 남습니다. identity가 없으면 보내지 않습니다(`GMAIL_IDENTITY_MISSING`). 배포된 Gateway 이미지(blog-data `593d511855`)로 수락과 재전송 중복을 시험합니다.
+  2026-12-12(blog-data SPEC-0174): Gateway에 보내는 요청은 `report_kind`와 항목 `kind`가 `mail`이고, `source_ref`·멱등키·`run_id`는 원장이 claim 때 계산한 identity v2(`SHA-256('gmail-identity:v2:'||계정||':'||메시지 ID)`)로 만듭니다. 라벨은 `job_id`(`gmail-label-<라벨>`)에만 남습니다. identity가 없으면 보내지 않습니다(`GMAIL_IDENTITY_MISSING`). 배포된 Gateway 이미지(N8N Compose가 고정한 커밋)로 수락과 재전송 중복을 시험합니다.
   2026-12-12(소유자 선택 B): 라벨마다 발신자 정책을 둡니다(`gmail_sender_policy`). `authenticated`는 앞 단계에서 이미 걸러진 발신자(DMARC 정렬 또는 소유자가 직접 보낸 메일)를 모두 받습니다. 소유자가 직접 붙인 라벨을 의도로 보기 때문입니다. `allowlist`나 행이 없는 라벨은 지금처럼 허용 목록 주소만 받습니다. Gmail 필터로 라벨을 자동으로 붙이면 그 조건에 맞는 누구의 메일이든 들어오므로, 라벨은 손으로 붙입니다.
 - [`research-email-delivery.json`](research-email-delivery.json): 보고서 이메일 발송 흐름(23 node, `active:false`).
   2026-12-11(v20 E-EMAIL 2단계): `Mark Sending`은 일반 메일과 같은 계정 잠금·예산(`general_mail.admit_research`, 예산 행이 없으면 이동 86,400초 50건)이 허락할 때만 `sending`으로 바꾸고, 아니면 제공자 호출 없이 `deferred`(`account_budget`, 30분 뒤)로 둡니다. 그래서 같은 데이터베이스에 `general-mail/ledger.sql`이 먼저 적용돼 있어야 합니다.
@@ -211,7 +211,7 @@ HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_research_mail
 ###### Observability and Recovery
 <!-- core-payload-level:4 -->
 
-등록 전에는 관측 대상이 없습니다. 등록 뒤에는 원장의 `unknown`·`failed`·`not_configured` 행과 `next_attempt_at`이 먼 `deferred` 행이 운영자 확인 대상입니다. 실행은 300초 제한 안에서 180초가 지나면 새 발송을 시작하지 않고 남은 건을 다음 실행으로 미룹니다(`time_budget`). n8n 3.4.4의 Nodemailer 10.1.4는 자체 제한(연결 120초·인사 30초·소켓 600초)을 쓰므로 실행 제한에 걸린 발송은 미발송으로 보지 않고 아래처럼 `unknown`으로 대사합니다. 세대를 올리지 않아도 `executionTimeout`(300초)보다 오래 `sending`인 행은 실행이 중단된 것이므로 주기적으로 찾아 제공자 기록과 대조한 뒤 `unknown`으로 바꿉니다. 자동 재전송은 없습니다.
+등록 전에는 관측 대상이 없습니다. 등록 뒤에는 원장의 `unknown`·`failed`·`not_configured` 행과 `next_attempt_at`이 먼 `deferred` 행이 운영자 확인 대상입니다. 실행은 300초 제한 안에서 180초가 지나면 새 발송을 시작하지 않고 남은 건을 다음 실행으로 미룹니다(`time_budget`). n8n에 번들된 Nodemailer는 자체 제한(연결 120초·인사 30초·소켓 600초)을 쓰므로 실행 제한에 걸린 발송은 미발송으로 보지 않고 아래처럼 `unknown`으로 대사합니다. 세대를 올리지 않아도 `executionTimeout`(300초)보다 오래 `sending`인 행은 실행이 중단된 것이므로 주기적으로 찾아 제공자 기록과 대조한 뒤 `unknown`으로 바꿉니다. 자동 재전송은 없습니다.
 
 ```sql
 SELECT l.channel, l.report_id::text AS report_id, l.delivery_seq, l.intent_at FROM research_mail.delivery_ledger l WHERE l.state = 'sending' AND l.intent_at < now() - interval '300 seconds' ORDER BY l.intent_at;

@@ -1,13 +1,13 @@
 ---
 title: 'Service Interface Network Runbook'
-version: 0.6.0
+version: "0.6.1"
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: '2026-12-13'
+updated: "2026-12-22"
 layer: operations
 artifact_id: RUN-0111
 created: '2026-11-29'
@@ -82,7 +82,7 @@ nftables backend이면 이 runbook을 멈춘다. iptables 규칙을 그대로 �
 | 3 | `dnsmasq-hy-home-lan` 시작 | `192.168.0.13:53` UDP·TCP listen | `systemctl disable --now` 후 로그 확인 |
 | 4 | A에서 이름 확인 | A는 `192.168.0.13`, AAAA 없음, 외부 이름 REFUSED | 3단계 롤백 |
 | 5 | B에서 이름 확인(NET-W03이 NRPT 설정 후) | B의 기본 resolver로 `192.168.0.13` | NET-W03에 인계 |
-| 6 | port guard 설치와 `plan` 확인 | 포트 다섯 개의 DROP 규칙과 `DOCKER-USER` jump | 멈춘다 |
+| 6 | port guard 설치와 `plan` 확인 | 포트 여섯 개의 DROP 규칙과 `DOCKER-USER` jump | 멈춘다 |
 | 7 | `apply`, 지속 unit 설치 | `verify`가 chain과 jump를 출력 | `rollback` |
 | 8 | B에서 거부, A 안의 소비자 정상 확인 | B: 3100·3200·4317·4318·4322·26379 실패, 443 성공. `hy-home.k8s` 수집 정상 | `rollback` 후 소유자에게 알림 |
 | 9 | B 관리자 PowerShell에서 NRPT 규칙 추가 | `Get-DnsClientNrptRule`에 `.hy.home.arpa` → `192.168.0.13` | `Remove-DnsClientNrptRule`로 되돌린다 |
@@ -158,7 +158,7 @@ Node 프로그램(OpenClaw, MCP client)은 시작 환경에 `NODE_EXTRA_CA_CERTS
 
 12단계 전에는 hosts 파일이 NRPT보다 먼저 답한다. `Resolve-DnsName`이 한 hosts 줄의 이름들을 CNAME으로 보여 주면 아직 hosts에서 온 답이다. 11단계: OpenClaw OTLP는 Alloy `otlp.openclaw` 수신 지표, blog-data는 export 조회 200과 qdrant-api 결과, MCP client는 `/mcp` 초기화로 본다. 서버 A의 Traefik 접근 로그에서 출발지 `192.168.0.22`의 해당 router 응답 코드로 함께 확인한다.
 
-13단계(수용 확인): 서버 B의 PowerShell 7에서 `infra/09-platform-ops/service-integration/b-acceptance.ps1`을 실행한다. 실제 자격 없이 routed FQDN마다 LAN DNS 응답·TLS 검증·기대 상태를, 그리고 틀린 자격·A 전용 경로·위조 전달 헤더·AAAA·재귀·직접 포트 16개를 확인하고 `N PASS, M FAIL`과 `hy-home-b-acceptance.csv`를 남긴다. 서버 A의 Traefik 접근 로그에서 같은 시각의 출발지 `192.168.0.22` 응답 코드로 대조한다.
+13단계(수용 확인): 서버 B의 PowerShell 7에서 `infra/09-platform-ops/service-integration/b-acceptance.ps1`을 실행한다. 실제 자격 없이 routed FQDN마다 LAN DNS 응답·TLS 검증·기대 상태를, 그리고 틀린 자격·A 전용 경로·위조 전달 헤더·AAAA·재귀·포트 17개(열려야 할 80·443 포함)를 확인하고 `N PASS, M FAIL`과 `hy-home-b-acceptance.csv`를 남긴다. 서버 A의 Traefik 접근 로그에서 같은 시각의 출발지 `192.168.0.22` 응답 코드로 대조한다.
 
 ###### SSO 전용 backend ingress 변경
 <!-- core-payload-level:4 -->
@@ -201,7 +201,7 @@ router 인증이다.
 
 ##### Unverified Conditions
 
-- 이 runbook의 root 단계는 아직 서버 A에서 실행되지 않았다. 2026-11-29에 저장소에서 확인한 것은 dnsmasq 설정의 문법과 loopback 시험 포트에서의 응답(A 192.168.0.13, AAAA 없음, 외부 이름 REFUSED), 그리고 `lan-port-guard.sh plan`의 규칙이다.
+- root 단계와 B 설정은 적용됐다(원장 NET-W02-H01·H02, NET-W03-H03). 다시 설치할 때 각 단계를 다시 확인한다. 적용 전 2026-11-29에 저장소에서 확인한 것은 dnsmasq 설정의 문법과 loopback 시험 포트에서의 응답(A 192.168.0.13, AAAA 없음, 외부 이름 REFUSED), 그리고 `lan-port-guard.sh plan`의 규칙이다.
 - Docker 재시작 시 `DOCKER-USER`의 jump 유지는 관찰하지 않았다. unit의 `PartOf=docker.service`가 다시 적용하는지 재시작 뒤 확인한다.
 
 #### Escalation

@@ -1,13 +1,13 @@
 ---
 title: "Agent Bootstrap Policy"
-version: "2.2.0"
+version: "2.2.1"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Agent Bootstrap Policy
   layer: agent
-updated: "2026-12-13"
+updated: "2026-12-22"
 ---
 
 # Agent Bootstrap Policy
@@ -79,7 +79,7 @@ None: this document states no exclusion.
 | BOOTSTRAP-R19 | Always | Forbidden: Provider Registry translation facts or the capability matrix carrying policy | none | none |
 | BOOTSTRAP-R20 | Always | Forbidden: outside-docs instructions depending on an individual stage document; loading stage documents and the Task is scoped execution context only | none | none |
 | BOOTSTRAP-R21 | Always | Required: keep current agent rules in their canonical governance owner | none | none |
-| BOOTSTRAP-R22 | Always | Required: README navigation, historical provenance and typed machine inputs follow the documentation protocol | none | none |
+| BOOTSTRAP-R22 | Always | Required: README navigation, historical provenance and typed machine inputs follow the document relations policy | none | none |
 | BOOTSTRAP-R23 | Conflicting instructions | Required: resolve by precedence: direct system and user instructions, governance policies, canonical roles and invoked skills, current stage documents, Provider Registry facts and adapters and native mechanics, Stage 90 evidence | none | none |
 | BOOTSTRAP-R24 | Always | Forbidden: canonical roles or explicitly invoked skills overriding policy | none | none |
 | BOOTSTRAP-R25 | Always | Forbidden: a folder `AGENTS.md` overriding canonical governance or Stage contracts; it sits at role level as routing only | none | none |
@@ -141,7 +141,7 @@ Loading governing stage documents and the current Task is scoped execution
 context, not permission for outside-docs instructions to depend on an individual
 stage document. Current agent rules live in their canonical governance owner;
 README navigation, historical provenance and typed machine inputs follow the
-[documentation protocol](../../docs/00.workspace/03.process/0001-document-relations.md#entry-point-for-documents-outside-docs).
+[document relations policy](../../docs/00.workspace/03.process/0001-document-relations.md#entry-point-for-documents-outside-docs).
 
 ###### Authority and Precedence
 <!-- core-payload-level:4 -->

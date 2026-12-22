@@ -9,7 +9,7 @@ body:
         Thanks for taking the time to suggest a feature!
         This Issue owns the request and its priority. Link the Spec contract and
         execution Task when they exist; do not copy their acceptance criteria,
-        execution evidence or lifecycle here. Projects may show a filtered view.
+        execution evidence or lifecycle here.
   - type: input
     id: prd_link
     attributes:

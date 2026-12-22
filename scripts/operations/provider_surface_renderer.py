@@ -296,6 +296,23 @@ def _claude_metadata(
     )
 
 
+def _required_procedures(state: AgentGovernanceState, role: RoleRecord) -> str:
+    """The skill files an agent reads itself; no provider preloads them.
+
+    Claude cannot preload a skill that disables model invocation, and Codex and
+    Antigravity only discover the canonical files.
+    """
+    if not role.skill_ids:
+        return ""
+    paths = {skill.skill_id: skill.source_path for skill in state.skills}
+    rows = "\n".join(f"- `{paths[skill_id]}`" for skill_id in role.skill_ids)
+    return (
+        "\n\n## Required Procedures\n\n"
+        "Read the following canonical skill files, relative to the repository "
+        f"root, before applying the role.\n\n{rows}"
+    )
+
+
 def _claude_agent(
     state: AgentGovernanceState,
     role: RoleRecord,
@@ -327,7 +344,8 @@ def _claude_agent(
             "SLUG": role.source_path.stem,
             "AGENT_BODY": _rebase_links(
                 _body(role.source_text), role.source_path, output
-            ).rstrip(),
+            ).rstrip()
+            + _required_procedures(state, role),
         },
     )
     return ("\n".join([*lines, "---", ""]) + "\n" + rendered.strip() + "\n").encode()
@@ -373,17 +391,7 @@ def _codex_agent(
     template: str,
 ) -> bytes:
     body = _rebase_links(_body(role.source_text), role.source_path, output)
-    skills = {skill.skill_id: skill for skill in state.skills}
-    procedures = "\n".join(
-        f"- `{skills[skill_id].source_path}`" for skill_id in role.skill_ids
-    )
-    instructions = (
-        f"{body}"
-        "\n## Required Procedures\n\n"
-        "Read the following canonical files explicitly before applying the role. "
-        "These repository-relative files are the canonical skill sources; explicit invocation is required.\n\n"
-        f"{procedures}\n"
-    ).rstrip()
+    instructions = body.rstrip() + _required_procedures(state, role)
     values = _codex_metadata(state, role, template, instructions)
     return "".join(
         f"{key} = {json.dumps(value)}\n" for key, value in values.items()
@@ -393,34 +401,26 @@ def _codex_agent(
 def _antigravity_agent(
     state: AgentGovernanceState, role: RoleRecord, output: pathlib.PurePosixPath
 ) -> bytes:
-    """A native Antigravity agent: documented tool names, inherited model."""
+    """A native Antigravity agent: documented tool names and a model tier."""
 
     names = state.registry["native_tool_names"]["antigravity"]
+    tier = state.registry["native_model_tiers"]["antigravity"][role.work_profile]
     tools = tuple(dict.fromkeys(names[t] for t in _tools(state, role) if t in names))
     if role.permission_profile not in ANTIGRAVITY_WRITE_PROFILES:
         # Antigravity has no native read-only mode for an agent; the role's
         # permission profile removes write and command tools instead.
         tools = tuple(t for t in tools if t not in ANTIGRAVITY_MUTATING_TOOLS)
-    skills = {skill.skill_id: skill for skill in state.skills}
-    procedures = "\n".join(
-        f"- `{skills[skill_id].source_path}`" for skill_id in role.skill_ids
-    )
     header = [
         "---",
         f"name: {_yaml_scalar(role.agent_id)}",
         f"description: {_yaml_scalar(_description(role))}",
         "tools:",
         *(f"- {_yaml_scalar(tool)}" for tool in tools),
-        'model: "inherit"',
+        f"model: {_yaml_scalar(tier)}",
         "---",
     ]
     body = _rebase_links(_body(role.source_text), role.source_path, output).rstrip()
-    if procedures:
-        body += (
-            "\n\n## Required Procedures\n\n"
-            "Read the following canonical skill files before applying the role.\n\n"
-            f"{procedures}"
-        )
+    body += _required_procedures(state, role)
     return ("\n".join(header) + f"\n\n{_marker(role.source_path)}\n\n{body}\n").encode()
 
 

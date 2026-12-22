@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Implementation"
-version: "1.1.0"
+version: "1.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-11-30"
+updated: "2026-12-22"
 ---
 
 # OpenBao
@@ -58,17 +58,18 @@ Lifecycle: **HOME**. 루트 Compose가 이 정의를 include하며, 명시적 pr
 
 - `config/`: [Agent 설정](config/agent.hcl)과 template 소스를 담은 디렉터리입니다.
 - `config/policies/`: 추적되는 ACL 정책입니다. 운영자가 적용하며 컨테이너에 mount하지 않습니다.
-  - [renderer](config/policies/renderer.hcl): Agent AppRole이며 렌더링되는 두 KV data와 해당 metadata 경로를 읽습니다.
+  - [renderer](config/policies/renderer.hcl): Agent AppRole이며 렌더링되는 7개 KV data와 해당 metadata 경로를 읽습니다.
   - [operator](config/policies/operator.hcl): `hy-home-operator`, OIDC 사용자용 정책입니다. Prometheus API credential 교체와 Kiali Grafana token 재발급을 포함합니다.
   - [prometheus](config/policies/prometheus.hcl): SEC-002 scrape token이며 `sys/metrics`만 읽습니다.
-  - [eso-read-platform](config/policies/eso-read-platform.hcl): hy-home.k8s External Secrets용이며 `secret/platform/{argocd,postgres-app,notifications,prometheus-api,grafana-api}`를 읽습니다.
+  - [eso-read-platform](config/policies/eso-read-platform.hcl): hy-home.k8s External Secrets용이며 `secret/platform/{argocd,postgres-app,notifications,prometheus-api,grafana-api,k8s-otlp}`를 읽습니다.
+  - [renderer-issuer](config/policies/renderer-issuer.hcl)·[renderer-cleanup](config/policies/renderer-cleanup.hcl): 5분 비갱신 renderer SecretID의 발급·정리용입니다.
   - [k8s-bootstrap](config/policies/k8s-bootstrap.hcl): 수명이 짧은 클러스터 bootstrap token입니다.
   - [backup-snapshot](config/policies/backup-snapshot.hcl): snapshot read와 자기 lookup·renew·revoke만 허용합니다.
   - [wiki-api](config/policies/wiki-api.hcl)·[wiki-worker](config/policies/wiki-worker.hcl)·[wiki-migrator](config/policies/wiki-migrator.hcl): 독립 LLM Wiki(project `hy-home-llm-wiki`)의 AppRole용 정책입니다. migrator 자격은 짧게 쓰는 migration job만 읽고, 상시 실행되는 API와 worker는 읽지 못합니다. `secret/projects/hy-home-llm-wiki/` 아래 정확한 KV 경로만 읽습니다. 아직 적용하지 않았으며 bootstrap 목록에 없습니다. 격리 dev 서버 시험은 `tests/validation/test_wiki_access.py`가 맡습니다.
 - [audit rotation](config/logrotate/openbao): 이 HOME의 UID/GID 매핑과 고정 container ID를 검증하는 host 규칙입니다. 실제 등록·schedule·재개방 결과는 Runbook에서 확인합니다.
 - [hourly logrotate](config/systemd/logrotate-hourly.conf): host `logrotate.timer` drop-in입니다. 일정만 시간 단위로 바꾸며 owner가 sudo로 설치합니다(RUN-0105 W0).
 - [logrotate result](config/systemd/logrotate-result.conf): host `logrotate.service` drop-in입니다. 실행마다 성공 여부를 node-exporter textfile에 써서 `HostLogrotateFailed`·`HostLogrotateNotRunning` 경보가 보게 하며 owner가 sudo로 설치합니다(RUN-0105).
-- window overlay: [Traefik](../../01-gateway/traefik/compose.window-ca.override.yml). maintenance window에서 Traefik을 실행 중 image 그대로 다시 만들어 OpenBao CA mount를 배포하는 `x-hyhome-overlay` 두 번째 `-f`입니다. Prometheus는 2026-10-20부터 Compose pin에서 CA mount를 갖고 있어 overlay가 없습니다.
+- window overlay: [Traefik](../../01-gateway/traefik/compose.window-ca.override.yml). Compose pin이 CA mount를 이미 갖고 있으며, 이 파일은 Traefik을 2026-10-14의 이전 image로 되돌릴 때만 쓰는 `x-hyhome-overlay` 두 번째 `-f`입니다. Prometheus는 2026-10-20부터 Compose pin에서 CA mount를 갖고 있어 overlay가 없습니다.
 - [renderer role helper](./scripts/protected-renderer-roles.py): W1c에서 root로 renderer 정책·token role·AppRole을 `plan` 후 `apply`합니다.
 - [window driver](./scripts/window-run.sh): RUN-0105 window의 준비부터 Finish까지를 `owner-window.sh` 단계로 순서대로 실행하며, 실패하면 멈춥니다.
 - [restore input producer](./scripts/protected-restore-inputs.py): W3a용 quiescence lease·Agent bundle·보안 receipt·restore contract를 새 0600/0400 파일로 만듭니다.
@@ -89,7 +90,7 @@ Lifecycle: **HOME**. 루트 Compose가 이 정의를 include하며, 명시적 pr
 ###### Configuration
 <!-- core-payload-level:4 -->
 
-| Service | Profiles | Networks | `edge_net`, `obs_net`, `secrets_net` | Secret references |
+| Service | Profiles | Networks | Host ports | Secret references |
 | --- | --- | --- | --- | --- |
 | `openbao` | `security, secrets, core, local, dev` | `secrets_net, edge_net, obs_net` | 호스트 게시 없음 | Compose Secret 부여 없음; 구성된 bootstrap 파일 메타데이터를 확인하십시오 |
 | `openbao-agent` | `security, secrets, core, local, dev` | `secrets_net, obs_net` | 호스트 게시 없음 | Compose Secret 부여 없음; 구성된 bootstrap 파일 메타데이터를 확인하십시오 |
@@ -116,7 +117,7 @@ port/trust·새 인증·제한 fetch/render 경계를 구현합니다.
 Agent는 내용이 같은 출력 파일을 다시 쓰지 않으므로 `start-agent.sh`가 시작 때
 [agent.hcl](./config/agent.hcl)의 template별 `destination`·`perms`를 읽어 이미 있는 일반 파일에만
 `chmod`를 적용합니다. symlink나 `/openbao/out/` 밖 경로가 있으면 Agent를 시작하지 않습니다.
-SEC01 candidate는 server·Agent·snapshot CLI를 2.7.1로 정렬합니다. operator의 직접 SecretID
+server·Agent·snapshot CLI의 버전은 Compose의 고정 image를 따릅니다. operator의 직접 SecretID
 발급을 제거하고 5분 비갱신 issuer/cleanup role로 분리합니다. host helper는 Agent volume 밖의
 영속 journal을 API 호출 전에 기록하며 새 process 기능 readiness와 accessor 정합화 후에만
 완료합니다. source checkout은 신뢰 설치 경로가 아니므로
@@ -155,10 +156,10 @@ share 입력은 보호 client에서만 처리하며, 준비 확인을 발급·up
 ###### P01 versioned issuance journal compatibility
 <!-- core-payload-level:5 -->
 
-새 발급은 journal 문서에 `schema_version: 2`와 `issuance_id`를 기록합니다.
+v3 issuer의 새 발급은 journal 문서에 `schema_version: 3`과 `issuance_id`를 기록합니다.
 `issuance_id`는 기존 `nonce`와 같은 값인 호환 별칭이며, accessor metadata에는
-`issuance_schema: "2"`, `issuance_id`, 기존 `sec01_nonce`를 함께 기록합니다. 둘의 값은
-반드시 같아야 합니다. 과거 v1 journal과 anchor는 version 필드 없이 기존 정확한 형태로
+`issuance_schema: "3"`, `issuance_id`, 기존 `sec01_nonce`를 함께 기록합니다. 둘의 값은
+반드시 같아야 합니다. v2 journal은 값이 `2`인 호환 형태입니다. 과거 v1 journal과 anchor는 version 필드 없이 기존 정확한 형태로
 읽을 때 byte를 보존하고, 상태 또는 generation을 갱신할 때도 legacy 형태로 저장합니다.
 
 journal과 활성 anchor는 version·identity가 정확히 일치해야 하며, 실제 accessor metadata는
