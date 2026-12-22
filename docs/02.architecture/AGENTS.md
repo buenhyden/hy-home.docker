@@ -1,13 +1,13 @@
 ---
 title: "Architecture Agent Guide"
-version: "1.2.0"
+version: "1.2.1"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Architecture Agent Guide
   layer: agent
-updated: "2026-12-13"
+updated: "2026-12-22"
 ---
 
 # Architecture Agent Guide
@@ -79,9 +79,10 @@ canonical governance or a Stage contract.
   [`enforce-docs-templates`](../../.agents/governance/hooks/hookify.enforce-docs-templates.md).
 - Provider loading: each provider router reaches the
   [bootstrap](../../.agents/governance/bootstrap.md) and this guide; native
-  syntax lives only in the [Claude adapter](../../.claude/provider.md) and the
-  [Codex adapter](../../.codex/provider.md). Antigravity has no repository
-  adapter yet. No router copies this guide's rules or namespace.
+  syntax lives only in the [Claude adapter](../../.claude/provider.md), the
+  [Codex adapter](../../.codex/provider.md) and the
+  [Antigravity adapter](../../.agents/providers/antigravity/provider.md). No
+  router copies this guide's rules or namespace.
 
 ##### Execution
 

@@ -1,13 +1,13 @@
 ---
 title: "Harness / Agent-first Engineering Usage Guide"
-version: "2.1.0"
+version: "2.1.1"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-13"
+updated: "2026-12-22"
 layer: "operations"
 artifact_id: "GDE-0004"
 parent_ids:
@@ -69,7 +69,7 @@ AI Agent, 문서 작성자, 인프라 운영자, 저장소 유지보수자가 �
 시작하기 전에 다음을 확인한다.
 
 - `AGENTS.md`를 읽는다.
-- architecture/codebase 조사 전에 report 존재와 유효성을 확인하고, 존재하면 `graphify-out/GRAPH_REPORT.md`를 읽는다.
+- architecture/codebase 조사 전에 `graphify-out/graph.json`이 있으면 `graphify query`로 먼저 찾는다. `graphify-out/GRAPH_REPORT.md`는 넓은 구조 검토나 질의로 부족할 때만 읽는다.
 - `graphify-out/`이 존재하면 `bash scripts/knowledge/report-graphify-health.sh`를 실행한다.
 - `.agents/`에서 활성 role, skill, provider, policy route를 확인한다.
 - secret이나 credential 파일을 검사하지 않는다.

@@ -211,7 +211,8 @@ if paths and data.get("session_id"):
 graph_tools = {"Bash", "Glob", "Grep", "Read", "LS"}
 if (project / "graphify-out" / "graph.json").is_file() and (not tool_name or tool_name in graph_tools):
     additional_context.append(
-        "graphify: Knowledge graph exists. Read graphify-out/GRAPH_REPORT.md first; "
+        "graphify: Knowledge graph exists. For a codebase question, run `graphify query` first and "
+        "read graphify-out/GRAPH_REPORT.md only for a broad architecture review; "
         "when report health is advisory for any reason, including ignored volumes, "
         "gitlink/submodule content, generated/minified artifacts, meaningless god nodes, "
         "or unrelated cross-root inferred edges, corroborate against tracked source files, "

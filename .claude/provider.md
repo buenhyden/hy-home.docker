@@ -1,13 +1,13 @@
 ---
 title: "Claude Provider Adapter"
-version: "2.1.1"
+version: "2.1.2"
 type: "governance/provider"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: claude provider adapter
   layer: provider
-updated: "2026-12-01"
+updated: "2026-12-22"
 runtime: "claude"
 ---
 
@@ -112,7 +112,7 @@ projection of either, and their absence under `.claude/` is not a defect.
 
 ##### Selected restricted CLI review
 
-Installed Claude Code2.1.329 supports a foreground review using the existing
+Claude Code supports a foreground review using the existing
 account, with file tools confined to an owned disposable working directory.
 The controller provides the review request on stdin and starts this command
 in that directory:

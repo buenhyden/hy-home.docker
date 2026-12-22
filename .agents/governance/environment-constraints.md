@@ -1,13 +1,13 @@
 ---
 title: "Environment Constraints"
-version: "2.13.0"
+version: "2.14.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Environment Constraints
   layer: agent
-updated: "2026-12-13"
+updated: "2026-12-22"
 ---
 
 # Environment Constraints
@@ -92,7 +92,7 @@ None: this document states no exclusion.
 | ENVIRONMENT-CONSTRAINTS-R32 | Secret value read, write or rotation | Required: a concrete target | none | none |
 | ENVIRONMENT-CONSTRAINTS-R33 | Secret value read, write or rotation | Required: Task evidence recording the redaction boundary, validation command and rollback or recovery path | none | Task evidence |
 | ENVIRONMENT-CONSTRAINTS-R34 | Always | Forbidden: committing, printing, summarizing or quoting secret values | none | none |
-| ENVIRONMENT-CONSTRAINTS-R35 | Before architecture or codebase answers | Required: read `graphify-out/GRAPH_REPORT.md` | none | none |
+| ENVIRONMENT-CONSTRAINTS-R35 | Before architecture or codebase answers, `graphify-out/graph.json` exists and the `graphify` CLI is available | Required: query the graph first (`graphify query`, `path` or `explain`); read `graphify-out/GRAPH_REPORT.md` only for a broad architecture review or when a query is not enough | none | none |
 | ENVIRONMENT-CONSTRAINTS-R36 | Using Graphify | Required: use it as a navigation aid only when corpus health is clean | none | none |
 | ENVIRONMENT-CONSTRAINTS-R37 | Graphify output includes `volumes/`, gitlink/submodule content, minified/generated artifacts, meaningless god nodes or unrelated cross-root inferred edges | Required: treat it as advisory only | none | none |
 | ENVIRONMENT-CONSTRAINTS-R38 | Architecture and codebase conclusions | Required: corroborate them against tracked source files, `.agents/` and active stage docs | none | none |
@@ -329,7 +329,12 @@ or recovery path. Do not commit, print, summarize, or quote secret values.
 
 This project has a graphify knowledge graph at `graphify-out/`.
 
-- Before architecture or codebase answers, read `graphify-out/GRAPH_REPORT.md`.
+- Before architecture or codebase answers, query the graph with
+  `graphify query`, `graphify path` or `graphify explain` when
+  `graphify-out/graph.json` exists and the CLI is available. Read
+  `graphify-out/GRAPH_REPORT.md` only for a broad architecture review or when a
+  query is not enough: the report covers the whole corpus, so reading it for
+  every question fills the context with unrelated text.
 - `graphify-out/wiki/index.md` has never existed in this repository, and the
   tracked index that used to stand in for it was retired on 2026-09-10 with its
   generator. No generated path index exists now, so navigation runs through the
