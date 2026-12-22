@@ -1,6 +1,6 @@
 ---
 title: "Pushgateway Operations Policy"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -36,10 +36,6 @@ next_review_at: "2027-05-13"
 
 - **Systems**: `pushgateway` service/container, image [prom/pushgateway image declaration](../../../../infra/06-observability/docker-compose.yml), port `9091`, `/-/ready` healthcheck, `pushgateway.${DEFAULT_URL}` protected Traefik route, Prometheus scrape integration contract
 - **Environments**: 로컬·홈랩 관측 환경의 `obs` 또는 `batch-metrics` Docker Compose profile
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -97,8 +93,6 @@ next_review_at: "2027-05-13"
 - 제거에는 producer 이전·중지, scrape 정리, stale group 삭제와 route 폐쇄가 필요하다. 삭제할 자체 데이터 볼륨은 없다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 예외는 운영 owner가 승인해야 하며, 승인 사유, label cardinality boundary, cleanup 절차, rollback 기준, 관련 task or incident evidence를 남겨야 한다. Emergency cleanup은 runbook 절차로 수행하고 사후에 evidence를 보강한다.
 

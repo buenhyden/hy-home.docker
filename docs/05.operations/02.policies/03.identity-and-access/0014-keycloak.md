@@ -1,6 +1,6 @@
 ---
 title: "02-Auth Keycloak Operations Policy"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -111,8 +111,6 @@ volume·인증서·secret 삭제는 서비스 중지와 분리된 승인 대상�
   대표 OIDC 흐름을 검증한다. rollback에는 이전 image와 이전 database가 함께 필요하다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 - 긴급 장애 대응 시 임시 설정 변경은 가능하나, 동일 작업 윈도우 내 원복 계획과 변경 기록을 남겨야 한다.
 

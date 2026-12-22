@@ -1,6 +1,6 @@
 ---
 title: "Pyroscope Continuous Profiling"
-version: "2.1.1"
+version: "2.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ created: "2026-03-19"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 Pyroscope는 애플리케이션을 연속적으로 프로파일링하여 성능 병목, CPU 핫 패스, 메모리 누수를 식별합니다. 프로파일링 데이터(CPU, 메모리 등)를 수집합니다. 개발자는 플레임그래프로 시간 경과에 따른 변화를 시각화할 수 있습니다.
 

@@ -1,6 +1,6 @@
 ---
 title: "Crawl4AI Recovery Runbook"
-version: "2.2.1"
+version: "2.2.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -38,8 +38,6 @@ next_review_at: "2027-05-13"
 
 ### Authority
 
-승인과 실행 경계는 아래 항목에 따른다.
-
 #### Execution Boundary
 
 저장소 root에서 아래의 정확한 service/profile과 기존 container를 선택한다. 변경 전에 승인 대상, source/image, 선행 readiness, 필요한 운영 권한과 부작용 범위를 확인한다. `up`은 dependency/provisioning job을 만들 수 있고 profile은 격리가 아니다. 진단은 기존 container의 `exec`를 사용하고 단순 조회를 위해 client/provisioner를 띄우지 않는다. 재시작은 요청 중단·memory/queue 손실·부작용 반복을 일으킬 수 있으므로 대상 drain/backup 조건을 먼저 충족한다. `restart`는 바뀐 Compose 설정이나 교체된 secret bind를 불러오지 않는다.
@@ -47,8 +45,6 @@ next_review_at: "2027-05-13"
 Log를 보존하기 전에 payload·credential·header/cookie·private path를 제거하고 명령·시각·상태·제한된 시험 증거만 남긴다. 예상 밖 출력, backup 누락, dependency 실패나 승인되지 않은 부작용이면 중단하고 @buenhyden에게 넘긴다. Config rollback은 data/schema 복구가 아니다. 전체 기동·중지는 [cold-start Runbook](../01.common/0098-cold-start-and-reboot.md)의 대상 선택·의존성 확인 절차를 사용한다. 공통 절차는 [백업](../10.platform-and-backup/0021-backup-and-restore.md), [image 변경](../10.platform-and-backup/0086-dependency-version-management.md), [시크릿](../04.security-and-secrets/0085-openbao.md), [계정](../03.identity-and-access/0014-keycloak.md), [gateway·인증서](../02.gateway-and-networking/0013-traefik.md)가 소유한다. 대상이 실제 사용하는 자격 증명·상태에만 적용하며 secret 값은 증거로 요구하지 않는다.
 
 ### Environment
-
-작업 전 점검은 아래 항목에 따른다.
 
 #### Service lifecycle prerequisites
 
@@ -66,8 +62,6 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 | 4 | 진단과 복구 단계: 반복적인 메모리 부족 재시작 시 `mem_limit`을 올리기 전에 호출자 측 crawl 동시성을 낮춘다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 5 | 진단과 복구 단계: image나 gateway 변경 뒤 시작 전에 로컬 fixture만 쓰는 격리 리허설을 실행한다 | 문서에 기록 없음 | 예상 밖 LAN/private 접근이나 자원 압박이면 중단한다 |
 | 6 | 진단과 복구 단계: 제거 승인을 받으면 호출자와 작업을 중지하고 산출물을 넘기며 include/package와 secret metadata를 정리한다 | 문서에 기록 없음 | private secret 폐기는 별도 disposition/revocation 결정에 따른다 |
-
-절차는 아래 항목에 따른다.
 
 #### 진단과 복구 단계
 
@@ -118,8 +112,6 @@ proxy 경유·SSRF·허용 요청/거부·응답 schema와 정리는 NOT_RUN이�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 격리 network의 기존 승인 client에서 health와 protected API의 무자격 거부·승인 credential 성공을 구분해 확인한다. Token을 CLI 인자에 넣거나 crawl 내용을 캡처하지 않는다. UI/static 예외는 API 우회 증거가 아니다. 누락·짧은 secret으로 종료했다면 guard를 완화하지 않는다. 승인된 시작은 root Compose의 해당 service만 대상으로 하고 health·consumer 인증·허용 URL 시험 뒤 트래픽을 허용한다. 예상 밖 LAN/private 접근이나 자원 압박이면 중단한다. Tmpfs output/cache는 재시작으로 사라질 수 있으므로 미완료 요청을 consumer와 조정한다. 자체 영속 복원은 없고 provider credential은 [시크릿 소유자](../04.security-and-secrets/0085-openbao.md)를 따른다.
 

@@ -1,6 +1,6 @@
 ---
 title: "00.workspace"
-version: "2.3.4"
+version: "2.3.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -17,8 +17,6 @@ layer: "workspace"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 Stage 00은 사람과 agent가 함께 따르는 작업공간 공통 업무 정책(W 계층)을 담습니다.
 프로젝트 책임 지도, SDLC·문서·Git·승인 절차, 품질과 완료 기준이 여기에 있습니다.

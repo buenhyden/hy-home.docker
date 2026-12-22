@@ -1,6 +1,6 @@
 ---
 title: "Kafka Usage Guide"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -97,10 +97,6 @@ Kafbat UI는 Keycloak OIDC와 group 기반 RBAC로 접근이 제한되며 secret
 
 ### Steps
 
-#### Actions
-
-정상 사용과 확인 절차는 아래 항목을 따른다.
-
 #### Identity-specific behavior
 
 Compose에 선언된 Confluent CP 이미지가 정상 단일 broker와 LAB 다중 broker에 쓰인다.
@@ -159,10 +155,6 @@ LAB의 Connect worker에는 connector, 원천 DB, credential이 선언되어 있
 
 중단된 replication slot은 원천 DB의 WAL을 고정할 수 있으므로 원천을 연결하면 lag와 WAL 용량을 별도로 관측한다.
 HOME `dev-pg`는 `wal_level=logical`과 slot 한도 선언이 남아 있으나 현재 소비자가 없다.
-
-#### Exceptions
-
-예외와 제한 사항은 아래 항목에 정리한다.
 
 #### License and source boundary
 

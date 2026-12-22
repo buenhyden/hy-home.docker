@@ -1,6 +1,6 @@
 ---
 title: "05-Messaging Optimization Hardening Usage Guide"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -55,10 +55,6 @@ secret은 `kafbat_client_secret` 이름으로만 다룬다. TLS/SASL, credential
 ## Procedure
 
 ### Steps
-
-#### Actions
-
-정상 사용과 확인 절차는 아래 항목을 따른다.
 
 #### Source-backed checks
 

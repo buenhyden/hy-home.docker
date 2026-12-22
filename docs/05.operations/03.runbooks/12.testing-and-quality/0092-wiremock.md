@@ -1,6 +1,6 @@
 ---
 title: "WireMock Recovery Runbook"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -124,8 +124,6 @@ admin API를 loopback 밖으로 공개하거나, 실제 업스트림에 대한 �
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 기능 모드는 `__admin/health` 응답과 `__admin/mappings` 개수가 정상이어야 하고, load 모드는 host port 없이 공개 stub health(`GET /hyhome/ping`)가 정상이며 HTTP admin이 403으로 거부되어야 한다.
 

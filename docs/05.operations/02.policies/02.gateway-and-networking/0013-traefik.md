@@ -1,6 +1,6 @@
 ---
 title: "01-Gateway Traefik Operations Policy"
-version: "2.6.3"
+version: "2.6.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -36,10 +36,6 @@ next_review_at: "2027-05-13"
 
 - **Systems**: Traefik v3 (gateway tier)
 - **Environments**: Local, Dev, Stage, Production-like
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -151,8 +147,6 @@ Config rollback과 certificate rollback을 구분한다. 이전 config와 certif
 명시적인 이전 image rollback을 요구한다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 - 비상 복구 시 임시 체인 우회 가능. 단, 사후에 원복 커밋과 변경 기록을 남겨야 한다.
 

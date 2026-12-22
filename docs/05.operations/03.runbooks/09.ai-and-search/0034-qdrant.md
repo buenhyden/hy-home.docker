@@ -1,6 +1,6 @@
 ---
 title: "Qdrant Health and Recovery Triage Runbook"
-version: "2.1.6"
+version: "2.1.7"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -235,10 +235,6 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
-
-서비스 점검은 아래 항목에 따른다.
 
 #### Verification Steps
 

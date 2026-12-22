@@ -1,6 +1,6 @@
 ---
 title: "`SENSITIVE_ENV_VARS.md.example` vs `SENSITIVE_ENV_VARS.md` Comparison"
-version: "4.0.2"
+version: "4.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -68,8 +68,6 @@ grant의 대응 관계를 함께 확인한다. 실제 점검 수치와 결과는
 ## Procedure
 
 ### Steps
-
-#### Actions
 
 전체 구조의 읽기 전용 비교는 합성 누출 시험과 독립 보안 검토 후 다음 명시적
 명령으로 수행한다. 현재 작업에서 사설 읽기가 허용됐는지도 확인한다.

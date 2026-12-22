@@ -1,6 +1,6 @@
 ---
 title: "Application Authentication Integration Guide"
-version: "1.10.4"
+version: "1.10.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -86,10 +86,6 @@ SSO route는 Keycloak `/admins` 구성원만 통과한다. OAuth2 Proxy client I
 | 3 | `Authorization Code와 검증 경계`: callback의 `state`를 시작한 브라우저 세션과 대조하고 code를 서버에서 교환한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 | 4 | `Authorization Code와 검증 경계`: 클라이언트는 서명·issuer·대상 audience·만료와 요청한 nonce를 검증한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 | 5 | `Authorization Code와 검증 경계`: 그룹·역할 claim을 앱 정책으로 변환한 뒤 앱 세션을 발급한다. | 문서에 기록 없음 | 문서에 기록 없음 |
-
-#### Actions
-
-정상 사용 절차는 아래 항목에 정리한다.
 
 #### Authentication Pattern
 
@@ -456,10 +452,6 @@ TLS 검사를 끄지 않는다). owner 행에는 로그인된 browser나 Keycloa
 당시 대기 중이던 owner 행을 포함한 각 행의 결과는 삭제된
 퇴역한 Spec에 기록되었고 그 Spec은 P17 전환 전에 퇴역했다.
 
-#### Exceptions
-
-특수 사례와 한계는 아래 항목에 정리한다.
-
 #### Scope and current limitations
 
 이 문서는 cross-cutting integration 설명이며 별도 Compose service를 소유하지 않는다.
@@ -472,7 +464,7 @@ Guide의 실제 Compose/build와 그 릴리스 공식 근거를 다시 확인해
 `Host(grafana.${DEFAULT_URL})`의 `/favicon.ico` 또는 `/robots.txt` GET/HEAD만 SSO
 인증 예외이며 `gateway-standard-chain@file`은 유지한다. 다른 메서드는 더 높은 우선순위의
 `grafana-static-deny` router가 `noop@internal`으로 종료해 `418`을 반환한다. 리스크·rate
-limit·재검토일(2027-06-22)과 종료 조건은 [POL-0079](../../02.policies/03.identity-and-access/0079-application-auth-integration.md#exception-conditions)가
+limit·재검토일(2027-06-22)과 종료 조건은 [POL-0079](../../02.policies/03.identity-and-access/0079-application-auth-integration.md#exceptions)가
 소유한다. 이 정적 소스 계약은 실제 Grafana 접근·로그인·권한·backend 호출의 새 운영
 검증을 의미하지 않는다.
 

@@ -1,6 +1,6 @@
 ---
 title: "합성 허용·거부 fixture"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -31,8 +31,6 @@ updated: "2026-12-22"
 [schema](../schemas/README.md), [기대 결과](expectations.json)
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 비밀값과 실제 환경 변수는 입력하지 않습니다.
 

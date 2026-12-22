@@ -1,6 +1,6 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.6.7"
+version: "2.6.8"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -74,8 +74,6 @@ rendered Compose model을 절대 출력하지 않는다.
 | 13 | 8.4 offsite 검증 항목을 확인한다 | `R2 latest snapshots:` 줄, `restic-offsite snapshots`의 두 set, lock rule 네 개를 확인한다 | 복원 리허설(8.3)을 기록하기 전에는 오프사이트 복구를 검증했다고 말하지 않는다 |
 | 14 | 8.5 원격 forget-prune을 owner가 실행한다(원격 삭제 승인 필요) | 문서에 기록 없음 | 승인 없이 진행하지 않고 중단하여 @buenhyden에게 escalation |
 | 15 | 8.6 R2 비용과 무료 한도를 검토한다 | 문서에 기록 없음 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
-
-절차는 아래 항목에 따른다.
 
 #### 1. Prepare `.env`, directories and keys (once, before the change is checked out on the host)
 
@@ -707,8 +705,6 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 각 단계의 `Expected:` 결과와 일치해야 한다. 예를 들어 backup 실행 단계는 exit 0, 새 pgBackRest backup, 새 Restic snapshot 두 개를 기대한다.
 

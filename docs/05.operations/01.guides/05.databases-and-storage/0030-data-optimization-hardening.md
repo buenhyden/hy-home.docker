@@ -1,6 +1,6 @@
 ---
 title: "04-Data Optimization Hardening Usage Guide"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -48,8 +48,6 @@ next_review_at: "2027-05-13"
 ## Prerequisites
 
 ### Environment
-
-이 가이드가 전제하는 구현과 환경 사실은 아래 항목에 정리한다.
 
 #### Current composition
 
@@ -99,10 +97,6 @@ healthcheck, CPU/메모리 제한, 의도된 포트 게시, 엔진별 backup/res
 
 ### Steps
 
-#### Actions
-
-정상 사용 절차는 아래 항목에 정리한다.
-
 #### Interpretation
 
 static pass는 parse와 정책 준수만 증명한다. runtime health, storage 용량,
@@ -116,10 +110,6 @@ backup 완전성, 복구 시간, encryption at rest, 애플리케이션 호환�
 동일한 root profile을 다시 렌더링한다. 범위를 정한 hardening 확인을
 재실행하고 정확한 diff를 점검한다. 복구에는 엔진 runbook을 사용하며, 일반
 data-copy나 cleanup 명령을 적용하지 않는다.
-
-#### Exceptions
-
-이 가이드는 별도 예외 절을 두지 않으며, 한계와 경계는 Environment와 Actions의 해당 본문과 Troubleshooting에 함께 적혀 있다.
 
 ### Expected Results
 

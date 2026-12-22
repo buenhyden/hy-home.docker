@@ -1,6 +1,6 @@
 ---
 title: "Stage Authoring Matrix"
-version: "3.0.4"
+version: "3.0.5"
 type: "governance/workspace-project"
 status: "active"
 owner: "@buenhyden"
@@ -32,8 +32,6 @@ Shared README profiles, native envelopes, and scoped registry/schema/template re
 ## 디렉터리 및 책임 경계
 
 ### Rules
-
-#### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -103,7 +101,7 @@ Reference direction for files outside docs, including the narrow scoped-read
 and registry/schema/template exceptions, is owned by
 [document relations](../03.process/0001-document-relations.md#entry-point-for-documents-outside-docs).
 
-##### Document Type Families
+#### Document Type Families
 
 `type` is a `family/kind` pair. The family names the authority that owns the
 document; the kind names its role inside that family.
@@ -147,7 +145,7 @@ observed evidence and never authenticates an approval source. The Registry owns
 document-family state vocabulary, direct parent cardinality, result and review
 table shapes, and lifecycle generation; the SDLC owns their execution meaning.
 
-##### Responsibility Layers
+#### Responsibility Layers
 
 Each common rule has one meaning owner. A layer is a responsibility, not a
 directory to create.
@@ -168,17 +166,9 @@ with their loaders.
 
 #### Exceptions
 
-##### Exception Conditions
-
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../04.quality/0001-approval-boundaries.md).
 
-##### Approval and Review
-
-None: no exception exists to approve.
-
 ### Enforcement
-
-#### Mechanisms
 
 The canonical home contains only registered canonical category sources.
 Unknown or unsafe entries fail closed and are preserved for review; they are not
@@ -197,8 +187,6 @@ The policy names no check that enforces or verifies any rule in this table; ever
 - Rules stated under Enforcement/Mechanisms (the canonical home and its unknown or unsafe entries) are outside the table.
 
 ### Ownership
-
-#### Owner
 
 `@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
 

@@ -1,6 +1,6 @@
 ---
 title: "Operations"
-version: "3.0.1"
+version: "3.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -20,8 +20,6 @@ layer: "operations"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 `docs/05.operations/`는 이 워크스페이스를 운영하는 사람을 위한 계층이다.
 먼저 무엇이 필요한지로 찾는다. 맥락과 전제를 이해하려면 Guide, 허용 여부와
@@ -57,8 +55,6 @@ Runbook, 실제 사건의 사실과 원인 분석은 Incident와 Postmortem이�
 ## Current Contents
 
 ### Paths
-
-#### Current Items
 
 | Path | Purpose |
 | --- | --- |
@@ -117,8 +113,6 @@ CI 링크는 관찰된 사실의 근거이며 로컬 검증만으로 배포 성�
 
 ### Entry Points
 
-#### Upstream and Downstream
-
 - [Docs index](../README.md)
 - [Requirements](../01.requirements/README.md)
 - [Architecture](../02.architecture/README.md)
@@ -133,8 +127,6 @@ CI 링크는 관찰된 사실의 근거이며 로컬 검증만으로 배포 성�
 - [README 템플릿](../99.templates/02.templates/93.common/readme-stage.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
 
 ### Checks
-
-#### Create and Review
 
 1. 필요한 역할의 인덱스([Guides](01.guides/README.md),
    [Policies](02.policies/README.md), [Runbooks](03.runbooks/README.md))에서

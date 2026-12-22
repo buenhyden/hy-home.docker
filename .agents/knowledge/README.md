@@ -1,6 +1,6 @@
 ---
 title: "Agent Knowledge"
-version: "1.0.3"
+version: "1.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ created: "2026-09-06"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 `.agents/knowledge/`는 독자를 canonical owner로 route하는 검증된 living
 knowledge를 보관합니다. agent가 매 session마다 추론하는 대신 등록된 파일을
@@ -45,8 +43,6 @@ route하고 link를 남깁니다.
 ## Current Contents
 
 ### Paths
-
-#### Current Items
 
 | Path | Purpose |
 | --- | --- |
@@ -79,8 +75,6 @@ member는 세 종류입니다. `glossary.md`는 공통 용어와 agent·provider
 
 ### Entry Points
 
-#### Upstream and Downstream
-
 - [Prompt index](../prompts/README.md)
 - Canonical knowledge and prompt surfaces decision (`docs/00.workspace/02.architecture/02.decisions/0002-canonical-knowledge-and-prompt-surfaces.md`)
 - [Documentation index](../../docs/README.md)
@@ -92,8 +86,6 @@ member는 세 종류입니다. `glossary.md`는 공통 용어와 agent·provider
 - README 템플릿 `docs/99.templates/02.templates/91.agent-governance/knowledge-index.template.md`: 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다.
 
 ### Checks
-
-#### Create and Review
 
 1. 기존 member가 이미 해당 내용을 소유하는지 확인합니다. 두 번째 owner를
    추가하는 대신 기존 member를 확장합니다.

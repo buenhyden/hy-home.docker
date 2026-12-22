@@ -1,6 +1,6 @@
 ---
 title: "PostgreSQL Cluster Usage Guide"
-version: "3.0.4"
+version: "3.0.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -121,10 +121,6 @@ etcd의 3 member는 각각 ID/URL/data가 다르고 Spilo의 3 member는 각각 
 2. `pg-cluster-init`는 `pg-router` write endpoint가 준비된 뒤 `init_users_dbs.sql`로 exporter role, service role, service database를 동기화한다.
 
 3. Exporter는 `pg-0-exporter`, `pg-1-exporter`, `pg-2-exporter`가 각 node와 `lab_pg_exporter_password` secret을 기준으로 `9187`에 metrics를 expose한다.
-
-#### Exceptions
-
-이 가이드는 Troubleshooting에 적은 내용 외의 예외를 따로 기록하지 않는다.
 
 ### Expected Results
 

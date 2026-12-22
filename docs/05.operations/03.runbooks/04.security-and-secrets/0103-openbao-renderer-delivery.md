@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Renderer SecretID Delivery"
-version: "1.1.5"
+version: "1.1.6"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -204,8 +204,6 @@ response wrapping을 사용한다. raw `-field=secret_id` 전달과 root UID로 
 
 ### Expected Results
 
-#### Service Checks
-
 `issue rc=0`, Agent `healthy`, 렌더 파일의 mode와 KV version 일치, issuance anchor `complete`를 확인한다.
 
 역할 경계를 섞지 않는다. OpenBao는 KV v2의 원 secret을 보관하고, Agent는 AppRole token을
@@ -217,7 +215,7 @@ OpenBao UI의 외부 TLS와 라우팅만 맡으며 이 전달 경로에 관여�
 
 #### Evidence
 
-Service Checks의 확인 결과를 값 없이 Task에 기록한다. 전달이 실패하면 journal·completion witness·보호된 snapshot과 관리 인증을 보존한다(Recovery or Forward Repair의 Failed Delivery).
+Expected Results의 확인 결과를 값 없이 Task에 기록한다. 전달이 실패하면 journal·completion witness·보호된 snapshot과 관리 인증을 보존한다(Recovery or Forward Repair의 Failed Delivery).
 
 ### Unverified Conditions
 

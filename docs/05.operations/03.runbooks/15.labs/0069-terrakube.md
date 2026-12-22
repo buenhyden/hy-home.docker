@@ -1,6 +1,6 @@
 ---
 title: "Terrakube Recovery Runbook"
-version: "3.1.2"
+version: "3.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -44,8 +44,6 @@ API/UI/executor failure, stuck run, OIDC failure, missing state/output, 또는
 저장소 루트에서 작업한다.
 
 ### Environment
-
-작업 전 점검은 아래 항목에 따른다.
 
 #### 작업 선택과 복구 전제
 
@@ -142,8 +140,6 @@ active/unknown apply, DB-state 불일치, Docker socket이 마운트된 compose,
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 다섯 container의 `ps` 상태와 `python3 scripts/operations/lab.py check terrakube` 통과를 확인한다.
 

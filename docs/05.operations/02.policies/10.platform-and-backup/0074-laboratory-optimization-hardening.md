@@ -1,6 +1,6 @@
 ---
 title: "Admin and Experiment Tools Hardening Operations Policy"
-version: "2.2.1"
+version: "2.2.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -38,10 +38,6 @@ next_review_at: "2027-05-13"
 
 - **Systems**: dozzle, redisinsight, mlflow, JupyterLab LAB, Open Notebook LAB(`open_notebook`, `surrealdb`; 2026-12-05 HOME에서 이전)
 - **Environments**: 단일 HOME/DEV 호스트의 관리 환경(별도 stage·production 환경은 없다)
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -115,8 +111,6 @@ LAB이다. 옛 Laboratory 통합 계층은 복원하지 않고, host·운영 dae
   - API/SurrealDB host-bound port 노출 필요성, 방화벽, 접근 경계 evidence 기록
 
 ### Exceptions
-
-#### Exception Conditions
 
 - 장애 대응 시 일시 완화는 승인 기록과 종료 조건이 필수다.
 - 예외 종료 후 동일 릴리스 내 기준선 복구 및 재검증을 수행한다.

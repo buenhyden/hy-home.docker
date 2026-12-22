@@ -1,6 +1,6 @@
 ---
 title: "Kafka 메시징"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ created: "2025-11-12"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 이 패키지는 저장소의 Kafka 계열 메시징 surface를 정의합니다.
 

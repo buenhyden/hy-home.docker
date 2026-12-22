@@ -1,6 +1,6 @@
 ---
 title: "Shared Agent Memory Store"
-version: "3.0.3"
+version: "3.0.4"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -131,11 +131,6 @@ current journal-mode evidence.
 On 2026-11-18 the owner, @buenhyden, directed that the store be excluded from
 backups and its backup code removed; the Impacts sentence on backups is
 amended in place to match.
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 Proposed on 2026-10-13 from the owner's decisions. A Spec retired before the P17
 cutover implemented and verified it; WS-MNT-0003 now owns the store's operation. The owner decided on 2026-10-13 to accept it ("Accept both", for

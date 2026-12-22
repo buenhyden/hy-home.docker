@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Recovery Runbook"
-version: "2.8.6"
+version: "2.8.7"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -39,8 +39,6 @@ next_review_at: "2027-05-17"
 
 ### Authority
 
-승인과 실행 경계는 아래 항목에 따른다.
-
 #### Execution Boundary
 
 저장소 root에서 `searxng` service와 profile만 선택한다. 기동·재생성은 별도 승인을
@@ -50,8 +48,6 @@ next_review_at: "2027-05-17"
 전체 기동·중지는 [cold-start Runbook](../01.common/0098-cold-start-and-reboot.md)을 따른다.
 
 ### Environment
-
-작업 전 점검은 아래 항목에 따른다.
 
 #### Service lifecycle prerequisites
 
@@ -255,8 +251,6 @@ n8n 재생성이 함께 필요하다.
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 `searxng`가 healthy이고, `docker port searxng`가 아무것도 보이지 않으며, 컨테이너 안
 JSON 호출이 결과를 반환한다. n8n Assistant 검색은 n8n 쪽에서 별도로 확인한다.

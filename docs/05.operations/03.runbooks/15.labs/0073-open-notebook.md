@@ -1,6 +1,6 @@
 ---
 title: "Open Notebook LAB Runbook"
-version: "3.1.2"
+version: "3.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -46,8 +46,6 @@ next_review_at: "2027-05-13"
 
 ### Environment
 
-작업 전 점검은 아래 항목에 따른다.
-
 #### 작업 선택과 복구 전제
 
 변경 전에 정확한 서비스·데이터 경로·승인자·중단 영향을 기록하고 [공통 복구 전제](../10.platform-and-backup/0021-backup-and-restore.md)를
@@ -75,8 +73,6 @@ next_review_at: "2027-05-13"
 | 10 | Backup and isolated restore: notebook/source/settings count, 합성 notebook, credential 복호화 가능 여부를 확인하고 검토 후에만 promote한다 | 노트북·소스·설정 개수, 합성 노트북 하나, 자격 증명 복호화 가능 여부(boolean)를 확인한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 11 | Upgrade: backup 반복, release/migration/security note 점검, 복원 copy에서 target image 테스트, content와 credential 복호화 확인을 한다 | content와 credential decryption이 확인된다 | target을 중지하고 이전 image와 두 data scope를 모두 복원한다 |
 | 12 | 승인된 사용과 일관된 복구 세트: config를 검증하고 DB를 app보다 먼저 시작하며 승인된 모델/provider endpoint와 키만 구성한다 | `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook ps surrealdb open_notebook`로 두 서비스 상태를 확인한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-
-절차는 아래 항목에 따른다.
 
 #### 진단
 
@@ -187,8 +183,6 @@ content 유출, migration error, 알 수 없는 provider 활동이 있으면 중
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 `docker compose -f labs/open-notebook/docker-compose.yml --env-file labs/.env --profile lab-open-notebook ps surrealdb open_notebook`로 두 서비스 상태를 확인한다. 노트북·소스·설정 개수, 합성 노트북 하나, 자격 증명 복호화 가능 여부(boolean)를 확인한다.
 

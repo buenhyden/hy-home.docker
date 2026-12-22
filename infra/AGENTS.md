@@ -1,6 +1,6 @@
 ---
 title: "Infrastructure Agent Guide"
-version: "1.0.5"
+version: "1.0.6"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Scope
 
 ### Allowed Scope
-
-#### Allowed Surface
 
 `infra/` holds the service definitions: tier and component directories own
 their Compose fragments, build sources and mounted configuration, and the root

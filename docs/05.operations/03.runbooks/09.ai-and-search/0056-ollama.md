@@ -1,6 +1,6 @@
 ---
 title: "Ollama Runbook"
-version: "2.7.3"
+version: "2.7.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -49,8 +49,6 @@ next_review_at: "2027-05-13"
 
 ### Authority
 
-승인과 실행 경계는 아래 항목에 따른다.
-
 #### Execution Boundary
 
 서버 A에서 하는 확인은 읽기 전용 `curl`이다. 서버 B의 설치·환경 변수·방화벽·모델 변경은 owner가 서버 B에서 직접 수행하며 이 문서가 승인을 대신하지 않는다. HOME에서 다루는 것은 `ollama-exporter`뿐이며 저장소 root에서 `docker compose --profile ollama` 아래 그 service만 선택한다. 재시작은 요청 중단·모델 재적재를 일으키므로 진행 중인 추론과 소비자 영향을 먼저 확인한다.
@@ -58,8 +56,6 @@ next_review_at: "2027-05-13"
 로그를 보존하기 전에 payload·credential·header/cookie·private path를 제거하고 명령·시각·상태·제한된 시험 증거만 남긴다. 예상 밖 출력이나 승인되지 않은 부작용이면 중단하고 @buenhyden에게 넘긴다. 전체 기동·중지는 [cold-start Runbook](../01.common/0098-cold-start-and-reboot.md)을 따른다. 시크릿 값은 증거로 요구하지 않으며 Ollama 자체에는 인증이 없다.
 
 ### Environment
-
-작업 전 점검은 아래 항목에 따른다.
 
 #### Service lifecycle prerequisites
 
@@ -85,8 +81,6 @@ next_review_at: "2027-05-13"
 | 6 | Server B Update Check: owner가 서버 B에서 Ollama for Windows를 갱신한 뒤 1-5단계를 다시 실행한다 | version, 모델 digest, 환경 변수, 방화벽 규칙, GPU 적재가 갱신 전과 같다 | 서버 B 복구를 먼저 진행하고 owner에게 넘긴다 |
 | 7 | Exporter and Gatus Check: `ollama-exporter` 지표와 Gatus `Ollama (server B)` 상태를 확인한다 | exporter가 수집되고 Gatus가 정상이다 | exporter 재생성은 HOME에서, engine 문제는 서버 B에서 처리한다 |
 | 8 | Agent Operations: 프롬프트 복원, 승인 후 경량 모델 전환, 문제 호출 경로 차단, smoke test 재실행, 로그 보존을 수행한다 | 기본 추론 요청(`/api/chat`) 성공 | 중단하고 @buenhyden에게 escalation |
-
-절차는 아래 항목에 따른다.
 
 #### Initial Health & API Check
 
@@ -227,17 +221,11 @@ Ollama 버전의 기준은 서버 B에 설치된 Ollama for Windows(현재 0.40.
 
 ### Expected Results
 
-#### Service Checks
-
 - [ ] `curl -fsS http://192.168.0.22:11434/api/tags` 성공
 - [ ] `/api/ps`에서 `size_vram`이 `size`와 같음
 - [ ] 기본 추론 요청(`/api/chat`)과 embedding(`/api/embed`) 성공
 - [ ] HOME 소비자에서 모델 조회 성공
 - [ ] Gatus `Ollama (server B)` 정상, Prometheus `ollama-exporter` 수집
-
-#### Evidence
-
-증거 기록은 아래 항목에 따른다.
 
 #### Observability and Evidence Sources
 
@@ -266,7 +254,7 @@ Ollama 버전의 기준은 서버 B에 설치된 Ollama for Windows(현재 0.40.
 
 ### Recovery or Forward Repair
 
-- 서버 B가 내려가면 모든 소비자가 실패한다. 서버 B를 복구(트레이 앱 시작, 환경 변수, 방화벽 규칙 확인)한 뒤 Service Checks를 다시 실행한다.
+- 서버 B가 내려가면 모든 소비자가 실패한다. 서버 B를 복구(트레이 앱 시작, 환경 변수, 방화벽 규칙 확인)한 뒤 Expected Results를 다시 실행한다.
 - 관찰한 장애가 문서화된 절차와 다르면 변경을 중지하고 증거를 보존한 뒤 위 Next Owner에 따라 보고한다.
 
 #### Safe Rollback or Recovery Procedure

@@ -1,6 +1,6 @@
 ---
 title: "Airflow Workloads"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ updated: "2026-12-22"
 
 ### Purpose
 
-#### Overview
-
 기존 Airflow에서 선택하는 개별 배치의 canonical source를 둡니다.
 폴더 존재는 HOME 배포나 실행 승인을 뜻하지 않습니다.
 
@@ -31,8 +29,6 @@ updated: "2026-12-22"
 - [manifest-pipeline/](manifest-pipeline/README.md): DEV 매니페스트 배치.
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 없음: 이 디렉터리 자체는 포트나 API를 노출하지 않으며, 입출력 계약은 `manifest-pipeline/README.md`가 기술한다.
 

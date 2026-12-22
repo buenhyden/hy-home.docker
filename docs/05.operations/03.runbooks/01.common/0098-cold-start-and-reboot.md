@@ -1,6 +1,6 @@
 ---
 title: "Cold Start and Reboot Runbook"
-version: "1.2.4"
+version: "1.2.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -306,8 +306,6 @@ Docker Engine이나 containerd를 재시작한 뒤에는 모든 컨테이너가 
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 단계별 기대 결과는 지속 실행 service의 복귀와 job의 의도한 종료 상태, 재부팅 직후 `bao status`가 sealed(종료 코드 2, `unhealthy`)를 보고하고 unseal 뒤 `Sealed false`, `k3d-hyhome-*` 컨테이너 Up이다. 마지막 전체 리허설 결과는 아래 Verification Record에 요약한다.
 

@@ -1,6 +1,6 @@
 ---
 title: "Open WebUI Operations Policy"
-version: "2.2.1"
+version: "2.2.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -36,10 +36,6 @@ next_review_at: "2027-05-13"
   LAB 전용 OIDC client secret, 승인된 Ollama endpoint와 Keycloak client `home-openwebui`. HOME에 남은
   컨테이너 `open-webui`와 volume `hy-home-infra_open-webui`는 퇴역 승인 전까지 이 정책의 data 보존 규칙을 따른다.
 - **Environments**: LAB 실험. HOME 사용은 [POL-0107](0107-lab-promotion.md) 승격으로만 돌아온다.
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -110,8 +106,6 @@ next_review_at: "2027-05-13"
   않는다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 - LAB lease 안에서 SSO 우회를 검토해야 하면 loopback 게시, 명시 승인, lease 종료 즉시 복구가 필수다.
 

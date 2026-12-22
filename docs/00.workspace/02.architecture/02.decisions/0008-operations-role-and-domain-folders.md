@@ -1,6 +1,6 @@
 ---
 title: "Operations Documents in Role and Domain Folders"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -118,11 +118,6 @@ later numbered the role and domain folders `NN.name`.
   index.
 
 ### Follow-up
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 On 2026-12-13, at the owner's direction, the paths were restated in the
 current `<NN.role>/<NN.domain>/` form and decision 6 records which role owns

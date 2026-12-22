@@ -1,6 +1,6 @@
 ---
 title: "메시징 계층 (05-messaging)"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ created: "2025-11-12"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 이 tier는 현재 [`kafka`](kafka/README.md) 패키지 하나를 포함합니다. OPTIONAL
 Kafka-family 이벤트 스트리밍 surface이며 두 번째 broker family는 없습니다.

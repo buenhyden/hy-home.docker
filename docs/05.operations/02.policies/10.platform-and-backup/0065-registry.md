@@ -1,6 +1,6 @@
 ---
 title: "Docker Registry Operations Policy"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -35,10 +35,6 @@ TLS/인증을 갖추지 않았으므로 명시적으로 격리된 신뢰 네트�
 
 활성화, 노출, 이미지 출처/digest, 파일시스템 보존, 백업, 가비지 컬렉션, 업그레이드,
 제거.
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -88,8 +84,6 @@ TLS/인증을 갖추지 않았으므로 명시적으로 격리된 신뢰 네트�
   저장소를 삭제하기 전에 후속 시스템을 검증한다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 신뢰할 수 없는 평문 자격 증명 전송, 작성자(writer)가 있는 상태의 GC, 아티팩트의
 유일한 사본 삭제를 허용하는 예외는 없다.

@@ -1,6 +1,6 @@
 ---
 title: "OpenSearch Recovery Runbook (retired service)"
-version: "4.1.3"
+version: "4.1.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -134,8 +134,6 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 - [ ] (LAB 실행 시) health endpoint가 최소 yellow 상태를 반환한다.
 - [ ] (LAB 실행 시) Dashboards health endpoint가 compose healthcheck가 허용하는 `200` 또는 `401`을 반환한다.

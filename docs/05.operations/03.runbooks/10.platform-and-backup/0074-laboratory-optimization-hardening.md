@@ -1,6 +1,6 @@
 ---
 title: "Admin and Experiment Tools Hardening Runbook"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -69,8 +69,6 @@ next_review_at: "2027-05-13"
 | 4 | Steps: hardening, template security baseline, traceability 링크 검사를 재검증한다 | optimization-hardening 문서 링크/README 인덱스 최신화를 확인한다 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
 | 5 | Steps: 카탈로그 확장 항목을 Policy의 확장 게이트에 따라 Task로 넘긴다 | 문서에 기록 없음 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
 
-절차는 아래 항목에 따른다.
-
 #### Steps
 
 1. 정적 구성 점검
@@ -127,10 +125,6 @@ secret 파일이 프로세스 환경변수로 전달될 수 있으므로 값이 
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
-
-서비스 점검은 아래 항목에 따른다.
 
 #### Verification Steps
 

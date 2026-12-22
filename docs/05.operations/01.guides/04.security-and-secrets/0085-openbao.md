@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Guide"
-version: "1.1.4"
+version: "1.1.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -72,10 +72,6 @@ Raft data, AppRole bootstrap material, 렌더링된 출력은 별도의 bind vol
 ## Procedure
 
 ### Steps
-
-#### Actions
-
-정상 사용 절차는 아래 항목에 정리한다.
 
 #### Control-plane structure
 

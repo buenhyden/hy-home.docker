@@ -1,6 +1,6 @@
 ---
 title: "Local-Isolated Readiness Evidence"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -105,11 +105,6 @@ Decided by the owner, @buenhyden; status `accepted`. No separate approval record
   current Task retains only a secret-scrubbed summary.
 
 ### Follow-up
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 On 2026-11-10 the owner directed retirement of the PostgreSQL recovery lane,
 amended here in place. That lane ran `rehearse-postgres-logical-upgrade.sh`, a

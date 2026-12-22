@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Implementation"
-version: "1.1.3"
+version: "1.1.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 secret 제어 평면은 Raft storage와 AppRole Agent를 사용합니다. bootstrap 의존성이며 sealed 컨테이너의 healthcheck 통과가 secret 전달 준비 완료를 의미하지는 않습니다.
 

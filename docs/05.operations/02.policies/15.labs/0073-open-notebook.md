@@ -1,6 +1,6 @@
 ---
 title: "Open Notebook LAB Operations Policy"
-version: "3.1.4"
+version: "3.1.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -35,10 +35,6 @@ provider 자격 증명, 암호화 키가 하나의 복구 경계를 이룬다.
 
 활성화, UI/API 노출, 앱/데이터베이스 인증, provider/모델 접근, 콘텐츠 보존,
 백업/복구, 이미지 업그레이드, 제거.
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -114,8 +110,6 @@ provider 자격 증명, 암호화 키가 하나의 복구 경계를 이룬다.
   않는다. 다른 credential과 충돌하는 동명 등록은 보존하고 거부한다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 공유 SSO 제거와 포괄 admin 선택 제거는 소유자가 승인한 경계다. 이미지는 tag와 digest로 고정하므로 변경 가능한 이미지 예외는 없다.
 책임자 `@buenhyden`의 별도 검토 없이 이 예외를 인증 생략·API 확대·v3 전환으로

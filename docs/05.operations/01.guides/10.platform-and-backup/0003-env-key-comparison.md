@@ -1,6 +1,6 @@
 ---
 title: "`.env.example` vs `.env` Key Comparison"
-version: "4.0.1"
+version: "4.0.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -62,13 +62,7 @@ private metadata와 `.env`를 읽는 비교는 해당 접근 승인이 있을 �
 
 ### Steps
 
-#### Actions
-
 키 집합 비교 명령과 결과 판정은 Procedure의 Expected Results에 둔다.
-
-#### Exceptions
-
-이 가이드는 Troubleshooting 외에 별도의 예외 사례를 기록하지 않는다.
 
 ### Expected Results
 

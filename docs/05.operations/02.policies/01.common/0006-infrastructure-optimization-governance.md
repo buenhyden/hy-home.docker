@@ -1,6 +1,6 @@
 ---
 title: "Infrastructure Optimization Governance Policy"
-version: "3.2.3"
+version: "3.2.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -22,10 +22,6 @@ next_review_at: "2027-05-13"
 
 이 정책은 root Compose가 include하는 정상 서비스와 `labs/*/docker-compose.yml`에서 독립 실행하는 LAB 서비스의 공통 운영 통제와 개선 백로그를 소유한다. 현재 `infra/`의 13개 티어(`01-gateway`~`13-experience`)를 포함하며 directory 수를 service identity나 activation 범위로 대신하지 않는다.
 범위는 Docker Compose 기반 운영 표준(가용성, 보안, 관측성, 복구 용이성)이며, 실행 절차는 해당 서비스 Runbook과 공통 RUN-0086에서 관리한다.
-
-#### Authority
-
-없음: 이 정책 본문에는 구현 권한 문서가 연결되어 있지 않다.
 
 ### Applies To
 
@@ -291,8 +287,6 @@ path와 tier heading은 현재 package를 가리킨다. 예전 laboratory의 doz
   ([OPER](../../01.guides/15.labs/0062-locust.md), [RUN](../../03.runbooks/15.labs/0062-locust.md))
 
 ### Exceptions
-
-#### Exception Conditions
 
 - 승인된 실험성 service에는 대상·이유·risk·owner·종료 조건을 갖춘 제한적 예외만 허용 가능. 예전 `11-laboratory` directory membership은 현재 예외 승인이 아니다.
   단, 외부 노출 시 최소 인증/접근제어(SSO 또는 IP 제한)와 자원 상한은 필수로 승인한다.

@@ -1,6 +1,6 @@
 ---
 title: "ComfyUI Runbook (reinstall and restore)"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -59,8 +59,6 @@ GDE-0081 기록 읽기와 문서 검토는 승인 없이 할 수 있다. Compose
 | 3 | include, 네트워크, Traefik 연결, `.env.example` 키, overlay 등록, 백업 트리를 되살린다 | `docker compose --profile ai-image config --quiet`가 성공한다 | 변경을 되돌리고 escalation |
 | 4 | 호스트 디렉터리를 새로 만들고 모델을 다시 받는다 | 출처와 checksum이 기록된다 | 중단하고 escalation |
 
-절차는 아래 항목에 따른다.
-
 #### 재도입 복원 순서
 
 1. 새 ADR과 Spec을 승인받는다(POL-0081-R24).
@@ -85,8 +83,6 @@ GDE-0081 기록 읽기와 문서 검토는 승인 없이 할 수 있다. Compose
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 재도입 뒤 저장소 루트에서 `docker compose --profile ai-image config --quiet`, `python3 scripts/validation/check-operations-catalog.py`, `python3 scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main`을 실행한다. 승인된 런타임에서 `/system_stats`, GPU 가시성, 대표 워크플로를 확인한다.
 

@@ -1,6 +1,6 @@
 ---
 title: "Prometheus"
-version: "2.3.2"
+version: "2.3.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ created: "2026-01-12"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 `infra/06-observability/prometheus`는 `hy-home.docker` 플랫폼의 핵심 메트릭 엔진인 Prometheus의 구현 위치입니다. `config/prometheus.yml`에 정의된 대상을 스크레이프하고 시계열 데이터를 `prometheus-data` 볼륨에 저장하며 알림 규칙을 평가합니다. 레이블 카디널리티는 운영 정책을 통해 통제되어야 합니다.
 

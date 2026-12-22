@@ -1,6 +1,6 @@
 ---
 title: "MLflow Recovery Runbook"
-version: "2.1.4"
+version: "2.1.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -326,8 +326,6 @@ MLflow run id뿐이다. 실패하면 collection이 남았는지 확인하고 같
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 두 작업(`mlflow-db-provision`, `seaweedfs-buckets`)이 `0`으로 끝난 뒤에만 서버를 시작하며, `mlflow`가 healthy이고 아티팩트 읽기 한 건이 성공해야 한다.
 

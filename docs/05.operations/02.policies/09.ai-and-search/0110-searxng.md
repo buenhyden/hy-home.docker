@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Operations Policy"
-version: "2.5.5"
+version: "2.5.6"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
@@ -36,10 +36,6 @@ Traefik `searxng-api`(`searxng-gate`) 두 가지로 제한한다.
 ### Applies To
 
 profile 선택, 네트워크 배치, host 게시, 소비자 합류, 설정 변경, 제거.
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -95,8 +91,6 @@ n8n의 다른 서비스는 2026-11-18 검토에서 합류하지 않기로 했다
 | `blog-ingestion` | 합류하지 않음 | 검색을 쓰지 않는다 |
 
 ### Exceptions
-
-#### Exception Conditions
 
 없음. 새 host 게시, 인증 없는 route나 외부 노출은 승인된 변경 없이는 추가하지 않는다.
 

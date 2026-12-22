@@ -1,6 +1,6 @@
 ---
 title: "Kafka as the Only Messaging Broker"
-version: "2.0.2"
+version: "2.0.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -122,11 +122,6 @@ both are historical and non-authoritative:
 - Positive: the hardening gate already checks the only broker.
 
 ### Follow-up
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 Messaging requirement and description text that still names RabbitMQ is
 reconciled by its owners.

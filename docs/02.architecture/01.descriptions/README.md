@@ -1,6 +1,6 @@
 ---
 title: "Architecture Descriptions"
-version: "2.2.3"
+version: "2.2.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ layer: "architecture"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 `docs/02.architecture/01.descriptions`는 시스템 또는 관심사별 현재 아키텍처를
 설명한다. 각 문서는 이해관계자와 경계, 구성 요소, runtime과 배포 view,
@@ -142,8 +140,6 @@ C4와 arc42의 비례적 적용 원칙과 diagram 품질 기준은
 ## Usage
 
 ### Entry Points
-
-#### Upstream and Downstream
 
 - [Architecture](../README.md)
 - [Product Requirements](../../01.requirements/README.md)

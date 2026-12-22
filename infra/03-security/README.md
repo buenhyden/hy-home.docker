@@ -1,6 +1,6 @@
 ---
 title: "Security Tier (03-security)"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ created: "2025-11-12"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 HOME의 canonical 비밀 관리 서비스는 OpenBao와 `openbao-agent`다. Vault와 `vault-agent`는 퇴역한 Spec에서 제거했고, 보존하던 데이터는 2026-09-25에 폐기했으며(POL-0021), 격리 readiness 시험 도구의 Vault도 퇴역한 Spec에서 퇴역했다. 이 구성은 기존 비밀 데이터의 이전 또는 실제 unseal 완료를 주장하지 않는다.
 
@@ -56,8 +54,6 @@ OpenBao는 `core`, `local`, `dev`, `security`, `secrets`에서 선택된다. Ope
 실행 이미지·profile·마운트의 원본은 [openbao/](openbao/)의 compose 선언이다. [Derived Compose image projection](../tech-stack.versions.json)은 선언 drift 검증을 제공한다.
 
 ### Selected Start
-
-#### Usage
 
 1. 새 소비자는 [OpenBao 가이드 — 문서 인덱스](../../docs/README.md) (`GDE-0085`)를 따른다.
 2. 백업·복원 및 현재 데이터 상태는 별도 검증 전까지 미확인으로 기록한다.

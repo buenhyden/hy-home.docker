@@ -1,6 +1,6 @@
 ---
 title: "개발 Valkey"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ created: "2026-10-02"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 `dev-valkey`는 개발 프로젝트가 명시적으로 등록될 때 사용하는 단일 Valkey입니다.
 관리용·LAB Valkey의 데이터와 계정을 공유하지 않습니다. 이 디렉터리는 설정과

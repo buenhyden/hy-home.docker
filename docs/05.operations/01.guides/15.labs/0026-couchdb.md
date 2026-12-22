@@ -1,6 +1,6 @@
 ---
 title: "CouchDB Usage Guide"
-version: "3.0.5"
+version: "3.0.6"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -97,10 +97,6 @@ couchdb-1/2/3 는 각각 NODENAME/network alias/bind data 가 다르며 common c
 - 로컬 점검은 승인된 credential custody와 비공개 실제 TTY를 준비한 뒤 client의 native password prompt를 사용한다. 준비되지 않으면 중단한다.
 
 별도 승인 후 상태 점검은 LAB Compose 렌더링, 클러스터/init job 상태, `couchdb-1` 내부 client의 native password prompt를 통한 `_up` 및 `_membership` 확인으로 구성된다. HOME Traefik route와 label은 없다. host port는 `couchdb-1`의 loopback `${LAB_COUCHDB_HOST_PORT:-35984}`만 게시한다. 실행 가능한 명령 순서와 기대 결과는 [CouchDB runbook](../../03.runbooks/15.labs/0026-couchdb.md#steps)을 따른다.
-
-#### Exceptions
-
-이 가이드는 Troubleshooting에 적은 내용 외의 예외를 따로 기록하지 않는다.
 
 ### Expected Results
 

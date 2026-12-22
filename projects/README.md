@@ -1,6 +1,6 @@
 ---
 title: "Projects Surface"
-version: "2.1.1"
+version: "2.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -25,8 +25,6 @@ created: "2026-01-12"
 - Documentation Writers
 
 ### Outcome
-
-#### Project Role
 
 `projects/`는 `hy-home.docker` 인프라 위에서 함께 관리되는 보조 프로젝트를 둡니다. 현재 parent repo가 직접 관리하는 하위 프로젝트는 [`crawl4ai/`](crawl4ai/README.md)입니다. Storybook 디자인 시스템 작업공간은 2026-12-10 [Storybook LAB](../labs/storybook/README.md)으로 옮겼습니다.
 

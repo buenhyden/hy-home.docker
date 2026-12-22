@@ -1,6 +1,6 @@
 ---
 title: "Renovate Runbook"
-version: "1.0.3"
+version: "1.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -164,10 +164,6 @@ Compose project/service 및 one-off label로 해당 실행을 식별하고
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
-
-서비스 점검은 아래 항목에 따른다.
 
 #### 복구 완료 기준
 

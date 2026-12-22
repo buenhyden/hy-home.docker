@@ -1,6 +1,6 @@
 ---
 title: "Lakehouse Recovery Runbook"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -133,8 +133,6 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 네임스페이스를 나열하는 Spark 명령이 카탈로그 접근을 처음부터 끝까지 증명하고, Trino `SHOW SCHEMAS`와 Flink `flink list -a`가 응답하며, Great Expectations 스위트가 종료 `0`으로 끝나야 한다(종료 `1`은 실패한 expectation, `2`는 검사 불가).
 

@@ -1,6 +1,6 @@
 ---
 title: "Agentic Engineering Policy"
-version: "4.5.6"
+version: "4.5.7"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -27,10 +27,6 @@ This policy is the canonical owner of provider-neutral agent execution, delegati
 ### Applies To
 
 Provider-neutral agent execution, delegation, capability intake, and Task evidence.
-
-#### Exclusions
-
-None: this document states no exclusion.
 
 ## Rules
 
@@ -365,13 +361,7 @@ policy keeps the request brief, ambiguity, delegation and session rules.
 
 ### Exceptions
 
-#### Exception Conditions
-
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md).
-
-#### Approval and Review
-
-None: no exception exists to approve.
 
 ## Enforcement
 

@@ -1,6 +1,6 @@
 ---
 title: "Airflow Dag Basics Operations"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -63,10 +63,6 @@ next_review_at: "2027-05-13"
 ## Procedure
 
 ### Steps
-
-#### Actions
-
-정상 사용과 확인 절차는 아래 항목을 따른다.
 
 #### DAG Definition Pattern
 

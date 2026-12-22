@@ -1,6 +1,6 @@
 ---
 title: "Agent Prompts"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ created: "2026-09-06"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 `.agents/prompts/`는 반복되는 agent 작업을 위한 재사용 가능한 prompt
 contract를 보관합니다. prompt는 무엇이 필요한지, 무엇을 산출해야 하는지,
@@ -44,8 +42,6 @@ prompt를 읽는 것은 어떤 role도 선택하지 않으며 어떤 permission�
 ## Current Contents
 
 ### Paths
-
-#### Current Items
 
 ```text
 .agents/prompts/
@@ -78,8 +74,6 @@ prompt는 작업 자체가 아니라 작업을 감싸는 envelope입니다. `ski
 
 ### Entry Points
 
-#### Upstream and Downstream
-
 - [Knowledge index](../knowledge/README.md)
 - Canonical knowledge and prompt surfaces decision (`docs/00.workspace/02.architecture/02.decisions/0002-canonical-knowledge-and-prompt-surfaces.md`)
 - [Documentation index](../../docs/README.md)
@@ -92,8 +86,6 @@ prompt는 작업 자체가 아니라 작업을 감싸는 envelope입니다. `ski
 - README 템플릿 `docs/99.templates/02.templates/91.agent-governance/prompt-index.template.md`: 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다.
 
 ### Checks
-
-#### Create and Review
 
 1. 필요한 것이 절차가 아니라 input/output contract인지 확인합니다. 절차는
    skill에 속합니다.

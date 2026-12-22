@@ -1,6 +1,6 @@
 ---
 title: "개발 데이터베이스 (dev-db)"
-version: "1.1.4"
+version: "1.1.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ created: "2026-10-02"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 이 패키지는 개발 업무용 PostgreSQL과 Valkey의 소스 선언을 소유합니다.
 관리 서비스의 `mng-db` 및 별도 LAB 상태와 저장 경로를 공유하지 않습니다.

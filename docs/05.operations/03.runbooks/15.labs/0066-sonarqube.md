@@ -1,6 +1,6 @@
 ---
 title: "SonarQube Runbook"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -146,8 +146,6 @@ plugin 호환성을 알 수 없거나, queue/index failure가 지속되거나, a
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 system health, loopback port 로그인, SonarQube permission, 대표 background task 하나가 정상이어야 하고, 복원 후에는 project/settings/user count, permission, 대표 검색, analysis 하나가 확인되어야 한다.
 

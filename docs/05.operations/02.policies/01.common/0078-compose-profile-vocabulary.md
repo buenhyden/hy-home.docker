@@ -1,6 +1,6 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.7.6"
+version: "2.7.7"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -533,8 +533,6 @@ LAB `lab-lakehouse`를 맡는다. Restic은 `infra/09-platform-ops/restic`의 ba
 host unit source를 바꿔도 설치된 unit 갱신은 별도 승인된 운영 handoff다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 정상 root profile은 같은 daemon, network, disk, GPU를 공유할 수 있다. 여러
 노드는 물리

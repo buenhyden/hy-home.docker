@@ -1,6 +1,6 @@
 ---
 title: "Performance Testing Incident Runbook"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -104,8 +104,6 @@ next_review_at: "2027-05-13"
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 `--explain`은 실행하지 않는 계획 조회다. 후보 aggregate QA는
 [quality policy](../../../00.workspace/04.quality/0004-validation-routing.md#canonical-delivery-phase-matrix)의

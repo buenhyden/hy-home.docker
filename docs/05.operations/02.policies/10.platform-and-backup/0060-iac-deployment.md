@@ -1,6 +1,6 @@
 ---
 title: "IaC Deployment Policy"
-version: "2.1.4"
+version: "2.1.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -37,10 +37,6 @@ next_review_at: "2027-05-13"
 
 Terraform Compose runtime은 제거되었다. 기존 workspace 이관은 [Terraform 이관](../../01.guides/10.platform-and-backup/0082-opentofu.md#terraform-이관)을 따른다.
 
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
-
 ## Rules
 
 ### Requirements
@@ -65,8 +61,6 @@ Terraform Compose runtime은 제거되었다. 기존 workspace 이관은 [Terraf
 Terrakube는 독립 LAB이다([Terrakube LAB 정책](../15.labs/0069-terrakube.md)).
 
 ### Exceptions
-
-#### Exception Conditions
 
 - 정책 예외는 사용자 승인과 관련 plan/task evidence가 있을 때만 허용한다.
 

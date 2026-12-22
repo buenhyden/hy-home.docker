@@ -1,6 +1,6 @@
 ---
 title: "Readiness matrix와 인계 경계"
-version: "1.0.3"
+version: "1.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -44,8 +44,6 @@ P02에는 canonical SMTP secret catalog 경계만, P03에는 기존 서비스 en
 [준비 패키지](../README.md)
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 비밀값과 실제 환경 변수는 입력하지 않습니다.
 

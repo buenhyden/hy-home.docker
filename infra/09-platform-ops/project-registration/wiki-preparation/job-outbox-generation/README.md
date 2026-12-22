@@ -1,6 +1,6 @@
 ---
 title: "Job·outbox·generation·복구 모델"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -39,8 +39,6 @@ helper 결과의 scoped idempotency와 원본 dedup key의 관계는 [준비 계
 [schema](../schemas/job-outbox-handoff.schema.json)
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 비밀값과 실제 환경 변수는 입력하지 않습니다.
 

@@ -1,6 +1,6 @@
 ---
 title: "Infrastructure Surface"
-version: "2.3.2"
+version: "2.3.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -25,8 +25,6 @@ created: "2025-11-24"
 - **Developers**: 애플리케이션 개발을 위한 인프라 서비스 소비.
 
 ### Outcome
-
-#### Project Role
 
 `infra/` 디렉터리는 전체 홈 서버와 AI 개발 환경의 **서비스 정의**를 관리합니다. 티어와 컴포넌트 디렉터리는 Compose 선언, 빌드 소스, 마운트된 설정을 소유합니다. 루트 `docker-compose.yml`은 `include`로 등록된 fragment들을 집계하며 일부 fragment는 여러 서비스를 소유합니다. 디렉터리 구성과 프로필은 런타임 격리를 보장하지 않습니다.
 

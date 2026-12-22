@@ -1,6 +1,6 @@
 ---
 title: "HOME Membership and Planned LABs"
-version: "2.0.5"
+version: "2.0.6"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -302,11 +302,6 @@ forward below.
 - Reversibility: a LAB returns to HOME through POL-0107.
 
 ### Follow-up
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 On 2026-12-22, within the owner's request to correct stale documents, the
 planned and existing LAB lists were updated (comfyui was retired instead of

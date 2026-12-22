@@ -1,6 +1,6 @@
 ---
 title: "Alertmanager Notification Routing"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ created: "2026-01-12"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 Alertmanager는 Prometheus가 보낸 알림을 처리하여 중복을 제거하고, 그룹화하고, 억제하고, 무음 처리한 뒤 설정된 수신자(receiver) 통합으로 라우팅합니다. 이 스택에서는 `alertmanager`로 실행되며 [선언된 런타임 이미지](../../tech-stack.versions.json)를 사용합니다. 런타임 상태는 `alertmanager-data`에 저장하고 시작 시 Docker Secret 값을 임시 파일인 `/tmp/config.yml`로 렌더링합니다.
 
@@ -84,8 +82,6 @@ Compose가 참조하는 secret은 `slack_webhook`, `smtp_password`, `smtp_userna
 | Integrations | Slack / SMTP | -       | Slack webhook 활성; SMTP는 자격만 렌더링하고 수신자는 비활성 |
 
 ### Selected Start
-
-#### Usage
 
 공통 실행 및 문서 규칙은 [공통 Agent 거버넌스 agentic governance](../../../.agents/governance/agentic.md)와 [documentation protocol](../../../docs/00.workspace/03.process/0003-documentation-protocol.md)을 따른다.
 

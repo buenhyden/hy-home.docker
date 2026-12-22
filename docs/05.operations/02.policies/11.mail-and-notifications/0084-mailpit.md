@@ -1,6 +1,6 @@
 ---
 title: "Mailpit Policy"
-version: "1.3.2"
+version: "1.3.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -35,10 +35,6 @@ Mailpit은 개발용 이메일을 캡처한다. 일부러 느슨하게 둔 SMTP 
 
 `mailpit` 서비스의 활성화, SMTP/UI 접근, 캡처된 메시지 데이터, SQLite 보존, 백업,
 업그레이드, 제거를 다룬다.
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -102,8 +98,6 @@ gateway 경로만 SSO를 거친다. 직접 loopback UI와 연결된 네트워크
 소유자를 확인해야 하며 신뢰하지 않는 consumer의 연결을 허용해서는 안 된다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 외부 노출, SMTP relay/forwarding, 실제 메일, 완화된 보존 요구는 별도의 보안 및 데이터
 승인이 필요하다. 일상적인 예외로는 승인할 수 없다.

@@ -1,6 +1,6 @@
 ---
 title: "Prometheus Operations Policy"
-version: "2.1.3"
+version: "2.1.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -40,10 +40,6 @@ alert-rule surface에 적용된다.
 
 - **Systems**: compose service `prometheus`, container `prometheus`, image [Compose image declaration](../../../../infra/06-observability/docker-compose.yml), config `infra/06-observability/prometheus/config/prometheus.dev.yml`(Compose 기본 `PROMETHEUS_CONFIG_FILE`)와 같은 내용의 `prometheus.yml`, rules directory `infra/06-observability/prometheus/config/alert_rules`, volume `prometheus-data`
 - **Environments**: 로컬·개발·홈랩 운영
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -208,8 +204,6 @@ alert-rule surface에 적용된다.
 보존 기간은 [GDE-0045](../../01.guides/07.observability/0045-prometheus.md#host-and-gpu-exporter-boundary)가 설명하는 기본값을 따르며 무기한 보존을 약속하지 않는다. 일관된 정지 TSDB 백업은 [RUN-0045](../../03.runbooks/07.observability/0045-prometheus.md)와 백업 소유자 절차를 따른다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 - Scrape interval, retention, secret reference, route, rule-loading
   예외는 사용자 승인과 관련 plan/task evidence가 있을 때만 허용한다.

@@ -1,6 +1,6 @@
 ---
 title: "06-Observability Optimization Hardening Runbook"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -75,7 +75,7 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | Diagnosis and restart: 정적 구성(Compose 검증)과 hardening baseline 캡처 | Service Checks의 compose 검증 통과, hardening 실패 0건 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 1 | Diagnosis and restart: 정적 구성(Compose 검증)과 hardening baseline 캡처 | Expected Results의 compose 검증 통과, hardening 실패 0건 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 2 | Diagnosis and restart: native 및 proxy gateway boundary 확인 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 3 | Diagnosis and restart: health dependency와 healthcheck boundary 확인 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 4 | Diagnosis and restart: custom image hardening boundary 확인 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
@@ -86,8 +86,6 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 | 9 | Planned isolated recovery rehearsal: 격리 시험 호스트에서 추적되는 Compose로 exporter 재생성 | 문서에 기록 없음 | 격리와 backup 계약 검토 전에는 NOT_RUN으로 유지 |
 | 10 | Planned isolated recovery rehearsal: 상태, 시계열, label 연속성, cardinality, cAdvisor 경로, 쓰기 가능 마운트/secret 점검 | 문서에 기록 없음 | 격리와 backup 계약 검토 전에는 NOT_RUN으로 유지 |
 | 11 | Planned isolated recovery rehearsal: 불일치 시 격리 서비스 중지, 이미지·설정 되돌림 | 문서에 기록 없음 | 운영 권한이나 마운트 변경은 별도 보안 승인을 받음 |
-
-실행 절차는 아래 항목을 따른다.
 
 #### Diagnosis and restart
 
@@ -167,8 +165,6 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 - [ ] `HYHOME_COMPOSE_PROFILES=obs bash scripts/validation/validate-docker-compose.sh`가 통과한다.
 - [ ] `bash scripts/hardening/check-all-hardening.sh 06-observability` 실패가 0건이다.

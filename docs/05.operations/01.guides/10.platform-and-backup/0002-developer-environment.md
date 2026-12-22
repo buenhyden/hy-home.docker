@@ -1,6 +1,6 @@
 ---
 title: "Developer Environment Operations"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -108,10 +108,6 @@ profile 입력을 채우고 기존 파일을 덮어쓰지 않는다. 키 비교�
 일률적인 `0600`으로 바꾸지 않는다. public `rootCA.pem`만 필요한 소비자에게
 전달하고 CA private key는 복사하거나 출력하지 않는다. 기존 인증서를 보존한
 상태에서 [Traefik Runbook](../../03.runbooks/02.gateway-and-networking/0013-traefik.md)으로 교체·검증을 넘긴다.
-
-#### Exceptions
-
-이 가이드는 Troubleshooting 외에 별도의 예외 사례를 기록하지 않는다.
 
 ### Expected Results
 

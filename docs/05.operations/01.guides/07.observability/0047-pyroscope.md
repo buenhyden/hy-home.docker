@@ -1,6 +1,6 @@
 ---
 title: "Pyroscope Usage Guide"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -114,10 +114,6 @@ service Docker Secret은 없다. labeled test profile은 승인된 client에서�
 - **Normal use**: root에서 render하고, `profilecli ready`로 readiness를 확인하고, 승인된 client에서만 labeled test profile을 ingest해 Pyroscope/Grafana에서 query한다.
 - **Lifecycle**: write를 중지하고 consistent stopped filesystem snapshot을 만든다. Config와 producer label을 보존한다. Storage-format 가이드에 따라 upgrade한 뒤 historical/new profile query와 producer 호환성을 검증한다.
 - **Upstream/license**: 공식 [storage](https://grafana.com/docs/pyroscope/latest/configure-server/storage/)와 [deployment modes](https://grafana.com/docs/pyroscope/latest/reference-pyroscope-v2-architecture/deployment-modes/) 가이드를 따른다. Pyroscope는 AGPL-3.0 라이선스다.
-
-#### Exceptions
-
-예외와 제한 사항은 아래 항목에 정리한다.
 
 #### Profile storage and source limits
 

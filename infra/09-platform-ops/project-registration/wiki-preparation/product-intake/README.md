@@ -1,6 +1,6 @@
 ---
 title: "제품 intake와 제외 범위"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -39,8 +39,6 @@ MVP 단계는 (1) P09의 offline 계약·합성 fixture·future acceptance 준�
 [준비 패키지](../README.md)
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 비밀값과 실제 환경 변수는 입력하지 않습니다.
 

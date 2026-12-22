@@ -1,6 +1,6 @@
 ---
 title: "Superset Runbook"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -102,8 +102,6 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 `superset` 웹 서버가 healthy 상태가 되고 Keycloak 로그인이 오류 없이 성공하며, 로그인한 사용자에게 데이터가 보여야 한다.
 

@@ -1,6 +1,6 @@
 ---
 title: "Gatus Implementation"
-version: "1.2.2"
+version: "1.2.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 설정된 엔드포인트 가용성을 모니터링하고 SQLite 이력을 `gatus-data`의
 `/data/gatus.db`에 저장합니다. Compose는 호스트에 직접 게시하지 않고 네이티브

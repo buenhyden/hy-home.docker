@@ -1,6 +1,6 @@
 ---
 title: "Agent Bootstrap Policy"
-version: "2.2.3"
+version: "2.2.4"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -25,10 +25,6 @@ This policy is the sole bootstrap authority.
 ### Applies To
 
 Supported agent entry shims, authored provider adapters, and request-scoped canonical loading.
-
-#### Exclusions
-
-None: this document states no exclusion.
 
 ## Rules
 
@@ -172,13 +168,7 @@ follows the [document relations](../../docs/00.workspace/03.process/0001-documen
 
 ### Exceptions
 
-#### Exception Conditions
-
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md).
-
-#### Approval and Review
-
-None: no exception exists to approve.
 
 ## Enforcement
 

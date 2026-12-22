@@ -1,6 +1,6 @@
 ---
 title: "Pact Broker Operations Policy"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -33,10 +33,6 @@ verify를 할 수 있는지, 그리고 어디까지 도달할 수 있는지가 �
 ### Applies To
 
 프로비저닝, 인증, 노출, 자격 증명, 데이터 보존 및 제거.
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -93,8 +89,6 @@ DB 보존·복원·삭제는 영향을 받는 소유자를 확인하고 승인�
 방법으로 사용하지 않는다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 없음. 읽기 전용인 두 번째 자격 증명은 consumer가 필요로 할 때만 추가한다.
 

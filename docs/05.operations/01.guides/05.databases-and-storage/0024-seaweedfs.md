@@ -1,6 +1,6 @@
 ---
 title: "SeaweedFS Usage Guide"
-version: "2.1.5"
+version: "2.1.6"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -56,8 +56,6 @@ rehearsal로 구성을 확인하는 것이다.
 
 ### Environment
 
-이 가이드가 전제하는 구현과 환경 사실은 아래 항목에 정리한다.
-
 #### Current implementation
 
 [`infra/04-data/seaweedfs/docker-compose.yml`](../../../../infra/04-data/seaweedfs/docker-compose.yml)은
@@ -96,10 +94,6 @@ filesystem free 15% 미만 10분).
 ## Procedure
 
 ### Steps
-
-#### Actions
-
-정상 사용 절차는 아래 항목에 정리한다.
 
 #### Identity-specific behavior
 
@@ -187,10 +181,6 @@ SeaweedFS의 license는 Apache-2.0이다.
 - [SeaweedFS data backup](https://github.com/seaweedfs/seaweedfs/wiki/Data-Backup)
 - [SeaweedFS security configuration](https://github.com/seaweedfs/seaweedfs/wiki/Security-Configuration)
 - [SeaweedFS repository and license](https://github.com/seaweedfs/seaweedfs)
-
-#### Exceptions
-
-이 가이드는 별도 예외 절을 두지 않으며, 한계와 경계는 Environment와 Actions의 해당 본문과 Troubleshooting에 함께 적혀 있다.
 
 ### Expected Results
 

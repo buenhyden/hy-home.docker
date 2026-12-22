@@ -1,6 +1,6 @@
 ---
 title: "08-AI Optimization Hardening Usage Guide"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -56,8 +56,6 @@ next_review_at: "2027-05-13"
 ## Prerequisites
 
 ### Environment
-
-#### 사전 조건
 
 - Docker / Docker Compose 실행 환경
 - Traefik middleware(`gateway-standard-chain`, `sso-errors`, `sso-auth`) 준비

@@ -1,6 +1,6 @@
 ---
 title: "Environment Constraints"
-version: "2.14.6"
+version: "2.14.7"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -25,10 +25,6 @@ This policy is the canonical owner of execution boundaries, verification, Graphi
 ### Applies To
 
 Local repository work, infrastructure execution, secrets handling, verification environment, and the shared agent memory store.
-
-#### Exclusions
-
-None: this document states no exclusion.
 
 ## Rules
 
@@ -459,8 +455,6 @@ This project has a graphify knowledge graph at `graphify-out/`.
   before rerunning write and check.
 
 ### Exceptions
-
-#### Exception Conditions
 
 Approved secrets work follows the scoped, redacted protocol in [Approved secrets work](#22-approved-secrets-work-protocol). Runtime and destructive operations wait for their exact target under [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md).
 

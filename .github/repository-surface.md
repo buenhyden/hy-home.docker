@@ -1,6 +1,6 @@
 ---
 title: "GitHub Control Surface"
-version: "2.0.5"
+version: "2.0.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -22,8 +22,6 @@ created: "2026-02-14"
 - CI 변경 사항이 선언된 계약과 일치하는지 확인하는 리뷰어.
 
 ### Outcome
-
-#### Project Role
 
 `.github`에는 GitHub이 직접 읽는 추적 대상 정의가 모여 있다. 워크플로, 워크플로가 실행하는
 타입 지정 게이트 레지스트리, 코드 소유권, 기여 템플릿, 브랜치 보호 제안이 여기에

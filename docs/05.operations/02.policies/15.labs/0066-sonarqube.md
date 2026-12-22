@@ -1,6 +1,6 @@
 ---
 title: "SonarQube Operations Policy"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -109,8 +109,6 @@ next_review_at: "2027-05-13"
 전체를 복원하는 변경은 다른 데이터 소유자의 영향 검토와 별도 승인을 요구한다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 유료 기능, 네이티브 SAML/OIDC 프로비저닝, 더 넓은 품질 게이트 요구사항은
 각자의 소유 requirement/policy가 필요하며 여기서 유추할 수 없다.

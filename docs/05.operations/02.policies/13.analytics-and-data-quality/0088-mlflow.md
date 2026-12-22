@@ -1,6 +1,6 @@
 ---
 title: "MLflow Operations Policy"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -35,10 +35,6 @@ MLflow는 OPTIONAL tracking 서비스다. MLflow의 데이터베이스와 artifa
 
 MLflow tracking server의 활성화, 데이터베이스와 artifact 프로비저닝, 인증, credential
 처리, backup/restore, 업그레이드, 제거.
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -88,8 +84,6 @@ MLflow tracking server의 활성화, 데이터베이스와 artifact 프로비저
 완료되었다고 주장하지 않는다. 기존 DB migration은 서버 재시작과 별도 변경이다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 `mlflow_ingress_net`, `ai_net`, `mng_data_net`, `object_net`의 직접 SDK 접근에는
 동등한 네이티브 사용자 인증이 선언되지 않았다. MLflow 레벨 인증

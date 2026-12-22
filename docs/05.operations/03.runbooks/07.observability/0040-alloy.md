@@ -1,6 +1,6 @@
 ---
 title: "Alloy Readiness and Pipeline Recovery Runbook"
-version: "2.3.4"
+version: "2.3.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -48,8 +48,6 @@ next_review_at: "2027-05-13"
 
 ### Authority
 
-승인·접근 조건은 아래 항목을 따른다.
-
 #### Execution Boundary
 
 저장소 root에서 아래의 정확한 service/profile과 기존 container를 선택한다. 변경 전에 승인 대상, source/image, 선행 readiness, 필요한 운영 권한과 부작용 범위를 확인한다. `up`은 dependency/provisioning job을 만들 수 있고 profile은 격리가 아니다. 진단은 기존 container의 `exec`를 쓰고 단순 조회를 위해 client/provisioner를 띄우지 않는다. 재시작은 요청 중단, memory/queue 손실, 부작용 반복을 일으킬 수 있으므로 대상 drain/backup 조건을 먼저 충족한다. `restart`는 바뀐 Compose 설정이나 교체된 secret bind를 불러오지 않는다.
@@ -80,14 +78,12 @@ log를 보존하기 전에 payload, credential, header/cookie, private path를 �
 | 4 | Diagnosis and restart: 의심되는 downstream backend readiness 확인 | 문서에 기록 없음 (health는 delivery 증거가 아님) | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 5 | Diagnosis and restart: OTLP ingress / k6 품질 metric / Hermes 경로의 port binding과 config 읽기 전용 확인 | token 파일은 비어 있지 않고 relay와 Alloy가 `quality_otlp_net`에 있음 | Alloy 재생성은 별도 승인이 필요하므로 중단하고 @buenhyden에게 escalation |
 | 6 | Diagnosis and restart: relabel rule과 Compose project filter 확인 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 7 | Diagnosis and restart: config가 정책과 일치하는데 회복되지 않으면 `docker compose --profile obs restart alloy` | Service Checks의 `alloy` running | 중단하고 @buenhyden에게 escalation |
+| 7 | Diagnosis and restart: config가 정책과 일치하는데 회복되지 않으면 `docker compose --profile obs restart alloy` | Expected Results의 `alloy` running | 중단하고 @buenhyden에게 escalation |
 | 8 | Diagnosis and restart: `config.alloy` bind 내용만 바뀐 경우 승인된 정상 revision 파일 복원 후 restart와 로그 확인 | 복원 내용을 기존 컨테이너가 읽음 | Compose 설정·mount·image·secret bind 변경이면 분기를 중단하고 RUN-0086으로 넘김 |
 | 9 | Planned isolated recovery rehearsal: image/config digest, component, endpoint, queue/WAL metric 기록 | 문서에 기록 없음 | 격리 구성과 backup 계약 검토 전에는 NOT_RUN으로 유지 |
 | 10 | Planned isolated recovery rehearsal: 별도 project/network에 추적 중인 config와 검증된 component state만 복구 | 문서에 기록 없음 | 격리 구성과 backup 계약 검토 전에는 NOT_RUN으로 유지 |
 | 11 | Planned isolated recovery rehearsal: config 검증, Alloy 시작, test log/trace/metric 주입과 downstream 검증 | 구성된 각 downstream과 retry/WAL 동작이 검증됨 | 격리 구성과 backup 계약 검토 전에는 NOT_RUN으로 유지 |
 | 12 | Planned isolated recovery rehearsal: 불일치 시 격리 collector 중지, log 보존, config/image rollback | 허용한 전송 중 data 손실을 기록함 | 운영 환경 변경 전에 중지하고 손실을 기록 |
-
-실행 절차는 아래 항목을 따른다.
 
 #### Diagnosis and restart
 
@@ -303,8 +299,6 @@ host port, bind-path, external-network와 route의 충돌을 제거하고 운영
 
 ### Expected Results
 
-#### Service Checks
-
 - [ ] `docker compose --profile obs ps alloy`에서 `alloy` service가 running이다.
 - [ ] Alloy UI `https://alloy.${DEFAULT_URL}`의 pipeline graph에 failed component가 없다.
 - [ ] 영향받은 경로에서 로그는 Loki에, Alloy 자체 metric은 Prometheus에, OTLP trace는 Tempo에 나타난다.
@@ -326,7 +320,7 @@ host port, bind-path, external-network와 route의 충돌을 제거하고 운영
 
 이 런북에서 아직 관찰되었다고 기록되지 않은 항목과, 이를 확인할 관찰은 다음과 같다.
 
-- Alloy 재시작과 `config.alloy` 복원 후 restart(7, 8단계): 이 문서에는 실행 결과가 기록되어 있지 않다. `docker logs --tail=100 alloy`와 Service Checks의 `alloy` running, pipeline graph에 failed component 없음으로 확인한다.
+- Alloy 재시작과 `config.alloy` 복원 후 restart(7, 8단계): 이 문서에는 실행 결과가 기록되어 있지 않다. `docker logs --tail=100 alloy`와 Expected Results의 `alloy` running, pipeline graph에 failed component 없음으로 확인한다.
 - Planned isolated recovery rehearsal: 상태가 "계획됨, 미실행"이며 NOT_RUN이다. 격리 구성 승인 후 test downstream에서 retry/WAL 동작이 검증되어야 한다.
 - 전송 중이던 telemetry의 정확한 복구: 문서가 주장하지 않는다. 격리 rehearsal에서 손실 범위를 기록해야 확인된다.
 - k6 품질 metric과 Hermes OTLP 경로의 실제 수신: Prometheus의 `k6_*` series와 token 없는 요청의 401 응답을 수동으로 관찰해야 한다.

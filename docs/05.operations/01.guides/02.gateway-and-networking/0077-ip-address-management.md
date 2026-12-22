@@ -1,6 +1,6 @@
 ---
 title: "Compose Network Membership Usage Guide"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -55,10 +55,6 @@ next_review_at: "2027-05-13"
 ## Procedure
 
 ### Steps
-
-#### Actions
-
-정상 사용 절차는 아래 항목에 정리한다.
 
 #### Flow and membership
 
@@ -138,10 +134,6 @@ LAB 서비스는 독립 project의 자체 network를 쓰며 이 HOME network에 
 bind한다. 정적 검증은 `scripts/validation/validate-docker-compose.sh`와
 `NetworkSegmentationContractTests`가 맡고, runtime `docker network inspect` 대조는 승인된
 환경에서만 한다.
-
-#### Exceptions
-
-특수 사례와 한계는 아래 항목에 정리한다.
 
 #### 흔한 함정
 

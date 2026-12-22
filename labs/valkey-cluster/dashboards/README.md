@@ -1,6 +1,6 @@
 ---
 title: "Valkey Cluster LAB 대시보드"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -35,8 +35,6 @@ Prometheus scrape·alert rule, LAB 관측 stack의 기동·연결은 범위 밖�
 - [valkey-cluster.json](valkey-cluster.json): UID `hyhome-valkey-cluster`, grafana.com dashboard 21914 revision 1 (2024-09-14)
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 입력은 위 Structure 목록의 출처에서 가져온 대시보드 JSON이다. HOME Grafana provisioning 경로 `infra/06-observability/grafana/dashboards/`에는 연결되지 않는다.
 

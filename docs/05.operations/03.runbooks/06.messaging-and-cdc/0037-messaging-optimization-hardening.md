@@ -1,6 +1,6 @@
 ---
 title: "05-Messaging Optimization Hardening Runbook"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -80,8 +80,6 @@ Upgrade/config 변경 전에 declared image/build/entrypoint와 mount를 비교�
 
 ### Stop Conditions
 
-중단 조건과 실행 경계는 아래 항목을 따른다.
-
 #### Execution and stop boundary
 
 HOME 대상: `kafbat-ui`, `kafka-1`, `kafka-exporter`, `kafka-init`. LAB 대상은 별도 `labs/kafka-cluster/docker-compose.yml`의 `lab-kafka-1/2/3`, exporter, init, `lab-schema-registry`, `lab-kafka-connect`이다. 운영 checkout의 repository root와 승인된 Docker context를 확인한다. static source 점검만 승인된 경우 모든 runtime command는 NOT_RUN이다. raw log, rendered Compose, SQL/문서/벡터 payload, credential URI는 evidence에 붙이지 않고 결과·시간·target·source revision·종료 코드만 요약한다.
@@ -93,8 +91,6 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 통과란 root configuration이 parse되고 현재 profile이 resolve되고 scoped
 hardening script가 통과하고 native OIDC와 standard gateway routing이

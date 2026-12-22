@@ -1,6 +1,6 @@
 ---
 title: "Native OIDC for Open WebUI and the Airflow UI"
-version: "2.0.3"
+version: "2.0.4"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -173,11 +173,6 @@ n8n use the shared `mng-valkey`.
   WebUI roles) is used as designed.
 
 ### Follow-up
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 On 2026-11-09 the owner directed an in-place amendment: n8n leaves ForwardAuth
 and keeps only its own login. Problem and Drivers and Chosen Option item 3 state this.

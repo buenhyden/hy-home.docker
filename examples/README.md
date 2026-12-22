@@ -1,6 +1,6 @@
 ---
 title: "Examples Surface"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -23,8 +23,6 @@ created: "2026-09-03"
 - 저장소의 컨테이너 하드닝 관례를 확인하려는 Reviewers
 
 ### Outcome
-
-#### Project Role
 
 `examples/`는 두 개의 직접 하위 디렉터리를 둡니다. [`sample-web-service/`](sample-web-service/README.md)는
 이 저장소의 컨테이너 관례를 그대로 담은 복사 가능한 시드이며, 정적 웹 서비스

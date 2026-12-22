@@ -1,6 +1,6 @@
 ---
 title: "Wiki 준비 패키지"
-version: "1.1.1"
+version: "1.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -31,8 +31,6 @@ updated: "2026-12-22"
 [제품 intake](product-intake/README.md), [consumer](consumer-contract/README.md), [원천·artifact](source-artifact-contract/README.md), [job·복구](job-outbox-generation/README.md), [미래 흐름](future-flows/README.md), [readiness](readiness/README.md), [준비 계약](contracts/README.md), [schema](schemas/README.md), [fixture](fixtures/README.md), [통합 제안](integration-proposal/README.md)
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 비밀값과 실제 환경 변수는 입력하지 않습니다.
 

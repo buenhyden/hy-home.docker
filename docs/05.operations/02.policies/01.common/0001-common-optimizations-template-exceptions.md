@@ -1,6 +1,6 @@
 ---
 title: "Common Optimizations Template Exceptions Policy"
-version: "2.2.3"
+version: "2.2.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -35,10 +35,6 @@ next_review_at: "2027-05-13"
 
 - **Systems**: Git-tracked `infra/**/{compose,docker-compose}*.{yml,yaml}` (root 통합 Compose 해석 기준)
 - **Environments**: Local, Dev, Stage, Production-like
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -113,8 +109,6 @@ next_review_at: "2027-05-13"
 - **Safety Incident Thresholds**: secret 노출 또는 승인 없는 runtime 변경 징후가 있으면 즉시 중단한다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 - 예외의 상세 항목은 [infra/common-optimizations.exceptions.json](../../../../infra/common-optimizations.exceptions.json)을 기준으로 한다.
   schema v1의 `template_exceptions`, `quickwin_baseline`, `security_baseline`은

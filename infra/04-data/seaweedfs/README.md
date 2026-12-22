@@ -1,6 +1,6 @@
 ---
 title: "SeaweedFS"
-version: "2.1.1"
+version: "2.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ created: "2025-12-06"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 이 패키지는 HOME S3 오브젝트 스토어인 SeaweedFS를 정의합니다. 퇴역한 Spec에서
 MinIO를 대체했습니다.

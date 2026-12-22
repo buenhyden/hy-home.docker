@@ -1,6 +1,6 @@
 ---
 title: "Firecrawl Operations Policy"
-version: "1.2.4"
+version: "1.2.5"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
@@ -70,10 +70,6 @@ Firecrawl은 임의 공개 URL을 가져오는 SSRF 가능 서비스다. 고정 
   (소유자 결정 Q-02, 2026-12-09)이며 각자의 `firecrawl-gate` Bearer로 연결한다(D-CLIENT·D-N8N 인계).
 
 ### Exceptions
-
-#### Exception Conditions
-
-없음: 이 정책은 예외를 두지 않는다.
 
 #### Approval and Review
 

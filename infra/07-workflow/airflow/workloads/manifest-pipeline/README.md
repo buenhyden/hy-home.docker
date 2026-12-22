@@ -1,6 +1,6 @@
 ---
 title: "Independent Manifest Pipeline"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 합성 운영 문서 목록을 S3에서 읽어 검증·readback한 뒤 DEV PostgreSQL에
 게시하는 단일 Airflow workload입니다. 입력의 해시 형식은 실제 Git 내용의

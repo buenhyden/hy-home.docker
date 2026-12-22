@@ -1,6 +1,6 @@
 ---
 title: "Canonical Agent Governance Home"
-version: "3.0.2"
+version: "3.0.3"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -126,11 +126,6 @@ with a bounded target and action. Effective from 2026-09-06.
   enforcement, and actual hook receipt are separate pieces of evidence.
 
 ### Follow-up
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 On 2026-12-13, at the owner's direction, the record was amended in place to
 name the three supported providers and to state the completed relocation as the

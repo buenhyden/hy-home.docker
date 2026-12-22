@@ -1,6 +1,6 @@
 ---
 title: "독립 LAB source"
-version: "1.4.2"
+version: "1.4.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -63,8 +63,6 @@ build source·설정·helper·Grafana 대시보드가 함께 있습니다. `labs
 [공개 환경 예시](.env.example)는 정적 구성 입력이며 실제 비밀값을 저장하지 않습니다.
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 데이터 LAB의 역할과 선택 경계는 다음과 같습니다. 각 LAB 폴더의 Compose와 안내가
 실제 profile·source·권한 계약을 소유합니다.

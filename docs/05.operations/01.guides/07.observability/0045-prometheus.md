@@ -1,6 +1,6 @@
 ---
 title: "Prometheus Usage Guide"
-version: "2.1.3"
+version: "2.1.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -67,10 +67,6 @@ Repository checkout과 `infra/06-observability/docker-compose.yml`, `infra/06-ob
 | 2 | config나 rule을 바꾸기 전후에 `promtool`로 검증 (명령은 `RUN-0045` 절차가 소유) | 문서에 기록 없음 | 검증하지 않은 rule은 reload 시 evaluation failure로 이어질 수 있다; 복구는 `RUN-0045`로 넘긴다 |
 | 3 | Prometheus UI `Targets` page나 API로 target 상태 확인 (route `https://prometheus.${DEFAULT_URL}`, 내부 health `http://localhost:9090/-/healthy`) | 문서에 기록 없음 | reload, restart, scrape 장애, TSDB 증상은 `RUN-0045`로 넘긴다 |
 | 4 | reload, restart, scrape 장애 대응, TSDB 증상 분류가 필요하면 runbook으로 이동 | 문서에 기록 없음 | reload, restart, scrape 장애, TSDB 증상은 `RUN-0045`로 넘긴다 |
-
-#### Actions
-
-정상 사용과 확인 절차는 아래 항목을 따른다.
 
 #### 선택 계획과 기대 대상
 
@@ -242,10 +238,6 @@ Keycloak application listener와 다르며, 기본값이 `9000`이라는 선언�
 - **Resources/normal use**: source의 retention/resource flag는 headroom이 아니라 configuration이다. Root에서 render하고, `promtool` config/rules check을 실행하고, readiness, target, rule health, bounded query를 변경 전에 확인한다.
 - **Lifecycle**: `--web.enable-lifecycle`과 remote-write receiver는 활성화되어 있지만 `--web.enable-admin-api`는 아니다. 따라서 online snapshot endpoint를 처방하지 않는다. 승인된 stopped consistent copy/storage snapshot을 사용하거나 admin-API design을 별도로 승인하고 검증한다. TSDB 호환성을 검토하며 upgrade하고 WAL replay, query, rule, alert, remote-write를 검증한다.
 - **Upstream/license**: 공식 [Prometheus storage and backup](https://prometheus.io/docs/prometheus/latest/storage/) 가이드를 따른다. Prometheus는 Apache-2.0 라이선스다.
-
-#### Exceptions
-
-예외와 제한 사항은 아래 항목에 정리한다.
 
 #### Host and GPU exporter boundary
 

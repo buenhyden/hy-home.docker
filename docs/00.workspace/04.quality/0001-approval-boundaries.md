@@ -1,6 +1,6 @@
 ---
 title: "Approval Boundaries"
-version: "3.0.2"
+version: "3.0.3"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -28,15 +28,9 @@ This policy is the canonical owner of approval of protected operations and surfa
 
 Actors, owned surfaces, protected operations, and their current trusted authorization sources.
 
-### Exclusions
-
-None: this document states no exclusion.
-
 ## 품질 속성과 위험 등급
 
 ### Rules
-
-#### Requirements
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -110,7 +104,7 @@ None: this document states no exclusion.
 | APPROVAL-BOUNDARIES-R68 | An item already answered, selected or approved within the request, including its branch handoff | Forbidden: asking it again | none | none |
 | APPROVAL-BOUNDARIES-R69 | Passing automated check or independent review | Forbidden: treating it as an approval or authorization | none | none |
 
-##### Authorization Source and Records
+#### Authorization Source and Records
 
 The current trusted user, operator, or native provider channel supplies an
 authorization only for its stated actor, operation, subject, revision or scope,
@@ -220,7 +214,7 @@ redaction boundary are defined by
   even when it routes or reviews writable work.
 - Policy changes require `rules-engineer` review.
 
-##### Approved Remote Mutation Protocol
+#### Approved Remote Mutation Protocol
 
 When the user approves remote GitHub mutation, the action is still bound to a
 concrete repository and remote surface before state changes. Task evidence
@@ -242,8 +236,6 @@ and remote surface.
 ## 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
 
 ### Enforcement
-
-#### Mechanisms
 
 **Protected Surfaces**
 
@@ -281,8 +273,6 @@ Only R66 names an automated check, the question gateway; the other rules that re
 
 ### Exceptions
 
-#### Exception Conditions
-
 A current trusted user or native provider authorization permits only its stated operation and scope. The Authorization Source and Records rules above determine that boundary.
 
 #### Approval and Review
@@ -290,8 +280,6 @@ A current trusted user or native provider authorization permits only its stated 
 Policy changes require rules-engineer review (Documentation Write Permission); a shared contract needs the owner approval in Core Rules.
 
 ### Ownership
-
-#### Owner
 
 `@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](0001-approval-boundaries.md#authorization-source-and-records)).
 

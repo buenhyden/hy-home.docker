@@ -1,6 +1,6 @@
 ---
 title: "Traefik Dynamic Configuration"
-version: "2.2.2"
+version: "2.2.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -35,8 +35,6 @@ Traefik은 이 디렉터리의 설정을 재시작 없이 hot-reload합니다.
 ## Service
 
 ### Purpose
-
-#### Overview
 
 `infra/01-gateway/traefik/dynamic`는 Docker Compose 서비스, 설정, 운영 문서의 구현 위치다. 이 README는 하위 파일을 찾는 진입점이며 기존 본문과 실제 디렉터리 구조를 함께 기준으로 삼는다.
 

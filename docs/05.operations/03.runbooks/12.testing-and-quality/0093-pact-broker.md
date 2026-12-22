@@ -1,6 +1,6 @@
 ---
 title: "Pact Broker Recovery Runbook"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -117,8 +117,6 @@ basic auth 비활성화, 공개 읽기 허용, loopback 밖으로 포트 노출,
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 heartbeat(`/diagnostic/status/heartbeat`)가 응답하고, credential 교체 뒤에는 이전 자격 증명이 거부되고 새 자격 증명의 합성 publish/read-back이 성공해야 한다.
 

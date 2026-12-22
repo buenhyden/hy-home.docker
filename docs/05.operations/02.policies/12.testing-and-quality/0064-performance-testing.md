@@ -1,6 +1,6 @@
 ---
 title: "Performance Testing Operations Policy"
-version: "2.2.1"
+version: "2.2.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -116,8 +116,6 @@ next_review_at: "2027-05-13"
 - **데이터 무결성**: 테스트 자료는 합성·비식별 fixture로 분리한다. 같은 artifact checksum의 재적재만 멱등적으로 허용하며 같은 run_id·attempt에 다른 내용이 오면 충돌로 거절한다. 성공 적재는 성능 시험 통과를 뜻하지 않는다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 현재 승인된 예외는 없다. 예외가 필요하면 대상, 위험, 만료 조건, 소유자를 기록하고 target owner와 `@buenhyden`의 승인을 받는다.
 

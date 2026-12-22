@@ -1,3 +1,4 @@
+
 # Reading the gate DAG
 
 Detail the skill body should not inline. `.github/workflow-contract.yml` owns

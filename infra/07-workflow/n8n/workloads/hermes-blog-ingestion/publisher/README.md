@@ -1,6 +1,6 @@
 ---
 title: "Hermes 로컬 발행기"
-version: "1.1.2"
+version: "1.1.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 완료된 구조화 결과와 연결된 원본을 제한적으로 읽고 영속 대기함에 보존합니다.
 Blog-data `dev`의 고정 계약을 사용하는 어댑터와 합성 시험을 준비했지만 실제

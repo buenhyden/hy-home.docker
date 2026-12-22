@@ -1,6 +1,6 @@
 ---
 title: "02-Auth OAuth2 Proxy Runbook"
-version: "2.2.1"
+version: "2.2.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -96,7 +96,7 @@ token, code, cookie, session ID, 사용자·비공개 주소를 증거에서 제
 | 6 | Diagnosis and recovery steps: 로그인 루프 대응(cookie/whitelist/redirect 정합성, trusted proxy) | 문서에 기록 없음 | Forwarded header spoofing을 허용하는 경로가 있으면 중단하고 gateway boundary를 먼저 확인한다 |
 | 7 | Diagnosis and recovery steps: readonly/tmpfs 장애 복구 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 8 | Diagnosis and recovery steps: degraded-mode 절차(승인 필요) | 문서에 기록 없음 | 자동 fail-open 명령은 없으며 별도 승인 전에는 fail-closed를 유지하고 Keycloak 정상화 즉시 복귀한다 |
-| 9 | Diagnosis and recovery steps: config lint 실패 롤백 | 문서에 기록 없음 | Rollback or Recovery의 파일 복원 절차를 따른다 |
+| 9 | Diagnosis and recovery steps: config lint 실패 롤백 | 문서에 기록 없음 | Recovery or Forward Repair의 파일 복원 절차를 따른다 |
 | 10 | Lifecycle, helpers and change acceptance: 승인된 `oauth2-proxy` 대상 기동·중지 후 `/ping`, `/ready`, callback, 비허용 그룹 거부, logout 범위 확인 | `/ping`과 `/ready`, 로그인 callback, 비허용 그룹 거부, logout 범위를 각각 확인한다 | image가 없거나 build 선택이 불명확하면 RUN-0086의 별도 검토·build 절차로 넘기며 임의 build/pull하지 않는다 |
 
 #### Diagnosis and recovery steps
@@ -137,7 +137,7 @@ token, code, cookie, session ID, 사용자·비공개 주소를 증거에서 제
    - Keycloak 정상화 즉시 기본 fail-closed로 복귀
    - 복귀 후 비허용 그룹 거부와 미인증 요청 차단을 다시 확인하고 원복 시각을 티켓에 기록한다
 9. config lint 실패 롤백
-   - 아래 Rollback or Recovery의 파일 복원 절차를 따른다
+   - 아래 Recovery or Forward Repair의 파일 복원 절차를 따른다
 
 #### Lifecycle, helpers and change acceptance
 
@@ -167,8 +167,6 @@ runtime을 변경하는 단계는 중단 조건이 확인된 별도 승인 뒤�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 수용 확인은 다음과 같다.
 
@@ -221,8 +219,6 @@ runtime을 변경하는 단계는 중단 조건이 확인된 별도 승인 뒤�
 검증 실패, secret 노출 위험, 파괴적인 data 변경 필요, 또는 예상한 절차 결과와 관찰 상태의 불일치가 나타나면 중단하고 @buenhyden에게 에스컬레이션한다. 수집한 evidence, 시도한 단계와 현재 rollback/recovery 상태를 포함한다. evidence가 local 운영자 환경을 벗어나기 전에 credential, authorization code, token, cookie, session identifier, 필요한 경우 private IP, 개인 account 정보를 가린다.
 
 ### Recovery or Forward Repair
-
-#### Rollback or Recovery
 
 설정 파일 복원 절차는 다음과 같다.
 

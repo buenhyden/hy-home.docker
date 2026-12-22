@@ -1,6 +1,6 @@
 ---
 title: "MongoDB Usage Guide"
-version: "3.0.4"
+version: "3.0.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -112,10 +112,6 @@ rep1/rep2 는 data member, arbiter 는 투표만 담당하며 data backup 이 �
    ```
 
 2. 관리 UI `mongo-express`는 독립 LAB network에만 있다. HOME Traefik route는 없고 `127.0.0.1:${LAB_MONGO_EXPRESS_HOST_PORT:-38081}`가 유일한 접속 경로다. `ME_CONFIG_BASICAUTH=true`로 basic auth가 켜져 있어야 하며(mongo-express 1.x는 이 값 없이 자격 증명을 무시한다).
-
-#### Exceptions
-
-이 가이드는 Troubleshooting에 적은 내용 외의 예외를 따로 기록하지 않는다.
 
 ### Expected Results
 

@@ -1,6 +1,6 @@
 ---
 title: "Airflow (07-workflow)"
-version: "2.1.5"
+version: "2.1.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -18,8 +18,6 @@ created: "2025-11-12"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 Airflow는 `hy-home.docker`의 code-first 워크플로우 오케스트레이션 엔진입니다.
 Compose 파일 하나에서 핵심 서비스를 구성하고, broker는 공유 `mng-valkey`의 `airflow` 이름 계정을 씁니다.
@@ -149,8 +147,6 @@ docker compose exec airflow-apiserver   airflow keycloak-auth-manager create-per
 | DB | PostgreSQL | 관리용 DB |
 
 ### Selected Start
-
-#### Usage
 
 1. Airflow guide/policy/runbook 확인.
 2. DAG lifecycle guide 확인.

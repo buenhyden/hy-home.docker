@@ -1,6 +1,6 @@
 ---
 title: "Tempo Usage Guide"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -72,10 +72,6 @@ Tempo compose service, OTLP receiver, SeaweedFS storage, retention, metrics gene
 | 2 | Grafana `Explore`에서 `Tempo` datasource를 선택하고 `TraceQL`로 trace 조회 | 문서에 기록 없음 | metrics_generator/Prometheus remote write 점검과 장애 대응은 `RUN-0049`로 넘긴다 |
 | 3 | service graph와 span metrics가 비어 있으면 Tempo `metrics_generator`와 Prometheus remote write 상태를 runbook 기준으로 점검 | 문서에 기록 없음 | metrics_generator/Prometheus remote write 점검과 장애 대응은 `RUN-0049`로 넘긴다 |
 
-#### Actions
-
-정상 사용과 확인 절차는 아래 항목을 따른다.
-
 #### Normal use
 
 1. Compose service, Tempo config(ingestion, retention, storage, metrics generator), Alloy exporter 경계는 [RUN-0049 절차](../../03.runbooks/07.observability/0049-tempo.md#steps)의 `rg` 명령으로 확인한다.
@@ -95,10 +91,6 @@ Tempo compose service, OTLP receiver, SeaweedFS storage, retention, metrics gene
 - **Resources/normal use**: source의 limit은 headroom이 아니다. Root에서 render하고, readiness를 validate하고, Alloy를 통해 labeled test trace를 보내 query한 뒤 WAL/object-store error를 monitor한다.
 - **Lifecycle**: trace intake를 quiesce하고, `tempo-bucket`은 일상 backup에서 제외되어 손실 시 새로 수집하며([POL-0048](../../02.policies/07.observability/0048-telemetry-retention.md)), 별도 승인된 복원 rehearsal 때만 SeaweedFS owner와 consistent snapshot을 조율하고, local WAL/temp state/config를 같은 recovery point에 보존한다. 지원되는 version으로 upgrade하고 WAL replay와 historical/new trace를 검증한다.
 - **Upstream/license**: 공식 [object storage architecture](https://grafana.com/docs/tempo/latest/reference-tempo-architecture/object-storage/)와 [recommended versions](https://grafana.com/docs/tempo/latest/set-up-for-tracing/setup-tempo/recommended-versions/) 가이드를 따른다. Tempo는 AGPL-3.0 라이선스다.
-
-#### Exceptions
-
-예외와 제한 사항은 아래 항목에 정리한다.
 
 #### Retention and LAN exposure
 

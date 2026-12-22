@@ -1,6 +1,6 @@
 ---
 title: "명세 패키지"
-version: "2.1.1"
+version: "2.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ layer: "specs"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 `docs/03.specs`는 범위가 정해진 변경의 명세와 실행 package를 관리합니다.
 package마다 Spec이 관찰 가능한 동작과 acceptance를, Plan이 구현 순서와
@@ -90,8 +88,6 @@ package가 removal review 준비 상태인지는 [SDLC](../00.workspace/03.proce
 ## Usage
 
 ### Entry Points
-
-#### Upstream and Downstream
 
 - [Requirements](../01.requirements/README.md)
 - [Architecture](../02.architecture/README.md)

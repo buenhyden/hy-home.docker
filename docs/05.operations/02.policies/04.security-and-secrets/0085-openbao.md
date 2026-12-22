@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Policy"
-version: "1.6.4"
+version: "1.6.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -356,8 +356,6 @@ single-link README 및 no-follow 조건을 충족한 `.agent-work/p02-views`의 
 consumer zero 또는 운영 수용 증거로 보고하지 않는다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 owner @buenhyden은 모든 편차 전에 범위, 위험, 만료, 종료 조건을 기록해야 한다. 정적
 설정은 실제 backup이나 recovery의 증거가 아니다.

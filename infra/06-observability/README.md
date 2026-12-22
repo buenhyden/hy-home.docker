@@ -1,6 +1,6 @@
 ---
 title: "Observability Tier (06-observability)"
-version: "2.1.4"
+version: "2.1.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ created: "2025-11-12"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 `06-observability` 티어는 현재의 LGTM 스택(Loki, Grafana, Tempo, Prometheus)에 Grafana Alloy, Alertmanager, Pushgateway, cAdvisor, Pyroscope를 결합해 구현합니다. 외부 장기 메트릭 저장소는 추적 중인 compose 파일에 선언되어 있지 않습니다.
 
@@ -108,8 +106,6 @@ Compose가 참조하는 secret은 `blog_receiver_signal_token`, `gatus_oidc_clie
 | 가용성 모니터링 | Gatus                   | Compose에 선언됨                   |
 
 ### Selected Start
-
-#### Usage
 
 공통 실행 및 문서 규칙은 [공통 Agent 거버넌스 agentic governance](../../.agents/governance/agentic.md)와 [documentation protocol](../../docs/00.workspace/03.process/0003-documentation-protocol.md)을 따른다.
 

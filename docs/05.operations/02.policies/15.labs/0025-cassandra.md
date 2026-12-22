@@ -1,6 +1,6 @@
 ---
 title: "Cassandra Operations Policy"
-version: "3.0.3"
+version: "3.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -72,8 +72,6 @@ exporter와 Cassandra password secret은 현재 구현에 없다.
 @buenhyden이 LAB 기동·중단·복구·정리 승인과 기존 상태 소유권을 확인한다. [POL-0006](../01.common/0006-infrastructure-optimization-governance.md#source-and-lifecycle-boundary)과 [POL-0021](../10.platform-and-backup/0021-backup-and-restore.md)을 따른다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 승인된 예외 없음.
 

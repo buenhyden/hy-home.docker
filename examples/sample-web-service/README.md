@@ -1,6 +1,6 @@
 ---
 title: "sample-web-service"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -21,8 +21,6 @@ updated: "2026-12-22"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 최소한의 정적 웹 서비스로 이 저장소의 컨테이너 하드닝과 Compose 관례(pinned image,
 non-root 런타임, read-only root filesystem, capability 제거, healthcheck, 리소스 제한,

@@ -1,6 +1,6 @@
 ---
 title: "Retention and Performance Policies"
-version: "2.2.1"
+version: "2.2.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -40,10 +40,6 @@ backup 책임 경계를 다룬다.
 
 - **Systems**: Prometheus local TSDB, Loki SeaweedFS bucket `loki-bucket`, Tempo SeaweedFS bucket `tempo-bucket`, Pyroscope local filesystem backend `/var/lib/pyroscope`, Grafana dashboard JSON assets
 - **Environments**: 로컬·개발·홈랩 운영
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -113,8 +109,6 @@ Loki와 Tempo는 각자 SeaweedFS bucket(`loki-bucket`, `tempo-bucket`)과 별�
 Prometheus는 시간·크기 override가 없어 선언 릴리스의 15d 기본값을 따른다. 이는 실제 보존 이력을 관찰한 결과가 아니다. Pyroscope는 `retention_period: 168h`를 선언하지만 삭제는 block 단위·유예 이후이며 backup/archive가 아니다. Pushgateway는 process restart 때 metric을 잃는다. 어느 것도 승인된 backup/archive를 대신하지 않는다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 - Retention, archive, resource cap 예외는 사용자 승인과 관련 plan/task
   evidence가 있을 때만 허용한다.

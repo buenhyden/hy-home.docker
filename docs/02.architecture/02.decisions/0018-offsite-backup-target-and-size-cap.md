@@ -1,6 +1,6 @@
 ---
 title: "Offsite Backup Target with an Enforced Size Cap"
-version: "2.0.2"
+version: "2.0.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -166,11 +166,6 @@ limit under the owner's 10 GB ceiling, 9 GB at adoption and 7.5 GB since
 - Positive: the size cap keeps the copy inside the free tier and fails closed.
 
 ### Follow-up
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 On 2026-11-25 the owner directed a second in-place amendment:
 the upload cap moved from 9 GB to 7.5 GB, and remote space is reclaimed by an

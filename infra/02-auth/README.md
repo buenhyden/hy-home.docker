@@ -1,6 +1,6 @@
 ---
 title: "Auth Tier (02-auth)"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -18,8 +18,6 @@ created: "2025-11-12"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 `02-auth` tier는 `hy-home.docker` 생태계의 보안 기반을 맡습니다. Keycloak은 중앙
 Identity Provider입니다. OAuth2 Proxy는 적절한 내장 OIDC가 없는 서비스에 Gateway
@@ -120,8 +118,6 @@ Native OIDC 서비스 앞에 OAuth2 Proxy ForwardAuth를 기본적으로 중복 
 | Gateway | Traefik | TLS/라우팅/미들웨어 |
 
 ### Selected Start
-
-#### Usage
 
 1. [Auth Operations](../../docs/README.md)를 먼저 확인한다.
 2. Keycloak/OAuth2 Proxy compose/config를 변경하기 전에 guide/policy/runbook을 확인한다.

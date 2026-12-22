@@ -1,6 +1,6 @@
 ---
 title: "01-Gateway Traefik Runbook"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -125,8 +125,6 @@ post-apply hash 검사를 수행한다. healthy, dashboard BasicAuth 성공·거
 
 ### Expected Results
 
-#### Service Checks
-
 Traefik healthcheck, dashboard BasicAuth 성공·거부, 대표 ForwardAuth와 native OIDC route, 내부 metrics 수집을 별개로 확인한다.
 
 #### Evidence
@@ -153,8 +151,6 @@ limiter 미준수, 인증 우회·credential 노출 징후, persistent health/ro
 장애는 [RUN-0099](../01.common/0099-system-operations.md)로 연결한다.
 
 ### Recovery or Forward Repair
-
-#### Rollback or Recovery
 
 1. Git의 검토된 static/dynamic 설정과 private owner의 일치하는 인증서 세트를
    준비한다. key를 repository/evidence에 복사하지 않는다.

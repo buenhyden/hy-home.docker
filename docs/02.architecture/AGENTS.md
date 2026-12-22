@@ -1,6 +1,6 @@
 ---
 title: "Architecture Agent Guide"
-version: "1.2.5"
+version: "1.2.6"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Scope
 
 ### Allowed Scope
-
-#### Allowed Surface
 
 Stage 02 holds Architecture Descriptions and Architecture Decision Records as
 temporary development artifacts; promoted current facts belong to their

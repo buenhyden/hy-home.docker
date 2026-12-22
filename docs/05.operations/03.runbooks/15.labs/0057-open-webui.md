@@ -1,6 +1,6 @@
 ---
 title: "Open WebUI Runbook"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -152,8 +152,6 @@ docker ps -aq --no-trunc --filter 'label=com.docker.compose.project=hy-home-infr
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 - [ ] `python3 scripts/operations/lab.py check open-webui` 성공
 - [ ] lease 안에서 container-internal health 성공

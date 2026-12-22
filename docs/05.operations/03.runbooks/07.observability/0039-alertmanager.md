@@ -1,6 +1,6 @@
 ---
 title: "Alertmanager Notification Recovery Runbook"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -85,8 +85,6 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 | 10 | Planned isolated restore rehearsal: test 전용 credential로 운영 route 없는 별도 project/network에 복구하고 config 검증 후 시작 | 문서에 기록 없음 | project 이름만 바꾸어서는 실행 불가, 격리 구성 승인 필요 |
 | 11 | Planned isolated restore rehearsal: readiness/alert 수신/silence 보존/inhibition·grouping/notification-log와 test 알림 1회 검증 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 12 | Planned isolated restore rehearsal: 불일치 시 격리 project 중지, log/checksum 보존, 수정하지 않은 backup으로 복귀 | 문서에 기록 없음 | 운영 route/state 교체는 별도 승인 |
-
-실행 절차는 아래 항목을 따른다.
 
 #### Diagnosis and restart
 
@@ -173,8 +171,6 @@ host port, bind-path, external-network와 route의 충돌을 제거하고 운영
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 - [ ] `docker compose --profile obs ps alertmanager`에서 `alertmanager` service가 running이다.
 - [ ] `/-/ready` endpoint가 성공한다.

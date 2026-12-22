@@ -1,6 +1,6 @@
 ---
 title: "08-AI Optimization Hardening Operations Policy"
-version: "2.2.1"
+version: "2.2.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -38,10 +38,6 @@ next_review_at: "2027-05-13"
 
 - **Systems**: Ollama, Ollama Exporter, Open WebUI
 - **Environments**: 로컬·개발·검증 및 운영 환경에 준하는 환경
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -118,8 +114,6 @@ next_review_at: "2027-05-13"
 AI hardening은 일부 소스 문자열만 검사하며 GPU 여유, 사용자별 모델 권한, chat 보존·삭제, password 거부와 추론 성공을 증명하지 않는다. 모델 승격, 역할·환경별 접근 분리, 대화 masking/retention 요구는 유지한다. 소스에는 자동 chat retention과 완성된 모델 접근 분리를 입증할 설정이 부족하다. @buenhyden의 별도 통제·구현 변경과 검증 전에는 준수를 주장하지 않는다. 근거를 채우려고 비공개 대화를 로그에 남기지 않는다. Crawl4AI 격리는(ComfyUI는 퇴역했다) 각 Runbook의 통제를 따른다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 - 장애 대응으로 일시 완화가 필요할 경우 승인 기록과 종료 시점이 필수다.
 - 예외 종료 후 동일 릴리스 내 원상복구 및 재검증을 수행한다.

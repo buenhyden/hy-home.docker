@@ -1,6 +1,6 @@
 ---
 title: "Requirements Agent Guide"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -15,8 +15,6 @@ updated: "2026-12-22"
 ## Scope
 
 ### Allowed Scope
-
-#### Allowed Surface
 
 Stage 01 holds Requirement Packages: the problem, stakeholder value, scope,
 functional and quality requirements (with solution-independent interface needs

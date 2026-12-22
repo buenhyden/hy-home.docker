@@ -1,6 +1,6 @@
 ---
 title: "PostgreSQL Cluster Health and Recovery Triage Runbook"
-version: "3.1.2"
+version: "3.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -152,8 +152,6 @@ DCS data deletion, forced cluster bootstrap, leadership mutation, backup restore
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 - `docker compose --env-file "$LAB_ENV_FILE" -f labs/postgresql-ha/docker-compose.yml ps ...`에서 intended services가 running 또는 healthy 상태인지 확인한다.
 - `patronictl list`에서 leader와 members가 표시되는지 확인한다.

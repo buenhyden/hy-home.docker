@@ -1,6 +1,6 @@
 ---
 title: "Gatus Runbook"
-version: "1.0.2"
+version: "1.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -88,8 +88,6 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 | 3 | Planned isolated restore rehearsal: 시작 후 마이그레이션/준비 상태, 이력 개수, 엔드포인트 상태, 네이티브 OIDC/root-CA 검증, 세션 만료, metrics 스크레이핑 검증 | 네이티브 OIDC/root-CA 검증, 세션 만료 동작, metrics 스크레이핑이 통과 | 격리와 backup 계약 검토 전에는 NOT_RUN으로 유지 |
 | 4 | Planned isolated restore rehearsal: 불일치 시 격리 프로젝트 중지, 로그/체크섬 보존, 손대지 않은 백업으로 복귀 | 문서에 기록 없음 | 프로덕션 상태/클라이언트/경로 교체는 별도 승인을 받음 |
 
-실행 절차는 아래 항목을 따른다.
-
 #### Native OIDC operation
 
 기록된 owner 승인 rollout은 네이티브 OIDC로 전환되었고 현재 source는
@@ -148,8 +146,6 @@ Keycloak 로그아웃만으로는 로컬 세션이 폐기되었음을 증명하�
 ## Verification
 
 ### Expected Results
-
-#### Service Checks
 
 네이티브 OIDC/root-CA 검증, 세션 만료 동작, metrics 스크레이핑이 통과해야 한다(`Planned isolated restore rehearsal` 3단계). 소스 검증만으로는 런타임 준비 상태나 복원된 이력을 입증하지
 못한다.

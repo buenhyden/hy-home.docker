@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Consumer Migration and Secret Catalog"
-version: "1.1.1"
+version: "1.1.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -311,14 +311,12 @@ trusted 작성자와 입력의 쓰기 중단을 확인한 뒤에만 검사한다
 
 ### Expected Results
 
-#### Service Checks
-
 catalog 점검 결과는 `P02_METADATA_VALID`, staging을 만든 경우 `P02_VIEWS_MATCH`, 두 거절 probe의
 `P02_GENERATION_BLOCKED`(exit 2)여야 한다. 소비자 전환의 수용은 P06 Task가 따로 가진다.
 
 #### Evidence
 
-catalog 점검의 상태 문자열(Service Checks)을 값 없이 Task에 기록한다.
+catalog 점검의 상태 문자열(Expected Results)을 값 없이 Task에 기록한다.
 
 ### Unverified Conditions
 

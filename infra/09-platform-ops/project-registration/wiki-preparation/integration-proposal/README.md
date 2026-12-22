@@ -1,6 +1,6 @@
 ---
 title: "공통 등록 통합 인계"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -43,8 +43,6 @@ lint skip 또는 넓은 glob 예외는 사용하지 않습니다.
 [준비 패키지](../README.md), [schema](../schemas/README.md), [fixture 기대 결과](../fixtures/expectations.json)
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 비밀값과 실제 환경 변수는 입력하지 않습니다.
 

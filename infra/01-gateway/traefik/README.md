@@ -1,6 +1,6 @@
 ---
 title: "Traefik Edge Router"
-version: "2.2.2"
+version: "2.2.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -18,8 +18,6 @@ created: "2025-11-12"
 ## Service
 
 ### Purpose
-
-#### Overview
 
 Traefik은 `hy-home.docker` 생태계의 주 에지 라우터입니다. Docker 프로바이더를 통한 동적 서비스 탐색과 자동 TLS 종료를 제공합니다. 트래픽 모니터링 및 관리를 위한 대시보드도 있습니다.
 

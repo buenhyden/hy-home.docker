@@ -1,6 +1,6 @@
 ---
 title: "Management Database Usage Guide"
-version: "2.3.4"
+version: "2.3.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -60,8 +60,6 @@ management database를 사용하는 서비스 소유자와 운영자를 위한 �
 
 ### Environment
 
-이 가이드가 전제하는 구현과 환경 사실은 아래 항목에 정리한다.
-
 #### Current implementation
 
 [`infra/04-data/mng-db/docker-compose.yml`](../../../../infra/04-data/mng-db/docker-compose.yml)은
@@ -109,10 +107,6 @@ PostgreSQL은 `${DEFAULT_MANAGEMENT_DIR}/pg`의 `mng-pg-data`를 소유하고
 ## Procedure
 
 ### Steps
-
-#### Actions
-
-정상 사용 절차는 아래 항목에 정리한다.
 
 #### Identity-specific behavior
 
@@ -170,10 +164,6 @@ backup, rollback이 필요하다. 새 major PostgreSQL 이미지를 기존 `PGDA
 - [PostgreSQL upgrading](https://www.postgresql.org/docs/current/upgrading.html)
 - [PostgreSQL license](https://www.postgresql.org/about/licence/)
 - [Valkey persistence](https://valkey.io/topics/persistence/)
-
-#### Exceptions
-
-이 가이드는 별도 예외 절을 두지 않으며, 한계와 경계는 Environment와 Actions의 해당 본문과 Troubleshooting에 함께 적혀 있다.
 
 ### Expected Results
 

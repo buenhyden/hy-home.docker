@@ -1,6 +1,6 @@
 ---
 title: "Development Database Usage Guide"
-version: "1.2.4"
+version: "1.2.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -96,10 +96,6 @@ schema를 준비한다. 해당 job의 실행과 프로젝트별 결과 writer/re
 
 ### Steps
 
-#### Actions
-
-정상 사용 절차는 아래 항목에 정리한다.
-
 #### 시간 데이터 계약
 
 현재 `platform_dev`에는 승인된 hypertable이 없고 provision은 Timescale 확장만 준비한다. 외부 앱 migration이 시간 이력 테이블을 소유할 때 다음 항목을 프로젝트 계약에 명시한다. 사용자·권한·구독·outbox는 필요가 입증되지 않으면 일반 관계형 테이블로 유지한다.
@@ -141,10 +137,6 @@ python3 scripts/operations/app-db-account.py plan --project-id hyhome-<앱> --cl
 | 실행 위치 | `docker`는 `dev_data_net`에 붙여 `dev-pg:5432`로 접속한다. `windows`는 수용된 SSH 터널로 접속한다. SSH를 쓸 수 없는 이름 있는 프로그램이 확인될 때만 별도 LAN 경로를 설계한다. `undecided`면 계정까지만 만든다. |
 
 실제 계정을 만드는 순서는 [RUN-0100](../../03.runbooks/05.databases-and-storage/0100-development-database.md#steps)이 소유한다. 비밀 파일과 공개 registry 행은 소유자가 만들고, 계정 생성은 운영 DB 변경이므로 소유자 승인 뒤 소유자가 job을 실행한다.
-
-#### Exceptions
-
-이 가이드는 별도 예외 절을 두지 않으며, 한계와 경계는 Environment와 Actions의 해당 본문과 Troubleshooting에 함께 적혀 있다.
 
 ### Expected Results
 

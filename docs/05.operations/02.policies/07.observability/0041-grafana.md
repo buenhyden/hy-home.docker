@@ -1,6 +1,6 @@
 ---
 title: "Grafana Operations Policy"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -40,10 +40,6 @@ dashboard tree에 선언된 Grafana 운영 기준을 다룬다.
 
 - **Systems**: compose service `grafana`, container `grafana`, image [grafana/grafana image declaration](../../../../infra/06-observability/docker-compose.yml), volume `grafana-data`, provisioning path `infra/06-observability/grafana/provisioning`, dashboard path `infra/06-observability/grafana/dashboards`
 - **Environments**: 로컬·개발·홈랩 운영
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -160,8 +156,6 @@ Administration > Provisioning(Git Sync, repository provisioning)은 쓰지 않�
 `grafana-db-provision`은 DB 서버가 아닌 HOME 일회성 PostgreSQL 클라이언트다. 마운트된 script/SQL은 `mng-pg`를 기다린 뒤 제한된 읽기 전용 `grafana_reader`와 기존 Airflow/n8n 테이블 권한을 생성·갱신한다. HTTP health, 자체 상태 볼륨, 이 job에 대한 Grafana depends_on은 없다. 없는 테이블을 건너뛰어도 성공 종료하므로 애플리케이션 schema 준비 뒤 읽기 전용 query와 각 dashboard를 확인한다. 재실행은 role/grant를 변경하므로 단순 조회 진단이 아니다. DB·자격 증명 복구는 관리 DB·시크릿 소유자가 맡고 helper의 복구 자산은 추적 SQL/script다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 - Dashboard provider lock, datasource UID, role mapping, secret reference,
   route 예외는 사용자 승인과 관련 plan/task evidence가 있을 때만 허용한다.

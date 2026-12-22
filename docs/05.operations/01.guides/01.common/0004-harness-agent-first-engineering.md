@@ -1,6 +1,6 @@
 ---
 title: "Harness / Agent-first Engineering Usage Guide"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -76,10 +76,6 @@ payload 검증은 [Runbook](../../03.runbooks/01.common/0004-harness-agent-first
 
 ### Steps
 
-#### Actions
-
-정상 사용 절차는 아래 항목에 정리한다.
-
 #### CI quality-gate version alignment
 
 hosted quality gate가 local 결과와 어긋나면, 진단을 억제하거나 무관한 Dockerfile을
@@ -109,10 +105,6 @@ main revision에 대한 단일 수동 SemVer 생산자가 소유한다. 정확�
 대표 점수는 모든 Skill의 PASS나 native 실행 증거가 아니다. provider/model의 수동 비교에는 현재 skill과
 날짜가 있는 공식 근거를 사용하며 native 실행이나 모델 품질을 추정하지 않는다.
 구체적인 live 관측과 파생 배포는 별도 Task·승인 범위로 둔다.
-
-#### Exceptions
-
-이 가이드는 별도 예외 절을 두지 않으며, 한계와 경계는 Environment와 Actions의 해당 본문과 Troubleshooting에 함께 적혀 있다.
 
 ### Expected Results
 

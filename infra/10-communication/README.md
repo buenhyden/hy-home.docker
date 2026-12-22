@@ -1,6 +1,6 @@
 ---
 title: "Communication Tier (10-communication)"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -39,8 +39,6 @@ PROD-ADR-0022 capability tier 이름과 메일 경계 안내만 유지한다. �
 | Mailpit | [11 Quality](../11-quality/mailpit/README.md) | `GDE-0084`, `POL-0084`, `RUN-0084` |
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 없음: 이 tier는 입출력을 제공하지 않는다. HOME 컨테이너의 SMTP는 Mailpit 캡처로만 전달되고 Stalwart LAB은 HOME network에 연결되지 않는다.
 

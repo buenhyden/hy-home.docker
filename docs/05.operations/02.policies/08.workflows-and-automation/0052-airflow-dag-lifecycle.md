@@ -1,6 +1,6 @@
 ---
 title: "DAG Deployment Operations Policy"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -37,10 +37,6 @@ next_review_at: "2027-05-13"
 - **Systems**: Apache Airflow (07-workflow)
 - **Environments**: 단일 HOME Airflow stack. Staging/production은 승격 단계이며 별도 stack이 아니다.
 
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
-
 ## Rules
 
 ### Requirements
@@ -65,8 +61,6 @@ next_review_at: "2027-05-13"
   - task 밖의 top-level database connection.
 
 ### Exceptions
-
-#### Exception Conditions
 
 - 정책 예외는 사용자 승인과 관련 plan/task evidence가 있을 때만 허용한다.
 

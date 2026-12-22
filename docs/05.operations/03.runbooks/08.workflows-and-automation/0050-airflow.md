@@ -1,6 +1,6 @@
 ---
 title: "Airflow Runbook"
-version: "2.0.7"
+version: "2.0.8"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -53,8 +53,6 @@ next_review_at: "2027-05-13"
 
 ### Authority
 
-승인·운영자·접근 조건은 아래 항목을 따른다.
-
 #### Execution Boundary
 
 저장소 root에서 아래의 정확한 service/profile과 기존 container를 선택한다. 변경 전에 승인 대상, source/image, 선행 readiness, 필요한 운영 권한과 부작용 범위를 확인한다. `up`은 dependency/provisioning job을 만들 수 있고 profile은 격리가 아니다. 진단은 기존 container의 `exec`를 사용하고 단순 조회를 위해 client/provisioner를 띄우지 않는다. 재시작은 요청 중단·memory/queue 손실·부작용 반복을 일으킬 수 있으므로 대상 drain/backup 조건을 먼저 충족한다. `restart`는 바뀐 Compose 설정이나 교체된 secret bind를 불러오지 않는다.
@@ -62,8 +60,6 @@ next_review_at: "2027-05-13"
 Log를 보존하기 전에 payload·credential·header/cookie·private path를 제거하고 명령·시각·상태·제한된 시험 증거만 남긴다. Config rollback은 data/schema 복구가 아니다. 전체 기동·중지는 [cold-start Runbook](../01.common/0098-cold-start-and-reboot.md)의 대상 선택·의존성 확인 절차를 사용한다. 공통 절차는 [백업](../10.platform-and-backup/0021-backup-and-restore.md), [image 변경](../10.platform-and-backup/0086-dependency-version-management.md), [시크릿](../04.security-and-secrets/0085-openbao.md), [계정](../03.identity-and-access/0014-keycloak.md), [gateway·인증서](../02.gateway-and-networking/0013-traefik.md)가 소유한다. 대상이 실제 사용하는 자격 증명·상태에만 적용하며 secret 값은 증거로 요구하지 않는다.
 
 ### Environment
-
-실행 전 확인할 점검은 아래 항목을 따른다.
 
 #### Service lifecycle prerequisites
 
@@ -107,8 +103,6 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 | 20 | 시나리오 5 코드 확인: 읽기 전용 mount된 DAG와 `workflow_lib`의 import 오류와 paused 상태 확인 (O1, O4, O5 필요) | import 오류가 없고 DAG가 paused | import 오류, DAG unpaused이면 중단. DAG를 paused로 둠 |
 | 21 | 시나리오 5 Pool·합성 실행: pool 설정 후 합성 입력과 잘못된 입력으로 단일 run 실행 (O7 필요) | `opsflow_dev`에 raw·validated·published·outbox 행과 validated 객체가 생기고 잘못된 입력은 quarantine에 격리되어 게시 행이 없음 | 행·객체 누락, ContentType 불일치, 잘못된 입력 게시, 계획 밖 run이면 중단. pool과 합성 객체만 제거하고 DAG를 paused로 둠 |
 | 22 | 시나리오 5 Unpause: `source_manifest_ingest` unpause | paused=False이며 계획 밖 run이 생기지 않음(`schedule=None`) | 예상 밖 run이면 중단하고 `airflow dags pause source_manifest_ingest`로 rollback |
-
-실행 절차는 아래 항목을 따른다.
 
 #### 연결 주소와 Secret reader 계약
 
@@ -312,14 +306,8 @@ Keycloak으로 로그인한 UI는 Airflow 자체 JWT(`_token` cookie,
 
 ### Expected Results
 
-#### Service Checks
-
 - [ ] `docker compose exec airflow-apiserver airflow dags list` 명령어로 정상 로드 여부 확인.
 - [ ] native Keycloak 로그인과 `/api/v2/monitor/health` JSON의 component status를 확인한다. HTTP 200만으로 정상 판정하지 않는다. Scheduler health, processor/triggerer job check, worker ping과 승인된 canary 결과도 확인한다.
-
-#### Evidence
-
-증거 기록은 아래 항목을 따른다.
 
 #### Observability and Evidence Sources
 

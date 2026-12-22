@@ -1,6 +1,6 @@
 ---
 title: "독립 통지 합성 fixture"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -27,8 +27,6 @@ UUID·run ID·주소는 합성이며 운영 token이나 credential이 아닙니�
 닫힌 claim, 상태별 기대 결과, 개인정보 누출 검사 marker와 아직 필요한 native 실패·복구 사례를 둡니다.
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 이 디렉터리 자체의 입력은 없고, `cases.json`이 소비 시험에 합성 claim·수락/ack 유실·retry/stale lease 사례와 기대 결과를 제공합니다.
 

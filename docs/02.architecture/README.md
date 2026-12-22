@@ -1,6 +1,6 @@
 ---
 title: "Architecture"
-version: "2.2.3"
+version: "2.2.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,8 +16,6 @@ layer: "architecture"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 `docs/02.architecture`는 Stage 01 요구사항을 시스템 경계, 이해관계자 관심사,
 뷰, 데이터·제어 흐름, 품질 시나리오와 중요한 선택으로 연결한다.
@@ -83,8 +81,6 @@ docs/02.architecture/
 ## Usage
 
 ### Entry Points
-
-#### Upstream and Downstream
 
 - [Product Requirements](../01.requirements/README.md)
 - [Architecture Descriptions](01.descriptions/README.md)

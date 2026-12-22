@@ -1,6 +1,6 @@
 ---
 title: "README Navigation and Document Language"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -121,11 +121,6 @@ Decided by the owner, @buenhyden, who asked for the contract on 2026-09-27; stat
   stated in the validator and in the documentation protocol.
 
 ### Follow-up
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 On 2026-12-13, at the owner's direction, the record was reduced to its current
 reasons and constraints: the language detail points to the documentation

@@ -1,6 +1,6 @@
 ---
 title: "Ollama Operations Policy"
-version: "4.2.1"
+version: "4.2.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -40,10 +40,6 @@ Ollama 추론 엔진 운영 전반:
 
 - **Systems**: 서버 B의 Ollama, HOME의 `ollama-exporter`와 Gatus `Ollama (server B)` 점검. HOME에는 Ollama engine이 없다. Open WebUI LAB은 승인된 endpoint(서버 B)로만 접근한다.
 - **Environments**: 로컬·개발·홈랩과 운영 환경에 준하는 rehearsal
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -108,8 +104,6 @@ Ollama 추론 엔진 운영 전반:
 용량과 exporter 경계의 설명은 [가이드](../../01.guides/09.ai-and-search/0056-ollama.md#model-and-exporter-capacity-boundary)가 소유한다. 이 정책은 병렬·loaded-model·queue 설정을 context 크기와 공유 GPU 메모리와 함께 평가하고, 한도를 실측 여유로 해석하지 않을 것을 요구한다. 모델 삭제·download·driver 변경은 서버 B에서 owner가 기존 승인·출처 경계에 따라 수행한다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 - 장애 복구 목적의 단기 예외(예: 임시 모델 fallback)는 온콜 승인 하에 허용.
 - 예외 종료 후 기본 정책으로 즉시 복귀하고 기록을 남겨야 한다.

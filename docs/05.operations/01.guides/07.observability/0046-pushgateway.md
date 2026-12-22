@@ -1,6 +1,6 @@
 ---
 title: "Pushgateway Usage Guide"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -62,13 +62,7 @@ Pushgateway에는 Docker Secret이 없다. Prometheus scrape job 추가는 별�
 
 ### Steps
 
-#### Actions
-
-정상 사용과 확인 절차는 아래 항목을 따른다.
-
 #### Normal use
-
-정상 사용 절차는 아래 항목을 따른다.
 
 ##### 서비스 도달성 확인
 

@@ -1,6 +1,6 @@
 ---
 title: "제한된 manifest 통지 노드"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -33,8 +33,6 @@ P05 작성자, SEC01 이미지 담당자, P03 접속 계약 담당자와 검토�
 - [OpsflowSmtp](OpsflowSmtp/README.md): 고정 캡처 대상과 닫힌 입력을 가진 노드 패키지.
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 실행 대상과 이미지 등록은 총괄·P03·SEC01의 통합 계약 이후 확정합니다.
 공개 소스에 실제 credential ID·값·DB lease capability를 넣지 않습니다.

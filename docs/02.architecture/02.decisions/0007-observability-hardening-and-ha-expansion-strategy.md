@@ -1,6 +1,6 @@
 ---
 title: "Observability Hardening and HA Expansion Strategy"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -114,10 +114,5 @@ directional relations follow the
 [documentation protocol](../../00.workspace/03.process/0003-documentation-protocol.md).
 The accepted hardening and phased expansion choice, its product duties,
 original date and actual evidence remain unchanged.
-
-On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
-record: its sections moved line for line to the core decision form, and the
-options table under Trade-offs was derived from the options it records. The
-decision text is unchanged.
 
 Catalog expansion (sampling/long-term retention/modularization) follows in phases through a policy approval procedure, as decided above.

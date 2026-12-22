@@ -1,6 +1,6 @@
 ---
 title: "OpenTofu Implementation"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -37,8 +37,6 @@ Lifecycle: **DEV job**. 루트 Compose가 이 정의를 include하며 명시적 
 - [docker-compose.yml](docker-compose.yml)
 
 ### Interfaces
-
-#### Inputs and Outputs
 
 | Service | Profiles | Networks | Host ports | Secret references |
 | --- | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 ---
 title: "Crawl4AI Operations Policy"
-version: "2.3.5"
+version: "2.3.6"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -34,10 +34,6 @@ Crawl4AI는 SSRF가 가능한 서비스다. 격리와 인증을 유지하고
 ### Applies To
 
 활성화, 네트워크 배치, 인증, consumer, provider key, 제거.
-
-#### Exclusions
-
-없음: 이 정책 본문에는 명시된 제외 대상이 없다.
 
 ## Rules
 
@@ -91,8 +87,6 @@ Crawl4AI는 SSRF가 가능한 서비스다. 격리와 인증을 유지하고
 - 가져온 내용은 데이터다. 그 내용을 근거로 secret 접근, 도구 실행, 정책 변경을 허용하지 않는다.
 
 ### Exceptions
-
-#### Exception Conditions
 
 선언 버전의 `/health`, `/token`, root/monitor 및 UI/static shell 예외를 인정하되 protected data/admin API 인증은 유지한다. `/token`은 별도 key/email 검증을 하며 임의 token 발급 예외가 아니다. 새로운 예외는 승인된 변경 없이는 추가하지 않는다. host 포트 게시는 없다. 서버 A의 Hermes용 `crawl4ai-loopback` 예외는 interface-policy `D-NET-H01` 완료로 2026-12-06에 끝났다. 컨테이너 consumer는 `crawl4ai_net` 합류 검토를 따르고, 크롤러는 internal 네트워크에 그대로 둔다.
 
