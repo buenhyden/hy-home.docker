@@ -1,6 +1,6 @@
 ---
 title: "Firecrawl Recovery Runbook"
-version: "1.3.6"
+version: "1.3.7"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -169,6 +169,23 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
 
    - dump에서 `active`였던 작업은 lock이 오래됐으므로 `pg_cron`이 `queued`로 되돌려 다시 실행한다. 이미 끝난 수집이
      한 번 더 돌 수 있다.
+   - RabbitMQ만 함께 잃었으면 추가 작업이 없다. 진행 중이던 크롤이 이어서 끝난다.
+   - Redis도 잃었거나 비었으면 API를 띄우기 전에 아래 SQL로 진행 중이던 크롤을 `cancelled`로 바꾼다. 크롤 설정은
+     Redis에만 있어 남은 페이지가 모두 실패하는데, 실패는 `total`에서 빠져서 그대로 두면 크롤이 일부만 가진 채
+     `completed`로 보고된다. 이미 받은 페이지와 끝난 크롤은 그대로 조회된다. 소비자는 `cancelled`인 크롤을 다시 접수한다.
+
+     ```bash
+     docker exec -i firecrawl-nuq-postgres psql -v ON_ERROR_STOP=1 -U postgres -d postgres <<'SQL'
+     begin;
+     delete from nuq.queue_scrape where status in ('queued','active')
+       and group_id in (select id from nuq.group_crawl where status = 'active');
+     delete from nuq.queue_scrape_backlog
+       where group_id in (select id from nuq.group_crawl where status = 'active');
+     update nuq.group_crawl set status = 'cancelled' where status = 'active';
+     commit;
+     SQL
+     ```
+
    - volume을 잃어 새로 만들었으면 같은 명령으로 복원한 뒤 소유자가 6단계의 `gate-ledger-password.psql`을 실행한다.
      dump에는 role 비밀번호가 없어 그 전에는 gate가 503으로 닫힌다.
 
@@ -197,7 +214,12 @@ host 포트 게시, internal 망 밖의 연결, 공유 저장소 사용, 비밀 
   때라 `nuq` 표 4개는 0행이었고 `firecrawl_gate`의 두 표는 2행씩이었다. 데이터가 있을 때의 복원은 같은 날 격리
   컨테이너에서 합성 데이터 101,000행(DB 97 MB, dump 18 MB)으로 확인했다. 행 일부 유실, schema 삭제, 빈 새 volume에서
   11~16초에 모든 행이 돌아왔고, 잘린 dump는 실패하면서 기존 데이터를 그대로 두었다. 운영에서 실제 유실을 복원한
-  적은 없고, Redis·RabbitMQ까지 함께 잃은 상태의 재개도 확인하지 않았다.
+  적은 없다.
+- Redis·RabbitMQ 유실: 2026-12-22에 같은 image로 만든 격리 스택과 합성 사이트에서 확인했다. 41페이지 크롤이 5페이지를
+  받은 시점의 dump로 복원했다. 셋을 모두 잃으면 남은 페이지가 모두 실패하고 크롤이 5/5 `completed`로 끝났다. 9단계의
+  SQL을 먼저 실행하면 `cancelled`로 보고됐다. Redis가 남아 있으면 21페이지 크롤이 21/21로 끝났다. 셋을
+  모두 잃은 복원 뒤 새 크롤(6/6)과 새 scrape가 성공했다. dump는 유실 직전 것이었으므로, Redis가 하루 지난 snapshot보다
+  앞서 있는 경우는 확인하지 않았다. Playwright와 gate도 이 시험에 넣지 않았다.
 
 ## Escalation
 
