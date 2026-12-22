@@ -1,6 +1,6 @@
 ---
 title: "Claude Provider Adapter"
-version: "2.1.7"
+version: "2.1.8"
 type: "governance/provider"
 status: "active"
 owner: "@buenhyden"
@@ -166,8 +166,10 @@ controller's bounded time and worker limits and record unobservable usage.
   `python3 -m unittest MODULE` processes.
 - After the first push, `check-document-metadata.py --mode check-changed`
   compares with `@{upstream}`, so raise `version` again for each pushed change.
-- An edit to a root-included Compose file, comments included, needs
-  `python3 -m scripts.lib.supply_chain.ledger_rebind`.
+- An edit to a root-included Compose file, comments included, needs `ledger_rebind` ([infrastructure guide](../infra/AGENTS.md)).
+- `run-ci-gate.py --profile changed` needs the hosted Python build described in
+  the [onboarding guide](../docs/00.workspace/05.environment/0001-onboarding.md),
+  and it reads the working tree, so change no file or branch while it runs.
 - `gh pr edit` fails here on Projects (classic); use
   `gh api -X PATCH repos/OWNER/REPO/pulls/N -F body=@FILE`.
 
