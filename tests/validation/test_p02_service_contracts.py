@@ -305,6 +305,34 @@ class SsoOnlyIngressContractTests(unittest.TestCase):
                 blocks = ((network or {}).get("ipam") or {}).get("config") or []
                 self.assertTrue(any(b.get("subnet") for b in blocks), name)
 
+    def test_a_service_file_network_with_a_fixed_address_declares_its_subnet(
+        self,
+    ) -> None:
+        # REQ-0014-FR-0002: a network its service file owns may leave the address
+        # to Docker's pool only while no member has a fixed one.
+        import ipaddress
+
+        root = yaml.safe_load((ROOT / "docker-compose.yml").read_text())["networks"]
+        fixed = {
+            name
+            for service in self.config["services"].values()
+            for name, member in (service.get("networks") or {}).items()
+            if (member or {}).get("ipv4_address")
+        }
+        owned = set(self.config["networks"]) - set(root)
+        self.assertTrue(owned)
+        for name in owned:
+            network = self.config["networks"][name] or {}
+            blocks = (network.get("ipam") or {}).get("config") or []
+            with self.subTest(network=name):
+                self.assertTrue(blocks or name not in fixed)
+                for block in blocks:
+                    self.assertTrue(
+                        ipaddress.ip_network(block["subnet"]).subnet_of(
+                            ipaddress.ip_network("10.250.0.0/16")
+                        )
+                    )
+
 
 # Secondary listeners bound to one address on a consumer-only network.
 # Each row: service, network, fixed address, alias, consumers.
