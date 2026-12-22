@@ -709,7 +709,8 @@ def enqueue(
     elif event == "PreToolUse":
         tool = str(payload.get("tool_name") or "unknown")[:80]  # no arguments kept
     elif event == "UserPromptSubmit":
-        text = str(payload.get("prompt") or "")
+        # Antigravity capture is metadata only; its input text is never stored.
+        text = None if provider == "antigravity" else str(payload.get("prompt") or "")
     elif event == "Stop":
         message = payload.get("last_assistant_message")
         text = message if isinstance(message, str) and message else None

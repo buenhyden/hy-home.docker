@@ -480,6 +480,12 @@ class DispatcherTests(unittest.TestCase):
         )
         self.assertEqual("deny", denied["decision"])
         self.assertIn("Show the request brief", denied["reason"])
+        # The turn is captured as metadata; its text is never stored.
+        (turn,) = [
+            row for row in self.captured() if row["event_kind"] == "UserPromptSubmit"
+        ]
+        self.assertIsNone(turn["prompt"])
+        self.assertNotIn("Optimize CI gates", repr(self.captured()))
 
     def captured(self) -> list[dict]:
         from scripts.lib.ops import memory_layout
