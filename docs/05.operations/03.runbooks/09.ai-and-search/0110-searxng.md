@@ -1,6 +1,6 @@
 ---
 title: "SearXNG Recovery Runbook"
-version: "2.8.5"
+version: "2.8.6"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
@@ -87,7 +87,7 @@ n8n 재생성이 함께 필요하다.
 
 2. `64` 종료는 `searxng_metrics_password`가 없거나 비었거나 따옴표·`|`·`&`·역슬래시를 포함함을 뜻한다. secret 소유자 절차로 값을 고친 뒤 재생성한다. Prometheus에서 `up{job="searxng"}`가 0이면 `obs_net` 합류와 비밀번호 일치를 확인한다.
 
-   Traefik route는 소비자 사용자 이름(`hermes` 또는 `openclaw`)과 그 비밀번호 파일(`AI-023`·`AI-024`) 값을 담은 권한 0600의 netrc 파일로 확인한다. 비밀번호를 명령 인자에 넣지 않는다: `curl -fsS --netrc-file <netrc> 'https://searxng.${DEFAULT_URL}/search?q=test&format=json'`. 자격 증명 없는 `/search`는 SSO로 넘어가고, 틀린 자격 증명은 401이다.
+   Traefik route는 소비자 사용자 이름(`hermes` 또는 `openclaw`)과 그 비밀번호 파일(`AI-023`·`AI-024`) 값을 담은 권한 0600의 netrc 파일로 확인한다. 비밀번호를 명령 인자에 넣지 않는다: `curl -fsS --netrc-file <netrc> "https://searxng.${DEFAULT_URL}/search?q=test&format=json"`. 자격 증명 없는 `/search`는 SSO로 넘어가고, 틀린 자격 증명은 401이다.
 
    컨테이너 안에서 JSON API를 확인한다(호스트 포트는 게시하지 않는다). 검색어는 무해한 고정 값만 쓴다.
 

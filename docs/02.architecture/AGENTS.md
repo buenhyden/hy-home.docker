@@ -1,6 +1,6 @@
 ---
 title: "Architecture Agent Guide"
-version: "1.2.3"
+version: "1.2.4"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -84,8 +84,7 @@ canonical governance or a Stage contract.
   replaced, per
   [WS-ADR-0007](../00.workspace/02.architecture/02.decisions/0007-summarize-and-delete-retirement.md) and the
   [documentation protocol](../00.workspace/03.process/0003-documentation-protocol.md),
-  the new ADR summarizes it under a `Supersession` heading in Decision
-  `Authority and Effect`, the old ADR is deleted in the same change, and its
+  the new ADR summarizes it under a `Supersession` heading in `Authority and Effect`, the old ADR is deleted in the same change, and its
   number goes into the Registry `reserved_history`. Stage 02 uses no
   `supersedes` or `superseded_by` metadata and no `deprecated` or
   `superseded` status.

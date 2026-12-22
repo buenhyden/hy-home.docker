@@ -1,6 +1,6 @@
 ---
 title: 'Service Interface Network Runbook'
-version: "0.6.2"
+version: "0.6.3"
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
@@ -196,6 +196,8 @@ sudo /usr/local/sbin/lan-port-guard.sh rollback
 sudo systemctl disable --now hyhome-lan-port-guard dnsmasq-hy-home-lan
 sudo rm /etc/systemd/system/hyhome-lan-port-guard.service /etc/systemd/system/dnsmasq-hy-home-lan.service /etc/dnsmasq-hy-home-lan.conf
 sudo systemctl daemon-reload
+# 2단계에서 UFW 규칙을 추가했을 때만
+sudo ufw delete allow from 192.168.0.0/24 to 192.168.0.13 port 53
 ```
 
 서버 B 쪽 되돌리기(관리자 PowerShell): `Get-DnsClientNrptRule | Where-Object Namespace -Contains ".hy.home.arpa" | Remove-DnsClientNrptRule -Force`, 이름별 hosts 줄 복원. CA 신뢰를 거두려면 `Cert:\CurrentUser\Root`에서 같은 지문의 인증서를 지운다.

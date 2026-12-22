@@ -1,6 +1,6 @@
 ---
 title: "Infrastructure Optimization Governance Policy"
-version: "3.2.2"
+version: "3.2.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -79,7 +79,7 @@ next_review_at: "2027-05-13"
 | POL-0006-R32 | 인증 실패 급증/데이터 손상/장기 장애 징후 | 필수: 즉시 Incident 프로세스로 전환한다 | none | none |
 | POL-0006-R33 | Priority 분류 대상 | 금지: Quality/Analytics의 새 대상이나 재분류된 package에 우선순위·예외를 자동 상속한다 | none | none |
 | POL-0006-R34 | 아직 평가하지 않은 대상 | 필수: 해당 Policy와 별도 검토로 남긴다 | none | none |
-| POL-0006-R35 | Quick Wins 001-005 | 필수: regression gates를 유지한다 | none | none |
+| POL-0006-R35 | Quick Wins 001-004 | 필수: [POL-0001](0001-common-optimizations-template-exceptions.md)의 control 검사로 유지한다(QW-005는 퇴역) | none | none |
 | POL-0006-R36 | 2026 Q2 roadmap 완료 판정 | 금지: 경과 시간으로 완료를 추론한다 | none | none |
 | POL-0006-R37 | Quarterly 항목 완료/superseded 전환 | 필수: 후속 Task 또는 replacement roadmap이 deliverable을 검증 evidence와 연결할 때만 전환한다 | none | none |
 | POL-0006-R38 | roadmap 완료 판정 | 금지: 과거 plan-authoring checklist의 완료 표시를 근거로 사용한다 | none | none |
@@ -155,7 +155,7 @@ plan의 고유한 현재 사실을 하나의 canonical owner로 통합합니다.
 
 | Item | Current evidence | Current disposition |
 | :-- | :-- | :-- |
-| Quick Wins 001–005 | 2026-03-28 baseline은 승인된 예외 반영 후 `restart`, `healthcheck`, `no-new-privileges`, `cpus`/`mem_limit`, `secrets` 누락 0건을 기록합니다. | Implemented baseline; regression gates를 유지합니다. |
+| Quick Wins 001–005 | 2026-03-28 baseline은 승인된 예외 반영 후 `restart`, `healthcheck`, `no-new-privileges`, `cpus`/`mem_limit`, `secrets` 누락 0건을 기록합니다. | Implemented baseline; QW-005는 퇴역했고 나머지는 POL-0001의 control 검사가 유지합니다. |
 | Workflow definition gap | 미구현 workflow 서비스는 active Operations chain에서 제거되며, 남길 내용은 현재 소유자 문서에 요약하고 삭제합니다. | Implemented active-chain cleanup. |
 | Traceability | 문서 traceability validator가 standing gate를 소유합니다. | Enforced. |
 | 2026 Q2 roadmap | recovery rehearsal calendar, SLO/Alert alignment report, 전체 Tier A closure를 하나의 완료 deliverable로 증명한 후속 evidence가 없습니다. | Unclosed; elapsed time으로 완료를 추론하지 않습니다. |

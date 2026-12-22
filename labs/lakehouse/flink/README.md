@@ -1,6 +1,6 @@
 ---
 title: "Flink (Iceberg)"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -113,7 +113,7 @@ Compose의 `-D` 인자로 지정하며 이미지 설정 파일은 수정하지 �
 
 | Command | Description |
 | :--- | :--- |
-| `LAB up -d flink-jobmanager flink-taskmanager` | session cluster 시작; dependency table-bucket provisioning 가능. |
+| `python3 scripts/operations/lab.py up lakehouse --purpose "<목적>" --lease <기간>` | session cluster 시작; dependency table-bucket provisioning 가능. |
 | `LAB exec flink-jobmanager bash /opt/hyhome/hyhome-flink.sh /opt/flink/bin/sql-client.sh -i /tmp/lakehouse.sql` | `lakehouse` catalog에 대한 SQL client. |
 | `LAB exec flink-jobmanager /opt/flink/bin/flink list -a` | job 목록. |
 | `LAB exec flink-jobmanager /opt/flink/bin/flink cancel <job_id>` | job 중지. |

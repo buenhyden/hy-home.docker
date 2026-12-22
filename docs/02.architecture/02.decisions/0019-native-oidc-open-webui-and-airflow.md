@@ -1,6 +1,6 @@
 ---
 title: "Native OIDC for Open WebUI and the Airflow UI"
-version: "2.0.2"
+version: "2.0.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -106,8 +106,7 @@ listed below. Services without their own authentication keep ForwardAuth.
    `mng-valkey` by default and the `dedicated-valkey` profile for a dedicated
    one; n8n keeps worker and task-runner healthchecks and its custom non-root
    image with a secret guard.
-6. `check-all-hardening.sh 07-workflow` and `08-ai` with the CI
-   `infrastructure-hardening` job guard these items. The DAG quality gate,
+6. `check-all-hardening.sh 07-workflow` and `08-ai` with the CI `leaf.infrastructure-hardening` gate guard these items. The DAG quality gate,
    worker autoscale, n8n Git backup and credential integration, model
    promotion, model access separation and conversation log retention proceed
    in phases.
@@ -181,7 +180,7 @@ options table under Trade-offs was derived from the options it records. The
 decision text is unchanged.
 
 On 2026-11-09 the owner directed an in-place amendment: n8n leaves ForwardAuth
-and keeps only its own login. The Context and Decision item 3 state this.
+and keeps only its own login. Problem and Drivers and Chosen Option item 3 state this.
 
 Confirm in PROD-AD-0013 that the Open WebUI store is the application default in its
 volume.

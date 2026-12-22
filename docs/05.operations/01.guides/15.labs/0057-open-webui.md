@@ -1,6 +1,6 @@
 ---
 title: "Open WebUI Usage Guide"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -31,7 +31,7 @@ Open WebUI LAB을 준비하거나 실험하는 AI engineer와 운영자가 LAB �
 
 Open WebUI는 root Compose에서 분리된 독립 LAB `labs/open-webui/docker-compose.yml`의 채팅·RAG 웹
 애플리케이션이며 LAB profile `lab-open-webui`로 선택된다(PROD-ADR-0022, 2026-11-10 owner 개정). HOME의 로컬
-LLM 채팅은 Hermes(Telegram·SSO dashboard)와 n8n Assistant/Agents가, 웹 검색은 n8n Assistant의
+LLM 채팅은 서버 B의 Hermes(Telegram)와 n8n Assistant/Agents가, 웹 검색은 n8n Assistant의
 SearXNG가, RAG는 Qdrant와 n8n이 맡는다. 이 LAB은 Open WebUI 자체를 다시 써 보려는 실험에만 쓴다.
 
 Open WebUI LAB을 준비하거나 실험하는 AI engineer와 운영자를 위한 문서다. LAB 경계, 필수 입력,
@@ -100,14 +100,14 @@ Open WebUI LAB을 준비하거나 실험하는 AI engineer와 운영자를 위�
 | Command | Effect |
 | --- | --- |
 | `LAB config --quiet` | 렌더링만; 필수 입력이 비어 있으면 거부 |
-| `LAB up -d open-webui` | LAB data root에 schema를 만들거나 migration하고 웹 서버 시작 |
+| `python3 scripts/operations/lab.py up open-webui --purpose "<목적>" --lease <기간>` | LAB data root에 schema를 만들거나 migration하고 웹 서버 시작 |
 | `LAB exec open-webui curl -f http://localhost:8080/health` | container 내부 health만 확인; 로그인·RAG 증거 아님 |
 
 #### Persisted settings
 
 `ENABLE_PERSISTENT_CONFIG`가 기본값(켜짐)이면 `webui.db`의 `config` 행이 Compose 환경 변수보다 우선한다.
 `rag.embedding_model`과 `openai.enable` 행은 Compose 값과 함께 바꾸고, 행을 바꾸기 전에 data root를
-백업한다. embedding 모델은 Ollama에 있는 `embeddinggemma-2:740m`(768차원)이며 바꾸면 재색인한다.
+백업한다. embedding 모델은 Compose가 `embeddinggemma-2:740m`(768차원)으로 선언한다(서버 B의 태그와 다른 열린 항목은 Troubleshooting 참고). 바꾸면 재색인한다.
 `AIOHTTP_CLIENT_TIMEOUT`은 설정하지 않는다.
 
 #### HOME data left in place

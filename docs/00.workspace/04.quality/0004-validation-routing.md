@@ -1,6 +1,6 @@
 ---
 title: "Validation Routing"
-version: "2.3.3"
+version: "2.3.4"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -131,7 +131,7 @@ None: this document states no exclusion.
 | VALIDATION-ROUTING-R89 | Actual protection settings | Required: approved mutation and authenticated read-back | none | none |
 | VALIDATION-ROUTING-R90 | Rendering the public suite-to-validator mapping | Required: use `python3 scripts/validation/run-ci-gate.py --profile changed --explain` without execution | none | none |
 | VALIDATION-ROUTING-R91 | Public runner | Forbidden: a duplicated child-command inventory | none | none |
-| VALIDATION-ROUTING-R92 | Current operational, architecture and infrastructure README bodies | Forbidden: unjustified runtime-pin duplication | `repo-contracts` gate blocks it | none |
+| VALIDATION-ROUTING-R92 | Current operational, architecture and infrastructure README bodies | Forbidden: unjustified runtime-pin duplication | `leaf.repo-document-metadata` gate blocks it | none |
 | VALIDATION-ROUTING-R93 | Runtime pins | Required: Compose and Dockerfile declarations own exact runtime pins | none | none |
 | VALIDATION-ROUTING-R94 | `infra/tech-stack.versions.json` | Forbidden: treating the curated projection as a second authored authority | none | none |
 | VALIDATION-ROUTING-R95 | Narrative documents | Required: link the relevant pin sources | none | none |
@@ -393,7 +393,7 @@ selected public suite-to-validator mapping without execution. The public runner
 exposes `--profile changed`, `--profile full`, and `--explain` routes and contains
 no duplicated child-command inventory. These routes do not
 upload SARIF, verify remote branch protection, install CI-only dependencies, or
-declare protected-branch readiness. The `repo-contracts` gate also blocks
+declare protected-branch readiness. The `leaf.repo-document-metadata` gate also blocks
 unjustified runtime-pin duplication in current operational, architecture and
 infrastructure README bodies. Compose and Dockerfile declarations own exact
 runtime pins; `infra/tech-stack.versions.json` is a curated machine-readable projection,
@@ -557,7 +557,7 @@ Ten rules name a check that rejects or fails a violation (R75, R92, R105, R125, 
 
 - Authoring, local verification, candidate acceptance, document links and commit hooks (R1-R47) name no check; tracked configuration does not change a user-global hook, and the capture binding prevents later PATH redirection but does not make candidate source, installed dependencies or interpreter files immutable.
 - Server final defense, execution identity, prerequisites and delivery routing (R48-R89) name no check except the workflow contract rejecting a `merge_group` trigger; the repository has no deployment workflow.
-- Local QA orchestration (R90-R113) names no check except the `repo-contracts` gate (runtime-pin duplication) and the runner toolchain check; the public runner routes do not upload SARIF, verify remote branch protection, install CI-only dependencies or declare protected-branch readiness.
+- Local QA orchestration (R90-R113) names no check except the `leaf.repo-document-metadata` gate (runtime-pin duplication) and the runner toolchain check; the public runner routes do not upload SARIF, verify remote branch protection, install CI-only dependencies or declare protected-branch readiness.
 - Full audit (R114-R121) names no check.
 - Gate ownership (R122-R127) names no check except the workflow contract's `rule_owner` resolution.
 - Execution boundary, evidence boundary and pull request check rules moved from GitHub governance and Git workflow (R128-R142) name no check.

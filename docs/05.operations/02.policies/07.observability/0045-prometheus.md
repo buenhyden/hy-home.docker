@@ -1,6 +1,6 @@
 ---
 title: "Prometheus Operations Policy"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -228,9 +228,7 @@ GO-2026-6608과 GO-2026-6609는 Traefik 인증 뒤에, 그리고 Docker network 
 **Superseded — 2026-10-30.** 위 수용은 고친 Go와 x/net으로 빌드된 upstream 릴리스가 나온
 뒤 7일이 지난 2026-10-28에 만료되었다. owner는 2026-10-30에 Compose 고정을 그 릴리스(index
 `fa330227`)로 바꾸기로 결정했으므로 이 수용은 채택한 고정 image로 대체된다. 정확한 tag와
-빌드 정보는 Compose 고정과 `infra/09-platform-ops/security-updates/` 장부가 소유한다. 위 기록은 이력으로 보존하며 새 image에는 이어지지 않는다. 새 image의 pull,
-offline scan, 독립 applicability 검토, `promtool` 검사, HOME 재생성과 rollback은 아직 `NOT_RUN`이고
-남은 owner 단계는 POL-0086에 따라 그 작업을 맡은 현재 Task가 기록한다.
+빌드 정보는 Compose 고정과 `infra/09-platform-ops/security-updates/` 장부가 소유한다. 위 기록은 이력으로 보존하며 새 image에는 이어지지 않는다. 당시 새 image의 pull, offline scan, 독립 applicability 검토, `promtool` 검사, HOME 재생성과 rollback은 `NOT_RUN`이었고, 이 고정은 이후 다시 교체되었다.
 
 #### Approval and Review
 
@@ -267,7 +265,7 @@ offline scan, 독립 applicability 검토, `promtool` 검사, HOME 재생성과 
 - 수명주기/데이터: `POL-0045-R36`, `POL-0045-R39`, `POL-0045-R40`, `POL-0045-R41`, `POL-0045-R54`는 이름 붙은 검사가 지정되지 않았다.
 - 수명주기/데이터: `POL-0045-R37`, `POL-0045-R38`, `POL-0045-R42`는 승인/검토 등 수동 절차에 의존한다.
 - exporter 경계: `POL-0045-R43`, `POL-0045-R44`, `POL-0045-R45`, `POL-0045-R46`, `POL-0045-R47`, `POL-0045-R48`, `POL-0045-R49`, `POL-0045-R50`, `POL-0045-R51`는 이름 붙은 검사가 지정되지 않았다.
-- 새 image의 pull, offline scan, 독립 applicability 검토, `promtool` 검사, HOME 재생성과 rollback은 `NOT_RUN`이며 남은 owner 단계는 POL-0086에 따라 현재 Task가 기록하고, 이전 image 수용(SEC01)은 대체되었으며 publisher 서명 확인은 열린 증거다.
+- 2026-10-30에 채택한 image(index `fa330227`)의 검증 단계는 당시 `NOT_RUN`으로 기록되었고 그 고정은 이후 교체되었다. 현재 고정의 검증 상태는 `infra/09-platform-ops/security-updates/` 장부가 소유하며, 이전 image 수용(SEC01)은 대체되었으며 publisher 서명 확인은 열린 증거다.
 - dcgm-exporter의 Compose healthcheck는 `/metrics` HTTP 200만 확인한다.
 
 ## Ownership

@@ -1,6 +1,6 @@
 ---
 title: "Numbered Classification Folders and Workspace Ownership"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -148,6 +148,12 @@ renumbering; no file was renamed before the P17 cutover.
 `check-document-links.py --mode all`, `check-document-corpus-lifecycle.py`,
 `check-document-metadata.py`, `check-operations-catalog.py` and
 `tests/lib/document_governance/test_numbered_folders.py`.
+
+On 2026-12-22 noted: workspace Descriptions and decisions now have their own
+`ws-architecture-description` and `ws-architecture-decision` profiles and
+`WS-AD-` and `WS-ADR-` identity spaces, which replaces the shared profile and
+namespace of item 3. The maintenance guides are active and own the harness
+scripts; onboarding is `05.environment/0001-onboarding.md`.
 
 ## Related Documents
 

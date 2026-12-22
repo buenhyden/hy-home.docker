@@ -1,6 +1,6 @@
 ---
 title: "Airflow Usage Guide"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -84,7 +84,7 @@ Airflow의 Celery broker는 공유 `mng-valkey`다. 앱별 전용 Valkey와 expo
 | `flower` | 프록시 SSO로 보호한 Celery 모니터링 UI와 HTTP 상태 | 모니터링 가용성은 worker 상태와 다르며 독립적인 워크플로 원본 백업을 소유하지 않는다. |
 | `airflow-statsd-exporter` | 추적되는 매핑으로 StatsD 이벤트를 수집 지표로 변환 | Compose healthcheck는 `:9102/metrics` 응답만 확인한다. 이벤트 지표는 해당 이벤트가 있어야 생긴다. 매핑은 보존 대상이지만 지표 캐시는 워크플로 이력이 아니다. |
 
-Build context는 저장소 root이고 linked Dockerfile·Compose args를 사용하며 target은 없다. Compose가 서로 다른 base/stage 기본값을 덮어쓴다. `PYTHON_VERSION`은 constraints 파일만 선택하고 interpreter를 고정하지 않는다. Dockerfile은 constraints 기반 의존성과 고정 Keycloak provider를 설치하고 로컬 COPY 없이 upstream entrypoint/CMD를 상속한다. 서비스별 command를 쓰되 init은 entrypoint를 바꾼다. Dockerfile 기본값만 쓰는 직접 build는 Compose build와 달라 별도 조정이 필요하다. 정확한 pin은 소스가 소유한다.
+Build context는 저장소 root이고 linked Dockerfile·Compose args를 사용하며 target은 없다. Compose args와 Dockerfile 기본값은 현재 같으며 올릴 때 함께 바꾼다. `PYTHON_VERSION`은 base image tag의 interpreter를 고르고 build가 실제 버전과 일치하는지 확인한다. Dockerfile은 constraints 기반 의존성과 고정 Keycloak provider를 설치하고 constraints 파일과 `connection_uri.py`를 COPY하고 upstream entrypoint/CMD를 상속한다. 서비스별 command를 쓰되 init은 entrypoint를 바꾼다. 정확한 pin은 소스가 소유한다.
 
 Init 전에 소유자 절차로 host DAG/log/plugin/config의 runtime UID 권한, CA, DB/role과 broker를 준비한다. 공유 DB/broker readiness는 Compose가 보장하지 않는다. Keycloak permission bootstrap은 사용자 역할을 부여하지 않으므로 따로 확인한다. Airflow는 native SSO와 표준 gateway chain을 사용하고 proxy SSO 추가는 이중 인증이 된다. Flower는 proxy SSO를 유지한다.
 

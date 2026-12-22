@@ -1,6 +1,6 @@
 ---
 title: "PostgreSQL Cluster Health and Recovery Triage Runbook"
-version: "3.1.1"
+version: "3.1.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -84,7 +84,7 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 | 4 | Patroni leadership(`patronictl list`) 확인 | leader와 members가 표시됨 | leader가 없으면 중단하고 @buenhyden에게 escalation |
 | 5 | HAProxy(`pg-router`)와 init job 로그 확인 | `pg-router` 로그와 HAProxy config validation healthcheck가 정상 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 6 | PostgreSQL node와 exporter 로그 확인 | exporter logs 또는 `/metrics` checks가 secret 값을 출력하지 않고 정상 evidence 제공 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 7 | `pg-router`만 stopped이고 의존성이 정상이며 owner가 승인한 경우에만 `--no-deps`로 재기동 | 문서에 기록 없음 | 의존성 불명 또는 leader 부재면 중단하고 @buenhyden에게 escalation |
+| 7 | `pg-router`만 stopped이고 의존성이 정상이며 owner가 승인한 경우에만 `docker start`로 재기동 | 문서에 기록 없음 | 의존성 불명 또는 leader 부재면 중단하고 @buenhyden에게 escalation |
 | 8 | Planned Isolated Logical Restore: 사전 승인 후 source 버전, databases, roles, ACLs, Patroni topology, free capacity 기록 | credential values는 기록하지 않음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 9 | Planned Isolated Logical Restore: primary write endpoint에서 `pg_dumpall --globals-only`와 database별 dump 수행 | manifests/checksums와 tool/server versions를 함께 보존 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 10 | Planned Isolated Logical Restore: production과 공유하지 않는 compatible empty `postgres-ha` target을 별도 secrets로 구성 | Patroni/etcd membership을 새로 bootstrap (source DCS files와 live PGDATA는 복사하지 않음) | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
@@ -133,7 +133,7 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 7. `pg-router`만 stopped이고 etcd/Patroni 의존성이 이미 정상이며 owner가 해당 router 재기동을 승인한 경우에만 아래를 사용한다. init, DCS, PostgreSQL member는 이 예시의 대체 대상이 아니다. 의존성 불명·leader 부재면 중단한다.
 
    ```bash
-   docker compose --env-file "$LAB_ENV_FILE" -f labs/postgresql-ha/docker-compose.yml --profile postgres-ha up -d --no-deps pg-router
+   docker start lab-pg-pg-router
    ```
 
 #### Planned Isolated Logical Restore
@@ -171,7 +171,7 @@ DCS data deletion, forced cluster bootstrap, leadership mutation, backup restore
 - **Logs**: `docker compose --env-file "$LAB_ENV_FILE" -f labs/postgresql-ha/docker-compose.yml logs --tail=120 pg-router pg-cluster-init pg-0 pg-1 pg-2`
 - **Cluster state**: `patronictl list`
 - **DCS state**: `etcdctl endpoint health`
-- **Routing**: HAProxy healthcheck; 이전 stats label은 HOME gateway와 연결되지 않음
+- **Routing**: HAProxy healthcheck; stats는 loopback port로만 게시하고 HOME gateway route는 없음
 - **Metrics**: `pg-0-exporter`, `pg-1-exporter`, `pg-2-exporter`
 
 ### Unverified Conditions
@@ -192,5 +192,5 @@ leader를 확인할 수 없거나, etcd quorum 관련 증상이 나타나거나,
 
 위 HA 계약은 미구현이다. 이 변경에서는 backup/restore, DCS reset, leadership mutation, credential rotation이나 volume replacement를 실행하지 않았다.
 
-1. 승인된 router-only 재생성만 위 조건에서 가능하다. `pg-cluster-init` 재실행은 role/database mutation이며 triage나 rollback이 아니다.
+1. 승인된 router-only 재기동만 위 조건에서 가능하다. `pg-cluster-init` 재실행은 role/database mutation이며 triage나 rollback이 아니다.
 2. 실패한 격리 cluster와 전용 volumes를 보존하고, 정확한 소유 target의 삭제는 별도 승인 후 수행한다. source cluster, DCS와 tracked volumes는 변경하지 않는다.

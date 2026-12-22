@@ -1,6 +1,6 @@
 ---
 title: "01-Gateway Traefik Operations Policy"
-version: "2.6.2"
+version: "2.6.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -169,9 +169,7 @@ GO-2026-6605·6610·6613은 UNPROVEN이다. 만료는 이 결함들을 고친 Go
 **Superseded — 2026-10-30.** 위 수용은 고친 upstream 릴리스가 나온 뒤 7일이 지난
 2026-10-22에 만료되었다. owner는 2026-10-30에 Compose 고정을 고친 Go와 x/net으로 빌드된
 upstream 릴리스(index `1336e85a`)로 바꾸기로 결정했으므로 이 수용은 채택한 고정 image로
-대체된다. 정확한 tag와 빌드 정보는 Compose 고정과 `infra/09-platform-ops/security-updates/` 장부가 소유한다. 위 기록은 이력으로 보존하며 새 image에는 이어지지 않는다. 새 image의 pull,
-offline scan, 독립 applicability 검토, config 부팅, HOME 재생성과 rollback은 아직 `NOT_RUN`이고
-남은 owner 단계는 POL-0086에 따라 그 작업을 맡은 현재 Task가 기록한다.
+대체된다. 정확한 tag와 빌드 정보는 Compose 고정과 `infra/09-platform-ops/security-updates/` 장부가 소유한다. 위 기록은 이력으로 보존하며 새 image에는 이어지지 않는다. 당시 새 image의 pull, offline scan, 독립 applicability 검토, config 부팅, HOME 재생성과 rollback은 `NOT_RUN`이었고, Compose 고정은 그 뒤 다시 바뀌었다.
 
 #### Approval and Review
 
@@ -201,7 +199,7 @@ offline scan, 독립 applicability 검토, config 부팅, HOME 재생성과 roll
 - 복구/업그레이드: 명명된 검사 없음 R31~R34 (`POL-0013-` 접두)
 - 노출 경계: 명명된 검사 없음 R35~R39 (`POL-0013-` 접두)
 - 명명된 검사는 hardening 점검과 core profile 정적 렌더링뿐이며 `docker compose exec traefik traefik healthcheck --ping` 같은 runtime health evidence는 승인된 root stack이 실행 중일 때만 유효하다.
-- 현재 고정 image의 pull, offline scan, 독립 applicability 검토, config 부팅, HOME 재생성과 rollback은 `NOT_RUN`이며 publisher 서명 확인은 하지 않았다.
+- 2026-10-30에 채택한 image(index `1336e85a`)의 검증 단계는 당시 `NOT_RUN`이었고 publisher 서명 확인은 하지 않았다. 현재 고정의 검증 상태는 `infra/09-platform-ops/security-updates/` 장부가 소유한다.
 
 ## Ownership
 

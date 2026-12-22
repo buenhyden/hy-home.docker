@@ -1,6 +1,6 @@
 ---
 title: "Superset"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -129,7 +129,7 @@ provisioning 전용 `lab_superset_mng_postgres_password` -> `mng_postgres_passwo
 | Command | Description |
 | :--- | :--- |
 | `LAB config --quiet` | render만; 필수 입력이 비어 있으면 거부. |
-| `LAB up -d superset` | Provisioning, migration 후 시작. |
+| `python3 scripts/operations/lab.py up superset --purpose "<목적>" --lease <기간>` | Provisioning, migration 후 시작. |
 | `LAB run --rm superset-init` | 업그레이드 후 migration 재실행. |
 
 #### Usage

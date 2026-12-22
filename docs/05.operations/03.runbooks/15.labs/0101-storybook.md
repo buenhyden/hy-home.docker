@@ -1,6 +1,6 @@
 ---
 title: "Storybook LAB Runbook"
-version: "3.0.2"
+version: "3.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -99,6 +99,8 @@ LAB 기동·정지, HOME 승격, DNS/TLS 수정, 검토자 권한 변경과 원�
    `pull_policy: never`로 고정하므로 image가 없으면 기동이 실패한다.
    provenance `mode=max`는 build argument를 기록하므로 secret은 build
    argument로 전달하지 않는다. 이 빌드에는 secret 입력이 없다.
+   빌드 뒤 `labs/storybook/docker-compose.yml`의 두 image tag를 보고서의 `revision`으로
+   바꾼다. tag가 다르면 `pull_policy: never` 때문에 5단계 기동이 실패한다.
 5. LAB 입력 `LAB_STORYBOOK_MCP_HOST`(MCP https resource host),
    `LAB_STORYBOOK_MCP_ISSUER`(Keycloak realm issuer), `LAB_STORYBOOK_CA_FILE`을 채운 뒤
    `scripts/operations/lab.py`로 `labs/storybook/docker-compose.yml`을 기동하고 두

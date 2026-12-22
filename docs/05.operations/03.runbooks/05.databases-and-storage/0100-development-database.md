@@ -1,6 +1,6 @@
 ---
 title: "Development Database Source Preflight Runbook"
-version: "1.2.2"
+version: "1.2.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -43,7 +43,7 @@ next_review_at: "2027-05-13"
 현재 완료 범위는 소스 통합·정적 검증, 신규 dev/LAB 비밀 파일 20개 발급과
 합성 격리 엔진의 기동·권한·오프라인 백업·별도 볼륨 복원이다.
 HOME stanza·WAL·첫 full backup·격리 restore canary는 2026-10-08 통과했다([GDE-0021](../../01.guides/10.platform-and-backup/0021-backup-and-restore.md)).
-HOME PITR, R2 복구, 실데이터 이관·전환, HOME 배포·기동·정지·재시작, 외부 프로젝트 계정 발급은 `NOT_RUN`이며 각각 별도 구체적 승인이 필요하다.
+HOME `dev-pg`는 실행 중이며 `opsflow_dev` 읽기 전용 계정 수용은 2026-12-06에 끝났다(원장 `D-WLAN-H01`). HOME PITR, R2 복구, 실데이터 이관·전환은 `NOT_RUN`이다. 정지·재시작과 새 외부 프로젝트 계정 발급은 각각 별도 구체적 승인이 필요하다.
 
 ### Environment
 

@@ -1,6 +1,6 @@
 ---
 title: "Valkey Cluster Usage Guide"
-version: "3.0.3"
+version: "3.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -95,7 +95,7 @@ profile 시작·test key 쓰기·membership 변경·node 중지는 별도로 승
 `template-stateful-med`를, init은 `template-job-low`를, exporter는
 `template-infra-readonly-low`를 extend한다. one-shot initializer를 제외하고
 각각 health check를 선언한다. client는 cluster-aware node endpoint에 직접
-접속하고 exporter의 `-redis.addr`는 node0 하나다. 여섯 healthy dependency는 여섯 scrape target을 뜻하지 않는다. 전체 node/slot 상태는 별도 cluster-aware 점검이 필요하다.
+접속하고 exporter의 `REDIS_ADDR`는 node0 하나다. 여섯 healthy dependency는 여섯 scrape target을 뜻하지 않는다. 전체 node/slot 상태는 별도 cluster-aware 점검이 필요하다.
 
 #### Static preflight and normal use
 

@@ -1,6 +1,6 @@
 ---
 title: "OpenSearch Recovery Runbook (retired service)"
-version: "4.1.2"
+version: "4.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -96,7 +96,7 @@ Dockerfile의 OpenSearch 기본 이미지와 exporter plugin 선언 버전의 �
 
    ```bash
    test -f labs/opensearch-cluster/docker-compose.yml
-   test -f labs/opensearch-cluster/docker-compose.yml
+
    python3 scripts/validation/check-document-links.py --mode all
    ```
 
@@ -113,7 +113,7 @@ Dockerfile의 OpenSearch 기본 이미지와 exporter plugin 선언 버전의 �
 
    `${LAB_SECRET_DIR}`과 `${LAB_OPENSEARCH_CERT_DIR}`는 승인된 LAB 전용 경로여야 합니다. 정적 render에는 합성 경로를 사용할 수 있지만 비밀 파일 원문을 출력하지 않습니다.
 
-현재 healthcheck와 시작 스크립트는 비밀값을 command argv에 싣지 않습니다. 실제 이미지 빌드·인증·health는 격리 실행 전까지 NOT_RUN입니다. source image가 제공하는 client를 쓰며 실제 packaged prompt 동작이 다르면 우회하지 않는다. 예시는 primary만 해당한다. certificate SAN/CA가 위 hostname과 일치하지 않으면 `-k`로 우회하지 않는다. LAB는 승인된 별도 target/CA/project를 지정하며 현재 custom 이미지의 기본 엔진·plugin 빌드 호환성과 인증서 신뢰가 미검증이므로 operational acceptance는 보류합니다.
+현재 healthcheck와 시작 스크립트는 비밀값을 command argv에 싣지 않습니다. 실제 이미지 빌드·인증·health는 격리 실행 전까지 NOT_RUN입니다. source image가 제공하는 client를 쓰며 실제 packaged prompt 동작이 다르면 우회하지 않는다.  certificate SAN/CA가 위 hostname과 일치하지 않으면 `-k`로 우회하지 않는다. LAB는 승인된 별도 target/CA/project를 지정하며 현재 custom 이미지의 기본 엔진·plugin 빌드 호환성과 인증서 신뢰가 미검증이므로 operational acceptance는 보류합니다.
 
 #### Planned isolated snapshot restore
 
@@ -137,8 +137,8 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 
 #### Service Checks
 
-- [ ] health endpoint가 primary stack에 대해 최소 yellow 상태를 반환한다.
-- [ ] Dashboards health endpoint가 compose healthcheck가 허용하는 `200` 또는 `401`을 반환한다.
+- [ ] (LAB 실행 시) health endpoint가 최소 yellow 상태를 반환한다.
+- [ ] (LAB 실행 시) Dashboards health endpoint가 compose healthcheck가 허용하는 `200` 또는 `401`을 반환한다.
 
 #### Evidence
 

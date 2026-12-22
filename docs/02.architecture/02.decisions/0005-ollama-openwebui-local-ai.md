@@ -1,6 +1,6 @@
 ---
 title: "Ollama and Open WebUI for Local AI Infrastructure"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -99,3 +99,8 @@ options table under Trade-offs was derived from the options it records. The
 decision text is unchanged.
 
 No follow-up work is recorded in this decision.
+
+On 2026-12-22 noted: PROD-ADR-0023 moved Ollama to a native install on server B
+and sets the current models, so the HOME GPU pass-through and the model names
+above are history. PROD-ADR-0022 moved Open WebUI to the LAB
+`labs/open-webui/`; callers use the Ollama endpoint directly.

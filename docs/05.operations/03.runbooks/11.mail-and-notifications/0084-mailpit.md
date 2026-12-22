@@ -1,6 +1,6 @@
 ---
 title: "Mailpit Runbook"
-version: "1.0.2"
+version: "1.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -83,7 +83,7 @@ synthetic mail이 캡처되지 않거나, database가 locked/corrupt 상태거�
 
 2. 실패를 구분한다.
    - `readyz` 실패: database 권한/lock과 여유 공간을 점검한다.
-   - SMTP 실패: 클라이언트가 `mail_net`의 서비스 DNS `mailpit`이나 loopback host port를 사용하는지
+   - SMTP 실패: 클라이언트가 `mail_net`(`n8n-worker`는 `opsflow_capture_net`)의 서비스 DNS `mailpit`이나 loopback host port를 사용하는지
      확인한다. host bind는 열지 않는다.
    - UI 실패: Traefik/인증을 SMTP 캡처와 별도로 점검한다.
 3. 재시작이 승인되면 `docker compose --profile mail-dev restart mailpit`으로 Mailpit만 재시작하고 고유한 비민감 식별자를 가진 synthetic 메시지

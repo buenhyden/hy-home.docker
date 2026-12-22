@@ -1,6 +1,6 @@
 ---
 title: "Admin and Experiment Tools Hardening Runbook"
-version: "2.2.1"
+version: "2.2.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -156,7 +156,7 @@ secret 파일이 프로세스 환경변수로 전달될 수 있으므로 값이 
 이 런북이 아직 관찰하지 못한 항목은 다음과 같다. 문서는 정적 gate 통과가 직접 peer 접근 차단, 인증, 복구 성공을 증명하지 않는다고 밝힌다.
 
 - 직접 peer 접근 차단, 인증, 복구 성공: 정적 gate 밖의 별도 관찰이 필요하다.
-- Open Notebook의 mutable 이미지의 FILE 옵션 지원: 문서는 별도 검증이 필요하다고 기록하며 검증 결과는 없다.
+- Open Notebook 고정 이미지의 FILE 옵션 지원: 문서는 별도 검증이 필요하다고 기록하며 검증 결과는 없다.
 - 3단계 증상별 복구 이후 재검증: hardening, template security baseline, traceability 명령의 실행 결과가 필요하다.
 - 승인된 예외와 월별 검토, 임시 예외의 종료/재검증 조건: 이 문서에는 실행 결과가 기록되어 있지 않다.
 

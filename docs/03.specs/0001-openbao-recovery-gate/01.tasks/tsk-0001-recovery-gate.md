@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.5.2
+version: 0.5.3
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -25,8 +25,8 @@ created: "2026-12-17"
 This Task executes and records the work units W1 to W6 of
 [SPEC-0001-PLAN-0001](../plan.md) for the criteria AC-0001 to AC-0005 of
 [SPEC-0001](../spec.md). It is the only place execution state and evidence for
-the package are written. No live window has run; W2 (a source change) and W5 (a
-read-only observation) are in progress.
+the package are written. One live window ran on 2026-12-21; W1 to W3 are done, W5 (a read-only
+observation) is in progress, and W4 and W6 have not started.
 
 ### Inputs and Authority
 
@@ -87,7 +87,7 @@ W1 to W3 are done, W5 is in progress, and W4 and W6 have not started.
   and are outside the host. Every row of the RUN-0105 custody record is
   answered, so E01 is `PASS`.
 - W2, restore client update to the running image and attempt `-08`
-  (AC-0002): in progress; see [W2 Restore Client Update](#w2-restore-client-update).
+  (AC-0002): done; see [W2 Restore Client Update](#w2-restore-client-update).
 - W3, real snapshot and accepted restore with elapsed seconds (AC-0002): done
   on 2026-12-21 in the combined window; see
   [Combined Window Result](#combined-window-result).

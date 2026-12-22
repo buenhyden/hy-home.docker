@@ -1,6 +1,6 @@
 ---
 title: "Locust Usage Guide"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -66,7 +66,7 @@ target-owner 승인, limit, stop condition이 필요하다.
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
 | 1 | 대상, 테스트 소유자, 최대 사용자 수, 생성 속도, 지속 시간, 중단 SLI, worker 수를 기록한다 | 문서에 기록 없음 | 문서에 기록 없음 |
-| 2 | `LAB_LOCUST_SCENARIO_DIR`와 fresh `LAB_LOCUST_RESULT_DIR`을 준비하고 `docker compose -f labs/locust/docker-compose.yml --env-file labs/.env config --quiet`를 실행한다 | 문서에 기록 없음 | 문서에 기록 없음 |
+| 2 | `LAB_LOCUST_SCENARIO_DIR`와 fresh `LAB_LOCUST_RESULT_DIR`을 준비하고 `docker compose -f labs/locust/docker-compose.yml --env-file labs/.env --profile lab-locust config --quiet`를 실행한다 | 문서에 기록 없음 | 문서에 기록 없음 |
 | 3 | scenario directory의 `locustfile.py`와 fixture를 검토한다 | 정확히 그 effect를 승인받지 않았다면 production data를 수정할 수 없음을 확인한다 | 해당 effect를 승인받지 않았다면 진행하지 않는다 |
 | 4 | Runtime 승인 뒤 `python3 scripts/operations/lab.py run locust --purpose "<목적>" --lease <기간> --deadline <상한>`으로 실행한다 | 제어기가 master 종료를 기다리고 상한이나 SIGTERM에서 master를 멈춘 뒤 project를 내린다 | Target abort SLI를 넘으면 제어기에 SIGTERM을 보내 즉시 멈춘다 |
 | 5 | 설정 커밋, 시나리오 digest, 정제된 집계 결과, 최종 중지 상태를 보존한다 | 증거가 보존된다 | 문서에 기록 없음 |
@@ -96,7 +96,7 @@ Scenario directory와 result directory에는 target URL, credential, payload, te
 
 1. 대상·테스트 소유자·최대 사용자 수·생성 속도·지속 시간·중단 SLI·worker 수를
    기록한다.
-2. `LAB_LOCUST_SCENARIO_DIR`와 fresh `LAB_LOCUST_RESULT_DIR`을 준비하고 `docker compose -f labs/locust/docker-compose.yml --env-file labs/.env config --quiet`를
+2. `LAB_LOCUST_SCENARIO_DIR`와 fresh `LAB_LOCUST_RESULT_DIR`을 준비하고 `docker compose -f labs/locust/docker-compose.yml --env-file labs/.env --profile lab-locust config --quiet`를
    실행한다.
 3. scenario directory에 있는 `locustfile.py`와 fixture를 검토한다. 정확히 그 effect를
    승인받지 않았다면 production data를 수정할 수 없는지 확인한다.
@@ -140,8 +140,8 @@ SDK가 없으므로 `--otel`과 OTLP 전달은 지원하지 않는다.
 
 #### 재시작과 보존 한계
 
-LAB 서비스는 job template을 사용하며 정상 root 재시작 정책을 상속하지 않는다. 테스트 종료 때 master와 worker를 명시적으로
-중지하고 결과 디렉터리와 worker 종료 상태를 확인해야 한다. 자체 데이터베이스·TLS 인증서 복구는 없고, 호스트의
+LAB 서비스는 job template을 사용하며 정상 root 재시작 정책을 상속하지 않는다. 테스트가 끝나면 제어기가
+project를 내렸는지, 결과 디렉터리와 worker 종료 상태를 확인해야 한다. 자체 데이터베이스·TLS 인증서 복구는 없고, 호스트의
 시나리오·결과와 대상 시스템의 상태는 서로 다른 소유자가 복구한다.
 
 ### Expected Results

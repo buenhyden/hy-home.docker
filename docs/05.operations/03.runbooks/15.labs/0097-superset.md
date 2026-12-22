@@ -1,6 +1,6 @@
 ---
 title: "Superset Runbook"
-version: "2.0.1"
+version: "2.0.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -41,7 +41,7 @@ Superset의 최초 설정, 로그인 실패, 웹 서버 비정상, 업그레이�
 
 ### Authority
 
-기동/정지는 [GDE-0099](../../01.guides/01.common/0099-system-operations.md#selection-and-readiness)와 [POL-0006](../../02.policies/01.common/0006-infrastructure-optimization-governance.md#source-and-lifecycle-boundary)의 consumer 영향·graceful shutdown 계약을 적용한다. 아래 재기동 예시는 정확한 daemon과 의존성 정상 상태를 owner가 승인했을 때만 사용한다. init/key-generator/provisioning job은 DDL·cluster identity·bucket policy를 변경하므로 routine restart 대상에서 제외한다. `--no-deps`는 이미 준비된 dependency를 유지할 때만 쓰며 최초 provisioning을 대신하지 않는다.
+기동/정지는 [GDE-0099](../../01.guides/01.common/0099-system-operations.md#selection-and-readiness)와 [POL-0006](../../02.policies/01.common/0006-infrastructure-optimization-governance.md#source-and-lifecycle-boundary)의 consumer 영향·graceful shutdown 계약을 적용한다. 재기동은 정확한 daemon과 의존성 정상 상태를 owner가 승인했을 때만 한다. init/key-generator/provisioning job은 DDL·cluster identity·bucket policy를 변경하므로 routine restart 대상에서 제외한다. `--no-deps`는 이미 준비된 dependency를 유지할 때만 쓰며 최초 provisioning을 대신하지 않는다.
 
 Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하고 release 호환성·보존된 recovery point를 승인받은 뒤 대상만 적용한다. Git/image rollback은 schema/data/credential rollback이 아니다. 예상 health와 실제 사용자 기능이 다르거나 data/backup/ownership/credential이 불명확하면 중단하고 @buenhyden에게 scope·실패 신호·다음 검토를 전달한다. 실패한 복원 target과 증거는 보존하며 cleanup은 원래 기록한 identity를 확인한 소유 artifact만 별도 승인한다. 새로운 restore executor·client·network를 즉석에서 만들지 않는다.
 
@@ -55,17 +55,17 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | 최초 설정(각 단계 승인): Keycloak client `home-superset` 생성, client secret과 LAB secret 사본 준비, `gen-secrets.sh --sync-metadata`, `LAB build superset`/`LAB up -d superset`, 최초 Admin 생성 | 문서에 기록 없음 | 승인된 `LAB_SUPERSET_DB_HOST`가 없으면 렌더링까지만 하며 폼 로그인 활성화/Admin 자동 부여/credential 환경 변수 요청이면 중단 |
+| 1 | 최초 설정(각 단계 승인): Keycloak client `home-superset` 생성, client secret과 LAB secret 사본 준비, `gen-secrets.sh --sync-metadata`, `LAB build superset`/`lab.py up superset`, 최초 Admin 생성 | 문서에 기록 없음 | 승인된 `LAB_SUPERSET_DB_HOST`가 없으면 렌더링까지만 하며 폼 로그인 활성화/Admin 자동 부여/credential 환경 변수 요청이면 중단 |
 | 2 | `superset-db-provision`, `superset-init`, `superset` 로그 점검 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 전달 |
 | 3 | `superset: secret ... must be one non-empty line` 오류 시 secret 파일이 비어 있거나 여러 줄인지 확인 | 문서에 기록 없음 | 문서에 기록 없음 |
 | 4 | 로그인 오류 시 Keycloak redirect URI, client secret, `keycloak.${LAB_SUPERSET_DEFAULT_URL}` 도달성, `LAB_SUPERSET_CA_FILE` 마운트 확인 | Keycloak 로그인이 오류 없이 성공 | 문서에 기록 없음 |
 | 5 | 로그인 사용자에게 데이터가 보이지 않으면 Admin이 `Gamma` 외 역할을 부여 | 로그인한 사용자에게 데이터가 보임 | 등록 시 `Admin` 자동 부여 요청이면 중단 |
-| 6 | 업그레이드: metadata backup, signing key custody, image/schema 호환성과 rollback 승인 후 재빌드, `LAB run --rm superset-init`, `superset` 재생성 | `superset` 웹 서버가 healthy | data/backup/ownership/credential이 불명확하면 중단하고 @buenhyden에게 전달 |
+| 6 | 업그레이드: metadata backup, signing key custody, image/schema 호환성과 rollback 승인 후 재빌드, `LAB run --rm --no-deps superset-init`, `superset` 재생성 | `superset` 웹 서버가 healthy | data/backup/ownership/credential이 불명확하면 중단하고 @buenhyden에게 전달 |
 
 1. 최초 설정(각 단계는 승인을 받으며, 값은 로그나 문서에 절대 남기지 않는다). Superset은
    독립 LAB `labs/superset/docker-compose.yml`이며 아래 `LAB`은
    `docker compose --env-file labs/.env -f labs/superset/docker-compose.yml --profile lab-superset`다. `LAB config` 외 명령은
-   `python3 scripts/operations/lab.py up superset`의 활성 lease 안에서만 쓰고, 승인된
+   `python3 scripts/operations/lab.py up superset --purpose "<목적>" --lease <기간>`의 활성 lease 안에서만 쓰고, 승인된
    `LAB_SUPERSET_DB_HOST` endpoint가 없으면 렌더링까지만 한다(미결정 항목):
    1. Keycloak realm `hy-home.realm`: standard flow만 사용하고 PKCE `S256`으로 confidential
       client `home-superset`를 생성한다. 현재 등록 redirect URI
@@ -80,7 +80,7 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
       LAB-033(OIDC client secret) 행이 소유한다. PG-028과 AUTO-020은 LAB-031과 LAB-032의
       퇴역 alias다. `gen-secrets.sh`는 LAB 값을 생성하지 않으므로 소유자가 사본을 준비하고,
       `bash scripts/operations/gen-secrets.sh --sync-metadata`로 공개 메타데이터만 맞춘다.
-   4. `LAB build superset`를 실행한 다음 `LAB up -d superset`를 실행한다.
+   4. `LAB build superset`를 실행한 다음 `python3 scripts/operations/lab.py up superset --purpose "<목적>" --lease <기간>`으로 기동한다.
    5. 최초 Admin은 named OIDC identity와 FAB username mapping을 먼저 확인한다. 비공개 TTY에서 `LAB exec superset superset fab create-admin`의 interactive identity/password/confirmation prompt를 사용한다. 승인된 password manager의 강한 값을 masked prompt에만 입력하고 custody한다. `--password`, shell substitution, 환경 변수, 터미널 출력/녹화·trace, stdin pipe와 `exec -T`는 금지한다. TTY/custody/정확한 identity가 없거나 prompt가 masking되지 않으면 중단한다. 폼 로그인 비활성화는 password hash를 비민감 정보로 만들지 않는다. 생성 후 named 사용자의 OIDC login과 Admin 권한만 별도 승인 검증하고 등록 Gamma 정책을 바꾸지 않는다.
 
 2. 점검: `LAB logs --tail=100 superset-db-provision superset-init superset`.
@@ -92,8 +92,8 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
    `LAB_SUPERSET_CA_FILE`이 `/etc/ssl/certs/hy-home-rootCA.pem`으로 마운트되어 있는지 확인한다.
 5. 로그인한 사용자에게 데이터가 보이지 않는 경우: 해당 사용자는 `Gamma`
    역할이므로 Admin이 역할을 부여한다.
-6. 업그레이드: 정확한 metadata backup, signing key custody, image/schema 호환성과 rollback을 승인받은 다음 재빌드한다. `LAB run --rm superset-init`을
-   실행하고 `superset`을 재생성한다.
+6. 업그레이드: 정확한 metadata backup, signing key custody, image/schema 호환성과 rollback을 승인받은 다음 재빌드한다. `LAB run --rm --no-deps superset-init`을
+   실행하고 `lab.py down superset` 뒤 `lab.py up superset`으로 재생성한다.
 
 ### Stop Conditions
 

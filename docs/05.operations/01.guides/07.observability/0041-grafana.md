@@ -1,6 +1,6 @@
 ---
 title: "Grafana Usage Guide"
-version: "2.1.3"
+version: "2.1.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -111,7 +111,7 @@ next_review_at: "2027-05-13"
    - `/editors` group: `Editor`
    - `/viewers` group: `Viewer`
    - 그 외 realm 사용자: 거부 (`ROLE_ATTRIBUTE_STRICT=true`, catch-all 없음)
-   - 익명 접근은 비활성화되어 있으며, 신규 사용자는 기본값으로 `Viewer`가 된다.
+   - 익명 접근은 비활성화되어 있으며, 신규 사용자도 위 그룹에 속해야 로그인할 수 있고 기본 `Viewer`는 없다.
    - hy-home.k8s Kiali는 Viewer 서비스 계정 `k8s-kiali`의 토큰으로 Grafana를
      읽으며, [RUN-0096](../../03.runbooks/10.platform-and-backup/0096-k8s-integration.md)이 이를 발급/재발급한다.
    - OAuth 호출은 마운트된 local root CA로 Keycloak을 검증한다

@@ -1,6 +1,6 @@
 ---
 title: "Storybook LAB Usage Guide"
-version: "3.0.3"
+version: "3.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -123,7 +123,7 @@ UI 패키지의 소비 절차와 호환되지 않는 변경은
 Storybook과 문서 MCP의 소비자는 hy-home.docker가 아니라 다른 워크스페이스다.
 아래 주소와 클라이언트 설정은 HOME이었던 2026-12-10까지의 경로이며 지금은 응답하지
 않는다(404). LAB에서는 `LAB_STORYBOOK_MCP_HOST`와 운영자가 둔 HTTPS 앞단이 같은
-역할을 하므로 클라이언트의 URL을 그 host로 바꾸고, 쓰지 않는 기존 연결은 클라이언트
+역할을 하므로 클라이언트의 URL과 Keycloak Audience mapper 값을 그 host로 바꾸고, 쓰지 않는 기존 연결은 클라이언트
 설정에서 지운다.
 
 | 대상 | 주소 | 인증 |
@@ -148,7 +148,7 @@ resource_metadata=".../.well-known/oauth-protected-resource/mcp"`, 그룹이 없
 `hy-home.realm`에 다음을 만든다. 생성과 변경은 RUN-0014 절차와 별도 승인을 따른다.
 
 1. Client scope `storybook-mcp`(Optional, token scope에 포함): Audience mapper의
-   Included Custom Audience를 `https://storybook-mcp.hy.home.arpa/mcp`로, Group
+   Included Custom Audience를 `https://<LAB_STORYBOOK_MCP_HOST>/mcp`로, Group
    Membership mapper를 claim `groups`, full path, access token 포함으로 둔다.
 2. Client `storybook-mcp-client`: public client, Standard flow만 사용, Direct access
    grants 끔, PKCE `S256`, Valid redirect URI는 `http://localhost:33418/callback`
@@ -363,7 +363,7 @@ Claude Design 계정 연동을 증명하지 않는다. image와 격리 인증 �
 
 - LAB 정적 origin은 인증 없이 200이다. Keycloak으로의 302는 HOME 경로였을 때의 동작이다.
 - 문서 MCP의 401·403·redirect URI·metadata discovery 오류는 위 [소비 워크스페이스 연결 확인](#소비-워크스페이스-연결-확인)의 결과 해석을 따른다.
-- image가 없어 기동이 실패하면 [RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)의 `storybook_image.py build`로 같은 커밋의 image를 만든다.
+- image가 없어 기동이 실패하면 [RUN-0101](../../03.runbooks/15.labs/0101-storybook.md)의 `storybook_image.py build`로 image를 만들고, 출력된 `revision`이 Compose의 두 image tag와 다르면 tag를 맞춘다.
 
 #### Runbook Handoff
 

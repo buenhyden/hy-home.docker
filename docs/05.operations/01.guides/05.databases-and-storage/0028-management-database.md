@@ -1,6 +1,6 @@
 ---
 title: "Management Database Usage Guide"
-version: "2.3.3"
+version: "2.3.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -39,7 +39,7 @@ management database는 인증, 워크플로, 도구를 위한 상시 구성 6개
 의존성이다. `mng-pg`는 `n8n`, `keycloak`, `airflow`, `sonarqube`,
 `postgres`를 저장한다. 기존 `app_db`는 소유자 진술상 자료·앱 소비자가 없는
 기술적 이관 대상으로 보존하며 새 업무 앱의 공용 DB로 사용하지 않는다. `mng-valkey`는
-Airflow/n8n이 공유하는 broker/cache다. Grafana의 자체 상태는 management PostgreSQL에 두지 않는다.
+Airflow/n8n의 broker/cache이자 OAuth2 Proxy의 세션 저장소다. Grafana의 자체 상태는 management PostgreSQL에 두지 않는다.
 다만 `n8n-db`·`airflow-db` datasource가 읽기 전용 `grafana_reader`로 `mng-pg`를 조회한다. Grafana는 자체 `grafana-data`를 소유하고 기본 데이터베이스
 구성을 그대로 사용한다.
 
@@ -69,7 +69,7 @@ management database를 사용하는 서비스 소유자와 운영자를 위한 �
 `mng-valkey`, `mng-valkey-exporter`를 정의한다. `mng`, `core`, `dev`, `local`
 profile은 여섯 service를 모두 선택한다. PostgreSQL 쪽 네 service(`mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`)는 추가로 `mlops`, `data-science`, `contract-testing`, `bi`에서도 선택된다.
 
-Windows 운영자(.22)는 DBeaver의 SSH 터널로 `127.0.0.1:25432`에 붙는다. `mng-pg-windows-reader-provision`(profile `windows-db-readers`, 명시 실행만)이 읽기 전용 로그인 `win_ops_reader`를 만든다. 이 계정은 `pg_read_all_data`와 airflow·app_db·mlflow·n8n·pact_broker·sonarqube·superset의 CONNECT만 갖고(keycloak 제외), 모든 세션이 읽기 전용이다. 같은 작업이 airflow·app_db·keycloak·n8n·sonarqube의 PUBLIC CONNECT·TEMP를 회수한다(소유 앱과 `grafana_reader`·`dbt`·`debezium`의 명시 허가는 유지). 되돌리기: `GRANT CONNECT, TEMP ON DATABASE <db> TO PUBLIC;`, `ALTER ROLE win_ops_reader NOLOGIN;`.
+Windows 운영자(.22)는 DBeaver의 SSH 터널로 `127.0.0.1:25432`에 붙는다. `mng-pg-windows-reader-provision`(profile `windows-db-readers`, 명시 실행만)이 읽기 전용 로그인 `win_ops_reader`를 만든다. 이 계정은 `pg_read_all_data`와 airflow·app_db·mlflow·n8n·pact_broker·sonarqube·superset의 CONNECT만 갖고(keycloak 제외), 모든 세션이 읽기 전용이다. 같은 작업이 airflow·app_db·keycloak·n8n·sonarqube의 PUBLIC CONNECT·TEMP를, `postgres`에서는 PUBLIC TEMP만 회수한다(소유 앱과 `grafana_reader`·`dbt`·`debezium`의 명시 허가는 유지). 되돌리기: `GRANT CONNECT, TEMP ON DATABASE <db> TO PUBLIC;`, `GRANT TEMP ON DATABASE postgres TO PUBLIC;`, `ALTER ROLE win_ops_reader NOLOGIN;`.
 
 지표는 관리자 비밀 없이 수집한다. `mng-pg-monitor-provision`이 통계·설정 읽기 권한만
 가진 `mng_pg_monitor` role을 만들고 `mng-pg-exporter`(`9187`)가 이 role로 접속한다.
@@ -104,7 +104,7 @@ PostgreSQL은 `${DEFAULT_MANAGEMENT_DIR}/pg`의 `mng-pg-data`를 소유하고
 
 ### Authority
 
-필요한 secret은 `mng_postgres_password`, `mng_valkey_password`, `mng_valkey_monitor_password`, `mng_valkey_inspector_password`다. 승인된 runtime task 없이 init을 재실행하거나, credential을 회전하거나, HOME 데이터베이스를 조회하거나, broker queue를 변경하지 않는다.
+필요한 secret은 PostgreSQL의 `mng_postgres_password`, `pgbackrest_cipher_pass`, `mng_pg_monitor_password`와 init용 `n8n_db_password`, `keycloak_db_password`, `airflow_db_password`, `sonarqube_db_password`, Valkey의 `mng_valkey_password`, `mng_valkey_monitor_password`, `mng_valkey_inspector_password`, `mng_valkey_n8n_password`, `mng_valkey_oauth2_proxy_password`, `mng_valkey_airflow_password`다. Valkey secret이 하나라도 없으면 ACL 렌더링이 실패해 `mng-valkey`가 시작하지 않는다. 승인된 runtime task 없이 init을 재실행하거나, credential을 회전하거나, HOME 데이터베이스를 조회하거나, broker queue를 변경하지 않는다.
 
 ## Procedure
 

@@ -1,6 +1,6 @@
 ---
 title: "08-AI Optimization Hardening Usage Guide"
-version: "2.2.1"
+version: "2.2.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -132,7 +132,7 @@ AI hardening은 일부 소스 문자열만 검사하며 GPU 여유, 사용자별
 
 ### Symptoms
 
-- Open WebUI LAB에 gateway route를 다시 붙이거나 Ollama에서 proxy auth를 누락하는 실수
+- Open WebUI LAB에 gateway route를 다시 붙이거나 HOME에 Ollama route·서비스를 다시 만드는 실수
 - Ollama 상한 없이 고동시성 부하를 허용해 GPU OOM을 유발하는 실수
 - Open WebUI LAB을 stateless 템플릿으로 운용해 상태 드리프트를 유발하는 실수
 - exporter health 계약 없이 모니터링 신뢰도를 낮추는 실수

@@ -1,6 +1,6 @@
 ---
 title: "Traefik & Nginx Hybrid Gateway Architecture"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -77,9 +77,8 @@ Traefik only was not chosen because Keycloak and MinIO path and header handling 
 
     At the time this sentence was written, the Nginx leaf was outside the root
     include. After retired Specs, the root `docker-compose.yml`
-    unconditionally includes all 41 compose files and a profile decides
-    startup. Nginx is included, and a dedicated `nginx` profile selects the
-    service. Traefik is the same in that it also does not start without a
+    unconditionally included all 41 compose files of that time and a profile decides
+    startup. Nginx was included, and a dedicated `nginx` profile selected the service. Traefik is the same in that it also does not start without a
     profile (`core`, `dev`). The boundary the decision set — Nginx only for
     specialized paths, by explicit selection — remains valid, and only the
     mechanism for drawing that boundary changed from include status to

@@ -1,6 +1,6 @@
 ---
 title: "Superset Usage Guide"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -125,8 +125,8 @@ secret은 LAB 전용 `lab_superset_<purpose>`이며 mng-pg 관리자·Superset D
 | Command | Effect |
 | --- | --- |
 | `LAB config --quiet` | 렌더링만; 필수 입력이 비어 있으면 거부 |
-| `LAB up -d superset` | 데이터베이스를 프로비저닝하고 마이그레이션한 다음 웹 서버 시작 |
-| `LAB run --rm superset-init` | 마이그레이션과 역할 동기화 재실행(업그레이드 후) |
+| `python3 scripts/operations/lab.py up superset --purpose "<목적>" --lease <기간>` | 데이터베이스를 프로비저닝하고 마이그레이션한 다음 웹 서버 시작 |
+| `LAB run --rm --no-deps superset-init` | 마이그레이션과 역할 동기화 재실행(업그레이드 후) |
 | `LAB exec superset superset fab create-admin --username <keycloak username> …` | 해당 사용자의 첫 OIDC 로그인 전에 Admin 생성 |
 
 #### Exceptions

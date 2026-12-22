@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "9.0.6"
+version: "9.0.7"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -307,7 +307,7 @@ lifecycle procedure, including readiness and cancellation, is owned by the
 13. Update cross-links in the same logical change.
 14. Record execution evidence in the co-located Stage 03 Task.
     [SDLC](0006-sdlc.md#sequence) owns the meaning of execution state, Evidence,
-    Criterion Acceptance and archive readiness; the Registry owns their shapes
+    Criterion Acceptance and removal readiness; the Registry owns their shapes
     and vocabulary. Record an optional lifecycle event only for an observed
     direct registered edge and same-Task evidence. A Plan has one Spec parent
     and a Task has one Plan parent where their Registry profiles require it.
@@ -683,9 +683,8 @@ later is not repaired; link alignment excuses exactly that link, from a
 terminal Task at a registered Task path into a numbered Spec, data, research
 or audit package whose number the checked root's Registry reserves in that
 package's identity space. A non-terminal document turns such a link into
-plain text that names the retired identity. From lifecycle generation 7 the loader reads
-the generation 5 and 6 migration proofs from the last generation 6 revision,
-not the working tree, so a package that carried one is retired like any other.
+plain text that names the retired identity. Every current package is generation 8, so the loader reads no earlier
+generation and needs no migration proof from history.
 
 Stage 03 occupancy is a package judgment using the Registry's Spec, Plan, and
 Task terminal sets. Which Tasks an unfinished package keeps and what a
@@ -717,7 +716,7 @@ Retire a package or a standalone document only when all of these hold.
    lineage is summarized in that owner's lineage section: Traceability in a
    Requirement Package, Related Documents / Currentness and Lineage in a
    workspace Architecture Description, 지속 운영 문서 승격 계획 in a product
-   Architecture Description, and Decision / Authority and Effect in an ADR.
+   Architecture Description, and Authority and Effect in an ADR.
 3. Every inbound consumer is updated in the same logical change.
 4. Its artifact number is added to the Registry `reserved_history` of its
    identity space in the same change.

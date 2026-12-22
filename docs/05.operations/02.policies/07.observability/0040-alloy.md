@@ -1,6 +1,6 @@
 ---
 title: "Alloy Operations Policy"
-version: "2.0.5"
+version: "2.0.6"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -54,7 +54,7 @@ next_review_at: "2027-05-13"
 | POL-0040-R5 | `config.home.alloy` 품질 metric 수신기 사용 시 | 금지: 품질 metric 수신기를 host에 publish | none | none |
 | POL-0040-R6 | `config.home.alloy` 품질 metric 수신기 사용 시 | 필수: 식별 속성(`project_id`/`environment`/`service_name`/`instance`)과 k6 `condition` 등 허용 label만 유지 | none | none |
 | POL-0040-R7 | 항상 | 필수: run별 relay는 internal network `quality_otlp_net`으로만 `alloy:4319`에 접근 | none | none |
-| POL-0040-R8 | 항상 | 금지: 수신기를 host나 다른 tier로 노출 | none | none |
+| POL-0040-R8 | 항상 | 금지: 품질 metric 수신기(`4319`)를 host나 다른 tier로 노출 | none | none |
 | POL-0040-R9 | 항상 | 필수: `quality_otlp_net`에는 Alloy와 relay controller가 붙인 relay만 배치 | none | none |
 | POL-0040-R10 | 항상 | 필수: UI/health는 `${ALLOY_PORT:-12345}`와 `/-/healthy` healthcheck 기준 | none | none |
 | POL-0040-R11 | 항상 | 필수: route는 `gateway-standard-chain@file,sso-errors@file,sso-auth@file` middleware chain 유지 | none | none |

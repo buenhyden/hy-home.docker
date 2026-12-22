@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Prometheus Metrics Credential"
-version: "1.0.2"
+version: "1.0.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -24,7 +24,7 @@ next_review_at: "2027-05-13"
 
 이 런북은 Prometheus가 OpenBao `sys/metrics`를 읽는 전용 token의 발급·검증·회전·폐기를 다룬다. 공통 운영은 [RUN-0085](0085-openbao.md)가 소유한다.
 
-metrics token을 처음 발급하거나, 만료 전에 회전하거나, 이미 만료된 token을 교체할 때 사용한다. 만료된 경우는 아래 `만료된 이전 token` 분기를 따른다.
+metrics token을 처음 발급하거나, 만료 전에 회전하거나, 이미 만료된 token을 교체할 때 사용한다. 만료된 경우는 아래 Rotation Steps 3번의 `expired` 판정과 실패 목록의 "target이 올라오지 않음, 이전 token 만료"를 따른다.
 
 ### Targets
 

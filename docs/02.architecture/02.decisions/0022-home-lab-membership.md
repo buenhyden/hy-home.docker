@@ -1,6 +1,6 @@
 ---
 title: "HOME Membership and Planned LABs"
-version: "2.0.4"
+version: "2.0.5"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -49,7 +49,7 @@ Target HOME members by tier, after the follow-up moves:
 | `05-messaging` | kafka-1, kafka-exporter, kafbat-ui (on demand through the messaging profiles) |
 | `06-observability` | LGTM stack, Alloy and the other observability services, including pushgateway; dozzle |
 | `07-workflow` | airflow, n8n |
-| `08-ai` | crawl4ai, mlflow, ollama |
+| `08-ai` | crawl4ai, firecrawl, mlflow, ollama-exporter, searxng |
 | `09-platform-ops` | opentofu, registry, renovate, restic |
 | `10-communication` | none |
 | `11-quality` | conftest, k6, mailpit |
@@ -178,8 +178,7 @@ steps.
    `gateway-standard-chain` with `sso-errors`, `sso-auth` and an admin
    `ipAllowList`; Dozzle behind the chain and an admin
    allowlist with its own Keycloak OIDC and a read-only Docker socket.
-8. `scripts/hardening/check-all-hardening.sh` per tier and the CI
-   `infrastructure-hardening` job guard HOME members. A new service adds its
+8. `scripts/hardening/check-all-hardening.sh` per tier and the CI `leaf.infrastructure-hardening` gate guard HOME members. A new service adds its
    checks to its tier. A LAB's checks run against its `labs/` source; moving a
    service between HOME and LAB moves its checks in the same change.
 9. These leave HOME and become LABs under `labs/<name>/`: comfyui (08-ai),
@@ -376,7 +375,7 @@ The move landed in the same change as this amendment. `labs/kafka-cluster` gains
 Schema Registry and Connect on its internal `lab_kafka_net` against the three LAB brokers;
 no connector, source database or credential is declared there, so a connector is an
 operator step. `debezium-db-provision`, its provisioning SQL, the connector sample and
-the Connect secret renderer were removed (Git history keeps them), kafbat-ui no longer
+the Connect secret renderer were removed, kafbat-ui no longer
 configures a schema registry or a Connect cluster, and the profiles `cdc`,
 `messaging-schema` and `messaging-connect` are retired from POL-0078. The running HOME
 containers, images, the `kafka-connect-data` volume and the Debezium secret file are left
@@ -424,3 +423,7 @@ disk until the owner decides its disposal.
 The root include list, `labs/<name>/promotion.yaml`, POL-0107 and
 `check-all-hardening.sh` enforce the boundary; `tests/validation/test_infra_tier_layout.py`
 fails on a renamed or retired tier.
+
+On 2026-12-22 noted: PROD-ADR-0023 removed the HOME `ollama` service named in
+decision 11; only `ollama-exporter` stays. Firecrawl and SearXNG joined HOME
+`08-ai` later.

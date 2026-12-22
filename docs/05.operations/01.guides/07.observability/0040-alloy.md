@@ -1,6 +1,6 @@
 ---
 title: "Alloy Usage Guide"
-version: "2.4.4"
+version: "2.4.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -92,7 +92,7 @@ Docker socket 접근은 민감하며, Hermes 수신기는 `Authorization: Bearer
 
 #### 정상 사용
 
-- 애플리케이션 instrumentation은 가능한 OTLP endpoint를 쓴다. gRPC는 `alloy:4317`, HTTP는 `alloy:4318`이다. 현재 선언된 내부 송신자는 n8n main과 `n8n-worker`(OTLP/HTTP `alloy:4318`, `obs_net`)다.
+- 애플리케이션 instrumentation은 가능한 OTLP endpoint를 쓴다. gRPC는 `alloy:4317`, HTTP는 `alloy:4318`이다. 현재 선언된 내부 송신자는 Keycloak과 Grafana(gRPC `alloy:4317`), n8n main과 `n8n-worker`(OTLP/HTTP `alloy:4318`)다.
 - Hermes agent는 서버 B(`192.168.0.22`, native Windows)에서 돈다. Traefik `hermes-otlp`(`https://hermes-otlp.hy.home.arpa`, 출발지 `HERMES_OTLP_SOURCE_IP`)를 거쳐 `config.home.alloy`의 인증 수신기 `hermes`(4320)로 trace·log·metric을 보낸다. Hermes 설정 `monitoring.export.otlp`의 endpoint를 이 주소로 두고 `Authorization: Bearer` 값을 B의 token 파일에서 읽게 한다. 그 값은 서버 A `secrets/observability/alloy/hermes_otlp_token.txt`와 같다. `monitoring.gateway_health_export`도 같은 endpoint를 쓴다. research-report plugin은 `service.name=hermes-research`로 research 지표를 `/v1/metrics`에 보낸다(`RESEARCH_OTLP_METRICS_URL`, token 파일 `secrets/hermes-otlp.token`). Metric은 누적(cumulative) temporality로 export해야 하며, 로그는 `{service_name=~"hermes-(agent|gateway)"}`, trace는 `service.name =~ "hermes-(agent|gateway)"`로 Grafana `Applications/hermes-agent`에서 본다. 서버 A의 Hermes용 loopback `127.0.0.1:4320` 게시는 전환 뒤 없앴다. token 값은 어디에도 쓰지 않는다.
 - 서버 B의 blog-data 수신기는 실행이 끝날 때마다 OTLP/HTTP metric 요청을 한 번 보낸다(blog-data SPEC-0169 WU-0002). Traefik `blog-receiver-otlp`(`https://blog-receiver-otlp.${DEFAULT_URL}`, `POST /v1/metrics`만, 출발지는 같은 서버 B이므로 `HERMES_OTLP_SOURCE_IP`)를 거쳐 `config.home.alloy`의 인증 수신기 `blog_receiver`(4323, host 비공개, secret `blog_receiver_signal_token`, Hermes와 별도 token)로 간다. `service.name=blog-data-receiver`이고 gauge `blog_receiver_last_success_timestamp_seconds`(실행이 완료됐을 때만)와 `blog_receiver_last_outcome`(1 완료, 0 충돌·실패와 함께 완료, -1 실행 실패) 둘만 통과하며 나머지는 버린다. Export·경로·보고서 내용은 보내지 않는다. 경보 `BlogReceiverRunStale`(1시간 넘게 완료 신호가 없고 5분 더 이어짐: 마지막 완료 후 약 65분과 평가·전달 지연, 소유자 결정 Q001/Q002, 이전 26시간·30분)과 `BlogReceiverRunFailed`(마지막 결과 -1, 26시간 조회창·5분)가 이 값을 본다. 처음부터 시계열이 없으면 시작 유예 없이 5분 뒤 울리므로, 계획된 첫 활성화는 Alertmanager silence로 처리한다. 서버 B(Windows .22) 설정은 blog-data 쪽이 소유하며, 2026-12-10 00:42 KST부터 15분마다 신호가 들어온다. 적용 순서는 [RUN-0040](../../03.runbooks/07.observability/0040-alloy.md)에 있다.
 - 서버 B의 OpenClaw gateway는 Traefik route `openclaw-otlp`(`https://otlp.${DEFAULT_URL}`, 출발지 `192.168.0.22`/32)를 거쳐 `config.home.alloy`의 인증 수신기 `openclaw`(4321, host 비공개, secret `openclaw_otlp_token`)로 trace·metric·log를 보낸다. 서버 B 설정 항목은 [RUN-0040](../../03.runbooks/07.observability/0040-alloy.md) 5단계에 있다.

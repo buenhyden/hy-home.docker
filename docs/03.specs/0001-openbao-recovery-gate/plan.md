@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Plan"
-version: 0.2.3
+version: 0.2.4
 type: sdlc/plan
 status: approved
 owner: "@buenhyden"
@@ -39,12 +39,7 @@ Facts, from RUN-0105, the scripts and the host at this revision:
 
 - HOME runs the Compose-pinned `hy-home/openbao` 2.7.3 r1 (manifest digest
   `sha256:240e4a88…`, observed 2026-12-17). The client compares its old
-  image with the local image ID, not the manifest digest. The restore client still pins the
-  2026-11-24 pair: old image 2.7.1 r1 (`sha256:a58fb110…`), owned version
-  2.7.3, and attempt `p01-restore-20261124-07`
-  (`protected-semantic-restore.py` lines 33-40). Restoring a 2.7.3 snapshot
-  into the 2.7.1 image would be a downgrade, so the client must be updated
-  (W2) before W3.
+  image with the local image ID, not the manifest digest. Until W2 the restore client pinned the 2026-11-24 pair (old image 2.7.1 r1, attempt `p01-restore-20261124-07`). W2 set the old image to 2.7.3 r1 and the attempt to `p01-restore-20261217-08` (`protected-semantic-restore.py`).
 - The upgrade steps RUN-0105 W4 and W5 are not used. RUN-0105 W2 (snapshot
   token issuance) is skipped once the existing token's renewal is confirmed.
 - The window steps need the W1 root token: `roles-plan` and `roles-apply`

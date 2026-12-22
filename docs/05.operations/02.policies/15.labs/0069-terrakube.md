@@ -1,6 +1,6 @@
 ---
 title: "Terrakube Operations Policy"
-version: "3.0.4"
+version: "3.0.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -111,7 +111,7 @@ gateway route를 두지 않고 로그인·health 성공을 실행 가능 증거�
 ### Mechanisms
 
 정적 Compose와 컴포넌트 헬스는 부분적인 신호다. 엔드투엔드 증거에는
-로그인/권한 부여, DB/객체 접근 가능성, executor 등록, 그리고 검토된
+로그인/권한 부여, DB/state 디렉터리 접근 가능성, executor 등록, 그리고 검토된
 비적용(non-applying) plan이 필요하다. 복구는 리허설하기 전까지 검증되지
 않은 상태로 남는다.
 
@@ -129,7 +129,7 @@ gateway route를 두지 않고 로그인·health 성공을 실행 가능 증거�
 - 업그레이드: 지정된 검사 없음: `POL-0069-R14`, `POL-0069-R15`, `POL-0069-R16`
 - 제거: 지정된 검사 없음: `POL-0069-R17`
 - 실행 경로 제한: `POL-0069-R18`은 `check_09_platform_ops`가 파일 수준에서만 확인한다. / 지정된 검사 없음: `POL-0069-R19`
-- 엔드투엔드 증거(로그인/권한 부여, DB/객체 접근, executor 등록, 검토된 non-applying plan)에 대한 전용 명령은 지정되어 있지 않다.
+- 엔드투엔드 증거(로그인/권한 부여, DB/state 디렉터리 접근, executor 등록, 검토된 non-applying plan)에 대한 전용 명령은 지정되어 있지 않다.
 - 복구는 리허설하기 전까지 검증되지 않은 상태로 남는다.
 - 단일 호스트 단일 replica LAB 배포이며 HA/재해 복구는 제공되지 않는다.
 - POL-0069-R3: 수동 검증에 맡겨진다.

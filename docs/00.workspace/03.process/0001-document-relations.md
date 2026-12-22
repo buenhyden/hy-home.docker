@@ -1,6 +1,6 @@
 ---
 title: "Document Relations"
-version: "2.0.5"
+version: "2.0.6"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -180,7 +180,7 @@ check for each kind of writer, not for the relation as a whole.
 | Constraint | `rel.constraint` | Change to constraint | `parent_ids` of a Requirements package, Architecture description, ADR and Spec; Spec `Owning Requirements`, or `Goal` from lifecycle generation 8, as prose | `check-document-metadata.py` for `parent_ids`; the prose is checked by review |
 | Traceability | `rel.traceability` | Record to source | Task `Results` rows and a Task's evidence links; `parent_ids` of research, audit, data, guide, runbook, operations policy, incident and generated documents | `check-document-corpus-lifecycle.py` for Evidence rows; `check-document-links.py` for links; `check-document-metadata.py` for `parent_ids` |
 | Promotion | `rel.promotion` | Plan to target owner | Plan `Durable Meaning` and `Owner and Receipt`, or `Durable Owners` and `Consumer Updates` from lifecycle generation 8 | None: the reviewer applies the [SDLC](0006-sdlc.md#sequence) promotion rule |
-| Supersession | `rel.supersession` | Successor to predecessor | Frontmatter `supersedes`; the product ADR `선택과 근거` section, whose `Decision` / `Authority and Effect` keeps a `Supersession` heading | `check-document-metadata.py` for the key; the section is checked by review |
+| Supersession | `rel.supersession` | Successor to predecessor | Frontmatter `supersedes`; the product ADR `선택과 근거` section, whose `Authority and Effect` keeps a `Supersession` heading | `check-document-metadata.py` for the key; the section is checked by review |
 | Change Impact | `rel.change-impact` | Owner to consumer | None: derived from Authority, Constraint and Structural Ownership | `check-document-links.py --impact` reports it; the reviewer decides which consumers change |
 
 The frontmatter `owner` names an accountable person, not a related document,
@@ -189,7 +189,7 @@ still govern them. A Stage 01 or Stage 02 document holds its basis and
 supersession records in its lineage section: `Traceability` in a Requirement
 Package, `Related Documents` / `Currentness and Lineage` in a workspace
 Architecture Description, `지속 운영 문서 승격 계획` in a product Architecture
-Description and `Decision` / `Authority and Effect` in an ADR. A
+Description and `Authority and Effect` in an ADR. A
 `Traceability` heading is a section name, not the `rel.traceability` relation.
 
 Only the side the Writer column names records a relation, and no document

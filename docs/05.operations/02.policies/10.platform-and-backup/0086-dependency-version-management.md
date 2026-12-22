@@ -1,6 +1,6 @@
 ---
 title: "Dependency Version Management Policy"
-version: "1.5.6"
+version: "1.5.7"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -197,7 +197,7 @@ updater나 manager 범위가 같은 파일을 겹쳐 소유하게 만들지 않�
   필요하고 CI는 local 빌드 이미지를 빌드하지 않는다. 머지가 적용·검증의 증거가 아니다.
 
 PR 처리 규칙(rebase 방법, 한 번에 하나씩 머지, 수동 close 금지)은 영문 거버넌스인
-`github-governance.md` 3절이 소유하고, 실행 순서는 [Runbook](../../03.runbooks/10.platform-and-backup/0086-dependency-version-management.md)이 소유한다.
+`0005-github-governance.md` 3절이 소유하고, 실행 순서는 [Runbook](../../03.runbooks/10.platform-and-backup/0086-dependency-version-management.md)이 소유한다.
 
 ### Exceptions
 

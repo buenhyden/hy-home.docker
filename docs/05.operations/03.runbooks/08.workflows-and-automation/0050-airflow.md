@@ -1,6 +1,6 @@
 ---
 title: "Airflow Runbook"
-version: "2.0.6"
+version: "2.0.7"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -97,7 +97,7 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 | 10 | 시나리오 1: Flower 또는 worker 로그에서 heartbeat 회복 확인 | heartbeat가 회복됨 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 11 | 시나리오 2: `airflow db check`로 DB 연결 확인 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 12 | 시나리오 2: `/run/secrets/airflow_db_password` 파일 존재 확인 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 13 | 시나리오 2: DB/secret 준비 회복 및 외부 효과 승인 시에만 기존 설정으로 apiserver, scheduler 재시작 | 문서에 기록 없음 | DB/secret 준비 문제가 남으면 중단하고 소유자에게 넘김. Secret bind·환경변수·image 변경은 R0085/R0086으로 넘김 |
+| 13 | 시나리오 2: DB/secret 준비 회복 및 외부 효과 승인 시에만 기존 설정으로 apiserver, scheduler 재시작 | 문서에 기록 없음 | DB/secret 준비 문제가 남으면 중단하고 소유자에게 넘김. Secret bind·환경변수·image 변경은 RUN-0085/RUN-0086으로 넘김 |
 | 14 | 시나리오 4: 노출된 브라우저 session은 UI에서 Logout | Airflow JWT가 `revoked_token`에 기록되어 만료 전에도 거부됨 | 문서에 기록 없음 |
 | 15 | 시나리오 4: token 사본이 노출됐으면 실행 중 task를 멈춘 뒤 `airflow_api_jwt_secret` 교체와 관련 서비스 재생성 | 모든 사용자와 API client가 다시 로그인해야 함 | 실행 중인 task의 API 호출이 실패할 수 있으므로 task를 먼저 멈추거나 끝냄 |
 | 16 | 시나리오 4: 기존 cookie 요청과 새 로그인 결과 확인 | 기존 cookie 요청은 `401`, 새 로그인은 DAGs, Pools, Assets, HITL이 `403` 없이 열림 | 문서에 기록 없음 |
@@ -166,7 +166,7 @@ Helper의 성공 출력은 `_CMD` 소비용 연결 주소다. 단독 출력, 전
 
 1. DB 연결 정보 확인: `docker compose exec airflow-apiserver airflow db check`
 2. 비밀번호/시크릿 로드 여부 확인: `/run/secrets/airflow_db_password` 파일 존재 여부 확인.
-3. DB/secret 준비 문제가 남아 있으면 중단하고 소유자에게 넘긴다. 해당 준비가 회복되고 실행 작업의 외부 효과와 중단 영향이 승인된 경우에만 기존 설정의 서비스를 재시작한다: `docker compose restart airflow-apiserver airflow-scheduler`. Secret bind·환경변수·image 변경은 restart 대상이 아니며 R0085/R0086의 승인된 재생성 절차로 넘긴다.
+3. DB/secret 준비 문제가 남아 있으면 중단하고 소유자에게 넘긴다. 해당 준비가 회복되고 실행 작업의 외부 효과와 중단 영향이 승인된 경우에만 기존 설정의 서비스를 재시작한다: `docker compose restart airflow-apiserver airflow-scheduler`. Secret bind·환경변수·image 변경은 restart 대상이 아니며 RUN-0085/RUN-0086의 승인된 재생성 절차로 넘긴다.
 
 #### 시나리오 3: 관리자 계정 접근 복구
 
@@ -323,7 +323,7 @@ Keycloak으로 로그인한 UI는 Airflow 자체 JWT(`_token` cookie,
 
 #### Observability and Evidence Sources
 
-- **Signals**: Grafana의 worker 중단 alert와 Flower 큐 길이
+- **Signals**: Prometheus 경보 `AirflowDagImportErrors`와 `AirflowTaskFailures`, Celery `inspect ping`, opt-in `airflow-flower`를 시작했으면 Flower 큐 길이
 - **Evidence to Capture**: `docker compose logs --tail=100 airflow-scheduler airflow-worker airflow-apiserver`, broker ping, `celery --app airflow.providers.celery.executors.celery_executor.app inspect ping`, DAG list 결과.
 - **Metrics**: statsd exporter mapping은 DAG, task, pool, DAG 파일 이름을 `dag_id`, `task_id`, `pool_name`, `dag_file` label로 옮기고, 규칙에 없는 네 단계 이상 이름은 버린다. 이름 템플릿은 `${1}_${2}`로 쓴다. `$1_$2`로 쓰면 exporter가 `1_`이라는 변수로 읽어 이름이 `airflow_` 하나로 뭉개진다(2026-09-30 확인). DAG run·task 메트릭(`airflow_dagrun_*`, `airflow_task_finish_total`)은 DAG가 실행된 뒤에야 생긴다. Grafana `Applications/airflow`(mixin)와 `Applications/airflow-db`(`airflow-db` SQL datasource)가 이를 본다.
 - **Traces**: Airflow는 trace를 보내지 않는다. 퇴역한 Spec에서 OTLP tracing을 켰다가 모두 껐다(2026-09-30, owner 결정). Airflow 3.3.1에서 tracing을 켜면 fork하는 프로세스가 멈춘다. Airflow 쪽 신호는 statsd metric, `airflow-db` SQL datasource, 로그로 본다. 업그레이드 뒤 다시 켜려면 scheduler 하나에서 먼저 health와 DAG run을 확인한다. <!-- runtime-version-exception: history — P17 전환 전에 퇴역한 Spec이 2026-09-30 장애·인증 검증에 적용한 버전 근거. -->

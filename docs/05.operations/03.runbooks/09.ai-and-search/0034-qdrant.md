@@ -1,6 +1,6 @@
 ---
 title: "Qdrant Health and Recovery Triage Runbook"
-version: "2.1.5"
+version: "2.1.6"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -179,7 +179,7 @@ PY
 echo "$t"; ls -l "$t"
 ```
 
-기대: `vault-notes-read.jwt`와 `vault-notes-write.jwt`가 둘 다 `-rw-------`, 약 120~130 byte다.
+기대: `vault-notes-read.jwt`와 `vault-notes-write.jwt`가 둘 다 `-rw-------`, 153·155 byte다.
 
 서버 B가 이미 `qdrant_api_key`를 받았다면 먼저 그 key를 회전한다(새 key는 32자 이상, Qdrant 재생성). 그다음 이 단계로 두 token을 새로 만들어
 4단계로 전달하고, 서버 B 쪽에서 관리 key를 지우게 한다. 회전으로 이전 key와 이전 token은 모두 무효가 된다.

@@ -1,6 +1,6 @@
 ---
 title: "Development Database Usage Guide"
-version: "1.2.3"
+version: "1.2.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -113,7 +113,7 @@ pgBackRest repository mount와 secret reference는 소스에 선언되어 있다
 퇴역한 Spec Task의 합성 격리 환경(당시 `archive_mode=off`)에서는 오프라인 전체 백업과 별도 볼륨 복원을
 확인했고, 온라인 백업은 의도대로 거절됐다. 현재 source는 `archive_mode=on`과 `dev` stanza로 WAL을 보관한다. HOME stanza·WAL·첫 full backup·격리
 restore canary는 2026-10-08 통과했다([GDE-0021](../10.platform-and-backup/0021-backup-and-restore.md)). HOME PITR, R2 복구, 실데이터 이관·전환은
-`NOT_RUN`이다. 관리 DB 복구, HOME 서비스 기동·정지·재시작, 기존 자격 증명 회전은 실행하지 않았으며 별도 승인 범위다.
+`NOT_RUN`이다. 관리 DB 복구와 기존 자격 증명 회전은 실행하지 않았으며 별도 승인 범위다. HOME 서비스 정지·재시작도 별도 승인 범위다.
 
 #### 앱 DB 계정 만들기
 
@@ -152,8 +152,7 @@ python3 scripts/operations/app-db-account.py plan --project-id hyhome-<앱> --cl
 [RUN-0100 절차](../../03.runbooks/05.databases-and-storage/0100-development-database.md#steps)가 소유한다. 이 검사는
 컨테이너를 시작하거나 private environment를 출력하지 않는다.
 
-`dev-data`는 HOME의 기존 `dev` profile과 별도다. 현재 root candidate 선택에 새 엔진을
-포함하거나 profile을 변경하지 않는다. `dev-pg` readiness는 연결 수락만 확인하며 extension,
+`dev-data`는 HOME의 기존 `dev` profile과 별도다. HOME 선택은 POL-0078에 따라 `--dev-data-expected on`일 때만 `dev-data`를 더한다. `dev-pg` readiness는 연결 수락만 확인하며 extension,
 project grant, 백업 또는 application readiness를 증명하지 않는다.
 
 `dev-pg`는 `archive_mode=on`으로 시작한다. 새 호스트에서 `dev-data`를 처음 올리기 전에
@@ -172,7 +171,7 @@ RUN-0021의 순서대로 repository 최상위 디렉터리를 `70:70 0750`으로
 
 정적 소스 사전 검사와 HOME 실행 경계는 [RUN-0100](../../03.runbooks/05.databases-and-storage/0100-development-database.md)이
 소유한다. 합성 격리 검사 증거는 퇴역한 Spec Task가 기록했다(삭제됨). HOME stanza·WAL·첫 full backup·격리 restore
-canary는 2026-10-08 통과했다([GDE-0021](../10.platform-and-backup/0021-backup-and-restore.md)). HOME PITR, R2 복구, 실데이터 이관·전환, HOME 기동, 실제 프로젝트 provision은 `NOT_RUN`이며 별도 승인이 필요하다.
+canary는 2026-10-08 통과했다([GDE-0021](../10.platform-and-backup/0021-backup-and-restore.md)). HOME PITR, R2 복구, 실데이터 이관·전환은 `NOT_RUN`이며 별도 승인이 필요하다.
 
 ### Next Action
 

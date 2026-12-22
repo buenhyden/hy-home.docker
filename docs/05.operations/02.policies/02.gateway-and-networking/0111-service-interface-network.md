@@ -1,6 +1,6 @@
 ---
 title: 'Service Interface Network Policy'
-version: "0.8.2"
+version: "0.8.3"
 type: operation/policy
 status: draft
 owner: '@buenhyden'
@@ -76,7 +76,7 @@ next_review_at: '2027-05-27'
 
 #### 최소 연결과 egress
 
-필요한 흐름은 원장 `flows`의 FL-01~FL-07, FL-10, FL-12와 B의 Hermes 흐름 FL-23이다. 외부로 나가는 흐름은 서버 B Ollama(FL-07)와 선언된 egress network(FL-10)뿐이다. 관찰 시점에 내부 network와 non-internal data network(`obs_net`, `mng_data_net`, `object_net` 등)에 함께 가입한 서비스가 25개다. Docker 문서상 non-internal network로 외부 통신이 가능하므로, data network를 `internal`로 바꾸지 않기로 NET-W02-H04가 2026-11-30에 정했다.
+필요한 흐름은 원장 `flows`의 FL-01~FL-07, FL-10, FL-12와 B의 Hermes 흐름 FL-23이다. 외부로 나가는 흐름은 서버 B Ollama(FL-07)와 선언된 egress network(FL-10)뿐이다. `firecrawl_outbound_net`(`firecrawl-egress`)도 외부로 나가지만 아직 원장 FL-10에 없다. 관찰 시점에 내부 network와 non-internal data network(`obs_net`, `mng_data_net`, `object_net` 등)에 함께 가입한 서비스가 25개다. Docker 문서상 non-internal network로 외부 통신이 가능하므로, data network를 `internal`로 바꾸지 않기로 NET-W02-H04가 2026-11-30에 정했다.
 
 ### Exceptions
 

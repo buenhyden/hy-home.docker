@@ -1,6 +1,6 @@
 ---
 title: "Stage Authoring Matrix"
-version: "3.0.3"
+version: "3.0.4"
 type: "governance/workspace-project"
 status: "active"
 owner: "@buenhyden"
@@ -42,8 +42,8 @@ Shared README profiles, native envelopes, and scoped registry/schema/template re
 | STAGE-AUTHORING-MATRIX-R3 | Always | Required: the Stage 99 profile determines whether `layer` is required or omitted | none | none |
 | STAGE-AUTHORING-MATRIX-R4 | Canonical governance paths | Required: agent governance states its authority outside the numbered stages; Stage 00 holds the workspace policy | none | none |
 | STAGE-AUTHORING-MATRIX-R5 | Shared README profiles and native envelopes | Required: follow their registered exceptions | none | none |
-| STAGE-AUTHORING-MATRIX-R6 | Always | Required: document language follows the `documentation-protocol.md#document-language` rule | none | none |
-| STAGE-AUTHORING-MATRIX-R7 | Always | Required: README navigation follows the `documentation-protocol.md#readme-navigation` rule | none | none |
+| STAGE-AUTHORING-MATRIX-R6 | Always | Required: document language follows the `0003-documentation-protocol.md#document-language` rule | none | none |
+| STAGE-AUTHORING-MATRIX-R7 | Always | Required: README navigation follows the `0003-documentation-protocol.md#readme-navigation` rule | none | none |
 | STAGE-AUTHORING-MATRIX-R8 | A template source | Required: declare the layer of its destination where the profile requires it | none | none |
 | STAGE-AUTHORING-MATRIX-R9 | Files outside docs | Forbidden: treating stage ownership as making an individual stage document a current instruction source | none | none |
 | STAGE-AUTHORING-MATRIX-R10 | Files outside docs | Required: use README navigation and canonical agent rules | none | none |
@@ -110,8 +110,8 @@ document; the kind names its role inside that family.
 
 | Family | Owning stage | Kinds |
 | --- | --- | --- |
-| `governance` | Stage 00 and canonical agent governance | `workflow`, `policy`, `rule`, `control`, `role`, `skill`, `prompt`, `provider`; native `claude-agent`, `codex-agent` |
-| `sdlc` | 01, 02, 03 | `requirement`, `architecture-description`, `architecture-decision`, `spec`, `plan`, `task`, `data-model`, `openapi`, `graphql`, `proto` |
+| `governance` | Stage 00 and canonical agent governance | `workflow`, `policy`, `rule`, `control`, `role`, `skill`, `prompt`, `provider`, `vocabulary`, `workspace-project`, `workspace-glossary`, `workspace-architecture-description`, `workspace-architecture-decision`, `workspace-process-policy`, `workspace-quality-standard`, `workspace-environment-spec`, `workspace-maintenance-guide`; native `claude-agent`, `codex-agent` |
+| `sdlc` | 01, 02, 03 | `requirement`, `product-architecture-description`, `product-architecture-decision`, `spec`, `plan`, `task`, `data-model`, `openapi`, `graphql`, `proto` |
 | `operation` | 05 | `guide`, `policy`, `runbook`, `incident`, `postmortem` |
 | `reference` | 90 | `research-pack`, `research`, `audit-pack`, `audit`, `data-pack`, `data` |
 | `common` | any | `readme`, `agent-guide` (folder `AGENTS.md`); supporting `template-source`, `unsupported` |
