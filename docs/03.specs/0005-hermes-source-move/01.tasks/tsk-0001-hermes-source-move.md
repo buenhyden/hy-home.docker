@@ -22,7 +22,7 @@ created: "2026-12-23"
 
 ### Objective and Parent
 
-This Task will execute W1 to W6 of [SPEC-0005-PLAN-0001](../plan.md).
+This Task will execute W1 to W7 of [SPEC-0005-PLAN-0001](../plan.md).
 
 ### Inputs and Authority
 
@@ -36,13 +36,16 @@ approve the Spec, the Plan or any change in the plugin repository or on a server
 ### Work Performed
 
 - W1, comparison: read on 2026-12-23. The repositories are not identical, so the
-  Plan moves the code in steps instead of deleting it here. The reasons for the
-  differences in `tools.py` and the prompt are in the Plan; the nine changed Windows
-  test files were counted and not explained yet.
+  Plan moves the code in steps instead of deleting it here. The Plan gives the
+  reason for each of the 11 differences and names the files of each group.
+- Review of the first draft, 2026-12-23: an independent read-only reviewer found that
+  the Attester installer would break between the move and the removal, and that
+  tests, gates and decisions of the other repository were missing. The Plan
+  now pins and changes the installer in its own unit before the install.
 
 ### Blockers and Decisions
 
-W2 waits for the owner's decisions D1 to D4 in the Plan.
+W2 waits for the owner's decisions D1 to D5 in the Plan.
 
 ## Verification Evidence
 
@@ -50,7 +53,7 @@ W2 waits for the owner's decisions D1 to D4 in the Plan.
 
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E01 | AC-0001 | W1 | observation | `d7bc39f` here and `0dff017` in `buenhyden/hermes-producer-plugin` | Git blob hashes and file names | - | - | PASS | This Task: 114 files, 15 identical, 11 different, 88 absent; every file has a destination group in the Plan | true | - |
+| E01 | AC-0001 | W1 | observation | `d7bc39f` here and `0dff017` in `buenhyden/hermes-producer-plugin` | Git blob hashes and file names | - | - | PASS | This Task: 114 files, 15 identical, 11 different, 88 absent; every file is in one group that the Plan names | true | - |
 
 ### Resolution Links
 
@@ -70,7 +73,7 @@ None: no row resolves an earlier failure.
 
 ### Remaining Conditions
 
-The four owner decisions, the approval of the Spec and Plan, and every work unit
+The five owner decisions, the approval of the Spec and Plan, and every work unit
 after W1.
 
 ## Handoff
@@ -81,4 +84,4 @@ None yet. The Plan's Promotion Map names the durable owners.
 
 ### Next Owner
 
-@buenhyden, to decide D1 to D4 and to approve or change this draft.
+@buenhyden, to decide D1 to D5 and to approve or change this draft.

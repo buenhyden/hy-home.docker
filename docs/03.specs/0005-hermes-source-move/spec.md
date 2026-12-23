@@ -68,8 +68,9 @@ deletion here would therefore lose the Attester and break that build.
 Precondition: the owner has made the decisions the [Plan](plan.md#constraints)
 lists. Input: one commit of this repository, named in the Task, from which every
 moved file is copied. Output: the plugin repository holds the only source of
-the moved files and publishes a tag; this repository records that tag, its commit
-and the archive hash in one place and installs the Attester from it.
+the moved files and publishes a tag. This repository records that tag, its commit
+and the archive hash in one place before the Attester is installed from it, and
+the installer refuses an archive that does not match.
 
 Invariants: a file has one authoritative copy at every step; the previous
 Attester release stays on the host until the new one is accepted; reports keep
@@ -79,9 +80,10 @@ being submitted and signed under the present contracts.
 
 - A moved test that fails in the plugin repository stops the move before
   anything is removed here.
-- An Attester run that fails after the switch returns the host to the previous
-  release. The Gateway keeps unsigned reports waiting, so a short stop delays
-  them and loses none.
+- An Attester run that fails after the switch stops the timer. The owner then
+  returns to the previous release by hand: the link, the units if they changed,
+  and the timer. The Gateway keeps unsigned reports waiting, so a short stop
+  delays them and loses none.
 - A plugin difference that nobody can explain stops the move and goes to
   @buenhyden.
 
@@ -94,9 +96,11 @@ being submitted and signed under the present contracts.
 - **AC-0002**: At one tag of the plugin repository the moved tests pass on Linux
   and Windows, and the bundle builds without reading this repository.
 - **AC-0003**: The Attester on server A runs from a release built from that tag
-  and its scheduled runs succeed for 24 hours, with the Gateway accepting its
-  signatures and no report waiting longer than before.
-- **AC-0004**: This repository pins the tag, commit and archive hash once, its
+  and its scheduled runs succeed for the time decision D4 sets, with the Gateway
+  accepting its signatures and the age of the oldest unattested report staying
+  below the alert limit.
+- **AC-0004**: This repository pins the tag, commit and archive hash once, from
+  before the install, its
   gates pass without the moved files, and its documents name the new source.
 - **AC-0005**: The owner can return the Attester to the previous release without
   a rebuild until AC-0003 is accepted.

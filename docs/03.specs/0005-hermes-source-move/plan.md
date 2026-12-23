@@ -22,8 +22,8 @@ created: "2026-12-23"
 ### Outcome
 
 This Plan moves the Hermes source of [SPEC-0005](spec.md) to
-`buenhyden/hermes-producer-plugin` in six work units. The new copy is proven and
-installed before anything is removed here.
+`buenhyden/hermes-producer-plugin` in seven work units. The new copy is proven,
+pinned here and installed before anything is removed here.
 
 ### Constraints
 
@@ -34,45 +34,79 @@ Facts read on 2026-12-23, at `d7bc39f` here and `0dff017` there:
   the profile-home checks of server B, 33 lines added and 3 removed.
 - Its prompt is one change behind. `9f142c8` here matched the prompt to the
   dropped-items contract on 2026-12-22, after the pin.
-- The plugin needs 11 `publisher` modules, and the Attester imports eight of
-  them as well. Two repositories for them would keep a pinned copy alive.
+- The nine changed Windows test files there are the later versions: they use that
+  repository's bundle builder and add cases.
+- The plugin needs 11 `publisher` modules. The Attester release ships five of
+  them too: `private_records`, `_private_records_posix`, `gateway_receipt`,
+  `source_check` and `source_fetch`. Two repositories for them would keep a pinned
+  copy alive.
 - The Attester starts through `publisher/cli.py`, which imports the Publisher
   modules too, so `install.py` ships them in the Attester release. The Publisher
   cannot be removed before that entry point is split.
 - The Attester on server A runs release `e2349ab`. That commit is not in the
-  history of this repository since the reset of 2026-12-16, so its source cannot
-  be read back from Git.
+  history of this repository since the reset of 2026-12-16. The release directory
+  still holds its own source and a hash manifest, and is the only copy.
+- `install-attester.sh` takes `install.py` and the two systemd units from one
+  archive of `origin/main` here. After the move they come from two repositories.
 - The Publisher was never installed on server A and is off.
 - The plugin repository is public, as this one is.
 
 Destination of the 114 files:
 
-- **A, plugin, 33 files**: `hermes-plugin/`, the prompt, `home`,
-  `secret_file`, `source_collection`, the Windows tests and seven Linux tests. They
-  move.
-- **B, shared, 10 files**: eight modules and two tests. They move.
-- **C, Attester and Publisher, 38 files**: the other modules, the installer, the
-  Python project files and their tests. They move if decision D2 says so.
-- **D, host configuration, 23 files**: the workflow, Gateway settings, systemd
-  units, the Attester install script, the route and end-to-end tests and the
-  README. They stay.
-- **E, old Linux plugin update, 3 files**: two scripts and their test. Hermes no
-  longer runs on Linux, so they are removed.
-- **F, Blog-data contract fixtures, 7 files**: both sides read them. They stay
-  here and are copied there, each copy bound to the Blog-data commit by hash.
+- **A, plugin, 33 files, move**: `hermes-plugin/`, the prompt, `home`,
+  `secret_file`, `source_collection`, `tests/windows/` and the Linux tests
+  `test_plugin_bundle`, `test_profile_home_shared`,
+  `test_research_report_plugin`, `test_source_transport`,
+  `test_webhook_transport`, `test_secret_file` and `test_source_collection`. For
+  the Windows tests the versions there are kept.
+- **B, shared, 10 files, move**: `_private_records_nt`, `_private_records_posix`,
+  `acl_policy`, `gateway_receipt`, `private_records`, `source_check`,
+  `source_fetch`, `winfs`, and the tests of `source_check` and `source_fetch`.
+- **C, Attester and Publisher, 38 files, move if D2 says so**: the other
+  `publisher/` files, `install.py`, `pyproject.toml`, `requirements.lock`,
+  `install-check.sh`, `tests/producer.py` and the tests not named elsewhere.
+- **D, host side, 24 files, stay**: both READMEs of the workload and its tests,
+  `workflow.json`, `gateway-metrics.json`, `route-producers.json`, the two
+  systemd units, `install-attester.sh`, `gateway-image.sh`, the three `e2e-*.sh`
+  scripts and their two harnesses, `traefik_template.py`, the email consumer model
+  and its test, the alert fixture, and the tests of the deploy scripts, deploy units,
+  export route, ingress route, route producers and workflow.
+- **E, old Linux plugin update, 2 files, removed**: `update-hermes-plugin.sh` and
+  `update-cron-prompts.sh`. Hermes no longer runs on Linux.
+- **F, contract fixtures, 7 files, move**: `synthetic-report.json` is also read by
+  tests that stay, so a copy with its hash remains here.
+
+Files that cross the line and need work of their own:
+
+- `test_dispatch` and `test_research_report_plugin` compare the workflow
+  `executionTimeout` with the client timeouts. The pin here records the client
+  timeouts of the tag, and the workflow test here checks against it.
+- `test_deploy_scripts` holds two sets. The Attester install tests stay, and the
+  prompt contract tests move with the prompt.
+- `test_plugin_bundle` reads the update script of group E, `test_release_roles` a
+  systemd unit and `install-check.sh` the workload path. Each is adapted there.
+- `test_evidence` and `test_staging` read `scripts/validation/check-hermes-candidate.py`,
+  whose hash `candidates.py` fixes. The validator is copied there with that hash,
+  and removed here only if nothing else uses it.
+- The two end-to-end harnesses import moved modules. They fetch the pinned tag; no
+  gate runs them, so W7 records one manual run.
 
 Owner decisions this Plan waits for:
 
 - **D1**: the plugin repository becomes the source. This replaces the decision
-  of 2026-12-17 that this repository is the source.
+  of 2026-12-17 here, and the proposed ADR-0030 there, which rejects a local copy of
+  the shared files.
 - **D2**: where the Attester goes. Recommended: the same repository, as a second
-  component with its own release, because it shares eight modules with the
-  plugin. The alternative is a new repository, which needs a third place for
+  component with its own release, because it ships five modules the plugin also
+  needs. The alternative is a new repository, which needs a third place for
   those modules.
 - **D3**: whether the unused Publisher moves. Recommended: move it unchanged with
   the Attester, and split the entry point and remove it later as a separate
   change in the plugin repository, so that this move changes no behavior.
 - **D4**: the length of the observation in AC-0003. Proposed: 24 hours.
+- **D5**: the prompt there is kept unchanged and outside the MIT license by a
+  decision of 2026-12-17. Recommended: replace it with the newer version here
+  and state its license again.
 
 Authority: none is given by this draft. The Attester install needs root on
 server A and is run by the owner.
@@ -81,16 +115,19 @@ server A and is run by the owner.
 
 ### Prerequisites
 
-- The four decisions, and an accepted architecture decision that records D1 and D2.
+- The five decisions, and an accepted architecture decision that records D1 and D2.
 - The plugin repository accepts the change under its own rules, with its own
-  Spec and required checks.
+  Spec. It changes ADR-0030, `REUSE.toml`, `prepare_ci_shared.py`, which requires
+  this repository as the source, and its workflow, which runs the producer tests
+  only on Windows today and needs a Linux job.
 - No open change to the workload in either repository while W3 copies it.
+- The owner keeps a copy of the present release directory off its disk before W6.
 
 ### Shared Resources
 
-- The workload folder here: one writer, and no change between W3 and W6 except a
+- The workload folder here: one writer, and no change between W3 and W7 except a
   fix that is applied in both places and recorded.
-- `/opt/hermes-attester` and its timer on server A, used by W5 only.
+- `/opt/hermes-attester` and its timer on server A, used by W6 only.
 
 ## Work Breakdown
 
@@ -99,32 +136,38 @@ server A and is run by the owner.
 | Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
 | --- | --- | --- | --- | --- | --- | --- |
 | W1 | Every file has a destination and every difference a reason | None | SPEC-0005-TSK-0001 | This package | AC-0001 | CHK-0001 |
-| W2 | Decisions D1 to D4 recorded, D1 and D2 in an architecture decision | W1 | SPEC-0005-TSK-0001 | `docs/02.architecture/02.decisions/`, this package | AC-0001 | CHK-0001 |
-| W3 | Groups A, B and C live in the plugin repository, which no longer reads this one | W2 | SPEC-0005-TSK-0001 | The plugin repository | AC-0002 | CHK-0002 |
+| W2 | Decisions D1 to D5 recorded, D1 and D2 in an architecture decision | W1 | SPEC-0005-TSK-0001 | `docs/02.architecture/02.decisions/`, this package | AC-0001 | CHK-0001 |
+| W3 | Groups A, B, C and F live in the plugin repository, which no longer reads this one | W2 | SPEC-0005-TSK-0001 | The plugin repository | AC-0002 | CHK-0002 |
 | W4 | A tag there with a plugin bundle and an Attester archive | W3 | SPEC-0005-TSK-0001 | The plugin repository | AC-0002 | CHK-0001, CHK-0002 |
-| W5 | The Attester runs from that tag | W4 | SPEC-0005-TSK-0001 | Server A, by the owner | AC-0003, AC-0005 | CHK-0003 |
-| W6 | The moved files are gone here and one pin names the tag | W5 | SPEC-0005-TSK-0001 | The workload, its gates, tests and documents | AC-0001, AC-0004 | CHK-0001, CHK-0004 |
+| W5 | One pin here names the tag, commit and hash, and the installer uses it | W4 | SPEC-0005-TSK-0001 | The pin, `install-attester.sh`, its tests, RUN-0053 | AC-0004, AC-0005 | CHK-0004 |
+| W6 | The Attester runs from that tag | W5 | SPEC-0005-TSK-0001 | Server A, by the owner | AC-0003, AC-0005 | CHK-0003 |
+| W7 | The moved files are gone here and every consumer follows | W6 | SPEC-0005-TSK-0001 | The workload, its gates, tests and documents | AC-0001, AC-0004 | CHK-0001, CHK-0004 |
 
 ### Dependency Edges
 
 - **W3** copies from one commit, names it in the commit message, brings the
-  newer prompt, keeps the local `tools.py` as the source, folds the
-  `winfs` patch into the module, and replaces the workload path that `install.py`
-  expects in the release archive. `test_dispatch.py`, `test_evidence.py`,
-  `test_staging.py` and `test_research_report_plugin.py` read files of this
-  repository; each is split so that the route part stays here.
+  newer prompt, keeps the local `tools.py` and Windows tests as the source, folds
+  the `winfs` patch into the module, and replaces the workload path that
+  `install.py` expects in the release archive.
 - **W4** compares the new bundle with the 20 installed files of tag `v0.4.11`
   and lists each difference with its reason. Server B is updated by its own
   procedure and is not a condition of this move.
-- **W5** installs beside the present release, switches the `current` link and
-  keeps the old release. Roll back by switching the link again.
-- **W6** changes `check-p03-hermes.py`, `check-p11-hermes.py`, their tests, the
-  path rules in the workflow contract, the `product-hermes-publisher` version
-  entry, RUN-0053, the workload READMEs and PROD-ADR-0020's source link. Until it
-  merges, a revert there restores the present state.
+- **W5** changes `install-attester.sh` to fetch the pinned tag, check the archive
+  hash before it runs anything as root, and take the units from this repository.
+  From its merge on, a repeated install can no longer bring back the code here.
+- **W6** installs beside the present release, switches the `current` link and
+  keeps the old release. Roll back by hand: switch the link, restore the units if
+  they changed, reload systemd and start the timer.
+- **W7** changes in one commit, because P11 fails without `requirements.lock`:
+  `check-p11-hermes.py`, `check-p03-hermes.py` and their tests; the path rules of
+  the workflow contract and the three contract tests that name them; the
+  `product-hermes-publisher` entry in `version.py` with its test; the webhook
+  address check in `_workspace_connection_sources.py`; POL-0053, RUN-0053, the
+  workload READMEs and the source link of PROD-ADR-0020. Both P03 test files move,
+  so P03 is retired with its manifest and runner entries, or gets new input.
 
-A stop in W3 or W4 changes nothing on a host. After W6, a rollback restores the
-files from Git and the pin from the previous commit.
+A stop in W3 or W4 changes nothing here or on a host. After W5 a revert
+restores the old installer. After W7 a rollback restores the files from Git.
 
 ## Verification Plan
 
@@ -132,16 +175,16 @@ files from Git and the pin from the previous commit.
 
 | Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| CHK-0001 | One destination and one copy for each file | Git trees of both repositories | Bytes only | W1, W4, W6 | Counts and hashes |
+| CHK-0001 | One destination and one copy for each file | Git trees of both repositories | Bytes only | W1, W4, W7 | Counts and hashes |
 | CHK-0002 | The moved code works there | Hosted Linux and Windows jobs | No live submission | W3, W4 | Workflow runs |
-| CHK-0003 | The Attester works from the tag | Timer, metrics, release path | One host and the agreed time | W5 | Observation rows |
-| CHK-0004 | This repository is consistent | Hosted gates | No install proof | W6 | Pull request run |
+| CHK-0003 | The Attester works from the tag | Timer, metrics, release path | One host and the agreed time | W6 | Observation rows |
+| CHK-0004 | This repository is consistent | Hosted gates | No install proof | W5, W7 | Pull request run |
 
 ### Evidence Plan
 
 Each repository runs its own checks on its own pull request. The Attester change
-touches a signing boundary, so W3 and W6 each get an independent review and a
-security review. W5 is observed on the host; the owner runs every privileged
+touches a signing boundary, so W3, W5 and W7 each get an independent review and a
+security review. W6 is observed on the host; the owner runs every privileged
 step. A failed check stops the work before the next unit.
 
 ## Promotion Map
@@ -154,5 +197,5 @@ and the workload README owns the pin and what stays here.
 
 ### Consumer Updates
 
-W6 updates the gates, the runbook and the READMEs together. SPEC-0005-TSK-0001
+W7 updates the gates, the policy, the runbook and the READMEs together. SPEC-0005-TSK-0001
 records the Promotion Receipt after acceptance.
