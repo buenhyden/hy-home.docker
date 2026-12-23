@@ -46,7 +46,7 @@ class HostedJobAssignmentTests(unittest.TestCase):
         *contract.DOCUMENT_REGRESSION_GATE_IDS,
         "leaf.local-document-metadata-tests",
         "leaf.local-document-corpus-lifecycle-tests",
-        "leaf.docs-reference-direction",
+        "leaf.docs-traceability",
         "leaf.repo-metadata-base",
         "leaf.repo-document-metadata",
         "leaf.local-document-corpus-lifecycle",
@@ -85,7 +85,6 @@ class HostedJobAssignmentTests(unittest.TestCase):
         self.assertEqual(
             (
                 "leaf.ci-precommit-regressions",
-                "leaf.docs-traceability",
                 "leaf.local-diff-hygiene",
                 "leaf.local-candidate-preflight",
             ),
@@ -94,25 +93,24 @@ class HostedJobAssignmentTests(unittest.TestCase):
         docs = next(
             row for row in public.validators if row.gate_id == "leaf.docs-traceability"
         )
-        self.assertEqual(("local",), docs.contexts)
+        self.assertEqual(
+            ("local", "pull_request", "push", "workflow_dispatch"), docs.contexts
+        )
 
-    def test_reference_direction_runs_in_hosted_ci(self) -> None:
-        # C07 carry-over: the C06 direction check is hosted; the other link
-        # modes stay local-only as decided on 2026-10-07.
+    def test_one_link_gate_covers_every_mode_and_every_change(self) -> None:
         public = contract.parse_public_gate_contract(
             contract.load_contract_document(ROOT)
         )
-        gate = "leaf.docs-reference-direction"
+        gate = "leaf.docs-traceability"
         self.assertNotIn(gate, public.local_only_gate_ids)
         self.assertEqual("candidate-documents", public.job_for(gate))
-        route = next(row for row in public.validators if row.gate_id == gate)
-        self.assertEqual("document-graph", route.suite)
-        self.assertNotIn("local", route.contexts)
-        self.assertIn("pull_request", route.contexts)
+        routes = [row for row in public.validators if row.suite == "document-graph"]
+        self.assertEqual([gate], [row.gate_id for row in routes])
         self.assertEqual(
-            ("--mode", "direction", "--changed", "--pending-exit-code", "3"),
-            tuple(route.argv),
+            ("--mode", "all", "--changed", "--pending-exit-code", "3"),
+            tuple(routes[0].argv),
         )
+        self.assertIn("document-graph", public.changed_fallback_suites)
 
     def test_job_assignment_fails_closed_on_invalid_drift(self) -> None:
         baseline = contract.load_contract_document(ROOT)
@@ -193,7 +191,6 @@ class PublicSuiteRegistryTests(unittest.TestCase):
         document = contract.load_contract_document(ROOT)
         expected = (
             "leaf.ci-precommit-regressions",
-            "leaf.docs-traceability",
             "leaf.local-diff-hygiene",
             "leaf.local-candidate-preflight",
         )
@@ -243,15 +240,6 @@ class PublicSuiteRegistryTests(unittest.TestCase):
         preflight["contexts"].append("pull_request")
         cases.append(("validator-context", remote_context))
 
-        remote_link_context = json.loads(json.dumps(baseline))
-        links = next(
-            row
-            for row in remote_link_context["public_gate"]["validators"]
-            if row["gate_id"] == "leaf.docs-traceability"
-        )
-        links["contexts"].append("pull_request")
-        cases.append(("local-links-with-hosted-context", remote_link_context))
-
         for label, document in cases:
             with self.subTest(label=label):
                 with self.assertRaises(contract.GateContractError) as caught:
@@ -291,13 +279,14 @@ class PublicSuiteRegistryTests(unittest.TestCase):
 
     def test_a_wiki_contract_change_selects_its_consumers_only(self) -> None:
         # C07 (D-05): the wiki consumer contract is read by the wiki checkers
-        # and their tests, not by Compose, supply-chain or document checks.
+        # and their tests, not by Compose or supply-chain checks; the link
+        # check runs for every change.
         public = contract.parse_public_gate_contract(
             contract.load_contract_document(ROOT)
         )
         path = "infra/09-platform-ops/project-registration/wiki-consumer/wiki-consumer.json"
         selected = contract.select_public_suites(public, "changed", (path,))
-        self.assertEqual(("repository-integrity",), selected)
+        self.assertEqual(("document-graph", "repository-integrity"), selected)
         roots = set(
             contract.public_root_gate_ids(public, selected, changed_paths=(path,))
         )

@@ -1,6 +1,6 @@
 ---
 title: "Validation Routing"
-version: "2.3.6"
+version: "2.3.7"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -36,7 +36,7 @@ Change-unit check selection, Git-event check stages, local, hosted and post-merg
 | VALIDATION-ROUTING-R2 | Authoring | Allowed: focused RED/GREEN and selected read-only lint to diagnose a change | none | none |
 | VALIDATION-ROUTING-R3 | Authoring | Required: observe actual installed Git hooks separately from tracked configuration | none | none |
 | VALIDATION-ROUTING-R4 | Always | Forbidden: SKIP, fake CI variables or `--no-verify` | none | none |
-| VALIDATION-ROUTING-R5 | Local implementation verification | Required: the workflow contract's typed `public_gate.local_only_gate_ids` owns local preflight, local diff hygiene, pre-commit wrapper regressions and full local links | none | none |
+| VALIDATION-ROUTING-R5 | Local implementation verification | Required: the workflow contract's typed `public_gate.local_only_gate_ids` owns local preflight, local diff hygiene and pre-commit wrapper regressions | none | none |
 | VALIDATION-ROUTING-R6 | Closed hosted-unit set | Required: the gates in `HOSTED_UNIT_GATE_IDS` (`scripts/lib/gate/ci_gate_contract.py`) run in both selected local verification and hosted candidate validation; removing a member needs the same review as changing this rule | none | none |
 | VALIDATION-ROUTING-R7 | Inspecting the complementary local-only plan | Required: use `scripts/validation/run-ci-gate.py --profile changed --local-only --explain` | none | none |
 | VALIDATION-ROUTING-R8 | A changed owner selects a promoted regression | Required: run `scripts/validation/run-ci-gate.py --profile changed --explain`, then the same command without `--explain` once on the final implementation input | none | none |
@@ -65,9 +65,9 @@ Change-unit check selection, Git-event check stages, local, hosted and post-merg
 | VALIDATION-ROUTING-R31 | Always | Forbidden: discarding actual corpus checks with a unit leaf | none | none |
 | VALIDATION-ROUTING-R32 | Local implementation PASS | Required: it is separate evidence | none | none |
 | VALIDATION-ROUTING-R33 | Local implementation PASS | Forbidden: using it to satisfy or bypass the remote candidate | none | none |
-| VALIDATION-ROUTING-R34 | Final source input before result-only Task evidence recording | Required: `check-document-links.py --mode all` owns local-only read-only link validation | none | none |
+| VALIDATION-ROUTING-R34 | Final source input before result-only Task evidence recording | Allowed: run `check-document-links.py --mode all` for early feedback; the hosted gate owns the result | none | none |
 | VALIDATION-ROUTING-R35 | Before submission | Required: record the bound source/base/history and result in the Task | none | Task record |
-| VALIDATION-ROUTING-R36 | Remote PR and hosted plans | Required: exclude the full link validation leaf (`leaf.docs-traceability`); the changed-scope `leaf.docs-reference-direction` is the lightweight hosted link check | none | none |
+| VALIDATION-ROUTING-R36 | Remote PR and hosted plans | Required: run the link validation leaf (`leaf.docs-traceability`) once for every change, over the changed documents and the documents that link to a changed path | the gate contract and its plan tests | none |
 | VALIDATION-ROUTING-R37 | Result-only Task additions | Required: minimum document checks and scoped validation of any new or changed link destinations | none | none |
 | VALIDATION-ROUTING-R38 | Result-only Task additions | Forbidden: repeating the whole link corpus | none | none |
 | VALIDATION-ROUTING-R39 | Local focused feedback | Forbidden: treating it as hosted evidence or a trigger for another candidate aggregate | none | none |
@@ -109,7 +109,7 @@ Change-unit check selection, Git-event check stages, local, hosted and post-merg
 | VALIDATION-ROUTING-R75 | Workflow triggers without an approved merge queue | Forbidden: declaring a `merge_group` trigger | workflow contract rejects the trigger | none |
 | VALIDATION-ROUTING-R76 | Job identities, DAG and path-to-root selection | Required: the machine workflow contract owns them | none | none |
 | VALIDATION-ROUTING-R77 | Ordinary documents | Required: retain profile, parent and lifecycle/content checks remotely, plus operating catalog checks for operations documents | none | none |
-| VALIDATION-ROUTING-R78 | Link validation | Required: full link validation belongs only to the local lane; deterministic link direction of changed documents runs remotely in `leaf.docs-reference-direction` | none | none |
+| VALIDATION-ROUTING-R78 | Link validation | Required: one gate, `leaf.docs-traceability`, owns every link mode in the local and hosted contexts | the gate contract and its plan tests | none |
 | VALIDATION-ROUTING-R79 | Wording changes | Forbidden: selecting Compose, service, hook, tool or implementation regression suites | none | none |
 | VALIDATION-ROUTING-R80 | Compose, service, hook, tool or implementation regression suites | Required: follow their actual changed owners | none | none |
 | VALIDATION-ROUTING-R81 | Frontend checks | Required: follow the frontend project, not every script or workflow edit | none | none |
@@ -149,7 +149,7 @@ Change-unit check selection, Git-event check stages, local, hosted and post-merg
 | VALIDATION-ROUTING-R115 | Always | Forbidden: treating `full` as a commit, feature-push, PR, main or release completion ritual | none | none |
 | VALIDATION-ROUTING-R116 | Before running `full` | Required: record selected context, tools, budget or UNKNOWN and approval | none | none |
 | VALIDATION-ROUTING-R117 | LOCAL full | Required: include the registered local units and content checks | none | none |
-| VALIDATION-ROUTING-R118 | Hosted contexts running full | Required: exclude local-only units and links | none | none |
+| VALIDATION-ROUTING-R118 | Hosted contexts running full | Required: exclude local-only units | none | none |
 | VALIDATION-ROUTING-R119 | Always | Forbidden: treating a modeled full plan as proof that a workflow executes it | none | none |
 | VALIDATION-ROUTING-R120 | Unknown changed inputs | Required: expand fail-closed within their actual context | none | none |
 | VALIDATION-ROUTING-R121 | After successful selected verification | Forbidden: an unconditional full run | none | none |
@@ -176,7 +176,7 @@ Change-unit check selection, Git-event check stages, local, hosted and post-merg
 | VALIDATION-ROUTING-R142 | The same declared input and trust boundary | Forbidden: repeating the aggregate QA the remote PR candidate owns before push or after merge | none | none |
 | VALIDATION-ROUTING-R143 | A narrower path whose real consumers are known, inside a broad changed-path rule | Required: give it its own suite and root rule naming those consumers and list it in the broad rules' `exclude_prefixes`, so a change confined to it selects its consumers instead of the broad suites; an excluded prefix must lie inside the broad rule and be owned exactly by another rule | `ci_gate_contract.py` refuses an excluded prefix without its own rule; `test_ci_gate_contract` | none |
 | VALIDATION-ROUTING-R144 | Moving tests out of a broad leaf into a consumer leaf | Required: keep the new leaf a child of every aggregate that reached the old one, so the broad changes that ran them still do, and keep each module reached exactly once by the full profile | `test_surface_ownership`; `test_ci_gate_contract` | none |
-| VALIDATION-ROUTING-R145 | A gate whose check reports only listed pending-disposition references (the hosted `leaf.docs-reference-direction` and the local-only `leaf.docs-traceability`) | Required: exit 3 through `--pending-exit-code 3` and record `PENDING_DISPOSITION` in the evidence, never PASS; the required verdict accepts only PASS and PENDING_DISPOSITION, so any FAIL, ERROR or NOT_RUN still fails, and local runs without the flag keep exit 0 | `ci_gate_evidence.py`, `ci_gate_runner.py`; `test_ci_gate_evidence`, `test_reference_direction` | none |
+| VALIDATION-ROUTING-R145 | A gate whose check reports only listed pending-disposition references (`leaf.docs-traceability`) | Required: exit 3 through `--pending-exit-code 3` and record `PENDING_DISPOSITION` in the evidence, never PASS; the required verdict accepts only PASS and PENDING_DISPOSITION, so any FAIL, ERROR or NOT_RUN still fails, and local runs without the flag keep exit 0 | `ci_gate_evidence.py`, `ci_gate_runner.py`; `test_ci_gate_evidence`, `test_reference_direction` | none |
 | VALIDATION-ROUTING-R146 | The `candidate-quality` aggregate | Required: accept only a successful routing job and each selected candidate shard; a missing, failed or cancelled job fails the aggregate | `candidate-quality` job in `.github/workflows/ci-quality.yml` | none |
 | VALIDATION-ROUTING-R147 | Recording a check duration | Required: record it as an observation bound to its leaf, run and input; a past timing is investigation input for selection cost, not a current value | none | Task record |
 | VALIDATION-ROUTING-R148 | Main-push `main-security` and the PR candidate | Required: observe and report their durations and results separately | none | none |
@@ -196,7 +196,7 @@ Change-unit check selection, Git-event check stages, local, hosted and post-merg
   `public_gate.local_only_gate_ids` owns local preflight, pre-commit wrapper
   regressions, local diff hygiene (`leaf.local-diff-hygiene`, whose
   whitespace/conflict checks are already owned remotely by
-  `leaf.changed-style`) and full local links. Full local runs deduplicate
+  `leaf.changed-style`). Full local runs deduplicate
   `leaf.local-candidate-preflight` when `leaf.repo-document-metadata` is already
   selected, while `--local-only` retains it. The closed hosted-unit set
   is `HOSTED_UNIT_GATE_IDS` in `scripts/lib/gate/ci_gate_contract.py`; it runs in
@@ -238,12 +238,12 @@ Change-unit check selection, Git-event check stages, local, hosted and post-merg
   must have distinct registered gate IDs and closed modes; invocation identity
   includes argv, and actual corpus checks cannot be discarded with a unit leaf.
   Local implementation PASS is separate evidence and does not satisfy or bypass the remote candidate.
-- **Document links**: `check-document-links.py --mode all` owns local-only
-  read-only link validation on the final source input before result-only Task
-  evidence recording. Record the bound source/base/history and result before
-  submission; remote PR and hosted plans exclude this leaf. The changed-scope
-  `leaf.docs-reference-direction` is the lightweight hosted check that keeps
-  deterministic link direction required remotely. Result-only Task
+- **Document links**: `leaf.docs-traceability` runs every mode of
+  `check-document-links.py` in the documents job of every pull request. It
+  reads the changed documents and every document that links to a changed path,
+  so a moved script or a renamed heading is caught even when no document
+  changed. Locally, `check-document-links.py --mode all` gives the same feedback
+  before a push. Result-only Task
   additions use minimum document checks and scoped validation of any new or
   changed link destinations, without repeating the whole link corpus.
   Local focused feedback does not become hosted evidence or trigger another
@@ -304,7 +304,7 @@ Change-unit check selection, Git-event check stages, local, hosted and post-merg
 | Commit | Observed read-only installed pre-commit and commit-msg; the local-staged controller for unconfirmed delivery or diagnosis | Exact index/config and message; effective secret guard |
 | Feature push | No repeated public QA | New commits become PR candidate input |
 | Agent Stop | Diagnostics only | Working tree; no second aggregate run |
-| Before submission | Selected local-only implementation and link leaves once | Final source/index, base/history, tools and actual local result |
+| Before submission | Selected local-only implementation leaves once | Final source/index, base/history, tools and actual local result |
 | PR to main | Candidate shard jobs and the `candidate-quality` aggregate, including pr-merge lint/format before selected builds; excludes local-only leaves | Authenticated base/head/merge, pins, prerequisites and hosted result |
 | Main push | Separate security/SARIF observation | Merged SHA and hosted security trust; no candidate suite repeat |
 | Release preparation PR | Same candidate owner selects changelog/release checks | Main-targeted CHANGELOG and reviewed source |
@@ -327,9 +327,8 @@ rejects the trigger, and it is added only together with an approved merge queue.
 
 The machine workflow contract owns exact job identities, DAG and path-to-root
 selection. Ordinary documents retain profile, parent and lifecycle/content
-checks remotely, plus operating catalog checks for operations documents. Full
-link validation belongs only to the local lane; changed-document link direction
-runs remotely in `leaf.docs-reference-direction`. Wording changes do not select Compose,
+checks remotely, plus operating catalog checks for operations documents. Every
+change also runs link validation in `leaf.docs-traceability`. Wording changes do not select Compose,
 service, hook, tool or implementation regression suites; these follow their
 actual changed owners. Frontend checks follow the frontend project, not every script or workflow
 edit. Unknown paths fail closed, including rename/delete evidence. `--explain`
@@ -443,7 +442,7 @@ observed local or hosted execution.
 PR, main or release completion ritual. Record its selected context, tools,
 budget or UNKNOWN and approval before executing it. LOCAL full includes the
 registered local units and content checks; hosted contexts exclude local-only
-units and links. A modeled full plan does not prove a workflow executes it.
+units. A modeled full plan does not prove a workflow executes it.
 Unknown changed inputs still expand fail-closed within their actual context.
 Do not follow successful selected verification with an unconditional full run.
 
@@ -531,7 +530,7 @@ providers; Task evidence names each input, result, acceptance and unexecuted lan
 
 | Change | Focused authoring feedback | Remote candidate or distinct observation |
 | --- | --- | --- |
-| Ordinary documents/templates | Local-only registered links; scoped metadata and read-only style feedback | Profile, relationships and lifecycle; operations catalog when applicable; no link or implementation regression rerun |
+| Ordinary documents/templates | Scoped links and metadata, and read-only style feedback | Profile, relationships and lifecycle; operations catalog when applicable; link validation; no implementation regression rerun |
 | Validator/parser/Registry implementation | RED/GREEN, relevant style and selected local-only implementation regressions | Actual content checks and the selected document-governance regressions |
 | Gate/workflow/style controller | Selected local-only selection, trust, failure and cleanup regressions | Actual workflow/contract validators; exact hosted job/event evidence |
 | Docker/Compose/service configuration | Relevant syntax/render/hardening feedback | Selected configuration checks; live HOME/smoke/restore only for a named exact target |
@@ -541,10 +540,10 @@ providers; Task evidence names each input, result, acceptance and unexecuted lan
 
 ### Limits
 
-Ten rules name a check that rejects or fails a violation (R75, R92, R105, R125, R143, R144, R145, R146, R152, R153); every other rule names none.
+Twelve rules name a check that rejects or fails a violation (R36, R75, R78, R92, R105, R125, R143, R144, R145, R146, R152, R153); every other rule names none.
 
-- Authoring, local verification, candidate acceptance, document links and commit hooks (R1-R47) name no check; tracked configuration does not change a user-global hook, and the capture binding prevents later PATH redirection but does not make candidate source, installed dependencies or interpreter files immutable.
-- Server final defense, execution identity, prerequisites and delivery routing (R48-R89) name no check except the workflow contract rejecting a `merge_group` trigger; the repository has no deployment workflow.
+- Authoring, local verification, candidate acceptance, document links and commit hooks (R1-R47) name no check except the gate contract and plan tests for R36; tracked configuration does not change a user-global hook, and the capture binding prevents later PATH redirection but does not make candidate source, installed dependencies or interpreter files immutable.
+- Server final defense, execution identity, prerequisites and delivery routing (R48-R89) name no check except the workflow contract rejecting a `merge_group` trigger and the gate contract for R78; the repository has no deployment workflow.
 - Local QA orchestration (R90-R113) names no check except the `leaf.repo-document-metadata` gate (runtime-pin duplication) and the runner toolchain check; the public runner routes do not upload SARIF, verify remote branch protection, install CI-only dependencies or declare protected-branch readiness.
 - Full audit (R114-R121) names no check.
 - Gate ownership (R122-R127) names no check except the workflow contract's `rule_owner` resolution.

@@ -1,13 +1,13 @@
 ---
 title: "Test Surface"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2026-02-21"
 ---
 
@@ -86,11 +86,11 @@ Renovate 범위 밖이고 `scripts/requirements.txt`와 같은 수동 갱신 대
 
 전체 테스트 모듈의 도달 가능성과 중복 등록은 LOCAL full 계획이 소유합니다.
 PR 후보는 workflow contract가 hosted unit으로 등록한 회귀와 현재 입력의 내용·구성 검증을
-한 번 수행하고, 문서 링크 검사 같은 LOCAL 전용 leaf는 제외합니다. 실제 실행하지 않은 opt-in
+한 번 수행하고, 문서 링크 검사도 포함하며, LOCAL 전용 leaf는 제외합니다. 실제 실행하지 않은 opt-in
 runtime은 skip/NOT_RUN이며 live 서비스 성공으로 표현하지 않습니다.
 
 일반 개발에서는 canonical runner의 `--profile changed --local-only --explain`으로
-선택과 prerequisites를 먼저 확인한 뒤 필요한 unit·링크만 실행합니다. 각 테스트의
+선택과 prerequisites를 먼저 확인한 뒤 필요한 unit만 실행합니다. 각 테스트의
 현재 호출과 배정은 Script Manifest와 workflow contract가 소유하며, 과거 mode·모듈
 수량이나 완료 Spec 상태를 기대값으로 복사하지 않습니다.
 

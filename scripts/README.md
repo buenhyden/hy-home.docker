@@ -1,13 +1,13 @@
 ---
 title: "Utilities and Automation Scripts"
-version: "2.0.6"
+version: "2.0.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2026-02-21"
 ---
 
@@ -100,9 +100,9 @@ argv, 실행 컨텍스트가 필요하며 adapter 경로와 미분류 경로도 
 아닙니다. Explain은 같은 완전한 계획을 먼저 검증한 뒤 canonical validator
 행을 렌더링합니다. workflow contract는 구성과 실행 정책의 drift를
 거부합니다. workflow contract가 닫힌 집합으로 선언한 회귀 unit은 변경 경로가
-선택할 때 로컬과 hosted candidate에서 모두 실행하고, 나머지 네 leaf
-(`ci-precommit-regressions`, `docs-traceability`,
-`local-diff-hygiene`, `local-candidate-preflight`)만 LOCAL 전용입니다.
+선택할 때 로컬과 hosted candidate에서 모두 실행하고, 나머지 세 leaf
+(`ci-precommit-regressions`, `local-diff-hygiene`,
+`local-candidate-preflight`)만 LOCAL 전용입니다.
 hosted leaf는 `public_gate.hosted_jobs`가 정확히 한 job에 배정합니다.
 `candidate-documents`가 문서 거버넌스 leaf를 실행하고 `candidate-core`가 그
 외 모두를 실행하며, `run-ci-gate.py --job <name>`이 선택된 계획과 그 job의
@@ -182,8 +182,8 @@ staging한 뒤 재검사합니다. Git hook 설치와 기존 ECC secret 검사�
 배포 검사를 요구합니다. 설정 파일만으로 hook 실행이나 배포 완료를 주장하지 않습니다.
 
 `scripts/validation/run-ci-gate.py`는 의존성 없는 typed-gate CLI입니다.
-문서 링크 검사는 로컬의 `python3 scripts/validation/check-document-links.py --mode all`만
-소유하며 원격 PR 계획에서는 제외합니다. 문서의 metadata·관계·상태와 해당 운영 catalog는
+문서 링크 검사는 `leaf.docs-traceability`가 모든 PR의 문서 job에서 실행합니다. 로컬에서는
+`python3 scripts/validation/check-document-links.py --mode all`로 미리 확인합니다. 문서의 metadata·관계·상태와 해당 운영 catalog는
 원격에서 유지하고, 일반 문구 변경에 Compose·구현 회귀를 붙이지 않습니다.
 `.github/workflow-contract.yml`을 읽어 닫힌 `changed` 또는 `full` 공개
 profile을 선택하고, `--explain`은 실행하지 않습니다. PR 후보가 aggregate QA를 소유하며 개발 push와 main은 같은 QA를 반복하지 않습니다. Explain과 실제 실행은
