@@ -1,13 +1,13 @@
 ---
 title: "GitHub Control Surface"
-version: "2.0.6"
+version: "2.0.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2026-02-14"
 ---
 
@@ -97,7 +97,7 @@ python3 scripts/validation/run-ci-gate.py --profile changed --explain
 | `rulesets/` | 프로젝트 설정에서 수동으로 적용하는 브랜치 보호 제안 |
 | `ISSUE_TEMPLATE/` | 이슈 양식 |
 | `PULL_REQUEST_TEMPLATE.md` | 풀 리퀘스트 본문 템플릿 |
-| `CODEOWNERS` | 경로별 리뷰 라우팅 |
+| `CODEOWNERS` | 소유자 기록 |
 | `labeler.yml` | 풀 리퀘스트 라벨 라우팅 |
 | `SECURITY.md` | 취약점 보고 경로 |
 
@@ -110,8 +110,8 @@ python3 scripts/validation/run-ci-gate.py --profile changed --explain
 - [기여 진입 가이드](../CONTRIBUTING.md): 정책 복제 없이 GitHub PR/Issue UI와 기여자를 정본 워크스페이스 정책으로 라우팅
 - [스테일 스레드 워크플로](./workflows/stale.yml)
 - [단일 SemVer 릴리스 생산자](./workflows/publish-release.yml)
-- [코드 소유권](./CODEOWNERS): 전 핵심 표면 소유권·리뷰 라우팅 기록(1인 소유자 체제에서는 병합 게이트가 아닌 라우팅 기록이며 복수 기여자 전환 시 강제 승격)
-- [풀 리퀘스트 템플릿](./PULL_REQUEST_TEMPLATE.md): Merge Commit 기준 커밋 범위 검증 안내, 위험 등급(`Low`/`Medium`/`High`)별 리뷰 초점 및 자동 검증 위임 경계 명시
+- [코드 소유권](./CODEOWNERS): 소유자 기록. 1인 소유라 한 줄이며 병합 게이트가 아님. 쓰기 권한이 있는 소유자가 늘면 경로별 줄을 추가
+- [풀 리퀘스트 템플릿](./PULL_REQUEST_TEMPLATE.md): 요약, 위험 등급과 리뷰 결과, 검증 결과와 미실행 항목, 되돌리기, 비밀 값 확인
 - [라벨 라우팅](./labeler.yml): 인프라 전 계층(`area/infra/experience` 포함), `area/tests`, `area/labs`, 문서·스크립트·거버넌스·GitHub 영역 라벨링 및 리뷰 트리아지 라벨(`review/protected-surface`, `review/ci-qa-definition`)
 
 ### Owners

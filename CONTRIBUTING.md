@@ -25,6 +25,8 @@ duplicate or override policy here.
 - **Triage signals:** Pull requests automatically receive `area/*`,
   `size/xs..xl` (excluding lockfiles and `graphify-out/`), and advisory risk
   labels (`review/protected-surface`, `review/ci-qa-definition`).
+- **Size:** at `size/xl` (over 1,000 changed lines), split the pull request or
+  state in it why it is one change. The label blocks nothing.
 - **Canonical review & ownership surfaces:**
   - [Quality Standards & Review Risk](docs/00.workspace/04.quality/0002-quality-standards.md)
   - [Approval Boundaries](docs/00.workspace/04.quality/0001-approval-boundaries.md)
@@ -39,6 +41,37 @@ Install the read-only Git hooks and push guard before committing:
 pre-commit install --hook-type pre-commit --hook-type commit-msg
 bash scripts/hooks/install-pre-push-guard.sh
 ```
+
+A summary of what runs when; the
+[Git action stages](docs/00.workspace/04.quality/0004-validation-routing.md#git-action-stages)
+own the rules:
+
+| Stage | What runs |
+| --- | --- |
+| Develop | You run the focused test for the changed file, `python3 -m unittest <module>` |
+| Commit | Hooks check format, lint, secrets and the commit message |
+| Push | A hook refuses `main`; no QA |
+| Before the pull request | You run the changed-scope gate once on the final source |
+| Pull request | `candidate-quality` (required) runs the hosted checks the changed paths select |
+| `main` | Security observation; the candidate checks are not repeated |
+| Release | An approved manual run creates the SemVer tag and assets |
+
+`python3 scripts/validation/run-ci-gate.py --profile changed --explain` lists
+the local selection. A pull request leaves out the local-only checks and adds
+hosted ones, such as style, commit messages, frontend and dependency audit.
+Running the gate needs the hosted Python build and locked packages; otherwise it
+stops with `ci-gate-local-toolchain`. Record that as `NOT_RUN`, and run directly
+whichever of these the changed files need. The first is for changes to the
+pre-commit wrapper, and no pull request runs it. The second gives early
+feedback on links, which every pull request checks:
+
+```bash
+bash tests/validation/test_run_ci_precommit.sh
+python3 scripts/validation/check-document-links.py --mode all
+```
+
+The [onboarding guide](docs/00.workspace/05.environment/0001-onboarding.md)
+describes the build.
 
 Select the minimal validation commands matching your changed scope:
 

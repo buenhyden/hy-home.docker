@@ -1,6 +1,6 @@
 ---
 title: "Agent Quality and Security Standards"
-version: "4.1.6"
+version: "4.2.0"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -149,6 +149,7 @@ Change-specific verification, security, reliability, generated freshness, and lo
 | QUALITY-STANDARDS-R251 | A validator fails because the check is excessive or wrong | Required: correct the check together with its canonical rule under R65-R69 | none | none |
 | QUALITY-STANDARDS-R252 | Always | Forbidden: adding QA unrelated to the product's purpose | none | none |
 | QUALITY-STANDARDS-R253 | Local-isolated readiness evidence | Required: keep a redacted summary of the actual run, separate from static check results, in the current Task | none | Task record |
+| QUALITY-STANDARDS-R254 | A pull request labelled `size/xl` | Required: split it, or state in the pull request why it is one change; the label blocks no merge | none | none |
 
 ### 1. Documentation Quality Rubric
 
@@ -437,7 +438,9 @@ and test adequacy, maintainability and rollback readiness. PR triage labels
 and automated `size/xs`..`size/xl` labels computed in `.github/workflows/pr-labeler.yml`
 excluding lockfiles and `graphify-out/`) flag high-attention surfaces and
 oversized diffs early, while actual consequence and authority remain the
-normative risk classifier under R244.
+normative risk classifier under R244. A pull request at `size/xl` is split, or
+says why it is one change, because a reviewer reads a large diff less closely;
+the label itself blocks nothing.
 
 ## 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
 
@@ -465,7 +468,7 @@ Three rules name a check that rejects or fails a violation (R17, R52, R56); ever
 - Review reuse and fixture ownership (R205-R206, R213-R217) name no check.
 - Formatting and linting ownership (R218-R243) names no check.
 - Review risk (R244-R247) names no check; the review itself is the evidence.
-- Check selection, validator failures, purpose-bound QA and readiness evidence (R248-R253) name no check.
+- Check selection, validator failures, purpose-bound QA and readiness evidence, and the pull request size rule (R248-R254) name no check.
 - Rules stated under 단계별 검증 매트릭스/Mechanisms (the evidence meaning after the matrix pointer) are outside the table.
 
 ## 실패 처리 및 예외 기준
