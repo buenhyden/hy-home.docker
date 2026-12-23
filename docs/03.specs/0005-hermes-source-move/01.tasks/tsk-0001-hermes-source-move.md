@@ -1,8 +1,8 @@
 ---
 title: "Hermes Source Move Task"
-version: 0.1.2
+version: 0.1.3
 type: sdlc/task
-status: draft
+status: in-progress
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -22,7 +22,7 @@ created: "2026-12-23"
 
 ### Objective and Parent
 
-This Task will execute W1 to W7 of [SPEC-0005-PLAN-0001](../plan.md).
+This Task executes W1 to W7 of [SPEC-0005-PLAN-0001](../plan.md).
 
 ### Inputs and Authority
 
@@ -44,6 +44,15 @@ Publisher and the prompt under MIT (D6) and orders PROD-ADR-0026 accepted. None 
 the answers approves the Spec and Plan or any change on a server or in the plugin
 repository.
 
+#### Package Approval
+
+Source: user. On 2026-12-23 @buenhyden was told that the approval opens the work in
+the plugin repository, a Spec there, the replacement of its ADR-0030 and the pull
+request that moves the files, and that a tag, the Attester install and the removal
+here are asked for separately. The answer was "SPEC-0005의 Spec과 Plan을 승인 상태로
+바꾸는 PR". It covers the Spec, the Plan and those pull requests. It covers no merge,
+tag, install or deletion.
+
 ## Execution Log
 
 ### Work Performed
@@ -58,10 +67,21 @@ repository.
 - W2: PROD-ADR-0026 records D1, D2 and D6. It merged as `proposed` and the owner
   ordered it `accepted` on 2026-12-23.
 
+#### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0005 | draft | approved | #package-approval |
+| SPEC-0005-PLAN-0001 | draft | approved | #package-approval |
+| SPEC-0005-TSK-0001 | draft | ready | #package-approval |
+| SPEC-0005-TSK-0001 | ready | in-progress | #work-performed |
+
 ### Blockers and Decisions
 
-W3 waits for the approval of the Spec and Plan, and for the plugin repository to
-accept the change under its own rules.
+- W3 waits for the plugin repository to accept the change under its own rules.
+- On 2026-12-23 the facts of the Plan were read again: the plugin repository has one
+  later commit, `7b86687`, which touches no moved file, and the workload here still
+  has 114 files. Three of them changed text about a Blog-data branch.
 
 ## Verification Evidence
 
@@ -89,8 +109,7 @@ None: no row resolves an earlier failure.
 
 ### Remaining Conditions
 
-The approval of the Spec and Plan, and every work unit
-after W2.
+Every work unit after W2.
 
 ## Handoff
 
@@ -100,4 +119,4 @@ None yet. The Plan's Promotion Map names the durable owners.
 
 ### Next Owner
 
-@buenhyden, to approve or change this draft.
+The writer of W3, in the plugin repository.

@@ -1,6 +1,6 @@
 ---
 title: "명세 패키지"
-version: "2.1.5"
+version: "2.1.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -51,7 +51,7 @@ Task와 그 상태는 각 package가 소유하므로 여기에 옮겨 적지 않
 | --- | --- |
 | [0001-openbao-recovery-gate](./0001-openbao-recovery-gate/) | OpenBao 복구 gate의 Spec·Plan·Task |
 | [0004-required-link-check](./0004-required-link-check/) | 필수 링크 검사의 Spec·Plan·Task |
-| [0005-hermes-source-move](./0005-hermes-source-move/) | Hermes 수집 코드 이관의 Spec·Plan·Task 초안 |
+| [0005-hermes-source-move](./0005-hermes-source-move/) | Hermes 수집 코드 이관의 Spec·Plan·Task |
 | [0006-n8n-workflow-backup](./0006-n8n-workflow-backup/) | n8n 워크플로 백업의 Spec·Plan·Task |
 
 #### Current Items
@@ -71,7 +71,7 @@ lifecycle generation 8의 Spec·Plan·Task 양식으로 씁니다. package를 �
 | --- | --- | --- |
 | SPEC-0001 | [OpenBao 복구 gate](./0001-openbao-recovery-gate/) | HOME cold boot, 실제 snapshot 복원과 경과 시간, 장소 A 값만으로 한 R2 복원, 자연 audit 회전과 용량 추세, cold boot 뒤 첫 backup의 snapshot 성공을 검증 |
 | SPEC-0004 | [필수 링크 검사](./0004-required-link-check/) | 문서 링크 전체 검사를 모든 PR의 필수 검사에서 한 번 실행하고, 그 일부를 반복하던 방향 검사를 없앰 |
-| SPEC-0005 | [Hermes 수집 코드 이관(초안)](./0005-hermes-source-move/) | Hermes 플러그인과 Attester 소스를 `hermes-producer-plugin` 저장소로 옮기고, 이 저장소에는 호스트 설정만 남김 |
+| SPEC-0005 | [Hermes 수집 코드 이관](./0005-hermes-source-move/) | Hermes 플러그인과 Attester 소스를 `hermes-producer-plugin` 저장소로 옮기고, 이 저장소에는 호스트 설정만 남김 |
 | SPEC-0006 | [n8n 워크플로 백업](./0006-n8n-workflow-backup/) | n8n 워크플로 정의를 매일 비공개 저장소에 커밋하고, 비밀 값 검사와 저장소 원본과의 차이 알림을 둠 |
 
 package가 removal review 준비 상태인지는 [SDLC](../00.workspace/03.process/0006-sdlc.md#sequence)
