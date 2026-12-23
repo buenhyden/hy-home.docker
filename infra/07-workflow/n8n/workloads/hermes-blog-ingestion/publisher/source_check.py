@@ -18,6 +18,16 @@ _BLOCK = {
     "main", "h1", "h2", "h3", "h4", "h5", "h6",
 }  # fmt: skip
 
+# The encodings that browsers accept, by Python codec name. The page chooses one,
+# so any other codec would run on hostile input; punycode is quadratic.
+_ENCODINGS = {
+    "utf-8", "utf-16", "utf-16-le", "utf-16-be", "cp866", "cp949", "mac-roman",
+    "koi8-r", "koi8-u", "gbk", "gb2312", "gb18030", "big5", "big5hkscs",
+    "euc_jp", "euc_kr", "iso2022_jp", "shift_jis", "cp932", "cp874", "tis-620",
+    *(f"cp{n}" for n in range(1250, 1259)),
+    *(f"iso8859-{n}" for n in range(1, 17)),
+}  # fmt: skip
+
 
 def _norm(s):
     s = unicodedata.normalize("NFKC", s).translate(_QUOTES)
@@ -59,7 +69,7 @@ def _charset(content_type, body):
         info = codecs.lookup(name) if name else None
     except LookupError:
         return "utf-8"
-    return info.name if info and info._is_text_encoding else "utf-8"
+    return info.name if info and info.name in _ENCODINGS else "utf-8"
 
 
 def page_text(result):

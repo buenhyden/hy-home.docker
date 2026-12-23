@@ -1,6 +1,6 @@
 ---
 title: "Hermes Source Move Task"
-version: 0.1.4
+version: 0.1.5
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -83,10 +83,21 @@ tag, install or deletion.
   for all files when the move merges there, and that the validator and the contract
   fixtures are licensed under MIT too. The order was "위 1~3을 승인하는 것으로 기록해".
   PROD-ADR-0026 states both now.
+- W3: pull requests 56 (`984aea3`) and 57 (`5cd007d`) of the plugin repository moved
+  its requirement to review and then accepted it with ADR-0031. Pull request 61 merged on 2026-12-23 as `ce698a0`.
+  It took the files from `8de84e1`. The source changed hands with that merge, and the
+  copy here is frozen: a defect is fixed in both places until W7 removes it.
+- After W3: `_charset` in `source_check.py` let a page name any text encoding, and
+  `punycode` takes quadratic time. The same limit to web encodings goes into both
+  repositories. The workload README names the new source. The installed Attester keeps
+  its present code until W6, and the plugin on server B until its next tag. Source: user, 2026-12-23: the order was to work on the
+  changes in both repositories and to stop and report before the commit.
 
 ### Blockers and Decisions
 
-- W3 waits for the plugin repository to accept the change under its own rules.
+- Before W7, this repository must keep or replace the checks that read its own files:
+  the client timeouts against the n8n execution limit, the Gateway timeout and the
+  Traefik limits in `test_dispatch.py`, and the alert rules with their promtool cases.
 - On 2026-12-23 the facts of the Plan were read again: the plugin repository has one
   later commit, `7b86687`, which touches no moved file, and the workload here still
   has 114 files. Three of them changed text about a Blog-data branch.
@@ -98,6 +109,8 @@ tag, install or deletion.
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | E01 | AC-0001 | W1 | observation | `d7bc39f` here and `0dff017` in `buenhyden/hermes-producer-plugin` | Git blob hashes and file names | - | - | PASS | This Task: 114 files, 15 identical, 11 different, 88 absent; every file is in one group that the Plan names | true | - |
+| E02 | AC-0002 | W3 | observation | `a4b6da0`, merged as `ce698a0`, in `buenhyden/hermes-producer-plugin` | Hosted Linux and Windows jobs of pull request 61 | - | - | PASS | `windows-producer`, `windows-portability` and `linux-attester` passed | true | - |
+| E03 | AC-0002 | W3 | automated | `8de84e1` with the encoding limit | Linux, Python 3.12, PyYAML, blog-data at `main` | `python -B -m unittest discover -s .` in `tests/` of the workload | 0 | PASS | 654 tests, 5 skipped. The new test failed before the limit. An earlier run had 3 import errors from a missing module and one timing failure under load | true | - |
 
 ### Resolution Links
 
@@ -117,7 +130,7 @@ None: no row resolves an earlier failure.
 
 ### Remaining Conditions
 
-Every work unit after W2.
+W4 to W7.
 
 ## Handoff
 
@@ -127,4 +140,4 @@ None yet. The Plan's Promotion Map names the durable owners.
 
 ### Next Owner
 
-The writer of W3, in the plugin repository.
+The writer of W4, in the plugin repository, after the owner approves the tag.
