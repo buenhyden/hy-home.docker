@@ -1,13 +1,13 @@
 ---
 title: "n8n 워크플로 자동화"
-version: "2.4.4"
+version: "2.4.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2025-11-12"
 ---
 
@@ -52,6 +52,7 @@ n8n/
 ├── dev.Dockerfile
 ├── docker-compose.yml  # n8n, worker, task runner, and queue wiring
 ├── docker-entrypoint*.sh
+├── backup/            # 워크플로 정의를 비공개 저장소에 커밋하는 스크립트와 systemd unit
 ├── custom/
 ├── n8n-task-runners.json
 ├── n8n-runner-vm-hardening.cjs
@@ -96,6 +97,7 @@ n8n Runbook 「선택형 공유 Valkey 계정과 Local Ollama」 절이 소유�
 | 공유 웹 검색 `searxng` (`N8N_INSTANCE_AI_SEARXNG_URL`) | `searxng`(`infra/08-ai/searxng`, OPS-0110) | n8n Assistant(`n8n` main) | `n8n` main만 internal `search_net`에 합류한다. worker·task runner·sandbox는 합류하지 않는다(POL-0110) | SearXNG가 없으면 Assistant 웹 검색만 실패한다 |
 | 검색 gate `searxng`·`firecrawl`·`crawl4ai`.`${DEFAULT_URL}` (Traefik 443) | 각 gate(`infra/08-ai/`) | `workloads/search-tools/` 흐름(`n8n` main·`n8n-worker`) | `extra_hosts`가 세 이름만 Traefik LAN 주소로 묶고 `NODE_EXTRA_CA_CERTS`가 HOME root CA를 더하며 인증서 검사는 켠다. 자격은 n8n credential 이름으로만 참조한다 | gate 거부·429·시간 초과·UNKNOWN은 다음 provider로 넘기지 않고 typed 결과로 끝낸다 |
 | `blog-ingestion` `/v1/summary` | `blog-ingestion` | Traefik(내부·격리 `blog_export_net` 공유) | 인증 없는 `/v1/summary` 요청은 401을 반환한다 | Compose healthcheck가 인증 없는 `/v1/summary`의 401로 상태를 확인한다 |
+| 비공개 저장소 `buenhyden/hy-home.n8n`의 `live/` | `backup/workflow_backup.py`(host timer) | 소유자 | 워크플로 정의만 하루 한 번 커밋한다. credential 값·실행 상태·고정 데이터는 넣지 않는다(POL-0053 R73) | 비밀 값 검사나 내보내기가 실패하면 올리지 않고 `N8nWorkflowBackupFailed`가 울린다. 복원은 RUN-0053을 따른다 |
 
 #### Inputs and Outputs
 

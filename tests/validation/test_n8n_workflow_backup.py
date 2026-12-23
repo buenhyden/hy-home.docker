@@ -1,0 +1,322 @@
+"""Behavior of the n8n workflow backup, with a fake Docker and a local remote."""
+
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from scripts.lib.gate import ci_gate_contract as contract
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "infra/07-workflow/n8n/backup/workflow_backup.py"
+UNITS = ROOT / "infra/07-workflow/n8n/backup/systemd"
+
+FAKE_DOCKER = """#!{python}
+import io, json, os, sys, tarfile
+argv = sys.argv[1:]
+source = os.environ["FAKE_EXPORT"]
+with open(os.environ["FAKE_LOG"], "a") as log:
+    log.write(json.dumps(argv) + "\\n")
+if "export:workflow" in argv:
+    sys.exit(int(os.environ.get("FAKE_EXPORT_RC", "0")))
+if "tar" in argv:
+    out = tarfile.open(fileobj=sys.stdout.buffer, mode="w|")
+    for name in sorted(os.listdir(source)):
+        out.add(os.path.join(source, name), arcname="./" + name)
+    out.close()
+"""
+FAKE_GITLEAKS = """#!{python}
+import os, pathlib, sys
+text = "".join(p.read_text() for p in pathlib.Path(sys.argv[2]).rglob("*.json"))
+sys.exit(1 if "LEAKED-VALUE" in text else int(os.environ.get("FAKE_GITLEAKS_RC", "0")))
+"""
+
+
+def workflow(identity: str, name: str, **extra: object) -> dict[str, object]:
+    return {
+        "id": identity,
+        "name": name,
+        "active": True,
+        "nodes": [
+            {
+                "name": "Code",
+                "type": "n8n-nodes-base.code",
+                "typeVersion": 2,
+                "position": [0, 0],
+                "parameters": {"jsCode": "return [];"},
+            }
+        ],
+        "connections": {},
+        "settings": {"executionOrder": "v1"},
+        "tags": [{"id": "t1", "name": "ops", "createdAt": "2026-01-01"}],
+        "updatedAt": "2026-12-23T00:00:00Z",
+        "versionId": "v1",
+        "staticData": {"last": "personal"},
+        "pinData": {"Code": [{"json": {"mail": "person@example.invalid"}}]},
+        "shared": [{"project": {"name": "Owner <person@example.invalid>"}}],
+        **extra,
+    }
+
+
+class WorkflowBackupTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.dir = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.export = self.dir / "export"
+        self.export.mkdir()
+        self.sources = self.dir / "sources"
+        self.remote = self.dir / "remote.git"
+        self.state = self.dir / "state"
+        self.metrics = self.dir / "metrics"
+        self.metrics.mkdir()
+        self.log = self.dir / "docker.log"
+        for name, body in (("docker", FAKE_DOCKER), ("gitleaks", FAKE_GITLEAKS)):
+            path = self.dir / name
+            path.write_text(body.replace("{python}", sys.executable), encoding="utf-8")
+            path.chmod(0o755)
+        seed = self.dir / "seed"
+        self.git("init", "-q", "-b", "main", str(seed), cwd=self.dir)
+        (seed / "README.md").write_text("human\n", encoding="utf-8")
+        self.git("add", ".", cwd=seed)
+        self.git("commit", "-qm", "seed", cwd=seed)
+        self.git("clone", "-q", "--bare", str(seed), str(self.remote), cwd=self.dir)
+        self.source_repo(workflow("w1", "One"))
+
+    def git(self, *args: str, cwd: pathlib.Path) -> str:
+        return subprocess.run(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+            cwd=cwd,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+
+    def source_repo(self, *flows: dict[str, object]) -> None:
+        if self.sources.exists():
+            shutil.rmtree(self.sources)
+        folder = self.sources / "infra/07-workflow/n8n/workloads/x"
+        folder.mkdir(parents=True)
+        for flow in flows:
+            path = folder / f"{flow['name']}.json"
+            path.write_text(json.dumps(flow), encoding="utf-8")
+        (folder / "binding.json").write_text('{"nodes": 1}', encoding="utf-8")
+        self.git("init", "-q", "-b", "main", cwd=self.sources)
+        self.git("add", ".", cwd=self.sources)
+        self.git("commit", "-qm", "sources", cwd=self.sources)
+
+    def put(self, *flows: dict[str, object]) -> None:
+        for old in self.export.iterdir():
+            old.unlink()
+        for flow in flows:
+            path = self.export / f"{flow['id']}.json"
+            path.write_text(json.dumps(flow), encoding="utf-8")
+
+    def run_backup(self, *args: str, **env: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, "-I", str(SCRIPT), *args],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=60,
+            env={
+                "PATH": os.environ["PATH"],
+                "HOME": str(self.dir),
+                "N8N_BACKUP_DOCKER": str(self.dir / "docker"),
+                "N8N_BACKUP_GITLEAKS": str(self.dir / "gitleaks"),
+                "N8N_BACKUP_REMOTE": str(self.remote),
+                "N8N_BACKUP_STATE_DIR": str(self.state),
+                "N8N_BACKUP_METRICS_DIR": str(self.metrics),
+                "N8N_BACKUP_SOURCE_REPO": str(self.sources),
+                "N8N_BACKUP_SOURCE_REF": "main",
+                "FAKE_EXPORT": str(self.export),
+                "FAKE_LOG": str(self.log),
+                **env,
+            },
+        )
+
+    def remote_files(self) -> list[str]:
+        return self.git("ls-tree", "-r", "--name-only", "main", cwd=self.remote).split()
+
+    def commits(self) -> int:
+        return int(self.git("rev-list", "--count", "main", cwd=self.remote))
+
+    def metric(self, name: str) -> float:
+        text = (self.metrics / "hyhome_n8n_workflow_backup.prom").read_text()
+        rows = dict(
+            line.rsplit(" ", 1) for line in text.splitlines() if line[:1] != "#"
+        )
+        return float(rows["hyhome_n8n_workflow_backup_" + name])
+
+    def assert_refused(self, result: subprocess.CompletedProcess[str]) -> None:
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(1, self.commits(), "nothing may be published")
+        self.assertEqual(0, self.metric("last_run_success"))
+
+    def test_only_the_definition_is_stored_and_other_files_stay(self) -> None:
+        self.put(workflow("w1", "One"))
+        result = self.run_backup()
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(["README.md", "live/w1.json"], self.remote_files())
+        text = self.git("show", "main:live/w1.json", cwd=self.remote)
+        stored = json.loads(text)
+        self.assertEqual("One", stored["name"])
+        self.assertEqual([{"id": "t1", "name": "ops"}], stored["tags"])
+        self.assertNotIn("example.invalid", text)
+        for key in ("staticData", "pinData", "shared", "updatedAt", "versionId"):
+            self.assertNotIn(key, stored)
+        self.assertEqual(1, self.metric("last_run_success"))
+        self.assertEqual(1, self.metric("workflows"))
+
+    def test_an_unchanged_export_makes_no_commit(self) -> None:
+        self.put(workflow("w1", "One"))
+        self.run_backup()
+        self.put(workflow("w1", "One", updatedAt="later", versionId="v2"))
+        result = self.run_backup()
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(2, self.commits())
+        self.assertEqual(1, self.metric("last_run_success"))
+
+    def test_a_removed_workflow_is_removed_but_a_mass_removal_is_refused(self) -> None:
+        flows = [workflow(f"w{n}", f"Flow {n}") for n in range(6)]
+        self.put(*flows)
+        self.run_backup()
+        self.put(*flows[:5])
+        self.assertEqual(0, self.run_backup().returncode)
+        self.assertNotIn("live/w5.json", self.remote_files())
+        self.put(*flows[:1])
+        result = self.run_backup()
+        self.assertEqual(1, result.returncode)
+        self.assertIn("live/w4.json", self.remote_files())
+        self.assertEqual(0, self.run_backup("--allow-removals").returncode)
+        self.assertEqual(["README.md", "live/w0.json"], self.remote_files())
+
+    def test_a_secret_stops_the_backup_before_anything_is_published(self) -> None:
+        node = workflow("w1", "One")["nodes"][0]
+        literal = {
+            "scanner": {"jsCode": "const a = 'LEAKED-VALUE'"},
+            "named field": {"options": {"apiKey": "abc123"}},
+            "header row": {
+                "headers": [{"name": "Authorization", "value": "Basic abc123"}]
+            },
+        }
+        for label, parameters in literal.items():
+            with self.subTest(label=label):
+                self.put(
+                    workflow("w1", "One", nodes=[{**node, "parameters": parameters}])
+                )
+                result = self.run_backup()
+                self.assert_refused(result)
+                self.assertNotIn("abc123", result.stdout + result.stderr)
+
+    def test_an_expression_is_not_a_literal_secret(self) -> None:
+        node = workflow("w1", "One")["nodes"][0]
+        parameters = {
+            "headers": [{"name": "X-Token", "value": "={{ $json.token }}"}],
+            "authentication": "genericCredentialType",
+        }
+        self.put(workflow("w1", "One", nodes=[{**node, "parameters": parameters}]))
+        self.assertEqual(0, self.run_backup().returncode)
+
+    def test_a_broken_export_or_scanner_publishes_nothing(self) -> None:
+        self.put(workflow("w1", "One"))
+        with self.subTest("export fails"):
+            self.assert_refused(self.run_backup(FAKE_EXPORT_RC="3"))
+        with self.subTest("scanner missing"):
+            self.assert_refused(self.run_backup(N8N_BACKUP_GITLEAKS="/nonexistent"))
+        with self.subTest("scanner error"):
+            self.assert_refused(self.run_backup(FAKE_GITLEAKS_RC="2"))
+        with self.subTest("empty"):
+            self.put()
+            self.assert_refused(self.run_backup())
+        with self.subTest("cut off"):
+            (self.export / "w1.json").write_text('{"id": "w1", "na', encoding="utf-8")
+            self.assert_refused(self.run_backup())
+        with self.subTest("identity differs from the file"):
+            self.put()
+            (self.export / "w9.json").write_text(
+                json.dumps(workflow("w1", "One")), encoding="utf-8"
+            )
+            self.assert_refused(self.run_backup())
+
+    def test_the_container_folder_is_removed_also_after_a_failure(self) -> None:
+        self.put(workflow("w1", "One"))
+        for env in ({}, {"FAKE_EXPORT_RC": "3"}):
+            self.log.unlink(missing_ok=True)
+            self.run_backup(**env)
+            calls = [json.loads(line) for line in self.log.read_text().splitlines()]
+            folder = next(
+                part.removeprefix("--output=").rstrip("/")
+                for call in calls
+                for part in call
+                if part.startswith("--output=")
+            )
+            self.assertRegex(folder, r"^/tmp/hyhome-n8n-export-[0-9a-f]{16}$")
+            self.assertEqual("rm", calls[-1][-4])
+            self.assertEqual(folder, calls[-1][-1])
+
+    def test_a_commit_by_somebody_else_is_kept(self) -> None:
+        self.put(workflow("w1", "One"))
+        self.run_backup()
+        other = self.dir / "other"
+        self.git("clone", "-q", str(self.remote), str(other), cwd=self.dir)
+        (other / "note.md").write_text("mine\n", encoding="utf-8")
+        self.git("add", ".", cwd=other)
+        self.git("commit", "-qm", "note", cwd=other)
+        self.git("push", "-q", "origin", "HEAD:main", cwd=other)
+        self.put(workflow("w1", "One", active=False))
+        self.assertEqual(0, self.run_backup().returncode)
+        self.assertIn("note.md", self.remote_files())
+        self.assertEqual(4, self.commits())
+
+    def test_drift_counts_changed_code_and_ignores_n8n_defaults(self) -> None:
+        source = workflow("w1", "One")
+        source["nodes"][0]["parameters"]["mode"] = "runOnceForAllItems"
+        self.source_repo(source, workflow("w3", "Not Imported"))
+        self.put(workflow("w1", "One"), workflow("w2", "Two"))
+        result = self.run_backup()
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(0, self.metric("drifted_workflows"))
+        self.assertEqual(1, self.metric("untracked_workflows"))
+        changed = workflow("w1", "One")
+        changed["nodes"][0]["parameters"]["jsCode"] = "return [1];"
+        self.put(changed, workflow("w2", "Two"))
+        result = self.run_backup()
+        self.assertEqual(1, self.metric("drifted_workflows"))
+        self.assertIn("One: Code", result.stdout)
+
+    def test_a_change_to_the_script_a_unit_or_this_test_selects_this_module(
+        self,
+    ) -> None:
+        public = contract.parse_public_gate_contract(
+            contract.load_contract_document(ROOT)
+        )
+        for path in (
+            "infra/07-workflow/n8n/backup/workflow_backup.py",
+            "infra/07-workflow/n8n/backup/systemd/hyhome-n8n-workflow-backup.timer",
+            "tests/validation/test_n8n_workflow_backup.py",
+        ):
+            with self.subTest(path=path):
+                suites = contract.select_public_suites(public, "changed", (path,))
+                self.assertIn(
+                    "leaf.n8n-workflow-regressions",
+                    contract.public_root_gate_ids(
+                        public, suites, changed_paths=(path,)
+                    ),
+                )
+
+    def test_units_run_the_script_as_the_owner_and_only_on_the_timer(self) -> None:
+        service = (UNITS / "hyhome-n8n-workflow-backup.service").read_text()
+        timer = (UNITS / "hyhome-n8n-workflow-backup.timer").read_text()
+        self.assertIn("User=hyunyoun", service)
+        self.assertIn("infra/07-workflow/n8n/backup/workflow_backup.py", service)
+        self.assertNotIn("[Install]\nWantedBy", service)
+        self.assertIn("WantedBy=timers.target", timer)
+
+
+if __name__ == "__main__":
+    unittest.main()

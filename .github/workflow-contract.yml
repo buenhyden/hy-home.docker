@@ -1039,6 +1039,7 @@
         "tests.validation.test_blog_receiver_signal",
         "tests.validation.test_n8n_search_tools",
         "tests.validation.test_n8n_agent_gateway",
+        "tests.validation.test_n8n_workflow_backup",
         "--optional-runtime-skips",
         "tests.validation.test_n8n_research_mail.LedgerSql",
         "tests.validation.test_n8n_research_mail.GatewayContract",
@@ -2248,6 +2249,7 @@
           "tests/validation/test_n8n_research_mail.py",
           "tests/validation/test_n8n_gmail_cursor.py",
           "tests/validation/test_n8n_general_mail.py",
+          "tests/validation/test_n8n_workflow_backup.py",
           "infra/07-workflow/n8n/workloads/general-mail/ledger.sql",
           "tests/validation/test_n8n_infra_status_mail.py",
           "infra/07-workflow/n8n/workloads/infra-status-mail/",
@@ -3551,9 +3553,11 @@
       },
       {
         "prefixes": [
+          "infra/07-workflow/n8n/backup/",
           "tests/validation/test_n8n_research_mail.py",
           "tests/validation/test_n8n_gmail_cursor.py",
           "tests/validation/test_n8n_general_mail.py",
+          "tests/validation/test_n8n_workflow_backup.py",
           "tests/validation/test_n8n_infra_status_mail.py",
           "tests/validation/test_blog_receiver_signal.py",
           "tests/validation/test_n8n_search_tools.py",

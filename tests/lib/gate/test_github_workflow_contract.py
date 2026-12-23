@@ -186,6 +186,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_n8n_research_mail",
                 "tests.validation.test_n8n_gmail_cursor",
                 "tests.validation.test_n8n_general_mail",
+                "tests.validation.test_n8n_workflow_backup",
                 "tests.validation.test_n8n_infra_status_mail",
                 "tests.validation.test_blog_receiver_signal",
                 "tests.validation.test_n8n_search_tools",
