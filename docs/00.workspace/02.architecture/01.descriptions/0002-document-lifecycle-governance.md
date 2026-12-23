@@ -1,13 +1,13 @@
 ---
 title: "Document Lifecycle Governance Architecture"
-version: "5.0.5"
+version: "5.0.6"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-AD-0002"
 created: "2026-09-01"
 ---
@@ -15,8 +15,6 @@ created: "2026-09-01"
 # Document Lifecycle Governance Architecture
 
 ## 이해관계자와 관심사
-
-### Purpose and Readers
 
 The Registry defines document shape and retired numbers; current stage owners
 retain durable meaning, and Tasks record actual execution; a removed body's
@@ -37,8 +35,6 @@ approval boundaries are the current approval source; Git history is not a
 required input. CI chooses trusted comparison snapshots but does not grant
 retirement authority. Runtime systems, secret
 access, and remote integration remain separately authorized actions.
-
-### Context
 
 Maintainers and agents read the Stage 99 Registry, current stage trees and registered validators. CI chooses trusted comparison snapshots; current owners and the current Task, not Git history, supply kept meaning and approval.
 
@@ -92,9 +88,7 @@ Maintainers and agents read the Stage 99 Registry, current stage trees and regis
 
 ## 실행·수명주기 관점
 
-### Normal Flow
-
-#### Runtime View
+### Runtime View
 
 Load Registry contracts before classifying documents. Enumerate the selected
 current snapshot and read the comparison base through bounded Git operations.
@@ -154,7 +148,7 @@ with references and the actual stage and profile consumers, and reset the
 managed Git commit and tag history
 ([WS-ADR-0007](../02.decisions/0007-summarize-and-delete-retirement.md)).
 
-#### Deployment View
+### Deployment View
 
 Validators are registered in `scripts/manifest.yaml` and selected by
 `scripts/validation/run-ci-gate.py`. Local comparison normally uses `HEAD`; CI

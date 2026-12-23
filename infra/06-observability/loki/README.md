@@ -1,13 +1,13 @@
 ---
 title: "Loki Log Aggregation System"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2026-01-12"
 ---
 
@@ -124,7 +124,7 @@ Compose가 참조하는 secret은 `seaweedfs_s3_loki_secret_key`이며 값은 �
 | `docker compose --profile obs restart loki` | 이미 연결된 설정 파일 내용의 승인된 재적용; Compose·시크릿 참조·이미지 또는 baked entrypoint 변경은 RUN-0043을 따르되 marker 보존 결함이 해소되기 전에는 재생성 중단 |
 | `docker compose --profile obs logs -f loki` | 저장소 루트에서 Loki 로그 확인 |
 
-#### Usage
+#### Operating Notes
 
 1. 사용법과 쿼리 맥락은 Loki 가이드(`docs/05.operations/01.guides/07.observability/0043-loki.md`)를 따릅니다.
 2. 준비 상태, 저장소, 수집, 재시작, 롤백 절차는 Loki 런북(`docs/05.operations/03.runbooks/07.observability/0043-loki.md`)을 따릅니다.

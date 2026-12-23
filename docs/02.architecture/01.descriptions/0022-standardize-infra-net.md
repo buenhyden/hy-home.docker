@@ -1,13 +1,13 @@
 ---
 title: "Compose Network Segmentation Architecture Description"
-version: "3.0.3"
+version: "3.0.4"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0022"
 parent_ids:
 - "REQ-0014"
@@ -17,8 +17,6 @@ created: "2026-04-01"
 # Compose Network Segmentation Architecture Description
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 - Root `docker-compose.yml` owns the network definitions and their explicit
   `10.250.x.0/24` subnets, so Docker's automatic pool cannot take one first.
@@ -32,7 +30,7 @@ created: "2026-04-01"
   architecture's ownership. No service joins `k3d-hyhome`; the owner removed
   the k3d integration on 2026-09-23. This removes shared-bridge membership, not the separately approved Kubernetes LAN endpoints governed by POL-0096.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 The Compose services once shared one bridge network, `infra_net`, so every
 container could reach every other one. A retired Spec replaced that mesh with
@@ -40,7 +38,7 @@ networks that each carry one kind of flow. Maintainers and operators need to
 know which network owns a flow, who declares membership, and what still holds a
 fixed address.
 
-#### Context
+### Context
 
 Traefik routes gateway traffic to backends over `edge_net` and the per-backend ingress networks, and Prometheus and Alloy scrape targets over `obs_net` and the consumer-only metrics networks. Restic offsite traffic leaves for Cloudflare R2, and the Crawl4AI and n8n egress networks reach public addresses.
 
@@ -50,14 +48,12 @@ Fixed addresses are the exception and each has a stated reason; a service joins 
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 `infra_net` was removed in two phases: services first joined their target
 networks beside it, then it left the services and the root.
 
-##### Networks
+#### Networks
 
 | Network | Subnet | Members | Flow |
 | --- | --- | --- | --- |
@@ -122,7 +118,7 @@ network. WireMock also uses it until a named consumer exists;
 that network is then its trust boundary, and the consumer gets a scoped network. `restic`, `backup-sqlite-export` and Conftest keep
 `network_mode: none`, and `node-exporter` uses `network_mode: host`; only `restic-offsite` has egress. Registry joins `obs_net` for its metrics scrape; its loopback host publication remains separately declared. Mailpit uses `mailpit_ingress_net` for its routed UI and `mail_net` for SMTP. LABs, including Stalwart, declare their own networks in their standalone projects.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -190,8 +186,6 @@ Compose configuration.
 - ComfyUI is retired (PROD-ADR-0023): `comfyui_ingress_net` (10.250.27.0/24) and `comfyui_egress_net` (10.250.42.0/24) are released and may be reused.
 - This document carries the retired Spec secondary-listener hardening outcome; that package was retired before the P17 cutover.
 
-### Evolution
-
 - WireMock moves to a scoped network once a named consumer exists.
 
 Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose image projection](../../../infra/tech-stack.versions.json) supplies Compose-image drift verification.
@@ -227,7 +221,7 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
   (Normal Flow).
 - Services with no container peer and WireMock use the project default
   network, which is then their trust boundary until a named consumer exists
-  (Building Blocks, Evolution).
+  (Building Blocks, 지속 운영 문서 승격 계획).
 - `searxng_outbound_net` has no destination or port limit, and the n8n
   sandbox outbound network relies on the runner's built-in egress rules
   (Networks).

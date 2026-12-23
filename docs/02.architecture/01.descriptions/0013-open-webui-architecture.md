@@ -1,13 +1,13 @@
 ---
 title: "Open WebUI Architecture Description"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0013"
 parent_ids:
 - "REQ-0013"
@@ -17,8 +17,6 @@ created: "2026-03-27"
 # Open WebUI Architecture Description
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 - **Owns:** the web UI and backend, RAG orchestration, and user, chat, upload
   and vector-store data under `/app/backend/data`.
@@ -30,13 +28,13 @@ created: "2026-03-27"
   built-in store in its data volume.
 - **Non-goals:** model training or fine-tuning.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 Open WebUI is an independent LAB for evaluating chat and retrieval-augmented
 generation (RAG) with a local Ollama endpoint. Its obligations are owned by
 [REQ-0013](../../01.requirements/0013-ai-open-webui.md).
 
-#### Context
+### Context
 
 The LAB publishes the UI on its own bind address. It uses the operator's approved Ollama endpoint and reaches the identity provider through the Keycloak gateway name. Successful browser access and authentication require a suitable LAB origin and separate runtime evidence.
 
@@ -46,16 +44,14 @@ The service is stateful on local storage; horizontal scaling would first need an
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 [`labs/open-webui/docker-compose.yml`](../../../labs/open-webui/docker-compose.yml)
 defines the `open-webui` service on `lab_open_webui_net` alone. It declares no
 gateway route or HOME network attachment. Its native OIDC entrypoint reads the
 LAB-only Compose secret. The former HOME OpenBao Agent output was removed on 2026-11-25.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -99,8 +95,6 @@ and retirement of earlier HOME state requires separate approval under RUN-0057.
 
 - [PROD-AD-0008 AI infrastructure](0008-ai-architecture.md)
 - [RUN-0057 LAB operation and separately approved HOME retirement](../../05.operations/03.runbooks/15.labs/0057-open-webui.md)
-
-### Evolution
 
 Moving RAG vectors to Qdrant would need a Compose change and a new decision;
 none is current.

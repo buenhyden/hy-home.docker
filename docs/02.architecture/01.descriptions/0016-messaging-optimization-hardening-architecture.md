@@ -1,13 +1,13 @@
 ---
 title: "05-Messaging Optimization Hardening Architecture Description"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0016"
 parent_ids:
 - "REQ-0006"
@@ -17,8 +17,6 @@ created: "2026-03-28"
 # 05-Messaging Optimization Hardening Architecture Description
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 The HOME messaging data plane uses the internal `kafka_net`. Kafbat uses
 Traefik TLS and the gateway standard chain with native Keycloak OIDC.
@@ -41,7 +39,7 @@ interfaces on `lab_kafka_net`.
   - Immediate multi-region/multi-cluster migration
   - App-level reprocessing code implementation
 
-#### Purpose and Readers
+### Purpose and Readers
 
 This document defines the optimization/hardening reference architecture of
 the `05-messaging` layer. It describes the structure that aligns the
@@ -49,7 +47,7 @@ currently implemented Kafka management traffic path with the gateway
 standard chain and the authentication boundary, and blocks operational
 regression through CI baseline verification.
 
-#### Context
+### Context
 
 HOME uses the `01-gateway` middleware chain, `02-auth` Keycloak OIDC and
 `06-observability` metrics and alerts. Any downstream persistent store or
@@ -65,9 +63,7 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 - HOME `messaging` selects `kafka-1`, `kafbat-ui`, `kafka-exporter` and
   `kafka-init`. Kafbat is the gateway management route.
@@ -75,7 +71,7 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
   init, Schema Registry and Connect. Its CDC endpoints stay on the LAB
   network and carry no configured source connector.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |

@@ -3,11 +3,11 @@ name: "compose-stack-agent"
 description: "Use when an approved Compose specification must become a minimal reversible configuration change with static validation. Do NOT use it to choose a pattern, to start the whole stack, or to change a service outside the approved scope."
 metadata:
   title: "compose-stack-agent"
-  version: "1.4.1"
+  version: "1.4.2"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-22"
+  updated: "2026-12-23"
   function_id: "compose-stack-agent"
   scope: "infra"
   owner_agent: "infra-implementer"
@@ -47,7 +47,7 @@ building a service the owner has not selected (the Docker Wiki is
 
 #### Gates
 
-- `docker compose config` or the repository wrapper succeeds.
+- `bash scripts/validation/validate-docker-compose.sh` succeeds.
 - Secret values never enter Compose files, logs, or evidence.
 
 #### Inputs
@@ -78,7 +78,7 @@ Owning role, policies and related documents:
 ### Checks
 
 - `scripts/validation/validate-docker-compose.sh` passes on the changed stack.
-- The rendered `docker compose config` delta matches the requested change and nothing else.
+- The delta of `docker compose --env-file .env.example --profile '*' config`, before and after, matches the requested change and nothing else. Without a profile it renders no service, and with the real `.env` it prints secret values.
 - No secret value appears in the Compose files, the rendered output, or the evidence.
 
 ### Limits

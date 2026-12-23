@@ -32,8 +32,6 @@ Implement approved infrastructure and Docker Compose changes as small, reversibl
 
 ## Responsibilities
 
-### Success Criteria
-
 Configuration parses, preserves secret and network boundaries, matches the approved design, and remains independently reviewable.
 
 ## Allowed Changes
@@ -51,8 +49,6 @@ Workspace writes are allowed in approved infrastructure scope. Runtime deploymen
 - Updated operations documentation only when the implemented behavior changes it.
 
 ## Handoff
-
-### Failure and Escalation
 
 Revert or stop on invalid Compose output, unexpected runtime impact, missing secrets, or unapproved dependency expansion; request IaC review.
 

@@ -1,13 +1,13 @@
 ---
 title: "Hermes Report Source Contract"
-version: "2.0.2"
+version: "2.0.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0020"
 parent_ids:
 - "PROD-AD-0004"
@@ -18,8 +18,6 @@ created: "2026-11-06"
 # PROD-ADR-0020: Hermes Report Source Contract
 
 ## 개발 맥락과 제약
-
-### Problem and Drivers
 
 The Hermes `research-report` plugin (0.3.0) sends the Gateway an `ingestion-v1`
 request whose `source_text` is the canonical JSON of the collector receipt rows
@@ -70,7 +68,7 @@ untracked draft, treated as data). On 2026-11-06 the owner answered "초안 작�
   independent Attestation, and the Attester verifies items by independent fetch
   without reading `source_text`. These trust boundaries stay distinct.
 
-#### Sources
+### Sources
 
 - [Workload README](../../../infra/07-workflow/n8n/workloads/hermes-blog-ingestion/README.md)
 - [Home and Development Host Architecture](../01.descriptions/0024-home-development-host.md)
@@ -84,8 +82,6 @@ export contract do not change. The sidecar `84d3f689378b` failure streak is out
 of scope here.
 
 ## 검토한 기술 대안
-
-### Considered Options
 
 1. **Receipt JSON as `source_text` (status quo).** No change. Rejected: it
    violates the ADR-0097 meaning of `source_text`, publishes a JSON array as the
@@ -123,8 +119,6 @@ keeps one stored byte string as the source of the Gateway, email and Telegram
 outputs.
 
 ## 선택과 근거
-
-### Chosen Option
 
 1. `source_text` is the finalized full daily report Markdown, its exact UTF-8
    bytes after one change: each CRLF becomes LF. A lone CR stays, and no other
@@ -167,8 +161,6 @@ Effective from 2026-11-06.
 
 ## 운영 영향 및 이관 대상
 
-### Impacts
-
 - The vault note shows the real report. Report size is bounded by the Gateway
   limits (524288 code points; the whole request at most 1 MiB), so a larger
   report is rejected and the run is `BLOCKED`.
@@ -185,7 +177,7 @@ Effective from 2026-11-06.
 ### Follow-up
 
 On 2026-12-07 the owner, @buenhyden, directed a second in-place amendment,
-recorded by the minor version bump: Chosen Option 1 now converts CRLF to LF before the report is
+recorded by the minor version bump: 선택과 근거 item 1 now converts CRLF to LF before the report is
 stored, hashed and submitted. Windows Hermes writes reports with CRLF, and the
 Blog-data receiver writes that text into the Vault note, where Obsidian saves
 it back with LF, so the note's source block drifted from `source_sha256`

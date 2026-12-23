@@ -1,13 +1,13 @@
 ---
 title: "hook-developer"
-version: "2.1.2"
+version: "2.1.3"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hook-developer
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 agent_id: "hook-developer"
 scope: "agentic"
 tier: "worker"
@@ -31,8 +31,6 @@ governance authority and native events without overstating unsupported intercept
 - A registered canonical skill needs a narrow native prompt route and deterministic projection.
 
 ## Responsibilities
-
-### Success Criteria
 
 The provider surface renderer is the only writer for its registered
 projections. Adapters are minimal, fail closed, preserve least privilege,
@@ -64,8 +62,6 @@ Workspace hook changes are allowed only within approved scope. User-global confi
 - Exact prompt-route fixtures that distinguish direct requests from unrelated language.
 
 ## Handoff
-
-### Failure and Escalation
 
 Disable or revert the affected adapter when it blocks legitimate work, loops recursively, or cannot prove provider-native behavior.
 

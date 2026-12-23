@@ -1,18 +1,18 @@
 ---
 title: "BLOCKED: whole-stack Compose start"
-version: "2.1.2"
+version: "2.1.3"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'BLOCKED: whole-stack Compose start'
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 action: "block"
 enabled: true
 event: "bash"
 name: "block-whole-stack-compose-start"
-pattern: "(?:\\bdocker[ -]compose\\b[^;&|\\n]*?--profile(?:\\s+|=)(?:'\\*'|\"\\*\"|\\\\\\*|\\*)(?=[\\s;&|'\"]|$)[^;&|\\n]*\\b(?:up|start|create)\\b|\\bdocker[ -]compose\\b[^;&|\\n]*\\b(?:up|start|create)\\b[^;&|\\n]*--profile(?:\\s+|=)(?:'\\*'|\"\\*\"|\\\\\\*|\\*)(?=[\\s;&|'\"]|$)|COMPOSE_PROFILES=['\"]?(?:[\\w-]+,)*\\*(?:,[\\w-]+)*['\"]?(?=[\\s;&|]).*?\\bdocker[ -]compose\\b[^;&|\\n]*\\b(?:up|start|create)\\b)"
+pattern: "(?:\\bdocker(?:-|(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?){0,8}\\s+)compose\\b[^;&|\\n]*?--profile(?:\\s+|=)(?:'\\*'|\"\\*\"|\\\\\\*|\\*)(?=[\\s;&|'\"]|$)[^;&|\\n]*\\b(?:up|start|create)\\b|\\bdocker(?:-|(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?){0,8}\\s+)compose\\b[^;&|\\n]*\\b(?:up|start|create)\\b[^;&|\\n]*--profile(?:\\s+|=)(?:'\\*'|\"\\*\"|\\\\\\*|\\*)(?=[\\s;&|'\"]|$)|COMPOSE_PROFILES=['\"]?(?:[\\w-]+,)*\\*(?:,[\\w-]+)*['\"]?(?=[\\s;&|]).*?\\bdocker(?:-|(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?){0,8}\\s+)compose\\b[^;&|\\n]*\\b(?:up|start|create)\\b|\\bexport\\s+COMPOSE_PROFILES=['\"]?(?:[\\w-]+,)*\\*(?:,[\\w-]+)*['\"]?(?=[\\s;&|])[\\s\\S]{0,2000}?\\bdocker(?:-|(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?){0,8}\\s+)compose\\b[^;&|\\n]*\\b(?:up|start|create)\\b)"
 ---
 
 # BLOCKED: whole-stack Compose start

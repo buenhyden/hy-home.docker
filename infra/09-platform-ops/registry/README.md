@@ -1,13 +1,13 @@
 ---
 title: "Docker Registry"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2026-03-19"
 ---
 
@@ -93,8 +93,6 @@ registry/
 | :--- | :--- |
 | `docker compose --profile registry config --services` | 선택된 root-project 서비스를 확인합니다. |
 | `docker compose --profile registry logs --tail=200 registry` | 승인된 실행 중인 Registry 서비스를 점검합니다. |
-
-#### Usage
 
 1. 상위 tier README와 해당 서비스의 `docker-compose*.yml` 또는 설정 파일을 먼저 확인한다.
 2. 새 문서나 README를 만들 때는 `docs/99.templates/`의 대응 템플릿을 따른다.

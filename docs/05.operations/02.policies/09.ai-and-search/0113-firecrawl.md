@@ -1,13 +1,13 @@
 ---
 title: "Firecrawl Operations Policy"
-version: "1.2.5"
+version: "1.2.6"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "POL-0113"
 parent_ids:
@@ -70,8 +70,6 @@ Firecrawl은 임의 공개 URL을 가져오는 SSRF 가능 서비스다. 고정 
   (소유자 결정 Q-02, 2026-12-09)이며 각자의 `firecrawl-gate` Bearer로 연결한다(D-CLIENT·D-N8N 인계).
 
 ### Exceptions
-
-#### Approval and Review
 
 없음: 승인할 예외가 없다.
 

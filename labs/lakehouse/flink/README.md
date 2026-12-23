@@ -1,13 +1,13 @@
 ---
 title: "Flink (Iceberg)"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2026-09-23"
 ---
 
@@ -118,7 +118,7 @@ Compose의 `-D` 인자로 지정하며 이미지 설정 파일은 수정하지 �
 | `LAB exec flink-jobmanager /opt/flink/bin/flink list -a` | job 목록. |
 | `LAB exec flink-jobmanager /opt/flink/bin/flink cancel <job_id>` | job 중지. |
 
-#### Usage
+#### Operating Notes
 
 1. Flink와 Spark Dockerfile의 Iceberg 버전을 함께 올리십시오. Flink runtime jar 이름에는 Flink minor 버전이 들어갑니다.
 2. `labs/**`는 Renovate 대상이 아니므로 `FROM` 이미지는 수동으로, jar는 새 checksum으로 수동 갱신합니다. Flink minor 버전이 오르면 대응하는 `iceberg-flink-runtime-<minor>`와 Kafka connector jar도 필요합니다.

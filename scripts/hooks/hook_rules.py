@@ -27,6 +27,7 @@ repository the command runs in.
 
 from __future__ import annotations
 
+import fnmatch
 import json
 import pathlib
 import re
@@ -246,10 +247,12 @@ def evaluate(
 ) -> tuple[tuple[Rule, ...], tuple[Rule, ...]]:
     """Return the (warning, blocking) rules this payload triggers, in name order."""
 
+    # A warning may judge the message itself; a block needs text that can run.
+    judged = {"warn": command, "block": _without_data(command)}
     fired: dict[str, Rule] = {}
     for rule in rules:
         if rule.event == "bash":
-            if command and _matches(rule, {"command": command}):
+            if command and _matches(rule, {"command": judged[rule.action]}):
                 fired[rule.name] = rule
             continue
         for file_path, new_text in edits:
@@ -389,17 +392,23 @@ def _strip_comments(command: str) -> str:
     out = list(command)
     quote = ""
     index = 0
+    escaped = -2
     while index < len(command):
         character = command[index]
         if quote == "'":
             quote = "" if character == "'" else quote
         elif character == "\\":
             index += 1
+            escaped = index
         elif quote == '"':
             quote = "" if character == '"' else quote
         elif character in "'\"":
             quote = character
-        elif character == "#" and (index == 0 or command[index - 1] in " \t\n;&|()<>"):
+        elif (
+            character == "#"
+            and escaped != index - 1
+            and (index == 0 or command[index - 1] in " \t\n;&|()<>")
+        ):
             end = command.find("\n", index)
             end = len(command) if end < 0 else end
             out[index:end] = " " * (end - index)
@@ -407,6 +416,172 @@ def _strip_comments(command: str) -> str:
             continue
         index += 1
     return "".join(out)
+
+
+# The only heredoc consumers whose input is a message, never a command.
+_CARRIER = (
+    r"(?:git(?:\s+-C\s+\S+)?\s+(?:commit|tag)|gh\s+(?:pr|issue|release)\s+[a-z]+)\b"
+)
+_DATA_CONSUMER = re.compile(
+    r"\s*(?:[^\"'`$()<|;#\\\n]*&&\s*)?"
+    + _CARRIER
+    + r"[^\"'`$()<>|;&#\\\n]*(?:\"\$\(\s*cat\s*)?"
+)
+# Only at the start of a command: an argument of `eval` or `ssh` can run.
+_MESSAGE = re.compile(
+    r"(?:\A|(?<=[;&\n]))[ \t]*"
+    + _CARRIER
+    + r"[^\"'`$()<>|;&#\\\n]*\s(?:-m|--message|--body|--title|-b|-t)(?:\s+|=)"
+    r"(?P<text>'[^'\n]*'|\"[^\"`$\\\n]*\")"
+)
+
+
+# Data is recognised only after plain commands. A comment, expansion, group,
+# pipe, redirect, escape or unread heredoc makes what follows unclear.
+_UNCLEAR = re.compile(r"[#$`(){}\[\]<>|\\]")
+
+
+def _quote_state(text: str) -> str:
+    """Return the quote character still open at the end of `text`, or ``""``."""
+
+    quote = ""
+    index = 0
+    while index < len(text):
+        character = text[index]
+        if quote == "'":
+            quote = "" if character == "'" else quote
+        elif character == "\\":
+            index += 1
+        elif character == quote:
+            quote = ""
+        elif not quote and character in "'\"":
+            quote = character
+        index += 1
+    return quote
+
+
+def _without_data(command: str) -> str:
+    """Return `command` without text that no shell can run.
+
+    Everything stays unless its position proves it is data: a comment, the
+    quoted one-line message of `git commit`, `git tag` or `gh`, and a heredoc
+    that one of those reads without a pipe and without an expansion. A form
+    this cannot judge keeps its text, so a rule still sees it.
+    """
+
+    text = ""
+    rest = command
+    while (match := _HEREDOC.search(rest)) is not None:
+        text += rest[: match.start()]
+        rest = rest[match.end() :]
+        start = text.rfind("\n") + 1
+        body = match.group(0).partition("\n")[2]
+        if (
+            _DATA_CONSUMER.fullmatch(text, start) is not None
+            and not text[:start].endswith("\\\n")
+            and _UNCLEAR.search(text[:start]) is None
+            and not _quote_state(text[:start])
+            # Text joined to the delimiter would be part of it.
+            and re.fullmatch(r"(?:[ \t][^\"'`$()<>|;&\\#]*)?", match.group(3))
+            and (match.group(1) or re.search(r"[`$]", body) is None)
+        ):
+            text += match.group(3)
+        else:
+            text += match.group(0)
+    text += rest
+    if "<<" not in text:
+        position = 0
+        while (match := _MESSAGE.search(text, position)) is not None:
+            before = text[: match.start()]
+            if _UNCLEAR.search(before):
+                break
+            if _quote_state(before):
+                position = match.start() + 1
+                continue
+            text = text[: match.start("text")] + "_" + text[match.end("text") :]
+            position = match.start()
+        # An expansion can hide a quote, and a group or an operator can hold a
+        # `#` that is a pattern.
+        if re.search(r"[$`()\[\]]|\S#", text) is None:
+            text = _strip_comments(text)
+    # A backslash joins two lines except in a comment, so both forms are judged.
+    joined = re.sub(r"(?<!\\)((?:\\\\)*)\\\n", r"\1", text)
+    return text if joined == text else f"{text}\n{joined}"
+
+
+# Names a secret read must not reach, and ordinary names that show a glob is a
+# general one (`*`, `*.*`) rather than aimed at them.
+_SECRET_NAMES = (".env", ".env.local", ".env.prod", "prod.env", "secrets")
+_SECRET_NAME = re.compile(r"[\w.-]*\.env(?:\.(?!example$)[\w.-]+)?|secrets")
+_ENVIRONMENTS = frozenset(
+    "local prod production stage staging dev development test qa ci".split()
+)
+_ORDINARY_NAMES = ("a", "a.b", "README.md")
+_MAX_GLOBS = 64
+
+
+def _brace_alternatives(glob: str) -> list[str] | None:
+    """Expand every `{a,b}` group, or return None for a form it cannot read."""
+
+    pending, done = [glob], []
+    while pending:
+        if len(pending) + len(done) > _MAX_GLOBS:
+            return None
+        item = pending.pop()
+        group = re.search(r"\{([^{}]*)\}", item)
+        if group is None:
+            if "{" in item or "}" in item:
+                return None
+            done.append(item)
+            continue
+        pending += [
+            item[: group.start()] + part + item[group.end() :]
+            for part in group.group(1).split(",")
+        ]
+    return done
+
+
+def glob_reads_secret(glob: str) -> bool:
+    """Whether a search glob selects a secret or environment file.
+
+    A general glob stays allowed; a form this cannot read counts as a secret.
+    """
+
+    if "\\" in glob:
+        return True
+    for item in re.findall(r"(?:\{[^\s]*\}|[^\s,])+", glob):
+        alternatives = _brace_alternatives(item)
+        if alternatives is None:
+            return True
+        for alternative in alternatives:
+            if alternative.startswith("!"):
+                continue
+            for name in alternative.replace("[^", "[!").split("/"):
+                # A character class can spell any part of a protected name, so
+                # it is allowed only in an ordinary name with one plain suffix.
+                if "[" in name and not re.fullmatch(
+                    r"\*\.\[\w+\]|\w(?:[\w*?-]|\[(?:\w(?:-\w)?)+\])*\.(?!env$)\w+",
+                    name,
+                ):
+                    return True
+                if any(
+                    _SECRET_NAME.fullmatch(re.sub(r"[*?]+", wildcard, name))
+                    for wildcard in ("", "x", ".")
+                ):
+                    return True
+                # The glob's own suffix names the environment it may select.
+                suffix = name.rpartition(".")[2]
+                rest = name.split(".", 2)[-1]
+                secret = (*_SECRET_NAMES, f".env.{suffix}", f".env.{rest}")
+                ordinary = _ORDINARY_NAMES
+                if not any(fnmatch.fnmatchcase(env, suffix) for env in _ENVIRONMENTS):
+                    ordinary = (*ordinary, f"a.{suffix}")
+                if suffix != "example" and any(
+                    fnmatch.fnmatchcase(sample, name) for sample in secret
+                ):
+                    if not any(fnmatch.fnmatchcase(s, name) for s in ordinary):
+                        return True
+    return False
 
 
 def implicit_main_push(command: str, cwd: pathlib.Path) -> Rule | None:

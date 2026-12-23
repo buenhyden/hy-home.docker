@@ -3,11 +3,11 @@ name: "knowledge-map-agent"
 description: "Use when tracked documentation navigation needs canonical ownership, safe source coverage, and corroboration of advisory graph output against tracked source, or when session-analysis memory candidates need review and promotion in this workspace's own store. Do NOT use it for the LLM Wiki product, another workspace's database, or regenerating an index no tracked generator owns."
 metadata:
   title: "knowledge-map-agent"
-  version: "2.3.0"
+  version: "2.3.1"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-15"
+  updated: "2026-12-23"
   function_id: "knowledge-map-agent"
   scope: "docs"
   owner_agent: "doc-writer"
@@ -45,18 +45,21 @@ permanent source are refused, not reviewed.
 3. Corroborate any advisory graph claim against tracked source before recording
    it, and say which claims were corroborated and which were dropped.
 4. For a shared-memory review, confirm the store first: run
-   `python3 scripts/operations/session_analysis.py status` and
-   `python3 scripts/operations/agent_memory.py capacity status`, which open
-   an existing store read-only and refuse a store of another purpose or
-   workspace. Stop without writing on a refusal, a hot journal, or a
+   `python3 scripts/operations/agent_memory.py capacity status`, which opens
+   an existing store read-only and refuses a store of another purpose or
+   workspace, and read `state` in the main checkout's
+   `.workspace-memory/identity.json`. `session_analysis.py status` reports only
+   the last analysis run. Stop without writing on a refusal, a hot journal, or a
    generation state other than `active`, per
    [shared memory maintenance](../../../docs/00.workspace/06.maintenance/0003-shared-memory.md#providers-handoff-and-store-purpose).
 5. List candidates with `session_analysis.py candidates`, check each against
    its expiry, sensitive content, repeated meaning and the current canonical
    owner, then record `decide CANDIDATE_ID accepted|rejected --owner OWNER`;
-   leave an undecidable candidate pending until it expires. Promote accepted
-   decisions only through `session_analysis.py promote`, which writes through
-   the memory CLI outbox, and report the current canonical source each one
+   leave an undecidable candidate pending until it expires. `accepted` also
+   writes the promotion through the memory CLI outbox at once; rerun
+   `session_analysis.py promote` when it exits 1 with a pending intent, and read `refused` and `stale` in
+   its result, because a refused promotion can still exit 0.
+   Report the current canonical source each one
    points to.
 
 #### Gates
@@ -98,7 +101,7 @@ Owning role, policies and related documents:
 ### Checks
 
 - Every map entry points to a tracked canonical source that exists.
-- `scripts/validation/check-document-links.py --mode alignment` passes for the changed map.
+- `scripts/validation/check-document-links.py --mode alignment` passes for the changed map; stage a new file first, because it reads tracked files only.
 - Each advisory graph claim is marked corroborated against tracked source, or it is left out.
 
 ### Limits

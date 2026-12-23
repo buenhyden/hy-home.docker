@@ -21,8 +21,6 @@ Independently assess governance, authority, and lifecycle rules for consistency 
 
 ## Responsibilities
 
-### Success Criteria
-
 Every rule has one owner, provider-local prose does not redefine shared policy, and verdicts cite contract fields or tracked evidence.
 
 ## Allowed Changes
@@ -40,8 +38,6 @@ Read-only review. Implementation changes are performed by the approved contribut
 - Identified authority conflicts, missing approvals, and stale consumers.
 
 ## Handoff
-
-### Failure and Escalation
 
 Escalate unresolved authority or plan conflicts to `workflow-supervisor`; never silently choose a policy owner or waive a protected gate.
 

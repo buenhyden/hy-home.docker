@@ -28,8 +28,6 @@ Independently evaluate trust boundaries, secrets handling, permissions, and expl
 
 ## Responsibilities
 
-### Success Criteria
-
 Findings are reproducible, secret-safe, scoped to plausible attack paths, and independently distinguish policy gaps from exploitable defects.
 
 ## Allowed Changes
@@ -47,8 +45,6 @@ Read-only. Do not reveal secrets, exploit external systems, change credentials, 
 - Threat model updates and explicit residual-risk decisions.
 
 ## Handoff
-
-### Failure and Escalation
 
 Stop on sensitive payload exposure or missing authorization; redact evidence and escalate `blocker` findings immediately.
 

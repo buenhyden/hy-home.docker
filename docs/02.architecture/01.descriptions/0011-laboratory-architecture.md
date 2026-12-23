@@ -1,13 +1,13 @@
 ---
 title: "Administration and Experimentation Architecture Description"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0011"
 parent_ids:
 - "REQ-0012"
@@ -17,8 +17,6 @@ created: "2026-03-26"
 # Administration and Experimentation Architecture Description
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 - **Dozzle:** `admin`/`admin-logs`; reads Docker logs through a read-only socket,
   stores settings under `/data`, and uses both native OIDC configuration and the
@@ -34,11 +32,11 @@ created: "2026-03-26"
   logs, production notebook workloads, or Metabase. No current Metabase service is
   declared in this tier.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 The former Laboratory capabilities now reside in their owning Data, Observability, AI and Analytics tiers; a Spec retired before the P17 cutover moved them there. This description records the structure of those operator and knowledge-work services; their obligations are owned by [REQ-0012](../../01.requirements/0012-laboratory.md).
 
-#### Context
+### Context
 
 Operators reach Dozzle and RedisInsight through the gateway and the Open Notebook LAB on the LAB bind address; Dozzle reads the Docker API/logs, RedisInsight connects to Redis/Valkey targets, and Open Notebook calls approved model/provider APIs and persists records in SurrealDB.
 
@@ -49,9 +47,7 @@ Preserve gateway/allowlist/authentication controls, protect local settings datab
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 ```mermaid
 flowchart LR
@@ -63,7 +59,7 @@ flowchart LR
   Notebook --> Providers[approved model/provider APIs]
 ```
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -133,14 +129,14 @@ The description reflects the current tree at its `updated` date and history live
 ### Trade-offs
 
 - Dozzle reads Docker logs through a read-only socket, which does not restrict
-  Docker API reads (System Boundary, Constraints).
+  Docker API reads (설계 대상과 제품 경계, Constraints).
 - MLflow's browser route uses ForwardAuth while direct SDK access on all four
-  declared networks lacks equivalent authentication (System Boundary).
+  declared networks lacks equivalent authentication (설계 대상과 제품 경계).
 - Open Notebook recovery needs app data, SurrealDB data and the matching
   encryption key at one recovery point; loss of the key can make provider
   secrets unreadable (Quality Attributes).
 - Current Compose does not declare `RI_ENCRYPTION_KEY` for RedisInsight
-  (System Boundary).
+  (설계 대상과 제품 경계).
 
 ## Related Documents
 

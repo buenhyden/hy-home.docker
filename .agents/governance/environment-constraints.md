@@ -1,13 +1,13 @@
 ---
 title: "Environment Constraints"
-version: "2.14.7"
+version: "2.14.8"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Environment Constraints
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # Environment Constraints
@@ -32,7 +32,7 @@ Local repository work, infrastructure execution, secrets handling, verification 
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| ENVIRONMENT-CONSTRAINTS-R1 | Always | Required: keep `_workspace` an ignored repo-support staging surface whose only tracked files are the seven contract READMEs listed in `_workspace/README.md` | none | none |
+| ENVIRONMENT-CONSTRAINTS-R1 | Always | Required: keep `_workspace` an ignored repo-support staging surface whose only tracked files are the seven contract READMEs listed in `_workspace/README.md` | `tests.lib.test_surface_ownership` | none |
 | ENVIRONMENT-CONSTRAINTS-R2 | `_workspace` runtime artifacts | Required: keep them under `_workspace/diagnostics/` or `_workspace/repo-support/` | none | none |
 | ENVIRONMENT-CONSTRAINTS-R3 | `_workspace` runtime artifacts | Forbidden: diagnostics dumps, local or raw logs, auth files, tokens, credentials, private keys, shell history or secret values in them | none | none |
 | ENVIRONMENT-CONSTRAINTS-R4 | Protected operation | Required: resolve its authority through `docs/00.workspace/04.quality/0001-approval-boundaries.md#authorization-source-and-records` | none | none |
@@ -458,10 +458,6 @@ This project has a graphify knowledge graph at `graphify-out/`.
 
 Approved secrets work follows the scoped, redacted protocol in [Approved secrets work](#22-approved-secrets-work-protocol). Runtime and destructive operations wait for their exact target under [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md).
 
-#### Approval and Review
-
-Separately authorized operations follow the [Approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md) policy.
-
 ## Enforcement
 
 ### Mechanisms
@@ -480,7 +476,7 @@ Separately authorized operations follow the [Approval boundaries](../../docs/00.
 
 Most rules name no check; the Enforcement column and the list below name the mechanisms that exist.
 
-- Workspace, authority and session (R1-R12): no check is named.
+- Workspace, authority and session (R2-R12): no check is named.
 - Infrastructure (R13-R17, R19, R20, R23, R24, and profile behavior, volumes, segmentation and port binding in R22): no check is named.
 - Runtime mutation (R25-R27): no check is named.
 - Secrets work (R28-R34): no check is named.

@@ -1,13 +1,13 @@
 ---
 title: "Environment Onboarding"
-version: "3.0.4"
+version: "3.0.5"
 type: "governance/workspace-environment-spec"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-ENV-0001"
 created: "2026-11-19"
 ---

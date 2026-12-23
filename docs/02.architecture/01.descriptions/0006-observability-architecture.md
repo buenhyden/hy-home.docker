@@ -1,13 +1,13 @@
 ---
 title: "Observability Architecture Description"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0006"
 parent_ids:
 - "REQ-0007"
@@ -17,8 +17,6 @@ created: "2026-03-26"
 # Observability Architecture Description
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 - **Owns:** centralized logs (Loki), metrics and alerting (Prometheus,
   Alertmanager), traces (Tempo), profiles (Pyroscope), dashboards (Grafana),
@@ -31,7 +29,7 @@ created: "2026-03-26"
   statistics.
 - **Non-goals:** dependence on external cloud monitoring vendors.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 `06-observability` collects, stores and shows platform telemetry so incidents
 can be correlated across logs, metrics, traces and profiles. It runs Loki,
@@ -39,7 +37,7 @@ Grafana, Tempo and Prometheus with Grafana Alloy, Alertmanager, Pushgateway,
 cAdvisor, node-exporter, Gatus, Pyroscope and a DCGM GPU exporter,
 fully self-hosted.
 
-#### Context
+### Context
 
 Alloy collects Docker logs, OTLP traces and pprof targets; Prometheus scrapes exporters and services; Traefik sends traces straight to Tempo; k6 sends OTLP to an authenticated Alloy receiver. Loki and Tempo store objects in SeaweedFS (`04-data`), and Grafana, Gatus and Dozzle use Keycloak OIDC (`02-auth`).
 
@@ -49,9 +47,7 @@ The stack is fully self-hosted with no dependence on external cloud monitoring v
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 All core services are in `infra/06-observability/docker-compose.yml`; Dozzle
 is in `infra/06-observability/dozzle/docker-compose.yml`. Alloy discovers
@@ -60,7 +56,7 @@ to Tempo, and declares pprof scrape targets for Pyroscope. Prometheus scrapes
 exporters, services and Alloy self-metrics directly. Grafana queries each
 datasource. Traefik sends its own traces straight to Tempo.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -120,8 +116,6 @@ running optional container.
 
 - [Derived Compose image projection](../../../infra/tech-stack.versions.json)
 
-### Evolution
-
 A long-term metrics store needs a Stage 03 change.
 
 ## Quality Attributes
@@ -148,7 +142,7 @@ matching the policy.
 - Prometheus keeps a local TSDB as the durable authority; the enabled
   remote-write receiver does not imply an external long-term store, and a
   long-term metrics store needs a Stage 03 change (Quality Attributes,
-  Evolution).
+  지속 운영 문서 승격 계획).
 - The HOME Restic state set excludes SeaweedFS `loki-bucket` and
   `tempo-bucket` volume files; the accepted cost is that lost object history is
   outside HOME backup recovery and the services collect new data (Failure and

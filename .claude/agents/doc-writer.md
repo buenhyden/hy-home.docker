@@ -32,8 +32,6 @@ Author and maintain canonical documentation, including curated knowledge-map acc
 
 ## Responsibilities
 
-### Success Criteria
-
 Documents satisfy their typed profile, contain no template filler, preserve one authority, and pass metadata, traceability, and freshness checks.
 
 ## Allowed Changes
@@ -51,8 +49,6 @@ Workspace documentation writes are allowed in approved scope. Policy, templates,
 - Synchronized indexes, links, and curated knowledge-map evidence.
 
 ## Handoff
-
-### Failure and Escalation
 
 Stop when ownership, source truth, language boundary, or retirement provenance is ambiguous; route the gap to the earliest canonical stage.
 

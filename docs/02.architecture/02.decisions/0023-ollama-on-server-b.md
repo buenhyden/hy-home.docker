@@ -1,13 +1,13 @@
 ---
 title: "Ollama on Server B"
-version: "2.0.1"
+version: "2.0.2"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0023"
 parent_ids:
 - "PROD-AD-0008"
@@ -17,8 +17,6 @@ created: "2026-11-28"
 # PROD-ADR-0023: Ollama on Server B
 
 ## 개발 맥락과 제약
-
-### Problem and Drivers
 
 HOME ran Ollama as the `ollama` container on server A, whose GPU is a GTX 1060
 with 6 GB (compute 6.1). Its CUDA 12 path needs a pinned library selection and
@@ -33,7 +31,7 @@ GPU user on server A, is no longer used.
 - HOME services keep working with an endpoint change only.
 - The embeddings already stored in Qdrant stay valid.
 
-#### Sources
+### Sources
 
 - [PROD-AD-0008](../01.descriptions/0008-ai-architecture.md)
 - [REQ-0009](../../01.requirements/0009-ai.md)
@@ -46,8 +44,6 @@ reads server B. It does not
 cover models' licences or a future second inference engine.
 
 ## 검토한 기술 대안
-
-### Considered Options
 
 - Keep Ollama on server A: rejected; the weaker GPU and the cross-host proxy
   for server B's callers stay.
@@ -72,8 +68,6 @@ cover models' licences or a future second inference engine.
 
 ## 선택과 근거
 
-### Chosen Option
-
 1. Ollama runs natively on server B and listens on `0.0.0.0:11434`; an
    inbound firewall rule allows only server A.
 2. HOME services and host programs on server A call
@@ -95,8 +89,6 @@ decision with the retired Spec plan in chat on 2026-11-28; it was recorded as
 accepted on 2026-11-29. Effective from 2026-11-29.
 
 ## 운영 영향 및 이관 대상
-
-### Impacts
 
 - Positive: server A's GPU and the Ollama container's hardening exceptions are
   no longer needed.

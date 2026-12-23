@@ -368,8 +368,9 @@ class TemplateMetadataTests(unittest.TestCase):
         approval = (
             ROOT / "docs/00.workspace/04.quality/0001-approval-boundaries.md"
         ).read_text(encoding="utf-8")
-        for label in ("Core Rules", "Shared-worktree Safeguards", "Protected Surfaces"):
+        for label in ("Core Rules", "Shared-worktree Safeguards"):
             self.assertIn(f"**{label}**", approval)
+        self.assertIn("### Protected Surfaces", approval)
 
     def test_registered_templates_declare_profile_ids_without_target_paths(
         self,

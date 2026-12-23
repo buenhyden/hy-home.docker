@@ -4539,15 +4539,7 @@
         "Handoff",
         "Related Documents"
       ],
-      "optional_sections": [
-        "Purpose",
-        "Use When",
-        "Inputs",
-        "Outputs",
-        "Permissions",
-        "Success Criteria",
-        "Failure and Escalation"
-      ],
+      "optional_sections": [],
       "lifecycle_id": "living",
       "traceability": {},
       "exceptions": [],
@@ -5173,10 +5165,7 @@
         "지원 범위와 비대상",
         "디렉터리 및 책임 경계"
       ],
-      "optional_sections": [
-        "Purpose and Scope",
-        "Related Documents"
-      ],
+      "optional_sections": [],
       "lifecycle_id": "living",
       "traceability": {},
       "exceptions": [],
@@ -5213,7 +5202,6 @@
         "공통 용어집과의 경계"
       ],
       "optional_sections": [
-        "Purpose and Scope",
         "Related Documents"
       ],
       "lifecycle_id": "living",
@@ -5254,7 +5242,6 @@
         "품질 속성 및 제약"
       ],
       "optional_sections": [
-        "Purpose and Scope",
         "Related Documents"
       ],
       "lifecycle_id": "architecture-description",
@@ -5294,7 +5281,6 @@
         "긍정적·부정적 영향 및 후속 조치"
       ],
       "optional_sections": [
-        "Purpose and Scope",
         "Related Documents"
       ],
       "lifecycle_id": "architecture-decision",
@@ -5372,8 +5358,7 @@
         "실패 처리 및 예외 기준"
       ],
       "optional_sections": [
-        "Purpose and Scope",
-        "Related Documents"
+        "Purpose and Scope"
       ],
       "lifecycle_id": "operational-policy",
       "traceability": {},
@@ -5492,7 +5477,6 @@
         "지속 운영 문서 승격 계획"
       ],
       "optional_sections": [
-        "Purpose and Scope",
         "Quality Attributes",
         "Related Documents"
       ],
@@ -5536,10 +5520,7 @@
         "선택과 근거",
         "운영 영향 및 이관 대상"
       ],
-      "optional_sections": [
-        "Purpose and Scope",
-        "Related Documents"
-      ],
+      "optional_sections": [],
       "lifecycle_id": "architecture-decision",
       "traceability": {
         "allowed_parent_profiles": [

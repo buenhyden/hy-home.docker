@@ -1,13 +1,13 @@
 ---
 title: "hy-home.k8s Integration Usage Guide"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "GDE-0096"
 parent_ids:
@@ -47,8 +47,6 @@ hy-home.k8s 클러스터를 이 스택과 연결하는 운영자를 위한 문�
 ## Prerequisites
 
 ### Environment
-
-#### Contract
 
 | 클러스터 consumer | Endpoint | 인증 | 이 쪽 owner |
 | --- | --- | --- | --- |

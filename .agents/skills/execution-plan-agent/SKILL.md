@@ -3,11 +3,11 @@ name: "execution-plan-agent"
 description: "Use when an approved specification needs an executable plan mapping acceptance criteria to exact files, ordered work, risks, and checks, including the current request's brief, its task-wide question budget and a same-request branch or worktree handoff. Do NOT use it to split an existing Plan into Tasks (task-breakdown-agent), to re-ask a decision already answered, or to merge the authority of two different Tasks."
 metadata:
   title: "execution-plan-agent"
-  version: "1.6.1"
+  version: "1.6.2"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-22"
+  updated: "2026-12-23"
   function_id: "execution-plan-agent"
   scope: "agentic"
   owner_agent: "workflow-supervisor"
@@ -106,7 +106,7 @@ Owning role, policies and related documents:
 ### Checks
 
 - Every acceptance criterion maps to at least one Work Unit with exact files and a verification command.
-- `scripts/validation/check-document-metadata.py --mode check-changed` reports no violation for the Plan.
+- `scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main` reports no violation for the Plan.
 - Skipped and CI-only gates are named in the Plan.
 
 ### Limits

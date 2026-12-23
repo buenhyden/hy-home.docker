@@ -1,13 +1,13 @@
 ---
 title: "Harness Maintenance"
-version: "3.0.3"
+version: "3.0.4"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-MNT-0001"
 created: "2026-11-19"
 ---
@@ -46,9 +46,7 @@ owner, the point where work resumes and the condition that deletes it. Confirm
 
 ## 정기 점검 및 분석 절차
 
-### Procedure
-
-#### Maintenance areas
+### Maintenance areas
 
 Each area has one guide; this guide keeps the entry point, end-of-work cleanup and failure branches.
 
@@ -78,13 +76,11 @@ The memory, capture, analysis, forecast, dispatch and observe procedures moved f
 
 ## 장애 복구 및 롤백 절차
 
-### Failure branches
-
 A failure is resolved in the guide of its area: backup failures go to RUN-0021, memory failures to shared memory maintenance, capture, analysis and observe failures to session observability maintenance, and forecast, dispatch and admission failures to task execution maintenance. A failure never blocks a commit, push or other work by itself, and no store is evidence of approval or acceptance.
 
 ## 중단 조건(Stop Conditions)
 
-None: this entry point names no stop condition of its own; each area guide holds its own, and a failure is resolved in the guide of its area ([Failure branches](#failure-branches)).
+None: this entry point names no stop condition of its own; each area guide holds its own, and a failure is resolved in the guide of its area ([Failure branches](#장애-복구-및-롤백-절차)).
 
 ## Related Documents
 

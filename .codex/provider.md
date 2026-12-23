@@ -1,13 +1,13 @@
 ---
 title: "Codex Provider Adapter"
-version: "2.2.5"
+version: "2.2.6"
 type: "governance/provider"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: codex provider adapter
   layer: provider
-updated: "2026-12-22"
+updated: "2026-12-23"
 runtime: "codex"
 ---
 
@@ -21,7 +21,8 @@ Translate provider-neutral canonical governance into Codex native syntax.
 
 Codex enters through root `AGENTS.md`, which explicitly instructs reading the
 [bootstrap policy](../.agents/governance/bootstrap.md) and this authored adapter.
-Load the active Spec Package and current Task when repository state changes.
+Load the governing Spec Package and current Task when step 4 of the bootstrap
+load order requires them.
 Select a canonical role from `.agents/roles/`, read its `skill_ids`, and explicitly
 read the selected `.agents/skills/<skill_id>/SKILL.md` before acting.
 Codex merges `AGENTS.md` files from the repository root down to its working
@@ -87,14 +88,14 @@ bounded review request on stdin:
 codex exec --ephemeral --sandbox read-only -c 'approval_policy="never"' \
   --disable apps --disable in_app_browser --disable skill_mcp_dependency_install \
   -c 'mcp_servers.chrome-devtools.enabled=false' \
-  -c 'mcp_servers.hyhome_storybook.enabled=false' \
   -C "$REVIEW_SOURCE" -o "$REVIEW_RESULT" -
 ```
 
-The two MCP names are the currently installed configuration, not a permanent
-allowlist. The invocation overrides were accepted by `mcp list --json` with
-both servers disabled, and `features list` showed the three features disabled.
-Recheck any newly configured server before review; read-only shell mode alone
+Disable each server that `codex mcp list --json` shows, with one
+`-c 'mcp_servers.NAME.enabled=false'` per server. Name only a listed server: an
+override for one that is not configured stops Codex with `invalid transport`
+(0.179.0). On 2026-12-23 only `chrome-devtools` was listed. `features list`
+showed the three features disabled. Recheck before each review; read-only shell mode alone
 does not constrain a remote MCP or app action. These options do not change
 user-global configuration or disable model authentication transport.
 

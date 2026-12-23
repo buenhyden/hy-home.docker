@@ -1,13 +1,13 @@
 ---
 title: "07-Workflow Optimization Hardening Architecture Description"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0018"
 parent_ids:
 - "REQ-0008"
@@ -17,8 +17,6 @@ created: "2026-03-28"
 # 07-Workflow Optimization Hardening Architecture Description
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 The workflow tier operates with two execution planes.
 
@@ -45,14 +43,14 @@ UI uses ForwardAuth.
   - immediate multi-region/cluster workflow operation
   - immediate full activation of a new workflow service deployment
 
-#### Purpose and Readers
+### Purpose and Readers
 
 This document defines the optimization/hardening reference architecture of
 the `07-workflow` layer. It organizes the gateway boundary security,
 health-based dependency, n8n image hardening, and catalog-based expansion
 roadmap from an architecture perspective.
 
-#### Context
+### Context
 
 The tier consumes the `01-gateway` Traefik middleware chain, `02-auth` SSO middleware and `04-data` management PostgreSQL; clients reach the Airflow and n8n UIs through Traefik.
 
@@ -64,9 +62,7 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 - **Ingress path**:
   - Client -> Traefik(websecure) -> workflow routers -> Airflow/n8n UI
@@ -76,7 +72,7 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
 - **Data/control dependencies**:
   - PostgreSQL (metadata), Valkey (queue/broker), SSO middleware
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -121,8 +117,6 @@ Health-based boot order reduces initial failure/restart bursts, and worker/task-
 - **Policy**: [Workflow optimization hardening policy](../../05.operations/02.policies/08.workflows-and-automation/0054-workflow-optimization-hardening.md)
 - **Runbook**: [Workflow optimization hardening runbook](../../05.operations/03.runbooks/08.workflows-and-automation/0054-workflow-optimization-hardening.md)
 
-### Evolution
-
 - **Airflow**:
   - DAG quality gate (parse/schedule/delay) CI
   - defining worker autoscale criteria and standardizing operation
@@ -151,12 +145,12 @@ A new workflow service without a tracked infra artifact is excluded from the act
 - The SSO chain applies to Flower only; Airflow and n8n keep their own login
   behind the gateway standard chain (Constraints, Quality Attributes).
 - Scalability is prepared, not implemented: Airflow worker autoscale criteria
-  and a queue metrics-based expansion policy remain Evolution items, and
+  and a queue metrics-based expansion policy remain 지속 운영 문서 승격 계획 items, and
   multi-region or cluster workflow operation is a non-goal (Quality
-  Attributes, System Boundary).
+  Attributes, 설계 대상과 제품 경계).
 - A new workflow service without a tracked infra artifact stays outside the
   active workflow architecture scope, and its immediate full activation is a
-  non-goal (Evolution, System Boundary).
+  non-goal (지속 운영 문서 승격 계획, 설계 대상과 제품 경계).
 - The description records no failure boundary beyond the linked operations
   documents (Failure and Recovery).
 

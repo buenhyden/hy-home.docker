@@ -1,13 +1,13 @@
 ---
 title: "Selective Native OIDC for Applications with Built-in Authentication"
-version: "2.0.3"
+version: "2.0.4"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0009"
 parent_ids:
 - "PROD-AD-0002"
@@ -18,8 +18,6 @@ created: "2026-09-18"
 
 ## 개발 맥락과 제약
 
-### Problem and Drivers
-
 `PROD-ADR-0002` selected Keycloak as the central Identity Provider and OAuth2 Proxy
 as the Traefik ForwardAuth provider. This pattern suits services without their
 own authentication, but for services with their own OIDC and application-level
@@ -29,7 +27,7 @@ responsibility duplication.
 Airflow 3.3.1's Keycloak Auth Manager and Kafbat UI v1.5.0 provide the <!-- runtime-version-exception: history — the decision records the versions it evaluated -->
 application's own OIDC and authorization features.
 
-#### Rationale
+### Rationale
 
 - Keeps Keycloak as the central IAM.
 - Uses Airflow's Keycloak Authorization Services as-is.
@@ -39,7 +37,7 @@ application's own OIDC and authorization features.
 - Keeps ForwardAuth's simplicity for services without their own
   authentication.
 
-#### Sources
+### Sources
 
 - [PROD-ADR-0002](0002-keycloak-oauth2-proxy-choice.md)
 - [Auth Architecture](../01.descriptions/0002-auth-architecture.md)
@@ -62,9 +60,7 @@ application's own OIDC and authorization features.
 
 ## 검토한 기술 대안
 
-### Considered Options
-
-#### ForwardAuth-only
+### ForwardAuth-only
 
 Pros:
 
@@ -76,7 +72,7 @@ Cons:
 - Duplicates responsibility between application-level RBAC and gateway auth.
 - Actual Bearer/JWT conflicts observed in Airflow.
 
-#### Native OIDC-only
+### Native OIDC-only
 
 Pros:
 
@@ -99,13 +95,11 @@ The Pros and Cons of each option above carry its benefits and costs. ForwardAuth
 
 ## 선택과 근거
 
-### Chosen Option
-
 Keycloak stays the central IdP.
 
 Service authentication paths are split into two patterns.
 
-#### Gateway ForwardAuth
+### Gateway ForwardAuth
 
 ```text
 Browser -> Traefik -> OAuth2 Proxy -> Keycloak -> Service
@@ -114,7 +108,7 @@ Browser -> Traefik -> OAuth2 Proxy -> Keycloak -> Service
 Used for services that have no OIDC of their own, or for which gateway SSO is
 suitable.
 
-#### Application-native OIDC
+### Application-native OIDC
 
 ```text
 Browser -> Traefik -> Application -> Keycloak
@@ -137,15 +131,13 @@ Decided by the owner, @buenhyden; status `accepted`. No separate approval record
 
 ## 운영 영향 및 이관 대상
 
-### Impacts
-
-#### Positive
+### Positive
 
 - Authentication/authorization ownership becomes clear.
 - Keeps Airflow/Kafbat application RBAC.
 - Avoids conflicts between OAuth2 Proxy header injection and application JWT.
 
-#### Negative
+### Negative
 
 - Auth pattern must be explicitly chosen during service onboarding.
 - The number of Keycloak clients increases.

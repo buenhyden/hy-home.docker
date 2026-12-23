@@ -1,18 +1,18 @@
 ---
 title: "BLOCKED: direct push to main"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'BLOCKED: direct push to main'
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 action: "block"
 enabled: true
 event: "bash"
 name: "block-direct-main-push"
-pattern: "\\bgit(\\s+-C\\s+\\S+)*\\s+push\\b[^;&|\\n]*?(\\s|:|\\+)(refs/heads/)?main(\\s|$|[;&|])"
+pattern: "\\bgit(\\s+-C\\s+\\S+)*\\s+push\\b[^;&|\\n]*?(\\s|:|\\+)(refs/heads/)?main(\\s|$|[;&|)`])"
 ---
 
 # BLOCKED: direct push to main
@@ -29,8 +29,9 @@ pattern: "\\bgit(\\s+-C\\s+\\S+)*\\s+push\\b[^;&|\\n]*?(\\s|:|\\+)(refs/heads/)?
 
 The declared `bash` event and `pattern` match an explicit `main` destination
 (`main`, `HEAD:main`, `HEAD:refs/heads/main`, `+main`, `-u`, `--force`,
-`git -C <dir>`, compound commands). The dispatcher judges what the text cannot
-show: `HEAD` and `@`, implicit refspecs, `heads/main`, wildcard refspecs,
+`git -C <dir>`, compound commands). A comment and the quoted or
+heredoc message of `git commit`, `git tag` or `gh` are data and are not
+matched. The dispatcher judges what the text cannot show: `HEAD` and `@`, implicit refspecs, `heads/main`, wildcard refspecs,
 `--all`, `--branches`, `--mirror`, `-c` push settings, and the repository a
 push runs in (`cd`, `pushd`, `git -C`, `--git-dir`, `GIT_DIR`). A push from a
 repository it cannot read is denied.

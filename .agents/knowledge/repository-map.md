@@ -1,13 +1,13 @@
 ---
 title: "Repository Authority Map"
-version: "1.1.4"
+version: "1.1.5"
 type: "governance/control"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: Repository Authority Map
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2026-09-06"
 observed_at: "2026-12-22"
 review_cycle: "on-surface-change"
@@ -52,19 +52,21 @@ contents, user-global provider settings, and anything outside this repository.
 | `docs/05.operations/**` | the Guide, Policy, or Runbook in its role directory, or the Incident packet | operator context, controls, procedure, and incidents | operations catalog check |
 | `docs/90.references/**` | Research, Audit, or Data package | non-normative dated evidence | metadata, reference protection tests |
 | `docs/98.archive/**` | the disposition scheme, and any record DOCUMENTATION-PROTOCOL-R213 admits (none today) | current documents do not link into Stage 98; retired numbers live in the Registry | README checks only |
-| `docs/99.templates/registry.json` | the Stage 99 registry | document shape, path, identity, lifecycle | registry and metadata suites |
+| `docs/99.templates/**` | `registry.json`; it registers the contracts and templates beside it | document shape, path, identity, lifecycle | registry and metadata suites |
 | `.pre-commit-config.yaml`, `.cz.toml` | [Git workflow](../../docs/00.workspace/03.process/0004-git-workflow.md) | commit hooks and message grammar | the hooks on an ordinary commit |
 | `renovate.json5` | the Stage 05 dependency version policy | update rules; a merge applies nothing to HOME | `tests.validation.test_tech_stack_version_contract` |
 | `.github/workflow-contract.yml` | executable composition and public suite membership | workflow contract plus security review | `check-github-workflow-contract.py` |
 | `.github/workflows/**` | the workflow files | least privilege, pinned actions, no secrets in `run` | actionlint, workflow contract |
+| other `.github/**` | [GitHub governance](../../docs/00.workspace/03.process/0005-github-governance.md) | tracked proposals; a remote setting waits for its named target | review |
 | `scripts/manifest.yaml` | file inventory, kind, lifecycle, consumers, tests | script surface changes | `check-script-manifest.py` |
 | `scripts/lib/**` | importable domain logic | focused tests | `tests/lib/**` |
-| `scripts/operations/**`, `scripts/validation/**` | executable entrypoints | focused tests plus harness validation | `tests/validation/**` |
+| `scripts/operations/**`, `scripts/validation/**`, `scripts/hardening/**`, `scripts/security/**`, `scripts/knowledge/**` | executable entrypoints | focused tests plus harness validation | `tests/validation/**` |
 | `tests/**` | `tests/lib` for library behavior, `tests/validation` for CLI | production code never reads `tests/` | the suites themselves |
 | `.agents/config/**` | [shared memory](../../docs/00.workspace/06.maintenance/0003-shared-memory.md) for the memory and runtime files, [approval boundaries](../../docs/00.workspace/04.quality/0001-approval-boundaries.md) for the question budget | a change follows its owner | `tests/lib/hooks/**`, `tests/validation/**` |
 | `scripts/hooks/**` | the shared hook dispatcher and rule evaluator | hook change needs parity review across providers | `tests/lib/hooks/**` |
 | `labs/**`, `examples/**`, `projects/**` | each folder's README | outside the HOME Compose include | the checks each README names |
 | `.agents/evaluations/README.md` | paired Skill evaluation evidence boundary | current README only; no recurring scorer or runtime authority | quality policy and canonical document inventory |
+| `_workspace/**` | [environment constraints](../governance/environment-constraints.md) | only the seven contract READMEs are tracked | `tests.lib.test_surface_ownership` |
 | `infra/**`, `docker-compose.yml` | the Compose layer | scoped Compose validation and Task approval | `validate-docker-compose.sh`, hardening checks |
 | `secrets/**` | path and policy context only | metadata-only evidence; values are never read | template security baseline |
 | `graphify-out/**` | untracked local navigation snapshot | advisory when its commit differs from HEAD, and absent until rebuilt | regenerate with the CLI; never hand-edit or track |

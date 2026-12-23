@@ -1,13 +1,13 @@
 ---
 title: "Git Workflow Governance"
-version: "3.0.4"
+version: "3.0.5"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-PRC-0004"
 ---
 
@@ -28,8 +28,6 @@ This policy is the canonical owner of local Git authoring, branch integration, c
 Local Git authoring, branch integration, commits, review, and remote delivery boundaries.
 
 ## 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-### Rules
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -113,7 +111,7 @@ Local Git authoring, branch integration, commits, review, and remote delivery bo
 | GIT-WORKFLOW-R86 | Reusing a check result | Allowed: only for a source-equivalent input (the same staged tree or candidate); otherwise re-run (R19) | none | none |
 | GIT-WORKFLOW-R87 | Starting or resuming work | Required: bring the branch up to date with its base, confirm the planned change still applies to the current state, and optimize only a measured bottleneck | none | none |
 
-#### 1. Commit Standards
+### 1. Commit Standards
 
 Use Conventional Commits with explicit scopes where possible.
 
@@ -164,7 +162,7 @@ diagnosis uses an unreferenced empty base for that worktree and does not
 create or advance a source branch. These diagnostic results do not replace
 the installed normal commit or remote candidate checks.
 
-#### 2. Branching Strategy
+### 2. Branching Strategy
 
 - Protected baseline: `main`
 - Short-lived human branches use `<type>/<short-description>`, where `type` is
@@ -195,7 +193,7 @@ the installed normal commit or remote candidate checks.
   stash, reset, discard, or force-commit uncommitted user work to make room;
   stop and ask instead.
 
-#### 3. Pull Request Protocol
+### 3. Pull Request Protocol
 
 1. Self-review changes before opening or updating a PR.
 2. Which checks run before push, on the pull request and after merge, and how often, is owned by [Validation routing](../04.quality/0004-validation-routing.md).
@@ -212,7 +210,7 @@ the installed normal commit or remote candidate checks.
 9. Request review only after self-review and programmatic checks pass. Summarize scope, risk, and how to verify so reviewers can act efficiently.
 10. Incorporate review feedback explicitly: resolve or reply to each finding, re-run affected checks, and record what changed before re-requesting review.
 
-#### 4. Operational Best Practices
+### 4. Operational Best Practices
 
 - Use `fix` for user-visible or operational defect corrections and include regression evidence.
 - Use `refactor` only for behavior-preserving structure changes and list checks that demonstrate unchanged behavior.
@@ -238,7 +236,7 @@ the installed normal commit or remote candidate checks.
   approved target and recovery path. Select `RUN-0009` through the
   [platform and backup runbook index](../../05.operations/03.runbooks/10.platform-and-backup/README.md).
 
-#### 5. Agent Completion Commit Discipline
+### 5. Agent Completion Commit Discipline
 
 - For repository-modifying agent work, the completion default is to create
   logical Conventional Commits after verification and before declaring the task

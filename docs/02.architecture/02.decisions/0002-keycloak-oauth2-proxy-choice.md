@@ -1,13 +1,13 @@
 ---
 title: "Choice of Keycloak and OAuth2 Proxy for IAM and SSO"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0002"
 parent_ids:
 - "PROD-AD-0002"
@@ -18,8 +18,6 @@ created: "2026-03-26"
 
 ## 개발 맥락과 제약
 
-### Problem and Drivers
-
 This document covers the technical background for choosing Keycloak and OAuth2 Proxy as the authentication scheme for `hy-home.docker`. It is a choice made for standard OIDC protocol compliance, support for various authentication methods, and implementation of a ForwardAuth architecture that protects existing services without client-side code changes.
 
 We need an authentication system that is:
@@ -29,7 +27,7 @@ We need an authentication system that is:
 3. Easily integrable with Traefik.
 4. Capable of protecting "dumb" upstream services that don't have built-in auth.
 
-#### Sources
+### Sources
 
 The confirming evidence for this decision is limited to the Architecture Description, Spec, and Operations documents linked below, and the current repository configuration. It makes no claim about runtime state without separate execution evidence.
 
@@ -45,8 +43,6 @@ Explicit non-goals:
 - Implementation details remain in linked specs, plans, and tasks.
 
 ## 검토한 기술 대안
-
-### Considered Options
 
 - **Authelia**: A lightweight alternative. While good, it lacks the advanced identity provider features and wide community support of Keycloak.
 - **Casdoor**: Another IAM. Less "enterprise-proven" compared to Keycloak in our assessment.
@@ -65,14 +61,10 @@ Authelia lacks the advanced identity provider features and wide community suppor
 
 ## 선택과 근거
 
-### Chosen Option
-
 We decided to use:
 
 - **Keycloak**: As the primary Identity/OIDC Provider.
 - **OAuth2 Proxy**: As the ForwardAuth middleware provider.
-
-#### Rationale
 
 - **Keycloak** is the industry standard for open-source IAM, offering rich features like SSO, Identity Brokering, and MFA out of the box.
 - **OAuth2 Proxy** allows us to enforce authentication at the ingress layer (Traefik) without modifying the source code of internal applications.
@@ -84,12 +76,10 @@ Decided by the owner, @buenhyden; status `accepted`. No separate approval record
 
 ## 운영 영향 및 이관 대상
 
-### Impacts
-
 - **Pros**: Robust, standard-based, zero-trust ready, unified UI for users.
 - **Cons**: higher resource consumption (Keycloak is Java/Quarkus-based), increased complexity in managing realms and clients.
 
-#### AI Agent Guidance
+### AI Agent Guidance
 
 Agents must use the OIDC discovery endpoint provided by Keycloak (`/realms/hy-home.realm/.well-known/openid-configuration`) to obtain token information.
 

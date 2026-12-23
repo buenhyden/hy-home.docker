@@ -1,13 +1,13 @@
 ---
 title: "Platform Operations and Quality Optimization Hardening Runbook"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "RUN-0063"
 parent_ids:
@@ -69,13 +69,11 @@ runtime 재시작은 이 런북 범위 밖이며 대상 service runbook과 사�
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | Steps: `check-all-hardening.sh 09-platform-ops 11-quality`로 하드닝 기준선을 실행한다 | tooling hardening script 실패 0건 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
-| 2 | Steps: `run-ci-gate.py --profile changed --explain`과 `check-document-links.py --mode alignment`를 실행한다 | repo contracts 실패 0건. `--explain`은 실행하지 않는 계획 조회다 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
-| 3 | Steps: Middleware, Network, Locust LAB, k6, Documentation drift를 증상별로 복구한다 | 문서에 기록 없음 | 실행 환경/데이터/자격 증명 변경이 필요하면 중단하고 책임자에게 보고한다 |
-| 4 | Steps: hardening, template security baseline, traceability, CI gate 계획을 재검증한다 | optimization-hardening guide/policy/runbook links가 각 목적 bucket을 가리킨다 | 한정된 복구 후에도 실패하면 책임자에게 보고한다 |
-| 5 | Steps: 도구별 카탈로그 확장 항목을 Policy의 확장 게이트에 따라 Task로 넘긴다 | 문서에 기록 없음 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
-
-#### Steps
+| 1 | `check-all-hardening.sh 09-platform-ops 11-quality`로 하드닝 기준선을 실행한다 | tooling hardening script 실패 0건 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
+| 2 | `run-ci-gate.py --profile changed --explain`과 `check-document-links.py --mode alignment`를 실행한다 | repo contracts 실패 0건. `--explain`은 실행하지 않는 계획 조회다 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
+| 3 | Middleware, Network, Locust LAB, k6, Documentation drift를 증상별로 복구한다 | 문서에 기록 없음 | 실행 환경/데이터/자격 증명 변경이 필요하면 중단하고 책임자에게 보고한다 |
+| 4 | hardening, template security baseline, traceability, CI gate 계획을 재검증한다 | optimization-hardening guide/policy/runbook links가 각 목적 bucket을 가리킨다 | 한정된 복구 후에도 실패하면 책임자에게 보고한다 |
+| 5 | 도구별 카탈로그 확장 항목을 Policy의 확장 게이트에 따라 Task로 넘긴다 | 문서에 기록 없음 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
 
 1. 하드닝 기준선을 실행한다.
 

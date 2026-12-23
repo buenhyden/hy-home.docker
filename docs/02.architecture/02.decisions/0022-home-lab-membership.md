@@ -1,13 +1,13 @@
 ---
 title: "HOME Membership and Planned LABs"
-version: "2.0.6"
+version: "2.0.7"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0022"
 parent_ids:
 - "PROD-AD-0004"
@@ -23,8 +23,6 @@ created: "2026-11-09"
 # PROD-ADR-0022: HOME Membership and Planned LABs
 
 ## 개발 맥락과 제약
-
-### Problem and Drivers
 
 HOME is the set of services the root `docker-compose.yml` includes; they are
 the always-on tier members. A LAB is a standalone package under `labs/<name>/`
@@ -80,7 +78,7 @@ Drivers:
 - LABs give optional stacks an explicit, isolated home; promotion back to HOME
   stays possible through POL-0107.
 
-#### Sources
+### Sources
 
 Evidence is the owner decisions of 2026-11-09 and 2026-11-10, the root Compose includes, `labs/`, and
 `scripts/hardening/check-all-hardening.sh`. No runtime state is claimed.
@@ -106,8 +104,6 @@ above. Runtime retirement of a moved service is left to separately approved
 steps.
 
 ## 검토한 기술 대안
-
-### Considered Options
 
 - Keep heavy and alternative services as opt-in profiles inside HOME tiers:
   rejected; profiles share the root project, data root and networks, so an
@@ -145,8 +141,6 @@ steps.
   which must follow each move.
 
 ## 선택과 근거
-
-### Chosen Option
 
 1. HOME is exactly the root Compose includes. A tier owns its HOME members by
    capability; tier numbers are a namespace, not start order or an isolation
@@ -292,8 +286,6 @@ forward below.
   Analytics, this record governs: those four are LABs now.
 
 ## 운영 영향 및 이관 대상
-
-### Impacts
 
 - Positive: HOME's surface is the root include list, readable in one file.
 - Positive: experiments cannot reach HOME data or profiles by accident.

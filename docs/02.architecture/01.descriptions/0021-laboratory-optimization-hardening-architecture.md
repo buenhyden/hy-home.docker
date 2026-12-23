@@ -1,13 +1,13 @@
 ---
 title: "Admin and Experiment Tools Hardening Architecture Description"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0021"
 parent_ids:
 - "REQ-0012"
@@ -17,8 +17,6 @@ created: "2026-03-28"
 # Admin and Experiment Tools Hardening Architecture Description
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 - **Owns**: the per-tool ingress contract (gateway chain, authentication and
   allowlist), the no-direct-host-exposure rule for HOME tools, Dozzle's read-only
@@ -32,7 +30,7 @@ created: "2026-03-28"
 - **Non-goals**: promoting an experimental service to the HOME tier and
   replatforming the management tools.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 This Description records the hardening structure of the administration and
 experimentation tools spread across the Data, Observability and AI tiers, and
@@ -44,7 +42,7 @@ password file on the LAB bind address with no gateway route (moved from HOME on
 relocation recorded in POL-0073, and the move grants no new exemption. The
 tier structure is in [PROD-AD-0011](0011-laboratory-architecture.md).
 
-#### Context
+### Context
 
 The tools consume the `01-gateway` Traefik middleware, the `02-auth` SSO middleware and Keycloak, the Docker Engine, and the Valkey/Redis endpoints. Dozzle reads the Docker socket, RedisInsight reaches Valkey and Redis, and the Open Notebook LAB reaches its own SurrealDB.
 
@@ -54,9 +52,7 @@ Each tool keeps its own authentication, and no HOME tool is exposed on a host po
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 | Tool | Package | Ingress chain | Authentication |
 | --- | --- | --- | --- |
@@ -80,7 +76,7 @@ Compose project, with secrets under `secrets/labs/<name>/`;
 `labs/README.md` lists the current LABs. No LAB is promoted; the owner
 decides promotion.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -125,8 +121,6 @@ Peer services on a shared network can reach a tool without the gateway, and Dozz
 - **Guide**: [Laboratory optimization hardening guide](../../05.operations/01.guides/10.platform-and-backup/0074-laboratory-optimization-hardening.md)
 - **Policy**: [Laboratory optimization hardening policy](../../05.operations/02.policies/10.platform-and-backup/0074-laboratory-optimization-hardening.md)
 - **Runbook**: [Laboratory optimization hardening runbook](../../05.operations/03.runbooks/10.platform-and-backup/0074-laboratory-optimization-hardening.md)
-
-### Evolution
 
 - **Management UIs**: an expiry policy for experimental services.
 - **Dozzle**: narrowing the visible log scope and reviewing least privilege.

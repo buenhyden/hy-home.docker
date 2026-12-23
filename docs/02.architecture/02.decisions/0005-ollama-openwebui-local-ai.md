@@ -1,13 +1,13 @@
 ---
 title: "Ollama and Open WebUI for Local AI Infrastructure"
-version: "3.0.3"
+version: "3.0.4"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0005"
 parent_ids:
 - "PROD-AD-0008"
@@ -18,13 +18,11 @@ created: "2026-03-26"
 
 ## 개발 맥락과 제약
 
-### Problem and Drivers
-
 This document records the decision to select Ollama and Open WebUI as the core technology stack for building the AI infrastructure. Local resource use, data privacy, and RAG extensibility were the top considerations.
 
 To provide intelligent services within the project, an LLM inference engine and a user interface that can use it are needed. In addition, RAG (Retrieval-Augmented Generation) is essential for generating answers based on internal documents. Commercial APIs (OpenAI, etc.) were excluded due to cost and security concerns, and various open-source alternatives capable of local operation were reviewed.
 
-#### Sources
+### Sources
 
 The confirming evidence for this decision is limited to the Architecture Description, Spec, and Operations documents linked below, and the current repository configuration. It makes no claim about runtime state without separate execution evidence.
 
@@ -40,14 +38,12 @@ Explicit non-goals:
 
 ## 검토한 기술 대안
 
-### Considered Options
-
-#### vLLM
+### vLLM
 
 - Good: throughput performance is excellent, enabling highly efficient serving.
 - Bad: configuration is complex, VRAM usage stays consistently high, and model management is more cumbersome than Ollama.
 
-#### LocalAI
+### LocalAI
 
 - Good: broadly supports various models (audio, image, etc.).
 - Bad: less optimized for performance than Ollama, and deployment configuration is relatively heavy.
@@ -64,8 +60,6 @@ vLLM was not chosen because configuration is complex, VRAM usage stays high, and
 
 ## 선택과 근거
 
-### Chosen Option
-
 - **Inference engine**: adopt `Ollama`. (Go-based fast execution, easy model deployment, strong GPU acceleration support)
 - **UI/RAG**: adopt `Open WebUI`. (UI convenience, built-in Qdrant-integrated RAG support, OpenAI API spec compatibility)
 - **Accelerator**: keep a dedicated technical GPU pass-through via the NVIDIA Docker runtime.
@@ -76,8 +70,6 @@ Decided by the owner, @buenhyden; status `accepted`. No separate approval record
 
 ## 운영 영향 및 이관 대상
 
-### Impacts
-
 - **Positive**:
   - AI services remain usable even when external network access is cut off.
   - Unlimited experimentation without separate API token costs.
@@ -86,7 +78,7 @@ Decided by the owner, @buenhyden; status `accepted`. No separate approval record
   - Creates a dependency on the host OS's GPU driver and kernel version.
   - Local open-source models have performance and context-length limits compared to commercial models.
 
-#### Agent-related Example Decisions
+### Agent-related Example Decisions
 
 - **Model selection**: adopt `llama3.1-8b` for lightweight work and the `qwen2.5-coder` family for complex reasoning.
 - **Tool gating**: agents perform inference indirectly through Open WebUI's API endpoint.

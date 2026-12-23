@@ -1,13 +1,13 @@
 ---
 title: "SearXNG Recovery Runbook"
-version: "2.8.7"
+version: "2.8.8"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "RUN-0110"
 parent_ids:
@@ -39,8 +39,6 @@ next_review_at: "2027-05-17"
 
 ### Authority
 
-#### Execution Boundary
-
 저장소 root에서 `searxng` service와 profile만 선택한다. 기동·재생성은 별도 승인을
 받는다. `restart`는 바뀐 Compose 설정이나 `settings.yml` bind를 다시 읽지 않으므로
 설정 변경은 재생성으로 적용한다. 재생성 중에는 소비자 검색이 실패하므로 정기 작업
@@ -48,8 +46,6 @@ next_review_at: "2027-05-17"
 전체 기동·중지는 [cold-start Runbook](../01.common/0098-cold-start-and-reboot.md)을 따른다.
 
 ### Environment
-
-#### Service lifecycle prerequisites
 
 durable volume은 없고 cache는 tmpfs다. secret key는 시작마다 새로 만들므로 재생성으로
 잃는 상태가 없다. n8n main이 `search_net`에 합류해 있으므로 네트워크를 지우거나 바꾸면
@@ -69,8 +65,6 @@ n8n 재생성이 함께 필요하다.
 | 6 | 승인된 gate 적용: `searxng`, `searxng-gate`, `traefik`을 같은 단계에서 다룬다 | 틀린 자격 401, 자격 없음 302, Traefik 로그에 `router defined multiple times` 없음 | 이전 Compose로 셋을 되돌린다 |
 | 7 | 엔진 차단 복구: 기록하고 기다리며, 계속되면 수동 CAPTCHA 절차 | 제한 probe 1회가 결과를 낸다 | suspension을 0으로 바꾸거나 재시작으로 초기화하지 않고 에스컬레이션한다 |
 | 8 | 설정 조정: 같은 질의 집합으로 전후를 측정한다 | 결과·관련성 유지, 제한 증가 없음, 지연 개선 | 이전 `settings.yml`로 되돌린다 |
-
-#### 진단과 복구 단계
 
 1. 점검한다.
 

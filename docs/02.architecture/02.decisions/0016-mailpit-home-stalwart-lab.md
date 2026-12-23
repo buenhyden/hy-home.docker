@@ -1,13 +1,13 @@
 ---
 title: "Mailpit in HOME and Stalwart as a LAB"
-version: "2.0.2"
+version: "2.0.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0016"
 parent_ids:
 - "PROD-AD-0010"
@@ -17,8 +17,6 @@ created: "2026-11-06"
 # PROD-ADR-0016: Mailpit in HOME and Stalwart as a LAB
 
 ## 개발 맥락과 제약
-
-### Problem and Drivers
 
 Development mail must never reach a real recipient. The HOME SMTP trap is
 Mailpit (`infra/11-quality/mailpit/`, root-included). Stalwart is a
@@ -31,7 +29,7 @@ deployed.
   home host does not provide today.
 - HOME should hold only services that run every day.
 
-#### Sources
+### Sources
 
 Evidence is the current repository configuration and
 `scripts/hardening/check-all-hardening.sh`, which checks
@@ -48,8 +46,6 @@ This decision covers the development SMTP trap, the Stalwart LAB and the
 `10-communication` tier name. No production mail server is selected.
 
 ## 검토한 기술 대안
-
-### Considered Options
 
 - Keep MailHog: rejected; the tree runs Mailpit, the maintained successor with
   the same capture model.
@@ -69,8 +65,6 @@ This decision covers the development SMTP trap, the Stalwart LAB and the
   promoted.
 
 ## 선택과 근거
-
-### Chosen Option
 
 1. Mailpit in `11-quality` is the HOME SMTP trap. It captures mail without
    relaying it, and its UI sits behind
@@ -100,8 +94,6 @@ TLS and DNS deliverability verified before production). It named no rejected
 candidates. The trap is now Mailpit, and Stalwart is an unpromoted LAB.
 
 ## 운영 영향 및 이관 대상
-
-### Impacts
 
 - Positive: development mail cannot leave the host.
 - Positive: HOME carries no mail server to secure or monitor.

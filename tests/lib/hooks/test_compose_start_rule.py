@@ -29,6 +29,10 @@ class WholeStackComposeStartTests(unittest.TestCase):
             "COMPOSE_PROFILES='*' docker compose up -d",
             "COMPOSE_PROFILES=core,* docker compose up -d",
             "export COMPOSE_PROFILES='*'; docker compose up -d",
+            "export COMPOSE_PROFILES='*'\ndocker compose up -d",
+            "docker compose --profile '*' \\\n  up -d",
+            "docker  compose --profile '*' up",
+            "docker --context x compose --profile '*' up",
             "docker compose -f labs/cassandra/docker-compose.yml --profile '*' up -d",
         ):
             with self.subTest(command=command):

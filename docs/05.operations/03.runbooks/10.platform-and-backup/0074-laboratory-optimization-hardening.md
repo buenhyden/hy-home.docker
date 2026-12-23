@@ -1,13 +1,13 @@
 ---
 title: "Admin and Experiment Tools Hardening Runbook"
-version: "2.2.3"
+version: "2.2.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "RUN-0074"
 parent_ids:
@@ -63,13 +63,11 @@ next_review_at: "2027-05-13"
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | Steps: `HYHOME_COMPOSE_PROFILES=admin`과 `lab.py check open-notebook`으로 정적 구성 점검을 실행한다 | 관리·실험 기능 compose static validation 통과 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
-| 2 | Steps: `check-all-hardening.sh 04-data 06-observability 08-ai 12-analytics`로 하드닝 기준을 점검한다 | 관리·실험 기능 hardening script 실패 0건 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
-| 3 | Steps: middleware/allowlist, network, dashboard 노출, dozzle 권한, open-notebook LAB 경계/secret 드리프트를 증상별로 복구한다 | 문서에 기록 없음 | 검증 실패, 비밀 노출 의심, 파괴적 변경 필요, 예상과 다른 결과면 중단하고 Escalation을 따른다 |
-| 4 | Steps: hardening, template security baseline, traceability 링크 검사를 재검증한다 | optimization-hardening 문서 링크/README 인덱스 최신화를 확인한다 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
-| 5 | Steps: 카탈로그 확장 항목을 Policy의 확장 게이트에 따라 Task로 넘긴다 | 문서에 기록 없음 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
-
-#### Steps
+| 1 | `HYHOME_COMPOSE_PROFILES=admin`과 `lab.py check open-notebook`으로 정적 구성 점검을 실행한다 | 관리·실험 기능 compose static validation 통과 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
+| 2 | `check-all-hardening.sh 04-data 06-observability 08-ai 12-analytics`로 하드닝 기준을 점검한다 | 관리·실험 기능 hardening script 실패 0건 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
+| 3 | middleware/allowlist, network, dashboard 노출, dozzle 권한, open-notebook LAB 경계/secret 드리프트를 증상별로 복구한다 | 문서에 기록 없음 | 검증 실패, 비밀 노출 의심, 파괴적 변경 필요, 예상과 다른 결과면 중단하고 Escalation을 따른다 |
+| 4 | hardening, template security baseline, traceability 링크 검사를 재검증한다 | optimization-hardening 문서 링크/README 인덱스 최신화를 확인한다 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
+| 5 | 카탈로그 확장 항목을 Policy의 확장 게이트에 따라 Task로 넘긴다 | 문서에 기록 없음 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
 
 1. 정적 구성 점검
    - `HYHOME_COMPOSE_PROFILES=admin bash scripts/validation/validate-docker-compose.sh`

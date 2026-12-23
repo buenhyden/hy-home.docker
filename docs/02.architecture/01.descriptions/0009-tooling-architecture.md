@@ -1,13 +1,13 @@
 ---
 title: "Platform Operations and Software Verification Architecture Description"
-version: "4.0.1"
+version: "4.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0009"
 parent_ids:
 - "REQ-0010"
@@ -17,8 +17,6 @@ created: "2026-03-26"
 # Platform Operations and Software Verification Architecture Description
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 - **Owns:** OpenTofu (IaC CLI helper);
   Registry (private images); Renovate (manual dependency updates); Restic,
@@ -31,7 +29,7 @@ created: "2026-03-26"
 - **Not in this tier:** SonarQube (`labs/sonarqube`), Locust (`labs/locust`)
   and dbt (`labs/dbt`) are standalone LABs; dbt belongs to Analytics.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 This description covers platform operations in `09-platform-ops` and software
 verification in `11-quality`: infrastructure automation, backup orchestration,
@@ -39,7 +37,7 @@ image storage, dependency updates, load, contract, API-mock and policy tests,
 and development mail capture. Public admin UIs sit behind the gateway SSO
 boundary, and only services that need it use the data tier.
 
-#### Context
+### Context
 
 Public admin UIs sit behind the gateway SSO boundary through ForwardAuth. The tier consumes `mng-pg` (`04-data`, Pact Broker), Keycloak (`02-auth`), and `06-observability` for k6 and Registry metrics.
 
@@ -49,9 +47,7 @@ Only services that need it use the data tier, and each tool uses its own databas
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 - **Profile-selected services:** Pact
   Broker, Registry, WireMock and Mailpit. WireMock serves requests while its
@@ -63,7 +59,7 @@ Directories under `infra/09-platform-ops/` without a Compose file
 (`project-registration`, `resource-optimization`, `security-updates`,
 `service-integration`) hold no service.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -110,8 +106,6 @@ indicate which profiles are active.
 - [OpenTofu operations](../../05.operations/01.guides/10.platform-and-backup/0082-opentofu.md)
 - [Pact Broker operations](../../05.operations/01.guides/12.testing-and-quality/0093-pact-broker.md)
 - [Derived Compose image projection](../../../infra/tech-stack.versions.json)
-
-### Evolution
 
 Promoting SonarQube, Locust or dbt back into a root tier is an owner decision
 under the LAB promotion contract.

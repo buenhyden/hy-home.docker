@@ -1,13 +1,13 @@
 ---
 title: "DEV Timescale, InfluxDB Retirement and Load Tools"
-version: "2.0.2"
+version: "2.0.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0012"
 parent_ids:
 - "PROD-AD-0004"
@@ -18,8 +18,6 @@ created: "2026-10-07"
 # PROD-ADR-0012: DEV Timescale, InfluxDB Retirement and Load Tools
 
 ## 개발 맥락과 제약
-
-### Problem and Drivers
 
 The 2026-10-07 user request asks for one time-series and test-result store,
 removal of every active InfluxDB surface, a single default load tool, and
@@ -36,7 +34,7 @@ duplicate raw results across stores. Keep normal startup free of lab topology.
 Removal must be complete in source while data disposal stays a separate,
 verified operation.
 
-#### Sources
+### Sources
 
 - [PROD-AD-0004](../01.descriptions/0004-data-architecture.md)
 - [PROD-AD-0024](../01.descriptions/0024-home-development-host.md)
@@ -47,8 +45,6 @@ verified operation.
 This decision covers the DEV TimescaleDB time-series and test-result store, the retirement of InfluxDB from every active surface, the default load tool, and the placement of HA/replica topologies. It affected the Data tier list of an ADR since retired, REQ-0005, PROD-AD-0004/PROD-AD-0012, POL-0078 and the InfluxDB guide, policy and runbook.
 
 ## 검토한 기술 대안
-
-### Considered Options
 
 - Keep InfluxDB as an optional service: rejected; the request retires it and
   it would remain a second time-series owner.
@@ -75,8 +71,6 @@ Each option's reason for rejection or deferral is stated in its entry above. The
 
 ## 선택과 근거
 
-### Chosen Option
-
 1. DEV TimescaleDB is the store for project time-series history and for
    `perf_db` results. Run, attempt, verdict and checksum records stay ordinary
    relational tables; only measured point/histogram tables become hypertables.
@@ -99,8 +93,6 @@ Each option's reason for rejection or deferral is stated in its entry above. The
 Decided by the owner, @buenhyden; status `accepted`. No separate approval record is linked. Effective from 2026-10-07, the date the Follow-up records for acceptance.
 
 ## 운영 영향 및 이관 대상
-
-### Impacts
 
 The retired ADR's Data tier list lost InfluxDB when the retirement change landed;
 its storage/processing boundary is otherwise unchanged. REQ-0005,

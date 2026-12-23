@@ -1,13 +1,13 @@
 ---
 title: "Native OIDC for Open WebUI and the Airflow UI"
-version: "2.0.4"
+version: "2.0.5"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0019"
 parent_ids:
 - "PROD-AD-0013"
@@ -19,8 +19,6 @@ created: "2026-11-06"
 # PROD-ADR-0019: Native OIDC for Open WebUI and the Airflow UI
 
 ## 개발 맥락과 제약
-
-### Problem and Drivers
 
 [PROD-ADR-0009](0009-selective-native-oidc-for-native-auth-apps.md) decided that an
 application with its own OIDC and authorization does not also get Traefik
@@ -40,7 +38,7 @@ its state in the `open-webui` volume at `/app/backend/data`, and no
 - Keycloak stays the single identity provider.
 - Services without their own authentication keep ForwardAuth.
 
-#### Sources
+### Sources
 
 Evidence is the current repository configuration; no runtime state is
 claimed.
@@ -60,8 +58,6 @@ Flower, n8n and Ollama endpoints, and the 07-workflow and 08-ai hardening items
 listed below. Services without their own authentication keep ForwardAuth.
 
 ## 검토한 기술 대안
-
-### Considered Options
 
 - Keep ForwardAuth on Open WebUI and Airflow as well as their OIDC: rejected;
   double sign-in and header conflicts (PROD-ADR-0009).
@@ -83,8 +79,6 @@ listed below. Services without their own authentication keep ForwardAuth.
 - Negative: the concurrency ceilings can limit short-term throughput.
 
 ## 선택과 근거
-
-### Chosen Option
 
 1. Open WebUI is the primary AI and RAG interface, with Ollama as its primary
    inference engine. It authenticates users through Keycloak OIDC, and its
@@ -166,8 +160,6 @@ n8n use the shared `mng-valkey`.
 
 ## 운영 영향 및 이관 대상
 
-### Impacts
-
 - Positive: one sign-in for Open WebUI and Airflow, and no header conflict.
 - Positive: application RBAC (Airflow Keycloak Authorization Services, Open
   WebUI roles) is used as designed.
@@ -175,7 +167,7 @@ n8n use the shared `mng-valkey`.
 ### Follow-up
 
 On 2026-11-09 the owner directed an in-place amendment: n8n leaves ForwardAuth
-and keeps only its own login. Problem and Drivers and Chosen Option item 3 state this.
+and keeps only its own login. 개발 맥락과 제약 and 선택과 근거 item 3 state this.
 
 Confirm in PROD-AD-0013 that the Open WebUI store is the application default in its
 volume.

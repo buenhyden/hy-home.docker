@@ -1,13 +1,13 @@
 ---
 title: "RedisInsight Usage Guide"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "GDE-0076"
 parent_ids:
@@ -49,8 +49,6 @@ DEV/MNG Valkey의 키와 상태를 읽기 전용으로 조회하는 관리자를
 ## Prerequisites
 
 ### Environment
-
-#### 현재 구현과 격차
 
 - [RedisInsight Compose](../../../../infra/04-data/redisinsight/docker-compose.yml)가
   profile, 볼륨, 라우트, CIDR, middleware, healthcheck, 사전 등록 연결을 정의한다.

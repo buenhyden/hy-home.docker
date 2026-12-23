@@ -1,13 +1,13 @@
 ---
 title: "Document Versioning"
-version: "2.0.4"
+version: "2.0.5"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-PRC-0002"
 created: "2026-12-01"
 ---
@@ -33,8 +33,6 @@ The `version` of governed documents, Stage 99 contract versions and the register
 Lifecycle-only edits to `status`, `updated`, `reviewed_at` and `next_review_at` need no new version.
 
 ## 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-### Rules
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -67,11 +65,11 @@ Lifecycle-only edits to `status`, `updated`, `reviewed_at` and `next_review_at` 
 | DOCUMENT-VERSIONING-R28 | Numeric version grammar | Required: author it in `semver.py`; the standalone Stage 99 schemas mirror it | the Registry regression checks the copies against the Python grammar | none |
 | DOCUMENT-VERSIONING-R29 | Contract identifiers, `lifecycle_generation`, artifact numbers, identity-space baselines, input-package labels | Forbidden: treating them as versions; a Task completion, merge or Q-07 renumbering changes no version value | none | none |
 
-#### Document content version
+### Document content version
 
 A new document starts its `version` at `0.1.0`. Choose the increment under Version objects below. A changed document's `version` has higher numeric precedence than the same path at the merge base: `check-document-metadata.py --mode check-changed` reports `version-unchanged` for equal precedence and `version-downgrade` for lower precedence. A new document, a document without a valid `version` on either side, a path Git does not show at the merge base (a rename is never guessed) and a path whose content is the base content are not compared. An edit confined to the lifecycle keys `status`, `updated`, `reviewed_at` and `next_review_at` is no content change, so it needs no new version. Which increment a change needs is left to review. Lifecycle status is independent of this content version. An artifact number, a numbering baseline or its reset, a Task completion and a pull request merge are not version events; none of them sets or resets a `version`.
 
-#### Version objects
+### Version objects
 
 Each version below has one authored value; every other place reads it. A
 SemVer value is a SemVer 2.0.0 string: `MAJOR.MINOR.PATCH`, with no `v`

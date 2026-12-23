@@ -21,41 +21,25 @@ updated: '{{UPDATED}}'
 
 ## Inputs
 
-### Approved Scope
-
 {{APPROVED_SCOPE}}
-
-### Source Inputs
 
 {{REQUIRED_SOURCE_INPUTS}}
 
 ## Sequence
 
-### Stages
-
 {{STAGE_SEQUENCE}}
-
-### Status Transitions
 
 {{STATUS_TRANSITIONS}}
 
 ## Stop Conditions
 
-### Owned Decisions
+Owned: {{OWNED_DECISIONS}}
 
-{{OWNED_DECISIONS}}
-
-### Not-Owned Decisions
-
-{{NOT_OWNED_DECISIONS}}
+Not owned: {{NOT_OWNED_DECISIONS}}
 
 ## Outputs
 
-### Artifacts
-
 {{RESULT_ARTIFACTS}}
-
-### Task Evidence
 
 {{TASK_EVIDENCE}}
 

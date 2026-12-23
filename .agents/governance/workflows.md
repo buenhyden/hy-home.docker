@@ -1,13 +1,13 @@
 ---
 title: "Workflows"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/workflow"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Workflows
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # Workflows
@@ -19,7 +19,7 @@ adapters may map native controls but may not redefine these states.
 
 ## Inputs
 
-The approved Spec Package and current Task, canonical roles, required governance, and source-bound repository state.
+The approved Spec Package and current Task when the [SDLC record table](../../docs/00.workspace/03.process/0006-sdlc.md#sequence) requires them, canonical roles, required governance, and source-bound repository state.
 
 ## Sequence
 
@@ -31,7 +31,7 @@ Every repository change follows one lifecycle:
    owners, protected boundaries, and repository state without mutation.
 2. **Design/plan** — an approved contributor records the bounded approach,
    acceptance contract, recovery, and smallest meaningful checks in the active
-   Spec Package and Task.
+   Spec Package and Task, or in the change description when no Spec applies.
 3. **Approval** — human approval for a new or unapproved scope, then the
    written Spec, Plan, and execution are distinct. A current explicit request
    remains effective for its unchanged scope and does not require repeated

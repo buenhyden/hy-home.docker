@@ -1,13 +1,13 @@
 ---
 title: "Choice of Spilo/Patroni for PostgreSQL HA"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0003"
 parent_ids:
 - "PROD-AD-0004"
@@ -18,15 +18,13 @@ created: "2026-03-26"
 
 ## 개발 맥락과 제약
 
-### Problem and Drivers
-
 This document is the architecture decision record for adopting a Patroni and Etcd based high-availability (HA) cluster solution, instead of a single PostgreSQL instance, to guarantee data integrity and uptime for `hy-home.docker`.
 
 - Need to prevent a single point of failure (SPOF) in the data tier.
 - Need automated failover and replication-lag monitoring.
 - Need flexible cluster configuration and operational convenience in a container environment.
 
-#### Sources
+### Sources
 
 The confirming evidence for this decision is limited to the Architecture Description, Spec, and Operations documents linked below, and the current repository configuration. It makes no claim about runtime state without separate execution evidence.
 
@@ -42,14 +40,12 @@ Explicit non-goals:
 
 ## 검토한 기술 대안
 
-### Considered Options
-
-#### Vanilla PostgreSQL with Replication
+### Vanilla PostgreSQL with Replication
 
 - Good: simple configuration and low resource consumption.
 - Bad: needs manual failover and replication-lag monitoring is difficult.
 
-#### Postgres Operator (K8s)
+### Postgres Operator (K8s)
 
 - Good: highly automated in a Kubernetes environment.
 - Bad: introduces significant overhead since the current environment is Docker Compose based.
@@ -66,8 +62,6 @@ Vanilla replication was not chosen because it needs manual failover and makes re
 
 ## 선택과 근거
 
-### Chosen Option
-
 **Spilo (Zalando's PostgreSQL + Patroni)** is selected for the PostgreSQL HA
 topology. A retired Spec narrowed where it runs: the topology exists only in the
 standalone LAB `labs/postgresql-ha/docker-compose.yml`. HOME `mng-pg` and DEV `dev-pg` are
@@ -83,8 +77,6 @@ exercises replication and failover but is not host HA.
 Decided by the owner, @buenhyden; status `accepted`. No separate approval record is linked. Effective from 2026-03-26.
 
 ## 운영 영향 및 이관 대상
-
-### Impacts
 
 - **Positive**: minimizes data loss and increases uptime on failure, with automated failover.
 - **Trade-offs**: increased resource consumption from the 3-node configuration, and a need for complex routing configuration through HAProxy (pg-router).

@@ -1,13 +1,13 @@
 ---
 title: "Open Notebook LAB Runbook"
-version: "3.1.3"
+version: "3.1.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "RUN-0073"
 parent_ids:
@@ -42,11 +42,9 @@ next_review_at: "2027-05-13"
 
 책임자는 `@buenhyden`이다. 작업 전에 승인자와 작업 대상을 기록하고 승인된 모델/provider endpoint와 키만 구성한다. secret 값은 어떤 증거에도 기록하지 않는다.
 
-승인자와 작업 대상은 Environment의 `작업 선택과 복구 전제`에서 기록하고, 승인된 모델/provider endpoint와 키 구성은 Steps의 `승인된 사용과 일관된 복구 세트`에 있다. 책임자 `@buenhyden`은 Escalation에 있으며 secret 값은 어떤 증거에도 기록하지 않는다.
+승인자와 작업 대상은 Environment에서 기록하고, 승인된 모델/provider endpoint와 키 구성은 Steps의 `승인된 사용과 일관된 복구 세트`에 있다. 책임자 `@buenhyden`은 Escalation에 있으며 secret 값은 어떤 증거에도 기록하지 않는다.
 
 ### Environment
-
-#### 작업 선택과 복구 전제
 
 변경 전에 정확한 서비스·데이터 경로·승인자·중단 영향을 기록하고 [공통 복구 전제](../10.platform-and-backup/0021-backup-and-restore.md)를
 적용한다. 격리 대상, 복구본 식별자·무결성, 여유 공간, 비밀 보관, 작성자 정지와

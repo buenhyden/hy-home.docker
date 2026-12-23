@@ -1,13 +1,13 @@
 ---
 title: "README Navigation and Document Language"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0004"
 created: "2026-09-27"
 ---
@@ -15,8 +15,6 @@ created: "2026-09-27"
 # WS-ADR-0004: README Navigation and Document Language
 
 ## 현재 맥락과 결정 동인
-
-### Problem and Drivers
 
 On 2026-09-27 the owner asked for README navigation and document language to be
 one enforced contract across the workspace. An audit of the 186 tracked READMEs
@@ -43,7 +41,7 @@ rule now owns.
 - Rules must be enforced by the existing validators, not left in prose.
 - Template sources and generated adapters keep their own contracts.
 
-#### Sources
+### Sources
 
 - Requirements: [REQ-0015](../../../01.requirements/0015-agent-governance-standardization.md),
   [REQ-0017](../../../01.requirements/0017-document-retention-and-retirement.md)
@@ -54,8 +52,6 @@ rule now owns.
 This decision covers README navigation and document language across the workspace, for every managed README and every Registry profile that governs human prose. Template sources and generated adapters keep their own contracts.
 
 ## 검토한 대안
-
-### Considered Options
 
 1. **Prose-only correction.** Edit the READMEs and the policy text. This is
    cheap, but nothing stops a regression, and the validators that require
@@ -79,8 +75,6 @@ This decision covers README navigation and document language across the workspac
 Prose-only correction is cheap but nothing stops a regression; generated routers are strong but replace authored explanation with generated lists; role-contract enforcement (option 2) was chosen. The reasons are stated in each option above.
 
 ## 선택된 결정과 이유
-
-### Chosen Option
 
 Adopt option 2.
 
@@ -108,8 +102,6 @@ retired.
 Decided by the owner, @buenhyden, who asked for the contract on 2026-09-27; status `accepted`. No separate approval record is linked. Effective from 2026-09-27.
 
 ## 긍정적·부정적 영향 및 후속 조치
-
-### Impacts
 
 - Positive: routers stop drifting from the members their children own. The
   language rule is testable. One validator run proves both rules.

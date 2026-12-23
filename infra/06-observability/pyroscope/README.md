@@ -1,13 +1,13 @@
 ---
 title: "Pyroscope Continuous Profiling"
-version: "2.1.2"
+version: "2.1.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2026-03-19"
 ---
 
@@ -88,7 +88,7 @@ pyroscope/
 | `docker compose --profile obs up -d pyroscope` | 저장소 루트에서 Pyroscope 서비스 시작 |
 | `docker compose --profile obs restart pyroscope` | 저장소 루트에서 설정 변경 사항 적용 |
 
-#### Usage
+#### Operating Notes
 
 공통 실행 및 문서 규칙은 [공통 Agent 거버넌스 agentic governance](../../../.agents/governance/agentic.md)와 [documentation protocol](../../../docs/00.workspace/03.process/0003-documentation-protocol.md)을 따른다.
 

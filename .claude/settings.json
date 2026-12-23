@@ -59,7 +59,7 @@
             "onFailure": "block"
           }
         ],
-        "matcher": "Bash|Read|Glob|Grep|Edit|Write|NotebookEdit|AskUserQuestion"
+        "matcher": "Bash|Monitor|Read|Glob|Grep|Edit|Write|NotebookEdit|AskUserQuestion"
       }
     ],
     "PostToolUse": [

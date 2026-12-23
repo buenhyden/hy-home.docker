@@ -1,13 +1,13 @@
 ---
 title: "Observability Object Storage on SeaweedFS"
-version: "2.0.3"
+version: "2.0.4"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0015"
 parent_ids:
 - "PROD-AD-0006"
@@ -17,8 +17,6 @@ created: "2026-11-06"
 # PROD-ADR-0015: Observability Object Storage on SeaweedFS
 
 ## 개발 맥락과 제약
-
-### Problem and Drivers
 
 The observability tier runs the Grafana LGTM stack (Loki, Grafana, Tempo,
 Prometheus) with Grafana Alloy as the collector. Loki and Tempo store their
@@ -34,7 +32,7 @@ Compose.
 - Object storage should be the shared S3 service the platform already runs,
   not a second one.
 
-#### Sources
+### Sources
 
 Evidence is the current repository configuration; no runtime state is
 claimed.
@@ -51,8 +49,6 @@ ELK is not excluded for a specialized search need, which is evaluated on its
 own; commercial SaaS migration is out of scope.
 
 ## 검토한 기술 대안
-
-### Considered Options
 
 - ELK stack: rejected; high memory and storage footprint and weak tracing
   integration.
@@ -76,8 +72,6 @@ own; commercial SaaS migration is out of scope.
 - Trade-off: Alloy's configuration language must be learned.
 
 ## 선택과 근거
-
-### Chosen Option
 
 1. Adopt the Grafana LGTM stack for metrics, logs and traces, navigated from
    one Grafana.
@@ -104,8 +98,6 @@ backend for Loki and Tempo. The LGTM and Alloy decisions carry forward
 unchanged; the backend is now SeaweedFS.
 
 ## 운영 영향 및 이관 대상
-
-### Impacts
 
 - Positive: one Grafana UI for every signal; one collector to manage.
 - Positive: object storage reuses the shared SeaweedFS service and its

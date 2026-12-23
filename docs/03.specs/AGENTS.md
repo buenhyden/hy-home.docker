@@ -1,13 +1,13 @@
 ---
 title: "Specifications Agent Guide"
-version: "1.0.3"
+version: "1.0.4"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Specifications Agent Guide
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # Specifications Agent Guide
@@ -61,7 +61,7 @@ canonical governance or a Stage contract.
 
 #### Inspect and Change
 
-- Load the governing Spec, Plan and current Task before any repository change,
+- Load the governing Spec, Plan and current Task before a change this package governs,
   and record progress, decisions and evidence in that Task.
 - Create documents from
   [`spec.template.md`](../99.templates/02.templates/03.specs/spec.template.md),

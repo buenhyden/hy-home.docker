@@ -1,13 +1,13 @@
 ---
 title: "07-Workflow Optimization Hardening Runbook"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "RUN-0054"
 parent_ids:
@@ -48,15 +48,11 @@ next_review_at: "2027-05-13"
 
 ### Authority
 
-#### Execution Boundary
-
 저장소 root에서 아래의 정확한 service/profile과 기존 container를 선택한다. 변경 전에 승인 대상, source/image, 선행 readiness, 필요한 운영 권한과 부작용 범위를 확인한다. `up`은 dependency/provisioning job을 만들 수 있고 profile은 격리가 아니다. 진단은 기존 container의 `exec`를 사용하고 단순 조회를 위해 client/provisioner를 띄우지 않는다. 재시작은 요청 중단·memory/queue 손실·부작용 반복을 일으킬 수 있으므로 대상 drain/backup 조건을 먼저 충족한다. `restart`는 바뀐 Compose 설정이나 교체된 secret bind를 불러오지 않는다.
 
 Log를 보존하기 전에 payload·credential·header/cookie·private path를 제거하고 명령·시각·상태·제한된 시험 증거만 남긴다. Config rollback은 data/schema 복구가 아니다. 전체 기동·중지는 [cold-start Runbook](../01.common/0098-cold-start-and-reboot.md)의 대상 선택·의존성 확인 절차를 사용한다. 공통 절차는 [백업](../10.platform-and-backup/0021-backup-and-restore.md), [image 변경](../10.platform-and-backup/0086-dependency-version-management.md), [시크릿](../04.security-and-secrets/0085-openbao.md), [계정](../03.identity-and-access/0014-keycloak.md), [gateway·인증서](../02.gateway-and-networking/0013-traefik.md)가 소유한다. 대상이 실제 사용하는 자격 증명·상태에만 적용하며 secret 값은 증거로 요구하지 않는다.
 
 ### Environment
-
-#### 사전 점검
 
 - [ ] 실패 항목(middleware, healthcheck, depends_on, image, script, docs) 식별
 - [ ] 최근 변경 커밋 및 영향 범위 확인
@@ -68,12 +64,10 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | 복구 단계: workflow compose 정적 구성 점검 (`validate-docker-compose.sh`를 `workflow`와 `workflow dev` profile로 실행) | workflow compose static validation 통과 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 2 | 복구 단계: `check-all-hardening.sh 07-workflow`로 하드닝 기준 점검 | workflow hardening script 실패 0건 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 3 | 복구 단계: 증상별 복구 (middleware 회귀, Airflow startup race, n8n worker/task-runner 이상, n8n image drift) | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 4 | 복구 단계: 재검증 (hardening, template security baseline, traceability 검사) | optimization-hardening 문서 링크/README 인덱스 최신화 확인 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-
-#### 복구 단계
+| 1 | workflow compose 정적 구성 점검 (`validate-docker-compose.sh`를 `workflow`와 `workflow dev` profile로 실행) | workflow compose static validation 통과 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 2 | `check-all-hardening.sh 07-workflow`로 하드닝 기준 점검 | workflow hardening script 실패 0건 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 3 | 증상별 복구 (middleware 회귀, Airflow startup race, n8n worker/task-runner 이상, n8n image drift) | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 4 | 재검증 (hardening, template security baseline, traceability 검사) | optimization-hardening 문서 링크/README 인덱스 최신화 확인 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 
 1. 정적 구성 점검
    - `HYHOME_COMPOSE_PROFILES=workflow bash scripts/validation/validate-docker-compose.sh`

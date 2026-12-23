@@ -1,13 +1,13 @@
 ---
 title: "ComfyUI Runbook (reinstall and restore)"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "RUN-0081"
 parent_ids:
@@ -41,8 +41,6 @@ ComfyUI는 HOME에서 퇴역했다(PROD-ADR-0023). 이 런북은 실행 중인 �
 GDE-0081 기록 읽기와 문서 검토는 승인 없이 할 수 있다. Compose 변경, 이미지 빌드·pull, volume 생성·삭제, 데이터 복원은 승인된 Spec의 Task 범위에서만 실행한다.
 
 ### Environment
-
-#### Service lifecycle prerequisites
 
 - 호스트 데이터 `~/storage/volumes/ai/comfyui`는 퇴역 후 소유자가 삭제했다. 모델, custom node, 입력·출력, 사용자 설정은 복원할 수 없으며 모델은 다시 내려받는다.
 - 제거된 원본(Dockerfile, `docker-compose.yml`, `docker-compose.egress.yml`)과 설정 요약은 [GDE-0081](../../01.guides/09.ai-and-search/0081-comfyui.md)에 있다.

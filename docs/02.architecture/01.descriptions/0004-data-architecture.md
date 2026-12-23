@@ -1,13 +1,13 @@
 ---
 title: "Data Tier (04-data) Architecture Description"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0004"
 parent_ids:
 - "REQ-0004"
@@ -18,15 +18,13 @@ created: "2026-03-26"
 
 ## 설계 대상과 제품 경계
 
-### System Boundary
-
 Data owns its database and object-store configuration and state contracts. It
 does not own every persistent file: analytics checkpoints, application
 metadata and package-local stores stay with their consumers. Secrets, ingress
 and backup orchestration keep their owners.
 No package is split only to make the folder taxonomy uniform.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 Data provides storage and data-platform packages for HOME applications and
 explicitly selected development workloads. Operators need to tell shared HOME
@@ -35,7 +33,7 @@ direct children of `infra/04-data`; LAB topologies are standalone entrypoints
 under `labs/`. Analytics processing follows PROD-ADR-0022 and, since a retired Spec,
 runs as LAB entrypoints.
 
-#### Context
+### Context
 
 Auth, Workflow, Tooling, Observability (Grafana), AI consumers, the analytics LABs and development workloads consume Data packages as described under Normal Flow. Secrets, ingress and backup orchestration stay with their owners.
 
@@ -45,9 +43,7 @@ Data owns its database and object-store configuration and state contracts only, 
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 | Packages | Responsibility | Classification |
 | --- | --- | --- |
@@ -67,7 +63,7 @@ target engine backups stay with the engine's Data package. Restic stays in
 `09-platform-ops` as cross-platform orchestration. InfluxDB is retired
 (PROD-ADR-0012); DEV TimescaleDB owns time-series history.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -124,8 +120,6 @@ search experiments use the OpenSearch cluster LAB.
 - [Backup policy](../../05.operations/02.policies/10.platform-and-backup/0021-backup-and-restore.md)
 - [Profile vocabulary](../../05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md)
 - [Development database policy](../../05.operations/02.policies/05.databases-and-storage/0100-development-database.md)
-
-### Evolution
 
 Promoting a LAB topology into `infra/04-data` is an owner decision under the
 LAB promotion contract.
