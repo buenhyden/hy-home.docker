@@ -1,13 +1,13 @@
 ---
 title: "Ollama Usage Guide"
-version: "4.2.3"
+version: "4.2.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "GDE-0056"
 parent_ids:
@@ -61,8 +61,6 @@ next_review_at: "2027-05-13"
 
 이 가이드가 전제하는 환경과 개념은 아래와 같다.
 
-#### 사전 조건
-
 - 서버 B(Windows, RTX 4060 8 GB)에서 Ollama(현재 0.40.19 <!-- runtime-version-exception: advisory — 서버 B 설치 버전의 기록이며 이 저장소가 pin하지 않는다 -->)가 `0.0.0.0:11434`로 listen하고, 방화벽 규칙 `Ollama from server A`가 192.168.0.13·`192.168.0.14`만 허용해야 한다.
 - 서버 B 설정(owner 적용): `OLLAMA_NO_CLOUD=1`, `OLLAMA_MAX_LOADED_MODELS=2`, `OLLAMA_NUM_PARALLEL=2`, `OLLAMA_CONTEXT_LENGTH=32768`, `OLLAMA_FLASH_ATTENTION=1`, `OLLAMA_KV_CACHE_TYPE=q8_0`.
 - 기본 endpoint:
@@ -84,9 +82,7 @@ next_review_at: "2027-05-13"
 | 2 | 소비자 화면이나 API에서 모델 목록이 정상 조회되는지 확인 | 모델 목록이 정상 조회된다 | 서버 B API(`/api/tags`)를 먼저 확인하고 `RUN-0056`으로 넘긴다 |
 | 3 | 모델이 보이지 않으면 서버 B의 Ollama 상태와 방화벽을 먼저 확인 | `/api/version` 응답 | `RUN-0056`으로 넘긴다 |
 
-#### 사용 절차
-
-##### Service & GPU Health Check
+#### Service & GPU Health Check
 
 ```bash
 B=http://192.168.0.22:11434
@@ -95,7 +91,7 @@ curl -fsS $B/api/version
 curl -fsS $B/api/ps
 ```
 
-##### Model Lifecycle (CLI)
+#### Model Lifecycle (CLI)
 
 ```bash
 # 서버 A에서 모델 목록과 digest 확인
@@ -106,14 +102,14 @@ curl -fsS $B/api/tags | python3 -c 'import json,sys; [print(m["name"], m["digest
 
 모델 변경(`ollama pull` 등)은 [Ollama Operations Policy](../../02.policies/09.ai-and-search/0056-ollama.md)가 요구하는 승인 없이 실행하지 않는다. 절차는 [Ollama runbook](../../03.runbooks/09.ai-and-search/0056-ollama.md)을 따른다.
 
-##### Inference API Check
+#### Inference API Check
 
 ```bash
 curl -fsS $B/api/chat -d '{"model":"gemma4:e2b","stream":false,"messages":[{"role":"user","content":"Reply with one word: ok"}],"options":{"num_predict":8}}'
 curl -fsS $B/api/embed -d '{"model":"embeddinggemma-2:740m-q8_0","input":"probe"}' | head -c 80
 ```
 
-##### Decision API Smoke
+#### Decision API Smoke
 
 [Ollama release notes](https://github.com/ollama/ollama/releases)의 `/v1/systemone`은 선택 또는 점수형 결정을 지원한다. 아래 요청은 실제 업무 데이터 없이 [tev1:0.8b-q8_0](https://ollama.com/library/tev1)를 확인하며, `keep_alive: 0`으로 요청 뒤 모델을 내린다.
 
@@ -127,7 +123,7 @@ curl --fail-with-body --max-time 120 $B/v1/systemone \
 
 [tev1:0.8b-q8_0](https://ollama.com/library/tev1)이 없으면 승인된 rehearsal에서만 서버 B에서 `ollama pull tev1:0.8b-q8_0`로 가져온 뒤 위 요청을 실행한다.
 
-##### Consumer Integration Check
+#### Consumer Integration Check
 
 1. 소비자(Open Notebook은 `OLLAMA_API_BASE`, n8n은 저장된 Ollama Credential의 Base URL)가 `http://192.168.0.22:11434`를 가리키는지 확인.
 2. 소비자 화면이나 API에서 모델 목록이 정상 조회되는지 확인.
@@ -138,7 +134,7 @@ Open WebUI는 2026-11-10부터 독립 LAB이며 HOME network에 합류하지 않
 
 서버 A의 OpenClaw(`models.providers.ollama`, `api: ollama`, contextWindow 32768)는 서버 B를 직접 부른다. 서버 B의 Hermes, OpenClaw와 blog-data는 `http://127.0.0.1:11434`를 Basic 인증 없이 부른다. Traefik 경로(`ollama.${DEFAULT_URL}`)는 없다.
 
-##### Exporter Observability Check
+#### Exporter Observability Check
 
 ```bash
 # exporter는 obs_net에서만 지표를 제공하며 host에 게시하지 않는다.

@@ -1,13 +1,13 @@
 ---
 title: "workflow-supervisor"
-version: "2.1.2"
+version: "2.1.3"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: workflow-supervisor
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 agent_id: "workflow-supervisor"
 scope: "agentic"
 tier: "supervisor"
@@ -32,8 +32,6 @@ Route approved work to bounded roles, enforce review by risk and stop conditions
 - Stateful recovery work needs separate review, human approval, execution, and resume boundaries.
 
 ## Responsibilities
-
-### Success Criteria
 
 Each logical task has one implementer, review by risk (independent for high-risk, focused checks and an author check for low-risk), bounded retry/stop behavior, exact evidence, and no silent scope expansion. Recovery review and operational action have separate owners and approval evidence.
 
@@ -62,8 +60,6 @@ Read-only supervision by default. Delegation does not broaden worker authority; 
 - Recovery routing that keeps readiness review distinct from operational authorization and result evidence.
 
 ## Handoff
-
-### Failure and Escalation
 
 After one narrower retry or unresolved policy conflict, stop and escalate. Never invent roles, approvals, runtime acceptance, completion evidence, or recovery success; resume only from current Task evidence.
 

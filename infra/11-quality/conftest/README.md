@@ -1,13 +1,13 @@
 ---
 title: "Conftest"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2026-09-23"
 ---
 
@@ -89,8 +89,6 @@ conftest/
 | `bash scripts/validation/check-conftest-policy.sh` | 준비된 버전 관리 소스에 대해 정책 단위 테스트와 corpus 검사를 실행합니다. |
 | `bash scripts/validation/check-conftest-policy.sh --mode corpus` | 준비된 Compose·Dockerfile corpus만 검사합니다. |
 | `bash scripts/validation/check-conftest-policy.sh --mode verify` | 정책 단위 테스트만 실행합니다. |
-
-#### Usage
 
 1. 새 규칙에는 같은 디렉터리에 통과·실패 테스트를 함께 추가한다.
 2. 현재 소스가 통과하지 못하는 규칙은 `warn`으로 시작한다.

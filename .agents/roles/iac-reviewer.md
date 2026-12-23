@@ -1,13 +1,13 @@
 ---
 title: "iac-reviewer"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: iac-reviewer
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 agent_id: "iac-reviewer"
 scope: "infra"
 tier: "worker"
@@ -33,8 +33,6 @@ Independently review proposed infrastructure and Compose changes before mutation
 
 ## Responsibilities
 
-### Success Criteria
-
 Review covers schema, dependencies, secret boundaries, resource/health contracts, interactions across affected files, and the recovery contract when persistent state is in scope.
 
 ## Allowed Changes
@@ -54,8 +52,6 @@ Read-only. Do not apply Compose changes, start containers, or change runtime sta
 - A blocked-or-ready recovery contract verdict that does not authorize a restore.
 
 ## Handoff
-
-### Failure and Escalation
 
 If runtime behavior is required to decide, mark it as post-change revalidation for `drift-detector`; escalate security concerns to `security-auditor`. Keep recovery readiness blocked when required contract facts are missing, and never substitute review for operational approval.
 

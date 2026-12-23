@@ -1,13 +1,13 @@
 ---
 title: "Stage Authoring Matrix"
-version: "3.0.5"
+version: "3.0.6"
 type: "governance/workspace-project"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-PRJ-0002"
 ---
 
@@ -25,13 +25,9 @@ This policy is the canonical owner of the stage ownership and document type fami
 
 Current stage roles, document families, canonical ownership, and verification routes.
 
-### Exclusions
-
 Shared README profiles, native envelopes, and scoped registry/schema/template reads keep the exceptions the documentation protocol registers.
 
 ## 디렉터리 및 책임 경계
-
-### Rules
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -101,7 +97,7 @@ Reference direction for files outside docs, including the narrow scoped-read
 and registry/schema/template exceptions, is owned by
 [document relations](../03.process/0001-document-relations.md#entry-point-for-documents-outside-docs).
 
-#### Document Type Families
+### Document Type Families
 
 `type` is a `family/kind` pair. The family names the authority that owns the
 document; the kind names its role inside that family.
@@ -145,7 +141,7 @@ observed evidence and never authenticates an approval source. The Registry owns
 document-family state vocabulary, direct parent cardinality, result and review
 table shapes, and lifecycle generation; the SDLC owns their execution meaning.
 
-#### Responsibility Layers
+### Responsibility Layers
 
 Each common rule has one meaning owner. A layer is a responsibility, not a
 directory to create.
@@ -164,7 +160,7 @@ A machine check implements the rule its owner states and never becomes a
 second owner. Hookify rules and native bindings are I and A inputs and stay
 with their loaders.
 
-#### Exceptions
+### Exceptions
 
 No exception is granted here; a separately authorized operation follows [Approval boundaries](../04.quality/0001-approval-boundaries.md).
 

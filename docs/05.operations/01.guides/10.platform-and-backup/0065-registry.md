@@ -1,13 +1,13 @@
 ---
 title: "Docker Registry Usage Guide"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "GDE-0065"
 parent_ids:
@@ -93,8 +93,6 @@ push 전에 endpoint가 승인된 신뢰 네트워크로 한정되어 있는지 
 | 2 | push 전에 endpoint가 승인된 신뢰 네트워크로 한정되어 있는지 확인한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 | 3 | 불변 release/digest 정책에 따라 태그를 지정해 push하고 digest로 pull하여 매니페스트 digest를 검증한다. | 매니페스트 digest가 검증되고 repository, tag, digest, 출처 권한이 기록된다. | 문서에 기록 없음 |
 | 4 | 파일시스템과 digest 인벤토리를 하나의 백업 단위로 다룬다. | 문서에 기록 없음 | 문서에 기록 없음 |
-
-#### 일반적인 사용
 
 1. 루트에서 `docker compose --profile registry config --quiet`로 검증한다.
 2. push 전에 endpoint가 승인된 신뢰 네트워크로 한정되어 있는지 확인한다. TLS와

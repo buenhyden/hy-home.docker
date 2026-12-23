@@ -1,13 +1,13 @@
 ---
 title: "Kafka as the Only Messaging Broker"
-version: "2.0.3"
+version: "2.0.4"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0014"
 parent_ids:
 - "PROD-AD-0005"
@@ -18,8 +18,6 @@ created: "2026-11-06"
 # PROD-ADR-0014: Kafka as the Only Messaging Broker
 
 ## 개발 맥락과 제약
-
-### Problem and Drivers
 
 The platform once planned two brokers: Kafka for event streams and RabbitMQ
 for task queues, with RabbitMQ kept behind an opt-in `messaging-option`
@@ -35,7 +33,7 @@ multi-broker Kafka cluster exists only as the `labs/kafka-cluster` LAB.
   the Airflow and n8n packages.
 - Accepted decisions must describe the tree as it is.
 
-#### Sources
+### Sources
 
 Evidence is the current repository configuration and
 `scripts/hardening/check-all-hardening.sh` (`check_05_messaging`). No runtime
@@ -53,8 +51,6 @@ This decision covers the messaging broker of HOME and the 05-messaging tier.
 Redis Pub/Sub and cloud messaging services stay out of scope.
 
 ## 검토한 기술 대안
-
-### Considered Options
 
 - Keep the two-broker decision and restore RabbitMQ as an opt-in profile:
   rejected; it reintroduces a runtime no consumer uses.
@@ -75,8 +71,6 @@ Redis Pub/Sub and cloud messaging services stay out of scope.
   acknowledgement needs a new decision and runtime.
 
 ## 선택과 근거
-
-### Chosen Option
 
 1. Apache Kafka in KRaft mode, without ZooKeeper, is the only messaging broker
    in HOME. It carries event streams that need ordering, retention and replay.
@@ -114,8 +108,6 @@ both are historical and non-authoritative:
   withdrawn.
 
 ## 운영 영향 및 이관 대상
-
-### Impacts
 
 - Positive: one broker to operate and secure; the messaging documents describe
   one runtime.

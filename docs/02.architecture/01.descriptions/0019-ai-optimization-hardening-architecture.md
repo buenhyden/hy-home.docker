@@ -1,13 +1,13 @@
 ---
 title: "08-AI Optimization Hardening Architecture Description"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0019"
 parent_ids:
 - "REQ-0009"
@@ -17,8 +17,6 @@ created: "2026-03-28"
 # 08-AI Optimization Hardening Architecture Description
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 - **Owns**: the Open WebUI LAB access and stateful storage boundaries, the
   `ollama-exporter` metrics view of Ollama on server B (PROD-ADR-0023), and the `08-ai` checks of the hardening gate.
@@ -31,7 +29,7 @@ created: "2026-03-28"
 - **Non-goals**: a distributed GPU scheduler and parallel external LLM
   providers.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 This Description records the hardening scope for the HOME `ollama-exporter` (Ollama itself runs on server B, PROD-ADR-0023) and the independent Open WebUI LAB. It covers
 their distinct access and identity boundaries, GPU concurrency limits,
@@ -39,7 +37,7 @@ stateful storage and the shared hardening gate.
 Requirement owners, implementers and operators share these concerns; the tier
 structure itself is in [PROD-AD-0008](0008-ai-architecture.md).
 
-#### Context
+### Context
 
 HOME has no Ollama route; the engine runs on server B behind a Windows firewall that admits only server A. Open WebUI uses a separate
 LAB bind, native Keycloak OIDC, and an approved, reachable Ollama endpoint
@@ -55,9 +53,7 @@ login require an actual runtime check.
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 - **Ingress**: no Ollama route exists in HOME. Open WebUI uses the bind in
   [`labs/open-webui/docker-compose.yml`](../../../labs/open-webui/docker-compose.yml)
@@ -68,7 +64,7 @@ login require an actual runtime check.
 - **Control**: the gateway and identity middleware, the hardening script and
   CI job, and the Operations guide, policy and runbook.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -117,8 +113,6 @@ linked under 지속 운영 문서 승격 계획 govern change and recovery.
 - **Policy**: [AI optimization hardening policy](../../05.operations/02.policies/09.ai-and-search/0058-ai-optimization-hardening.md)
 - **Runbook**: [AI optimization hardening runbook](../../05.operations/03.runbooks/09.ai-and-search/0058-ai-optimization-hardening.md)
 
-### Evolution
-
 - **Ollama**: a model cache and storage policy, a GPU scheduling ceiling and a
   model promotion procedure from experiment to production.
 - **Open WebUI**: role- or environment-based model access and a conversation
@@ -147,7 +141,7 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
 
 - The Ollama concurrency ceiling on server B (`OLLAMA_NUM_PARALLEL=2`,
   `OLLAMA_MAX_LOADED_MODELS=2`) bounds GPU load; a
-  distributed GPU scheduler is a non-goal (Normal Flow, System Boundary).
+  distributed GPU scheduler is a non-goal (Normal Flow, 설계 대상과 제품 경계).
 - Open WebUI relies on its own OIDC configuration rather than gateway
   ForwardAuth, so a change to that configuration changes its access boundary
   (Risks).

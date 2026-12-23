@@ -1,13 +1,13 @@
 ---
 title: "SeaweedFS Usage Guide"
-version: "2.1.6"
+version: "2.1.7"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "GDE-0024"
 parent_ids:
@@ -55,8 +55,6 @@ rehearsal로 구성을 확인하는 것이다.
 ## Prerequisites
 
 ### Environment
-
-#### Current implementation
 
 [`infra/04-data/seaweedfs/docker-compose.yml`](../../../../infra/04-data/seaweedfs/docker-compose.yml)은
 `seaweedfs-master`, `seaweedfs-volume`, `seaweedfs-filer`, `seaweedfs-s3`,

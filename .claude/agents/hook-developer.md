@@ -32,8 +32,6 @@ governance authority and native events without overstating unsupported intercept
 
 ## Responsibilities
 
-### Success Criteria
-
 The provider surface renderer is the only writer for its registered
 projections. Adapters are minimal, fail closed, preserve least privilege,
 route only discriminating phrases, and report unsupported events as gaps rather
@@ -64,8 +62,6 @@ Workspace hook changes are allowed only within approved scope. User-global confi
 - Exact prompt-route fixtures that distinguish direct requests from unrelated language.
 
 ## Handoff
-
-### Failure and Escalation
 
 Disable or revert the affected adapter when it blocks legitimate work, loops recursively, or cannot prove provider-native behavior.
 

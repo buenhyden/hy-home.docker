@@ -1,13 +1,13 @@
 ---
 title: "k6 성능 시험 인프라"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2026-03-26"
 ---
 
@@ -246,8 +246,6 @@ receipt 없는 로컬 적재의 object_ref는 `null`이며, 이미 적재된 ide
 | `python3 scripts/validation/run-ci-gate.py --profile changed` | 문서 및 오래된 리터럴 가드 |
 | `docker compose ... logs -f k6` | 승인된 runtime context에서 실행 로그 확인 |
 | `python3 infra/11-quality/k6/quality_run.py --help` | 결과 계약 단계와 인자 확인 |
-
-#### Usage
 
 1. 상위 tier README와 해당 서비스의 `docker-compose*.yml` 또는 설정 파일을 먼저 확인한다.
 2. 새 문서나 README를 만들 때는 `docs/99.templates/`의 대응 템플릿을 따른다.

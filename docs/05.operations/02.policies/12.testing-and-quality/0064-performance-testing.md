@@ -1,13 +1,13 @@
 ---
 title: "Performance Testing Operations Policy"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "POL-0064"
 parent_ids:
@@ -93,17 +93,17 @@ next_review_at: "2027-05-13"
 
 #### Operational Standards
 
-##### 1. 테스트 예약 및 사전 공지 (Pre-testing)
+##### 1. 테스트 예약 및 사전 공지
 
 - **대상 승인**: 규모와 무관하게 실제 트래픽을 만들기 전에 대상 서비스 소유자와 플랫폼 책임자 `@buenhyden`이 정확한 origin·네트워크, 사용자/요청률·지속 시간·자원 상한·중단 조건을 승인해야 함. 공개 API와 관리 endpoint는 대상에서 제외한다.
 - **영향 범위**: 테스트 대상 서비스뿐만 아니라 공유 자원(데이터베이스, 네트워크 대역폭)에 대한 부하를 고려해야 함.
 
-##### 2. 환경 격리 (Environment Isolation)
+##### 2. 환경 격리
 
 - **네트워크**: k6 부하는 `quality_run.py`가 검증한 전용 internal network와 단일 WireMock peer에서만 실행하고, 지표는 run별 relay가 internal `quality_otlp_net`으로만 보낸다. root `k6` inventory job은 트래픽과 지표를 만들지 않는다. Locust는 별도 LAB Compose 프로젝트와 네트워크에서만 실행한다. 프로필·네트워크 구분만으로 호스트 자원이나 물리 장애가 격리되지는 않는다.
 - **데이터베이스**: 가능한 경우 실제 운영 DB가 아닌 복제본 또는 테스트 전용 환경을 대상으로 테스트를 수행해야 함.
 
-##### 3. 지표 관리 및 보존 (Retention)
+##### 3. 지표 관리 및 보존
 
 - **이력 관리**: 공식 결과는 run_id·attempt·project_id·시나리오/fixture revision·도구 이미지·target origin·부하 모델·종료 코드·원본 checksum을 연결한다. 실행 상태, 시험 판정, 증거 완전성, 적재 상태는 각각 기록한다. 0표본·중단·부분 flush를 통과로 바꾸지 않는다.
 - **저장소 역할**: 공식 결과는 DEV TimescaleDB의 `perf_db`에만 적재한다. run·attempt·verdict·checksum은 일반 relational table이며 hypertable은 측정 point·histogram table에만 쓴다([POL-0100](../05.databases-and-storage/0100-development-database.md#storage-roles)). 실행 중 지표는 run별 relay를 거쳐 HOME Alloy와 Prometheus로 가고, 최종 결과만 실행 뒤 `quality.import_payload`로 적재한다. InfluxDB는 폐기되었으며 결과 저장소로 쓰지 않는다.

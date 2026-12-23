@@ -1,13 +1,13 @@
 ---
 title: "Kafka Runbook"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "RUN-0036"
 parent_ids:
@@ -48,7 +48,7 @@ next_review_at: "2027-05-13"
 
 ### Environment
 
-백업·복제 캡처 전에 producer, consumer, schema, connector, retention, 수용 가능한 recovery point를 식별하고 변경을 일시 중지하거나 fence한다(`Planned backup or replication capture` 1단계). 운영 checkout의 repository root와 승인된 Docker context 확인은 Stop Conditions의 `Execution and stop boundary`에 있다.
+백업·복제 캡처 전에 producer, consumer, schema, connector, retention, 수용 가능한 recovery point를 식별하고 변경을 일시 중지하거나 fence한다(`Planned backup or replication capture` 1단계). 운영 checkout의 repository root와 승인된 Docker context 확인은 Stop Conditions에 있다.
 
 ## Procedure
 
@@ -143,8 +143,6 @@ key, value, header에 대한 SHA-256 digest가 일치했다. connector config
 replication slot을 소비하게 되기 때문이다. rehearsal stack은 제거했다.
 
 ### Stop Conditions
-
-#### Execution and stop boundary
 
 HOME의 replication factor 1 토픽에는 broker 장애 내성이 없다. 운영 checkout의 repository root와 승인된 Docker context를 확인한다. static source 점검만 승인된 경우 모든 runtime command는 NOT_RUN이다. raw log, rendered Compose, SQL/문서/벡터 payload, credential URI는 evidence에 붙이지 않고 결과·시간·target·source revision·종료 코드만 요약한다.
 

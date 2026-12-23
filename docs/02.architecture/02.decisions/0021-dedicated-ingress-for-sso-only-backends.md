@@ -1,13 +1,13 @@
 ---
 title: "Dedicated Ingress for SSO-Only Backends"
-version: "2.0.2"
+version: "2.0.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0021"
 parent_ids:
 - "PROD-AD-0001"
@@ -18,8 +18,6 @@ created: "2026-11-07"
 # PROD-ADR-0021: Dedicated Ingress for SSO-Only Backends
 
 ## 개발 맥락과 제약
-
-### Problem and Drivers
 
 PROD-ADR-0017 segments the root Compose into per-flow networks and states that a
 compromised container reaches only the peers it is wired to. Traefik reaches
@@ -38,7 +36,7 @@ listener to its Traefik-only ingress address.
 - Change only what lacks its own authentication.
 - Stay within Compose, without a service mesh or extra proxy.
 
-#### Sources
+### Sources
 
 - [PROD-ADR-0017](0017-segmented-per-flow-networks.md)
 - [PROD-AD-0022](../01.descriptions/0022-standardize-infra-net.md)
@@ -51,8 +49,6 @@ This decision covers routed backends whose only access control is the gateway
 stay on `edge_net`.
 
 ## 검토한 기술 대안
-
-### Considered Options
 
 - Keep the shared `edge_net` and accept the risk: rejected; one compromised
   backend opens every SSO-only one.
@@ -84,8 +80,6 @@ stay on `edge_net`.
 
 ## 선택과 근거
 
-### Chosen Option
-
 1. Each routed backend whose only access control is `sso-auth` is attached to
    one internal ingress network that only Traefik shares, and sets
    `traefik.docker.network` to that network.
@@ -105,8 +99,6 @@ decision on 2026-11-07 together with the Spec and Plan that implemented it. Effe
 from 2026-11-07.
 
 ## 운영 영향 및 이관 대상
-
-### Impacts
 
 - Positive: a compromised backend no longer reaches an SSO-only backend unless
   a declared flow connects them.

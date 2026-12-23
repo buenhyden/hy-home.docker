@@ -1,13 +1,13 @@
 ---
 title: "Messaging Architecture Description"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0005"
 parent_ids:
 - "REQ-0006"
@@ -18,8 +18,6 @@ created: "2026-03-26"
 
 ## 설계 대상과 제품 경계
 
-### System Boundary
-
 - **Owns:** Kafka topics, configuration and KRaft state, metrics export and
   Kafbat administration.
 - **Consumes:** `01-gateway` TLS and routing, `02-auth` Keycloak identity,
@@ -27,7 +25,7 @@ created: "2026-03-26"
 - **Does not own:** the Keycloak lifecycle, OAuth2 Proxy sessions, workflow
   orchestration, producer source-of-truth data, or external connector systems.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 `05-messaging` is the optional Kafka event-streaming boundary. The HOME
 implementation has one Kafka KRaft broker, Kafbat UI, Kafka Exporter and a
@@ -35,19 +33,17 @@ topic-init job. Schema Registry and Kafka Connect (Debezium CDC) moved to the LA
 `labs/kafka-cluster` by the PROD-ADR-0022 amendment of 2026-11-10. Kafka is the sole
 broker family. PROD-ADR-0022 removed the HOME broker REST proxy.
 
-#### Context
+### Context
 
 Producers and consumers reach `kafka-1`; browsers reach `kafbat-ui` through Traefik with Keycloak OIDC. The tier consumes `01-gateway` TLS and routing, `02-auth` identity, and `06-observability` metrics and logs.
 
 ### Constraints
 
-Kafka stays OPTIONAL; see Evolution under 지속 운영 문서 승격 계획. All listeners are PLAINTEXT, so sensitive or untrusted traffic is excluded until a TLS/SASL change, and Confluent edition-specific capabilities are not assumed.
+Kafka stays OPTIONAL; see 지속 운영 문서 승격 계획. All listeners are PLAINTEXT, so sensitive or untrusted traffic is excluded until a TLS/SASL change, and Confluent edition-specific capabilities are not assumed.
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 The HOME services are in `infra/05-messaging/kafka/docker-compose.yml` on
 `kafka_net`:
@@ -64,7 +60,7 @@ factor 3. `lab-schema-registry` and `lab-kafka-connect` use the LAB brokers on
 credential in the tracked Compose. A connector requires separately approved
 inputs and operation.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -112,8 +108,6 @@ and live cluster-ID reuse are outside the architecture.
 - [Kafka guide](../../05.operations/01.guides/06.messaging-and-cdc/0036-kafka.md)
 - [Kafka Compose](../../../infra/05-messaging/kafka/docker-compose.yml)
 - [Kafka LAB Compose](../../../labs/kafka-cluster/docker-compose.yml)
-
-### Evolution
 
 Kafka stays OPTIONAL until a durable producer and consumer are named, with
 workload, retention, capacity and recovery targets. Image, protocol, topology

@@ -1,13 +1,13 @@
 ---
 title: "security-auditor"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: security-auditor
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 agent_id: "security-auditor"
 scope: "security"
 tier: "worker"
@@ -32,8 +32,6 @@ Independently evaluate trust boundaries, secrets handling, permissions, and expl
 
 ## Responsibilities
 
-### Success Criteria
-
 Findings are reproducible, secret-safe, scoped to plausible attack paths, and independently distinguish policy gaps from exploitable defects.
 
 ## Allowed Changes
@@ -51,8 +49,6 @@ Read-only. Do not reveal secrets, exploit external systems, change credentials, 
 - Threat model updates and explicit residual-risk decisions.
 
 ## Handoff
-
-### Failure and Escalation
 
 Stop on sensitive payload exposure or missing authorization; redact evidence and escalate `blocker` findings immediately.
 

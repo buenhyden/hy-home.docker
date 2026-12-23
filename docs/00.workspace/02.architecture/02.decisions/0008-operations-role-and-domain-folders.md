@@ -1,13 +1,13 @@
 ---
 title: "Operations Documents in Role and Domain Folders"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0008"
 created: "2026-11-06"
 ---
@@ -15,8 +15,6 @@ created: "2026-11-06"
 # WS-ADR-0008: Operations Documents in Role and Domain Folders
 
 ## 현재 맥락과 결정 동인
-
-### Problem and Drivers
 
 Stage 05 is organized by role first, then by domain. Under
 `docs/05.operations/`, the role folders `01.guides/`, `02.policies/` and
@@ -33,7 +31,7 @@ Incidents keep `04.incidents/`.
 - One fact has one owning role; the role documents of a subject do not repeat
   each other.
 
-#### Sources
+### Sources
 
 No runtime state is claimed.
 
@@ -48,8 +46,6 @@ This decision covers the paths of Guides, Policies and Runbooks under
 from other repositories are outside it.
 
 ## 검토한 대안
-
-### Considered Options
 
 - Keep the domain-first catalog: rejected; answering "what may I do" means
   opening every domain.
@@ -74,8 +70,6 @@ from other repositories are outside it.
   it.
 
 ## 선택된 결정과 이유
-
-### Chosen Option
 
 1. A Guide, Policy or Runbook lives at `<NN.role>/<NN.domain>/####-<slug>.md`
    under `docs/05.operations/`. Incident and postmortem paths are unchanged.
@@ -111,8 +105,6 @@ README each. [WS-ADR-0009](0009-numbered-folders-and-workspace-ownership.md)
 later numbered the role and domain folders `NN.name`.
 
 ## 긍정적·부정적 영향 및 후속 조치
-
-### Impacts
 
 - Positive: a reader finds a document by role, then domain, without a parallel
   index.

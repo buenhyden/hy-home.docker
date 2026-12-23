@@ -1,13 +1,13 @@
 ---
 title: "Management Database Usage Guide"
-version: "2.3.5"
+version: "2.3.6"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "GDE-0028"
 parent_ids:
@@ -59,8 +59,6 @@ management database를 사용하는 서비스 소유자와 운영자를 위한 �
 ## Prerequisites
 
 ### Environment
-
-#### Current implementation
 
 [`infra/04-data/mng-db/docker-compose.yml`](../../../../infra/04-data/mng-db/docker-compose.yml)은
 `mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`,

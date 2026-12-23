@@ -1,13 +1,13 @@
 ---
 title: "Capability Tiers and Quality Boundary"
-version: "2.0.3"
+version: "2.0.4"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0011"
 parent_ids:
 - "PROD-AD-0009"
@@ -17,8 +17,6 @@ created: "2026-10-01"
 # PROD-ADR-0011: Capability Tiers and Quality Boundary
 
 ## 개발 맥락과 제약
-
-### Problem and Drivers
 
 Tooling mixed platform operations with software verification, Communication mixed
 real mail with test capture, and Laboratory grouped unrelated administration and
@@ -30,7 +28,7 @@ Use capability ownership, retain cohesive packages and helper jobs, preserve
 runtime configuration and persistent data, and keep existing Operations IDs.
 Directory placement must not imply activation order or security isolation.
 
-#### Sources
+### Sources
 
 - [PROD-AD-0009](../01.descriptions/0009-tooling-architecture.md)
 - [PROD-AD-0011](../01.descriptions/0011-laboratory-architecture.md)
@@ -40,8 +38,6 @@ Directory placement must not imply activation order or security isolation.
 This decision covers the physical ownership of Tooling, Communication and Laboratory packages across capability tiers. It affects requirements and architecture descriptions, Guides, Policies and Runbooks; a package move grants no new runtime, profile, authentication exception or deployment permission.
 
 ## 검토한 기술 대안
-
-### Considered Options
 
 - A: retain the current directories and clarify navigation only.
 - B: move six packages/eight labels into existing capability tiers.
@@ -58,8 +54,6 @@ This decision covers the physical ownership of Tooling, Communication and Labora
 Option A leaves the mixed capability ownership in place and only clarifies navigation. Option B moves six packages/eight labels into existing capability tiers. Option C adds a Quality capability for software verification and relocates twelve packages/sixteen labels, retaining cohesive packages while keeping existing Operations IDs. The record gives no comparative reason for choosing option C.
 
 ## 선택과 근거
-
-### Chosen Option
 
 Adopt C. `11-quality` owns k6, Locust, WireMock, Pact Broker, SonarQube, Conftest
 and Mailpit. `09-platform-ops` retains OpenTofu, Registry, Renovate and
@@ -82,11 +76,9 @@ is a separately controlled operational handoff.
 
 ### Authority and Effect
 
-Decided by the owner, @buenhyden; status `accepted`. Problem and Drivers records that the user approved option C and its implementation Plan, both of a Spec retired before the P17 cutover, on 2026-10-01. The acceptance date is not recorded; the option C approval is dated 2026-10-01.
+Decided by the owner, @buenhyden; status `accepted`. 개발 맥락과 제약 records that the user approved option C and its implementation Plan, both of a Spec retired before the P17 cutover, on 2026-10-01. The acceptance date is not recorded; the option C approval is dated 2026-10-01.
 
 ## 운영 영향 및 이관 대상
-
-### Impacts
 
 Requirements and architecture descriptions retain their issued logical obligations
 across the new physical owners. Existing Guide, Policy and Runbook identities

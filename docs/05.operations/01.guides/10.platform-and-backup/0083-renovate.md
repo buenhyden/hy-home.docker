@@ -1,13 +1,13 @@
 ---
 title: "Renovate Guide"
-version: "1.1.2"
+version: "1.1.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "GDE-0083"
 parent_ids:
@@ -90,8 +90,6 @@ policy, 원격 repository 상태, token owner가 authoritative하다.
 | 1 | token이나 원격 변경 없이 repository와 global 설정을 확인한다. 명령은 Renovate Runbook의 1단계를 따른다. | repository와 self-host 설정에 대한 strict validation이 통과한다. | 문서에 기록 없음 |
 | 2 | token repository scope, branch protection, dry-run 출력, 대상 repository를 검토한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 | 3 | live run은 Renovate Runbook의 승인된 절차로만 실행한다. | 생성된 모든 branch/PR이 sanitized 결과와 일치하고 merge가 일어나지 않았다. | 문서에 기록 없음 |
-
-#### 일반적인 사용
 
 1. token이나 원격 변경 없이 repository와 global 설정을 확인한다.
    명령은 [Renovate Runbook 절차](../../03.runbooks/10.platform-and-backup/0083-renovate.md#steps)의 1단계를 따른다.

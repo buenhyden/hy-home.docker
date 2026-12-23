@@ -1,13 +1,13 @@
 ---
 title: "RAG Workflow Usage Guide"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "GDE-0059"
 created: "2026-03-25"
@@ -72,8 +72,6 @@ HOME의 RAG는 Qdrant와 n8n이 맡는다. 이 가이드는 독립 LAB Open WebU
 | 3 | Open WebUI가 Ollama 임베딩 엔진으로 문서를 벡터화해 로컬 벡터 저장소에 저장하는지 확인한다. | 문서가 벡터화되어 로컬 벡터 저장소에 저장된다. | 문서에 기록 없음 |
 | 4 | 업로드 문서를 지정해 질문하고 답변에 검색 컨텍스트가 반영되는지 확인한다. | 답변에 검색 컨텍스트가 반영된다. | 문서에 기록 없음 |
 | 5 | 인덱싱 실패나 연결 실패가 반복되면 Open WebUI runbook으로 handoff한다. | 문서에 기록 없음 | Open WebUI runbook으로 handoff한다. |
-
-#### 사용 절차
 
 1. Open WebUI compose env가 현재 계약과 일치하는지 확인한다.
    - `OLLAMA_BASE_URL`은 승인된 `LAB_OPEN_WEBUI_OLLAMA_BASE_URL`

@@ -1,13 +1,13 @@
 ---
 title: "Template Catalog"
-version: "4.2.2"
+version: "4.2.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "templates"
 ---
 
@@ -16,8 +16,6 @@ layer: "templates"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 이 디렉터리는 [`../registry.json`](../registry.json)이 등록한 복사용 원본을
 담습니다. 문서 type과 template 원본의 정확한 대응은 Registry의

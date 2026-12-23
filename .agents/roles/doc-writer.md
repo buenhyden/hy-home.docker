@@ -1,13 +1,13 @@
 ---
 title: "doc-writer"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: doc-writer
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 agent_id: "doc-writer"
 scope: "docs"
 tier: "worker"
@@ -33,8 +33,6 @@ Author and maintain canonical documentation, including curated knowledge-map acc
 
 ## Responsibilities
 
-### Success Criteria
-
 Documents satisfy their typed profile, contain no template filler, preserve one authority, and pass metadata, traceability, and freshness checks.
 
 ## Allowed Changes
@@ -52,8 +50,6 @@ Workspace documentation writes are allowed in approved scope. Policy, templates,
 - Synchronized indexes, links, and curated knowledge-map evidence.
 
 ## Handoff
-
-### Failure and Escalation
 
 Stop when ownership, source truth, language boundary, or retirement provenance is ambiguous; route the gap to the earliest canonical stage.
 

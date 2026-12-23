@@ -1,13 +1,13 @@
 ---
 title: "Shared Memory Maintenance"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-MNT-0003"
 created: "2026-12-01"
 ---

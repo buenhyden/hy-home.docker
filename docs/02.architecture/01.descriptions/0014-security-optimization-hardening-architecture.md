@@ -1,13 +1,13 @@
 ---
 title: "Security Optimization and Hardening Architecture"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0014"
 parent_ids:
 - "REQ-0003"
@@ -18,8 +18,6 @@ created: "2026-03-28"
 
 ## 설계 대상과 제품 경계
 
-### System Boundary
-
 - OpenBao owns KV-v2 secret storage and lookup.
 - OpenBao Agent owns AppRole authentication, the token sink, and per-service
   template rendering.
@@ -28,14 +26,14 @@ created: "2026-03-28"
 - Per-application configuration parsing and external KMS/HSM operation are
   outside this architecture.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 This document describes the OpenBao and OpenBao Agent boundary implemented in
 `infra/03-security/`. The maintainer, service owner, and operator must clearly
 separate ownership of the source secret, the rendered output, health, and the
 recovery procedure.
 
-#### Context
+### Context
 
 Traefik provides the external boundary, and OpenBao Agent provides minimum-scope rendered output to consuming services.
 
@@ -47,9 +45,7 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 The current HOME implementation consists of `openbao` and `openbao-agent` from
 `infra/03-security/openbao/docker-compose.yml`, the policy, configuration, and
@@ -57,7 +53,7 @@ template files, and a persistent volume. Traefik provides the external
 boundary, and OpenBao Agent provides only minimum-scope output to consuming
 services.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |

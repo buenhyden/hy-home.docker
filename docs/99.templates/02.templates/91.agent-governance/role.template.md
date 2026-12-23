@@ -33,8 +33,6 @@ skill_ids:
 
 ## Responsibilities
 
-### Success Criteria
-
 {{OBSERVABLE_COMPLETION_CONDITIONS}}
 
 ## Allowed Changes
@@ -43,8 +41,6 @@ skill_ids:
 
 ## Inputs and Outputs
 
-### Inputs
-
 {{REQUIRED_INPUTS}}
 
 ### Outputs
@@ -52,8 +48,6 @@ skill_ids:
 {{PRODUCED_ARTIFACTS_AND_EVIDENCE}}
 
 ## Handoff
-
-### Failure and Escalation
 
 {{STOP_CONDITIONS_AND_ESCALATION_TARGET}}
 

@@ -1,13 +1,13 @@
 ---
 title: "07-Workflow Optimization Hardening Usage Guide"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "GDE-0054"
 parent_ids:
@@ -55,8 +55,6 @@ next_review_at: "2027-05-13"
 
 이 가이드가 전제하는 환경과 개념은 아래와 같다.
 
-#### 사전 조건
-
 - Docker / Docker Compose 실행 환경
 - Traefik middleware(`gateway-standard-chain`, `sso-errors`, `sso-auth`) 준비
 
@@ -86,8 +84,6 @@ next_review_at: "2027-05-13"
 | 4 | n8n 이미지 하드닝 확인: custom image 사용, 선택된 Dockerfile의 `USER`와 entrypoint guard 확인 | 문서에 기록 없음 | 변경과 복구는 `RUN-0054`로 넘긴다 |
 | 5 | 기준선 검증 실행: hardening, template, traceability 검사 | 문서에 기록 없음 | 변경과 복구는 `RUN-0054`로 넘긴다 |
 | 6 | 카탈로그 확장 운영 기준 반영: Airflow DAG quality gate/worker autoscale, n8n Git backup/OpenBao credential 기준을 정책 문서에 반영하고 미구현 workflow service 문서를 active operations chain에서 제거 | 문서에 기록 없음 | 변경과 복구는 `RUN-0054`로 넘긴다 |
-
-#### 사용 절차
 
 1. 정적 구성 점검
    - 아래 `Expected Results`의 Compose 검증을 실행한다.

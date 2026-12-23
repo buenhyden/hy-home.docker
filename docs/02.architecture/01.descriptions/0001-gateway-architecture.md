@@ -1,13 +1,13 @@
 ---
 title: "Gateway Tier Architecture Description"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0001"
 parent_ids:
 - "REQ-0001"
@@ -17,8 +17,6 @@ created: "2026-03-26"
 # Gateway Tier Architecture Description
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 - **Owns:** the `web` (80), `websecure` (443) and `metrics` (8082) entrypoints;
   TLS termination with the local certificate; routing to internal services; the
@@ -30,26 +28,24 @@ created: "2026-03-26"
   identity management.
 - **Non-goals:** full payload logging and service-mesh control.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 The Gateway tier is the single ingress of `hy-home.docker`. Traefik provides
 Docker-label service discovery, TLS termination and shared middleware. The
 former alternative Nginx leaf was retired on 2026-11-10. Requirement owners,
 implementers and operators share this view.
 
-#### Context
+### Context
 
 Clients reach the tier over HTTPS from the LAN. Traefik discovers services through the read-only Docker socket, calls OAuth2 Proxy for ForwardAuth, and sends traces to Tempo.
 
 ### Constraints
 
-The tier is the only ingress and has no state of its own. Traefik sets no TLS minimum version, so Go defaults apply; changing it is covered under Evolution. Full payload logging and service-mesh control are non-goals.
+The tier is the only ingress and has no state of its own. Traefik sets no TLS minimum version, so Go defaults apply; changing it is covered under 지속 운영 문서 승격 계획. Full payload logging and service-mesh control are non-goals.
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 - `traefik` (`infra/01-gateway/traefik/`) joins `edge_net`, `obs_net` and the
   dedicated ingress networks; its static config is `config/traefik.yml` and its
@@ -60,7 +56,7 @@ the `nginx` profile; `/oauth2/`, `/keycloak/` and SeaweedFS `/cdn/` paths) was
 retired on 2026-11-10 by owner decision: no Nginx container existed in HOME and
 the seven-day Traefik router metrics showed every live route on Traefik.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -99,8 +95,6 @@ publishes host ports 80/443. The Traefik image is pinned by digest.
 
 - [Derived Compose image projection](../../../infra/tech-stack.versions.json)
 
-### Evolution
-
 A Traefik TLS minimum version needs a Stage 03 change.
 
 ## Quality Attributes
@@ -126,7 +120,7 @@ A Traefik TLS minimum version needs a Stage 03 change.
 - Traefik is the single ingress and keeps no state of its own; the accepted cost
   (Risks) is that a Traefik outage affects every routed UI.
 - Traefik sets no TLS minimum version, so Go defaults apply (Constraints,
-  Quality Attributes); setting one needs a Stage 03 change (Evolution).
+  Quality Attributes); setting one needs a Stage 03 change (지속 운영 문서 승격 계획).
 - Full payload logging and service-mesh control are non-goals (Constraints).
 
 ## Related Documents

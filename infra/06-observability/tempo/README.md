@@ -1,13 +1,13 @@
 ---
 title: "Tempo Distributed Tracing"
-version: "2.0.5"
+version: "2.0.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2026-01-12"
 ---
 
@@ -93,7 +93,7 @@ Compose가 참조하는 secret은 `seaweedfs_s3_tempo_secret_key`이며 값은 �
 | `docker compose --profile obs up -d tempo` | 저장소 루트에서 Tempo 서비스 시작 |
 | `docker compose --profile obs logs -f tempo` | 저장소 루트에서 Tempo 로그 확인 |
 
-#### Usage
+#### Operating Notes
 
 공통 실행 및 문서 규칙은 [공통 Agent 거버넌스 agentic governance](../../../.agents/governance/agentic.md)와 [documentation protocol](../../../docs/00.workspace/03.process/0003-documentation-protocol.md)을 따른다.
 

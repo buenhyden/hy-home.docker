@@ -1,13 +1,13 @@
 ---
 title: "Offsite Backup Target with an Enforced Size Cap"
-version: "2.0.3"
+version: "2.0.4"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0018"
 parent_ids:
 - "PROD-AD-0004"
@@ -17,8 +17,6 @@ created: "2026-11-06"
 # PROD-ADR-0018: Offsite Backup Target with an Enforced Size Cap
 
 ## 개발 맥락과 제약
-
-### Problem and Drivers
 
 Per POL-0021 control 1, the Restic and pgBackRest repositories sit on a
 different physical disk from their source, but every copy is on one host. Host
@@ -55,7 +53,7 @@ Drivers:
 - The remote copy must not be deletable by ransomware or mistake.
 - The remote repository must never pass the owner's 10 GB ceiling.
 
-#### Sources
+### Sources
 
 Size evidence was the `repository sizes` line of the `hyhome-backup.service`
 journal (429 to 777 MiB, 2026-09-23 to 25). No runtime state is claimed.
@@ -75,8 +73,6 @@ boundary. WAL-level remote RPO through `repo2-type=s3` is left to a new
 decision.
 
 ## 검토한 기술 대안
-
-### Considered Options
 
 Costs are order-of-magnitude list-price estimates from 2026-09-25.
 
@@ -112,8 +108,6 @@ Costs are order-of-magnitude list-price estimates from 2026-09-25.
   copy.
 
 ## 선택과 근거
-
-### Chosen Option
 
 1. One remote Restic repository in a Cloudflare R2 bucket receives the state
    and host snapshots by `restic copy` after the local backup and `check`.
@@ -159,8 +153,6 @@ limit under the owner's 10 GB ceiling, 9 GB at adoption and 7.5 GB since
 2026-11-25.
 
 ## 운영 영향 및 이관 대상
-
-### Impacts
 
 - Positive: host loss no longer loses every copy.
 - Positive: the size cap keeps the copy inside the free tier and fails closed.

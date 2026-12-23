@@ -1,13 +1,13 @@
 ---
 title: "Traefik & Nginx Hybrid Gateway Architecture"
-version: "3.0.3"
+version: "3.0.4"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0001"
 parent_ids:
 - "PROD-AD-0001"
@@ -18,8 +18,6 @@ created: "2026-03-26"
 
 ## 개발 맥락과 제약
 
-### Problem and Drivers
-
 This document is the architecture decision record for the decision to use a hybrid of Traefik and Nginx as the ingress for `hy-home.docker`.
 
 - The system has many microservices whose count changes dynamically on a Docker container basis.
@@ -27,7 +25,7 @@ This document is the architecture decision record for the decision to use a hybr
 - Traefik is very strong at Docker Label based automatic service discovery (Dynamic Discovery), but configuring fine-grained, Nginx-level path control can be somewhat cumbersome.
 - Nginx, on the other hand, supports elaborate configuration, but upstream management in a dynamically changing Docker virtual IP environment is manual or needs a separate solution.
 
-#### Sources
+### Sources
 
 The confirming evidence for this decision is limited to the Architecture Description, Spec, and Operations documents linked below, and the current repository configuration. It makes no claim about runtime state without separate execution evidence.
 
@@ -43,14 +41,12 @@ Explicit non-goals:
 
 ## 검토한 기술 대안
 
-### Considered Options
-
-#### Alternative 1: Traefik Only
+### Alternative 1: Traefik Only
 
 - Good: The architecture becomes simpler and there are fewer management points.
 - Bad: Implementing Keycloak's redirect loop issue or MinIO's special header handling with Traefik middleware alone is relatively complex, with few proven cases.
 
-#### Alternative 2: Nginx Only (with Nginx Proxy Manager, etc.)
+### Alternative 2: Nginx Only (with Nginx Proxy Manager, etc.)
 
 - Good: Configuration is very powerful and familiar.
 - Bad: With plain Nginx, detecting dynamic changes in Docker containers needs an extra tool such as `jwilder/nginx-proxy`, or manual management.
@@ -66,8 +62,6 @@ Explicit non-goals:
 Traefik only was not chosen because Keycloak and MinIO path and header handling is relatively complex with Traefik middleware alone. Nginx only was not chosen because detecting dynamic Docker container changes needs an extra tool or manual management.
 
 ## 선택과 근거
-
-### Chosen Option
 
 - **Primary Edge Router**: use Traefik v3.
   - Handles the initial receipt of all external traffic (80, 443) and TLS termination.
@@ -99,8 +93,6 @@ Traefik only was not chosen because Keycloak and MinIO path and header handling 
 Decided by the owner, @buenhyden; status `accepted`. No separate approval record is linked. Effective from 2026-03-26. The 2026-11-10 amendment above is recorded as an owner decision in the text.
 
 ## 운영 영향 및 이관 대상
-
-### Impacts
 
 - **Positive**:
   - Adding a new service can be routed with only Docker Labels, no extra configuration (Traefik's strength).

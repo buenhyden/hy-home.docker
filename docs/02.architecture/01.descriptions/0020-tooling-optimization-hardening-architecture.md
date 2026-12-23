@@ -1,13 +1,13 @@
 ---
 title: "Platform Operations and Quality Optimization Hardening Architecture Description"
-version: "4.0.2"
+version: "4.0.3"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0020"
 parent_ids:
 - "REQ-0010"
@@ -17,8 +17,6 @@ created: "2026-03-28"
 # Platform Operations and Quality Optimization Hardening Architecture Description
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 - **Owns**: the gateway and SSO contract of the tooling routes, tooling network
   membership, the k6 runtime contract and the `09-platform-ops` and
@@ -31,7 +29,7 @@ created: "2026-03-28"
 - **Non-goals**: a multi-cluster toolchain and adopting a replacement
   toolchain.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 This Description records the hardening structure of the `09-platform-ops` and
 `11-quality` tiers: the gateway and SSO boundary of their management routes,
@@ -40,7 +38,7 @@ These are control-plane services for platform operational quality. Requirement
 owners, implementers and operators share these concerns; the tier structure
 itself is in [PROD-AD-0009](0009-tooling-architecture.md).
 
-#### Context
+### Context
 
 The Description consumes the `01-gateway` middleware chain, the `02-auth` SSO middleware, and `04-data` management PostgreSQL (Pact Broker only). Traefik `websecure` routes the Mailpit UI, and Keycloak serves it through the SSO middleware.
 
@@ -50,9 +48,7 @@ Every routed tooling UI passes the gateway chain and SSO, and the registry stays
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 - **Platform operations** (`infra/09-platform-ops/`): OpenTofu
   (`iac` profile), the image registry (`tooling` or `registry` profile), Renovate
@@ -69,7 +65,7 @@ Every routed tooling UI passes the gateway chain and SSO, and the registry stays
 - **Shared dependencies**: management PostgreSQL on `mng_data_net` (Pact
   Broker only) and Keycloak through the SSO middleware.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -112,8 +108,6 @@ Healthchecks and the Compose contract order startup. Job-style tools without a p
 - **Guide**: [Tooling optimization hardening guide](../../05.operations/01.guides/10.platform-and-backup/0063-tooling-optimization-hardening.md)
 - **Policy**: [Tooling optimization hardening policy](../../05.operations/02.policies/10.platform-and-backup/0063-tooling-optimization-hardening.md)
 - **Runbook**: [Tooling optimization hardening runbook](../../05.operations/03.runbooks/10.platform-and-backup/0063-tooling-optimization-hardening.md)
-
-### Evolution
 
 - **OpenTofu**: a plan/apply approval gate, state locking and backup, drift
   detection.

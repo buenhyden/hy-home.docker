@@ -1,13 +1,13 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.9.3"
+version: "2.9.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2026-01-12"
 ---
 
@@ -322,7 +322,7 @@ datasource/dashboard mount를 유지합니다. 새 이미지의 DB·plugin·OAut
 | `docker compose --profile obs restart grafana` | 이미 연결된 provisioning·dashboard 파일 내용의 승인된 재적용; Compose 환경·시크릿 참조·이미지 변경에는 RUN-0041의 재생성 절차 사용 |
 | `docker compose --profile obs logs -f grafana` | 저장소 루트에서 Grafana 로그 확인 |
 
-#### Usage
+#### Operating Notes
 
 1. 사용법과 프로비저닝 맥락은 Grafana 가이드(`docs/05.operations/01.guides/07.observability/0041-grafana.md`)를 따릅니다.
 2. 준비 상태, SSO, 데이터소스, 대시보드 프로비저닝, 재시작, 롤백 절차는 Grafana 런북(`docs/05.operations/03.runbooks/07.observability/0041-grafana.md`)을 따릅니다.

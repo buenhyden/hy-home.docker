@@ -1,13 +1,13 @@
 ---
 title: "Airflow & n8n Hybrid Workflow Strategy"
-version: "3.0.3"
+version: "3.0.4"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0004"
 parent_ids:
 - "PROD-AD-0007"
@@ -18,8 +18,6 @@ created: "2026-03-26"
 
 ## 개발 맥락과 제약
 
-### Problem and Drivers
-
 This document is the architecture decision record for the background and hybrid operating strategy behind adopting both Apache Airflow and n8n as workflow engines.
 
 The project faces two different workflow needs.
@@ -29,7 +27,7 @@ The project faces two different workflow needs.
 
 Solving both with a single solution does not work well: Airflow is too heavy for simple integrations, and n8n has limits managing complex data pipelines.
 
-#### Sources
+### Sources
 
 The confirming evidence for this decision is limited to the Architecture Description, Spec, and Operations documents linked below, and the current repository configuration. It makes no claim about runtime state without separate execution evidence.
 
@@ -45,14 +43,12 @@ Explicit non-goals:
 
 ## 검토한 기술 대안
 
-### Considered Options
-
-#### Alternative 1: Airflow Only
+### Alternative 1: Airflow Only
 
 - Good: simple with single-engine operation, strong control.
 - Bad: even simple API integrations need a lot of code, and fast UI-based edits are not possible.
 
-#### Alternative 2: n8n Only
+### Alternative 2: n8n Only
 
 - Good: very fast development speed, intuitive visualization.
 - Bad: complex dependency management and applying custom Python logic are difficult, and visibility into large-scale batch jobs is low.
@@ -68,8 +64,6 @@ Explicit non-goals:
 Airflow only was not chosen because simple API integrations need a lot of code and fast UI-based edits are not possible. n8n only was not chosen because complex dependency management and custom Python logic are difficult and visibility into large-scale batch jobs is low.
 
 ## 선택과 근거
-
-### Chosen Option
 
 - Adopt **Apache Airflow** as the "Core Orchestrator", handling complex data pipelines and system batch jobs.
 - Adopt **n8n** as the "Integration Automator", handling external service federation and lightweight event-driven automation.
@@ -92,8 +86,6 @@ Airflow only was not chosen because simple API integrations need a lot of code a
 Decided by the owner, @buenhyden; status `accepted`. No separate approval record is linked. Effective from 2026-03-26.
 
 ## 운영 영향 및 이관 대상
-
-### Impacts
 
 - **Positive**:
   - Improves development and operational productivity by using the optimal tool for each purpose.

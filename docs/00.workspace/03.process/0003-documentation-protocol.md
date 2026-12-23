@@ -1,13 +1,13 @@
 ---
 title: "Documentation Protocol"
-version: "9.0.8"
+version: "9.0.9"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-PRC-0003"
 ---
 
@@ -32,8 +32,6 @@ Current authored documents, registered machine inputs, and retained historical u
 A provider-owned runtime projection is exempt from the metadata envelope. Operator-created files under `secrets/` and the body of a terminal Task at a registered Task path are outside the fenced-path check of `check-document-links.py`.
 
 ## 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-### Rules
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -166,7 +164,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R197 | Adopting an external framework | Forbidden: replacing stage taxonomy or machine contracts with it | none | none |
 | DOCUMENTATION-PROTOCOL-R198 | Templates | Required: use concise repository-specific forms | none | none |
 | DOCUMENTATION-PROTOCOL-R199 | Templates | Forbidden: copying external templates | none | none |
-| DOCUMENTATION-PROTOCOL-R268 | A subheading that the profile does not require | Forbidden: one that repeats its parent heading, only points to the next heading or only says that nothing applies | none | none |
+| DOCUMENTATION-PROTOCOL-R268 | A subheading that the profile does not require | Forbidden: one that repeats or translates its parent heading, only points to the next heading or only says that nothing applies | `tests/lib/document_governance/test_repeated_headings.py` checks repeated headings and the translations it lists | none |
 | DOCUMENTATION-PROTOCOL-R200 | Spec Kit flow | Required: retain individual Task records | none | none |
 | DOCUMENTATION-PROTOCOL-R201 | Diataxis adoption | Forbidden: creating parallel stage categories | none | none |
 | DOCUMENTATION-PROTOCOL-R202 | C4 adoption | Allowed: omit code-level diagrams, which are not a default requirement | none | none |
@@ -224,13 +222,13 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R265 | A document under a numbered subfolder of `docs/00.workspace/` (`01.project` to `06.maintenance`, including `02.architecture/01.descriptions` and `02.architecture/02.decisions`) | Required: name it `NNNN-kebab-case.md` (four-digit number, lowercase kebab-case); `README.md`, `AGENTS.md` and `CLAUDE.md` keep their reserved names; number without gaps, and apply a rename together with every reference to the file | none | none |
 | DOCUMENTATION-PROTOCOL-R266 | Temporary request work | Required: keep it in the ignored `.workspace/<request-id>/` and remove it after its last use; the legacy `_workspace/` moves out per request; `.workspace-memory/` and `.worktrees/` keep their separate roles | none | none |
 
-#### Authority
+### Machine Authority
 
 The Stage 99 registry is the only machine authority for paths, profiles,
 required sections, lifecycle values, and identifier relations. agent governance owns
 authoring behavior and `scripts/` owns executable validation.
 
-#### Document Boundaries
+### Document Boundaries
 
 Each stage's purpose, owner and completion evidence are mapped once in the
 [stage authoring matrix](../01.project/0002-stage-authoring-matrix.md); this policy does not restate that map. Stage 98 holds only a record R213 admits, and
@@ -240,7 +238,7 @@ Do not create parallel PRD, SRS, interface-requirement, design, tests, release,
 progress, or handoff authorities when the canonical package already owns the
 content. Root `DESIGN.md` remains UI and design-system authority only.
 
-#### Document relations and versions
+### Document relations and versions
 
 Reference direction, link types, the entry route for documents outside `docs/`
 and the seven document relations are owned by
@@ -250,10 +248,10 @@ are owned by [Document Versioning](0002-document-versioning.md). Status and
 lifecycle procedure, including readiness and cancellation, is owned by the
 [SDLC](0006-sdlc.md#sequence), and the stage map by the [stage authoring matrix](../01.project/0002-stage-authoring-matrix.md).
 
-#### Authoring Rules
+### Authoring Rules
 
-- Add a subheading only for content of its own. Leave out one that repeats its
-  parent heading, only points to the next heading or only says that nothing
+- Add a subheading only for content of its own. Leave out one that repeats or
+  translates its parent heading, only points to the next heading or only says that nothing
   applies. A section the profile requires states its reason in one sentence.
 
 1. Select the registry profile before creating or moving a document.
@@ -337,7 +335,7 @@ lifecycle procedure, including readiness and cancellation, is owned by the
     Numbers have no gaps, and a rename is applied together with every
     reference to the renamed file (owner decision of 2026-12-13, R265).
 
-#### Document language
+### Document language
 
 The Registry `language` field of a document's profile decides the language of
 its prose. The profiles follow one priority order:
@@ -379,7 +377,7 @@ every document whose profile declares a language, and the metadata body
 contract applies the same judgment to each changed document. Conversational responses are not artifacts and
 follow [output style](../../../.agents/governance/output-style.md).
 
-#### README navigation
+### README navigation
 
 A README whose directory holds at least one subdirectory and no direct files,
 apart from itself and placeholders such as `.gitkeep`, is a folder router. Within its own directory,
@@ -394,7 +392,7 @@ citation rules in this protocol apply to it. The `navigation` mode of
 `check-document-links.py` enforces this rule. A folder `AGENTS.md` does not
 count as a direct file, so it leaves a folder router a router.
 
-#### README and AGENTS.md
+### README and AGENTS.md
 
 A `README.md` is written for people: what the folder is for, what it holds,
 and how to find or use it. A folder `AGENTS.md` is written for AI agents: the
@@ -454,7 +452,7 @@ For machine-consumed historical tables, place
 immediately before the table header and separator. Only that contiguous table is
 evidence; surrounding instructions remain current and validated normally.
 
-#### Role-Specific Authoring
+### Role-Specific Authoring
 
 Cross-link semantics are explicit link titles: `requires`, `designs`,
 `implements`, `verifies`, `operates`, `defines`, or `cites`; a semantic title
@@ -470,9 +468,9 @@ links or external HTTP checks at commit.
 - A Markdown template and a governed Markdown document write their role
   sections at H2 and H3, right after the H1. They do not write the common
   sections of `WORKSPACE-DOCUMENT-CORE` as headings: frontmatter carries title,
-  owner and scope, the role sections carry the rest, and the workspace and
-  product architecture forms add an optional `Purpose and Scope`, `Quality
-  Attributes` or `Related Documents` section when they have something to say.
+  owner and scope, the role sections carry the rest, and a workspace
+  or product architecture form adds an optional section its profile registers
+  when it has something to say.
   The shared contract keeps owning the common meanings, and the local payload
   adapter owns this form.
 - Do not write a sentence whose only content is that another section or the
@@ -565,7 +563,7 @@ links or external HTTP checks at commit.
   applicable. Registered generators own generated outputs, whose freshness is
   verified without turning evidence into current policy.
 
-#### Release Evidence Boundary
+### Release Evidence Boundary
 
 The repository uses `external-release-evidence`: release readiness,
 execution and evidence are not a document responsibility of this policy. The
@@ -585,7 +583,7 @@ and a template role whose purpose, responsibility or applicability does, so a
 role for release records is rejected under any ID, type or template. A generator is checked
 by review.
 
-#### Reference Framework Adoption
+### Reference Framework Adoption
 
 These sources inform the rules above; they do not replace stage taxonomy or
 machine contracts. Templates use concise repository-specific forms, not copies
@@ -600,7 +598,7 @@ of external templates.
 | [arc42](https://arc42.org/) | partial | proportionate context, structure, flow, deployment, quality, and risk views in registered Description sections |
 | [Google SRE incident management](https://sre.google/resources/practices-and-processes/incident-management-guide/) | partial | factual Incident coordination and blameless Postmortem follow-through; no implied live-response authority |
 
-#### Gap-to-Stage Routing
+### Gap-to-Stage Routing
 
 | Gap Type | Owner | Rule |
 | --- | --- | --- |
@@ -618,7 +616,7 @@ of external templates.
 | Shape or lifecycle | `docs/99.templates/` | Change the registry, schema, or copyable template. |
 | Protected or ambiguous change | `docs/03.specs/####-<slug>/01.tasks/tsk-####-<slug>.md` Task/audit gap first | Stop mutation and bind approval, scope, and recovery first. |
 
-#### Document Retention and Retirement
+### Document Retention and Retirement
 
 Retirement is a disposition inside the current approved Task, never a new Spec
 project of its own, and a closed Spec gets no new standing verification
@@ -666,7 +664,7 @@ Current documents do not link into `docs/98.archive/` and do not name a retired
 identity in `parent_ids`, `supersedes`, or `superseded_by`. A retired identity
 may still appear in prose where it explains lineage.
 
-#### Retention by status
+### Retention by status
 
 The Registry owns each profile's entry state, transition edges, and terminal
 states. Apply that lifecycle before disposition; do not infer permission from
@@ -704,7 +702,7 @@ No rule here renames lifecycle statuses or applies a union of terminal sets to
 other stages.
 Stage 03 may be empty when no package remains.
 
-#### Retirement preconditions
+### Retirement preconditions
 
 Retire a package or a standalone document only when all of these hold.
 
@@ -734,7 +732,7 @@ investigate, not permission to delete. Record the summary map and consumer
 cutover in the current Task. Age may trigger a disposition review. It never
 triggers a deletion.
 
-#### Implementation coverage
+### Implementation coverage
 
 Every capability implemented in this workspace has one Stage 01 Requirement
 owner for its obligation and one Stage 02 Description or ADR owner for its

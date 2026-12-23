@@ -1,13 +1,13 @@
 ---
 title: "Summarize-and-Delete Retirement"
-version: "2.0.4"
+version: "2.0.5"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0007"
 created: "2026-11-03"
 ---
@@ -15,8 +15,6 @@ created: "2026-11-03"
 # WS-ADR-0007: Summarize-and-Delete Retirement
 
 ## 현재 맥락과 결정 동인
-
-### Problem and Drivers
 
 [WS-ADR-0003](0003-package-disposition-wait-and-task-cancellation.md) made Stage 98
 (`docs/98.archive/`) a preserved record: the last sentence of decision 1 required
@@ -37,7 +35,7 @@ preservation model has no records left to govern.
 - Current knowledge and recovery must not depend on Git history, because the
   final cutover (P17) resets it.
 
-#### Sources
+### Sources
 
 - [REQ-0017 Document retention and retirement](../../../01.requirements/0017-document-retention-and-retirement.md)
 - [WS-AD-0002 Document lifecycle governance](../01.descriptions/0002-document-lifecycle-governance.md)
@@ -51,8 +49,6 @@ preservation model has no records left to govern.
 This decision covers how a document that leaves an active stage is retired: Stage 98 (`docs/98.archive/`) holds only a record that DOCUMENTATION-PROTOCOL-R213 admits, retired numbers are kept in the Registry, and durable meaning lives in current owners. It affects the lineage sections of Stage 01 and Stage 02 owners, Stage 03 removals, the checks that read Stage 98 and the final cutover (P17).
 
 ## 검토한 대안
-
-### Considered Options
 
 - Keep the Stage 98 preservation model with its catalog and Tombstones:
   rejected; it duplicates version history, and its checks failed unrelated
@@ -76,8 +72,6 @@ This decision covers how a document that leaves an active stage is retired: Stag
 Each rejected alternative is rejected for the reason stated in its entry above: duplication of version history, dependence on history depth and recovery pins, or preservation bookkeeping under a different name. The selected option keeps retirement traceable without a second copy of every removed body.
 
 ## 선택된 결정과 이유
-
-### Chosen Option
 
 1. A document that leaves an active stage is summarized into the lineage section
    of its Stage 01 or Stage 02 owner and deleted in the same change.
@@ -131,8 +125,6 @@ stay.
 
 ## 긍정적·부정적 영향 및 후속 조치
 
-### Impacts
-
 - Checks no longer read removed bodies; the current owner holds what is kept.
 - Retirement needs one extra edit, the `reserved_history` entry, and checks fail
   without it.
@@ -150,7 +142,7 @@ On 2026-11-17 the owner, @buenhyden, directed an in-place amendment of this
 record: its sections moved line for line to the core decision form, and the
 options table under Trade-offs was derived from the options it records. In the same
 amendment, item 1 of the decision, the scope sentence and the lineage impact
-under Impacts name the owner's lineage section instead of Traceability, because the core architecture and
+under 긍정적·부정적 영향 및 후속 조치 name the owner's lineage section instead of Traceability, because the core architecture and
 decision forms have no Traceability section; their meaning is unchanged.
 
 The owner decided on 2026-11-03 to accept this record. A new ADR must enter as
@@ -162,7 +154,7 @@ On 2026-12-13 the owner, @buenhyden, decided that P17 resets the Git commit
 and tag history of the managed heads and tags after every earlier obligation
 and the final renumbering; this replaces an earlier answer that kept Git history
 unchanged. Decision items 7 to 9, the scope sentence, the drivers and the
-Impacts were amended in place to state that choice and the durable owners.
+긍정적·부정적 영향 및 후속 조치 were amended in place to state that choice and the durable owners.
 
 On 2026-12-22 the owner, @buenhyden, approved aligning the Decision
 Scope, decision item 5 and the Compliance text with DOCUMENTATION-PROTOCOL-R213, the Registry and the occupancy

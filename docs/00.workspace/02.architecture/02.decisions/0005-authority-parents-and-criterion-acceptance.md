@@ -1,13 +1,13 @@
 ---
 title: "Authority Parents and Criterion Acceptance"
-version: "3.0.3"
+version: "3.0.4"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0005"
 created: "2026-10-13"
 ---
@@ -15,8 +15,6 @@ created: "2026-10-13"
 # WS-ADR-0005: Authority Parents and Criterion Acceptance
 
 ## 현재 맥락과 결정 동인
-
-### Problem and Drivers
 
 Lifecycle generation 5 records execution state twice: a Task's frontmatter
 `status`, and Spec and Plan statuses that must project it as `in-progress`,
@@ -31,7 +29,7 @@ One writer per fact; no status copied between documents. Acceptance decided
 once per criterion. Readiness computed, never stored. Frozen records keep the
 meaning of the generation that wrote them.
 
-#### Sources
+### Sources
 
 - [WS-AD-0002](../01.descriptions/0002-document-lifecycle-governance.md)
 - [WS-ADR-0003](0003-package-disposition-wait-and-task-cancellation.md)
@@ -42,8 +40,6 @@ meaning of the generation that wrote them.
 This decision covers execution state, criterion acceptance, removal readiness, package waiting and Task cancellation for Spec, Plan and Task documents. It affects REQ-0017-FR-0009 and WS-AD-0002, and it owns the current meaning of WS-ADR-0003's waiting and cancellation rules.
 
 ## 검토한 대안
-
-### Considered Options
 
 - Keep projected parent statuses and only relax the waiting rule: rejected;
   the duplicate execution state stays.
@@ -63,8 +59,6 @@ This decision covers execution state, criterion acceptance, removal readiness, p
 Each rejected option is rejected for the reason stated in its entry above: projected parent statuses keep the duplicate execution state, per-row acceptance still carries several independent decisions per criterion, and deferring the multi-item mode was rejected by the owner on 2026-10-13.
 
 ## 선택된 결정과 이유
-
-### Chosen Option
 
 1. Spec and Plan statuses record authority only: `draft`, `in-review`,
    `approved`, `cancelled`. A Plan is never ahead of its Spec,
@@ -117,8 +111,6 @@ cutover kept WS-ADR-0003 as the record of the original decision. [WS-ADR-0007](0
 the archive model, so a ready package is deleted once its removal is approved.
 
 ## 긍정적·부정적 영향 및 후속 조치
-
-### Impacts
 
 Lifecycle generation 6 adds a Registry migration and a Git-bound proof. Active
 Tasks were rewritten mechanically; terminal Tasks unchanged since the source

@@ -1,13 +1,13 @@
 ---
 title: "02-Auth Architecture Description"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0002"
 parent_ids:
 - "REQ-0002"
@@ -17,8 +17,6 @@ created: "2026-03-26"
 # 02-Auth Architecture Description
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 - **Owns:** the Keycloak identity boundary, the choice between ForwardAuth and
   native OIDC, the OAuth2 Proxy session boundary, and the OIDC issuer and
@@ -34,7 +32,7 @@ created: "2026-03-26"
 A retired architecture description, the former auth hardening description, is retired into this document;
 its hardening substance is owned by PROD-ADR-0006.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 `02-auth` centers on Keycloak, the central identity provider, and OAuth2 Proxy,
 the gateway authentication layer. Services with their own OIDC and RBAC connect
@@ -44,7 +42,7 @@ enforcement per service, no ForwardAuth in front of a native-OIDC service by
 default, fail-closed access, and file-based secrets. Stakeholders are the
 platform, DevOps and security owners.
 
-#### Context
+### Context
 
 Browsers reach HOME's Keycloak-backed services through `01-gateway` (Traefik).
 Keycloak stores state in `mng-pg` and OAuth2 Proxy sessions live in
@@ -58,9 +56,7 @@ Access is fail-closed with one identity source (Keycloak), OIDC as the protocol,
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 ```mermaid
 graph TD
@@ -100,7 +96,7 @@ OpenBao maps the Keycloak group `/openbao-admins` to its OIDC role
 `home-admin`, which issues a token under the `hy-home-operator` policy.
 Keycloak groups and OpenBao roles and policies are separate objects.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |

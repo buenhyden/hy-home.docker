@@ -1,13 +1,13 @@
 ---
 title: "Task Checklists"
-version: "3.0.2"
+version: "3.0.3"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-QUA-0003"
 ---
 
@@ -29,8 +29,6 @@ Approved repository edits, ongoing implementation, and completion evidence.
 
 ## 품질 속성과 위험 등급
 
-### Rules
-
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
 | TASK-CHECKLISTS-R1 | Before editing repository state | Required: confirm the approved objective, editable paths, protected surfaces and exclusions | none | none |
@@ -50,7 +48,7 @@ Approved repository edits, ongoing implementation, and completion evidence.
 | TASK-CHECKLISTS-R15 | Always | Forbidden: restating Git, QA or cleanup policy in a checklist; the item links its owner | none | none |
 | TASK-CHECKLISTS-R16 | Always | Forbidden: adding a separate approval ledger or a new mandatory report through a checklist | none | none |
 
-#### Before Editing
+### Before Editing
 
 - [ ] Confirm the approved objective, editable paths, protected surfaces, and exclusions.
 - [ ] Load only the Requirement, Architecture, Spec, Plan, Task, policy, and skill
@@ -59,7 +57,7 @@ Approved repository edits, ongoing implementation, and completion evidence.
       provider changes to explicit approval, validation, and recovery.
 - [ ] Define acceptance checks and inspect the shared worktree.
 
-#### During Work
+### During Work
 
 - [ ] Keep changes traceable to the approved Plan Task.
 - [ ] Keep canonical sources separate from generated provider projections.
@@ -72,9 +70,7 @@ Approved repository edits, ongoing implementation, and completion evidence.
 
 ## 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
 
-### Enforcement
-
-#### Before Completion
+### Before Completion
 
 - [ ] Run the checks [Validation routing](0004-validation-routing.md) selects for the change unit and the Git stage; do not restate its rules or budgets here.
 - [ ] Run focused tests and validators for each changed authority surface.
@@ -97,18 +93,16 @@ Approved repository edits, ongoing implementation, and completion evidence.
 - [ ] Clean up task-owned temporary output as
       [harness maintenance](../06.maintenance/0001-harness-maintenance.md#end-of-work-cleanup) sets.
 
-#### Limits
+### Limits
 
 No check, script or review is tied to any rule in Requirements.
 
 - Before Editing (R1-R5): no check is named.
 - During Work (R6-R14): no check is named.
 - Checklist scope (R15-R16): no check is named.
-- Rules stated under Enforcement (Mechanisms) are outside this table.
+- Rules stated under 단계별 검증 매트릭스 (Mechanisms) are outside this table.
 
 ## 실패 처리 및 예외 기준
-
-### Exceptions
 
 No exception is granted here; a separately authorized operation follows [Approval boundaries](0001-approval-boundaries.md).
 

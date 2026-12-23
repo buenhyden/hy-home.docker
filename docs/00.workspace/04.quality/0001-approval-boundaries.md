@@ -1,13 +1,13 @@
 ---
 title: "Approval Boundaries"
-version: "3.0.3"
+version: "3.0.4"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-QUA-0001"
 ---
 
@@ -29,8 +29,6 @@ This policy is the canonical owner of approval of protected operations and surfa
 Actors, owned surfaces, protected operations, and their current trusted authorization sources.
 
 ## 품질 속성과 위험 등급
-
-### Rules
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -104,7 +102,7 @@ Actors, owned surfaces, protected operations, and their current trusted authoriz
 | APPROVAL-BOUNDARIES-R68 | An item already answered, selected or approved within the request, including its branch handoff | Forbidden: asking it again | none | none |
 | APPROVAL-BOUNDARIES-R69 | Passing automated check or independent review | Forbidden: treating it as an approval or authorization | none | none |
 
-#### Authorization Source and Records
+### Authorization Source and Records
 
 The current trusted user, operator, or native provider channel supplies an
 authorization only for its stated actor, operation, subject, revision or scope,
@@ -214,7 +212,7 @@ redaction boundary are defined by
   even when it routes or reviews writable work.
 - Policy changes require `rules-engineer` review.
 
-#### Approved Remote Mutation Protocol
+### Approved Remote Mutation Protocol
 
 When the user approves remote GitHub mutation, the action is still bound to a
 concrete repository and remote surface before state changes. Task evidence
@@ -235,9 +233,7 @@ and remote surface.
 
 ## 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
 
-### Enforcement
-
-**Protected Surfaces**
+### Protected Surfaces
 
 | Surface | Required evidence | Recovery |
 | --- | --- | --- |
@@ -249,7 +245,7 @@ and remote surface.
 | `.agents/**` | canonical contract, links, and Task evidence | restore approved authored sources; never treat them as generated cleanup |
 | `docs/99.templates/**` | registry/schema validation and Task evidence | revert logical commit |
 
-#### Limits
+### Limits
 
 Only R66 names an automated check, the question gateway; the other rules that require an approval or a review rest on that approval or review.
 
@@ -267,15 +263,13 @@ Only R66 names an automated check, the question gateway; the other rules that re
 - Request precedence, question budget and evidence-is-not-approval (R65, R67-R69): no check is named.
 - Question budget (R66): the shared pre-tool gateway counts structured question tool items in the task ledger ([agentic policy](../../../.agents/governance/agentic.md#request-brief)); a free-text question in model output cannot be intercepted before it is shown.
 - Enforcement gap: repository tools do not automatically verify the account identity behind a user message or native permission origin, and the repository does not claim to authenticate an operator's direct act or to relax the native sandbox.
-- Rules stated under Enforcement (Mechanisms) are outside this table.
+- Rules stated under 단계별 검증 매트릭스 (Mechanisms) are outside this table.
 
 ## 실패 처리 및 예외 기준
 
-### Exceptions
-
 A current trusted user or native provider authorization permits only its stated operation and scope. The Authorization Source and Records rules above determine that boundary.
 
-#### Approval and Review
+### Approval and Review
 
 Policy changes require rules-engineer review (Documentation Write Permission); a shared contract needs the owner approval in Core Rules.
 

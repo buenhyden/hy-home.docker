@@ -1,13 +1,13 @@
 ---
 title: "Canonical Agent Governance Home"
-version: "3.0.3"
+version: "3.0.4"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0001"
 created: "2026-09-06"
 ---
@@ -15,8 +15,6 @@ created: "2026-09-06"
 # WS-ADR-0001: Canonical Agent Governance Home
 
 ## 현재 맥락과 결정 동인
-
-### Problem and Drivers
 
 A retired ADR separated the responsibilities of common norms, document machine
 contracts, executors, and native adapters. While keeping that separation, the
@@ -33,7 +31,7 @@ resulting location model, and the policy owners keep the procedures.
 - Keep role and skill identifiers stable.
 - Document validation and CI must not miss the hidden canonical source.
 
-#### Sources
+### Sources
 
 - [Agent governance requirement](../../../01.requirements/0015-agent-governance-standardization.md)
 - [Canonical adapter architecture](../01.descriptions/0001-agent-governance-canonical-adapter.md)
@@ -44,8 +42,6 @@ resulting location model, and the policy owners keep the procedures.
 The decision covers the location and loading of the common canonical source: `.agents/` replaces the old governance directory as the home of common policy, roles, skills, and the provider mapping. It does not grant execution approval to access operational input, and archived Tasks and already-frozen bodies are not modified.
 
 ## 검토한 대안
-
-### Considered Options
 
 | Alternative | Effect and cost | Judgment |
 | --- | --- | --- |
@@ -64,8 +60,6 @@ The decision covers the location and loading of the common canonical source: `.a
 Moving the canonical source aligns native skill discovery with ownership but requires converting all consumers. Keeping it at the current document Stage preserves existing explicit reads but misses the requested location/discovery goal. Full duplication or a root symlink brings duplicate authority, format mixing, and output/input cycle and boundary risk.
 
 ## 선택된 결정과 이유
-
-### Chosen Option
 
 Adopt the following location model after an independent design review.
 
@@ -108,8 +102,6 @@ with a bounded target and action. Effective from 2026-09-06.
 - **Superseded decisions**: two earlier ADRs, retired before the P17 cutover, first defined the Stage 00 canonical adapter model and then replaced it with a separated workspace governance authority model. This decision replaces the second; it and the [canonical adapter architecture](../01.descriptions/0001-agent-governance-canonical-adapter.md) hold what remains current.
 
 ## 긍정적·부정적 영향 및 후속 조치
-
-### Impacts
 
 - Common skills become native discovery targets, so controls that block
   implicit execution expansion must be checked separately from actual

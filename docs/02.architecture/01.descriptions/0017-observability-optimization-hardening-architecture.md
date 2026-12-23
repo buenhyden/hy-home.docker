@@ -1,13 +1,13 @@
 ---
 title: "06-Observability Optimization Hardening Architecture Description"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0017"
 parent_ids:
 - "REQ-0007"
@@ -17,8 +17,6 @@ created: "2026-03-28"
 # 06-Observability Optimization Hardening Architecture Description
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 The observability layer separates collection and storage from management
 UI and API routes. Traefik terminates TLS for management routes, which use
@@ -40,14 +38,14 @@ use `obs_net`.
   - Immediate multi-cluster/multi-region observability adoption
   - Full redesign of the sampling policy
 
-#### Purpose and Readers
+### Purpose and Readers
 
 This document defines the optimization/hardening reference architecture of
 the `06-observability` layer. It organizes the gateway boundary security,
 health-based dependency, custom image runtime hardening, and catalog-based
 expansion strategy from an architecture perspective.
 
-#### Context
+### Context
 
 The layer consumes the `01-gateway` Traefik middleware chain, `02-auth` Keycloak-based SSO and `04-data` SeaweedFS object storage; clients reach management routes through Traefik.
 
@@ -59,9 +57,7 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 - Storage/Query Plane:
   - Prometheus, Loki, Tempo, Pyroscope
@@ -77,7 +73,7 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
 - Internal Path:
   - OTLP/log/trace traffic over `obs_net`
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -125,8 +121,6 @@ The data plane is kept over `obs_net` internal communication, and boot stability
 - **Policy**: [Observability optimization hardening policy](../../05.operations/02.policies/07.observability/0044-observability-optimization-hardening.md)
 - **Runbook**: [Observability optimization hardening runbook](../../05.operations/03.runbooks/07.observability/0044-observability-optimization-hardening.md)
 
-### Evolution
-
 - Prometheus: scrape budget + remote_write tiering
 - Loki: label cardinality budget + separate retention/compactor operation
 - Tempo: per-service/endpoint sampling policy + span-burst protection
@@ -149,7 +143,7 @@ The data plane is kept over `obs_net` internal communication, and boot stability
 
 - The layer runs a single-node observability core with only optional
   horizontal expansion; multi-cluster or multi-region adoption is a non-goal
-  (배포·운영 토폴로지, System Boundary).
+  (배포·운영 토폴로지, 설계 대상과 제품 경계).
 - A full sampling-policy redesign is a non-goal, and long-term retention is
   left to the operations layer rather than this architecture (Constraints,
   Data Boundaries).

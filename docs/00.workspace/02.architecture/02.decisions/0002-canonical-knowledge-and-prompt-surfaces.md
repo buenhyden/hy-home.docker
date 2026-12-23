@@ -1,13 +1,13 @@
 ---
 title: "Canonical Knowledge and Prompt Surfaces"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0002"
 created: "2026-09-06"
 ---
@@ -15,8 +15,6 @@ created: "2026-09-06"
 # Canonical Knowledge and Prompt Surfaces
 
 ## 현재 맥락과 결정 동인
-
-### Problem and Drivers
 
 `.agents/` owns three registered categories: `governance/` for policy,
 `roles/` for identity and permission, and `skills/` for callable procedure.
@@ -54,7 +52,7 @@ in tracked text.
 - A new category must not become a place to duplicate policy, design, or
   runbook bodies.
 
-#### Sources
+### Sources
 
 - **Requirement**: [REQ-0015 Agent Governance Standardization](../../../01.requirements/0015-agent-governance-standardization.md)
 - **Architecture**: [WS-AD-0001 Agent Governance Canonical Adapter](../01.descriptions/0001-agent-governance-canonical-adapter.md)
@@ -67,8 +65,6 @@ in tracked text.
 The decision covers two new canonical categories under `.agents/`, `knowledge/` and `prompts/`. It leaves out execution state, which stays in the current Spec Package Task, and the consolidation of the Stage 90 curated repository map, which is decided separately. Affected consumers are the agent governance contract, the Stage 99 profiles and templates, and the readers of every supported provider.
 
 ## 검토한 대안
-
-### Considered Options
 
 **Option A — Add `knowledge/` and `prompts/` as canonical categories.**
 Both become registered roots under `.agents/` with their own Stage 99
@@ -108,8 +104,6 @@ Option A costs four new Stage 99 profiles, two templates, and a contract change.
 
 ## 선택된 결정과 이유
 
-### Chosen Option
-
 Adopt Option A.
 
 `.agents/knowledge/` holds verified, living, non-normative knowledge that
@@ -140,8 +134,6 @@ pins.
 Decided by the owner, @buenhyden; status `accepted`. No separate approval record is linked; the transition from `proposed` to `accepted` is recorded under Follow-up. Effective from 2026-09-06.
 
 ## 긍정적·부정적 영향 및 후속 조치
-
-### Impacts
 
 **Enabling.** An agent resolves surface ownership and repository vocabulary by
 reading one registered file instead of inferring it. Handoff, review, commit

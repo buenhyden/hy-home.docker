@@ -1,13 +1,13 @@
 ---
 title: "Workflow Tier (07-workflow) Architecture Description"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0007"
 parent_ids:
 - "REQ-0008"
@@ -17,8 +17,6 @@ created: "2026-03-26"
 # Workflow Tier (07-workflow) Architecture Description
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 - **Owns:** the Airflow services (`airflow-apiserver`, `airflow-scheduler`,
   `airflow-dag-processor`, `airflow-worker`, `airflow-triggerer`,
@@ -31,14 +29,14 @@ created: "2026-03-26"
 - **Does not own:** business logic inside DAGs or n8n workflows, external
   CI/CD, or stream processing.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 `07-workflow` is the owner-confirmed always-on HOME orchestration layer. It
 runs Apache Airflow for code-first DAGs, authenticated natively through the
 Keycloak Auth Manager, and n8n for low-code automation with its own login and no
 gateway SSO.
 
-#### Context
+### Context
 
 Browsers reach Airflow, Flower and n8n through Traefik. The tier consumes `mng-pg` and `mng-valkey` (`04-data`), Keycloak and OAuth2 Proxy (`02-auth`), and Prometheus and Loki (`06-observability`).
 
@@ -48,9 +46,7 @@ The tier is owner-confirmed always-on HOME orchestration. Airflow authenticates 
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 - **Airflow** (`infra/07-workflow/airflow/`) uses `CeleryExecutor`. The image
   is built from `airflow/Dockerfile`, which pins Airflow and the Keycloak
@@ -66,7 +62,7 @@ The tier is owner-confirmed always-on HOME orchestration. Airflow authenticates 
 - **Broker:** both use the shared `mng-valkey`; no per-app broker exists
   (PROD-ADR-0022 decision 10).
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |

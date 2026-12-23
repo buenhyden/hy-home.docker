@@ -1,13 +1,13 @@
 ---
 title: "ci-cd-engineer"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: ci-cd-engineer
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 agent_id: "ci-cd-engineer"
 scope: "ops"
 tier: "worker"
@@ -32,8 +32,6 @@ Design and maintain reproducible delivery gates while keeping deployment authori
 
 ## Responsibilities
 
-### Success Criteria
-
 Changed delivery behavior is deterministic, permission-minimal, rollback-capable, and covered by `ci-cd-patterns` or `deployment-pipeline-design` gates.
 
 ## Allowed Changes
@@ -51,8 +49,6 @@ Workspace writes are allowed only inside the approved task. The task's branch pu
 - Exact local/CI evidence and explicit CI-only or skipped-check rationale.
 
 ## Handoff
-
-### Failure and Escalation
 
 Stop when required credentials, remote authority, or runtime promotion evidence is absent; record the unresolved gate and escalate to the task owner.
 

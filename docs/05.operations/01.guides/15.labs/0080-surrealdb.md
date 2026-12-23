@@ -1,13 +1,13 @@
 ---
 title: "SurrealDB LAB Guide"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "GDE-0080"
 parent_ids:
@@ -59,8 +59,6 @@ namespace/database 범위, 버전 제약(v2 전용), 복원 계약을 설명한�
 ## Prerequisites
 
 ### Environment
-
-#### 현재 구현
 
 | Field | Repository-specific decision |
 | --- | --- |

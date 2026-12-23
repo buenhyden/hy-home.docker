@@ -1,13 +1,13 @@
 ---
 title: "RedisInsight Recovery Runbook"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "RUN-0076"
 parent_ids:
@@ -42,8 +42,6 @@ gateway 로그인 실패, 설정 손실·손상, 대상 인증 실패, 자격 �
 Workbench의 파괴적 명령은 대상 소유자 승인이 필요하고, 사전 등록된 inspector 연결만 쓴다. 비밀 이름은 `inspector_password.txt`와 `redisinsight_encryption_key`이며 값은 출력하지 않는다. 책임자는 `@buenhyden`이다.
 
 ### Environment
-
-#### 작업 선택과 복구 전제
 
 변경 전에 정확한 서비스·데이터 경로·승인자·중단 영향을 기록하고 [공통 복구 전제](../10.platform-and-backup/0021-backup-and-restore.md)를
 적용한다. 격리 대상, 복구본 식별자·무결성, 여유 공간, 비밀 보관, 작성자 정지와

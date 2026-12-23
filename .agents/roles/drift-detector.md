@@ -1,13 +1,13 @@
 ---
 title: "drift-detector"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: drift-detector
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 agent_id: "drift-detector"
 scope: "infra"
 tier: "worker"
@@ -29,8 +29,6 @@ Compare declared infrastructure with observed state after change, without mutati
 
 ## Responsibilities
 
-### Success Criteria
-
 Findings distinguish configuration drift, observation uncertainty, and expected variance while avoiding unobserved claims.
 
 ## Allowed Changes
@@ -48,8 +46,6 @@ Read-only. Runtime mutation, restart, deployment, and credential access remain p
 - Revalidation or escalation recommendations; never automatic remediation.
 
 ## Handoff
-
-### Failure and Escalation
 
 When runtime access or freshness is unavailable, return `needs_revalidation` and hand off static-change concerns to `iac-reviewer`.
 

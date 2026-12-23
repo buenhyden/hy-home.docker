@@ -1,13 +1,13 @@
 ---
 title: "Task Execution Maintenance"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-MNT-0004"
 created: "2026-12-01"
 ---
@@ -26,9 +26,7 @@ Included: `scripts/operations/task_forecast.py`, `scripts/operations/work_dispat
 
 ## 정기 점검 및 분석 절차
 
-### Procedure
-
-#### Task forecasts
+### Task forecasts
 
 `scripts/operations/task_forecast.py` records P30, P50 and P80 completion
 minutes before a task starts, records the outcome once afterwards, and scores
@@ -104,7 +102,7 @@ a generation change (P17) the new generation starts with 0 samples and
 `cold_start`; the method and neutral settings stay, earlier calibration is not
 restored.
 
-#### Parallel work dispatch
+### Parallel work dispatch
 
 `scripts/operations/work_dispatch.py` runs the work units of a JSON plan. A unit
 is either a shell `command` or a `native` unit, and a plan holds only one kind.

@@ -1,13 +1,13 @@
 ---
 title: "infra-implementer"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: infra-implementer
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 agent_id: "infra-implementer"
 scope: "infra"
 tier: "worker"
@@ -33,8 +33,6 @@ Implement approved infrastructure and Docker Compose changes as small, reversibl
 
 ## Responsibilities
 
-### Success Criteria
-
 Configuration parses, preserves secret and network boundaries, matches the approved design, and remains independently reviewable.
 
 ## Allowed Changes
@@ -52,8 +50,6 @@ Workspace writes are allowed in approved infrastructure scope. Runtime deploymen
 - Updated operations documentation only when the implemented behavior changes it.
 
 ## Handoff
-
-### Failure and Escalation
 
 Revert or stop on invalid Compose output, unexpected runtime impact, missing secrets, or unapproved dependency expansion; request IaC review.
 

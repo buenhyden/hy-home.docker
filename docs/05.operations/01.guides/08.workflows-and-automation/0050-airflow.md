@@ -1,13 +1,13 @@
 ---
 title: "Airflow Usage Guide"
-version: "2.1.4"
+version: "2.1.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "GDE-0050"
 parent_ids:
@@ -64,8 +64,6 @@ Airflow(CeleryExecutor) 구조와 UI/모니터링 접근을 이해하려는 개�
 
 Airflow의 Celery broker는 공유 `mng-valkey`다. 앱별 전용 Valkey와 exporter는 PROD-ADR-0022 결정 10으로 제거되었고, `mng-valkey-exporter` health로 broker readiness를 대신하지 않는다.
 
-#### 사전 조건
-
 - **Docker/Compose**: 로컬 실행 환경
 - **Network**: `airflow_net`과 `mng_data_net`; `airflow-apiserver`는 `edge_net`, `flower`는 `flower_ingress_net`과 `obs_net`에도 연결된다
 
@@ -96,9 +94,7 @@ Init 전에 소유자 절차로 host DAG/log/plugin/config의 runtime UID 권한
 
 ### Steps
 
-#### 사용 절차
-
-##### 현재 구현 변경사항
+#### 현재 구현 변경사항
 
 - Airflow는 [Dockerfile](../../../../infra/07-workflow/airflow/Dockerfile)에 선언된 upstream base와 Python constraints로 Keycloak provider를 포함한 로컬 이미지를 빌드한다. 실행 image tag는 [Compose](../../../../infra/07-workflow/airflow/docker-compose.yml)에서 확인한다.
 - 인증 manager는
@@ -115,7 +111,7 @@ Init 전에 소유자 절차로 host DAG/log/plugin/config의 runtime UID 권한
   `AIRFLOW_VALKEY_SECRET`의 기본값(`mng-valkey`, `mng_valkey_airflow_password`, 계정 `airflow`)과 롤백용 공유 기본 계정 쌍(`mng-valkey`, `mng_valkey_password`)만
   `connection_uri.py`가 허용한다.
 
-##### 시스템 아키텍처 이해
+#### 시스템 아키텍처 이해
 
 Airflow는 다음과 같은 분산 컴포넌트로 구성됩니다:
 
@@ -142,13 +138,13 @@ DAG files -> dag-processor / scheduler -> Celery broker(mng-valkey) -> airflow-w
 `mng-valkey`는 n8n queue와 OAuth2 Proxy 세션도 함께 쓰므로 그 중단은 Airflow와 n8n의
 대기 작업을 함께 멈춘다. 복구 권위는 PostgreSQL metadata와 Fernet key이며 queue가 아니다.
 
-##### UI 접근 및 모니터링
+#### UI 접근 및 모니터링
 
 - **Main UI**: `https://airflow.${DEFAULT_URL}` (작업 모니터링, 로그 확인)
 - **Flower Dashboard**: `https://flower.${DEFAULT_URL}` (Celery 워커 부하 상태 확인; 2026-11-10부터 opt-in `airflow-flower` profile이며 HOME이 시작하지 않음)
 - **Metrics**: Prometheus/Grafana를 통해 StatsD 지표 확인 가능
 
-##### 개발 환경 검증
+#### 개발 환경 검증
 
 새로운 DAG를 추가하기 전에 다음 명령으로 시스템 상태를 확인합니다:
 

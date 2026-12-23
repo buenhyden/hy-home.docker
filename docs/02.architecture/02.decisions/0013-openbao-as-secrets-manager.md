@@ -1,13 +1,13 @@
 ---
 title: "OpenBao as Secrets Manager"
-version: "3.0.3"
+version: "3.0.4"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0013"
 parent_ids:
 - "PROD-AD-0003"
@@ -17,8 +17,6 @@ created: "2026-10-29"
 # PROD-ADR-0013: OpenBao as Secrets Manager
 
 ## 개발 맥락과 제약
-
-### Problem and Drivers
 
 A retired ADR chose HashiCorp Vault as the secrets manager and was deprecated on
 2026-10-15. A second retired ADR (accepted) described the Vault and `vault-agent`
@@ -33,7 +31,7 @@ the nearest ADRs.
   [`infra/03-security/openbao`](../../../infra/03-security/openbao/docker-compose.yml).
 - Unseal method, backup custody and operations keep their own owners.
 
-#### Sources
+### Sources
 
 - [PROD-AD-0003](../01.descriptions/0003-security-architecture.md)
 - [PROD-ADR-0025](0025-openbao-unseal-method.md)
@@ -44,8 +42,6 @@ the nearest ADRs.
 This decision covers the choice of the platform secrets manager and its HOME implementation in `infra/03-security/openbao`. Unseal method, backup custody and operations keep their own owners, and multi-node Raft HA is not part of it.
 
 ## 검토한 기술 대안
-
-### Considered Options
 
 - Keep retired ADRs as the owners: rejected; they describe a removed
   product and leave the current choice undecided in the ADR set.
@@ -63,8 +59,6 @@ This decision covers the choice of the platform secrets manager and its HOME imp
 Each alternative is rejected for the reason stated in its entry above: Retired ADRs describe a removed product, and the retired ADR's Vault decision and 2026-03-26 acceptance are historical evidence that an in-place amendment would overwrite.
 
 ## 선택과 근거
-
-### Chosen Option
 
 OpenBao is the platform secrets manager. `openbao-agent` is the HOME
 implementation of consumer secret rendering.
@@ -90,8 +84,6 @@ This record supersedes two Vault-era ADRs. Both were later deleted and retired b
 - **Superseded decisions**: A retired ADR adopted HashiCorp Vault as the central secrets manager, and a retired ADR ordered its hardening and HA expansion (agent template, healthcheck, CI gate; auto-unseal deferred). This decision replaces both.
 
 ## 운영 영향 및 이관 대상
-
-### Impacts
 
 This record changes no runtime behavior and claims no data migration, recovery or deployment result.
 

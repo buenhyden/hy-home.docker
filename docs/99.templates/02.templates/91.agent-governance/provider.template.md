@@ -21,31 +21,19 @@ updated: '{{UPDATED}}'
 
 ## Loading
 
-### Entry Shim
-
 {{ENTRY_SHIM}}
-
-### Bootstrap Order
 
 {{BOOTSTRAP_ORDER}}
 
 ## Native Controls
 
-### Generated Surfaces
-
 {{GENERATED_SURFACES}}
-
-### Authored Native Surfaces
 
 {{AUTHORED_NATIVE_SURFACES}}
 
 ## Limitations
 
-### Registered Gate
-
 {{REGISTERED_GATE_COMMAND}}
-
-### Unsupported Behavior
 
 {{UNSUPPORTED_OR_UNOBSERVED_BEHAVIOR}}
 

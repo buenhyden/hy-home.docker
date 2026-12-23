@@ -1,13 +1,13 @@
 ---
 title: "05-Messaging Optimization Hardening Runbook"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "RUN-0037"
 parent_ids:
@@ -79,8 +79,6 @@ Upgrade/config 변경 전에 declared image/build/entrypoint와 mount를 비교�
    상태, 미해결 gap을 기록한다.
 
 ### Stop Conditions
-
-#### Execution and stop boundary
 
 HOME 대상: `kafbat-ui`, `kafka-1`, `kafka-exporter`, `kafka-init`. LAB 대상은 별도 `labs/kafka-cluster/docker-compose.yml`의 `lab-kafka-1/2/3`, exporter, init, `lab-schema-registry`, `lab-kafka-connect`이다. 운영 checkout의 repository root와 승인된 Docker context를 확인한다. static source 점검만 승인된 경우 모든 runtime command는 NOT_RUN이다. raw log, rendered Compose, SQL/문서/벡터 payload, credential URI는 evidence에 붙이지 않고 결과·시간·target·source revision·종료 코드만 요약한다.
 
