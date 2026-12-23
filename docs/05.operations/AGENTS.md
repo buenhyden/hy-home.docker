@@ -1,13 +1,13 @@
 ---
 title: "Operations Agent Guide"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Operations Agent Guide
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # Operations Agent Guide
@@ -115,13 +115,14 @@ has not granted, or when a required check fails.
 
 #### Evidence and Limits
 
-Record each check's command, revision and exit in the current Task. These
+Record each check's command, revision and exit in the current Task, or in the
+change description when no Spec applies. These
 checks are static or local; they do not prove runtime state, native provider
 delivery, remote enforcement or owner acceptance.
 
 #### Handoff
 
-Record progress, decisions and evidence in the current Task, and leave the
+Record progress, decisions and evidence in the same place, and leave the
 next owner named there. Human-facing and related documents:
 
 - [Operations README](README.md)

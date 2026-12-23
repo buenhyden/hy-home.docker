@@ -15,7 +15,7 @@ looked at, which is the failure this table exists to make visible.
 
 | Gate | Result | Evidence |
 | --- | --- | --- |
-| `<gate id>` | PASS / FAIL / NOT_RUN / BLOCKED / REMOTE_ONLY / NOT_APPLICABLE | `<command and its output line>` |
+| `<gate id>` | PASS / FAIL / NOT_RUN / BLOCKED / REMOTE_ONLY / NOT_APPLICABLE / PENDING_DISPOSITION | `<command and its output line>` |
 
 `PASS` means the gate ran on this candidate and returned zero, shown by the
 cited output; the read-only owner role takes that output from the contributor
@@ -37,5 +37,6 @@ Task Evidence results and how a narrower report word maps to them.
 
 ## Verdict
 
-`pass` when every in-scope gate returned PASS or `NOT_APPLICABLE` and no approval is outstanding.
+`pass` when every in-scope gate returned `PASS`, `NOT_APPLICABLE` or
+`PENDING_DISPOSITION` and no approval is outstanding.
 Otherwise `blocked`, naming the first row above that made it so.

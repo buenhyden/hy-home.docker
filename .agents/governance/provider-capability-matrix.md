@@ -1,13 +1,13 @@
 ---
 title: "Provider Capability Matrix"
-version: "2.5.8"
+version: "2.5.9"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Provider Capability Matrix
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # Provider Capability Matrix
@@ -48,12 +48,12 @@ Canonical ownership, provider adapters, tracked configuration, and observed runt
 | PROVIDER-CAPABILITY-MATRIX-R10 | Generated native files and runtime controls | Forbidden: holding independent shared authority | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R11 | Role intent | Required: owned by `.agents/roles/*.md`, adapted by `.claude/agents/*.md`, `.codex/agents/*.toml` and generated `.agents/agents/*.md` | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R12 | Procedures | Required: owned by `.agents/skills/*/SKILL.md`, adapted by thin generated `.claude/skills/*/SKILL.md` and Codex and Antigravity canonical native skill discovery and explicit reads | none | none |
-| PROVIDER-CAPABILITY-MATRIX-R13 | Explicit invocation | Required: owned by skill-local control and shared approval, adapted by Claude `disable-model-invocation: true` and Codex `agents/openai.yaml` `policy.allow_implicit_invocation: false` | none | none |
+| PROVIDER-CAPABILITY-MATRIX-R13 | Explicit invocation | Required: owned by skill-local control and shared approval, adapted by Claude `disable-model-invocation: true` and Codex `agents/openai.yaml` `policy.allow_implicit_invocation: false` | `check-agent-governance-contract.py` | none |
 | PROVIDER-CAPABILITY-MATRIX-R14 | Model and effort | Required: owned by the Provider Registry, adapted by native model and effort (Claude) and native model and reasoning (Codex); Antigravity agents run the session model the Registry names per work profile; tier and effort are the same for every provider | `check-agent-governance-contract.py` refuses a different effort or an inconsistent model pairing | none |
 | PROVIDER-CAPABILITY-MATRIX-R15 | Permissions | Required: owned by the role plus the Provider Registry, adapted by Claude permission mode, Codex sandbox mode and the Antigravity documented tool-name list | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R16 | Semantic events | Required: owned by the Registry plus native hook config, adapted by the Claude, Codex and Antigravity adapters | none | none |
-| PROVIDER-CAPABILITY-MATRIX-R17 | Native skill frontmatter | Required: use `name`, `description` and nested governance `metadata` | none | none |
-| PROVIDER-CAPABILITY-MATRIX-R18 | Native skills | Required: folder, name and stable function identity agree | none | none |
+| PROVIDER-CAPABILITY-MATRIX-R17 | Native skill frontmatter | Required: use `name`, `description` and nested governance `metadata` | `check-agent-governance-contract.py` | none |
+| PROVIDER-CAPABILITY-MATRIX-R18 | Native skills | Required: folder, name and stable function identity agree | `check-agent-governance-contract.py` | none |
 | PROVIDER-CAPABILITY-MATRIX-R19 | Skill discovery | Forbidden: treating discovery as invocation or approval | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R20 | Skills | Forbidden: a skill adding tool grants or installers | none | none |
 | PROVIDER-CAPABILITY-MATRIX-R21 | Always | Required: keep `.agents/` as the authored canonical source home, separate from generated native roots | none | none |
@@ -178,11 +178,11 @@ version and action ID.
 
 ### Limits
 
-Only the model and effort rule (R14) names a check.
+Only the explicit invocation, model and effort, and skill frontmatter and identity rules (R13, R14, R17, R18) name a check.
 
 - Authority namespaces (R1-R10): no check is named.
-- Capability ownership (R11-R13, R15, R16): no check is named.
-- Native skills (R17-R20): no check is named.
+- Capability ownership (R11, R12, R15, R16): no check is named.
+- Native skills (R19, R20): no check is named.
 - Canonical source (R21-R24): no check is named.
 - Enforcement gap: a configured event or discoverable source proves tracked configuration only, and runtime acceptance and account or subscription limits stay unknown until directly observed.
 - Rules stated under Enforcement (Mechanisms) are outside this table.

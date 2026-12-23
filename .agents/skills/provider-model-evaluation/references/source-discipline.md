@@ -1,4 +1,3 @@
-
 # Source discipline for fast-moving provider facts
 
 Detail the skill body should not inline. Model names, context limits, pricing,

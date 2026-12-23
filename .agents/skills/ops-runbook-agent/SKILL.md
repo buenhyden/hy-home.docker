@@ -1,13 +1,13 @@
 ---
 name: "ops-runbook-agent"
-description: "Use when implemented and verified operational behavior needs an executable runbook with expected signals, recovery, and escalation. Also use it to state the resource, external-contract and operator-acceptance boundary  of an external product integration. Do NOT use it to build a Wiki or record a mock acceptance."
+description: "Use when implemented and verified operational behavior needs an executable runbook with expected signals, recovery, and escalation. Also use it to state the resource, external-contract and operator-acceptance boundary of an external product integration. Do NOT use it to build a Wiki or record a mock acceptance."
 metadata:
   title: "ops-runbook-agent"
-  version: "1.5.2"
+  version: "1.5.3"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-22"
+  updated: "2026-12-23"
   function_id: "ops-runbook-agent"
   scope: "ops"
   owner_agent: "doc-writer"
@@ -85,7 +85,7 @@ Owning role, policies and related documents:
 
 - Every command has an expected observation and a stop condition.
 - Rollback or recovery and escalation steps are present.
-- `scripts/validation/check-document-metadata.py --mode check-changed` and `scripts/validation/check-document-links.py --mode alignment` pass for the runbook.
+- `scripts/validation/check-document-metadata.py --mode check-changed --base-ref origin/main` and `scripts/validation/check-document-links.py --mode alignment` pass for the runbook. Stage a new file first; the link check reads tracked files only.
 
 ### Limits
 

@@ -1,4 +1,3 @@
-
 # Reading the gate DAG
 
 Detail the skill body should not inline. `.github/workflow-contract.yml` owns
@@ -36,6 +35,8 @@ The contract is JSON with four parts that matter here.
   gate produces no failure output and reads like silence.
 - A job that only exists in the hosted workflow is `REMOTE_ONLY` until its run
   is read back from the pull request.
+- A document link leaf that exits 3 under `--pending-exit-code 3` is
+  `PENDING_DISPOSITION`, never `PASS`; the verdict accepts it.
 - A selected leaf that was never invoked is `NOT_RUN`, whatever the reason.
 
 ## Why the distinction is load-bearing

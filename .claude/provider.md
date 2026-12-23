@@ -1,13 +1,13 @@
 ---
 title: "Claude Provider Adapter"
-version: "2.1.8"
+version: "2.1.9"
 type: "governance/provider"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: claude provider adapter
   layer: provider
-updated: "2026-12-22"
+updated: "2026-12-23"
 runtime: "claude"
 ---
 
@@ -21,7 +21,8 @@ Translate provider-neutral canonical governance into Claude Code syntax.
 
 Root `CLAUDE.md` imports the shared
 [bootstrap policy](../.agents/governance/bootstrap.md) and this authored adapter.
-Load the active Spec Package and current Task when repository state changes.
+Load the governing Spec Package and current Task when step 4 of the bootstrap
+load order requires them.
 Read the selected canonical role and procedure before acting.
 Per the [Claude Code memory documentation](https://code.claude.com/docs/en/memory),
 Claude Code reads `AGENTS.md` only where no `CLAUDE.md` sits on the path (its
@@ -67,8 +68,10 @@ projection of either, and their absence under `.claude/` is not a defect.
   Code documentation (2.1.295 or later) a hook that then times out denies the
   tool, which has not been observed. On Claude Code 2.1.327, a PreToolUse
   hook that exited 1 under this key was refused ("blocking because onFailure
-  is \"block\""), while invalid JSON printed with exit 0 is not a failure
-  and the tool ran, so the dispatcher must print a well-formed decision. The `permissions.deny` rules are native
+  is \"block\""), while invalid JSON printed with exit 0 let the tool run.
+  The documentation read on 2026-12-23 counts unparsable JSON as a failure this
+  key blocks; the installed version has not been observed, so the dispatcher
+  must print a well-formed decision. The `permissions.deny` rules are native
   extra protection, not Registry translations: they back the
   [secret boundary](../docs/00.workspace/04.quality/0001-approval-boundaries.md#authorization-source-and-records),
   the [no-direct-push rule](../docs/00.workspace/03.process/0005-github-governance.md#1-repository-protection-contract),
@@ -87,6 +90,12 @@ projection of either, and their absence under `.claude/` is not a defect.
 - Generated files may adapt syntax but do not define shared policy, role intent,
   lifecycle, templates, model selection, or completion criteria. Canonical
   `.agents/` files are never generated, quarantined, or overwritten as outputs.
+- Claude Code ignores an agent's `permissionMode` when the parent session runs in
+  `acceptEdits`, `bypassPermissions` or auto mode
+  ([sub-agents](https://code.claude.com/docs/en/sub-agents), read 2026-12-23).
+  The `tools` list still applies, so among the read-only roles only
+  `drift-detector`, which has `Bash`, loses that boundary; start it from a
+  `default`, `dontAsk` or `plan` parent.
 - Native memory is off through `autoMemoryEnabled: false` in
   `.claude/settings.json`; no `.claude/agents/*.md` sets `memory:`.
 - The closing reminder is returned from `Stop`. Claude discards JSON output
