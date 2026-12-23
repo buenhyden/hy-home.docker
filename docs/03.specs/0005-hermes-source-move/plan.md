@@ -1,6 +1,6 @@
 ---
 title: "Hermes Source Move Plan"
-version: 0.1.0
+version: 0.1.1
 type: sdlc/plan
 status: draft
 owner: "@buenhyden"
@@ -97,7 +97,7 @@ Files that cross the line and need work of their own:
 - The two end-to-end harnesses and `e2e-upgrade.sh` import moved modules. They
   fetch the pinned tag; no gate runs them, so W7 records one manual run.
 
-Owner decisions. @buenhyden took D1 to D5 as recommended on 2026-12-23
+Owner decisions. @buenhyden took D1 to D6 as recommended on 2026-12-23
 ([record](01.tasks/tsk-0001-hermes-source-move.md#owner-decisions)):
 
 - **D1**: the plugin repository becomes the source. This replaces the decision
@@ -113,6 +113,8 @@ Owner decisions. @buenhyden took D1 to D5 as recommended on 2026-12-23
 - **D5**: the prompt there is kept unchanged and outside the MIT license by a
   decision of 2026-12-17. It is replaced with the newer version here, and
   its license is stated again.
+- **D6**: the Attester, the Publisher and the prompt are licensed under MIT, as the
+  plugin files and the shared modules are.
 
 Authority: none is given by this draft. The Attester install needs root on
 server A and is run by the owner.
@@ -121,7 +123,7 @@ server A and is run by the owner.
 
 ### Prerequisites
 
-- An accepted architecture decision that records D1 and D2.
+- The accepted architecture decision that records D1, D2 and D6.
 - The plugin repository accepts the change under its own rules, with its own
   Spec. It changes ADR-0030, `REUSE.toml`, `prepare_ci_shared.py`, which requires
   this repository as the source, and its workflow, which runs the producer tests
@@ -142,7 +144,7 @@ server A and is run by the owner.
 | Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
 | --- | --- | --- | --- | --- | --- | --- |
 | W1 | Every file has a destination and every difference a reason | None | SPEC-0005-TSK-0001 | This package | AC-0001 | CHK-0001 |
-| W2 | Decisions D1 to D5 recorded, D1 and D2 in an architecture decision | W1 | SPEC-0005-TSK-0001 | `docs/02.architecture/02.decisions/`, this package | AC-0001 | CHK-0001 |
+| W2 | Decisions D1 to D6 recorded, D1, D2 and D6 in an architecture decision | W1 | SPEC-0005-TSK-0001 | `docs/02.architecture/02.decisions/`, this package | AC-0001 | CHK-0001 |
 | W3 | Groups A, B, C and F live in the plugin repository, which no longer reads this one | W2 | SPEC-0005-TSK-0001 | The plugin repository | AC-0002 | CHK-0002 |
 | W4 | A tag there with a plugin bundle and an Attester archive | W3 | SPEC-0005-TSK-0001 | The plugin repository | AC-0002 | CHK-0001, CHK-0002 |
 | W5 | One pin here names the tag, commit and hash, and the installer uses it | W4 | SPEC-0005-TSK-0001 | The pin, `install-attester.sh`, its tests, RUN-0053 | AC-0004, AC-0005 | CHK-0004 |

@@ -1,6 +1,6 @@
 ---
 title: "Architecture Decision Records"
-version: "2.2.8"
+version: "2.2.9"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -68,7 +68,7 @@ ADR은 구현 명세나 운영 절차가 아니므로 이 디렉터리는 그것
 | [0023-ollama-on-server-b.md](0023-ollama-on-server-b.md) | Ollama를 서버 B(192.168.0.22)의 native 설치로 옮기고 Windows 방화벽으로 서버 A만 허용하며, HOME의 `ollama`·`comfyui`를 걷어내고 `ollama-exporter`는 남기는 accepted decision |
 | [0024-openbao-native-tls-trust.md](0024-openbao-native-tls-trust.md) | OpenBao native TLS 신뢰 계약: 공용 내부 root CA 하나를 기준으로 gateway·loopback CLI·내부 network 세 경로를 계약으로 하고, server 인증서는 HOME host의 offline script로 발급(1년, 만료 30일·root 180일 전 사전 검사와 경보, 보관 변경 없음), Agent metrics 평문 HTTP는 종료 조건이 있는 예외, mTLS는 보류 |
 | [0025-openbao-unseal-method.md](0025-openbao-unseal-method.md) | OpenBao 2.7에서도 수동 Shamir unseal을 유지하는 accepted decision |
-| [0026-hermes-source-home.md](0026-hermes-source-home.md) | Hermes 수집 코드(plugin·공유 모듈·Attester)의 원본을 `hermes-producer-plugin` 저장소 하나로 옮기는 proposed decision |
+| [0026-hermes-source-home.md](0026-hermes-source-home.md) | Hermes 수집 코드(plugin·공유 모듈·Attester)의 원본을 `hermes-producer-plugin` 저장소 하나로 옮기는 accepted decision |
 
 #### Current Items
 
@@ -148,7 +148,7 @@ docs/02.architecture/02.decisions/
   OpenBao 2.7에서 seal plugin 전환을 검토하고 수동 Shamir unseal을 유지하는 accepted decision.
   재검토 trigger를 담는다.
 - [`PROD-ADR-0026`](0026-hermes-source-home.md):
-  Hermes 수집 코드의 원본을 `hermes-producer-plugin` 저장소 하나로 옮기는 proposed decision. 수락 전까지 원본은 이 저장소이다.
+  Hermes 수집 코드의 원본을 `hermes-producer-plugin` 저장소 하나로 옮기는 accepted decision. 각 파일이 옮겨져 여기서 지워질 때까지 원본은 이 저장소이다.
 
 #### Classification
 
