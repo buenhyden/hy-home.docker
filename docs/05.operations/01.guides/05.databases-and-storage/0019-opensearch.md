@@ -1,13 +1,13 @@
 ---
 title: "OpenSearch Usage Guide (retired service)"
-version: "4.1.2"
+version: "4.1.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "GDE-0019"
 parent_ids:
@@ -57,8 +57,6 @@ HOME의 선택형 단일 노드 `opensearch`와 `opensearch-dashboards`(`infra/0
 ## Prerequisites
 
 ### Environment
-
-#### Current implementation
 
 | 항목 | 퇴역한 HOME 단일 구성(기록) | 별도 LAB(현재, `0109`가 소유) |
 | --- | --- | --- |

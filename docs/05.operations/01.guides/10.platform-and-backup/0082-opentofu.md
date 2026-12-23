@@ -1,13 +1,13 @@
 ---
 title: "OpenTofu Guide"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "GDE-0082"
 parent_ids:
@@ -51,8 +51,6 @@ OpenTofu는 `infra/09-platform-ops/opentofu/`의 `opentofu` service로 요청 �
 ## Prerequisites
 
 ### Environment
-
-#### 실행 경계
 
 OpenTofu는 요청 시 실행하는 DEV IaC CLI 작업이다. `iac` profile에만 속하며
 HOME과 일반 `tooling`에서는 제외된다. root project는 inline Dockerfile로 로컬

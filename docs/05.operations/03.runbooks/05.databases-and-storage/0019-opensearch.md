@@ -1,13 +1,13 @@
 ---
 title: "OpenSearch Recovery Runbook (retired service)"
-version: "4.1.4"
+version: "4.1.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "RUN-0019"
 parent_ids:
@@ -35,8 +35,6 @@ next_review_at: "2027-05-13"
 - `opensearch-cluster` topology에 unhealthy node나 shard allocation 문제가 있을 때
 
 ### Targets
-
-#### Execution and stop boundary
 
 대상: 퇴역한 HOME `opensearch`, `opensearch-dashboards`(기록, 실행 대상 아님); LAB `opensearch-node1..3`, `lab-opensearch-dashboards`.
 

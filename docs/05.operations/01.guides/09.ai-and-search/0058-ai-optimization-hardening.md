@@ -1,13 +1,13 @@
 ---
 title: "08-AI Optimization Hardening Usage Guide"
-version: "2.2.3"
+version: "2.2.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "GDE-0058"
 parent_ids:
@@ -86,8 +86,6 @@ next_review_at: "2027-05-13"
 | 5 | `ollama-exporter`가 [exporter Compose](../../../../infra/08-ai/ollama/docker-compose.yml)의 `OLLAMA_HOST`를 읽고 metrics healthcheck가 `http://localhost:${OLLAMA_EXPORTER_PORT:-8000}/metrics`를 확인하는지 점검한다. | 문서에 기록 없음 | 문서에 기록 없음 |
 | 6 | `bash scripts/validation/check-template-security-baseline.sh`와 `python3 scripts/validation/check-document-links.py --mode traceability`로 기준선을 검증한다. | Expected Results의 Common Checks가 통과한다. | 문서에 기록 없음 |
 | 7 | 카탈로그 확장 운영 기준(모델 승격 절차, Open WebUI 모델 접근 권한 분리, 대화 로그 보존/마스킹)을 tasks/operations에 반영한다. | 문서에 기록 없음 | 문서에 기록 없음 |
-
-#### 사용 절차
 
 1. 정적 구성 점검
    - `bash scripts/hardening/check-all-hardening.sh 08-ai`

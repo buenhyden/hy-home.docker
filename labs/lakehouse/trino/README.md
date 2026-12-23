@@ -1,13 +1,13 @@
 ---
 title: "Trino (Iceberg)"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2026-09-23"
 ---
 
@@ -117,7 +117,7 @@ Secret은 `${LAB_SECRET_DIR}/lakehouse/s3_lakehouse_secret_key.txt`의 LAB 전�
 `NOT_RUN`입니다. 소스 복구는 이전 pin과 명령을 함께 되돌리는 변경이며,
 운영 데이터 복구나 실제 질의 호환성까지 검증한 것으로 해석하지 않습니다.
 
-#### Usage
+#### Operating Notes
 
 1. Trino는 자체 Iceberg 라이브러리를 포함합니다. 둘 중 하나를 업그레이드한 뒤에는 Spark가 쓴 table을 읽는지 확인하십시오.
 2. `labs/**`는 Renovate 대상이 아니므로 이미지 tag는 수동으로 갱신합니다.

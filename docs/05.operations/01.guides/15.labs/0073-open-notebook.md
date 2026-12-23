@@ -1,13 +1,13 @@
 ---
 title: "Open Notebook LAB Usage Guide"
-version: "3.0.3"
+version: "3.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "GDE-0073"
 parent_ids:
@@ -51,8 +51,6 @@ Laboratory Operator와 `@buenhyden`이 Open Notebook LAB을 켜고 쓰는 경우
 ## Prerequisites
 
 ### Environment
-
-#### 현재 구현과 데이터
 
 - [Open Notebook Compose](../../../../labs/open-notebook/docker-compose.yml)가
   app 서비스, app-data 볼륨, secret, healthcheck를 정의한다.

@@ -1,13 +1,13 @@
 ---
 title: "Pact Broker"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2026-09-23"
 ---
 
@@ -111,8 +111,6 @@ broker 프로세스로 내보냅니다. Compose `environment`에는 어느 것�
 | :--- | :--- |
 | `docker compose --profile contract-testing config --services` | 선택된 root-project 서비스를 확인합니다. |
 | `docker compose --profile contract-testing logs --tail=100 pact-broker` | 승인된 실행 중인 서비스를 점검합니다. |
-
-#### Usage
 
 1. 상위 tier README와 `docker-compose.yml`을 먼저 확인한다.
 2. 권한을 넓히는 SQL 변경은 policy의 거절 조건을 먼저 확인한다.

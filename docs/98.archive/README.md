@@ -1,13 +1,13 @@
 ---
 title: "98.archive"
-version: "4.1.2"
+version: "4.1.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "archive"
 ---
 
@@ -16,8 +16,6 @@ layer: "archive"
 ## Responsibility
 
 ### Purpose
-
-#### Purpose and Readers
 
 Stage 98은 활성 스테이지를 떠난 문서의 처분 체계를 정의합니다. 감사·보안 근거가
 필요한 공식 폐기 지속 문서만 읽기 전용으로 보관하며, 각 문서는 폐기 lifecycle 값과

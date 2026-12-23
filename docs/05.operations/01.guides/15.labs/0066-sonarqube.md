@@ -1,13 +1,13 @@
 ---
 title: "SonarQube Usage Guide"
-version: "2.0.2"
+version: "2.0.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "GDE-0066"
 parent_ids:
@@ -55,8 +55,6 @@ SonarQube Community Build는 독립 LAB `labs/sonarqube/docker-compose.yml`(proj
 ## Prerequisites
 
 ### Environment
-
-#### 분류와 범위
 
 SonarQube Community Build는 LAB profile `sast` 하위의 온디맨드 **LAB**
 코드 품질/SAST 서비스이며 HOME에서 제외된다. HOME network에 합류하지 않는다. 이 저장소는 이 서비스 가이드에서

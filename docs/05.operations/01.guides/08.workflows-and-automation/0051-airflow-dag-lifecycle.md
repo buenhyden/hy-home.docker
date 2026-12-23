@@ -1,13 +1,13 @@
 ---
 title: "Airflow Dag Basics Operations"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "GDE-0051"
 parent_ids:
@@ -51,8 +51,6 @@ next_review_at: "2027-05-13"
 ### Environment
 
 이 가이드가 전제하는 환경과 개념은 아래와 같다.
-
-#### 사전 조건
 
 - Python과 Apache Airflow TaskFlow API에 대한 기본 이해.
 

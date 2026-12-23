@@ -1,13 +1,13 @@
 ---
 title: "Firecrawl Recovery Runbook"
-version: "1.3.9"
+version: "1.3.10"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "RUN-0113"
 parent_ids:
@@ -61,8 +61,6 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
 | 2 | 기동: dry-run으로 대상을 확인한 뒤 `--no-build`로 기동한다 | 여섯 서비스 healthy(gate와 `firecrawl-metrics-proxy`는 그 뒤) | 이전 상태로 되돌린다 |
 | 3 | 진단: health, 내부 scrape·search, egress 로그 | liveness 200, 수집 성공 | 중단 조건을 따른다 |
 | 4 | 설정 확인: PostgreSQL SHOW | 명령줄 값이 적용됨 | 재생성 전 원인을 확인한다 |
-
-#### 진단과 복구 단계
 
 1. 빌드한다. Docker 데이터 디스크가 HDD라 `pnpm install`의 작은 파일 쓰기가 디스크를 포화시킨다
    (2026-12-04, I/O 압력 60~70%, 다른 DB의 COMMIT이 멈춤). BuildKit 상태를 SSD에 둔 임시 빌더를 쓴다.

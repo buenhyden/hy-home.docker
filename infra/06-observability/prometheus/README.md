@@ -1,13 +1,13 @@
 ---
 title: "Prometheus"
-version: "2.3.3"
+version: "2.3.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2026-01-12"
 ---
 
@@ -106,7 +106,7 @@ Compose가 참조하는 secret은 `grafana_metrics_password`, `openbao_token`, `
 - **Operations Policy**: `docs/05.operations/02.policies/07.observability/0045-prometheus.md`
 - **Runbook**: `docs/05.operations/03.runbooks/07.observability/0045-prometheus.md`
 
-#### Usage
+#### Operating Notes
 
 `scripts/operations/compose-start.py plan`은 공개 설정의 선택 및 companion을
 확인하는 소비자다. 운영자가 계획을 따로 검토하고 승인·복구 조건을 확인하기 전에는

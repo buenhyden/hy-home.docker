@@ -1,13 +1,13 @@
 ---
 title: "SonarQube Code Quality"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2025-11-12"
 ---
 
@@ -118,7 +118,7 @@ backup·복원 절차가 필요합니다.
 | `LAB config --services` | 선택된 LAB 서비스를 확인합니다(render-only). |
 | `LAB logs --tail=200 sonarqube` | 활성 lease 안에서 실행 중인 SonarQube를 점검합니다. |
 
-#### Usage
+#### Operating Notes
 
 1. [labs/sonarqube/docker-compose.yml](docker-compose.yml)과 [LAB 안내](../README.md)를 먼저 확인한다.
 2. 새 문서나 README를 만들 때는 `docs/99.templates/`의 대응 템플릿을 따른다.

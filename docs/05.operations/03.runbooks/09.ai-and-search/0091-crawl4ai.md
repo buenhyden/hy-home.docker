@@ -1,13 +1,13 @@
 ---
 title: "Crawl4AI Recovery Runbook"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "RUN-0091"
 parent_ids:
@@ -38,15 +38,11 @@ next_review_at: "2027-05-13"
 
 ### Authority
 
-#### Execution Boundary
-
 저장소 root에서 아래의 정확한 service/profile과 기존 container를 선택한다. 변경 전에 승인 대상, source/image, 선행 readiness, 필요한 운영 권한과 부작용 범위를 확인한다. `up`은 dependency/provisioning job을 만들 수 있고 profile은 격리가 아니다. 진단은 기존 container의 `exec`를 사용하고 단순 조회를 위해 client/provisioner를 띄우지 않는다. 재시작은 요청 중단·memory/queue 손실·부작용 반복을 일으킬 수 있으므로 대상 drain/backup 조건을 먼저 충족한다. `restart`는 바뀐 Compose 설정이나 교체된 secret bind를 불러오지 않는다.
 
 Log를 보존하기 전에 payload·credential·header/cookie·private path를 제거하고 명령·시각·상태·제한된 시험 증거만 남긴다. 예상 밖 출력, backup 누락, dependency 실패나 승인되지 않은 부작용이면 중단하고 @buenhyden에게 넘긴다. Config rollback은 data/schema 복구가 아니다. 전체 기동·중지는 [cold-start Runbook](../01.common/0098-cold-start-and-reboot.md)의 대상 선택·의존성 확인 절차를 사용한다. 공통 절차는 [백업](../10.platform-and-backup/0021-backup-and-restore.md), [image 변경](../10.platform-and-backup/0086-dependency-version-management.md), [시크릿](../04.security-and-secrets/0085-openbao.md), [계정](../03.identity-and-access/0014-keycloak.md), [gateway·인증서](../02.gateway-and-networking/0013-traefik.md)가 소유한다. 대상이 실제 사용하는 자격 증명·상태에만 적용하며 secret 값은 증거로 요구하지 않는다.
 
 ### Environment
-
-#### Service lifecycle prerequisites
 
 `crawl4ai`는 자체 profile만으로 선택하며 token 준비 실패 시 wrapper가 종료한다. 재생성하면 tmpfs cache가 사라지므로 필요한 산출물은 먼저 승인된 위치에 보존한다. 작업을 drain한 뒤 중지하며 token 파일 교체는 기존 컨테이너 restart만으로 새 bind가 반영된다고 가정하지 않는다.
 
@@ -62,8 +58,6 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 | 4 | 진단과 복구 단계: 반복적인 메모리 부족 재시작 시 `mem_limit`을 올리기 전에 호출자 측 crawl 동시성을 낮춘다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 5 | 진단과 복구 단계: image나 gateway 변경 뒤 시작 전에 로컬 fixture만 쓰는 격리 리허설을 실행한다 | 문서에 기록 없음 | 예상 밖 LAN/private 접근이나 자원 압박이면 중단한다 |
 | 6 | 진단과 복구 단계: 제거 승인을 받으면 호출자와 작업을 중지하고 산출물을 넘기며 include/package와 secret metadata를 정리한다 | 문서에 기록 없음 | private secret 폐기는 별도 disposition/revocation 결정에 따른다 |
-
-#### 진단과 복구 단계
 
 1. 점검한다.
 

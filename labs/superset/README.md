@@ -1,13 +1,13 @@
 ---
 title: "Superset"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2026-09-23"
 ---
 
@@ -132,7 +132,7 @@ provisioning 전용 `lab_superset_mng_postgres_password` -> `mng_postgres_passwo
 | `python3 scripts/operations/lab.py up superset --purpose "<목적>" --lease <기간>` | Provisioning, migration 후 시작. |
 | `LAB run --rm superset-init` | 업그레이드 후 migration 재실행. |
 
-#### Usage
+#### Operating Notes
 
 1. `labs/**`는 Renovate 대상이 아니므로 `requirements.txt`와 `FROM` 이미지는 수동으로 갱신합니다. Superset 버전이 오르면 `image:` tag와 버전 투영도 바뀌며 `superset-init`이 필요합니다.
 2. 모든 credential은 `superset_config.py`가 읽는 secret 파일에 유지하십시오.

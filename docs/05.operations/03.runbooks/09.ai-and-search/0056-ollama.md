@@ -1,13 +1,13 @@
 ---
 title: "Ollama Runbook"
-version: "2.7.4"
+version: "2.7.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "RUN-0056"
 parent_ids:
@@ -48,8 +48,6 @@ next_review_at: "2027-05-13"
 ## Preflight
 
 ### Authority
-
-#### Execution Boundary
 
 서버 A에서 하는 확인은 읽기 전용 `curl`이다. 서버 B의 설치·환경 변수·방화벽·모델 변경은 owner가 서버 B에서 직접 수행하며 이 문서가 승인을 대신하지 않는다. HOME에서 다루는 것은 `ollama-exporter`뿐이며 저장소 root에서 `docker compose --profile ollama` 아래 그 service만 선택한다. 재시작은 요청 중단·모델 재적재를 일으키므로 진행 중인 추론과 소비자 영향을 먼저 확인한다.
 

@@ -1,13 +1,13 @@
 ---
 title: "Spark (Iceberg)"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2026-09-23"
 ---
 
@@ -111,7 +111,7 @@ Secret은 `${LAB_SECRET_DIR}/lakehouse/s3_lakehouse_secret_key.txt`의 LAB 전�
 | `LAB run --rm spark` | namespace 목록(읽기 전용, table-bucket job이 먼저 실행됨). |
 | `LAB run --rm --no-deps spark /opt/spark/bin/spark-sql -S -e "SHOW TABLES IN dev"` | provisioning이 끝난 뒤 읽기 전용 조회. |
 
-#### Usage
+#### Operating Notes
 
 1. Iceberg 버전을 올릴 때는 Spark·Trino·Flink의 jar를 함께 올리고 checksum을 다시 계산한다.
 2. `labs/**`는 Renovate 대상이 아니므로 `FROM` 이미지와 Iceberg jar는 수동으로 갱신한다.
