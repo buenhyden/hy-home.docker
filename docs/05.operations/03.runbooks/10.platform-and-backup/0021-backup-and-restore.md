@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.6.8"
+version: "2.6.9"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "RUN-0021"
 parent_ids:
@@ -499,7 +499,12 @@ Evidence에는 실행 시각, 지운 snapshot 수, 전후 `R2 repository size`�
 
 현재 용량과 다음 실행(소유자 결정, 2026-12-22): 2026-12-22 03:52 KST 백업 뒤 R2는 7,326,094,643 byte이고 하루 약
 66.6 MB 늘어난다. 모든 R2 snapshot이 아직 30일 보존 기간 안이라 `prune`으로 줄지 않았다. 상한은 그대로 두며,
-2026-12-25쯤부터 R2 copy가 거부될 수 있고 로컬 백업은 계속된다. `forget-prune`은 2026-12-28에 실행한다.
+상한에 닿으면 R2 copy가 거부되고 로컬 백업은 계속된다. `forget-prune`은 2026-12-28에 실행한다.
+
+거부는 예상(2026-12-25쯤)보다 이른 2026-12-23 03:54 KST 백업에서 시작됐다. 업로드 뒤 최대 7,519,936,559 byte로
+추정돼 상한 7,500,000,000 byte를 넘었다. 이 추정치는 직전 크기보다 약 194 MB 커서 평균 증가량만으로는 거부 시점을 예상할 수
+없다. 공간을 비울 때까지 백업 unit은 exit 1로 끝날 수 있고 `HyhomeBackupStale` 경보가 울린다. `forget-prune`이 30일 lock 아래에서
+충분한 공간을 비우는지는 아직 확인되지 않았다.
 
 snapshot은 그대로 두고 어떤 snapshot도 쓰지 않는 pack만 지우려면 owner가 `prune`을 실행한다(approval:
 원격 삭제). `forget-prune`이 lock에 거부된 snapshot 때문에 prune에 닿지 못할 때, 또는 상한에 가까울 때 쓴다:

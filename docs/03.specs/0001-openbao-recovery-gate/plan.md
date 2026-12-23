@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Recovery Gate Plan"
-version: 0.2.5
+version: 0.2.6
 type: sdlc/plan
 status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: specs
 artifact_id: "SPEC-0001-PLAN-0001"
 parent_ids:
@@ -218,7 +218,11 @@ not make is taken by hand. An `INDETERMINATE` exit follows
 **W4: HOME cold boot (its own window).**
 
 - Preconditions: W1 still valid; W3 accepted, with its snapshot and R2
-  artifact kept as the recovery point; preflight passes; the backup timer's
+  artifact kept as the recovery point; the last `hyhome-backup.service` run
+  succeeded and R2 has room below the byte cap for at least one more daily
+  copy, so that the first backup after the boot is not refused for space;
+  `P01_APPROVED_COMMIT` chosen again from the current main, with the issuer
+  helper reinstalled at that commit; preflight passes; the backup timer's
   enabled state recorded, `systemctl disable --now hyhome-backup.timer` run
   and `hyhome-backup.service` inactive; an Alertmanager silence covering
   `OpenBaoSealed` for the reboot; host swap off under RUN-0105 W0, and off
@@ -267,9 +271,12 @@ not make is taken by hand. An `INDETERMINATE` exit follows
 - Preconditions: W4 finished with the backup timer enabled.
 - Steps: read the first `hyhome-backup.service` run after W4 and its OpenBao
   snapshot metadata, as RUN-0105 W7 Post Check describes.
-- Stop: the unit fails, reports `snapshot token absent`, or leaves an empty
-  snapshot. AC-0005 then waits for the next successful unit after repair
-  through the backup runbook.
+- Stop: the run reports `snapshot token absent` or `OpenBao snapshot failed`,
+  or leaves an empty or no OpenBao snapshot. AC-0005 is then `FAIL`, because only
+  the first backup counts, and @buenhyden decides how it is repeated.
+- A unit that fails for another reason, such as a refused R2 copy, after its
+  OpenBao snapshot succeeded does not fail AC-0005. Record that failure in the
+  Task and repair it through the backup runbook.
 - Evidence: the unit result and the snapshot size.
 
 A stop in W2 or W3 holds W4 and W6; a stop in W4 holds W6. W1 and W5 are

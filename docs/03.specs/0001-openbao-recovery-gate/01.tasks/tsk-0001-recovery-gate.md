@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.5.5
+version: 0.5.6
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -234,7 +234,27 @@ and ran the backup, which succeeded at 20:33 KST and copied the missing days.
 The later R2 capacity facts and the owner decision of 2026-12-22 belong to the
 backup runbook ([RUN-0021](../../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md)).
 
+#### Backup Failure of 2026-12-23
+
+The `hyhome-backup.service` run of 2026-12-23 03:49 KST ended with exit 1. The
+R2 copy was refused at 03:54 KST: up to 7,519,936,559 bytes after the upload
+against the 7,500,000,000-byte cap, with the repository at 7,326,094,643 bytes.
+The run logged no OpenBao snapshot failure and saved its local snapshots. The
+last run that also reached R2 is that of 2026-12-22, and `HyhomeBackupStale`
+has been active since 2026-12-23 05:57 KST. Read by the agent from the unit journal and
+Prometheus on 2026-12-23; nothing was changed.
+
+This is not a W6 observation, because no cold boot preceded it. It does hold W4: the
+Plan now requires a successful backup and room in R2 before the window. The
+owner frees the space through
+[RUN-0021](../../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md).
+
 ### Blockers and Decisions
+
+Source: user. On 2026-12-23 @buenhyden approved two Plan corrections. W4 now
+names the backup and approved-commit conditions, and W6 judges AC-0005 by the OpenBao
+snapshot of the first backup, as the Spec does, and no longer by the result of
+the whole unit.
 
 Owner decisions of 2026-12-17, applied in the Plan: the full RUN-0105 root
 procedure runs in the snapshot window with `roles-apply` every time; the tampered-HMAC check moves to
@@ -314,9 +334,14 @@ obligation and POL-0085.
 @buenhyden:
 
 - W5: one sample a day from 2026-12-24 to 2027-01-02, then judge AC-0004.
-- W4: open the cold boot window at the next planned host restart. On 2026-12-22
+- R2 space: free it through RUN-0021 before W4; until then the daily R2 copy
+  can be refused.
+- W4: open the cold boot window at the next planned host restart. On 2026-12-23
   the host runs its newest installed kernel and reports no pending restart, so
-  no date is set.
+  no date is set. Before the window, choose the approved commit again and
+  reinstall the issuer helper at it: since the window commit `cd5f6cf`, comments
+  and messages in four OpenBao scripts and two hashes in the `p01-bootstrap.sh`
+  manifest have changed.
 - W6: read the first backup after W4, then judge AC-0001 and AC-0005.
 - After every criterion is accepted: the Plan Promotion Map, then retire this
   package.
