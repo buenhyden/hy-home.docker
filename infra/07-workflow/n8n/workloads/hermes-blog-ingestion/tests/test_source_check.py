@@ -6,6 +6,7 @@ from pathlib import Path
 
 WORKLOAD = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(WORKLOAD))
+from publisher import source_check  # noqa: E402
 from publisher.source_check import check_item, page_text  # noqa: E402
 from publisher.source_fetch import FetchResult  # noqa: E402
 
@@ -68,6 +69,22 @@ class PageTextTests(unittest.TestCase):
                 ("text/html", f'<meta charset="{name}"><p>한글</p>'.encode()),
             ):
                 self.assertIn("한글", page_text(result(doc, ct)), name)
+
+    def test_only_web_encodings_are_used(self):
+        # punycode takes quadratic time, and no web page may choose it.
+        for name in ("punycode", "utf-7", "unicode_escape", "raw_unicode_escape"):
+            kind = f"text/html; charset={name}"
+            self.assertEqual("utf-8", source_check._charset(kind, b""), name)
+        for name, codec in (
+            ("ks_c_5601-1987", "euc_kr"),
+            ("Shift_JIS", "shift_jis"),
+            ("windows-1252", "cp1252"),
+            ("ISO-8859-1", "iso8859-1"),
+            ("GB18030", "gb18030"),
+            ("utf-16le", "utf-16-le"),
+        ):
+            kind = f"text/html; charset={name}"
+            self.assertEqual(codec, source_check._charset(kind, b""), name)
 
     def test_text_plain_is_not_html_parsed(self):
         text = page_text(result("a <b> c &amp; d", "text/plain"))

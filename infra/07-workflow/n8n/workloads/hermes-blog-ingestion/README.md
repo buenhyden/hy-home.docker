@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.15.7"
+version: "1.15.8"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -18,7 +18,10 @@ updated: "2026-12-23"
 
 Hermes가 n8n Webhook에 직접 보고서를 제출하고, n8n Worker가 서버 A의 격리된 Blog-data 수집 Gateway에
 전달하는 경로의 소스입니다. Hermes와 research-report plugin은 서버 B(native Windows)에서 돌고,
-attester는 서버 A에 남습니다. Publisher는 서버 A에 설치된 적이 없고 꺼져 있으며, `ingest`는 Hermes만 허용합니다. Attester가 `publisher/` 모듈을 import하므로 이 폴더는 유지합니다. `hermes-plugin/`와 `publisher/` 파일의 원본은 이 저장소입니다(소유자 결정 2026-12-17). producer 저장소 `buenhyden/hermes-producer-plugin`은 이 저장소의 commit을 pin하고 packaging과 local pin `tools.py`만 소유하며, 서버 B 설치본은 그 저장소의 tag입니다.
+attester는 서버 A에 남습니다. Publisher는 서버 A에 설치된 적이 없고 꺼져 있으며, `ingest`는 Hermes만 허용합니다. Attester가 `publisher/` 모듈을 import하므로 이 폴더는 유지합니다.
+
+**이 폴더의 프로그램 코드는 원본이 아닙니다.** 2026-12-23부터 Hermes 플러그인, Attester, Publisher, 공유 모듈, 설치 도구 `install.py`, 연구 프롬프트와 이들의 시험은 [`buenhyden/hermes-producer-plugin`](https://github.com/buenhyden/hermes-producer-plugin)이 원본입니다(병합 `ce698a0`, 2026-12-23 소유자 결정). 여기의 사본은 서버 A의 Attester를 그 저장소의 tag로 바꾸고 관찰을 마친 뒤 지울 때까지 되돌리기용으로 두며, 새 기능을 넣지 않습니다. 결함은 두 저장소에서 함께 고칩니다. n8n workflow, `deploy/`의 systemd 설정과 `install-attester.sh`, Gateway·Traefik 설정, 경보 규칙과 이들의 시험은 계속 이 저장소가 원본입니다.
+
 파일 기반 로컬 발행기와 영속 대기함은 직접 경로가 운영 검증될 때까지 복구 경로로
 보존합니다. Blog-data `dev` 커밋 `a6d0957ad380f179f73bdd2a60ff23792d53f7ae`의
 수집 API 계약과 합성 Fixture를 고정했고, Gateway 이미지는 원본 일일 보고서를 그대로 렌더링하는 Export(Blog-data ADR-0097/ADR-0098)가 들어간
@@ -56,8 +59,8 @@ Gateway 설정과 자격 증명, Attester 서명 키 보관은 이 저장소 소
 | 항목 | 현재 상태 | 담당과 재개 조건 |
 | --- | --- | --- |
 | 서버 B 플러그인 설치 | 2026-12-22 설치(파일 20개 일치)와 첫 자연 제출 201·`persisted:true`(news 06:47 KST) 확인 | 끝남 |
-| 연구 메일 발송(이메일·Telegram·원장) | schema 7·`delivery_read` 자격 증명은 적용, n8n 발송 flow는 시험만 되고 비활성 | import·원장·수신처·활성화 단계마다 @buenhyden 승인 |
-| 플러그인 원본 | 이 저장소가 원본(2026-12-17 소유자 결정). 설치된 producer tag의 profile-home hotfix 3개(`publisher/home.py`, `source_transport.py`, `report_file.py`)와 `run_layout.py`를 반영했고 2026-12-21 소유자가 수용. producer PR #36(merge `def52b91`)의 tag가 `f71c6a7`을 pin하고, 그 `producer/` 폴더가 승인한 head와 같음을 2026-12-22 확인 | 서버 B 설치는 Hermes 담당 보고(2026-12-22 00:56 KST 파일 20개 일치, 00:59 gateway 재시작 뒤 로드 확인). 첫 정규 제출은 서버 A 지표로 확인(news 06:47 KST). local pin은 `tools.py` 하나 |
+| 연구 메일 발송(이메일·Telegram·원장) | schema 7·`delivery_read` 자격 증명은 적용, n8n 발송 flow 두 개(이메일·Telegram)는 활성이며 10분마다 실행(2026-12-23 확인) | 수신처·일정 변경은 @buenhyden 승인 |
+| 플러그인 원본 | 2026-12-23부터 `buenhyden/hermes-producer-plugin`이 원본(2026-12-17 결정을 대체). 설치된 producer tag의 profile-home hotfix 3개(`publisher/home.py`, `source_transport.py`, `report_file.py`)와 `run_layout.py`를 반영했고 2026-12-21 소유자가 수용. producer PR #36(merge `def52b91`)의 tag가 `f71c6a7`을 pin하고, 그 `producer/` 폴더가 승인한 head와 같음을 2026-12-22 확인 | 서버 B 설치는 Hermes 담당 보고(2026-12-22 00:56 KST 파일 20개 일치, 00:59 gateway 재시작 뒤 로드 확인). 첫 정규 제출은 서버 A 지표로 확인(news 06:47 KST). 이전 전의 local pin은 `tools.py` 하나였고, 지금은 pin이 없음 |
 | 서버 B 이전 마감(2026-12-16 이관) | 2026-12-22까지 서버 B에서 끝난 것: 비상승(non-elevated) 기동과 로그온 자동 시작, 전용 연구 profile과 cron 프롬프트 경로, `research-tmp-v2` 보고서 루트, plugin 설치, Prometheus의 연구 표본 metric, 비상승 시험 재실행 통과(소유자 결정 2026-12-22: 실행 계정의 비상승 프로세스로 충족, 별도 비관리자 계정 시험은 요구하지 않음), Firecrawl SDK base URL 고정과 인증 전환, research-host profile 전체와 기본 profile 설정·데이터 폴더의 소유자 변경과 보호 DACL(기존 ACL 백업 뒤). 기본 profile 루트도 2026-12-22에 보호 DACL을 적용해(기존 ACL 백업 뒤), 설정 파일을 새로 써도 `CodexSandboxUsers` 읽기를 물려받지 않음. 서버 B에 남은 항목 없음. 서버 A 항목은 2026-12-22에 모두 끝남: webhook 원천 허용 목록에는 B만 남았고, 고정된 `hermes_research.prom`은 없으며, `main`에서 webhook 제출이 수락되고 퇴역한 dashboard route는 404 | 끝남. 2026-12-22 @buenhyden이 이전을 수용. 결과는 `docs/01.requirements/0018-home-development-host.md`(Verification Method)가 추적 |
 
 #### Scope
@@ -171,8 +174,8 @@ Hermes는 새 토큰 파일 두 개를 준비해야 합니다.
 ACL을 따로 정하지 않아 부모 폴더의 권한을 물려받습니다. 서버 B의 `%TEMP%`와
 `cache\scratch`는 `CodexSandboxUsers` 읽기를 상속하므로 그 아래 보고서는 거절됩니다
 (`report_path_not_allowed`). 그래서 plugin은 Windows에서 `HERMES_HOME\cache\research-tmp-v2`(`hermes-plugin/run_layout.py`의
-`REPORT_TEMP_NAME`)도 보고서 루트로 인정합니다. 이 저장소의 `tools.py`는 producer의 local pin과
-다르므로 이 이름은 설치본 기준이고, 이 저장소의 `tools.py`는 아직 `cache\research-tmp`를
+`REPORT_TEMP_NAME`)도 보고서 루트로 인정합니다. 여기의 `tools.py` 사본은 원본과
+다르므로 이 이름은 설치본 기준이고, 이 사본은 아직 `cache\research-tmp`를
 씁니다. 두 폴더를 같은 ACL로 만들고, 연구 cron의 `TMPDIR`·`TEMP`는 설치본 기준 폴더를 가리킵니다. 소유자가 한 번 만들고, 연구 cron 실행 프로필의 `TMPDIR`·`TEMP`가
 이 폴더를 가리키게 합니다. 기존 폴더의 권한은 바꾸지 않습니다.
 
@@ -479,7 +482,7 @@ python3 -I -m publisher.cli attest-queue \
   (실패하면 timer를 멈춥니다).
 - 플러그인과 Cron 프롬프트는 서버 B의 Hermes 작업공간이 반영합니다. 플러그인은 producer
   저장소의 tag로 설치하고, 프롬프트는 `jobs.json`을 백업한 뒤 Cron 세 개의 직접 제출 문단만
-  `deploy/research-submission-prompt.txt`로 바꿉니다. 문단 앞의 보고서·메일 지시, 주기, 전달 대상은 그대로입니다.
+  producer 저장소의 `prompt/research-submission-prompt.txt`로 바꿉니다. 문단 앞의 보고서·메일 지시, 주기, 전달 대상은 그대로입니다.
   `deploy/update-hermes-plugin.sh`와 `deploy/update-cron-prompts.sh`는 Linux Hermes 호스트에서만
   돌며, 앞 스크립트의 파일 목록은 플러그인 묶음 시험의 기준으로도 쓰입니다.
 - 플러그인은 n8n과 같은 필드 집합만 받고, 항목마다 기사 제목·40자 이상 요약을 요구하며
