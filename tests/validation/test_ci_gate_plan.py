@@ -913,7 +913,10 @@ class CiGateRunnerContractTests(unittest.TestCase):
         hosted_full = build_public_plan(
             "full", runner.ExecutionContext.WORKFLOW_DISPATCH
         )
-        self.assertIn("leaf.docs-traceability", {item.gate_id for item in hosted_full})
+        self.assertLessEqual(
+            {"leaf.docs-traceability", "leaf.operations-catalog"},
+            {item.gate_id for item in hosted_full},
+        )
 
     def test_navigation_and_document_form_have_distinct_regressions(self) -> None:
         document_tests = {
@@ -2143,7 +2146,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
         for profile, paths in (
             ("changed", ("scripts/lib/document_governance/example.py",)),
             # No document rule maps this path: only the two gates
-            # that read the whole repository are left.
+            # that every change selects are left.
             ("changed", ("scripts/lib/gate/example.py",)),
             ("full", ()),
         ):

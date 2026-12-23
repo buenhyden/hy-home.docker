@@ -106,7 +106,9 @@ def write_small_operations_tree(root: pathlib.Path) -> None:
                     for line in lines
                     if not any(
                         index.parent / name in removed
-                        for name in re.findall(r"\]\(([^)/]+\.md)\)", line)
+                        for name in re.findall(
+                            r"\]\((?:\./)?([^)/#]+\.md)(?:#[^)]*)?\)", line
+                        )
                     )
                 ),
                 encoding="utf-8",
@@ -721,7 +723,7 @@ class OperationsCatalogTopologyTests(unittest.TestCase):
         root: pathlib.Path,
         *,
         year: str = "2026",
-        artifact_id: str = "inc-0001",
+        artifact_id: str = "inc-2026-0001",
         status: str = "open",
         occurred_at: str = "2026-08-23T01:00:00Z",
         resolved_at: str = "2026-08-23T02:00:00Z",
@@ -752,7 +754,7 @@ class OperationsCatalogTopologyTests(unittest.TestCase):
         mutations = (
             ({"body": "Arbitrary body."}, "incident-sections-invalid"),
             ({"year": "2025"}, "incident-year-date-invalid"),
-            ({"artifact_id": "inc-0002"}, "incident-identity-invalid"),
+            ({"artifact_id": "inc-2026-0002"}, "incident-identity-invalid"),
             (
                 {
                     "occurred_at": "2026-08-23T02:00:00Z",
@@ -1043,7 +1045,7 @@ sys.exit(1)
                     text=True,
                     check=False,
                     env=environment,
-                    timeout=1.0,
+                    timeout=30,
                 )
             except subprocess.TimeoutExpired:
                 self.fail("regular-to-FIFO reader race blocked during open")

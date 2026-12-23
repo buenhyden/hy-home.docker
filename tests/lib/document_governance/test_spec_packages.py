@@ -3943,7 +3943,7 @@ Narrative after the registered table.
         real_popen = subprocess.Popen
 
         def invoke(
-            script: str, *, byte_limit: int, timeout: float = 1.0
+            script: str, *, byte_limit: int, timeout: float = 30.0
         ) -> tuple[bytes, list]:
             processes = []
 

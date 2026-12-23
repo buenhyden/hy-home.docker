@@ -108,7 +108,7 @@ Change-unit check selection, Git-event check stages, local, hosted and post-merg
 | VALIDATION-ROUTING-R74 | A check that runs after its event | Forbidden: blocking that event or describing it as having blocked that event | none | none |
 | VALIDATION-ROUTING-R75 | Workflow triggers without an approved merge queue | Forbidden: declaring a `merge_group` trigger | workflow contract rejects the trigger | none |
 | VALIDATION-ROUTING-R76 | Job identities, DAG and path-to-root selection | Required: the machine workflow contract owns them | none | none |
-| VALIDATION-ROUTING-R77 | Ordinary documents | Required: retain profile, parent and lifecycle/content checks remotely, plus the operating catalog check, which every change runs because it scans text files across the repository | none | none |
+| VALIDATION-ROUTING-R77 | Ordinary documents | Required: retain profile, parent and lifecycle/content checks remotely, plus the operating catalog check, which every change runs because it scans text files across the repository | the gate contract and its plan tests, for the every-change part | none |
 | VALIDATION-ROUTING-R78 | Link validation | Required: one gate, `leaf.docs-traceability`, owns every link mode in the local and hosted contexts | the gate contract and its plan tests | none |
 | VALIDATION-ROUTING-R79 | Wording changes | Forbidden: selecting Compose, service, hook, tool or implementation regression suites | none | none |
 | VALIDATION-ROUTING-R80 | Compose, service, hook, tool or implementation regression suites | Required: follow their actual changed owners | none | none |
@@ -329,7 +329,7 @@ The machine workflow contract owns exact job identities, DAG and path-to-root
 selection. Ordinary documents retain profile, parent and lifecycle/content
 checks remotely. Every change also runs link validation in
 `leaf.docs-traceability` and the operating catalog check in
-`leaf.operations-catalog`: both read files across the whole repository. Wording changes do not select Compose,
+`leaf.operations-catalog`, because a change anywhere can break either. Wording changes do not select Compose,
 service, hook, tool or implementation regression suites; these follow their
 actual changed owners. Frontend checks follow the frontend project, not every script or workflow
 edit. Unknown paths fail closed, including rename/delete evidence. `--explain`
@@ -541,10 +541,10 @@ providers; Task evidence names each input, result, acceptance and unexecuted lan
 
 ### Limits
 
-Twelve rules name a check that rejects or fails a violation (R36, R75, R78, R92, R105, R125, R143, R144, R145, R146, R152, R153); every other rule names none.
+Thirteen rules name a check that rejects or fails a violation (R36, R75, R77, R78, R92, R105, R125, R143, R144, R145, R146, R152, R153); every other rule names none.
 
 - Authoring, local verification, candidate acceptance, document links and commit hooks (R1-R47) name no check except the gate contract and plan tests for R36; tracked configuration does not change a user-global hook, and the capture binding prevents later PATH redirection but does not make candidate source, installed dependencies or interpreter files immutable.
-- Server final defense, execution identity, prerequisites and delivery routing (R48-R89) name no check except the workflow contract rejecting a `merge_group` trigger and the gate contract for R78; the repository has no deployment workflow.
+- Server final defense, execution identity, prerequisites and delivery routing (R48-R89) name no check except the workflow contract rejecting a `merge_group` trigger and the gate contract for R77 and R78; the repository has no deployment workflow.
 - Local QA orchestration (R90-R113) names no check except the `leaf.repo-document-metadata` gate (runtime-pin duplication) and the runner toolchain check; the public runner routes do not upload SARIF, verify remote branch protection, install CI-only dependencies or declare protected-branch readiness.
 - Full audit (R114-R121) names no check.
 - Gate ownership (R122-R127) names no check except the workflow contract's `rule_owner` resolution.
