@@ -1,6 +1,6 @@
 ---
 title: "Hermes Source Move Task"
-version: 0.1.1
+version: 0.1.2
 type: sdlc/task
 status: draft
 owner: "@buenhyden"
@@ -39,8 +39,10 @@ Publisher moves unchanged for now (D3) and the observation lasts 24 hours (D4).
 D1 replaces the decision of 2026-12-17 once its architecture decision is
 accepted. Later that day the owner answered "D5를 권하는 대로 정해 기록하고": the
 prompt there is replaced with the newer version here and its license is stated
-again (D5). The new license wording is not chosen yet. Neither answer approves the
-Spec and Plan or any change on a server or in the plugin repository.
+again (D5). The third answer that day, "모두 MIT로 통일하기", puts the Attester, the
+Publisher and the prompt under MIT (D6) and orders PROD-ADR-0026 accepted. None of
+the answers approves the Spec and Plan or any change on a server or in the plugin
+repository.
 
 ## Execution Log
 
@@ -53,15 +55,13 @@ Spec and Plan or any change on a server or in the plugin repository.
   the Attester installer would break between the move and the removal, and that
   tests, gates and decisions of the other repository were missing. The Plan
   now pins and changes the installer in its own unit before the install.
-- W2: PROD-ADR-0026 records D1 and D2 as `proposed` on 2026-12-23. The owner accepts
-  it in a later change, because the proposal must merge first.
+- W2: PROD-ADR-0026 records D1, D2 and D6. It merged as `proposed` and the owner
+  ordered it `accepted` on 2026-12-23.
 
 ### Blockers and Decisions
 
-- W2 waits for the owner to accept PROD-ADR-0026.
-- The license of the Attester, the Publisher and the prompt is open. This repository
-  has no license file and the plugin repository marks each file, so W3 cannot
-  finish before the owner states it.
+W3 waits for the approval of the Spec and Plan, and for the plugin repository to
+accept the change under its own rules.
 
 ## Verification Evidence
 
@@ -90,7 +90,7 @@ None: no row resolves an earlier failure.
 ### Remaining Conditions
 
 The approval of the Spec and Plan, and every work unit
-after W1.
+after W2.
 
 ## Handoff
 

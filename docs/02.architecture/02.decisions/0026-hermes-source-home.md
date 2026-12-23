@@ -1,8 +1,8 @@
 ---
 title: "Hermes Source Home"
-version: "0.1.0"
+version: "1.0.0"
 type: "sdlc/product-architecture-decision"
-status: "proposed"
+status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -89,6 +89,9 @@ plugin, the shared modules, the Attester and the Publisher.
   Attester installer refuses an archive that does not match it.
 - The signing key, the tokens and the accounts stay on server A. No repository
   holds them.
+- The Attester, the Publisher and the research prompt are licensed under MIT, as the
+  plugin files and the eight shared modules already are. The plugin repository
+  marks each file.
 
 Reopen this decision when the plugin and the Attester no longer share a module,
 when another person needs access to only one of them, or when the plugin
@@ -96,11 +99,11 @@ repository can no longer test on Linux and Windows.
 
 ### Authority and Effect
 
-Proposed. On 2026-12-23 the owner, @buenhyden, chose the plugin repository as
-the source and the same repository for the Attester. This record takes effect when
-its status is `accepted`. Until then, and until each file has been moved and
-removed here, the source stays in this repository. It approves no copy, release,
-install or deletion.
+Decided by the owner, @buenhyden, on 2026-12-23; status `accepted`. The owner
+chose the plugin repository as the source and the same repository for the
+Attester, then ordered this record accepted. Until a file has been moved and
+removed here, its source stays in this repository. The record approves no copy,
+release, install or deletion.
 
 #### Supersession
 
@@ -121,7 +124,6 @@ README owns the pin and the list of what stays here.
 
 - The plugin repository accepts the change under its own rules. Its ADR-0030, which
   rejects a local copy of the shared modules, is replaced there first.
-- The owner states the license of the files that move. This repository has no
-  license file, the plugin repository marks each file, and only the plugin files
-  and the eight shared modules are confirmed as MIT so far. The Attester, the
-  Publisher and the research prompt are open.
+- The plugin repository adds the MIT marks when the files arrive, and replaces its
+  statement that the prompt is not MIT-licensed. This repository has no license
+  file; the decision covers the files that move and nothing else here.
