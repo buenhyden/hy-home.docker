@@ -54,7 +54,7 @@ own the rules:
 | Before the pull request | You run the changed-scope gate once on the final source |
 | Pull request | `candidate-quality` (required) runs the hosted checks the changed paths select |
 | `main` | Security observation; the candidate checks are not repeated |
-| Release | An approved manual run creates the SemVer tag and assets |
+| Release run | An approved manual run creates the SemVer tag and assets |
 
 `python3 scripts/validation/run-ci-gate.py --profile changed --explain` lists
 the local selection. A pull request leaves out the local-only checks and adds
@@ -62,12 +62,14 @@ hosted ones, such as style, commit messages, frontend and dependency audit.
 Running the gate needs the hosted Python build and locked packages; otherwise it
 stops with `ci-gate-local-toolchain`. Record that as `NOT_RUN`, and run directly
 whichever of these the changed files need. The first is for changes to the
-pre-commit wrapper, and no pull request runs it. The second gives early
-feedback on links, which every pull request checks:
+pre-commit wrapper, and no pull request runs it. The other two give early
+feedback on the link and operations catalog checks, which every pull request
+runs:
 
 ```bash
 bash tests/validation/test_run_ci_precommit.sh
 python3 scripts/validation/check-document-links.py --mode all
+python3 scripts/validation/check-operations-catalog.py
 ```
 
 The [onboarding guide](docs/00.workspace/05.environment/0001-onboarding.md)

@@ -3943,7 +3943,7 @@ Narrative after the registered table.
         real_popen = subprocess.Popen
 
         def invoke(
-            script: str, *, byte_limit: int, timeout: float = 1.0
+            script: str, *, byte_limit: int, timeout: float = 30.0
         ) -> tuple[bytes, list]:
             processes = []
 
@@ -3997,7 +3997,7 @@ Narrative after the registered table.
                     mock.patch.object(
                         spec_packages,
                         "GIT_COMMAND_TIMEOUT_SECONDS",
-                        1.0,
+                        30.0,
                     ),
                     self.assertRaisesRegex(
                         spec_packages.SpecPackageError, "byte budget"

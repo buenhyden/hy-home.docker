@@ -1694,7 +1694,8 @@
         "leaf.local-candidate-preflight"
       ],
       "document-graph": [
-        "ci.docs-traceability"
+        "ci.docs-traceability",
+        "leaf.operations-catalog"
       ],
       "document-lifecycle": [
         "local.document-corpus-lifecycle",
@@ -1704,8 +1705,7 @@
         "leaf.document-governance-links-regressions",
         "leaf.document-governance-lifecycle-regressions",
         "leaf.document-governance-contract-regressions",
-        "leaf.document-governance-operations-regressions",
-        "leaf.operations-catalog"
+        "leaf.document-governance-operations-regressions"
       ],
       "operations": [
         "local.supply-chain",
@@ -2708,16 +2708,6 @@
       },
       {
         "prefixes": [
-          "docs/05.operations/",
-          "scripts/lib/document_governance/operations_catalog.py",
-          "scripts/validation/check-operations-catalog.py"
-        ],
-        "root_gate_ids": [
-          "leaf.operations-catalog"
-        ]
-      },
-      {
-        "prefixes": [
           "scripts/lib/document_governance/",
           "scripts/validation/check-document-corpus-lifecycle.py",
           "scripts/validation/check-document-links.py",
@@ -3493,8 +3483,7 @@
           "tests/lib/document_governance/test_operations_catalog.py"
         ],
         "root_gate_ids": [
-          "leaf.document-governance-operations-regressions",
-          "leaf.operations-catalog"
+          "leaf.document-governance-operations-regressions"
         ]
       },
       {
@@ -3502,8 +3491,7 @@
           "tests/lib/document_governance/test_operations_taxonomy.py"
         ],
         "root_gate_ids": [
-          "leaf.document-governance-operations-regressions",
-          "leaf.operations-catalog"
+          "leaf.document-governance-operations-regressions"
         ]
       },
       {

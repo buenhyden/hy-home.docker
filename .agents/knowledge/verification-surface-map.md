@@ -1,6 +1,6 @@
 ---
 title: "Verification Surface Map"
-version: "1.0.4"
+version: "1.0.5"
 type: "governance/control"
 status: "draft"
 owner: "@buenhyden"
@@ -34,6 +34,7 @@ remote protection and runtime observations require their own receipts.
 | --- | --- |
 | Inspect changed selection without execution | `python3 scripts/validation/run-ci-gate.py --profile changed --explain` |
 | Document links | `leaf.docs-traceability` on every pull request; `check-document-links.py --mode all` for local feedback |
+| Operations catalog and retired routes | `leaf.operations-catalog` on every pull request; `check-operations-catalog.py` for local feedback |
 | Remote PR candidate acceptance | `run-ci-gate.py --profile changed`, scheduled by the quality workflow |
 | Explicit comprehensive maintenance/audit | `run-ci-gate.py --profile full`, with Task-bound budget and authorization |
 | Scoped format/lint modes and tool pins | `.pre-commit-config.yaml` and the changed-style controller |

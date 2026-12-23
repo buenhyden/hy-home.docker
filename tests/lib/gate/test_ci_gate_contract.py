@@ -353,7 +353,6 @@ class PublicSuiteRegistryTests(unittest.TestCase):
             "leaf.local-document-metadata-tests",
             *contract.DOCUMENT_REGRESSION_GATE_IDS,
         }
-        catalog = {"leaf.operations-catalog"}
         release = {"leaf.release-regressions"}
         harness = {"local.workflow-harness"}
         workflow = {"ci.zizmor"} | harness
@@ -409,8 +408,8 @@ class PublicSuiteRegistryTests(unittest.TestCase):
             "labs/storybook/nextjs/src/app/page.tsx": frontend
             | {"leaf.storybook-contract", "leaf.execution-environment-regressions"},
             "scripts/lib/document_governance/spec_packages.py": document,
-            "docs/05.operations/01.guides/0001-example.md": catalog,
-            "scripts/lib/document_governance/operations_catalog.py": document | catalog,
+            "docs/05.operations/01.guides/0001-example.md": set(),
+            "scripts/lib/document_governance/operations_catalog.py": document,
             "scripts/validation/ci_gate_runner.py": {"local.workflow-harness"},
             "tests/validation/test_ci_gate_plan.py": {"local.workflow-harness"},
             "scripts/operations/release.py": release,
@@ -847,15 +846,17 @@ class CiGateContractTests(unittest.TestCase):
         public = contract.parse_public_gate_contract(
             contract.load_contract_document(ROOT)
         )
-        lifecycle_roots = next(
+        graph_roots = next(
             route.root_gate_ids
             for route in public.suites
-            if route.name == "document-lifecycle"
+            if route.name == "document-graph"
         )
         operations_roots = next(
             route.root_gate_ids for route in public.suites if route.name == "operations"
         )
-        self.assertIn(leaf.gate_id, lifecycle_roots)
+        self.assertIn(leaf.gate_id, graph_roots)
+        self.assertIn("document-graph", public.changed_fallback_suites)
+        self.assertNotIn(leaf.gate_id, contract._OPTIONAL_CHANGED_ROOT_GATE_IDS)
         self.assertNotIn(leaf.gate_id, operations_roots)
 
     def test_schema_v2_contract_is_strict_json_and_duplicate_safe(self) -> None:

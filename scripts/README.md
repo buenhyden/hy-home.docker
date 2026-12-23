@@ -1,6 +1,6 @@
 ---
 title: "Utilities and Automation Scripts"
-version: "2.0.7"
+version: "2.0.8"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -183,8 +183,8 @@ staging한 뒤 재검사합니다. Git hook 설치와 기존 ECC secret 검사�
 
 `scripts/validation/run-ci-gate.py`는 의존성 없는 typed-gate CLI입니다.
 문서 링크 검사는 `leaf.docs-traceability`가 모든 PR의 문서 job에서 실행합니다. 로컬에서는
-`python3 scripts/validation/check-document-links.py --mode all`로 미리 확인합니다. 문서의 metadata·관계·상태와 해당 운영 catalog는
-원격에서 유지하고, 일반 문구 변경에 Compose·구현 회귀를 붙이지 않습니다.
+`python3 scripts/validation/check-document-links.py --mode all`로 미리 확인합니다. 운영 catalog 검사(`check-operations-catalog.py`)도
+저장소 전체의 텍스트 파일을 읽으므로 모든 PR에서 실행합니다. 문서의 metadata·관계·상태는 원격에서 유지하고, 일반 문구 변경에 Compose·구현 회귀를 붙이지 않습니다.
 `.github/workflow-contract.yml`을 읽어 닫힌 `changed` 또는 `full` 공개
 profile을 선택하고, `--explain`은 실행하지 않습니다. PR 후보가 aggregate QA를 소유하며 개발 push와 main은 같은 QA를 반복하지 않습니다. Explain과 실제 실행은
 동일한 context-filtered, exact-once canonical 계획을 사용합니다. `--explain`은
