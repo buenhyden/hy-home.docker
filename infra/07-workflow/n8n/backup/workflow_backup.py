@@ -81,6 +81,11 @@ _LOOKUP = re.compile(
     r"""\$\(\s*(['"`])[^'"`]*\1\s*\)|(?<=[\w\])])\[\s*(['"`])[^'"`]*\2\s*\]"""
 )
 _QUOTED = re.compile(r"""(['"`])(.*?)\1""", re.DOTALL)
+# The ID of a private spreadsheet is set in the editor and not published. The
+# sources hold the same placeholder, so it is not a difference either.
+_SHEET_TYPES = ("n8n-nodes-base.googleSheets", "n8n-nodes-base.googleSheetsTrigger")
+_SHEET_ID = re.compile(r"[A-Za-z0-9_-]{40,}")
+_SHEET_PLACEHOLDER = {"__rl": True, "mode": "id", "value": "SET_AT_IMPORT"}
 _SCHEME = re.compile(r"bearer|basic|token|apikey|key", re.IGNORECASE)
 _FIXED = "fixed-text"
 # `${` and `{{` start a placeholder, not a value.
@@ -188,12 +193,38 @@ def export_workflows() -> dict[str, dict[str, object]]:
                 flow = json.loads(bundle.extractfile(member).read())
                 if not _is_workflow(flow, name.stem):
                     raise BackupError("export: a file is not a workflow")
+                flow["nodes"] = [_without_sheet_id(node) for node in flow["nodes"]]
                 flows[flow["id"]] = flow
     except (tarfile.TarError, ValueError):
         raise BackupError("export: a file cannot be read") from None
     if not flows:
         raise BackupError("export: no workflow")
     return flows
+
+
+def _without_sheet_id(node: dict[str, object]) -> dict[str, object]:
+    parameters = node.get("parameters")
+    if node.get("type") not in _SHEET_TYPES or not isinstance(parameters, dict):
+        return node
+    # The editor caches a link with the ID beside a tab picked from its list.
+    kept = {
+        name: {k: v for k, v in value.items() if not k.startswith("cachedResult")}
+        if isinstance(value, dict)
+        else value
+        for name, value in parameters.items()
+    }
+    document = kept.get("documentId")
+    value = document.get("value") if isinstance(document, dict) else document
+    if value and not (
+        isinstance(value, str) and "{{" in value and not _SHEET_ID.search(value)
+    ):
+        kept["documentId"] = _SHEET_PLACEHOLDER
+    # A trigger knows its tab only by a number of that file, and a link has the ID.
+    tab = kept.get("sheetName")
+    linked = isinstance(tab, dict) and tab.get("mode") == "url"
+    if tab and (linked or node["type"].endswith("Trigger")):
+        kept["sheetName"] = _SHEET_PLACEHOLDER
+    return {**node, "parameters": kept}
 
 
 def definition(flow: dict[str, object]) -> dict[str, object]:
