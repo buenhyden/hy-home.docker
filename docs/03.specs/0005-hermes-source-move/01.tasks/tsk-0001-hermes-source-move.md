@@ -37,8 +37,10 @@ Source: user. On 2026-12-23 @buenhyden answered "D1~D4를 권하는 대로 정�
 plugin repository becomes the source (D1), the Attester moves to it (D2), the
 Publisher moves unchanged for now (D3) and the observation lasts 24 hours (D4).
 D1 replaces the decision of 2026-12-17 once its architecture decision is
-accepted. The answer came before D5 was put to the owner, and it approves neither
-the Spec and Plan nor any change on a server or in the plugin repository.
+accepted. Later that day the owner answered "D5를 권하는 대로 정해 기록하고": the
+prompt there is replaced with the newer version here and its license is stated
+again (D5). The new license wording is not chosen yet. Neither answer approves the
+Spec and Plan or any change on a server or in the plugin repository.
 
 ## Execution Log
 
@@ -54,7 +56,7 @@ the Spec and Plan nor any change on a server or in the plugin repository.
 
 ### Blockers and Decisions
 
-W2 waits for decision D5 and for the architecture decision that records D1 and D2.
+W2 waits for the architecture decision that records D1 and D2.
 
 ## Verification Evidence
 
@@ -82,7 +84,7 @@ None: no row resolves an earlier failure.
 
 ### Remaining Conditions
 
-Decision D5, the approval of the Spec and Plan, and every work unit
+The approval of the Spec and Plan, and every work unit
 after W1.
 
 ## Handoff
@@ -93,4 +95,4 @@ None yet. The Plan's Promotion Map names the durable owners.
 
 ### Next Owner
 
-@buenhyden, to decide D5 and to approve or change this draft.
+@buenhyden, to approve or change this draft.

@@ -97,8 +97,8 @@ Files that cross the line and need work of their own:
 - The two end-to-end harnesses and `e2e-upgrade.sh` import moved modules. They
   fetch the pinned tag; no gate runs them, so W7 records one manual run.
 
-Owner decisions. @buenhyden took D1 to D4 as recommended on 2026-12-23
-([record](01.tasks/tsk-0001-hermes-source-move.md#owner-decisions)); D5 is open:
+Owner decisions. @buenhyden took D1 to D5 as recommended on 2026-12-23
+([record](01.tasks/tsk-0001-hermes-source-move.md#owner-decisions)):
 
 - **D1**: the plugin repository becomes the source. This replaces the decision
   of 2026-12-17 here, and the proposed ADR-0030 there, which rejects a local copy of
@@ -110,9 +110,9 @@ Owner decisions. @buenhyden took D1 to D4 as recommended on 2026-12-23
   split and the Publisher removed later, as a separate change in the plugin
   repository, so that this move changes no behavior.
 - **D4**: the observation in AC-0003 lasts 24 hours.
-- **D5, open**: the prompt there is kept unchanged and outside the MIT license by a
-  decision of 2026-12-17. Recommended: replace it with the newer version here
-  and state its license again.
+- **D5**: the prompt there is kept unchanged and outside the MIT license by a
+  decision of 2026-12-17. It is replaced with the newer version here, and
+  its license is stated again.
 
 Authority: none is given by this draft. The Attester install needs root on
 server A and is run by the owner.
@@ -121,7 +121,7 @@ server A and is run by the owner.
 
 ### Prerequisites
 
-- Decision D5, and an accepted architecture decision that records D1 and D2.
+- An accepted architecture decision that records D1 and D2.
 - The plugin repository accepts the change under its own rules, with its own
   Spec. It changes ADR-0030, `REUSE.toml`, `prepare_ci_shared.py`, which requires
   this repository as the source, and its workflow, which runs the producer tests
