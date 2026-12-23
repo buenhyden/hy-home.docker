@@ -219,10 +219,14 @@ not make is taken by hand. An `INDETERMINATE` exit follows
 
 - Preconditions: W1 still valid; W3 accepted, with its snapshot and R2
   artifact kept as the recovery point; the last `hyhome-backup.service` run
-  succeeded and R2 has room below the byte cap for at least one more daily
-  copy, so that the first backup after the boot is not refused for space;
-  `P01_APPROVED_COMMIT` chosen again from the current main, with the issuer
-  helper reinstalled at that commit; preflight passes; the backup timer's
+  succeeded, read with
+  `systemctl show hyhome-backup.service -p Result,ExecMainExitTimestamp` because
+  the preflight only prints it; after that run the R2 repository size is below
+  the byte cap by at least the margin the owner sets for the window (the refused
+  copy of 2026-12-23 was estimated at about 194 MB), and any space was freed
+  before that run, since a later copy can upload removed snapshots again;
+  `P01_APPROVED_COMMIT` chosen again and reviewed if main moved after the last
+  window, with the issuer helper reinstalled at that commit; preflight passes; the backup timer's
   enabled state recorded, `systemctl disable --now hyhome-backup.timer` run
   and `hyhome-backup.service` inactive; an Alertmanager silence covering
   `OpenBaoSealed` for the reboot; host swap off under RUN-0105 W0, and off
@@ -269,14 +273,19 @@ not make is taken by hand. An `INDETERMINATE` exit follows
 **W6: the first backup after the cold boot (read-only).**
 
 - Preconditions: W4 finished with the backup timer enabled.
-- Steps: read the first `hyhome-backup.service` run after W4 and its OpenBao
-  snapshot metadata, as RUN-0105 W7 Post Check describes.
-- Stop: the run reports `snapshot token absent` or `OpenBao snapshot failed`,
-  or leaves an empty or no OpenBao snapshot. AC-0005 is then `FAIL`, because only
-  the first backup counts, and @buenhyden decides how it is repeated.
-- A unit that fails for another reason, such as a refused R2 copy, after its
-  OpenBao snapshot succeeded does not fail AC-0005. Record that failure in the
-  Task and repair it through the backup runbook.
+- Steps: read the journal of the first `hyhome-backup.service` run after W4, and
+  the size of `/src/state/exports/openbao-raft.snap` in the `hyhome-state`
+  Restic snapshot that this run saved locally. A successful OpenBao snapshot
+  logs nothing, so a journal without an error message is not evidence alone.
+- Stop: that local Restic snapshot holds no `openbao-raft.snap`, or an empty
+  one, for any reason. The journal can name it (`snapshot token absent`,
+  `openbao not running: snapshot skipped`, `OpenBao snapshot failed`), or the run
+  can end before or during the local Restic backup. AC-0005 is then `FAIL`,
+  because only the first backup counts, and @buenhyden decides how it is
+  repeated.
+- A unit that saved that file locally and failed later, such as on a refused
+  R2 copy, does not fail AC-0005. Record that failure in the Task and repair it
+  through the backup runbook.
 - Evidence: the unit result and the snapshot size.
 
 A stop in W2 or W3 holds W4 and W6; a stop in W4 holds W6. W1 and W5 are

@@ -251,10 +251,13 @@ owner frees the space through
 
 ### Blockers and Decisions
 
-Source: user. On 2026-12-23 @buenhyden approved two Plan corrections. W4 now
-names the backup and approved-commit conditions, and W6 judges AC-0005 by the OpenBao
-snapshot of the first backup, as the Spec does, and no longer by the result of
-the whole unit.
+Source: user. On 2026-12-23 @buenhyden was shown four document corrections and
+answered "위 문서 네 곳을 고치고 오늘의 백업 실패를 Task에 기록하는 PR". Two of
+them change the Plan. W4 now names the backup, R2 room and approved-commit
+conditions. W6 judges AC-0005 by the OpenBao snapshot of the first backup, as
+the Spec does, and no longer by the result of the whole unit. This removes the
+earlier route of waiting for the next successful unit: a first backup without
+that snapshot is `FAIL`. The owner has not set the R2 margin for W4 yet.
 
 Owner decisions of 2026-12-17, applied in the Plan: the full RUN-0105 root
 procedure runs in the snapshot window with `roles-apply` every time; the tampered-HMAC check moves to
@@ -334,8 +337,8 @@ obligation and POL-0085.
 @buenhyden:
 
 - W5: one sample a day from 2026-12-24 to 2027-01-02, then judge AC-0004.
-- R2 space: free it through RUN-0021 before W4; until then the daily R2 copy
-  can be refused.
+- R2 space: free it through RUN-0021 and set the margin W4 needs; until then
+  the daily R2 copy can be refused.
 - W4: open the cold boot window at the next planned host restart. On 2026-12-23
   the host runs its newest installed kernel and reports no pending restart, so
   no date is set. Before the window, choose the approved commit again and
