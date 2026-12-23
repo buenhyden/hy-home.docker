@@ -1,6 +1,6 @@
 ---
 title: "Required Link Check Task"
-version: 0.1.0
+version: 0.1.1
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -33,6 +33,14 @@ answered that Phase 3 proceeds as planned, in three pull requests, including
 the move of the link check to a required check (the change of
 VALIDATION-ROUTING-R36). The answer covers this package, its branch and its
 pull request. It covers no merge and no remote setting.
+
+#### Criterion Acceptance
+
+Source: user. On 2026-12-23, after the merge and the passing checks on `main`,
+@buenhyden was shown the three criteria and what the evidence does not show,
+and answered to record all three as accepted. For AC-0001 that limit is: the
+four kinds of broken link were observed locally with the command the gate
+runs, and the hosted runs showed only documents without a broken link.
 
 ## Execution Log
 
@@ -87,22 +95,26 @@ E04 resolves E03 at the corrected head.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0002 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0003 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0001 | accept | accepted | E01, E04, E05 | Owner accepted, 2026-12-23 | @buenhyden | @buenhyden | - |
+| AC-0002 | accept | accepted | E02, E04, E05 | Owner accepted, 2026-12-23 | @buenhyden | @buenhyden | - |
+| AC-0003 | accept | accepted | E06 | Owner accepted, 2026-12-23 | @buenhyden | @buenhyden | - |
 
 ### Remaining Conditions
 
-The owner's acceptance of each criterion.
+None. The Task stays `in-progress` until the owner closes it.
 
 ## Handoff
 
 ### Promotion Receipt
 
-Pending. The durable meaning is already in
-[validation routing](../../../00.workspace/04.quality/0004-validation-routing.md)
-and the workflow contract in this change.
+- AC-0001 and AC-0002 (W1): the
+  [workflow contract](../../../../.github/workflow-contract.yml) selects the
+  link gate for every change, and its contract and plan tests hold it there.
+- AC-0003 (W2): [validation routing](../../../00.workspace/04.quality/0004-validation-routing.md)
+  states where the link check runs (R36, R78).
+
+Both reached `main` in pull request 1804, merge `988ad2d`. Nothing is left over.
 
 ### Next Owner
 
-@buenhyden, for the review of the pull request and the acceptance.
+@buenhyden, for closing the Task and the package.
