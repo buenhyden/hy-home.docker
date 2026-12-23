@@ -67,7 +67,8 @@ deletion here would therefore lose the Attester and break that build.
 
 Precondition: the owner has made the decisions the [Plan](plan.md#constraints)
 lists. Input: one commit of this repository, named in the Task, from which every
-moved file is copied. Output: the plugin repository holds the only source of
+moved file is copied, except the files whose version in the plugin repository
+the Plan keeps. Output: the plugin repository holds the only source of
 the moved files and publishes a tag. This repository records that tag, its commit
 and the archive hash in one place before the Attester is installed from it, and
 the installer refuses an archive that does not match.
@@ -92,7 +93,9 @@ being submitted and signed under the present contracts.
 ### Criteria
 
 - **AC-0001**: Every file of the workload has exactly one destination, and after
-  the move no moved source file exists in both repositories.
+  the move no moved source file exists in both repositories. A fixture that the
+  Plan keeps as a hash-bound copy, and a test file it splits, are not a second
+  copy.
 - **AC-0002**: At one tag of the plugin repository the moved tests pass on Linux
   and Windows, and the bundle builds without reading this repository.
 - **AC-0003**: The Attester on server A runs from a release built from that tag
@@ -111,5 +114,5 @@ being submitted and signed under the present contracts.
 | --- | --- | --- | --- | --- | --- |
 | CHK-0001 | One destination and one copy for each file | Git trees of both repositories | Compares bytes, not behavior | Before the copy and after the removal | File counts and hashes |
 | CHK-0002 | The moved code works in its new repository | Hosted Linux and Windows jobs at the tag | No real submission or signature | AC-0002 | Workflow runs |
-| CHK-0003 | The Attester works from the new release | Timer results, Gateway metrics and the release path | One host and one day | AC-0003, AC-0005 | Observation rows |
+| CHK-0003 | The Attester works from the new release | Timer results, Gateway metrics and the release path | One host and the time D4 sets | AC-0003, AC-0005 | Observation rows |
 | CHK-0004 | This repository is consistent without the files | Hosted gates and document checks | Does not prove an install | AC-0004 | Pull request run |

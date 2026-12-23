@@ -45,7 +45,8 @@ Facts read on 2026-12-23, at `d7bc39f` here and `0dff017` there:
   cannot be removed before that entry point is split.
 - The Attester on server A runs release `e2349ab`. That commit is not in the
   history of this repository since the reset of 2026-12-16. The release directory
-  still holds its own source and a hash manifest, and is the only copy.
+  still holds its own source and a hash manifest. The installer also leaves its
+  archive in `/root`; whether that one is still there was not checked.
 - `install-attester.sh` takes `install.py` and the two systemd units from one
   archive of `origin/main` here. After the move they come from two repositories.
 - The Publisher was never installed on server A and is off.
@@ -81,15 +82,20 @@ Files that cross the line and need work of their own:
 - `test_dispatch` and `test_research_report_plugin` compare the workflow
   `executionTimeout` with the client timeouts. The pin here records the client
   timeouts of the tag, and the workflow test here checks against it.
-- `test_deploy_scripts` holds two sets. The Attester install tests stay, and the
-  prompt contract tests move with the prompt.
+- `test_research_report_plugin` also runs the alert rules of this repository
+  against the alert fixture with promtool. That case stays here; the check of the
+  plugin's own metric text moves.
+- `test_deploy_scripts` holds three sets. The Attester install tests stay; they read
+  the environment names in `source_fetch.py`, so the pin records those names too.
+  The prompt contract tests move with the prompt. The tests of the update
+  scripts are removed with group E.
 - `test_plugin_bundle` reads the update script of group E, `test_release_roles` a
   systemd unit and `install-check.sh` the workload path. Each is adapted there.
 - `test_evidence` and `test_staging` read `scripts/validation/check-hermes-candidate.py`,
   whose hash `candidates.py` fixes. The validator is copied there with that hash,
   and removed here only if nothing else uses it.
-- The two end-to-end harnesses import moved modules. They fetch the pinned tag; no
-  gate runs them, so W7 records one manual run.
+- The two end-to-end harnesses and `e2e-upgrade.sh` import moved modules. They
+  fetch the pinned tag; no gate runs them, so W7 records one manual run.
 
 Owner decisions. @buenhyden took D1 to D4 as recommended on 2026-12-23
 ([record](01.tasks/tsk-0001-hermes-source-move.md#owner-decisions)); D5 is open:
@@ -161,10 +167,12 @@ server A and is run by the owner.
 - **W7** changes in one commit, because P11 fails without `requirements.lock`:
   `check-p11-hermes.py`, `check-p03-hermes.py` and their tests; the path rules of
   the workflow contract and the three contract tests that name them; the
-  `product-hermes-publisher` entry in `version.py` with its test; the webhook
+  `product-hermes-publisher` entry in `version.py` with its test and its row in the
+  document versioning policy; the webhook
   address check in `_workspace_connection_sources.py`; POL-0053, RUN-0053, the
   workload READMEs and the source link of PROD-ADR-0020. Both P03 test files move,
-  so P03 is retired with its manifest and runner entries, or gets new input.
+  so P03 is retired with its manifest, runner and
+  `ci_gate_contract.py` entries, or gets new input.
 
 A stop in W3 or W4 changes nothing here or on a host. After W5 a revert
 restores the old installer. After W7 a rollback restores the files from Git.
