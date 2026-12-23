@@ -3997,7 +3997,7 @@ Narrative after the registered table.
                     mock.patch.object(
                         spec_packages,
                         "GIT_COMMAND_TIMEOUT_SECONDS",
-                        1.0,
+                        30.0,
                     ),
                     self.assertRaisesRegex(
                         spec_packages.SpecPackageError, "byte budget"

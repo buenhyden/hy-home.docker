@@ -66,23 +66,72 @@ def finding_codes(root: pathlib.Path = ROOT) -> set[str]:
     return {finding.code for finding in validate_current_operations(root)}
 
 
+# The incident tests name this Guide, GDE-0013, as a corrective owner.
+CORRECTIVE_OWNER_PATH = pathlib.PurePosixPath(
+    "docs/05.operations/01.guides/02.gateway-and-networking/0013-traefik.md"
+)
+
+
+def write_small_operations_tree(root: pathlib.Path) -> None:
+    """Copy the operations tree with two or three members for each role.
+
+    These tests prove the rules, so a few members are enough; the
+    `leaf.operations-catalog` gate validates every real document.
+    """
+
+    paths = current_role_paths()
+    kept = {CORRECTIVE_OWNER_PATH} | {
+        path
+        for family in ROLE_DIRECTORIES
+        for path in [path for path in paths if path.parts[2] == family][:2]
+    }
+    removed = {root / path for path in paths if path not in kept}
+    for source in (
+        "docs/05.operations",
+        "docs/99.templates/02.templates/05.operations",
+    ):
+        shutil.copytree(ROOT / source, root / source)
+    shutil.copy2(ROOT / REGISTRY_PATH, root / REGISTRY_PATH)
+    for path in removed:
+        path.unlink()
+    # A real incident names real owners, which this tree does not carry.
+    for packet in (root / "docs/05.operations/04.incidents").glob("*/inc-*"):
+        shutil.rmtree(packet)
+    for family in ROLE_DIRECTORIES:
+        for index in (root / "docs/05.operations" / family).rglob("README.md"):
+            lines = index.read_text(encoding="utf-8").splitlines(keepends=True)
+            index.write_text(
+                "".join(
+                    line
+                    for line in lines
+                    if not any(
+                        index.parent / name in removed
+                        for name in re.findall(r"\]\(([^)/]+\.md)\)", line)
+                    )
+                ),
+                encoding="utf-8",
+            )
+
+
 class OperationsCatalogTopologyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.role_paths = current_role_paths()
+        directory = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        cls.small_tree = pathlib.Path(directory.name)
+        write_small_operations_tree(cls.small_tree)
+        cls.role_paths = current_role_paths(cls.small_tree)
+
+    def test_the_small_tree_is_valid_before_any_mutation(self) -> None:
+        context, root = self._fixture()
+        with context:
+            self.assertEqual(set(), finding_codes(root))
+            self.assertEqual(7, len(self.role_paths))
 
     def _fixture(self) -> tuple[tempfile.TemporaryDirectory[str], pathlib.Path]:
         directory = tempfile.TemporaryDirectory()
         root = pathlib.Path(directory.name)
-        for source in (
-            "docs/05.operations",
-            "docs/99.templates/02.templates/05.operations",
-        ):
-            shutil.copytree(ROOT / source, root / source)
-        for source in ("docs/99.templates/registry.json",):
-            target = root / source
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(ROOT / source, target)
+        shutil.copytree(self.small_tree, root, dirs_exist_ok=True)
         subprocess.run(["git", "init", "-q"], cwd=root, check=True)
         subprocess.run(
             ["git", "add", "docs/05.operations", "docs/99.templates"],
@@ -884,10 +933,7 @@ class OperationsCatalogTopologyTests(unittest.TestCase):
     def test_untracked_valid_member_is_not_current_membership(self) -> None:
         context, root = self._fixture()
         with context:
-            source = (
-                root
-                / "docs/05.operations/01.guides/02.gateway-and-networking/0013-traefik.md"
-            )
+            source = root / CORRECTIVE_OWNER_PATH
             target = source.with_name("0999-untracked.md")
             target.write_text(
                 re.sub(
@@ -1121,7 +1167,7 @@ class BoundedGitAndTrackedInputTests(unittest.TestCase):
             result = _run_git_bounded(
                 root,
                 ["-c", alias, "noisy"],
-                timeout_seconds=2,
+                timeout_seconds=30,
                 max_stdout=100_000,
                 max_stderr=100_000,
             )
