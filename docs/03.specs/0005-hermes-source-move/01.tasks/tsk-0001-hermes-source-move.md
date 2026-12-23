@@ -1,6 +1,6 @@
 ---
 title: "Hermes Source Move Task"
-version: 0.1.3
+version: 0.1.4
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -75,6 +75,14 @@ tag, install or deletion.
 | SPEC-0005-PLAN-0001 | draft | approved | #package-approval |
 | SPEC-0005-TSK-0001 | draft | ready | #package-approval |
 | SPEC-0005-TSK-0001 | ready | in-progress | #work-performed |
+
+- W3, first step: pull request 55 of the plugin repository merged on 2026-12-23 as
+  `0388b4d`. It proposes the matching decision, ADR-0031, and plans the move as
+  SPEC-0079. No code moved.
+- The handover moment: the owner approved on 2026-12-23 that the source changes hands
+  for all files when the move merges there, and that the validator and the contract
+  fixtures are licensed under MIT too. The order was "위 1~3을 승인하는 것으로 기록해".
+  PROD-ADR-0026 states both now.
 
 ### Blockers and Decisions
 
