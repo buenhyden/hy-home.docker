@@ -1,0 +1,448 @@
+{
+  "id": "DriveBriefMiss01",
+  "name": "Drive Briefing: Missing Rounds",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 10,14,20 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Check Times",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "check-times"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT job_id, document_id FROM drive_briefing.source WHERE enabled ORDER BY job_id;",
+        "options": {}
+      },
+      "name": "Sources",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        200,
+        0
+      ],
+      "id": "sources",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Sources').all().find((i) => i.json.job_id === 'drive-world-news-briefing')?.json.document_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "회차 로그"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "FORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "name": "Read Log (World)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        0
+      ],
+      "id": "read-log--world",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Sources').all().find((i) => i.json.job_id === 'drive-it-news-briefing')?.json.document_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "회차 로그"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "FORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "name": "Read Log (IT)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        600,
+        0
+      ],
+      "id": "read-log--it",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Sources').all().find((i) => i.json.job_id === 'drive-business-ideas-briefing')?.json.document_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "외부탐색·수집로그"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "FORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "name": "Read Log (Business)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        0
+      ],
+      "id": "read-log--business",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Sources').all().find((i) => i.json.job_id === 'drive-email-dev')?.json.document_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $now.setZone('Asia/Seoul').toFormat('yyyy-MM') }}"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "FORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "name": "Read Month (Email)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1000,
+        0
+      ],
+      "id": "read-month--email",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const LAYOUT = {\n  'drive-world-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', status: '상태', count: '건수' },\n  'drive-it-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', status: '상태', count: '건수' },\n  'drive-business-ideas-briefing': { date: '탐색실행일시(KST)', slot: '수집시간대_슬롯', span: '수집대상_시간구간(KST)',\n    count: '유효병합 신호수(K=m1+m2+m3)' },\n  'drive-email-dev': { date: '날짜', slot: '시간대' },\n};\nconst SLOTS = { '오전': 'am', '오후': 'pm', '야간': 'night', '수시': 'adhoc' };\nconst dateOf = (v) => {\n  const m = /^\\s*(\\d{4})[-./]\\s?(\\d{1,2})[-./]\\s?(\\d{1,2})(?!\\d)/.exec(String(v ?? ''));\n  if (!m) return '';\n  const day = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;\n  // A day that does not exist would stop the SQL of every tracker.\n  const at = Date.parse(`${day}T00:00:00Z`);\n  return Number.isFinite(at) && new Date(at).toISOString().startsWith(day) ? day : '';\n};\nconst slotOf = (v) => {\n  const s = String(v ?? '').trim();\n  return SLOTS[s] ?? (/^T([1-9])(?!\\d)/.test(s) ? `t${s[1]}` : '');\n};\n// Rows of one read, or the reason why they cannot be trusted. A failed read is an\n// item with `error`; an empty tab is one empty item; a renamed column would look\n// like a day without rounds, so it is an error too.\nconst readRows = (items, columns) => {\n  const rows = items.map((i) => i.json);\n  if (rows.length === 0 || rows.some((r) => r.error !== undefined)) return { problem: 'read_failed', rows: [] };\n  const filled = rows.filter((r) => Object.keys(r).some((k) => k !== 'row_number'));\n  if (filled.length && columns.some((c) => !filled.some((r) => Object.hasOwn(r, c)))) return { problem: 'columns_changed', rows: [] };\n  return { problem: '', rows: filled };\n};\n\nconst NODES = [[\"drive-world-news-briefing\", \"Read Log (World)\"], [\"drive-it-news-briefing\", \"Read Log (IT)\"], [\"drive-business-ideas-briefing\", \"Read Log (Business)\"], [\"drive-email-dev\", \"Read Month (Email)\"]];\nconst EXPECTED = [[\"drive-world-news-briefing\", \"am\", 10], [\"drive-world-news-briefing\", \"pm\", 14], [\"drive-world-news-briefing\", \"night\", 20], [\"drive-it-news-briefing\", \"am\", 10], [\"drive-it-news-briefing\", \"pm\", 14], [\"drive-it-news-briefing\", \"night\", 20], [\"drive-business-ideas-briefing\", \"t1\", 10], [\"drive-email-dev\", \"am\", 10]];\nconst now = new Date(Date.parse($('Check Times').first().json.timestamp) + 9 * 3600 * 1000).toISOString();\nconst [today, hour] = [now.slice(0, 10), Number(now.slice(11, 13))];\nconst enabled = new Set($('Sources').all().map((i) => i.json.job_id));\n// Earlier rounds of today too: the ledger tells each one once and repeats an alert\n// that failed or was held.\nconst missing = [];\nfor (const [job, name] of NODES.filter(([j]) => enabled.has(j))) {\n  const due = EXPECTED.filter(([j, , h]) => j === job && h <= hour);\n  if (!due.length) continue;\n  const c = LAYOUT[job];\n  const { problem, rows } = readRows($(name).all(), [c.date, c.slot]);\n  // An unreadable tracker is not a missing round, but it must not stay silent.\n  if (problem) missing.push({ job_id: job, date: today, slot: 'unreadable' });\n  else for (const [, slot] of due) {\n    if (!rows.some((r) => dateOf(r[c.date]) === today && slotOf(r[c.slot]) === slot)) missing.push({ job_id: job, date: today, slot });\n  }\n}\nreturn missing.length ? [{ json: { missing: JSON.stringify(missing) } }] : [];\n"
+      },
+      "name": "Find Missing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "find-missing"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM drive_briefing.claim_missing($1::jsonb, $2);",
+        "options": {
+          "queryReplacement": "={{ $json.missing }},{{ $execution.id }}"
+        }
+      },
+      "name": "Claim Missing",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1400,
+        0
+      ],
+      "id": "claim-missing"
+    },
+    {
+      "parameters": {
+        "jsCode": "const LABELS = {\"drive-world-news-briefing\": \"국내·세계 뉴스\", \"drive-it-news-briefing\": \"IT 뉴스\", \"drive-business-ideas-briefing\": \"사업화 아이템\", \"drive-email-dev\": \"이메일 개발·IT\"};\nconst NAMES = { am: '오전 회차 기록 없음', pm: '오후 회차 기록 없음', night: '야간 회차 기록 없음', t1: 'T1(오전) 회차 기록 없음', unreadable: '트래커를 읽지 못함' };\nconst { chat_id, items, run_id } = $input.first().json;\nreturn [{ json: { chat_id, run_id, text: ['Drive 브리핑 누락', ...items.map((m) => `- ${LABELS[m.job_id]} ${m.date}: ${NAMES[m.slot] ?? m.slot}`)].join('\\n') } }];\n"
+      },
+      "name": "Compose Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        0
+      ],
+      "id": "compose-alert"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "name": "Send Telegram (Missing)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1800,
+        0
+      ],
+      "id": "send-telegram--missing",
+      "onError": "continueErrorOutput",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// A definite failure may be told again at the next check; an unclear one is not.\nconst r = $input.first().json;\nconst e = typeof r.error === 'string' ? r.error : typeof r.error?.message === 'string' ? r.error.message : '';\nconst state = !e && r.ok === true ? 'sent'\n  : /Too Many Requests|Bad Request|Unauthorized|Forbidden|Not Found|\\b4(0[0134]|29)\\b|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|certificate/i.test(e) ? 'failed' : 'unknown';\nreturn [{ json: { run_id: $('Compose Alert').first().json.run_id, state } }];\n"
+      },
+      "name": "Classify Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        0
+      ],
+      "id": "classify-alert"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT recorded FROM drive_briefing.record_missing($1, $2);",
+        "options": {
+          "queryReplacement": "={{ $json.run_id }},{{ $json.state }}"
+        }
+      },
+      "name": "Record Missing",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        2200,
+        0
+      ],
+      "id": "record-missing"
+    },
+    {
+      "parameters": {
+        "jsCode": "const { state } = $('Classify Alert').first().json;\nif (state !== 'sent') throw new Error(`DRIVE_BRIEFING missing alert ${state}`);\nreturn [];\n"
+      },
+      "name": "Fail On Unsent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        0
+      ],
+      "id": "fail-on-unsent"
+    }
+  ],
+  "connections": {
+    "Check Times": {
+      "main": [
+        [
+          {
+            "node": "Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sources": {
+      "main": [
+        [
+          {
+            "node": "Read Log (World)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Log (World)": {
+      "main": [
+        [
+          {
+            "node": "Read Log (IT)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Log (IT)": {
+      "main": [
+        [
+          {
+            "node": "Read Log (Business)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Log (Business)": {
+      "main": [
+        [
+          {
+            "node": "Read Month (Email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Month (Email)": {
+      "main": [
+        [
+          {
+            "node": "Find Missing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Missing": {
+      "main": [
+        [
+          {
+            "node": "Claim Missing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Missing": {
+      "main": [
+        [
+          {
+            "node": "Compose Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram (Missing)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram (Missing)": {
+      "main": [
+        [
+          {
+            "node": "Classify Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Alert": {
+      "main": [
+        [
+          {
+            "node": "Record Missing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Missing": {
+      "main": [
+        [
+          {
+            "node": "Fail On Unsent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 300,
+    "timezone": "Asia/Seoul",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

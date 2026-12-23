@@ -184,6 +184,53 @@ class WorkflowBackupTests(_Fixture):
         self.assertEqual(1, self.metric("last_run_success"))
         self.assertEqual(1, self.metric("workflows"))
 
+    def test_a_sheet_id_is_not_published_and_is_no_difference(self) -> None:
+        source = {"__rl": True, "mode": "id", "value": "SET_AT_IMPORT"}
+
+        def sheet(document: object, tab: object = None) -> dict[str, object]:
+            flow = workflow("w1", "One")
+            poll = {
+                "name": "Poll",
+                "type": "n8n-nodes-base.googleSheetsTrigger",
+                "typeVersion": 1,
+                "position": [0, 0],
+                "parameters": {
+                    "documentId": document,
+                    "sheetName": tab or source,
+                },
+            }
+            flow["nodes"].append(poll)
+            return flow
+
+        self.source_repo(sheet(source))
+        for live in (
+            {**source, "value": "PrivateSheetIdentity", "cachedResultName": "Mine"},
+            "PrivateSheetIdentity",
+            "=PrivateSheetIdentity",
+            "={{ 'PrivateSheetIdentity" + "x" * 24 + "' }}",
+        ):
+            with self.subTest(live=live):
+                link = "https://example.invalid/PrivateSheetIdentity"
+                tab = {"__rl": True, "mode": "list", "value": 123}
+                self.put(sheet(live, {**tab, "cachedResultUrl": link}))
+                result = self.run_backup()
+                self.assertEqual(0, result.returncode, result.stderr)
+                text = self.git("show", "main:live/w1.json", cwd=self.remote)
+                self.assertNotIn("PrivateSheetIdentity", text)
+                self.assertNotIn("Mine", text)
+                self.assertEqual(0, self.metric("drifted_workflows"))
+        reader = sheet({**source, "value": "={{ $json.document_id }}"})
+        reader["nodes"][-1]["type"] = "n8n-nodes-base.googleSheets"
+        link = "https://example.invalid/PrivateSheetIdentity"
+        reader["nodes"][-1]["parameters"]["sheetName"] = {"mode": "url", "value": link}
+        self.put(reader)
+        self.run_backup()
+        text = self.git("show", "main:live/w1.json", cwd=self.remote)
+        self.assertNotIn("PrivateSheetIdentity", text)
+        self.put(sheet({**source, "value": "={{ $json.document_id }}"}))
+        self.run_backup()
+        self.assertEqual(1, self.metric("drifted_workflows"), "an expression is code")
+
     def test_an_unchanged_export_makes_no_commit(self) -> None:
         self.put(workflow("w1", "One"))
         self.run_backup()

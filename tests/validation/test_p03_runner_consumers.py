@@ -65,6 +65,10 @@ class P03RunnerConsumerTests(unittest.TestCase):
                 "infra/07-workflow/n8n/workloads/search-tools/agent-gateway.json",
                 "infra/07-workflow/n8n/workloads/general-mail/general-mail-send.json",
                 "infra/07-workflow/n8n/workloads/infra-status-mail/infra-status-mail.json",
+                "infra/07-workflow/n8n/workloads/drive-briefing/"
+                "drive-briefing-rounds.json",
+                "infra/07-workflow/n8n/workloads/drive-briefing/"
+                "drive-briefing-missing.json",
             },
             reviewed_paths,
         )

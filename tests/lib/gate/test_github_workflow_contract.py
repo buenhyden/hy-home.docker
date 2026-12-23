@@ -188,6 +188,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_n8n_general_mail",
                 "tests.validation.test_n8n_workflow_backup",
                 "tests.validation.test_n8n_infra_status_mail",
+                "tests.validation.test_n8n_drive_briefing",
                 "tests.validation.test_blog_receiver_signal",
                 "tests.validation.test_n8n_search_tools",
                 "tests.validation.test_n8n_agent_gateway",
@@ -199,7 +200,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
         # its ledger SQL and isolated import; the infra status mail its submit
         # SQL (46); A08 moved the workflow candidate rehearsal to the pin leaf;
         # SPEC-0006 its scan with the installed gitleaks (46).
-        self.assertEqual(46, len(optional))
+        self.assertEqual(47, len(optional))
         self.assertEqual(len(optional), len(set(optional)))
         self.assertTrue(
             all(scope.rsplit(".", 1)[0] in required_modules for scope in optional)
@@ -434,7 +435,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
             boundary = split_args.index("--optional-runtime-skips")
             optional.extend(split_args[boundary + 1 : -1])
         self.assertNotIn(module, optional)
-        self.assertEqual(46, len(optional))  # A08 and SPEC-0006, as counted above
+        self.assertEqual(47, len(optional))  # counted above
         # C07 (D-05): the wiki consumer tests left the Compose bundle for their
         # own leaf, required there with their native classes optional; C10 added
         # the isolated API-stub and runner classes (eight in all).

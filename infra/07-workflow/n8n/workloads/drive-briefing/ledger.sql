@@ -1,0 +1,243 @@
+-- Drive briefing ledger. Not applied by any automation: the owner runs it in
+-- the research_mail database, after research-mail/ledger.sql and
+-- general-mail/ledger.sql, as the role of the n8n Postgres credential.
+-- The spreadsheet IDs are entered by the owner and never leave this database.
+-- Email goes through general_mail.submit, so the account budget, the retry and
+-- the result of a mail live there. Telegram uses the channel switch, the restore
+-- generation and the per-job chat of research_mail.
+
+CREATE SCHEMA IF NOT EXISTS drive_briefing;
+
+-- One tracker per job. seeded: the rounds that were in the log at the first
+-- successful read are history and are never sent.
+CREATE TABLE IF NOT EXISTS drive_briefing.source (
+    job_id text PRIMARY KEY CHECK (job_id IN (
+        'drive-world-news-briefing', 'drive-it-news-briefing', 'drive-business-ideas-briefing', 'drive-email-dev')),
+    document_id text NOT NULL CHECK (document_id ~ '^[A-Za-z0-9_-]{20,100}$'),
+    enabled boolean NOT NULL DEFAULT false,
+    seeded boolean NOT NULL DEFAULT false
+);
+
+-- One row per round. `rows` and the texts are the snapshot of the first read of
+-- the month tab: the business tracker overwrites its rows in the next round.
+CREATE TABLE IF NOT EXISTS drive_briefing.round (
+    round_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    job_id text NOT NULL REFERENCES drive_briefing.source,
+    round_date date NOT NULL,
+    slot text NOT NULL CHECK (slot ~ '^[a-z][a-z0-9]{0,15}$'),
+    state text NOT NULL CHECK (state IN ('backfill', 'recorded', 'pending', 'ready', 'failed')),
+    reason text CHECK (reason IS NULL OR reason ~ '^[a-z0-9_]{1,80}$'),
+    log_count integer NOT NULL DEFAULT 0 CHECK (log_count >= 0),
+    item_count integer CHECK (item_count > 0),
+    rows jsonb,
+    mail_text text,
+    telegram_text text,
+    mail_outcome text,
+    telegram_state text NOT NULL DEFAULT 'pending' CHECK (telegram_state IN (
+        'pending', 'sending', 'sent', 'deferred', 'failed', 'unknown')),
+    telegram_reason text CHECK (telegram_reason IS NULL OR telegram_reason ~ '^[a-z0-9_]{1,80}$'),
+    telegram_attempts integer NOT NULL DEFAULT 0 CHECK (telegram_attempts >= 0),
+    telegram_generation bigint,
+    telegram_receipt text CHECK (telegram_receipt IS NULL OR telegram_receipt ~ '^telegram:[0-9]{1,19}$'),
+    telegram_intent_at timestamptz,
+    next_attempt_at timestamptz,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (job_id, round_date, slot)
+);
+
+-- One row per missing round or unreadable tracker and day, so it is told once.
+CREATE TABLE IF NOT EXISTS drive_briefing.missing_alert (
+    job_id text NOT NULL,
+    round_date date NOT NULL,
+    slot text NOT NULL CHECK (slot ~ '^[a-z][a-z0-9]{0,15}$'),
+    state text NOT NULL CHECK (state IN ('sending', 'sent', 'failed', 'unknown')),
+    run_id text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (job_id, round_date, slot)
+);
+
+-- Store what one read of a log tab found. p_rounds: [{date, slot, count,
+-- record}] where record names why a round is only recorded, or is null. A
+-- failed read (p_read_ok false) stores nothing and does not end the seeding.
+CREATE OR REPLACE FUNCTION drive_briefing.register_rounds(p_job text, p_read_ok boolean, p_rounds jsonb)
+RETURNS TABLE (added integer) LANGUAGE plpgsql AS $$
+DECLARE
+  s drive_briefing.source;
+  today date := (now() AT TIME ZONE 'Asia/Seoul')::date;
+BEGIN
+  added := 0;
+  SELECT * INTO s FROM drive_briefing.source x WHERE x.job_id = p_job AND x.enabled FOR UPDATE;
+  IF FOUND AND p_read_ok THEN
+    INSERT INTO drive_briefing.round AS x (job_id, round_date, slot, state, reason, log_count)
+    SELECT p_job, (r->>'date')::date, r->>'slot',
+      CASE WHEN NOT s.seeded OR (r->>'date')::date < today - 1 THEN 'backfill'
+           WHEN r->>'record' IS NOT NULL THEN 'recorded' ELSE 'pending' END,
+      r->>'record', (r->>'count')::integer
+    FROM jsonb_array_elements(p_rounds) r
+    -- An audit row with 0 items can come before the real round of its slot.
+    ON CONFLICT (job_id, round_date, slot) DO UPDATE
+      SET state = 'pending', reason = NULL, log_count = EXCLUDED.log_count, created_at = now(), updated_at = now()
+      WHERE x.state = 'recorded' AND x.reason = 'empty' AND EXCLUDED.state = 'pending';
+    GET DIAGNOSTICS added = ROW_COUNT;
+    UPDATE drive_briefing.source x SET seeded = true WHERE x.job_id = p_job AND NOT x.seeded;
+  END IF;
+  RETURN NEXT;
+END
+$$;
+
+-- Rounds with work left, oldest first. An interrupted Telegram call becomes
+-- unknown and is never repeated. A round whose rows never appear is closed. A
+-- round that only waits for a held channel or a disabled chat is left out, so it
+-- does not take the place of a round that can move.
+CREATE OR REPLACE FUNCTION drive_briefing.open_rounds()
+RETURNS TABLE (round_id text, job_id text, round_date text, slot text, document_id text, month_tab text)
+LANGUAGE plpgsql AS $$
+BEGIN
+  UPDATE drive_briefing.round r SET telegram_state = 'unknown', telegram_reason = 'execution_timeout', updated_at = now()
+   WHERE r.telegram_state = 'sending' AND r.telegram_intent_at < now() - interval '600 seconds';
+  UPDATE drive_briefing.round r SET state = 'failed', reason = COALESCE(r.reason, 'no_rows'), updated_at = now()
+   WHERE r.state = 'pending' AND r.created_at < now() - interval '26 hours';
+  RETURN QUERY
+  SELECT r.round_id::text, r.job_id, r.round_date::text, r.slot, s.document_id, to_char(r.round_date, 'YYYY-MM')
+    FROM drive_briefing.round r JOIN drive_briefing.source s USING (job_id)
+   WHERE s.enabled AND r.created_at > now() - interval '48 hours'
+     AND (r.state = 'pending' OR (r.state = 'ready' AND (
+          COALESCE(r.mail_outcome, '') NOT IN ('accepted', 'expired')
+          OR ((r.telegram_state = 'pending' OR (r.telegram_state = 'deferred' AND r.next_attempt_at <= now()))
+              AND EXISTS (SELECT 1 FROM research_mail.telegram_channel c WHERE c.channel = 'telegram' AND c.enabled)
+              AND EXISTS (SELECT 1 FROM research_mail.telegram_destination d WHERE d.job_id = r.job_id AND d.enabled)))))
+   ORDER BY r.created_at, r.job_id, r.slot LIMIT 20;
+END
+$$;
+
+-- Everything one round needs before the Telegram call, in one transaction: keep
+-- the first snapshot, submit the mail from it and claim the Telegram send.
+-- p_problem says why the month tab could not be used; it is kept for the error of
+-- the run. Always returns one row. route is the job when this run may call Telegram, else
+-- 'none': no rows yet, already sent, the channel is held or no chat is enabled.
+CREATE OR REPLACE FUNCTION drive_briefing.prepare_round(
+  p_round uuid, p_problem text, p_count integer, p_rows jsonb, p_label text, p_slot_label text, p_mail text, p_telegram text)
+RETURNS TABLE (round_id text, route text, chat_id text, telegram_text text, attempts integer, generation text)
+LANGUAGE plpgsql AS $$
+DECLARE
+  r drive_briefing.round;
+  mail text;
+  gen bigint;
+  chat text;
+BEGIN
+  round_id := p_round::text; route := 'none';
+  SELECT * INTO r FROM drive_briefing.round x WHERE x.round_id = p_round FOR UPDATE;
+  IF NOT FOUND THEN RETURN NEXT; RETURN; END IF;
+  IF r.state = 'pending' AND p_count > 0 THEN
+    UPDATE drive_briefing.round x
+       SET state = 'ready', reason = NULL, item_count = p_count, rows = p_rows, mail_text = p_mail,
+           telegram_text = p_telegram, updated_at = now()
+     WHERE x.round_id = p_round RETURNING * INTO r;
+  ELSIF r.state = 'pending' THEN
+    UPDATE drive_briefing.round x SET reason = NULLIF(p_problem, ''), updated_at = now() WHERE x.round_id = p_round;
+  END IF;
+  IF r.state <> 'ready' THEN RETURN NEXT; RETURN; END IF;
+
+  -- An expired mail stays expired; Telegram goes on without it.
+  IF COALESCE(r.mail_outcome, '') NOT IN ('accepted', 'expired') THEN
+    SELECT m.outcome INTO mail FROM general_mail.submit('n8n-ops',
+      'drive-briefing:' || r.job_id || ':' || r.round_date || ':' || r.slot,
+      'drive-briefing', 'owner', 'main', 'drive-briefing', 1, NULL, NULL, NULL,
+      ((r.round_date + 1)::text || 'T23:59:59+09:00')::timestamptz, NULL,
+      jsonb_build_object('label', p_label, 'date', r.round_date::text, 'slot', p_slot_label,
+        'count', r.item_count::text, 'body', r.mail_text)) m;
+    -- A duplicate is this round's own earlier request.
+    UPDATE drive_briefing.round x
+       SET mail_outcome = CASE WHEN mail = 'duplicate' THEN 'accepted' ELSE mail END, updated_at = now()
+     WHERE x.round_id = p_round;
+  END IF;
+
+  IF r.telegram_state = 'pending' OR (r.telegram_state = 'deferred' AND r.next_attempt_at <= now()) THEN
+    -- FOR SHARE: a hold or a disabled chat that is being committed is waited for.
+    SELECT c.generation INTO gen FROM research_mail.telegram_channel c
+     WHERE c.channel = 'telegram' AND c.enabled FOR SHARE;
+    SELECT d.chat_id INTO chat FROM research_mail.telegram_destination d
+     WHERE d.job_id = r.job_id AND d.enabled FOR SHARE;
+    IF gen IS NOT NULL AND chat IS NOT NULL THEN
+      UPDATE drive_briefing.round x
+         SET telegram_state = 'sending', telegram_reason = NULL, telegram_attempts = x.telegram_attempts + 1,
+             telegram_generation = gen, telegram_intent_at = now(), next_attempt_at = NULL, updated_at = now()
+       WHERE x.round_id = p_round RETURNING x.telegram_attempts INTO attempts;
+      route := r.job_id; chat_id := chat; telegram_text := r.telegram_text; generation := gen::text;
+    END IF;
+  END IF;
+  RETURN NEXT;
+END
+$$;
+
+-- Only the run that claimed the send records it.
+CREATE OR REPLACE FUNCTION drive_briefing.record_telegram(
+  p_round uuid, p_generation bigint, p_attempts integer, p_state text, p_reason text, p_receipt text, p_retry integer)
+RETURNS TABLE (round_id text, state text) LANGUAGE sql AS $$
+  WITH done AS (
+    UPDATE drive_briefing.round x
+       SET telegram_state = p_state, telegram_reason = NULLIF(p_reason, ''),
+           telegram_receipt = CASE WHEN p_state = 'sent' AND p_receipt ~ '^[0-9]{1,19}$' THEN 'telegram:' || p_receipt END,
+           next_attempt_at = CASE WHEN p_state = 'deferred' THEN now() + make_interval(secs => GREATEST(p_retry, 0)) END,
+           updated_at = now()
+     WHERE x.round_id = p_round AND x.telegram_state = 'sending'
+       AND x.telegram_generation = p_generation AND x.telegram_attempts = p_attempts
+       AND p_state IN ('sent', 'deferred', 'failed', 'unknown')
+    RETURNING x.telegram_state)
+  SELECT p_round::text, COALESCE((SELECT telegram_state FROM done), 'not_recorded')
+$$;
+
+-- Rounds this run could not finish, for the error of the run.
+CREATE OR REPLACE FUNCTION drive_briefing.recent_problems()
+RETURNS TABLE (problems integer) LANGUAGE sql STABLE AS $$
+  SELECT count(*)::integer FROM drive_briefing.round r
+   WHERE r.updated_at > now() - interval '5 minutes'
+     AND (r.state = 'failed' OR (r.state = 'pending' AND r.reason IS NOT NULL) OR r.telegram_state IN ('failed', 'unknown')
+          OR (r.state = 'ready' AND r.mail_outcome IS DISTINCT FROM 'accepted'))
+$$;
+
+-- Claim the missing rounds nobody was told about. p_missing: [{job_id, date,
+-- slot}]. No row while the channel is held or the chat 'drive-missing' is not
+-- enabled, and then nothing is claimed either. An interrupted send is unknown.
+CREATE OR REPLACE FUNCTION drive_briefing.claim_missing(p_missing jsonb, p_run text)
+RETURNS TABLE (chat_id text, items jsonb, run_id text) LANGUAGE plpgsql AS $$
+BEGIN
+  UPDATE drive_briefing.missing_alert a SET state = 'unknown', updated_at = now()
+   WHERE a.state = 'sending' AND a.updated_at < now() - interval '600 seconds';
+  SELECT d.chat_id INTO chat_id FROM research_mail.telegram_destination d, research_mail.telegram_channel c
+   WHERE d.job_id = 'drive-missing' AND d.enabled AND c.channel = 'telegram' AND c.enabled FOR SHARE;
+  IF NOT FOUND THEN RETURN; END IF;
+  WITH claimed AS (
+    INSERT INTO drive_briefing.missing_alert AS a (job_id, round_date, slot, state, run_id)
+    SELECT m->>'job_id', (m->>'date')::date, m->>'slot', 'sending', p_run FROM jsonb_array_elements(p_missing) m
+    ON CONFLICT (job_id, round_date, slot) DO UPDATE SET state = 'sending', run_id = p_run, updated_at = now()
+      WHERE a.state = 'failed'
+    RETURNING a.job_id, a.round_date, a.slot)
+  SELECT jsonb_agg(jsonb_build_object('job_id', c.job_id, 'date', c.round_date::text, 'slot', c.slot)
+                   ORDER BY c.job_id, c.slot) INTO items FROM claimed c;
+  run_id := p_run;
+  IF items IS NOT NULL THEN RETURN NEXT; END IF;
+END
+$$;
+
+CREATE OR REPLACE FUNCTION drive_briefing.record_missing(p_run text, p_state text)
+RETURNS TABLE (recorded integer) LANGUAGE sql AS $$
+  WITH done AS (
+    UPDATE drive_briefing.missing_alert a SET state = p_state, updated_at = now()
+     WHERE a.run_id = p_run AND a.state = 'sending' AND p_state IN ('sent', 'failed', 'unknown')
+    RETURNING 1)
+  SELECT count(*)::integer FROM done
+$$;
+
+-- The template and registration of the mail. A template version is never edited
+-- in place. 'owner' and 'main' are the references the owner already entered.
+INSERT INTO general_mail.template (template_id, template_version, subject_template, body_template, allowed_vars)
+VALUES ('drive-briefing', 1, '[확인 전] {{label}} {{date}} {{slot}} 브리핑 {{count}}건', '{{body}}',
+  '{label,date,slot,count,body}')
+ON CONFLICT (template_id, template_version) DO NOTHING;
+
+INSERT INTO general_mail.registration (producer_id, purpose, recipient_ref, sender_profile, template_id, template_version, enabled)
+VALUES ('n8n-ops', 'drive-briefing', 'owner', 'main', 'drive-briefing', 1, true)
+ON CONFLICT (producer_id, purpose, recipient_ref, sender_profile, template_id, template_version) DO NOTHING;
