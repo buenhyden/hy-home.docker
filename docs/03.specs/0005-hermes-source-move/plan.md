@@ -91,20 +91,20 @@ Files that cross the line and need work of their own:
 - The two end-to-end harnesses import moved modules. They fetch the pinned tag; no
   gate runs them, so W7 records one manual run.
 
-Owner decisions this Plan waits for:
+Owner decisions. @buenhyden took D1 to D4 as recommended on 2026-12-23
+([record](01.tasks/tsk-0001-hermes-source-move.md#owner-decisions)); D5 is open:
 
 - **D1**: the plugin repository becomes the source. This replaces the decision
   of 2026-12-17 here, and the proposed ADR-0030 there, which rejects a local copy of
   the shared files.
-- **D2**: where the Attester goes. Recommended: the same repository, as a second
-  component with its own release, because it ships five modules the plugin also
-  needs. The alternative is a new repository, which needs a third place for
-  those modules.
-- **D3**: whether the unused Publisher moves. Recommended: move it unchanged with
-  the Attester, and split the entry point and remove it later as a separate
-  change in the plugin repository, so that this move changes no behavior.
-- **D4**: the length of the observation in AC-0003. Proposed: 24 hours.
-- **D5**: the prompt there is kept unchanged and outside the MIT license by a
+- **D2**: the Attester goes to the same repository, as a second component with its
+  own release, because it ships five modules the plugin also needs. A new
+  repository would need a third place for those modules.
+- **D3**: the unused Publisher moves unchanged with the Attester. The entry point is
+  split and the Publisher removed later, as a separate change in the plugin
+  repository, so that this move changes no behavior.
+- **D4**: the observation in AC-0003 lasts 24 hours.
+- **D5, open**: the prompt there is kept unchanged and outside the MIT license by a
   decision of 2026-12-17. Recommended: replace it with the newer version here
   and state its license again.
 
@@ -115,7 +115,7 @@ server A and is run by the owner.
 
 ### Prerequisites
 
-- The five decisions, and an accepted architecture decision that records D1 and D2.
+- Decision D5, and an accepted architecture decision that records D1 and D2.
 - The plugin repository accepts the change under its own rules, with its own
   Spec. It changes ADR-0030, `REUSE.toml`, `prepare_ci_shared.py`, which requires
   this repository as the source, and its workflow, which runs the producer tests

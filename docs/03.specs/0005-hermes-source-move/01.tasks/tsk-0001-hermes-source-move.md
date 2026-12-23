@@ -31,6 +31,15 @@ collection code, and for a plan of a complete move if it proved identical to the
 plugin repository. The request covers the comparison and this draft. It does not
 approve the Spec, the Plan or any change in the plugin repository or on a server.
 
+#### Owner Decisions
+
+Source: user. On 2026-12-23 @buenhyden answered "D1~D4를 권하는 대로 정하고": the
+plugin repository becomes the source (D1), the Attester moves to it (D2), the
+Publisher moves unchanged for now (D3) and the observation lasts 24 hours (D4).
+D1 replaces the decision of 2026-12-17 once its architecture decision is
+accepted. The answer came before D5 was put to the owner, and it approves neither
+the Spec and Plan nor any change on a server or in the plugin repository.
+
 ## Execution Log
 
 ### Work Performed
@@ -45,7 +54,7 @@ approve the Spec, the Plan or any change in the plugin repository or on a server
 
 ### Blockers and Decisions
 
-W2 waits for the owner's decisions D1 to D5 in the Plan.
+W2 waits for decision D5 and for the architecture decision that records D1 and D2.
 
 ## Verification Evidence
 
@@ -73,7 +82,7 @@ None: no row resolves an earlier failure.
 
 ### Remaining Conditions
 
-The five owner decisions, the approval of the Spec and Plan, and every work unit
+Decision D5, the approval of the Spec and Plan, and every work unit
 after W1.
 
 ## Handoff
@@ -84,4 +93,4 @@ None yet. The Plan's Promotion Map names the durable owners.
 
 ### Next Owner
 
-@buenhyden, to decide D1 to D5 and to approve or change this draft.
+@buenhyden, to decide D5 and to approve or change this draft.
