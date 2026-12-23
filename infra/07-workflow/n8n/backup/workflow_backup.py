@@ -24,6 +24,7 @@ import sys
 import tarfile
 import tempfile
 import time
+import urllib.parse
 from collections.abc import Iterator
 
 HOME = pathlib.Path(os.environ.get("HOME", "/nonexistent"))
@@ -49,7 +50,7 @@ SOURCE_REF = _setting("SOURCE_REF", "origin/main")
 SOURCE_PATH = "infra/07-workflow/n8n/workloads"
 BRANCH = "main"
 FOLDER = "live"
-MAX_EXPORT_BYTES = 64 * 1024 * 1024
+MAX_EXPORT_BYTES = int(_setting("MAX_EXPORT_BYTES", 64 * 1024 * 1024))
 # Run state, pinned test data, owners and version counters are left out.
 KEPT = (
     "id",
@@ -64,9 +65,16 @@ KEPT = (
 )
 _IDENTITY = re.compile(r"[A-Za-z0-9_-]{1,64}")
 _SECRET_NAME = re.compile(
-    r"(pass(word|wd)?|secret|token|api[-_ ]?key|authorization|private[-_ ]?key)$",
+    r"pass(word|wd|phrase)|secret|token|cookie|signature|credential|authorization"
+    r"|(api|access|auth|private|encryption)[-_ ]?key",
     re.IGNORECASE,
 )
+# These name a kind of credential, not a value.
+_KIND_NAMES = frozenset({"nodecredentialtype", "genericauthtype", "credentialtype"})
+_EXPRESSION = re.compile(r"\{\{.*?\}\}", re.DOTALL)
+# Quoted text that is no property (`$json['x']`) or node (`$('x')`) lookup.
+_QUOTED = re.compile(r"""(?<![\[(])(['"`])[^'"`]{4,}\1""")
+_SCHEMES = re.compile(r"^(bearer|basic|token|apikey)$", re.IGNORECASE)
 
 
 class BackupError(Exception):
@@ -86,6 +94,40 @@ def _run(command: list[str], label: str, **kwargs: object) -> bytes:
     return result.stdout
 
 
+def _read_limited(command: list[str], label: str) -> bytes:
+    """Return the output of a command, stopping at the size limit."""
+    try:
+        with subprocess.Popen(
+            command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+        ) as process:
+            data = process.stdout.read(MAX_EXPORT_BYTES + 1)
+            if len(data) > MAX_EXPORT_BYTES:
+                process.kill()
+                raise BackupError(f"{label}: larger than the limit")
+            if process.wait(timeout=60) != 0:
+                raise BackupError(f"{label}: exit {process.returncode}")
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise BackupError(f"{label}: {type(error).__name__}") from None
+    return data
+
+
+def _is_workflow(flow: object, name: str) -> bool:
+    return (
+        isinstance(flow, dict)
+        and isinstance(flow.get("id"), str)
+        and _IDENTITY.fullmatch(flow["id"]) is not None
+        and flow["id"] == name
+        and isinstance(flow.get("name"), str)
+        and isinstance(flow.get("connections"), dict)
+        and isinstance(flow.get("nodes"), list)
+        and all(
+            isinstance(node, dict) and isinstance(node.get("name"), str)
+            for node in flow["nodes"]
+        )
+        and all(isinstance(tag, dict) for tag in flow.get("tags") or [])
+    )
+
+
 def export_workflows() -> dict[str, dict[str, object]]:
     """Export through a file: stdout mixes in log lines and can be cut off."""
     folder = f"/tmp/hyhome-n8n-export-{secrets.token_hex(8)}"
@@ -96,27 +138,24 @@ def export_workflows() -> dict[str, dict[str, object]]:
             [*inside, "n8n", "export:workflow", "--backup", f"--output={folder}/"],
             "n8n export",
         )
-        archive = _run([*inside, "tar", "-C", folder, "-cf", "-", "."], "export copy")
+        archive = _read_limited(
+            [*inside, "tar", "-C", folder, "-cf", "-", "."], "export copy"
+        )
     finally:
         with contextlib.suppress(BackupError):
             _run([*inside, "rm", "-r", "--", folder], "export cleanup")
-    if len(archive) > MAX_EXPORT_BYTES:
-        raise BackupError("export copy: larger than the limit")
     flows: dict[str, dict[str, object]] = {}
     try:
-        with tarfile.open(fileobj=io.BytesIO(archive)) as bundle:
+        # Plain tar only: a compressed copy could grow past the limit above.
+        with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as bundle:
             for member in bundle:
                 name = pathlib.PurePosixPath(member.name)
-                if not member.isfile() or name.suffix != ".json":
+                if not member.isreg() or name.suffix != ".json":
                     continue
+                if member.issparse() or member.size > len(archive):
+                    raise BackupError("export: a file has a false size")
                 flow = json.loads(bundle.extractfile(member).read())
-                if (
-                    not isinstance(flow, dict)
-                    or not _IDENTITY.fullmatch(str(flow.get("id")))
-                    or flow["id"] != name.stem
-                    or not isinstance(flow.get("nodes"), list)
-                    or not isinstance(flow.get("connections"), dict)
-                ):
+                if not _is_workflow(flow, name.stem):
                     raise BackupError("export: a file is not a workflow")
                 flows[flow["id"]] = flow
     except (tarfile.TarError, ValueError):
@@ -134,19 +173,51 @@ def definition(flow: dict[str, object]) -> dict[str, object]:
     return kept
 
 
+def _is_fixed(text: str) -> bool:
+    """Tell whether a value holds fixed text besides expressions and a scheme."""
+    if any(_QUOTED.search(part) for part in _EXPRESSION.findall(text)):
+        return True
+    rest = _EXPRESSION.sub(" ", text.removeprefix("=")).split()
+    return any(not _SCHEMES.match(word) for word in rest)
+
+
+def _embedded(text: str) -> object:
+    """Return the JSON a text holds, with each expression as an empty value."""
+    body = text.removeprefix("=").strip()
+    if body[:1] not in ("{", "["):
+        return None
+    # An expression inside quotes becomes empty text, one outside a number.
+    quoted = re.sub(r'"[^"\n]*"', lambda match: _EXPRESSION.sub("", match[0]), body)
+    with contextlib.suppress(ValueError):
+        return json.loads(_EXPRESSION.sub("0", quoted), strict=False)
+    return None
+
+
+def _in_address(text: str) -> Iterator[str]:
+    if "://" not in text:
+        return
+    address = _EXPRESSION.sub("", text.removeprefix("="))
+    with contextlib.suppress(ValueError):
+        parts = urllib.parse.urlsplit(address)
+        if parts.password:
+            yield "address password"
+        for key, value in urllib.parse.parse_qsl(parts.query):
+            if _SECRET_NAME.search(key) and value:
+                yield f"address {key}"
+
+
 def literal_secrets(value: object) -> Iterator[str]:
     """Yield the names of secret-like fields that hold a fixed value."""
     if isinstance(value, dict):
-        name, text = value.get("name"), value.get("value")
         pairs = [*value.items()]
-        if isinstance(name, str):
-            pairs.append((name, text))
+        if isinstance(value.get("name"), str):
+            pairs.append((value["name"], value.get("value")))
         for key, item in pairs:
             if (
                 isinstance(item, str)
-                and item
-                and not item.startswith("=")
                 and _SECRET_NAME.search(str(key))
+                and str(key).lower() not in _KIND_NAMES
+                and _is_fixed(item)
             ):
                 yield str(key)
         for item in value.values():
@@ -154,6 +225,9 @@ def literal_secrets(value: object) -> Iterator[str]:
     elif isinstance(value, list):
         for item in value:
             yield from literal_secrets(item)
+    elif isinstance(value, str):
+        yield from _in_address(value)
+        yield from literal_secrets(_embedded(value))
 
 
 def check_secrets(flows: dict[str, dict[str, object]], folder: pathlib.Path) -> None:
@@ -165,9 +239,23 @@ def check_secrets(flows: dict[str, dict[str, object]], folder: pathlib.Path) -> 
                     f"secret check: {flow['name']}: {node.get('name')}: "
                     f"fixed value in {', '.join(found)}"
                 )
+    # Default rules only: neither the scanned text nor the environment may relax them.
     _run(
-        [GITLEAKS, "dir", str(folder), "--no-banner", "--redact", "--exit-code", "1"],
+        [
+            GITLEAKS,
+            "dir",
+            str(folder),
+            "--no-banner",
+            "--redact",
+            "--ignore-gitleaks-allow",
+            "--gitleaks-ignore-path",
+            "/dev/null",
+            "--exit-code",
+            "1",
+        ],
         "secret scan",
+        cwd="/",
+        env={"PATH": os.environ.get("PATH", os.defpath), "HOME": str(STATE_DIR)},
     )
 
 
@@ -223,13 +311,43 @@ def publish(folder: pathlib.Path, allow_removals: bool) -> list[str]:
     return changed
 
 
+_EMPTY = ("", None, False, [], {})
+
+
 def _differs(live: object, source: object) -> bool:
-    """Compare what both sides state; n8n adds and drops default values."""
+    """Compare two values; n8n drops default values and adds empty ones."""
     if isinstance(live, dict) and isinstance(source, dict):
-        return any(_differs(live[key], source[key]) for key in live.keys() & source)
+        return any(
+            _differs(item, source[key]) if key in source else item not in _EMPTY
+            for key, item in live.items()
+        )
     if isinstance(live, list) and isinstance(source, list):
         return len(live) != len(source) or any(map(_differs, live, source))
     return live != source
+
+
+def _behavior(node: dict[str, object]) -> dict[str, object]:
+    """Return the settings of a node that change how it runs."""
+    kept = {
+        key: node.get(key)
+        for key in (
+            "type",
+            "typeVersion",
+            "onError",
+            "continueOnFail",
+            "retryOnFail",
+            "executeOnce",
+            "alwaysOutputData",
+        )
+    }
+    kept["disabled"] = bool(node.get("disabled"))
+    return kept
+
+
+def _rebound(live: dict[str, object], source: dict[str, object]) -> bool:
+    """Compare credential types; most sources leave the binding to the import."""
+    named = source.get("credentials")
+    return bool(named) and sorted(named) != sorted(live.get("credentials") or {})
 
 
 def drift(flows: dict[str, dict[str, object]]) -> tuple[list[str], list[str]]:
@@ -239,27 +357,27 @@ def drift(flows: dict[str, dict[str, object]]) -> tuple[list[str], list[str]]:
         "source list",
         cwd=SOURCE_REPO,
     ).decode()
-    sources: dict[str, dict[str, object]] = {}
+    sources: list[dict[str, object]] = []
     for path in filter(None, paths.split("\0")):
         if not path.endswith(".json"):
             continue
         text = _run(
             ["git", "show", f"{SOURCE_REF}:{path}"], "source read", cwd=SOURCE_REPO
         )
-        try:
+        with contextlib.suppress(ValueError):
             source = json.loads(text)
-        except ValueError:
-            continue
-        if (
-            isinstance(source, dict)
-            and isinstance(source.get("nodes"), list)
-            and isinstance(source.get("connections"), dict)
-        ):
-            sources[source.get("name")] = source
+            if (
+                isinstance(source, dict)
+                and isinstance(source.get("nodes"), list)
+                and isinstance(source.get("connections"), dict)
+            ):
+                sources.append(source)
+    by_id = {source["id"]: source for source in sources if source.get("id")}
+    by_name = {source.get("name"): source for source in sources}
     changed: list[str] = []
     untracked: list[str] = []
     for flow in sorted(flows.values(), key=lambda item: str(item["name"])):
-        source = sources.get(flow["name"])
+        source = by_id.get(flow["id"]) or by_name.get(flow["name"])
         if source is None:
             untracked.append(str(flow["name"]))
             continue
@@ -270,9 +388,11 @@ def drift(flows: dict[str, dict[str, object]]) -> tuple[list[str], list[str]]:
             for name in sorted(live_nodes.keys() | source_nodes.keys())
             if name not in live_nodes
             or name not in source_nodes
-            or any(
-                _differs(live_nodes[name].get(key), source_nodes[name].get(key))
-                for key in ("type", "typeVersion", "parameters")
+            or _behavior(live_nodes[name]) != _behavior(source_nodes[name])
+            or _rebound(live_nodes[name], source_nodes[name])
+            or _differs(
+                live_nodes[name].get("parameters") or {},
+                source_nodes[name].get("parameters") or {},
             )
         ]
         if flow["connections"] != source["connections"]:
@@ -344,13 +464,18 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         success = _previous_success()
         counts: dict[str, float] = {}
+        status = 1
         try:
             counts = backup(arguments.allow_removals)
             success = time.time()
             status = 0
         except BackupError as error:
             print(f"n8n workflow backup failed: {error}", file=sys.stderr)
-            status = 1
+        # Only the type: the text of an unexpected error could quote a value.
+        except Exception as error:
+            print(
+                f"n8n workflow backup failed: {type(error).__name__}", file=sys.stderr
+            )
         write_metrics(
             {
                 "last_run_success": 1 - status,

@@ -26,15 +26,15 @@ with open(os.environ["FAKE_LOG"], "a") as log:
 if "export:workflow" in argv:
     sys.exit(int(os.environ.get("FAKE_EXPORT_RC", "0")))
 if "tar" in argv:
-    out = tarfile.open(fileobj=sys.stdout.buffer, mode="w|")
+    out = tarfile.open(fileobj=sys.stdout.buffer, mode=os.environ.get("FAKE_TAR_MODE", "w|"))
     for name in sorted(os.listdir(source)):
         out.add(os.path.join(source, name), arcname="./" + name)
     out.close()
 """
 FAKE_GITLEAKS = """#!{python}
-import os, pathlib, sys
+import pathlib, sys
 text = "".join(p.read_text() for p in pathlib.Path(sys.argv[2]).rglob("*.json"))
-sys.exit(1 if "LEAKED-VALUE" in text else int(os.environ.get("FAKE_GITLEAKS_RC", "0")))
+sys.exit(1 if "LEAKED-VALUE" in text else 0)
 """
 
 
@@ -203,6 +203,18 @@ class WorkflowBackupTests(unittest.TestCase):
             "header row": {
                 "headers": [{"name": "Authorization", "value": "Basic abc123"}]
             },
+            "name in the middle": {
+                "headers": [{"name": "X-Api-Key-Id", "value": "abc123"}]
+            },
+            "cookie": {"headers": [{"name": "Cookie", "value": "sid=abc123"}]},
+            "expression around a value": {"token": "=Bearer abc123"},
+            "value inside an expression": {"token": "={{ 'abc123' }}"},
+            "JSON text": {"jsonBody": '{"client_secret": "abc123"}'},
+            "templated JSON text": {
+                "jsonBody": '={"id": {{ $json.id }}, "client_secret": "abc123"}'
+            },
+            "address user": {"url": "https://user:abc123@host.invalid/"},
+            "address query": {"url": "=https://host.invalid/?a=1&token=abc123"},
         }
         for label, parameters in literal.items():
             with self.subTest(label=label):
@@ -216,8 +228,18 @@ class WorkflowBackupTests(unittest.TestCase):
     def test_an_expression_is_not_a_literal_secret(self) -> None:
         node = workflow("w1", "One")["nodes"][0]
         parameters = {
-            "headers": [{"name": "X-Token", "value": "={{ $json.token }}"}],
+            "headers": [
+                {"name": "X-Token", "value": "={{ $json.token }}"},
+                {
+                    "name": "Authorization",
+                    "value": "=Bearer {{ $('Set').item.json.t }}",
+                },
+                {"name": "X-Key-Token", "value": "={{ $json['token'] }}"},
+            ],
             "authentication": "genericCredentialType",
+            "nodeCredentialType": "telegramApi",
+            "url": "=https://host.invalid/?token={{ $json.token }}",
+            "jsonBody": '={"token": "{{ $json.token }}", "n": {{ $json.n }}}',
         }
         self.put(workflow("w1", "One", nodes=[{**node, "parameters": parameters}]))
         self.assertEqual(0, self.run_backup().returncode)
@@ -229,7 +251,10 @@ class WorkflowBackupTests(unittest.TestCase):
         with self.subTest("scanner missing"):
             self.assert_refused(self.run_backup(N8N_BACKUP_GITLEAKS="/nonexistent"))
         with self.subTest("scanner error"):
-            self.assert_refused(self.run_backup(FAKE_GITLEAKS_RC="2"))
+            broken = self.dir / "broken-gitleaks"
+            broken.write_text("#!/bin/sh\nexit 2\n", encoding="utf-8")
+            broken.chmod(0o755)
+            self.assert_refused(self.run_backup(N8N_BACKUP_GITLEAKS=str(broken)))
         with self.subTest("empty"):
             self.put()
             self.assert_refused(self.run_backup())
@@ -242,6 +267,41 @@ class WorkflowBackupTests(unittest.TestCase):
                 json.dumps(workflow("w1", "One")), encoding="utf-8"
             )
             self.assert_refused(self.run_backup())
+
+    def test_the_scanner_ignores_allow_comments_and_foreign_settings(self) -> None:
+        self.put(workflow("w1", "One"))
+        record = self.dir / "gitleaks.log"
+        fake = self.dir / "gitleaks"
+        fake.write_text(
+            f"#!{sys.executable}\nimport json, os, sys\n"
+            f"open({str(record)!r}, 'w').write(json.dumps([sys.argv[1:], "
+            "sorted(k for k in os.environ if k.startswith('GITLEAKS'))]))\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(0, self.run_backup(GITLEAKS_CONFIG="/x.toml").returncode)
+        arguments, inherited = json.loads(record.read_text())
+        self.assertIn("--ignore-gitleaks-allow", arguments)
+        self.assertEqual([], inherited)
+
+    def test_an_unexpected_shape_is_a_failed_run_and_not_a_crash(self) -> None:
+        for label, change in {
+            "node is not a mapping": {"nodes": ["x"]},
+            "node without a name": {"nodes": [{"type": "x"}]},
+            "name is not text": {"name": 5},
+            "tags are not mappings": {"tags": ["x"]},
+        }.items():
+            with self.subTest(label=label):
+                self.put({**workflow("w1", "One"), **change})
+                result = self.run_backup()
+                self.assert_refused(result)
+                self.assertNotIn("Traceback", result.stderr)
+
+    def test_an_oversized_or_compressed_copy_is_refused(self) -> None:
+        self.put(workflow("w1", "One"))
+        with self.subTest("size"):
+            self.assert_refused(self.run_backup(N8N_BACKUP_MAX_EXPORT_BYTES="100"))
+        with self.subTest("compression"):
+            self.assert_refused(self.run_backup(FAKE_TAR_MODE="w|gz"))
 
     def test_the_container_folder_is_removed_also_after_a_failure(self) -> None:
         self.put(workflow("w1", "One"))
@@ -288,6 +348,33 @@ class WorkflowBackupTests(unittest.TestCase):
         result = self.run_backup()
         self.assertEqual(1, self.metric("drifted_workflows"))
         self.assertIn("One: Code", result.stdout)
+
+    def test_a_binding_the_source_leaves_open_is_not_drift(self) -> None:
+        node = {
+            **workflow("w1", "One")["nodes"][0],
+            "credentials": {"smtp": {"id": "1", "name": "mail"}},
+        }
+        self.put(workflow("w1", "One", nodes=[node]))
+        self.assertEqual(0, self.run_backup().returncode)
+        self.assertEqual(0, self.metric("drifted_workflows"))
+
+    def test_drift_sees_added_disabled_and_rebound_nodes(self) -> None:
+        source = workflow("w1", "One")
+        source["nodes"][0]["credentials"] = {"smtp": {"id": "PLACEHOLDER"}}
+        self.source_repo(source)
+        bound = {"credentials": {"smtp": {"id": "1", "name": "mail"}}}
+        for label, change in {
+            "added option": {"parameters": {"jsCode": "return [];", "extra": "x"}},
+            "disabled": {"disabled": True},
+            "error handling": {"onError": "continueRegularOutput"},
+            "credential type": {"credentials": {"httpBasicAuth": {"id": "1"}}},
+        }.items():
+            with self.subTest(label=label):
+                node = {**source["nodes"][0], **bound, **change}
+                self.put(workflow("w1", "Renamed in the editor", nodes=[node]))
+                self.assertEqual(0, self.run_backup().returncode)
+                self.assertEqual(1, self.metric("drifted_workflows"))
+                self.assertEqual(0, self.metric("untracked_workflows"))
 
     def test_a_change_to_the_script_a_unit_or_this_test_selects_this_module(
         self,
