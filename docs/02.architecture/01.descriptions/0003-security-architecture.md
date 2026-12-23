@@ -1,13 +1,13 @@
 ---
 title: "Security Tier Architecture Description"
-version: "4.0.1"
+version: "4.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0003"
 parent_ids:
 - "REQ-0003"
@@ -17,8 +17,6 @@ created: "2026-03-26"
 # Security Tier Architecture Description
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 - **OpenBao:** single-node integrated Raft storage, AppRole Agent rendering,
   native Keycloak OIDC for humans, and a Traefik UI route on
@@ -35,7 +33,7 @@ created: "2026-03-26"
 - **Non-goals:** automatic credential generation, a completed Vault-to-OpenBao
   data migration, and multi-node Raft HA.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 `03-security` owns machine-secret storage and rendering. OpenBao plus
 `openbao-agent` is the HOME implementation; Vault and `vault-agent` were
@@ -44,7 +42,7 @@ policy, authentication methods, snapshots and migration; consumer tiers own the
 least-privilege paths they request. Bootstrap, recovery and backup custody stay
 independent of OpenBao so services can be restored without it.
 
-#### Context
+### Context
 
 Humans authenticate to OpenBao through native Keycloak OIDC; `openbao-agent` authenticates by AppRole and renders secret files that consumer tiers read. Traefik serves the UI route on `gateway-standard-chain@file`.
 
@@ -54,9 +52,7 @@ Credentials (root tokens, unseal shares, AppRole RoleID and SecretID, Agent toke
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 ```mermaid
 flowchart LR
@@ -76,7 +72,7 @@ approved templates to the declared output volume. Its own listener serves only
 roots are revoked only after a working non-root administrative path, Agent
 rendering, a protected snapshot and denial tests exist.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -126,8 +122,6 @@ scrape success is not asserted here.
 - [OpenBao operations](../../05.operations/01.guides/04.security-and-secrets/0085-openbao.md)
 - [Derived Compose image projection](../../../infra/tech-stack.versions.json)
 
-### Evolution
-
 Cluster expansion needs a separate design with failure-domain evidence.
 
 ## Quality Attributes
@@ -162,7 +156,7 @@ unsealed. A sealed restart needs the independent unseal custody.
 - Access fails closed on auth, seal or CA failure rather than degrading
   (Quality Attributes).
 - Cluster expansion needs a separate design with failure-domain evidence
-  (Evolution).
+  (지속 운영 문서 승격 계획).
 
 ## Related Documents
 

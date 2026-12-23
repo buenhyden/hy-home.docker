@@ -1,13 +1,13 @@
 ---
 title: "qa-engineer"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: qa-engineer
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 agent_id: "qa-engineer"
 scope: "qa"
 tier: "worker"
@@ -33,8 +33,6 @@ Implement deterministic tests, formatting/lint routing, and reproducible quality
 
 ## Responsibilities
 
-### Success Criteria
-
 New behavior is proven by a witnessed RED then GREEN, checks are deterministic, and formatting/lint responsibility remains in QA plus `style-validation`.
 
 ## Allowed Changes
@@ -52,8 +50,6 @@ Workspace writes are allowed for approved tests and QA tooling. Direct `pre-comm
 - Clear separation of local, CI-only, skipped, and controlled-wrapper checks.
 
 ## Handoff
-
-### Failure and Escalation
 
 Stop when failures are nondeterministic, environment-only, or outside approved scope; isolate the reproduction and escalate with observed output.
 

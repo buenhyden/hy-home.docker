@@ -1,13 +1,13 @@
 ---
 title: "Document Relations"
-version: "2.0.7"
+version: "2.0.8"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-PRC-0001"
 created: "2026-12-01"
 ---
@@ -33,8 +33,6 @@ Links and relation records in governed documents, and the entry route for docume
 A provider-owned runtime projection is exempt. Operator-created files under `secrets/` and the body of a terminal Task at a registered Task path are outside the fenced-path check of `check-document-links.py`.
 
 ## 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
-
-### Rules
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -88,7 +86,7 @@ A provider-owned runtime projection is exempt. Operator-created files under `sec
 | DOCUMENT-RELATIONS-R48 | A durable document relies on a revision-addressed reference (commit-pinned URL, commit and path, or past Git state) | Required: state the current content the reader needs in the document itself; the commit and tag history of managed heads and tags was reset to a new lineage on 2026-12-16 (P17), so such a reference is a pointer only and never a recovery source | Review; no deterministic check | none |
 | DOCUMENT-RELATIONS-R49 | Registry and schema bindings, document tables and checks that record a relation | Required: consume the same direction as R41-R46; progress links inside a temporary package stay allowed (R43) | `check-document-links.py --mode direction` for links; review for tables | none |
 
-#### Entry point for documents outside `docs/`
+### Entry point for documents outside `docs/`
 
 Inside `docs/`, a document may link to Stage 99 templates and Stage 05
 operations documents for their shape or procedure; anything else it relies on
@@ -128,7 +126,7 @@ instruction dependencies. Links inside `docs/` keep their existing rules;
 [Document Retention and Retirement](0003-documentation-protocol.md#document-retention-and-retirement) governs
 retired identities.
 
-#### Link types and document relations
+### Link types and document relations
 
 Every link in a governed document has one of four types, and every link points
 forward from the document that writes it. A link never asks its target to

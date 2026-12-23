@@ -1,13 +1,13 @@
 ---
 title: "Segmented Per-Flow Networks"
-version: "2.0.3"
+version: "2.0.4"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0017"
 parent_ids:
 - "PROD-AD-0022"
@@ -17,8 +17,6 @@ created: "2026-11-06"
 # PROD-ADR-0017: Segmented Per-Flow Networks
 
 ## 개발 맥락과 제약
-
-### Problem and Drivers
 
 The root `docker-compose.yml` declares segmented networks (a retired Spec,
 PROD-AD-0022), each with an explicit `/24` in `10.250.0.0/16`: for example
@@ -35,7 +33,7 @@ Compose file declares `infra_net`.
 - Subnets must be explicit so Docker's automatic pool never takes one first.
 - Static addresses are maintenance cost and should exist only where needed.
 
-#### Sources
+### Sources
 
 Evidence is the current repository configuration; no runtime state is
 claimed.
@@ -52,8 +50,6 @@ sources (for example `labs/couchdb`) still use `infra_net` host names; LABs are
 outside this decision until promoted.
 
 ## 검토한 기술 대안
-
-### Considered Options
 
 - One flat `infra_net` with static addresses: rejected; every service can reach
   every other, and the address plan grows with each service.
@@ -78,8 +74,6 @@ outside this decision until promoted.
 - Trade-off: `10.250.0.0/16` can still collide with another local network.
 
 ## 선택과 근거
-
-### Chosen Option
 
 1. The root Compose declares each network with an explicit `/24` subnet inside
    `10.250.0.0/16`. A network that needs no egress is `internal: true`.
@@ -111,8 +105,6 @@ keeping an existing extra network when joining one; the single flat network and
 blanket static addresses are withdrawn.
 
 ## 운영 영향 및 이관 대상
-
-### Impacts
 
 - Positive: a compromised container reaches only the peers it is wired to.
 - Positive: explicit subnets avoid collisions with Docker's automatic pool.

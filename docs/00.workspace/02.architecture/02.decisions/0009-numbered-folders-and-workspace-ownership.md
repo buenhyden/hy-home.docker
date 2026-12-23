@@ -1,13 +1,13 @@
 ---
 title: "Numbered Classification Folders and Workspace Ownership"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0009"
 created: "2026-11-19"
 ---
@@ -15,8 +15,6 @@ created: "2026-11-19"
 # WS-ADR-0009: Numbered Classification Folders and Workspace Ownership
 
 ## 현재 맥락과 결정 동인
-
-### Problem and Drivers
 
 Classification folders under `docs/` had bare names (`descriptions/`,
 `guides/`, `tasks/`, `01-common/`) beside numbered Stage folders, and
@@ -28,7 +26,7 @@ Stage 02. People and agents shared one vocabulary that lived under `.agents/`.
 - Shared terms have one owner that people and agents both read.
 - Issued identities, versions and history never change because of a move.
 
-#### Sources
+### Sources
 
 No runtime state is claimed.
 
@@ -44,8 +42,6 @@ architecture documents and the shared vocabulary. Native provider paths,
 `infra/`, document identities and allocators are outside it.
 
 ## 검토한 대안
-
-### Considered Options
 
 - Keep bare classification names: rejected; folder order and level stay implicit.
 - Number every classification folder `NN.name`, keep identities: selected.
@@ -70,8 +66,6 @@ architecture documents and the shared vocabulary. Native provider paths,
   its document role, while its folder states its workspace scope.
 
 ## 선택된 결정과 이유
-
-### Chosen Option
 
 1. Classification folders are numbered `NN.name`: Stage 02 `01.descriptions`
    and `02.decisions`; a Spec Package's `01.tasks` and `02.contracts`; Stage
@@ -115,7 +109,7 @@ by retired Spec tasks.
 #### Supersession
 
 The P03-OWNERSHIP 1.1.0 requirement of 2026-11-20 replaced the original
-placement of Chosen Option 4, which split the vocabulary between the workspace
+placement of 선택된 결정과 이유 item 4, which split the vocabulary between the workspace
 glossary and a separate agent glossary; that agent glossary is retired without
 a redirect, and item 4 states the current placement.
 
@@ -123,8 +117,6 @@ WS-ADR-0008's role-and-domain layout carries forward; only its folder names
 `<role>/<NN-domain>/` become `<NN.role>/<NN.domain>/`.
 
 ## 긍정적·부정적 영향 및 후속 조치
-
-### Impacts
 
 - Positive: every folder level sorts and reads the same way.
 - Positive: workspace structure, shared vocabulary and approval boundaries

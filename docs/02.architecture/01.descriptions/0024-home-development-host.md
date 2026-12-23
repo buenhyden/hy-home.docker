@@ -1,13 +1,13 @@
 ---
 title: "Home and Development Host Architecture"
-version: "2.0.3"
+version: "2.0.4"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0024"
 parent_ids:
 - "REQ-0018"
@@ -17,8 +17,6 @@ created: "2026-09-19"
 # Home and Development Host Architecture
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 The root Compose owns include, and the service profile owns activation. The
 canonical owner of the vocabulary is
@@ -32,7 +30,7 @@ prove complete network isolation.
 Storage and Redis administration packages are flat under `04-data`; processing, data quality, BI, dbt and JupyterLab are standalone LAB entrypoints under `labs/`. Software verification and development mail capture belong to `11-quality`; platform tools remain in `09-platform-ops`. Dozzle belongs to Observability; Open Notebook/SurrealDB and MLflow belong to AI. This is source organization only and does
 not change HOME selection or the root Compose project (PROD-ADR-0022).
 
-#### Purpose and Readers
+### Purpose and Readers
 
 One Linux server shares HOME service and development experiments. The user
 also designated AI and workflow as always-on HOME capabilities. The goal is
@@ -40,7 +38,7 @@ to keep the service within the scope where one operator can explain state
 and the recovery path. An optional capability with no confirmed real
 consumer does not push its always-on startup cost onto HOME.
 
-#### Context
+### Context
 
 The operator and development experiments share one Linux server. Traefik fronts the HOME services, external Project-Template-derived workspaces register through the project-registration contract, and the Mermaid diagram in the Normal Flow shows the user, gateway, identity, application, state, object, GPU and observability flows.
 
@@ -50,9 +48,7 @@ Profiles are not a security isolation boundary and share the same Docker daemon 
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 | Class | Retained capability | Activation and limitation |
 | --- | --- | --- |
@@ -86,7 +82,7 @@ and [development database policy](../../05.operations/02.policies/05.databases-a
 own the current interfaces; metadata approval does not deploy or issue secrets.
 The independent 07/08 product-planning tracks grant no runtime resource authority.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -149,8 +145,6 @@ npm for the OpsflowSmtp node only; the Storybook LAB is updated by hand. Dependa
 
 - [Infrastructure implementation](../../../infra/README.md)
 
-### Evolution
-
 Measure actual application usage and restore evidence before removing persistent
 services or changing storage engines. Promote only validated optional capabilities;
 retire migrations through the summarize-and-delete retirement contract, never
@@ -183,7 +177,7 @@ proven by this redesign. Keep these as deployment prerequisites, not PASS claims
   HOME capabilities (Purpose and Readers, Risks).
 - Profiles select activation but are not a security isolation boundary; the
   shared Compose network remains an existing trust boundary, not proven
-  isolation (System Boundary, Constraints).
+  isolation (설계 대상과 제품 경계, Constraints).
 - HOME application availability is retained by limiting simultaneous GPU
   jobs on server B; container memory caps do not prove workload fit or prevent
   host contention (Quality Attributes).

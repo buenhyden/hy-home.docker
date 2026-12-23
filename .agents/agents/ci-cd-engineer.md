@@ -24,8 +24,6 @@ Design and maintain reproducible delivery gates while keeping deployment authori
 
 ## Responsibilities
 
-### Success Criteria
-
 Changed delivery behavior is deterministic, permission-minimal, rollback-capable, and covered by `ci-cd-patterns` or `deployment-pipeline-design` gates.
 
 ## Allowed Changes
@@ -43,8 +41,6 @@ Workspace writes are allowed only inside the approved task. The task's branch pu
 - Exact local/CI evidence and explicit CI-only or skipped-check rationale.
 
 ## Handoff
-
-### Failure and Escalation
 
 Stop when required credentials, remote authority, or runtime promotion evidence is absent; record the unresolved gate and escalate to the task owner.
 

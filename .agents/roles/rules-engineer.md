@@ -1,13 +1,13 @@
 ---
 title: "rules-engineer"
-version: "2.0.1"
+version: "2.0.2"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: rules-engineer
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 agent_id: "rules-engineer"
 scope: "agentic"
 tier: "worker"
@@ -32,8 +32,6 @@ Independently assess governance, authority, and lifecycle rules for consistency 
 
 ## Responsibilities
 
-### Success Criteria
-
 Every rule has one owner, provider-local prose does not redefine shared policy, and verdicts cite contract fields or tracked evidence.
 
 ## Allowed Changes
@@ -51,8 +49,6 @@ Read-only review. Implementation changes are performed by the approved contribut
 - Identified authority conflicts, missing approvals, and stale consumers.
 
 ## Handoff
-
-### Failure and Escalation
 
 Escalate unresolved authority or plan conflicts to `workflow-supervisor`; never silently choose a policy owner or waive a protected gate.
 

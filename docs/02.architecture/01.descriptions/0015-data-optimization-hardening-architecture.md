@@ -1,13 +1,13 @@
 ---
 title: "Data Optimization and Hardening Architecture"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0015"
 parent_ids:
 - "REQ-0004"
@@ -18,8 +18,6 @@ created: "2026-03-28"
 
 ## 설계 대상과 제품 경계
 
-### System Boundary
-
 - `infra/04-data/**` owns the data service Compose topology and per-engine
   configuration.
 - The Stage 03 capability Spec owns the implementation boundary, and the
@@ -29,14 +27,14 @@ created: "2026-03-28"
 - Product business schema/query and cloud migration are outside this
   architecture.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 This document describes the relational, cache, object storage, and
 graph/vector service structure of `infra/04-data/`. The
 maintainer and operator manage the common Compose contract and the per-engine
 lifecycle/recovery procedure separately.
 
-#### Context
+### Context
 
 Gateway routing, `03-security` secret supply, and `06-observability` telemetry collection come from their own layers.
 
@@ -48,9 +46,7 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 - Development databases: `dev-db` (PostgreSQL and Valkey with provisioners
   and exporters)
@@ -67,7 +63,7 @@ promoted.
 Each component keeps its own configuration and volume, and combines the
 common optimization, secret, healthcheck, and network contract in Compose.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |

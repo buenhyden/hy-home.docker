@@ -1,13 +1,13 @@
 ---
 title: "AI Infrastructure Architecture Description"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0008"
 parent_ids:
 - "REQ-0009"
@@ -17,8 +17,6 @@ created: "2026-03-26"
 # AI Infrastructure Architecture Description
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 - **Owns:** MLflow tracking and its feature-owned PostgreSQL provisioning;
   Crawl4AI with its separate egress gateway; Firecrawl with its
@@ -31,7 +29,7 @@ created: "2026-03-26"
   notebooks (Analytics LAB).
 - **Non-goals:** multi-node GPU clusters and model training environments.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 `08-ai` owns privacy-preserving local inference and the interfaces that use
 it: GPU allocation, service boundaries and data flow for local LLM inference,
@@ -39,7 +37,7 @@ RAG chat, experiment tracking and web
 extraction. Local inference uses NVIDIA GPUs; provider or API egress needs
 separate authorization.
 
-#### Context
+### Context
 
 The root Compose declares a gateway route for MLflow when its optional profiles are selected; Open Notebook with SurrealDB left HOME for the `labs/open-notebook` LAB on 2026-12-05. The tier consumes Ollama on server B over the LAN, `mng-pg` and SeaweedFS for MLflow, Keycloak for SSO, and Qdrant only for explicitly configured consumers. Crawl4AI reaches the internet only through `crawl4ai-egress`. The independent Open WebUI LAB requires a separately approved and reachable Ollama endpoint.
 
@@ -49,9 +47,7 @@ Inference uses server B's NVIDIA GPU, which only server A may reach, and provide
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 1. **Inference (external):** Ollama on server B holds the model store and the
    GPU and serves its native and OpenAI-compatible API at
@@ -76,7 +72,7 @@ weights or the GPU driver. The proposed Notebook registration names
 embeddings; the declaration does not prove either model is downloaded,
 registered or working.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -119,8 +115,6 @@ measured shared-GPU headroom.
 - [Derived Compose image projection](../../../infra/tech-stack.versions.json)
 - This document carries the retired Spec secondary-listener hardening outcome; that package was retired before the P17 cutover.
 
-### Evolution
-
 Switching Open WebUI to Qdrant or enabling a cloud model path each needs a
 Stage 03 change and egress approval.
 
@@ -150,7 +144,7 @@ Stage 03 change and egress approval.
 - Ollama inference on server B's NVIDIA GPU is the source-default model path for
   privacy-preserving inference; provider or API egress needs separate
   authorization, and cloud paths are separate future contracts, not a
-  fallback (Purpose and Readers, Building Blocks, Evolution).
+  fallback (Purpose and Readers, Building Blocks, 지속 운영 문서 승격 계획).
 - Multi-node GPU clusters, model training and automatic scaling are not
   provided; more capacity needs approved resource and topology changes, and no
   measured latency or shared-GPU capacity is established (Constraints,

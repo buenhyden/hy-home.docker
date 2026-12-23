@@ -1588,7 +1588,7 @@ class A02bPayloadSectionTests(unittest.TestCase):
             for section in self.CONTRACT_H2[profile_id]:
                 body = self._filled(profile_id)
                 start = body.index(f"## {section}\n")
-                end = body.index("\n#", start + 1)
+                end = (body + "\n#").index("\n#", start + 1)
                 with self.subTest(profile=profile_id, section=section):
                     self.assertIn(
                         "body-heading-missing",

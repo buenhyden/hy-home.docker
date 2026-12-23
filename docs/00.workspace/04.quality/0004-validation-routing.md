@@ -1,13 +1,13 @@
 ---
 title: "Validation Routing"
-version: "2.3.5"
+version: "2.3.6"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-QUA-0004"
 created: "2026-12-01"
 ---
@@ -29,8 +29,6 @@ This policy is the canonical owner of change-unit to check routing, the checks t
 Change-unit check selection, Git-event check stages, local, hosted and post-merge check boundaries, heavy-check and full-audit frequency and budgets.
 
 ## 품질 속성과 위험 등급
-
-### Rules
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
@@ -188,7 +186,7 @@ Change-unit check selection, Git-event check stages, local, hosted and post-merg
 | VALIDATION-ROUTING-R152 | Every changed path is an `infra/` `docker-compose.yml` or a pin manifest in `public_gate.image_pin_route`, at least one Compose `image:` line changed, and every changed Compose line is an `image:` line | Required: keep the supply-chain, Compose static, hardening, tech-stack drift and `leaf.image-pin-regressions` leaves (which include the n8n ledger and build-input binding check) and omit only the route's optional bundles (Compose-baseline, wiki, execution-environment, repository-integrity); a manifest-only change, an added value not ending in `@sha256:` and 64 lowercase hex (digest removal, `:latest` or another floating tag), a value containing `$`, a removed and added image line not paired in the same hunk with the same indentation and repository, an added or initial file, or an old or new image value read by any other tracked file keeps the broad route, and `--explain` names the reason | `ci_gate_runner.py` `image_pin_change`; `ci_gate_contract.py` refuses a route omitting a required, aggregate or pin leaf; `test_ci_gate_plan`, `test_ci_gate_contract` | none |
 | VALIDATION-ROUTING-R153 | Local changed selection | Required: compare branch work with its merge-base with `origin/main`; a new parentless root beside `origin/main` compares its whole HEAD tree, a repository without `origin/main` keeps the working-tree view, and an unverifiable HEAD, ref or merge-base fails closed instead of reading as no change; `--explain` names the comparison base. The metadata check's implicit base reads an unrelated history's whole committed tree from the empty tree and names that base, and a push whose `before` a parentless HEAD cannot resolve is an initial push, the parent count read from the HEAD commit object itself in a complete clone (a shallow boundary or a replace graft is not parentless); otherwise an unresolvable `before` still fails closed | `ci_gate_runner.py` `local_lineage` and `_reset_root_push`; `metadata/lifecycle.py` `resolve_base_selection`; `test_ci_gate_plan`, `metadata/test_lifecycle` | none |
 
-#### Execution Boundary
+### Execution Boundary
 
 - **Authoring**: explicit formatting may write eligible authored files. Focused
   RED/GREEN and selected read-only lint help diagnose a change. Observe actual
@@ -299,7 +297,7 @@ Change-unit check selection, Git-event check stages, local, hosted and post-merg
   tools must not block a small document-only plan. Preserve bounded process,
   pipe and descendant cleanup; do not hide environment failures by skipping it.
 
-##### Canonical Delivery Phase Matrix
+#### Canonical Delivery Phase Matrix
 
 | Boundary | Automatic owner | Distinct evidence |
 | --- | --- | --- |
@@ -345,7 +343,7 @@ CodeQL and external security integrations are distinct remote observations;
 source edits do not prove that their server-side settings changed. Actual
 protection settings require approved mutation and authenticated read-back.
 
-#### Git Action Stages
+### Git Action Stages
 
 Each Git action is checked before, during or after it only where a real
 trigger exists. A check after the fact records; it never claims to have
@@ -380,7 +378,7 @@ list.
 SDLC phases and document Stages are separate axes from these cells, and the
 current Task records each binding's evidence.
 
-#### Local QA/CI Orchestration
+### Local QA/CI Orchestration
 
 Use `python3 scripts/validation/run-ci-gate.py --profile changed --explain` to render the
 selected public suite-to-validator mapping without execution. The public runner
@@ -439,7 +437,7 @@ it to check the staged input when installed hook delivery is unconfirmed or
 diagnosis is needed. Isolated wrapper regressions do not substitute for an
 observed local or hosted execution.
 
-##### Explicit Full Audit
+#### Explicit Full Audit
 
 `full` is an explicitly scoped comprehensive audit, not a commit, feature-push,
 PR, main or release completion ritual. Record its selected context, tools,
@@ -449,7 +447,7 @@ units and links. A modeled full plan does not prove a workflow executes it.
 Unknown changed inputs still expand fail-closed within their actual context.
 Do not follow successful selected verification with an unconditional full run.
 
-##### Observed Cost and Readiness Lanes
+#### Observed Cost and Readiness Lanes
 
 The `candidate-quality` aggregate accepts only a successful routing job and
 each selected candidate shard; a missing, failed or cancelled job fails it.
@@ -477,7 +475,7 @@ dependencies, is checked by `scripts/hardening/check-all-hardening.sh` through
 `leaf.infrastructure-hardening` in pull request, push and dispatch contexts.
 Its PASS proves static configuration only.
 
-##### Gate Ownership
+#### Gate Ownership
 
 A gate owns one current invariant, not a historical document count, a copied
 command list, or a Task's observed commit. The workflow manifest owns composition;
@@ -496,7 +494,7 @@ it validates every declared selection independently, including port-collision
 checks. An explicit operator-selected combination belongs to the standalone
 Compose validator, not a second required leaf with the same command.
 
-#### Local, Remote and Main Boundary
+### Local, Remote and Main Boundary
 
 - **Local**: explicit formatting, focused RED/GREEN, message validation and
   read-only diagnostic checks. The shared
@@ -509,7 +507,7 @@ Compose validator, not a second required leaf with the same command.
   second candidate run. The sole manual release producer runs only once the user
   names its exact version and trusted main revision.
 
-#### Evidence Boundary by Change Type
+### Evidence Boundary by Change Type
 
 Use the [change-type verification matrix](#change-type-verification-matrix)
 for local checks, selected public suites, and skipped-check rationale. This
@@ -526,9 +524,7 @@ available, and no local-only check replaces required protected-branch gates.
 
 ## 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
 
-### Enforcement
-
-#### Change-Type Verification Matrix
+### Change-Type Verification Matrix
 
 Use the smallest meaningful selected checks. This is the sole matrix for all
 providers; Task evidence names each input, result, acceptance and unexecuted lane.
@@ -543,7 +539,7 @@ providers; Task evidence names each input, result, acceptance and unexecuted lan
 | Historical QA retirement | Caller/registration closure and continuing-owner proof | Applicable current document/runner checks |
 | Remote setting or high-risk runtime | Concrete approved target, before-state and recovery | Actual read-back or runtime receipt; source-only evidence is insufficient |
 
-#### Limits
+### Limits
 
 Ten rules name a check that rejects or fails a violation (R75, R92, R105, R125, R143, R144, R145, R146, R152, R153); every other rule names none.
 
@@ -556,11 +552,9 @@ Ten rules name a check that rejects or fails a violation (R75, R92, R105, R125, 
 - Consumer-closure routing (R143-R144) is checked by the gate contract and surface-ownership tests; whether a listed consumer set is complete stays a review.
 - Aggregate verdict, observed cost and readiness lanes (R146-R151) name no check except the `candidate-quality` job for R146.
 - The image-pin route and local lineage (R152-R153) are checked by the runner, the gate contract and their plan tests; whether a value's consumer appears only as a literal is a review, so a consumer that derives the value elsewhere needs its own route.
-- Rules stated under Enforcement (the change-type verification matrix) are outside this table.
+- Rules stated under 단계별 검증 매트릭스 (the change-type verification matrix) are outside this table.
 
 ## 실패 처리 및 예외 기준
-
-### Exceptions
 
 No exception is granted here; a separately authorized operation follows [Approval boundaries](0001-approval-boundaries.md).
 

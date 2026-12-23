@@ -24,11 +24,7 @@ review_cycle: '{{REVIEW_CYCLE}}'
 
 ## Scope
 
-### Included
-
 {{INCLUDED_CONTENT}}
-
-### Excluded
 
 {{EXCLUDED_CONTENT}}
 

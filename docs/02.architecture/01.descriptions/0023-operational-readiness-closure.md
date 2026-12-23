@@ -1,13 +1,13 @@
 ---
 title: "Operational Readiness Closure Architecture"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0023"
 parent_ids:
 - "REQ-0016"
@@ -18,8 +18,6 @@ created: "2026-07-19"
 
 ## 설계 대상과 제품 경계
 
-### System Boundary
-
 - Execution is limited to repository-local, task-scoped Docker resources and
   synthetic input.
 - `examples/sample-web-service/` is the shared artifact for supply-chain and
@@ -29,14 +27,14 @@ created: "2026-07-19"
 - Raw artifacts and logs are transient, and only a redacted summary remains
   in the current Task.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 This architecture aligns Compose readiness, sample-service supply chain, and local delivery under one isolation
 principle. The maintainer, operator, security reviewer, and release reviewer
 must each independently verify the subject identity, failure boundary,
 cleanup, and evidence of every lane.
 
-#### Context
+### Context
 
 The maintainer, operator, security reviewer and release reviewer verify each lane. The lanes act on repository-local, task-scoped Docker resources and synthetic input, with `examples/sample-web-service/` as the shared artifact for supply chain and delivery.
 
@@ -46,9 +44,7 @@ Execution is limited to repository-local, task-scoped Docker resources and synth
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 | Lane | Current implementation | Primary output |
 | --- | --- | --- |
@@ -60,7 +56,7 @@ Focused tests supply deterministic positive and negative fixtures for these
 components. Operations documents provide operator-facing invocation and
 recovery guidance without owning the architectural decision.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -102,8 +98,6 @@ allocated itself.
 - `tests/lib/supply_chain/test_supply_chain_policy.py`
 - `tests/validation/test_sample_service_delivery_rehearsal.py`
 
-### Evolution
-
 - A new lane follows the same wrapper order and isolation boundary.
 - The PostgreSQL recovery lane, a synthetic 17 to 18 logical upgrade
   rehearsal, was removed on 2026-11-10 because every HOME PostgreSQL service
@@ -132,12 +126,12 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
 
 - The lanes run only on synthetic input in task-scoped resources, which
   protects other workloads but establishes nothing about production data or a
-  shared runtime (System Boundary, Risks).
+  shared runtime (설계 대상과 제품 경계, Risks).
 - Raw artifacts and logs are transient and only a redacted summary remains in
   the current Task, keeping secrets and private keys out of durable evidence
-  (System Boundary, Quality Attributes).
+  (설계 대상과 제품 경계, Quality Attributes).
 - Configuration rollback is kept distinct from data recovery; the PostgreSQL
-  recovery lane was removed on 2026-11-10 (Quality Attributes, Evolution).
+  recovery lane was removed on 2026-11-10 (Quality Attributes, 지속 운영 문서 승격 계획).
 
 ## Related Documents
 

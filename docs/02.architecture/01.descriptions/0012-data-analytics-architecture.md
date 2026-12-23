@@ -1,13 +1,13 @@
 ---
 title: "Analytics Tier Architecture Description"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0012"
 parent_ids:
 - "REQ-0005"
@@ -18,13 +18,11 @@ created: "2026-03-26"
 
 ## 설계 대상과 제품 경계
 
-### System Boundary
-
 The analytics capability covers seven execution packages, delivered as four LAB entrypoints: Flink, Spark, Trino and Great Expectations (`lakehouse`), Superset, dbt and JupyterLab. No LAB is promoted; promotion is an owner decision recorded in each `labs/<name>/promotion.yaml`. Great Expectations validates data; software verification belongs to `11-quality`. Data owns the shared object/database stores;
 Messaging transports events; Workflow schedules jobs; Observability handles
 operational telemetry. Each LAB is its own Compose project (`hy-home-lab-<name>`), which isolates its project and network names but not host failure.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 The analytics tier groups stream/batch processing, SQL queries, transformation,
 data quality and BI for data engineers and analysts. Since a retired Spec its packages
@@ -35,9 +33,9 @@ no root package. The former description
 covered only `04-data/analytics` storage engines; PROD-ADR-0022 makes the storage
 versus processing boundary explicit. The single-node OpenSearch was retired on 2026-12-05; InfluxDB is retired (PROD-ADR-0012).
 
-#### Context
+### Context
 
-The owners of shared stores, events, scheduling and telemetry are named under System Boundary. LAB packages reach HOME stores only through approved LAB endpoint inputs. Related material:
+The owners of shared stores, events, scheduling and telemetry are named under 설계 대상과 제품 경계. LAB packages reach HOME stores only through approved LAB endpoint inputs. Related material:
 
 - [Analytics packages](../../../infra/12-analytics/README.md) and [LAB sources](../../../labs/README.md)
 - [Data architecture](0004-data-architecture.md)
@@ -48,9 +46,7 @@ Optional profiles, network/secret boundaries, loopback-only interfaces and the s
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 | Package | Interface and dependency | Activation |
 | --- | --- | --- |
@@ -62,7 +58,7 @@ Optional profiles, network/secret boundaries, loopback-only interfaces and the s
 | dbt | PostgreSQL transformations using feature-owned grants/schema | `lab-dbt` (LAB) |
 | JupyterLab | interactive data analysis, token-protected kernels and optional MLflow SDK access | `jupyterlab` (LAB) |
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |

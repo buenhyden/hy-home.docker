@@ -1,13 +1,13 @@
 ---
 title: "skill-creator"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: skill-creator
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 agent_id: "skill-creator"
 scope: "agentic"
 tier: "worker"
@@ -29,8 +29,6 @@ Maintain canonical agent governance function contracts and deterministic provide
 
 ## Responsibilities
 
-### Success Criteria
-
 Functions have typed IO, executable procedures, gates, failure handling, unique
 ownership, standard native entry metadata, explicit-invocation controls, and
 idempotent thin projections that load the canonical body.
@@ -51,8 +49,6 @@ Workspace writes are allowed for approved function and generator scope. External
   deterministic thin provider adapters with drift evidence.
 
 ## Handoff
-
-### Failure and Escalation
 
 Reject unbounded, duplicate, unowned, or untestable capabilities; defer them with evidence instead of importing external personas or prompts.
 

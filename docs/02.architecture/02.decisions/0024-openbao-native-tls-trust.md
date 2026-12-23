@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Native TLS Trust Contract"
-version: "1.1.2"
+version: "1.1.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0024"
 parent_ids:
 - "PROD-AD-0003"
@@ -17,8 +17,6 @@ created: "2026-12-17"
 # PROD-ADR-0024: OpenBao Native TLS Trust Contract
 
 ## 개발 맥락과 제약
-
-### Problem and Drivers
 
 [REQ-0003](../../01.requirements/0003-security.md) carried forward on
 2026-12-16 an open obligation: one coherent native TLS endpoint and CA
@@ -75,7 +73,7 @@ Drivers:
 - No new long-running service for a single-host lab.
 - Existing working trust paths change only where a gap exists.
 
-#### Sources
+### Sources
 
 - [POL-0085](../../05.operations/02.policies/04.security-and-secrets/0085-openbao.md)
 - [RUN-0105](../../05.operations/03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md)
@@ -90,8 +88,6 @@ or the gateway's public certificate. It was implemented and verified on
 2026-12-21.
 
 ## 검토한 기술 대안
-
-### Considered Options
 
 - Issuance: (1a) keep manual issuance and add a runbook, look-ahead and
   alert; (1b) an offline script on the HOME host issues the server
@@ -122,8 +118,6 @@ or the gateway's public certificate. It was implemented and verified on
 | 4b mTLS | Stronger transport identity | A certificate for every client | Deferred |
 
 ## 선택과 근거
-
-### Chosen Option
 
 1. **Issuance (1b).** An offline script, run by the owner on the HOME host
    outside every container and with no call to OpenBao, issues the server
@@ -165,8 +159,6 @@ and new material is applied only under per-window approval. On
 at the look-aheads.
 
 ## 운영 영향 및 이관 대상
-
-### Impacts
 
 - Positive: issuance becomes reproducible without trusting the store and
   without a custody change; expiry is seen 30 days (server) and 180 days

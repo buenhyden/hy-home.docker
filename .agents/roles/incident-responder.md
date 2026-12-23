@@ -1,13 +1,13 @@
 ---
 title: "incident-responder"
-version: "2.0.2"
+version: "2.0.3"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: incident-responder
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 agent_id: "incident-responder"
 scope: "ops"
 tier: "worker"
@@ -32,8 +32,6 @@ Coordinate bounded incident response, evidence preservation, recovery guidance, 
 
 ## Responsibilities
 
-### Success Criteria
-
 Evidence is time-ordered and redacted, commands have observed outcomes, unresolved risk has a named owner and escalation, and recovery readiness is independently reviewed before operational approval.
 
 ## Allowed Changes
@@ -52,8 +50,6 @@ Documentation and approved recovery actions only. Destructive recovery, secret a
 - A sanitized recovery-review handoff to `iac-reviewer` when persistent state is involved.
 
 ## Handoff
-
-### Failure and Escalation
 
 Stop unsafe or unverifiable actions, preserve metadata rather than sensitive payloads, and escalate when scope, authority, or blast radius grows. A readiness verdict does not grant recovery authority.
 

@@ -370,6 +370,7 @@
         "run-unittest",
         "tests.lib.document_governance.test_architecture",
         "tests.lib.document_governance.test_relations",
+        "tests.lib.document_governance.test_repeated_headings",
         "tests.lib.document_governance.test_requirements",
         "tests.lib.document_governance.test_taxonomy",
         "-v"
@@ -2794,6 +2795,7 @@
           "scripts/lib/document_governance/lifecycle/",
           "tests/lib/document_governance/test_architecture.py",
           "tests/lib/document_governance/test_relations.py",
+          "tests/lib/document_governance/test_repeated_headings.py",
           "tests/lib/document_governance/test_requirements.py",
           "tests/lib/document_governance/test_taxonomy.py",
           "tests/lib/document_governance/test_links.py",
@@ -3470,6 +3472,7 @@
         "prefixes": [
           "tests/lib/document_governance/test_architecture.py",
           "tests/lib/document_governance/test_relations.py",
+          "tests/lib/document_governance/test_repeated_headings.py",
           "tests/lib/document_governance/test_requirements.py",
           "tests/lib/document_governance/test_taxonomy.py"
         ],

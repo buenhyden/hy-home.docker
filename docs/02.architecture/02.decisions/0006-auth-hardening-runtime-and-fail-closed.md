@@ -1,13 +1,13 @@
 ---
 title: "02-Auth Runtime Hardening and Fail-closed Policy"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0006"
 parent_ids:
 - "PROD-AD-0002"
@@ -18,13 +18,11 @@ created: "2026-03-28"
 
 ## 개발 맥락과 제약
 
-### Problem and Drivers
-
 This document records the decision on the `02-auth` layer's runtime hardening approach and the fail-closed policy for authentication failures.
 
 The OAuth2 Proxy in `infra/02-auth` handled secret injection through an inline Compose shell. This approach had low change traceability and reusability, and did not align with operating standards (minimal-privilege runtime, a clear entrypoint contract). Also, whether bypass is allowed during an authentication failure was not clearly fixed in documentation.
 
-#### Sources
+### Sources
 
 The verification basis for this decision is limited to the Architecture Description, Spec, and Operations documents linked below, and the current repository configuration. It does not claim any runtime state without separate execution evidence.
 
@@ -42,9 +40,7 @@ Explicit non-goals:
 
 ## 검토한 기술 대안
 
-### Considered Options
-
-#### Keep the Compose inline shell
+### Keep the Compose inline shell
 
 - Good:
   - Easy to apply immediately.
@@ -52,7 +48,7 @@ Explicit non-goals:
   - Secret handling logic is mixed into a declarative file, giving low traceability.
   - Hard to separate reuse/test points.
 
-#### Adopt a fail-open exception as the default
+### Adopt a fail-open exception as the default
 
 - Good:
   - Short-term availability may rise during an IdP failure.
@@ -71,8 +67,6 @@ Keeping the inline shell was not chosen because secret handling mixed into a dec
 
 ## 선택과 근거
 
-### Chosen Option
-
 - Unify OAuth2 Proxy secret injection into `docker-entrypoint.sh`.
 - Run the OAuth2 Proxy container as a non-root user (`oauth2proxy`).
 - Keep fail-closed as the default behavior for authentication failures.
@@ -85,8 +79,6 @@ Decided by the owner, @buenhyden; status `accepted`. No separate approval record
 
 ## 운영 영향 및 이관 대상
 
-### Impacts
-
 - **Positive**:
   - The secret injection path becomes unified, making audit and verification easier.
   - Minimal-privilege execution reduces the container runtime attack surface.
@@ -95,7 +87,7 @@ Decided by the owner, @buenhyden; status `accepted`. No separate approval record
   - Creates a maintenance responsibility for the entrypoint script.
   - Fail-closed means user impact can surface immediately during an IdP failure.
 
-#### Agent-related Example Decisions
+### Agent-related Example Decisions
 
 - Tool gating: Use `scripts/hardening/check-all-hardening.sh 02-auth` as a required CI gate
 - Guardrail strategy: Prohibit plaintext secrets and bypass policies

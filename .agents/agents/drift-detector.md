@@ -21,8 +21,6 @@ Compare declared infrastructure with observed state after change, without mutati
 
 ## Responsibilities
 
-### Success Criteria
-
 Findings distinguish configuration drift, observation uncertainty, and expected variance while avoiding unobserved claims.
 
 ## Allowed Changes
@@ -40,8 +38,6 @@ Read-only. Runtime mutation, restart, deployment, and credential access remain p
 - Revalidation or escalation recommendations; never automatic remediation.
 
 ## Handoff
-
-### Failure and Escalation
 
 When runtime access or freshness is unavailable, return `needs_revalidation` and hand off static-change concerns to `iac-reviewer`.
 

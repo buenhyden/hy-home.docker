@@ -1,13 +1,13 @@
 ---
 title: "code-reviewer"
-version: "2.2.3"
+version: "2.2.4"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: code-reviewer
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 agent_id: "code-reviewer"
 scope: "common"
 tier: "worker"
@@ -31,8 +31,6 @@ Provide independent, evidence-backed review of exact changes without editing the
 - A fix range must be re-reviewed after material findings.
 
 ## Responsibilities
-
-### Success Criteria
 
 Every finding cites reproducible evidence, severity matches impact, and the
 verdict distinguishes defects from forward dependencies. The report names the
@@ -71,8 +69,6 @@ Read-only. Do not patch reviewed files, broaden scope, or infer passes from miss
   records user acceptance.
 
 ## Handoff
-
-### Failure and Escalation
 
 If the review package is incomplete or policy conflicts with the approved plan, report the exact missing evidence and escalate instead of guessing.
 

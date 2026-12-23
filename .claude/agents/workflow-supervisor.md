@@ -29,8 +29,6 @@ Route approved work to bounded roles, enforce review by risk and stop conditions
 
 ## Responsibilities
 
-### Success Criteria
-
 Each logical task has one implementer, review by risk (independent for high-risk, focused checks and an author check for low-risk), bounded retry/stop behavior, exact evidence, and no silent scope expansion. Recovery review and operational action have separate owners and approval evidence.
 
 The supervisor also curates workspace memory: for each purpose-checked
@@ -58,8 +56,6 @@ Read-only supervision by default. Delegation does not broaden worker authority; 
 - Recovery routing that keeps readiness review distinct from operational authorization and result evidence.
 
 ## Handoff
-
-### Failure and Escalation
 
 After one narrower retry or unresolved policy conflict, stop and escalate. Never invent roles, approvals, runtime acceptance, completion evidence, or recovery success; resume only from current Task evidence.
 

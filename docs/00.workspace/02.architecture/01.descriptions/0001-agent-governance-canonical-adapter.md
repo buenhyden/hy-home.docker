@@ -1,13 +1,13 @@
 ---
 title: "Agent Governance Canonical Adapter Architecture"
-version: "3.0.2"
+version: "3.0.3"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-AD-0001"
 created: "2026-06-01"
 ---
@@ -15,8 +15,6 @@ created: "2026-06-01"
 # Agent Governance Canonical Adapter Architecture
 
 ## 이해관계자와 관심사
-
-### Purpose and Readers
 
 Policy, provider translation, document shape and execution evidence have
 separate canonical owners. Every supported provider discovers the same
@@ -63,8 +61,6 @@ verifies projection drift.
   `.agents/evaluations/` is evidence, not instructions; agentic policy owns
   evaluation authority and the current Task owns execution and acceptance.
 
-### Context
-
 The maintainer reviews the norm in `.agents/`, the agent consumes it through the provider adapter in native runtime form, and the reviewer verifies projection drift. Claude, Codex and Antigravity read the same repository-owned instructions and share one memory store through `scripts/operations/agent_memory.py`.
 
 ## 구성 요소와 인터페이스
@@ -106,9 +102,7 @@ meaning without creating another language or policy authority.
 
 ## 실행·수명주기 관점
 
-### Normal Flow
-
-#### Runtime View
+### Runtime View
 
 Bootstrap moves from the root shim to the shared agent governance policy and
 the matching provider adapter. It selectively loads only the canonical
@@ -124,7 +118,7 @@ the reviewed Git diff. Handoff is a derived Task view; resumption follows
 [Approval Boundaries](../../04.quality/0001-approval-boundaries.md#authorization-source-and-records),
 and a material mismatch stops dependent work until it is reconciled.
 
-#### Deployment View
+### Deployment View
 
 The implementation surface is tracked Markdown, YAML, JSON, TOML, and
 validation scripts. Provider sync and governance tests check projection

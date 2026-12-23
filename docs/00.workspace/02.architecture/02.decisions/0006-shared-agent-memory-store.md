@@ -1,13 +1,13 @@
 ---
 title: "Shared Agent Memory Store"
-version: "3.0.4"
+version: "3.0.5"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0006"
 created: "2026-10-13"
 ---
@@ -15,8 +15,6 @@ created: "2026-10-13"
 # WS-ADR-0006: Shared Agent Memory Store
 
 ## 현재 맥락과 결정 동인
-
-### Problem and Drivers
 
 Each supported provider (Claude Code, Codex and Antigravity) keeps native
 memory in its own home directory. What one provider learns about this
@@ -31,7 +29,7 @@ One store for every worktree and provider. No silent lost update. No claim of
 a limit or a concurrency guarantee the host cannot keep. Memory never becomes
 a second owner of Task state or governance rules.
 
-#### Sources
+### Sources
 
 - [WS-AD-0001](../01.descriptions/0001-agent-governance-canonical-adapter.md)
 - [WS-ADR-0001](0001-canonical-agent-governance-home.md)
@@ -42,8 +40,6 @@ a second owner of Task state or governance rules.
 This decision covers the memory store shared by the supported providers (Claude Code, Codex and Antigravity) for this repository and all of its worktrees, and its boundary to temporary request work and to any Wiki database. Memory is context only and never becomes a second owner of Task state or governance rules.
 
 ## 검토한 대안
-
-### Considered Options
 
 - Keep separate native memories: rejected; knowledge stays split by provider.
 - A store per worktree: rejected; a removed worktree loses its memory.
@@ -64,8 +60,6 @@ This decision covers the memory store shared by the supported providers (Claude 
 Each rejected option is rejected for the reason stated in its entry above: separate native memories keep knowledge split by provider, a per-worktree store loses memory with a removed worktree, WAL with a single-writer rule has no enforced writer, and a remote database adds a service for a local, small store.
 
 ## 선택된 결정과 이유
-
-### Chosen Option
 
 1. The supported providers share one SQLite store,
    `.workspace-memory/memory.sqlite3` in the main checkout. Git ignores it,
@@ -113,8 +107,6 @@ extra common directories, stays in force.
 
 ## 긍정적·부정적 영향 및 후속 조치
 
-### Impacts
-
 Every supported provider reads and writes the same records through one CLI,
 and a removed worktree keeps them. The store is not in Git and is excluded from
 backups; the remote copies of the earlier memory export were removed before the P17 cutover.
@@ -129,7 +121,7 @@ separate request, memory and worktree roots, the Wiki database boundary and the
 current journal-mode evidence.
 
 On 2026-11-18 the owner, @buenhyden, directed that the store be excluded from
-backups and its backup code removed; the Impacts sentence on backups is
+backups and its backup code removed; the 긍정적·부정적 영향 및 후속 조치 sentence on backups is
 amended in place to match.
 
 Proposed on 2026-10-13 from the owner's decisions. A Spec retired before the P17

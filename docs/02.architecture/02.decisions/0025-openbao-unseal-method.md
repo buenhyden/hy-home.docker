@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Unseal Method on 2.7"
-version: "1.0.0"
+version: "1.0.1"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0025"
 parent_ids:
 - "PROD-AD-0003"
@@ -17,8 +17,6 @@ created: "2026-12-22"
 # PROD-ADR-0025: OpenBao Unseal Method on 2.7
 
 ## 개발 맥락과 제약
-
-### Problem and Drivers
 
 The previous unseal decision kept manual Shamir unseal and named the OpenBao
 2.7 upgrade as a trigger for a new decision, because 2.7 moves seal methods out
@@ -49,7 +47,7 @@ Drivers:
 - A seal transition is hard to reverse: the shares become recovery keys, which
   cannot unseal.
 
-#### Sources
+### Sources
 
 - Parent: [PROD-AD-0003 Security Architecture](../01.descriptions/0003-security-architecture.md)
 - [PROD-ADR-0013 OpenBao as secrets manager](0013-openbao-as-secrets-manager.md)
@@ -68,8 +66,6 @@ and the unseal and SecretID procedures to the
 [OpenBao runbook](../../05.operations/03.runbooks/04.security-and-secrets/0085-openbao.md).
 
 ## 검토한 기술 대안
-
-### Considered Options
 
 | Option | Reboot without the owner | Key location | Needs on 2.7 |
 | --- | --- | --- | --- |
@@ -92,8 +88,6 @@ and the unseal and SecretID procedures to the
 | (e) PKCS#11 or KMIP | The key can stay in hardware. | HOME has no such device; a software token is no better than (d). | Rejected: no device to use. |
 
 ## 선택과 근거
-
-### Chosen Option
 
 **(a) Keep manual Shamir unseal**, with 3 shares and a threshold of 2.
 
@@ -129,8 +123,6 @@ carried above. The share custody history it held, including the owner's
 a rekey, is kept in the OpenBao policy.
 
 ## 운영 영향 및 이관 대상
-
-### Impacts
 
 No runtime change. The cold start order stays: OpenBao starts sealed, the owner
 enters two shares, signs in through OIDC and delivers a new SecretID to the

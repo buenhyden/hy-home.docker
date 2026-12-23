@@ -28,8 +28,6 @@ Review scoped evaluation evidence for agent and governance outcomes: criteria, s
 
 ## Responsibilities
 
-### Success Criteria
-
 Evidence is representative and non-secret, its scoring rationale and calibration state are stated, and every promoted claim is supported by observed results.
 
 ## Allowed Changes
@@ -49,8 +47,6 @@ model-policy changes require separate approval.
 - Explicit `pass`, `fail`, or `needs_revalidation` outcomes without policy mutation.
 
 ## Handoff
-
-### Failure and Escalation
 
 Stop after the task retry limit, narrow the fixture or mark uncertainty, and escalate when entitlement, privacy, or calibration evidence is missing.
 

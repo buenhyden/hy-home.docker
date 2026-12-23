@@ -1,13 +1,13 @@
 ---
 title: "Experience Tier Architecture Description"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0025"
 parent_ids:
 - "REQ-0018"
@@ -17,8 +17,6 @@ created: "2026-10-29"
 # Experience Tier Architecture Description
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 - **Since 2026-12-10 the tier runs nothing in HOME.** The owner moved the whole
   Storybook (static origin, `packages/ui`, docs MCP, Compose and documents) to
@@ -37,13 +35,13 @@ created: "2026-10-29"
 - **Non-goals:** this tier owns no business application, and static validation
   proves no running service, login or client acceptance.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 The `13-experience` tier name stays as the promotion target of the Storybook
 LAB ([promotion manifest](../../../labs/storybook/promotion.yaml), `kind: add`).
 Stakeholders are UI developers, design reviewers and infrastructure operators.
 
-#### Context
+### Context
 
 LAB operators reach the static origin on the LAB bind address; other workspaces
 call `storybook-mcp` through an operator-provided HTTPS front with a Keycloak
@@ -59,9 +57,7 @@ of [POL-0101](../../05.operations/02.policies/15.labs/0101-storybook.md) R7 to R
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 ```mermaid
 flowchart LR
@@ -70,7 +66,7 @@ flowchart LR
   MCP --> Keycloak
 ```
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
@@ -107,8 +103,6 @@ the same commit with `pull_policy: never`.
 - [Storybook runbook](../../05.operations/03.runbooks/15.labs/0101-storybook.md)
 - [Experience tier packages](../../../infra/13-experience/README.md)
 - [PROD-AD-0024](0024-home-development-host.md)
-
-### Evolution
 
 Changes to the build, routes or token checks follow POL-0101 and its
 operations documents; this description changes only when the structure does.

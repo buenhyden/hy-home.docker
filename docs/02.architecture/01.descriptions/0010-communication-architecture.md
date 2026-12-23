@@ -1,13 +1,13 @@
 ---
 title: "Communication Tier Architecture Description"
-version: "3.0.1"
+version: "3.0.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-AD-0010"
 parent_ids:
 - "REQ-0011"
@@ -17,8 +17,6 @@ created: "2026-03-26"
 # Communication Tier Architecture Description
 
 ## 설계 대상과 제품 경계
-
-### System Boundary
 
 - **Mailpit owns:** test-message capture in persistent SQLite
   `/data/mailpit.db`, loopback-published SMTP/UI ports, and a Traefik UI route.
@@ -31,13 +29,13 @@ created: "2026-03-26"
 - **Non-goals:** Mailpit does not replace Stalwart, and Stalwart is not an
   automatic HOME service.
 
-#### Purpose and Readers
+### Purpose and Readers
 
 The mail requirements separate development message capture in `11-quality/mailpit` from the optional mail server, which since a retired Spec is the standalone LAB `labs/stalwart/docker-compose.yml` and joins no HOME network; it is not promoted. Mailpit is a DEV SMTP sink/UI selected by `dev`, `local`, or
 `mail-dev`. Stalwart is selected only by the LAB profile `mail-server` and requires mail-domain,
 DNS, TLS, authentication, relay, abuse, and backup ownership before use.
 
-#### Context
+### Context
 
 Development applications and browsers reach Mailpit; mail clients reach Stalwart over authenticated mail protocols; external delivery from Stalwart is a separate promotion decision, as the Normal Flow diagram shows.
 
@@ -48,15 +46,13 @@ Mailpit must not be internet exposed and no captured development message may be 
 
 ## 컴포넌트 및 데이터 흐름
 
-### Structure
-
-#### Building Blocks
+### Building Blocks
 
 Mailpit is the development SMTP/UI component backed by one SQLite database.
 Stalwart is the optional mail-protocol and administration component backed by
 the operator-selected storage configuration under its persistent mount.
 
-#### Interfaces
+### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |

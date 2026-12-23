@@ -1,13 +1,13 @@
 ---
 title: "Package Waiting, Cancellation and Archive Reassessment"
-version: "3.0.3"
+version: "3.0.4"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "WS-ADR-0003"
 created: "2026-09-17"
 ---
@@ -15,8 +15,6 @@ created: "2026-09-17"
 # WS-ADR-0003: Package Waiting, Cancellation and Archive Reassessment
 
 ## 현재 맥락과 결정 동인
-
-### Problem and Drivers
 
 A retired ADR admitted completed Tasks inside unfinished packages but rejected
 cancelled Tasks and completed packages in Stage 03. Completion and disposition
@@ -35,7 +33,7 @@ completion approval, and exact capture preparation difficult.
 - Current citation permission depends on assessment before source-profile exceptions.
 - Registry owns shapes, states and ordered judgments; code implements those contracts.
 
-#### Sources
+### Sources
 
 - [WS-AD-0002](../01.descriptions/0002-document-lifecycle-governance.md)
 - [WS-ADR-0005](0005-authority-parents-and-criterion-acceptance.md)
@@ -47,8 +45,6 @@ completion approval, and exact capture preparation difficult.
 This decision covers package waiting, task cancellation and archive reassessment for Stage 03 packages, and was implemented by a Spec retired before the P17 cutover. Its approval does not authorize actual payload removal, commits, remote integration, runtime operations or secret access.
 
 ## 검토한 대안
-
-### Considered Options
 
 1. **Keep retained-only storage and simultaneous completion/disposition.** Rejected:
    this cannot express approved waiting, truthful cancellation or reassessment.
@@ -71,8 +67,6 @@ This decision covers package waiting, task cancellation and archive reassessment
 Each rejected option is rejected for the reason stated in its entry above: retained-only storage cannot express waiting, cancellation or reassessment; a duplicate machine catalog creates conflicting authority; rewriting old captures cannot manufacture original lifecycle evidence. The selected option preserves identities and historical rows while making current management explicit.
 
 ## 선택된 결정과 이유
-
-### Chosen Option
 
 1. A completed Spec may wait in Stage 03 when its Plan is completed and
    every Task is completed or validly cancelled. Nonterminal members fail. Waiting
@@ -169,8 +163,6 @@ completion-receipt clauses.
 - **Superseded archive-model decisions**: A retired ADR made a Tombstone the record of a retirement; a retired ADR made Stage 98 a preserved record keyed by Retired Path; a retired ADR preserved whole Spec packages; a retired ADR introduced Stage 98 retention classes and route dispositions; a retired ADR added occupancy, citation, and frozen identity rules. This decision replaces the last of them. The Stage 98 records were later summarized into Stage 01 and Stage 02 and deleted; their current content lives in those owners, and after the P17 cutover the `adr` space reserves none of their numbers.
 
 ## 긍정적·부정적 영향 및 후속 조치
-
-### Impacts
 
 - Authors can record cancellation and completion without inventing execution states.
 - Assessment is mutable management information; captured lifecycle facts are immutable.

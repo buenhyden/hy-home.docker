@@ -18,13 +18,6 @@ created: '{{CREATED}}'
 <!-- Author prompt: Write body prose in English; keep headings, paths, identifiers, and commands unchanged. -->
 <!-- Author prompt: Define local terms only; link the shared glossary for every shared term instead of copying its definition. -->
 
-## Purpose and Scope
-
-<!-- 작성 가이드: 워크스페이스 문서를 읽거나 쓰는 사람과 AI Agent가 로컬 용어의 뜻을 확인할 때 읽는다. 이 워크스페이스에만 쓰이는 로컬 용어만 소유한다. .agents/knowledge/glossary.md의 공통 정의는 복제하지 않는다. 용어를 실제로 사용하는 문서와 공통 용어집의 현재 정의를 확인한 뒤 적는다. -->
-<!-- Author prompt: Optional. Remove this section when the title and the first role section already say it. -->
-
-{{PURPOSE_READERS_AND_SCOPE}}
-
 ## 용어 정의 규칙
 
 <!-- 작성 가이드: 용어를 추가·변경·폐기하는 규칙과 한 용어에 한 정의만 두는 원칙을 적는다. -->

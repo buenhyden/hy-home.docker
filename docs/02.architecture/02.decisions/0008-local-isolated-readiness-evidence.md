@@ -1,13 +1,13 @@
 ---
 title: "Local-Isolated Readiness Evidence"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-22"
+updated: "2026-12-23"
 artifact_id: "PROD-ADR-0008"
 parent_ids:
 - "PROD-AD-0023"
@@ -17,8 +17,6 @@ created: "2026-07-19"
 # PROD-ADR-0008: Local-Isolated Readiness Evidence
 
 ## 개발 맥락과 제약
-
-### Problem and Drivers
 
 Compose rendering and static validation do not prove observed readiness,
 artifact trust, or promotion/rollback. The repository
@@ -31,7 +29,7 @@ lanes, and their execution must not encroach on other workloads or remote state.
 - Bind supply-chain and delivery judgments to an immutable image digest.
 - Do not let network-dependent observation destabilize blocking CI.
 
-#### Sources
+### Sources
 
 - [REQ-0016 Operational Readiness Closure](../../01.requirements/0016-operational-readiness-closure.md)
 - [PROD-AD-0023 Operational Readiness Closure](../01.descriptions/0023-operational-readiness-closure.md)
@@ -46,20 +44,18 @@ The decision covers the three lanes of compose readiness, supply chain, and deli
 
 ## 검토한 기술 대안
 
-### Considered Options
-
-#### Static-only validation
+### Static-only validation
 
 Safe and fast, but does not prove runtime, recovery, tamper, or rollback
 behavior.
 
-#### Local-isolated contract-first rehearsal
+### Local-isolated contract-first rehearsal
 
 Independently validates the three lanes using synthetic input and a unique
 project identity. Production realism is limited, but blast radius and
 reproducibility are clear.
 
-#### Remote-first validation
+### Remote-first validation
 
 Can validate real registry and control plane, but requires credential and
 external state changes that exceed the current approval scope.
@@ -75,8 +71,6 @@ external state changes that exceed the current approval scope.
 Static-only validation was not chosen because it does not prove runtime, recovery, tamper, or rollback behavior. Remote-first validation was not chosen because it requires credential and external state changes that exceed the current approval scope. The chosen rehearsal accepts limited production realism for a clear blast radius and reproducibility.
 
 ## 선택과 근거
-
-### Chosen Option
 
 Adopt local-isolated contract-first rehearsal.
 
@@ -95,8 +89,6 @@ Adopt local-isolated contract-first rehearsal.
 Decided by the owner, @buenhyden; status `accepted`. No separate approval record is linked. Effective from 2026-07-19. On 2026-11-10 the owner directed the amendment recorded under Follow-up.
 
 ## 운영 영향 및 이관 대상
-
-### Impacts
 
 - Real-behavior evidence can be reproduced with a small local blast radius.
 - Cannot claim production topology, full Compose profile, live data recovery,
