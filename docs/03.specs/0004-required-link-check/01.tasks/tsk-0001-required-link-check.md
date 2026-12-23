@@ -73,10 +73,13 @@ pull request. It covers no merge and no remote setting.
 | E01 | AC-0001 | W1 | automated | `4b20113` with four staged breakages, one at a time: a missing target, a deleted Guide, a moved script and a renamed heading | Python 3.12.3 | `python3 scripts/validation/check-document-links.py --mode all --changed --base-ref HEAD --pending-exit-code 3` | 1 | PASS | This Task: each breakage was reported and exited 1, as the criterion expects | true | - |
 | E02 | AC-0002 | W1 | automated | The gate contract of this change | Python 3.12.3 unittest | `python3 -m unittest tests.lib.gate.test_ci_gate_contract tests.validation.test_ci_gate_plan` | 0 | PASS | This Task; the changed tests failed before the contract change | true | - |
 | E03 | AC-0001, AC-0002 | W1 | observation | Pull request 1804 at `0a64d4a` | GitHub Actions | `gh pr checks 1804` | 1 | FAIL | `candidate-documents` passed with the link gate; `candidate-core` failed on the two pinned test modules | true | - |
+| E04 | AC-0001, AC-0002 | W1 | observation | Pull request 1804 at `2f8782d` | GitHub Actions | `gh pr checks 1804` | 0 | PASS | Run 51235868265: every required job passed, and the link gate read all documents | true | E03 |
+| E05 | AC-0001, AC-0002 | W1 | automated | `2f8782d`, the review fixes | Python 3.12.3 unittest | `python3 -m unittest tests.lib.document_governance.test_links tests.lib.gate.test_ci_gate_contract tests.lib.gate.test_p03_workflow_contract` | 0 | PASS | This Task; the folder tree and accepted command tests failed before the fix | true | - |
+| E06 | AC-0003 | W2 | review | `0a64d4a`, then the fixes at `2f8782d` | Independent read-only reviewer | - | - | PASS | No blocker; all five findings closed. The reviewer ran nothing | true | - |
 
 ### Resolution Links
 
-E03 stays open until a hosted run of the corrected head passes.
+E04 resolves E03 at the corrected head.
 
 ## Acceptance Decision
 
@@ -90,7 +93,7 @@ E03 stays open until a hosted run of the corrected head passes.
 
 ### Remaining Conditions
 
-A passing hosted run that resolves E03, and the owner's acceptance of each criterion.
+The owner's acceptance of each criterion.
 
 ## Handoff
 

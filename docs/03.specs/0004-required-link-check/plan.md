@@ -51,8 +51,8 @@ changes both, W1 before W2.
 
 | Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
 | --- | --- | --- | --- | --- | --- | --- |
-| W1 | One hosted link gate selected by every change | None | SPEC-0004-TSK-0001 | `.github/workflow-contract.yml`, `scripts/validation/ci_gate_runner.py`, gate tests | AC-0001, AC-0002 | CHK-0001, CHK-0002, CHK-0003 |
-| W2 | Policies and guides that state the new place | W1 | SPEC-0004-TSK-0001 | `docs/00.workspace/`, `docs/99.templates/01.contracts/reference-adoption.json`, `scripts/README.md`, `tests/README.md` | AC-0003 | CHK-0002 |
+| W1 | One hosted link gate selected by every change | None | SPEC-0004-TSK-0001 | `.github/workflow-contract.yml`, `scripts/validation/ci_gate_runner.py`, `scripts/lib/gate/ci_gate_contract.py`, `scripts/lib/document_governance/links.py`, their tests | AC-0001, AC-0002 | CHK-0001, CHK-0002, CHK-0003 |
+| W2 | Policies and guides that state the new place | W1 | SPEC-0004-TSK-0001 | `docs/00.workspace/`, `docs/99.templates/01.contracts/reference-adoption.json`, `.agents/knowledge/verification-surface-map.md`, RUN-0004, `README.md`, `scripts/README.md`, `tests/README.md` | AC-0003 | CHK-0002 |
 
 ### Dependency Edges
 
