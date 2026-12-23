@@ -1,6 +1,6 @@
 ---
 title: "Tests Agent Guide"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -71,6 +71,9 @@ canonical governance or a Stage contract.
 - Register every new test module in its suite in `.github/workflow-contract.yml`.
   The full profile must reach each module exactly once,
   which `tests/lib/test_surface_ownership.py` enforces.
+- After changing suite or path selection in `.github/workflow-contract.yml`,
+  run every module that `git grep -l select_public_suites -- tests` lists;
+  several pin the exact suites.
 - A RED/GREEN test fails without the change it proves; confirm that before
   recording it.
 - Opt-in integration tests skip unless `HYHOME_INTEGRATION=1`; report a skip
