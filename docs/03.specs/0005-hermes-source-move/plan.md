@@ -1,8 +1,8 @@
 ---
 title: "Hermes Source Move Plan"
-version: 0.1.1
+version: 0.1.2
 type: sdlc/plan
-status: draft
+status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -116,7 +116,9 @@ Owner decisions. @buenhyden took D1 to D6 as recommended on 2026-12-23
 - **D6**: the Attester, the Publisher and the prompt are licensed under MIT, as the
   plugin files and the shared modules are.
 
-Authority: none is given by this draft. The Attester install needs root on
+Authority: the approval of this Plan covers the pull requests of W3, W5 and W7. A
+merge, a tag, the install of W6 and the removal of W7 each need the owner at that
+time. The Attester install needs root on
 server A and is run by the owner.
 
 ## Dependencies
