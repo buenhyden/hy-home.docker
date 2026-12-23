@@ -84,8 +84,8 @@ class WikiConsumerContractTests(unittest.TestCase):
             "version mismatch",
         )
         self.assertRefused(
-            lambda d: d["sources"][0].update(ref="main"),
-            "buenhyden/blog-data@dev: missing or on another ref",
+            lambda d: d["sources"][0].update(ref="dev"),
+            "buenhyden/blog-data@main: missing or on another ref",
         )
         self.assertRefused(lambda d: d["sources"][0].update(revision="main"), "schema")
 
@@ -297,7 +297,7 @@ class WikiConsumerContractTests(unittest.TestCase):
         public["provision"]["listing"]["digest"] = digest
         complete = {
             "repository": "buenhyden/blog-data",
-            "ref": "dev",
+            "ref": "main",
             "revision": "a" * 40,
             "commit": "a" * 40,
             "digest": digest,

@@ -47,7 +47,7 @@ def trusted_policy():
         "secret_refs": ["example_project_db_password"],
         "sources": {
             "buenhyden/blog-data": {
-                "refs": ["dev"],
+                "refs": ["main"],
                 "revisions": ["a" * 40],
                 "paths": ["Literature/synthetic.md"],
                 "versions": [

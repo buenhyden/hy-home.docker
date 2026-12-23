@@ -19,7 +19,7 @@ DISABLED = frozenset(
     "resource-provision".split()
 )
 SOURCE_REFS = {
-    "buenhyden/blog-data": "dev",
+    "buenhyden/blog-data": "main",
     "buenhyden/Project-Template": "dev",
     "buenhyden/hy-home.docker": "main",
     "buenhyden/hy-home.k8s": "main",

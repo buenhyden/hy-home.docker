@@ -1,13 +1,13 @@
 ---
 title: "LLM Wiki 소비 계약"
-version: "1.7.2"
+version: "1.7.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # LLM Wiki 소비 계약
@@ -95,6 +95,7 @@ blog-data는 비공개 저장소이고 이 저장소는 공개이므로 여기�
 기본 원천 네 개는 항상 필요합니다. 그 밖의 원천은 `source_registry.binding`이 Wiki의 원천 등록 계약(v6.1 P05-T01) 판본과 digest로 `CONFIRMED`된 뒤 `approved`에 같은 저장소와 ref로 올라 있을 때만 받습니다. 템플릿 계보(`lineage`)는 승인이 아닙니다.
 모델 자원은 `transport`에 local/cloud 구분, endpoint, 자격 참조, 송신 범위와 `fail-partial` fallback을 둡니다. cloud는 자격 참조와 승인이 없으면 거부합니다. 임베딩(`wiki-embedding`)과 추론(`wiki-generation`)은 서로 다른 자원입니다.
 공개 항목에 판본·범위·tree·주제를 다시 적으면 검사기가 거부합니다.
+blog-data의 ref는 2026-12-23에 없어진 `dev`에서 `main`으로 바꿨습니다. 현재 목록의 SHA-256은 이전 판본의 것이므로, blog-data가 `main` 판본의 목록을 다시 제공할 때까지 비공개 입력은 `NOT_READY`입니다.
 
 ## Checks
 

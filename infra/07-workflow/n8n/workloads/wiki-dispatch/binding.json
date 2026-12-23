@@ -34,7 +34,7 @@
       "credential_ref": "wiki-dispatch-api",
       "input_schema": "urn:hyhome:wiki-preparation:job-outbox-handoff:v1",
       "sources": [
-        "buenhyden/blog-data@dev",
+        "buenhyden/blog-data@main",
         "buenhyden/Project-Template@dev",
         "buenhyden/hy-home.docker@main",
         "buenhyden/hy-home.k8s@main"
