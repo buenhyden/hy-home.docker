@@ -1,6 +1,6 @@
 ---
 title: "n8n Workflow Backup Task"
-version: 0.1.0
+version: 0.1.1
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -51,6 +51,13 @@ package and its pull requests. They cover no merge and no step on the host.
   command that zsh misreads) and a pattern with unbounded time are fixed too.
   Short passwords written in an object inside an expression or code can still
   pass; the runbook says so.
+- W2, install: on 2026-12-23 the owner added the deploy key, ran the script once
+  and enabled the timer. Commit `f48ebdc` of the private repository holds 14
+  files in `live/`. Read back, they carry only the kept fields, and a credential
+  appears only as its name and id. The installed units equal the source, and the
+  temporary folder in the container is gone.
+- W3: `buenhyden/hy-home.n8n` pull request 1, merged as `20b7afa`, removed the
+  seven unused backup templates and their descriptions.
 
 #### Lifecycle Events
 
@@ -69,6 +76,9 @@ package and its pull requests. They cover no merge and no step on the host.
   comment.
   `N8nWorkflowDrift` will fire for them after the install until the owner imports
   the sources again.
+- The running Prometheus last read its rules on 2026-12-22, so the three alerts
+  were not loaded after the install. RUN-0053 step 72 had no reload; it has one
+  now. The reload itself is `NOT_RUN` and needs the owner's approval.
 - `AI Chat Test` has no source here. It is inactive and is only counted.
 
 ## Verification Evidence
@@ -79,11 +89,15 @@ package and its pull requests. They cover no merge and no step on the host.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | E01 | AC-0002, AC-0003 | W1 | automated | The script and units of this change | Python 3.12.3 unittest | `python3 -m unittest tests.validation.test_n8n_workflow_backup` | 0 | PASS | This Task, 28 tests, one of them with the real scanner; each failed before its change | true | - |
 | E02 | AC-0002 | W1 | observation | The running n8n, 2026-12-23 | The script with a local remote | `python3 -I infra/07-workflow/n8n/backup/workflow_backup.py` | 0 | PASS | This Task: 14 workflows stored, no commit on the second run, 3 different and 1 without a source | true | - |
-| E03 | AC-0001, AC-0003, AC-0004 | W2 | observation | The installed timer and one restore | Owner-run | - | - | NOT_RUN | Waits for the owner's install | true | - |
+| E03 | AC-0001 | W2 | observation | The first run to GitHub, 2026-12-23 | Owner-run | `python3 -I infra/07-workflow/n8n/backup/workflow_backup.py` | 0 | PASS | `hy-home.n8n` commit `f48ebdc`: 14 workflows stored; started by hand, not by the timer | true | - |
+| E04 | AC-0001 | W2 | observation | The first run of the installed timer, due 2026-12-24 | systemd | - | - | NOT_RUN | Waits for the timer | true | - |
+| E05 | AC-0003 | W2 | observation | The three alerts in the running Prometheus | Rules API | - | - | NOT_RUN | Waits for the reload | true | - |
+| E06 | AC-0004 | W2 | observation | One restore | Owner-run | - | - | NOT_RUN | Waits for the owner | true | - |
 
 ### Resolution Links
 
-E03 stays open until the owner has installed the timer and restored one workflow.
+E04 to E06 stay open until the timer has run, the rules are loaded and the owner
+has restored one workflow.
 
 ## Acceptance Decision
 
@@ -98,7 +112,7 @@ E03 stays open until the owner has installed the timer and restored one workflow
 
 ### Remaining Conditions
 
-W2 and W3, and the owner's acceptance.
+E04 to E06 of W2, and the owner's acceptance.
 
 ## Handoff
 
@@ -109,4 +123,4 @@ change.
 
 ### Next Owner
 
-@buenhyden, for the install in RUN-0053 step 72 and the restore in step 73.
+@buenhyden, for the rule reload in RUN-0053 step 72 and the restore in step 73.
