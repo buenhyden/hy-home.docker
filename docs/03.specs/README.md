@@ -1,6 +1,6 @@
 ---
 title: "명세 패키지"
-version: "2.1.4"
+version: "2.1.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -38,20 +38,21 @@ Task와 그 상태는 각 package가 소유하므로 여기에 옮겨 적지 않
 
 - 제외: 운영 절차, 감사·조사 데이터, 이미 삭제된 package의 본문, 이전 경로의
   복제본과 redirect. 운영·참조 자료는 각 Stage의 현재 owner가 소유합니다.
-  Registry의 `spec` identity space는 `high_water` 5, `next_number` 6이고
+  Registry의 `spec` identity space는 `high_water` 6, `next_number` 7이고
   `reserved_history`에 2와 3이 있습니다. 두 package는 완료되어 2026-12-21에 삭제됐고 번호는 다시 쓰지 않습니다.
 
 ## Current Contents
 
 ### Paths
 
-현재 Stage 03에는 package 디렉터리가 세 개 있습니다.
+현재 Stage 03에는 package 디렉터리가 네 개 있습니다.
 
 | Path | Purpose |
 | --- | --- |
 | [0001-openbao-recovery-gate](./0001-openbao-recovery-gate/) | OpenBao 복구 gate의 Spec·Plan·Task |
 | [0004-required-link-check](./0004-required-link-check/) | 필수 링크 검사의 Spec·Plan·Task |
 | [0005-hermes-source-move](./0005-hermes-source-move/) | Hermes 수집 코드 이관의 Spec·Plan·Task 초안 |
+| [0006-n8n-workflow-backup](./0006-n8n-workflow-backup/) | n8n 워크플로 백업의 Spec·Plan·Task |
 
 #### Current Items
 
@@ -71,6 +72,7 @@ lifecycle generation 8의 Spec·Plan·Task 양식으로 씁니다. package를 �
 | SPEC-0001 | [OpenBao 복구 gate](./0001-openbao-recovery-gate/) | HOME cold boot, 실제 snapshot 복원과 경과 시간, 장소 A 값만으로 한 R2 복원, 자연 audit 회전과 용량 추세, cold boot 뒤 첫 backup의 snapshot 성공을 검증 |
 | SPEC-0004 | [필수 링크 검사](./0004-required-link-check/) | 문서 링크 전체 검사를 모든 PR의 필수 검사에서 한 번 실행하고, 그 일부를 반복하던 방향 검사를 없앰 |
 | SPEC-0005 | [Hermes 수집 코드 이관(초안)](./0005-hermes-source-move/) | Hermes 플러그인과 Attester 소스를 `hermes-producer-plugin` 저장소로 옮기고, 이 저장소에는 호스트 설정만 남김 |
+| SPEC-0006 | [n8n 워크플로 백업](./0006-n8n-workflow-backup/) | n8n 워크플로 정의를 매일 비공개 저장소에 커밋하고, 비밀 값 검사와 저장소 원본과의 차이 알림을 둠 |
 
 package가 removal review 준비 상태인지는 [SDLC](../00.workspace/03.process/0006-sdlc.md#sequence)
 규칙대로 읽을 때 계산하며 표나 frontmatter에 적지 않습니다. 새 lifecycle

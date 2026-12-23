@@ -394,6 +394,45 @@ groups:
           description: 'blog-ingestion 수집 대상이 Prometheus 설정에 없거나, 수집은 되는데 미서명·미ACK 나이 지표가 없습니다. 그동안 BlogIngestionReportUnsigned·BlogIngestionExportUnacknowledged가 울리지 않습니다. 로드된 설정의 blog-ingestion job과 Gateway의 metrics 응답을 확인하세요. 계획된 정지는 Alertmanager silence로 처리합니다.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
 
+      # [What] n8n workflow definition backup / n8n 워크플로 정의 백업
+      # The first installed run writes the metric file, which then stays, so a
+      # stopped timer shows as staleness. Before the install no series exists and
+      # these rules stay quiet.
+      - alert: N8nWorkflowBackupFailed
+        expr: hyhome_n8n_workflow_backup_last_run_success == 0
+        for: 5m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'n8n 워크플로 백업의 마지막 실행 실패'
+          description: 'hyhome-n8n-workflow-backup.service가 아무것도 올리지 않고 끝났습니다. journalctl -u hyhome-n8n-workflow-backup.service에서 멈춘 단계를 확인하세요. secret check나 secret scan이면 워크플로에 고정된 비밀 값을 credential로 옮기세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
+      - alert: N8nWorkflowBackupStale
+        expr: time() - hyhome_n8n_workflow_backup_last_success_timestamp_seconds > 26 * 3600
+        for: 15m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: '26시간 넘게 성공한 n8n 워크플로 백업이 없음'
+          description: 'hyhome-n8n-workflow-backup.timer와 서비스 상태를 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
+      # The stored workflow and its source in this repository say different things.
+      # A failed run keeps the last count, so it does not clear this alert.
+      - alert: N8nWorkflowDrift
+        expr: hyhome_n8n_workflow_backup_drifted_workflows > 0
+        for: 15m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'n8n 워크플로 {{ $value }}개가 저장소 원본과 다름'
+          description: 'n8n에 저장된 워크플로와 infra/07-workflow/n8n/workloads의 원본이 다릅니다. journal의 "differs from" 줄에서 노드를 확인하고, 원본을 고치거나 원본을 다시 가져오세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
   # ============================================================================
   # [5] Host logrotate
   # ============================================================================

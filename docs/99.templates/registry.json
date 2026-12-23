@@ -10014,8 +10014,8 @@
     "spec": {
       "prefix": "SPEC-",
       "width": 4,
-      "high_water": 5,
-      "next_number": 6,
+      "high_water": 6,
+      "next_number": 7,
       "reserved_history": [
         2,
         3

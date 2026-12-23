@@ -1,0 +1,24 @@
+[Unit]
+Description=Commit n8n workflow definitions to the private hy-home.n8n repository
+Documentation=file:///home/hyunyoun/data/hy-home.docker/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md
+Requires=docker.socket
+After=docker.socket network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=hyunyoun
+Group=hyunyoun
+ExecStart=/usr/bin/python3 -I /home/hyunyoun/data/hy-home.docker/infra/07-workflow/n8n/backup/workflow_backup.py
+# A failed run needs a look at the journal; the next timer slot tries again.
+Restart=no
+TimeoutStartSec=900
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/home/hyunyoun/.local/state/hyhome/n8n-workflow-backup /home/hyunyoun/backups/metrics
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hyhome-n8n-workflow-backup
+
+# No [Install] section: only the timer is enabled.
