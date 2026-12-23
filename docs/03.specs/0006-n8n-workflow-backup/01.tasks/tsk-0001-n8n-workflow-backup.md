@@ -1,6 +1,6 @@
 ---
 title: "n8n Workflow Backup Task"
-version: 0.1.1
+version: 0.1.2
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -58,6 +58,19 @@ package and its pull requests. They cover no merge and no step on the host.
   temporary folder in the container is gone.
 - W3: `buenhyden/hy-home.n8n` pull request 1, merged as `20b7afa`, removed the
   seven unused backup templates and their descriptions.
+- W2, alerts: on 2026-12-23 the rules passed `promtool` and Prometheus read them
+  without a restart. The three alerts were loaded, and `N8nWorkflowDrift` went
+  pending for the known differences.
+- W2, differences: the owner ordered the three workflows aligned. Only the code of
+  the one differing node was replaced in each, so credentials, settings and tags
+  stayed. The two mail flows then ran on schedule with success. The Hermes
+  webhook still refuses a request without its header; no real report has passed
+  the new version yet (`NOT_RUN`). Commit `6290697` records the result, the
+  difference count is 0 and the alert is inactive.
+- W2, restore: on the owner's instruction the inactive `AI Chat Test` was restored
+  from commit `f48ebdc` with the command of RUN-0053 step 73. It stayed inactive,
+  equals the commit, kept its four credential links, and no other workflow
+  changed.
 
 #### Lifecycle Events
 
@@ -70,15 +83,14 @@ package and its pull requests. They cover no merge and no step on the host.
 
 ### Blockers and Decisions
 
-- The three workflows that differ today are a finding of the trial, not changed
-  here: `Hermes Blog Ingestion` checks the Gateway response with an older, looser
-  pattern in its saved version, and the two research mail flows differ in one
-  comment.
-  `N8nWorkflowDrift` will fire for them after the install until the owner imports
-  the sources again.
+- The three workflows that differed were a finding of the trial and are aligned
+  now: `Hermes Blog Ingestion` checked the Gateway response with an older, looser
+  pattern in its saved version, and the two research mail flows differed in one
+  comment. The sources hold no credential links, so importing them as they are
+  would break the links; RUN-0053 says so now.
 - The running Prometheus last read its rules on 2026-12-22, so the three alerts
   were not loaded after the install. RUN-0053 step 72 had no reload; it has one
-  now. The reload itself is `NOT_RUN` and needs the owner's approval.
+  now, and the owner approved the reload.
 - `AI Chat Test` has no source here. It is inactive and is only counted.
 
 ## Verification Evidence
@@ -91,13 +103,12 @@ package and its pull requests. They cover no merge and no step on the host.
 | E02 | AC-0002 | W1 | observation | The running n8n, 2026-12-23 | The script with a local remote | `python3 -I infra/07-workflow/n8n/backup/workflow_backup.py` | 0 | PASS | This Task: 14 workflows stored, no commit on the second run, 3 different and 1 without a source | true | - |
 | E03 | AC-0001 | W2 | observation | The first run to GitHub, 2026-12-23 | Owner-run | `python3 -I infra/07-workflow/n8n/backup/workflow_backup.py` | 0 | PASS | `hy-home.n8n` commit `f48ebdc`: 14 workflows stored; started by hand, not by the timer | true | - |
 | E04 | AC-0001 | W2 | observation | The first run of the installed timer, due 2026-12-24 | systemd | - | - | NOT_RUN | Waits for the timer | true | - |
-| E05 | AC-0003 | W2 | observation | The three alerts in the running Prometheus | Rules API | - | - | NOT_RUN | Waits for the reload | true | - |
-| E06 | AC-0004 | W2 | observation | One restore | Owner-run | - | - | NOT_RUN | Waits for the owner | true | - |
+| E05 | AC-0003 | W2 | observation | The three alerts in the running Prometheus, 2026-12-23 | Rules API | `wget -qO- http://localhost:9090/api/v1/rules` | 0 | PASS | Loaded without an error; the difference alert went pending and cleared. The failure and missing-run alerts have fired only in the timing tests | true | - |
+| E06 | AC-0004 | W2 | observation | One restore, 2026-12-23 | Run on the owner's instruction | `n8n import:workflow --activeState=false` | 0 | PASS | `AI Chat Test` from `f48ebdc`: inactive, equal to the commit, four credential links kept | true | - |
 
 ### Resolution Links
 
-E04 to E06 stay open until the timer has run, the rules are loaded and the owner
-has restored one workflow.
+E04 stays open until the installed timer has run.
 
 ## Acceptance Decision
 
@@ -112,7 +123,7 @@ has restored one workflow.
 
 ### Remaining Conditions
 
-E04 to E06 of W2, and the owner's acceptance.
+E04 of W2, and the owner's acceptance.
 
 ## Handoff
 
@@ -123,4 +134,4 @@ change.
 
 ### Next Owner
 
-@buenhyden, for the rule reload in RUN-0053 step 72 and the restore in step 73.
+@buenhyden, for the acceptance after the first timer run.
