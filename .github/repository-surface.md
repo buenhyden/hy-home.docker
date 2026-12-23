@@ -97,7 +97,7 @@ python3 scripts/validation/run-ci-gate.py --profile changed --explain
 | `rulesets/` | 프로젝트 설정에서 수동으로 적용하는 브랜치 보호 제안 |
 | `ISSUE_TEMPLATE/` | 이슈 양식 |
 | `PULL_REQUEST_TEMPLATE.md` | 풀 리퀘스트 본문 템플릿 |
-| `CODEOWNERS` | 경로별 리뷰 라우팅 |
+| `CODEOWNERS` | 소유자 기록 |
 | `labeler.yml` | 풀 리퀘스트 라벨 라우팅 |
 | `SECURITY.md` | 취약점 보고 경로 |
 

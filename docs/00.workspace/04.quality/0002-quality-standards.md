@@ -1,6 +1,6 @@
 ---
 title: "Agent Quality and Security Standards"
-version: "4.1.7"
+version: "4.2.0"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"

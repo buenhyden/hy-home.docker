@@ -1,6 +1,6 @@
 ---
 title: "GitHub Governance Policy"
-version: "3.1.6"
+version: "3.2.0"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -70,7 +70,7 @@ Repository protection, pull requests, hosted workflows, and separately authorize
 | GITHUB-GOVERNANCE-R31 | Recording reviews | Forbidden: recording one person's review as two independent approvals | none | none |
 | GITHUB-GOVERNANCE-R32 | Owner acceptance | Forbidden: letting an automated check, App or signature stand in for the owner's acceptance | none | none |
 | GITHUB-GOVERNANCE-R33 | Acceptance or ADR decision | Allowed: making it without a signed commit or tag | none | none |
-| GITHUB-GOVERNANCE-R34 | Agent proposes changes | Required: list the CODEOWNERS paths touched and the review gates that apply | none | none |
+| GITHUB-GOVERNANCE-R34 | Agent proposes changes | Required: list the protected surfaces touched and the review gates that apply | none | none |
 | GITHUB-GOVERNANCE-R35 | Current Task | Allowed: naming a temporary recovery commit while that Task is open; it is never a durable recovery source | none | none |
 | GITHUB-GOVERNANCE-R36 | Current Task | Forbidden: turning a branch tip, expected SHA, checksum or commit census into a standing merge Gate | none | none |
 | GITHUB-GOVERNANCE-R37 | Always | Forbidden: `.github/rulesets/main-protection.md` issuing a merge or branch rule of its own | none | none |
@@ -197,7 +197,7 @@ artifact it returns to (R128); it does not require past Git history. The review
   signature does not stand in for the owner's acceptance. No acceptance or
   ADR decision requires a signed commit or tag; GitHub's signed-commit
   protection is a separate server setting.
-- When agents propose changes, they must list which CODEOWNERS paths are touched and which review gates apply.
+- When agents propose changes, they must list which protected surfaces are touched and which review gates apply.
 - Git history is not a durable recovery source: the commit and tag history of
   managed heads and tags was reset to a new lineage on 2026-12-16 (P17), while
   GitHub pull request refs, server caches and other clones are not guaranteed
