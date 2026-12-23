@@ -1,4 +1,3 @@
-
 # The four axes of a read-only security analysis
 
 Detail the skill body should not inline. The body names four axes; this says

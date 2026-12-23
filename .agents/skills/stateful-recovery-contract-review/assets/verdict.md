@@ -1,4 +1,3 @@
-
 # Stateful Recovery Contract Review
 
 - Verdict: `BLOCKED`

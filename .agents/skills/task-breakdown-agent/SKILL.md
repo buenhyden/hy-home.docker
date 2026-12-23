@@ -3,11 +3,11 @@ name: "task-breakdown-agent"
 description: "Use when an approved plan needs reversible logical work units with one implementer, acceptance checks, dependencies, and review by risk. Do NOT use it to write the Plan itself (execution-plan-agent), to start the work, or to record a result that has not run."
 metadata:
   title: "task-breakdown-agent"
-  version: "1.4.4"
+  version: "1.4.5"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-22"
+  updated: "2026-12-23"
   function_id: "task-breakdown-agent"
   scope: "agentic"
   owner_agent: "workflow-supervisor"
@@ -34,7 +34,7 @@ work, or to record a result that has not run.
 ### Steps
 
 1. Split work into independently reversible logical units whose combined output satisfies the approved acceptance map.
-2. Assign one implementer scope, RED/GREEN evidence, validation set, commit boundary, and review class (independent for high-risk, author check for low-risk) to each unit.
+2. Assign one implementer scope, RED/GREEN evidence, validation set, commit boundary, and review class (independent for high-risk, a primary reviewer who did not write it for medium-risk, author check for low-risk) to each unit.
 3. Order dependencies, isolate protected/runtime work, and define the terminal evidence needed before the task can close.
 
 #### Gates

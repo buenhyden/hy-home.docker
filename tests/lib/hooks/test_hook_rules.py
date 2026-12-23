@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -66,6 +67,88 @@ class RuleEnvelopeTests(unittest.TestCase):
             self.assertFalse(hook_rules.stop_rule_enabled(copy))
 
 
+class ExecutedTextTests(unittest.TestCase):
+    """Only text that no shell can run is left out of the command rules."""
+
+    READ = "cat .env"
+    WRAPPERS = (
+        "bash <<'EOF'\n{}\nEOF",
+        "bash \\\n -s <<'EOF'\n{}\nEOF",
+        "ssh host <<'EOF'\n{}\nEOF",
+        "source /dev/stdin <<'EOF'\n{}\nEOF",
+        "cat <<'EOF' | sh\n{}\nEOF",
+        "cat <<'EOF' |\n{}\nEOF\nbash",
+        "cat <<'EOF' > x.sh\n{}\nEOF\nbash x.sh",
+        "cat <<EOF\n$({})\nEOF",
+        "git commit -F- <<EOF\n$({})\nEOF",
+        "git commit -F- <<'EOF' | bash\n{}\nEOF",
+        "git commit -F- <<'EOF'\nx\nEOF\n{}",
+        "echo a\\ #b; {}",
+        "echo a\\\n#b; {}",
+        "echo a\\\\\n{}",
+        'echo "$(echo "a # b")"; {}',
+        "echo ${{x/ #/}}; {}",
+        "echo ' # '; {}",
+        "echo '<<EOF'\n{}\nEOF",
+        "cat <<<foo\n{}\nfoo",
+        'echo "git commit -m " ; {}; echo " "',
+        'git commit -m "a # b"; {}',
+        "# note\n{}",
+        "# uses $HOME \\\n{}",
+        "eval git commit -m 'x; {} ;'",
+        "ssh host git commit -m 'x; {} ;'",
+        "gh codespace ssh <<'EOF'\n{}\nEOF",
+        "gh alias set z --shell - <<'EOF'\n{}\nEOF",
+        "gh pr \\<<EOF\n{}\nEOF",
+        "[[ a =~ (#x) ]]; {}",
+        "[[ a =~ b|#x ]]; {}",
+        "[[ a =~ (b| #x) ]]; {}",
+        "eval >| git commit -m 'x; {} ;'",
+        "eval >& git commit -m 'x; {} ;'",
+        "ssh host \\\n git commit -m 'x; {} ;'",
+        "eval true \\; git commit -m 'x; {} ;'",
+        "echo \"$(echo '\"')\" 'git commit -m ' ; {}; echo ' '",
+        "git commit -m \"$(cat <<'EOF' > x.sh\n{}\nEOF\n)\"; bash x.sh",
+        "true # git commit -m '\n{}\n'",
+        "# don't\necho 'git commit -m ' ; {}; echo ' '",
+        "echo $'\\'' 'git commit -m ' ; {}; echo ' '",
+        "git commit -F- <<'EOF'x\nEOF\n{}\nEOFx",
+        "git commit -F- <<'EOF'x\na\nEOFx\n{}\nEOF",
+        "cat <<\\EOF\nit's\nEOF\necho 'git commit -m ' ; {}; echo ' '",
+    )
+
+    def test_text_that_can_run_is_still_judged(self) -> None:
+        for wrapper in self.WRAPPERS:
+            for name, command in (
+                ("block-secret-content-read", self.READ),
+                ("block-direct-main-push", "git push origin main"),
+            ):
+                with self.subTest(rule=name, wrapper=wrapper):
+                    text = wrapper.format(command)
+                    parsed = hook_rules.implicit_main_push(text, ROOT)
+                    found = fired(command=text) | ({parsed.name} if parsed else set())
+                    self.assertIn(name, found)
+
+    def test_messages_and_comments_are_data(self) -> None:
+        for wrapper in (
+            'git add -A && git commit -m "docs: Say why {} is refused"',
+            "git commit -F- <<'EOF'\ndocs: Note\n\n{}\nEOF",
+            "git commit -m \"$(cat <<'EOF'\ndocs: It isn't run\n\n{}\nEOF\n)\"",
+            'gh pr create --title "a" --body "Never {} here"',
+            "git status # {}",
+        ):
+            for command in (self.READ, "git push origin main"):
+                with self.subTest(wrapper=wrapper, command=command):
+                    self.assertEqual(set(), fired(command=wrapper.format(command)))
+
+    def test_repeated_prefixes_stay_fast(self) -> None:
+        for unit in ("sudo -a ", "sudo -u time ", "env -x env "):
+            with self.subTest(unit=unit):
+                started = time.monotonic()
+                fired(command=unit * 40 + "ls")
+                self.assertLess(time.monotonic() - started, 5)
+
+
 class RulePolicyTests(unittest.TestCase):
     def test_sdlc_owner_edit_names_the_current_process_path(self) -> None:
         name = "warn-governance-memory-edit"
@@ -110,12 +193,16 @@ class RulePolicyTests(unittest.TestCase):
                     'git commit -m "fix: 5\\" disk" --no-verify',
                     'git commit \\\n  -m "fix: a" \\\n  --no-verify',
                     "bash -c 'git commit -m x -n'",
+                    "git commit --no-verif -m x",
+                    "git -c core.hooksPath=/dev/null commit -m x",
                 ),
                 (
                     'git commit -m "fix: explain the -n flag"',
                     "git commit -m 'docs: ban --no-verify'",
                     "git commit -F message.txt && head -n 'x' file",
                     "git commit --amend --no-edit",
+                    "git commit -F- <<'EOF'\ndocs: Ban git commit -n here\nEOF",
+                    "git -c core.pager=cat commit -m x",
                 ),
             ),
             "warn-force-push": (

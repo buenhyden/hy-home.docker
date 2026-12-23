@@ -45,6 +45,19 @@ class SecretContentReadTests(unittest.TestCase):
             "vim -es '+%p' '+q!' .env",
             "paste .env",
             "cat prod.env",
+            "if grep -q KEY .env; then echo y; fi",
+            "until cat .env; do sleep 1; done",
+            ". ./.env",
+            "set -a; . .env; set +a",
+            "/bin/cat .env",
+            "\\cat .env",
+            "sudo -E cat .env",
+            "sudo -u root cat .env",
+            "env -i cat .env",
+            "nice -n 5 cat .env",
+            "timeout -k 5 10 cat .env",
+            "cat .env*",
+            "bash <<'EOF'\ncat .env\nEOF",
         ):
             with self.subTest(command=command):
                 self.assertTrue(blocked(command))
@@ -70,6 +83,10 @@ class SecretContentReadTests(unittest.TestCase):
             "sed -i 's/.env/.env.local/' docs/x.md",
             "grep -rn 'secrets' docs",
             "python3 scripts/operations/lab.py --env-file labs/.env check x",
+            "cat README.md # not .env",
+            "git commit -F- <<'EOF'\ndocs: Note\n\ncat reads the .env file\nEOF",
+            "find . -name '*.md'",
+            "sudo -u root ls secrets",
         ):
             with self.subTest(command=command):
                 self.assertFalse(blocked(command))

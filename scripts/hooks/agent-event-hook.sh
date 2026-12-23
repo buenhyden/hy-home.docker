@@ -317,14 +317,24 @@ try:
     sys.path.insert(0, str(rules_module.parent))
     import hook_rules
 
-    command = tool_input.get("command") if tool_name in {"", "Bash"} else ""
+    command = tool_input.get("command") if tool_name in {"", "Bash", "Monitor"} else ""
     command = command if isinstance(command, str) else ""
+    # A file tool returns content as `cat` does; Antigravity has no read deny.
+    if tool_name in {"Read", "Grep"}:
+        targets = [tool_input.get(key) for key in ("file_path", "path")]
+        if hook_rules.glob_reads_secret(str(tool_input.get("glob") or "")):
+            targets.append("secrets")
+        command = "\n".join(
+            "cat " + re.sub(r"[^\w./-]", "_", target)
+            for target in targets
+            if isinstance(target, str)
+        )
     warnings, blocks = hook_rules.evaluate(
         hook_rules.load_rules(project), command=command, edits=tuple(edits)
     )
     system_messages.extend(rule.message for rule in warnings)
     denials.extend(blocks)
-    if tool_name in {"", "Bash"}:
+    if tool_name in {"", "Bash", "Monitor"}:
         push_rule = hook_rules.implicit_main_push(
             command, pathlib.Path(str(data.get("cwd") or project))
         )
@@ -615,6 +625,26 @@ PY
   return 1
 }
 
+subagent_running() {
+  python3 - 3<<<"$INPUT" <<'PY'
+import json
+import os
+import sys
+
+try:
+    tasks = json.load(os.fdopen(3, encoding="utf-8")).get("background_tasks")
+except (AttributeError, ValueError):
+    tasks = None
+running = isinstance(tasks, list) and any(
+    isinstance(task, dict)
+    and task.get("type") == "subagent"
+    and task.get("status") == "running"
+    for task in tasks
+)
+sys.exit(0 if running else 1)
+PY
+}
+
 stop() {
   if stop_retry_active; then
     return 0
@@ -623,6 +653,11 @@ stop() {
   local git_status
   if ! git_status="$(git status --porcelain=v1 --untracked-files=normal 2>/dev/null)"; then
     emit_stop_block "Git status could not be inspected, so repository cleanliness and completion cannot be proven. Resolve the Git error and continue the task."
+    return 0
+  fi
+
+  # A running subagent may still be writing: this is a pause, not completion.
+  if subagent_running; then
     return 0
   fi
 

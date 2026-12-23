@@ -1,13 +1,13 @@
 ---
 title: "Antigravity Provider Adapter"
-version: "1.3.6"
+version: "1.3.7"
 type: "governance/provider"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: antigravity provider adapter
   layer: provider
-updated: "2026-12-22"
+updated: "2026-12-23"
 runtime: "antigravity"
 ---
 
@@ -31,10 +31,11 @@ It loads `AGENTS.md` from the workspace folder up to the repository root and
 never a folder `AGENTS.md` below the workspace folder. The generated
 `always_on` rule `.agents/rules/antigravity-workspace.md` therefore lists every
 tracked folder guide with the paths it covers; read the nearest one before
-changing a file below it. Load the active Spec Package and current Task when
-repository state changes, and read the selected canonical role and skill
-before acting. Antigravity discovers `.agents/skills/<skill_id>/SKILL.md` in
-place, so there is no skill projection.
+changing a file below it. Load the governing Spec Package and
+current Task when step 4 of the bootstrap load order requires them, and read
+the selected canonical role and skill before acting. Antigravity discovers
+`.agents/skills/<skill_id>/SKILL.md` in place, so there is no skill
+projection.
 
 ## Native Controls
 
