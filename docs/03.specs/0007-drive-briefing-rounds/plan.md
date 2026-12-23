@@ -1,8 +1,8 @@
 ---
 title: "Drive Briefing Rounds Plan"
-version: 0.1.0
+version: 0.1.1
 type: sdlc/plan
-status: draft
+status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -31,7 +31,8 @@ its end. The two news trackers have no log tab yet, so their rounds start only
 after the owner adds one. The general mail flow and its account budget are live.
 
 Authority: on 2026-12-24 @buenhyden ordered the Spec and the implementation up to
-the point before the commit. The order covers no import and no activation.
+the point before the commit. The later approval of W2 is recorded in the
+[Task](01.tasks/tsk-0001-drive-briefing-rounds.md#package-approval).
 
 SPEC-0005 keeps the Hermes source in this repository unchanged until its removal;
 this Plan does not touch that folder.

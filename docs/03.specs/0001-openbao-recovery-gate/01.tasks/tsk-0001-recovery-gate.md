@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.5.6
+version: 0.5.7
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-23"
+updated: "2026-12-24"
 layer: specs
 artifact_id: "SPEC-0001-TSK-0001"
 parent_ids:
@@ -59,14 +59,14 @@ the R2 artifact, and one isolated restore. The approval is used up.
 
 ### Work Performed
 
-State on 2026-12-23:
+State on 2026-12-24:
 
 - W1 custody and site A restore: done, AC-0003 accepted.
 - W2 restore client update: done.
 - W3 snapshot and restore: done, AC-0002 accepted.
 - W4 cold boot: not started; needs an owner-approved window at the next planned
   restart.
-- W5 rotation and capacity: in progress; 10 of 14 daily samples are left, and the
+- W5 rotation and capacity: in progress; 9 of 14 daily samples are left, and the
   rotation part is observed (E10).
 - W6 first backup after W4: not started; waits for W4.
 
@@ -153,9 +153,9 @@ sample a day with sudo and passes the value-free output on; samples are
 recorded here as owner-attested rows every few days.
 
 Sample days are counted by KST date, one per day: 2026-12-17 (S1 and S2), 12-21
-(S3), 12-22 (S4) and 12-23 (S5), so 4 of 14 are done. No sample was taken from 2026-12-18
+(S3), 12-22 (S4), 12-23 (S5) and 12-24 (S6), so 5 of 14 are done. No sample was taken from 2026-12-18
 to 12-20, partly because of the host outage below, and each missed day extends
-the period by one day. With one sample a day from 2026-12-24, the last one falls
+the period by one day. With one sample a day from 2026-12-25, the last one falls
 on 2027-01-02.
 
 A sample needs no sudo and prints no audit content:
@@ -249,6 +249,10 @@ Plan now requires a successful backup and room in R2 before the window. The
 owner frees the space through
 [RUN-0021](../../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md).
 
+The run of 2026-12-24 failed the same way: the R2 copy was refused at 03:40 KST, up to
+7,708,460,021 bytes after the upload, with the repository unchanged at 7,326,094,643
+bytes. W4 stays held.
+
 ### Blockers and Decisions
 
 Source: user. On 2026-12-23 @buenhyden was shown four document corrections and
@@ -279,8 +283,8 @@ ran on 2026-12-21. No live window is approved now; W4 needs its own.
 
 E01 is the required evidence for AC-0003, which the owner accepted, and E08 for
 AC-0002; AC-0001, AC-0004 and AC-0005 have no complete
-evidence yet. E02, E03 and E05 are W2 source checks. E04, E06, E07, E09 and E11 are
-the W5 samples S1 to S5, and E10 the rotation; they count toward AC-0004 only
+evidence yet. E02, E03 and E05 are W2 source checks. E04, E06, E07, E09, E11
+and E12 are the W5 samples S1 to S6, and E10 the rotation; they count toward AC-0004 only
 together with the remaining samples. The draft package passed the static document
 checks (`check-document-metadata.py --mode check-changed`,
 `check-document-corpus-lifecycle.py`, `check-document-links.py` in the
@@ -300,6 +304,7 @@ no runtime condition.
 | E09 | AC-0004 | W5 | observation | Sample S4, 2026-12-21T22:46:22Z: `audit.json` inode 115607686 at 82,897,736 bytes; `audit.json.1` inode 115610106 at 38,870,393 bytes, last written 2026-12-22 00:00 KST; 15 files, 245.6 MiB; `/dev/sdb` 17% | stat, ls, du in the `openbao` container; df on the host | - | 0 | PASS | This Task, agent-read; no secret content read | false | - |
 | E10 | AC-0004 | W5 | observation | Natural rotation, read 2026-12-22T12:20:21Z: `audit.json` inode 115607686 at 227,129,527 bytes (82,897,736 in S4); `audit.json.1` inode 115610106 at 38,870,393 bytes, unchanged since S4; a copy rotated at 2026-12-17T15:00:13Z is present; 15 files, 383.1 MiB; `/dev/sdb` 17% | stat, ls in the `openbao` container; df on the host | - | 0 | PASS | This Task, agent-read; same KST day as S4, so not a new sample; no secret content read | false | - |
 | E11 | AC-0004 | W5 | observation | Sample S5, 2026-12-22T23:24:52Z (2026-12-23 08:24 KST): `audit.json` inode 115609123 at 89,332,182 bytes; `audit.json.1` inode 115607686 at 255,277,895 bytes, last written 2026-12-23 00:00 KST; 15 files, 449.2 MiB; `/dev/sdb` 17% | stat in the `openbao` container; df on the host | - | 0 | PASS | This Task, agent-read; no secret content read | false | - |
+| E12 | AC-0004 | W5 | observation | Sample S6, 2026-12-23T16:35:06Z (2026-12-24 01:35 KST): `audit.json` inode 115607686 at 16,812,765 bytes; `audit.json.1` inode 115609123 at 254,003,733 bytes, last written 2026-12-24 00:00 KST; 15 files, 378.8 MiB; `/dev/sdb` 17% | stat in the `openbao` container; df on the host | - | 0 | PASS | This Task, agent-read; no secret content read | false | - |
 | E08 | AC-0002 | W3 | observation | Snapshot `9f8a536d…` of the HOME server and the empty target `p01-restore-20261217-08` | Owner-run `window-run.sh` at `cd5f6cf` | `window-run.sh cd5f6cf7…`: `SAVED`, `W3B_STORED`, `RESTORE_ACCEPTED`, `ROOT_REVOKED_OPERATOR_HEALTHY` | 0 | PASS | This Task, owner-attested and re-read by the agent; 195 s against the 1800 s target | true | - |
 
 ### Resolution Links
@@ -336,7 +341,7 @@ obligation and POL-0085.
 
 @buenhyden:
 
-- W5: one sample a day from 2026-12-24 to 2027-01-02, then judge AC-0004.
+- W5: one sample a day from 2026-12-25 to 2027-01-02, then judge AC-0004.
 - R2 space: free it through RUN-0021 and set the margin W4 needs; until then
   the daily R2 copy can be refused.
 - W4: open the cold boot window at the next planned host restart. On 2026-12-23

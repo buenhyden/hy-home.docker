@@ -1,6 +1,6 @@
 ---
 title: "Drive 회차 브리핑"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -20,7 +20,7 @@ updated: "2026-12-24"
 
 #### Scope
 
-소스와 시험만 있습니다. 운영 DB 적용, 자격 연결, import, 활성화는 하지 않았습니다. Blog-data Gateway 제출은 보류 중이라 이 흐름에 없습니다.
+2026-12-24부터 사업화 트래커만 운영 중입니다. 두 뉴스 트래커는 `회차 로그` 탭이 생길 때까지 꺼 두며, 그동안 운영 n8n의 `Poll World`와 `Poll IT` 노드도 비활성입니다. Blog-data Gateway 제출은 보류 중이라 이 흐름에 없습니다.
 
 #### Structure
 
