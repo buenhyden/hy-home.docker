@@ -164,7 +164,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R197 | Adopting an external framework | Forbidden: replacing stage taxonomy or machine contracts with it | none | none |
 | DOCUMENTATION-PROTOCOL-R198 | Templates | Required: use concise repository-specific forms | none | none |
 | DOCUMENTATION-PROTOCOL-R199 | Templates | Forbidden: copying external templates | none | none |
-| DOCUMENTATION-PROTOCOL-R268 | A subheading that the profile does not require | Forbidden: one that repeats or translates its parent heading, only points to the next heading or only says that nothing applies | `tests/lib/document_governance/test_repeated_headings.py` checks the repeated and translated headings | none |
+| DOCUMENTATION-PROTOCOL-R268 | A subheading that the profile does not require | Forbidden: one that repeats or translates its parent heading, only points to the next heading or only says that nothing applies | `tests/lib/document_governance/test_repeated_headings.py` checks repeated headings and the translations it lists | none |
 | DOCUMENTATION-PROTOCOL-R200 | Spec Kit flow | Required: retain individual Task records | none | none |
 | DOCUMENTATION-PROTOCOL-R201 | Diataxis adoption | Forbidden: creating parallel stage categories | none | none |
 | DOCUMENTATION-PROTOCOL-R202 | C4 adoption | Allowed: omit code-level diagrams, which are not a default requirement | none | none |

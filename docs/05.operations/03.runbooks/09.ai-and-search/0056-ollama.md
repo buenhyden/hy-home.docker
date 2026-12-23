@@ -213,7 +213,7 @@ Ollama 버전의 기준은 서버 B에 설치된 Ollama for Windows(현재 0.40.
 
 예상 밖 출력이나 승인되지 않은 부작용이면 중단한다. 검증 실패, secret 노출 위험, 파괴적 변경 필요, 예상 절차와 다른 상태도 중단 사유다. 서버 B가 응답하지 않으면 HOME에서 대체할 수단이 없으므로 서버 B 복구를 owner에게 넘기고, HOME에서 engine을 다시 만들지 않는다.
 
-검증 실패, secret 노출 위험, 파괴적 변경 필요, 예상 절차와 다른 상태는 Escalation에 기록한 중단 조건이다. Authority의 `Execution Boundary`도 예상 밖 출력이나 승인되지 않은 부작용이면 중단하도록 한다.
+검증 실패, secret 노출 위험, 파괴적 변경 필요, 예상 절차와 다른 상태는 Escalation에 기록한 중단 조건이다. Authority도 예상 밖 출력이나 승인되지 않은 부작용이면 중단하도록 한다.
 
 ## Verification
 

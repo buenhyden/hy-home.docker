@@ -64,10 +64,10 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | 복구 단계: 정적 구성 점검으로 hardening 스크립트와 `core ai` compose validation을 실행한다 | AI compose static validation 통과 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 2 | 복구 단계: `check-all-hardening.sh 08-ai`로 하드닝 기준을 점검한다 | AI hardening script 실패 0건 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 3 | 복구 단계: middleware, Ollama 과부하, Open WebUI LAB drift, exporter metrics 증상별로 source 계약대로 복구한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 4 | 복구 단계: hardening, compose validation, template security baseline, traceability 링크 검사를 재실행한다 | optimization-hardening 문서 링크/README 인덱스 최신화를 확인한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 1 | 정적 구성 점검으로 hardening 스크립트와 `core ai` compose validation을 실행한다 | AI compose static validation 통과 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 2 | `check-all-hardening.sh 08-ai`로 하드닝 기준을 점검한다 | AI hardening script 실패 0건 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 3 | middleware, Ollama 과부하, Open WebUI LAB drift, exporter metrics 증상별로 source 계약대로 복구한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 4 | hardening, compose validation, template security baseline, traceability 링크 검사를 재실행한다 | optimization-hardening 문서 링크/README 인덱스 최신화를 확인한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 5 | Agent Operations: 승인 후 모델 fallback과 자동 배포/승격 중지를 하고 hardening과 링크 검사를 재실행하며 CI 로그와 설정을 보존한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 
 1. 정적 구성 점검
@@ -106,7 +106,7 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 
 예상 밖 출력, backup 누락, dependency 실패나 승인되지 않은 부작용이면 중단한다. 검증 실패, secret 노출 위험, 파괴적 변경 필요, 예상 절차와 다른 상태도 중단 사유다.
 
-검증 실패, secret 노출 위험, 파괴적 변경 필요, 예상 절차와 다른 상태는 Escalation에 기록한 중단 조건이다. Authority의 `Execution Boundary`도 예상 밖 출력, backup 누락, dependency 실패, 승인되지 않은 부작용이면 중단하도록 한다.
+검증 실패, secret 노출 위험, 파괴적 변경 필요, 예상 절차와 다른 상태는 Escalation에 기록한 중단 조건이다. Authority도 예상 밖 출력, backup 누락, dependency 실패, 승인되지 않은 부작용이면 중단하도록 한다.
 
 ## Verification
 

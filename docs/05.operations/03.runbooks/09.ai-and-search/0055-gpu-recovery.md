@@ -66,13 +66,13 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | 복구 단계: 호스트 GPU 상태를 `nvidia-smi`로 확인한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 2 | 복구 단계: 승인된 `GPU_DIAGNOSTIC_IMAGE`로 NVIDIA Container Toolkit 경로를 검증한다 | 문서에 기록 없음 | toolkit 검사 실패면 중단하고 @buenhyden에게 escalation |
-| 3 | 복구 단계: GPU 컨테이너 내부 GPU 인식을 확인한다 | `docker logs --tail 50 dcgm-exporter`에 장치 초기화 오류가 없다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 4 | 복구 단계: compose device reservation 유지 여부를 `docker inspect`로 확인한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 5 | 복구 단계: toolkit은 정상이고 컨테이너만 드리프트되면 GPU 컨테이너를 재시작한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 6 | 복구 단계: Docker runtime이 GPU를 전달하지 못하면 승인 후 Docker daemon을 재시작한다 | 문서에 기록 없음 | daemon 재시작 승인이 없으면 중단하고 @buenhyden에게 escalation |
-| 7 | 복구 단계: daemon 재시작 후 GPU 컨테이너를 다시 기동하고 GPU를 재검증한다 | `docker logs --tail 50 dcgm-exporter`에 장치 초기화 오류가 없다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 1 | 호스트 GPU 상태를 `nvidia-smi`로 확인한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 2 | 승인된 `GPU_DIAGNOSTIC_IMAGE`로 NVIDIA Container Toolkit 경로를 검증한다 | 문서에 기록 없음 | toolkit 검사 실패면 중단하고 @buenhyden에게 escalation |
+| 3 | GPU 컨테이너 내부 GPU 인식을 확인한다 | `docker logs --tail 50 dcgm-exporter`에 장치 초기화 오류가 없다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 4 | compose device reservation 유지 여부를 `docker inspect`로 확인한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 5 | toolkit은 정상이고 컨테이너만 드리프트되면 GPU 컨테이너를 재시작한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 6 | Docker runtime이 GPU를 전달하지 못하면 승인 후 Docker daemon을 재시작한다 | 문서에 기록 없음 | daemon 재시작 승인이 없으면 중단하고 @buenhyden에게 escalation |
+| 7 | daemon 재시작 후 GPU 컨테이너를 다시 기동하고 GPU를 재검증한다 | `docker logs --tail 50 dcgm-exporter`에 장치 초기화 오류가 없다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 8 | Agent Operations: 승인 후 낮은 VRAM 모델로 전환하고 자동 고동시성 추론을 중단하며 복구 후 목록/API와 승인된 추론 검증을 수행한다 | GPU 컨테이너의 승인된 검증이 성공한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 
 1. 호스트 GPU 상태를 확인한다.

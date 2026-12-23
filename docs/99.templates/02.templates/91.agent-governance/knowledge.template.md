@@ -24,9 +24,9 @@ review_cycle: '{{REVIEW_CYCLE}}'
 
 ## Scope
 
-{{INCLUDED_CONTENT}}
+Included: {{INCLUDED_CONTENT}}
 
-{{EXCLUDED_CONTENT}}
+Excluded: {{EXCLUDED_CONTENT}}
 
 ## Rules
 

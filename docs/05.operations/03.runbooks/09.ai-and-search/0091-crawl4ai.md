@@ -52,12 +52,12 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | 진단과 복구 단계: compose config, ps, logs로 점검한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 2 | 진단과 복구 단계: `64` 종료와 egress 거절 사유를 확인하되 gateway나 internal 네트워크를 완화하지 않는다 | 문서에 기록 없음 | guard를 완화하지 않고 중단하여 @buenhyden에게 escalation |
-| 3 | 진단과 복구 단계: 토큰 노출 시 서비스를 정지하고 승인된 secret 소유자 절차로 token을 교체하고 컨슈머를 갱신한다 | 새 token의 허용과 기존 token의 거부를 값 비노출로 확인한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 4 | 진단과 복구 단계: 반복적인 메모리 부족 재시작 시 `mem_limit`을 올리기 전에 호출자 측 crawl 동시성을 낮춘다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 5 | 진단과 복구 단계: image나 gateway 변경 뒤 시작 전에 로컬 fixture만 쓰는 격리 리허설을 실행한다 | 문서에 기록 없음 | 예상 밖 LAN/private 접근이나 자원 압박이면 중단한다 |
-| 6 | 진단과 복구 단계: 제거 승인을 받으면 호출자와 작업을 중지하고 산출물을 넘기며 include/package와 secret metadata를 정리한다 | 문서에 기록 없음 | private secret 폐기는 별도 disposition/revocation 결정에 따른다 |
+| 1 | compose config, ps, logs로 점검한다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 2 | `64` 종료와 egress 거절 사유를 확인하되 gateway나 internal 네트워크를 완화하지 않는다 | 문서에 기록 없음 | guard를 완화하지 않고 중단하여 @buenhyden에게 escalation |
+| 3 | 토큰 노출 시 서비스를 정지하고 승인된 secret 소유자 절차로 token을 교체하고 컨슈머를 갱신한다 | 새 token의 허용과 기존 token의 거부를 값 비노출로 확인한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 4 | 반복적인 메모리 부족 재시작 시 `mem_limit`을 올리기 전에 호출자 측 crawl 동시성을 낮춘다 | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 5 | image나 gateway 변경 뒤 시작 전에 로컬 fixture만 쓰는 격리 리허설을 실행한다 | 문서에 기록 없음 | 예상 밖 LAN/private 접근이나 자원 압박이면 중단한다 |
+| 6 | 제거 승인을 받으면 호출자와 작업을 중지하고 산출물을 넘기며 include/package와 secret metadata를 정리한다 | 문서에 기록 없음 | private secret 폐기는 별도 disposition/revocation 결정에 따른다 |
 
 1. 점검한다.
 

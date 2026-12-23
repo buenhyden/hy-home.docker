@@ -24,6 +24,7 @@ TRANSLATIONS = {
     "이해관계자와 관심사": ("Purpose and Readers",),
     "제어 평면 및 시스템 경계": ("Context",),
     "규범 규칙 표": ("Rules",),
+    "로컬 용어 표": ("Rules", "Local Terms"),
     "품질 속성과 위험 등급": ("Rules",),
     "실패 처리 및 예외 기준": ("Exceptions",),
     "정기 점검 및 분석 절차": ("Procedure",),

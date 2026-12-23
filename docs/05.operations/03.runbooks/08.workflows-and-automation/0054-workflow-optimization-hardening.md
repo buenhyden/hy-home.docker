@@ -64,10 +64,10 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | 복구 단계: workflow compose 정적 구성 점검 (`validate-docker-compose.sh`를 `workflow`와 `workflow dev` profile로 실행) | workflow compose static validation 통과 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 2 | 복구 단계: `check-all-hardening.sh 07-workflow`로 하드닝 기준 점검 | workflow hardening script 실패 0건 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 3 | 복구 단계: 증상별 복구 (middleware 회귀, Airflow startup race, n8n worker/task-runner 이상, n8n image drift) | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
-| 4 | 복구 단계: 재검증 (hardening, template security baseline, traceability 검사) | optimization-hardening 문서 링크/README 인덱스 최신화 확인 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 1 | workflow compose 정적 구성 점검 (`validate-docker-compose.sh`를 `workflow`와 `workflow dev` profile로 실행) | workflow compose static validation 통과 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 2 | `check-all-hardening.sh 07-workflow`로 하드닝 기준 점검 | workflow hardening script 실패 0건 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 3 | 증상별 복구 (middleware 회귀, Airflow startup race, n8n worker/task-runner 이상, n8n image drift) | 문서에 기록 없음 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
+| 4 | 재검증 (hardening, template security baseline, traceability 검사) | optimization-hardening 문서 링크/README 인덱스 최신화 확인 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 
 1. 정적 구성 점검
    - `HYHOME_COMPOSE_PROFILES=workflow bash scripts/validation/validate-docker-compose.sh`

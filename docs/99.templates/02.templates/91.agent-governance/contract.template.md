@@ -33,9 +33,9 @@ updated: '{{UPDATED}}'
 
 ## Stop Conditions
 
-{{OWNED_DECISIONS}}
+Owned: {{OWNED_DECISIONS}}
 
-{{NOT_OWNED_DECISIONS}}
+Not owned: {{NOT_OWNED_DECISIONS}}
 
 ## Outputs
 
