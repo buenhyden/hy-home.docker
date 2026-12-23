@@ -1900,6 +1900,9 @@ class PgCase(unittest.TestCase):
             name,
             "--network",
             "none",
+            # In memory: initdb on a busy disk outlives the ready check.
+            "--tmpfs",
+            "/var/lib/postgresql",
             "-e",
             f"POSTGRES_PASSWORD={secrets.token_hex(12)}",
             PG_IMAGE,

@@ -1,0 +1,934 @@
+{
+  "id": "DriveBriefRound1",
+  "name": "Drive Briefing: Rounds",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "custom",
+              "cronExpression": "*/5 7-9 * * *"
+            },
+            {
+              "mode": "custom",
+              "cronExpression": "*/5 13 * * *"
+            },
+            {
+              "mode": "custom",
+              "cronExpression": "*/5 19 * * *"
+            },
+            {
+              "mode": "custom",
+              "cronExpression": "0 */3 * * *"
+            }
+          ]
+        },
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SET_AT_IMPORT"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SET_AT_IMPORT"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "name": "Poll World",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "poll-world"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "custom",
+              "cronExpression": "*/5 7-9 * * *"
+            },
+            {
+              "mode": "custom",
+              "cronExpression": "*/5 13 * * *"
+            },
+            {
+              "mode": "custom",
+              "cronExpression": "*/5 19 * * *"
+            },
+            {
+              "mode": "custom",
+              "cronExpression": "0 */3 * * *"
+            }
+          ]
+        },
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SET_AT_IMPORT"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SET_AT_IMPORT"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "name": "Poll IT",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "id": "poll-it"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "custom",
+              "cronExpression": "*/5 7-9 * * *"
+            },
+            {
+              "mode": "custom",
+              "cronExpression": "*/5 13 * * *"
+            },
+            {
+              "mode": "custom",
+              "cronExpression": "*/5 19 * * *"
+            },
+            {
+              "mode": "custom",
+              "cronExpression": "0 */3 * * *"
+            }
+          ]
+        },
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SET_AT_IMPORT"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SET_AT_IMPORT"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "name": "Poll Business",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        400
+      ],
+      "id": "poll-business"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "20,50 7-21 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Catch Up",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        600
+      ],
+      "id": "catch-up"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT job_id, document_id FROM drive_briefing.source WHERE enabled ORDER BY job_id;",
+        "options": {}
+      },
+      "name": "Sources",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        200,
+        0
+      ],
+      "id": "sources",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Sources').all().find((i) => i.json.job_id === 'drive-world-news-briefing')?.json.document_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "회차 로그"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "FORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "name": "Read Log (World)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        0
+      ],
+      "id": "read-log--world",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Sources').all().find((i) => i.json.job_id === 'drive-it-news-briefing')?.json.document_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "회차 로그"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "FORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "name": "Read Log (IT)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        600,
+        0
+      ],
+      "id": "read-log--it",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Sources').all().find((i) => i.json.job_id === 'drive-business-ideas-briefing')?.json.document_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "외부탐색·수집로그"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "FORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "name": "Read Log (Business)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        0
+      ],
+      "id": "read-log--business",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const LAYOUT = {\n  'drive-world-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', status: '상태', count: '건수' },\n  'drive-it-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', status: '상태', count: '건수' },\n  'drive-business-ideas-briefing': { date: '탐색실행일시(KST)', slot: '수집시간대_슬롯', span: '수집대상_시간구간(KST)',\n    count: '유효병합 신호수(K=m1+m2+m3)' },\n  'drive-email-dev': { date: '날짜', slot: '시간대' },\n};\nconst SLOTS = { '오전': 'am', '오후': 'pm', '야간': 'night', '수시': 'adhoc' };\nconst dateOf = (v) => {\n  const m = /^\\s*(\\d{4})[-./]\\s?(\\d{1,2})[-./]\\s?(\\d{1,2})(?!\\d)/.exec(String(v ?? ''));\n  if (!m) return '';\n  const day = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;\n  // A day that does not exist would stop the SQL of every tracker.\n  const at = Date.parse(`${day}T00:00:00Z`);\n  return Number.isFinite(at) && new Date(at).toISOString().startsWith(day) ? day : '';\n};\nconst slotOf = (v) => {\n  const s = String(v ?? '').trim();\n  return SLOTS[s] ?? (/^T([1-9])(?!\\d)/.test(s) ? `t${s[1]}` : '');\n};\n// Rows of one read, or the reason why they cannot be trusted. A failed read is an\n// item with `error`; an empty tab is one empty item; a renamed column would look\n// like a day without rounds, so it is an error too.\nconst readRows = (items, columns) => {\n  const rows = items.map((i) => i.json);\n  if (rows.length === 0 || rows.some((r) => r.error !== undefined)) return { problem: 'read_failed', rows: [] };\n  const filled = rows.filter((r) => Object.keys(r).some((k) => k !== 'row_number'));\n  if (filled.length && columns.some((c) => !filled.some((r) => Object.hasOwn(r, c)))) return { problem: 'columns_changed', rows: [] };\n  return { problem: '', rows: filled };\n};\n\nconst NODES = [[\"drive-world-news-briefing\", \"Read Log (World)\"], [\"drive-it-news-briefing\", \"Read Log (IT)\"], [\"drive-business-ideas-briefing\", \"Read Log (Business)\"]];\nconst enabled = new Set($('Sources').all().map((i) => i.json.job_id));\nconst recent = new Date(Date.now() + (9 - 24) * 3600 * 1000).toISOString().slice(0, 10);\nreturn NODES.filter(([job]) => enabled.has(job)).map(([job, name]) => {\n  const c = LAYOUT[job];\n  const { problem, rows } = readRows($(name).all(), Object.values(c));\n  const rounds = new Map();\n  let bad = '';\n  for (const [i, r] of rows.entries()) {\n    const date = dateOf(r[c.date]);\n    const text = String(r[c.slot] ?? '').trim();\n    const slot = slotOf(text);\n    if (!slot) {\n      // Only of today and yesterday, or one old row would fail every run.\n      if (date >= recent && text && !/^T0/.test(text)) bad = 'unknown_slot';\n      continue;\n    }\n    if (!date) {\n      // Rows are appended, so only the end of the log is news.\n      if (String(r[c.date] ?? '').trim() && i >= rows.length - 10) bad = 'bad_date';\n      continue;\n    }\n    // An unreadable count is no zero: the month tab decides.\n    const raw = String(r[c.count] ?? '').trim();\n    const number = /^\\d[\\d,]*/.exec(raw);\n    const count = number ? Math.min(Number(number[0].replace(/,/g, '')), 999999) : 0;\n    const status = String(c.status ? (r[c.status] ?? '') : '').trim();\n    const record = /소급/.test(String(r[c.span] ?? '') + status) ? 'backfilled'\n      : /skip|건너/i.test(status) ? 'skipped'\n      : (number ? count === 0 : raw === '') ? 'empty' : null;\n    // The first row of a key wins, but an audit row with 0 items is no round.\n    if ((rounds.get(`${date}:${slot}`) ?? { record: 'empty' }).record === 'empty') {\n      rounds.set(`${date}:${slot}`, { date, slot, count, record });\n    }\n  }\n  return { json: { job_id: job, read_ok: problem === '', problem: problem || bad,\n    rounds: JSON.stringify([...rounds.values()]) } };\n});\n"
+      },
+      "name": "Find Rounds",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        0
+      ],
+      "id": "find-rounds"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT added FROM drive_briefing.register_rounds($1, $2::boolean, $3::jsonb);",
+        "options": {
+          "queryReplacement": "={{ $json.job_id }},{{ $json.read_ok }},{{ $json.rounds }}"
+        }
+      },
+      "name": "Register Rounds",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "register-rounds"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM drive_briefing.open_rounds();",
+        "options": {}
+      },
+      "name": "Open Rounds",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1400,
+        0
+      ],
+      "id": "open-rounds",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "name": "Loop Over Rounds",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1600,
+        0
+      ],
+      "id": "loop-over-rounds"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.document_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $json.month_tab }}"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "FORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "name": "Read Month Tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1800,
+        0
+      ],
+      "id": "read-month-tab",
+      "executeOnce": false,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const LAYOUT = {\n  'drive-world-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', status: '상태', count: '건수' },\n  'drive-it-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', status: '상태', count: '건수' },\n  'drive-business-ideas-briefing': { date: '탐색실행일시(KST)', slot: '수집시간대_슬롯', span: '수집대상_시간구간(KST)',\n    count: '유효병합 신호수(K=m1+m2+m3)' },\n  'drive-email-dev': { date: '날짜', slot: '시간대' },\n};\nconst SLOTS = { '오전': 'am', '오후': 'pm', '야간': 'night', '수시': 'adhoc' };\nconst dateOf = (v) => {\n  const m = /^\\s*(\\d{4})[-./]\\s?(\\d{1,2})[-./]\\s?(\\d{1,2})(?!\\d)/.exec(String(v ?? ''));\n  if (!m) return '';\n  const day = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;\n  // A day that does not exist would stop the SQL of every tracker.\n  const at = Date.parse(`${day}T00:00:00Z`);\n  return Number.isFinite(at) && new Date(at).toISOString().startsWith(day) ? day : '';\n};\nconst slotOf = (v) => {\n  const s = String(v ?? '').trim();\n  return SLOTS[s] ?? (/^T([1-9])(?!\\d)/.test(s) ? `t${s[1]}` : '');\n};\n// Rows of one read, or the reason why they cannot be trusted. A failed read is an\n// item with `error`; an empty tab is one empty item; a renamed column would look\n// like a day without rounds, so it is an error too.\nconst readRows = (items, columns) => {\n  const rows = items.map((i) => i.json);\n  if (rows.length === 0 || rows.some((r) => r.error !== undefined)) return { problem: 'read_failed', rows: [] };\n  const filled = rows.filter((r) => Object.keys(r).some((k) => k !== 'row_number'));\n  if (filled.length && columns.some((c) => !filled.some((r) => Object.hasOwn(r, c)))) return { problem: 'columns_changed', rows: [] };\n  return { problem: '', rows: filled };\n};\n\nconst LABELS = {\"drive-world-news-briefing\": \"국내·세계 뉴스\", \"drive-it-news-briefing\": \"IT 뉴스\", \"drive-business-ideas-briefing\": \"사업화 아이템\"};\nconst NAMES = { am: '오전', pm: '오후', night: '야간', adhoc: '수시' };\nconst NEWS = { date: '수집일', slot: '시간대', title: '제목', summary: '핵심 요약', url: '원문 URL', rank: '중요도', from: '출처' };\nconst COLUMNS = {\n  'drive-world-news-briefing': NEWS,\n  'drive-it-news-briefing': NEWS,\n  'drive-business-ideas-briefing': { date: '수집일', slot: '수집시간대', title: '아이템명 / 클러스터명',\n    summary: '한줄피치 / Zero-PII 핵심가치', url: '원문_URL', rank: '총점(/35)', from: '검증상태' },\n};\nconst WARNING = '[확인 전] 자동으로 모은 내용이며 원문과 대조하지 않았습니다. 쓰기 전에 원문을 확인하세요.';\nconst MAIL_CHARS = 30000; // at most 90,000 bytes of UTF-8; the mail ledger takes 100,000\nconst TELEGRAM_CHARS = 4000;\n// One round per loop iteration: this run index names it.\nconst round = $('Open Rounds').all()[$runIndex].json;\nconst c = COLUMNS[round.job_id];\nconst { problem, rows } = readRows($input.all(), Object.values(c));\n// jsonb refuses a NUL and half of a surrogate pair, which a cut can leave.\nconst line = (v, max = 2000) => String(v ?? '').replace(/[\\s\\u0000-\\u001f]+/g, ' ').trim().slice(0, max).toWellFormed();\nconst score = (v) => ({ '높음': 100, '보통': 50, '낮음': 10 }[line(v)] ?? (Number(line(v)) || 0));\nconst items = rows\n  .filter((r) => dateOf(r[c.date]) === round.round_date && slotOf(r[c.slot]) === round.slot && line(r[c.title]))\n  .map((r) => ({ title: line(r[c.title], 300), summary: line(r[c.summary], 600),\n    url: /^https:\\/\\/[^\\s<>\"]{1,2000}$/.test(line(r[c.url], 9999)) ? line(r[c.url], 9999) : '', rank: line(r[c.rank], 20), from: line(r[c.from], 80) }))\n  .sort((a, b) => score(b.rank) - score(a.rank));\nconst label = LABELS[round.job_id];\nconst slot = NAMES[round.slot] ?? round.slot.toUpperCase();\nconst head = `${label} · ${round.round_date} ${slot} · ${items.length}건`;\nconst esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n// Whole items only, and the text says how many are left out.\nconst fit = (blocks, start, limit, gap) => {\n  const text = (k) => [...start, ...blocks.slice(0, k), ...(k < blocks.length ? [`(나머지 ${blocks.length - k}건 생략)`] : [])].join(gap);\n  let kept = blocks.length;\n  while (kept > 0 && text(kept).length > limit) kept -= 1;\n  return text(kept);\n};\nconst mail = fit(items.map((x, i) => [`${i + 1}. ${x.rank ? `[${x.rank}] ` : ''}${x.title}${x.from ? ` (${x.from})` : ''}`,\n  x.summary && `   ${x.summary}`, x.url && `   ${x.url}`].filter(Boolean).join('\\n')), [WARNING, head], MAIL_CHARS, '\\n\\n')\n  // The renderer of the mail ledger refuses its own placeholder marks in a value.\n  .replace(/\\{(?=\\{)/g, '{ ');\nconst telegram = fit(items.map((x) => `- ${x.rank ? `[${esc(x.rank)}] ` : ''}${esc(x.title)}${x.url ? `\\n  ${esc(x.url)}` : ''}`),\n  [`<b>${esc(WARNING)}</b>`, esc(head), ''], TELEGRAM_CHARS, '\\n');\nreturn [{ json: { round_id: round.round_id, problem, count: items.length, rows: JSON.stringify(items), label, slot_label: slot, mail, telegram } }];\n"
+      },
+      "name": "Build Briefing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        0
+      ],
+      "id": "build-briefing"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM drive_briefing.prepare_round($1::uuid, $2, $3::integer, $4::jsonb, $5, $6, $7, $8);",
+        "options": {
+          "queryReplacement": "={{ $json.round_id }},{{ $json.problem }},{{ $json.count }},{{ $json.rows }},{{ $json.label }},{{ $json.slot_label }},{{ $json.mail }},{{ $json.telegram }}"
+        }
+      },
+      "name": "Prepare Round",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        2200,
+        0
+      ],
+      "id": "prepare-round"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "drive-world-news-briefing",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "drive-world-news-briefing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "drive-world-news-briefing"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "drive-it-news-briefing",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "drive-it-news-briefing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "drive-it-news-briefing"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "drive-business-ideas-briefing",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "drive-business-ideas-briefing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "drive-business-ideas-briefing"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "name": "Route Job",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2400,
+        0
+      ],
+      "id": "route-job"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.telegram_text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "name": "Send Telegram (World)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2600,
+        0
+      ],
+      "id": "send-telegram--world",
+      "onError": "continueErrorOutput",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.telegram_text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "name": "Send Telegram (IT)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2600,
+        200
+      ],
+      "id": "send-telegram--it",
+      "onError": "continueErrorOutput",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.telegram_text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "name": "Send Telegram (Business)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2600,
+        400
+      ],
+      "id": "send-telegram--business",
+      "onError": "continueErrorOutput",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// The loop handles one round at a time, so this is the round just prepared.\nconst m = $('Prepare Round').last().json;\nconst r = $input.first().json;\nconst e = typeof r.error === 'string' ? r.error : typeof r.error?.message === 'string' ? r.error.message : '';\nconst out = { round_id: m.round_id, generation: m.generation, attempts: m.attempts, state: 'unknown', reason: 'telegram_unknown', receipt: '', retry: 0 };\nif (!e && r.ok === true && Number.isInteger(r.result?.message_id)) {\n  Object.assign(out, { state: 'sent', reason: '', receipt: String(r.result.message_id) });\n} else if (/Too Many Requests|retry after|\\b429\\b/i.test(e)) {\n  const n = Number((e.match(/retry after (\\d+)/i) ?? [])[1]);\n  Object.assign(out, { state: m.attempts >= 3 ? 'failed' : 'deferred', reason: 'telegram_429', retry: n > 0 ? Math.min(n, 86400) : 600 });\n} else if (/Bad Request|Unauthorized|Forbidden|Not Found|chat not found|bot was blocked|\\b40[0134]\\b/i.test(e)) {\n  Object.assign(out, { state: 'failed', reason: 'telegram_refused' });\n} else if (/ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|certificate|self[- ]signed/i.test(e)) {\n  Object.assign(out, { state: m.attempts >= 3 ? 'failed' : 'deferred', reason: 'telegram_definite' });\n}\nreturn [{ json: out }];\n"
+      },
+      "name": "Classify Telegram",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2800,
+        0
+      ],
+      "id": "classify-telegram"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM drive_briefing.record_telegram($1::uuid, $2::bigint, $3::integer, $4, $5, $6, $7::integer);",
+        "options": {
+          "queryReplacement": "={{ $json.round_id }},{{ $json.generation }},{{ $json.attempts }},{{ $json.state }},{{ $json.reason }},{{ $json.receipt }},{{ $json.retry }}"
+        }
+      },
+      "name": "Record Telegram",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        3000,
+        0
+      ],
+      "id": "record-telegram"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT problems FROM drive_briefing.recent_problems();",
+        "options": {}
+      },
+      "name": "Run Problems",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1400,
+        600
+      ],
+      "id": "run-problems",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Execution data is not stored, so a problem must fail the run to be seen.\nconst read = $('Find Rounds').all().filter((i) => i.json.problem).map((i) => `${i.json.job_id}:${i.json.problem}`);\nconst problems = Number($input.first().json.problems ?? 0);\nif (read.length || problems) throw new Error(`DRIVE_BRIEFING ${[...read, problems ? `rounds:${problems}` : ''].filter(Boolean).join(' ')}`);\nreturn [];\n"
+      },
+      "name": "Fail On Problem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        600
+      ],
+      "id": "fail-on-problem"
+    }
+  ],
+  "connections": {
+    "Poll World": {
+      "main": [
+        [
+          {
+            "node": "Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll IT": {
+      "main": [
+        [
+          {
+            "node": "Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Business": {
+      "main": [
+        [
+          {
+            "node": "Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Catch Up": {
+      "main": [
+        [
+          {
+            "node": "Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sources": {
+      "main": [
+        [
+          {
+            "node": "Read Log (World)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Log (World)": {
+      "main": [
+        [
+          {
+            "node": "Read Log (IT)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Log (IT)": {
+      "main": [
+        [
+          {
+            "node": "Read Log (Business)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Log (Business)": {
+      "main": [
+        [
+          {
+            "node": "Find Rounds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Rounds": {
+      "main": [
+        [
+          {
+            "node": "Register Rounds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register Rounds": {
+      "main": [
+        [
+          {
+            "node": "Open Rounds",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Run Problems",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open Rounds": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Rounds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Rounds": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Read Month Tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Month Tab": {
+      "main": [
+        [
+          {
+            "node": "Build Briefing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Briefing": {
+      "main": [
+        [
+          {
+            "node": "Prepare Round",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Round": {
+      "main": [
+        [
+          {
+            "node": "Route Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Job": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram (World)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Telegram (IT)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Telegram (Business)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Rounds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram (World)": {
+      "main": [
+        [
+          {
+            "node": "Classify Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram (IT)": {
+      "main": [
+        [
+          {
+            "node": "Classify Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram (Business)": {
+      "main": [
+        [
+          {
+            "node": "Classify Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Telegram": {
+      "main": [
+        [
+          {
+            "node": "Record Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Telegram": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Rounds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Problems": {
+      "main": [
+        [
+          {
+            "node": "Fail On Problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 300,
+    "timezone": "Asia/Seoul",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}
