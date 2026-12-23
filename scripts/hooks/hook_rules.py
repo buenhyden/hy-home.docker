@@ -27,6 +27,7 @@ repository the command runs in.
 
 from __future__ import annotations
 
+import fnmatch
 import json
 import pathlib
 import re
@@ -418,21 +419,26 @@ def _strip_comments(command: str) -> str:
 
 
 # The only heredoc consumers whose input is a message, never a command.
-_DATA_CONSUMER = re.compile(
-    r"\s*(?:[^\"'`$()<|;#\n]*&&\s*)?"
-    r"(?:git(?:\s+-C\s+\S+)?\s+(?:commit|tag)|gh)\b[^\"'`$()<>|;&#\n]*"
-    r"(?:\"\$\(\s*cat\s*)?"
+_CARRIER = (
+    r"(?:git(?:\s+-C\s+\S+)?\s+(?:commit|tag)|gh\s+(?:pr|issue|release)\s+[a-z]+)\b"
 )
+_DATA_CONSUMER = re.compile(
+    r"\s*(?:[^\"'`$()<|;#\\\n]*&&\s*)?"
+    + _CARRIER
+    + r"[^\"'`$()<>|;&#\\\n]*(?:\"\$\(\s*cat\s*)?"
+)
+# Only at the start of a command: an argument of `eval` or `ssh` can run.
 _MESSAGE = re.compile(
-    r"\b(?:git(?:\s+-C\s+\S+)?\s+(?:commit|tag)|gh\s+[a-z]+\s+[a-z]+)\b[^\"'`$()<>|;&#\n]*"
-    r"\s(?:-m|--message|--body|--title|-b|-t)(?:\s+|=)"
+    r"(?:\A|(?<=[;&|\n(]))[ \t]*"
+    + _CARRIER
+    + r"[^\"'`$()<>|;&#\\\n]*\s(?:-m|--message|--body|--title|-b|-t)(?:\s+|=)"
     r"(?P<text>'[^'\n]*'|\"[^\"`$\\\n]*\")"
 )
 
 
-# Before these the quote state is not certain: a comment or `$'...'` can hold a
-# lone quote, and an unread heredoc can hold anything.
-_UNCLEAR = re.compile(r"#|\$'|<<")
+# After these the quote state is not certain: a comment, `$'...'` or a
+# substitution can hold a lone quote, and an unread heredoc can hold anything.
+_UNCLEAR = re.compile(r"#|\$['({]|`|<<")
 
 
 def _quote_state(text: str) -> str:
@@ -473,10 +479,10 @@ def _without_data(command: str) -> str:
         if (
             _DATA_CONSUMER.fullmatch(text, start) is not None
             and not text[:start].endswith("\\\n")
-            and _UNCLEAR.search(text) is None
+            and _UNCLEAR.search(text[:start]) is None
             and not _quote_state(text[:start])
             # Text joined to the delimiter would be part of it.
-            and re.fullmatch(r"(?:[ \t][^\"'`$()<|;&\\#]*)?", match.group(3))
+            and re.fullmatch(r"(?:[ \t][^\"'`$()<>|;&\\#]*)?", match.group(3))
             and (match.group(1) or re.search(r"[`$]", body) is None)
         ):
             text += match.group(3)
@@ -495,10 +501,65 @@ def _without_data(command: str) -> str:
             text = text[: match.start("text")] + "_" + text[match.end("text") :]
             position = match.start()
         # An expansion can hide a quote, which would make a quoted `#` look
-        # like a comment.
-        if re.search(r"[$`]", text) is None:
+        # like a comment, and `(#` can be a pattern in `[[ ]]`.
+        if re.search(r"[$`]|\(#", text) is None:
             text = _strip_comments(text)
-    return re.sub(r"(?<!\\)((?:\\\\)*)\\\n", r"\1", text)
+    # A backslash joins two lines except in a comment, so both forms are judged.
+    joined = re.sub(r"(?<!\\)((?:\\\\)*)\\\n", r"\1", text)
+    return text if joined == text else f"{text}\n{joined}"
+
+
+# Names a secret read must not reach, and ordinary names that show a glob is a
+# general one (`*`, `*.*`) rather than aimed at them.
+_SECRET_NAMES = (".env", ".env.local", ".env.prod", "prod.env", "secrets")
+_ORDINARY_NAMES = ("a", "a.b", "README.md")
+_MAX_GLOBS = 64
+
+
+def _brace_alternatives(glob: str) -> list[str] | None:
+    """Expand every `{a,b}` group, or return None for a form it cannot read."""
+
+    pending, done = [glob], []
+    while pending:
+        if len(pending) + len(done) > _MAX_GLOBS:
+            return None
+        item = pending.pop()
+        group = re.search(r"\{([^{}]*)\}", item)
+        if group is None:
+            if "{" in item or "}" in item:
+                return None
+            done.append(item)
+            continue
+        pending += [
+            item[: group.start()] + part + item[group.end() :]
+            for part in group.group(1).split(",")
+        ]
+    return done
+
+
+def glob_reads_secret(glob: str) -> bool:
+    """Whether a search glob selects a secret or environment file.
+
+    A general glob stays allowed; a form this cannot read counts as a secret.
+    """
+
+    if "\\" in glob:
+        return True
+    for item in re.findall(r"(?:\{[^\s]*\}|[^\s,])+", glob):
+        alternatives = _brace_alternatives(item)
+        if alternatives is None:
+            return True
+        for alternative in alternatives:
+            if alternative.startswith("!"):
+                continue
+            for name in alternative.replace("[^", "[!").split("/"):
+                if name.count("[") != name.count("]"):
+                    return True
+                if any(fnmatch.fnmatchcase(s, name) for s in _SECRET_NAMES) and not any(
+                    fnmatch.fnmatchcase(s, name) for s in _ORDINARY_NAMES
+                ):
+                    return True
+    return False
 
 
 def implicit_main_push(command: str, cwd: pathlib.Path) -> Rule | None:
