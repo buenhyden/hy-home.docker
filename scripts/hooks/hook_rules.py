@@ -560,7 +560,8 @@ def glob_reads_secret(glob: str) -> bool:
                 # A character class can spell any part of a protected name, so
                 # it is allowed only in an ordinary name with one plain suffix.
                 if "[" in name and not re.fullmatch(
-                    r"\*\.\[\w+\]|\w[^.]*\.(?!env$)\w+", name
+                    r"\*\.\[\w+\]|\w(?:[\w*?-]|\[(?:\w(?:-\w)?)+\])*\.(?!env$)\w+",
+                    name,
                 ):
                     return True
                 if any(
@@ -573,7 +574,7 @@ def glob_reads_secret(glob: str) -> bool:
                 rest = name.split(".", 2)[-1]
                 secret = (*_SECRET_NAMES, f".env.{suffix}", f".env.{rest}")
                 ordinary = _ORDINARY_NAMES
-                if suffix not in _ENVIRONMENTS:
+                if not any(fnmatch.fnmatchcase(env, suffix) for env in _ENVIRONMENTS):
                     ordinary = (*ordinary, f"a.{suffix}")
                 if suffix != "example" and any(
                     fnmatch.fnmatchcase(sample, name) for sample in secret

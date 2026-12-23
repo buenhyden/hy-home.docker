@@ -41,7 +41,8 @@ follow a newline or another command separator, an environment assignment,
 quoted arguments before the path may contain `;` or `|`.
 
 The dispatcher checks the target of a `Read` or `Grep` tool call the same
-way. A comment and the message of `git commit`, `git tag` or `gh` are data.
+way, and a `Grep` glob by whether it can select a protected name. This is a
+guard against mistakes, not a complete glob or shell parser. A comment and the message of `git commit`, `git tag` or `gh` are data.
 
 Metadata stays allowed: listing, finding, `stat`, `test` and `wc -c`, a
 quoted search term such as `grep -rn '.env' docs`, `.env.example`, and a
