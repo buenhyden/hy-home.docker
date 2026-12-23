@@ -3281,6 +3281,9 @@ class HookOutputAndMainPushTests(unittest.TestCase):
             ".env.[p]rod",
             "[!a]env.local",
             "*.local",
+            "*env*",
+            "*.e*v*",
+            "*secret*",
             "*.loca?",
             "*.productio?",
             "prod[!a]env.local",
@@ -3299,6 +3302,8 @@ class HookOutputAndMainPushTests(unittest.TestCase):
             ".env.example",
             "*.[ch]",
             "00[0-9]*.md",
+            "*s",
+            "*test*",
         ):
             with self.subTest(glob=pattern):
                 self.assertFalse(self._refused("Grep", pattern="x", glob=pattern))

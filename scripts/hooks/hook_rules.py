@@ -516,7 +516,7 @@ _SECRET_NAME = re.compile(r"[\w.-]*\.env(?:\.(?!example$)[\w.-]+)?|secrets")
 _ENVIRONMENTS = frozenset(
     "local prod production stage staging dev development test qa ci".split()
 )
-_ORDINARY_NAMES = ("a", "a.b", "README.md")
+_ORDINARY_NAMES = ("a", "a.b", "README.md", "docs", "src", "tests")
 _MAX_GLOBS = 64
 
 
@@ -569,18 +569,25 @@ def glob_reads_secret(glob: str) -> bool:
                     for wildcard in ("", "x", ".")
                 ):
                     return True
-                # The glob's own suffix names the environment it may select.
+                if any(fnmatch.fnmatchcase(s, name) for s in _ORDINARY_NAMES):
+                    continue
+                if any(fnmatch.fnmatchcase(s, name) for s in _SECRET_NAMES):
+                    return True
+                # The glob's own suffix names the environment it may select,
+                # unless it is the suffix of an ordinary file.
                 suffix = name.rpartition(".")[2]
                 rest = name.split(".", 2)[-1]
-                secret = (*_SECRET_NAMES, f".env.{suffix}", f".env.{rest}")
-                ordinary = _ORDINARY_NAMES
-                if not any(fnmatch.fnmatchcase(env, suffix) for env in _ENVIRONMENTS):
-                    ordinary = (*ordinary, f"a.{suffix}")
-                if suffix != "example" and any(
-                    fnmatch.fnmatchcase(sample, name) for sample in secret
+                environment = any(
+                    fnmatch.fnmatchcase(env, suffix) for env in _ENVIRONMENTS
+                )
+                if suffix == "example" or (
+                    not environment and fnmatch.fnmatchcase(f"a.{suffix}", name)
                 ):
-                    if not any(fnmatch.fnmatchcase(s, name) for s in ordinary):
-                        return True
+                    continue
+                if any(
+                    fnmatch.fnmatchcase(f".env.{tail}", name) for tail in (suffix, rest)
+                ):
+                    return True
     return False
 
 
