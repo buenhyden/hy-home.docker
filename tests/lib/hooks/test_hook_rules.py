@@ -94,6 +94,12 @@ class ExecutedTextTests(unittest.TestCase):
         'echo "git commit -m " ; {}; echo " "',
         'git commit -m "a # b"; {}',
         "# note\n{}",
+        "true # git commit -m '\n{}\n'",
+        "# don't\necho 'git commit -m ' ; {}; echo ' '",
+        "echo $'\\'' 'git commit -m ' ; {}; echo ' '",
+        "git commit -F- <<'EOF'x\nEOF\n{}\nEOFx",
+        "git commit -F- <<'EOF'x\na\nEOFx\n{}\nEOF",
+        "cat <<\\EOF\nit's\nEOF\necho 'git commit -m ' ; {}; echo ' '",
     )
 
     def test_text_that_can_run_is_still_judged(self) -> None:

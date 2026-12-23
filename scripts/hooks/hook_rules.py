@@ -426,8 +426,13 @@ _DATA_CONSUMER = re.compile(
 _MESSAGE = re.compile(
     r"\b(?:git(?:\s+-C\s+\S+)?\s+(?:commit|tag)|gh\s+[a-z]+\s+[a-z]+)\b[^\"'`$()<>|;&#\n]*"
     r"\s(?:-m|--message|--body|--title|-b|-t)(?:\s+|=)"
-    r"(?P<text>'[^']*'|\"[^\"`$\\]*\")"
+    r"(?P<text>'[^'\n]*'|\"[^\"`$\\\n]*\")"
 )
+
+
+# Before these the quote state is not certain: a comment or `$'...'` can hold a
+# lone quote, and an unread heredoc can hold anything.
+_UNCLEAR = re.compile(r"#|\$'|<<")
 
 
 def _quote_state(text: str) -> str:
@@ -453,43 +458,46 @@ def _without_data(command: str) -> str:
     """Return `command` without text that no shell can run.
 
     Everything stays unless its position proves it is data: a comment, the
-    quoted message of `git commit`, `git tag` or `gh`, and a heredoc that one
-    of those reads without a pipe and without an expansion. A
-    form this cannot judge keeps its text, so a rule still sees it.
+    quoted one-line message of `git commit`, `git tag` or `gh`, and a heredoc
+    that one of those reads without a pipe and without an expansion. A form
+    this cannot judge keeps its text, so a rule still sees it.
     """
 
-    kept = ""
+    text = ""
     rest = command
-    ambiguous = False
     while (match := _HEREDOC.search(rest)) is not None:
-        before = kept + rest[: match.start()]
-        start = before.rfind("\n") + 1
-        body = match.group(0).partition("\n")[2]
-        data = (
-            _DATA_CONSUMER.fullmatch(before[start:]) is not None
-            and not before[:start].endswith("\\\n")
-            and not _quote_state(before[:start])
-            and re.search(r"[\"'`$()<|;&\\]", match.group(3)) is None
-            and (match.group(1) or re.search(r"[`$]", body) is None)
-        )
-        if data:
-            kept = before + "<<" + match.group(2) + match.group(3)
-        else:
-            kept = before + match.group(0)
-            ambiguous = True
+        text += rest[: match.start()]
         rest = rest[match.end() :]
-    text = kept + rest
-    position = 0
-    while (match := _MESSAGE.search(text, position)) is not None:
-        if _quote_state(text[: match.start()]):
-            position = match.start() + 1
-            continue
-        text = text[: match.start("text")] + "_" + text[match.end("text") :]
-        position = match.start()
-    # An unjudged heredoc body or an expansion can hide a quote, which would
-    # make a quoted `#` look like a comment.
-    if not ambiguous and re.search(r"[$`]", text) is None:
-        text = _strip_comments(text)
+        start = text.rfind("\n") + 1
+        body = match.group(0).partition("\n")[2]
+        if (
+            _DATA_CONSUMER.fullmatch(text, start) is not None
+            and not text[:start].endswith("\\\n")
+            and _UNCLEAR.search(text) is None
+            and not _quote_state(text[:start])
+            # Text joined to the delimiter would be part of it.
+            and re.fullmatch(r"(?:[ \t][^\"'`$()<|;&\\#]*)?", match.group(3))
+            and (match.group(1) or re.search(r"[`$]", body) is None)
+        ):
+            text += match.group(3)
+        else:
+            text += match.group(0)
+    text += rest
+    if "<<" not in text:
+        position = 0
+        while (match := _MESSAGE.search(text, position)) is not None:
+            before = text[: match.start()]
+            if _UNCLEAR.search(before):
+                break
+            if _quote_state(before):
+                position = match.start() + 1
+                continue
+            text = text[: match.start("text")] + "_" + text[match.end("text") :]
+            position = match.start()
+        # An expansion can hide a quote, which would make a quoted `#` look
+        # like a comment.
+        if re.search(r"[$`]", text) is None:
+            text = _strip_comments(text)
     return re.sub(r"(?<!\\)((?:\\\\)*)\\\n", r"\1", text)
 
 

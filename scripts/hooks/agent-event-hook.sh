@@ -322,10 +322,15 @@ try:
     # A file tool returns content as `cat` does; Antigravity has no read deny.
     if tool_name in {"Read", "Grep"}:
         targets = [tool_input.get(key) for key in ("file_path", "path", "glob")]
+        # A glob is judged with its wildcards empty, as a letter and as a dot,
+        # and with each brace alternative as a target of its own.
         command = "\n".join(
-            "cat " + re.sub(r"[^\w./-]", "_", target)
+            "cat " + re.sub(r"[^\w./ -]", "_", re.sub(r"[*?]", wildcard, target))
             for target in targets
             if isinstance(target, str)
+            for target in [target.replace(" ", "_")]
+            for target in [re.sub(r"[{},]", " ", target)]
+            for wildcard in ("", "_", ".")
         )
     warnings, blocks = hook_rules.evaluate(
         hook_rules.load_rules(project), command=command, edits=tuple(edits)

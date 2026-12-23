@@ -3260,7 +3260,16 @@ class HookOutputAndMainPushTests(unittest.TestCase):
         self.assertTrue(self._refused("Read", file_path="secrets/db/x.txt"))
         self.assertFalse(self._refused("Read", file_path=str(ROOT / ".env.example")))
         self.assertTrue(self._refused("Grep", pattern="x", path="secrets"))
-        self.assertTrue(self._refused("Grep", pattern="x", glob="*.env"))
+        for pattern in (
+            "*.env",
+            ".env*",
+            ".env?local",
+            "{.env,.env.local}",
+            "**/.env.*",
+        ):
+            with self.subTest(glob=pattern):
+                self.assertTrue(self._refused("Grep", pattern="x", glob=pattern))
+        self.assertFalse(self._refused("Grep", pattern="x", glob="*.{ts,tsx}"))
         self.assertFalse(self._refused("Grep", pattern=".env", path="docs"))
         heredoc = "bash <<'EOF'\ngit push origin main\nEOF"
         self.assertTrue(self._refused("Bash", command=heredoc))
