@@ -3677,12 +3677,27 @@ class HookOutputAndMainPushTests(unittest.TestCase):
         )
         self.assertIn("NOT_RUN", json.loads(stop.stdout)["systemMessage"])
 
-    def test_prompt_routes_match_only_at_a_word_start(self) -> None:
+    def test_prompt_routes_match_word_starts_and_skip_lookalikes(self) -> None:
         state_home = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
-        for text, routed in (
-            ("refresh the dashboard panels and the coding standard", False),
-            ("read the quadrant chart", False),
-            ("write an ADR for this", True),
+        for text, routed, skill in (
+            (
+                "refresh the dashboard panels and the coding standard",
+                False,
+                "adr-writing",
+            ),
+            ("read the quadrant chart", False, "adr-writing"),
+            ("the config went adrift", False, "adr-writing"),
+            ("incidentally, rename this", False, "incident-response"),
+            ("write an ADR for this", True, "adr-writing"),
+            ("list the ADRs", True, "adr-writing"),
+            ("adr를 작성해줘", True, "adr-writing"),
+            ("summarise the incidents", True, "incident-response"),
+            ("the linters fail", True, "style-validation"),
+            ("enable secret scanning", True, "security-audit"),
+            ("find vulnerabilities", True, "security-audit"),
+            ("help with execution planning", True, "execution-plan-agent"),
+            ("find orphaned documents", True, "knowledge-map-agent"),
+            ("장애2건 분석해줘", True, "incident-response"),
         ):
             with self.subTest(text=text):
                 result = self._event(
@@ -3696,7 +3711,7 @@ class HookOutputAndMainPushTests(unittest.TestCase):
                     state_home=state_home,
                 )
                 self.assertEqual(0, result.returncode, result.stderr)
-                self.assertEqual(routed, "**adr-writing**" in result.stdout)
+                self.assertEqual(routed, f"**{skill}**" in result.stdout)
                 self.assertNotIn("**requirements-to-design-agent**", result.stdout)
 
     def test_korean_prompts_route_and_injected_prompts_do_not(self) -> None:

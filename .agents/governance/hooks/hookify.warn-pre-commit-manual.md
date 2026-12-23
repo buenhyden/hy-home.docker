@@ -1,18 +1,18 @@
 ---
 title: "WARNING: manual pre-commit execution"
-version: "2.0.4"
+version: "2.0.5"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'WARNING: manual pre-commit execution'
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 action: "warn"
 enabled: true
 event: "bash"
 name: "warn-pre-commit-manual"
-pattern: "\\bpre[-_]commit(?:\\s+-\\S+)*\\s+run\\b"
+pattern: "\\bpre[-_]commit(?:[ \\t]+-[^\\s;&|]+(?:[ \\t]+[^-\\s;&|][^\\s;&|]*)?)*[ \\t]+run\\b"
 ---
 
 # Manual Pre-commit Execution Warning

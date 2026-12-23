@@ -784,7 +784,7 @@ ROUTES = {
         "요구사항을 설계",
     ],
     "security-audit": [
-        "security audit", "vulnerability", "secret scan", "hardcoded secret",
+        "security audit", "vulnerability", "vulnerabilities", "secret scan", "hardcoded secret",
         "privilege escalation", "exposed input",
         "보안 점검", "보안 감사", "취약점",
     ],
@@ -843,6 +843,8 @@ def canonical_summary(skill_id):
     return ""
 
 
+# Words that start like a keyword but mean something else.
+prompt = re.sub(r"(?<![a-z0-9])(?:adrift|adren|incidental)[a-z]*", " ", prompt)
 matched = [
     skill_id
     for skill_id, keywords in ROUTES.items()
