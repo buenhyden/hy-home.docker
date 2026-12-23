@@ -1,6 +1,6 @@
 ---
 title: "Claude Provider Adapter"
-version: "2.1.9"
+version: "2.1.10"
 type: "governance/provider"
 status: "active"
 owner: "@buenhyden"
@@ -174,8 +174,11 @@ controller's bounded time and worker limits and record unobservable usage.
 - The document governance tests take minutes in one process. Run the modules
   under `tests/lib/document_governance/` as separate parallel
   `python3 -m unittest MODULE` processes.
-- After the first push, `check-document-metadata.py --mode check-changed`
-  compares with `@{upstream}`, so raise `version` again for each pushed change.
+- Run `check-document-metadata.py --mode check-changed` with
+  `--base-ref origin/main`; without it a tracking branch is compared with
+  `@{upstream}`, which hides what the pull request check will report.
+- Run `git push origin HEAD:refs/heads/BRANCH` as its own command; after a
+  `git checkout` in the same command the push guard refuses it.
 - An edit to a root-included Compose file, comments included, needs `ledger_rebind` ([infrastructure guide](../infra/AGENTS.md)).
 - `run-ci-gate.py --profile changed` needs the hosted Python build described in
   the [onboarding guide](../docs/00.workspace/05.environment/0001-onboarding.md),
