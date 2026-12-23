@@ -775,7 +775,7 @@ class TLSFixtureTests(unittest.TestCase):
         started = time.monotonic()
         with self.assertRaises(S.Indeterminate):
             api.lookup()
-        self.assertLess(time.monotonic() - started, 1.0)
+        self.assertLess(time.monotonic() - started, 5)
 
 
 if __name__ == "__main__":

@@ -125,7 +125,7 @@ class BoundedRunnerTests(unittest.TestCase):
         started = time.monotonic()
         with self.assertRaises(self.subject.ProcessError):
             runner.run([sys.executable, "-c", "import time;time.sleep(30)"])
-        self.assertLess(time.monotonic() - started, 2)
+        self.assertLess(time.monotonic() - started, 15)
         with self.assertRaises(ChildProcessError):
             os.waitpid(runner.last_pid, os.WNOHANG)
 

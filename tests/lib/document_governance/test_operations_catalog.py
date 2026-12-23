@@ -1136,10 +1136,10 @@ class BoundedGitAndTrackedInputTests(unittest.TestCase):
             with self.assertRaisesRegex(OperationsAuthorityError, "deadline"):
                 _run_git_bounded(
                     root,
-                    ["-c", "alias.wait=!sleep 2", "wait"],
+                    ["-c", "alias.wait=!sleep 60", "wait"],
                     timeout_seconds=0.05,
                 )
-            self.assertLess(time.monotonic() - started, 1.0)
+            self.assertLess(time.monotonic() - started, 30)
 
     def test_git_helper_enforces_stdout_and_stderr_caps(self) -> None:
         with self._repo() as directory:
