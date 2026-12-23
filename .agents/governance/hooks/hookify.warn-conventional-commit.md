@@ -1,18 +1,18 @@
 ---
 title: "WARNING: non-Conventional Commit message"
-version: "2.0.4"
+version: "2.0.5"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'WARNING: non-Conventional Commit message'
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 action: "warn"
 enabled: true
 event: "bash"
 name: "warn-conventional-commit"
-pattern: "\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+commit\\b(?!.*\\s--amend)(?:(?!\\s(?:-[A-Za-z]*m|--message)[\\s=])[^;&|\\n])*\\s(?:-[A-Za-z]*m|--message)[\\s=]+[\\\"']?(?![\\\"'$\\s=]|(build|chore|ci|deps|docs|feat|fix|perf|refactor|release|revert|style|test)(\\([^)]*\\))?!?:[ \\t]|Merge\\s|Revert\\s|Initial commit)"
+pattern: "\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+commit\\b(?!.*\\s--amend)(?:(?!\\s(?:-[A-Za-z]*m|--message)[\\s=])[^;&|\\n])*\\s(?:-[A-Za-z]*m|--message)[\\s=]+[\\\"']?(?:\\$\\(cat\\s+<<-?\\s*[\\\"'\\\\]?\\w+[\\\"']?[ \\t]*\\n\\s*)?(?![\\\"'$\\s=]|(build|chore|ci|deps|docs|feat|fix|perf|refactor|release|revert|style|test)(\\([^)]*\\))?!?:[ \\t]|Merge\\s|Revert\\s|Initial commit)"
 ---
 
 # WARNING: non-Conventional Commit message

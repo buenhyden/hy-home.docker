@@ -227,6 +227,8 @@ class RulePolicyTests(unittest.TestCase):
                     "git -C . checkout -b foo",
                     "git checkout -q -b foo",
                     "git worktree add -b foo .worktrees/foo",
+                    "git checkout -bfoo",
+                    "git switch --create=foo",
                 ),
                 (
                     "git checkout -b feat/x",
@@ -234,6 +236,9 @@ class RulePolicyTests(unittest.TestCase):
                     'git switch -c "docs/x"',
                     "git switch main",
                     'git switch -c "$BRANCH"',
+                    "git checkout -bfeat/x",
+                    "git switch --create=feat/x",
+                    "git switch --create='feat/x'",
                 ),
             ),
             "warn-conventional-commit": (
@@ -244,6 +249,8 @@ class RulePolicyTests(unittest.TestCase):
                     "git commit --message='Update x'",
                     "git commit -m 'Update the -C flag'",
                     'git commit -am "Update x"',
+                    "git commit -m \"$(cat <<'EOF'\nUpdate a\nEOF\n)\"",
+                    'git commit -m "$(cat <<EOF\nUpdate a\nEOF\n)"',
                 ),
                 (
                     'git commit -m "fix(hooks): a"',
@@ -260,8 +267,13 @@ class RulePolicyTests(unittest.TestCase):
                     "pre-commit run --all-files",
                     "pre-commit --color=never run -a",
                     "python -m pre_commit run",
+                    "pre-commit --config x.yaml run",
                 ),
-                ("pre-commit install", "pre-commit --version"),
+                (
+                    "pre-commit install",
+                    "pre-commit --version",
+                    "pre-commit --config x.yaml install",
+                ),
             ),
         }
         for name, (matching, passing) in cases.items():

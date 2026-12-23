@@ -843,11 +843,18 @@ def canonical_summary(skill_id):
     return ""
 
 
+
+
+def mentions(keyword):
+    """Match a whole word or its plain inflection, so "adr" is not "adrift"."""
+    stem = re.escape(keyword)
+    if keyword.endswith("y"):
+        stem = re.escape(keyword[:-1]) + "(?:y|ies)"
+    return re.search(rf"(?<![a-z0-9]){stem}(?:s|e?d|ing|e?rs?)?(?![a-z0-9])", prompt)
+
+
 matched = [
-    skill_id
-    for skill_id, keywords in ROUTES.items()
-    # A keyword starts at a word boundary, so "adr" does not match "quadrant".
-    if any(re.search(r"(?<![a-z0-9])" + re.escape(keyword), prompt) for keyword in keywords)
+    skill_id for skill_id, keywords in ROUTES.items() if any(map(mentions, keywords))
 ]
 
 if not matched and not binding_context:
