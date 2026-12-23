@@ -56,6 +56,13 @@ pull request. It covers no merge and no remote setting.
 - The approved plan also shortened the two job limits to 20 minutes. This was
   dropped: a job limit must cover its leaf limits, so that a leaf that hangs
   ends with its own evidence. The leaf limits already bound a hang.
+- The first hosted run failed in `candidate-core`: two test modules that pin
+  the selected suites had not been updated. They now expect the link suite.
+- An independent read-only review of `0a64d4a` found no blocker. Its five
+  findings are fixed: two documents that still called the check local-only, a
+  rule that named two gates, an accepted command for the removed gate, a deleted
+  folder tree that did not select the documents linking to its root, and an
+  untested routing output.
 
 ## Verification Evidence
 
@@ -65,11 +72,11 @@ pull request. It covers no merge and no remote setting.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | E01 | AC-0001 | W1 | automated | `4b20113` with four staged breakages, one at a time: a missing target, a deleted Guide, a moved script and a renamed heading | Python 3.12.3 | `python3 scripts/validation/check-document-links.py --mode all --changed --base-ref HEAD --pending-exit-code 3` | 1 | PASS | This Task: each breakage was reported and exited 1, as the criterion expects | true | - |
 | E02 | AC-0002 | W1 | automated | The gate contract of this change | Python 3.12.3 unittest | `python3 -m unittest tests.lib.gate.test_ci_gate_contract tests.validation.test_ci_gate_plan` | 0 | PASS | This Task; the changed tests failed before the contract change | true | - |
-| E03 | AC-0001, AC-0002 | W1 | observation | The pull request of this change | GitHub Actions | - | - | NOT_RUN | Recorded after the first hosted run | true | - |
+| E03 | AC-0001, AC-0002 | W1 | observation | Pull request 1804 at `0a64d4a` | GitHub Actions | `gh pr checks 1804` | 1 | FAIL | `candidate-documents` passed with the link gate; `candidate-core` failed on the two pinned test modules | true | - |
 
 ### Resolution Links
 
-E03 stays open until the hosted run is read.
+E03 stays open until a hosted run of the corrected head passes.
 
 ## Acceptance Decision
 
@@ -83,7 +90,7 @@ E03 stays open until the hosted run is read.
 
 ### Remaining Conditions
 
-The hosted observation (E03) and the owner's acceptance of each criterion.
+A passing hosted run that resolves E03, and the owner's acceptance of each criterion.
 
 ## Handoff
 

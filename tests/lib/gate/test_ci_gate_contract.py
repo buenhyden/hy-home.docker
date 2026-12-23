@@ -545,6 +545,15 @@ class PublicSuiteRegistryTests(unittest.TestCase):
         links["argv"] = ["--mode", "traceability"]
         cases.append(("weakened-capability", weakened, "ci-gate-validator-arguments"))
 
+        one_mode = json.loads(json.dumps(baseline))
+        for row in (
+            *one_mode["public_gate"]["validators"],
+            *one_mode["gate_nodes"],
+        ):
+            if row["gate_id"] == "leaf.docs-traceability":
+                row["argv"][1] = "direction"
+        cases.append(("one-link-mode", one_mode, "ci-gate-validator-arguments"))
+
         for label, document, expected_code in cases:
             with self.subTest(label=label):
                 with self.assertRaises(contract.GateContractError) as caught:

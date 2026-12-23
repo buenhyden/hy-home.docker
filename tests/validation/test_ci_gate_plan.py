@@ -2197,6 +2197,19 @@ class CiGateRunnerContractTests(unittest.TestCase):
         self.assertEqual((0, ""), (status, err))
         self.assertIn("selected=true\n", out)
 
+    def test_routing_reports_a_job_without_a_gate_as_unselected(self) -> None:
+        with (
+            mock.patch.object(runner, "select_job_plan", return_value=()),
+            mock.patch.object(
+                runner, "prepare_candidate_plan", return_value=("{}", "digest")
+            ),
+        ):
+            status, out, err = self._hosted_job_main(
+                "--routing", "--job", "candidate-documents"
+            )
+        self.assertEqual((0, ""), (status, err))
+        self.assertIn("selected=false\n", out)
+
     def test_selected_hosted_job_requires_seed_evidence(self) -> None:
         with mock.patch.object(runner, "execute_execution_plan") as execute:
             status, stdout, stderr = self._hosted_job_main("--job", "candidate-core")

@@ -959,6 +959,13 @@ def select_changed_documents(
     nodes = _node_map(graph)
     consumers, structural = _document_consumers(graph)
     targets = paths | {path.parent for path in paths}
+    # Deleting the last file of a tree also removes the folders above it.
+    targets |= {
+        folder
+        for path in paths
+        for folder in path.parents
+        if not graph.repo_root.joinpath(folder).exists()
+    }
     targets |= {_nfc_path(path) for path in targets}
     selected = set(paths)
     selected.update(
