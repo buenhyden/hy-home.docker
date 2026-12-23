@@ -57,7 +57,8 @@ permanent source are refused, not reviewed.
    owner, then record `decide CANDIDATE_ID accepted|rejected --owner OWNER`;
    leave an undecidable candidate pending until it expires. `accepted` also
    writes the promotion through the memory CLI outbox at once; rerun
-   `session_analysis.py promote` only when it exits 1 with a pending intent.
+   `session_analysis.py promote` when it exits 1 with a pending intent, and read `refused` and `stale` in
+   its result, because a refused promotion can still exit 0.
    Report the current canonical source each one
    points to.
 

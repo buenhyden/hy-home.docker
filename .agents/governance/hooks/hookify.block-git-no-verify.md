@@ -12,7 +12,7 @@ action: "block"
 enabled: true
 event: "bash"
 name: "block-git-no-verify"
-pattern: "\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+commit\\b(?:\\\\[\\s\\S]|[^\\\\;&|\\n\\\"']|\\\"(?:\\\\[\\s\\S]|[^\\\"\\\\])*\\\"|'[^']*')*?(?:\\s|\\\\\\n)(?:--no-veri(?:f(?:y)?)?\\b|-[aeiopqsvz]*n[A-Za-z]*(?=[\\s;&|)\\\"'`]|$))|\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?){0,8}?\\s+-c\\s*['\\\"]?core\\.(?i:hookspath)=[^;&|\\n]{0,400}?\\bcommit\\b"
+pattern: "\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+commit\\b(?:\\\\[\\s\\S]|[^\\\\;&|\\n\\\"']|\\\"(?:\\\\[\\s\\S]|[^\\\"\\\\])*\\\"|'[^']*')*?(?:\\s|\\\\\\n)(?:--no-veri(?:f(?:y)?)?\\b|-[aeiopqsvz]*n[A-Za-z]*(?=[\\s;&|)\\\"'`]|$))|\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?){0,8}?\\s+-c\\s*['\\\"]?core\\.(?i:hookspath)=\\S*(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?){0,8}?\\s+commit\\b"
 ---
 
 # Git Commit Check Bypass Rule

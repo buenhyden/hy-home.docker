@@ -319,18 +319,19 @@ try:
 
     command = tool_input.get("command") if tool_name in {"", "Bash", "Monitor"} else ""
     command = command if isinstance(command, str) else ""
-    # A file tool reads content as `cat` does; Antigravity has no read deny.
-    if tool_name == "Read" and isinstance(tool_input.get("file_path"), str):
-        command = "cat " + re.sub(r"[^\w./-]", "_", tool_input["file_path"])
+    # A file tool returns content as `cat` does; Antigravity has no read deny.
+    if tool_name in {"Read", "Grep"}:
+        targets = [tool_input.get(key) for key in ("file_path", "path", "glob")]
+        command = "\n".join(
+            "cat " + re.sub(r"[^\w./-]", "_", target)
+            for target in targets
+            if isinstance(target, str)
+        )
     warnings, blocks = hook_rules.evaluate(
         hook_rules.load_rules(project), command=command, edits=tuple(edits)
     )
     system_messages.extend(rule.message for rule in warnings)
-    # The push parser below judges every push; its text rule also fires on a
-    # message that only mentions one.
-    denials.extend(
-        rule for rule in blocks if rule.name != hook_rules.IMPLICIT_MAIN_PUSH.name
-    )
+    denials.extend(blocks)
     if tool_name in {"", "Bash", "Monitor"}:
         push_rule = hook_rules.implicit_main_push(
             command, pathlib.Path(str(data.get("cwd") or project))

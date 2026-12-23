@@ -246,11 +246,12 @@ def evaluate(
 ) -> tuple[tuple[Rule, ...], tuple[Rule, ...]]:
     """Return the (warning, blocking) rules this payload triggers, in name order."""
 
-    command = _executed_text(command)
+    # A warning may judge the message itself; a block needs text that can run.
+    judged = {"warn": command, "block": _without_data(command)}
     fired: dict[str, Rule] = {}
     for rule in rules:
         if rule.event == "bash":
-            if command and _matches(rule, {"command": command}):
+            if command and _matches(rule, {"command": judged[rule.action]}):
                 fired[rule.name] = rule
             continue
         for file_path, new_text in edits:
@@ -390,17 +391,23 @@ def _strip_comments(command: str) -> str:
     out = list(command)
     quote = ""
     index = 0
+    escaped = -2
     while index < len(command):
         character = command[index]
         if quote == "'":
             quote = "" if character == "'" else quote
         elif character == "\\":
             index += 1
+            escaped = index
         elif quote == '"':
             quote = "" if character == '"' else quote
         elif character in "'\"":
             quote = character
-        elif character == "#" and (index == 0 or command[index - 1] in " \t\n;&|()<>"):
+        elif (
+            character == "#"
+            and escaped != index - 1
+            and (index == 0 or command[index - 1] in " \t\n;&|()<>")
+        ):
             end = command.find("\n", index)
             end = len(command) if end < 0 else end
             out[index:end] = " " * (end - index)
@@ -410,22 +417,80 @@ def _strip_comments(command: str) -> str:
     return "".join(out)
 
 
-def _executed_text(command: str) -> str:
-    """Return `command` without comments, joined lines and heredoc data.
+# The only heredoc consumers whose input is a message, never a command.
+_DATA_CONSUMER = re.compile(
+    r"\s*(?:[^\"'`$()<|;#\n]*&&\s*)?"
+    r"(?:git(?:\s+-C\s+\S+)?\s+(?:commit|tag)|gh)\b[^\"'`$()<>|;&#\n]*"
+    r"(?:\"\$\(\s*cat\s*)?"
+)
+_MESSAGE = re.compile(
+    r"\b(?:git(?:\s+-C\s+\S+)?\s+(?:commit|tag)|gh\s+[a-z]+\s+[a-z]+)\b[^\"'`$()<>|;&#\n]*"
+    r"\s(?:-m|--message|--body|--title|-b|-t)(?:\s+|=)"
+    r"(?P<text>'[^']*'|\"[^\"`$\\]*\")"
+)
 
-    A heredoc body stays when its line also names a shell, which runs it.
+
+def _quote_state(text: str) -> str:
+    """Return the quote character still open at the end of `text`, or ``""``."""
+
+    quote = ""
+    index = 0
+    while index < len(text):
+        character = text[index]
+        if quote == "'":
+            quote = "" if character == "'" else quote
+        elif character == "\\":
+            index += 1
+        elif character == quote:
+            quote = ""
+        elif not quote and character in "'\"":
+            quote = character
+        index += 1
+    return quote
+
+
+def _without_data(command: str) -> str:
+    """Return `command` without text that no shell can run.
+
+    Everything stays unless its position proves it is data: a comment, the
+    quoted message of `git commit`, `git tag` or `gh`, and a heredoc that one
+    of those reads without a pipe and without an expansion. A
+    form this cannot judge keeps its text, so a rule still sees it.
     """
 
-    def body(match: re.Match[str]) -> str:
-        start = command.rfind("\n", 0, match.start()) + 1
-        line = command[start : match.start()] + match.group(3)
-        if _RUNNERS & {
-            pathlib.PurePath(word).name for word in re.split(r"[\s;&|()]+", line)
-        }:
-            return match.group(0)
-        return f"<<{match.group(2)}{match.group(3)}"
-
-    return _strip_comments(_HEREDOC.sub(body, command)).replace("\\\n", " ")
+    kept = ""
+    rest = command
+    ambiguous = False
+    while (match := _HEREDOC.search(rest)) is not None:
+        before = kept + rest[: match.start()]
+        start = before.rfind("\n") + 1
+        body = match.group(0).partition("\n")[2]
+        data = (
+            _DATA_CONSUMER.fullmatch(before[start:]) is not None
+            and not before[:start].endswith("\\\n")
+            and not _quote_state(before[:start])
+            and re.search(r"[\"'`$()<|;&\\]", match.group(3)) is None
+            and (match.group(1) or re.search(r"[`$]", body) is None)
+        )
+        if data:
+            kept = before + "<<" + match.group(2) + match.group(3)
+        else:
+            kept = before + match.group(0)
+            ambiguous = True
+        rest = rest[match.end() :]
+    text = kept + rest
+    position = 0
+    while (match := _MESSAGE.search(text, position)) is not None:
+        if _quote_state(text[: match.start()]):
+            position = match.start() + 1
+            continue
+        text = text[: match.start("text")] + "_" + text[match.end("text") :]
+        position = match.start()
+    # An unjudged heredoc body or an expansion can hide a quote, which would
+    # make a quoted `#` look like a comment.
+    if not ambiguous and re.search(r"[$`]", text) is None:
+        text = _strip_comments(text)
+    return re.sub(r"(?<!\\)((?:\\\\)*)\\\n", r"\1", text)
 
 
 def implicit_main_push(command: str, cwd: pathlib.Path) -> Rule | None:

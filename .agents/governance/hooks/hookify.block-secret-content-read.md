@@ -12,7 +12,7 @@ action: "block"
 enabled: true
 event: "bash"
 name: "block-secret-content-read"
-pattern: "(?:(?:^|[\\n;&|(`{]|\\$\\()\\s*(?:(?:[A-Za-z_]\\w*=\\S*|command|exec|time|if|elif|while|until|then|do|else|!|\\{|(?:env|nice|sudo|timeout)(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?){0,8}(?:\\s+\\d[\\d.]*[smhd]?)?)\\s+)*(?:\\\\|(?:/[\\w.-]+)+/)?(?:\\.(?=\\s)|(?:cat|tac|head|tail|less|more|bat|grep|egrep|fgrep|rg|sed|awk|cut|sort|uniq|nl|xxd|od|hexdump|strings|base64|diff|cmp|jq|yq|source|paste|rev|fold|vi|vim|view|nano)\\b)(?:'[^'\\n]*'|\\\"[^\\\"\\n]*\\\"|[^;&|\\n'\\\"])*?(?<=[\\s/])(?:secrets(?:/[^\\s;&|'\\\"<>(){}]*)?|[\\w-]*\\.env(?:\\.(?!example\\b)[\\w.-]+)?[*?]*)(?=[\\s;&|)}]|$))|(?:<\\s*(?:[^\\s;&|'\\\"<>()]*/)?(?:secrets(?:/[^\\s;&|'\\\"<>(){}]*)?|[\\w-]*\\.env(?:\\.(?!example\\b)[\\w.-]+)?[*?]*)(?=[\\s;&|)}]|$))"
+pattern: "(?:(?:^|[\\n;&|(`{]|\\$\\()\\s*(?:(?:[A-Za-z_]\\w*=\\S*|command|exec|time|if|elif|while|until|then|do|else|!|\\{|(?:env|nice|sudo|timeout)(?:\\s+-\\S+(?:\\s+(?!(?:env|nice|sudo|timeout|time|command|exec|if|elif|while|until|then|do|else)\\s)[^-\\s]\\S*)?){0,8}(?:\\s+\\d[\\d.]*[smhd]?)?)\\s+)*(?:\\\\|(?:/[\\w.-]+)+/)?(?:\\.(?=\\s)|(?:cat|tac|head|tail|less|more|bat|grep|egrep|fgrep|rg|sed|awk|cut|sort|uniq|nl|xxd|od|hexdump|strings|base64|diff|cmp|jq|yq|source|paste|rev|fold|vi|vim|view|nano)\\b)(?:'[^'\\n]*'|\\\"[^\\\"\\n]*\\\"|[^;&|\\n'\\\"])*?(?<=[\\s/])(?:secrets(?:/[^\\s;&|'\\\"<>(){}]*)?|[\\w-]*\\.env(?:\\.(?!example\\b)[\\w.-]+)?[*?]*)(?=[\\s;&|)}]|$))|(?:<\\s*(?:[^\\s;&|'\\\"<>()]*/)?(?:secrets(?:/[^\\s;&|'\\\"<>(){}]*)?|[\\w-]*\\.env(?:\\.(?!example\\b)[\\w.-]+)?[*?]*)(?=[\\s;&|)}]|$))"
 ---
 
 # BLOCKED: secret content read
@@ -39,6 +39,9 @@ follow a newline or another command separator, an environment assignment,
 `env`, `command`, `exec`, `timeout`, `sudo` (with their options), `if`,
 `while`, `then`, `do` or `{`, and may be written as a path, `\cat` or `.`;
 quoted arguments before the path may contain `;` or `|`.
+
+The dispatcher checks the target of a `Read` or `Grep` tool call the same
+way. A comment and the message of `git commit`, `git tag` or `gh` are data.
 
 Metadata stays allowed: listing, finding, `stat`, `test` and `wc -c`, a
 quoted search term such as `grep -rn '.env' docs`, `.env.example`, and a
