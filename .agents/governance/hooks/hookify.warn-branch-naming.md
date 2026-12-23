@@ -12,7 +12,7 @@ action: "warn"
 enabled: true
 event: "bash"
 name: "warn-branch-naming"
-pattern: "\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+(?:checkout|switch|worktree\\s+add)\\b(?:\\\\[\\s\\S]|[^\\\\;&|\\n\\\"']|\\\"(?:\\\\[\\s\\S]|[^\\\"\\\\])*\\\"|'[^']*')*?\\s(?:-[bBcC]\\s*|(?:--create|--force-create)[\\s=]+)[\\\"']?(?![\\\"'$\\s]|(build|chore|ci|deps|docs|feat|fix|perf|refactor|release|revert|style|test|hotfix|renovate|codex)/)"
+pattern: "\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+(?:checkout|switch|worktree\\s+add)\\b(?:\\\\[\\s\\S]|[^\\\\;&|\\n\\\"']|\\\"(?:\\\\[\\s\\S]|[^\\\"\\\\])*\\\"|'[^']*')*?\\s(?:-[bBcC]{1}(?:\\s+|(?=[\\w\"']))|(?:--create|--force-create)[\\s=]+)[\\\"']?(?![\\\"'$\\s]|(build|chore|ci|deps|docs|feat|fix|perf|refactor|release|revert|style|test|hotfix|renovate|codex)/)"
 ---
 
 # WARNING: branch naming rule violation

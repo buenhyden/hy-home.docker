@@ -12,7 +12,7 @@ action: "warn"
 enabled: true
 event: "bash"
 name: "warn-pre-commit-manual"
-pattern: "\\bpre[-_]commit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+run\\b"
+pattern: "\\bpre[-_]commit(?:[ \\t]+-[^\\s;&|]+(?:[ \\t]+[^-\\s;&|][^\\s;&|]*)?)*[ \\t]+run\\b"
 ---
 
 # Manual Pre-commit Execution Warning

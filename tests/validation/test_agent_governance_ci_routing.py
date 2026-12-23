@@ -3677,7 +3677,7 @@ class HookOutputAndMainPushTests(unittest.TestCase):
         )
         self.assertIn("NOT_RUN", json.loads(stop.stdout)["systemMessage"])
 
-    def test_prompt_routes_match_whole_words(self) -> None:
+    def test_prompt_routes_match_word_starts_and_skip_lookalikes(self) -> None:
         state_home = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
         for text, routed, skill in (
             (
@@ -3693,7 +3693,10 @@ class HookOutputAndMainPushTests(unittest.TestCase):
             ("adr를 작성해줘", True, "adr-writing"),
             ("summarise the incidents", True, "incident-response"),
             ("the linters fail", True, "style-validation"),
-            ("find vulnerabilities", True, "security-audit"),
+            ("enable secret scanning", True, "security-audit"),
+            ("help with execution planning", True, "execution-plan-agent"),
+            ("find orphaned documents", True, "knowledge-map-agent"),
+            ("장애2건 분석해줘", True, "incident-response"),
         ):
             with self.subTest(text=text):
                 result = self._event(

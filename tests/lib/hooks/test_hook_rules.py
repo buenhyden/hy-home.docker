@@ -229,6 +229,8 @@ class RulePolicyTests(unittest.TestCase):
                     "git worktree add -b foo .worktrees/foo",
                     "git checkout -bfoo",
                     "git switch --create=foo",
+                    "git switch -cfoo",
+                    "git switch --force-create=foo",
                 ),
                 (
                     "git checkout -b feat/x",
@@ -239,6 +241,8 @@ class RulePolicyTests(unittest.TestCase):
                     "git checkout -bfeat/x",
                     "git switch --create=feat/x",
                     "git switch --create='feat/x'",
+                    "grep -rn 'git checkout -b' docs",
+                    "git commit -m 'docs: Explain `git switch -c`'",
                 ),
             ),
             "warn-conventional-commit": (
@@ -251,6 +255,8 @@ class RulePolicyTests(unittest.TestCase):
                     'git commit -am "Update x"',
                     "git commit -m \"$(cat <<'EOF'\nUpdate a\nEOF\n)\"",
                     'git commit -m "$(cat <<EOF\nUpdate a\nEOF\n)"',
+                    "git commit -m \"$(cat<<'END-MSG'\nUpdate a\nEND-MSG\n)\"",
+                    "git commit -m \"$( cat <<'EOF'\nUpdate a\nEOF\n)\"",
                 ),
                 (
                     'git commit -m "fix(hooks): a"',
@@ -258,6 +264,9 @@ class RulePolicyTests(unittest.TestCase):
                     "git commit --message='chore: a'",
                     "git commit -m \"$(cat <<'EOF'\nfix: a\nEOF\n)\"",
                     'git commit --amend -m "Update x"',
+                    "git commit -m \"$(cat <<'EOF'\nUpdate a\nEOF\n)\" --amend",
+                    "git commit -m \"$(cat <<'EOF'\n\nfix(x)!: a\nEOF\n)\"",
+                    "git commit -m \"$(cat <<'EOF'\nMerge branch a\nEOF\n)\"",
                     'git commit -m "fix: a" -m "Longer body"',
                     "git commit -F msg.txt && python3 -m unittest tests.x",
                 ),
@@ -273,6 +282,9 @@ class RulePolicyTests(unittest.TestCase):
                     "pre-commit install",
                     "pre-commit --version",
                     "pre-commit --config x.yaml install",
+                    "pre-commit --version; npm run test",
+                    "pre-commit --version && npm run test",
+                    "pre-commit -V\nuv run pytest",
                 ),
             ),
         }
