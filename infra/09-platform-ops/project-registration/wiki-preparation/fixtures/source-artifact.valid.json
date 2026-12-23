@@ -4,7 +4,7 @@
   "mode": "preparation-only",
   "source": {
     "repository": "buenhyden/blog-data",
-    "ref": "dev",
+    "ref": "main",
     "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "paths": [
       "Literature/synthetic.md"

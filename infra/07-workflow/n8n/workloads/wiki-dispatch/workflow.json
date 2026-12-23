@@ -141,7 +141,7 @@
       {
        "id": "wiki-request-body",
        "name": "request_body",
-       "value": "={{ $json.stored_body || JSON.stringify({ job_type: 'source-refresh', definition_version: 1, idempotency_key: $('Plan Operation').item.json.idempotency_key, scheduled_at: $('Plan Operation').item.json.scheduled_at, deadline_at: $('Plan Operation').item.json.deadline_at, sources: ['buenhyden/blog-data@dev', 'buenhyden/Project-Template@dev', 'buenhyden/hy-home.docker@main', 'buenhyden/hy-home.k8s@main'] }) }}",
+       "value": "={{ $json.stored_body || JSON.stringify({ job_type: 'source-refresh', definition_version: 1, idempotency_key: $('Plan Operation').item.json.idempotency_key, scheduled_at: $('Plan Operation').item.json.scheduled_at, deadline_at: $('Plan Operation').item.json.deadline_at, sources: ['buenhyden/blog-data@main', 'buenhyden/Project-Template@dev', 'buenhyden/hy-home.docker@main', 'buenhyden/hy-home.k8s@main'] }) }}",
        "type": "string"
       }
      ]

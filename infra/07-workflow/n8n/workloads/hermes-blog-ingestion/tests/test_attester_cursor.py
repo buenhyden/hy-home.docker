@@ -350,7 +350,7 @@ BLOGDATA = os.environ.get("HYHOME_BLOGDATA_ROOT")
 
 @unittest.skipUnless(
     BLOGDATA and shutil.which("node"),
-    "set HYHOME_BLOGDATA_ROOT to a blog-data checkout at dev 95320feb or later",
+    "set HYHOME_BLOGDATA_ROOT to a blog-data checkout at main",
 )
 class BlogDataGatewayTest(unittest.TestCase):
     """WU-0003 procedure against the real blog-data Gateway, loopback only.

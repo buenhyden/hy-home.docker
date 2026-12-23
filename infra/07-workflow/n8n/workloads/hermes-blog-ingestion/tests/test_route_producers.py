@@ -3,7 +3,7 @@
 The static tests always run. The offline test starts the blog-data Gateway
 (blog-data SPEC-0167 WU-0002) with this map and synthetic credentials on loopback and
 proves a Publisher credential cannot use a Hermes route; it runs only when
-HYHOME_BLOGDATA_ROOT names a blog-data checkout at dev 95320feb or later.
+HYHOME_BLOGDATA_ROOT names a blog-data checkout at main.
 """
 
 import hashlib
@@ -82,7 +82,7 @@ class RouteMapTest(unittest.TestCase):
 
 @unittest.skipUnless(
     BLOGDATA and shutil.which("node"),
-    "set HYHOME_BLOGDATA_ROOT to a blog-data checkout at dev 95320feb or later",
+    "set HYHOME_BLOGDATA_ROOT to a blog-data checkout at main",
 )
 class OfflineCrossProducerTest(unittest.TestCase):
     # The planned HOME credential set is Hermes on every scope. The Publisher

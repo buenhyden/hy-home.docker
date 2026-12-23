@@ -1,13 +1,13 @@
 ---
 title: "제품 intake와 제외 범위"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # 제품 intake와 제외 범위
@@ -18,7 +18,7 @@ updated: "2026-12-22"
 
 원천 문서의 출처·권한·최신성을 따라 추후 탐색하고 Literature 후보를 사람이 선택하여 인계하는 제품 준비입니다. 사용자는 권한이 있는 원천을 선택하고 동기화 상태·인용 근거·후보를 확인합니다. 지연 또는 실패 시 최신성 상태를 숨기지 않습니다.
 
-허용 knowledge source는 `buenhyden/blog-data@dev`, `buenhyden/Project-Template@dev`, `buenhyden/hy-home.docker@main`, `buenhyden/hy-home.k8s@main` 네 pinned repository/ref입니다. 각 소비 실행은 해당 ref의 immutable revision을 별도로 기록해야 하며, 이 준비 패키지는 revision을 검증하거나 fetch하지 않습니다. `dev`는 지식 원천이며 미래 앱 생성용 검증된 Project-Template `main` release와 다릅니다. 읽기 전용 intake에서 [Project-Template main](https://github.com/buenhyden/Project-Template)은 `6b1c7394f1e08c0ce566f76b4644c2cad9c89891`(unprotected), README blob은 `0c9c037a98b220b1c5443468a3ddcdb68b0589bd`였습니다. [latest release](https://github.com/buenhyden/Project-Template/releases/latest)는 HTTP 404 (exit 1)여서 verified main release는 `BLOCKED_FACTS`이고, SPDX license는 null이라 rights는 UNKNOWN입니다. language 관측값 Python/Shell은 automation뿐이며 앱 stack은 미결정입니다. README는 강제 language/framework 없이 product·stack intake 뒤 Stage01을 진행하고, `bash scripts/ws.sh bootstrap --dry-run`을 검토한 뒤에만 bootstrap하도록 안내합니다. 이 작업은 bootstrap을 실행하거나 외부 workspace를 만들지 않았습니다. 공유 brief는 제목만 반환되어 원문 본문에 접근할 수 없었으므로 추정으로 채우지 않습니다. 이 상태는 배포·재사용 허가가 아닙니다.
+허용 knowledge source는 `buenhyden/blog-data@main`, `buenhyden/Project-Template@dev`, `buenhyden/hy-home.docker@main`, `buenhyden/hy-home.k8s@main` 네 pinned repository/ref입니다. 각 소비 실행은 해당 ref의 immutable revision을 별도로 기록해야 하며, 이 준비 패키지는 revision을 검증하거나 fetch하지 않습니다. `dev`는 지식 원천이며 미래 앱 생성용 검증된 Project-Template `main` release와 다릅니다. 읽기 전용 intake에서 [Project-Template main](https://github.com/buenhyden/Project-Template)은 `6b1c7394f1e08c0ce566f76b4644c2cad9c89891`(unprotected), README blob은 `0c9c037a98b220b1c5443468a3ddcdb68b0589bd`였습니다. [latest release](https://github.com/buenhyden/Project-Template/releases/latest)는 HTTP 404 (exit 1)여서 verified main release는 `BLOCKED_FACTS`이고, SPDX license는 null이라 rights는 UNKNOWN입니다. language 관측값 Python/Shell은 automation뿐이며 앱 stack은 미결정입니다. README는 강제 language/framework 없이 product·stack intake 뒤 Stage01을 진행하고, `bash scripts/ws.sh bootstrap --dry-run`을 검토한 뒤에만 bootstrap하도록 안내합니다. 이 작업은 bootstrap을 실행하거나 외부 workspace를 만들지 않았습니다. 공유 brief는 제목만 반환되어 원문 본문에 접근할 수 없었으므로 추정으로 채우지 않습니다. 이 상태는 배포·재사용 허가가 아닙니다.
 
 실제 Wiki Core/API/UI/검색·embedding·crawler, 앱 DB·role·collection·bucket·credential·외부 workspace·예약 workflow·blog-data 쓰기는 생성하지 않습니다. 학습 앱과 LAB runtime은 제외합니다. PostgreSQL/object/Qdrant 등 기존 엔진의 존재는 앱이 구현되었다는 증거가 아닙니다.
 

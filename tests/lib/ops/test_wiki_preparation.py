@@ -70,7 +70,7 @@ class PreparationTests(unittest.TestCase):
             lambda d: d.update(namespace="other-project"),
             lambda d: d["identity"].update(audience=""),
             lambda d: d.update(permissions=["admin"]),
-            lambda d: d["sources"][0].update(ref="main"),
+            lambda d: d["sources"][0].update(ref="dev"),
             lambda d: d["sources"][0].update(paths=["../secret"]),
             lambda d: d.update(disabled_by_design=["wiki-runtime"]),
             lambda d: d["registration"]["approval"].update(state="approved"),
@@ -223,7 +223,7 @@ class PreparationTests(unittest.TestCase):
             ("consumer-manifest", lambda p: p.update(project_id="other-project")),
             (
                 "consumer-manifest",
-                lambda p: p["sources"]["buenhyden/blog-data"].update(refs=["main"]),
+                lambda p: p["sources"]["buenhyden/blog-data"].update(refs=["dev"]),
             ),
             (
                 "consumer-manifest",
@@ -245,12 +245,12 @@ class PreparationTests(unittest.TestCase):
             ),
             (
                 "consumer-manifest",
-                lambda p: p["sources"]["buenhyden/blog-data"].update(refs=["dev", 1]),
+                lambda p: p["sources"]["buenhyden/blog-data"].update(refs=["main", 1]),
             ),
             (
                 "consumer-manifest",
                 lambda p: p["sources"]["buenhyden/blog-data"].update(
-                    refs=["dev", *[f"extra-{index}" for index in range(128)]]
+                    refs=["main", *[f"extra-{index}" for index in range(128)]]
                 ),
             ),
             (

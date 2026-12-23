@@ -28,7 +28,7 @@
   },
   "sources": [
     {
-      "repository": "buenhyden/blog-data", "ref": "dev", "visibility": "private",
+      "repository": "buenhyden/blog-data", "ref": "main", "visibility": "private",
       "rights": {"license": "none (no LICENSE file)", "basis": "owner-grant", "granted_by": "@buenhyden", "granted_on": "2026-11-30"},
       "collect": "allowed",
       "provision": {

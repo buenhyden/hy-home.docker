@@ -37,7 +37,7 @@ CONTRACT = ROOT / BASE / "wiki-consumer.json"
 SCHEMA = ROOT / BASE / "contract.schema.json"
 LEDGER = ROOT / "infra/09-platform-ops/service-integration/interface-policy.json"
 BASE_SOURCES = {
-    ("buenhyden/blog-data", "dev"),
+    ("buenhyden/blog-data", "main"),
     ("buenhyden/Project-Template", "dev"),
     ("buenhyden/hy-home.docker", "main"),
     ("buenhyden/hy-home.k8s", "main"),

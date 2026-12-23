@@ -24,7 +24,7 @@ SOURCES = MappingProxyType(
         "hy-home.docker": ("buenhyden/hy-home.docker", "main"),
         "hy-home.k8s": ("buenhyden/hy-home.k8s", "main"),
         "Project-Template": ("buenhyden/Project-Template", "dev"),
-        "blog-data": ("buenhyden/blog-data", "dev"),
+        "blog-data": ("buenhyden/blog-data", "main"),
     }
 )
 _FIELDS = frozenset(
