@@ -1,13 +1,13 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.15.8"
+version: "1.15.9"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-24"
 ---
 
 # Hermes 수집 전송 소스
@@ -476,8 +476,9 @@ python3 -I -m publisher.cli attest-queue \
 - 실행 단위는 `deploy/hermes-attester.service`(oneshot)와 `.timer`입니다. 비밀은
   `/etc/hermes-attester/`에 두며 런타임 Python은 HTMLParser 보완이 반영된 최신 패치
   판본이어야 합니다(RUN-0053 기록).
-- 운영 반영은 저장소 스크립트로 합니다. `sudo bash deploy/install-attester.sh`는 병합된
-  `origin/main`의 Attester release를 설치하고 `.env`의 `DEFAULT_URL`로
+- 운영 반영은 저장소 스크립트로 합니다. `sudo bash deploy/install-attester.sh`는 스크립트에
+  고정한 `hermes-producer-plugin` 릴리스(tag·커밋·SHA-256)를 내려받아 모두 일치할 때만 설치하고, systemd unit은 병합된
+  `origin/main`에서 가져옵니다. 다른 릴리스로 바꿀 때는 세 값을 함께 바꿉니다. `.env`의 `DEFAULT_URL`로
   `/etc/hermes-attester/environment`를 만든 뒤 한 번 수동 실행해 통과할 때만 timer를 켭니다
   (실패하면 timer를 멈춥니다).
 - 플러그인과 Cron 프롬프트는 서버 B의 Hermes 작업공간이 반영합니다. 플러그인은 producer
