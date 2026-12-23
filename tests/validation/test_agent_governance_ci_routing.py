@@ -3274,11 +3274,15 @@ class HookOutputAndMainPushTests(unittest.TestCase):
             ".env.production",
             ".env.stag*",
             "dev.env",
+            "?env.production",
+            "*env.qa",
+            ".en[v].production",
+            ".e*.production",
             "{.env",
         ):
             with self.subTest(glob=pattern):
                 self.assertTrue(self._refused("Grep", pattern="x", glob=pattern))
-        for pattern in ("*", "*.{ts,tsx}", "!.env", ".env.example", "*.[ch]"):
+        for pattern in ("*", "*.{ts,tsx}", "!.env", ".env.example", "*.[ch]", "*.yml"):
             with self.subTest(glob=pattern):
                 self.assertFalse(self._refused("Grep", pattern="x", glob=pattern))
         self.assertFalse(self._refused("Grep", pattern=".env", path="docs"))

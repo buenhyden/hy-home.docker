@@ -559,13 +559,18 @@ def glob_reads_secret(glob: str) -> bool:
                     return True
                 if any(
                     _SECRET_NAME.fullmatch(re.sub(r"[*?]+", wildcard, name))
-                    for wildcard in ("", "x")
+                    for wildcard in ("", "x", ".")
                 ):
                     return True
-                if any(fnmatch.fnmatchcase(s, name) for s in _SECRET_NAMES) and not any(
-                    fnmatch.fnmatchcase(s, name) for s in _ORDINARY_NAMES
+                # The glob's own suffix names the environment it may select.
+                suffix = name.rpartition(".")[2]
+                secret = (*_SECRET_NAMES, f".env.{suffix}")
+                ordinary = (*_ORDINARY_NAMES, f"a.{suffix}")
+                if suffix != "example" and any(
+                    fnmatch.fnmatchcase(sample, name) for sample in secret
                 ):
-                    return True
+                    if not any(fnmatch.fnmatchcase(s, name) for s in ordinary):
+                        return True
     return False
 
 
