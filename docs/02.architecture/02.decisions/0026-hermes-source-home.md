@@ -1,6 +1,6 @@
 ---
 title: "Hermes Source Home"
-version: "1.0.0"
+version: "1.1.0"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -91,7 +91,8 @@ plugin, the shared modules, the Attester and the Publisher.
   holds them.
 - The Attester, the Publisher and the research prompt are licensed under MIT, as the
   plugin files and the eight shared modules already are. The plugin repository
-  marks each file.
+  marks each file. The candidate validator and the contract fixtures that move with
+  them get the same license.
 
 Reopen this decision when the plugin and the Attester no longer share a module,
 when another person needs access to only one of them, or when the plugin
@@ -101,9 +102,16 @@ repository can no longer test on Linux and Windows.
 
 Decided by the owner, @buenhyden, on 2026-12-23; status `accepted`. The owner
 chose the plugin repository as the source and the same repository for the
-Attester, then ordered this record accepted. Until a file has been moved and
-removed here, its source stays in this repository. The record approves no copy,
+Attester, then ordered this record accepted. The record approves no copy,
 release, install or deletion.
+
+The source changes hands in one moment for all files: the merge of the change
+that brings them into the plugin repository. Until then this repository is the
+source, except for the files its `source-lock.json` marks as owned there. After
+it the copy that remains here is frozen for rollback: a fix is applied in both
+places and recorded, until the files are removed here. The owner set this moment
+on 2026-12-23; the record first named the removal here instead, which would have
+left two sources between the two steps.
 
 #### Supersession
 

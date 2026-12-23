@@ -1,6 +1,6 @@
 ---
 title: "Architecture Decision Records"
-version: "2.2.9"
+version: "2.2.10"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -148,7 +148,7 @@ docs/02.architecture/02.decisions/
   OpenBao 2.7에서 seal plugin 전환을 검토하고 수동 Shamir unseal을 유지하는 accepted decision.
   재검토 trigger를 담는다.
 - [`PROD-ADR-0026`](0026-hermes-source-home.md):
-  Hermes 수집 코드의 원본을 `hermes-producer-plugin` 저장소 하나로 옮기는 accepted decision. 각 파일이 옮겨져 여기서 지워질 때까지 원본은 이 저장소이다.
+  Hermes 수집 코드의 원본을 `hermes-producer-plugin` 저장소 하나로 옮기는 accepted decision. 코드 이관 PR이 그 저장소에 병합될 때까지 원본은 이 저장소이고, 그 뒤 여기 남는 파일은 지울 때까지 되돌리기용 사본이다.
 
 #### Classification
 
