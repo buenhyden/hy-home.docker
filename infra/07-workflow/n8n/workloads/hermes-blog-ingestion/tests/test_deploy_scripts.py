@@ -1,5 +1,6 @@
 """The operator scripts stay site-neutral and feed the unit what it reads."""
 
+import hashlib
 import json
 import os
 import re
@@ -34,18 +35,121 @@ class DeployScriptTests(unittest.TestCase):
         unit = (DEPLOY / "hermes-attester.service").read_text()
         install = (DEPLOY / "install-attester.sh").read_text()
         fetch = (WORKLOAD / "publisher/source_fetch.py").read_text()
-        (printf,) = re.findall(r"printf '([^']*)'.*environment\.new", install, re.S)
+        (printf,) = re.findall(
+            r'printf .([^\n]*?). "\$SITE".*?"\$STAGE/environment"\n', install, re.S
+        )
         written = set(re.findall(r"([A-Z_]+)=", printf))
         read = set(re.findall(r"\$\{([A-Z_]+)\}", unit))
         read |= set(re.findall(r'os\.environ\.get\("([A-Z_]+)"', fetch))
         self.assertEqual(read, written)
         self.assertIn("EnvironmentFile=/etc/hermes-attester/environment", unit)
-        self.assertIn("/etc/hermes-attester/environment.new", install)
+        self.assertIn("/etc/hermes-attester/environment\n", install)
 
     def test_failed_install_stops_the_timer(self):
         install = (DEPLOY / "install-attester.sh").read_text()
         failure = install.split("else", 1)[1]
         self.assertIn("systemctl disable --now hermes-attester.timer", failure)
+
+
+class AttesterReleasePinTests(unittest.TestCase):
+    """The installer runs only the pinned release of hermes-producer-plugin."""
+
+    def setUp(self):
+        self.install = (DEPLOY / "install-attester.sh").read_text()
+        (self.fetch,) = re.findall(
+            r"^fetch_release\(\) \{\n.*?^\}\n", self.install, re.M | re.S
+        )
+        self.commit = "0" * 39 + "1"
+        self.archive = subprocess.run(
+            ["git", "archive", "--format=tar", "HEAD", "--", "deploy"],
+            cwd=WORKLOAD,
+            capture_output=True,
+            check=True,
+        ).stdout
+        self.head = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=WORKLOAD, text=True
+        ).strip()
+
+    def run_fetch(self, commit, digest, download="cat {source}"):
+        """Run the script's own function with a stand-in for the download."""
+        with tempfile.TemporaryDirectory() as directory:
+            source, target = Path(directory) / "source", Path(directory) / "target"
+            source.write_bytes(self.archive)
+            result = subprocess.run(
+                [
+                    "bash",
+                    "-c",
+                    f"set -euo pipefail\nas_user() {{ {download.format(source=source)}; }}\n"
+                    f"TAG=v0 COMMIT={commit} SHA256={digest}\n"
+                    f"{self.fetch}fetch_release {target}\n",
+                ],
+                capture_output=True,
+                check=False,
+                text=True,
+            )
+            return result, target.exists()
+
+    def test_exact_release_is_accepted(self):
+        digest = hashlib.sha256(self.archive).hexdigest()
+        result, kept = self.run_fetch(self.head, digest)
+        self.assertEqual((0, True), (result.returncode, kept), result.stderr)
+
+    def test_other_bytes_or_another_commit_are_refused(self):
+        digest = hashlib.sha256(self.archive).hexdigest()
+        for name, commit, pinned in (
+            ("bytes", self.head, "0" * 64),
+            ("commit", self.commit, digest),
+        ):
+            with self.subTest(name):
+                result, kept = self.run_fetch(commit, pinned)
+                self.assertNotEqual(0, result.returncode)
+                self.assertFalse(kept, "a refused archive must not stay")
+
+    def test_failed_download_is_refused_even_with_the_right_bytes(self):
+        digest = hashlib.sha256(self.archive).hexdigest()
+        result, kept = self.run_fetch(self.head, digest, "cat {source}; return 22")
+        self.assertNotEqual(0, result.returncode)
+        self.assertFalse(kept)
+
+    def test_root_writes_the_download_and_curl_reads_no_user_config(self):
+        self.assertIn("as_user curl -q ", self.fetch)
+        self.assertIn('| cat > "$1"', self.fetch)
+
+    def test_units_cannot_replace_the_verified_installer(self):
+        self.assertEqual(
+            {"deploy/hermes-attester.service", "deploy/hermes-attester.timer"},
+            set(re.findall(r'"\$WL/([^"]+)"', self.install)),
+        )
+        self.assertIn('tar -xf - -C "$STAGE/units" "${UNIT_FILES[@]}"', self.install)
+
+    def test_release_is_linked_after_the_last_step_that_can_fail(self):
+        order = [
+            self.install.index(step)
+            for step in (
+                '"$STAGE/environment" /etc/hermes-attester/environment',
+                "\nsystemctl daemon-reload",
+                "\nln -sfn",
+                "\nif systemctl start hermes-attester.service",
+            )
+        ]
+        self.assertEqual(sorted(order), order)
+
+    def test_pin_is_complete_and_checked_before_root_runs_it(self):
+        self.assertRegex(self.install, r"(?m)^TAG=v\d+\.\d+\.\d+$")
+        self.assertRegex(self.install, r"(?m)^COMMIT=[0-9a-f]{40}$")
+        self.assertRegex(self.install, r"(?m)^SHA256=[0-9a-f]{64}$")
+        body = self.install.replace(self.fetch, "")
+        order = [
+            body.index("fetch_release "),
+            body.index('tar -xf "$TAR"'),
+            body.index('install.py" --role attester'),
+        ]
+        self.assertEqual(sorted(order), order)
+
+    def test_program_code_of_this_repository_is_not_installed(self):
+        self.assertNotIn("$WL/install.py", self.install)
+        for path in re.findall(r"archive --format=tar .*?(?=\|)", self.install, re.S):
+            self.assertNotRegex(path, r'-- "\$WL"\s')
 
 
 class CronPromptTests(unittest.TestCase):

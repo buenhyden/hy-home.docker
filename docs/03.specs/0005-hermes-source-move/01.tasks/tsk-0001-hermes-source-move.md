@@ -1,6 +1,6 @@
 ---
 title: "Hermes Source Move Task"
-version: 0.1.5
+version: 0.1.6
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-23"
+updated: "2026-12-24"
 layer: specs
 artifact_id: "SPEC-0005-TSK-0001"
 parent_ids:
@@ -92,6 +92,18 @@ tag, install or deletion.
   repositories. The workload README names the new source. The installed Attester keeps
   its present code until W6, and the plugin on server B until its next tag. Source: user, 2026-12-23: the order was to work on the
   changes in both repositories and to stop and report before the commit.
+- W3, after the move: pull request 1820 here merged on 2026-12-23 as `a5b04b1`, and
+  pull request 63 there as `cb498a3`.
+- W4: the plugin repository published `v0.5.0` from commit `8cbbcc4` on 2026-12-24
+  after its Windows and Linux suites passed on that commit. Against the installed
+  tag `v0.4.11` the bundle differs in `plugin.yaml` (version), `source_check.py`
+  (web encodings) and `winfs.py` (the former patch is part of the module).
+- W5: `install-attester.sh` downloads the Attester archive of that release and keeps
+  it only if its SHA-256 and its commit equal the values in the script. The program
+  code of this repository is no longer installed. The systemd units still come from
+  merged `origin/main`. The release to return to is
+  `e2349ab82abc659f96f84bbe4e1c84e06214533a`. Source: user, 2026-12-24: the order was to change the
+  installer with the pinned commit and SHA-256 and to stop before the commit.
 
 ### Blockers and Decisions
 
@@ -111,6 +123,10 @@ tag, install or deletion.
 | E01 | AC-0001 | W1 | observation | `d7bc39f` here and `0dff017` in `buenhyden/hermes-producer-plugin` | Git blob hashes and file names | - | - | PASS | This Task: 114 files, 15 identical, 11 different, 88 absent; every file is in one group that the Plan names | true | - |
 | E02 | AC-0002 | W3 | observation | `a4b6da0`, merged as `ce698a0`, in `buenhyden/hermes-producer-plugin` | Hosted Linux and Windows jobs of pull request 61 | - | - | PASS | `windows-producer`, `windows-portability` and `linux-attester` passed | true | - |
 | E03 | AC-0002 | W3 | automated | `8de84e1` with the encoding limit | Linux, Python 3.12, PyYAML, blog-data at `main` | `python -B -m unittest discover -s .` in `tests/` of the workload | 0 | PASS | 654 tests, 5 skipped. The new test failed before the limit. An earlier run had 3 import errors from a missing module and one timing failure under load | true | - |
+| E04 | AC-0002 | W4 | observation | Release `v0.5.0` of `buenhyden/hermes-producer-plugin` | GitHub release, workflow run 51364680754 | - | - | PASS | The three assets match `SHA256SUMS`, and a rebuild from the tag gives the same bytes | true | - |
+| E05 | AC-0004 | W5 | observation | The release installed on server A, `e2349ab`, and `v0.5.0` | Comparison of the installed files | - | - | PASS | 16 of 21 files are equal. `source_check.py` has the encoding limit; `attester.py`, `candidates.py`, `cli.py` and `outbox.py` differ in comments only. The locked packages are the same | true | - |
+| E06 | AC-0004 | W5 | automated | `a5b04b1` with the changed installer, uncommitted | Linux, Python 3.12, PyYAML, blog-data at `main` | `python -B -m unittest discover -s .` in `tests/` of the workload | 0 | PASS | 662 tests, 5 skipped. The tests of the pin failed before the change. The function that fetches the release also accepted the published `v0.5.0` archive. The script itself has not run | true | - |
+| E07 | AC-0004 | W5 | review | The installer before its last corrections | Independent security reviewer, read-only | review | - | PASS | No critical or high finding, three medium and six low. The author corrected them afterwards; nobody else has read the corrections | true | - |
 
 ### Resolution Links
 
@@ -130,7 +146,7 @@ None: no row resolves an earlier failure.
 
 ### Remaining Conditions
 
-W4 to W7.
+W5 to W7.
 
 ## Handoff
 
@@ -140,4 +156,4 @@ None yet. The Plan's Promotion Map names the durable owners.
 
 ### Next Owner
 
-The writer of W4, in the plugin repository, after the owner approves the tag.
+The owner, for the pull request of W5 and then the install of W6.
