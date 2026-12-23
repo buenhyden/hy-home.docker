@@ -1900,6 +1900,10 @@ class UniqueYamlLoadTests(unittest.TestCase):
             "x: [why?]",
             # A mapping that contains itself would recurse in every reader.
             "x: &one {y: *one}",
+            # An explicit map tag on something that is not a mapping.
+            "x: !!map []",
+            "x: !!map",
+            "x: !!map [a]",
         ):
             with self.subTest(source=source), self.assertRaises(yaml.YAMLError):
                 safe_load_unique(source)

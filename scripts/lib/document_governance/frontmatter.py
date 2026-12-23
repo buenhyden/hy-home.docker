@@ -27,6 +27,13 @@ def _construct_unique_mapping(
     node: yaml.nodes.MappingNode,
     deep: bool = False,
 ) -> dict[object, object]:
+    if not isinstance(node, yaml.nodes.MappingNode):
+        raise yaml.constructor.ConstructorError(
+            None,
+            None,
+            f"expected a mapping node, but found {node.id}",
+            node.start_mark,
+        )
     mapping: dict[object, object] = {}
     for key_node, value_node in node.value:
         key = loader.construct_object(key_node, deep=deep)
