@@ -45,7 +45,12 @@ package and its pull requests. They cover no merge and no step on the host.
   the scanner read JSON, where an escaped quote hides most secrets in code. It was
   reproduced with a synthetic value. The scan now reads the decoded text too. The
   eight further defects and the findings of the automated review are fixed with
-  tests that failed before.
+  tests that failed before. The re-check found the blocker closed and nothing
+  against a merge; its three defects before an install (the local history lost
+  when GitHub is unreachable, a stop signal taken for a failed step, a restore
+  command that zsh misreads) and a pattern with unbounded time are fixed too.
+  Short passwords written in an object inside an expression or code can still
+  pass; the runbook says so.
 
 #### Lifecycle Events
 
@@ -72,7 +77,7 @@ package and its pull requests. They cover no merge and no step on the host.
 
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E01 | AC-0002, AC-0003 | W1 | automated | The script and units of this change | Python 3.12.3 unittest | `python3 -m unittest tests.validation.test_n8n_workflow_backup` | 0 | PASS | This Task, 23 tests, one of them with the real scanner; each failed before its change | true | - |
+| E01 | AC-0002, AC-0003 | W1 | automated | The script and units of this change | Python 3.12.3 unittest | `python3 -m unittest tests.validation.test_n8n_workflow_backup` | 0 | PASS | This Task, 28 tests, one of them with the real scanner; each failed before its change | true | - |
 | E02 | AC-0002 | W1 | observation | The running n8n, 2026-12-23 | The script with a local remote | `python3 -I infra/07-workflow/n8n/backup/workflow_backup.py` | 0 | PASS | This Task: 14 workflows stored, no commit on the second run, 3 different and 1 without a source | true | - |
 | E03 | AC-0001, AC-0003, AC-0004 | W2 | observation | The installed timer and one restore | Owner-run | - | - | NOT_RUN | Waits for the owner's install | true | - |
 

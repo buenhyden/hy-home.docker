@@ -26,6 +26,9 @@ argv = sys.argv[1:]
 source = os.environ["FAKE_EXPORT"]
 with open(os.environ["FAKE_LOG"], "a") as log:
     log.write(json.dumps(argv) + "\\n")
+if "rm" in argv and "sh" not in argv and os.environ.get("FAKE_STOP_ON_REMOVE"):
+    os.kill(os.getppid(), 15)
+    time.sleep(0.5)
 if "export:workflow" in argv:
     time.sleep(float(os.environ.get("FAKE_EXPORT_SLEEP", "0")))
     sys.exit(int(os.environ.get("FAKE_EXPORT_RC", "0")))
@@ -224,6 +227,11 @@ class WorkflowBackupTests(_Fixture):
             "literal in a JSON expression": {
                 "jsonBody": '={"client_secret": "{{ \'abc123\' }}"}'
             },
+            "pwd": {"pwd": "abc123"},
+            "address after an expression": {"url": "={{ $json.base }}/x?token=abc123"},
+            "address in code": {
+                "jsCode": "const u = 'postgres://user:abc123@host';\nreturn u;"
+            },
             "cookie": {"headers": [{"name": "Cookie", "value": "sid=abc123"}]},
             "expression around a value": {"token": "=Bearer abc123"},
             "value inside an expression": {"token": "={{ 'abc123' }}"},
@@ -243,6 +251,15 @@ class WorkflowBackupTests(_Fixture):
                 self.assert_refused(result)
                 self.assertNotIn("abc123", result.stdout + result.stderr)
 
+    def test_repeated_open_expressions_are_checked_in_bounded_time(self) -> None:
+        node = workflow("w1", "One")["nodes"][0]
+        for text in ('{"a": "' + "{{ }}" * 20000, '{"a": "' + "{{" * 20000):
+            with self.subTest(text=text[:12]):
+                body = {**node, "parameters": {"jsonBody": text}}
+                self.put(workflow("w1", "One", nodes=[body]))
+                # run_backup() gives up after 60 seconds.
+                self.assertEqual(0, self.run_backup().returncode)
+
     def test_an_expression_is_not_a_literal_secret(self) -> None:
         node = workflow("w1", "One")["nodes"][0]
         parameters = {
@@ -254,6 +271,9 @@ class WorkflowBackupTests(_Fixture):
                 },
                 {"name": "X-Key-Token", "value": "={{ $json['token'] }}"},
             ],
+            "cookie": "=sid={{ $json.sid }}; lang={{ $json.lang }}",
+            "grant": "https://host.invalid/?token_type=bearer",
+            "jsCode": "return `https://${u}:${p}@host/?token=${t}`;",
             "authentication": "genericCredentialType",
             "nodeCredentialType": "telegramApi",
             "url": "=https://host.invalid/?token={{ $json.token }}",
@@ -394,6 +414,37 @@ class WorkflowBackupTests(_Fixture):
         self.assertEqual(0, self.run_backup().returncode)
         self.assertEqual(3, self.commits())
 
+    def test_an_unreachable_remote_keeps_the_local_history(self) -> None:
+        self.put(workflow("w1", "One"))
+        self.run_backup()
+        missing = str(self.dir / "missing.git")
+        self.assertEqual(1, self.run_backup(N8N_BACKUP_REMOTE=missing).returncode)
+        self.assertTrue((self.state / "repository/live/w1.json").is_file())
+
+    def test_a_folder_without_a_repository_does_not_reach_the_parent(self) -> None:
+        self.state.mkdir(parents=True, exist_ok=True)
+        self.git("init", "-q", "-b", "main", cwd=self.state)
+        self.git("remote", "add", "origin", "keep-me", cwd=self.state)
+        (self.state / "repository").mkdir()
+        self.put(workflow("w1", "One"))
+        self.assertEqual(0, self.run_backup().returncode)
+        config = (self.state / ".git/config").read_text()
+        self.assertIn("keep-me", config)
+
+    def test_a_stop_while_cleaning_up_ends_the_run(self) -> None:
+        self.put(workflow("w1", "One"))
+        before = self.commits()
+        self.assertEqual(1, self.run_backup(FAKE_STOP_ON_REMOVE="1").returncode)
+        self.assertEqual(before, self.commits())
+        self.assertEqual(0, self.metric("last_run_success"))
+
+    def test_scratch_folders_of_a_killed_run_are_removed(self) -> None:
+        left = self.state / "scan-left"
+        left.mkdir(parents=True)
+        self.put(workflow("w1", "One"))
+        self.assertEqual(0, self.run_backup().returncode)
+        self.assertFalse(left.exists())
+
     def test_a_commit_by_somebody_else_is_kept(self) -> None:
         self.put(workflow("w1", "One"))
         self.run_backup()
@@ -434,7 +485,7 @@ class WorkflowBackupTests(_Fixture):
         self.assertEqual(0, self.metric("drifted_workflows"))
 
     def test_a_dropped_setting_is_drift_unless_it_is_the_default(self) -> None:
-        for value, expected in (("none", 0), ("headerAuth", 1)):
+        for value, expected in (("none", 0), ("headerAuth", 1), (False, 1)):
             with self.subTest(value=value):
                 source = workflow("w1", "One")
                 source["nodes"][0]["parameters"]["authentication"] = value

@@ -24,8 +24,8 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
-import urllib.parse
 from collections.abc import Iterator
 
 HOME = pathlib.Path(os.environ.get("HOME", "/nonexistent"))
@@ -52,6 +52,7 @@ SOURCE_PATH = "infra/07-workflow/n8n/workloads"
 BRANCH = "main"
 FOLDER = "live"
 EXPORT_PREFIX = "/tmp/hyhome-n8n-export-"
+SCRATCH_PREFIX = "scan-"
 MAX_EXPORT_BYTES = int(_setting("MAX_EXPORT_BYTES", 64 * 1024 * 1024))
 # Run state, pinned test data, owners and version counters are left out.
 KEPT = (
@@ -67,21 +68,23 @@ KEPT = (
 )
 _IDENTITY = re.compile(r"[A-Za-z0-9_-]{1,64}")
 _SECRET_NAME = re.compile(
-    r"(^|[^a-z])pass([^a-z]|$)|password|passwd|passphrase|secret|token|cookie"
+    r"(^|[^a-z])(pass|pwd)([^a-z]|$)|password|passwd|passphrase|secret|token|cookie"
     r"|signature|credential|authorization"
     r"|(api|access|auth|private|encryption)[-_ ]?key"
 )
 _CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 # These name a kind of credential, not a value.
 _KIND_NAMES = frozenset({"nodecredentialtype", "genericauthtype", "credentialtype"})
-_EXPRESSION = re.compile(r"\{\{.*?\}\}", re.DOTALL)
 # Property and node lookups: `$('Set')`, `$node["Set"]`, `$json['token']`.
 _LOOKUP = re.compile(
     r"""\$\(\s*(['"`])[^'"`]*\1\s*\)|(?<=[\w\])])\[\s*(['"`])[^'"`]*\2\s*\]"""
 )
 _QUOTED = re.compile(r"""(['"`])(.*?)\1""", re.DOTALL)
-_SCHEME = re.compile(r"bearer|basic|token|apikey", re.IGNORECASE)
+_SCHEME = re.compile(r"bearer|basic|token|apikey|key", re.IGNORECASE)
 _FIXED = "fixed-text"
+# A value that starts with `$` comes from a template literal in code.
+_ADDRESS_PASSWORD = re.compile(r"""://[^\s/:@'"`]*:(?!\$)[^\s/@'"`]+@""")
+_ADDRESS_QUERY = re.compile(r"""[?&]([\w.-]+)=(?!\$)([^\s&#'"`]+)""")
 # n8n drops these when it stores a node; every other missing key is a difference.
 _DROPPED_DEFAULTS = (
     ("method", "GET"),
@@ -93,6 +96,10 @@ _DROPPED_DEFAULTS = (
 
 class BackupError(Exception):
     """The run stops and publishes nothing."""
+
+
+class Stopped(Exception):
+    """A stop signal; no step may treat it as its own failure."""
 
 
 def _run(command: list[str], label: str, *, limit: int = 60, **kwargs: object) -> bytes:
@@ -114,13 +121,18 @@ def _read_limited(command: list[str], label: str) -> bytes:
         with subprocess.Popen(
             command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
         ) as process:
-            data = process.stdout.read(MAX_EXPORT_BYTES + 1)
-            if len(data) > MAX_EXPORT_BYTES:
+            timer = threading.Timer(60, process.kill)
+            timer.start()
+            try:
+                data = process.stdout.read(MAX_EXPORT_BYTES + 1)
+                if len(data) > MAX_EXPORT_BYTES:
+                    raise BackupError(f"{label}: larger than the limit")
+                if process.wait() != 0:
+                    raise BackupError(f"{label}: exit {process.returncode}")
+            finally:
+                timer.cancel()
                 process.kill()
-                raise BackupError(f"{label}: larger than the limit")
-            if process.wait(timeout=60) != 0:
-                raise BackupError(f"{label}: exit {process.returncode}")
-    except (OSError, subprocess.TimeoutExpired) as error:
+    except OSError as error:
         raise BackupError(f"{label}: {type(error).__name__}") from None
     return data
 
@@ -195,19 +207,42 @@ def _is_secret_name(name: object) -> bool:
     return bool(_SECRET_NAME.search(_CAMEL.sub("_", str(name)).lower()))
 
 
-def _resolve(match: re.Match[str]) -> str:
+def _resolve(expression: str) -> str:
     """Replace an expression: fixed text when it carries a literal, else nothing."""
-    code = _LOOKUP.sub("", match[0])
+    code = _LOOKUP.sub("", expression)
     literals = (literal[2].strip() for literal in _QUOTED.finditer(code))
     return (
         _FIXED if any(text and not _SCHEME.fullmatch(text) for text in literals) else ""
     )
 
 
+def _split(text: str) -> Iterator[tuple[str, str | None]]:
+    """Yield each plain part with the expression after it, in one linear pass."""
+    at = 0
+    while (start := text.find("{{", at)) >= 0:
+        end = text.find("}}", start + 2)
+        if end < 0:
+            break
+        yield text[at:start], text[start : end + 2]
+        at = end + 2
+    yield text[at:], None
+
+
+def _resolved(text: str) -> str:
+    """Return an n8n value with every expression resolved."""
+    return "".join(
+        plain + (_resolve(code) if code else "")
+        for plain, code in _split(text.removeprefix("="))
+    )
+
+
 def _is_fixed(text: str) -> bool:
     """Tell whether a value holds fixed text besides expressions and a scheme."""
-    rest = _EXPRESSION.sub(_resolve, text.removeprefix("=")).split()
-    return any(not _SCHEME.fullmatch(word) for word in rest)
+    words = _resolved(text).split()
+    if "{{" in text:
+        # `sid={{ ... }}` in a cookie leaves only the name.
+        words = [word for word in words if not re.fullmatch(r"[\w.-]+=;?", word)]
+    return any(not _SCHEME.fullmatch(word) for word in words)
 
 
 def _embedded(text: str) -> object:
@@ -215,29 +250,27 @@ def _embedded(text: str) -> object:
     body = text.removeprefix("=").strip()
     if body[:1] not in ("{", "["):
         return None
-    quoted = re.sub(
-        r'"(?:\{\{.*?\}\}|[^"\n])*"',
-        lambda match: _EXPRESSION.sub(_resolve, match[0]),
-        body,
-    )
-    bare = _EXPRESSION.sub(
-        lambda match: f'"{_FIXED}"' if _resolve(match) else "0", quoted
-    )
-    with contextlib.suppress(ValueError):
-        return json.loads(bare, strict=False)
+    parts = []
+    in_string = False
+    for plain, code in _split(body):
+        parts.append(plain)
+        in_string ^= re.sub(r"\\.", "", plain).count('"') % 2 == 1
+        if code:
+            value = _resolve(code)
+            parts.append(value if in_string else f'"{value}"' if value else "0")
+    with contextlib.suppress(ValueError, RecursionError):
+        return json.loads("".join(parts), strict=False)
     return None
 
 
 def _in_address(text: str) -> Iterator[str]:
-    if "://" not in text:
-        return
-    with contextlib.suppress(ValueError):
-        parts = urllib.parse.urlsplit(_EXPRESSION.sub(_resolve, text.removeprefix("=")))
-        if parts.password:
-            yield "address password"
-        for key, value in urllib.parse.parse_qsl(parts.query):
-            if _is_secret_name(key) and value:
-                yield f"address {key}"
+    """Read addresses anywhere in a text, also in code and after an expression."""
+    resolved = _resolved(text)
+    if _ADDRESS_PASSWORD.search(resolved):
+        yield "address password"
+    for key, value in _ADDRESS_QUERY.findall(resolved):
+        if _is_secret_name(key) and not _SCHEME.fullmatch(value):
+            yield f"address {key}"
 
 
 def literal_secrets(value: object) -> Iterator[str]:
@@ -311,7 +344,7 @@ def check_secrets(flows: dict[str, dict[str, object]], folder: pathlib.Path) -> 
                 )
     _scan(folder)
     # In JSON a quote is escaped, which hides `key = "value"` from most rules.
-    with tempfile.TemporaryDirectory(dir=STATE_DIR) as raw:
+    with tempfile.TemporaryDirectory(dir=STATE_DIR, prefix=SCRATCH_PREFIX) as raw:
         for identity, flow in flows.items():
             text = "\n".join(_texts(definition(flow)))
             pathlib.Path(raw, f"{identity}.txt").write_text(text, encoding="utf-8")
@@ -326,6 +359,8 @@ def _git(*args: str, cwd: pathlib.Path | None = None) -> str:
         "GIT_CONFIG_GLOBAL": "/dev/null",
         "GIT_CONFIG_NOSYSTEM": "1",
         "GIT_TERMINAL_PROMPT": "0",
+        # A damaged clone must not make Git act on a repository above it.
+        "GIT_CEILING_DIRECTORIES": str(STATE_DIR),
         "GIT_SSH_COMMAND": (
             f"ssh -F none -i '{CONFIG_DIR}/deploy_key' -o IdentitiesOnly=yes"
             " -o BatchMode=yes -o StrictHostKeyChecking=yes"
@@ -346,9 +381,13 @@ def publish(folder: pathlib.Path, allow_removals: bool) -> list[str]:
         _git("fetch", "--quiet", "origin", BRANCH, cwd=clone)
         _git("reset", "--quiet", "--hard", "FETCH_HEAD", cwd=clone)
     except BackupError:
-        # No clone yet, or one that an interrupted run left locked.
+        # No clone yet, or one that an interrupted run left locked. The old one
+        # goes only after a new one exists: it can hold the only history at hand.
+        fresh = STATE_DIR / "repository.new"
+        shutil.rmtree(fresh, ignore_errors=True)
+        _git("clone", "--quiet", "--branch", BRANCH, REMOTE, str(fresh))
         shutil.rmtree(clone, ignore_errors=True)
-        _git("clone", "--quiet", "--branch", BRANCH, REMOTE, str(clone))
+        fresh.rename(clone)
     target = clone / FOLDER
     if target.is_symlink() or target.is_file():
         target.unlink()
@@ -374,7 +413,7 @@ def publish(folder: pathlib.Path, allow_removals: bool) -> list[str]:
     return changed
 
 
-_EMPTY = ("", None, False, [], {})
+_EMPTY = ("", None, [], {})
 
 
 def _differs(live: object, source: object) -> bool:
@@ -493,7 +532,7 @@ def _previous_metrics() -> dict[str, float]:
 
 def backup(allow_removals: bool) -> dict[str, float]:
     flows = export_workflows()
-    with tempfile.TemporaryDirectory(dir=STATE_DIR) as raw:
+    with tempfile.TemporaryDirectory(dir=STATE_DIR, prefix=SCRATCH_PREFIX) as raw:
         folder = pathlib.Path(raw)
         for identity, flow in flows.items():
             text = json.dumps(
@@ -517,7 +556,7 @@ def backup(allow_removals: bool) -> dict[str, float]:
 
 
 def _stop(_number: int, _frame: object) -> None:
-    raise BackupError("stopped by a signal")
+    raise Stopped
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -540,6 +579,8 @@ def main(argv: list[str] | None = None) -> int:
         metrics = {"last_success_timestamp_seconds": 0.0, **_previous_metrics()}
         status = 1
         try:
+            for left in STATE_DIR.glob(f"{SCRATCH_PREFIX}*"):
+                shutil.rmtree(left, ignore_errors=True)
             metrics |= backup(arguments.allow_removals)
             metrics["last_success_timestamp_seconds"] = time.time()
             status = 0
@@ -550,6 +591,7 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 f"n8n workflow backup failed: {type(error).__name__}", file=sys.stderr
             )
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
         write_metrics(metrics | {"last_run_success": 1 - status})
     return status
 
