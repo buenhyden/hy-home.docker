@@ -1,6 +1,6 @@
 ---
 title: "GitHub Governance Policy"
-version: "3.2.0"
+version: "3.2.1"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -363,7 +363,7 @@ validated selection plan; `candidate-core` consumes that prepared plan
 (`needs: [candidate-routing]`), while `candidate-documents` starts only when
 routing selects document leaves (covering document governance regressions,
 `leaf.repo-metadata-base`, `leaf.repo-document-metadata`,
-`leaf.local-document-corpus-lifecycle`, `leaf.operations-catalog` and
+`leaf.local-document-corpus-lifecycle`, and `leaf.operations-catalog` and
 `leaf.docs-traceability`, which every change selects) and omits unused Node, Docker and Compose
 prerequisite steps. `candidate-core`, `candidate-documents` and `main-security`
 cache `uv` controller dependencies keyed by `scripts/requirements-controller.lock`;

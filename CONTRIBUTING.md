@@ -54,7 +54,7 @@ own the rules:
 | Before the pull request | You run the changed-scope gate once on the final source |
 | Pull request | `candidate-quality` (required) runs the hosted checks the changed paths select |
 | `main` | Security observation; the candidate checks are not repeated |
-| Release | An approved manual run creates the SemVer tag and assets |
+| Release run | An approved manual run creates the SemVer tag and assets |
 
 `python3 scripts/validation/run-ci-gate.py --profile changed --explain` lists
 the local selection. A pull request leaves out the local-only checks and adds

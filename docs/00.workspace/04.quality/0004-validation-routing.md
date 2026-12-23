@@ -1,6 +1,6 @@
 ---
 title: "Validation Routing"
-version: "2.3.7"
+version: "2.3.8"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -108,7 +108,7 @@ Change-unit check selection, Git-event check stages, local, hosted and post-merg
 | VALIDATION-ROUTING-R74 | A check that runs after its event | Forbidden: blocking that event or describing it as having blocked that event | none | none |
 | VALIDATION-ROUTING-R75 | Workflow triggers without an approved merge queue | Forbidden: declaring a `merge_group` trigger | workflow contract rejects the trigger | none |
 | VALIDATION-ROUTING-R76 | Job identities, DAG and path-to-root selection | Required: the machine workflow contract owns them | none | none |
-| VALIDATION-ROUTING-R77 | Ordinary documents | Required: retain profile, parent and lifecycle/content checks remotely, plus operating catalog checks for operations documents | none | none |
+| VALIDATION-ROUTING-R77 | Ordinary documents | Required: retain profile, parent and lifecycle/content checks remotely, plus the operating catalog check, which every change runs because it scans text files across the repository | none | none |
 | VALIDATION-ROUTING-R78 | Link validation | Required: one gate, `leaf.docs-traceability`, owns every link mode in the local and hosted contexts | the gate contract and its plan tests | none |
 | VALIDATION-ROUTING-R79 | Wording changes | Forbidden: selecting Compose, service, hook, tool or implementation regression suites | none | none |
 | VALIDATION-ROUTING-R80 | Compose, service, hook, tool or implementation regression suites | Required: follow their actual changed owners | none | none |
@@ -327,8 +327,9 @@ rejects the trigger, and it is added only together with an approved merge queue.
 
 The machine workflow contract owns exact job identities, DAG and path-to-root
 selection. Ordinary documents retain profile, parent and lifecycle/content
-checks remotely, plus operating catalog checks for operations documents. Every
-change also runs link validation in `leaf.docs-traceability`. Wording changes do not select Compose,
+checks remotely. Every change also runs link validation in
+`leaf.docs-traceability` and the operating catalog check in
+`leaf.operations-catalog`: both read files across the whole repository. Wording changes do not select Compose,
 service, hook, tool or implementation regression suites; these follow their
 actual changed owners. Frontend checks follow the frontend project, not every script or workflow
 edit. Unknown paths fail closed, including rename/delete evidence. `--explain`
@@ -530,7 +531,7 @@ providers; Task evidence names each input, result, acceptance and unexecuted lan
 
 | Change | Focused authoring feedback | Remote candidate or distinct observation |
 | --- | --- | --- |
-| Ordinary documents/templates | Scoped links and metadata, and read-only style feedback | Profile, relationships and lifecycle; operations catalog when applicable; link validation; no implementation regression rerun |
+| Ordinary documents/templates | Scoped links and metadata, and read-only style feedback | Profile, relationships and lifecycle; operations catalog and link validation; no implementation regression rerun |
 | Validator/parser/Registry implementation | RED/GREEN, relevant style and selected local-only implementation regressions | Actual content checks and the selected document-governance regressions |
 | Gate/workflow/style controller | Selected local-only selection, trust, failure and cleanup regressions | Actual workflow/contract validators; exact hosted job/event evidence |
 | Docker/Compose/service configuration | Relevant syntax/render/hardening feedback | Selected configuration checks; live HOME/smoke/restore only for a named exact target |

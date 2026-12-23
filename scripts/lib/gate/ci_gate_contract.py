@@ -96,7 +96,6 @@ _OPTIONAL_CHANGED_ROOT_GATE_IDS = (
     "leaf.local-document-corpus-lifecycle-tests",
     "leaf.local-document-metadata-tests",
     *DOCUMENT_REGRESSION_GATE_IDS,
-    "leaf.operations-catalog",
     "leaf.p03-hermes",
     "leaf.p11-hermes",
     "leaf.release-regressions",

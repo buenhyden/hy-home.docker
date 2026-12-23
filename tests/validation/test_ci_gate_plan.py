@@ -836,6 +836,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
                 "leaf.repo-document-metadata",
                 "leaf.local-document-corpus-lifecycle",
                 "leaf.docs-traceability",
+                "leaf.operations-catalog",
                 "leaf.changed-style",
                 "leaf.commit-message-contract",
             },
@@ -846,7 +847,6 @@ class CiGateRunnerContractTests(unittest.TestCase):
                 "leaf.local-document-corpus-lifecycle-tests",
                 "leaf.local-document-metadata-tests",
                 *contract.DOCUMENT_REGRESSION_GATE_IDS,
-                "leaf.operations-catalog",
             }
             & ids
         )
@@ -887,14 +887,18 @@ class CiGateRunnerContractTests(unittest.TestCase):
             runner.selected_prerequisites(plan, paths),
         )
 
-    def test_every_change_runs_the_link_check_once_in_every_context(self) -> None:
-        # A moved script or a renamed heading breaks links in other files, so
-        # the check does not depend on a changed document.
+    def test_every_change_runs_the_repository_wide_document_checks_once(self) -> None:
+        # A moved script or a renamed heading breaks links in other files, and
+        # the operations catalog scans text files everywhere, so neither check
+        # depends on a changed document.
         for path in (
             "docs/03.specs/0001-example/spec.md",
             "scripts/hooks/pre-push-guard.sh",
             "tests/lib/gate/test_ci_gate_plan.py",
             ".github/CODEOWNERS",
+            "CONTRIBUTING.md",
+            "docs/99.templates/registry.json",
+            "infra/04-data/dev-db/pg/provision/project.py",
             "ruff.toml",
         ):
             for context in (
@@ -905,6 +909,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
                     plan = build_public_plan("changed", context, (path,))
                     ids = [item.gate_id for item in plan]
                     self.assertEqual(1, ids.count("leaf.docs-traceability"))
+                    self.assertEqual(1, ids.count("leaf.operations-catalog"))
         hosted_full = build_public_plan(
             "full", runner.ExecutionContext.WORKFLOW_DISPATCH
         )
@@ -2094,6 +2099,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
             "leaf.local-document-metadata-tests",
             "leaf.local-document-corpus-lifecycle-tests",
             "leaf.docs-traceability",
+            "leaf.operations-catalog",
             "leaf.repo-metadata-base",
             "leaf.repo-document-metadata",
             "leaf.local-document-corpus-lifecycle",
@@ -2136,7 +2142,8 @@ class CiGateRunnerContractTests(unittest.TestCase):
         local_only = set(public.local_only_gate_ids)
         for profile, paths in (
             ("changed", ("scripts/lib/document_governance/example.py",)),
-            # No document rule maps this path: only the link gate is left.
+            # No document rule maps this path: only the two gates
+            # that read the whole repository are left.
             ("changed", ("scripts/lib/gate/example.py",)),
             ("full", ()),
         ):
@@ -2154,7 +2161,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
                 )
                 self.assertEqual(
                     paths == ("scripts/lib/gate/example.py",),
-                    by_job[1] == ["leaf.docs-traceability"],
+                    by_job[1] == ["leaf.docs-traceability", "leaf.operations-catalog"],
                 )
                 self.assertTrue(by_job[0])
         self.assertIn("leaf.release-regressions", {item.gate_id for item in plan})
