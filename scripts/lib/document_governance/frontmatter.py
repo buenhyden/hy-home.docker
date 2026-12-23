@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import pathlib
-from collections.abc import Iterator, Mapping
+from collections.abc import Mapping
 from types import MappingProxyType
 
 import yaml
@@ -18,24 +18,20 @@ class FrontmatterError(ValueError):
         super().__init__(message)
 
 
-# libyaml's parser does the same work about seven times faster than the Python
-# one; a PyYAML build without it falls back to the Python parser.
-_SafeLoader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
-
-
-class UniqueKeyLoader(_SafeLoader):
+class UniqueKeyLoader(yaml.SafeLoader):
     """PyYAML safe loader that rejects duplicate mapping keys."""
 
 
 def _construct_unique_mapping(
     loader: UniqueKeyLoader,
     node: yaml.nodes.MappingNode,
-) -> Iterator[dict[object, object]]:
-    seen: set[object] = set()
-    for key_node, _ in node.value:
-        key = loader.construct_object(key_node, deep=True)
+    deep: bool = False,
+) -> dict[object, object]:
+    mapping: dict[object, object] = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node, deep=deep)
         try:
-            duplicate = key in seen
+            duplicate = key in mapping
         except TypeError as error:
             raise yaml.constructor.ConstructorError(
                 "while constructing a mapping",
@@ -50,8 +46,8 @@ def _construct_unique_mapping(
                 f"duplicate key: {key!r}",
                 key_node.start_mark,
             )
-        seen.add(key)
-    yield from loader.construct_yaml_map(node)
+        mapping[key] = loader.construct_object(value_node, deep=deep)
+    return mapping
 
 
 UniqueKeyLoader.add_constructor(
@@ -63,6 +59,7 @@ UniqueKeyLoader.add_constructor(
 def safe_load_unique(source: str) -> object:
     """Parse YAML safely and prove in the same pass that every key is unique."""
 
+    # The C parser is faster but accepts and refuses different input.
     return yaml.load(source, Loader=UniqueKeyLoader)
 
 

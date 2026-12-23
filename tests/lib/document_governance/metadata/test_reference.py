@@ -1873,6 +1873,10 @@ class UniqueYamlLoadTests(unittest.TestCase):
             "x: &one {p: 1}\ny: *one",
             "a: |\n  text\nb: yes",
             "",
+            # The C parser reads these three differently.
+            "a: !",
+            "{a:}",
+            "[a:]",
         ):
             with self.subTest(source=source):
                 self.assertEqual(yaml.safe_load(source), safe_load_unique(source))
@@ -1889,6 +1893,13 @@ class UniqueYamlLoadTests(unittest.TestCase):
             "? [x]\n: 1",
             "<<: {a: 1}\nb: 2",
             "a: !!python/object:os.x {}",
+            # A tab separator and a question mark in a flow list are refused by
+            # the Python parser and accepted by the C one.
+            "status:\tactive",
+            "status: active\t",
+            "x: [why?]",
+            # A mapping that contains itself would recurse in every reader.
+            "x: &one {y: *one}",
         ):
             with self.subTest(source=source), self.assertRaises(yaml.YAMLError):
                 safe_load_unique(source)
