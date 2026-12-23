@@ -228,6 +228,17 @@ class WorkflowBackupTests(_Fixture):
                 "jsonBody": '={"client_secret": "{{ \'abc123\' }}"}'
             },
             "pwd": {"pwd": "abc123"},
+            "dollar value": {"url": "https://host.invalid/?token=$abc123"},
+            "dollar password": {"url": "https://user:$abc123@host.invalid/"},
+            "mail address as user": {"url": "https://a@b.invalid:abc123@host/"},
+            "bracketed key": {"url": "https://host.invalid/?auth%5Btoken%5D=abc123"},
+            "padded value beside an expression": {"token": "=YWJjMTIz= {{ $json.x }}"},
+            "query inside an expression": {
+                "url": "={{ 'https://host.invalid/?token=abc123&id=' + $json.id }}"
+            },
+            "password inside an expression": {
+                "url": "={{ 'https://user:abc123@host.invalid/' }}"
+            },
             "address after an expression": {"url": "={{ $json.base }}/x?token=abc123"},
             "address in code": {
                 "jsCode": "const u = 'postgres://user:abc123@host';\nreturn u;"
@@ -272,6 +283,7 @@ class WorkflowBackupTests(_Fixture):
                 {"name": "X-Key-Token", "value": "={{ $json['token'] }}"},
             ],
             "cookie": "=sid={{ $json.sid }}; lang={{ $json.lang }}",
+            "tight": "https://u:{{$json.p}}@host.invalid/?token={{$json.t}}",
             "grant": "https://host.invalid/?token_type=bearer",
             "jsCode": "return `https://${u}:${p}@host/?token=${t}`;",
             "authentication": "genericCredentialType",

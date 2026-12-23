@@ -26,6 +26,7 @@ import tarfile
 import tempfile
 import threading
 import time
+import urllib.parse
 from collections.abc import Iterator
 
 HOME = pathlib.Path(os.environ.get("HOME", "/nonexistent"))
@@ -82,9 +83,9 @@ _LOOKUP = re.compile(
 _QUOTED = re.compile(r"""(['"`])(.*?)\1""", re.DOTALL)
 _SCHEME = re.compile(r"bearer|basic|token|apikey|key", re.IGNORECASE)
 _FIXED = "fixed-text"
-# A value that starts with `$` comes from a template literal in code.
-_ADDRESS_PASSWORD = re.compile(r"""://[^\s/:@'"`]*:(?!\$)[^\s/@'"`]+@""")
-_ADDRESS_QUERY = re.compile(r"""[?&]([\w.-]+)=(?!\$)([^\s&#'"`]+)""")
+# `${` and `{{` start a placeholder, not a value.
+_ADDRESS_PASSWORD = re.compile(r"""://[^\s/:'"`]*:(?!\$\{|\{\{)[^\s/'"`]+@""")
+_ADDRESS_QUERY = re.compile(r"""[?&]([^\s=&?#'"`]+)=(?!\$\{|\{\{)([^\s&#'"`]+)""")
 # n8n drops these when it stores a node; every other missing key is a difference.
 _DROPPED_DEFAULTS = (
     ("method", "GET"),
@@ -238,11 +239,14 @@ def _resolved(text: str) -> str:
 
 def _is_fixed(text: str) -> bool:
     """Tell whether a value holds fixed text besides expressions and a scheme."""
-    words = _resolved(text).split()
-    if "{{" in text:
-        # `sid={{ ... }}` in a cookie leaves only the name.
-        words = [word for word in words if not re.fullmatch(r"[\w.-]+=;?", word)]
-    return any(not _SCHEME.fullmatch(word) for word in words)
+    rest = ""
+    for plain, code in _split(text.removeprefix("=")):
+        value = _resolve(code) if code else ""
+        if code and not value:
+            # `sid={{ ... }}` in a cookie: the name belongs to the expression.
+            plain = re.sub(r"(^|(?<=[;\s]))[\w.-]+=$", "", plain)
+        rest += plain + value
+    return any(not _SCHEME.fullmatch(word) for word in rest.replace(";", " ").split())
 
 
 def _embedded(text: str) -> object:
@@ -264,13 +268,14 @@ def _embedded(text: str) -> object:
 
 
 def _in_address(text: str) -> Iterator[str]:
-    """Read addresses anywhere in a text, also in code and after an expression."""
-    resolved = _resolved(text)
-    if _ADDRESS_PASSWORD.search(resolved):
-        yield "address password"
-    for key, value in _ADDRESS_QUERY.findall(resolved):
-        if _is_secret_name(key) and not _SCHEME.fullmatch(value):
-            yield f"address {key}"
+    """Read addresses anywhere in a text, also in code and inside an expression."""
+    for form in (text, _resolved(text)):
+        if _ADDRESS_PASSWORD.search(form):
+            yield "address password"
+        for key, value in _ADDRESS_QUERY.findall(form):
+            name = urllib.parse.unquote_plus(key)
+            if _is_secret_name(name) and not _SCHEME.fullmatch(value):
+                yield f"address {name}"
 
 
 def literal_secrets(value: object) -> Iterator[str]:
