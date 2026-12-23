@@ -1,13 +1,13 @@
 ---
 title: "Test Surface"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 created: "2026-02-21"
 ---
 
@@ -50,6 +50,8 @@ created: "2026-02-21"
 ### Prerequisites
 
 Python 3와 [scripts/README.md](../scripts/README.md)의 hash lock(`requirements-controller.lock`)을 설치한 venv가 필요합니다. `tests/validation/test_mng_pg_init_sql.py` opt-in 통합 테스트에는 Docker daemon과 `tests/requirements-integration.txt`의 의존성이 추가로 필요합니다.
+
+개별 테스트는 `python3 -m unittest <모듈>`로 다른 Python 3 버전에서도 실행할 수 있습니다. 게이트 전체를 실행하는 `run-ci-gate.py`는 원격과 같은 Python 빌드에서만 동작하고, 버전이 다르면 `ci-gate-local-toolchain`으로 멈춥니다. 이때는 `NOT_RUN`으로 기록하고 PR의 원격 검사 결과를 씁니다. 빌드 방법은 [온보딩 가이드](../docs/00.workspace/05.environment/0001-onboarding.md)에, 단계별 실행 위치는 [CONTRIBUTING](../CONTRIBUTING.md)에 있습니다.
 
 ### First Use
 

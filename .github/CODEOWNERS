@@ -1,33 +1,6 @@
-# Owners must have explicit write access to this repository.
-# In the current solo-maintainer setup (`require_code_owner_reviews: false`),
-# this file serves as the canonical ownership and review-routing record
-# (docs/00.workspace/03.process/0005-github-governance.md R11). Enable
-# "Require review from Code Owners" when additional human contributors join.
+# Ownership record (docs/00.workspace/03.process/0005-github-governance.md R11).
+# One owner has every path, so one line is the whole truth. Code owner review is
+# not required (`require_code_owner_reviews: false`): the owner is also the author.
+# Add a path line only when a second person with write access owns that path.
 
 * @buenhyden
-
-# Root shims, Compose entrypoint, QA pins, and release ledger
-CLAUDE.md @buenhyden
-AGENTS.md @buenhyden
-docker-compose.yml @buenhyden
-.pre-commit-config.yaml @buenhyden
-CHANGELOG.md @buenhyden
-
-# GitHub control surface and agent governance
-.github/** @buenhyden
-.agents/** @buenhyden
-.claude/** @buenhyden
-.codex/** @buenhyden
-
-# Infrastructure, labs, scripts, tests, and secret structure
-infra/** @buenhyden
-labs/** @buenhyden
-scripts/** @buenhyden
-tests/** @buenhyden
-secrets/** @buenhyden
-
-# Workspace policies, specs, operations, and templates
-docs/00.workspace/** @buenhyden
-docs/03.specs/** @buenhyden
-docs/05.operations/** @buenhyden
-docs/99.templates/** @buenhyden
