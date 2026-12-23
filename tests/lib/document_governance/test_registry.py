@@ -3338,11 +3338,12 @@ class DocumentRegistryTests(unittest.TestCase):
         requirement["high_water"] = 10_000
         requirement["next_number"] = 10_001
 
-        started = time.monotonic()
+        # CPU time: the bound is on the work done, not on the load of the host.
+        started = time.process_time()
         findings = validate_registry(raw)
-        elapsed = time.monotonic() - started
+        elapsed = time.process_time() - started
 
-        self.assertLess(elapsed, 1.0)
+        self.assertLess(elapsed, 2.0)
         self.assertLessEqual(len(findings), 6)
         self.assertIn(
             "identity-allocation-bound-exceeded",

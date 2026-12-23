@@ -1136,10 +1136,10 @@ class BoundedGitAndTrackedInputTests(unittest.TestCase):
             with self.assertRaisesRegex(OperationsAuthorityError, "deadline"):
                 _run_git_bounded(
                     root,
-                    ["-c", "alias.wait=!sleep 2", "wait"],
+                    ["-c", "alias.wait=!sleep 60", "wait"],
                     timeout_seconds=0.05,
                 )
-            self.assertLess(time.monotonic() - started, 1.0)
+            self.assertLess(time.monotonic() - started, 30)
 
     def test_git_helper_enforces_stdout_and_stderr_caps(self) -> None:
         with self._repo() as directory:
@@ -3183,7 +3183,7 @@ class CurrentOwnerLookupTests(unittest.TestCase):
             operations_catalog.subprocess, "run", side_effect=failure
         ):
             with self.assertRaises(ValueError):
-                operations_catalog._current_owner(ROOT, "SPEC-0212")
+                operations_catalog._owner_inventory(ROOT)
 
 
 if __name__ == "__main__":

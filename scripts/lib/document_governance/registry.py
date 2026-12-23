@@ -1181,6 +1181,17 @@ def vocabulary_contract_findings(
     return findings
 
 
+# Keyed by the exact schema text: one run validates many Registry variants
+# against the same schema.
+@functools.lru_cache(maxsize=32)
+def _is_draft_2020_12(schema: str) -> bool:
+    try:
+        Draft202012Validator.check_schema(json.loads(schema))
+    except SchemaError:
+        return False
+    return True
+
+
 def validate_registry(
     raw: Mapping[str, object],
     *,
@@ -1203,9 +1214,7 @@ def validate_registry(
         return (
             RegistryFinding("schema-invalid", "$", "profile schema is not a mapping"),
         )
-    try:
-        Draft202012Validator.check_schema(schema)
-    except SchemaError:
+    if not _is_draft_2020_12(json.dumps(schema, default=dict)):
         return (
             RegistryFinding(
                 "schema-invalid", "$", "profile schema is not valid Draft 2020-12"
@@ -3271,6 +3280,7 @@ def _safe_template_source(value: str) -> bool:
 _RENDER_TOKEN_PATTERN = re.compile(_TOKEN_PATTERN.pattern + r"|\{retired_artifact_id\}")
 
 
+@functools.lru_cache(maxsize=4096)
 def _path_regex(pattern: str) -> re.Pattern[str]:
     cursor = 0
     rendered: list[str] = ["^"]
@@ -3344,6 +3354,11 @@ def preserved_origin_path(path: str | pathlib.PurePosixPath) -> str | None:
     return f"docs/{rest}"
 
 
+@functools.lru_cache(maxsize=16384)
+def _posix_text(path: str) -> str:
+    return pathlib.PurePosixPath(path).as_posix()
+
+
 def path_matches_pattern(
     path: str | pathlib.PurePosixPath,
     pattern: object,
@@ -3352,8 +3367,7 @@ def path_matches_pattern(
 
     if not isinstance(pattern, str):
         return False
-    normalized = pathlib.PurePosixPath(path).as_posix()
-    return _path_regex(pattern).fullmatch(normalized) is not None
+    return _path_regex(pattern).fullmatch(_posix_text(str(path))) is not None
 
 
 def artifact_identifier_regex(patterns: tuple[str, ...]) -> re.Pattern[str]:

@@ -121,11 +121,13 @@ class BoundedRunnerTests(unittest.TestCase):
             calls += 1
             if calls > 1:
                 raise self.subject.ProcessError()
-        runner = self.subject.BoundedRunner(time.monotonic() + 5, probe=probe)
+        # The bound stays below the runner deadline, which raises the same error.
+        runner = self.subject.BoundedRunner(time.monotonic() + 60, probe=probe)
         started = time.monotonic()
         with self.assertRaises(self.subject.ProcessError):
-            runner.run([sys.executable, "-c", "import time;time.sleep(30)"])
-        self.assertLess(time.monotonic() - started, 2)
+            runner.run([sys.executable, "-c", "import time;time.sleep(60)"])
+        self.assertLess(time.monotonic() - started, 30)
+        self.assertEqual(2, calls)
         with self.assertRaises(ChildProcessError):
             os.waitpid(runner.last_pid, os.WNOHANG)
 

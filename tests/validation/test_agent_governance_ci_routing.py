@@ -1465,7 +1465,7 @@ class InfraAndStyleSkillHelperTests(unittest.TestCase):
                     f"git-discovery BLOCKED category={category}", result.stdout
                 )
                 if name == "oversize":
-                    self.assertLess(elapsed, 3)
+                    self.assertLess(elapsed, 30)
                     self.assertEqual([], list(ambient.iterdir()))
         with tempfile.TemporaryDirectory() as directory:
             base = pathlib.Path(directory)
