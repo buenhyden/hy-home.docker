@@ -429,16 +429,16 @@ _DATA_CONSUMER = re.compile(
 )
 # Only at the start of a command: an argument of `eval` or `ssh` can run.
 _MESSAGE = re.compile(
-    r"(?:\A|(?<=[;&|\n(]))[ \t]*"
+    r"(?:\A|(?<=[;&\n]))[ \t]*"
     + _CARRIER
     + r"[^\"'`$()<>|;&#\\\n]*\s(?:-m|--message|--body|--title|-b|-t)(?:\s+|=)"
     r"(?P<text>'[^'\n]*'|\"[^\"`$\\\n]*\")"
 )
 
 
-# After these the quote state is not certain: a comment, `$'...'` or a
-# substitution can hold a lone quote, and an unread heredoc can hold anything.
-_UNCLEAR = re.compile(r"#|\$['({]|`|<<")
+# Data is recognised only after plain commands. A comment, expansion, group,
+# pipe, redirect, escape or unread heredoc makes what follows unclear.
+_UNCLEAR = re.compile(r"[#$`(){}\[\]<>|\\]")
 
 
 def _quote_state(text: str) -> str:
@@ -495,15 +495,14 @@ def _without_data(command: str) -> str:
             before = text[: match.start()]
             if _UNCLEAR.search(before):
                 break
-            # An escaped separator or line end does not start a command.
-            if _quote_state(before) or before[-2:-1] == "\\":
+            if _quote_state(before):
                 position = match.start() + 1
                 continue
             text = text[: match.start("text")] + "_" + text[match.end("text") :]
             position = match.start()
-        # An expansion can hide a quote, which would make a quoted `#` look
-        # like a comment, and a `#` right after an operator can be a pattern.
-        if re.search(r"[$`]|\S#", text) is None:
+        # An expansion can hide a quote, and a group or an operator can hold a
+        # `#` that is a pattern.
+        if re.search(r"[$`()\[\]]|\S#", text) is None:
             text = _strip_comments(text)
     # A backslash joins two lines except in a comment, so both forms are judged.
     joined = re.sub(r"(?<!\\)((?:\\\\)*)\\\n", r"\1", text)
@@ -514,6 +513,9 @@ def _without_data(command: str) -> str:
 # general one (`*`, `*.*`) rather than aimed at them.
 _SECRET_NAMES = (".env", ".env.local", ".env.prod", "prod.env", "secrets")
 _SECRET_NAME = re.compile(r"[\w.-]*\.env(?:\.(?!example$)[\w.-]+)?|secrets")
+_ENVIRONMENTS = frozenset(
+    "local prod production stage staging dev development test qa ci".split()
+)
 _ORDINARY_NAMES = ("a", "a.b", "README.md")
 _MAX_GLOBS = 64
 
@@ -555,7 +557,11 @@ def glob_reads_secret(glob: str) -> bool:
             if alternative.startswith("!"):
                 continue
             for name in alternative.replace("[^", "[!").split("/"):
-                if name.count("[") != name.count("]"):
+                # A character class can spell any part of a protected name, so
+                # it is allowed only in an ordinary name with one plain suffix.
+                if "[" in name and not re.fullmatch(
+                    r"\*\.\[\w+\]|\w[^.]*\.(?!env$)\w+", name
+                ):
                     return True
                 if any(
                     _SECRET_NAME.fullmatch(re.sub(r"[*?]+", wildcard, name))
@@ -564,8 +570,11 @@ def glob_reads_secret(glob: str) -> bool:
                     return True
                 # The glob's own suffix names the environment it may select.
                 suffix = name.rpartition(".")[2]
-                secret = (*_SECRET_NAMES, f".env.{suffix}")
-                ordinary = (*_ORDINARY_NAMES, f"a.{suffix}")
+                rest = name.split(".", 2)[-1]
+                secret = (*_SECRET_NAMES, f".env.{suffix}", f".env.{rest}")
+                ordinary = _ORDINARY_NAMES
+                if suffix not in _ENVIRONMENTS:
+                    ordinary = (*ordinary, f"a.{suffix}")
                 if suffix != "example" and any(
                     fnmatch.fnmatchcase(sample, name) for sample in secret
                 ):
