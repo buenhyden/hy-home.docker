@@ -2,7 +2,7 @@
 title: "Required Link Check Task"
 version: 0.1.1
 type: sdlc/task
-status: in-progress
+status: completed
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -42,6 +42,12 @@ and answered to record all three as accepted. For AC-0001 that limit is: the
 four kinds of broken link were observed locally with the command the gate
 runs, and the hosted runs showed only documents without a broken link.
 
+#### Task Completion
+
+Source: user. On 2026-12-23 @buenhyden asked to record this Task as completed
+and to merge that record once the required check passes. Every criterion is
+accepted with PASS evidence, and E04 resolves the only failed observation.
+
 ## Execution Log
 
 ### Work Performed
@@ -58,6 +64,7 @@ runs, and the hosted runs showed only documents without a broken link.
 | SPEC-0004-PLAN-0001 | draft | approved | #package-approval |
 | SPEC-0004-TSK-0001 | draft | ready | #package-approval |
 | SPEC-0004-TSK-0001 | ready | in-progress | #work-performed |
+| SPEC-0004-TSK-0001 | in-progress | completed | #task-completion |
 
 ### Blockers and Decisions
 
@@ -101,7 +108,7 @@ E04 resolves E03 at the corrected head.
 
 ### Remaining Conditions
 
-None. The Task stays `in-progress` until the owner closes it.
+None.
 
 ## Handoff
 
@@ -117,4 +124,4 @@ Both reached `main` in pull request 1804, merge `988ad2d`. Nothing is left over.
 
 ### Next Owner
 
-@buenhyden, for closing the Task and the package.
+@buenhyden, for any later removal of the package, which needs its own approval.
