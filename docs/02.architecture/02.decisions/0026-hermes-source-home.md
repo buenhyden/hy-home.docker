@@ -107,8 +107,8 @@ release, install or deletion.
 
 The source changes hands in one moment for all files: the merge of the change
 that brings them into the plugin repository. Until then this repository is the
-source, except for the files its `source-lock.json` marks as owned there. After
-it the copy that remains here is frozen for rollback: a fix is applied in both
+source, except for the files that `source-lock.json` of the plugin repository marks
+as owned there. After it the copy that remains here is frozen for rollback: a fix is applied in both
 places and recorded, until the files are removed here. The owner set this moment
 on 2026-12-23; the record first named the removal here instead, which would have
 left two sources between the two steps.
@@ -117,7 +117,7 @@ left two sources between the two steps.
 
 It replaces the owner decision of 2026-12-17 that this repository is the source of
 `hermes-plugin/` and `publisher/`. That decision has no record of its own; the
-workload README states it and is changed when the files leave.
+workload README states it and is changed right after the handover.
 
 ## 운영 영향 및 이관 대상
 
