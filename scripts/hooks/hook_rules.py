@@ -516,7 +516,7 @@ _SECRET_NAME = re.compile(r"[\w.-]*\.env(?:\.(?!example$)[\w.-]+)?|secrets")
 _ENVIRONMENTS = frozenset(
     "local prod production stage staging dev development test qa ci".split()
 )
-_ORDINARY_NAMES = ("a", "a.b", "README.md", "docs", "src", "tests")
+_ORDINARY_NAMES = ("a", "a.b", "README.md")
 _MAX_GLOBS = 64
 
 
@@ -574,14 +574,17 @@ def glob_reads_secret(glob: str) -> bool:
                 if any(fnmatch.fnmatchcase(s, name) for s in _SECRET_NAMES):
                     return True
                 # The glob's own suffix names the environment it may select,
-                # unless it is the suffix of an ordinary file.
+                # unless it is the suffix of an ordinary file. `*test*` is the
+                # usual search for test files.
                 suffix = name.rpartition(".")[2]
                 rest = name.split(".", 2)[-1]
                 environment = any(
                     fnmatch.fnmatchcase(env, suffix) for env in _ENVIRONMENTS
                 )
-                if suffix == "example" or (
-                    not environment and fnmatch.fnmatchcase(f"a.{suffix}", name)
+                if (
+                    suffix == "example"
+                    or name == "*test*"
+                    or (not environment and fnmatch.fnmatchcase(f"a.{suffix}", name))
                 ):
                     continue
                 if any(

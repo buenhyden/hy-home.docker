@@ -3284,6 +3284,11 @@ class HookOutputAndMainPushTests(unittest.TestCase):
             "*env*",
             "*.e*v*",
             "*secret*",
+            "s*/**",
+            ".*test*",
+            "s*c*/**",
+            "*c*s/**",
+            "*e*s/*.txt",
             "*.loca?",
             "*.productio?",
             "prod[!a]env.local",
@@ -3302,7 +3307,6 @@ class HookOutputAndMainPushTests(unittest.TestCase):
             ".env.example",
             "*.[ch]",
             "00[0-9]*.md",
-            "*s",
             "*test*",
         ):
             with self.subTest(glob=pattern):
