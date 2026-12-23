@@ -3271,6 +3271,9 @@ class HookOutputAndMainPushTests(unittest.TestCase):
             ".en[v]",
             ".e*v",
             "secrets/**",
+            ".env.production",
+            ".env.stag*",
+            "dev.env",
             "{.env",
         ):
             with self.subTest(glob=pattern):

@@ -495,14 +495,15 @@ def _without_data(command: str) -> str:
             before = text[: match.start()]
             if _UNCLEAR.search(before):
                 break
-            if _quote_state(before):
+            # An escaped separator or line end does not start a command.
+            if _quote_state(before) or before[-2:-1] == "\\":
                 position = match.start() + 1
                 continue
             text = text[: match.start("text")] + "_" + text[match.end("text") :]
             position = match.start()
         # An expansion can hide a quote, which would make a quoted `#` look
-        # like a comment, and `(#` can be a pattern in `[[ ]]`.
-        if re.search(r"[$`]|\(#", text) is None:
+        # like a comment, and a `#` right after an operator can be a pattern.
+        if re.search(r"[$`]|\S#", text) is None:
             text = _strip_comments(text)
     # A backslash joins two lines except in a comment, so both forms are judged.
     joined = re.sub(r"(?<!\\)((?:\\\\)*)\\\n", r"\1", text)
@@ -512,6 +513,7 @@ def _without_data(command: str) -> str:
 # Names a secret read must not reach, and ordinary names that show a glob is a
 # general one (`*`, `*.*`) rather than aimed at them.
 _SECRET_NAMES = (".env", ".env.local", ".env.prod", "prod.env", "secrets")
+_SECRET_NAME = re.compile(r"[\w.-]*\.env(?:\.(?!example$)[\w.-]+)?|secrets")
 _ORDINARY_NAMES = ("a", "a.b", "README.md")
 _MAX_GLOBS = 64
 
@@ -554,6 +556,11 @@ def glob_reads_secret(glob: str) -> bool:
                 continue
             for name in alternative.replace("[^", "[!").split("/"):
                 if name.count("[") != name.count("]"):
+                    return True
+                if any(
+                    _SECRET_NAME.fullmatch(re.sub(r"[*?]+", wildcard, name))
+                    for wildcard in ("", "x")
+                ):
                     return True
                 if any(fnmatch.fnmatchcase(s, name) for s in _SECRET_NAMES) and not any(
                     fnmatch.fnmatchcase(s, name) for s in _ORDINARY_NAMES
