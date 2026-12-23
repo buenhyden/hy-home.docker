@@ -3183,7 +3183,7 @@ class CurrentOwnerLookupTests(unittest.TestCase):
             operations_catalog.subprocess, "run", side_effect=failure
         ):
             with self.assertRaises(ValueError):
-                operations_catalog._current_owner(ROOT, "SPEC-0212")
+                operations_catalog._owner_inventory(ROOT)
 
 
 if __name__ == "__main__":

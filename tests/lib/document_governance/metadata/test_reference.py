@@ -1858,3 +1858,37 @@ class TemplateRoutingTests(unittest.TestCase):
         readme = ROOT / "docs/99.templates/02.templates/README.md"
         findings = check_navigation(build_document_graph([readme], repo_root=ROOT))
         self.assertEqual([], findings)
+
+
+class UniqueYamlLoadTests(unittest.TestCase):
+    """One pass returns what `yaml.safe_load` returns and refuses repeated keys."""
+
+    def test_values_equal_the_safe_loader(self) -> None:
+        import yaml
+
+        from scripts.lib.document_governance.frontmatter import safe_load_unique
+
+        for source in (
+            "a: 1\nb: {c: [x, 2026-12-23], d: null}",
+            "x: &one {p: 1}\ny: *one",
+            "a: |\n  text\nb: yes",
+            "",
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(yaml.safe_load(source), safe_load_unique(source))
+
+    def test_repeated_unhashable_and_merge_keys_are_refused(self) -> None:
+        import yaml
+
+        from scripts.lib.document_governance.frontmatter import safe_load_unique
+
+        for source in (
+            "a: 1\na: 2",
+            "a: {b: 1, b: 2}",
+            "- {x: 1, x: 1}",
+            "? [x]\n: 1",
+            "<<: {a: 1}\nb: 2",
+            "a: !!python/object:os.x {}",
+        ):
+            with self.subTest(source=source), self.assertRaises(yaml.YAMLError):
+                safe_load_unique(source)
