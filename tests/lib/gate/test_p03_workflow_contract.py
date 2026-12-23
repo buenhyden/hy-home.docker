@@ -229,7 +229,7 @@ class P03WorkflowContractTests(unittest.TestCase):
         ):
             with self.subTest(path=path):
                 suites = gate_contract.select_public_suites(public, "changed", (path,))
-                self.assertEqual(("repository-integrity",), suites)
+                self.assertEqual(("document-graph", "repository-integrity"), suites)
                 roots = gate_contract.public_root_gate_ids(
                     public, suites, changed_paths=(path,)
                 )

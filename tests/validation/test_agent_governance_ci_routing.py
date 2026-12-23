@@ -142,7 +142,7 @@ class AgentGovernanceCiRoutingTests(unittest.TestCase):
             contract.load_contract_document(ROOT)
         )
         self.assertEqual(
-            ("agent-governance", "repository-integrity"),
+            ("agent-governance", "document-graph", "repository-integrity"),
             contract.select_public_suites(
                 public, "changed", ("scripts/lib/ops/memory_sources.py",)
             ),
@@ -162,7 +162,7 @@ class AgentGovernanceCiRoutingTests(unittest.TestCase):
         ):
             with self.subTest(path=path):
                 self.assertEqual(
-                    ("agent-governance", "repository-integrity"),
+                    ("agent-governance", "document-graph", "repository-integrity"),
                     contract.select_public_suites(public, "changed", (path,)),
                 )
 

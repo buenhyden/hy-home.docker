@@ -1,13 +1,13 @@
 ---
 title: "명세 패키지"
-version: "2.1.2"
+version: "2.1.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "specs"
 ---
 
@@ -38,18 +38,19 @@ Task와 그 상태는 각 package가 소유하므로 여기에 옮겨 적지 않
 
 - 제외: 운영 절차, 감사·조사 데이터, 이미 삭제된 package의 본문, 이전 경로의
   복제본과 redirect. 운영·참조 자료는 각 Stage의 현재 owner가 소유합니다.
-  Registry의 `spec` identity space는 `high_water` 3, `next_number` 4이고
+  Registry의 `spec` identity space는 `high_water` 4, `next_number` 5이고
   `reserved_history`에 2와 3이 있습니다. 두 package는 완료되어 2026-12-21에 삭제됐고 번호는 다시 쓰지 않습니다.
 
 ## Current Contents
 
 ### Paths
 
-현재 Stage 03에는 package 디렉터리가 하나 있습니다.
+현재 Stage 03에는 package 디렉터리가 두 개 있습니다.
 
 | Path | Purpose |
 | --- | --- |
 | [0001-openbao-recovery-gate](./0001-openbao-recovery-gate/) | OpenBao 복구 gate의 Spec·Plan·Task |
+| [0004-required-link-check](./0004-required-link-check/) | 필수 링크 검사의 Spec·Plan·Task |
 
 #### Current Items
 
@@ -67,6 +68,7 @@ lifecycle generation 8의 Spec·Plan·Task 양식으로 씁니다. package를 �
 | ID | Package | 목적 |
 | --- | --- | --- |
 | SPEC-0001 | [OpenBao 복구 gate](./0001-openbao-recovery-gate/) | HOME cold boot, 실제 snapshot 복원과 경과 시간, 장소 A 값만으로 한 R2 복원, 자연 audit 회전과 용량 추세, cold boot 뒤 첫 backup의 snapshot 성공을 검증 |
+| SPEC-0004 | [필수 링크 검사](./0004-required-link-check/) | 문서 링크 전체 검사를 모든 PR의 필수 검사에서 한 번 실행하고, 그 일부를 반복하던 방향 검사를 없앰 |
 
 package가 removal review 준비 상태인지는 [SDLC](../00.workspace/03.process/0006-sdlc.md#sequence)
 규칙대로 읽을 때 계산하며 표나 frontmatter에 적지 않습니다. 새 lifecycle

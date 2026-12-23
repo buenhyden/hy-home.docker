@@ -835,7 +835,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
                 "leaf.repo-metadata-base",
                 "leaf.repo-document-metadata",
                 "leaf.local-document-corpus-lifecycle",
-                "leaf.docs-reference-direction",
+                "leaf.docs-traceability",
                 "leaf.changed-style",
                 "leaf.commit-message-contract",
             },
@@ -864,7 +864,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
                 "leaf.repo-metadata-base",
                 "leaf.repo-document-metadata",
                 "leaf.local-document-corpus-lifecycle",
-                "leaf.docs-reference-direction",
+                "leaf.docs-traceability",
                 "leaf.operations-catalog",
                 "leaf.changed-style",
                 "leaf.commit-message-contract",
@@ -887,29 +887,28 @@ class CiGateRunnerContractTests(unittest.TestCase):
             runner.selected_prerequisites(plan, paths),
         )
 
-    def test_document_links_stay_local_in_changed_and_full_plans(self) -> None:
-        paths = ("docs/03.specs/0001-example/spec.md",)
-        local_changed = build_public_plan(
-            "changed", runner.ExecutionContext.LOCAL, paths
-        )
-        remote_changed = build_public_plan(
-            "changed", runner.ExecutionContext.PULL_REQUEST, paths
-        )
-        local_full = build_public_plan("full", runner.ExecutionContext.LOCAL)
+    def test_every_change_runs_the_link_check_once_in_every_context(self) -> None:
+        # A moved script or a renamed heading breaks links in other files, so
+        # the check does not depend on a changed document.
+        for path in (
+            "docs/03.specs/0001-example/spec.md",
+            "scripts/hooks/pre-push-guard.sh",
+            "tests/lib/gate/test_ci_gate_plan.py",
+            ".github/CODEOWNERS",
+            "ruff.toml",
+        ):
+            for context in (
+                runner.ExecutionContext.LOCAL,
+                runner.ExecutionContext.PULL_REQUEST,
+            ):
+                with self.subTest(path=path, context=context):
+                    plan = build_public_plan("changed", context, (path,))
+                    ids = [item.gate_id for item in plan]
+                    self.assertEqual(1, ids.count("leaf.docs-traceability"))
         hosted_full = build_public_plan(
             "full", runner.ExecutionContext.WORKFLOW_DISPATCH
         )
-
-        self.assertIn(
-            "leaf.docs-traceability", {item.gate_id for item in local_changed}
-        )
-        self.assertIn("leaf.docs-traceability", {item.gate_id for item in local_full})
-        self.assertNotIn(
-            "leaf.docs-traceability", {item.gate_id for item in remote_changed}
-        )
-        self.assertNotIn(
-            "leaf.docs-traceability", {item.gate_id for item in hosted_full}
-        )
+        self.assertIn("leaf.docs-traceability", {item.gate_id for item in hosted_full})
 
     def test_navigation_and_document_form_have_distinct_regressions(self) -> None:
         document_tests = {
@@ -1080,7 +1079,6 @@ class CiGateRunnerContractTests(unittest.TestCase):
         self.assertEqual(
             (
                 "leaf.local-candidate-preflight",
-                "leaf.docs-traceability",
                 "leaf.local-diff-hygiene",
             ),
             tuple(
@@ -2019,7 +2017,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
         ):
             self.assertEqual(0, runner.main(["--profile", "changed", "--explain"]))
         execute.assert_not_called()
-        self.assertEqual("", stdout.getvalue())
+        self.assertNotIn("leaf.p03-hermes", stdout.getvalue())
         self.assertIn("leaf.p03-hermes", stderr.getvalue())
         self.assertIn("not listed above", stderr.getvalue())
 
@@ -2095,7 +2093,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
             *contract.DOCUMENT_REGRESSION_GATE_IDS,
             "leaf.local-document-metadata-tests",
             "leaf.local-document-corpus-lifecycle-tests",
-            "leaf.docs-reference-direction",
+            "leaf.docs-traceability",
             "leaf.repo-metadata-base",
             "leaf.repo-document-metadata",
             "leaf.local-document-corpus-lifecycle",
@@ -2138,7 +2136,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
         local_only = set(public.local_only_gate_ids)
         for profile, paths in (
             ("changed", ("scripts/lib/document_governance/example.py",)),
-            # No document rule maps this path: the documents job has no gate.
+            # No document rule maps this path: only the link gate is left.
             ("changed", ("scripts/lib/gate/example.py",)),
             ("full", ()),
         ):
@@ -2156,21 +2154,22 @@ class CiGateRunnerContractTests(unittest.TestCase):
                 )
                 self.assertEqual(
                     paths == ("scripts/lib/gate/example.py",),
-                    not by_job[1],
+                    by_job[1] == ["leaf.docs-traceability"],
                 )
                 self.assertTrue(by_job[0])
         self.assertIn("leaf.release-regressions", {item.gate_id for item in plan})
-        self.assertNotIn("leaf.docs-traceability", {item.gate_id for item in plan})
+        self.assertIn("leaf.docs-traceability", {item.gate_id for item in plan})
 
     def test_empty_job_plan_is_inapplicable_only_before_execution(
         self,
     ) -> None:
-        # A pull request that selects no document gate leaves the documents job
-        # empty; it must neither seed evidence nor execute, and must say so.
+        # Every change selects the link gate today. A job left without a gate
+        # must still neither seed evidence nor execute, and must say so.
         path = ("scripts/lib/gate/example.py",)
         with (
             mock.patch.object(runner, "execute_execution_plan") as execute,
             mock.patch.object(runner, "seed_execution_evidence") as seed,
+            mock.patch.object(runner, "select_job_plan", return_value=()),
         ):
             status, out, err = self._hosted_job_main(
                 "--requirements", "--job", "candidate-documents", paths=path
@@ -2197,6 +2196,19 @@ class CiGateRunnerContractTests(unittest.TestCase):
         )
         self.assertEqual((0, ""), (status, err))
         self.assertIn("selected=true\n", out)
+
+    def test_routing_reports_a_job_without_a_gate_as_unselected(self) -> None:
+        with (
+            mock.patch.object(runner, "select_job_plan", return_value=()),
+            mock.patch.object(
+                runner, "prepare_candidate_plan", return_value=("{}", "digest")
+            ),
+        ):
+            status, out, err = self._hosted_job_main(
+                "--routing", "--job", "candidate-documents"
+            )
+        self.assertEqual((0, ""), (status, err))
+        self.assertIn("selected=false\n", out)
 
     def test_selected_hosted_job_requires_seed_evidence(self) -> None:
         with mock.patch.object(runner, "execute_execution_plan") as execute:
@@ -2282,14 +2294,15 @@ class CiGateRunnerContractTests(unittest.TestCase):
                 "--routing",
             )
             evidence = pathlib.Path(directory, "evidence")
-            for relative, selected in (
-                # C07: README is a durable document now direction-checked in
-                # the documents job; this test path selects no document suite.
-                ("tests/validation/test_wiki_access.py", "false"),
-                ("scripts/lib/document_governance/example.py", "true"),
+            for index, (relative, selected) in enumerate(
+                (
+                    # A test path selects the documents job for the link gate.
+                    ("tests/validation/test_wiki_access.py", "true"),
+                    ("scripts/lib/document_governance/example.py", "true"),
+                )
             ):
                 with self.subTest(relative=relative):
-                    self._git(repo, "checkout", "-qb", f"candidate-{selected}", base)
+                    self._git(repo, "checkout", "-qb", f"candidate-{index}", base)
                     candidate = repo / relative
                     candidate.parent.mkdir(parents=True, exist_ok=True)
                     candidate.write_text("candidate\n", encoding="utf-8")

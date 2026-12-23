@@ -108,7 +108,9 @@ class P08RoutingTests(unittest.TestCase):
     def test_routing_regression_has_bounded_public_owners(self):
         changed = ("tests/validation/test_p08_ci_routing.py",)
         suites = select_public_suites(self.public, "changed", changed)
-        self.assertEqual(("operations", "repository-integrity"), suites)
+        self.assertEqual(
+            ("document-graph", "operations", "repository-integrity"), suites
+        )
 
 
 if __name__ == "__main__":
