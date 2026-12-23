@@ -283,8 +283,8 @@ not make is taken by hand. An `INDETERMINATE` exit follows
   can end before or during the local Restic backup. AC-0005 is then `FAIL`,
   because only the first backup counts, and @buenhyden decides how it is
   repeated.
-- A unit that saved that file locally and failed later, such as on a refused
-  R2 copy, does not fail AC-0005. Record that failure in the Task and repair it
+- A unit that saved that file locally but failed at any other step, such as a
+  refused R2 copy, does not fail AC-0005. Record that failure in the Task and repair it
   through the backup runbook.
 - Evidence: the unit result and the snapshot size.
 
