@@ -1,6 +1,6 @@
 ---
 title: "Hermes Source Move Task"
-version: 0.1.0
+version: 0.1.1
 type: sdlc/task
 status: draft
 owner: "@buenhyden"
@@ -53,10 +53,15 @@ Spec and Plan or any change on a server or in the plugin repository.
   the Attester installer would break between the move and the removal, and that
   tests, gates and decisions of the other repository were missing. The Plan
   now pins and changes the installer in its own unit before the install.
+- W2: PROD-ADR-0026 records D1 and D2 as `proposed` on 2026-12-23. The owner accepts
+  it in a later change, because the proposal must merge first.
 
 ### Blockers and Decisions
 
-W2 waits for the architecture decision that records D1 and D2.
+- W2 waits for the owner to accept PROD-ADR-0026.
+- The license of the Attester, the Publisher and the prompt is open. This repository
+  has no license file and the plugin repository marks each file, so W3 cannot
+  finish before the owner states it.
 
 ## Verification Evidence
 
