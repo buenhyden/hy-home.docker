@@ -66,12 +66,18 @@ an unchanged export makes no commit. Files outside `live/` are not touched.
 ### Failure Behavior
 
 - An export that fails, is empty or cannot be parsed, a scanner that is missing
-  or fails, and a fixed value in a secret-like field each stop the run. Nothing
-  is committed, and the message names the step and the node but no value.
+  or fails, a source that cannot be read and a fixed value in a secret-like
+  field each stop the run. Nothing is committed, and the message names the step
+  and the node but no value.
+- The secret check reads names, known forms and randomness. It prevents mistakes
+  and does not prove that no secret is there. Credential names, webhook paths and
+  notes are part of the definition and are stored.
 - The loss of more than half of the stored workflows stops the run until the
   owner allows it for one run.
 - A failed push is repeated by the next run, which starts from the remote state.
-- The temporary folder in the container is removed after success and failure.
+- The temporary folder in the container is removed after success, failure and a
+  stop signal, and a folder that a killed run left is removed by the next run.
+- A failed run keeps the last counts, so it does not clear an open alert.
 
 ## Acceptance Criteria
 
@@ -79,8 +85,9 @@ an unchanged export makes no commit. Files outside `live/` are not touched.
 
 - **AC-0001**: The installed timer commits a changed workflow to the private
   repository, and an unchanged n8n makes no commit.
-- **AC-0002**: No credential value, run state, pinned data or owner detail
-  reaches the repository, and a workflow with a fixed secret stops the run.
+- **AC-0002**: No credential value from the n8n store, run state, pinned data or
+  owner detail reaches the repository, and a workflow with a fixed secret in a
+  form the check knows stops the run.
 - **AC-0003**: A failed run, a missing run and a difference from the source each
   raise an alert.
 - **AC-0004**: The owner restores one workflow from a commit, inactive, by the

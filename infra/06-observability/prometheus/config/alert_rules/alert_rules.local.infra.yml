@@ -420,7 +420,8 @@ groups:
           description: 'hyhome-n8n-workflow-backup.timer와 서비스 상태를 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
 
-      # The running workflow and its source in this repository say different things.
+      # The stored workflow and its source in this repository say different things.
+      # A failed run keeps the last count, so it does not clear this alert.
       - alert: N8nWorkflowDrift
         expr: hyhome_n8n_workflow_backup_drifted_workflows > 0
         for: 15m
@@ -429,7 +430,7 @@ groups:
           domain: apps
         annotations:
           summary: 'n8n 워크플로 {{ $value }}개가 저장소 원본과 다름'
-          description: '실행 중인 워크플로와 infra/07-workflow/n8n/workloads의 원본이 다릅니다. journal의 "differs from" 줄에서 노드를 확인하고, 원본을 고치거나 원본을 다시 가져오세요.'
+          description: 'n8n에 저장된 워크플로와 infra/07-workflow/n8n/workloads의 원본이 다릅니다. journal의 "differs from" 줄에서 노드를 확인하고, 원본을 고치거나 원본을 다시 가져오세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
 
   # ============================================================================

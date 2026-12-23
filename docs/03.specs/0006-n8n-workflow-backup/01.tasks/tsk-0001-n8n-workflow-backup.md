@@ -41,6 +41,11 @@ package and its pull requests. They cover no merge and no step on the host.
 - W1: tests were written first and failed, then the script passed them. A trial
   run read the real n8n and pushed to a local throwaway repository, which was
   deleted afterwards. Nothing was sent to GitHub.
+- Review: an independent security review of the first version found one blocker:
+  the scanner read JSON, where an escaped quote hides most secrets in code. It was
+  reproduced with a synthetic value. The scan now reads the decoded text too. The
+  eight further defects and the findings of the automated review are fixed with
+  tests that failed before.
 
 #### Lifecycle Events
 
@@ -55,7 +60,8 @@ package and its pull requests. They cover no merge and no step on the host.
 
 - The three workflows that differ today are a finding of the trial, not changed
   here: `Hermes Blog Ingestion` checks the Gateway response with an older, looser
-  pattern, and the two research mail flows differ in one comment.
+  pattern in its saved version, and the two research mail flows differ in one
+  comment.
   `N8nWorkflowDrift` will fire for them after the install until the owner imports
   the sources again.
 - `AI Chat Test` has no source here. It is inactive and is only counted.
@@ -66,7 +72,7 @@ package and its pull requests. They cover no merge and no step on the host.
 
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E01 | AC-0002, AC-0003 | W1 | automated | The script and units of this change | Python 3.12.3 unittest | `python3 -m unittest tests.validation.test_n8n_workflow_backup` | 0 | PASS | This Task, 10 tests; all failed before the script existed | true | - |
+| E01 | AC-0002, AC-0003 | W1 | automated | The script and units of this change | Python 3.12.3 unittest | `python3 -m unittest tests.validation.test_n8n_workflow_backup` | 0 | PASS | This Task, 23 tests, one of them with the real scanner; each failed before its change | true | - |
 | E02 | AC-0002 | W1 | observation | The running n8n, 2026-12-23 | The script with a local remote | `python3 -I infra/07-workflow/n8n/backup/workflow_backup.py` | 0 | PASS | This Task: 14 workflows stored, no commit on the second run, 3 different and 1 without a source | true | - |
 | E03 | AC-0001, AC-0003, AC-0004 | W2 | observation | The installed timer and one restore | Owner-run | - | - | NOT_RUN | Waits for the owner's install | true | - |
 

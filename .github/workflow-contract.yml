@@ -1057,6 +1057,7 @@
         "tests.validation.test_n8n_search_tools.IsolatedImport",
         "tests.validation.test_n8n_agent_gateway.GatewayLedgerSql",
         "tests.validation.test_n8n_agent_gateway.IsolatedImport",
+        "tests.validation.test_n8n_workflow_backup.RealScannerTests",
         "-v"
       ],
       "cwd": ".",
