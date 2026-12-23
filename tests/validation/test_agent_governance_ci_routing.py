@@ -3694,6 +3694,7 @@ class HookOutputAndMainPushTests(unittest.TestCase):
             ("summarise the incidents", True, "incident-response"),
             ("the linters fail", True, "style-validation"),
             ("enable secret scanning", True, "security-audit"),
+            ("find vulnerabilities", True, "security-audit"),
             ("help with execution planning", True, "execution-plan-agent"),
             ("find orphaned documents", True, "knowledge-map-agent"),
             ("장애2건 분석해줘", True, "incident-response"),

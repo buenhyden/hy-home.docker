@@ -784,7 +784,7 @@ ROUTES = {
         "요구사항을 설계",
     ],
     "security-audit": [
-        "security audit", "vulnerability", "secret scan", "hardcoded secret",
+        "security audit", "vulnerability", "vulnerabilities", "secret scan", "hardcoded secret",
         "privilege escalation", "exposed input",
         "보안 점검", "보안 감사", "취약점",
     ],

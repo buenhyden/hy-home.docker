@@ -242,6 +242,7 @@ class RulePolicyTests(unittest.TestCase):
                     "git switch --create=feat/x",
                     "git switch --create='feat/x'",
                     "grep -rn 'git checkout -b' docs",
+                    "rg 'git checkout -b'",
                     "git commit -m 'docs: Explain `git switch -c`'",
                 ),
             ),
