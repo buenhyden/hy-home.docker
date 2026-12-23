@@ -299,6 +299,22 @@ class AgentGovernanceCiRoutingTests(unittest.TestCase):
                 self.assertEqual(0, result.returncode, result.stderr)
                 self.assertFalse((repo / ".gate-calls").exists())
 
+    def test_stop_waits_for_a_running_subagent(self) -> None:
+        for status, blocked in (("running", False), ("completed", True)):
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as name:
+                repo = self._hook_repo(name)
+                (repo / "tracked.txt").write_text("after\n", encoding="utf-8")
+                result = self._run_stop(
+                    repo,
+                    "claude",
+                    payload={
+                        "background_tasks": [{"type": "subagent", "status": status}]
+                    },
+                    allow_uncommitted=False,
+                )
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertEqual(blocked, '"decision": "block"' in result.stdout)
+
     def test_stop_retry_returns_without_blocking_or_running_checks(self) -> None:
         for provider in ("claude", "codex"):
             with self.subTest(provider=provider), tempfile.TemporaryDirectory() as name:
@@ -3216,6 +3232,51 @@ class HookOutputAndMainPushTests(unittest.TestCase):
         self.assertEqual(0, claude.returncode, claude.stderr)
         self.assertTrue(claude.stdout.startswith("Keep this state snapshot"))
         self.assertLess(len(claude.stdout), 10_000)
+
+    def _refused(self, tool: str, **tool_input: str) -> bool:
+        result = self._event(
+            "PreToolUse",
+            {
+                "session_id": "hook-fixture",
+                "cwd": str(ROOT),
+                "tool_name": tool,
+                "tool_input": tool_input,
+            },
+        )
+        self.assertEqual(0, result.returncode, result.stderr)
+        output = json.loads(result.stdout or "{}").get("hookSpecificOutput", {})
+        return output.get("permissionDecision") == "deny"
+
+    def test_every_tool_that_reads_or_runs_text_meets_the_command_rules(self) -> None:
+        settings = json.loads((ROOT / ".claude/settings.json").read_text())
+        (group,) = settings["hooks"]["PreToolUse"]
+        for tool in ("Bash", "Monitor"):
+            with self.subTest(tool=tool):
+                self.assertIsNotNone(re.fullmatch(group["matcher"], tool))
+                self.assertTrue(self._refused(tool, command="cat .env"))
+                self.assertTrue(self._refused(tool, command="git push origin main"))
+                self.assertFalse(self._refused(tool, command="git status"))
+        self.assertTrue(self._refused("Read", file_path=str(ROOT / ".env")))
+        self.assertTrue(self._refused("Read", file_path="secrets/db/x.txt"))
+        self.assertFalse(self._refused("Read", file_path=str(ROOT / ".env.example")))
+
+    def test_text_that_mentions_a_main_push_is_not_one(self) -> None:
+        for command in (
+            'git commit -m "docs: Say why git push origin main is refused"',
+            'gh pr comment 5 --body "Do not git push origin main"',
+            "git push origin HEAD:refs/heads/feat/x # not main",
+        ):
+            with self.subTest(command=command):
+                self.assertFalse(self._refused("Bash", command=command))
+        for command in (
+            "sudo git push origin main",
+            "timeout 60 git push origin HEAD:main",
+            "git add -A && git push origin 'HEAD:main'",
+            "bash -c 'git push origin main'",
+            "git -C . push origin +main",
+        ):
+            with self.subTest(command=command):
+                self.assertTrue(self._refused("Bash", command=command))
 
     def test_codex_post_tool_binding_matches_the_shell_tool_name(self) -> None:
         hooks = json.loads((ROOT / ".codex/hooks.json").read_text())["hooks"]

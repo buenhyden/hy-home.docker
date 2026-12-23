@@ -246,6 +246,7 @@ def evaluate(
 ) -> tuple[tuple[Rule, ...], tuple[Rule, ...]]:
     """Return the (warning, blocking) rules this payload triggers, in name order."""
 
+    command = _executed_text(command)
     fired: dict[str, Rule] = {}
     for rule in rules:
         if rule.event == "bash":
@@ -407,6 +408,24 @@ def _strip_comments(command: str) -> str:
             continue
         index += 1
     return "".join(out)
+
+
+def _executed_text(command: str) -> str:
+    """Return `command` without comments, joined lines and heredoc data.
+
+    A heredoc body stays when its line also names a shell, which runs it.
+    """
+
+    def body(match: re.Match[str]) -> str:
+        start = command.rfind("\n", 0, match.start()) + 1
+        line = command[start : match.start()] + match.group(3)
+        if _RUNNERS & {
+            pathlib.PurePath(word).name for word in re.split(r"[\s;&|()]+", line)
+        }:
+            return match.group(0)
+        return f"<<{match.group(2)}{match.group(3)}"
+
+    return _strip_comments(_HEREDOC.sub(body, command)).replace("\\\n", " ")
 
 
 def implicit_main_push(command: str, cwd: pathlib.Path) -> Rule | None:

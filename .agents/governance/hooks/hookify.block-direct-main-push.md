@@ -1,13 +1,13 @@
 ---
 title: "BLOCKED: direct push to main"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'BLOCKED: direct push to main'
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 action: "block"
 enabled: true
 event: "bash"
@@ -29,8 +29,9 @@ pattern: "\\bgit(\\s+-C\\s+\\S+)*\\s+push\\b[^;&|\\n]*?(\\s|:|\\+)(refs/heads/)?
 
 The declared `bash` event and `pattern` match an explicit `main` destination
 (`main`, `HEAD:main`, `HEAD:refs/heads/main`, `+main`, `-u`, `--force`,
-`git -C <dir>`, compound commands). The dispatcher judges what the text cannot
-show: `HEAD` and `@`, implicit refspecs, `heads/main`, wildcard refspecs,
+`git -C <dir>`, compound commands). The dispatcher parses the command
+and decides alone, so a message, comment or heredoc that only mentions such a
+push passes. It also judges what the text cannot show: `HEAD` and `@`, implicit refspecs, `heads/main`, wildcard refspecs,
 `--all`, `--branches`, `--mirror`, `-c` push settings, and the repository a
 push runs in (`cd`, `pushd`, `git -C`, `--git-dir`, `GIT_DIR`). A push from a
 repository it cannot read is denied.

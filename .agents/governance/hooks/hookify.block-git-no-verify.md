@@ -1,18 +1,18 @@
 ---
 title: "BLOCKED: git commit --no-verify"
-version: "2.0.5"
+version: "2.0.6"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'BLOCKED: git commit --no-verify'
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 action: "block"
 enabled: true
 event: "bash"
 name: "block-git-no-verify"
-pattern: "\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+commit\\b(?:\\\\[\\s\\S]|[^\\\\;&|\\n\\\"']|\\\"(?:\\\\[\\s\\S]|[^\\\"\\\\])*\\\"|'[^']*')*?(?:\\s|\\\\\\n)(?:--no-verify\\b|-[aeiopqsvz]*n[A-Za-z]*(?=[\\s;&|)\\\"'`]|$))"
+pattern: "\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?)*\\s+commit\\b(?:\\\\[\\s\\S]|[^\\\\;&|\\n\\\"']|\\\"(?:\\\\[\\s\\S]|[^\\\"\\\\])*\\\"|'[^']*')*?(?:\\s|\\\\\\n)(?:--no-veri(?:f(?:y)?)?\\b|-[aeiopqsvz]*n[A-Za-z]*(?=[\\s;&|)\\\"'`]|$))|\\bgit(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?){0,8}?\\s+-c\\s*['\\\"]?core\\.(?i:hookspath)=[^;&|\\n]{0,400}?\\bcommit\\b"
 ---
 
 # Git Commit Check Bypass Rule
@@ -33,6 +33,8 @@ The `block-git-no-verify` rule applies on the `bash` event. `docs/00.workspace/0
 The [execution boundary](../../../docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary) owns the
 direct pre-commit prohibition and the sole approved all-files route. This hook
 retains the separate block on bypassing configured commit checks.
+
+It also matches the abbreviated long option and `-c core.hooksPath=`.
 
 ## Rules
 

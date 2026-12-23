@@ -1,18 +1,18 @@
 ---
 title: "BLOCKED: secret content read"
-version: "2.1.3"
+version: "2.1.4"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'BLOCKED: secret content read'
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 action: "block"
 enabled: true
 event: "bash"
 name: "block-secret-content-read"
-pattern: "(?:(?:^|[\\n;&|(`{]|\\$\\()\\s*(?:(?:[A-Za-z_]\\w*=\\S*|env|command|exec|time|nice|then|do|else|!|\\{|timeout\\s+\\S+|sudo)\\s+)*(?:cat|tac|head|tail|less|more|bat|grep|egrep|fgrep|rg|sed|awk|cut|sort|uniq|nl|xxd|od|hexdump|strings|base64|diff|cmp|jq|yq|source|paste|rev|fold|vi|vim|view|nano)\\b(?:'[^'\\n]*'|\\\"[^\\\"\\n]*\\\"|[^;&|\\n'\\\"])*?(?<=[\\s/])(?:secrets(?:/[^\\s;&|'\\\"<>(){}]*)?|[\\w-]*\\.env(?:\\.(?!example\\b)[\\w.-]+)?)(?=[\\s;&|)}]|$))|(?:<\\s*(?:[^\\s;&|'\\\"<>()]*/)?(?:secrets(?:/[^\\s;&|'\\\"<>(){}]*)?|[\\w-]*\\.env(?:\\.(?!example\\b)[\\w.-]+)?)(?=[\\s;&|)}]|$))"
+pattern: "(?:(?:^|[\\n;&|(`{]|\\$\\()\\s*(?:(?:[A-Za-z_]\\w*=\\S*|command|exec|time|if|elif|while|until|then|do|else|!|\\{|(?:env|nice|sudo|timeout)(?:\\s+-\\S+(?:\\s+[^-\\s]\\S*)?){0,8}(?:\\s+\\d[\\d.]*[smhd]?)?)\\s+)*(?:\\\\|(?:/[\\w.-]+)+/)?(?:\\.(?=\\s)|(?:cat|tac|head|tail|less|more|bat|grep|egrep|fgrep|rg|sed|awk|cut|sort|uniq|nl|xxd|od|hexdump|strings|base64|diff|cmp|jq|yq|source|paste|rev|fold|vi|vim|view|nano)\\b)(?:'[^'\\n]*'|\\\"[^\\\"\\n]*\\\"|[^;&|\\n'\\\"])*?(?<=[\\s/])(?:secrets(?:/[^\\s;&|'\\\"<>(){}]*)?|[\\w-]*\\.env(?:\\.(?!example\\b)[\\w.-]+)?[*?]*)(?=[\\s;&|)}]|$))|(?:<\\s*(?:[^\\s;&|'\\\"<>()]*/)?(?:secrets(?:/[^\\s;&|'\\\"<>(){}]*)?|[\\w-]*\\.env(?:\\.(?!example\\b)[\\w.-]+)?[*?]*)(?=[\\s;&|)}]|$))"
 ---
 
 # BLOCKED: secret content read
@@ -36,7 +36,8 @@ and similar) names a `secrets` directory, a file under one, or a `.env`
 file such as `.env`, `prod.env` or `.env.local` other than `.env.example`,
 or that redirects such a file into a command with `<`. The reader may
 follow a newline or another command separator, an environment assignment,
-`env`, `command`, `exec`, `timeout`, `sudo`, `then`, `do` or `{`, and
+`env`, `command`, `exec`, `timeout`, `sudo` (with their options), `if`,
+`while`, `then`, `do` or `{`, and may be written as a path, `\cat` or `.`;
 quoted arguments before the path may contain `;` or `|`.
 
 Metadata stays allowed: listing, finding, `stat`, `test` and `wc -c`, a

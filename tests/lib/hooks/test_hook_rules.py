@@ -110,12 +110,16 @@ class RulePolicyTests(unittest.TestCase):
                     'git commit -m "fix: 5\\" disk" --no-verify',
                     'git commit \\\n  -m "fix: a" \\\n  --no-verify',
                     "bash -c 'git commit -m x -n'",
+                    "git commit --no-verif -m x",
+                    "git -c core.hooksPath=/dev/null commit -m x",
                 ),
                 (
                     'git commit -m "fix: explain the -n flag"',
                     "git commit -m 'docs: ban --no-verify'",
                     "git commit -F message.txt && head -n 'x' file",
                     "git commit --amend --no-edit",
+                    "git commit -F- <<'EOF'\ndocs: Ban git commit -n here\nEOF",
+                    "git -c core.pager=cat commit -m x",
                 ),
             ),
             "warn-force-push": (

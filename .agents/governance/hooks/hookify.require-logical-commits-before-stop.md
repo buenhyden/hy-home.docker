@@ -1,13 +1,13 @@
 ---
 title: "BLOCKED: incomplete logical commits"
-version: "2.1.3"
+version: "2.1.4"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'BLOCKED: incomplete logical commits'
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-23"
 action: "block"
 enabled: true
 event: "stop"
@@ -49,7 +49,9 @@ implements the check and runs it only while this file says `enabled: true`.
 
 A repeated Stop payload (`stop_hook_active: true`) returns without another
 block or verification run. The first attempt retains the uncommitted-change
-check; a retry does not certify completion.
+check; a retry does not certify completion. A Stop payload whose
+`background_tasks` lists a running subagent also passes: the turn is paused,
+and a commit then would stash that writer's files.
 
 ## Enforcement
 
