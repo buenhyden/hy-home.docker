@@ -10261,8 +10261,8 @@
     "product-adr": {
       "prefix": "PROD-ADR-",
       "width": 4,
-      "high_water": 25,
-      "next_number": 26,
+      "high_water": 26,
+      "next_number": 27,
       "reserved_history": [
         10
       ],
