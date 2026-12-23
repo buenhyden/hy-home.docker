@@ -60,8 +60,10 @@ own the rules:
 the local selection. A pull request leaves out the local-only checks and adds
 hosted ones, such as style, commit messages, frontend and dependency audit.
 Running the gate needs the hosted Python build and locked packages; otherwise it
-stops with `ci-gate-local-toolchain`. Record that as `NOT_RUN`, and run these
-two directly, because the first has no hosted run:
+stops with `ci-gate-local-toolchain`. Record that as `NOT_RUN`, and run directly
+whichever of these the changed files need; do not assume the pull request runs
+them. The first is for changes to the pre-commit wrapper, the second for
+documents and anything they link to:
 
 ```bash
 bash tests/validation/test_run_ci_precommit.sh

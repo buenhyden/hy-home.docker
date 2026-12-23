@@ -436,9 +436,9 @@ If any gate is unmet, the task status is "blocked" not "done."
 Six rules name a check the policy ties to them (R60, R61, R104, R124, R125, R129); every other rule names none:
 
 - Protection and remote read-back: R1-R8, R130.
-- CODEOWNERS review: R9-R13, R34.
+- CODEOWNERS review: R9-R13.
 - Issues, Tasks and Projects: R14-R20, R120-R122.
-- PR completion, review and acceptance: R21-R33, R123.
+- PR completion, review and acceptance: R21-R34, R123.
 - Recovery, merge and branch discipline: R35-R44, R54-R56, R128.
 - Renovate and dependency updates: R45-R53; the cooldown (R129) names the release-age gate, which proves the wait only.
 - Remote reset writers, new-root checks and ref deletion: R131-R133; the actual freeze, run and ref read-back are recorded in the reset Task.
