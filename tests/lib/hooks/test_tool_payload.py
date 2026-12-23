@@ -145,10 +145,10 @@ class NativeEditPayloadTests(unittest.TestCase):
         unterminated = 'tools.apply_patch("' + '\\"' * 20
         for count in (64, 65):
             code = unterminated * count + "x" * (900 * 1024)
-            started = time.monotonic()
+            started = time.process_time()
             with self.subTest(count=count), self.assertRaises(PayloadError):
                 edit_targets(self.root, {"tool_name": "exec", "tool_input": code})
-            self.assertLess(time.monotonic() - started, 2.0)
+            self.assertLess(time.process_time() - started, 2.0)
 
     def test_session_scratchpad_is_not_a_repository_target(self) -> None:
         scratch = "/tmp/claude-1000/-home-user-repo/0123abcd/scratchpad/run/final.md"

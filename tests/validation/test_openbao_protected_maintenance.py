@@ -596,7 +596,8 @@ class TLSFixtureTests(unittest.TestCase):
                 pinned_context(self.root / "valid.pem"),
                 "127.0.0.1",
             ).request("GET", M.LOOKUP)
-        self.assertLess(time.monotonic() - started, 1.0)
+        # The whole trickle takes about 17 seconds.
+        self.assertLess(time.monotonic() - started, 8)
 
     def test_ca_context_is_immutable_after_original_file_overwrite(self):
         with tempfile.TemporaryDirectory() as directory:

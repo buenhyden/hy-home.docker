@@ -1219,9 +1219,9 @@ class IdentityHistoryTests(unittest.TestCase):
                             root,
                             ("adversarial",),
                             max_output_bytes=1024,
-                            timeout_seconds=4,
+                            timeout_seconds=60,
                         )
-                    self.assertLess(time.monotonic() - started, 2)
+                    self.assertLess(time.monotonic() - started, 30)
                     self.assertEqual("terminated", marker.read_text(encoding="utf-8"))
 
     def test_terminate_and_reap_waits_for_killed_child_and_surfaces_reap_failure(

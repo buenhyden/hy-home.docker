@@ -242,9 +242,9 @@ def is_enveloped(text: str) -> bool:
     core = load_contract()
     marker = core["payload_encoding"]["marker"]
     body = re.sub(r"\A---\r?\n.*?\r?\n---(?:\r?\n|$)", "", text, count=1, flags=re.S)
+    marker_line = re.compile(r" {0,3}" + re.escape(marker) + r"[ \t]*")
     structural_marker = any(
-        re.fullmatch(r" {0,3}" + re.escape(marker) + r"[ \t]*", line)
-        for line in _markdown_unfenced_lines(body)
+        marker_line.fullmatch(line) for line in _markdown_unfenced_lines(body)
     )
     return structural_marker or any(
         level == 2 and title in core["headings"] for _, level, title in _headings(text)

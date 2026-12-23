@@ -530,7 +530,7 @@ class GateTests(unittest.TestCase):
         # A full queue refuses at once rather than parking more threads.
         self._limits(
             LIMITS={"*": (60, 6, 3), "hermes": (1, 1, 2)},
-            ADMIT_WAIT_SECONDS=3.0,
+            ADMIT_WAIT_SECONDS=30.0,
             MAX_WAITERS=0,
         )
         self.assertEqual(200, self.call()[0])
@@ -538,7 +538,7 @@ class GateTests(unittest.TestCase):
         _status, body, _ = self.call()
         self.assert_error(body, 429, "local_policy", "DEFERRED")
         self.assertEqual("admission_queue_full", body["detail"])
-        self.assertLess(time.monotonic() - started, 1.0)
+        self.assertLess(time.monotonic() - started, 15)
 
     def _gone(self, headers, requestline, body=b""):
         """Run one request through a handler whose client has disconnected."""

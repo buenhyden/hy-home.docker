@@ -100,7 +100,10 @@ class DispatchTests(unittest.TestCase):
         states = {u["id"]: u["status"] for u in report["units"]}
         self.assertEqual({"a": "succeeded", "b": "succeeded"}, states)
         self.assertEqual("passed", report["integration"]["status"])
-        self.assertLess(report["elapsed_seconds"], 1.9)
+        # They overlapped: each started before the other finished.
+        first, second = report["units"]
+        self.assertLess(first["started"], second["finished"])
+        self.assertLess(second["started"], first["finished"])
         patch = Path(report["integration"]["patch"]).read_text()
         self.assertIn("a.txt", patch)
         self.assertIn("b.txt", patch)

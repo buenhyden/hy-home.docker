@@ -17,7 +17,7 @@ import stat
 import subprocess
 import time
 from collections import Counter
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 
 import yaml
 from markdown_it import MarkdownIt
@@ -1816,12 +1816,8 @@ _TERMINAL_OWNER_STATUSES = frozenset(
 )
 
 
-def _current_owner(root: pathlib.Path, value: str) -> bool:
-    """Return whether exactly one live document outside Stage 98 owns `value`.
-
-    `value` is a tracked path or an `artifact_id`; the owner must not be in a
-    terminal status.
-    """
+def _owner_inventory(root: pathlib.Path) -> tuple[tuple[str, Mapping], ...]:
+    """Return the path and frontmatter of every classified document outside Stage 98."""
 
     from scripts.lib.document_governance.registry import classify_path, load_registry
 
@@ -1839,7 +1835,7 @@ def _current_owner(root: pathlib.Path, value: str) -> bool:
     except (OSError, subprocess.SubprocessError) as error:
         # The caller turns ValueError into a closure finding instead of a crash.
         raise ValueError("owner inventory is unavailable") from error
-    candidates = []
+    inventory = []
     for name in names.split("\0"):
         if not name.endswith(".md") or name.startswith("docs/98.archive/"):
             continue
@@ -1849,9 +1845,22 @@ def _current_owner(root: pathlib.Path, value: str) -> bool:
             continue  # Tracked but deleted in the worktree: not a current owner.
         # An unreadable candidate raises, so the closure check fails closed.
         content = read_bounded_regular(root, pathlib.PurePosixPath(name))
-        metadata = parse_frontmatter_text(content.decode("utf-8"))
-        if value in (name, metadata.get("artifact_id")):
-            candidates.append(metadata)
+        inventory.append((name, parse_frontmatter_text(content.decode("utf-8"))))
+    return tuple(inventory)
+
+
+def _current_owner(inventory: Iterable[tuple[str, Mapping]], value: str) -> bool:
+    """Return whether exactly one live document in `inventory` owns `value`.
+
+    `value` is a tracked path or an `artifact_id`; the owner must not be in a
+    terminal status.
+    """
+
+    candidates = [
+        metadata
+        for name, metadata in inventory
+        if value in (name, metadata.get("artifact_id"))
+    ]
     return (
         len(candidates) == 1
         and isinstance(candidates[0].get("status"), str)
@@ -1919,7 +1928,9 @@ def _incident_closure_findings(
         if valid and re.search(r"no corrective action:\s*\S", section) is None:
             candidates = identifiers.findall(incident_records.sub(" ", section))
             candidates += re.findall(r"`(docs/[^`]+)`", section)
-            valid = any(_current_owner(root, candidate) for candidate in candidates)
+            # One read serves every candidate; none is read when none is named.
+            inventory = _owner_inventory(root) if candidates else ()
+            valid = any(_current_owner(inventory, value) for value in candidates)
     except (KeyError, OSError, ValueError, UnicodeError):
         valid = False
     if not valid:

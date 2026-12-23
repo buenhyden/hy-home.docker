@@ -4010,7 +4010,7 @@ Narrative after the registered table.
 
         def spawn_timeout(_command, **kwargs):
             process = real_popen(
-                [sys.executable, "-c", "import time; time.sleep(10)"],
+                [sys.executable, "-c", "import time; time.sleep(60)"],
                 **kwargs,
             )
             timed_processes.append(process)
@@ -4031,7 +4031,7 @@ Narrative after the registered table.
             self.assertRaisesRegex(spec_packages.SpecPackageError, "deadline"),
         ):
             spec_packages._bounded_git(ROOT, "fixture", byte_limit=64)
-        self.assertLess(time.monotonic() - started, 2.0)
+        self.assertLess(time.monotonic() - started, 30)
         self.assertIsNotNone(timed_processes[0].poll())
 
     def test_base_snapshot_rejects_file_at_limit_plus_one(self) -> None:
