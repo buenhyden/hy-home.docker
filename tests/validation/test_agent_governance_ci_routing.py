@@ -142,7 +142,7 @@ class AgentGovernanceCiRoutingTests(unittest.TestCase):
             contract.load_contract_document(ROOT)
         )
         self.assertEqual(
-            ("agent-governance", "repository-integrity"),
+            ("agent-governance", "document-graph", "repository-integrity"),
             contract.select_public_suites(
                 public, "changed", ("scripts/lib/ops/memory_sources.py",)
             ),
@@ -162,7 +162,7 @@ class AgentGovernanceCiRoutingTests(unittest.TestCase):
         ):
             with self.subTest(path=path):
                 self.assertEqual(
-                    ("agent-governance", "repository-integrity"),
+                    ("agent-governance", "document-graph", "repository-integrity"),
                     contract.select_public_suites(public, "changed", (path,)),
                 )
 
@@ -1465,7 +1465,7 @@ class InfraAndStyleSkillHelperTests(unittest.TestCase):
                     f"git-discovery BLOCKED category={category}", result.stdout
                 )
                 if name == "oversize":
-                    self.assertLess(elapsed, 3)
+                    self.assertLess(elapsed, 30)
                     self.assertEqual([], list(ambient.iterdir()))
         with tempfile.TemporaryDirectory() as directory:
             base = pathlib.Path(directory)

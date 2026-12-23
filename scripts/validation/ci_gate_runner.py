@@ -65,9 +65,7 @@ from scripts.lib.gate.ci_gate_evidence import (
 from scripts.lib.supply_chain.grype_db_seed import current_seed_identity
 
 # C07: gates whose exit 3 means only listed pending references remain.
-PENDING_GATE_IDS = frozenset(
-    {"leaf.docs-traceability", "leaf.docs-reference-direction"}
-)
+PENDING_GATE_IDS = frozenset({"leaf.docs-traceability"})
 
 _GIT_TIMEOUT_SECONDS = 5
 _SHEBANGS = {
@@ -1598,7 +1596,7 @@ _PARALLEL_READONLY_GATE_IDS = frozenset(
         "leaf.document-governance-operations-regressions",
         "leaf.local-document-metadata-tests",
         "leaf.local-document-corpus-lifecycle-tests",
-        "leaf.docs-reference-direction",
+        "leaf.docs-traceability",
         "leaf.compose-baseline-regressions",
         "leaf.ai-web-gate-regressions",
         "leaf.openbao-contract-regressions",

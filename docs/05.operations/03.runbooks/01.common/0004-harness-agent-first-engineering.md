@@ -1,13 +1,13 @@
 ---
 title: "Harness / Agent-first Engineering Runbook"
-version: "2.0.5"
+version: "2.0.6"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-23"
 layer: "operations"
 artifact_id: "RUN-0004"
 parent_ids:
@@ -106,9 +106,9 @@ next_review_at: "2027-05-13"
    python3 scripts/validation/run-ci-gate.py --profile changed --local-only --explain
    ```
 
-   원격 후보는 등록된 문서 content와 변경 style 검사를 수행한다. 전체 링크 검사는
-   [검증 정책](../../../00.workspace/04.quality/0004-validation-routing.md#execution-boundary)의
-   로컬 전용 범위를 따른다. 변경 폴더와 검증 목적에 맞는 검사만 실행하고 동일 입력의 링크 결과를 재사용한다.
+   원격 후보는 등록된 문서 content, 링크와 변경 style 검사를 수행한다. 실행 위치는
+   [검증 정책](../../../00.workspace/04.quality/0004-validation-routing.md#execution-boundary)을
+   따른다. 변경 폴더와 검증 목적에 맞는 검사만 실행하고 동일 입력의 링크 결과를 재사용한다.
 
 4. hook quoting/parsing 자체를 변경했고 해당 수동 관측이 Task에 선택·승인된 경우에만 아래 simulation을 수행한다. 일반 문서 변경에는 적용하지 않는다.
 

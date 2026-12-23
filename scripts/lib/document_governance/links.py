@@ -5,6 +5,7 @@ from __future__ import annotations
 import bisect
 import collections
 import dataclasses
+import functools
 import html
 import json
 import pathlib
@@ -259,8 +260,16 @@ def _html_tag_spans(line: str) -> Iterable[tuple[int, int]]:
         cursor = end
 
 
+# Every mode and anchor lookup scans the same documents again.
+@functools.lru_cache(maxsize=4096)
 def _unfenced_lines(
     text: str, *, include_fenced: bool = False
+) -> tuple[tuple[int, str], ...]:
+    return tuple(_scan_unfenced_lines(text, include_fenced=include_fenced))
+
+
+def _scan_unfenced_lines(
+    text: str, *, include_fenced: bool
 ) -> Iterable[tuple[int, str]]:
     fence: str | None = None
     html_comment = False
@@ -303,6 +312,8 @@ def _unfenced_lines(
 def _without_inline_code(line: str) -> str:
     """Blank inline code spans without shifting link offsets."""
 
+    if "`" not in line:
+        return line
     rendered = list(line)
     index = 0
     while index < len(line):
@@ -959,6 +970,13 @@ def select_changed_documents(
     nodes = _node_map(graph)
     consumers, structural = _document_consumers(graph)
     targets = paths | {path.parent for path in paths}
+    # Deleting the last file of a tree also removes the folders above it.
+    targets |= {
+        folder
+        for path in paths
+        for folder in path.parents
+        if not graph.repo_root.joinpath(folder).exists()
+    }
     targets |= {_nfc_path(path) for path in targets}
     selected = set(paths)
     selected.update(

@@ -38,7 +38,6 @@ RETIREMENT_SURFACES = (
 UNRELATED_RETIREMENT_SUITES = {
     "agent-governance",
     "document-contract",
-    "document-graph",
     "document-lifecycle",
     "operations",
 }

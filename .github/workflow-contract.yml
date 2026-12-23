@@ -253,8 +253,7 @@
       "kind": "aggregate",
       "opaque": false,
       "children": [
-        "leaf.docs-traceability",
-        "leaf.docs-reference-direction"
+        "leaf.docs-traceability"
       ]
     },
     {
@@ -522,28 +521,9 @@
       ],
       "cwd": ".",
       "allowed_env_keys": [],
-      "timeout_minutes": 15,
-      "opaque": true,
-      "suite_key": "docs-traceability",
-      "guarantee": "none",
-      "rule_owner": "docs/00.workspace/03.process/0001-document-relations.md#link-types-and-document-relations"
-    },
-    {
-      "gate_id": "leaf.docs-reference-direction",
-      "kind": "leaf",
-      "entrypoint": "scripts/validation/check-document-links.py",
-      "argv": [
-        "--mode",
-        "direction",
-        "--changed",
-        "--pending-exit-code",
-        "3"
-      ],
-      "cwd": ".",
-      "allowed_env_keys": [],
       "timeout_minutes": 5,
       "opaque": true,
-      "suite_key": "docs-reference-direction",
+      "suite_key": "docs-traceability",
       "guarantee": "none",
       "rule_owner": "docs/00.workspace/03.process/0001-document-relations.md#link-types-and-document-relations"
     },
@@ -1680,7 +1660,6 @@
     ],
     "local_only_gate_ids": [
       "leaf.ci-precommit-regressions",
-      "leaf.docs-traceability",
       "leaf.local-diff-hygiene",
       "leaf.local-candidate-preflight"
     ],
@@ -1695,7 +1674,7 @@
           "leaf.document-governance-operations-regressions",
           "leaf.local-document-metadata-tests",
           "leaf.local-document-corpus-lifecycle-tests",
-          "leaf.docs-reference-direction",
+          "leaf.docs-traceability",
           "leaf.repo-metadata-base",
           "leaf.repo-document-metadata",
           "leaf.local-document-corpus-lifecycle",
@@ -1817,21 +1796,7 @@
           "3"
         ],
         "contexts": [
-          "local"
-        ]
-      },
-      {
-        "suite": "document-graph",
-        "gate_id": "leaf.docs-reference-direction",
-        "entrypoint": "scripts/validation/check-document-links.py",
-        "argv": [
-          "--mode",
-          "direction",
-          "--changed",
-          "--pending-exit-code",
-          "3"
-        ],
-        "contexts": [
+          "local",
           "pull_request",
           "push",
           "workflow_dispatch"
@@ -3612,6 +3577,7 @@
       }
     ],
     "changed_fallback_suites": [
+      "document-graph",
       "repository-integrity"
     ],
     "image_pin_route": {

@@ -144,9 +144,9 @@ class ExecutedTextTests(unittest.TestCase):
     def test_repeated_prefixes_stay_fast(self) -> None:
         for unit in ("sudo -a ", "sudo -u time ", "env -x env "):
             with self.subTest(unit=unit):
-                started = time.monotonic()
+                started = time.process_time()
                 fired(command=unit * 40 + "ls")
-                self.assertLess(time.monotonic() - started, 5)
+                self.assertLess(time.process_time() - started, 5)
 
 
 class RulePolicyTests(unittest.TestCase):

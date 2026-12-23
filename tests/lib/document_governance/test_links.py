@@ -2284,6 +2284,29 @@ class ChangedDocumentScopeTests(unittest.TestCase):
                 {f.code for f in links.check_alignment(selected)},
             )
 
+    def test_deleted_folder_tree_selects_documents_that_link_to_its_root(self):
+        from scripts.lib.document_governance.links import (
+            run_mode,
+            select_changed_documents,
+        )
+
+        with tempfile.TemporaryDirectory() as raw:
+            graph = self.graph(
+                pathlib.Path(raw),
+                {
+                    "docs/source.md": "[tree](../gone/)\n",
+                    "docs/other.md": "[docs](../docs/)\n",
+                },
+            )
+            selected = select_changed_documents(graph, {"gone/sub/deep/file.txt"})
+            self.assertEqual(
+                {pathlib.PurePosixPath("docs/source.md")}, set(selected.selected_paths)
+            )
+            self.assertEqual(
+                {"missing-link-target"},
+                {item.code for item in run_mode("alignment", selected)},
+            )
+
     def test_deleted_target_and_deleted_command_still_select_consumers(self):
         from scripts.lib.document_governance.links import (
             run_mode,

@@ -364,7 +364,7 @@ validated selection plan; `candidate-core` consumes that prepared plan
 routing selects document leaves (covering document governance regressions,
 `leaf.repo-metadata-base`, `leaf.repo-document-metadata`,
 `leaf.local-document-corpus-lifecycle`, `leaf.operations-catalog` and
-`leaf.docs-reference-direction`) and omits unused Node, Docker and Compose
+`leaf.docs-traceability`, which every change selects) and omits unused Node, Docker and Compose
 prerequisite steps. `candidate-core`, `candidate-documents` and `main-security`
 cache `uv` controller dependencies keyed by `scripts/requirements-controller.lock`;
 `candidate-core` additionally caches `pre-commit` environments and, when the

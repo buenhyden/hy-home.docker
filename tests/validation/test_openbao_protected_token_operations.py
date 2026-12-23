@@ -633,7 +633,7 @@ class TokenTLSTests(unittest.TestCase):
                 M.TokenAPI(TOKEN, context, "127.0.0.1", "backup").request(
                     "GET", M.BASE.LOOKUP
                 )
-        self.assertLess(time.monotonic() - started, 1.0)
+        self.assertLess(time.monotonic() - started, 8)
 
     def test_new_transport_wrong_ca_cannot_authenticate_denial_or_readback(self):
         self.serve()

@@ -1,6 +1,6 @@
 ---
 title: "Document Relations"
-version: "2.0.8"
+version: "2.0.9"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -80,7 +80,7 @@ A provider-owned runtime projection is exempt. Operator-created files under `sec
 | DOCUMENT-RELATIONS-R42 | Stage-root navigation | Allowed: a README links `docs/02.architecture`, `docs/03.specs` or their `README.md` without an anchor; any other source fails REF-005 | `check-document-links.py --mode direction` | none |
 | DOCUMENT-RELATIONS-R43 | Spec, Plan or Task | Allowed: relations inside its own package and to durable owners; forbidden: a reference into another package from any source outside it (REF-008) | `check-document-links.py --mode direction` | none |
 | DOCUMENT-RELATIONS-R44 | Temporary architecture | Allowed: relations inside `docs/02.architecture` and to durable owners; forbidden: a reference into it from outside (REF-010) | `check-document-links.py --mode direction` | none |
-| DOCUMENT-RELATIONS-R45 | Pre-existing temporary-source reference | Allowed: only an exact row (source path, source content hash, target, anchor, owner, authority, P17) in the adoption binding while `phase` is `precutover`; after adoption the list may only lose rows against the merge base, and `remove_at` is always `P17`; each listed reference is printed and reported as `PENDING_DISPOSITION`, never PASS, and both gates record that status in their evidence (VALIDATION-ROUTING R145); a durable source, a changed source, a new or re-hashed row, an ambiguous artifact ID or `phase: current` fails | `check-document-links.py --mode direction`; `test_reference_direction` | none |
+| DOCUMENT-RELATIONS-R45 | Pre-existing temporary-source reference | Allowed: only an exact row (source path, source content hash, target, anchor, owner, authority, P17) in the adoption binding while `phase` is `precutover`; after adoption the list may only lose rows against the merge base, and `remove_at` is always `P17`; each listed reference is printed and reported as `PENDING_DISPOSITION`, never PASS, and the gate records that status in its evidence (VALIDATION-ROUTING R145); a durable source, a changed source, a new or re-hashed row, an ambiguous artifact ID or `phase: current` fails | `check-document-links.py --mode direction`; `test_reference_direction` | none |
 | DOCUMENT-RELATIONS-R46 | Durable profile in the Registry | Required: `allowed_parent_profiles` names durable profiles only (policy: requirements package; guide: policy or runbook; runbook: guide or policy) | `check-document-links.py --mode direction` refuses a temporary parent; `check-document-metadata.py` enforces the allowed profiles | none |
 | DOCUMENT-RELATIONS-R47 | Git history named as the content or recovery source of a durable rule (REF-004) | Forbidden | Review; no deterministic check | none |
 | DOCUMENT-RELATIONS-R48 | A durable document relies on a revision-addressed reference (commit-pinned URL, commit and path, or past Git state) | Required: state the current content the reader needs in the document itself; the commit and tag history of managed heads and tags was reset to a new lineage on 2026-12-16 (P17), so such a reference is a pointer only and never a recovery source | Review; no deterministic check | none |
@@ -221,15 +221,15 @@ valid, that this Registry binding is valid, and, in
 `check-document-links.py --mode alignment`, that a link title is a
 known type or relation and that a link titled `evidence` is commit-pinned. Whether an
 untitled link is Normative or Navigation, and whether an author chose the
-right type, stay a review. Full link validation is local-only by rule;
-hosted CI runs only `leaf.docs-reference-direction`. Existing links are not retyped by this rule.
+right type, stay a review. Hosted CI
+runs every link mode in `leaf.docs-traceability`. Existing links are not retyped by this rule.
 
 ### Enforcement
 
 - `python scripts/validation/check-document-links.py --mode all` (links, entry
   points, fenced command paths, navigation, language)
 - `python scripts/validation/check-document-metadata.py --mode check-active`
-- `python scripts/validation/check-document-links.py --mode direction` (reference direction under the adopted contract; hosted CI runs it as `leaf.docs-reference-direction` in the documents job, and the local-only `leaf.docs-traceability` runs it within `--mode all`; the other link modes stay local-only)
+- `python scripts/validation/check-document-links.py --mode direction` (reference direction under the adopted contract; `leaf.docs-traceability` runs it within `--mode all`)
 
 #### Limits
 
@@ -239,7 +239,7 @@ Named checks cover the rules whose Enforcement names one; the other rules name n
 - Links: no named check (R15, R16, R17, R22, R25, R26, R27, R30, R31, R32, R33, R35, R36, R39).
 - Rest on review or a manual record, as the policy states: R5, R8, R18, R20, R24, R29, R34.
 - Authority dependence of outside-docs text on stage documents is not inferred by `check-document-links.py` and is reviewed separately.
-- Whether an untitled link is Normative or Navigation and whether an author chose the right type stay a review; full link validation is local-only by rule, and hosted CI runs only `leaf.docs-reference-direction`.
+- Whether an untitled link is Normative or Navigation and whether an author chose the right type stay a review.
 - `check-document-links.py --impact` reports reverse lookups and Change Impact but fails on nothing it finds; the reviewer decides which consumers change.
 - Reference direction (R41-R46, and R49 for links) is checked by `--mode direction`; REF-004 (R47) and the current-content rule (R48) rest on review; REF-006 has no case because templates use typed placeholders; REF-007 has no public content here.
 - Rules stated under Enforcement and Mechanisms, and the Exceptions section, are outside the table.
