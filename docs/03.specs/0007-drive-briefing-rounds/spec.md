@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds"
-version: 0.1.2
+version: 0.1.3
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
@@ -37,7 +37,7 @@ for a missing one, in support of
 
 ### In Scope
 
-1. An n8n flow that finds new rounds in four trackers and sends each one by email
+1. An n8n flow that finds new rounds in six trackers and sends each one by email
    and Telegram, headed as unchecked.
 2. An n8n flow that reports a scheduled round without a row.
 3. A ledger that keeps each round, its first snapshot and its delivery state.
@@ -45,10 +45,10 @@ for a missing one, in support of
 
 ### Out of Scope
 
-- Handing a round to the Blog-data Gateway, a second Attester and its key. The
-  owner put this on hold; it needs a quote column that no tracker has.
-- An alert for quarantined Gateway reports.
+- Storing the reports. A receiver of the Blog-data repository takes them from Drive.
 - Turning off the Hermes research delivery.
+- The common round log that every tracker gets later. Until then each tracker is
+  read from the tabs it has.
 - Import, credentials and activation in the running n8n. They are owner steps.
 - Any change to the spreadsheets.
 
@@ -58,36 +58,41 @@ for a missing one, in support of
 
 Input: the tabs of each tracker, read as a service account that has viewer access.
 Every ten minutes in the day the flow reads them whole and asks the ledger what is
-new. The business tracker has a log tab whose row is written last, and a trigger on
-it that is only a signal: it returns the last rows, which is a total row, and it
-moves on even when the run fails. The two news trackers and the email tracker have
+new. The business, the jobs and the money tracker have a log tab whose row is written
+last. The two news trackers and the email tracker have
 no log. Their rounds are the rows of the month tab that share a date and a slot.
 Such a round is written when its number of rows has rested for five minutes and
 every row names the report. Without a report it is sent an hour after it was first
 seen, and the text says so.
 
-A round is a job, a date and a slot, and it exists once. The jobs are
-`drive-world-news-briefing`, `drive-it-news-briefing`,
-`drive-business-ideas-briefing` and `drive-email-dev`. Custom-range, audit and total
+A round is a job, a date and a slot, and it exists once. In the jobs and the money
+tracker the slot is the time in the report ID, because a day can have two morning
+rounds; their items name the same ID. The jobs are `drive-world-news-briefing`,
+`drive-it-news-briefing`, `drive-business-ideas-briefing`, `drive-email-dev`,
+`drive-jobs-briefing` and `drive-money-briefing`. Custom-range, audit and total
 rows are no round. The spreadsheet of a later year can be entered ahead.
 
 Output: one email through the general mail ledger and one Telegram message to the
-chat of the job. Both start with a warning that nothing was checked, list whole
+chat of the job. The jobs and the money briefing each have a chat of their own. Both start with a warning that nothing was checked, list whole
 items only and say how many are left out. Above the items stands the link to the
 analysis report of the round, except for the business tracker. Its text is not read.
+Where the log holds only the title of the report, the title is shown. Pay and price
+columns of the jobs and the money tracker are not shown and not kept.
 
 ### Failure Behavior
 
 - The rounds found at the first successful read are history. They, rounds whose rows
   are all marked as backfill and rounds older than yesterday are recorded and never
-  sent. An empty round of the business log is recorded too. An empty or a marked one
+  sent. An empty round of a log tab is recorded too. An empty or a marked one
   gives way to later rows of the same round that are neither.
 - A tab that cannot be read, or whose columns changed, fails the run after the
   other trackers are done. It is never taken for a day without rounds. So does a
   recent row with an impossible date or an unknown slot.
 - A round whose rows are not there yet is tried again and closed after 26 hours.
-- Until the first round of a month there is no month tab, so the runs fail. Rows
-  of the last day that are written after the last run of that day are never read.
+- On the first day of a month a missing month tab means that the first round is
+  awaited. From the second day it is a failed read. The runs before 07:15 on the
+  first day read the last tab once more; rows of the last day that are written
+  later are never read.
 - The first snapshot stays, because the business tracker overwrites its rows.
 - A definite Telegram failure is repeated up to three times. An unclear result is
   never repeated, so a message can be lost but is not sent twice.
@@ -95,10 +100,11 @@ analysis report of the round, except for the business tracker. Its text is not r
   and the email still goes out. A round older than 48 hours is not sent any more.
 - An absence is told once. An alert that failed or was held is tried again at the
   next check of the same day, and a failed or unclear send fails the run. An alert
-  that is still held after the check at 20:00 is lost. For the
-  business and the email tracker only the morning round is watched. The trackers
-  write no row for a round without items, so the alert says that this can be the
-  reason.
+  that is still held after the check at 20:00 is lost. Only the
+  morning round is watched, except for the two news trackers. A row with a count
+  of zero is no absence. The world news keep a run without items in a run log, which
+  counts as such a row. The month tabs hold no such row, so the alert for them says
+  that this can be the reason; only a tracker with a log tab gives `RUN_MISSING`.
 
 ## Acceptance Criteria
 

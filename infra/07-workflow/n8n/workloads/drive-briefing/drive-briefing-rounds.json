@@ -4,51 +4,6 @@
   "nodes": [
     {
       "parameters": {
-        "pollTimes": {
-          "item": [
-            {
-              "mode": "custom",
-              "cronExpression": "*/5 7-9 * * *"
-            },
-            {
-              "mode": "custom",
-              "cronExpression": "*/5 13 * * *"
-            },
-            {
-              "mode": "custom",
-              "cronExpression": "*/5 19 * * *"
-            },
-            {
-              "mode": "custom",
-              "cronExpression": "0 */3 * * *"
-            }
-          ]
-        },
-        "authentication": "serviceAccount",
-        "documentId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "SET_AT_IMPORT"
-        },
-        "sheetName": {
-          "__rl": true,
-          "mode": "id",
-          "value": "SET_AT_IMPORT"
-        },
-        "event": "rowAdded",
-        "options": {}
-      },
-      "name": "Poll Business",
-      "type": "n8n-nodes-base.googleSheetsTrigger",
-      "typeVersion": 1,
-      "position": [
-        0,
-        400
-      ],
-      "id": "poll-business"
-    },
-    {
-      "parameters": {
         "rule": {
           "interval": [
             {
@@ -63,7 +18,7 @@
       "typeVersion": 1.2,
       "position": [
         0,
-        600
+        0
       ],
       "id": "catch-up"
     },
@@ -229,13 +184,85 @@
     },
     {
       "parameters": {
-        "jsCode": "const LAYOUT = {\n  'drive-world-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', title: '제목', report: '분석 보고서 URL' },\n  'drive-it-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', title: '제목', report: '보고서 URL' },\n  'drive-business-ideas-briefing': { date: '탐색실행일시(KST)', slot: '수집시간대_슬롯', span: '수집대상_시간구간(KST)',\n    count: '유효병합 신호수(K=m1+m2+m3)' },\n  'drive-email-dev': { date: '날짜', slot: '시간대', span: '수집 지정 구간(KST)', title: '브리핑 제목', report: '분석 보고서 URL' },\n};\nconst SLOTS = { '오전': 'am', '오후': 'pm', '야간': 'night', '수시': 'adhoc', '새벽': 'dawn', '종일': 'day' };\nconst linkOf = (v) => /^https:\\/\\/[^\\s<>\"]{1,2000}$/.test(String(v ?? '').trim()) ? String(v).trim() : '';\nconst dateOf = (v) => {\n  const m = /^\\s*(20\\d\\d)[-./]\\s?(\\d{1,2})[-./]\\s?(\\d{1,2})(?!\\d)/.exec(String(v ?? ''));\n  if (!m) return '';\n  const day = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;\n  // A day that does not exist would stop the SQL of every tracker.\n  const at = Date.parse(`${day}T00:00:00Z`);\n  return Number.isFinite(at) && new Date(at).toISOString().startsWith(day) ? day : '';\n};\nconst slotOf = (v) => {\n  const s = String(v ?? '').trim();\n  return SLOTS[s] ?? (/^T([1-9])(?!\\d)/.test(s) ? `t${s[1]}` : '');\n};\n// Rows of one read, or the reason why they cannot be trusted. A failed read is an\n// item with `error`; an empty tab is one empty item; a renamed column would look\n// like a day without rounds, so it is an error too.\nconst readRows = (items, columns) => {\n  const rows = items.map((i) => i.json);\n  if (rows.length === 0 || rows.some((r) => r.error !== undefined)) return { problem: 'read_failed', rows: [] };\n  const filled = rows.filter((r) => Object.keys(r).some((k) => k !== 'row_number'));\n  if (filled.length && columns.some((c) => !filled.some((r) => Object.hasOwn(r, c)))) return { problem: 'columns_changed', rows: [] };\n  return { problem: '', rows: filled };\n};\n\nconst NODES = [[\"drive-world-news-briefing\", \"Read Log (World)\"], [\"drive-it-news-briefing\", \"Read Log (IT)\"], [\"drive-business-ideas-briefing\", \"Read Log (Business)\"], [\"drive-email-dev\", \"Read Log (Email)\"]];\nconst enabled = new Set($('Sources').all().map((i) => i.json.job_id));\nconst recent = new Date(Date.now() + (9 - 24) * 3600 * 1000).toISOString().slice(0, 10);\nreturn NODES.filter(([job]) => enabled.has(job)).map(([job, name]) => {\n  const c = LAYOUT[job];\n  const { problem, rows } = readRows($(name).all(), Object.values(c));\n  const rounds = new Map();\n  let bad = '';\n  for (const [i, r] of rows.entries()) {\n    if (c.report && !String(r[c.title] ?? '').trim()) continue;\n    const date = dateOf(r[c.date]);\n    const text = String(r[c.slot] ?? '').trim();\n    const slot = slotOf(text);\n    if (!slot) {\n      // Only of today and yesterday, or one old row would fail every run. A month\n      // tab has a title here, so a blank slot would lose an item.\n      if (date >= recent && (text || c.report) && !/^T0/.test(text)) bad = 'unknown_slot';\n      continue;\n    }\n    if (!date) {\n      // Rows are appended, so only the end of the log is news.\n      if ((String(r[c.date] ?? '').trim() || c.report) && i >= rows.length - 10) bad = 'bad_date';\n      continue;\n    }\n    if (c.report) {\n      // The ledger waits until the count rests and every row names the report.\n      const past = /^\\s*\\[(소급|시범)\\]/.test(String(r[c.span] ?? ''));\n      const seen = rounds.get(`${date}:${slot}`) ?? { date, slot, count: 0, record: 'backfilled', complete: true };\n      // Only recorded when every row is marked: a real round can share the slot.\n      rounds.set(`${date}:${slot}`, { ...seen, count: seen.count + 1, record: past ? seen.record : null,\n        complete: seen.complete && linkOf(r[c.report]) !== '' });\n      continue;\n    }\n    // An unreadable count is no zero: the month tab decides.\n    const raw = String(r[c.count] ?? '').trim();\n    const number = /^\\d[\\d,]*/.exec(raw);\n    const count = number ? Math.min(Number(number[0].replace(/,/g, '')), 999999) : 0;\n    const record = /소급/.test(String(r[c.span] ?? '')) ? 'backfilled'\n      : (number ? count === 0 : raw === '') ? 'empty' : null;\n    // The first row of a key wins, but an audit row with 0 items is no round.\n    if ((rounds.get(`${date}:${slot}`) ?? { record: 'empty' }).record === 'empty') {\n      rounds.set(`${date}:${slot}`, { date, slot, count, record });\n    }\n  }\n  return { json: { job_id: job, read_ok: problem === '', problem: problem || bad,\n    rounds: JSON.stringify([...rounds.values()]) } };\n});\n"
+        "authentication": "serviceAccount",
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Sources').all().find((i) => i.json.job_id === 'drive-jobs-briefing')?.json.document_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "05_시간대별_수집로그"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "FORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "name": "Read Log (Jobs)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "read-log--jobs",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Sources').all().find((i) => i.json.job_id === 'drive-money-briefing')?.json.document_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "일일_보고서_추적"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "FORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "name": "Read Log (Money)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1400,
+        0
+      ],
+      "id": "read-log--money",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const LAYOUT = {\n  'drive-world-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', title: '제목', report: '분석 보고서 URL' },\n  'drive-it-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', title: '제목', report: '보고서 URL' },\n  'drive-business-ideas-briefing': { date: '탐색실행일시(KST)', slot: '수집시간대_슬롯', span: '수집대상_시간구간(KST)',\n    count: '유효병합 신호수(K=m1+m2+m3)' },\n  'drive-email-dev': { date: '날짜', slot: '시간대', span: '수집 지정 구간(KST)', title: '브리핑 제목', report: '분석 보고서 URL' },\n  'drive-jobs-briefing': { date: '수집일자', slot: '지정시간대', span: '수집구간_시작', count: '총신규건수',\n    id: '보고서ID', link: '분석보고서_링크' },\n  'drive-money-briefing': { date: '작성일자', slot: '지정시간대', span: '수집지정구간_KST', count: '신규수집건수',\n    id: '보고서ID', link: '보고서_문서링크' },\n};\nconst SLOTS = { '오전': 'am', '오후': 'pm', '야간': 'night', '수시': 'adhoc', '새벽': 'dawn', '종일': 'day' };\nconst linkOf = (v) => /^https:\\/\\/[^\\s<>\"]{1,2000}$/.test(String(v ?? '').trim()) ? String(v).trim() : '';\nconst dateOf = (v) => {\n  const m = /^\\s*(20\\d\\d)[-./]\\s?(\\d{1,2})[-./]\\s?(\\d{1,2})(?!\\d)/.exec(String(v ?? ''));\n  if (!m) return '';\n  const day = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;\n  // A day that does not exist would stop the SQL of every tracker.\n  const at = Date.parse(`${day}T00:00:00Z`);\n  return Number.isFinite(at) && new Date(at).toISOString().startsWith(day) ? day : '';\n};\nconst slotOf = (v) => {\n  const s = String(v ?? '').trim();\n  return SLOTS[s] ?? (/^T([1-9])(?!\\d)/.test(s) ? `t${s[1]}` : '');\n};\n// 'RPT-20261224-0800-SKIP' on that day is the round 'h0800'.\nconst slotOfId = (v, day) => {\n  const m = /^RPT-(\\d{8})-(\\d{4}|ALL)(?![0-9A-Za-z])/.exec(String(v ?? '').trim());\n  return m && m[1] === day.replaceAll('-', '') ? `h${m[2].toLowerCase()}` : '';\n};\n// Before the first round of a month its tab does not exist. On the first day that is\n// waiting and no failure.\nconst noTabYet = (items) => new Date(Date.now() + 9 * 3600 * 1000).getUTCDate() === 1\n  && items.length > 0 && items.every((i) => /Sheet with .+ not found/.test(String(i.json.error?.message ?? i.json.error ?? '')));\n// Rows of one read, or the reason why they cannot be trusted. A failed read is an\n// item with `error`; an empty tab is one empty item; a renamed column would look\n// like a day without rounds, so it is an error too.\nconst readRows = (items, columns) => {\n  const rows = items.map((i) => i.json);\n  if (rows.length === 0 || rows.some((r) => r.error !== undefined)) return { problem: 'read_failed', rows: [] };\n  const filled = rows.filter((r) => Object.keys(r).some((k) => k !== 'row_number'));\n  // Names in a list are alternatives: one of them is enough.\n  if (filled.length && columns.some((c) => ![c].flat().some((k) => filled.some((r) => Object.hasOwn(r, k))))) return { problem: 'columns_changed', rows: [] };\n  return { problem: '', rows: filled };\n};\n\nconst NODES = [[\"drive-world-news-briefing\", \"Read Log (World)\"], [\"drive-it-news-briefing\", \"Read Log (IT)\"], [\"drive-business-ideas-briefing\", \"Read Log (Business)\"], [\"drive-email-dev\", \"Read Log (Email)\"], [\"drive-jobs-briefing\", \"Read Log (Jobs)\"], [\"drive-money-briefing\", \"Read Log (Money)\"]];\nconst enabled = new Set($('Sources').all().map((i) => i.json.job_id));\nconst recent = new Date(Date.now() + (9 - 24) * 3600 * 1000).toISOString().slice(0, 10);\nreturn NODES.filter(([job]) => enabled.has(job)).map(([job, name]) => {\n  const c = LAYOUT[job];\n  if (c.report && noTabYet($(name).all())) return { json: { job_id: job, read_ok: false, problem: '', rounds: '[]' } };\n  const { problem, rows } = readRows($(name).all(), Object.values(c));\n  const rounds = new Map();\n  let bad = '';\n  for (const [i, r] of rows.entries()) {\n    if (c.report && !String(r[c.title] ?? '').trim()) continue;\n    const date = dateOf(r[c.date]);\n    const text = String(r[c.id ?? c.slot] ?? '').trim();\n    const slot = c.id ? slotOfId(text, date) : slotOf(text);\n    if (!slot && (date || !c.id)) {\n      // Only of today and yesterday, or one old row would fail every run. A month\n      // tab has a title here and a dated row of a log a report ID, so a blank would lose\n      // items without a word.\n      if (date >= recent && (text || c.report || c.id) && !/^T0/.test(text)) bad = 'unknown_slot';\n      continue;\n    }\n    if (!date) {\n      // Rows are appended, so only the end of the log is news.\n      if ((String(r[c.date] ?? '').trim() || c.report) && i >= rows.length - 10) bad = 'bad_date';\n      continue;\n    }\n    if (c.report) {\n      // The ledger waits until the count rests and every row names the report.\n      const past = /^\\s*\\[(소급|시범)\\]/.test(String(r[c.span] ?? ''));\n      const seen = rounds.get(`${date}:${slot}`) ?? { date, slot, count: 0, record: 'backfilled', complete: true };\n      // Only recorded when every row is marked: a real round can share the slot.\n      rounds.set(`${date}:${slot}`, { ...seen, count: seen.count + 1, record: past ? seen.record : null,\n        complete: seen.complete && linkOf(r[c.report]) !== '' });\n      continue;\n    }\n    // An unreadable count is no zero: the month tab decides.\n    const raw = String(r[c.count] ?? '').trim();\n    const number = /^\\d[\\d,]*/.exec(raw);\n    const count = number ? Math.min(Number(number[0].replace(/,/g, '')), 999999) : 0;\n    const record = /소급/.test(String(r[c.span] ?? '')) ? 'backfilled'\n      : (number ? count === 0 : raw === '') ? 'empty' : null;\n    // The first row of a key wins, but an audit row with 0 items is no round.\n    if ((rounds.get(`${date}:${slot}`) ?? { record: 'empty' }).record === 'empty') {\n      rounds.set(`${date}:${slot}`, { date, slot, count, record });\n    }\n  }\n  return { json: { job_id: job, read_ok: problem === '', problem: problem || bad,\n    rounds: JSON.stringify([...rounds.values()]) } };\n});\n"
       },
       "name": "Find Rounds",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1100,
+        1500,
         0
       ],
       "id": "find-rounds"
@@ -252,7 +279,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        1200,
+        1600,
         0
       ],
       "id": "register-rounds"
@@ -267,7 +294,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        1400,
+        1800,
         0
       ],
       "id": "open-rounds",
@@ -282,10 +309,23 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        1600,
+        2000,
         0
       ],
       "id": "loop-over-rounds"
+    },
+    {
+      "parameters": {
+        "jsCode": "const TABS = {\"drive-jobs-briefing\": [\"02_IT채용원장_트랙1_2\", \"03_비개발채용원장_트랙3\"], \"drive-money-briefing\": [\"수집_자료_목록\"]};\nconst { job_id, document_id, month_tab } = $input.first().json;\nconst [tab, second = ''] = TABS[job_id] ?? [month_tab];\nreturn [{ json: { document_id, tab, second } }];\n"
+      },
+      "name": "Item Tabs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2100,
+        0
+      ],
+      "id": "item-tabs"
     },
     {
       "parameters": {
@@ -300,7 +340,7 @@
         "sheetName": {
           "__rl": true,
           "mode": "name",
-          "value": "={{ $json.month_tab }}"
+          "value": "={{ $json.tab }}"
         },
         "options": {
           "outputFormatting": {
@@ -311,27 +351,63 @@
           }
         }
       },
-      "name": "Read Month Tab",
+      "name": "Read Items",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        1800,
+        2200,
         0
       ],
-      "id": "read-month-tab",
-      "executeOnce": false,
+      "id": "read-items",
+      "executeOnce": true,
       "alwaysOutputData": true,
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "jsCode": "const LAYOUT = {\n  'drive-world-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', title: '제목', report: '분석 보고서 URL' },\n  'drive-it-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', title: '제목', report: '보고서 URL' },\n  'drive-business-ideas-briefing': { date: '탐색실행일시(KST)', slot: '수집시간대_슬롯', span: '수집대상_시간구간(KST)',\n    count: '유효병합 신호수(K=m1+m2+m3)' },\n  'drive-email-dev': { date: '날짜', slot: '시간대', span: '수집 지정 구간(KST)', title: '브리핑 제목', report: '분석 보고서 URL' },\n};\nconst SLOTS = { '오전': 'am', '오후': 'pm', '야간': 'night', '수시': 'adhoc', '새벽': 'dawn', '종일': 'day' };\nconst linkOf = (v) => /^https:\\/\\/[^\\s<>\"]{1,2000}$/.test(String(v ?? '').trim()) ? String(v).trim() : '';\nconst dateOf = (v) => {\n  const m = /^\\s*(20\\d\\d)[-./]\\s?(\\d{1,2})[-./]\\s?(\\d{1,2})(?!\\d)/.exec(String(v ?? ''));\n  if (!m) return '';\n  const day = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;\n  // A day that does not exist would stop the SQL of every tracker.\n  const at = Date.parse(`${day}T00:00:00Z`);\n  return Number.isFinite(at) && new Date(at).toISOString().startsWith(day) ? day : '';\n};\nconst slotOf = (v) => {\n  const s = String(v ?? '').trim();\n  return SLOTS[s] ?? (/^T([1-9])(?!\\d)/.test(s) ? `t${s[1]}` : '');\n};\n// Rows of one read, or the reason why they cannot be trusted. A failed read is an\n// item with `error`; an empty tab is one empty item; a renamed column would look\n// like a day without rounds, so it is an error too.\nconst readRows = (items, columns) => {\n  const rows = items.map((i) => i.json);\n  if (rows.length === 0 || rows.some((r) => r.error !== undefined)) return { problem: 'read_failed', rows: [] };\n  const filled = rows.filter((r) => Object.keys(r).some((k) => k !== 'row_number'));\n  if (filled.length && columns.some((c) => !filled.some((r) => Object.hasOwn(r, c)))) return { problem: 'columns_changed', rows: [] };\n  return { problem: '', rows: filled };\n};\n\nconst LABELS = {\"drive-world-news-briefing\": \"국내·세계 뉴스\", \"drive-it-news-briefing\": \"IT 뉴스\", \"drive-business-ideas-briefing\": \"사업화 아이템\", \"drive-email-dev\": \"이메일 개발·IT\"};\nconst NAMES = { am: '오전', pm: '오후', night: '야간', adhoc: '수시', dawn: '새벽', day: '종일' };\nconst NEWS = { date: '수집일', slot: '시간대', title: '제목', summary: '핵심 요약', url: '원문 URL', rank: '중요도', from: '출처' };\nconst COLUMNS = {\n  'drive-world-news-briefing': NEWS,\n  'drive-it-news-briefing': NEWS,\n  'drive-business-ideas-briefing': { date: '수집일', slot: '수집시간대', title: '아이템명 / 클러스터명',\n    summary: '한줄피치 / Zero-PII 핵심가치', url: '원문_URL', rank: '총점(/35)', from: '검증상태' },\n  'drive-email-dev': { date: '날짜', slot: '시간대', title: '브리핑 제목', summary: '핵심 내용 요약(What)', url: '원문 URL', rank: '중요도', from: '발신자/매체' },\n};\nconst WARNING = '[확인 전] 자동으로 모은 내용이며 원문과 대조하지 않았습니다. 쓰기 전에 원문을 확인하세요.';\nconst MAIL_CHARS = 30000; // at most 90,000 bytes of UTF-8; the mail ledger takes 100,000\nconst TELEGRAM_CHARS = 4000;\n// One round per loop iteration: this run index names it.\nconst round = $('Open Rounds').all()[$runIndex].json;\nconst c = COLUMNS[round.job_id];\nconst { problem, rows } = readRows($input.all(), Object.values(c));\n// jsonb refuses a NUL and half of a surrogate pair, which a cut can leave.\nconst line = (v, max = 2000) => String(v ?? '').replace(/[\\s\\u0000-\\u001f]+/g, ' ').trim().slice(0, max).toWellFormed();\nconst score = (v) => ({ '높음': 100, '보통': 50, '낮음': 10 }[line(v)] ?? (Number(line(v)) || 0));\nconst mine = rows.filter((r) => dateOf(r[c.date]) === round.round_date && slotOf(r[c.slot]) === round.slot && line(r[c.title]));\nconst items = mine\n  .map((r) => ({ title: line(r[c.title], 300), summary: line(r[c.summary], 600),\n    url: linkOf(r[c.url]), rank: line(r[c.rank], 20), from: line(r[c.from], 80) }))\n  .sort((a, b) => score(b.rank) - score(a.rank));\nconst label = LABELS[round.job_id];\nconst slot = NAMES[round.slot] ?? round.slot.toUpperCase();\nconst head = `${label} · ${round.round_date} ${slot} · ${items.length}건`;\n// The report of the round. Its text is not read: the link opens for the owner only.\nconst { report } = LAYOUT[round.job_id];\nconst link = report ? mine.map((r) => linkOf(r[report])).find(Boolean) : '';\nconst reportLine = report ? [`분석 보고서: ${link || '아직 없음'}`] : [];\nconst esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n// Whole items only, and the text says how many are left out.\nconst fit = (blocks, start, limit, gap) => {\n  const text = (k) => [...start, ...blocks.slice(0, k), ...(k < blocks.length ? [`(나머지 ${blocks.length - k}건 생략)`] : [])].join(gap);\n  let kept = blocks.length;\n  while (kept > 0 && text(kept).length > limit) kept -= 1;\n  return text(kept);\n};\nconst mail = fit(items.map((x, i) => [`${i + 1}. ${x.rank ? `[${x.rank}] ` : ''}${x.title}${x.from ? ` (${x.from})` : ''}`,\n  x.summary && `   ${x.summary}`, x.url && `   ${x.url}`].filter(Boolean).join('\\n')), [WARNING, head, ...reportLine], MAIL_CHARS, '\\n\\n')\n  // The renderer of the mail ledger refuses its own placeholder marks in a value.\n  .replace(/\\{(?=\\{)/g, '{ ');\nconst telegram = fit(items.map((x) => `- ${x.rank ? `[${esc(x.rank)}] ` : ''}${esc(x.title)}${x.url ? `\\n  ${esc(x.url)}` : ''}`),\n  [`<b>${esc(WARNING)}</b>`, esc(head), ...reportLine.map(esc), ''], TELEGRAM_CHARS, '\\n');\nreturn [{ json: { round_id: round.round_id, problem, count: items.length, rows: JSON.stringify(items), label, slot_label: slot, mail, telegram } }];\n"
+        "authentication": "serviceAccount",
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Item Tabs').last().json.document_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Item Tabs').last().json.second || $('Item Tabs').last().json.tab }}"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "FORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "name": "Read Second Tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2300,
+        0
+      ],
+      "id": "read-second-tab",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const LAYOUT = {\n  'drive-world-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', title: '제목', report: '분석 보고서 URL' },\n  'drive-it-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', title: '제목', report: '보고서 URL' },\n  'drive-business-ideas-briefing': { date: '탐색실행일시(KST)', slot: '수집시간대_슬롯', span: '수집대상_시간구간(KST)',\n    count: '유효병합 신호수(K=m1+m2+m3)' },\n  'drive-email-dev': { date: '날짜', slot: '시간대', span: '수집 지정 구간(KST)', title: '브리핑 제목', report: '분석 보고서 URL' },\n  'drive-jobs-briefing': { date: '수집일자', slot: '지정시간대', span: '수집구간_시작', count: '총신규건수',\n    id: '보고서ID', link: '분석보고서_링크' },\n  'drive-money-briefing': { date: '작성일자', slot: '지정시간대', span: '수집지정구간_KST', count: '신규수집건수',\n    id: '보고서ID', link: '보고서_문서링크' },\n};\nconst SLOTS = { '오전': 'am', '오후': 'pm', '야간': 'night', '수시': 'adhoc', '새벽': 'dawn', '종일': 'day' };\nconst linkOf = (v) => /^https:\\/\\/[^\\s<>\"]{1,2000}$/.test(String(v ?? '').trim()) ? String(v).trim() : '';\nconst dateOf = (v) => {\n  const m = /^\\s*(20\\d\\d)[-./]\\s?(\\d{1,2})[-./]\\s?(\\d{1,2})(?!\\d)/.exec(String(v ?? ''));\n  if (!m) return '';\n  const day = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;\n  // A day that does not exist would stop the SQL of every tracker.\n  const at = Date.parse(`${day}T00:00:00Z`);\n  return Number.isFinite(at) && new Date(at).toISOString().startsWith(day) ? day : '';\n};\nconst slotOf = (v) => {\n  const s = String(v ?? '').trim();\n  return SLOTS[s] ?? (/^T([1-9])(?!\\d)/.test(s) ? `t${s[1]}` : '');\n};\n// 'RPT-20261224-0800-SKIP' on that day is the round 'h0800'.\nconst slotOfId = (v, day) => {\n  const m = /^RPT-(\\d{8})-(\\d{4}|ALL)(?![0-9A-Za-z])/.exec(String(v ?? '').trim());\n  return m && m[1] === day.replaceAll('-', '') ? `h${m[2].toLowerCase()}` : '';\n};\n// Before the first round of a month its tab does not exist. On the first day that is\n// waiting and no failure.\nconst noTabYet = (items) => new Date(Date.now() + 9 * 3600 * 1000).getUTCDate() === 1\n  && items.length > 0 && items.every((i) => /Sheet with .+ not found/.test(String(i.json.error?.message ?? i.json.error ?? '')));\n// Rows of one read, or the reason why they cannot be trusted. A failed read is an\n// item with `error`; an empty tab is one empty item; a renamed column would look\n// like a day without rounds, so it is an error too.\nconst readRows = (items, columns) => {\n  const rows = items.map((i) => i.json);\n  if (rows.length === 0 || rows.some((r) => r.error !== undefined)) return { problem: 'read_failed', rows: [] };\n  const filled = rows.filter((r) => Object.keys(r).some((k) => k !== 'row_number'));\n  // Names in a list are alternatives: one of them is enough.\n  if (filled.length && columns.some((c) => ![c].flat().some((k) => filled.some((r) => Object.hasOwn(r, k))))) return { problem: 'columns_changed', rows: [] };\n  return { problem: '', rows: filled };\n};\n\nconst LABELS = {\"drive-world-news-briefing\": \"국내·세계 뉴스\", \"drive-it-news-briefing\": \"IT 뉴스\", \"drive-business-ideas-briefing\": \"사업화 아이템\", \"drive-email-dev\": \"이메일 개발·IT\", \"drive-jobs-briefing\": \"취업\", \"drive-money-briefing\": \"돈벌이\"};\nconst NAMES = { am: '오전', pm: '오후', night: '야간', adhoc: '수시', dawn: '새벽', day: '종일', hall: '종일' };\nconst NEWS = { date: '수집일', slot: '시간대', title: '제목', summary: '핵심 요약', url: '원문 URL', rank: '중요도', from: '출처' };\n// `summary` can name several columns. Pay and price columns stay out of a briefing.\nconst COLUMNS = {\n  'drive-jobs-briefing': { id: '연결보고서ID', title: '직무', summary: ['근무지', '마감일', '등급'], url: '공고 URL', rank: ['대표점수', 'T3_점수'], from: '회사' },\n  'drive-money-briefing': { id: '연결보고서ID', title: '기회_공고명', summary: ['지역_수행형태', '검토판정'], url: '참고URL',\n    rank: '검증보정점수_100', from: '출처플랫폼' },\n  'drive-world-news-briefing': NEWS,\n  'drive-it-news-briefing': NEWS,\n  'drive-business-ideas-briefing': { date: '수집일', slot: '수집시간대', title: '아이템명 / 클러스터명',\n    summary: '한줄피치 / Zero-PII 핵심가치', url: '원문_URL', rank: '총점(/35)', from: '검증상태' },\n  'drive-email-dev': { date: '날짜', slot: '시간대', title: '브리핑 제목', summary: '핵심 내용 요약(What)', url: '원문 URL', rank: '중요도', from: '발신자/매체' },\n};\nconst WARNING = '[확인 전] 자동으로 모은 내용이며 원문과 대조하지 않았습니다. 쓰기 전에 원문을 확인하세요.';\nconst MAIL_CHARS = 30000; // at most 90,000 bytes of UTF-8; the mail ledger takes 100,000\nconst TELEGRAM_CHARS = 4000;\n// One round per loop iteration: this run index names it.\nconst round = $('Open Rounds').all()[$runIndex].json;\nconst c = COLUMNS[round.job_id];\n// Each tab is checked by itself, or a renamed column of one would go unseen.\nconst needed = Object.values({ ...c, rank: null, summary: null }).filter(Boolean).concat(c.summary, [c.rank]);\nconst tabs = [$('Read Items').all()];\nif ($('Item Tabs').last().json.second) tabs.push($('Read Second Tab').all());\nconst reads = tabs.map((t) => readRows(t, needed));\nconst problem = reads.find((x) => x.problem)?.problem ?? '';\nconst rows = problem ? [] : reads.flatMap((x) => x.rows);\n// jsonb refuses a NUL and half of a surrogate pair, which a cut can leave.\nconst line = (v, max = 2000) => String(v ?? '').replace(/[\\s\\u0000-\\u001f]+/g, ' ').trim().slice(0, max).toWellFormed();\nconst score = (v) => ({ '높음': 100, '보통': 50, '낮음': 10 }[line(v)] ?? (Number(line(v)) || 0));\nconst mine = rows.filter((r) => line(r[c.title]) && (c.id ? slotOfId(r[c.id], round.round_date) === round.slot\n  : dateOf(r[c.date]) === round.round_date && slotOf(r[c.slot]) === round.slot));\nconst items = mine\n  .map((r) => ({ title: line(r[c.title], 300), summary: line([c.summary].flat().map((k) => line(r[k])).filter(Boolean).join(' · '), 600),\n    url: linkOf(r[c.url]), rank: line([c.rank].flat().map((k) => r[k]).find((v) => line(v)), 20), from: line(r[c.from], 80) }))\n  .sort((a, b) => score(b.rank) - score(a.rank));\nconst label = LABELS[round.job_id];\nconst slot = NAMES[round.slot] ?? round.slot.toUpperCase().replace(/^H(\\d\\d)(\\d\\d)$/, '$1:$2');\nconst head = `${label} · ${round.round_date} ${slot} · ${items.length}건`;\n// The report of the round. Its text is not read: the link opens for the owner only.\n// A log can show the title of the report instead of its address.\nconst layout = LAYOUT[round.job_id];\nconst LOGS = {\"drive-world-news-briefing\": \"Read Log (World)\", \"drive-it-news-briefing\": \"Read Log (IT)\", \"drive-business-ideas-briefing\": \"Read Log (Business)\", \"drive-email-dev\": \"Read Log (Email)\", \"drive-jobs-briefing\": \"Read Log (Jobs)\", \"drive-money-briefing\": \"Read Log (Money)\"};\n// A skipped run can share the time of a real one, so a row with a link comes first.\nconst logs = layout.id ? $(LOGS[round.job_id]).all().map((i) => i.json)\n  .filter((r) => slotOfId(r[layout.id], round.round_date) === round.slot).map((r) => r[layout.link]) : [];\nconst logged = logs.find((v) => linkOf(v)) ?? logs.at(-1);\nconst link = layout.report ? mine.map((r) => linkOf(r[layout.report])).find(Boolean) : linkOf(logged);\nconst reportLine = layout.report || layout.id ? [`분석 보고서: ${link || line(logged, 200) || '아직 없음'}`] : [];\nconst esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n// Whole items only, and the text says how many are left out.\nconst fit = (blocks, start, limit, gap) => {\n  const text = (k) => [...start, ...blocks.slice(0, k), ...(k < blocks.length ? [`(나머지 ${blocks.length - k}건 생략)`] : [])].join(gap);\n  let kept = blocks.length;\n  while (kept > 0 && text(kept).length > limit) kept -= 1;\n  return text(kept);\n};\nconst mail = fit(items.map((x, i) => [`${i + 1}. ${x.rank ? `[${x.rank}] ` : ''}${x.title}${x.from ? ` (${x.from})` : ''}`,\n  x.summary && `   ${x.summary}`, x.url && `   ${x.url}`].filter(Boolean).join('\\n')), [WARNING, head, ...reportLine], MAIL_CHARS, '\\n\\n')\n  // The renderer of the mail ledger refuses its own placeholder marks in a value.\n  .replace(/\\{(?=\\{)/g, '{ ');\nconst telegram = fit(items.map((x) => `- ${x.rank ? `[${esc(x.rank)}] ` : ''}${esc(x.title)}${x.url ? `\\n  ${esc(x.url)}` : ''}`),\n  [`<b>${esc(WARNING)}</b>`, esc(head), ...reportLine.map(esc), ''], TELEGRAM_CHARS, '\\n');\nreturn [{ json: { round_id: round.round_id, problem, count: items.length, rows: JSON.stringify(items), label, slot_label: slot, mail, telegram } }];\n"
       },
       "name": "Build Briefing",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2000,
+        2400,
         0
       ],
       "id": "build-briefing"
@@ -348,7 +424,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        2200,
+        2600,
         0
       ],
       "id": "prepare-round"
@@ -452,6 +528,54 @@
               },
               "renameOutput": true,
               "outputKey": "drive-email-dev"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "drive-jobs-briefing",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "drive-jobs-briefing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "drive-jobs-briefing"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "drive-money-briefing",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "drive-money-briefing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "drive-money-briefing"
             }
           ]
         },
@@ -463,7 +587,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        2400,
+        2800,
         0
       ],
       "id": "route-job"
@@ -484,7 +608,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2600,
+        3000,
         0
       ],
       "id": "send-telegram--world",
@@ -507,7 +631,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2600,
+        3000,
         200
       ],
       "id": "send-telegram--it",
@@ -530,7 +654,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2600,
+        3000,
         400
       ],
       "id": "send-telegram--business",
@@ -553,10 +677,56 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2600,
+        3000,
         600
       ],
       "id": "send-telegram--email",
+      "onError": "continueErrorOutput",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.telegram_text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "name": "Send Telegram (Jobs)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3000,
+        800
+      ],
+      "id": "send-telegram--jobs",
+      "onError": "continueErrorOutput",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.telegram_text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "name": "Send Telegram (Money)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3000,
+        1000
+      ],
+      "id": "send-telegram--money",
       "onError": "continueErrorOutput",
       "retryOnFail": false
     },
@@ -568,7 +738,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2800,
+        3200,
         0
       ],
       "id": "classify-telegram"
@@ -585,7 +755,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        3000,
+        3400,
         0
       ],
       "id": "record-telegram"
@@ -600,7 +770,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        1400,
+        1800,
         600
       ],
       "id": "run-problems",
@@ -614,24 +784,13 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1600,
+        2000,
         600
       ],
       "id": "fail-on-problem"
     }
   ],
   "connections": {
-    "Poll Business": {
-      "main": [
-        [
-          {
-            "node": "Sources",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Catch Up": {
       "main": [
         [
@@ -691,6 +850,28 @@
       "main": [
         [
           {
+            "node": "Read Log (Jobs)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Log (Jobs)": {
+      "main": [
+        [
+          {
+            "node": "Read Log (Money)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Log (Money)": {
+      "main": [
+        [
+          {
             "node": "Find Rounds",
             "type": "main",
             "index": 0
@@ -741,14 +922,36 @@
         [],
         [
           {
-            "node": "Read Month Tab",
+            "node": "Item Tabs",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Read Month Tab": {
+    "Item Tabs": {
+      "main": [
+        [
+          {
+            "node": "Read Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Items": {
+      "main": [
+        [
+          {
+            "node": "Read Second Tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Second Tab": {
       "main": [
         [
           {
@@ -807,6 +1010,20 @@
         [
           {
             "node": "Send Telegram (Email)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Telegram (Jobs)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Telegram (Money)",
             "type": "main",
             "index": 0
           }
@@ -875,6 +1092,42 @@
       ]
     },
     "Send Telegram (Email)": {
+      "main": [
+        [
+          {
+            "node": "Classify Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram (Jobs)": {
+      "main": [
+        [
+          {
+            "node": "Classify Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram (Money)": {
       "main": [
         [
           {

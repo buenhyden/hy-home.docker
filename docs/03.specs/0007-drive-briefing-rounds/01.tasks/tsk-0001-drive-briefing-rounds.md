@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Task"
-version: 0.1.4
+version: 0.1.5
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -22,7 +22,7 @@ created: "2026-12-24"
 
 ### Objective and Parent
 
-This Task executes W1 to W4 of [SPEC-0007-PLAN-0001](../plan.md).
+This Task executes W1 to W6 of [SPEC-0007-PLAN-0001](../plan.md).
 
 ### Inputs and Authority
 
@@ -48,6 +48,14 @@ Source: user. Later on 2026-12-24 @buenhyden was shown the five steps of W4 with
 stop conditions, and that real sends begin after them. The answer ordered to apply the
 new ledger and the chats of the three trackers, to import and publish both flows and,
 "확인이 끝나면 세 트래커를 켠다". A hand-over to the Gateway is not covered.
+
+#### W5 Order
+
+Source: user. On 2026-12-24 @buenhyden named five outside trackers with their base times
+and a common round log that comes later, and asked for a judgement from the present
+columns until then. After the report the order was "권장값대로 취업·돈벌이(별도의 챗 추가)
+추가, 임시 판정, 개선 3건을 구현하고 커밋 전에 보고". The email briefing stays. After the
+report the user ordered the commit and the pull request. W6 is not approved yet.
 
 ## Execution Log
 
@@ -118,6 +126,22 @@ new ledger and the chats of the three trackers, to import and publish both flows
   sent by Telegram at 13:30 and by email at 13:33. The one of the IT news was found at
   13:30 and sent at 13:40 and 13:44. Each went out once, with the report link. The
   absence check at 14:00 succeeded and told nothing.
+- W5: the jobs and the money tracker are read from their own logs, with the columns
+  compared with the real tabs on 2026-12-24. Each has its own message node and chat.
+  `Poll Business` is gone: the runs every ten minutes read all trackers, and the
+  node was the only one that held a spreadsheet ID. A month tab that does not exist on the first day is
+  awaited, and the first two runs of that day read the last month once more. The run
+  log of the world news excuses a round without items.
+- W5: a dated log row without a report ID was first dropped without a word, and the
+  absence check would have passed it. A test found it; the run now fails.
+- W5, review: an independent review found one blocker. The installed Sheets node takes
+  its tab from the first item only, so the second item tab of the jobs tracker would
+  never have been read; the source of n8n 3.5.6 confirms it. Each tab now has a node of
+  its own and is checked by itself. The last run of a slot now decides in the run log,
+  and only known states excuse. A second review of the corrected commit found no
+  lost or doubled round of a live tracker, and one case where a skipped run after a
+  failed one hid the absence; skipped runs no longer decide. Only the author checked
+  this last correction.
 
 #### Lifecycle Events
 
@@ -143,9 +167,13 @@ new ledger and the chats of the three trackers, to import and publish both flows
 - An absence alert can come before a late approval of the IT news. The owner and the
   writer accept this; the briefing follows when the rows are there, except
   on the last day of a month after 21:50.
-- A poll that finds no new row leaves no execution, so no scheduled poll of `Poll
-  Business` has been seen yet. If it did not work, `Catch Up` would still find a round
-  within 30 minutes between 07:00 and 22:00 KST.
+- The jobs and the money briefing leave pay and prices out, as the owner's note of
+  2026-12-24 asks. The email briefing stays, because the note keeps it unless told.
+- The owner named two Drive workflows that write into the local vault. The running n8n
+  of this host has neither of them, and its two containers have no vault mount, so
+  nothing is removed here.
+- The fallback mail of the writers does not know this ledger. Both senders switched on
+  would send a round twice, so the owner switches the fallback by hand only.
 
 ## Verification Evidence
 
@@ -163,10 +191,12 @@ new ledger and the chats of the three trackers, to import and publish both flows
 | E08 | AC-0001, AC-0002, AC-0003 | W3 | automated | The ledger of the W3 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_drive_briefing.LedgerSql` | 0 | PASS | This Task: 7 tests in one reused container. The new ledger was also applied over the live version with two rounds in it | true | - |
 | E09 | AC-0002 | W4 | observation | The first read of three trackers, 2026-12-24 12:00 KST | The published flow | - | - | PASS | This Task: 43 rounds, all `backfill`; 0 mail requests, 0 Telegram sends | true | - |
 | E10 | AC-0001, AC-0003 | W4 | observation | Two new rounds and a check without an absence, 2026-12-24 13:20 to 14:01 KST | The published flows | - | - | PASS | This Task: world news 13 items, IT news 8 items; one Telegram message and one email each, first attempt; no alert | true | - |
+| E11 | AC-0001, AC-0002, AC-0003, AC-0004 | W5 | automated | The flows of the W5 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: 39 tests; the 8 ledger tests belong to E12 | true | - |
+| E12 | AC-0001, AC-0002, AC-0003 | W5 | automated | The ledger of the W5 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_drive_briefing.LedgerSql` | 0 | PASS | This Task: 8 tests in one reused container, and the new ledger applied over the live version with its rounds kept | true | - |
 
 ### Resolution Links
 
-E04 is open. The Google read, the ledger and the schedule have been seen in the
+E04 is open, and W6 adds the first rounds of the jobs and the money tracker to it. The Google read, the ledger and the schedule have been seen in the
 running n8n, and so have the first emails and Telegram messages. An absence alert has
 not.
 
@@ -183,8 +213,8 @@ not.
 
 ### Remaining Conditions
 
-A real absence alert, the first new round of the business and the email tracker, and
-the owner's acceptance.
+W6, a real absence alert, the first new round of the business and the email tracker,
+and the owner's acceptance.
 
 ## Handoff
 

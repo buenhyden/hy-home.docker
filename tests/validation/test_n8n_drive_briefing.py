@@ -30,8 +30,8 @@ WORLD, IT, BUSINESS = (
     "drive-it-news-briefing",
     "drive-business-ideas-briefing",
 )
-EMAIL = "drive-email-dev"
-POLL_TIMES = ["*/5 7-9 * * *", "*/5 13 * * *", "*/5 19 * * *", "0 */3 * * *"]
+EMAIL, JOBS, MONEY = "drive-email-dev", "drive-jobs-briefing", "drive-money-briefing"
+ALL = (WORLD, IT, BUSINESS, EMAIL, JOBS, MONEY)
 SPAN = "수집대상_시간구간(KST)"
 COUNT = "유효병합 신호수(K=m1+m2+m3)"
 KST = datetime.timezone(datetime.timedelta(hours=9))
@@ -45,14 +45,16 @@ def node(flow, name):
     return next(n for n in load(flow)["nodes"] if n["name"] == name)
 
 
-def run(flow, name, items, refs=None, index=0):
+def run(flow, name, items, refs=None, index=0, now=None):
+    """`now` sets the clock of the node, for what happens at a month start."""
+    clock = f"Date.now = () => Date.parse('{now}');\n" if now else ""
     done = subprocess.run(
         [
             "node",
             "-e",
             RUNNER,
-            node(flow, name)["parameters"]["jsCode"],
-            json.dumps(refs or {}),
+            clock + node(flow, name)["parameters"]["jsCode"],
+            json.dumps(refs or {}, ensure_ascii=False),
             str(index),
         ],
         input=json.dumps(items),
@@ -110,6 +112,32 @@ BUSINESS_LOG = [
 ]
 
 
+def jobs_log(report_id, count="1", slot="오전", link="보고서 제목"):
+    return {
+        "보고서ID": report_id,
+        "수집일자": f"{report_id[4:8]}-{report_id[8:10]}-{report_id[10:12]}",
+        "지정시간대": slot,
+        "수집구간_시작": "x",
+        "총신규건수": count,
+        "분석보고서_링크": link,
+    }
+
+
+def money_log(report_id, count="2", link=REPORT):
+    row = jobs_log(report_id)
+    return {
+        "보고서ID": report_id,
+        "작성일자": row["수집일자"],
+        "지정시간대": "오전",
+        "수집지정구간_KST": "x",
+        "신규수집건수": count,
+        "보고서_문서링크": link,
+    }
+
+
+NO_TAB = [{"error": {"message": "Sheet with name 2027-01 not found"}}]
+
+
 class Contract(unittest.TestCase):
     def test_committed_flows_are_the_generator_output(self):
         with tempfile.TemporaryDirectory() as out:
@@ -141,11 +169,7 @@ class Contract(unittest.TestCase):
                 )
                 document = n["parameters"].get("documentId")
                 if document:
-                    self.assertRegex(document["value"], r"^(SET_AT_IMPORT$|=\{\{)")
-                    tab = n["parameters"]["sheetName"]["value"]
-                    self.assertRegex(
-                        tab, r"^(SET_AT_IMPORT$|외부탐색·수집로그$|=\{\{.*month_tab)"
-                    )
+                    self.assertRegex(document["value"], r"^=\{\{")
         for path in DIR.iterdir():
             if path.is_file():
                 text = path.read_text(encoding="utf-8")
@@ -159,18 +183,11 @@ class Contract(unittest.TestCase):
                     continue
                 p = n["parameters"]
                 self.assertEqual("serviceAccount", p["authentication"])
-                if n["type"].endswith("Trigger"):
-                    self.assertEqual("rowAdded", p["event"])
-                    # The trigger of n8n 3.5.6 has no tab mode "name".
-                    self.assertEqual("id", p["sheetName"]["mode"])
-                    times = [t["cronExpression"] for t in p["pollTimes"]["item"]]
-                    self.assertEqual(POLL_TIMES, times)
-                else:
-                    self.assertEqual("read", p["operation"])
-                    self.assertTrue(n["alwaysOutputData"], n["name"])
-                    self.assertEqual("continueRegularOutput", n["onError"])
+                self.assertEqual("read", p["operation"])
+                self.assertTrue(n["alwaysOutputData"], n["name"])
+                self.assertEqual("continueRegularOutput", n["onError"])
 
-    def test_check_times_and_the_unused_trigger_rows(self):
+    def test_the_schedule_is_the_only_start(self):
         def crons(flow):
             return [
                 n["parameters"]["rule"]["interval"][0]["expression"]
@@ -180,11 +197,18 @@ class Contract(unittest.TestCase):
 
         self.assertEqual(["*/10 7-21 * * *"], crons(ROUNDS))
         self.assertEqual(["0 10,14,20 * * *"], crons(MISSING))
-        # The name of a month tab changes, so only the business log has a trigger.
-        polls = [n["name"] for n in load(ROUNDS)["nodes"] if "Poll" in n["name"]]
-        self.assertEqual(["Poll Business"], polls)
-        # The trigger returns the last rows of a tab, which can be the total row.
-        self.assertNotIn("$('Poll", json.dumps(load(ROUNDS), ensure_ascii=False))
+        for name in (ROUNDS, MISSING):
+            starts = [n for n in load(name)["nodes"] if "Trigger" in n["type"]]
+            self.assertEqual(1, len(starts), "a sheet trigger needs a file ID here")
+
+    def test_every_job_has_its_own_message_node_and_ledger_entry(self):
+        names = {n["name"] for n in load(ROUNDS)["nodes"]}
+        rules = node(ROUNDS, "Route Job")["parameters"]["rules"]["values"]
+        self.assertEqual(list(ALL), [r["outputKey"] for r in rules])
+        self.assertEqual(6, len([n for n in names if n.startswith("Send Telegram (")]))
+        ledger = (DIR / "ledger.sql").read_text(encoding="utf-8")
+        for job in ALL:
+            self.assertIn(f"'{job}'", ledger)
 
     def test_telegram_is_reached_only_through_the_ledger(self):
         for flow, claim in ((ROUNDS, "Prepare Round"), (MISSING, "Claim Missing")):
@@ -215,8 +239,8 @@ class Contract(unittest.TestCase):
         }
         loop = "Loop Over Rounds"
         self.assertEqual([], links[(loop, 0)])
-        self.assertEqual(["Read Month Tab"], links[(loop, 1)])
-        self.assertEqual([loop], links[("Route Job", 4)], "nothing to send")
+        self.assertEqual(["Item Tabs"], links[(loop, 1)])
+        self.assertEqual([loop], links[("Route Job", 6)], "nothing to send")
         self.assertEqual([loop], links[("Record Telegram", 0)])
         # n8n finishes the branch that is drawn higher before it starts the next.
         after = links[("Register Rounds", 0)]
@@ -232,12 +256,14 @@ class Contract(unittest.TestCase):
 
 
 class FindRounds(unittest.TestCase):
-    def find(self, world=None, it=None, business=None, email=None, jobs=None):
+    def find(self, world=None, it=None, business=None, email=None, jobs=None, **more):
+        now = more.pop("now", None)
         read = {"World": world, "IT": it, "Business": business, "Email": email}
+        read |= {"Jobs": more.get("job_log"), "Money": more.get("money")}
         refs = {f"Read Log ({k})": [{}] if v is None else v for k, v in read.items()}
-        jobs = jobs or (WORLD, IT, BUSINESS, EMAIL)
+        jobs = jobs or ALL
         refs["Sources"] = [{"job_id": j} for j in jobs]
-        out = run(ROUNDS, "Find Rounds", [], refs)["ok"]
+        out = run(ROUNDS, "Find Rounds", [], refs, now=now)["ok"]
         return {
             o["job_id"]: (o["read_ok"], o["problem"], json.loads(o["rounds"]))
             for o in out
@@ -363,6 +389,53 @@ class FindRounds(unittest.TestCase):
         rounds = self.find(business=log)[BUSINESS][2]
         self.assertEqual([(4, None)], [(r["count"], r["record"]) for r in rounds])
 
+    def test_a_report_id_names_each_round_of_a_day(self):
+        log = [
+            jobs_log("RPT-20261214-ALL", "33", "종일"),
+            jobs_log("RPT-20261221-0800-SKIP", "0"),
+            jobs_log("RPT-20261224-0800", "0"),
+            jobs_log("RPT-20261224-2236", "4"),
+        ]
+        ok, problem, rounds = self.find(job_log=log)[JOBS]
+        self.assertEqual((True, ""), (ok, problem))
+        self.assertEqual(
+            [
+                ("2026-12-14", "hall", 33, None),
+                ("2026-12-21", "h0800", 0, "empty"),
+                ("2026-12-24", "h0800", 0, "empty"),
+                ("2026-12-24", "h2236", 4, None),
+            ],
+            [(r["date"], r["slot"], r["count"], r["record"]) for r in rounds],
+            "two morning rounds of one day stay apart",
+        )
+        again = [money_log("RPT-20261224-2251"), money_log("RPT-20261224-2251-r2")]
+        found = self.find(money=again)[MONEY]
+        self.assertEqual(1, len(found[2]), "a repeated run is the same round")
+        self.assertEqual("h2251", found[2][0]["slot"])
+
+    def test_a_report_id_that_does_not_fit_its_day_is_a_problem(self):
+        today = str(datetime.datetime.now(KST).date())
+        for report_id in ("RPT-20200101-0800", "RPT-1", ""):
+            with self.subTest(report_id=report_id):
+                log = [{**jobs_log("RPT-20261224-0800"), "수집일자": today}]
+                log[0]["보고서ID"] = report_id
+                found = self.find(job_log=log)[JOBS]
+                self.assertEqual(("unknown_slot", []), found[1:])
+        undated = [{**jobs_log("RPT-20261224-0800"), "수집일자": "어제"}]
+        self.assertEqual(("bad_date", []), self.find(job_log=undated)[JOBS][1:])
+
+    def test_a_month_tab_is_awaited_on_the_first_day_only(self):
+        first, second = "2027-01-01T09:00:00+09:00", "2027-01-02T09:00:00+09:00"
+        plain = [{"error": NO_TAB[0]["error"]["message"]}]
+        found = self.find(world=NO_TAB, it=plain, business=NO_TAB, now=first)
+        self.assertEqual((False, "", []), found[WORLD])
+        self.assertEqual((False, "", []), found[IT])
+        self.assertEqual("read_failed", found[BUSINESS][1], "its log always exists")
+        found = self.find(world=NO_TAB, now=second)
+        self.assertEqual((False, "read_failed", []), found[WORLD])
+        found = self.find(world=[{"error": "403"}], now=first)
+        self.assertEqual("read_failed", found[WORLD][1])
+
     def test_a_disabled_tracker_is_left_out(self):
         self.assertEqual([IT], list(self.find(jobs=(IT,))))
 
@@ -377,7 +450,15 @@ ROUND = {
 
 class BuildBriefing(unittest.TestCase):
     def build(self, rows, **change):
-        refs = {"Open Rounds": [{"round_id": "r0"}, {**ROUND, **change}]}
+        logs = change.pop("logs", {})
+        second = change.pop("second", None)
+        refs = {
+            "Open Rounds": [{"round_id": "r0"}, {**ROUND, **change}],
+            "Item Tabs": [{"second": "tab" if second is not None else ""}],
+            "Read Items": rows,
+            "Read Second Tab": [{"unused": "x"}] if second is None else second,
+            **logs,
+        }
         return run(ROUNDS, "Build Briefing", rows, refs, index=1)["ok"][0]
 
     def row(self, title="제목", slot="오전", rank="보통", url="https://e.invalid/a"):
@@ -425,6 +506,74 @@ class BuildBriefing(unittest.TestCase):
         self.assertEqual((1, "이메일 개발·IT"), (out["count"], out["label"]))
         self.assertIn("[높음] 제목 (레터)", out["mail"])
 
+    def test_the_items_of_a_report_id_come_from_all_its_tabs(self):
+        opened = {"job_id": JOBS, "document_id": "d", "month_tab": "2026-12"}
+        tabs = run(ROUNDS, "Item Tabs", [opened])["ok"]
+        # The node reads one tab for all its items, so there is one item only.
+        self.assertEqual(1, len(tabs))
+        self.assertTrue(tabs[0]["tab"] and tabs[0]["second"] != tabs[0]["tab"])
+        tabs = run(ROUNDS, "Item Tabs", [{**opened, "job_id": WORLD}])["ok"]
+        self.assertEqual([{"document_id": "d", "tab": "2026-12", "second": ""}], tabs)
+        shared = {
+            "회사": "회사",
+            "근무지": "창원",
+            "마감일": "2027-01-10",
+            "등급": "A",
+            "공고 URL": "https://e.invalid/job",
+        }
+        mine = {**shared, "연결보고서ID": "RPT-20261224-2236"}
+        second = [{**mine, "직무": "비개발", "T3_점수": "83"}]
+        rows = [
+            {**mine, "직무": "개발", "대표점수": "90"},
+            {
+                **mine,
+                "직무": "아침",
+                "대표점수": "",
+                "연결보고서ID": "RPT-20261224-0800",
+            },
+        ]
+        log = [jobs_log("RPT-20261224-0800", link="다른 보고서")]
+        log.append(jobs_log("RPT-20261224-2236", link="저녁 보고서"))
+        change = {"job_id": JOBS, "slot": "h2236", "logs": {"Read Log (Jobs)": log}}
+        for broken, problem in (
+            ([{k: v for k, v in second[0].items() if k != "직무"}], "columns_changed"),
+            ([{"error": "403"}], "read_failed"),
+        ):
+            out = self.build(rows, second=broken, **change)
+            self.assertEqual((0, problem), (out["count"], out["problem"]))
+        out = self.build(rows, second=[{}], **change)
+        self.assertEqual(
+            (1, ""), (out["count"], out["problem"]), "an empty tab is fine"
+        )
+        out = self.build(rows, second=second, **change)
+        self.assertEqual(
+            (2, "22:36", ""), (out["count"], out["slot_label"], out["problem"])
+        )
+        self.assertLess(
+            out["mail"].index("[90] 개발"), out["mail"].index("[83] 비개발")
+        )
+        self.assertIn("창원 · 2027-01-10 · A", out["mail"])
+        self.assertIn("분석 보고서: 저녁 보고서", out["mail"], "a title, no address")
+
+    def test_the_report_of_the_money_log_is_a_link(self):
+        row = {
+            "연결보고서ID": "RPT-20261224-2251",
+            "기회_공고명": "공고",
+            "지역_수행형태": "원격",
+            "예상단가_수익규모": "월 100만 원",
+            "검토판정": "Go",
+            "참고URL": "https://e.invalid/money",
+            "검증보정점수_100": "80",
+            "출처플랫폼": "플랫폼",
+        }
+        skipped = money_log("RPT-20261224-2251-SKIP", "0", "신규 적격 0건")
+        logs = {"Read Log (Money)": [skipped, money_log("RPT-20261224-2251")]}
+        out = self.build([row], job_id=MONEY, slot="h2251", logs=logs)
+        self.assertEqual((1, "돈벌이"), (out["count"], out["label"]))
+        self.assertIn(f"분석 보고서: {REPORT}", out["telegram"])
+        for text in (out["rows"], out["mail"], out["telegram"]):
+            self.assertNotIn("100만", text, "no price in a briefing")
+
     def test_only_the_rows_of_the_round_important_first(self):
         rows = [
             self.row("둘"),
@@ -439,7 +588,7 @@ class BuildBriefing(unittest.TestCase):
             self.assertRegex(text, r"^(<b>)?\[확인 전\]")
 
     def test_telegram_is_escaped_and_both_texts_say_what_is_left_out(self):
-        out = self.build([self.row(f"<b>{i} & " + "가" * 280) for i in range(200)])
+        out = self.build([self.row(f"<b>{i} & " + "가" * 280) for i in range(110)])
         self.assertLessEqual(len(out["telegram"]), 4000)
         self.assertIn("&lt;b&gt;0 &amp;", out["telegram"])
         self.assertLessEqual(len(out["mail"].encode()), 100_000)
@@ -504,28 +653,77 @@ class Telegram(unittest.TestCase):
 
 
 class FindMissing(unittest.TestCase):
-    def find(self, hour, world=(), it=(), business=(), email=(), jobs=None):
+    def find(self, hour, world=(), it=(), business=(), email=(), jobs=None, **more):
         refs = {
             "Check Times": [{"timestamp": f"2026-12-24T{hour:02}:00:00.000+09:00"}],
-            "Sources": [{"job_id": j} for j in jobs or (WORLD, IT, BUSINESS, EMAIL)],
+            "Sources": [{"job_id": j} for j in jobs or ALL],
             "Read Log (World)": list(world) or [{}],
             "Read Log (IT)": list(it) or [{}],
             "Read Log (Business)": list(business) or [{}],
             "Read Log (Email)": list(email) or [{}],
+            "Read Log (Jobs)": more.get("job_log") or [{}],
+            "Read Log (Money)": more.get("money") or [{}],
+            "Read Runs (World)": more.get("runs") or [{}],
         }
-        out = run(MISSING, "Find Missing", [], refs)["ok"]
+        out = run(MISSING, "Find Missing", [], refs, now=more.get("now"))["ok"]
         return [(m["job_id"], m["slot"]) for o in out for m in json.loads(o["missing"])]
 
     def test_complete_logs_are_silent(self):
         news = [news_row("2026-12-24", s) for s in ("오전", "오후", "야간")]
         business = [business_row("2026-12-24 07:30", "T1_오전정시(07:00~09:00)")]
         email = [{"날짜": "2026-12-24", "시간대": "오전"}]
+        # A round without items has a row in these two logs, so it is not missing.
+        more = {
+            "job_log": [jobs_log("RPT-20261224-0800", "0")],
+            "money": [money_log("RPT-20261224-0730", "0")],
+        }
         for hour in (10, 14, 20):
-            self.assertEqual([], self.find(hour, news, news, business, email))
+            found = self.find(hour, news, news, business, email, **more)
+            self.assertEqual([], found)
+
+    def test_a_run_of_the_world_news_without_items_is_not_missing(self):
+        def runs(state, count, when="2026-12-24 7:24:36"):
+            row = {"실행 시각(KST)": when, "시간대": "오전"}
+            return [{**row, "상태": state, "적재 건수": count}]
+
+        for log, missing in (
+            (runs("ZERO_ITEMS_CARRIED_OVER", "0"), False),
+            (runs("SKIPPED_NO_NEWS", ""), False),
+            (runs("SUCCESS", "0"), False),
+            (runs("WARN_SOURCE_SKEW", "0건"), False),
+            (runs("SKIPPED_BUSY", "") + runs("SUCCESS", "12"), True),
+            (runs("FAILED", "0"), True),
+            (runs("FAILED", "") + runs("SKIPPED_BUSY", ""), True),
+            (runs("SUCCESS", "12") + runs("SKIPPED_BUSY", ""), True),
+            (runs("ERROR", "") + runs("SUCCESS", "0"), False),
+            (runs("SUCCESS", "12"), True),
+            (runs("ERROR", "0"), True),
+            (runs("SUCCESS", "0", "2026-12-23 7:24:36"), True),
+            ([{"error": "403"}], True),
+        ):
+            with self.subTest(log=log):
+                found = self.find(10, jobs=(WORLD,), runs=log)
+                self.assertEqual([(WORLD, "am")] if missing else [], found)
+        found = self.find(10, jobs=(IT,), runs=runs("SUCCESS", "0"))
+        self.assertEqual([(IT, "am")], found, "the log speaks for its tracker only")
+
+    def test_no_month_tab_yet_is_a_missing_round_and_no_read_failure(self):
+        for day, slot in ((1, "am"), (2, "unreadable")):
+            now = f"2027-01-0{day}T10:00:00+09:00"
+            found = self.find(10, NO_TAB, jobs=(WORLD,), now=now)
+            self.assertEqual([(WORLD, slot)], found)
+
+    def test_the_alert_says_where_zero_items_look_the_same(self):
+        items = [{"job_id": j, "date": "2026-12-24", "slot": "am"} for j in (IT, JOBS)]
+        claimed = {"chat_id": "1", "run_id": "r", "items": items}
+        text = run(MISSING, "Compose Alert", [claimed])["ok"][0]["text"]
+        it_line, jobs_line = text.split("\n")[1:]
+        self.assertIn("0건이거나", it_line)
+        self.assertTrue(jobs_line.endswith("오전 회차 누락(RUN_MISSING)"), jobs_line)
 
     def test_a_check_looks_at_the_rounds_due_by_then(self):
         self.assertEqual(
-            [(WORLD, "am"), (IT, "am"), (BUSINESS, "t1"), (EMAIL, "am")],
+            [(j, "t1" if j == BUSINESS else "am") for j in ALL],
             self.find(10, business=BUSINESS_LOG),
             "yesterday's row does not count",
         )
@@ -703,8 +901,28 @@ class LedgerSql(PgCase):
             ["1", "0", "1", "pending|5|t"], out["NOREPORT"], "an hour, then without"
         )
 
+    def test_the_job_list_of_an_existing_ledger_is_replaced(self):
+        old = "CHECK (job_id IN ('drive-world-news-briefing'))"
+        ledger = (DIR / "ledger.sql").read_text(encoding="utf-8")
+        new = "INSERT INTO drive_briefing.source VALUES ('{}', 'synthetic-document-0002');\n"
+        table = "ALTER TABLE drive_briefing.source"
+        out = self.load(
+            f"{table} DROP CONSTRAINT source_job_id_check;\n"
+            f"{table} ADD CONSTRAINT source_job_id_check {old};\n"
+            + ledger
+            + new.format(JOBS)
+            + new.format(MONEY)
+            + "\\echo @R\nSELECT count(*) FROM drive_briefing.source;\n"
+            + register([entry("2026-12-24", "h0800")])
+            + "SELECT drive_briefing.source_day('2027-01-01T07:10:00+09:00'), "
+            "drive_briefing.source_day('2027-01-01T07:20:00+09:00');\n"
+        )
+        self.assertEqual(["3", "1", "2026-12-31|2027-01-01"], out["R"])
+
     def test_the_spreadsheet_of_a_year_takes_over(self):
-        day = datetime.datetime.now(KST).date()
+        # The day of the sources turns at 07:15.
+        turn = datetime.timedelta(hours=7, minutes=15)
+        day = (datetime.datetime.now(KST) - turn).date()
         source = "SELECT * FROM drive_briefing.sources();\n"
         year = (
             "INSERT INTO drive_briefing.source_year VALUES "
