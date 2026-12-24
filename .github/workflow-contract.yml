@@ -2071,11 +2071,17 @@
           "scripts/knowledge/report-graphify-health.sh",
           "scripts/operations/storybook_design_export.py",
           "scripts/operations/storybook_image.py",
+          "scripts/validation/check-hermes-candidate.py",
+          "scripts/validation/check-p03-hermes.py",
+          "scripts/validation/check-p11-hermes.py",
           "scripts/validation/check-project-registration.py",
           "scripts/validation/check-text-style.py",
           "tests/__init__.py",
           "tests/lib/__init__.py",
           "tests/validation/__init__.py",
+          "tests/validation/test_hermes_candidate_validator.py",
+          "tests/validation/test_p03_hermes_gate.py",
+          "tests/validation/test_p11_hermes_gate.py",
           "tests/validation/test_project_registration.py",
           "tests/validation/test_storybook_image.py",
           "tests/validation/test_validator_entrypoints.py"
@@ -2776,7 +2782,13 @@
       },
       {
         "prefixes": [
+          "scripts/validation/check-hermes-candidate.py",
+          "scripts/validation/check-p03-hermes.py",
+          "scripts/validation/check-p11-hermes.py",
           "scripts/validation/check-project-registration.py",
+          "tests/validation/test_hermes_candidate_validator.py",
+          "tests/validation/test_p03_hermes_gate.py",
+          "tests/validation/test_p11_hermes_gate.py",
           "tests/validation/test_project_registration.py",
           "tests/validation/test_reference_stage_repo_contract.py",
           "tests/validation/test_validator_entrypoints.py"

@@ -180,7 +180,9 @@ server A and is run by the owner.
   Windows is replaced. The owner stops the Attester right before the merge, and the
   steps on the server are in RUN-0053. The two research delivery flows and the
   exclusion of the webhook path in the n8n router follow as separate changes; the
-  exclusion goes only after the webhook flow is deleted in n8n.
+  exclusion goes only after the webhook flow is deleted in n8n. The path rules of the
+  six removed scripts and tests stay in the workflow contract for this change, because
+  the gate selection refuses a changed path without a rule, and go with the next one.
 
 A stop in W3 or W4 changes nothing here or on a host. After W5 a revert
 restores the old installer. After W7 a rollback restores the files from Git.
