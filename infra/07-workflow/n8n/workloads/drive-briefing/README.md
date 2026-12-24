@@ -1,6 +1,6 @@
 ---
 title: "Drive 회차 브리핑"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -20,7 +20,7 @@ updated: "2026-12-24"
 
 #### Scope
 
-2026-12-24부터 사업화 트래커만 운영 중입니다. 국내·세계 뉴스, IT 뉴스, 이메일 개발·IT는 월별 탭을 읽는 이 버전을 운영 n8n에 적용한 뒤에 켭니다. Blog-data Gateway 제출은 보류 중이라 이 흐름에 없습니다.
+2026-12-24부터 트래커 4개를 모두 운영합니다. Blog-data Gateway 제출은 보류 중이라 이 흐름에 없습니다.
 
 #### Structure
 

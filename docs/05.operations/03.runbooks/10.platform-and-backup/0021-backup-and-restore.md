@@ -1,6 +1,6 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.6.10"
+version: "2.6.11"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -510,6 +510,9 @@ Evidence에는 실행 시각, 지운 snapshot 수, 전후 `R2 repository size`�
 그 추정치 기준 여유는 약 790 MB이다. 평균 증가량(하루 약 66.6 MB)이면 12일쯤이지만, 거부된 두 추정치의 하루 차이(약 189 MB)가
 이어지면 4일쯤이다. 상한 인상은 공간을 비우지 않으므로
 2026-12-28의 `forget-prune`은 그대로 실행한다.
+
+새 상한에서 첫 복사는 2026-12-24 12:05 KST에 성공했고 R2는 7,765,348,221 byte가 됐다. 이틀 치가 약 439 MB라, 같은 속도면
+12-27이나 12-28 백업부터 다시 거부될 수 있다.
 
 snapshot은 그대로 두고 어떤 snapshot도 쓰지 않는 pack만 지우려면 owner가 `prune`을 실행한다(approval:
 원격 삭제). `forget-prune`이 lock에 거부된 snapshot 때문에 prune에 닿지 못할 때, 또는 상한에 가까울 때 쓴다:
