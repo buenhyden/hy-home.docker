@@ -1,0 +1,147 @@
+{
+  "id": "VaultRelayAlert1",
+  "name": "Vault Export: Relay Alert",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Relay Failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "relay-failed"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT d.chat_id FROM research_mail.telegram_destination d, research_mail.telegram_channel c\n WHERE d.job_id = 'drive-missing' AND d.enabled AND c.channel = 'telegram' AND c.enabled;",
+        "options": {}
+      },
+      "name": "Chat",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        200,
+        0
+      ],
+      "id": "chat",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const st = $getWorkflowStaticData('global');\nconst DAY = 24 * 3600 * 1000;\nconst now = Date.now();\nconst ttl = (key) => (key.startsWith('relay:') ? DAY : 30 * DAY) - 60 * 1000;\nst.told = Object.fromEntries(Object.entries(st.told ?? {}).filter(([key, at]) => now - at < ttl(key)));\nconst message = String($('Relay Failed').first().json.execution?.error?.message ?? '');\nconst entries = (/VAULT_RELAY (.+)$/s.exec(message)?.[1] ?? '').split(' ').filter((e) => /^[A-Za-z0-9-]{1,128}:[a-z0-9_]{1,40}:([0-9a-f]{8}|none)$/.test(e));\nconst fresh = [...new Set(entries.length ? entries : ['relay:run_failed:none'])].filter((e) => !(e in st.told));\nif (!fresh.length) return [];\nconst WORDS = {\n  bad_row: '목록의 행이 올바르지 않음', name_mismatch: '파일 이름이 <회차 키>.md가 아님', file_unreadable: '파일을 읽지 못함', file_empty: '파일이 비어 있음',\n  hash_mismatch: '파일과 목록의 sha256이 계속 다름', too_large: '1 MiB를 넘음', manifest_unreadable: '목록을 읽지 못함',\n  manifest_changed: '목록의 열이 다름', manifest_empty: '목록이 비어 있음', run_failed: '실행이 중간에 실패함',\n};\nconst text = ['보고서 vault 전달 실패', ...fresh.map((e) => {\n  const [run, reason] = e.split(':');\n  const word = WORDS[reason] ?? (reason.startsWith('refused_') ? `Gateway가 거부함(${reason.slice(8)})` : `Gateway 응답 이상(${reason.replace('gateway_', '')})`);\n  return `- ${run === 'relay' ? '중계 전체' : run}: ${word}`;\n})].join('\\n');\nreturn [{ json: { chat_id: $input.first().json.chat_id, text, keys: fresh } }];\n"
+      },
+      "name": "New Problems",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        0
+      ],
+      "id": "new-problems"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "name": "Send Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        600,
+        0
+      ],
+      "id": "send-telegram",
+      "onError": "continueErrorOutput",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nconst e = typeof r.error === 'string' ? r.error : String(r.error?.message ?? '');\nif (/Bad Request|Unauthorized|Forbidden|Not Found|Too Many Requests|\\b4\\d\\d\\b|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH/i.test(e)) {\n  throw new Error('VAULT_RELAY_ALERT not sent');\n}\nconst st = $getWorkflowStaticData('global');\nst.told = { ...st.told, ...Object.fromEntries($('New Problems').first().json.keys.map((key) => [key, Date.now()])) };\nreturn [];\n"
+      },
+      "name": "Remember Told",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "remember-told"
+    }
+  ],
+  "connections": {
+    "Relay Failed": {
+      "main": [
+        [
+          {
+            "node": "Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat": {
+      "main": [
+        [
+          {
+            "node": "New Problems",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New Problems": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram": {
+      "main": [
+        [
+          {
+            "node": "Remember Told",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Remember Told",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 1200,
+    "timezone": "Asia/Seoul",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

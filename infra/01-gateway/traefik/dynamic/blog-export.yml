@@ -8,6 +8,8 @@
 #   - the operator on Windows B GETs the candidate list (any query string) and
 #     POSTs one triage decision per mail candidate (blog-data SPEC-0175; only the two
 #     paths mail-triage.mjs uses, owner option A 2026-12-12).
+#   - the receiver app on Windows B GETs the waiting Drive reports and POSTs one ACK
+#     per report. n8n submits them on the internal network, so that has no route here.
 # Any other path or method on this host matches no router (Traefik 404), so
 # ingest, review and capture stay unreachable from here. The Gateway's
 # single-scope bearer tokens remain the credential check; these routers only
@@ -56,6 +58,29 @@ http:
         - blog-export-windows
         - gateway-standard-chain@file
         - blog-mail-triage-rate
+        - blog-export-small-body
+      service: blog-ingestion-export
+    # Drive reports for the receiver app. The Gateway image that serves them comes
+    # later; until then it answers 404 here.
+    drive-export-read:
+      rule: Host(`blog-export.{{ env "DEFAULT_URL" }}`) && Method(`GET`) && Path(`/v1/drive-exports`)
+      entryPoints:
+        - websecure
+      tls: {}
+      middlewares:
+        - blog-export-windows
+        - gateway-standard-chain@file
+        - blog-export-rate
+      service: blog-ingestion-export
+    drive-export-ack:
+      rule: Host(`blog-export.{{ env "DEFAULT_URL" }}`) && Method(`POST`) && PathRegexp(`^/v1/drive-exports/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/acks$`)
+      entryPoints:
+        - websecure
+      tls: {}
+      middlewares:
+        - blog-export-windows
+        - gateway-standard-chain@file
+        - blog-export-rate
         - blog-export-small-body
       service: blog-ingestion-export
 

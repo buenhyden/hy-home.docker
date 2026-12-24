@@ -1,13 +1,13 @@
 ---
 title: "Traefik Dynamic Configuration"
-version: "2.2.4"
+version: "2.2.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-24"
+updated: "2026-12-25"
 ---
 
 # Traefik Dynamic Configuration
@@ -21,7 +21,7 @@ Traefik은 이 디렉터리의 설정을 재시작 없이 hot-reload합니다.
   Hermes dashboard와 `hermes.yml` route는 2026-12-04에 퇴역했습니다.
 - **blog-receiver-otlp.yml**: 서버 B의 blog-data 수신기가 실행 뒤 한 번 보내는 OTLP metric(마지막 성공 시각과 결과 두 gauge)을 `blog-receiver-otlp.<DEFAULT_URL>`에서 Alloy `blog_receiver` 수신기(4323)로 보냅니다. `POST /v1/metrics` 하나만 받고, 같은 서버 B이므로 출발지는 기존 `<HERMES_OTLP_SOURCE_IP>/32`를 다시 쓰며, 분당 30회·본문 64 KiB입니다. Hermes와 다른 자체 Bearer(`blog_receiver_signal_token`)가 경계입니다. 이 파일을 지우면 되돌립니다.
 - **openclaw-otlp.yml**: 서버 B OpenClaw의 OTLP를 `otlp.<DEFAULT_URL>`에서 Alloy `openclaw` 수신기로 보냅니다.
-- **blog-export.yml**: `blog-export.<DEFAULT_URL>`에서 Windows B(`<BLOG_EXPORT_RECEIVER_IP>/32`)의 Export 조회·ACK와 메일 후보 조회·triage만
+- **blog-export.yml**: `blog-export.<DEFAULT_URL>`에서 Windows B(`<BLOG_EXPORT_RECEIVER_IP>/32`)의 Export 조회·ACK, Drive 보고서 조회·ACK와 메일 후보 조회·triage만
   Blog-data Gateway로 보냅니다. 다른 경로는 404입니다.
   네 route 파일의 호스트와 출발지는 `{{ env "이름" }}`으로 Traefik 환경에서 읽습니다. 값은 `.env`의 `DEFAULT_URL`,
   `BLOG_EXPORT_RECEIVER_IP`, `OPENCLAW_OTLP_SOURCE_IP`, `HERMES_OTLP_SOURCE_IP`이고 Traefik Compose가 전달하므로, 값을 바꾸면 Traefik을 재생성합니다.
@@ -77,7 +77,7 @@ infra/01-gateway/traefik/dynamic/
 | --- | --- | --- | --- | --- |
 | `blog-receiver-otlp.<DEFAULT_URL>` (`blog-receiver-otlp.yml`) | 서버 B blog-data 수신기 | Alloy `blog_receiver` 수신기 | 출발지 `<HERMES_OTLP_SOURCE_IP>/32`의 `POST /v1/metrics`만, 분당 30회, 본문 64 KiB, 자체 Alloy Bearer 확인 | 다른 출발지는 403, Bearer가 없으면 401, 다른 경로·메서드는 404 |
 | `hermes-otlp.<DEFAULT_URL>` (`hermes-otlp.yml`) | 서버 B Hermes | Alloy `hermes` 수신기 | 출발지 `<HERMES_OTLP_SOURCE_IP>/32`의 세 OTLP 경로 `POST`만, Alloy Bearer 확인 | 다른 출발지는 403, Bearer가 없으면 401 |
-| `blog-export.<DEFAULT_URL>` (`blog-export.yml`) | Windows B(`<BLOG_EXPORT_RECEIVER_IP>/32`)의 Export 조회·ACK·메일 후보 조회·triage | Blog-data Gateway | 허용 출발지의 해당 경로만 Blog-data Gateway로 보낸다. | 다른 경로는 404이며 변수가 비면 해당 router가 비활성화된다. |
+| `blog-export.<DEFAULT_URL>` (`blog-export.yml`) | Windows B(`<BLOG_EXPORT_RECEIVER_IP>/32`)의 Export·Drive 보고서 조회·ACK, 메일 후보 조회·triage | Blog-data Gateway | 허용 출발지의 해당 경로만 Blog-data Gateway로 보낸다. | 다른 경로는 404이며 변수가 비면 해당 router가 비활성화된다. |
 | `sso-auth`·`dashboard-auth` 미들웨어 (`middleware.yml`) | 이 폴더의 `middleware.yml` | 보호 대상 라우터 | `sso-auth`는 ForwardAuth, `dashboard-auth`는 BasicAuth이며 보호 라우터는 `oauth2-proxy-svc` 서비스를 거친다. | 이 README는 실패 처리를 기록하지 않는다. |
 | `/dynamic` 동적 설정 마운트 | 이 폴더의 동적 설정 파일 | Traefik 파일 공급자 | 상위 Compose가 이 폴더를 `/dynamic`에 읽기 전용으로 마운트하고 Traefik이 재시작 없이 hot-reload한다. | 파일 공급자가 로드 오류를 로그로 남기며 `traefik` 서비스 로그와 헬스체크로 확인한다. |
 

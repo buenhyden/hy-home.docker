@@ -524,6 +524,40 @@
    "b_access": "Operator mail triage: server B only"
   },
   {
+   "id": "file/blog-export.yml/drive-export-ack",
+   "current": "lan-traefik-http",
+   "target": "lan-traefik-http",
+   "consumers": [
+    "Drive report receiver app on Windows server B (blog-data SPEC-0185)"
+   ],
+   "auth": "Source allowlist BLOG_EXPORT_RECEIVER_IP/32 plus bearer (drive-export drive_ack); 16 KiB body",
+   "status": "NOT_RUN",
+   "handoff": [
+    "NET-W04-H01"
+   ],
+   "upstream": [
+    "http://blog-ingestion:8787"
+   ],
+   "b_access": "Drive report ACK: server B only"
+  },
+  {
+   "id": "file/blog-export.yml/drive-export-read",
+   "current": "lan-traefik-http",
+   "target": "lan-traefik-http",
+   "consumers": [
+    "Drive report receiver app on Windows server B (blog-data SPEC-0185)"
+   ],
+   "auth": "Source allowlist BLOG_EXPORT_RECEIVER_IP/32 plus bearer (drive-export drive_read)",
+   "status": "NOT_RUN",
+   "handoff": [
+    "NET-W04-H01"
+   ],
+   "upstream": [
+    "http://blog-ingestion:8787"
+   ],
+   "b_access": "Drive report read: server B only"
+  },
+  {
    "id": "file/blog-export.yml/blog-export-ack",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",

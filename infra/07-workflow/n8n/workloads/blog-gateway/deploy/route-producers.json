@@ -8,6 +8,12 @@
     "export_ack": ["hermes"],
     "triage": ["gmail"]
   },
+  "planned_note": "Add these scopes to gateway_route_producers only together with the Gateway image that knows them (blog-data SPEC-0185): the present image refuses an unknown scope.",
+  "planned_route_producers": {
+    "drive_submit": ["drive-export"],
+    "drive_read": ["drive-export"],
+    "drive_ack": ["drive-export"]
+  },
   "routes": [
     {
       "route": "Receiver Export read",
@@ -53,6 +59,33 @@
       "producer": "gmail",
       "scope": "triage",
       "status": "active"
+    },
+    {
+      "route": "Drive report submission through n8n",
+      "router": "n8n workflow Vault Export: Relay (internal) to http://blog-ingestion:8787",
+      "method": "POST",
+      "path": "/v1/drive-exports",
+      "producer": "drive-export",
+      "scope": "drive_submit",
+      "status": "planned"
+    },
+    {
+      "route": "Receiver app Drive report read",
+      "router": "drive-export-read",
+      "method": "GET",
+      "path": "/v1/drive-exports",
+      "producer": "drive-export",
+      "scope": "drive_read",
+      "status": "planned"
+    },
+    {
+      "route": "Receiver app Drive report ACK",
+      "router": "drive-export-ack",
+      "method": "POST",
+      "path": "/v1/drive-exports/{id}/acks",
+      "producer": "drive-export",
+      "scope": "drive_ack",
+      "status": "planned"
     }
   ]
 }
