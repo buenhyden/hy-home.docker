@@ -179,8 +179,34 @@ const COLUMNS = {
     summary: '한줄피치 / Zero-PII 핵심가치', url: '원문_URL', rank: '총점(/35)', from: '검증상태' },
   'drive-email-dev': { date: '날짜', slot: '시간대', title: '브리핑 제목', summary: '핵심 내용 요약(What)', url: '원문 URL', rank: '중요도', from: '발신자/매체' },
 };
+// The mail is a report: what the columns below add to an item, in groups. They are
+// optional, so a renamed one only leaves its line out. Several columns of one line are
+// joined; `group` takes the first one that has a value; `log` reads the log row. Pay and
+// price columns of the jobs and the money tracker do not belong here either.
+const REPORT = {
+  'drive-world-news-briefing': { group: ['분류'], span: '수집 구간',
+    fields: [['핵심 내용', '핵심 요약'], ['출처', ['출처', '구분·권역', '원문 날짜']], ['태그', '태그']] },
+  'drive-it-news-briefing': { group: ['분류'], span: '수집 구간',
+    fields: [['핵심 내용', '핵심 요약'], ['출처', ['출처', '출처 계층', '원문 날짜']], ['키워드', '핵심 키워드'], ['검증 경고', '검증 경고']] },
+  'drive-email-dev': { group: ['분류'], span: '수집 지정 구간(KST)',
+    fields: [['핵심 내용', '핵심 내용 요약(What)'], ['시사점', '기술·실무 시사점(Why It Matters)'], ['출처', ['발신자/매체', '라벨']], ['키워드', '핵심 키워드']] },
+  'drive-business-ideas-briefing': { group: ['문제유형'],
+    fields: [['가치 제안', '한줄피치 / Zero-PII 핵심가치'], ['평가(35점)', ['총점(/35)', '우선순위', '게이트진단']], ['시행·마감', ['핵심시행·마감일', '이중기한·고시상태']],
+      ['근거', ['근거등급', '권역', '유래도메인']], ['수익 모델', ['과금·GTM유형', '제안과금·BEP·MVP(추정)']],
+      ['검증할 가설', '최치명가설_3트랙_GoKill'], ['검증 상태', ['검증상태', '검증마감일']]], sheet: '보고서_검증시트_URL' },
+  'drive-jobs-briefing': { group: ['주력트랙', '직무분류'],
+    fields: [['회사', '회사'], ['근무지', '근무지'], ['마감', ['마감일', '상태']], ['등급', '등급'], ['출처', ['출처', '신뢰도']]],
+    log: [['수집 시작', '수집구간_시작'], ['수집 종료', '수집구간_종료(워터마크)'], ['스캔 범위', '스캔채널군_커버리지'], ['회차 메모', '회차요약메모']] },
+  'drive-money-briefing': { group: ['수익트랙'],
+    fields: [['조건', '지역_수행형태'], ['마감 목표', '마감_목표일'], ['판정', ['검토판정', '검토상태', '적합도']], ['근거', ['출처플랫폼', '자료성격_구분', '근거등급_코드']],
+      ['위험·제약', '핵심리스크_제약']],
+    log: [['수집 구간', '수집지정구간_KST'], ['회차 요약', '핵심검토요약']] },
+};
 const WARNING = '[확인 전] 자동으로 모은 내용이며 원문과 대조하지 않았습니다. 쓰기 전에 원문을 확인하세요.';
-const MAIL_CHARS = 30000; // at most 90,000 bytes of UTF-8; the mail ledger takes 100,000
+// The page that the sender makes must stay below 100,000 bytes: three for a character
+// and about 230 of markup for a line.
+const MAIL_SIZE = 90000;
+const sizeOf = (text) => text.length * 3 + text.split('\n').length * 230;
 const TELEGRAM_CHARS = 4000;
 // One round per loop iteration: this run index names it.
 const round = $('Open Rounds').all()[$runIndex].json;
@@ -194,13 +220,14 @@ const problem = reads.find((x) => x.problem)?.problem ?? '';
 const rows = problem ? [] : reads.flatMap((x) => x.rows);
 // jsonb refuses a NUL and half of a surrogate pair, which a cut can leave.
 const line = (v, max = 2000) => String(v ?? '').replace(/[\s\u0000-\u001f]+/g, ' ').trim().slice(0, max).toWellFormed();
-const score = (v) => ({ '높음': 100, '보통': 50, '낮음': 10 }[line(v)] ?? (Number(line(v)) || 0));
+const score = (v) => new Map([['높음', 100], ['보통', 50], ['낮음', 10]]).get(line(v)) ?? (Number(line(v)) || 0);
 const mine = rows.filter((r) => line(r[c.title]) && (c.id ? slotOfId(r[c.id], round.round_date) === round.slot
   : dateOf(r[c.date]) === round.round_date && slotOf(r[c.slot]) === round.slot));
-const items = mine
-  .map((r) => ({ title: line(r[c.title], 300), summary: line([c.summary].flat().map((k) => line(r[k])).filter(Boolean).join(' · '), 600),
+const briefs = mine
+  .map((r) => ({ row: r, title: line(r[c.title], 300), summary: line([c.summary].flat().map((k) => line(r[k])).filter(Boolean).join(' · '), 600),
     url: linkOf(r[c.url]), rank: line([c.rank].flat().map((k) => r[k]).find((v) => line(v)), 20), from: line(r[c.from], 80) }))
   .sort((a, b) => score(b.rank) - score(a.rank));
+const items = briefs.map(({ row, ...x }) => x);
 const label = LABELS[round.job_id];
 const slot = NAMES[round.slot] ?? round.slot.toUpperCase().replace(/^H(\d\d)(\d\d)$/, '$1:$2');
 const head = `${label} · ${round.round_date} ${slot} · ${items.length}건`;
@@ -208,10 +235,11 @@ const head = `${label} · ${round.round_date} ${slot} · ${items.length}건`;
 // A log can show the title of the report instead of its address.
 const layout = LAYOUT[round.job_id];
 const LOGS = __LOGS__;
-// A skipped run can share the time of a real one, so a row with a link comes first.
+// A skipped run can share the time of a real one, so a row with a link comes first, then one with items.
 const logs = layout.id ? $(LOGS[round.job_id]).all().map((i) => i.json)
-  .filter((r) => slotOfId(r[layout.id], round.round_date) === round.slot).map((r) => r[layout.link]) : [];
-const logged = logs.find((v) => linkOf(v)) ?? logs.at(-1);
+  .filter((r) => slotOfId(r[layout.id], round.round_date) === round.slot) : [];
+const logRow = logs.find((r) => linkOf(r[layout.link])) ?? logs.find((r) => /[1-9]/.test(String(r[layout.count] ?? ''))) ?? logs.at(-1);
+const logged = logRow?.[layout.link];
 const link = layout.report ? mine.map((r) => linkOf(r[layout.report])).find(Boolean) : linkOf(logged);
 const reportLine = layout.report || layout.id ? [`분석 보고서: ${link || line(logged, 200) || '아직 없음'}`] : [];
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -222,10 +250,44 @@ const fit = (blocks, start, limit, gap) => {
   while (kept > 0 && text(kept).length > limit) kept -= 1;
   return text(kept);
 };
-const mail = fit(items.map((x, i) => [`${i + 1}. ${x.rank ? `[${x.rank}] ` : ''}${x.title}${x.from ? ` (${x.from})` : ''}`,
-  x.summary && `   ${x.summary}`, x.url && `   ${x.url}`].filter(Boolean).join('\n')), [WARNING, head, ...reportLine], MAIL_CHARS, '\n\n')
-  // The renderer of the mail ledger refuses its own placeholder marks in a value.
-  .replace(/\{(?=\{)/g, '{ ');
+const report = REPORT[round.job_id];
+// Values that say nothing are left out.
+const cell = (r, columns) => [columns].flat().map((k) => line(r?.[k], 600)).filter((v) => v && !/^(-|정상|해당없음|없음)$/.test(v)).join(' · ');
+const groupOf = (r) => report.group.map((k) => line(r[k], 60)).find(Boolean) || '기타';
+// The eight largest are enough, and a strange column cannot fill the mail.
+const tally = (names, sort = true) => {
+  const all = [...names.reduce((m, n) => m.set(n, (m.get(n) ?? 0) + 1), new Map())].sort((a, b) => (sort ? b[1] - a[1] : 0));
+  return [...all.slice(0, 8).map(([n, k]) => `${n} ${k}`), ...(all.length > 8 ? [`그 밖 ${all.length - 8}종`] : [])].join(' · ');
+};
+const words = briefs.some((x) => /^(높음|보통|낮음)$/.test(x.rank));
+const overview = [
+  ...(report.span ? [['수집 구간', cell(mine[0], report.span)]] : (report.log ?? []).map(([name, column]) => [name, cell(logRow, column)])),
+  ['항목', `${items.length}건${words ? ` (중요도 ${tally(items.map((x) => x.rank || '미정'), false)})` : ''}`],
+  ['분류', tally(briefs.map((x) => groupOf(x.row)))],
+].filter(([, v]) => v).map(([name, v]) => `- ${name}: ${v}`);
+const first = items.filter((x) => !words || x.rank === '높음').slice(0, words ? 5 : 3);
+const detail = (x) => [`${x.rank ? `[${x.rank}] ` : ''}${x.title}`,
+  ...report.fields.map(([name, columns]) => [name, cell(x.row, columns)]).filter(([, v]) => v).map(([name, v]) => `   ${name}: ${v}`),
+  report.sheet && linkOf(x.row[report.sheet]) && `   검증 시트: ${linkOf(x.row[report.sheet])}`,
+  x.url && `   원문: ${x.url}`].filter(Boolean).join('\n');
+const front = [WARNING, head, ...reportLine, `■ 개요\n${overview.join('\n')}`,
+  ...(items.length > 3 && first.length ? [`■ 먼저 볼 것\n${first.map((x) => `- ${x.title}`).join('\n')}`] : [])].join('\n\n');
+// The least important items are left out first, whatever group they are in.
+const groups = new Map();
+let size = sizeOf(front);
+let kept = 0;
+for (const x of briefs) {
+  const name = groupOf(x.row);
+  const text = detail(x);
+  size += sizeOf(`\n\n${text}`) + (groups.has(name) ? 0 : sizeOf(`\n\n${name}`));
+  if (size > MAIL_SIZE) break;
+  groups.set(name, [...(groups.get(name) ?? []), text]);
+  kept += 1;
+}
+let number = 0;
+const blocks = [...groups].flatMap(([name, texts]) => [`■ ${name} (${texts.length}건)`, ...texts.map((text) => `${(number += 1)}. ${text}`)]);
+// The renderer of the mail ledger refuses its own placeholder marks in a value.
+const mail = [front, ...blocks, ...(kept < items.length ? [`(나머지 ${items.length - kept}건 생략)`] : [])].join('\n\n').replace(/\{(?=\{)/g, '{ ');
 const telegram = fit(items.map((x) => `- ${x.rank ? `[${esc(x.rank)}] ` : ''}${esc(x.title)}${x.url ? `\n  ${esc(x.url)}` : ''}`),
   [`<b>${esc(WARNING)}</b>`, esc(head), ...reportLine.map(esc), ''], TELEGRAM_CHARS, '\n');
 return [{ json: { round_id: round.round_id, problem, count: items.length, rows: JSON.stringify(items), label, slot_label: slot, mail, telegram } }];

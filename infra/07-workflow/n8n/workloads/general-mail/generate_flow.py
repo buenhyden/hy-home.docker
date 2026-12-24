@@ -68,12 +68,93 @@ SELECT request_id::text AS request_id, to_address, from_address, subject, body_t
 FROM general_mail.claim($1::bigint);
 """
 
+# The mail carries the text of the ledger and an HTML form of the same text. The ledger
+# keeps, hashes and approves the text only, so a producer has nothing to learn: the
+# form follows the lines that the producers write. All text is escaped, a link is
+# https only and shows its host, and nothing is loaded from outside.
 CLAIMED = r"""
 // Postgres answers an empty claim with a status item; only a claimed request
 // with one address goes on to the SMTP node.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+// The host of a plain https address, or '' for one that could mislead.
+const hostOf = (url) => (/^https:\/\/(?:www\.)?([^\s\/?#:@\\<>"']+)(?::\d+)?(?:[\/?#][^\s\\<>"]*)?$/.exec(url) ?? [])[1] ?? '';
+const a = (url, label, style) => `<a href="${esc(url)}" style="${style}">${label}</a>`;
+const LINK = 'color:#1d4ed8;text-decoration:underline';
+const inline = (s) => s.split(/(https:\/\/[^\s<>"]*[^\s<>"'.,;:!?)\]])/).map((part) => (hostOf(part) ? a(part, esc(part), `${LINK};word-break:break-all`) : esc(part))).join('');
+const badge = (s) => {
+  const [ink, back] = new Map(Object.entries({ '높음': ['#991b1b', '#fee2e2'], '보통': ['#1e40af', '#dbeafe'] })).get(s) ?? (/^\d+$/.test(s) ? ['#065f46', '#d1fae5'] : ['#374151', '#f3f4f6']);
+  return `<span style="display:inline-block;padding:1px 7px;margin-right:5px;border-radius:9px;font-size:12px;line-height:18px;color:${ink};background:${back}">${esc(s)}</span>`;
+};
+const MUTED = 'color:#4b5563;font-size:13px;line-height:20px';
+const page = (preview, title, blocks) => `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title></head>`
+  + '<body style="margin:0;padding:0;background:#f3f4f6">'
+  + `<div style="display:none;max-height:0;overflow:hidden">${esc(preview)}</div>`
+  + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6"><tr><td align="center" style="padding:16px 8px">'
+  + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;border-radius:8px"><tr>'
+  + `<td style="padding:20px;font-family:-apple-system,'Segoe UI','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-size:15px;line-height:23px;color:#111827;word-break:keep-all;overflow-wrap:anywhere">`
+  + `<h1 style="margin:0 0 12px;font-size:20px;line-height:28px">${esc(title)}</h1>${blocks}</td></tr></table></td></tr></table></body></html>`;
+const toHtml = (subject, text) => {
+  // A briefing starts with its warning; its title is the next line. Its sections start
+  // with a square, those of the status mail are in brackets.
+  const lines = text.split('\n');
+  const briefing = /^\[확인 전\] /.test(lines[0]);
+  let title = '';
+  let html = '';
+  let open = '';
+  let part = '';
+  const heads = [];
+  const END = { ul: '</ul>', sub: '</ul></ul>', card: '</table></div>', facts: '</table>' };
+  const TABLE = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"';
+  const enter = (kind, tag) => { if (open !== kind) { html += (END[open] ?? '') + tag; open = kind; } };
+  const row = (name, value) => `<tr><td width="84" valign="top" style="padding:3px 8px 3px 0;${MUTED};white-space:nowrap">${esc(name)}</td><td valign="top" style="padding:3px 0;font-size:14px;line-height:22px">${value}</td></tr>`;
+  const linked = (value) => (hostOf(value) ? a(value, `열기 · ${esc(hostOf(value))}`, LINK) : inline(value));
+  const section = (name, rest) => {
+    enter('', '');
+    part = name;
+    html += `<h2 style="margin:22px 0 8px;padding-bottom:6px;border-bottom:2px solid #1f2937;font-size:16px;line-height:24px">${esc(name)}<span style="font-weight:normal;${MUTED}">${esc(rest)}</span></h2>`;
+  };
+  lines.forEach((line, i) => {
+    let m;
+    if (!line.trim()) return;
+    if (briefing && i === 0) html += `<p style="margin:0 0 14px;padding:10px 12px;border-left:4px solid #d97706;background:#fffbeb;color:#78350f;font-size:13px;line-height:20px">${inline(line)}</p>`;
+    else if (briefing && !title) title = line;
+    else if ((m = /^분석 보고서: (.+)$/.exec(line))) {
+      enter('', '');
+      html += hostOf(m[1]) ? `<p style="margin:0 0 6px">${a(m[1], `분석 보고서 열기 · ${esc(hostOf(m[1]))}`, 'display:inline-block;padding:9px 16px;border-radius:6px;background:#1d4ed8;color:#ffffff;font-weight:bold;text-decoration:none')}</p>`
+        : `<p style="margin:0 0 6px;${MUTED}">${inline(line)}</p>`;
+    } else if ((m = briefing ? /^■ (.+?)( \(\d+건\))?$/.exec(line) : /^\[([^\[\]]{1,40})\](.*)$/.exec(line))) section(m[1], m[2] ?? '');
+    else if (briefing && (m = /^(\d+)\. (.+)$/.exec(line))) {
+      const [, rank, rest] = /^\[([^\[\]]{1,12})\] (.+)$/.exec(m[2]) ?? [null, '', m[2]];
+      enter('', '');
+      enter('card', `<div style="margin:0 0 12px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:8px"><div style="margin:0 0 6px;font-weight:bold;line-height:23px">${rank ? badge(rank) : ''}${m[1]}. ${esc(rest)}</div>${TABLE}>`);
+    } else if (open === 'card' && (m = /^ {3}([^:]{1,14}): (.+)$/.exec(line))) html += row(m[1], linked(m[2]));
+    else if (briefing && part === '개요' && (m = /^- ([^:]{1,14}): (.+)$/.exec(line))) { enter('facts', `${TABLE} style="background:#f9fafb;border-radius:8px;padding:8px 12px">`); html += row(m[1], linked(m[2])); }
+    else if ((m = /^( {2})?- (.+)$/.exec(line))) {
+      if (m[1] && open === 'ul') { html += `<ul style="margin:2px 0 6px;padding-left:18px;${MUTED}">`; open = 'sub'; }
+      if (!m[1] && open === 'sub') { html += '</ul>'; open = 'ul'; }
+      if (open !== 'sub') enter('ul', '<ul style="margin:0 0 10px;padding-left:20px">');
+      const tone = /^이상 \d+건/.test(m[2]) ? 'color:#991b1b;font-weight:bold' : /^이상 없음/.test(m[2]) ? 'color:#065f46;font-weight:bold' : '';
+      html += `<li${tone ? ` style="${tone}"` : ''}>${inline(m[2])}</li>`;
+      heads.push(m[2]);
+    } else { enter('', ''); html += `<p style="margin:0 0 10px">${inline(line)}</p>`; heads.push(line); }
+  });
+  enter('', '');
+  // What the list of mails shows beside the subject.
+  return page(heads.slice(0, 3).join(' · ').slice(0, 200), title || subject, html);
+};
+// A mail must go out in any case, and Gmail cuts a page above 102 kB.
+const plain = (subject, text) => page(text.slice(0, 150), subject, `<div style="white-space:pre-wrap">${esc(text)}</div>`);
+const render = (subject, text) => {
+  try {
+    const html = toHtml(subject, text);
+    if (new TextEncoder().encode(html).length <= 100000) return html;
+  } catch {}
+  return plain(subject, text);
+};
 return $input.all().filter((i) => UUID.test(i.json.request_id ?? '') && typeof i.json.to_address === 'string'
-  && !/[,;\s]/.test(i.json.to_address));
+  && !/[,;\s]/.test(i.json.to_address))
+  .map((i) => ({ json: { ...i.json, html: render(String(i.json.subject ?? ''), String(i.json.body_text ?? '')) } }));
 """
 
 CLASSIFY = r"""
@@ -131,8 +212,9 @@ nodes = [
             "fromEmail": "={{ $json.from_address }}",
             "toEmail": "={{ $json.to_address }}",
             "subject": "={{ $json.subject }}",
-            "emailFormat": "text",
+            "emailFormat": "both",
             "text": "={{ $json.body_text }}",
+            "html": "={{ $json.html }}",
             "options": {"appendAttribution": False, "allowUnauthorizedCerts": False},
         },
         onError="continueErrorOutput",

@@ -1,13 +1,13 @@
 ---
 title: "Drive Briefing Rounds"
-version: 0.1.3
+version: 0.1.4
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-24"
+updated: "2026-12-25"
 layer: specs
 artifact_id: "SPEC-0007"
 parent_ids:
@@ -73,7 +73,10 @@ rounds; their items name the same ID. The jobs are `drive-world-news-briefing`,
 rows are no round. The spreadsheet of a later year can be entered ahead.
 
 Output: one email through the general mail ledger and one Telegram message to the
-chat of the job. The jobs and the money briefing each have a chat of their own. Both start with a warning that nothing was checked, list whole
+chat of the job. The jobs and the money briefing each have a chat of their own. The
+message is a list. The email is a report: an overview of the round, what to read first,
+and the items in groups with their summary, meaning, source and keywords. It goes out
+as text and as a page made from the same text. Both start with a warning that nothing was checked, list whole
 items only and say how many are left out. Above the items stands the link to the
 analysis report of the round, except for the business tracker. Its text is not read.
 Where the log holds only the title of the report, the title is shown. Pay and price
@@ -93,6 +96,8 @@ columns of the jobs and the money tracker are not shown and not kept.
   awaited. From the second day it is a failed read. The runs before 07:15 on the
   first day read the last tab once more; rows of the last day that are written
   later are never read.
+- A missing or renamed column that only the report uses leaves its line out and stops
+  nothing. A page that cannot be made or grows too large gives way to the plain text.
 - The first snapshot stays, because the business tracker overwrites its rows.
 - A definite Telegram failure is repeated up to three times. An unclear result is
   never repeated, so a message can be lost but is not sent twice.

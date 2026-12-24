@@ -265,6 +265,22 @@ class StatusFlow(unittest.TestCase):
             self.assertIn(text, body)
         self.assertNotIn("{{", body, "a template placeholder in data would fail render")
 
+    def test_lists_are_sorted_shortened_and_joined(self):
+        refs = healthy_refs()
+        refs["Docker Restarts"] = vector(({"name": "ab" * 32}, 1))
+        pods = [
+            ({"namespace": "n", "pod": f"p{v}", "container": "c"}, v) for v in (1, 9, 4)
+        ]
+        refs["K8s Restarts"] = vector(*pods)
+        alert = {"labels": {"alertname": "Same", "severity": "warning"}}
+        other = {"labels": {"alertname": "Other", "severity": "critical"}}
+        refs["Alertmanager Alerts"] = ok([alert, other, alert])
+        out = run("Build Report", refs)["ok"][0]
+        self.assertIn("  - " + "ab" * 6 + " (1회)", out["body"])
+        self.assertIn("n/p9/c (9회)\n  - n/p4/c (4회)\n  - n/p1/c", out["body"])
+        self.assertIn("Same (warning) 2건\n  - Other (critical)\n", out["body"])
+        self.assertEqual("7", out["issues"], "each alert still counts")
+
     def test_empty_required_data_is_a_failed_source(self):
         for source in ("K8s Nodes", "Gatus Statuses"):
             with self.subTest(source=source):

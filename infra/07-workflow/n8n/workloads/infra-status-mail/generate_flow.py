@@ -224,7 +224,7 @@ const down = vec('Targets Down') ?? [];
 lines.push('', '[Docker]');
 if (running) lines.push(`- 실행 중 컨테이너 ${running[0].v}개`);
 lines.push(`- 24시간 안 재시작: ${restarts.length ? `${restarts.length}건` : '없음'}`);
-lines.push(...list(restarts, (r) => `${clean(r.m.name)} (${r.v}회)`));
+lines.push(...list(restarts, (r) => `${clean(r.m.name).replace(/^([0-9a-f]{12})[0-9a-f]{52}$/, '$1')} (${r.v}회)`));
 lines.push(`- 수집 대상 down: ${down.length ? `${down.length}건` : '없음'}`);
 lines.push(...list(down, (r) => `${clean(r.m.job)} ${clean(r.m.instance)}`));
 issues += restarts.length + down.length;
@@ -245,7 +245,8 @@ if (pods) {
   issues += pods.filter((p) => ['Pending', 'Failed', 'Unknown'].includes(p.m.phase)).reduce((a, p) => a + p.v, 0);
 }
 lines.push(`- 24시간 안 컨테이너 재시작: ${podRestarts.length ? `${podRestarts.length}건` : '없음'}`);
-lines.push(...list(podRestarts, (r) => `${clean(r.m.namespace)}/${clean(r.m.pod)}/${clean(r.m.container)} (${Math.round(r.v)}회)`));
+// The most restarts first: the list is cut.
+lines.push(...list(podRestarts.toSorted((a, b) => b.v - a.v), (r) => `${clean(r.m.namespace)}/${clean(r.m.pod)}/${clean(r.m.container)} (${Math.round(r.v)}회)`));
 issues += podRestarts.length;
 
 // Alerts and endpoint checks
@@ -253,7 +254,10 @@ const alerts = body('Alertmanager Alerts');
 lines.push('', '[경보와 상태 점검]');
 if (Array.isArray(alerts)) {
   lines.push(`- Alertmanager 활성 경보: ${alerts.length ? `${alerts.length}건` : '없음'}`);
-  lines.push(...list(alerts, (a) => `${clean(a.labels?.alertname)} (${clean(a.labels?.severity ?? '-')})`));
+  // One line for each alert, with its number of targets.
+  const same = alerts.map((a) => `${clean(a.labels?.alertname)} (${clean(a.labels?.severity ?? '-')})`)
+    .reduce((m, name) => m.set(name, (m.get(name) ?? 0) + 1), new Map());
+  lines.push(...list([...same], ([name, n]) => (n > 1 ? `${name} ${n}건` : name)));
   issues += alerts.length;
 }
 const statuses = vec('Gatus Statuses', true);
