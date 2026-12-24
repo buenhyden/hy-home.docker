@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.6.9"
+version: "2.6.10"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-24"
 layer: "operations"
 artifact_id: "RUN-0021"
 parent_ids:
@@ -429,13 +429,13 @@ local backup과 offsite copy는 공유 기억을 담지 않는다. copy는 원�
 
 R2 repository는 10 GB를 절대 넘지 않는다(owner 2026-10-20). `copy`와 `artifact`는
 올리기 전에 지금 저장된 byte(사용하지 않는 pack 포함)에 이번에 올릴 수 있는 최대량의
-105%를 더해 보고, 7.5 GB를 넘을 수 있으면 아무것도 올리지 않는다. 그때는
-`refused: up to … bytes after this upload, cap 7500000000`과 exit 66을 남기고 unit이
+105%를 더해 보고, 8.5 GB를 넘을 수 있으면 아무것도 올리지 않는다. 그때는
+`refused: up to … bytes after this upload, cap 8500000000`과 exit 66을 남기고 unit이
 실패한다. 105%가 pack header, index, 추정 오차 몫이다. 상한은 2026-11-25 owner가
-9 GB에서 7.5 GB로 낮췄다. 그날 8.5의 원격 `forget-prune`은 30일 lock에 거부됐고,
+9 GB에서 7.5 GB로 낮췄고, 2026-12-24 owner가 8.5 GB로 올렸다. 2026-11-25에 8.5절의 원격 `forget-prune`은 30일 lock에 거부됐고,
 공간은 8.5의 `prune`과, 모자라면 owner가 승인한 날짜의 `trim`으로 되찾는다. 30일 bucket lock 때문에 올린
 것은 그 안에 지울 수 없으므로 미리 막는다. 거부된 동안에는 새 원격 사본이 없다. 8.5로 lock이
-풀린 snapshot이나 쓰이지 않는 pack을 정리해 7.5 GB 아래로 내려야 다시 올라간다. POL-0021에 기록된 새 owner 결정 없이 상한을 올리지 않고 lock을
+풀린 snapshot이나 쓰이지 않는 pack을 정리해 8.5 GB 아래로 내려야 다시 올라간다. POL-0021에 기록된 새 owner 결정 없이 상한을 올리지 않고 lock을
 약화하지 않는다. `cmd`는 읽기 명령(`snapshots`, `stats`, `ls`, `cat`, `find`, `check`, `diff`,
 `dump`, `list`, `version`)만 넘긴다. 이 상한은 이 repository의 파일만 센다. 같은 계정의
 다른 R2 사용은 8.6에서 따로 확인한다.
@@ -498,13 +498,18 @@ artifact(`hy-home-openbao-w3` tag)는 이 정책으로 줄이지 않고 모두 �
 Evidence에는 실행 시각, 지운 snapshot 수, 전후 `R2 repository size`를 적는다.
 
 현재 용량과 다음 실행(소유자 결정, 2026-12-22): 2026-12-22 03:52 KST 백업 뒤 R2는 7,326,094,643 byte이고 하루 약
-66.6 MB 늘어난다. 모든 R2 snapshot이 아직 30일 보존 기간 안이라 `prune`으로 줄지 않았다. 상한은 그대로 두며,
+66.6 MB 늘어난다. 모든 R2 snapshot이 아직 30일 보존 기간 안이라 `prune`으로 줄지 않았다.
 상한에 닿으면 R2 copy가 거부되고 로컬 백업은 계속된다. `forget-prune`은 2026-12-28에 실행한다.
 
 거부는 예상(2026-12-25쯤)보다 이른 2026-12-23 03:54 KST 백업에서 시작됐다. 업로드 뒤 최대 7,519,936,559 byte로
-추정돼 상한 7,500,000,000 byte를 넘었다. 이 추정치는 직전 크기보다 약 194 MB 커서 평균 증가량만으로는 거부 시점을 예상할 수
+추정돼 당시 상한 7,500,000,000 byte를 넘었다. 이 추정치는 직전 크기보다 약 194 MB 커서 평균 증가량만으로는 거부 시점을 예상할 수
 없다. 공간을 비울 때까지 백업 unit은 exit 1로 끝날 수 있고 `HyhomeBackupStale` 경보가 울린다. `forget-prune`이 30일 lock 아래에서
 충분한 공간을 비우는지는 아직 확인되지 않았다.
+
+2026-12-24 백업도 03:40 KST에 최대 7,708,460,021 byte로 추정돼 거부됐다. 같은 날 owner가 상한을 8,500,000,000 byte로 올렸다.
+그 추정치 기준 여유는 약 790 MB이다. 평균 증가량(하루 약 66.6 MB)이면 12일쯤이지만, 거부된 두 추정치의 하루 차이(약 189 MB)가
+이어지면 4일쯤이다. 상한 인상은 공간을 비우지 않으므로
+2026-12-28의 `forget-prune`은 그대로 실행한다.
 
 snapshot은 그대로 두고 어떤 snapshot도 쓰지 않는 pack만 지우려면 owner가 `prune`을 실행한다(approval:
 원격 삭제). `forget-prune`이 lock에 거부된 snapshot 때문에 prune에 닿지 못할 때, 또는 상한에 가까울 때 쓴다:
@@ -578,7 +583,7 @@ Infrequent Access에는 무료 한도가 없다. `DeleteObject`와
 
 | 항목 | 예상 사용량 | 관리 |
 | --- | --- | --- |
-| Storage | 2026-10-20 owner가 bucket을 비우고 재초기화(저장소 `f6973d0274`)한 뒤 2026-10-21 03:36 copy 후 5,552,354,483 byte(registry 제외) | 7.5 GB에서 업로드 거부(8.2); 7 GB에서 `HyhomeOffsiteRepoNearFreeTier`; 8.5 |
+| Storage | 2026-10-20 owner가 bucket을 비우고 재초기화(저장소 `f6973d0274`)한 뒤 2026-10-21 03:36 copy 후 5,552,354,483 byte(registry 제외) | 8.5 GB에서 업로드 거부(8.2); 7 GB에서 `HyhomeOffsiteRepoNearFreeTier`; 8.5 |
 | Class A (PutObject, ListObjects 등) | 하루 copy 한 번에 pack, index, snapshot, lock 업로드와 list 수십 건, 한 달 수천 건 | 실측 operation과 계정 전체 사용량 검토 |
 | Class B (GetObject, HeadObject 등) | copy의 index 읽기, 일요일 check의 10% pack 읽기, 한 달 수천 건 | 실측 operation과 계정 전체 사용량 검토 |
 
