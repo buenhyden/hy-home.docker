@@ -271,9 +271,6 @@ class QualityObservabilityContractTest(unittest.TestCase):
         self.assertIn("`hy-home-infra`만 유지", readme)
 
 
-HERMES_DASHBOARD = (
-    ROOT / "infra/06-observability/grafana/dashboards/Applications/hermes-research.json"
-)
 AGENT_DASHBOARD = (
     ROOT / "infra/06-observability/grafana/dashboards/Applications/hermes-agent.json"
 )
@@ -384,10 +381,6 @@ class HermesObservabilityContractTest(unittest.TestCase):
         ]
         self.assertEqual(["OBS-016"], [row["id"] for row in rows])
         self.assertEqual("Token", rows[0]["value_type"])
-
-    def test_research_dashboard_keeps_only_report_panels(self) -> None:
-        panels = json.loads(HERMES_DASHBOARD.read_text(encoding="utf-8"))["panels"]
-        self.assertFalse([p for p in panels if p["datasource"]["uid"] != "Prometheus"])
 
     def test_agent_dashboard_has_the_requested_panels(self) -> None:
         dashboard = json.loads(AGENT_DASHBOARD.read_text(encoding="utf-8"))

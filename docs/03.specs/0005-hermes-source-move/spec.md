@@ -1,13 +1,13 @@
 ---
 title: "Hermes Source Move"
-version: 0.1.1
+version: 0.1.2
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-24"
 layer: specs
 artifact_id: "SPEC-0005"
 parent_ids:
@@ -29,6 +29,10 @@ what this host runs or routes. It follows the move of the research agent to
 server B that [REQ-0018](../../01.requirements/0018-home-development-host.md)
 records, and keeps the report contract of PROD-ADR-0020 unchanged.
 
+On 2026-12-24 the owner ended the research submissions and decided that later reports
+are not signed. The last step therefore removes the whole submission and signing
+path here, not only the copy of its code.
+
 A comparison on 2026-12-23 found that the two repositories are not the same.
 Of the 114 files here, 15 are identical there, 11 exist there with
 different content and 88 are absent. Eight absent modules are fetched from a
@@ -39,7 +43,7 @@ deletion here would therefore lose the Attester and break that build.
 
 - @buenhyden, who owns both repositories and judges each criterion.
 - The plugin on server B, installed from a tag of the plugin repository.
-- The Attester on server A, installed from an archive of this repository.
+- The Attester on server A, until the owner stops it.
 - The gates, guides and runbooks here that name the workload path.
 
 ## Scope
@@ -50,11 +54,13 @@ deletion here would therefore lose the Attester and break that build.
 2. The modules the plugin and the Attester share.
 3. The Attester and the unused Publisher, with their installer and tests.
 4. The pin, gates and documents here that must follow the move.
+5. After the end of the submissions: the n8n workflow, the webhook and signing
+   routes, the systemd units, the alert rules and the installer of this path.
 
 ### Out of Scope
 
-- The n8n workflow, the Traefik routes, the Gateway settings, the systemd units
-  and the alert rules. They stay here, because this host runs them.
+- The Gateway for mail, its settings and the routes of its operator and receiver.
+  They stay here, because this host runs them.
 - The Gateway image and its contracts, which Blog-data owns.
 - Any change to what the plugin submits or what the Attester signs.
 - Signing keys, tokens and accounts. No value moves and none is reissued.
@@ -75,7 +81,8 @@ the installer refuses an archive that does not match.
 
 Invariants: a file has one authoritative copy at every step; the previous
 Attester release stays on the host until the new one is accepted; reports keep
-being submitted and signed under the present contracts.
+being submitted and signed under the present contracts until the owner ends the
+submissions, which happened on 2026-12-24.
 
 ### Failure Behavior
 
@@ -102,11 +109,11 @@ being submitted and signed under the present contracts.
   and its scheduled runs succeed for the time decision D4 sets, with the Gateway
   accepting its signatures and the age of the oldest unattested report staying
   below the alert limit.
-- **AC-0004**: This repository pins the tag, commit and archive hash once, from
-  before the install, its
-  gates pass without the moved files, and its documents name the new source.
-- **AC-0005**: The owner can return the Attester to the previous release without
-  a rebuild until AC-0003 is accepted.
+- **AC-0004**: This repository holds no file, gate, route, alert rule or document that
+  needs the moved code. Its gates pass, its documents name the new source, and the
+  mail path through the Gateway works as before.
+- **AC-0005**: Until the owner deletes the files on the server, the path can be
+  returned from Git and the installed release without a rebuild.
 
 ### Verification Strategy
 

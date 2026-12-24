@@ -2283,28 +2283,13 @@ class BackupContractTests(unittest.TestCase):
                 root["secrets"][name]["file"].startswith("./secrets/backup/"), name
             )
 
-    def test_state_set_carries_the_gateway_config_and_attester_state(self) -> None:
-        # A retired Spec task (blog-data RUN-0008): the Gateway config and
-        # the Attester cursor and evidence are kept with the same night's
-        # Gateway copy. The Attester signing key stays outside the backup.
+    def test_state_set_carries_the_gateway_config(self) -> None:
+        # A retired Spec task (blog-data RUN-0008): the Gateway config is kept
+        # with the same night's Gateway copy.
         include = (ROOT / RESTIC_DIR / "sets/state-include.txt").read_text(
             encoding="utf-8"
         )
         self.assertIn("\nworkflow/blog-ingestion/config.json\n", include)
-        service = _compose_service(RESTIC_COMPOSE, "restic")
-        mount = [
-            volume
-            for volume in service["volumes"]
-            if isinstance(volume, dict)
-            and volume["target"] == "/src/state/hermes-attester"
-        ]
-        self.assertEqual(1, len(mount))
-        self.assertEqual("/var/lib/hermes-attester", mount[0]["source"])
-        self.assertIs(True, mount[0]["read_only"])
-        self.assertIs(False, mount[0]["bind"]["create_host_path"])
-        script = (ROOT / RESTIC_DIR / "backup.sh").read_text(encoding="utf-8")
-        self.assertIn('echo /src/state/hermes-attester >>"$list"', script)
-        self.assertNotIn("/etc/hermes-attester", script)
 
     def test_state_set_carries_the_pgbackrest_repository_offsite(self) -> None:
         # Owner decision 2026-09-25: pgBackRest reaches R2 inside the state
@@ -5961,13 +5946,9 @@ ROUTES_WITHOUT_SSO = {
     # Two static files (favicon, robots.txt)
     "grafana-static": "static-only",
     "grafana-static-deny": "terminal-method-denial",
-    # Exact-path machine routes (traefik/dynamic/hermes-webhook.yml, blog-export.yml)
-    "hermes-blog-ingestion-webhook": "n8n-header-auth-and-ip-allowlist",
+    # Exact-path machine routes (traefik/dynamic/blog-export.yml)
     "blog-export-read": "gateway-bearer-and-ip-allowlist",
     "blog-export-ack": "gateway-bearer-and-ip-allowlist",
-    "blog-attestation": "gateway-bearer-and-ip-allowlist",
-    "blog-attestation-defer": "gateway-bearer-and-ip-allowlist",
-    "blog-attestation-read": "gateway-bearer-and-ip-allowlist",
     "blog-mail-triage-read": "gateway-bearer-and-ip-allowlist",
     "blog-mail-triage": "gateway-bearer-and-ip-allowlist",
     # OTLP/HTTP from server B to Alloy (traefik/dynamic/openclaw-otlp.yml)
@@ -6526,9 +6507,9 @@ class ObservabilityDashboardContractTests(unittest.TestCase):
 
 
 class N8nTaskRunnerWarmupContractTests(unittest.TestCase):
-    """A scheduled no-op Code task starts the lazy JS runner before Hermes submits."""
+    """A scheduled no-op Code task starts the lazy JS runner before the morning rounds."""
 
-    def test_warmup_runs_one_code_node_before_the_hermes_schedule(self) -> None:
+    def test_warmup_runs_one_code_node_before_the_morning_rounds(self) -> None:
         workflow = json.loads(
             (
                 ROOT
@@ -6578,7 +6559,7 @@ class ContainerThrottleAlertNativeTests(unittest.TestCase):
         for name in (
             "container-throttle-alerts",
             "logrotate-alerts",
-            "hermes-pipeline-alerts",
+            "blog-pipeline-alerts",
         ):
             with self.subTest(cases=name):
                 self._promtool(
@@ -6594,6 +6575,7 @@ class ContainerThrottleAlertNativeTests(unittest.TestCase):
         for path in paths:
             text = path.read_text(encoding="utf-8")
             self.assertNotIn("hermes_research_", text, path.name)
+            self.assertNotIn("hermes_attester_", text, path.name)
 
     def _promtool(self, image, rules, cases) -> None:
         try:

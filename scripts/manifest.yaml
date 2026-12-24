@@ -1769,17 +1769,6 @@ files:
   successor: null
   tests:
   - tests/validation/test_validator_entrypoints.py
-- path: scripts/validation/check-hermes-candidate.py
-  kind: validator
-  authority: scripts/README.md
-  lifecycle: active
-  mutation: none
-  consumers:
-  - scripts/README.md
-  disposition: retain
-  successor: null
-  tests:
-  - tests/validation/test_hermes_candidate_validator.py
 - path: scripts/validation/check-interface-policy.py
   kind: validator
   authority: docs/05.operations/02.policies/02.gateway-and-networking/0111-service-interface-network.md
@@ -1802,28 +1791,6 @@ files:
   successor: null
   tests:
   - tests/validation/test_validator_entrypoints.py
-- path: scripts/validation/check-p03-hermes.py
-  kind: validator
-  authority: .github/workflow-contract.yml
-  lifecycle: active
-  mutation: none
-  consumers:
-  - .github/workflow-contract.yml
-  disposition: retain
-  successor: null
-  tests:
-  - tests/validation/test_p03_hermes_gate.py
-- path: scripts/validation/check-p11-hermes.py
-  kind: validator
-  authority: .github/workflow-contract.yml
-  lifecycle: active
-  mutation: none
-  consumers:
-  - .github/workflow-contract.yml
-  disposition: retain
-  successor: null
-  tests:
-  - tests/validation/test_p11_hermes_gate.py
 - path: scripts/validation/check-project-registration.py
   kind: validator
   authority: infra/09-platform-ops/project-registration/README.md

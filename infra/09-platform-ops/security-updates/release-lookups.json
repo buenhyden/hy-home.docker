@@ -23696,11 +23696,11 @@
             "supplier_identity": "external Blog-data dev source, locally tagged hy-home image",
             "declared_version": "bcefdc0c0bc4fced9c47d0624d6ca815ddbcaf48",
             "observed_latest_version": null,
-            "channel_evidence": "The n8n Compose file selects a pull_policy never local image tagged with an external Blog-data dev commit. That object is absent from this repository. The hermes-blog-ingestion workload README owns the external contract and operational history.",
+            "channel_evidence": "The n8n Compose file selects a pull_policy never local image tagged with an external Blog-data dev commit. That object is absent from this repository. The blog-gateway workload README owns the external contract and operational history.",
             "stable_channel_decision": "NOT_APPLICABLE_EXCLUDED_EXTERNAL_SOURCE",
             "primary_locations": [
               "infra/07-workflow/n8n/docker-compose.yml",
-              "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/README.md"
+              "infra/07-workflow/n8n/workloads/blog-gateway/README.md"
             ],
             "residual": "No official public release source is available in this repository, and the current task does not authorize an external-repository inspection. Preserve as an explicit external-owner residual."
           }
@@ -23747,7 +23747,7 @@
               "severity": "Important",
               "axis": "trust_boundaries",
               "mechanism": "Internal images were represented as unknown supplier rows even though local producer/external owner boundaries are available.",
-              "evidence": "storybook_image.py owns two commit-tagged images; the hermes-blog-ingestion workload README owns the external Blog-data commit boundary.",
+              "evidence": "storybook_image.py owns two commit-tagged images; the blog-gateway workload README owns the external Blog-data commit boundary.",
               "owner": "POL-0086; ledger owner infra/09-platform-ops/security-updates/README.md"
             }
           ],
@@ -54080,7 +54080,7 @@
             "decision_reason": "The local image is tagged with external Blog-data dev commitbcefdc0c0bc4fced9c47d0624d6ca815ddbcaf48; no local source object, package inventory or exact-subject receipt establishes its dependencies.",
             "advisory_assessments": [],
             "discovery_sources": [
-              "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/README.md"
+              "infra/07-workflow/n8n/workloads/blog-gateway/README.md"
             ],
             "next_action": "Request the external producer SBOM/lock and declared-commit build identity, then review official advisories against that exact package set. Keep existing image and historical acceptance untouched; activation remains separate.",
             "latest_decision": "EXTERNAL_PRODUCER_EVIDENCE_REQUIRED; no latest public release identity is inferred."

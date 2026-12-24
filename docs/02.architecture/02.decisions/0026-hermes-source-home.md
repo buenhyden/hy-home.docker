@@ -1,13 +1,13 @@
 ---
 title: "Hermes Source Home"
-version: "1.1.0"
+version: "1.1.1"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-24"
 artifact_id: "PROD-ADR-0026"
 parent_ids:
 - "PROD-AD-0024"
@@ -50,7 +50,7 @@ Drivers:
 
 - Parent: [PROD-AD-0024 Home and Development Host Architecture](../01.descriptions/0024-home-development-host.md)
 - [PROD-ADR-0020 Hermes report source contract](0020-hermes-report-source-contract.md)
-- [Workload README](../../../infra/07-workflow/n8n/workloads/hermes-blog-ingestion/README.md)
+- [Gateway settings](../../../infra/07-workflow/n8n/workloads/blog-gateway/README.md)
 - `source-lock.json`, `REUSE.toml` and ADR-0030 of
   `buenhyden/hermes-producer-plugin`, read 2026-12-23
 
@@ -112,6 +112,10 @@ as owned there. After it the copy that remains here is frozen for rollback: a fi
 places and recorded, until the files are removed here. The owner set this moment
 on 2026-12-23; the record first named the removal here instead, which would have
 left two sources between the two steps.
+
+The owner ended the research submissions and the signing on 2026-12-24. The plugin
+repository stays the only place of the code, and the files here are removed together
+with the route, the alerts and the installer that used them.
 
 #### Supersession
 

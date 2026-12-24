@@ -1,13 +1,13 @@
 ---
 title: "Home and Development Host Requirements"
-version: "2.1.3"
+version: "2.1.4"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-24"
 layer: "requirements"
 artifact_id: "REQ-0018"
 created: "2026-09-19"
@@ -187,7 +187,7 @@ record, and state every non-PASS result and unverified condition.
 Retired Specs list this requirement as a parent.
 @buenhyden judges the conditions and accepts the requirement once they are met.
 
-Obligation carried forward on 2026-12-16 and closed on 2026-12-22: @buenhyden accepted the move of the research agent from the Linux home host to the native Windows development host. Its routes, telemetry, first submission and loopback removal are done. By 2026-12-22 the Windows host also met a non-elevated start with logon auto-start, the dedicated research profile and its prompt paths, the private report temporary root, the plugin install, a research sample metric, a repeated non-elevated test run that passes, a pinned crawler base URL with the authenticated cutover, and account ownership and protected access control of the research profile and of the default profile's configuration and data folders, with the earlier access control backed up. Owner decision of 2026-12-22: a non-elevated process of the account that runs the agent meets the test-run condition, and no separate non-administrator account run is required. The default profile root also received protected access control on 2026-12-22, after a backup of the earlier access control, so a rewritten configuration file there cannot inherit a sandbox group's read access. Every listed item is met. The home-host items were met by 2026-12-22: the webhook source allowlist admits only the Windows host, the frozen metrics file is gone, and with the home host on the main revision the webhook accepted research submissions and the retired dashboard route answers 404. The [Hermes ingestion README](../../infra/07-workflow/n8n/workloads/hermes-blog-ingestion/README.md#purpose) lists them.
+Obligation carried forward on 2026-12-16 and closed on 2026-12-22: @buenhyden accepted the move of the research agent from the Linux home host to the native Windows development host. Its routes, telemetry, first submission and loopback removal are done. By 2026-12-22 the Windows host also met a non-elevated start with logon auto-start, the dedicated research profile and its prompt paths, the private report temporary root, the plugin install, a research sample metric, a repeated non-elevated test run that passes, a pinned crawler base URL with the authenticated cutover, and account ownership and protected access control of the research profile and of the default profile's configuration and data folders, with the earlier access control backed up. Owner decision of 2026-12-22: a non-elevated process of the account that runs the agent meets the test-run condition, and no separate non-administrator account run is required. The default profile root also received protected access control on 2026-12-22, after a backup of the earlier access control, so a rewritten configuration file there cannot inherit a sandbox group's read access. Every listed item is met. The home-host items were met by 2026-12-22: the webhook source allowlist admits only the Windows host, the frozen metrics file is gone, and with the home host on the main revision the webhook accepted research submissions and the retired dashboard route answers 404. The owner ended the research submissions on 2026-12-24.
 
 #### Downstream Links
 

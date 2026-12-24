@@ -1633,31 +1633,6 @@ class DocumentGovernanceSelectionTests(unittest.TestCase):
         self.assertIn("leaf.document-governance-links-regressions", roots)
         self.assertIn("leaf.local-document-metadata-tests", roots)
         self.assertNotIn("leaf.document-governance-lifecycle-regressions", roots)
-        self.assertFalse({"leaf.p03-hermes", "leaf.p11-hermes"} & roots)
-
-    def test_document_content_omits_hermes_but_hermes_changes_keep_their_gates(
-        self,
-    ) -> None:
-        public = contract.parse_public_gate_contract(
-            contract.load_contract_document(ROOT)
-        )
-        for path, expected in (
-            ("docs/00.workspace/03.process/0006-sdlc.md", set()),
-            ("scripts/validation/check-p03-hermes.py", {"leaf.p03-hermes"}),
-            ("scripts/validation/check-p11-hermes.py", {"leaf.p11-hermes"}),
-            (
-                "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/hermes-plugin/tools.py",
-                {"leaf.p03-hermes", "leaf.p11-hermes"},
-            ),
-        ):
-            with self.subTest(path=path):
-                suites = contract.select_public_suites(public, "changed", (path,))
-                roots = set(
-                    contract.public_root_gate_ids(public, suites, changed_paths=(path,))
-                )
-                self.assertEqual(
-                    expected, roots & {"leaf.p03-hermes", "leaf.p11-hermes"}
-                )
 
     def test_registry_and_policy_only_diffs_select_document_governance(self) -> None:
         public = contract.parse_public_gate_contract(

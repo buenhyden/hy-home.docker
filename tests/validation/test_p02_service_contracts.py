@@ -464,7 +464,7 @@ class SecondaryListenerContractTests(unittest.TestCase):
             fragment = json.loads(
                 (
                     ROOT
-                    / "infra/07-workflow/n8n/workloads/hermes-blog-ingestion"
+                    / "infra/07-workflow/n8n/workloads/blog-gateway"
                     / "deploy/gateway-metrics.json"
                 ).read_text()
             )

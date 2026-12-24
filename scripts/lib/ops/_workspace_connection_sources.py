@@ -22,7 +22,6 @@ from scripts.lib.ops._workspace_model_connections import (
 from scripts.lib.ops._workspace_services import _InventoryLoader
 
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,255}\Z")
-APPROVED_HERMES_WEBHOOK_URL = "https://n8n.hy.home.arpa/webhook/hermes-blog-ingestion"
 DEFAULT = re.compile(r"\$\{[A-Za-z_][A-Za-z0-9_]*:-([^{}$]+)\}")
 FILE_SECRET = re.compile(r"\$__file\{/run/secrets/([A-Za-z0-9][A-Za-z0-9_.-]{0,255})\}")
 PRIVATE_PARTS = {".git", ".aws", ".ssh", "secrets", "sessions", ".agent-work"}
@@ -33,7 +32,6 @@ ALLOWED_KINDS = {
     "n8n",
     "n8n-node",
     "n8n-policy",
-    "n8n-source-url",
     "model-policy",
 }
 
@@ -78,8 +76,6 @@ def candidate_kind(path: str) -> str | None:
         return "n8n-node"
     if "/n8n/workloads/" in path and PurePosixPath(path).name == "transport.ts":
         return "n8n-policy"
-    if "/n8n/workloads/" in path and path.endswith("/hermes-plugin/tools.py"):
-        return "n8n-source-url"
     # A LAB entrypoint labs/<name>/docker-compose.yml stays outside the HOME
     # connection census.
     if not path.startswith("labs/") and re.search(
@@ -667,70 +663,12 @@ def _n8n_policy(text, source, services, gaps):
     ]
 
 
-def _n8n_source_url(text, source, services, gaps):
-    approved = re.search(
-        r"^APPROVED_WEBHOOK_URL\s*=\s*['\"]([^'\"\r\n]{1,2048})['\"]\s*$",
-        text,
-        re.MULTILINE,
-    )
-    alias = re.search(
-        r"^WEBHOOK_URL_DEFAULT\s*=\s*APPROVED_WEBHOOK_URL\s*$",
-        text,
-        re.MULTILINE,
-    )
-    fallback = re.search(
-        r"^WEBHOOK_URL_DEFAULT\s*=\s*['\"]([^'\"\r\n]{1,2048})['\"]\s*$",
-        text,
-        re.MULTILINE,
-    )
-    approved_alias = bool(
-        approved and alias and approved.group(1) == APPROVED_HERMES_WEBHOOK_URL
-    )
-    if approved and alias and not approved_alias:
-        gaps.append(
-            {
-                "source": source["path"],
-                "code": "endpoint-unresolved",
-            }
-        )
-        return []
-    selected = approved if approved_alias else fallback
-    provider, port, error = _endpoint(selected.group(1) if selected else None)
-    if approved_alias and provider is not None and port is None:
-        port = 443
-    if error:
-        gaps.append({"source": source["path"], "code": error})
-    return (
-        []
-        if provider is None
-        else [
-            _row(
-                source,
-                ["n8n-workload-client"],
-                provider,
-                port,
-                "unknown",
-                [],
-                "deferred",
-                "approved-tool-destination-source"
-                if approved_alias
-                else "sdk-source-is-not-product-registration",
-                "P03" if approved_alias else "P05",
-                "sdk-only",
-                services,
-                "n8n-sdk:source-url",
-            )
-        ]
-    )
-
-
 def extract_source(kind, raw, source, services, gaps):
     try:
         if kind.startswith("n8n-"):
             return {
                 "n8n-node": _n8n_node,
                 "n8n-policy": _n8n_policy,
-                "n8n-source-url": _n8n_source_url,
             }[kind](raw.decode("utf-8"), source, services, gaps)
         doc = (
             _json(raw)

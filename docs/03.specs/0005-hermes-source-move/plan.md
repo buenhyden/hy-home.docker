@@ -1,6 +1,6 @@
 ---
 title: "Hermes Source Move Plan"
-version: 0.1.3
+version: 0.1.4
 type: sdlc/plan
 status: approved
 owner: "@buenhyden"
@@ -66,7 +66,7 @@ Destination of the 114 files:
 - **C, Attester and Publisher, 38 files, move if D2 says so**: the other
   `publisher/` files, `install.py`, `pyproject.toml`, `requirements.lock`,
   `install-check.sh`, `tests/producer.py` and the tests not named elsewhere.
-- **D, host side, 24 files, stay**: both READMEs of the workload and its tests,
+- **D, host side, 24 files, stay until W7**: both READMEs of the workload and its tests,
   `workflow.json`, `gateway-metrics.json`, `route-producers.json`, the two
   systemd units, `install-attester.sh`, `gateway-image.sh`, the three `e2e-*.sh`
   scripts and their two harnesses, `traefik_template.py`, the email consumer model
@@ -94,8 +94,8 @@ Files that cross the line and need work of their own:
 - `test_evidence` and `test_staging` read `scripts/validation/check-hermes-candidate.py`,
   whose hash `candidates.py` fixes. The validator is copied there with that hash,
   and removed here only if nothing else uses it.
-- The two end-to-end harnesses and `e2e-upgrade.sh` import moved modules. They
-  fetch the pinned tag; no gate runs them, so W7 records one manual run.
+- The two end-to-end harnesses and `e2e-upgrade.sh` import moved modules. No
+  gate runs them, and W7 removes them with the path they test.
 
 Owner decisions. @buenhyden took D1 to D6 as recommended on 2026-12-23
 ([record](01.tasks/tsk-0001-hermes-source-move.md#owner-decisions)):
@@ -118,7 +118,8 @@ Owner decisions. @buenhyden took D1 to D6 as recommended on 2026-12-23
 
 Authority: the approval of this Plan covers the pull requests of W3, W5 and W7. A
 merge, a tag, the install of W6 and the removal of W7 each need the owner at that
-time. The Attester install needs root on
+time. On 2026-12-24 the owner ended the submissions and ordered the plan and the
+implementation of the cleanup, which widens W7. The Attester install needs root on
 server A and is run by the owner.
 
 ## Dependencies
@@ -151,7 +152,7 @@ server A and is run by the owner.
 | W4 | A tag there with a plugin bundle and an Attester archive | W3 | SPEC-0005-TSK-0001 | The plugin repository | AC-0002 | CHK-0001, CHK-0002 |
 | W5 | One pin here names the tag, commit and hash, and the installer uses it | W4 | SPEC-0005-TSK-0001 | The pin, `install-attester.sh`, its tests, RUN-0053 | AC-0004, AC-0005 | CHK-0004 |
 | W6 | The Attester runs from that tag | W5 | SPEC-0005-TSK-0001 | Server A, by the owner | AC-0003, AC-0005 | CHK-0003 |
-| W7 | The moved files are gone here and every consumer follows | W6 | SPEC-0005-TSK-0001 | The workload, its gates, tests and documents | AC-0001, AC-0004 | CHK-0001, CHK-0004 |
+| W7 | The submission and signing path is gone here and every consumer follows | W6 | SPEC-0005-TSK-0001 | The workload, its gates, tests and documents | AC-0001, AC-0004 | CHK-0001, CHK-0004 |
 
 ### Dependency Edges
 
@@ -168,15 +169,20 @@ server A and is run by the owner.
 - **W6** installs beside the present release, switches the `current` link and
   keeps the old release. Roll back by hand: switch the link, restore the units if
   they changed, reload systemd and start the timer.
-- **W7** changes in one commit, because P11 fails without `requirements.lock`:
-  `check-p11-hermes.py`, `check-p03-hermes.py` and their tests; the path rules of
-  the workflow contract and the three contract tests that name them; the
-  `product-hermes-publisher` entry in `version.py` with its test and its row in the
-  document versioning policy; the webhook
-  address check in `_workspace_connection_sources.py`; POL-0053, RUN-0053, the
-  workload READMEs and the source link of PROD-ADR-0020. Both P03 test files move,
-  so P03 is retired with its manifest, runner and
-  `ci_gate_contract.py` entries, or gets new input.
+- **W7** removes the path in one pull request, because the gates, the routes and the
+  code depend on each other. Removed: the workload folder, the two Hermes gates and
+  the candidate validator with their tests, the webhook route and the three signing
+  routes, the Attester alerts and the alert of unsigned reports, the research
+  dashboard, the backup mount of the Attester state, the product version entry and
+  the webhook address check. Kept: the producer map, the metrics address and the image
+  build of the Gateway move to `workloads/blog-gateway/`, because mail still uses the
+  Gateway. The Export routes and the receiver alerts stay until the receiver on
+  Windows is replaced. The owner stops the Attester right before the merge, and the
+  steps on the server are in RUN-0053. The two research delivery flows and the
+  exclusion of the webhook path in the n8n router follow as separate changes; the
+  exclusion goes only after the webhook flow is deleted in n8n. The path rules of the
+  six removed scripts and tests stay in the workflow contract for this change, because
+  the gate selection refuses a changed path without a rule, and go with the next one.
 
 A stop in W3 or W4 changes nothing here or on a host. After W5 a revert
 restores the old installer. After W7 a rollback restores the files from Git.
@@ -204,8 +210,8 @@ step. A failed check stops the work before the next unit.
 ### Durable Owners
 
 The architecture decision of W2 owns where the source lives. The plugin
-repository owns the code and its releases. RUN-0053 owns the Attester install,
-and the workload README owns the pin and what stays here.
+repository owns the code and its releases. RUN-0053 owns the end of the path on the
+server, and the README of `workloads/blog-gateway/` owns the settings of the Gateway.
 
 ### Consumer Updates
 

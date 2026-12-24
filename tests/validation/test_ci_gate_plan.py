@@ -2015,7 +2015,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
             mock.patch.object(
                 runner,
                 "collect_changed_paths",
-                return_value=("scripts/validation/check-p03-hermes.py",),
+                return_value=("scripts/validation/check-storybook-contract.sh",),
             ),
             mock.patch("sys.stdout", new_callable=io.StringIO) as stdout,
             mock.patch("sys.stderr", new_callable=io.StringIO) as stderr,
@@ -2025,8 +2025,8 @@ class CiGateRunnerContractTests(unittest.TestCase):
         ):
             self.assertEqual(0, runner.main(["--profile", "changed", "--explain"]))
         execute.assert_not_called()
-        self.assertNotIn("leaf.p03-hermes", stdout.getvalue())
-        self.assertIn("leaf.p03-hermes", stderr.getvalue())
+        self.assertNotIn("leaf.storybook-contract", stdout.getvalue())
+        self.assertIn("leaf.storybook-contract", stderr.getvalue())
         self.assertIn("not listed above", stderr.getvalue())
 
     def test_crosswalk_reports_every_leaf_without_executing(self) -> None:
@@ -3172,8 +3172,6 @@ class CiGateRunnerContractTests(unittest.TestCase):
                 pathlib.PurePosixPath("scripts/validation/check-storybook-contract.sh"),
                 (),
             ),
-            (pathlib.PurePosixPath("scripts/validation/check-p03-hermes.py"), ()),
-            (pathlib.PurePosixPath("scripts/validation/check-p11-hermes.py"), ()),
             (
                 pathlib.PurePosixPath("scripts/validation/run-ci-precommit.sh"),
                 ("--mode", "pr-merge"),

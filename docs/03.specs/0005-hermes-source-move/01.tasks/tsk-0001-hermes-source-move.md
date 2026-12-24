@@ -1,6 +1,6 @@
 ---
 title: "Hermes Source Move Task"
-version: 0.1.8
+version: 0.1.9
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -120,12 +120,26 @@ tag, install or deletion.
   is due there. No new report follows, so the W6 observation rests on the two reports
   that were signed before.
 
+- W6, reading at 21:47 KST on 2026-12-24, after 21 of 24 hours: 237 runs succeeded and
+  15 failed, the last one at 15:14. All 15 hit the connection limit of 30 seconds. For
+  seven of them the proxy log was read: the request had arrived, and the Gateway did not
+  answer in time while the disk of the host was saturated. The same failure is recorded
+  before the install. No report stayed unsigned.
+- W7, source: user, 2026-12-24: after the decision that later reports are not signed, the
+  owner ordered "hy-home.docker 정리에 대해 계획을 작성하고 구현". The Plan now removes the
+  whole path. The order covers the change in this repository. The merge and the steps on
+  the server are asked for separately.
+- W7, prepared on 2026-12-24 in a separate copy: the workload, its two gates, the
+  routes, the alerts and the installer are removed, and the settings that mail needs moved
+  to `workloads/blog-gateway/`. The Gateway refuses an empty producer list, so the new
+  producer map leaves out the rights that nobody holds.
+
 ### Blockers and Decisions
 
-- Before W7, this repository must keep or replace the checks that read its own files:
-  the client timeouts against the n8n execution limit, the Gateway timeout and the
-  Traefik limits in `test_dispatch.py`, and the Attester alert rules, whose promtool
-  cases are in `tests/validation/fixtures/` already.
+- The Gateway store was read on 2026-12-24: no `hermes` report waits for a signature
+  apart from two quarantined ones, and every Export that is not held is acknowledged.
+- The checks that compared the client timeouts with the n8n and proxy limits had no
+  subject any more and went with the client.
 - On 2026-12-23 the facts of the Plan were read again: the plugin repository has one
   later commit, `7b86687`, which touches no moved file, and the workload here still
   has 114 files. Three of them changed text about a Blog-data branch.
@@ -143,7 +157,9 @@ tag, install or deletion.
 | E05 | AC-0004 | W5 | observation | The release installed on server A, `e2349ab`, and `v0.5.0` | Comparison of the installed files | - | - | PASS | 16 of 21 files are equal. `source_check.py` has the encoding limit; `attester.py`, `candidates.py`, `cli.py` and `outbox.py` differ in comments only. The locked packages are the same | true | - |
 | E06 | AC-0004 | W5 | automated | `a5b04b1` with the changed installer, uncommitted | Linux, Python 3.12, PyYAML, blog-data at `main` | `python -B -m unittest discover -s .` in `tests/` of the workload | 0 | PASS | 662 tests, 5 skipped. The tests of the pin failed before the change. The function that fetches the release also accepted the published `v0.5.0` archive. The script itself has not run | true | - |
 | E07 | AC-0004 | W5 | review | The installer before its last corrections | Independent security reviewer, read-only | review | - | PASS | No critical or high finding, three medium and six low. The author corrected them afterwards; nobody else has read the corrections | true | - |
-| E08 | AC-0003 | W6 | observation | Release `8cbbcc4` on server A, 2026-12-24 00:48 to 08:53 KST | systemd journal and the Gateway store | - | - | NOT_RUN | Interim only: 96 of 97 runs succeeded and 2 reports were attested. The result is set after 24 hours | true | - |
+| E08 | AC-0003 | W6 | observation | Release `8cbbcc4` on server A, 2026-12-24 00:48 to 21:47 KST | systemd journal and the Gateway store | - | - | NOT_RUN | Interim: 237 of 252 runs succeeded until 21:47 KST and 2 reports were attested. The owner judges the result | true | - |
+| E09 | AC-0001, AC-0004 | W7 | automated | The removal, uncommitted, on `b6ae74d` | Linux, Python 3.12, the installed promtool | the gate contract, compose baseline, metadata, supply-chain, route, observability and document suites, and `promtool test rules` on the remaining cases | 0 | PASS | The pull request of W7. 25 compose cases were skipped here and run hosted | true | - |
+| E10 | AC-0004 | W7 | review | The removal before its last corrections | Independent code reviewer and security reviewer, both read-only | review | - | PASS | One blocker, a hash ledger that was not rewritten, one medium, a restart that could strand mail, and ten low. All were corrected afterwards; nobody else has read the corrections | true | - |
 
 ### Resolution Links
 
@@ -163,7 +179,9 @@ None: no row resolves an earlier failure.
 
 ### Remaining Conditions
 
-The end of the W6 observation with a judgement of its failed run, and W7.
+The judgement of W6 with its failed runs, the merge of W7, and the steps of
+[RUN-0053](../../../05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md#hermes-제출서명-경로-종료)
+on the server.
 
 ## Handoff
 
@@ -173,4 +191,4 @@ None yet. The Plan's Promotion Map names the durable owners.
 
 ### Next Owner
 
-The owner, for the judgement of W6 after 2026-12-25 00:48 KST and then W7.
+The owner, for the judgement of W6, the merge of W7 and the steps on the server.
