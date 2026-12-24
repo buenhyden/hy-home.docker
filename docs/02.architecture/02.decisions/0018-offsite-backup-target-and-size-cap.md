@@ -120,8 +120,8 @@ Costs are order-of-magnitude list-price estimates from 2026-09-25.
    raised, without a new decision. The owner lowered it from 9 GB to 7.5 GB on
    2026-11-25: space is reclaimed by removing unused packs and, when that is not
    enough, by an owner-approved trim of the oldest snapshots on both sides. The
-   owner raised it to 8.5 GB on 2026-12-24, because uploads were refused while
-   every remote snapshot was still inside the 30 days that are kept.
+   owner raised it to 8.5 GB on 2026-12-24, because uploads were refused and
+   a prune on 2026-12-22 had freed nothing under the 30-day lock.
 4. The bucket keeps a 30-day lock, and the host token is scoped to that bucket.
    The daily run never deletes; remote `forget-prune` is a separate,
    owner-run monthly procedure, `prune` is the owner-run removal of packs
