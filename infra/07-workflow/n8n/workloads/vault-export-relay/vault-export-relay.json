@@ -65,7 +65,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const st = $getWorkflowStaticData('global');\nconst noteFailure = (row, reason) => {\n  const old = (st.fail ?? {})[row.path];\n  const n = old?.sha === row.sha256 && old.reason === reason ? old.n + 1 : 1;\n  st.fail = { ...st.fail, [row.path]: { sha: row.sha256, n, reason, run: /^[A-Za-z0-9-]{1,128}$/.test(row.run_id) ? row.run_id : `line-${row.line}` } };\n};\nconst noteDown = (reason) => { st.down = { reason, n: (st.down?.n ?? 0) + 1 }; };\n\nconst COLUMNS = ['path', 'run_id', 'doc_id', 'doc_modified', 'exported_at', 'sha256', 'export_file_id'];\nconst parse = (text) => {\n  const rows = [];\n  let row = [], cell = '', quoted = false;\n  for (let i = 0; i < text.length; i += 1) {\n    const c = text[i];\n    if (quoted) {\n      if (c !== '\"') cell += c;\n      else if (text[i + 1] === '\"') { cell += '\"'; i += 1; } else quoted = false;\n    } else if (c === '\"') quoted = true;\n    else if (c === ',') { row.push(cell); cell = ''; }\n    else if (c === '\\n') { row.push(cell.replace(/\\r$/, '')); rows.push(row); row = []; cell = ''; }\n    else cell += c;\n  }\n  if (cell || row.length) { row.push(cell.replace(/\\r$/, '')); rows.push(row); }\n  return quoted ? null : rows.filter((r) => r.some((v) => v.trim()));\n};\nconst stop = (reason) => { noteDown(reason); return [{ json: { rows: [] } }]; };\nif (!$input.first()?.binary?.data) return stop('manifest_unreadable');\nconst table = parse((await this.helpers.getBinaryDataBuffer(0, 'data')).toString('utf8').replace(/^\\uFEFF/, ''));\nconst head = table?.[0]?.map((v) => v.trim()) ?? [];\n// A half written file must not look like an empty one.\nif (COLUMNS.some((c) => !head.includes(c))) return stop('manifest_changed');\n// Losing every row at once is a fault of the export and no reason to forget.\nif (table.length === 1 && Object.keys(st.sent ?? {}).length) return stop('manifest_empty');\nif (/^manifest/.test(st.down?.reason ?? '')) st.down = null;\n// The last row of a path counts.\nconst byPath = new Map(table.slice(1).map((r, i) => {\n  const row = Object.fromEntries(COLUMNS.map((c) => [c, (r[head.indexOf(c)] ?? '').trim()]));\n  row.sha256 = row.sha256.toLowerCase();\n  return [row.path || `row-${i + 2}`, { ...row, path: row.path || `row-${i + 2}`, named: row.path !== '', line: i + 2 }];\n}));\nconst keep = (o, still) => Object.fromEntries(Object.entries(o ?? {}).filter(([path, v]) => byPath.has(path) && still(byPath.get(path), v)));\nst.sent = keep(st.sent, () => true);\n// A failure ends with its version: corrected, taken back or waiting for the script.\nst.fail = keep(st.fail, (row, f) => f.sha === row.sha256 && row.export_file_id !== '' && st.sent[row.path] !== row.sha256);\nconst rows = [];\nfor (const row of byPath.values()) {\n  if (!row.export_file_id || st.sent[row.path] === row.sha256) continue;\n  // Only the letters of the run ID are checked: repeats and older forms are welcome.\n  const valid = row.named && row.path.length <= 300 && !/[\\u0000-\\u001f\\\\]|(^|\\/)\\.\\.?(\\/|$)|^\\//.test(row.path)\n    && /^[A-Za-z0-9-]{1,128}$/.test(row.run_id) && /^[A-Za-z0-9_-]{10,128}$/.test(row.doc_id)\n    && /^[A-Za-z0-9_-]{10,128}$/.test(row.export_file_id) && /^[0-9a-f]{64}$/.test(row.sha256)\n    && !Number.isNaN(Date.parse(row.doc_modified)) && /(Z|[+-]\\d\\d:\\d\\d)$/.test(row.doc_modified);\n  if (!valid) noteFailure(row, 'bad_row');\n  else if (row.path.split('/').at(-1) !== `${row.run_id}.md`) noteFailure(row, 'name_mismatch');\n  else rows.push(row);\n}\n// With nothing to send, nobody asks the Gateway, so an old outage is over.\nif (!rows.length) st.down = null;\nreturn [{ json: { rows } }];\n"
+        "jsCode": "const st = $getWorkflowStaticData('global');\nconst noteFailure = (row, reason) => {\n  const old = (st.fail ?? {})[row.path];\n  const n = old?.sha === row.sha256 ? old.n + 1 : 1;\n  st.fail = { ...st.fail, [row.path]: { sha: row.sha256, n, reason, run: /^[A-Za-z0-9-]{1,128}$/.test(row.run_id) ? row.run_id : `line-${row.line}` } };\n};\nconst noteDown = (reason) => { st.down = { reason, n: (st.down?.n ?? 0) + 1, at: Date.now() }; };\n\nconst COLUMNS = ['path', 'run_id', 'doc_id', 'doc_modified', 'exported_at', 'sha256', 'export_file_id'];\nconst parse = (text) => {\n  const rows = [];\n  let row = [], cell = '', quoted = false;\n  for (let i = 0; i < text.length; i += 1) {\n    const c = text[i];\n    if (quoted) {\n      if (c !== '\"') cell += c;\n      else if (text[i + 1] === '\"') { cell += '\"'; i += 1; } else quoted = false;\n    } else if (c === '\"') quoted = true;\n    else if (c === ',') { row.push(cell); cell = ''; }\n    else if (c === '\\n') { row.push(cell.replace(/\\r$/, '')); rows.push(row); row = []; cell = ''; }\n    else cell += c;\n  }\n  if (cell || row.length) { row.push(cell.replace(/\\r$/, '')); rows.push(row); }\n  return quoted ? null : rows.filter((r) => r.some((v) => v.trim()));\n};\nst.run = Date.now();\nconst stop = (reason) => { noteDown(reason); return [{ json: { rows: [] } }]; };\nif (!$input.first()?.binary?.data) return stop('manifest_unreadable');\nconst table = parse((await this.helpers.getBinaryDataBuffer(0, 'data')).toString('utf8').replace(/^\\uFEFF/, ''));\nconst head = table?.[0]?.map((v) => v.trim()) ?? [];\n// A half written file must not look like an empty one.\nif (COLUMNS.some((c) => !head.includes(c))) return stop('manifest_changed');\n// Losing every row at once is a fault of the export and no reason to forget.\nif (table.length === 1 && Object.keys(st.sent ?? {}).length) return stop('manifest_empty');\nif (/^manifest/.test(st.down?.reason ?? '')) st.down = null;\n// The last row of a path counts.\nconst byPath = new Map(table.slice(1).map((r, i) => {\n  const row = Object.fromEntries(COLUMNS.map((c) => [c, (r[head.indexOf(c)] ?? '').trim()]));\n  row.sha256 = row.sha256.toLowerCase();\n  return [row.path || `row-${i + 2}`, { ...row, path: row.path || `row-${i + 2}`, named: row.path !== '', line: i + 2 }];\n}));\nconst keep = (o, still) => Object.fromEntries(Object.entries(o ?? {}).filter(([path, v]) => byPath.has(path) && still(byPath.get(path), v)));\nst.sent = keep(st.sent, () => true);\n// A failure ends with its version: corrected, taken back or waiting for the script.\nst.fail = keep(st.fail, (row, f) => f.sha === row.sha256 && row.export_file_id !== '' && st.sent[row.path] !== row.sha256);\nconst rows = [];\nfor (const row of byPath.values()) {\n  if (!row.export_file_id || st.sent[row.path] === row.sha256) continue;\n  // Only the letters of the run ID are checked: repeats and older forms are welcome.\n  const valid = row.named && row.path.length <= 300 && !/[\\u0000-\\u001f\\\\]|(^|\\/)\\.\\.?(\\/|$)|^\\//.test(row.path)\n    && /^[A-Za-z0-9-]{1,128}$/.test(row.run_id) && /^[A-Za-z0-9_-]{10,128}$/.test(row.doc_id)\n    && /^[A-Za-z0-9_-]{10,128}$/.test(row.export_file_id) && /^[0-9a-f]{64}$/.test(row.sha256)\n    && !Number.isNaN(Date.parse(row.doc_modified)) && /(Z|[+-]\\d\\d:\\d\\d)$/.test(row.doc_modified);\n  if (!valid) noteFailure(row, 'bad_row');\n  else if (row.path.split('/').at(-1) !== `${row.run_id}.md`) noteFailure(row, 'name_mismatch');\n  else rows.push(row);\n}\nreturn [{ json: { rows } }];\n"
       },
       "name": "Read Manifest",
       "type": "n8n-nodes-base.code",
@@ -245,7 +245,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const st = $getWorkflowStaticData('global');\nconst noteFailure = (row, reason) => {\n  const old = (st.fail ?? {})[row.path];\n  const n = old?.sha === row.sha256 && old.reason === reason ? old.n + 1 : 1;\n  st.fail = { ...st.fail, [row.path]: { sha: row.sha256, n, reason, run: /^[A-Za-z0-9-]{1,128}$/.test(row.run_id) ? row.run_id : `line-${row.line}` } };\n};\nconst noteDown = (reason) => { st.down = { reason, n: (st.down?.n ?? 0) + 1 }; };\n\nconst FINAL = ['accepted', 'duplicate', 'superseded', 'held'];\nconst { row, reason, send } = $('Check File').last().json;\nlet go = (Date.now() - Date.parse($('Every Half Hour').first().json.timestamp)) / 1000 < 600;\nif (!send) noteFailure(row, reason);\nelse {\n  const r = $input.first().json;\n  const e = r.error;\n  const code = Number(r.statusCode ?? e?.httpCode ?? e?.status ?? e?.statusCode ?? /^(\\d{3})\\b/.exec(e?.message ?? e ?? '')?.[1]) || 0;\n  const body = r.body && typeof r.body === 'object' ? r.body : {};\n  if (!e && code >= 200 && code < 300 && FINAL.includes(body.result)) {\n    st.sent = { ...st.sent, [row.path]: row.sha256 };\n    st.fail = Object.fromEntries(Object.entries(st.fail ?? {}).filter(([path]) => path !== row.path));\n    st.down = null;\n  } else if (code >= 400 && code < 500 && ![401, 403, 404, 408, 429].includes(code)) {\n    noteFailure(row, `refused_${code}`);\n    st.down = null;\n  } else {\n    noteDown(`gateway_${code || 'no_answer'}`);\n    noteFailure(row, `gateway_${code || 'no_answer'}`);\n    go = false;\n  }\n}\nreturn [{ json: { go } }];\n"
+        "jsCode": "const st = $getWorkflowStaticData('global');\nconst noteFailure = (row, reason) => {\n  const old = (st.fail ?? {})[row.path];\n  const n = old?.sha === row.sha256 ? old.n + 1 : 1;\n  st.fail = { ...st.fail, [row.path]: { sha: row.sha256, n, reason, run: /^[A-Za-z0-9-]{1,128}$/.test(row.run_id) ? row.run_id : `line-${row.line}` } };\n};\nconst noteDown = (reason) => { st.down = { reason, n: (st.down?.n ?? 0) + 1, at: Date.now() }; };\n\nconst FINAL = ['accepted', 'duplicate', 'superseded', 'held'];\nconst { row, reason, send } = $('Check File').last().json;\nlet go = (Date.now() - Date.parse($('Every Half Hour').first().json.timestamp)) / 1000 < 600;\nif (!send) noteFailure(row, reason);\nelse {\n  const r = $input.first().json;\n  const e = r.error;\n  const code = Number(r.statusCode ?? e?.httpCode ?? e?.status ?? e?.statusCode ?? /^(\\d{3})\\b/.exec(e?.message ?? e ?? '')?.[1]) || 0;\n  const body = r.body && typeof r.body === 'object' ? r.body : {};\n  if (!e && code >= 200 && code < 300 && FINAL.includes(body.result)) {\n    st.sent = { ...st.sent, [row.path]: row.sha256 };\n    st.fail = Object.fromEntries(Object.entries(st.fail ?? {}).filter(([path]) => path !== row.path));\n    st.down = null;\n  } else if (code >= 400 && code < 500 && ![401, 403, 404, 408, 429].includes(code)) {\n    noteFailure(row, `refused_${code}`);\n    st.down = null;\n  } else {\n    noteDown(`gateway_${code || 'no_answer'}`);\n    noteFailure(row, `gateway_${code || 'no_answer'}`);\n    go = false;\n  }\n}\nreturn [{ json: { go } }];\n"
       },
       "name": "Record Answer",
       "type": "n8n-nodes-base.code",
@@ -292,7 +292,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const st = $getWorkflowStaticData('global');\nconst PATIENCE = { hash_mismatch: 3, file_unreadable: 3, file_empty: 3 };\nconst found = Object.values(st.fail ?? {}).filter((f) => f.n >= (f.reason.startsWith('gateway_') ? 3 : PATIENCE[f.reason] ?? 1))\n  .map((f) => `${f.run}:${f.reason}:${/^[0-9a-f]{64}$/.test(f.sha) ? f.sha.slice(0, 8) : 'none'}`);\n// A refused token does not mend itself.\nif (st.down && (st.down.n >= 2 || /_40[13]$/.test(st.down.reason))) found.unshift(`relay:${st.down.reason}:none`);\nconst now = Date.now();\nst.told = Object.fromEntries(Object.entries(st.told ?? {}).filter(([, at]) => now - at < 24 * 3600 * 1000 - 60 * 1000));\nconst fresh = found.filter((e) => !(e in st.told)).slice(0, 20);\nif (fresh.length) {\n  st.told = { ...st.told, ...Object.fromEntries(fresh.map((e) => [e, now])) };\n  throw new Error(`VAULT_RELAY ${fresh.join(' ')}`);\n}\nreturn [];\n"
+        "jsCode": "const st = $getWorkflowStaticData('global');\nconst PATIENCE = { hash_mismatch: 3, file_unreadable: 3, file_empty: 3 };\n// An outage that this run did not meet is over, or nobody knows.\nif (st.down && st.down.at < st.run) st.down = null;\nconst found = Object.values(st.fail ?? {}).filter((f) => f.n >= (f.reason.startsWith('gateway_') ? 3 : PATIENCE[f.reason] ?? 1))\n  .map((f) => `${f.run}:${f.reason}:${/^[0-9a-f]{64}$/.test(f.sha) ? f.sha.slice(0, 8) : 'none'}`);\n// A refused token does not mend itself.\nif (st.down && (st.down.n >= 2 || /_40[13]$/.test(st.down.reason))) found.unshift(`relay:${st.down.reason}:none`);\nconst now = Date.now();\nst.told = Object.fromEntries(Object.entries(st.told ?? {}).filter(([, at]) => now - at < 24 * 3600 * 1000 - 60 * 1000));\nconst fresh = found.filter((e) => !(e in st.told)).slice(0, 20);\nst.told = { ...st.told, ...Object.fromEntries(fresh.map((e) => [e, now])) };\nreturn fresh.length ? [{ json: { message: `VAULT_RELAY ${fresh.join(' ')}` } }] : [];\n"
       },
       "name": "Report Problems",
       "type": "n8n-nodes-base.code",
@@ -302,6 +302,20 @@
         400
       ],
       "id": "report-problems"
+    },
+    {
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "={{ $json.message }}"
+      },
+      "name": "Fail The Run",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        400
+      ],
+      "id": "fail-the-run"
     }
   ],
   "connections": {
@@ -471,12 +485,23 @@
           }
         ]
       ]
+    },
+    "Report Problems": {
+      "main": [
+        [
+          {
+            "node": "Fail The Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {
     "executionOrder": "v1",
-    "executionTimeout": 1200,
+    "executionTimeout": 1500,
     "timezone": "Asia/Seoul",
     "saveExecutionProgress": false,
     "saveManualExecutions": false,

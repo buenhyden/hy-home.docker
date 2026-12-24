@@ -50,13 +50,22 @@ ordered the commit and the pull request.
   later ones for good; an outage and a solved failure were remembered too long; a
   hanging read could outlast the run; the wiring of the loop was not tested. All are
   corrected with tests, and the low ones too, except that a refused report is
-  submitted again in every run. Only the author checked the corrections.
+  submitted again in every run.
+- W1, re-review: a second review of the corrected commit found two high defects. An
+  alert text held angle brackets, which Telegram refuses with the whole message. A Code
+  node that throws loses its static data, which the runner of n8n 3.5.6 confirms, so
+  the relay would have failed every run and told the first 20 problems only. The run is
+  now failed by a node of its own, the text is escaped, and the test runner drops the
+  state of a throwing node as n8n does. Three low ones are corrected too. Only the
+  author checked these corrections.
 
 ### Blockers and Decisions
 
 - Three rules of the handover were corrected with the user's consent. The alert for
   missing rounds does not depend on waiting reports, because a missing round leaves
-  none. All four states are final, not only success. The same failure is told once.
+  none. All four states are final, not only success. A failure is not told in every run; at
+  first once in 30 days for one version, and since the advice of blog-data once a day
+  until it is solved.
 - The scopes are kept apart as planned, because the present image refuses them.
 - The maintainers of blog-data confirmed the contract on 2026-12-25: the field is
   `result`, the report ID is a lower-case UUID, the limit of 1 MiB counts the JSON body,
@@ -70,7 +79,7 @@ ordered the commit and the pull request.
 
 | Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E01 | AC-0001, AC-0002, AC-0005 | W1 | automated | The flows of this change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_vault_export_relay` | 0 | PASS | This Task: 30 tests with synthetic files | true | - |
+| E01 | AC-0001, AC-0002, AC-0005 | W1 | automated | The flows of this change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_vault_export_relay` | 0 | PASS | This Task: 31 tests with synthetic files | true | - |
 | E02 | AC-0003 | W1 | automated | The routes of this change | Python 3.12.3 unittest | `python3 -m unittest tests.validation.test_blog_gateway_routes` | 0 | PASS | This Task: 7 tests | true | - |
 | E03 | AC-0001, AC-0002, AC-0003 | W2 | observation | Real reports in the running n8n and Gateway | Owner-run | - | - | NOT_RUN | Waits for the image and the import | true | - |
 | E04 | AC-0004 | W3 | automated | The receiver alerts | `promtool` | - | - | NOT_RUN | Waits for the image, because its metrics do not exist yet | true | - |

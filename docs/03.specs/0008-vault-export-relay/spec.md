@@ -82,8 +82,9 @@ no route from outside.
 - A Gateway that gives no answer, an error or an unknown state ends the run. It is
   told after two runs in a row, a refused token at once. The report concerned goes last in the next run, so one
   report that breaks the Gateway does not hold up the others.
-- The same row and version is told once in 30 days, the relay as a whole once a day. A
-  problem that stays fails one run a day, so other alerts on failed runs stay quiet.
+- A problem is told once a day until it is solved, because the export may leave the
+  archive after 30 days. It also fails one run a day only, so other alerts on failed
+  runs stay quiet.
 - The memory of the flow can be lost. The Gateway then answers `duplicate`.
 - A missing round leaves nothing to wait for. The alert for missing rounds therefore
   stays as it is; only the alert for a stopped receiver depends on waiting reports.
@@ -94,7 +95,7 @@ no route from outside.
 
 - **AC-0001**: Each new content of an export reaches the Gateway, also after a failed
   run, and a row with a final answer is not sent again.
-- **AC-0002**: Each failure is told once by Telegram and names no more than the run ID
+- **AC-0002**: Each failure is told by Telegram once a day until it is solved and names no more than the run ID
   and the reason.
 - **AC-0003**: The two routes of the app admit one address, and the submission cannot
   be reached from outside.

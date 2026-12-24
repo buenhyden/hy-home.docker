@@ -24,12 +24,14 @@ const [code, x] = [process.argv[1], JSON.parse(require('fs').readFileSync(0, 'ut
 const wrap = (a) => (a ?? []).map((i) => (Object.hasOwn(i, 'json') || Object.hasOwn(i, 'binary') ? i : { json: i }));
 const api = (a) => ({ all: () => wrap(a), first: () => wrap(a)[0], last: () => wrap(a).at(-1) });
 if (x.now) { const at = Date.parse(x.now); Date.now = () => at; }
+const before = structuredClone(x.state);
 const helpers = { getBinaryDataBuffer: async (i, name) => Buffer.from(wrap(x.items)[i].binary[name].base64, 'base64') };
 const make = Object.getPrototypeOf(async () => {}).constructor;
 make('$input', '$', '$runIndex', '$getWorkflowStaticData', code)
   .call({ helpers }, api(x.items), (n) => api(x.refs[n]), x.index, () => x.state)
-  .then((out) => ({ ok: out.map((o) => o.json) }), (e) => ({ error: e.message }))
-  .then((r) => process.stdout.write(JSON.stringify({ ...r, state: x.state })));
+  // As in the runner of n8n, the changes of a node that throws are lost.
+  .then((out) => ({ ok: out.map((o) => o.json), state: x.state }), (e) => ({ error: e.message, state: before }))
+  .then((r) => process.stdout.write(JSON.stringify(r)));
 """
 
 
@@ -164,6 +166,11 @@ class Contract(unittest.TestCase):
         self.assertEqual(["Record Answer"], links[("Submit", 0)])
         self.assertEqual([loop], links[("Go On?", 0)])
         self.assertNotIn(("Go On?", 1), links)
+        # A Code node that throws would lose what it has told.
+        self.assertEqual(["Fail The Run"], links[("Report Problems", 0)])
+        self.assertIn("stopAndError", node(RELAY, "Fail The Run")["type"])
+        for n in flow["nodes"]:
+            self.assertNotIn("throw ", n["parameters"].get("jsCode", ""), n["name"])
         height = {n["name"]: n["position"][1] for n in flow["nodes"]}
         self.assertLess(height["Pick Files"], height["Report Problems"])
 
@@ -218,7 +225,9 @@ class ReadManifest(unittest.TestCase):
             with self.subTest(reason=reason):
                 found, state = self.read(items, before)
                 self.assertEqual(([], {"p": "s"}), (found, state["sent"]))
-                self.assertEqual({"reason": reason, "n": 1}, state["down"])
+                self.assertEqual(
+                    (reason, 1), (state["down"]["reason"], state["down"]["n"])
+                )
         found, state = self.read(manifest(row()), {"down": {"reason": reason, "n": 4}})
         self.assertIsNone(state["down"])
         self.assertEqual({}, state["sent"])
@@ -230,7 +239,7 @@ class ReadManifest(unittest.TestCase):
         self.assertEqual(([], {"p": "s"}), (found, state["sent"]))
         self.assertEqual("manifest_empty", state["down"]["reason"])
         _, state = self.read(manifest())
-        self.assertIsNone(state["down"], "the first export is still to come")
+        self.assertIsNone(state.get("down"), "the first export is still to come")
 
     def test_a_failure_ends_with_its_version(self):
         given = row()
@@ -247,13 +256,20 @@ class ReadManifest(unittest.TestCase):
                 _, state = self.read(manifest({**given, **change}), state)
                 self.assertEqual(kept, path in state["fail"])
 
-    def test_an_outage_is_over_when_nothing_waits(self):
-        down = {"reason": "gateway_502", "n": 2}
-        sent = {row()["path"]: row()["sha256"]}
-        _, state = self.read(manifest(row()), {"down": down, "sent": sent})
-        self.assertIsNone(state["down"])
-        _, state = self.read(manifest(row()), {"down": down})
-        self.assertEqual(down, state["down"])
+    def test_an_outage_that_this_run_did_not_meet_is_over(self):
+        before = "2026-12-24T23:35:00.000+09:00"
+        state = {"down": {"reason": "gateway_502", "n": 2, "at": 0}}
+        _, state = self.read(manifest(row()), state)
+        out = run(RELAY, "Report Problems", [{}], state)
+        self.assertEqual(([], None), (out["ok"], out["state"]["down"]))
+        # Met again, it is the third run in a row.
+        refs = {"Check File": [{"row": row(), "reason": "", "send": True}]}
+        refs["Every Half Hour"] = [{"timestamp": before}]
+        answer = [{"statusCode": 502, "body": {}}]
+        out = run(RELAY, "Record Answer", answer, state, refs)
+        out = run(RELAY, "Report Problems", [{}], out["state"])
+        self.assertEqual("VAULT_RELAY relay:gateway_502:none", out["ok"][0]["message"])
+        self.assertEqual(3, out["state"]["down"]["n"])
 
     def test_the_path_ends_in_the_run_id(self):
         wrong = (row("n-1", path="R/n-2.md"), row("n-3", path="R/n-3-r2.md"))
@@ -354,7 +370,7 @@ class OneFile(unittest.TestCase):
         _, state = self.record({"statusCode": 400, "body": {"error": "BAD_REQUEST"}})
         self.assertNotIn("sent", state)
         out = run(RELAY, "Report Problems", [{}], state)
-        self.assertIn("job-20261224-0800-am:refused_400:", out["error"])
+        self.assertIn("-0800-am:refused_400:", out["ok"][0]["message"])
         found = run(RELAY, "Read Manifest", manifest(row()), out["state"])["ok"][0]
         self.assertEqual(1, len(found["rows"]), "it is submitted again")
 
@@ -375,7 +391,9 @@ class OneFile(unittest.TestCase):
                 go, after = self.record(answer, {"down": {"reason": "x", "n": 1}})
                 self.assertFalse(go)
                 self.assertNotIn("sent", after)
-                self.assertEqual({"reason": reason, "n": 2}, after["down"])
+                self.assertEqual(
+                    (reason, 2), (after["down"]["reason"], after["down"]["n"])
+                )
                 # A report that breaks the Gateway goes last in the next run.
                 other = row("other")
                 picked = run(RELAY, "Pick Files", [{"rows": [row(), other]}], after)
@@ -387,6 +405,8 @@ class OneFile(unittest.TestCase):
         for n in (1, 2, 3):
             _, state = self.record({}, state, send=False, reason="hash_mismatch")
             self.assertEqual(n, state["fail"][path]["n"])
+        _, mixed = self.record({}, state, send=False, reason="file_unreadable")
+        self.assertEqual(4, mixed["fail"][path]["n"], "another reason goes on")
         change = {"row": row(text="새 본문"), "send": False, "reason": "hash_mismatch"}
         _, state = self.record({}, state, **change)
         self.assertEqual(1, state["fail"][path]["n"])
@@ -400,7 +420,8 @@ class OneFile(unittest.TestCase):
 
 class Problems(unittest.TestCase):
     def report(self, **state):
-        return run(RELAY, "Report Problems", [{}], state).get("error")
+        out = run(RELAY, "Report Problems", [{}], state)["ok"]
+        return out[0]["message"] if out else None
 
     def failed(self, reason, n=1, name="job-1"):
         return {"p": {"sha": sha("x"), "n": n, "reason": reason, "run": name}}
@@ -408,16 +429,16 @@ class Problems(unittest.TestCase):
     def test_what_mends_itself_is_told_when_it_lasts(self):
         self.assertIsNone(self.report())
         self.assertIsNone(self.report(fail=self.failed("hash_mismatch", 2)))
-        self.assertIsNone(self.report(down={"reason": "gateway_502", "n": 1}))
+        self.assertIsNone(self.report(down={"reason": "gateway_502", "n": 1, "at": 1}))
         for code in (401, 403):
-            down = {"reason": f"gateway_{code}", "n": 1}
+            down = {"reason": f"gateway_{code}", "n": 1, "at": 1}
             self.assertIn(str(code), self.report(down=down), "a token is told at once")
         entry = f"job-1:hash_mismatch:{sha('x')[:8]}"
         self.assertEqual(
             f"VAULT_RELAY relay:gateway_502:none {entry}",
             self.report(
                 fail=self.failed("hash_mismatch", 3),
-                down={"reason": "gateway_502", "n": 2},
+                down={"reason": "gateway_502", "n": 2, "at": 1},
             ),
         )
         self.assertIn("refused_422", self.report(fail=self.failed("refused_422")))
@@ -432,25 +453,26 @@ class Problems(unittest.TestCase):
     def test_a_lasting_problem_fails_one_run_a_day(self):
         state = {"fail": self.failed("refused_422")}
         first = run(RELAY, "Report Problems", [{}], state)
-        self.assertIn("error", first)
+        self.assertEqual(1, len(first["ok"]))
         again = run(RELAY, "Report Problems", [{}], first["state"])
         self.assertEqual([], again["ok"])
         later = "2026-12-26T00:05:00+09:00"
-        self.assertIn(
-            "error", run(RELAY, "Report Problems", [{}], again["state"], now=later)
-        )
+        third = run(RELAY, "Report Problems", [{}], again["state"], now=later)
+        self.assertEqual(1, len(third["ok"]))
         many = {f"p{i}": self.failed("bad_row", name=f"r-{i}")["p"] for i in range(25)}
         first = run(RELAY, "Report Problems", [{}], {"fail": many})
-        self.assertEqual(21, len(first["error"].split(" ")))
+        self.assertEqual(21, len(first["ok"][0]["message"].split(" ")))
         rest = run(RELAY, "Report Problems", [{}], first["state"])
-        self.assertEqual(6, len(rest["error"].split(" ")), "the rest follows")
+        self.assertEqual(
+            6, len(rest["ok"][0]["message"].split(" ")), "the rest follows"
+        )
 
     def tell(self, message, state=None, now=START):
         refs = {"Relay Failed": [{"execution": {"error": {"message": message}}}]}
         out = run(ALERT, "New Problems", [{"chat_id": "-1"}], state, refs, now=now)
         return out["ok"][0] if out["ok"] else None
 
-    def test_a_row_is_told_once_and_the_relay_again_after_a_day(self):
+    def test_a_problem_is_told_once_a_day_until_it_is_solved(self):
         message = "VAULT_RELAY relay:gateway_502:none job-1:too_large:0123abcd"
         first = self.tell(message)
         self.assertIn("job-1: 1 MiB를 넘음", first["text"])
@@ -465,9 +487,20 @@ class Problems(unittest.TestCase):
         self.assertEqual(set(first["keys"]), set(state["told"]))
         self.assertIsNone(self.tell(message, state))
         later = self.tell(message, state, now="2026-12-26T00:05:00+09:00")
-        self.assertEqual(["relay:gateway_502:none"], later["keys"])
+        self.assertEqual(first["keys"], later["keys"])
         newer = self.tell("VAULT_RELAY job-1:too_large:99999999", state)
         self.assertEqual(1, len(newer["keys"]), "a new version is a new problem")
+
+    def test_every_text_is_plain_for_telegram(self):
+        reasons = (
+            *("bad_row", "name_mismatch", "file_unreadable", "file_empty", "too_large"),
+            *("hash_mismatch", "refused_400", "gateway_503", "gateway_no_answer"),
+            *("manifest_unreadable", "manifest_changed", "manifest_empty"),
+        )
+        entries = " ".join(f"r-{i}:{r}:none" for i, r in enumerate(reasons))
+        told = self.tell(f"VAULT_RELAY {entries}")
+        self.assertEqual(len(reasons), len(told["keys"]))
+        self.assertNotRegex(told["text"], r"[<>]|undefined")
 
     def test_another_failure_is_told_without_its_text(self):
         told = self.tell("some secret-looking text")

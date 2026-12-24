@@ -12,9 +12,9 @@ OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().paren
 RELAY_ID, ALERT_ID = "VaultExportRel01", "VaultRelayAlert1"
 FILES_PER_RUN = 40
 # No new file is started after 600 s, so that a run ends before its timeout: a read from
-# Drive can hang for the 300 s that n8n gives a request, and the three submissions of
-# 25 s with their pauses take 85 s. The next run starts after 1800 s.
-BUDGET_S, TIMEOUT_S = 600, 1200
+# Drive makes two requests that can each hang for the 300 s that n8n allows, and the
+# three submissions of 25 s with their pauses take 85 s. The next run starts after 1800 s.
+BUDGET_S, TIMEOUT_S = 600, 1500
 SETTINGS = {
     "executionOrder": "v1",
     "executionTimeout": TIMEOUT_S,
@@ -26,10 +26,12 @@ SETTINGS = {
     "callerPolicy": "workflowsFromSameOwner",
 }
 
-# Static data of the relay, kept by n8n after a scheduled run, also a failed one:
+# Static data of the relay, kept by n8n after a scheduled run, also a failed one. A Code
+# node that throws loses its own changes, so no node here changes it and then throws:
 #   sent: {path: sha256} of the rows with a final answer
 #   fail: {path: {sha, n, reason, run}} of the rows that failed n runs in a row
-#   down: {reason, n} for the n runs in a row without the manifest or the Gateway
+#   run: when this run began
+#   down: {reason, n, at} for the n runs in a row without the manifest or the Gateway
 #   told: {entry: time} of the problems that failed a run in the last day
 # Losing it is harmless: the Gateway answers `duplicate`. Whole objects are put back,
 # because only a changed top level is sure to be stored.
@@ -37,10 +39,10 @@ STATE = r"""
 const st = $getWorkflowStaticData('global');
 const noteFailure = (row, reason) => {
   const old = (st.fail ?? {})[row.path];
-  const n = old?.sha === row.sha256 && old.reason === reason ? old.n + 1 : 1;
+  const n = old?.sha === row.sha256 ? old.n + 1 : 1;
   st.fail = { ...st.fail, [row.path]: { sha: row.sha256, n, reason, run: /^[A-Za-z0-9-]{1,128}$/.test(row.run_id) ? row.run_id : `line-${row.line}` } };
 };
-const noteDown = (reason) => { st.down = { reason, n: (st.down?.n ?? 0) + 1 }; };
+const noteDown = (reason) => { st.down = { reason, n: (st.down?.n ?? 0) + 1, at: Date.now() }; };
 """
 
 # One item: the rows that are new. A row without a file ID waits for the script.
@@ -64,6 +66,7 @@ const parse = (text) => {
   if (cell || row.length) { row.push(cell.replace(/\r$/, '')); rows.push(row); }
   return quoted ? null : rows.filter((r) => r.some((v) => v.trim()));
 };
+st.run = Date.now();
 const stop = (reason) => { noteDown(reason); return [{ json: { rows: [] } }]; };
 if (!$input.first()?.binary?.data) return stop('manifest_unreadable');
 const table = parse((await this.helpers.getBinaryDataBuffer(0, 'data')).toString('utf8').replace(/^\uFEFF/, ''));
@@ -95,8 +98,6 @@ for (const row of byPath.values()) {
   else if (row.path.split('/').at(-1) !== `${row.run_id}.md`) noteFailure(row, 'name_mismatch');
   else rows.push(row);
 }
-// With nothing to send, nobody asks the Gateway, so an old outage is over.
-if (!rows.length) st.down = null;
 return [{ json: { rows } }];
 """
 )
@@ -165,6 +166,8 @@ return [{ json: { go } }];
 REPORT = r"""
 const st = $getWorkflowStaticData('global');
 const PATIENCE = { hash_mismatch: 3, file_unreadable: 3, file_empty: 3 };
+// An outage that this run did not meet is over, or nobody knows.
+if (st.down && st.down.at < st.run) st.down = null;
 const found = Object.values(st.fail ?? {}).filter((f) => f.n >= (f.reason.startsWith('gateway_') ? 3 : PATIENCE[f.reason] ?? 1))
   .map((f) => `${f.run}:${f.reason}:${/^[0-9a-f]{64}$/.test(f.sha) ? f.sha.slice(0, 8) : 'none'}`);
 // A refused token does not mend itself.
@@ -172,27 +175,23 @@ if (st.down && (st.down.n >= 2 || /_40[13]$/.test(st.down.reason))) found.unshif
 const now = Date.now();
 st.told = Object.fromEntries(Object.entries(st.told ?? {}).filter(([, at]) => now - at < 24 * 3600 * 1000 - 60 * 1000));
 const fresh = found.filter((e) => !(e in st.told)).slice(0, 20);
-if (fresh.length) {
-  st.told = { ...st.told, ...Object.fromEntries(fresh.map((e) => [e, now])) };
-  throw new Error(`VAULT_RELAY ${fresh.join(' ')}`);
-}
-return [];
+st.told = { ...st.told, ...Object.fromEntries(fresh.map((e) => [e, now])) };
+return fresh.length ? [{ json: { message: `VAULT_RELAY ${fresh.join(' ')}` } }] : [];
 """
 
-# Tell each entry once: the same row and version for 30 days, the relay itself again
-# after a day. A run that broke in another way has no entries and is told as such.
+# Tell each entry once a day until it is solved: a missed alert must not let a report
+# leave the archive. The relay already spaces its own entries; 23 hours leave room for
+# a late alert. A run that broke in another way has no entries and is told as such.
 NEW_PROBLEMS = r"""
 const st = $getWorkflowStaticData('global');
-const DAY = 24 * 3600 * 1000;
 const now = Date.now();
-const ttl = (key) => (key.startsWith('relay:') ? DAY : 30 * DAY) - 60 * 1000;
-st.told = Object.fromEntries(Object.entries(st.told ?? {}).filter(([key, at]) => now - at < ttl(key)));
+st.told = Object.fromEntries(Object.entries(st.told ?? {}).filter(([, at]) => now - at < 23 * 3600 * 1000));
 const message = String($('Relay Failed').first().json.execution?.error?.message ?? '');
 const entries = (/VAULT_RELAY (.+)$/s.exec(message)?.[1] ?? '').split(' ').filter((e) => /^[A-Za-z0-9-]{1,128}:[a-z0-9_]{1,40}:([0-9a-f]{8}|none)$/.test(e));
 const fresh = [...new Set(entries.length ? entries : ['relay:run_failed:none'])].filter((e) => !(e in st.told));
 if (!fresh.length) return [];
 const WORDS = {
-  bad_row: '목록의 행이 올바르지 않음', name_mismatch: '파일 이름이 <회차 키>.md가 아님', file_unreadable: '파일을 읽지 못함', file_empty: '파일이 비어 있음',
+  bad_row: '목록의 행이 올바르지 않음', name_mismatch: '파일 이름이 회차 키와 다름', file_unreadable: '파일을 읽지 못함', file_empty: '파일이 비어 있음',
   hash_mismatch: '파일과 목록의 sha256이 계속 다름', too_large: '1 MiB를 넘음', manifest_unreadable: '목록을 읽지 못함',
   manifest_changed: '목록의 열이 다름', manifest_empty: '목록이 비어 있음', run_failed: '실행이 중간에 실패함',
 };
@@ -200,7 +199,7 @@ const text = ['보고서 vault 전달 실패', ...fresh.map((e) => {
   const [run, reason] = e.split(':');
   const word = WORDS[reason] ?? (reason.startsWith('refused_') ? `Gateway가 거부함(${reason.slice(8)})` : `Gateway 응답 이상(${reason.replace('gateway_', '')})`);
   return `- ${run === 'relay' ? '중계 전체' : run}: ${word}`;
-})].join('\n');
+})].join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 return [{ json: { chat_id: $input.first().json.chat_id, text, keys: fresh } }];
 """
 
@@ -389,6 +388,14 @@ relay = flow(
         when("Go On?", 2600, "={{ $json.go }}"),
         # Below the loop: n8n finishes the upper branch first.
         code("Report Problems", 800, REPORT, y=400),
+        node(
+            "Fail The Run",
+            "stopAndError",
+            1,
+            1000,
+            {"errorType": "errorMessage", "errorMessage": "={{ $json.message }}"},
+            400,
+        ),
     ],
     connect(
         ("Every Half Hour", 0, "Setting"),
@@ -407,6 +414,7 @@ relay = flow(
         ("Submit", 0, "Record Answer"),
         ("Record Answer", 0, "Go On?"),
         ("Go On?", 0, "Loop Over Files"),
+        ("Report Problems", 0, "Fail The Run"),
     ),
     errorWorkflow=ALERT_ID,
 )
@@ -434,7 +442,7 @@ alert = flow(
                 "operation": "sendMessage",
                 "chatId": "={{ $json.chat_id }}",
                 "text": "={{ $json.text }}",
-                # The text has no HTML; without a mode n8n sends Markdown.
+                # The text is escaped; without a mode n8n sends Markdown.
                 "additionalFields": {
                     "appendAttribution": False,
                     "disable_web_page_preview": True,
