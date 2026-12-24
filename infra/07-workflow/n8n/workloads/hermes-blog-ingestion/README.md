@@ -59,7 +59,7 @@ Gateway 설정과 자격 증명, Attester 서명 키 보관은 이 저장소 소
 | 항목 | 현재 상태 | 담당과 재개 조건 |
 | --- | --- | --- |
 | 서버 B 플러그인 설치 | 2026-12-22 설치(파일 20개 일치)와 첫 자연 제출 201·`persisted:true`(news 06:47 KST) 확인 | 끝남 |
-| 연구 메일 발송(이메일·Telegram·원장) | schema 7·`delivery_read` 자격 증명은 적용, n8n 발송 flow 두 개(이메일·Telegram)는 활성이며 10분마다 실행(2026-12-23 확인) | 수신처·일정 변경은 @buenhyden 승인 |
+| 연구 메일 발송(이메일·Telegram·원장) | schema 7·`delivery_read` 자격 증명은 적용, n8n 발송 flow 두 개(이메일·Telegram)는 Hermes 연구가 끝나 2026-12-24에 껐음 | 수신처·일정 변경은 @buenhyden 승인 |
 | 플러그인 원본 | 2026-12-23부터 `buenhyden/hermes-producer-plugin`이 원본(2026-12-17 결정을 대체). 설치된 producer tag의 profile-home hotfix 3개(`publisher/home.py`, `source_transport.py`, `report_file.py`)와 `run_layout.py`를 반영했고 2026-12-21 소유자가 수용. producer PR #36(merge `def52b91`)의 tag가 `f71c6a7`을 pin하고, 그 `producer/` 폴더가 승인한 head와 같음을 2026-12-22 확인 | 서버 B 설치는 Hermes 담당 보고(2026-12-22 00:56 KST 파일 20개 일치, 00:59 gateway 재시작 뒤 로드 확인). 첫 정규 제출은 서버 A 지표로 확인(news 06:47 KST). 이전 전의 local pin은 `tools.py` 하나였고, 지금은 pin이 없음 |
 | 서버 B 이전 마감(2026-12-16 이관) | 2026-12-22까지 서버 B에서 끝난 것: 비상승(non-elevated) 기동과 로그온 자동 시작, 전용 연구 profile과 cron 프롬프트 경로, `research-tmp-v2` 보고서 루트, plugin 설치, Prometheus의 연구 표본 metric, 비상승 시험 재실행 통과(소유자 결정 2026-12-22: 실행 계정의 비상승 프로세스로 충족, 별도 비관리자 계정 시험은 요구하지 않음), Firecrawl SDK base URL 고정과 인증 전환, research-host profile 전체와 기본 profile 설정·데이터 폴더의 소유자 변경과 보호 DACL(기존 ACL 백업 뒤). 기본 profile 루트도 2026-12-22에 보호 DACL을 적용해(기존 ACL 백업 뒤), 설정 파일을 새로 써도 `CodexSandboxUsers` 읽기를 물려받지 않음. 서버 B에 남은 항목 없음. 서버 A 항목은 2026-12-22에 모두 끝남: webhook 원천 허용 목록에는 B만 남았고, 고정된 `hermes_research.prom`은 없으며, `main`에서 webhook 제출이 수락되고 퇴역한 dashboard route는 404 | 끝남. 2026-12-22 @buenhyden이 이전을 수용. 결과는 `docs/01.requirements/0018-home-development-host.md`(Verification Method)가 추적 |
 
@@ -302,7 +302,7 @@ receipt·Export·ACK는 다시 정규화하거나 해시하지 않습니다. 에
   `hermes_research_last_report_bytes`, `hermes_research_blocked_total{blocked_reason}`이고
   label 값은 고정 enum뿐입니다. 지표 실패는 도구 결과를 바꾸지 않습니다. 연구
   세 작업이 2026-12-24에 끝나 이 지표를 보는 경보는 없고, 지난 값은 대시보드
-  `Applications/hermes-research`에서 봅니다.
+  `Applications/hermes-research`에서 기간을 2026-12-24 이전으로 잡아 봅니다.
   Pushgateway는 쓰지 않습니다. Hermes가 다른 계정으로 돌면 그 계정의 `~/backups/metrics`가
   없으므로 textfile은 생기지 않습니다. 서버 B(native Windows)에는 이 디렉터리가 없으므로
   플러그인은 같은 state에서 만든 같은 이름·label의 series를 OTLP/HTTP JSON으로 Alloy

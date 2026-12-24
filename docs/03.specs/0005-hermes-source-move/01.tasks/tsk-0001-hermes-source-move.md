@@ -124,7 +124,8 @@ tag, install or deletion.
 
 - Before W7, this repository must keep or replace the checks that read its own files:
   the client timeouts against the n8n execution limit, the Gateway timeout and the
-  Traefik limits in `test_dispatch.py`, and the alert rules with their promtool cases.
+  Traefik limits in `test_dispatch.py`, and the Attester alert rules, whose promtool
+  cases are in `tests/validation/fixtures/` already.
 - On 2026-12-23 the facts of the Plan were read again: the plugin repository has one
   later commit, `7b86687`, which touches no moved file, and the workload here still
   has 114 files. Three of them changed text about a Blog-data branch.
