@@ -1,6 +1,6 @@
 ---
 title: "n8n Workflow Backup Task"
-version: 0.1.3
+version: 0.1.4
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-24"
+updated: "2026-12-25"
 layer: specs
 artifact_id: "SPEC-0006-TSK-0001"
 parent_ids:
@@ -76,6 +76,12 @@ package and its pull requests. They cover no merge and no step on the host.
   nothing had changed since `6290697`.
 - After that run two workflows of SPEC-0007 were added to n8n, so the next timer run
   has a change to commit.
+- W2, failure: the timer run of 2026-12-25 started at 04:42:29 KST and failed at 04:47:33
+  with `n8n export: TimeoutExpired`. Nothing was committed. The host had no free memory
+  and no free swap, and the full backup, which started at 03:40, was still running.
+- The timer moves from 04:40 to 05:45 KST, because the full backup starts from 03:30 to
+  04:00 and took 93 minutes on 2026-12-24. The limit of 300 s stays. The owner has not
+  installed the new timer yet (`NOT_RUN`).
 
 #### Lifecycle Events
 

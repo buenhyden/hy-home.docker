@@ -598,6 +598,11 @@ class WorkflowBackupTests(_Fixture):
         self.assertIn("infra/07-workflow/n8n/backup/workflow_backup.py", service)
         self.assertNotIn("[Install]", service.splitlines())
         self.assertIn("WantedBy=timers.target", timer)
+        self.assertIn(
+            "OnCalendar=*-*-* 05:45:00 Asia/Seoul",
+            timer,
+            "between the full backup and the first briefings",
+        )
 
 
 @unittest.skipUnless(shutil.which("gitleaks"), "gitleaks is not installed")

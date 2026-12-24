@@ -2,8 +2,9 @@
 Description=Daily n8n workflow definition backup
 
 [Timer]
-# After the nightly database backup (03:30 to 04:00 KST).
-OnCalendar=*-*-* 04:40:00 Asia/Seoul
+# After the nightly full backup, which starts from 03:30 to 04:00 KST and takes about
+# an hour and a half, and before the first briefings at 07:00.
+OnCalendar=*-*-* 05:45:00 Asia/Seoul
 RandomizedDelaySec=600
 Persistent=true
 
