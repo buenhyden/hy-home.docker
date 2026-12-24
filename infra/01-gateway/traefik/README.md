@@ -1,13 +1,13 @@
 ---
 title: "Traefik Edge Router"
-version: "2.2.3"
+version: "2.2.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-24"
 created: "2025-11-12"
 ---
 
@@ -55,7 +55,7 @@ traefik/
 ├── dynamic/
 │   ├── middleware.yml  # 공유 미들웨어(SSO, RateLimit, BasicAuth)
 │   ├── tls.yaml        # TLS 인증서 매핑과 store
-│   └── *-otlp.yml, hermes-webhook.yml, blog-export.yml  # dynamic/README.md 참조
+│   └── *-otlp.yml, blog-export.yml  # dynamic/README.md 참조
 ├── docker-compose.yml  # 서비스 정의와 배포
 └── README.md           # 이 파일
 ```

@@ -1,13 +1,13 @@
 ---
 title: "07-Workflow Optimization Hardening Operations Policy"
-version: "2.2.3"
+version: "2.2.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-24"
 layer: "operations"
 artifact_id: "POL-0054"
 parent_ids:
@@ -84,7 +84,7 @@ next_review_at: "2027-05-13"
 | POL-0054-R32 | `mng-valkey` 중단 | 필수: Airflow와 n8n의 대기 작업이 모두 멈춘다고 취급하고 복구 확인에 두 엔진을 함께 포함한다 | none | none |
 | POL-0054-R33 | 항상 | 필수: Airflow는 native Keycloak Auth Manager, n8n은 자체 로그인, Flower는 ForwardAuth로 인증 주체를 구분하고 Flower는 opt-in `airflow-flower` profile로만 시작한다(`workflow`는 Flower를 선택하지 않는다) | none | none |
 | POL-0054-R34 | 항상 | 필수: `n8n-task-runner-worker`는 `workflow`/`workflow-n8n`, `blog-ingestion` Gateway는 별도 `blog-ingestion` capability profile로 유지한다 | none | none |
-| POL-0054-R35 | 외부 Blog 연계 | 필수: 외부 Blog 연계의 현재 계약·image pin·운영 상태는 [Hermes blog ingestion 워크로드 README](../../../../infra/07-workflow/n8n/workloads/hermes-blog-ingestion/README.md)와 Compose 선언이 소유하며 이 정책은 profile·하드닝 경계만 통제한다 | none | none |
+| POL-0054-R35 | 외부 Blog 연계 | 필수: 외부 Blog 연계의 현재 계약·image pin·운영 상태는 [Gateway 설정 README](../../../../infra/07-workflow/n8n/workloads/blog-gateway/README.md)와 Compose 선언이 소유하며 이 정책은 profile·하드닝 경계만 통제한다 | none | none |
 | POL-0054-R36 | 항상 | 금지: 앱별 전용 broker(`dedicated-valkey` profile 등)를 다시 구현한다 | none | none |
 
 - **Required**:

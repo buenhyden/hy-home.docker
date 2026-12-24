@@ -2,7 +2,7 @@
   "annotations": {
     "list": []
   },
-  "description": "Local dashboard: Hermes agent runtime from the hermes-otel plugin (sessions, cost, tools, TTFT, tokens) over the authenticated Alloy OTLP path; Hermes Research Reports stay in hyhome-hermes-research.",
+  "description": "Local dashboard: Hermes agent runtime from the hermes-otel plugin (sessions, cost, tools, TTFT, tokens) over the authenticated Alloy OTLP path.",
   "editable": false,
   "graphTooltip": 1,
   "panels": [

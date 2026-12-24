@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import pathlib
-import tomllib
 from collections.abc import Mapping
 
 from scripts.lib.document_governance import semver
@@ -147,19 +146,16 @@ def version_change_findings(
 PRODUCT_VERSION_FILES = (
     "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/"
     "OpsflowSmtp/package.json",
-    "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/pyproject.toml",
     "labs/storybook/nextjs/package.json",
     "labs/storybook/nextjs/packages/ui/package.json",
 )
 
 
-def _product_version(text: str | None, path: str) -> tuple[bool, object]:
+def _product_version(text: str | None) -> tuple[bool, object]:
     """Return (parsed, version); a missing text or an unparsable file is not parsed."""
     if text is None:
         return False, None
     try:
-        if path.endswith(".toml"):
-            return True, tomllib.loads(text).get("project", {}).get("version")
         values = json.loads(text)
     except (ValueError, AttributeError):
         return False, None
@@ -185,9 +181,9 @@ def product_version_findings(root: pathlib.Path, base_ref: str | None) -> list[F
         except (OSError, UnicodeError):
             continue
         base_ok, base = _product_version(
-            _text_at_ref(root, pathlib.Path(path), base_ref), path
+            _text_at_ref(root, pathlib.Path(path), base_ref)
         )
-        head_ok, head = _product_version(head_text, path)
+        head_ok, head = _product_version(head_text)
         if not (base_ok and head_ok) or not semver.is_semver(base) or head == base:
             continue
         if not semver.is_semver(head):

@@ -218,7 +218,7 @@ fi
 
 "${compose[@]}" run --rm --no-deps backup-sqlite-export || status=1
 
-# Blog ingestion Gateway: the Gateway's own online backup (RUN-0053 row 65)
+# Blog ingestion Gateway: the Gateway's own online backup (RUN-0053 row 50)
 # into a private folder in the container's tmpfs, streamed out; the host opens
 # the copy read-only for an integrity check. A stopped Gateway is skipped; a
 # failed, empty or corrupt copy is dropped and fails the run.

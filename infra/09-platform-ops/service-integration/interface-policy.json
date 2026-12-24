@@ -490,57 +490,6 @@
    "b_access": "Browser log viewer if B is inside ADMIN_UI_ALLOWED_CIDRS"
   },
   {
-   "id": "file/blog-export.yml/blog-attestation",
-   "current": "lan-traefik-http",
-   "target": "lan-traefik-http",
-   "consumers": [
-    "Linux attester on server A (hermes-attester.timer, publisher attest-queue)"
-   ],
-   "auth": "Source allowlist HOST_LAN_BIND_IP/32 plus bearer",
-   "status": "NOT_RUN",
-   "handoff": [
-    "NET-W04-H01"
-   ],
-   "upstream": [
-    "http://blog-ingestion:8787"
-   ],
-   "b_access": "None: server A host only"
-  },
-  {
-   "id": "file/blog-export.yml/blog-attestation-defer",
-   "current": "lan-traefik-http",
-   "target": "lan-traefik-http",
-   "consumers": [
-    "Linux attester on server A (hermes-attester.timer, publisher attest-queue --queue-cursor)"
-   ],
-   "auth": "Source allowlist HOST_LAN_BIND_IP/32 plus bearer",
-   "status": "NOT_RUN",
-   "handoff": [
-    "NET-W04-H01"
-   ],
-   "upstream": [
-    "http://blog-ingestion:8787"
-   ],
-   "b_access": "None: server A host only"
-  },
-  {
-   "id": "file/blog-export.yml/blog-attestation-read",
-   "current": "lan-traefik-http",
-   "target": "lan-traefik-http",
-   "consumers": [
-    "Linux attester on server A (hermes-attester.timer, publisher attest-queue)"
-   ],
-   "auth": "Source allowlist HOST_LAN_BIND_IP/32 plus bearer",
-   "status": "NOT_RUN",
-   "handoff": [
-    "NET-W04-H01"
-   ],
-   "upstream": [
-    "http://blog-ingestion:8787"
-   ],
-   "b_access": "None: server A host only"
-  },
-  {
    "id": "file/blog-export.yml/blog-mail-triage-read",
    "current": "lan-traefik-http",
    "target": "lan-traefik-http",
@@ -607,21 +556,6 @@
     "http://blog-ingestion:8787"
    ],
    "b_access": "Export list and files: server B only"
-  },
-  {
-   "id": "file/hermes-webhook.yml/hermes-blog-ingestion-webhook",
-   "current": "lan-traefik-http",
-   "target": "lan-traefik-http",
-   "consumers": [
-    "Hermes on server B (native Windows, CL-HERMES-B)"
-   ],
-   "auth": "Source allowlist HERMES_WEBHOOK_SOURCE_IP/32 (server B) plus n8n header auth; POST only. Host A's transitional HOST_LAN_BIND_IP/32 was removed by HERMES-MOVE-H01",
-   "status": "HANDOFF",
-   "handoff": [
-    "HERMES-MOVE-H01"
-   ],
-   "upstream": [],
-   "b_access": "Research-report webhook from Hermes on B; no sender remains on A"
   },
   {
    "id": "file/openclaw-otlp.yml/openclaw-otlp",
@@ -2049,18 +1983,6 @@
    ]
   },
   {
-   "id": "FL-03",
-   "source": "Host attester on A (HOST_LAN_BIND_IP; stays on A after the Hermes move)",
-   "destination": "blog-ingestion via Traefik",
-   "protocol": "HTTPS POST/GET",
-   "purpose": "Attestation queue and attestations",
-   "interfaces": [
-    "file/blog-export.yml/blog-attestation",
-    "file/blog-export.yml/blog-attestation-defer",
-    "file/blog-export.yml/blog-attestation-read"
-   ]
-  },
-  {
    "id": "FL-04",
    "source": "OpenClaw on B (OPENCLAW_OTLP_SOURCE_IP)",
    "destination": "alloy:4321 via Traefik",
@@ -2135,11 +2057,10 @@
   {
    "id": "FL-23",
    "source": "Hermes on B (native Windows, 192.168.0.22)",
-   "destination": "n8n and Alloy via Traefik",
+   "destination": "Alloy via Traefik",
    "protocol": "HTTPS POST",
-   "purpose": "Research-report webhook and Hermes telemetry after the move",
+   "purpose": "Hermes telemetry after the move",
    "interfaces": [
-    "file/hermes-webhook.yml/hermes-blog-ingestion-webhook",
     "file/hermes-otlp.yml/hermes-otlp"
    ]
   }
@@ -2334,19 +2255,13 @@
    "runtime": "native Windows; service manager not observed",
    "trust": "Windows Root store with the HOME root CA (NET-W03-H03); the Python runtime must use it",
    "dns": "NRPT .hy.home.arpa to 192.168.0.13 (NET-W03-H03)",
-   "credentials": "names only, on B (not read): Alloy hermes OTLP bearer, n8n research webhook header and address policy, SearXNG Basic user, crawl4ai and firecrawl gate bearers",
+   "credentials": "names only, on B (not read): Alloy hermes OTLP bearer, SearXNG Basic user, crawl4ai and firecrawl gate bearers",
    "uses": [
     {
      "interface": "file/hermes-otlp.yml/hermes-otlp",
      "function": "traces, metrics (incl. research metrics) and logs to Alloy",
      "status": "VERIFIED",
      "evidence": "2,062 x 200 from 192.168.0.22 (logs 1,339, traces 509, metrics 214), Traefik access log 2026-12-06 02:39-04:54 UTC; service names hermes-agent, hermes-gateway, hermes-research"
-    },
-    {
-     "interface": "file/hermes-webhook.yml/hermes-blog-ingestion-webhook",
-     "function": "research-report plugin ingestion webhook to n8n",
-     "status": "VERIFIED",
-     "evidence": "natural 07:00 KST run of 2026-12-08: webhook accepted and the Gateway persisted report c9d44d94; 2026-12-09 07:20 and 08:09 KST runs 201"
     },
     {
      "interface": "searxng-gate/router/searxng-api",
@@ -2720,52 +2635,6 @@
     "health": "compose healthcheck and the gate's own /healthz on the internal network",
     "owner": "hy-home.docker network and Firecrawl operators on .13",
     "revision": "infra/08-ai/crawl4ai/crawl4ai_gate.py in this repository at the merged main revision"
-   }
-  },
-  {
-   "id": "n8n.hermes_ingest",
-   "interfaces": [
-    "file/hermes-webhook.yml/hermes-blog-ingestion-webhook"
-   ],
-   "business": {
-    "capability": "research report submission",
-    "operation": "POST /webhook/hermes-blog-ingestion",
-    "owner": "Hermes and hermes-producer-plugin produce; blog-data owns the report contract; n8n relays to the Gateway",
-    "callers": [
-     "Hermes on Windows .22"
-    ]
-   },
-   "deployment": {
-    "kind": "docker",
-    "owner": "hy-home.docker on Linux .13"
-   },
-   "endpoints": {
-    "windows-b-lan": "https://n8n.${DEFAULT_URL}/webhook/hermes-blog-ingestion (Traefik 443)"
-   },
-   "protocol": "HTTP webhook (blog-data ingestion-v1)",
-   "auth": {
-    "method": "source allowlist HERMES_WEBHOOK_SOURCE_IP/32 plus n8n header auth",
-    "secret_ref": "external:n8n credential store (header value with Hermes)",
-    "manager": "owner on .13 and the Hermes owner",
-    "scope": "POST only, Hermes producer",
-    "lifecycle": "rotate by replacing the n8n header credential and the Hermes copy together"
-   },
-   "data": {
-    "class": "internal",
-    "export": "the signed-for-later report payload of ingestion-v1; no Producer local files",
-    "retention": "Gateway SQLite with backup; blog-data owns Export retention"
-   },
-   "execution": {
-    "deadline_s": "UNVERIFIED",
-    "max_calls": "one submission per research run",
-    "idempotency": "same bytes with the same idempotency key may be repeated",
-    "retry": "Hermes repeats the identical submission only",
-    "unknown": "a lost answer is resolved by repeating the same bytes and key, never a new report"
-   },
-   "operations": {
-    "health": "Gateway healthcheck, BlogIngestionMetricsDown/Missing",
-    "owner": "hy-home.docker operators; blog-data for the contract",
-    "revision": "Gateway image sha256:4d4770826f40 (blog-data 8830163cb0)"
    }
   },
   {

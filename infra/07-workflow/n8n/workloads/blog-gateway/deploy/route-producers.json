@@ -1,0 +1,58 @@
+{
+  "schema": "hy-home route-producers/1",
+  "note": "Which authenticated producer may use each route into the blog-data Gateway on HOME (blog-data SPEC-0167). gateway_route_producers is the target of the live Gateway route_producers setting: gmail submits (blog-data SPEC-0174) and is read and triaged by the operator (blog-data SPEC-0175), owner 2026-12-12; hermes keeps the read and acknowledgement of its old Exports only. The owner ended the Hermes submission, the signing and the report delivery on 2026-12-24. A scope without a producer is left out, because the Gateway refuses an empty list; no credential may hold such a scope. No token, digest or secret belongs here.",
+  "gateway_route_producers": {
+    "ingest": ["gmail"],
+    "read": ["gmail"],
+    "export_read": ["hermes"],
+    "export_ack": ["hermes"],
+    "triage": ["gmail"]
+  },
+  "routes": [
+    {
+      "route": "Receiver Export read",
+      "router": "blog-export-read",
+      "method": "GET",
+      "path": "/v1/exports, /v1/exports/{id}, /v1/exports/{id}/files/{seq}",
+      "producer": "hermes",
+      "scope": "export_read",
+      "status": "active"
+    },
+    {
+      "route": "Receiver Export ACK",
+      "router": "blog-export-ack",
+      "method": "POST",
+      "path": "/v1/exports/{id}/acks",
+      "producer": "hermes",
+      "scope": "export_ack",
+      "status": "active"
+    },
+    {
+      "route": "Gmail label ingestion through n8n",
+      "router": "n8n workflow Research Mail: Gmail Label Ingestion (internal) to http://blog-ingestion:8787",
+      "method": "POST",
+      "path": "/v1/ingestions",
+      "producer": "gmail",
+      "scope": "ingest",
+      "status": "active"
+    },
+    {
+      "route": "Operator mail triage read",
+      "router": "blog-mail-triage-read",
+      "method": "GET",
+      "path": "/v1/candidates",
+      "producer": "gmail",
+      "scope": "read",
+      "status": "active"
+    },
+    {
+      "route": "Operator mail triage decision",
+      "router": "blog-mail-triage",
+      "method": "POST",
+      "path": "/v1/candidates/{id}/triage",
+      "producer": "gmail",
+      "scope": "triage",
+      "status": "active"
+    }
+  ]
+}

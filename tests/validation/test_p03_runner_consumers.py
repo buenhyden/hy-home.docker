@@ -49,7 +49,6 @@ class P03RunnerConsumerTests(unittest.TestCase):
         reviewed_paths = {path.relative_to(ROOT).as_posix() for path, _ in rows}
         self.assertEqual(
             {
-                "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/workflow.json",
                 "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/"
                 "workflows/manifest-outbox-mailpit.json",
                 "infra/07-workflow/n8n/workloads/task-runner-warmup/workflow.json",

@@ -1037,6 +1037,7 @@
         "tests.validation.test_n8n_general_mail",
         "tests.validation.test_n8n_infra_status_mail",
         "tests.validation.test_n8n_drive_briefing",
+        "tests.validation.test_blog_gateway_routes",
         "tests.validation.test_blog_receiver_signal",
         "tests.validation.test_n8n_search_tools",
         "tests.validation.test_n8n_agent_gateway",
@@ -1128,32 +1129,6 @@
       "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
     },
     {
-      "gate_id": "leaf.p03-hermes",
-      "kind": "leaf",
-      "entrypoint": "scripts/validation/check-p03-hermes.py",
-      "argv": [],
-      "cwd": ".",
-      "allowed_env_keys": [],
-      "timeout_minutes": 10,
-      "opaque": true,
-      "suite_key": "p03-hermes",
-      "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#local-qaci-orchestration"
-    },
-    {
-      "gate_id": "leaf.p11-hermes",
-      "kind": "leaf",
-      "entrypoint": "scripts/validation/check-p11-hermes.py",
-      "argv": [],
-      "cwd": ".",
-      "allowed_env_keys": [],
-      "timeout_minutes": 10,
-      "opaque": true,
-      "suite_key": "p11-hermes",
-      "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#local-qaci-orchestration"
-    },
-    {
       "gate_id": "leaf.release-regressions",
       "kind": "leaf",
       "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
@@ -1177,7 +1152,6 @@
       "argv": [
         "run-unittest",
         "tests.lib.test_surface_ownership",
-        "tests.validation.test_hermes_candidate_validator",
         "tests.validation.test_reference_stage_repo_contract",
         "tests.validation.test_script_manifest",
         "tests.validation.test_validator_entrypoints",
@@ -1214,8 +1188,6 @@
         "tests.validation.test_p03_owned_docker",
         "tests.validation.test_p03_worker_models",
         "tests.validation.test_p03_models_native",
-        "tests.validation.test_p03_hermes_gate",
-        "tests.validation.test_p11_hermes_gate",
         "tests.validation.test_p02_service_contracts",
         "tests.validation.test_p02_gateway_port_validation",
         "tests.validation.test_p02_prometheus_contracts",
@@ -1467,7 +1439,6 @@
         "run-unittest",
         "tests.lib.gate.test_github_workflow_contract",
         "tests.lib.gate.test_p03_workflow_contract",
-        "tests.lib.gate.test_p11_workflow_contract",
         "-v"
       ],
       "cwd": ".",
@@ -1740,8 +1711,6 @@
         "leaf.repository-integrity-regressions",
         "leaf.wiki-contract-regressions",
         "leaf.execution-environment-regressions",
-        "leaf.p03-hermes",
-        "leaf.p11-hermes",
         "ci.opsflow-smtp-node-package"
       ]
     },
@@ -2102,13 +2071,11 @@
           "scripts/knowledge/report-graphify-health.sh",
           "scripts/operations/storybook_design_export.py",
           "scripts/operations/storybook_image.py",
-          "scripts/validation/check-hermes-candidate.py",
           "scripts/validation/check-project-registration.py",
           "scripts/validation/check-text-style.py",
           "tests/__init__.py",
           "tests/lib/__init__.py",
           "tests/validation/__init__.py",
-          "tests/validation/test_hermes_candidate_validator.py",
           "tests/validation/test_project_registration.py",
           "tests/validation/test_storybook_image.py",
           "tests/validation/test_validator_entrypoints.py"
@@ -2259,6 +2226,9 @@
           "tests/validation/test_n8n_drive_briefing.py",
           "infra/07-workflow/n8n/workloads/drive-briefing/",
           "infra/07-workflow/n8n/workloads/research-mail/",
+          "tests/validation/test_blog_gateway_routes.py",
+          "infra/07-workflow/n8n/workloads/blog-gateway/",
+          "infra/01-gateway/traefik/dynamic/blog-export.yml",
           "tests/validation/test_blog_receiver_signal.py",
           "infra/01-gateway/traefik/dynamic/blog-receiver-otlp.yml",
           "tests/validation/test_n8n_search_tools.py",
@@ -2485,29 +2455,6 @@
         ],
         "suites": [
           "operations",
-          "repository-integrity"
-        ]
-      },
-      {
-        "prefixes": [
-          "scripts/validation/check-p03-hermes.py",
-          "tests/validation/test_p03_hermes_gate.py",
-          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/hermes-plugin/tools.py",
-          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/hermes-plugin/webhook_transport.py",
-          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/tests/test_research_report_plugin.py",
-          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/tests/test_webhook_transport.py"
-        ],
-        "suites": [
-          "repository-integrity"
-        ]
-      },
-      {
-        "prefixes": [
-          "scripts/validation/check-p11-hermes.py",
-          "tests/validation/test_p11_hermes_gate.py",
-          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/"
-        ],
-        "suites": [
           "repository-integrity"
         ]
       },
@@ -2829,9 +2776,7 @@
       },
       {
         "prefixes": [
-          "scripts/validation/check-hermes-candidate.py",
           "scripts/validation/check-project-registration.py",
-          "tests/validation/test_hermes_candidate_validator.py",
           "tests/validation/test_project_registration.py",
           "tests/validation/test_reference_stage_repo_contract.py",
           "tests/validation/test_validator_entrypoints.py"
@@ -3022,31 +2967,6 @@
           "tests/validation/test_p03_runner_isolation.py"
         ],
         "root_gate_ids": [
-          "leaf.repository-integrity-regressions"
-        ]
-      },
-      {
-        "prefixes": [
-          "scripts/validation/check-p03-hermes.py",
-          "tests/validation/test_p03_hermes_gate.py",
-          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/hermes-plugin/tools.py",
-          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/hermes-plugin/webhook_transport.py",
-          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/tests/test_research_report_plugin.py",
-          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/tests/test_webhook_transport.py"
-        ],
-        "root_gate_ids": [
-          "leaf.p03-hermes",
-          "leaf.repository-integrity-regressions"
-        ]
-      },
-      {
-        "prefixes": [
-          "scripts/validation/check-p11-hermes.py",
-          "tests/validation/test_p11_hermes_gate.py",
-          "infra/07-workflow/n8n/workloads/hermes-blog-ingestion/"
-        ],
-        "root_gate_ids": [
-          "leaf.p11-hermes",
           "leaf.repository-integrity-regressions"
         ]
       },
@@ -3565,6 +3485,9 @@
           "tests/validation/test_n8n_workflow_backup.py",
           "tests/validation/test_n8n_infra_status_mail.py",
           "tests/validation/test_n8n_drive_briefing.py",
+          "tests/validation/test_blog_gateway_routes.py",
+          "infra/07-workflow/n8n/workloads/blog-gateway/",
+          "infra/01-gateway/traefik/dynamic/blog-export.yml",
           "tests/validation/test_blog_receiver_signal.py",
           "tests/validation/test_n8n_search_tools.py",
           "tests/validation/test_n8n_agent_gateway.py"

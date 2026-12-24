@@ -1,13 +1,13 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.9.4"
+version: "2.9.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-24"
 created: "2026-01-12"
 ---
 
@@ -164,9 +164,9 @@ grafana/
 | 07-workflow | `airflow-statsd-exporter` | `airflow-monitor` | `Applications/airflow`, `Infrastructure/containers` |  |
 | 07-workflow | `airflow-triggerer` | `airflow-monitor` | `Applications/airflow`, `Infrastructure/containers` |  |
 | 07-workflow | `airflow-worker` | `airflow-monitor` | `Applications/airflow`, `Infrastructure/containers` |  |
-| 07-workflow | `blog-ingestion` | `blog-ingestion` | `Infrastructure/containers`, `Infrastructure/service-logs` | own `blog-ingestion` profile; Gateway metrics listener bound to `blog_ingestion_metrics_net` (`10.250.58.2:9464`) gives per-producer unsigned and unacknowledged ages for the two-step alerts; no dashboard yet |
+| 07-workflow | `blog-ingestion` | `blog-ingestion` | `Infrastructure/containers`, `Infrastructure/service-logs` | own `blog-ingestion` profile; Gateway metrics listener bound to `blog_ingestion_metrics_net` (`10.250.58.2:9464`) gives the per-producer age of unacknowledged Exports for its alert; no dashboard yet |
 | 07-workflow | `flower` | `flower` | `Applications/flower`, `Infrastructure/containers` | opt-in `airflow-flower`; job `expected_state` is `off` until started |
-| 07-workflow | `n8n` | `n8n-monitor` | `Applications/n8n-system-health`, `Applications/n8n-workflow-analytics`, `Applications/hermes-research`, `Infrastructure/containers` | `Applications/hermes-research`는 서버 B Hermes 플러그인이 OTLP(`hermes-otlp`)로 보내는 `hermes_research_*` 지표 |
+| 07-workflow | `n8n` | `n8n-monitor` | `Applications/n8n-system-health`, `Applications/n8n-workflow-analytics`, `Infrastructure/containers` | 없음 |
 | 07-workflow | `n8n-task-runner-worker` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; its isolated runner network keeps Gatus out |
 | 07-workflow | `n8n-worker` | `n8n-worker` | `Applications/n8n-worker`, `Infrastructure/containers`, `Infrastructure/service-logs` | worker server bound to `n8n_worker_metrics_net`; queue counts stay on the `n8n-monitor` job |
 | 07-workflow | `n8n-sandbox-api` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; the service's own metrics are off |
@@ -254,7 +254,6 @@ project/run/attempt는 SQL literal escaping을 사용하고 결과는 500행으�
 | `Applications/airflow` | `hyhome-airflow` | monitoring-mixins apache-airflow/apache-airflow-overview.json (2026-03-26) |
 | `Applications/airflow-db` | `hyhome-airflow-db` | Local dashboard: no external dashboard matches airflow metadata database (read-only) |
 | `Applications/flower` | `hyhome-flower` | Local dashboard: no external dashboard matches flower |
-| `Applications/hermes-research` | `hyhome-hermes-research` | Local dashboard: no external dashboard matches the Hermes plugin `hermes_research_*` OTLP metrics |
 | `Applications/hermes-agent` | `hyhome-hermes-agent` | Local dashboard: no external dashboard matches the hermes-otel metric names and the Alloy Hermes receiver labels |
 | `Applications/openclaw-gateway` | `hyhome-openclaw-gateway` | Local dashboard: no external dashboard matches the OpenClaw diagnostics-otel metric names and the Alloy OpenClaw receiver labels |
 | `Applications/n8n-system-health` | `applications-n8n-system-health` | grafana.com dashboard 24474 revision 1 (2025-11-26) |

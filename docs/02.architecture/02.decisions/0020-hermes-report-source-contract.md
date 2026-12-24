@@ -1,13 +1,13 @@
 ---
 title: "Hermes Report Source Contract"
-version: "2.0.3"
+version: "2.0.4"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-24"
 artifact_id: "PROD-ADR-0020"
 parent_ids:
 - "PROD-AD-0004"
@@ -70,7 +70,7 @@ untracked draft, treated as data). On 2026-11-06 the owner answered "초안 작�
 
 ### Sources
 
-- [Workload README](../../../infra/07-workflow/n8n/workloads/hermes-blog-ingestion/README.md)
+- [Gateway settings](../../../infra/07-workflow/n8n/workloads/blog-gateway/README.md)
 - [Home and Development Host Architecture](../01.descriptions/0024-home-development-host.md)
 
 ### Decision Scope
@@ -158,6 +158,10 @@ outputs.
 Decided by the owner, @buenhyden; status `accepted`. On 2026-11-06 the owner
 answered "초안 작성 (권장)" to drafting this contract. The owner approved the implementing Spec's work on 2026-11-06 ("승인"), and this ADR moved to `accepted` after #774 merged it as `proposed`; an accepted ADR is replaced only by a new ADR.
 Effective from 2026-11-06.
+
+The owner ended the Hermes research submissions on 2026-12-24. No current program
+produces or reads this contract any more; it explains the reports that were stored
+before.
 
 ## 운영 영향 및 이관 대상
 

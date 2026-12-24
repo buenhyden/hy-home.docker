@@ -1,6 +1,6 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.6.11"
+version: "2.6.12"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -87,7 +87,6 @@ state=/home/hyunyoun/backups                 # the BACKUP_STATE_REPO_DIR value (
 host=/home/hyunyoun/storage/backups          # the BACKUP_HOST_REPO_DIR value (data disk)
 sudo install -d -o 70 -g 70 -m 0750 "$state/pgbackrest"
 sudo install -d -o 70 -g 70 -m 0750 "$state/dev-pgbackrest"
-# restic mount는 /var/lib/hermes-attester도 있어야 한다(create_host_path: false)
 install -d -m 0700 "$state/restic" "$state/staging" "$host/restic"
 install -d -m 0755 "$state/metrics"          # before node-exporter is (re)created
 ```

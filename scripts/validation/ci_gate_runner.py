@@ -1627,8 +1627,6 @@ _PARALLEL_READONLY_GATE_IDS = frozenset(
         "leaf.commit-message-contract",
         "leaf.zizmor",
         "leaf.storybook-contract",
-        "leaf.p03-hermes",
-        "leaf.p11-hermes",
     }
 )
 _MAX_PARALLEL_READONLY_WORKERS = 4
