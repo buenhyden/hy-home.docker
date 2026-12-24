@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Task"
-version: 0.1.2
+version: 0.1.3
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -40,8 +40,14 @@ Source: user. On 2026-12-24 @buenhyden was shown the three steps on the host (ap
 that, with this package still a draft, the answer would be recorded as the approval
 of its operation. The answer was "승인". The owner then ordered each further step on
 its own: "Missing Rounds 노드 8개 자격 연결 진행", "사업화 트래커를 enabled = true로
-바꾼다", and published both flows. The approval covers the business tracker. The two
-news trackers and any hand-over to the Gateway are not covered.
+바꾼다", and published both flows. That approval covers the business tracker.
+
+#### W4 Approval
+
+Source: user. Later on 2026-12-24 @buenhyden was shown the five steps of W4 with their
+stop conditions, and that real sends begin after them. The answer ordered to apply the
+new ledger and the chats of the three trackers, to import and publish both flows and,
+"확인이 끝나면 세 트래커를 켠다". A hand-over to the Gateway is not covered.
 
 ## Execution Log
 
@@ -96,6 +102,22 @@ news trackers and any hand-over to the Gateway are not covered.
   round, and the loss at a month end was wider than the text said; both are corrected.
   Two doubts did not hold: the report cells show the plain address, and the installed
   node keeps a column that has only a header. Only the author checked the corrections.
+- W3: pull request 1825 merged on 2026-12-24 as `0a3630e`.
+- W4, preparation: the owner shared the three trackers with the service account as a
+  viewer and entered their spreadsheet IDs. Two of them were editors at first; the
+  check found it before any use. The IDs were compared with the trackers.
+- W4, apply: the new ledger and three chat rows were applied in one transaction. Both
+  flows were imported and published, equal to the source apart from the credentials
+  and the document and tab of `Poll Business`. The other 14 workflows did not change.
+  The import took 13 minutes on a saturated disk. The run at 11:50 KST with only the
+  business tracker succeeded.
+- W4, first read: at 12:00 KST the run recorded 18 rounds of the world news, 17 of the
+  IT news and 8 of the email tracker, all as `backfill`. The numbers equal the rounds
+  in the sheets. No email was requested and nothing was sent.
+- W4, first sends: the afternoon round of the world news was found at 13:20 KST and
+  sent by Telegram at 13:30 and by email at 13:33. The one of the IT news was found at
+  13:30 and sent at 13:40 and 13:44. Each went out once, with the report link. The
+  absence check at 14:00 succeeded and told nothing.
 
 #### Lifecycle Events
 
@@ -130,16 +152,19 @@ news trackers and any hand-over to the Gateway are not covered.
 | E01 | AC-0001, AC-0002, AC-0003, AC-0004 | W1 | automated | The flows of this change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: 26 tests with synthetic rows; the five ledger tests are skipped here and belong to E02 | true | - |
 | E02 | AC-0001, AC-0002, AC-0003 | W1 | automated | The ledger of this change | PostgreSQL 18.7 container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_drive_briefing.LedgerSql` | 0 | PASS | This Task: 5 tests, run in one reused container with a clean schema for each test, because the disk of the host was saturated | true | - |
 | E03 | AC-0004 | W1 | automated | The backup script of this change | Python 3.12.3 unittest | `python3 -m unittest tests.validation.test_n8n_workflow_backup` | 0 | PASS | This Task: 29 tests | true | - |
-| E04 | AC-0001, AC-0002, AC-0003, AC-0004 | W2 | observation | Real rounds in the running n8n | The published flows | - | - | NOT_RUN | Waits for the first new round and for a real absence | true | - |
+| E04 | AC-0001, AC-0002, AC-0003, AC-0004 | W2 | observation | Real rounds in the running n8n | The published flows | - | - | NOT_RUN | Waits for a real absence alert and for the first new round of the business and the email tracker; the rest is E09 and E10 | true | - |
 | E05 | AC-0002 | W2 | observation | The first run, 2026-12-24 08:29 KST | Owner-run in the n8n editor, 3.5.6 | - | - | PASS | This Task: 7 rounds, all `backfill`; 0 mail requests, 0 Telegram sends | true | - |
 | E06 | AC-0001 | W2 | observation | The first scheduled run, 2026-12-24 08:50 KST | `Catch Up` of the published flow | - | - | PASS | This Task: execution 6741, success, no new round and nothing sent | false | - |
 | E07 | AC-0001, AC-0002, AC-0003, AC-0004 | W3 | automated | The flows of the W3 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: 30 tests; the 7 ledger tests belong to E08 | true | - |
 | E08 | AC-0001, AC-0002, AC-0003 | W3 | automated | The ledger of the W3 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_drive_briefing.LedgerSql` | 0 | PASS | This Task: 7 tests in one reused container. The new ledger was also applied over the live version with two rounds in it | true | - |
+| E09 | AC-0002 | W4 | observation | The first read of three trackers, 2026-12-24 12:00 KST | The published flow | - | - | PASS | This Task: 43 rounds, all `backfill`; 0 mail requests, 0 Telegram sends | true | - |
+| E10 | AC-0001, AC-0003 | W4 | observation | Two new rounds and a check without an absence, 2026-12-24 13:20 to 14:01 KST | The published flows | - | - | PASS | This Task: world news 13 items, IT news 8 items; one Telegram message and one email each, first attempt; no alert | true | - |
 
 ### Resolution Links
 
 E04 is open. The Google read, the ledger and the schedule have been seen in the
-running n8n. An email, a Telegram message and an absence alert have not.
+running n8n, and so have the first emails and Telegram messages. An absence alert has
+not.
 
 ## Acceptance Decision
 
@@ -154,8 +179,8 @@ running n8n. An email, a Telegram message and an absence alert have not.
 
 ### Remaining Conditions
 
-The first new round with one email and one Telegram message, a real absence alert, W4,
-and the owner's acceptance.
+A real absence alert, the first new round of the business and the email tracker, and
+the owner's acceptance.
 
 ## Handoff
 
@@ -166,5 +191,5 @@ the open conditions in RUN-0053.
 
 ### Next Owner
 
-@buenhyden, for the approval of W4 after W3 is merged. The first briefing is read
-after the next new round of the business tracker.
+@buenhyden, for the acceptance after the morning rounds of 2026-12-25. The
+spreadsheets of 2027 are entered in `source_year` when they exist.

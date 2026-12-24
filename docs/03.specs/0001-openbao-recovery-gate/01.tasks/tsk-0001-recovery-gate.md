@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.5.7
+version: 0.5.8
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -251,7 +251,12 @@ owner frees the space through
 
 The run of 2026-12-24 failed the same way: the R2 copy was refused at 03:40 KST, up to
 7,708,460,021 bytes after the upload, with the repository unchanged at 7,326,094,643
-bytes. W4 stays held.
+bytes.
+
+The owner then raised the cap to 8,500,000,000 bytes (pull request 1824). A run that
+started at 10:32 KST ended with success at 12:05 KST, its R2 copy included, and
+`HyhomeBackupStale` cleared. The repository holds 7,765,348,221 bytes. No cold boot
+preceded it, so it is no W6 observation. W4 still needs the R2 margin from the owner.
 
 ### Blockers and Decisions
 
