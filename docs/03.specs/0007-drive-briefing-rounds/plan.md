@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Plan"
-version: 0.1.2
+version: 0.1.3
 type: sdlc/plan
 status: approved
 owner: "@buenhyden"
@@ -21,9 +21,9 @@ created: "2026-12-24"
 
 ### Outcome
 
-This Plan delivers [SPEC-0007](spec.md) in four work units: the source with its
-tests, the start of the business tracker, the reading of the month tabs, and the
-start of the other three trackers.
+This Plan delivers [SPEC-0007](spec.md) in six work units: the source with its
+tests, the start of the business tracker, the reading of the month tabs, the
+start of the other three trackers, the jobs and the money tracker, and their start.
 
 ### Constraints
 
@@ -42,7 +42,7 @@ this Plan does not touch that folder.
 
 ### Prerequisites
 
-None for W1 and W3. W2 and W4 need a service account with viewer access to each
+None for W1, W3 and W5. W2, W4 and W6 need a service account with viewer access to each
 tracker, its spreadsheet ID in the ledger, and the chats.
 
 ### Shared Resources
@@ -63,11 +63,14 @@ tracker, its spreadsheet ID in the ledger, and the chats.
 | W2 | The business tracker runs on the host | W1 | SPEC-0007-TSK-0001 | The running n8n and its database, by the owner | AC-0001, AC-0002, AC-0003, AC-0004 | CHK-0004 |
 | W3 | Rounds from the month tabs, the report link, the email briefing and the spreadsheet of a year | W1 | SPEC-0007-TSK-0001 | The write scope of W1 without the backup | AC-0001, AC-0002, AC-0003, AC-0004 | CHK-0001, CHK-0002 |
 | W4 | The other three trackers run on the host | W2, W3 | SPEC-0007-TSK-0001 | The running n8n and its database, by the owner | AC-0001, AC-0002, AC-0003, AC-0004 | CHK-0004 |
+| W5 | The jobs and the money tracker, no trigger, the month start, and rounds without items | W3 | SPEC-0007-TSK-0001 | The write scope of W3 | AC-0001, AC-0002, AC-0003, AC-0004 | CHK-0001, CHK-0002 |
+| W6 | W5 runs on the host, and the two trackers are switched on | W4, W5 | SPEC-0007-TSK-0001 | The running n8n and its database, by the owner | AC-0001, AC-0002, AC-0003, AC-0004 | CHK-0004 |
 
 ### Dependency Edges
 
-W1 merges first. W2 follows the workload README. W3 merges before W4. In W4 the
-ledger is applied before the flows, because the flow of W2 works with both. To roll back, deactivate both
+W1 merges first. W2 follows the workload README. W3 merges before W4, and
+W5 before W6. In W4 and W6 the ledger is applied before the flows, because the flow
+that runs works with both. W6 should be done before 2026-12-31 for the month start. To roll back, deactivate both
 flows; the ledger can stay, and it prevents a repeated send later.
 
 ## Verification Plan
@@ -76,10 +79,10 @@ flows; the ledger can stay, and it prevents a repeated send later.
 
 | Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| CHK-0001 | Flow contract and logic | Unit tests | No outside service | W1, W3 | Test result |
-| CHK-0002 | Ledger rules | A throwaway PostgreSQL | No real database | W1, W3 | Test result |
+| CHK-0001 | Flow contract and logic | Unit tests | No outside service | W1, W3, W5 | Test result |
+| CHK-0002 | Ledger rules | A throwaway PostgreSQL | No real database | W1, W3, W5 | Test result |
 | CHK-0003 | The backup leaves the ID out | Unit test | Publishes nothing | W1 | Test result |
-| CHK-0004 | Real rounds and alerts | The running n8n | One host | W2, W4 | Observation rows |
+| CHK-0004 | Real rounds and alerts | The running n8n | One host | W2, W4, W6 | Observation rows |
 
 ### Evidence Plan
 

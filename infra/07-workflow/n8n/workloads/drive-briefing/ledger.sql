@@ -11,12 +11,17 @@ CREATE SCHEMA IF NOT EXISTS drive_briefing;
 -- One tracker per job. seeded: the rounds that were in the log at the first
 -- successful read are history and are never sent.
 CREATE TABLE IF NOT EXISTS drive_briefing.source (
-    job_id text PRIMARY KEY CHECK (job_id IN (
-        'drive-world-news-briefing', 'drive-it-news-briefing', 'drive-business-ideas-briefing', 'drive-email-dev')),
+    job_id text PRIMARY KEY,
     document_id text NOT NULL CHECK (document_id ~ '^[A-Za-z0-9_-]{20,100}$'),
     enabled boolean NOT NULL DEFAULT false,
     seeded boolean NOT NULL DEFAULT false
 );
+
+-- Outside the table, so that the file also changes a schema that exists.
+ALTER TABLE drive_briefing.source DROP CONSTRAINT IF EXISTS source_job_id_check;
+ALTER TABLE drive_briefing.source ADD CONSTRAINT source_job_id_check CHECK (job_id IN (
+    'drive-world-news-briefing', 'drive-it-news-briefing', 'drive-business-ideas-briefing', 'drive-email-dev',
+    'drive-jobs-briefing', 'drive-money-briefing'));
 
 -- A tracker can start a new spreadsheet each year. A row here takes the place of
 -- source.document_id for the rounds of that year, so it can be entered ahead.
@@ -34,11 +39,17 @@ RETURNS text LANGUAGE sql STABLE AS $$
     (SELECT s.document_id FROM drive_briefing.source s WHERE s.job_id = p_job))
 $$;
 
--- The enabled trackers with the spreadsheet and the month tab of today (KST).
+-- The day whose month tab is read (KST). It turns at 07:15, so the first two runs of a
+-- month read the last tab once more and find rounds written late on its last day.
+CREATE OR REPLACE FUNCTION drive_briefing.source_day(p_at timestamptz) RETURNS date LANGUAGE sql STABLE AS $$
+  SELECT ((p_at AT TIME ZONE 'Asia/Seoul') - interval '7 hours 15 minutes')::date
+$$;
+
+-- The enabled trackers with the spreadsheet and the month tab of that day.
 CREATE OR REPLACE FUNCTION drive_briefing.sources()
 RETURNS TABLE (job_id text, document_id text, month_tab text) LANGUAGE sql STABLE AS $$
   SELECT s.job_id, drive_briefing.document_of(s.job_id, t.day), to_char(t.day, 'YYYY-MM')
-    FROM drive_briefing.source s, (SELECT (now() AT TIME ZONE 'Asia/Seoul')::date AS day) t
+    FROM drive_briefing.source s, (SELECT drive_briefing.source_day(now()) AS day) t
    WHERE s.enabled ORDER BY s.job_id
 $$;
 
