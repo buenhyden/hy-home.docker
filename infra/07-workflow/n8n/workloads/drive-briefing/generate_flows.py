@@ -20,19 +20,20 @@ SETTINGS = {
     "saveDataSuccessExecution": "none",
     "callerPolicy": "workflowsFromSameOwner",
 }
-# The owner picks the spreadsheet and the log tab in the three triggers after the
-# import: the trigger takes no tab name. The ID is not a secret, but it names a
+# The owner picks the spreadsheet and the log tab in the trigger after the import:
+# the trigger takes no tab name. The ID is not a secret, but it names a
 # private file, so it is not kept here.
 DOCUMENT_AT_IMPORT = "SET_AT_IMPORT"
 POLL_TIMES = ("*/5 7-9 * * *", "*/5 13 * * *", "*/5 19 * * *", "0 */3 * * *")
-# job, node suffix, label, log tab
+# job, node suffix, label, log tab. Without a log tab the rounds are read from the
+# month tab, whose name changes, so such a job has no trigger.
 JOBS = (
-    ("drive-world-news-briefing", "World", "국내·세계 뉴스", "회차 로그"),
-    ("drive-it-news-briefing", "IT", "IT 뉴스", "회차 로그"),
+    ("drive-world-news-briefing", "World", "국내·세계 뉴스", None),
+    ("drive-it-news-briefing", "IT", "IT 뉴스", None),
     ("drive-business-ideas-briefing", "Business", "사업화 아이템", "외부탐색·수집로그"),
+    ("drive-email-dev", "Email", "이메일 개발·IT", None),
 )
-EMAIL_JOB = "drive-email-dev"
-# The scheduled rounds and the hour (KST) at which their log row must exist.
+# The scheduled rounds and the hour (KST) at which their rows must exist.
 EXPECTED = (
     ("drive-world-news-briefing", "am", 10),
     ("drive-world-news-briefing", "pm", 14),
@@ -41,23 +42,26 @@ EXPECTED = (
     ("drive-it-news-briefing", "pm", 14),
     ("drive-it-news-briefing", "night", 20),
     ("drive-business-ideas-briefing", "t1", 10),
-    (EMAIL_JOB, "am", 10),
+    ("drive-email-dev", "am", 10),
 )
 
 # Shared by both flows. A log tab ends in a total row and holds audit rows, so a
 # round is a row with a date and a known slot. `T0` rows are custom ranges and
-# audits: several share a day, so they are no round.
+# audits: several share a day, so they are no round. A layout with `report` is a
+# month tab: its rows are the items, and a round is the rows that share a date and
+# a slot.
 PARSE = r"""
 const LAYOUT = {
-  'drive-world-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', status: '상태', count: '건수' },
-  'drive-it-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', status: '상태', count: '건수' },
+  'drive-world-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', title: '제목', report: '분석 보고서 URL' },
+  'drive-it-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', title: '제목', report: '보고서 URL' },
   'drive-business-ideas-briefing': { date: '탐색실행일시(KST)', slot: '수집시간대_슬롯', span: '수집대상_시간구간(KST)',
     count: '유효병합 신호수(K=m1+m2+m3)' },
-  'drive-email-dev': { date: '날짜', slot: '시간대' },
+  'drive-email-dev': { date: '날짜', slot: '시간대', span: '수집 지정 구간(KST)', title: '브리핑 제목', report: '분석 보고서 URL' },
 };
-const SLOTS = { '오전': 'am', '오후': 'pm', '야간': 'night', '수시': 'adhoc' };
+const SLOTS = { '오전': 'am', '오후': 'pm', '야간': 'night', '수시': 'adhoc', '새벽': 'dawn', '종일': 'day' };
+const linkOf = (v) => /^https:\/\/[^\s<>"]{1,2000}$/.test(String(v ?? '').trim()) ? String(v).trim() : '';
 const dateOf = (v) => {
-  const m = /^\s*(\d{4})[-./]\s?(\d{1,2})[-./]\s?(\d{1,2})(?!\d)/.exec(String(v ?? ''));
+  const m = /^\s*(20\d\d)[-./]\s?(\d{1,2})[-./]\s?(\d{1,2})(?!\d)/.exec(String(v ?? ''));
   if (!m) return '';
   const day = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
   // A day that does not exist would stop the SQL of every tracker.
@@ -92,26 +96,35 @@ return NODES.filter(([job]) => enabled.has(job)).map(([job, name]) => {
   const rounds = new Map();
   let bad = '';
   for (const [i, r] of rows.entries()) {
+    if (c.report && !String(r[c.title] ?? '').trim()) continue;
     const date = dateOf(r[c.date]);
     const text = String(r[c.slot] ?? '').trim();
     const slot = slotOf(text);
     if (!slot) {
-      // Only of today and yesterday, or one old row would fail every run.
-      if (date >= recent && text && !/^T0/.test(text)) bad = 'unknown_slot';
+      // Only of today and yesterday, or one old row would fail every run. A month
+      // tab has a title here, so a blank slot would lose an item.
+      if (date >= recent && (text || c.report) && !/^T0/.test(text)) bad = 'unknown_slot';
       continue;
     }
     if (!date) {
       // Rows are appended, so only the end of the log is news.
-      if (String(r[c.date] ?? '').trim() && i >= rows.length - 10) bad = 'bad_date';
+      if ((String(r[c.date] ?? '').trim() || c.report) && i >= rows.length - 10) bad = 'bad_date';
+      continue;
+    }
+    if (c.report) {
+      // The ledger waits until the count rests and every row names the report.
+      const past = /^\s*\[(소급|시범)\]/.test(String(r[c.span] ?? ''));
+      const seen = rounds.get(`${date}:${slot}`) ?? { date, slot, count: 0, record: 'backfilled', complete: true };
+      // Only recorded when every row is marked: a real round can share the slot.
+      rounds.set(`${date}:${slot}`, { ...seen, count: seen.count + 1, record: past ? seen.record : null,
+        complete: seen.complete && linkOf(r[c.report]) !== '' });
       continue;
     }
     // An unreadable count is no zero: the month tab decides.
     const raw = String(r[c.count] ?? '').trim();
     const number = /^\d[\d,]*/.exec(raw);
     const count = number ? Math.min(Number(number[0].replace(/,/g, '')), 999999) : 0;
-    const status = String(c.status ? (r[c.status] ?? '') : '').trim();
-    const record = /소급/.test(String(r[c.span] ?? '') + status) ? 'backfilled'
-      : /skip|건너/i.test(status) ? 'skipped'
+    const record = /소급/.test(String(r[c.span] ?? '')) ? 'backfilled'
       : (number ? count === 0 : raw === '') ? 'empty' : null;
     // The first row of a key wins, but an audit row with 0 items is no round.
     if ((rounds.get(`${date}:${slot}`) ?? { record: 'empty' }).record === 'empty') {
@@ -128,13 +141,14 @@ BUILD_BRIEFING = (
     PARSE
     + r"""
 const LABELS = __LABELS__;
-const NAMES = { am: '오전', pm: '오후', night: '야간', adhoc: '수시' };
+const NAMES = { am: '오전', pm: '오후', night: '야간', adhoc: '수시', dawn: '새벽', day: '종일' };
 const NEWS = { date: '수집일', slot: '시간대', title: '제목', summary: '핵심 요약', url: '원문 URL', rank: '중요도', from: '출처' };
 const COLUMNS = {
   'drive-world-news-briefing': NEWS,
   'drive-it-news-briefing': NEWS,
   'drive-business-ideas-briefing': { date: '수집일', slot: '수집시간대', title: '아이템명 / 클러스터명',
     summary: '한줄피치 / Zero-PII 핵심가치', url: '원문_URL', rank: '총점(/35)', from: '검증상태' },
+  'drive-email-dev': { date: '날짜', slot: '시간대', title: '브리핑 제목', summary: '핵심 내용 요약(What)', url: '원문 URL', rank: '중요도', from: '발신자/매체' },
 };
 const WARNING = '[확인 전] 자동으로 모은 내용이며 원문과 대조하지 않았습니다. 쓰기 전에 원문을 확인하세요.';
 const MAIL_CHARS = 30000; // at most 90,000 bytes of UTF-8; the mail ledger takes 100,000
@@ -146,14 +160,18 @@ const { problem, rows } = readRows($input.all(), Object.values(c));
 // jsonb refuses a NUL and half of a surrogate pair, which a cut can leave.
 const line = (v, max = 2000) => String(v ?? '').replace(/[\s\u0000-\u001f]+/g, ' ').trim().slice(0, max).toWellFormed();
 const score = (v) => ({ '높음': 100, '보통': 50, '낮음': 10 }[line(v)] ?? (Number(line(v)) || 0));
-const items = rows
-  .filter((r) => dateOf(r[c.date]) === round.round_date && slotOf(r[c.slot]) === round.slot && line(r[c.title]))
+const mine = rows.filter((r) => dateOf(r[c.date]) === round.round_date && slotOf(r[c.slot]) === round.slot && line(r[c.title]));
+const items = mine
   .map((r) => ({ title: line(r[c.title], 300), summary: line(r[c.summary], 600),
-    url: /^https:\/\/[^\s<>"]{1,2000}$/.test(line(r[c.url], 9999)) ? line(r[c.url], 9999) : '', rank: line(r[c.rank], 20), from: line(r[c.from], 80) }))
+    url: linkOf(r[c.url]), rank: line(r[c.rank], 20), from: line(r[c.from], 80) }))
   .sort((a, b) => score(b.rank) - score(a.rank));
 const label = LABELS[round.job_id];
 const slot = NAMES[round.slot] ?? round.slot.toUpperCase();
 const head = `${label} · ${round.round_date} ${slot} · ${items.length}건`;
+// The report of the round. Its text is not read: the link opens for the owner only.
+const { report } = LAYOUT[round.job_id];
+const link = report ? mine.map((r) => linkOf(r[report])).find(Boolean) : '';
+const reportLine = report ? [`분석 보고서: ${link || '아직 없음'}`] : [];
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // Whole items only, and the text says how many are left out.
 const fit = (blocks, start, limit, gap) => {
@@ -163,11 +181,11 @@ const fit = (blocks, start, limit, gap) => {
   return text(kept);
 };
 const mail = fit(items.map((x, i) => [`${i + 1}. ${x.rank ? `[${x.rank}] ` : ''}${x.title}${x.from ? ` (${x.from})` : ''}`,
-  x.summary && `   ${x.summary}`, x.url && `   ${x.url}`].filter(Boolean).join('\n')), [WARNING, head], MAIL_CHARS, '\n\n')
+  x.summary && `   ${x.summary}`, x.url && `   ${x.url}`].filter(Boolean).join('\n')), [WARNING, head, ...reportLine], MAIL_CHARS, '\n\n')
   // The renderer of the mail ledger refuses its own placeholder marks in a value.
   .replace(/\{(?=\{)/g, '{ ');
 const telegram = fit(items.map((x) => `- ${x.rank ? `[${esc(x.rank)}] ` : ''}${esc(x.title)}${x.url ? `\n  ${esc(x.url)}` : ''}`),
-  [`<b>${esc(WARNING)}</b>`, esc(head), ''], TELEGRAM_CHARS, '\n');
+  [`<b>${esc(WARNING)}</b>`, esc(head), ...reportLine.map(esc), ''], TELEGRAM_CHARS, '\n');
 return [{ json: { round_id: round.round_id, problem, count: items.length, rows: JSON.stringify(items), label, slot_label: slot, mail, telegram } }];
 """
 )
@@ -230,7 +248,9 @@ return missing.length ? [{ json: { missing: JSON.stringify(missing) } }] : [];
 
 COMPOSE_ALERT = r"""
 const LABELS = __LABELS__;
-const NAMES = { am: '오전 회차 기록 없음', pm: '오후 회차 기록 없음', night: '야간 회차 기록 없음', t1: 'T1(오전) 회차 기록 없음', unreadable: '트래커를 읽지 못함' };
+// A tracker writes no row for a round without items, so it looks the same.
+const NONE = '회차 기록 없음(0건이거나 승인 전일 수 있음)';
+const NAMES = { am: `오전 ${NONE}`, pm: `오후 ${NONE}`, night: `야간 ${NONE}`, t1: 'T1(오전) 회차 기록 없음', unreadable: '트래커를 읽지 못함' };
 const { chat_id, items, run_id } = $input.first().json;
 return [{ json: { chat_id, run_id, text: ['Drive 브리핑 누락', ...items.map((m) => `- ${LABELS[m.job_id]} ${m.date}: ${NAMES[m.slot] ?? m.slot}`)].join('\n') } }];
 """
@@ -250,7 +270,7 @@ if (state !== 'sent') throw new Error(`DRIVE_BRIEFING missing alert ${state}`);
 return [];
 """
 
-SOURCES = "SELECT job_id, document_id FROM drive_briefing.source WHERE enabled ORDER BY job_id;"
+SOURCES = "SELECT job_id, document_id, month_tab FROM drive_briefing.sources();"
 
 
 def fill(js, **values):
@@ -311,12 +331,27 @@ def read(name, x, document, tab, once=True, y=0):
     )
 
 
-def document_of(job):
+def source_of(job, field):
     return (
         "={{ $('Sources').all().find((i) => i.json.job_id === '"
         + job
-        + "')?.json.document_id }}"
+        + f"')?.json.{field} }}}}"
     )
+
+
+def read_logs():
+    # A tab with a fixed name, or the month tab of today.
+    # ponytail: rows of the last day of a month that are written after 21:50 or on the
+    # next day are never read; read both tabs if late rounds at a month end matter.
+    return [
+        read(
+            f"Read Log ({suffix})",
+            400 + 200 * i,
+            source_of(job, "document_id"),
+            tab or source_of(job, "month_tab"),
+        )
+        for i, (job, suffix, _, tab) in enumerate(JOBS)
+    ]
 
 
 def telegram(name, x, text, y=0):
@@ -427,15 +462,13 @@ LOG_NODES = [[job, f"Read Log ({suffix})"] for job, suffix, _, _ in JOBS]
 # --- Rounds: watch, brief ----------------------------------------------------
 
 w_nodes = [
-    *[poll(suffix, 200 * i) for i, (_, suffix, _, _) in enumerate(JOBS)],
-    # Work that a failed or early run left; it does not depend on a new row.
-    cron("Catch Up", "20,50 7-21 * * *", y=600),
+    *[poll(suffix, 200 * i) for i, (_, suffix, _, tab) in enumerate(JOBS) if tab],
+    # Finds the rounds of the month tabs, and the work that a failed or early run
+    # left.
+    cron("Catch Up", "*/10 7-21 * * *", y=600),
     sql("Sources", 200, SOURCES, executeOnce=True),
-    *[
-        read(f"Read Log ({suffix})", 400 + 200 * i, document_of(job), tab)
-        for i, (job, suffix, _, tab) in enumerate(JOBS)
-    ],
-    code("Find Rounds", 1000, fill(FIND_ROUNDS, NODES=LOG_NODES)),
+    *read_logs(),
+    code("Find Rounds", 1100, fill(FIND_ROUNDS, NODES=LOG_NODES)),
     sql(
         "Register Rounds",
         1200,
@@ -503,7 +536,7 @@ w_nodes = [
     code("Fail On Problem", 1600, FAIL_ON_PROBLEM, y=600),
 ]
 w_conn = {}
-for source in (*(f"Poll {suffix}" for _, suffix, _, _ in JOBS), "Catch Up"):
+for source in (*(f"Poll {suffix}" for _, suffix, _, tab in JOBS if tab), "Catch Up"):
     branch(w_conn, source, 0, "Sources")
 chain(
     w_conn,
@@ -527,26 +560,14 @@ chain(w_conn, "Register Rounds", "Run Problems", "Fail On Problem")
 
 # --- Missing rounds ------------------------------------------------------------
 
-EMAIL_NODE = "Read Month (Email)"
 m_nodes = [
     cron("Check Times", "0 10,14,20 * * *"),
     sql("Sources", 200, SOURCES, executeOnce=True),
-    *[
-        read(f"Read Log ({suffix})", 400 + 200 * i, document_of(job), tab)
-        for i, (job, suffix, _, tab) in enumerate(JOBS)
-    ],
-    read(
-        EMAIL_NODE,
-        1000,
-        document_of(EMAIL_JOB),
-        "={{ $now.setZone('Asia/Seoul').toFormat('yyyy-MM') }}",
-    ),
+    *read_logs(),
     code(
         "Find Missing",
         1200,
-        fill(
-            FIND_MISSING, NODES=[*LOG_NODES, [EMAIL_JOB, EMAIL_NODE]], EXPECTED=EXPECTED
-        ),
+        fill(FIND_MISSING, NODES=LOG_NODES, EXPECTED=EXPECTED),
     ),
     sql(
         "Claim Missing",
@@ -557,7 +578,7 @@ m_nodes = [
     code(
         "Compose Alert",
         1600,
-        fill(COMPOSE_ALERT, LABELS={**LABELS, EMAIL_JOB: "이메일 개발·IT"}),
+        fill(COMPOSE_ALERT, LABELS=LABELS),
     ),
     telegram("Send Telegram (Missing)", 1800, "text"),
     code("Classify Alert", 2000, CLASSIFY_ALERT),
@@ -574,7 +595,6 @@ m_conn = chain(
     "Check Times",
     "Sources",
     *(name for _, name in LOG_NODES),
-    EMAIL_NODE,
     "Find Missing",
     "Claim Missing",
     "Compose Alert",

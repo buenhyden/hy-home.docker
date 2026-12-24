@@ -38,96 +38,6 @@
         "event": "rowAdded",
         "options": {}
       },
-      "name": "Poll World",
-      "type": "n8n-nodes-base.googleSheetsTrigger",
-      "typeVersion": 1,
-      "position": [
-        0,
-        0
-      ],
-      "id": "poll-world"
-    },
-    {
-      "parameters": {
-        "pollTimes": {
-          "item": [
-            {
-              "mode": "custom",
-              "cronExpression": "*/5 7-9 * * *"
-            },
-            {
-              "mode": "custom",
-              "cronExpression": "*/5 13 * * *"
-            },
-            {
-              "mode": "custom",
-              "cronExpression": "*/5 19 * * *"
-            },
-            {
-              "mode": "custom",
-              "cronExpression": "0 */3 * * *"
-            }
-          ]
-        },
-        "authentication": "serviceAccount",
-        "documentId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "SET_AT_IMPORT"
-        },
-        "sheetName": {
-          "__rl": true,
-          "mode": "id",
-          "value": "SET_AT_IMPORT"
-        },
-        "event": "rowAdded",
-        "options": {}
-      },
-      "name": "Poll IT",
-      "type": "n8n-nodes-base.googleSheetsTrigger",
-      "typeVersion": 1,
-      "position": [
-        0,
-        200
-      ],
-      "id": "poll-it"
-    },
-    {
-      "parameters": {
-        "pollTimes": {
-          "item": [
-            {
-              "mode": "custom",
-              "cronExpression": "*/5 7-9 * * *"
-            },
-            {
-              "mode": "custom",
-              "cronExpression": "*/5 13 * * *"
-            },
-            {
-              "mode": "custom",
-              "cronExpression": "*/5 19 * * *"
-            },
-            {
-              "mode": "custom",
-              "cronExpression": "0 */3 * * *"
-            }
-          ]
-        },
-        "authentication": "serviceAccount",
-        "documentId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "SET_AT_IMPORT"
-        },
-        "sheetName": {
-          "__rl": true,
-          "mode": "id",
-          "value": "SET_AT_IMPORT"
-        },
-        "event": "rowAdded",
-        "options": {}
-      },
       "name": "Poll Business",
       "type": "n8n-nodes-base.googleSheetsTrigger",
       "typeVersion": 1,
@@ -143,7 +53,7 @@
           "interval": [
             {
               "field": "cronExpression",
-              "expression": "20,50 7-21 * * *"
+              "expression": "*/10 7-21 * * *"
             }
           ]
         }
@@ -160,7 +70,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT job_id, document_id FROM drive_briefing.source WHERE enabled ORDER BY job_id;",
+        "query": "SELECT job_id, document_id, month_tab FROM drive_briefing.sources();",
         "options": {}
       },
       "name": "Sources",
@@ -186,7 +96,7 @@
         "sheetName": {
           "__rl": true,
           "mode": "name",
-          "value": "회차 로그"
+          "value": "={{ $('Sources').all().find((i) => i.json.job_id === 'drive-world-news-briefing')?.json.month_tab }}"
         },
         "options": {
           "outputFormatting": {
@@ -222,7 +132,7 @@
         "sheetName": {
           "__rl": true,
           "mode": "name",
-          "value": "회차 로그"
+          "value": "={{ $('Sources').all().find((i) => i.json.job_id === 'drive-it-news-briefing')?.json.month_tab }}"
         },
         "options": {
           "outputFormatting": {
@@ -283,13 +193,49 @@
     },
     {
       "parameters": {
-        "jsCode": "const LAYOUT = {\n  'drive-world-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', status: '상태', count: '건수' },\n  'drive-it-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', status: '상태', count: '건수' },\n  'drive-business-ideas-briefing': { date: '탐색실행일시(KST)', slot: '수집시간대_슬롯', span: '수집대상_시간구간(KST)',\n    count: '유효병합 신호수(K=m1+m2+m3)' },\n  'drive-email-dev': { date: '날짜', slot: '시간대' },\n};\nconst SLOTS = { '오전': 'am', '오후': 'pm', '야간': 'night', '수시': 'adhoc' };\nconst dateOf = (v) => {\n  const m = /^\\s*(\\d{4})[-./]\\s?(\\d{1,2})[-./]\\s?(\\d{1,2})(?!\\d)/.exec(String(v ?? ''));\n  if (!m) return '';\n  const day = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;\n  // A day that does not exist would stop the SQL of every tracker.\n  const at = Date.parse(`${day}T00:00:00Z`);\n  return Number.isFinite(at) && new Date(at).toISOString().startsWith(day) ? day : '';\n};\nconst slotOf = (v) => {\n  const s = String(v ?? '').trim();\n  return SLOTS[s] ?? (/^T([1-9])(?!\\d)/.test(s) ? `t${s[1]}` : '');\n};\n// Rows of one read, or the reason why they cannot be trusted. A failed read is an\n// item with `error`; an empty tab is one empty item; a renamed column would look\n// like a day without rounds, so it is an error too.\nconst readRows = (items, columns) => {\n  const rows = items.map((i) => i.json);\n  if (rows.length === 0 || rows.some((r) => r.error !== undefined)) return { problem: 'read_failed', rows: [] };\n  const filled = rows.filter((r) => Object.keys(r).some((k) => k !== 'row_number'));\n  if (filled.length && columns.some((c) => !filled.some((r) => Object.hasOwn(r, c)))) return { problem: 'columns_changed', rows: [] };\n  return { problem: '', rows: filled };\n};\n\nconst NODES = [[\"drive-world-news-briefing\", \"Read Log (World)\"], [\"drive-it-news-briefing\", \"Read Log (IT)\"], [\"drive-business-ideas-briefing\", \"Read Log (Business)\"]];\nconst enabled = new Set($('Sources').all().map((i) => i.json.job_id));\nconst recent = new Date(Date.now() + (9 - 24) * 3600 * 1000).toISOString().slice(0, 10);\nreturn NODES.filter(([job]) => enabled.has(job)).map(([job, name]) => {\n  const c = LAYOUT[job];\n  const { problem, rows } = readRows($(name).all(), Object.values(c));\n  const rounds = new Map();\n  let bad = '';\n  for (const [i, r] of rows.entries()) {\n    const date = dateOf(r[c.date]);\n    const text = String(r[c.slot] ?? '').trim();\n    const slot = slotOf(text);\n    if (!slot) {\n      // Only of today and yesterday, or one old row would fail every run.\n      if (date >= recent && text && !/^T0/.test(text)) bad = 'unknown_slot';\n      continue;\n    }\n    if (!date) {\n      // Rows are appended, so only the end of the log is news.\n      if (String(r[c.date] ?? '').trim() && i >= rows.length - 10) bad = 'bad_date';\n      continue;\n    }\n    // An unreadable count is no zero: the month tab decides.\n    const raw = String(r[c.count] ?? '').trim();\n    const number = /^\\d[\\d,]*/.exec(raw);\n    const count = number ? Math.min(Number(number[0].replace(/,/g, '')), 999999) : 0;\n    const status = String(c.status ? (r[c.status] ?? '') : '').trim();\n    const record = /소급/.test(String(r[c.span] ?? '') + status) ? 'backfilled'\n      : /skip|건너/i.test(status) ? 'skipped'\n      : (number ? count === 0 : raw === '') ? 'empty' : null;\n    // The first row of a key wins, but an audit row with 0 items is no round.\n    if ((rounds.get(`${date}:${slot}`) ?? { record: 'empty' }).record === 'empty') {\n      rounds.set(`${date}:${slot}`, { date, slot, count, record });\n    }\n  }\n  return { json: { job_id: job, read_ok: problem === '', problem: problem || bad,\n    rounds: JSON.stringify([...rounds.values()]) } };\n});\n"
+        "authentication": "serviceAccount",
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Sources').all().find((i) => i.json.job_id === 'drive-email-dev')?.json.document_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Sources').all().find((i) => i.json.job_id === 'drive-email-dev')?.json.month_tab }}"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "FORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "name": "Read Log (Email)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1000,
+        0
+      ],
+      "id": "read-log--email",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const LAYOUT = {\n  'drive-world-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', title: '제목', report: '분석 보고서 URL' },\n  'drive-it-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', title: '제목', report: '보고서 URL' },\n  'drive-business-ideas-briefing': { date: '탐색실행일시(KST)', slot: '수집시간대_슬롯', span: '수집대상_시간구간(KST)',\n    count: '유효병합 신호수(K=m1+m2+m3)' },\n  'drive-email-dev': { date: '날짜', slot: '시간대', span: '수집 지정 구간(KST)', title: '브리핑 제목', report: '분석 보고서 URL' },\n};\nconst SLOTS = { '오전': 'am', '오후': 'pm', '야간': 'night', '수시': 'adhoc', '새벽': 'dawn', '종일': 'day' };\nconst linkOf = (v) => /^https:\\/\\/[^\\s<>\"]{1,2000}$/.test(String(v ?? '').trim()) ? String(v).trim() : '';\nconst dateOf = (v) => {\n  const m = /^\\s*(20\\d\\d)[-./]\\s?(\\d{1,2})[-./]\\s?(\\d{1,2})(?!\\d)/.exec(String(v ?? ''));\n  if (!m) return '';\n  const day = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;\n  // A day that does not exist would stop the SQL of every tracker.\n  const at = Date.parse(`${day}T00:00:00Z`);\n  return Number.isFinite(at) && new Date(at).toISOString().startsWith(day) ? day : '';\n};\nconst slotOf = (v) => {\n  const s = String(v ?? '').trim();\n  return SLOTS[s] ?? (/^T([1-9])(?!\\d)/.test(s) ? `t${s[1]}` : '');\n};\n// Rows of one read, or the reason why they cannot be trusted. A failed read is an\n// item with `error`; an empty tab is one empty item; a renamed column would look\n// like a day without rounds, so it is an error too.\nconst readRows = (items, columns) => {\n  const rows = items.map((i) => i.json);\n  if (rows.length === 0 || rows.some((r) => r.error !== undefined)) return { problem: 'read_failed', rows: [] };\n  const filled = rows.filter((r) => Object.keys(r).some((k) => k !== 'row_number'));\n  if (filled.length && columns.some((c) => !filled.some((r) => Object.hasOwn(r, c)))) return { problem: 'columns_changed', rows: [] };\n  return { problem: '', rows: filled };\n};\n\nconst NODES = [[\"drive-world-news-briefing\", \"Read Log (World)\"], [\"drive-it-news-briefing\", \"Read Log (IT)\"], [\"drive-business-ideas-briefing\", \"Read Log (Business)\"], [\"drive-email-dev\", \"Read Log (Email)\"]];\nconst enabled = new Set($('Sources').all().map((i) => i.json.job_id));\nconst recent = new Date(Date.now() + (9 - 24) * 3600 * 1000).toISOString().slice(0, 10);\nreturn NODES.filter(([job]) => enabled.has(job)).map(([job, name]) => {\n  const c = LAYOUT[job];\n  const { problem, rows } = readRows($(name).all(), Object.values(c));\n  const rounds = new Map();\n  let bad = '';\n  for (const [i, r] of rows.entries()) {\n    if (c.report && !String(r[c.title] ?? '').trim()) continue;\n    const date = dateOf(r[c.date]);\n    const text = String(r[c.slot] ?? '').trim();\n    const slot = slotOf(text);\n    if (!slot) {\n      // Only of today and yesterday, or one old row would fail every run. A month\n      // tab has a title here, so a blank slot would lose an item.\n      if (date >= recent && (text || c.report) && !/^T0/.test(text)) bad = 'unknown_slot';\n      continue;\n    }\n    if (!date) {\n      // Rows are appended, so only the end of the log is news.\n      if ((String(r[c.date] ?? '').trim() || c.report) && i >= rows.length - 10) bad = 'bad_date';\n      continue;\n    }\n    if (c.report) {\n      // The ledger waits until the count rests and every row names the report.\n      const past = /^\\s*\\[(소급|시범)\\]/.test(String(r[c.span] ?? ''));\n      const seen = rounds.get(`${date}:${slot}`) ?? { date, slot, count: 0, record: 'backfilled', complete: true };\n      // Only recorded when every row is marked: a real round can share the slot.\n      rounds.set(`${date}:${slot}`, { ...seen, count: seen.count + 1, record: past ? seen.record : null,\n        complete: seen.complete && linkOf(r[c.report]) !== '' });\n      continue;\n    }\n    // An unreadable count is no zero: the month tab decides.\n    const raw = String(r[c.count] ?? '').trim();\n    const number = /^\\d[\\d,]*/.exec(raw);\n    const count = number ? Math.min(Number(number[0].replace(/,/g, '')), 999999) : 0;\n    const record = /소급/.test(String(r[c.span] ?? '')) ? 'backfilled'\n      : (number ? count === 0 : raw === '') ? 'empty' : null;\n    // The first row of a key wins, but an audit row with 0 items is no round.\n    if ((rounds.get(`${date}:${slot}`) ?? { record: 'empty' }).record === 'empty') {\n      rounds.set(`${date}:${slot}`, { date, slot, count, record });\n    }\n  }\n  return { json: { job_id: job, read_ok: problem === '', problem: problem || bad,\n    rounds: JSON.stringify([...rounds.values()]) } };\n});\n"
       },
       "name": "Find Rounds",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1000,
+        1100,
         0
       ],
       "id": "find-rounds"
@@ -379,7 +325,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const LAYOUT = {\n  'drive-world-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', status: '상태', count: '건수' },\n  'drive-it-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', status: '상태', count: '건수' },\n  'drive-business-ideas-briefing': { date: '탐색실행일시(KST)', slot: '수집시간대_슬롯', span: '수집대상_시간구간(KST)',\n    count: '유효병합 신호수(K=m1+m2+m3)' },\n  'drive-email-dev': { date: '날짜', slot: '시간대' },\n};\nconst SLOTS = { '오전': 'am', '오후': 'pm', '야간': 'night', '수시': 'adhoc' };\nconst dateOf = (v) => {\n  const m = /^\\s*(\\d{4})[-./]\\s?(\\d{1,2})[-./]\\s?(\\d{1,2})(?!\\d)/.exec(String(v ?? ''));\n  if (!m) return '';\n  const day = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;\n  // A day that does not exist would stop the SQL of every tracker.\n  const at = Date.parse(`${day}T00:00:00Z`);\n  return Number.isFinite(at) && new Date(at).toISOString().startsWith(day) ? day : '';\n};\nconst slotOf = (v) => {\n  const s = String(v ?? '').trim();\n  return SLOTS[s] ?? (/^T([1-9])(?!\\d)/.test(s) ? `t${s[1]}` : '');\n};\n// Rows of one read, or the reason why they cannot be trusted. A failed read is an\n// item with `error`; an empty tab is one empty item; a renamed column would look\n// like a day without rounds, so it is an error too.\nconst readRows = (items, columns) => {\n  const rows = items.map((i) => i.json);\n  if (rows.length === 0 || rows.some((r) => r.error !== undefined)) return { problem: 'read_failed', rows: [] };\n  const filled = rows.filter((r) => Object.keys(r).some((k) => k !== 'row_number'));\n  if (filled.length && columns.some((c) => !filled.some((r) => Object.hasOwn(r, c)))) return { problem: 'columns_changed', rows: [] };\n  return { problem: '', rows: filled };\n};\n\nconst LABELS = {\"drive-world-news-briefing\": \"국내·세계 뉴스\", \"drive-it-news-briefing\": \"IT 뉴스\", \"drive-business-ideas-briefing\": \"사업화 아이템\"};\nconst NAMES = { am: '오전', pm: '오후', night: '야간', adhoc: '수시' };\nconst NEWS = { date: '수집일', slot: '시간대', title: '제목', summary: '핵심 요약', url: '원문 URL', rank: '중요도', from: '출처' };\nconst COLUMNS = {\n  'drive-world-news-briefing': NEWS,\n  'drive-it-news-briefing': NEWS,\n  'drive-business-ideas-briefing': { date: '수집일', slot: '수집시간대', title: '아이템명 / 클러스터명',\n    summary: '한줄피치 / Zero-PII 핵심가치', url: '원문_URL', rank: '총점(/35)', from: '검증상태' },\n};\nconst WARNING = '[확인 전] 자동으로 모은 내용이며 원문과 대조하지 않았습니다. 쓰기 전에 원문을 확인하세요.';\nconst MAIL_CHARS = 30000; // at most 90,000 bytes of UTF-8; the mail ledger takes 100,000\nconst TELEGRAM_CHARS = 4000;\n// One round per loop iteration: this run index names it.\nconst round = $('Open Rounds').all()[$runIndex].json;\nconst c = COLUMNS[round.job_id];\nconst { problem, rows } = readRows($input.all(), Object.values(c));\n// jsonb refuses a NUL and half of a surrogate pair, which a cut can leave.\nconst line = (v, max = 2000) => String(v ?? '').replace(/[\\s\\u0000-\\u001f]+/g, ' ').trim().slice(0, max).toWellFormed();\nconst score = (v) => ({ '높음': 100, '보통': 50, '낮음': 10 }[line(v)] ?? (Number(line(v)) || 0));\nconst items = rows\n  .filter((r) => dateOf(r[c.date]) === round.round_date && slotOf(r[c.slot]) === round.slot && line(r[c.title]))\n  .map((r) => ({ title: line(r[c.title], 300), summary: line(r[c.summary], 600),\n    url: /^https:\\/\\/[^\\s<>\"]{1,2000}$/.test(line(r[c.url], 9999)) ? line(r[c.url], 9999) : '', rank: line(r[c.rank], 20), from: line(r[c.from], 80) }))\n  .sort((a, b) => score(b.rank) - score(a.rank));\nconst label = LABELS[round.job_id];\nconst slot = NAMES[round.slot] ?? round.slot.toUpperCase();\nconst head = `${label} · ${round.round_date} ${slot} · ${items.length}건`;\nconst esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n// Whole items only, and the text says how many are left out.\nconst fit = (blocks, start, limit, gap) => {\n  const text = (k) => [...start, ...blocks.slice(0, k), ...(k < blocks.length ? [`(나머지 ${blocks.length - k}건 생략)`] : [])].join(gap);\n  let kept = blocks.length;\n  while (kept > 0 && text(kept).length > limit) kept -= 1;\n  return text(kept);\n};\nconst mail = fit(items.map((x, i) => [`${i + 1}. ${x.rank ? `[${x.rank}] ` : ''}${x.title}${x.from ? ` (${x.from})` : ''}`,\n  x.summary && `   ${x.summary}`, x.url && `   ${x.url}`].filter(Boolean).join('\\n')), [WARNING, head], MAIL_CHARS, '\\n\\n')\n  // The renderer of the mail ledger refuses its own placeholder marks in a value.\n  .replace(/\\{(?=\\{)/g, '{ ');\nconst telegram = fit(items.map((x) => `- ${x.rank ? `[${esc(x.rank)}] ` : ''}${esc(x.title)}${x.url ? `\\n  ${esc(x.url)}` : ''}`),\n  [`<b>${esc(WARNING)}</b>`, esc(head), ''], TELEGRAM_CHARS, '\\n');\nreturn [{ json: { round_id: round.round_id, problem, count: items.length, rows: JSON.stringify(items), label, slot_label: slot, mail, telegram } }];\n"
+        "jsCode": "const LAYOUT = {\n  'drive-world-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', title: '제목', report: '분석 보고서 URL' },\n  'drive-it-news-briefing': { date: '수집일', slot: '시간대', span: '수집 구간', title: '제목', report: '보고서 URL' },\n  'drive-business-ideas-briefing': { date: '탐색실행일시(KST)', slot: '수집시간대_슬롯', span: '수집대상_시간구간(KST)',\n    count: '유효병합 신호수(K=m1+m2+m3)' },\n  'drive-email-dev': { date: '날짜', slot: '시간대', span: '수집 지정 구간(KST)', title: '브리핑 제목', report: '분석 보고서 URL' },\n};\nconst SLOTS = { '오전': 'am', '오후': 'pm', '야간': 'night', '수시': 'adhoc', '새벽': 'dawn', '종일': 'day' };\nconst linkOf = (v) => /^https:\\/\\/[^\\s<>\"]{1,2000}$/.test(String(v ?? '').trim()) ? String(v).trim() : '';\nconst dateOf = (v) => {\n  const m = /^\\s*(20\\d\\d)[-./]\\s?(\\d{1,2})[-./]\\s?(\\d{1,2})(?!\\d)/.exec(String(v ?? ''));\n  if (!m) return '';\n  const day = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;\n  // A day that does not exist would stop the SQL of every tracker.\n  const at = Date.parse(`${day}T00:00:00Z`);\n  return Number.isFinite(at) && new Date(at).toISOString().startsWith(day) ? day : '';\n};\nconst slotOf = (v) => {\n  const s = String(v ?? '').trim();\n  return SLOTS[s] ?? (/^T([1-9])(?!\\d)/.test(s) ? `t${s[1]}` : '');\n};\n// Rows of one read, or the reason why they cannot be trusted. A failed read is an\n// item with `error`; an empty tab is one empty item; a renamed column would look\n// like a day without rounds, so it is an error too.\nconst readRows = (items, columns) => {\n  const rows = items.map((i) => i.json);\n  if (rows.length === 0 || rows.some((r) => r.error !== undefined)) return { problem: 'read_failed', rows: [] };\n  const filled = rows.filter((r) => Object.keys(r).some((k) => k !== 'row_number'));\n  if (filled.length && columns.some((c) => !filled.some((r) => Object.hasOwn(r, c)))) return { problem: 'columns_changed', rows: [] };\n  return { problem: '', rows: filled };\n};\n\nconst LABELS = {\"drive-world-news-briefing\": \"국내·세계 뉴스\", \"drive-it-news-briefing\": \"IT 뉴스\", \"drive-business-ideas-briefing\": \"사업화 아이템\", \"drive-email-dev\": \"이메일 개발·IT\"};\nconst NAMES = { am: '오전', pm: '오후', night: '야간', adhoc: '수시', dawn: '새벽', day: '종일' };\nconst NEWS = { date: '수집일', slot: '시간대', title: '제목', summary: '핵심 요약', url: '원문 URL', rank: '중요도', from: '출처' };\nconst COLUMNS = {\n  'drive-world-news-briefing': NEWS,\n  'drive-it-news-briefing': NEWS,\n  'drive-business-ideas-briefing': { date: '수집일', slot: '수집시간대', title: '아이템명 / 클러스터명',\n    summary: '한줄피치 / Zero-PII 핵심가치', url: '원문_URL', rank: '총점(/35)', from: '검증상태' },\n  'drive-email-dev': { date: '날짜', slot: '시간대', title: '브리핑 제목', summary: '핵심 내용 요약(What)', url: '원문 URL', rank: '중요도', from: '발신자/매체' },\n};\nconst WARNING = '[확인 전] 자동으로 모은 내용이며 원문과 대조하지 않았습니다. 쓰기 전에 원문을 확인하세요.';\nconst MAIL_CHARS = 30000; // at most 90,000 bytes of UTF-8; the mail ledger takes 100,000\nconst TELEGRAM_CHARS = 4000;\n// One round per loop iteration: this run index names it.\nconst round = $('Open Rounds').all()[$runIndex].json;\nconst c = COLUMNS[round.job_id];\nconst { problem, rows } = readRows($input.all(), Object.values(c));\n// jsonb refuses a NUL and half of a surrogate pair, which a cut can leave.\nconst line = (v, max = 2000) => String(v ?? '').replace(/[\\s\\u0000-\\u001f]+/g, ' ').trim().slice(0, max).toWellFormed();\nconst score = (v) => ({ '높음': 100, '보통': 50, '낮음': 10 }[line(v)] ?? (Number(line(v)) || 0));\nconst mine = rows.filter((r) => dateOf(r[c.date]) === round.round_date && slotOf(r[c.slot]) === round.slot && line(r[c.title]));\nconst items = mine\n  .map((r) => ({ title: line(r[c.title], 300), summary: line(r[c.summary], 600),\n    url: linkOf(r[c.url]), rank: line(r[c.rank], 20), from: line(r[c.from], 80) }))\n  .sort((a, b) => score(b.rank) - score(a.rank));\nconst label = LABELS[round.job_id];\nconst slot = NAMES[round.slot] ?? round.slot.toUpperCase();\nconst head = `${label} · ${round.round_date} ${slot} · ${items.length}건`;\n// The report of the round. Its text is not read: the link opens for the owner only.\nconst { report } = LAYOUT[round.job_id];\nconst link = report ? mine.map((r) => linkOf(r[report])).find(Boolean) : '';\nconst reportLine = report ? [`분석 보고서: ${link || '아직 없음'}`] : [];\nconst esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n// Whole items only, and the text says how many are left out.\nconst fit = (blocks, start, limit, gap) => {\n  const text = (k) => [...start, ...blocks.slice(0, k), ...(k < blocks.length ? [`(나머지 ${blocks.length - k}건 생략)`] : [])].join(gap);\n  let kept = blocks.length;\n  while (kept > 0 && text(kept).length > limit) kept -= 1;\n  return text(kept);\n};\nconst mail = fit(items.map((x, i) => [`${i + 1}. ${x.rank ? `[${x.rank}] ` : ''}${x.title}${x.from ? ` (${x.from})` : ''}`,\n  x.summary && `   ${x.summary}`, x.url && `   ${x.url}`].filter(Boolean).join('\\n')), [WARNING, head, ...reportLine], MAIL_CHARS, '\\n\\n')\n  // The renderer of the mail ledger refuses its own placeholder marks in a value.\n  .replace(/\\{(?=\\{)/g, '{ ');\nconst telegram = fit(items.map((x) => `- ${x.rank ? `[${esc(x.rank)}] ` : ''}${esc(x.title)}${x.url ? `\\n  ${esc(x.url)}` : ''}`),\n  [`<b>${esc(WARNING)}</b>`, esc(head), ...reportLine.map(esc), ''], TELEGRAM_CHARS, '\\n');\nreturn [{ json: { round_id: round.round_id, problem, count: items.length, rows: JSON.stringify(items), label, slot_label: slot, mail, telegram } }];\n"
       },
       "name": "Build Briefing",
       "type": "n8n-nodes-base.code",
@@ -482,6 +428,30 @@
               },
               "renameOutput": true,
               "outputKey": "drive-business-ideas-briefing"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "drive-email-dev",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "drive-email-dev",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "drive-email-dev"
             }
           ]
         },
@@ -569,6 +539,29 @@
     },
     {
       "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.telegram_text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "name": "Send Telegram (Email)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2600,
+        600
+      ],
+      "id": "send-telegram--email",
+      "onError": "continueErrorOutput",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
         "jsCode": "// The loop handles one round at a time, so this is the round just prepared.\nconst m = $('Prepare Round').last().json;\nconst r = $input.first().json;\nconst e = typeof r.error === 'string' ? r.error : typeof r.error?.message === 'string' ? r.error.message : '';\nconst out = { round_id: m.round_id, generation: m.generation, attempts: m.attempts, state: 'unknown', reason: 'telegram_unknown', receipt: '', retry: 0 };\nif (!e && r.ok === true && Number.isInteger(r.result?.message_id)) {\n  Object.assign(out, { state: 'sent', reason: '', receipt: String(r.result.message_id) });\n} else if (/Too Many Requests|retry after|\\b429\\b/i.test(e)) {\n  const n = Number((e.match(/retry after (\\d+)/i) ?? [])[1]);\n  Object.assign(out, { state: m.attempts >= 3 ? 'failed' : 'deferred', reason: 'telegram_429', retry: n > 0 ? Math.min(n, 86400) : 600 });\n} else if (/Bad Request|Unauthorized|Forbidden|Not Found|chat not found|bot was blocked|\\b40[0134]\\b/i.test(e)) {\n  Object.assign(out, { state: 'failed', reason: 'telegram_refused' });\n} else if (/ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|certificate|self[- ]signed/i.test(e)) {\n  Object.assign(out, { state: m.attempts >= 3 ? 'failed' : 'deferred', reason: 'telegram_definite' });\n}\nreturn [{ json: out }];\n"
       },
       "name": "Classify Telegram",
@@ -628,28 +621,6 @@
     }
   ],
   "connections": {
-    "Poll World": {
-      "main": [
-        [
-          {
-            "node": "Sources",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Poll IT": {
-      "main": [
-        [
-          {
-            "node": "Sources",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Poll Business": {
       "main": [
         [
@@ -706,6 +677,17 @@
       ]
     },
     "Read Log (Business)": {
+      "main": [
+        [
+          {
+            "node": "Read Log (Email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Log (Email)": {
       "main": [
         [
           {
@@ -824,6 +806,13 @@
         ],
         [
           {
+            "node": "Send Telegram (Email)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Loop Over Rounds",
             "type": "main",
             "index": 0
@@ -868,6 +857,24 @@
       ]
     },
     "Send Telegram (Business)": {
+      "main": [
+        [
+          {
+            "node": "Classify Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram (Email)": {
       "main": [
         [
           {

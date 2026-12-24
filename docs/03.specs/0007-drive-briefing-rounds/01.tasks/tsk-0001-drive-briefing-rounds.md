@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Task"
-version: 0.1.1
+version: 0.1.2
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -22,7 +22,7 @@ created: "2026-12-24"
 
 ### Objective and Parent
 
-This Task executes W1 and W2 of [SPEC-0007-PLAN-0001](../plan.md).
+This Task executes W1 to W4 of [SPEC-0007-PLAN-0001](../plan.md).
 
 ### Inputs and Authority
 
@@ -82,6 +82,21 @@ news trackers and any hand-over to the Gateway are not covered.
 - W2, activation: the owner published both flows at about 08:31 KST. `Catch Up` ran on
   schedule at 08:50 KST with success and found no new round.
 
+- W2, first absence check: at 10:00 KST on 2026-12-24 the check ran with success and
+  told nothing, because the morning round was there.
+- W3: the owner asked on 2026-12-24 whether a log tab in the news trackers is needed.
+  Reading their December tabs showed that it is not. Every row names its round, and
+  the world news come from a script that no instruction text could extend. The rounds
+  are now read from the month tab, the briefing names the report, and the email
+  tracker gets a briefing too, because it has the same tracker and reports. The
+  writers of the trackers confirmed the column names, that the report is made before
+  the rows, that the IT rows are written after an approval by hand, and that a new
+  spreadsheet starts in 2027.
+- W3, review: an independent review found no blocker. One marked row silenced a whole
+  round, and the loss at a month end was wider than the text said; both are corrected.
+  Two doubts did not hold: the report cells show the plain address, and the installed
+  node keeps a column that has only a header. Only the author checked the corrections.
+
 #### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -97,6 +112,11 @@ news trackers and any hand-over to the Gateway are not covered.
   delivery ledger, because the research flows derive their cursor from the latter.
 - The Google credential of n8n also asks for write scopes. Viewer access on each
   sheet is what keeps the flows read-only.
+- W3 drops the trigger of the owner's first order for the two news trackers: it is
+  bound to one tab, and the month tab changes. The runs every ten minutes replace it.
+- An absence alert can come before a late approval of the IT news. The owner and the
+  writer accept this; the briefing follows when the rows are there, except
+  on the last day of a month after 21:50.
 - A poll that finds no new row leaves no execution, so no scheduled poll of `Poll
   Business` has been seen yet. If it did not work, `Catch Up` would still find a round
   within 30 minutes between 07:00 and 22:00 KST.
@@ -113,6 +133,8 @@ news trackers and any hand-over to the Gateway are not covered.
 | E04 | AC-0001, AC-0002, AC-0003, AC-0004 | W2 | observation | Real rounds in the running n8n | The published flows | - | - | NOT_RUN | Waits for the first new round and for a real absence | true | - |
 | E05 | AC-0002 | W2 | observation | The first run, 2026-12-24 08:29 KST | Owner-run in the n8n editor, 3.5.6 | - | - | PASS | This Task: 7 rounds, all `backfill`; 0 mail requests, 0 Telegram sends | true | - |
 | E06 | AC-0001 | W2 | observation | The first scheduled run, 2026-12-24 08:50 KST | `Catch Up` of the published flow | - | - | PASS | This Task: execution 6741, success, no new round and nothing sent | false | - |
+| E07 | AC-0001, AC-0002, AC-0003, AC-0004 | W3 | automated | The flows of the W3 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: 30 tests; the 7 ledger tests belong to E08 | true | - |
+| E08 | AC-0001, AC-0002, AC-0003 | W3 | automated | The ledger of the W3 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_drive_briefing.LedgerSql` | 0 | PASS | This Task: 7 tests in one reused container. The new ledger was also applied over the live version with two rounds in it | true | - |
 
 ### Resolution Links
 
@@ -132,8 +154,8 @@ running n8n. An email, a Telegram message and an absence alert have not.
 
 ### Remaining Conditions
 
-The first new round with one email and one Telegram message, the absence check, the
-two news trackers after their log tabs exist, and the owner's acceptance.
+The first new round with one email and one Telegram message, a real absence alert, W4,
+and the owner's acceptance.
 
 ## Handoff
 
@@ -144,5 +166,5 @@ the open conditions in RUN-0053.
 
 ### Next Owner
 
-@buenhyden, for the log tabs of the two news trackers. The first briefing is read
+@buenhyden, for the approval of W4 after W3 is merged. The first briefing is read
 after the next new round of the business tracker.
