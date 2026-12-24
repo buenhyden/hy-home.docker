@@ -1,6 +1,6 @@
 ---
 title: "Hermes Source Move Task"
-version: 0.1.6
+version: 0.1.7
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -104,6 +104,16 @@ tag, install or deletion.
   merged `origin/main`. The release to return to is
   `e2349ab82abc659f96f84bbe4e1c84e06214533a`. Source: user, 2026-12-24: the order was to change the
   installer with the pinned commit and SHA-256 and to stop before the commit.
+- W5: pull request 1821 merged on 2026-12-24 as `19a9151`.
+- W6, install: the owner ran the installer on server A. The release `8cbbcc4` of `v0.5.0`
+  is current since 2026-12-24 00:48 KST. The observation of 24 hours (D4) ends on
+  2026-12-25 00:48 KST.
+- W6, interim reading at 08:53 KST: 96 of 97 runs succeeded. The run of 02:13:40 failed
+  after 31 seconds with `operation_rejected`, and the next one succeeded. Its cause is
+  not confirmed; the same error appeared 10 times between 2026-12-20 and the
+  install, so it is not new with this release. Two real reports were signed, received at
+  06:49 and 07:13 KST and attested within five minutes, and both were delivered by email
+  and Telegram. The third research job had not delivered a report by then.
 
 ### Blockers and Decisions
 
@@ -127,6 +137,7 @@ tag, install or deletion.
 | E05 | AC-0004 | W5 | observation | The release installed on server A, `e2349ab`, and `v0.5.0` | Comparison of the installed files | - | - | PASS | 16 of 21 files are equal. `source_check.py` has the encoding limit; `attester.py`, `candidates.py`, `cli.py` and `outbox.py` differ in comments only. The locked packages are the same | true | - |
 | E06 | AC-0004 | W5 | automated | `a5b04b1` with the changed installer, uncommitted | Linux, Python 3.12, PyYAML, blog-data at `main` | `python -B -m unittest discover -s .` in `tests/` of the workload | 0 | PASS | 662 tests, 5 skipped. The tests of the pin failed before the change. The function that fetches the release also accepted the published `v0.5.0` archive. The script itself has not run | true | - |
 | E07 | AC-0004 | W5 | review | The installer before its last corrections | Independent security reviewer, read-only | review | - | PASS | No critical or high finding, three medium and six low. The author corrected them afterwards; nobody else has read the corrections | true | - |
+| E08 | AC-0003 | W6 | observation | Release `8cbbcc4` on server A, 2026-12-24 00:48 to 08:53 KST | systemd journal and the Gateway store | - | - | NOT_RUN | Interim only: 96 of 97 runs succeeded and 2 reports were attested. The result is set after 24 hours | true | - |
 
 ### Resolution Links
 
@@ -146,7 +157,7 @@ None: no row resolves an earlier failure.
 
 ### Remaining Conditions
 
-W5 to W7.
+The end of the W6 observation with a judgement of its failed run, and W7.
 
 ## Handoff
 
@@ -156,4 +167,4 @@ None yet. The Plan's Promotion Map names the durable owners.
 
 ### Next Owner
 
-The owner, for the pull request of W5 and then the install of W6.
+The owner, for the judgement of W6 after 2026-12-25 00:48 KST and then W7.

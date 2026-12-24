@@ -1,8 +1,8 @@
 ---
 title: "Drive Briefing Rounds Task"
-version: 0.1.0
+version: 0.1.1
 type: sdlc/task
-status: draft
+status: in-progress
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -31,7 +31,17 @@ signal, a service account with viewer access, backfills recorded only, the morni
 round of the business tracker watched, three job IDs, this folder) and ordered the
 Spec and the implementation up to the point before the commit. Handing rounds to
 the Gateway is on hold. After the report the user
-ordered the commit and the pull request. No merge, import or activation is covered.
+ordered the commit, the pull request and then the merge of pull request 1822.
+
+#### Package Approval
+
+Source: user. On 2026-12-24 @buenhyden was shown the three steps on the host (apply
+`ledger.sql`, copy the present chat to two jobs, import both flows inactive) and told
+that, with this package still a draft, the answer would be recorded as the approval
+of its operation. The answer was "승인". The owner then ordered each further step on
+its own: "Missing Rounds 노드 8개 자격 연결 진행", "사업화 트래커를 enabled = true로
+바꾼다", and published both flows. The approval covers the business tracker. The two
+news trackers and any hand-over to the Gateway are not covered.
 
 ## Execution Log
 
@@ -52,6 +62,34 @@ ordered the commit and the pull request. No merge, import or activation is cover
   author checked these last fixes.
 - W1: the overlap test passed without the row lock at first. It was sharpened and
   now fails on a copy of the ledger without the lock.
+- W1: pull request 1822 merged on 2026-12-24 as `651c1af`.
+- W2, preparation: the owner created the service account, shared the business
+  tracker with it as a viewer and registered the credential in n8n. The business
+  briefing uses the bot of the business research and the absence alert an operations
+  bot, both to the private chat that the research delivery already uses.
+- W2, ledger and import: the ledger and the two chat rows were applied in one
+  transaction. Both flows were imported inactive and equal to the source; the 14
+  other workflows did not change. The first import took about 16 minutes because
+  the disk of the host was saturated.
+- W2, connection: the owner entered the spreadsheet ID, linked most credentials and
+  chose the document and tab of `Poll Business`. The agent linked the last three
+  nodes of the absence flow. Two earlier attempts stopped before the import because
+  the owner had saved a flow in between. `Poll World` and `Poll IT` are disabled until
+  their trackers have a log tab, so `N8nWorkflowDrift` can report them.
+- W2, first run: at 08:29 KST the 15 log rows gave seven rounds, all `backfill`. The
+  other rows are seven `T0` rows and the total row. No email was requested and
+  nothing was sent. One of the seven is the morning round of that day.
+- W2, activation: the owner published both flows at about 08:31 KST. `Catch Up` ran on
+  schedule at 08:50 KST with success and found no new round.
+
+#### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0007 | draft | approved | #package-approval |
+| SPEC-0007-PLAN-0001 | draft | approved | #package-approval |
+| SPEC-0007-TSK-0001 | draft | ready | #package-approval |
+| SPEC-0007-TSK-0001 | ready | in-progress | #work-performed |
 
 ### Blockers and Decisions
 
@@ -59,6 +97,9 @@ ordered the commit and the pull request. No merge, import or activation is cover
   delivery ledger, because the research flows derive their cursor from the latter.
 - The Google credential of n8n also asks for write scopes. Viewer access on each
   sheet is what keeps the flows read-only.
+- A poll that finds no new row leaves no execution, so no scheduled poll of `Poll
+  Business` has been seen yet. If it did not work, `Catch Up` would still find a round
+  within 30 minutes between 07:00 and 22:00 KST.
 
 ## Verification Evidence
 
@@ -69,12 +110,14 @@ ordered the commit and the pull request. No merge, import or activation is cover
 | E01 | AC-0001, AC-0002, AC-0003, AC-0004 | W1 | automated | The flows of this change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: 26 tests with synthetic rows; the five ledger tests are skipped here and belong to E02 | true | - |
 | E02 | AC-0001, AC-0002, AC-0003 | W1 | automated | The ledger of this change | PostgreSQL 18.7 container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_drive_briefing.LedgerSql` | 0 | PASS | This Task: 5 tests, run in one reused container with a clean schema for each test, because the disk of the host was saturated | true | - |
 | E03 | AC-0004 | W1 | automated | The backup script of this change | Python 3.12.3 unittest | `python3 -m unittest tests.validation.test_n8n_workflow_backup` | 0 | PASS | This Task: 29 tests | true | - |
-| E04 | AC-0001, AC-0002, AC-0003, AC-0004 | W2 | observation | Real rounds in the running n8n | Owner-run | - | - | NOT_RUN | Waits for the import by the owner | true | - |
+| E04 | AC-0001, AC-0002, AC-0003, AC-0004 | W2 | observation | Real rounds in the running n8n | The published flows | - | - | NOT_RUN | Waits for the first new round and for a real absence | true | - |
+| E05 | AC-0002 | W2 | observation | The first run, 2026-12-24 08:29 KST | Owner-run in the n8n editor, 3.5.6 | - | - | PASS | This Task: 7 rounds, all `backfill`; 0 mail requests, 0 Telegram sends | true | - |
+| E06 | AC-0001 | W2 | observation | The first scheduled run, 2026-12-24 08:50 KST | `Catch Up` of the published flow | - | - | PASS | This Task: execution 6741, success, no new round and nothing sent | false | - |
 
 ### Resolution Links
 
-E04 is open. No run in a real n8n engine has happened: the import, the Google
-read and the Telegram send are first seen in W2.
+E04 is open. The Google read, the ledger and the schedule have been seen in the
+running n8n. An email, a Telegram message and an absence alert have not.
 
 ## Acceptance Decision
 
@@ -89,7 +132,8 @@ read and the Telegram send are first seen in W2.
 
 ### Remaining Conditions
 
-The approval of this package, W2, and the owner's acceptance.
+The first new round with one email and one Telegram message, the absence check, the
+two news trackers after their log tabs exist, and the owner's acceptance.
 
 ## Handoff
 
@@ -100,4 +144,5 @@ the open conditions in RUN-0053.
 
 ### Next Owner
 
-@buenhyden, for the approval of the package and the steps of W2.
+@buenhyden, for the log tabs of the two news trackers. The first briefing is read
+after the next new round of the business tracker.

@@ -1,8 +1,8 @@
 ---
 title: "Drive Briefing Rounds"
-version: 0.1.0
+version: 0.1.1
 type: sdlc/spec
-status: draft
+status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
