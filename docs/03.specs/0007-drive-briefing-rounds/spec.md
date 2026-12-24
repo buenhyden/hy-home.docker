@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds"
-version: 0.1.1
+version: 0.1.2
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
@@ -37,9 +37,9 @@ for a missing one, in support of
 
 ### In Scope
 
-1. An n8n flow that finds new rounds in the log tabs of three trackers and sends
-   each one by email and Telegram, headed as unchecked.
-2. An n8n flow that reports a scheduled round without a log row.
+1. An n8n flow that finds new rounds in four trackers and sends each one by email
+   and Telegram, headed as unchecked.
+2. An n8n flow that reports a scheduled round without a row.
 3. A ledger that keeps each round, its first snapshot and its delivery state.
 4. The workflow backup leaves out the ID of a private spreadsheet.
 
@@ -56,31 +56,38 @@ for a missing one, in support of
 
 ### Inputs and Outputs
 
-Input: the log tab and the month tab of each tracker, read as a service account
-that has viewer access. The trigger is only a signal that something changed: it
-returns the last rows of a tab, which is a total row in the business log, and it
-moves on even when the run fails. Every run therefore reads the whole log and
-asks the ledger what is new. A second trigger, every half hour in the day,
-finishes what a failed or early run left.
+Input: the tabs of each tracker, read as a service account that has viewer access.
+Every ten minutes in the day the flow reads them whole and asks the ledger what is
+new. The business tracker has a log tab whose row is written last, and a trigger on
+it that is only a signal: it returns the last rows, which is a total row, and it
+moves on even when the run fails. The two news trackers and the email tracker have
+no log. Their rounds are the rows of the month tab that share a date and a slot.
+Such a round is written when its number of rows has rested for five minutes and
+every row names the report. Without a report it is sent an hour after it was first
+seen, and the text says so.
 
 A round is a job, a date and a slot, and it exists once. The jobs are
-`drive-world-news-briefing`, `drive-it-news-briefing` and
-`drive-business-ideas-briefing`. Custom-range, audit and total rows are no round.
+`drive-world-news-briefing`, `drive-it-news-briefing`,
+`drive-business-ideas-briefing` and `drive-email-dev`. Custom-range, audit and total
+rows are no round. The spreadsheet of a later year can be entered ahead.
 
 Output: one email through the general mail ledger and one Telegram message to the
 chat of the job. Both start with a warning that nothing was checked, list whole
-items only and say how many are left out.
+items only and say how many are left out. Above the items stands the link to the
+analysis report of the round, except for the business tracker. Its text is not read.
 
 ### Failure Behavior
 
-- The rounds found at the first successful read are history. They, marked
-  backfills and rounds older than yesterday are recorded and never sent. Empty and
-  skipped rounds are recorded too. An empty one gives way to a later row of the
-  same round that has items.
+- The rounds found at the first successful read are history. They, rounds whose rows
+  are all marked as backfill and rounds older than yesterday are recorded and never
+  sent. An empty round of the business log is recorded too. An empty or a marked one
+  gives way to later rows of the same round that are neither.
 - A tab that cannot be read, or whose columns changed, fails the run after the
   other trackers are done. It is never taken for a day without rounds. So does a
   recent row with an impossible date or an unknown slot.
 - A round whose rows are not there yet is tried again and closed after 26 hours.
+- Until the first round of a month there is no month tab, so the runs fail. Rows
+  of the last day that are written after the last run of that day are never read.
 - The first snapshot stays, because the business tracker overwrites its rows.
 - A definite Telegram failure is repeated up to three times. An unclear result is
   never repeated, so a message can be lost but is not sent twice.
@@ -89,18 +96,18 @@ items only and say how many are left out.
 - An absence is told once. An alert that failed or was held is tried again at the
   next check of the same day, and a failed or unclear send fails the run. An alert
   that is still held after the check at 20:00 is lost. For the
-  business tracker only the morning round is watched. The email tracker is watched
-  for its morning round and never sent.
+  business and the email tracker only the morning round is watched. The trackers
+  write no row for a round without items, so the alert says that this can be the
+  reason.
 
 ## Acceptance Criteria
 
 ### Criteria
 
-- **AC-0001**: A new round in a log tab gives exactly one email and one Telegram
+- **AC-0001**: A new round in a tracker gives exactly one email and one Telegram
   message, both headed as unchecked, also when runs overlap or repeat.
-- **AC-0002**: History, backfills, empty and skipped rounds are recorded and never
-  sent.
-- **AC-0003**: A scheduled round without a log row and an unreadable tracker each
+- **AC-0002**: History, backfills and empty rounds are recorded and never sent.
+- **AC-0003**: A scheduled round without a row and an unreadable tracker each
   give one Telegram alert at 10:00, 14:00 or 20:00 KST, and a complete day gives
   none.
 - **AC-0004**: No spreadsheet ID, address, token or credential is in this

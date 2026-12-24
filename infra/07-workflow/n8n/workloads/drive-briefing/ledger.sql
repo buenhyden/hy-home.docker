@@ -18,6 +18,30 @@ CREATE TABLE IF NOT EXISTS drive_briefing.source (
     seeded boolean NOT NULL DEFAULT false
 );
 
+-- A tracker can start a new spreadsheet each year. A row here takes the place of
+-- source.document_id for the rounds of that year, so it can be entered ahead.
+CREATE TABLE IF NOT EXISTS drive_briefing.source_year (
+    job_id text NOT NULL REFERENCES drive_briefing.source,
+    year integer NOT NULL CHECK (year BETWEEN 2026 AND 2100),
+    document_id text NOT NULL CHECK (document_id ~ '^[A-Za-z0-9_-]{20,100}$'),
+    PRIMARY KEY (job_id, year)
+);
+
+CREATE OR REPLACE FUNCTION drive_briefing.document_of(p_job text, p_day date)
+RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT COALESCE(
+    (SELECT y.document_id FROM drive_briefing.source_year y WHERE y.job_id = p_job AND y.year = extract(year FROM p_day)),
+    (SELECT s.document_id FROM drive_briefing.source s WHERE s.job_id = p_job))
+$$;
+
+-- The enabled trackers with the spreadsheet and the month tab of today (KST).
+CREATE OR REPLACE FUNCTION drive_briefing.sources()
+RETURNS TABLE (job_id text, document_id text, month_tab text) LANGUAGE sql STABLE AS $$
+  SELECT s.job_id, drive_briefing.document_of(s.job_id, t.day), to_char(t.day, 'YYYY-MM')
+    FROM drive_briefing.source s, (SELECT (now() AT TIME ZONE 'Asia/Seoul')::date AS day) t
+   WHERE s.enabled ORDER BY s.job_id
+$$;
+
 -- One row per round. `rows` and the texts are the snapshot of the first read of
 -- the month tab: the business tracker overwrites its rows in the next round.
 CREATE TABLE IF NOT EXISTS drive_briefing.round (
@@ -46,6 +70,11 @@ CREATE TABLE IF NOT EXISTS drive_briefing.round (
     UNIQUE (job_id, round_date, slot)
 );
 
+-- Only for a round that is read from a month tab: does every row name the report,
+-- and since when has the number of rows been the same. A log row has no such state.
+ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS complete boolean;
+ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS counted_at timestamptz NOT NULL DEFAULT now();
+
 -- One row per missing round or unreadable tracker and day, so it is told once.
 CREATE TABLE IF NOT EXISTS drive_briefing.missing_alert (
     job_id text NOT NULL,
@@ -59,8 +88,8 @@ CREATE TABLE IF NOT EXISTS drive_briefing.missing_alert (
 );
 
 -- Store what one read of a log tab found. p_rounds: [{date, slot, count,
--- record}] where record names why a round is only recorded, or is null. A
--- failed read (p_read_ok false) stores nothing and does not end the seeding.
+-- record, complete}] where record names why a round is only recorded, or is null,
+-- and complete is given for a month tab only. A failed read (p_read_ok false) stores nothing and does not end the seeding.
 CREATE OR REPLACE FUNCTION drive_briefing.register_rounds(p_job text, p_read_ok boolean, p_rounds jsonb)
 RETURNS TABLE (added integer) LANGUAGE plpgsql AS $$
 DECLARE
@@ -70,16 +99,21 @@ BEGIN
   added := 0;
   SELECT * INTO s FROM drive_briefing.source x WHERE x.job_id = p_job AND x.enabled FOR UPDATE;
   IF FOUND AND p_read_ok THEN
-    INSERT INTO drive_briefing.round AS x (job_id, round_date, slot, state, reason, log_count)
+    INSERT INTO drive_briefing.round AS x (job_id, round_date, slot, state, reason, log_count, complete)
     SELECT p_job, (r->>'date')::date, r->>'slot',
       CASE WHEN NOT s.seeded OR (r->>'date')::date < today - 1 THEN 'backfill'
            WHEN r->>'record' IS NOT NULL THEN 'recorded' ELSE 'pending' END,
-      r->>'record', (r->>'count')::integer
+      r->>'record', (r->>'count')::integer, (r->>'complete')::boolean
     FROM jsonb_array_elements(p_rounds) r
-    -- An audit row with 0 items can come before the real round of its slot.
+    -- An audit row with 0 items, or marked rows, can come before the real round.
     ON CONFLICT (job_id, round_date, slot) DO UPDATE
-      SET state = 'pending', reason = NULL, log_count = EXCLUDED.log_count, created_at = now(), updated_at = now()
-      WHERE x.state = 'recorded' AND x.reason = 'empty' AND EXCLUDED.state = 'pending';
+      SET state = 'pending', reason = CASE WHEN x.state = 'pending' THEN x.reason END,
+          log_count = EXCLUDED.log_count, complete = EXCLUDED.complete,
+          counted_at = CASE WHEN x.log_count = EXCLUDED.log_count THEN x.counted_at ELSE now() END,
+          created_at = CASE WHEN x.state = 'pending' THEN x.created_at ELSE now() END, updated_at = now()
+      WHERE EXCLUDED.state = 'pending' AND (x.state = 'recorded'
+        OR x.state = 'pending' AND EXCLUDED.complete IS NOT NULL
+           AND (x.log_count, x.complete) IS DISTINCT FROM (EXCLUDED.log_count, EXCLUDED.complete));
     GET DIAGNOSTICS added = ROW_COUNT;
     UPDATE drive_briefing.source x SET seeded = true WHERE x.job_id = p_job AND NOT x.seeded;
   END IF;
@@ -90,7 +124,9 @@ $$;
 -- Rounds with work left, oldest first. An interrupted Telegram call becomes
 -- unknown and is never repeated. A round whose rows never appear is closed. A
 -- round that only waits for a held channel or a disabled chat is left out, so it
--- does not take the place of a round that can move.
+-- does not take the place of a round that can move. A round of a month tab may
+-- still be written: it waits until its number of rows has rested for 5 minutes and
+-- every row names the report, or for an hour if the report does not come.
 CREATE OR REPLACE FUNCTION drive_briefing.open_rounds()
 RETURNS TABLE (round_id text, job_id text, round_date text, slot text, document_id text, month_tab text)
 LANGUAGE plpgsql AS $$
@@ -100,10 +136,13 @@ BEGIN
   UPDATE drive_briefing.round r SET state = 'failed', reason = COALESCE(r.reason, 'no_rows'), updated_at = now()
    WHERE r.state = 'pending' AND r.created_at < now() - interval '26 hours';
   RETURN QUERY
-  SELECT r.round_id::text, r.job_id, r.round_date::text, r.slot, s.document_id, to_char(r.round_date, 'YYYY-MM')
+  SELECT r.round_id::text, r.job_id, r.round_date::text, r.slot, drive_briefing.document_of(r.job_id, r.round_date),
+         to_char(r.round_date, 'YYYY-MM')
     FROM drive_briefing.round r JOIN drive_briefing.source s USING (job_id)
    WHERE s.enabled AND r.created_at > now() - interval '48 hours'
-     AND (r.state = 'pending' OR (r.state = 'ready' AND (
+     AND ((r.state = 'pending' AND (r.complete IS NULL OR (r.counted_at <= now() - interval '5 minutes'
+            AND (r.complete OR r.created_at <= now() - interval '1 hour'))))
+          OR (r.state = 'ready' AND (
           COALESCE(r.mail_outcome, '') NOT IN ('accepted', 'expired')
           OR ((r.telegram_state = 'pending' OR (r.telegram_state = 'deferred' AND r.next_attempt_at <= now()))
               AND EXISTS (SELECT 1 FROM research_mail.telegram_channel c WHERE c.channel = 'telegram' AND c.enabled)
