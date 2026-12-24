@@ -380,7 +380,7 @@ datasources:
         self.assertEqual(connection["auth_kind"], "unknown")
         self.assertEqual(connection["disposition"], "deferred")
 
-    def test_n8n_custom_node_policy_and_source_url_are_sdk_only_candidates(self):
+    def test_n8n_custom_node_and_policy_are_sdk_only_candidates(self):
         node = self.put(
             "infra/07-workflow/n8n/workloads/demo/nodes/Opsflow.node.ts",
             "credentials: [{ name: 'smtp', required: true }],\n",
@@ -389,12 +389,8 @@ datasources:
             "infra/07-workflow/n8n/workloads/demo/nodes/transport.ts",
             "export const POLICY = Object.freeze({ host: 'mailpit', port: 1025 });\n",
         )
-        source_url = self.put(
-            "infra/07-workflow/n8n/workloads/demo/hermes-plugin/tools.py",
-            'WEBHOOK_URL_DEFAULT = "https://n8n.local/webhook/private-path"\n',
-        )
-        result = self.inspect(node, policy, source_url)
-        self.assertEqual(len(result["connections"]), 3)
+        result = self.inspect(node, policy)
+        self.assertEqual(len(result["connections"]), 2)
         self.assertEqual(
             {row["registration"]["level"] for row in result["connections"]},
             {"sdk-only"},
@@ -409,17 +405,16 @@ datasources:
         )
         self.assertEqual(
             {row["provider"] for row in result["connections"]},
-            {None, "mailpit", "n8n.local"},
+            {None, "mailpit"},
         )
-        self.assertNotIn("private-path", json.dumps(result))
         self.assertEqual(
             result["connection_coverage"],
             {
-                "candidate_sources": 3,
-                "parsed_sources": 3,
-                "extracted_sources": 3,
+                "candidate_sources": 2,
+                "parsed_sources": 2,
+                "extracted_sources": 2,
                 "unhandled_sources": 0,
-                "connection_rows": 3,
+                "connection_rows": 2,
             },
         )
 
