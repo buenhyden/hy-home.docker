@@ -68,6 +68,10 @@ class P03RunnerConsumerTests(unittest.TestCase):
                 "drive-briefing-rounds.json",
                 "infra/07-workflow/n8n/workloads/drive-briefing/"
                 "drive-briefing-missing.json",
+                "infra/07-workflow/n8n/workloads/vault-export-relay/"
+                "vault-export-relay.json",
+                "infra/07-workflow/n8n/workloads/vault-export-relay/"
+                "vault-export-alert.json",
             },
             reviewed_paths,
         )

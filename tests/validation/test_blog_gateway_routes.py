@@ -37,6 +37,10 @@ RULES = {
     "blog-mail-triage": (
         f"{HOST} && Method(`POST`) && PathRegexp(`^/v1/candidates/{UUID}/triage$`)"
     ),
+    "drive-export-read": f"{HOST} && Method(`GET`) && Path(`/v1/drive-exports`)",
+    "drive-export-ack": (
+        f"{HOST} && Method(`POST`) && PathRegexp(`^/v1/drive-exports/{UUID}/acks$`)"
+    ),
 }
 
 
@@ -120,16 +124,23 @@ class ProducerMapTests(unittest.TestCase):
             },
             allowed,
         )
+        # The present image refuses the scopes of the next one, so they stay apart.
+        planned = MAP["planned_route_producers"]
+        self.assertEqual(set(), set(planned) & set(allowed))
         for route in MAP["routes"]:
-            self.assertIn(route["producer"], allowed[route["scope"]], route["route"])
+            scopes = planned if route["status"] == "planned" else allowed
+            self.assertIn(route["producer"], scopes[route["scope"]], route["route"])
 
     def test_every_gateway_router_is_mapped_with_its_method(self) -> None:
-        mapped = {
-            r["router"]: r for r in MAP["routes"] if r["router"].startswith("blog-")
-        }
+        mapped = {r["router"]: r for r in MAP["routes"] if " " not in r["router"]}
         self.assertEqual(set(RULES), set(mapped))
         for name, route in mapped.items():
             self.assertIn(f"Method(`{route['method']}`)", RULES[name])
+
+    def test_the_drive_submission_has_no_route_from_outside(self) -> None:
+        for name, rule in RULES.items():
+            if "drive-exports" in rule and "POST" in rule:
+                self.assertIn("/acks$", rule, name)
 
     def test_the_map_carries_no_secret(self) -> None:
         text = json.dumps(MAP).lower().replace("no token, digest or secret", "")

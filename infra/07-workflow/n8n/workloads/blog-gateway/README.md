@@ -1,13 +1,13 @@
 ---
 title: "Blog-data 수집 Gateway 운영 설정"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-24"
+updated: "2026-12-25"
 ---
 
 # Blog-data 수집 Gateway 운영 설정
@@ -31,7 +31,7 @@ Gateway의 코드, API, DB schema는 Blog-data가 소유합니다. 컨테이너 
 #### Structure
 
 - [`build-image.sh`](build-image.sh): Blog-data의 정확한 커밋 하나로 `hy-home/blog-ingestion:<커밋>` 이미지를 만듭니다.
-- [`deploy/route-producers.json`](deploy/route-producers.json): 운영 설정 `route_producers`의 목표 값과 경로별 생산자입니다.
+- [`deploy/route-producers.json`](deploy/route-producers.json): 운영 설정 `route_producers`의 목표 값과 경로별 생산자입니다. `planned_route_producers`는 지금 이미지가 모르는 권한이라, 새 이미지로 바꾼 뒤에만 더합니다.
 - [`deploy/gateway-metrics.json`](deploy/gateway-metrics.json): 운영 설정에 합치는 지표 수신 주소입니다.
 - [`test_blog_gateway_routes.py`](../../../../../tests/validation/test_blog_gateway_routes.py): 외부 경로와 생산자 지도의 시험입니다.
 
@@ -42,6 +42,8 @@ Gateway의 코드, API, DB schema는 Blog-data가 소유합니다. 컨테이너 
 | `POST /v1/ingestions` | `blog-ingestion` Gateway | n8n worker의 Gmail 라벨 수집 흐름 | 내부망 `n8n_blog_ingest_net`의 평문 HTTP와 생산자 `gmail`의 `ingest` Bearer | 200·201과 `persisted:true`만 성공이다. 나머지는 연구 메일 README의 표를 따른다 |
 | `https://blog-export.<DEFAULT_URL>` 후보 조회·분류 | `blog-ingestion` Gateway | Windows의 운영자 | 출발지 `<BLOG_EXPORT_RECEIVER_IP>/32`, 생산자 `gmail`의 `read`·`triage` Bearer | 다른 경로는 404, 다른 출발지는 403 |
 | 같은 호스트의 Export 조회·ACK | `blog-ingestion` Gateway | Windows의 Blog-data 수신기 | 생산자 `hermes`의 `export_read`·`export_ack` Bearer. 이미 만든 Export만 남아 있다 | 새 Export는 생기지 않는다 |
+| `POST /v1/drive-exports` | 새 이미지의 Gateway | n8n worker의 [Vault 보고서 중계](../vault-export-relay/README.md) | 내부망, 생산자 `drive-export`의 `drive_submit` Bearer. 외부 경로 없음 | 지금 이미지에는 없는 경로 |
+| `https://blog-export.<DEFAULT_URL>/v1/drive-exports` 조회·ACK | 새 이미지의 Gateway | Windows의 수신 앱 | 출발지 `<BLOG_EXPORT_RECEIVER_IP>/32`, 생산자 `drive-export`의 `drive_read`·`drive_ack` Bearer | 새 이미지 전에는 404 |
 | `GET /metrics` `blog-ingestion-metrics:9464` | API와 분리된 listener | Prometheus job `blog-ingestion` | 내부망 `blog_ingestion_metrics_net`만. 생산자 이름만 표지로 쓴다 | 경보 `BlogIngestionExportUnacknowledged`, `BlogIngestionMetricsDown`, `BlogIngestionMetricsMissing` |
 
 #### Inputs and Outputs

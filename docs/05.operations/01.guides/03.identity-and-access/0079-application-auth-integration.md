@@ -1,13 +1,13 @@
 ---
 title: "Application Authentication Integration Guide"
-version: "1.10.6"
+version: "1.10.7"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-24"
+updated: "2026-12-25"
 layer: "operations"
 artifact_id: "GDE-0079"
 parent_ids:
@@ -414,6 +414,7 @@ TCP router는 두지 않는다.
 | `blog-receiver-otlp` | Alloy `blog_receiver` 수신기의 Bearer(`blog_receiver_signal_token`, 수신기 전용, Hermes 토큰과 별개); `blog-receiver-otlp.<domain>`의 `POST /v1/metrics`만, 출발지 `HERMES_OTLP_SOURCE_IP`(서버 B의 수신기, Hermes와 같은 호스트) |
 | `hermes-otlp` | Alloy `hermes` 수신기의 Bearer(`hermes_otlp_token`); `hermes-otlp.<domain>`의 `POST /v1/traces`·`/v1/metrics`·`/v1/logs`만, 출발지 `HERMES_OTLP_SOURCE_IP`(서버 B Hermes) |
 | `blog-export-read`, `blog-export-ack` | Blog-data Gateway 단일 범위 Bearer(`export_read`, `export_ack`); 정확한 경로·메서드만, 출발지 `192.168.0.22/32` |
+| `drive-export-read`, `drive-export-ack` | Blog-data Gateway 단일 범위 Bearer(`drive_read`, `drive_ack`); 정확한 경로·메서드만, 출발지 `<BLOG_EXPORT_RECEIVER_IP>/32`. 새 Gateway 이미지 전에는 404 |
 | `blog-mail-triage-read`, `blog-mail-triage` | Blog-data Gateway Bearer(운영자 `gmail` `read`·`triage` credential, blog-data SPEC-0175); `GET /v1/candidates`(쿼리 허용), `POST /v1/candidates/{uuid}/triage` 두 경로만, 출발지 `192.168.0.22/32` |
 | `openclaw-otlp` | Alloy `openclaw` 수신기의 Bearer(`openclaw_otlp_token`); `POST /v1/traces`·`/v1/metrics`·`/v1/logs`만, 출발지 `192.168.0.22/32`(서버 B OpenClaw gateway) |
 | `crawl4ai-api` | `crawl4ai-gate`가 확인하는 소비자별 Bearer(SHA-256 목록, 폐기 가능); `POST /crawl`만, retry 없는 `gateway-machine-chain@file`(POL-0091-R26~R28) |

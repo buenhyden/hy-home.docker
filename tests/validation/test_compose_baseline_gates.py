@@ -5951,6 +5951,8 @@ ROUTES_WITHOUT_SSO = {
     "blog-export-ack": "gateway-bearer-and-ip-allowlist",
     "blog-mail-triage-read": "gateway-bearer-and-ip-allowlist",
     "blog-mail-triage": "gateway-bearer-and-ip-allowlist",
+    "drive-export-read": "gateway-bearer-and-ip-allowlist",
+    "drive-export-ack": "gateway-bearer-and-ip-allowlist",
     # OTLP/HTTP from server B to Alloy (traefik/dynamic/openclaw-otlp.yml)
     "openclaw-otlp": "collector-bearer-and-ip-allowlist",
     "blog-receiver-otlp": "collector-bearer-and-ip-allowlist",
