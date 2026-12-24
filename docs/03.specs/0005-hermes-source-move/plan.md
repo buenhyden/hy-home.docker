@@ -1,13 +1,13 @@
 ---
 title: "Hermes Source Move Plan"
-version: 0.1.2
+version: 0.1.3
 type: sdlc/plan
 status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-24"
 layer: specs
 artifact_id: "SPEC-0005-PLAN-0001"
 parent_ids:
@@ -70,7 +70,7 @@ Destination of the 114 files:
   `workflow.json`, `gateway-metrics.json`, `route-producers.json`, the two
   systemd units, `install-attester.sh`, `gateway-image.sh`, the three `e2e-*.sh`
   scripts and their two harnesses, `traefik_template.py`, the email consumer model
-  and its test, the alert fixture, and the tests of the deploy scripts, deploy units,
+  and its test, and the tests of the deploy scripts, deploy units,
   export route, ingress route, route producers and workflow.
 - **E, old Linux plugin update, 2 files, removed**: `update-hermes-plugin.sh` and
   `update-cron-prompts.sh`. Hermes no longer runs on Linux.
@@ -82,9 +82,9 @@ Files that cross the line and need work of their own:
 - `test_dispatch` and `test_research_report_plugin` compare the workflow
   `executionTimeout` with the client timeouts. The pin here records the client
   timeouts of the tag, and the workflow test here checks against it.
-- `test_research_report_plugin` also runs the alert rules of this repository
-  against the alert fixture with promtool. That case stays here; the check of the
-  plugin's own metric text moves.
+- `test_research_report_plugin` also ran the research alert rules of this repository
+  with promtool. Those rules and their fixture are gone since the research ended on
+  2026-12-24; the check of the plugin's own metric text moves.
 - `test_deploy_scripts` holds three sets. The Attester install tests stay; they read
   the environment names in `source_fetch.py`, so the pin records those names too.
   The prompt contract tests move with the prompt. The tests of the update

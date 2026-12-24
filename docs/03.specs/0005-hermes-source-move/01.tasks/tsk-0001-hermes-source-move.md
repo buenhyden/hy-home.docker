@@ -1,6 +1,6 @@
 ---
 title: "Hermes Source Move Task"
-version: 0.1.7
+version: 0.1.8
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -114,12 +114,18 @@ tag, install or deletion.
   install, so it is not new with this release. Two real reports were signed, received at
   06:49 and 07:13 KST and attested within five minutes, and both were delivered by email
   and Telegram. The third research job had not delivered a report by then.
+- The owner ended the three Hermes research jobs on 2026-12-24 and ordered their four
+  alerts removed. The frozen copy here loses the promtool cases of those alerts and the
+  test part that ran them. The plugin repository never took over that part, so no fix
+  is due there. No new report follows, so the W6 observation rests on the two reports
+  that were signed before.
 
 ### Blockers and Decisions
 
 - Before W7, this repository must keep or replace the checks that read its own files:
   the client timeouts against the n8n execution limit, the Gateway timeout and the
-  Traefik limits in `test_dispatch.py`, and the alert rules with their promtool cases.
+  Traefik limits in `test_dispatch.py`, and the Attester alert rules, whose promtool
+  cases are in `tests/validation/fixtures/` already.
 - On 2026-12-23 the facts of the Plan were read again: the plugin repository has one
   later commit, `7b86687`, which touches no moved file, and the workload here still
   has 114 files. Three of them changed text about a Blog-data branch.

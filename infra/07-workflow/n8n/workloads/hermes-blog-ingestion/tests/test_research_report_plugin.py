@@ -2883,7 +2883,7 @@ class ResearchMetricsTests(unittest.TestCase):
         }
         self.assertEqual(names, {name for name, _ in found})
 
-    def test_alert_rules_pass_their_promtool_cases(self):
+    def test_the_metric_text_is_prometheus_exposition_format(self):
         import subprocess
 
         image = (
@@ -2902,26 +2902,7 @@ class ResearchMetricsTests(unittest.TestCase):
             present = False
         if not present:
             self.skipTest("cached promtool image is not available")
-        rules = (
-            WORKLOAD.parents[3]
-            / "06-observability/prometheus/config/alert_rules/alert_rules.local.infra.yml"
-        )
-        cases = WORKLOAD / "tests/fixtures/hermes-research-alerts.test.yml"
-        result = subprocess.run(
-            [
-                "docker", "run", "--rm", "--network", "none", "--read-only",
-                "--tmpfs", "/tmp:size=32m", "--entrypoint", "/bin/promtool",
-                "--mount", f"type=bind,src={rules},dst=/rules/infra.yml,readonly",
-                "--mount", f"type=bind,src={cases},dst=/p/cases.yml,readonly",
-                "--workdir", "/p", image, "test", "rules", "/p/cases.yml",
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-        )  # fmt: skip
-        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-
-        # The plugin's own text must also lint as Prometheus exposition format.
+        # The plugin's own text must lint as Prometheus exposition format.
         self.drive_every_outcome()
         lint = subprocess.run(
             [

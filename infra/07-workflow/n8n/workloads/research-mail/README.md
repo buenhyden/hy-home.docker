@@ -1,13 +1,13 @@
 ---
 title: "연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송"
-version: "1.18.3"
+version: "1.18.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-24"
 ---
 
 # 연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송
@@ -16,7 +16,7 @@ updated: "2026-12-22"
 
 ### Purpose
 
-비활성 n8n 흐름 세 개와 원장 DDL입니다(2026-12-09 소유자 결정).
+비활성 n8n 흐름 세 개와 원장 DDL입니다(2026-12-09 소유자 결정). Hermes 연구가 2026-12-24에 끝나 운영 n8n에서도 보고서 발송 흐름 두 개(이메일, Telegram)는 껐고, Gmail 라벨 수집만 켜져 있습니다. Telegram 채널 스위치와 채팅 표는 Drive 회차 브리핑도 쓰므로 끄거나 지우지 않습니다.
 
 - **Gmail 라벨 수집**(2026-12-10 소유자가 별도 업무로 확정, v18 G-GMAIL; 감사 당시의 Hermes 전용 접수와 별개인 Gmail 전용 생산자): 소유자가 직접 붙인 라벨(`hy-ingest-news`, `hy-ingest-devops`, `hy-ingest-business-idea`, `hy-ingest-infrastructure`)의 최근 2일 메일만 15분마다 읽어 Blog-data Gateway에 생산자 `gmail`로 제출합니다. 받은편지함 전체 조회·과거 소급은 없습니다. Gateway의 서명 대기열은 생산자별이라 이 보고서는 서명·Export 없이 검토 대기에서 멈춥니다. 메일만으로 게시 권한이 생기지 않습니다.
 - **보고서 이메일 발송**: 필수 Export가 모두 ACK된 보고서(`GET /v1/deliveries`, 스키마 7)를 job별로 소유자가 정한 수신자에게 등록된 SMTP로 보냅니다.
@@ -161,7 +161,7 @@ Gmail 라벨 수신(`gmail-ingestion`)과 알림 메일 송신은 서로 다른 
    ```
 
    Telegram은 `telegram`으로 바꿔 같은 방식으로 모읍니다. 원장 `sent`·`unknown` 행과 이 후보를 제공자 기록(SMTP 서버 수신 기록, Telegram 채팅)과 대조해, 실제로 보내지 못한 보고서는 소유자가 정하고 필요하면 수동으로 다시 보냅니다. 원장 복원이면 `RESTORED_LAST_SEQ`보다 크고 `RECORDED_LAST_SEQ` 이하인 보고서는 복원 전에 처리됐지만 행이 사라진 것이므로 제공자 기록으로만 확인합니다(`RECORDED_LAST_SEQ`보다 큰 보고서는 이 시스템이 처리한 적이 없는 후보입니다). `unknown`은 결과를 정한 뒤에만 보냅니다. 자동 재전송은 없습니다.
-7. **독립 검토 뒤 재개**. 재개 전에 위 대조 결과(채널별 `sent`·`unknown` 수, 복원 세대 값, `last_seq`·`activated_at`, 제공자 기록)를 복원 작업자가 아닌 검토자가 확인합니다. 이 저장소의 시험은 정의·격리 복원 시험이며 이 검토를 대신하지 않습니다. 끝나면 채널마다 `UPDATE research_mail.<채널>_channel SET enabled = true WHERE channel = '<채널>';`로 재개하고 흐름을 활성화합니다.
+7. **독립 검토 뒤 재개**. 재개 전에 위 대조 결과(채널별 `sent`·`unknown` 수, 복원 세대 값, `last_seq`·`activated_at`, 제공자 기록)를 복원 작업자가 아닌 검토자가 확인합니다. 이 저장소의 시험은 정의·격리 복원 시험이며 이 검토를 대신하지 않습니다. 끝나면 채널마다 `UPDATE research_mail.<채널>_channel SET enabled = true WHERE channel = '<채널>';`로 재개하고 흐름을 활성화합니다. 보고서 발송 흐름 두 개는 2026-12-24에 끝난 연구의 것이라 다시 켜지 않습니다.
 
 원장 데이터베이스를 백업에서 복원했다면 행이 사라졌을 수 있으므로(복원 지점 이후의 `sent`·`sending`·`unknown` 행이 없습니다) 복원된 `enabled=true`·세대 값을 믿지 않고 1단계로 두 채널을 hold한 채 두고, 4단계를 끝내고 6단계의 제공자 대조를 마치기 전에는 재개하지 않습니다.
 

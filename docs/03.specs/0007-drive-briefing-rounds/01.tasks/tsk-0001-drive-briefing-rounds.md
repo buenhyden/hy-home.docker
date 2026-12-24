@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Task"
-version: 0.1.3
+version: 0.1.4
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -132,6 +132,10 @@ new ledger and the chats of the three trackers, to import and publish both flows
 
 - The email goes through the general mail ledger and not through the research
   delivery ledger, because the research flows derive their cursor from the latter.
+- The owner ended the Hermes research on 2026-12-24. As the first order said, its email
+  and Telegram delivery is switched off: both flows were unpublished at 14:57 KST and
+  did not start at 15:05. No report was waiting. The channel switch stays on, because
+  the briefings use it.
 - The Google credential of n8n also asks for write scopes. Viewer access on each
   sheet is what keeps the flows read-only.
 - W3 drops the trigger of the owner's first order for the two news trackers: it is
