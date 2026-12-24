@@ -1,13 +1,13 @@
 ---
 title: "Offsite Backup Target with an Enforced Size Cap"
-version: "2.0.4"
+version: "2.0.5"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-24"
 artifact_id: "PROD-ADR-0018"
 parent_ids:
 - "PROD-AD-0004"
@@ -38,8 +38,8 @@ copies the snapshots of both local repositories into one Cloudflare R2 Restic
 repository, and `restic-offsite` is the only backup job with egress, on its own
 `restic_offsite_net`. On 2026-10-20 the owner ruled that the R2 repository must
 never pass 10 GB. `offsite.sh` refuses every upload that could take the stored
-bytes past 7.5 GB (`max_bytes=7500000000`, lowered from 9 GB by the owner on
-2026-11-25), counts every stored file including
+bytes past 8.5 GB (`max_bytes=8500000000`, raised from 7.5 GB by the owner on
+2026-12-24), counts every stored file including
 unused packs, fails closed when it cannot read the size, and allows the cap only
 to be lowered (`BACKUP_OFFSITE_MAX_BYTES`). The bucket has a 30-day lock.
 
@@ -115,11 +115,13 @@ Costs are order-of-magnitude list-price estimates from 2026-09-25.
    state set (day-level remote RPO). WAL-level remote RPO through
    `repo2-type=s3` needs a new decision.
 3. The R2 repository never passes 10 GB. Every upload that could take the
-   stored bytes past 7.5 GB is refused; the projection adds 5% for pack
+   stored bytes past 8.5 GB is refused; the projection adds 5% for pack
    headers, index files and estimate error. The cap may be lowered, never
    raised, without a new decision. The owner lowered it from 9 GB to 7.5 GB on
    2026-11-25: space is reclaimed by removing unused packs and, when that is not
-   enough, by an owner-approved trim of the oldest snapshots on both sides.
+   enough, by an owner-approved trim of the oldest snapshots on both sides. The
+   owner raised it to 8.5 GB on 2026-12-24, because uploads were refused while
+   every remote snapshot was still inside the 30 days that are kept.
 4. The bucket keeps a 30-day lock, and the host token is scoped to that bucket.
    The daily run never deletes; remote `forget-prune` is a separate,
    owner-run monthly procedure, `prune` is the owner-run removal of packs
@@ -149,8 +151,8 @@ required a bucket lock, a bucket-scoped token and a manual remote
 `forget-prune`; and kept R2 credentials as files under `secrets/backup/`, not in
 OpenBao. It sized the copy against a 5 GiB cap that "fits inside the free tier
 (10 GB)". Every decision carries forward; the cap is now an enforced upload
-limit under the owner's 10 GB ceiling, 9 GB at adoption and 7.5 GB since
-2026-11-25.
+limit under the owner's 10 GB ceiling, 9 GB at adoption, 7.5 GB from
+2026-11-25 and 8.5 GB since 2026-12-24.
 
 ## 운영 영향 및 이관 대상
 
@@ -163,6 +165,11 @@ On 2026-11-25 the owner directed a second in-place amendment:
 the upload cap moved from 9 GB to 7.5 GB, and remote space is reclaimed by an
 owner-run `prune` that deletes only packs no snapshot uses, because the 30-day
 lock refused the remote `forget-prune`.
+
+On 2026-12-24 the owner directed a third in-place amendment: the upload cap moved
+from 7.5 GB to 8.5 GB. The 10 GB ceiling, the 5% projection and the 30-day lock
+stay. The step leaves 1.5 GB below the ceiling and frees no space, so the remote
+`forget-prune` of 2026-12-28 stays due.
 
 If a cloud KMS is later chosen for OpenBao unseal
 ([PROD-ADR-0025](0025-openbao-unseal-method.md)), decide whether it shares the R2
