@@ -1,13 +1,13 @@
 ---
 title: "연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송"
-version: "1.18.3"
+version: "1.18.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-24"
 ---
 
 # 연구 메일: Gmail 라벨 수집과 보고서 이메일·Telegram 발송
@@ -16,7 +16,7 @@ updated: "2026-12-22"
 
 ### Purpose
 
-비활성 n8n 흐름 세 개와 원장 DDL입니다(2026-12-09 소유자 결정).
+비활성 n8n 흐름 세 개와 원장 DDL입니다(2026-12-09 소유자 결정). Hermes 연구가 2026-12-24에 끝나 운영 n8n에서도 보고서 발송 흐름 두 개(이메일, Telegram)는 껐고, Gmail 라벨 수집만 켜져 있습니다. Telegram 채널 스위치와 채팅 표는 Drive 회차 브리핑도 쓰므로 끄거나 지우지 않습니다.
 
 - **Gmail 라벨 수집**(2026-12-10 소유자가 별도 업무로 확정, v18 G-GMAIL; 감사 당시의 Hermes 전용 접수와 별개인 Gmail 전용 생산자): 소유자가 직접 붙인 라벨(`hy-ingest-news`, `hy-ingest-devops`, `hy-ingest-business-idea`, `hy-ingest-infrastructure`)의 최근 2일 메일만 15분마다 읽어 Blog-data Gateway에 생산자 `gmail`로 제출합니다. 받은편지함 전체 조회·과거 소급은 없습니다. Gateway의 서명 대기열은 생산자별이라 이 보고서는 서명·Export 없이 검토 대기에서 멈춥니다. 메일만으로 게시 권한이 생기지 않습니다.
 - **보고서 이메일 발송**: 필수 Export가 모두 ACK된 보고서(`GET /v1/deliveries`, 스키마 7)를 job별로 소유자가 정한 수신자에게 등록된 SMTP로 보냅니다.

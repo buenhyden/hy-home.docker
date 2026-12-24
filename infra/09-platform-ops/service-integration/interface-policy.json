@@ -2763,7 +2763,7 @@
     "unknown": "a lost answer is resolved by repeating the same bytes and key, never a new report"
    },
    "operations": {
-    "health": "Gateway healthcheck, BlogIngestionMetricsDown/Missing, HermesResearchNoResultToday",
+    "health": "Gateway healthcheck, BlogIngestionMetricsDown/Missing",
     "owner": "hy-home.docker operators; blog-data for the contract",
     "revision": "Gateway image sha256:4d4770826f40 (blog-data 8830163cb0)"
    }

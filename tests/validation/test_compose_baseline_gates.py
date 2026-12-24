@@ -6585,6 +6585,13 @@ class ContainerThrottleAlertNativeTests(unittest.TestCase):
                     image, rules, ROOT / f"tests/validation/fixtures/{name}.test.yml"
                 )
 
+    def test_the_retired_research_jobs_raise_no_alert(self) -> None:
+        # The owner ended the three Hermes research jobs on 2026-12-24. A rule that
+        # waits for their results would fire every day.
+        folder = ROOT / "infra/06-observability/prometheus/config/alert_rules"
+        for path in folder.glob("*.yml"):
+            self.assertNotIn("hermes_research_", path.read_text(encoding="utf-8"))
+
     def _promtool(self, image, rules, cases) -> None:
         try:
             result = self._promtool_run(image, rules, cases)

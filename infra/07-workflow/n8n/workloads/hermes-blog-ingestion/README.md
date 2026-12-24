@@ -1,6 +1,6 @@
 ---
 title: "Hermes 수집 전송 소스"
-version: "1.15.9"
+version: "1.15.10"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -18,7 +18,7 @@ updated: "2026-12-24"
 
 Hermes가 n8n Webhook에 직접 보고서를 제출하고, n8n Worker가 서버 A의 격리된 Blog-data 수집 Gateway에
 전달하는 경로의 소스입니다. Hermes와 research-report plugin은 서버 B(native Windows)에서 돌고,
-attester는 서버 A에 남습니다. Publisher는 서버 A에 설치된 적이 없고 꺼져 있으며, `ingest`는 Hermes만 허용합니다. Attester가 `publisher/` 모듈을 import하므로 이 폴더는 유지합니다.
+attester는 서버 A에 남습니다. **Hermes 연구 세 작업(뉴스, DevOps, 사업 아이디어)은 2026-12-24에 소유자가 끝냈습니다.** 새 보고서는 오지 않으며, Gateway와 Attester는 대기 상태로 둡니다. Publisher는 서버 A에 설치된 적이 없고 꺼져 있으며, `ingest`는 Hermes만 허용합니다. Attester가 `publisher/` 모듈을 import하므로 이 폴더는 유지합니다.
 
 **이 폴더의 프로그램 코드는 원본이 아닙니다.** 2026-12-23부터 Hermes 플러그인, Attester, Publisher, 공유 모듈, 설치 도구 `install.py`, 연구 프롬프트와 이들의 시험은 [`buenhyden/hermes-producer-plugin`](https://github.com/buenhyden/hermes-producer-plugin)이 원본입니다(병합 `ce698a0`, 2026-12-23 소유자 결정). 여기의 사본은 서버 A의 Attester를 그 저장소의 tag로 바꾸고 관찰을 마친 뒤 지울 때까지 되돌리기용으로 두며, 새 기능을 넣지 않습니다. 결함은 두 저장소에서 함께 고칩니다. n8n workflow, `deploy/`의 systemd 설정과 `install-attester.sh`, Gateway·Traefik 설정, 경보 규칙과 이들의 시험은 계속 이 저장소가 원본입니다.
 
@@ -300,9 +300,9 @@ receipt·Export·ACK는 다시 정규화하거나 해시하지 않습니다. 에
   `blocked`, `conflict`, `store_failed`),
   `hermes_research_last_success_timestamp_seconds`(성공 전에는 처음 기록한 시각),
   `hermes_research_last_report_bytes`, `hermes_research_blocked_total{blocked_reason}`이고
-  label 값은 고정 enum뿐입니다. 지표 실패는 도구 결과를 바꾸지 않습니다. 경보는
-  `HermesResearchNoSuccess`(26시간 성공 없음, 30분)와 `HermesResearchBlocked`(마지막
-  성공보다 늦은 `blocked`·`store_failed`)이고 대시보드는 `Applications/hermes-research`입니다.
+  label 값은 고정 enum뿐입니다. 지표 실패는 도구 결과를 바꾸지 않습니다. 연구
+  세 작업이 2026-12-24에 끝나 이 지표를 보는 경보는 없고, 지난 값은 대시보드
+  `Applications/hermes-research`에서 봅니다.
   Pushgateway는 쓰지 않습니다. Hermes가 다른 계정으로 돌면 그 계정의 `~/backups/metrics`가
   없으므로 textfile은 생기지 않습니다. 서버 B(native Windows)에는 이 디렉터리가 없으므로
   플러그인은 같은 state에서 만든 같은 이름·label의 series를 OTLP/HTTP JSON으로 Alloy

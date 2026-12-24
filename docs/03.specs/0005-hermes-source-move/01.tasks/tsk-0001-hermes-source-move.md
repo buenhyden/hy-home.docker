@@ -1,6 +1,6 @@
 ---
 title: "Hermes Source Move Task"
-version: 0.1.7
+version: 0.1.8
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -114,6 +114,11 @@ tag, install or deletion.
   install, so it is not new with this release. Two real reports were signed, received at
   06:49 and 07:13 KST and attested within five minutes, and both were delivered by email
   and Telegram. The third research job had not delivered a report by then.
+- The owner ended the three Hermes research jobs on 2026-12-24 and ordered their four
+  alerts removed. The frozen copy here loses the promtool cases of those alerts and the
+  test part that ran them. The plugin repository never took over that part, so no fix
+  is due there. No new report follows, so the W6 observation rests on the two reports
+  that were signed before.
 
 ### Blockers and Decisions
 

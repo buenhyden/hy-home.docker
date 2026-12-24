@@ -185,83 +185,10 @@ groups:
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md'
 
   # ============================================================================
-  # [4] Hermes research reports
+  # [4] Hermes Attester and Blog-data pipeline
   # ============================================================================
-  - name: hermes_research_alerts
+  - name: hermes_pipeline_alerts
     rules:
-      # [What] No successful report for a job kind in 26 h / 26시간 동안 성공한 보고서 없음
-      # The Hermes plugin exports these series after every submit_research_report
-      # call: over OTLP to Alloy (service_name hermes-research) and, where the
-      # node-exporter textfile directory exists, as hermes_research.prom. A job kind
-      # without a success reads the time the plugin first recorded metrics, so
-      # it fires 26 h after install, not at once.
-      # The newest success per job kind counts, so a frozen series left by a
-      # host that no longer runs Hermes cannot keep the alert firing.
-      # Over OTLP the plugin pushes these values only when a run calls it, so
-      # each rule reads the newest value of the last 7 days, not an instant
-      # sample that is gone five minutes after the run.
-      - alert: HermesResearchNoSuccess
-        expr: time() - max by (job_kind) (last_over_time(hermes_research_last_success_timestamp_seconds[7d])) > 26 * 3600
-        for: 30m
-        labels:
-          severity: warning
-          domain: apps
-        annotations:
-          summary: 'Hermes {{ $labels.job_kind }} 보고서가 26시간 넘게 성공하지 않음'
-          description: 'Hermes {{ $labels.job_kind }} 작업의 submit_research_report가 26시간 동안 submitted 또는 stored_no_items로 끝나지 않았습니다. Cron 실행 결과와 hermes_research_last_outcome_timestamp_seconds의 outcome을 확인하세요.'
-          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
-
-      # [What] Last outcome blocked or store failure / 마지막 결과가 차단 또는 저장 실패
-      - alert: HermesResearchBlocked
-        expr: |
-          max by (job_kind) (last_over_time(hermes_research_last_outcome_timestamp_seconds{outcome=~"blocked|store_failed"}[7d]))
-            > max by (job_kind) (last_over_time(hermes_research_last_success_timestamp_seconds[7d]))
-        for: 5m
-        labels:
-          severity: warning
-          domain: apps
-        annotations:
-          summary: 'Hermes {{ $labels.job_kind }} 보고서가 마지막 성공 뒤 차단됨'
-          description: 'Hermes {{ $labels.job_kind }} 작업에 마지막 성공보다 늦은 blocked 또는 store_failed 결과가 있습니다. hermes_research_blocked_total의 blocked_reason을 확인하세요.'
-          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
-
-      # [What] No result from today's run / 오늘 회차 결과 없음.
-      # The window opens at 06:40 KST (21:40 UTC), the earliest
-      # scheduled run (06:40, 07:00, 07:20 since 2026-12-08). At 08:30 KST a job
-      # with no outcome of any kind since the window opened fires, and it keeps
-      # firing until it reports or the next window opens.
-      - alert: HermesResearchNoResultToday
-        expr: |
-          max by (job_kind) (last_over_time(hermes_research_last_outcome_timestamp_seconds[8d]))
-            < scalar(vector(time() - (time() - 78000) % 86400))
-          and on() vector((time() - 78000) % 86400) > 6600
-        for: 0m
-        labels:
-          severity: warning
-          domain: apps
-        annotations:
-          summary: 'Hermes {{ $labels.job_kind }} 작업이 오늘 회차 결과를 아직 보내지 않음'
-          description: 'Hermes {{ $labels.job_kind }} 작업이 오늘 06:40 KST 이후 아무 결과(submitted, blocked, gateway_error 등)도 보내지 않았습니다. 서버 B에서 이 job의 cron 실행 여부와 실행 기록을 확인하세요.'
-          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
-
-      # [What] A research job went silent / 연구 job 결측
-      # Each plugin send carries every job's stored series, so a job whose
-      # series stop arriving (removed job, or no OTLP send at all) would drop
-      # out of the rules above unnoticed. Three jobs (news, devops,
-      # business_ideas) are expected; fewer than three series in 26 hours, or
-      # none, fires. Stale values stay with HermesResearchNoResultToday.
-      - alert: HermesResearchJobsMissing
-        expr: |
-          (count(count by (job_kind) (last_over_time(hermes_research_last_outcome_timestamp_seconds[26h]))) or vector(0)) < 3
-        for: 30m
-        labels:
-          severity: warning
-          domain: apps
-        annotations:
-          summary: 'Hermes 연구 job 지표가 26시간 동안 3개보다 적게 들어옴'
-          description: '최근 26시간 동안 hermes_research_last_outcome_timestamp_seconds 지표가 들어온 연구 job이 3개(news, devops, business_ideas)보다 적거나 하나도 없습니다. 빠진 job은 다른 연구 경보에서도 사라지므로 서버 B의 job 구성과 플러그인 OTLP 전송을 확인하세요. 오래된 결과 값은 HermesResearchNoResultToday가 다룹니다.'
-          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
-
       # [What] Attester failing / Attester 실패 지속
       # The timer fires every 5 minutes; until now a failed run was visible
       # only in journald. Six failures in a row leave reports unsigned.

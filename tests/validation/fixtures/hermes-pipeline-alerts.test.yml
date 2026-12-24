@@ -2,45 +2,6 @@ rule_files:
 - /rules/alert_rules.local.infra.yml
 evaluation_interval: 1m
 tests:
-# The window opens at 06:40 KST, 21:40 UTC (78000 s after the test epoch),
-# the earliest scheduled run. News has no outcome since the epoch; DevOps
-# reported at 06:45 KST and business at 07:05 KST. Nothing fires before
-# 08:30 KST (23:30 UTC); news fires after it and stays firing.
-- interval: 10m
-  input_series:
-  - series: hermes_research_last_outcome_timestamp_seconds{job_kind="news",outcome="submitted"}
-    values: 0x150
-  - series: hermes_research_last_outcome_timestamp_seconds{job_kind="business_ideas",outcome="submitted"}
-    values: 79500x150
-  - series: hermes_research_last_outcome_timestamp_seconds{job_kind="devops",outcome="submitted"}
-    values: 78300x150
-  alert_rule_test:
-  - eval_time: 23h20m
-    alertname: HermesResearchNoResultToday
-    exp_alerts: []
-  - eval_time: 23h40m
-    alertname: HermesResearchNoResultToday
-    exp_alerts:
-    - exp_labels:
-        severity: warning
-        domain: apps
-        job_kind: news
-      exp_annotations:
-        summary: 'Hermes news 작업이 오늘 회차 결과를 아직 보내지 않음'
-        description: 'Hermes news 작업이 오늘 06:40 KST 이후 아무 결과(submitted, blocked, gateway_error 등)도 보내지 않았습니다. 서버 B에서 이 job의 cron 실행 여부와 실행 기록을 확인하세요.'
-        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
-  - eval_time: 24h50m
-    alertname: HermesResearchNoResultToday
-    exp_alerts:
-    - exp_labels:
-        severity: warning
-        domain: apps
-        job_kind: news
-      exp_annotations:
-        summary: 'Hermes news 작업이 오늘 회차 결과를 아직 보내지 않음'
-        description: 'Hermes news 작업이 오늘 06:40 KST 이후 아무 결과(submitted, blocked, gateway_error 등)도 보내지 않았습니다. 서버 B에서 이 job의 cron 실행 여부와 실행 기록을 확인하세요.'
-        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
-
 # The Attester fails every run: fire after 30 minutes, not on one failure.
 - interval: 5m
   input_series:
@@ -105,48 +66,6 @@ tests:
       exp_annotations:
         summary: 'Hermes Attester 실행 기록이 30분 넘게 없음'
         description: 'hermes_attester_last_run_timestamp_seconds가 30분 넘게 갱신되지 않았거나 없습니다. hermes-attester.timer 상태와 서비스의 ExecStopPost 결과 기록을 확인하세요.'
-        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
-
-# Series of three jobs arrive within 26 hours: silent. Once news series stop
-# for 26 hours only two remain and, after 30 minutes, the alert fires.
-- interval: 1h
-  input_series:
-  - series: hermes_research_last_outcome_timestamp_seconds{job_kind="news",outcome="submitted"}
-    values: 0x2 _x40
-  - series: hermes_research_last_outcome_timestamp_seconds{job_kind="devops",outcome="submitted"}
-    values: 0x40
-  - series: hermes_research_last_outcome_timestamp_seconds{job_kind="business_ideas",outcome="submitted"}
-    values: 0x40
-  alert_rule_test:
-  - eval_time: 20h
-    alertname: HermesResearchJobsMissing
-    exp_alerts: []
-  - eval_time: 30h
-    alertname: HermesResearchJobsMissing
-    exp_alerts:
-    - exp_labels:
-        severity: warning
-        domain: apps
-      exp_annotations:
-        summary: 'Hermes 연구 job 지표가 26시간 동안 3개보다 적게 들어옴'
-        description: '최근 26시간 동안 hermes_research_last_outcome_timestamp_seconds 지표가 들어온 연구 job이 3개(news, devops, business_ideas)보다 적거나 하나도 없습니다. 빠진 job은 다른 연구 경보에서도 사라지므로 서버 B의 job 구성과 플러그인 OTLP 전송을 확인하세요. 오래된 결과 값은 HermesResearchNoResultToday가 다룹니다.'
-        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
-
-# No research series at all also fires.
-- interval: 5m
-  input_series:
-  - series: up{job="node-exporter"}
-    values: 1x20
-  alert_rule_test:
-  - eval_time: 40m
-    alertname: HermesResearchJobsMissing
-    exp_alerts:
-    - exp_labels:
-        severity: warning
-        domain: apps
-      exp_annotations:
-        summary: 'Hermes 연구 job 지표가 26시간 동안 3개보다 적게 들어옴'
-        description: '최근 26시간 동안 hermes_research_last_outcome_timestamp_seconds 지표가 들어온 연구 job이 3개(news, devops, business_ideas)보다 적거나 하나도 없습니다. 빠진 job은 다른 연구 경보에서도 사라지므로 서버 B의 job 구성과 플러그인 OTLP 전송을 확인하세요. 오래된 결과 값은 HermesResearchNoResultToday가 다룹니다.'
         runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
 
 # Blog-data receiver run signal, 15-minute runs.
