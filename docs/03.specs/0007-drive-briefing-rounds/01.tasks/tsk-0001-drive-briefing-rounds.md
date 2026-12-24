@@ -138,7 +138,10 @@ report the user ordered the commit and the pull request. W6 is not approved yet.
   its tab from the first item only, so the second item tab of the jobs tracker would
   never have been read; the source of n8n 3.5.6 confirms it. Each tab now has a node of
   its own and is checked by itself. The last run of a slot now decides in the run log,
-  and only known states excuse. Only the author checked the corrections.
+  and only known states excuse. A second review of the corrected commit found no
+  lost or doubled round of a live tracker, and one case where a skipped run after a
+  failed one hid the absence; skipped runs no longer decide. Only the author checked
+  this last correction.
 
 #### Lifecycle Events
 

@@ -270,13 +270,19 @@ const EXPECTED = __EXPECTED__;
 const now = new Date(Date.parse($('Check Times').first().json.timestamp) + 9 * 3600 * 1000).toISOString();
 const [today, hour] = [now.slice(0, 10), Number(now.slice(11, 13))];
 const enabled = new Set($('Sources').all().map((i) => i.json.job_id));
-// Runs of the world news that ended without items. The last run of a slot decides,
-// only a known state excuses, and an unreadable tab excuses nothing.
+// Runs of the world news that ended without items. The last run of a slot that was not
+// skipped decides, or a skip after a failed run would hide it. Only a known state
+// excuses, and an unreadable tab excuses nothing.
 const WORLD = 'drive-world-news-briefing';
-const lastRuns = new Map((enabled.has(WORLD) ? $('Read Runs (World)').all().map((i) => i.json) : [])
-  .filter((r) => dateOf(r['실행 시각(KST)']) === today).map((r) => [slotOf(r['시간대']), r]));
-const emptyRuns = new Set([...lastRuns].filter(([, r]) => /^(ZERO|SKIP)/.test(String(r['상태'] ?? '').trim())
-  || /^(SUCCESS|WARN)/.test(String(r['상태'] ?? '').trim()) && /^0\s*건?$/.test(String(r['적재 건수'] ?? '').trim()))
+const stateOf = (r) => String(r['상태'] ?? '').trim();
+const lastRuns = new Map();
+for (const { json: r } of enabled.has(WORLD) ? $('Read Runs (World)').all() : []) {
+  const slot = slotOf(r['시간대']);
+  if (dateOf(r['실행 시각(KST)']) !== today || (/^SKIP/.test(stateOf(r)) && lastRuns.has(slot))) continue;
+  lastRuns.set(slot, r);
+}
+const emptyRuns = new Set([...lastRuns].filter(([, r]) => /^(ZERO|SKIP)/.test(stateOf(r))
+  || /^(SUCCESS|WARN)/.test(stateOf(r)) && /^0\s*건?$/.test(String(r['적재 건수'] ?? '').trim()))
   .map(([slot]) => slot));
 // Earlier rounds of today too: the ledger tells each one once and repeats an alert
 // that failed or was held.
