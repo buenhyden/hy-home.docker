@@ -1,13 +1,13 @@
 ---
 title: "Drive Briefing Rounds Plan"
-version: 0.1.3
+version: 0.1.4
 type: sdlc/plan
 status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-24"
+updated: "2026-12-25"
 layer: specs
 artifact_id: "SPEC-0007-PLAN-0001"
 parent_ids:
@@ -21,9 +21,10 @@ created: "2026-12-24"
 
 ### Outcome
 
-This Plan delivers [SPEC-0007](spec.md) in six work units: the source with its
+This Plan delivers [SPEC-0007](spec.md) in eight work units: the source with its
 tests, the start of the business tracker, the reading of the month tabs, the
-start of the other three trackers, the jobs and the money tracker, and their start.
+start of the other three trackers, the jobs and the money tracker, their start, the email as a
+report, and its start.
 
 ### Constraints
 
@@ -65,6 +66,8 @@ tracker, its spreadsheet ID in the ledger, and the chats.
 | W4 | The other three trackers run on the host | W2, W3 | SPEC-0007-TSK-0001 | The running n8n and its database, by the owner | AC-0001, AC-0002, AC-0003, AC-0004 | CHK-0004 |
 | W5 | The jobs and the money tracker, no trigger, the month start, and rounds without items | W3 | SPEC-0007-TSK-0001 | The write scope of W3 | AC-0001, AC-0002, AC-0003, AC-0004 | CHK-0001, CHK-0002 |
 | W6 | W5 runs on the host, and the two trackers are switched on | W4, W5 | SPEC-0007-TSK-0001 | The running n8n and its database, by the owner | AC-0001, AC-0002, AC-0003, AC-0004 | CHK-0004 |
+| W7 | The email as a report, with a page beside the text | W5 | SPEC-0007-TSK-0001 | The write scope of W3, `infra/07-workflow/n8n/workloads/general-mail/` and `infra/07-workflow/n8n/workloads/infra-status-mail/` | AC-0001, AC-0004 | CHK-0001 |
+| W8 | W7 runs on the host | W6, W7 | SPEC-0007-TSK-0001 | The running n8n, by the owner | AC-0001 | CHK-0004 |
 
 ### Dependency Edges
 
@@ -79,10 +82,10 @@ flows; the ledger can stay, and it prevents a repeated send later.
 
 | Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| CHK-0001 | Flow contract and logic | Unit tests | No outside service | W1, W3, W5 | Test result |
+| CHK-0001 | Flow contract and logic | Unit tests | No outside service | W1, W3, W5, W7 | Test result |
 | CHK-0002 | Ledger rules | A throwaway PostgreSQL | No real database | W1, W3, W5 | Test result |
 | CHK-0003 | The backup leaves the ID out | Unit test | Publishes nothing | W1 | Test result |
-| CHK-0004 | Real rounds and alerts | The running n8n | One host | W2, W4, W6 | Observation rows |
+| CHK-0004 | Real rounds and alerts | The running n8n | One host | W2, W4, W6, W8 | Observation rows |
 
 ### Evidence Plan
 

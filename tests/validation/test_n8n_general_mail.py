@@ -8,6 +8,7 @@ PostgreSQL with no network; no SMTP server exists here.
 
 import json
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -71,7 +72,7 @@ class SenderFlow(unittest.TestCase):
                 FLOW.read_bytes(), (pathlib.Path(out) / FLOW.name).read_bytes()
             )
 
-    def test_inactive_bounded_text_only_single_recipient(self):
+    def test_inactive_bounded_single_recipient(self):
         flow = json.loads(FLOW.read_text(encoding="utf-8"))
         self.assertFalse(flow["active"])
         self.assertEqual(300, flow["settings"]["executionTimeout"])
@@ -91,7 +92,10 @@ class SenderFlow(unittest.TestCase):
             self.assertNotIn("credentials", n, n["name"])
         send = flow_node("Send Email")
         p = send["parameters"]
-        self.assertEqual("text", p["emailFormat"])
+        # Every mail carries the approved text; the page is another form of it.
+        self.assertEqual("both", p["emailFormat"])
+        self.assertEqual("={{ $json.body_text }}", p["text"])
+        self.assertEqual("={{ $json.html }}", p["html"])
         self.assertEqual("={{ $json.to_address }}", p["toEmail"])
         self.assertEqual(
             {"appendAttribution": False, "allowUnauthorizedCerts": False},
@@ -102,6 +106,99 @@ class SenderFlow(unittest.TestCase):
         self.assertEqual("continueErrorOutput", send["onError"])
         for name in ("Claim Request", "Record Result"):
             self.assertIn("general_mail.", flow_node(name)["parameters"]["query"])
+
+    def page(self, text, subject="제목"):
+        item = {"request_id": str(uuid.uuid4()), "to_address": "to@example.com"}
+        item |= {"subject": subject, "body_text": text}
+        code = flow_node("Claimed Request")["parameters"]["jsCode"]
+        res = subprocess.run(
+            ["node", "-e", RUNNER, code, "{}", "0"],
+            input=json.dumps([item, {"success": True}]),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        out = json.loads(res.stdout)["ok"]
+        self.assertEqual(1, len(out))
+        self.assertEqual(text, out[0]["body_text"], "the text stays as approved")
+        return out[0]["html"]
+
+    BRIEFING = (
+        "[확인 전] 안내\n\n뉴스 · 오전 · 1건\n\n분석 보고서: https://docs.example.com/r\n\n"
+        "■ 개요\n- 항목: 1건\n\n■ 먼저 볼 것\n- 속보: 첫 제목\n\n■ 경제 (1건)\n\n"
+        "1. [높음] 첫 제목\n   핵심 내용: 요약: 둘\n   원문: https://www.news.example.com/a?b=1&c=2"
+    )
+
+    def test_a_briefing_becomes_a_report_page(self):
+        html = self.page(self.BRIEFING)
+        self.assertIn(">뉴스 · 오전 · 1건</h1>", html)
+        self.assertIn('href="https://docs.example.com/r"', html)
+        self.assertIn(">분석 보고서 열기 · docs.example.com</a>", html)
+        self.assertEqual(3, html.count("<h2 "))
+        self.assertIn(">높음</span>1. 첫 제목</div>", html)
+        self.assertIn(">핵심 내용</td>", html)
+        self.assertIn("요약: 둘</td>", html)
+        self.assertIn("<li>속보: 첫 제목</li>", html, "a colon makes no table here")
+        self.assertIn('href="https://www.news.example.com/a?b=1&amp;c=2"', html)
+        self.assertIn("열기 · news.example.com", html)
+        self.assertNotIn("■", html)
+        for tag in ("table", "ul", "div", "td", "tr", "p", "h2", "a", "span"):
+            opened = len(re.findall(rf"<{tag}[ >]", html))
+            self.assertEqual(opened, html.count(f"</{tag}>"), tag)
+
+    def test_other_mails_get_sections_and_lists(self):
+        text = "[요약]\n- 이상 2건\n- 기준: 07:10\n\n[Docker] host\n- 재시작\n  - a (1회)\n- 끝"
+        html = self.page(text, "[일일 상태] 제목")
+        self.assertIn(">[일일 상태] 제목</h1>", html)
+        self.assertEqual(2, html.count("<h2 "))
+        self.assertIn('font-weight:bold">이상 2건</li>', html)
+        self.assertEqual(html.count("<ul"), html.count("</ul>"))
+        self.assertIn("알림 한 줄</p>", self.page("알림 한 줄"))
+
+    def test_text_of_a_mail_cannot_become_markup_or_a_false_link(self):
+        evil = "<img src=x onerror=1>\"'&"
+        for text in (
+            evil,
+            self.BRIEFING.replace("첫 제목", evil),
+            f"[{evil[:20]}]\n- {evil}",
+        ):
+            html = self.page(text, evil)
+            self.assertNotIn("<img", html)
+            self.assertNotIn("onerror=1>", html)
+        for url in (
+            "https://bank.example@evil.example/",
+            "http://plain.example/",
+            "javascript:alert(1)",
+            'https://e.example/"onmouseover="x',
+        ):
+            with self.subTest(url=url):
+                html = self.page(f"분석 보고서: {url}\n\n본문 {url}")
+                self.assertNotIn("분석 보고서 열기", html)
+                self.assertNotIn('href="https://bank', html)
+                self.assertNotIn('onmouseover="', html)
+                self.assertNotIn('href="http:', html)
+                self.assertNotIn('href="javascript', html)
+
+    def test_a_strange_rank_keeps_the_layout(self):
+        for rank in ("constructor", "__proto__", "toString"):
+            html = self.page(self.BRIEFING.replace("[높음]", f"[{rank}]"))
+            self.assertIn(f">{rank}</span>1. 첫 제목", html)
+
+    def test_an_address_is_never_linked_in_part(self):
+        url = "https://e.example/it's/a"
+        html = self.page(f"본문 {url} 끝")
+        self.assertIn('href="https://e.example/it&#39;s/a"', html)
+
+    def test_nothing_is_loaded_from_outside(self):
+        html = self.page(self.BRIEFING)
+        for part in ("<img", "<link", "<script", "url(", "@import", "<style"):
+            self.assertNotIn(part, html)
+
+    def test_a_page_that_grows_too_large_falls_back_to_the_text(self):
+        item = "\n\n1. [높음] 제목\n   핵심 내용: " + "가" * 100
+        html = self.page("[확인 전] 안내\n\n제목" + item * 250)
+        self.assertIn("white-space:pre-wrap", html)
+        self.assertIn("핵심 내용", html)
 
     def classify(self, item):
         res = subprocess.run(

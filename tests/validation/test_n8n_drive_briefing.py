@@ -501,10 +501,15 @@ class BuildBriefing(unittest.TestCase):
             "원문 URL": "https://mail.invalid/thread",
             "중요도": "높음",
             "발신자/매체": "레터",
+            "분류": "보안",
+            "기술·실무 시사점(Why It Matters)": "시사점 글",
         }
         out = self.build([row], job_id=EMAIL)
         self.assertEqual((1, "이메일 개발·IT"), (out["count"], out["label"]))
-        self.assertIn("[높음] 제목 (레터)", out["mail"])
+        self.assertIn(
+            "[높음] 제목\n   핵심 내용: 요약\n   시사점: 시사점 글", out["mail"]
+        )
+        self.assertIn("   출처: 레터\n", out["mail"])
 
     def test_the_items_of_a_report_id_come_from_all_its_tabs(self):
         opened = {"job_id": JOBS, "document_id": "d", "month_tab": "2026-12"}
@@ -552,7 +557,8 @@ class BuildBriefing(unittest.TestCase):
         self.assertLess(
             out["mail"].index("[90] 개발"), out["mail"].index("[83] 비개발")
         )
-        self.assertIn("창원 · 2027-01-10 · A", out["mail"])
+        self.assertIn("   근무지: 창원\n   마감: 2027-01-10\n   등급: A", out["mail"])
+        self.assertIn("- 수집 시작: x", out["mail"], "the log row of the round")
         self.assertIn("분석 보고서: 저녁 보고서", out["mail"], "a title, no address")
 
     def test_the_report_of_the_money_log_is_a_link(self):
@@ -573,6 +579,78 @@ class BuildBriefing(unittest.TestCase):
         self.assertIn(f"분석 보고서: {REPORT}", out["telegram"])
         for text in (out["rows"], out["mail"], out["telegram"]):
             self.assertNotIn("100만", text, "no price in a briefing")
+
+    def test_the_mail_is_a_report_and_telegram_a_list(self):
+        rows = [
+            {**self.row(f"제목{i}", rank=rank), "분류": group, "수집 구간": "구간"}
+            for i, (rank, group) in enumerate(
+                (("보통", "정치"), ("높음", "경제"), ("보통", "경제"), ("보통", ""))
+            )
+        ]
+        mail = self.build(rows)["mail"]
+        self.assertIn(
+            "■ 개요\n- 수집 구간: 구간\n- 항목: 4건 (중요도 높음 1 · 보통 3)\n"
+            "- 분류: 경제 2 · 정치 1 · 기타 1\n\n■ 먼저 볼 것\n- 제목1\n\n■ 경제 (2건)",
+            mail,
+        )
+        order = [mail.index(f". [{r}] 제목{i}") for r, i in (("높음", 1), ("보통", 2))]
+        self.assertEqual(sorted(order), order, "a group keeps the order of importance")
+        self.assertIn("4. [보통]", mail)
+        telegram = self.build(rows)["telegram"]
+        self.assertNotIn("■", telegram)
+        self.assertIn("- [높음] 제목1\n  https://e.invalid/a", telegram)
+
+    def test_a_renamed_detail_column_only_leaves_its_line_out(self):
+        row = {**self.row(), "태그": "-", "구분·권역": "국내"}
+        out = self.build([row])
+        self.assertEqual("", out["problem"])
+        self.assertIn("   출처: 매체 · 국내\n   원문: ", out["mail"], "no empty line")
+
+    def test_the_overview_describes_the_run_of_the_link(self):
+        row = {"연결보고서ID": "RPT-20261224-2251", "기회_공고명": "공고"}
+        row |= {"지역_수행형태": "", "검토판정": "", "참고URL": "", "출처플랫폼": ""}
+        row |= {"검증보정점수_100": "80", "예상단가_수익규모": "월 100만 원"}
+        real = {**money_log("RPT-20261224-2251"), "핵심검토요약": "실제 회차"}
+        skip = money_log("RPT-20261224-2251-SKIP", "0", "신규 적격 0건")
+        for log in ([real, {**skip, "핵심검토요약": "건너뜀"}], [skip, real]):
+            logs = {"Read Log (Money)": log}
+            out = self.build([row], job_id=MONEY, slot="h2251", logs=logs)
+            self.assertIn("- 회차 요약: 실제 회차", out["mail"])
+            self.assertNotIn("100만", out["rows"] + out["mail"] + out["telegram"])
+
+    def test_strange_values_neither_fill_nor_flatten_the_report(self):
+        rows = [
+            {**self.row(f"제목{i}", rank="" if i else "높음"), "분류": f"분류{i}" * 12}
+            for i in range(110)
+        ]
+        out = self.build(rows)
+        self.assertIn(" · 그 밖 102종", out["mail"])
+        self.assertIn("(중요도 높음 1 · 미정 109)", out["mail"])
+        self.assertIn("■ 먼저 볼 것\n- 제목0\n\n", out["mail"])
+        self.assertIn("1. [높음] 제목0", out["mail"])
+        self.assertLess(len(out["mail"].encode()), 100_000)
+
+    def test_a_full_report_still_becomes_a_page(self):
+        flow = WORKLOADS / "general-mail/general-mail-send.json"
+        nodes = json.loads(flow.read_text(encoding="utf-8"))["nodes"]
+        code = next(n for n in nodes if n["name"] == "Claimed Request")
+        rows = [
+            {**self.row(f"제목{i}"), "태그": "가" * 90, "구분·권역": "국내"}
+            for i in range(110)
+        ]
+        mail = self.build(rows)["mail"]
+        self.assertRegex(mail, r"\(나머지 \d+건 생략\)$")
+        item = {"request_id": "0" * 8 + "-0000-0000-0000-" + "0" * 12}
+        item |= {"to_address": "to@example.invalid", "subject": "s", "body_text": mail}
+        done = subprocess.run(
+            ["node", "-e", RUNNER, code["parameters"]["jsCode"], "{}", "0"],
+            input=json.dumps([item]),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        html = json.loads(done.stdout)["ok"][0]["html"]
+        self.assertNotIn("pre-wrap", html, "the cut must fit the page of the sender")
 
     def test_only_the_rows_of_the_round_important_first(self):
         rows = [

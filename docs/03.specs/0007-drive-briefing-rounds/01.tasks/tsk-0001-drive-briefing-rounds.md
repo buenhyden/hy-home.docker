@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Task"
-version: 0.1.5
+version: 0.1.6
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-24"
+updated: "2026-12-25"
 layer: specs
 artifact_id: "SPEC-0007-TSK-0001"
 parent_ids:
@@ -22,7 +22,7 @@ created: "2026-12-24"
 
 ### Objective and Parent
 
-This Task executes W1 to W6 of [SPEC-0007-PLAN-0001](../plan.md).
+This Task executes W1 to W8 of [SPEC-0007-PLAN-0001](../plan.md).
 
 ### Inputs and Authority
 
@@ -55,7 +55,16 @@ Source: user. On 2026-12-24 @buenhyden named five outside trackers with their ba
 and a common round log that comes later, and asked for a judgement from the present
 columns until then. After the report the order was "권장값대로 취업·돈벌이(별도의 챗 추가)
 추가, 임시 판정, 개선 3건을 구현하고 커밋 전에 보고". The email briefing stays. After the
-report the user ordered the commit and the pull request. W6 is not approved yet.
+report the user ordered the commit and the pull request. W6 was then ordered step by step: "새 ledger.sql을
+적용하고, Drive 브리핑 흐름 2개를 교체해 게시한다", the two bots of the new trackers, and
+their registration after the trackers were shared as a viewer.
+
+#### W7 Order
+
+Source: user. On 2026-12-25 @buenhyden asked to review and improve the form of the email
+that n8n sends, and then to keep Telegram a list but to make the email a detailed and
+organized report. After the report the user ordered the commit and the pull request. A
+merge and W8 are not covered.
 
 ## Execution Log
 
@@ -142,6 +151,24 @@ report the user ordered the commit and the pull request. W6 is not approved yet.
   lost or doubled round of a live tracker, and one case where a skipped run after a
   failed one hid the absence; skipped runs no longer decide. Only the author checked
   this last correction.
+- W5: pull request 1829 merged on 2026-12-25 as `8a993ff`.
+- W6: at about 01:00 KST on 2026-12-25 the new ledger was applied in one transaction
+  with every round unchanged, and both flows were replaced and published, equal to the
+  source apart from the credentials. The other 14 workflows did not change. The jobs
+  and the money tracker have a bot of their own in the private chat of the owner. At
+  01:42 each bot delivered a test message, both trackers were read with viewer access,
+  and the real rows gave the item counts of the log when run through the code without
+  a send. Both trackers were enabled at 01:35, before their first read.
+- W7: the sender makes a page from the text of the ledger, so the ledger, its hash and
+  its approval do not change, and every mail gets it. The mail of a briefing is now a
+  report. The status mail sorts restarts, shortens container IDs and joins equal
+  alerts. Pictures of synthetic briefings and one real status mail were looked at in a
+  local browser at two widths; one title with a colon had become a table and is fixed.
+- W7, review: an independent security review found no injection and no input that stops
+  a mail. Four medium defects are corrected with tests: the report button did not show
+  its host, the overview could describe a skipped run, a full report could outgrow the
+  page, and strange group names could fill the mail. The low ones are corrected too.
+  Only the author checked the corrections.
 
 #### Lifecycle Events
 
@@ -193,6 +220,8 @@ report the user ordered the commit and the pull request. W6 is not approved yet.
 | E10 | AC-0001, AC-0003 | W4 | observation | Two new rounds and a check without an absence, 2026-12-24 13:20 to 14:01 KST | The published flows | - | - | PASS | This Task: world news 13 items, IT news 8 items; one Telegram message and one email each, first attempt; no alert | true | - |
 | E11 | AC-0001, AC-0002, AC-0003, AC-0004 | W5 | automated | The flows of the W5 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: 39 tests; the 8 ledger tests belong to E12 | true | - |
 | E12 | AC-0001, AC-0002, AC-0003 | W5 | automated | The ledger of the W5 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_drive_briefing.LedgerSql` | 0 | PASS | This Task: 8 tests in one reused container, and the new ledger applied over the live version with its rounds kept | true | - |
+| E13 | AC-0001, AC-0004 | W7 | automated | The flows of the W7 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_drive_briefing tests.validation.test_n8n_general_mail tests.validation.test_n8n_infra_status_mail` | 0 | PASS | This Task: no ledger changed, so the ledger tests were not repeated | true | - |
+| E14 | AC-0001 | W8 | observation | Real emails | Owner-run | - | - | NOT_RUN | Waits for the import of the three flows | true | - |
 
 ### Resolution Links
 

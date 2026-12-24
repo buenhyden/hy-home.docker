@@ -1,13 +1,13 @@
 ---
 title: "일반 이메일 발송 계약"
-version: "1.2.2"
+version: "1.2.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-25"
 ---
 
 # 일반 이메일 발송 계약
@@ -26,7 +26,7 @@ updated: "2026-12-22"
 
 - [ledger.sql](ledger.sql): `general_mail` schema의 수신처·발신 프로필·계정 예산·등록 조합·승인·요청 표와 `submit`·`claim`·`record` 함수, 템플릿 표와 `render` 함수입니다. `research-mail/ledger.sql` 다음에 적용합니다.
 - [generate_flow.py](generate_flow.py): 발송 workflow 생성기입니다. JSON은 직접 고치지 않고 이 파일을 고친 뒤 다시 생성합니다.
-- [general-mail-send.json](general-mail-send.json): 생성된 발송 workflow(6 node, `active:false`, credential 없음)입니다. 10분마다 `claim(실행 ID)`로 한 건을 가져와 Send Email(텍스트 본문, 단일 수신자, 인증서 검증 유지)로 보내고 `record`에 `sent`·`deferred`·`failed`·`unknown`을 남깁니다. 실행 제한은 300초이며 timeout이나 불명확한 응답은 `unknown`으로 남기고 자동 재발송하거나 Telegram으로 넘기지 않습니다.
+- [general-mail-send.json](general-mail-send.json): 생성된 발송 workflow(6 node, `active:false`, credential 없음)입니다. 10분마다 `claim(실행 ID)`로 한 건을 가져와 Send Email(글자 본문과 HTML, 단일 수신자, 인증서 검증 유지)로 보내고 `record`에 `sent`·`deferred`·`failed`·`unknown`을 남깁니다. 실행 제한은 300초이며 timeout이나 불명확한 응답은 `unknown`으로 남기고 자동 재발송하거나 Telegram으로 넘기지 않습니다.
 
 ### Interfaces
 
@@ -38,11 +38,13 @@ updated: "2026-12-22"
 
 #### Inputs and Outputs
 
+HTML은 본문의 줄 모양을 따릅니다. `[확인 전]`으로 시작하면 브리핑으로 보고 다음 줄을 제목으로, `■ 이름`을 구역으로, `■ 개요`의 `- 이름: 값`을 표로, `번호. [중요도] 제목`과 그 아래 세 칸 들여 쓴 `이름: 값`을 항목 카드로 만듭니다. 그 밖의 메일은 `[이름]`을 구역으로, `-`로 시작하는 줄을 목록으로 만듭니다.
+
 멱등키는 생산자별로 유일하며, 같은 키와 같은 payload는 원래 요청을, 다른 payload는 충돌을 돌려줍니다. payload hash는 생산자·목적·수신처 참조·발신 프로필·템플릿 ID와 판본·제목·본문·예약·만료 시각과 옵션(현재 비어 있음)을 포함합니다. 예약·만료 시각은 UTC 문자열로 넣어 세션 TimeZone이 달라도 hash가 같습니다(v20 이전 hash와는 다르지만 운영 적용 전이라 호환할 기존 행이 없습니다). 계정 예산은 같은 From 주소의 일반 요청과 연구 Email 발송 중 `sending`·`sent`·`unknown`을 함께 셉니다.
 
 #### Security Boundary
 
-입력은 SMTP host·포트·자격·From 주소·파일 경로를 지정할 수 없습니다. 실제 주소는 `recipient`·`sender_profile` 표에만 있고 요청 원장·로그·지표에 복제하지 않습니다. 제목의 줄바꿈과 100,000바이트를 넘는 본문은 거부합니다. CC/BCC·첨부는 지원하지 않습니다. 함수는 소유자 권한(`SECURITY DEFINER`, 고정 `search_path`)으로 실행되고 표와 함수의 PUBLIC 권한은 회수합니다. 적용 시 생산자 role에는 `submit`만, 발송 role에는 `claim`·`record`만 EXECUTE를 주며, 생산자는 인자가 아니라 `producer_role`에 등록된 세션 role로 확인합니다(다르면 `producer_not_allowed`). 템플릿 행은 소유자만 쓰고, 승인·등록·수신처·예산은 소유자나 승인자 role만 씁니다.
+입력은 SMTP host·포트·자격·From 주소·파일 경로를 지정할 수 없습니다. 메일은 승인된 본문 글자와, 발송 흐름이 그 글자에서 만든 HTML을 함께 보냅니다. HTML은 원장에 넣지 않습니다. 모든 글자를 이스케이프하고, 링크는 `https`이면서 사용자 정보(`@`)가 없는 주소만 만들며 버튼을 포함해 연결될 호스트나 주소를 함께 보여 줍니다. 이미지, 스크립트, 외부 글꼴은 쓰지 않습니다. HTML이 100,000바이트를 넘거나 만들지 못하면 글자를 그대로 담은 단순한 HTML로 보냅니다. 실제 주소는 `recipient`·`sender_profile` 표에만 있고 요청 원장·로그·지표에 복제하지 않습니다. 제목의 줄바꿈과 100,000바이트를 넘는 본문은 거부합니다. CC/BCC·첨부는 지원하지 않습니다. 함수는 소유자 권한(`SECURITY DEFINER`, 고정 `search_path`)으로 실행되고 표와 함수의 PUBLIC 권한은 회수합니다. 적용 시 생산자 role에는 `submit`만, 발송 role에는 `claim`·`record`만 EXECUTE를 주며, 생산자는 인자가 아니라 `producer_role`에 등록된 세션 role로 확인합니다(다르면 `producer_not_allowed`). 템플릿 행은 소유자만 쓰고, 승인·등록·수신처·예산은 소유자나 승인자 role만 씁니다.
 
 ## Usage
 
