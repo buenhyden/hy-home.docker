@@ -601,7 +601,7 @@ class WorkflowBackupTests(_Fixture):
         self.assertIn(
             "OnCalendar=*-*-* 05:45:00 Asia/Seoul",
             timer,
-            "between the full backup and the first briefings",
+            "after the full backup, before the first briefings",
         )
 
 
