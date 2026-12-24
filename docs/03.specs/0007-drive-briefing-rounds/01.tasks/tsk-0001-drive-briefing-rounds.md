@@ -167,8 +167,9 @@ merge and W8 are not covered.
 - W7, review: an independent security review found no injection and no input that stops
   a mail. Four medium defects are corrected with tests: the report button did not show
   its host, the overview could describe a skipped run, a full report could outgrow the
-  page, and strange group names could fill the mail. The low ones are corrected too.
-  Only the author checked the corrections.
+  page, and strange group names could fill the mail. The low ones are corrected too. A
+  second review of the corrected commit found nothing above low; its three low findings
+  are corrected, and only the author checked these last ones.
 
 #### Lifecycle Events
 

@@ -220,7 +220,7 @@ const problem = reads.find((x) => x.problem)?.problem ?? '';
 const rows = problem ? [] : reads.flatMap((x) => x.rows);
 // jsonb refuses a NUL and half of a surrogate pair, which a cut can leave.
 const line = (v, max = 2000) => String(v ?? '').replace(/[\s\u0000-\u001f]+/g, ' ').trim().slice(0, max).toWellFormed();
-const score = (v) => ({ '높음': 100, '보통': 50, '낮음': 10 }[line(v)] ?? (Number(line(v)) || 0));
+const score = (v) => new Map([['높음', 100], ['보통', 50], ['낮음', 10]]).get(line(v)) ?? (Number(line(v)) || 0);
 const mine = rows.filter((r) => line(r[c.title]) && (c.id ? slotOfId(r[c.id], round.round_date) === round.slot
   : dateOf(r[c.date]) === round.round_date && slotOf(r[c.slot]) === round.slot));
 const briefs = mine
@@ -235,10 +235,10 @@ const head = `${label} · ${round.round_date} ${slot} · ${items.length}건`;
 // A log can show the title of the report instead of its address.
 const layout = LAYOUT[round.job_id];
 const LOGS = __LOGS__;
-// A skipped run can share the time of a real one, so a row with a link comes first.
+// A skipped run can share the time of a real one, so a row with a link comes first, then one with items.
 const logs = layout.id ? $(LOGS[round.job_id]).all().map((i) => i.json)
   .filter((r) => slotOfId(r[layout.id], round.round_date) === round.slot) : [];
-const logRow = logs.find((r) => linkOf(r[layout.link])) ?? logs.at(-1);
+const logRow = logs.find((r) => linkOf(r[layout.link])) ?? logs.find((r) => /[1-9]/.test(String(r[layout.count] ?? ''))) ?? logs.at(-1);
 const logged = logRow?.[layout.link];
 const link = layout.report ? mine.map((r) => linkOf(r[layout.report])).find(Boolean) : linkOf(logged);
 const reportLine = layout.report || layout.id ? [`분석 보고서: ${link || line(logged, 200) || '아직 없음'}`] : [];

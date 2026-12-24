@@ -527,7 +527,9 @@ class BuildBriefing(unittest.TestCase):
             "공고 URL": "https://e.invalid/job",
         }
         mine = {**shared, "연결보고서ID": "RPT-20261224-2236"}
-        second = [{**mine, "직무": "비개발", "T3_점수": "83"}]
+        pay = "연 3,300만 원"
+        hidden = {"이력서매칭·보완전략": pay, "전이강점·주의사항": pay}
+        second = [{**mine, **hidden, "직무": "비개발", "T3_점수": "83"}]
         rows = [
             {**mine, "직무": "개발", "대표점수": "90"},
             {
@@ -539,6 +541,7 @@ class BuildBriefing(unittest.TestCase):
         ]
         log = [jobs_log("RPT-20261224-0800", link="다른 보고서")]
         log.append(jobs_log("RPT-20261224-2236", link="저녁 보고서"))
+        log.append(jobs_log("RPT-20261224-2236-SKIP", "0", link="무변동"))
         change = {"job_id": JOBS, "slot": "h2236", "logs": {"Read Log (Jobs)": log}}
         for broken, problem in (
             ([{k: v for k, v in second[0].items() if k != "직무"}], "columns_changed"),
@@ -560,6 +563,7 @@ class BuildBriefing(unittest.TestCase):
         self.assertIn("   근무지: 창원\n   마감: 2027-01-10\n   등급: A", out["mail"])
         self.assertIn("- 수집 시작: x", out["mail"], "the log row of the round")
         self.assertIn("분석 보고서: 저녁 보고서", out["mail"], "a title, no address")
+        self.assertNotIn(pay, out["rows"] + out["mail"] + out["telegram"])
 
     def test_the_report_of_the_money_log_is_a_link(self):
         row = {
@@ -620,12 +624,13 @@ class BuildBriefing(unittest.TestCase):
 
     def test_strange_values_neither_fill_nor_flatten_the_report(self):
         rows = [
-            {**self.row(f"제목{i}", rank="" if i else "높음"), "분류": f"분류{i}" * 12}
-            for i in range(110)
+            {**self.row(f"제목{i}", rank="constructor"), "분류": f"분류{i}" * 12}
+            for i in range(1, 110)
         ]
+        rows.append({**self.row("제목0", rank="높음"), "분류": "분류0"})
         out = self.build(rows)
         self.assertIn(" · 그 밖 102종", out["mail"])
-        self.assertIn("(중요도 높음 1 · 미정 109)", out["mail"])
+        self.assertIn("(중요도 높음 1 · constructor 109)", out["mail"])
         self.assertIn("■ 먼저 볼 것\n- 제목0\n\n", out["mail"])
         self.assertIn("1. [높음] 제목0", out["mail"])
         self.assertLess(len(out["mail"].encode()), 100_000)
