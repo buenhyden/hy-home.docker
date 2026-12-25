@@ -118,9 +118,10 @@ columns of the jobs and the money tracker are not shown and not kept.
   morning round is watched, except for the two news trackers. A row with a count
   of zero is no absence. The world news keep a run without items in a run log, which
   counts as such a row, and so do rows of the common round log that all say zero. For a
-  tracker with a log tab any `am` row of the common log that is not a repeat is enough.
+  tracker with a log tab the first `am` row of the day in the common log is enough, if it
+  is neither a repeat nor marked as a backfill.
   A row with neither a count nor a report is not finished and proves nothing. When the
-  common log is needed and cannot be read, the alert says that instead. The
+  common log is needed and cannot be read, the alert names the round and says that instead. The
   month tabs hold no such row, so the alert for them says
   that this can be the reason; only a tracker with a log tab gives `RUN_MISSING`.
 

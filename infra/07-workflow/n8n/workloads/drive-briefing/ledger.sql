@@ -149,11 +149,13 @@ BEGIN
     FROM jsonb_array_elements(p_rounds) r
     -- An audit row with 0 items, or marked rows, can come before the real round.
     ON CONFLICT (job_id, round_date, slot) DO UPDATE
-      SET state = 'pending', reason = CASE WHEN x.state = 'pending' THEN x.reason END,
+      SET state = EXCLUDED.state, reason = CASE WHEN x.state = 'pending' THEN x.reason WHEN EXCLUDED.state = 'backfill' THEN EXCLUDED.reason END,
           log_count = EXCLUDED.log_count, complete = EXCLUDED.complete,
           counted_at = CASE WHEN x.log_count = EXCLUDED.log_count THEN x.counted_at ELSE now() END,
           created_at = CASE WHEN x.state = 'pending' THEN x.created_at ELSE now() END, updated_at = now()
-      WHERE EXCLUDED.state = 'pending' AND (x.state = 'recorded'
+      -- The report of the same run can have put a round of the first read here as recorded.
+      WHERE (EXCLUDED.reason = 'history' AND x.state = 'recorded')
+        OR EXCLUDED.state = 'pending' AND (x.state = 'recorded'
         OR x.state = 'pending' AND EXCLUDED.complete IS NOT NULL
            AND (x.log_count, x.complete) IS DISTINCT FROM (EXCLUDED.log_count, EXCLUDED.complete));
     GET DIAGNOSTICS added = ROW_COUNT;

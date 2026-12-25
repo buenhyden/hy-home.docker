@@ -124,13 +124,22 @@ const readRows = (items, columns) => {
 // The number of items in a cell, or null when it cannot be read. A row of the common log
 // with neither a count nor a report is not finished and says nothing yet.
 const countOf = (v) => { const n = /^\d[\d,]*/.exec(String(v ?? '').trim()); return n ? Math.min(Number(n[0].replace(/,/g, '')), 999999) : null; };
-const isWritten = (r) => ['건수', '보고서 URL'].some((k) => String(r[k] ?? '').trim() !== '');
+const isWritten = (r) => String(r['건수'] ?? '').trim() !== '' || linkOf(r['보고서 URL']) !== '';
 // The morning round in the log of a tracker that has one. The slot decides, but a run of
 // the evening can carry the name of the morning, so its report ID must not be of the afternoon.
 const isMorning = (c, r, day) => dateOf(r[c.date]) === day && ['am', 't1'].includes(slotOf(r[c.slot]))
-  && !(c.id && /^h(1[2-9]|2\d)/.test(slotOfId(r[c.id], day)));
+  && !(c.id && /^h(1[2-9]|2\d)/.test(slotOfId(r[c.id], day))) && !/소급/.test(String(r[c.span] ?? ''));
 // A key of the common round log: name-YYYYMMDD-HHMM-slot, and -rN for a repeat.
 const RUN_KEY = /^(?!RPT-)([A-Za-z0-9]{1,60})-(\d{4})(\d\d)(\d\d)-((?:[01]\d|2[0-3])[0-5]\d)-((?!r\d)[a-z][a-z0-9]{0,9})(?:-r([1-9]\d?))?$/;
+// The same round in the common log: the first of the day that is neither a repeat nor marked
+// as a backfill. Until its row is finished no later one takes its place.
+const morningOf = (rows, day) => {
+  const [first] = rows.map((r) => ({ r, m: RUN_KEY.exec(String(r['회차 키'] ?? '').trim()) }))
+    .filter(({ r, m }) => m && !m[7] && m[6] === 'am' && `${m[2]}-${m[3]}-${m[4]}` === day
+      && !/^\s*\[소급\]/.test(String(r['수집 구간'] ?? '')) && String(r['생성 구분'] ?? '').trim() !== '소급')
+    .map(({ r, m }) => ({ row: r, time: m[5] })).sort((a, b) => Number(a.time) - Number(b.time));
+  return first && isWritten(first.row) ? first : undefined;
+};
 """
 
 FIND_ROUNDS = (
@@ -350,7 +359,6 @@ return NODES.filter(([job]) => seeded.has(job)).map(([job, name]) => {
   const newest = new Map();
   const firsts = new Map();
   const found = [];
-  const logged = [];
   const c = LAYOUT[job];
   let bad = '';
   for (const [i, r] of rows.entries()) {
@@ -363,8 +371,6 @@ return NODES.filter(([job]) => seeded.has(job)).map(([job, name]) => {
     const date = day ? dateOf(`${day[1]}-${day[2]}-${day[3]}`) : '';
     // An old row must not fail every run; one without a day counts while it is new.
     if (!m || !date) { if (date ? date >= recent : i >= rows.length - 3) bad = 'bad_run_key'; continue; }
-    // A round without items can have no report, and a row can come before its report.
-    if (!m[7] && isWritten(r)) logged.push({ date, time: m[5], name: m[6], row: r });
     const place = `${date}:${m[6]}`;
     if (m[5] < (firsts.get(place) ?? '9999')) firsts.set(place, m[5]);
     if (!doc) { if (/^https?:/.test(url) && date >= recent) bad = 'bad_report_url'; continue; }
@@ -379,14 +385,13 @@ return NODES.filter(([job]) => seeded.has(job)).map(([job, name]) => {
   // here. The own log gets until 09:00, because it knows more: its morning round decides
   // even with 0 items, since the common log can count closed items too. Its audits and
   // later rounds say nothing about the morning.
-  const own = c.count ? readRows($(LOGS[job]).all(), [c.date]) : { problem: 'none', rows: [] };
+  const own = c.count ? readRows($(LOGS[job]).all(), Object.values(c)) : { problem: 'none', rows: [] };
   const morning = own.rows.some((r) => isMorning(c, r, today));
   // At the first read of a tracker the round is history, whatever the time is.
-  const first = own.problem || morning || (seeded.get(job) && clock < '09:00') ? undefined
-    : logged.filter((x) => x.date === today && x.name === 'am').sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0))[0];
-  const rounds = first ? [{ date: today, slot: c.id ? `h${first.time}` : 't1', count: countOf(first.row['건수']) ?? 0,
-    record: !seeded.get(job) ? 'history' : /^\s*\[소급\]/.test(String(first.row['수집 구간'] ?? '')) || String(first.row['생성 구분'] ?? '').trim() === '소급' ? 'backfilled'
-      : countOf(first.row['건수']) === 0 ? 'empty' : null }] : [];
+  const first = own.problem || morning || (seeded.get(job) && clock < '09:00') ? undefined : morningOf(rows, today);
+  const count = first && countOf(first.row['건수']);
+  const rounds = first ? [{ date: today, slot: c.id ? `h${first.time}` : 't1', count: count ?? 0,
+    record: !seeded.get(job) ? 'history' : count === 0 ? 'empty' : null }] : [];
   return { json: { job_id: job, problem: problem || bad, reports: JSON.stringify([...newest.values()]), rounds: JSON.stringify(rounds) } };
 });
 """
@@ -454,10 +459,9 @@ const lookUp = (job, slot) => {
   if (noTab(items)) return 'missing';
   const { problem, rows } = readRows(items, ['회차 키', '건수']);
   if (problem) return 'unreadable';
-  const mine = rows.map((r) => [RUN_KEY.exec(String(r['회차 키'] ?? '').trim()), r])
-    .filter(([m, r]) => m && `${m[2]}-${m[3]}-${m[4]}` === today && isWritten(r));
-  if (!LAYOUT[job].report) return mine.some(([m]) => !m[7] && m[6] === 'am') ? '' : 'missing';
-  const counts = mine.filter(([m]) => m[6] === slot).map(([, r]) => countOf(r['건수']));
+  if (!LAYOUT[job].report) return morningOf(rows, today) ? '' : 'missing';
+  const counts = rows.map((r) => [RUN_KEY.exec(String(r['회차 키'] ?? '').trim()), r])
+    .filter(([m, r]) => m && `${m[2]}-${m[3]}-${m[4]}` === today && m[6] === slot && isWritten(r)).map(([, r]) => countOf(r['건수']));
   return counts.length && counts.every((n) => n === 0) ? '' : 'missing';
 };
 for (const [job, name] of NODES.filter(([j]) => enabled.has(j))) {
@@ -472,9 +476,8 @@ for (const [job, name] of NODES.filter(([j]) => enabled.has(j))) {
     if (rows.some((r) => (c.report ? dateOf(r[c.date]) === today && slotOf(r[c.slot]) === slot : isMorning(c, r, today)))) continue;
     if (job === WORLD && emptyRuns.has(slot)) continue;
     const why = lookUp(job, slot);
-    if (why && !missing.some((m) => m.job_id === job && m.slot === 'unreadable')) {
-      missing.push({ job_id: job, date: today, slot: why === 'missing' ? slot : why });
-    }
+    // Under the name of its slot, or the first such alert would hide the later rounds.
+    if (why) missing.push({ job_id: job, date: today, slot, why });
   }
 }
 return missing.length ? [{ json: { missing: JSON.stringify(missing) } }] : [];
@@ -488,7 +491,9 @@ const LABELS = __LABELS__;
 // Only a tracker that also writes a row for zero items can prove an absence.
 const NO_ZERO_ROW = new Set(__NOZERO__);
 const NAMES = { am: '오전 회차', pm: '오후 회차', night: '야간 회차', t1: 'T1(오전) 회차' };
+const why = new Map(JSON.parse($('Find Missing').first().json.missing).map((m) => [`${m.job_id}:${m.slot}`, m.why]));
 const told = (m) => m.slot === 'unreadable' ? '트래커를 읽지 못함'
+  : why.get(`${m.job_id}:${m.slot}`) === 'unreadable' ? `${NAMES[m.slot] ?? m.slot} 확인 못 함(기록이 없고 회차 로그를 읽지 못함)`
   : `${NAMES[m.slot] ?? m.slot} ${NO_ZERO_ROW.has(m.job_id) ? '기록 없음(0건이거나 아직 쓰기 전일 수 있음)' : '누락(RUN_MISSING)'}`;
 const { chat_id, items, run_id } = $input.first().json;
 const text = tgAlert({ title: `브리핑 회차 누락 ${items.length}건`, lines: items.map((m) => `${LABELS[m.job_id]} ${m.date}: ${told(m)}`),

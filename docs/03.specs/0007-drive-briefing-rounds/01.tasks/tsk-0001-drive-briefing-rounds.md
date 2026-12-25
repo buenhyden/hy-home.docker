@@ -254,7 +254,14 @@ are not covered.
   new one. A round of the first read stays history, a row that
   is not finished proves nothing, a common log that cannot be read is told as such, and a
   round of the jobs waits one run for the address of its report. All were corrected before
-  the commit; only the author checked that.
+  the commit.
+- W11, third review: an independent read-only review of the commit found one high, three
+  medium and four low points. A round of the first read with a report was still sent by the
+  next run, a common log that could not be read hid the later absences of the day, and a
+  backfill counted as the morning round. They were corrected in the next commit. Two rare
+  limits stay: a new tracker whose common log cannot be read in its first run can send the
+  round of that morning, and a round of the common log whose count holds no new item ends
+  as a false failure after 26 hours.
 - W12: an alert about mail, missing rounds or a failed flow goes to Slack when Telegram
   refuses it or gives no clear answer. It counts as told only when one of them took it.
   Prometheus tells when the mail flow had no good run for an hour, or a daily flow for a
