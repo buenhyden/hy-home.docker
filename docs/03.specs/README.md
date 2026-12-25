@@ -1,6 +1,6 @@
 ---
 title: "명세 패키지"
-version: "2.1.8"
+version: "2.1.9"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -76,7 +76,7 @@ lifecycle generation 8의 Spec·Plan·Task 양식으로 씁니다. package를 �
 | SPEC-0005 | [Hermes 수집 코드 이관](./0005-hermes-source-move/) | Hermes 플러그인과 Attester 소스를 `hermes-producer-plugin` 저장소로 옮기고, 이 저장소에는 호스트 설정만 남김 |
 | SPEC-0006 | [n8n 워크플로 백업](./0006-n8n-workflow-backup/) | n8n 워크플로 정의를 매일 비공개 저장소에 커밋하고, 비밀 값 검사와 저장소 원본과의 차이 알림을 둠 |
 | SPEC-0007 | [Drive 회차 브리핑](./0007-drive-briefing-rounds/) | Google 스프레드시트 트래커의 새 수집 회차를 메일과 Telegram으로 알리고, 빠진 정시 회차를 경고 |
-| SPEC-0008 | [Vault 보고서 중계](./0008-vault-export-relay/) | Drive에서 내보낸 보고서를 Blog-data Gateway 대기열로 넘기고, 수신 앱의 조회·ACK 경로를 엶 |
+| SPEC-0008 | [Vault 보고서 중계](./0008-vault-export-relay/) | 트래커의 회차 로그가 가리키는 분석 보고서를 Blog-data Gateway 대기열로 넘기고, 수신 앱의 조회·ACK 경로를 엶 |
 
 package가 removal review 준비 상태인지는 [SDLC](../00.workspace/03.process/0006-sdlc.md#sequence)
 규칙대로 읽을 때 계산하며 표나 frontmatter에 적지 않습니다. 새 lifecycle

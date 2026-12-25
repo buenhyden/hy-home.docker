@@ -39,8 +39,8 @@ RETURNS text LANGUAGE sql STABLE AS $$
     (SELECT s.document_id FROM drive_briefing.source s WHERE s.job_id = p_job))
 $$;
 
--- The day whose month tab is read (KST). It turns at 07:15, so the first two runs of a
--- month read the last tab once more and find rounds written late on its last day.
+-- The day whose month tab is read (KST). It turns at 07:15, so the first run of a month,
+-- at 07:05, reads the last tab once more and finds rounds written late on its last day.
 CREATE OR REPLACE FUNCTION drive_briefing.source_day(p_at timestamptz) RETURNS date LANGUAGE sql STABLE AS $$
   SELECT ((p_at AT TIME ZONE 'Asia/Seoul') - interval '7 hours 15 minutes')::date
 $$;
@@ -85,6 +85,30 @@ CREATE TABLE IF NOT EXISTS drive_briefing.round (
 -- and since when has the number of rows been the same. A log row has no such state.
 ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS complete boolean;
 ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS counted_at timestamptz NOT NULL DEFAULT now();
+
+-- The report of a round on its way to the vault. The key, the revision and the address
+-- come from the round log of the tracker. `new` and `retry` wait, `done` has a final
+-- answer of the Gateway, and `failed` needs a person. A repeat replaces the earlier one.
+ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS run_key text
+    CHECK (run_key ~ '^[A-Za-z0-9-]{1,128}$');
+ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS revision integer CHECK (revision >= 1);
+ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS doc_id text CHECK (doc_id ~ '^[A-Za-z0-9_-]{20,128}$');
+ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS export_state text
+    CHECK (export_state IN ('new', 'retry', 'done', 'failed'));
+ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS export_sha256 text CHECK (export_sha256 ~ '^[0-9a-f]{64}$');
+ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS doc_modified text;
+ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS attempts integer NOT NULL DEFAULT 0;
+ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS last_error text CHECK (last_error ~ '^[a-z0-9_]{1,80}$');
+ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS export_since timestamptz;
+ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS checked_at timestamptz;
+
+-- The switch of the relay. No row or false: nothing is due.
+CREATE TABLE IF NOT EXISTS drive_briefing.relay (
+    singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+    enabled boolean NOT NULL DEFAULT false,
+    told text,
+    told_at timestamptz
+);
 
 -- One row per missing round or unreadable tracker and day, so it is told once.
 CREATE TABLE IF NOT EXISTS drive_briefing.missing_alert (
@@ -237,6 +261,93 @@ RETURNS TABLE (round_id text, state text) LANGUAGE sql AS $$
        AND p_state IN ('sent', 'deferred', 'failed', 'unknown')
     RETURNING x.telegram_state)
   SELECT p_round::text, COALESCE((SELECT telegram_state FROM done), 'not_recorded')
+$$;
+
+-- Store the newest report of each round. p_reports: [{date, slot, run_key, revision,
+-- doc_id}]. Reports before the first day of the vault path are left out. A round that
+-- the trackers did not show yet is only recorded, so its briefing can still follow.
+CREATE OR REPLACE FUNCTION drive_briefing.register_reports(p_job text, p_reports jsonb)
+RETURNS TABLE (added integer) LANGUAGE sql AS $$
+  WITH stored AS (
+    INSERT INTO drive_briefing.round AS x
+      (job_id, round_date, slot, state, reason, run_key, revision, doc_id, export_state, export_since)
+    SELECT p_job, (r->>'date')::date, r->>'slot', 'recorded', 'report_only', r->>'run_key',
+           (r->>'revision')::integer, r->>'doc_id', 'new', now()
+      FROM jsonb_array_elements(p_reports) r
+     WHERE (r->>'date')::date >= '2026-12-24'
+       AND EXISTS (SELECT 1 FROM drive_briefing.source s WHERE s.job_id = p_job AND s.enabled AND s.seeded)
+    ON CONFLICT (job_id, round_date, slot) DO UPDATE
+      SET run_key = EXCLUDED.run_key, revision = EXCLUDED.revision, doc_id = EXCLUDED.doc_id,
+          export_state = 'new', export_since = now(), attempts = 0, last_error = NULL, doc_modified = NULL
+      WHERE (EXCLUDED.revision >= COALESCE(x.revision, 0)
+             OR regexp_replace(EXCLUDED.run_key, '-r[0-9]+$', '') <> regexp_replace(x.run_key, '-r[0-9]+$', ''))
+        AND (x.run_key, x.doc_id) IS DISTINCT FROM (EXCLUDED.run_key, EXCLUDED.doc_id)
+    RETURNING 1)
+  SELECT count(*)::integer FROM stored
+$$;
+
+-- What the relay looks at: waiting reports first, then failed ones of the last 30 days
+-- and all of the last week, because a report can be corrected in Drive without a new row in the tracker.
+CREATE OR REPLACE FUNCTION drive_briefing.due_exports(p_limit integer)
+RETURNS TABLE (round_id text, job_id text, run_key text, doc_id text, export_state text, export_sha256 text, doc_modified text)
+LANGUAGE sql STABLE AS $$
+  SELECT r.round_id::text, r.job_id, r.run_key, r.doc_id, r.export_state, r.export_sha256, r.doc_modified
+    FROM drive_briefing.round r
+   WHERE EXISTS (SELECT 1 FROM drive_briefing.relay s WHERE s.enabled)
+     AND (r.export_state IN ('new', 'retry')
+          OR (r.export_state = 'failed' AND r.round_date >= (now() AT TIME ZONE 'Asia/Seoul')::date - 30)
+          OR r.round_date >= (now() AT TIME ZONE 'Asia/Seoul')::date - 7)
+     AND r.export_state IS NOT NULL
+   ORDER BY r.export_state NOT IN ('new', 'retry'), r.checked_at NULLS FIRST, r.export_since
+   LIMIT p_limit
+$$;
+
+-- The result of one look. p_result: final (the Gateway knows this text), same (the
+-- document did not change since the last result), again (this report only; the seventh
+-- time in a row it has failed, and it is still tried), refused (this version is not
+-- accepted) or down (Drive or the Gateway, so no fault of the report). A newer report that came in meanwhile is not touched.
+CREATE OR REPLACE FUNCTION drive_briefing.record_export(
+  p_round uuid, p_run_key text, p_doc text, p_result text, p_sha text, p_modified text, p_error text)
+RETURNS TABLE (state text) LANGUAGE sql AS $$
+  WITH done AS (
+    UPDATE drive_briefing.round x
+       SET checked_at = now(),
+           export_state = CASE p_result
+             WHEN 'final' THEN 'done' WHEN 'refused' THEN 'failed'
+             WHEN 'same' THEN CASE WHEN x.export_state = 'failed' THEN 'failed' ELSE 'done' END
+             WHEN 'again' THEN CASE WHEN x.export_state = 'failed' OR x.attempts >= 6 THEN 'failed' ELSE 'retry' END
+             ELSE CASE WHEN x.export_state = 'new' THEN 'retry' ELSE x.export_state END END,
+           export_since = CASE WHEN p_result = 'again' AND x.export_state = 'done' THEN now() ELSE x.export_since END,
+           attempts = CASE p_result WHEN 'again' THEN x.attempts + 1 WHEN 'down' THEN x.attempts ELSE 0 END,
+           export_sha256 = CASE WHEN p_result = 'final' THEN p_sha ELSE x.export_sha256 END,
+           doc_modified = CASE p_result WHEN 'again' THEN NULL WHEN 'down' THEN x.doc_modified ELSE p_modified END,
+           last_error = CASE WHEN p_result IN ('again', 'refused') OR (p_result = 'down' AND x.export_state <> 'failed') THEN p_error
+                             WHEN p_result = 'final' THEN NULL ELSE x.last_error END
+     WHERE x.round_id = p_round AND x.run_key = p_run_key AND x.doc_id = p_doc
+    RETURNING x.export_state)
+  SELECT COALESCE((SELECT export_state FROM done), 'not_recorded')
+$$;
+
+-- Why a run of the relay has to fail: reports that need a person, or that wait for more
+-- than an hour. The same problem fails one run a day. No row when nothing is new.
+CREATE OR REPLACE FUNCTION drive_briefing.export_problems()
+RETURNS TABLE (message text) LANGUAGE sql AS $$
+  -- Late ones first, then the newest failures. After 30 days nobody can mend them.
+  WITH found AS (
+    SELECT concat_ws(' ', 'VAULT_RELAY', CASE WHEN r.export_state = 'failed' THEN r.run_key ELSE 'late' END,
+                     COALESCE(r.last_error, 'waiting')) AS line,
+           bool_or(r.export_state = 'failed') AS failed, max(r.round_date) AS day
+      FROM drive_briefing.round r
+     WHERE r.round_date >= (now() AT TIME ZONE 'Asia/Seoul')::date - 30
+       AND (r.export_state = 'failed' OR (r.export_state IN ('new', 'retry') AND r.export_since < now() - interval '60 minutes'))
+     GROUP BY 1 ORDER BY 2, 3 DESC, 1 LIMIT 10), problem AS (
+    SELECT string_agg(line, ' / ' ORDER BY failed, day DESC, line) AS text FROM found), told AS (
+    -- No problem clears the memory, so the next one is told at once.
+    UPDATE drive_briefing.relay s SET told = p.text, told_at = now()
+      FROM problem p
+     WHERE s.enabled AND (s.told IS DISTINCT FROM p.text OR s.told_at < now() - interval '23 hours 55 minutes')
+    RETURNING p.text)
+  SELECT text FROM told WHERE text IS NOT NULL
 $$;
 
 -- Rounds this run could not finish, for the error of the run.

@@ -1,6 +1,6 @@
 ---
 title: "Vault 보고서 중계"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -16,7 +16,7 @@ updated: "2026-12-25"
 
 ### Purpose
 
-Google Drive의 내보내기 스크립트가 만든 보고서 Markdown을 Blog-data Gateway의 대기열로 넘깁니다. Windows의 수신 앱이 그 대기열을 읽어 vault에 씁니다.
+트래커의 `회차 로그`가 가리키는 분석 보고서(Google 문서)를 Markdown으로 받아 Blog-data Gateway의 대기열로 넘깁니다. Windows의 수신 앱이 그 대기열을 읽어 vault에 씁니다.
 
 #### Scope
 
@@ -24,38 +24,40 @@ Google Drive의 내보내기 스크립트가 만든 보고서 Markdown을 Blog-d
 
 #### Structure
 
-- [generate_flows.py](generate_flows.py): 두 흐름의 생성기입니다. JSON은 직접 고치지 않습니다.
+- [generate_flows.py](generate_flows.py): 흐름의 생성기입니다. JSON은 직접 고치지 않습니다.
 - [vault-export-relay.json](vault-export-relay.json): 중계 흐름입니다(비활성).
-- [vault-export-alert.json](vault-export-alert.json): 중계가 실패할 때 n8n이 부르는 알림 흐름입니다(비활성).
-- [ledger.sql](ledger.sql): 목록 파일 ID와 켜기 스위치를 담는 표입니다. 다시 실행해도 됩니다.
+- [Drive 회차 브리핑의 ledger.sql](../drive-briefing/ledger.sql): 회차마다 보고서와 전달 상태를 담는 원장, 켜기 스위치 `drive_briefing.relay`입니다.
 
 ### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| `_manifest.csv`와 내보낸 `.md` | Drive의 내보내기 스크립트 | 중계 흐름 | 서비스 계정, 읽기 전용. 열 이름은 생성기의 `COLUMNS`가 소유하며 파일은 `export_file_id`로만 받음 | 읽기 실패나 열 변경은 실행 실패이며, 빈 목록으로 보지 않음 |
-| `POST http://blog-ingestion:8787/v1/drive-exports` | 중계 흐름 | Blog-data Gateway | 내부망, 생산자 `drive-export`의 `drive_submit` Bearer. 답의 `result`가 `accepted`, `duplicate`, `superseded`, `held`이면 모두 최종 답. 요청 본문은 JSON 전체가 1 MiB까지 | 연결 실패만 3회까지 시도. 503을 포함해 최종 답이 아닌 것은 다음 실행에서 다시 보냄 |
-| Telegram `sendMessage` | 알림 흐름 | 회차 누락 경고와 같은 채팅(`drive-missing`) | `research_mail`의 채널 스위치와 채팅 표를 읽음 | 확실한 실패는 하루 뒤 다시 알림 |
+| `drive_briefing.due_exports`, `record_export` | Drive 회차 브리핑 흐름 | 중계 흐름 | 회차마다 가장 새 판의 보고서 하나 | 상태는 원장에만 있고 흐름은 기억하지 않음 |
+| Google Drive API 문서 정보와 Markdown 내보내기 | 분석 보고서 | 중계 흐름 | 서비스 계정, 범위 `drive.readonly`인 별도 자격 | 문서 하나의 문제는 그 회차만, 나머지는 실행을 끝내고 다음에 다시 |
+| `POST http://blog-ingestion:8787/v1/drive-exports` | 중계 흐름 | Blog-data Gateway | 내부망, 생산자 `drive-export`의 `drive_submit` Bearer. 요청은 `Check Text` 노드가 소유. `result`가 `accepted`, `duplicate`, `superseded`, `held`이면 최종 답 | 연결 실패만 바로 3회까지. 503을 포함한 그 밖의 답은 다음 실행에서 다시 보냄 |
 
 #### Inputs and Outputs
 
-- **실행 시각**: 매시 5분과 35분. 한 번에 40건까지이고, 시작한 지 10분이 지나면 새 파일을 시작하지 않습니다. Gateway가 답하지 않으면 그 실행을 끝내고, 그 파일은 다음 실행에서 맨 뒤로 보냅니다.
-- **보내는 행**: `sha256`이 마지막으로 최종 답을 받은 값과 다른 행입니다. 전에 실패한 행은 뒤로 미룹니다. `export_file_id`가 빈 행은 채워질 때까지 기다립니다.
-- **회차 키**: 영문자, 숫자, 하이픈으로만 된 128자 이하이면 형식과 시각을 따지지 않고 보냅니다. `-r2`와 옛 형식도 보냅니다. 목록의 `path`와 Drive의 파일 이름은 모두 `<회차 키>.md`로 끝나야 합니다.
-- **기억**: n8n의 `staticData`에만 둡니다(파일 경로, sha256, 실패 횟수). 다시 import하거나 지워져도 Gateway가 `duplicate`로 답하므로 중복 저장되지 않습니다.
-- **`held`**: Gateway가 비밀값이나 개인정보로 의심해 본문을 버린 것입니다. 다시 보내지 않으며 여기서 알리지 않습니다. Gateway 지표에서 봅니다.
+- **실행 시각**: 브리핑 흐름의 창과 같고 3분씩 늦습니다(07:08~10:58, 13:08~14:58, 19:08~20:58의 10분마다와 23:08). 방금 등록된 보고서를 같은 회차에 보내기 위해서입니다. 한 번에 40회차까지이고, 5분이 지나면 새 보고서를 시작하지 않습니다.
+- **보는 순서**: 기다리는 회차를 먼저, 그다음 지난 30일의 실패한 회차와 지난 7일의 모든 회차를 봅니다. 문서의 수정 시각이 바뀐 것만 본문을 받습니다.
+- **보내는 기준**: 본문의 SHA-256이 마지막으로 최종 답을 받은 값과 다르면 보냅니다. 예전 내용으로 되돌린 문서도 다시 보냅니다.
+- **재실행**: `-r2` 같은 재실행은 앞선 보고서를 대신합니다. 메일과 Telegram은 다시 보내지 않습니다.
+- **같은 날 같은 시간대의 두 번째 회차**: 수시 회차가 둘이면 뒤 회차의 시간대에 시각을 붙여(`adhoc1630`) 따로 보냅니다. 브리핑의 회차는 바뀌지 않습니다.
+- **아직 기다리는 트래커**: `회차 로그` 탭이 없는 국내·세계 뉴스, IT 뉴스, 이메일 개발·IT(2026-12-25 기준).
+- **`held`**: Gateway가 비밀값이나 개인정보로 의심해 본문을 버린 것입니다. 다시 보내지 않으며 Gateway 지표에서 봅니다.
 
 #### Security Boundary
 
-- 파일 ID, 주소, 채팅 ID, 토큰은 저장소에 없습니다. 목록 파일 ID는 운영 DB의 `vault_relay.setting`에만 넣습니다. 이 DB의 덤프에는 들어 있습니다.
-- 서비스 계정에는 내보내기 폴더만 "뷰어"로 줍니다. n8n의 Google 자격은 쓰기 범위를 함께 요청하므로, 읽기 전용은 이 공유 권한이 보장합니다.
-- 오류와 알림에는 회차 키와 이유만 싣습니다. 보고서 본문은 n8n에 남지 않고, Gateway의 DB와 그 백업에 남습니다.
+- 문서 ID, 주소, 토큰은 저장소에 없습니다. 문서 ID는 운영 DB의 `drive_briefing.round`에 있습니다.
+- 서비스 계정에는 보고서 폴더만 "뷰어"로 줍니다. 이 흐름의 Google 자격은 읽기 범위만 요청합니다.
+- 오류에는 회차 키와 이유만 싣습니다. 보고서 본문은 n8n에 남지 않고, Gateway의 DB와 그 백업에 남습니다.
 
 ## Usage
 
 ### Prerequisites
 
-- Blog-data의 결정이 수락되고 새 Gateway 이미지가 운영 중이어야 합니다.
+- Blog-data의 tag `ingestion-gateway-a864437219`나 그 뒤의 tag로 Gateway 이미지를 바꾼 뒤여야 합니다. 요청 형식은 이 tag의 계약과 맞췄습니다. `ingestion-gateway-02017c2d1f`는 이전 형식이라 쓰지 않습니다.
+- [Drive 회차 브리핑](../drive-briefing/README.md)의 새 원장과 흐름, [오류 알림](../error-alert/README.md)이 운영 중이어야 합니다.
 - 서비스 계정의 Google Cloud 프로젝트에 Drive API가 켜져 있어야 합니다.
 
 ### Selected Start
@@ -64,19 +66,18 @@ Google Drive의 내보내기 스크립트가 만든 보고서 Markdown을 Blog-d
 
 소유자 적용 순서(단계마다 승인):
 
-1. 결정이 수락된 Blog-data tag로 Compose의 이미지 핀을 바꾸는 PR을 병합합니다. RUN-0053의 Gateway 절에 따라 백업하고 새 이미지로 바꿉니다. 메일 수집이 그대로인지 확인합니다.
+1. 새 tag로 Compose의 이미지 핀을 바꾸는 PR을 병합합니다. RUN-0053의 Gateway 절에 따라 백업하고 새 이미지로 바꿉니다. 메일 수집이 그대로인지 확인합니다.
 2. [Gateway 설정](../blog-gateway/README.md)의 `planned_route_producers` 세 권한을 `gateway_route_producers`로 옮기는 PR을 병합하고 운영 설정에 더합니다. 새 이미지가 뜬 뒤에만 합니다. 권한마다 토큰을 따로 만듭니다.
-3. 내보내기 폴더를 서비스 계정에 "뷰어"로 공유합니다.
-4. n8n Postgres 자격이 쓰는 DB 역할로 `ledger.sql`을 실행하고, 목록 파일 ID를 `enabled = false`로 넣습니다.
-5. 두 JSON을 비활성으로 import합니다. Google 서비스 계정, Postgres, Telegram과 `drive_submit` 토큰의 Header Auth 자격을 연결합니다.
-6. 알림 흐름, 중계 흐름의 순서로 활성화한 뒤 `enabled = true`로 바꿉니다. 편집기에서 직접 실행하면 기억을 저장하지 않고 알림도 부르지 않습니다.
-7. 다음 실행 뒤 Gateway의 대기 건수를 확인합니다.
+3. 보고서 폴더를 서비스 계정에 "뷰어"로 공유합니다. n8n에 같은 계정으로 Google Service Account 자격을 하나 더 만들고, HTTP Request 노드에서 쓰도록 켠 뒤 범위를 `https://www.googleapis.com/auth/drive.readonly` 하나로 둡니다.
+4. JSON을 비활성으로 import합니다. Postgres, 위 Google 자격, `drive_submit` 토큰의 Header Auth 자격을 연결합니다.
+5. 흐름을 활성화한 뒤 `drive_briefing.relay`에 `enabled = true` 행을 넣습니다.
+6. 다음 실행 뒤 원장의 `export_state`와 Gateway의 대기 건수를 확인합니다.
 
 ## Checks
 
 ### Readiness
 
-위 시험은 생성기와 JSON의 일치, 비활성, ID·주소 없음, 행 선택, sha256 재확인, 네 가지 답, 실패 집계와 한 번만 알리기를 합성 자료로 검사합니다. 실제 n8n, Google, Gateway로는 아직 실행하지 않았습니다.
+위 시험은 생성기와 JSON의 일치, 비활성, ID·주소 없음, 문서 변경 판별, 요청 내용, 답의 판별을 합성 자료로 검사합니다. 원장 함수는 Drive 회차 브리핑의 시험이 일회용 PostgreSQL에서 검사합니다. 실제 n8n, Google, Gateway로는 아직 실행하지 않았습니다.
 
 ### Failure Handling
 
@@ -84,16 +85,18 @@ Google Drive의 내보내기 스크립트가 만든 보고서 Markdown을 Blog-d
 
 - RUN-0053: `docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md`
 - [Blog-data Gateway 설정](../blog-gateway/README.md)
+- [오류 알림](../error-alert/README.md)
 
 #### Observability and Recovery
 
-실행 데이터를 저장하지 않습니다. 알릴 문제가 있으면 실행이 `VAULT_RELAY <회차>:<이유>:<sha256 앞 8자>` 오류로 끝나고, 같은 문제는 하루에 한 번만 실행을 실패시킵니다. 알림도 해결될 때까지 하루에 한 번입니다. 회차 키를 쓸 수 없는 행은 목록의 줄 번호(`line-<번호>`)로 표시합니다.
+실행 데이터를 저장하지 않습니다. 실패한 회차가 있거나 한 시간 넘게 기다리는 회차가 있으면 실행이 `VAULT_RELAY <회차 키 또는 late> <이유>` 오류로 끝납니다. 같은 문제는 하루에 한 번만 실행을 실패시키고, 30일이 지난 회차는 알리지 않습니다. 상태는 `drive_briefing.round`의 `export_state`, `attempts`, `last_error`에서 봅니다.
 
 | 이유 | 뜻 | 조치 |
 | --- | --- | --- |
-| `manifest_unreadable`, `manifest_changed`, `manifest_empty` | 목록을 읽지 못했거나 열이 바뀌었거나 비었음. 2회 연속이면 알림 | 공유 권한과 내보내기 스크립트를 확인 |
-| `gateway_<코드>`, `gateway_no_answer` | Gateway가 받지 못함. 401과 403은 바로, 나머지는 2회 연속이면 중계 전체로, 한 보고서만 3회면 그 회차로 알림 | Gateway 상태, 토큰과 이미지를 확인 |
-| `hash_mismatch`, `file_unreadable`, `file_empty` | 파일이 목록과 다르거나 읽히지 않음. 3회 연속이면 알림 | 내보내기 스크립트의 다음 실행 뒤에도 같으면 그 파일을 확인 |
-| `bad_row`, `name_mismatch`, `too_large`, `refused_<코드>` | 그 행만 보낼 수 없음. Gateway의 400도 여기에 들며 보낸 것으로 기억하지 않음. 바로 알림 | 원본이나 목록을 고침. 다른 행은 계속 처리됨 |
+| `no_bundle` | 작업에 정해진 vault 폴더가 없음. 바로 `failed` | `generate_flows.py`의 `BUNDLES`에 작업을 넣고 흐름을 교체 |
+| `doc_unreadable`, `doc_unusable`, `doc_empty` | 문서를 읽을 수 없거나 문서가 아니거나 비어 있음. 연속 7번째에 `failed`. 그 뒤에도 계속 시도하며 읽히면 풀림 | 폴더 공유와 `회차 로그`의 주소를 확인 |
+| `gateway_500` | 그 보고서에서 Gateway가 실패함. 위와 같이 셈 | Gateway 로그를 확인 |
+| `too_large`, `refused_<코드>` | 그 보고서만 보낼 수 없음. 바로 `failed` | 문서를 고치면 다시 봄. 다른 회차는 계속 처리됨 |
+| `drive_<코드>`, `gateway_<코드>`, `..._no_answer` | Google이나 Gateway가 받지 못함. 한 시간 넘으면 `late`로 알림 | 자격, Gateway 상태와 토큰을 확인 |
 
-멈추려면 `vault_relay.setting`의 `enabled`를 `false`로 바꾸거나 중계 흐름을 비활성으로 바꿉니다.
+멈추려면 `drive_briefing.relay`의 `enabled`를 `false`로 바꾸거나 흐름을 비활성으로 바꿉니다.

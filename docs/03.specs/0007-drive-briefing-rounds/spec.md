@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds"
-version: 0.1.4
+version: 0.1.5
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
@@ -47,8 +47,8 @@ for a missing one, in support of
 
 - Storing the reports. A receiver of the Blog-data repository takes them from Drive.
 - Turning off the Hermes research delivery.
-- The common round log that every tracker gets later. Until then each tracker is
-  read from the tabs it has.
+- Judging rounds from the common round log. Until every tracker has it, each one is
+  read from the tabs it has, and the log only names the report for SPEC-0008.
 - Import, credentials and activation in the running n8n. They are owner steps.
 - Any change to the spreadsheets.
 
@@ -57,7 +57,8 @@ for a missing one, in support of
 ### Inputs and Outputs
 
 Input: the tabs of each tracker, read as a service account that has viewer access.
-Every ten minutes in the day the flow reads them whole and asks the ledger what is
+Every ten minutes in the hours after the rounds, and once at 23:05, the flow reads them
+whole and asks the ledger what is
 new. The business, the jobs and the money tracker have a log tab whose row is written
 last. The two news trackers and the email tracker have
 no log. Their rounds are the rows of the month tab that share a date and a slot.
@@ -93,8 +94,8 @@ columns of the jobs and the money tracker are not shown and not kept.
   recent row with an impossible date or an unknown slot.
 - A round whose rows are not there yet is tried again and closed after 26 hours.
 - On the first day of a month a missing month tab means that the first round is
-  awaited. From the second day it is a failed read. The runs before 07:15 on the
-  first day read the last tab once more; rows of the last day that are written
+  awaited. From the second day it is a failed read. The run before 07:15 on the
+  first day reads the last tab once more; rows of the last day that are written
   later are never read.
 - A missing or renamed column that only the report uses leaves its line out and stops
   nothing. A page that cannot be made or grows too large gives way to the plain text.
@@ -119,7 +120,8 @@ columns of the jobs and the money tracker are not shown and not kept.
   message, both headed as unchecked, also when runs overlap or repeat.
 - **AC-0002**: History, backfills and empty rounds are recorded and never sent.
 - **AC-0003**: A scheduled round without a row and an unreadable tracker each
-  give one Telegram alert at 10:00, 14:00 or 20:00 KST, and a complete day gives
+  give one Telegram alert 45 minutes after the round, or at 10:00, 14:00 and 20:00
+  KST for the IT news and the email, and a complete day gives
   none.
 - **AC-0004**: No spreadsheet ID, address, token or credential is in this
   repository or in the workflow backup, and the flows can only read the sheets.
