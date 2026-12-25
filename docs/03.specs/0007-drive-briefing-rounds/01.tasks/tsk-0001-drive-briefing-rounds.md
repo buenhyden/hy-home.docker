@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Task"
-version: 0.1.12
+version: 0.1.13
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -271,8 +271,10 @@ are not covered.
   day, because n8n cannot tell that itself. It reads the run counter of n8n, so no role
   of the database gets a new right. An independent read-only review found five medium and
   four low points, all corrected before the commit; only the author checked that. The
-  flow, the rule and the document tests pass. A real message in Slack is NOT_RUN: it
-  needs the credential.
+  flow, the rule and the document tests pass. On 2026-12-25 the
+  owner entered the credential and chose the channel `#n8n-notification` for these alerts,
+  apart from the `#notification` of Alertmanager. A test message reached the new channel
+  through a temporary flow. A real alert in Slack is NOT_RUN.
 - W15: the operating rules v1.2 of the owner name the slots `am`, `pm` and `night`. The
   flows knew only the Korean names and `T1`, so a renamed row would have stopped its
   briefing. They now read both. By another decision of the owner on 2026-12-25 every absence

@@ -65,7 +65,7 @@ def slack_fallback(source):
         "resource": "message",
         "operation": "post",
         "select": "channel",
-        "channelId": {"__rl": True, "mode": "name", "value": "#notification"},
+        "channelId": {"__rl": True, "mode": "name", "value": "#n8n-notification"},
         "messageType": "text",
         "text": "={{ '(Telegram 발송 실패로 Slack에 보냄)\\n' + "
         + source

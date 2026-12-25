@@ -585,7 +585,7 @@
         "channelId": {
           "__rl": true,
           "mode": "name",
-          "value": "#notification"
+          "value": "#n8n-notification"
         },
         "messageType": "text",
         "text": "={{ '(Telegram 발송 실패로 Slack에 보냄)\\n' + $('Compose Alert').first().json.text.replace(/<[^>]*>/g, '').replace(/&quot;/g, '\"') }}",
