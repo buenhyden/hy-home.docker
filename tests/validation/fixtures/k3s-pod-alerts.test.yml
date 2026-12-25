@@ -1,0 +1,62 @@
+rule_files:
+- /rules/alert_rules.local.k3s.yml
+evaluation_interval: 1m
+tests:
+- interval: 1m
+  input_series:
+  # The Alloy container at 94% of its limit, as on 2026-12-25.
+  - series: container_memory_working_set_bytes{cluster="k3d-hyhome",namespace="monitoring",pod="alloy-0",container="alloy",node="k3d-hyhome-agent-0"}
+    values: 470x20
+  - series: container_spec_memory_limit_bytes{cluster="k3d-hyhome",namespace="monitoring",pod="alloy-0",container="alloy",node="k3d-hyhome-agent-0"}
+    values: 500x20
+  # The pod-level cgroup of the same pod carries container="" and is left out.
+  - series: container_memory_working_set_bytes{cluster="k3d-hyhome",namespace="monitoring",pod="alloy-0",container="",node="k3d-hyhome-agent-0"}
+    values: 490x20
+  - series: container_spec_memory_limit_bytes{cluster="k3d-hyhome",namespace="monitoring",pod="alloy-0",container="",node="k3d-hyhome-agent-0"}
+    values: 500x20
+  # A container at half of its limit raises nothing.
+  - series: container_memory_working_set_bytes{cluster="k3d-hyhome",namespace="argocd",pod="argocd-repo-server-0",container="repo-server",node="k3d-hyhome-agent-1"}
+    values: 250x20
+  - series: container_spec_memory_limit_bytes{cluster="k3d-hyhome",namespace="argocd",pod="argocd-repo-server-0",container="repo-server",node="k3d-hyhome-agent-1"}
+    values: 500x20
+  alert_rule_test:
+  - eval_time: 15m
+    alertname: K3sPodHighMemoryUsage
+    exp_alerts:
+    - exp_labels:
+        namespace: monitoring
+        pod: alloy-0
+        container: alloy
+        node: k3d-hyhome-agent-0
+        severity: warning
+        domain: k8s
+      exp_annotations:
+        summary: 'monitoring/alloy-0 메모리 한도 근접'
+        description: 'k3d-hyhome-agent-0의 monitoring/alloy-0 alloy 컨테이너가 메모리 limit의 94.0%를 10분 넘게 씁니다. 노드 메모리가 아니라 이 컨테이너 limit 기준입니다.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md
+- interval: 1m
+  input_series:
+  # About 2.6 restarts an hour: one every 23 minutes, as the Alloy pod did.
+  - series: kube_pod_container_status_restarts_total{cluster="k3d-hyhome",namespace="monitoring",pod="alloy-0",container="alloy"}
+    values: 0x22 1x22 2x22 3x22 4x22
+  # One restart in the hour raises nothing.
+  - series: kube_pod_container_status_restarts_total{cluster="k3d-hyhome",namespace="apps",pod="adminer-0",container="adminer"}
+    values: 0x50 1x60
+  alert_rule_test:
+  - eval_time: 100m
+    alertname: K3sContainerRestartingHourly
+    exp_alerts:
+    - exp_labels:
+        cluster: k3d-hyhome
+        namespace: monitoring
+        pod: alloy-0
+        container: alloy
+        severity: warning
+        domain: k8s
+      exp_annotations:
+        summary: 'monitoring/alloy-0 시간당 재시작 반복'
+        description: 'monitoring/alloy-0의 alloy가 1시간 동안 3회 재시작했습니다. `kubectl describe pod`의 Last State와 probe 이벤트를 확인하세요.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md
+  - eval_time: 100m
+    alertname: K3sContainerRestarting
+    exp_alerts: []
