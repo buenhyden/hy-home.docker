@@ -436,9 +436,23 @@ class ErrorAlert(unittest.TestCase):
         self.assertIsNotNone(
             self.tell("DRIVE_BRIEFING a:read_failed", state, now=later)[0]
         )
-        for error, kept in (("Bad Request: chat", False), ("socket hang up", True)):
-            out = run(ALERT, "Remember", [{"error": error}], refs)
-            self.assertEqual(kept, bool(out["state"].get("told")), error)
+
+    def test_an_error_counts_as_told_only_when_a_channel_took_it(self):
+        path = ROOT / "infra/07-workflow/n8n/workloads/error-alert/error-alert.json"
+        flow = json.loads(path.read_text(encoding="utf-8"))
+        ways = flow["connections"]
+        telegram, slack = ways["Send Telegram"]["main"], ways["Send Slack"]["main"]
+        self.assertEqual("Remember", telegram[0][0]["node"])
+        self.assertEqual("Send Slack", telegram[1][0]["node"])
+        self.assertEqual([["Remember"]], [[x["node"] for x in out] for out in slack])
+        node = {n["name"]: n for n in flow["nodes"]}
+        self.assertEqual("continueErrorOutput", node["Send Telegram"]["onError"])
+        self.assertNotIn("onError", node["Send Slack"])
+        # No chat: the channel is held, and Slack must stay silent too.
+        failed = {"workflow": {"name": "x"}, "execution": {"error": {"message": "y"}}}
+        refs = {"Workflow Failed": [failed]}
+        for held in ({}, {"success": True}):
+            self.assertEqual([], run(ALERT, "New Error", [held], refs)["ok"])
 
 
 if __name__ == "__main__":

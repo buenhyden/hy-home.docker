@@ -10,12 +10,13 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from message_templates import TELEGRAM
+from message_templates import TELEGRAM, slack_fallback
 
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
 SETTINGS = {
     "executionOrder": "v1",
-    "executionTimeout": 120,
+    # A Telegram that hangs may take 300 s, and Slack comes after it.
+    "executionTimeout": 420,
     "timezone": "Asia/Seoul",
     "saveExecutionProgress": False,
     "saveManualExecutions": False,
@@ -39,17 +40,15 @@ const name = String(failed.workflow?.name ?? '').slice(0, 80);
 const raw = String((failed.execution ?? failed.trigger)?.error?.message ?? '').replace(/ \[line \d+[^\]]*\]$/, '');
 const message = /^(DRIVE_BRIEFING|VAULT_RELAY) [\w:.,\/ -]{1,1500}$/.test(raw) ? raw : '실행 실패(오류 문구는 비공개일 수 있어 싣지 않음)';
 const key = `${name}|${message}`;
-if (key in st.told) return [];
+// Without a chat the channel is held, and then Slack stays silent too.
+if (!$input.first().json.chat_id || key in st.told) return [];
 const text = tgAlert({ title: `n8n 실행 실패: ${name}`, lines: [message], width: 1500, next: '이 흐름의 README에서 이유별 조치를 확인하세요. 같은 오류는 한 시간에 한 번만 알립니다.' });
 return [{ json: { chat_id: $input.first().json.chat_id, text, key } }];
 """
 )
 
-# A definite refusal is told again by the next error. An unclear one may have arrived.
+# Reached when Telegram or Slack took the alert. If neither did, the next error tells it.
 REMEMBER = r"""
-const r = $input.first().json;
-const e = typeof r.error === 'string' ? r.error : String(r.error?.message ?? '');
-if (/Bad Request|Unauthorized|Forbidden|Not Found|Too Many Requests|\b4\d\d\b|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH/i.test(e)) return [];
 const st = $getWorkflowStaticData('global');
 st.told = { ...st.told, [$('New Error').first().json.key]: Date.now() };
 return [];
@@ -136,14 +135,24 @@ alert = flow(
             onError="continueErrorOutput",
             retryOnFail=False,
         ),
-        code("Remember", 800, REMEMBER),
+        node(
+            "Send Slack",
+            "slack",
+            2.3,
+            800,
+            slack_fallback("$('New Error').first().json.text"),
+            y=150,
+            retryOnFail=False,
+        ),
+        code("Remember", 1000, REMEMBER),
     ],
     connect(
         ("Workflow Failed", 0, "Chat"),
         ("Chat", 0, "New Error"),
         ("New Error", 0, "Send Telegram"),
         ("Send Telegram", 0, "Remember"),
-        ("Send Telegram", 1, "Remember"),
+        ("Send Telegram", 1, "Send Slack"),
+        ("Send Slack", 0, "Remember"),
     ),
 )
 (OUT / "error-alert.json").write_text(

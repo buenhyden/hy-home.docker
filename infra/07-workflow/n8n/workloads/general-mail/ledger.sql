@@ -295,7 +295,7 @@ $$;
 -- advisory lock admit_research takes, so two runs, general or research, cannot
 -- both take the last slot. Returns the
 -- addresses only to the sending run. Expired requests are closed here. The
--- sender flow's run is cut off at 300 s, so a request still `sending` later has
+-- sender flow's run is cut off at 390 s, so a request still `sending` later has
 -- lost its run. If the send had not begun (400 s), nothing went out: it is due
 -- again at once, the attempt does not count, and only expires_at ends it. If it
 -- had begun (600 s), it becomes unknown (execution_timeout): it keeps its budget
@@ -423,7 +423,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, general_mail 
    GROUP BY d.chat_id
 $$;
 
--- After Telegram took the message. Without this call the next run tells it again.
+-- After Telegram or Slack took the message. Without this call the next run tells it again.
 CREATE OR REPLACE FUNCTION general_mail.mail_alert_told(p_told jsonb)
 RETURNS integer LANGUAGE sql SECURITY DEFINER SET search_path = pg_catalog, general_mail AS $$
   WITH done AS (

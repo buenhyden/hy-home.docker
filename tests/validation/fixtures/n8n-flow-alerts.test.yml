@@ -1,0 +1,71 @@
+rule_files:
+- /rules/alert_rules.local.infra.yml
+evaluation_interval: 5m
+tests:
+# The mail flow stops after 2 hours. The briefing runs in windows and stops for good
+# after the first day. The relay never ran.
+- interval: 10m
+  input_series:
+  - series: n8n_workflow_execution_duration_seconds_count{workflow_id="GeneralMailSend1",mode="trigger",status="success"}
+    values: 0+2x12 24x300
+  - series: n8n_workflow_execution_duration_seconds_count{workflow_id="GeneralMailSend1",mode="trigger",status="failed"}
+    values: 0+2x312
+  - series: n8n_workflow_execution_duration_seconds_count{workflow_id="DriveBriefRound1",mode="trigger",status="success"}
+    values: 0+1x12 12x60 12+1x12 24x240
+  alert_rule_test:
+  - eval_time: 2h
+    alertname: N8nMailFlowStalled
+    exp_alerts: []
+  - eval_time: 230m
+    alertname: N8nMailFlowStalled
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: workflow
+      exp_annotations:
+        summary: 메일 흐름이 1시간 넘게 한 번도 돌지 못함
+        description: 'General Mail: Send는 10분마다 돕니다. n8n이나 worker가 멈췄으면 메일과 HyOptBot·Slack 예비 알림이 모두 나가지 않습니다. n8n, n8n-worker, mng-valkey의 상태를 확인하세요. 일부러 껐다면 Alertmanager에서 silence하세요.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md
+  # Ten hours between two windows are no failure.
+  - eval_time: 12h
+    alertname: N8nDailyFlowStalled
+    exp_alerts: []
+  - eval_time: 40h
+    alertname: N8nDailyFlowStalled
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: workflow
+        workflow_id: DriveBriefRound1
+      exp_annotations:
+        summary: 'n8n 흐름이 하루 동안 한 번도 성공하지 못함: DriveBriefRound1'
+        description: '날마다 도는 흐름입니다. 브리핑이나 vault 보고서가 밀리고 있을 수 있습니다. n8n에서 이 흐름이 켜져 있는지와 HyOptBot의 오류 알림을 확인하세요. 성공하지 못한 지 7일이 지나면 그대로여도 해제로 표시됩니다.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md
+# n8n is gone and with it the series: the mail alert still fires.
+- interval: 10m
+  input_series:
+  - series: up{job="n8n-monitor"}
+    values: 0x20
+  alert_rule_test:
+  - eval_time: 40m
+    alertname: N8nMailFlowStalled
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: workflow
+      exp_annotations:
+        summary: 메일 흐름이 1시간 넘게 한 번도 돌지 못함
+        description: 'General Mail: Send는 10분마다 돕니다. n8n이나 worker가 멈췄으면 메일과 HyOptBot·Slack 예비 알림이 모두 나가지 않습니다. n8n, n8n-worker, mng-valkey의 상태를 확인하세요. 일부러 껐다면 Alertmanager에서 silence하세요.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md
+# The host was off for long: the counter starts anew and nothing is told.
+- interval: 10m
+  input_series:
+  - series: n8n_workflow_execution_duration_seconds_count{workflow_id="GeneralMailSend1",mode="trigger",status="success"}
+    values: _ 2+2x20
+  alert_rule_test:
+  - eval_time: 25m
+    alertname: N8nMailFlowStalled
+    exp_alerts: []
+  - eval_time: 45m
+    alertname: N8nMailFlowStalled
+    exp_alerts: []

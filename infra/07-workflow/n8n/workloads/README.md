@@ -1,6 +1,6 @@
 ---
 title: "n8n 독립 워크로드"
-version: "1.6.8"
+version: "1.6.9"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -64,6 +64,13 @@ Airflow의 P04가 소유하며, 실제 import·예약·자격 증명 작업은 T
 | 메일은 100,000바이트를 넘기지 않습니다. 넘칠 항목은 제목과 원문 주소만 싣습니다 | Gmail은 약 102KB에서 자릅니다 ([Klaviyo](https://help.klaviyo.com/hc/en-us/articles/115000591251)) |
 | 메일 안 이동 링크 대신 "본문 N번"으로 가리킵니다 | 여러 메일 앱에서 동작하지 않습니다 ([Can I email](https://www.caniemail.com/features/html-anchor-links/)) |
 | 알림은 무엇이, 어떤 영향, 할 일 순으로 씁니다 | 받은 사람이 다음 행동을 알 수 있어야 합니다 ([Grafana](https://grafana.com/docs/grafana/latest/alerting/guides/best-practices)) |
+
+**Slack 예비 알림**
+
+메일 발송 문제, 회차 누락, n8n 오류의 알림을 Telegram이 받지 않으면 같은 내용을 Slack `#notification`으로 보냅니다. Telegram의 결과를 모를 때도 보내므로 드물게 두 곳에 모두 올 수 있습니다. 브리핑과 상태 요약은 보내지 않습니다. Telegram 채널 스위치를 껐으면 Slack으로도 보내지 않습니다.
+
+- **준비**: Slack 앱에 봇 권한 `chat:write` 하나만 주고 `#notification`에 초대한 뒤, 토큰을 n8n의 Slack API 자격으로 등록합니다. 토큰은 저장소에 두지 않습니다.
+- **n8n이 멈췄을 때**: n8n은 어느 쪽으로도 알리지 못합니다. Prometheus의 `N8nMailFlowStalled`(메일 흐름이 1시간 넘게 한 번도 돌지 못함. 발송만 실패하면 늦은 메일 알림이 맡음)와 `N8nDailyFlowStalled`(브리핑, 누락 점검, 보고서 중계가 하루 동안 한 번도 성공하지 못함)가 Alertmanager를 거쳐 Slack으로 알립니다.
 
 Telegram의 `sendRichMessage`(최대 32,768자)는 쓰지 않습니다. 요약에는 필요 없고, 전체 내용은 메일이 맡습니다.
 

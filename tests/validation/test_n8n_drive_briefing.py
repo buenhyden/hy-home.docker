@@ -949,6 +949,29 @@ class FindMissing(unittest.TestCase):
         found = self.find("14:00", world=[{"error": "403"}], jobs=(WORLD,))
         self.assertEqual([(WORLD, "unreadable")], found)
 
+    def test_slack_takes_an_alert_that_telegram_refused(self):
+        refs = {"Compose Alert": [{"run_id": "7"}]}
+        for answer, state in (
+            ({"ok": True, "channel": "C1"}, "sent"),
+            ({"error": 'Slack error response: "channel_not_found"'}, "failed"),
+            ({"error": "socket hang up"}, "failed"),
+        ):
+            out = run(MISSING, "Classify Alert", [answer], refs)["ok"][0]
+            self.assertEqual(state, out["state"])
+        flow = json.loads(
+            (
+                ROOT / f"infra/07-workflow/n8n/workloads/drive-briefing/{MISSING}.json"
+            ).read_text(encoding="utf-8")
+        )
+        ways = flow["connections"]
+        after = ways["Send Telegram (Missing)"]["main"]
+        self.assertEqual("Send Slack (Missing)", after[1][0]["node"])
+        slack = ways["Send Slack (Missing)"]["main"]
+        self.assertEqual(["Classify Alert"] * 2, [way[0]["node"] for way in slack])
+        nodes = {n["name"]: n for n in flow["nodes"]}
+        for name in ("Send Telegram (Missing)", "Send Slack (Missing)"):
+            self.assertEqual("continueErrorOutput", nodes[name]["onError"])
+
     def test_an_alert_that_was_not_sent_fails_the_run(self):
         for state, failed in (("sent", False), ("failed", True), ("unknown", True)):
             refs = {"Classify Alert": [{"state": state}]}

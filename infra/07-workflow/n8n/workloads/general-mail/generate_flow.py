@@ -12,12 +12,17 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from message_templates import slack_fallback
+
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
 SETTINGS = {
     "executionOrder": "v1",
     # Bounds the run. A run that ends before Begin Send gives its request back to
     # the next one; later the request becomes unknown and is never resent.
-    "executionTimeout": 300,
+    # A Telegram that hangs may take 300 s, and Slack comes after it. The ledger gives
+    # a mail back after 400 s, so this stays below.
+    "executionTimeout": 390,
     "saveExecutionProgress": False,
     "saveManualExecutions": False,
     "saveDataErrorExecution": "none",
@@ -293,11 +298,22 @@ ALERT = [
             },
         },
         y=-250,
+        onError="continueErrorOutput",
+        retryOnFail=False,
+    ),
+    # A Slack that refuses too fails the run, so the next one tells the alert again.
+    node(
+        "Send Slack",
+        "slack",
+        2.3,
+        800,
+        slack_fallback("$('Mails To Tell').first().json.alert"),
+        y=-400,
         retryOnFail=False,
     ),
     sql(
         "Told",
-        800,
+        1000,
         "SELECT general_mail.mail_alert_told($1::jsonb) AS told;",
         "={{ $('Mails To Tell').first().json.told }}",
         y=-250,
@@ -350,7 +366,13 @@ connections = {
     },
     "Mails To Tell": {"main": [[{"node": "Any?", "type": "main", "index": 0}]]},
     "Any?": {"main": [[{"node": "Send Telegram", "type": "main", "index": 0}]]},
-    "Send Telegram": {"main": [[{"node": "Told", "type": "main", "index": 0}]]},
+    "Send Telegram": {
+        "main": [
+            [{"node": "Told", "type": "main", "index": 0}],
+            [{"node": "Send Slack", "type": "main", "index": 0}],
+        ]
+    },
+    "Send Slack": {"main": [[{"node": "Told", "type": "main", "index": 0}]]},
 }
 for a, b in itertools.pairwise(
     [

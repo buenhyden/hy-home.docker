@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Task"
-version: 0.1.9
+version: 0.1.10
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -73,6 +73,12 @@ that fail, and messages from improved templates and not from collected plain tex
 order was then made exact: Telegram gets a summary template that fits its limit, the whole
 content goes out in a template of its own, and outside research has to improve both. The
 email stays the way of the whole content. A commit, a merge and W10 are not covered.
+
+#### W12 Order
+
+Source: user. On 2026-12-25 @buenhyden ordered the Slack fallback and the delay alerts on
+a branch, to be reported before the commit. A commit, a merge and the start on the host
+are not covered.
 
 ## Execution Log
 
@@ -223,6 +229,15 @@ email stays the way of the whole content. A commit, a merge and W10 are not cove
   13:45 and the IT news with 4 items at 13:55. The summaries have 1,412 and 759
   visible characters. The email of the world news followed at 13:53 on the first attempt;
   the one of the IT news was still queued when this was written.
+
+- W12: an alert about mail, missing rounds or a failed flow goes to Slack when Telegram
+  refuses it or gives no clear answer. It counts as told only when one of them took it.
+  Prometheus tells when the mail flow had no good run for an hour, or a daily flow for a
+  day, because n8n cannot tell that itself. It reads the run counter of n8n, so no role
+  of the database gets a new right. An independent read-only review found five medium and
+  four low points, all corrected before the commit; only the author checked that. The
+  flow, the rule and the document tests pass. A real message in Slack is NOT_RUN: it
+  needs the credential.
 
 #### Lifecycle Events
 

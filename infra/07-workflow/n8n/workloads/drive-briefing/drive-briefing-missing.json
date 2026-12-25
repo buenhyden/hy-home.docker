@@ -366,13 +366,42 @@
     },
     {
       "parameters": {
-        "jsCode": "// A definite failure may be told again at the next check; an unclear one is not.\nconst r = $input.first().json;\nconst e = typeof r.error === 'string' ? r.error : typeof r.error?.message === 'string' ? r.error.message : '';\nconst state = !e && r.ok === true ? 'sent'\n  : /Too Many Requests|Bad Request|Unauthorized|Forbidden|Not Found|\\b4(0[0134]|29)\\b|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|certificate/i.test(e) ? 'failed' : 'unknown';\nreturn [{ json: { run_id: $('Compose Alert').first().json.run_id, state } }];\n"
+        "authentication": "accessToken",
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#notification"
+        },
+        "messageType": "text",
+        "text": "={{ '(Telegram 발송 실패로 Slack에 보냄)\\n' + $('Compose Alert').first().json.text.replace(/<[^>]*>/g, '').replace(/&quot;/g, '\"') }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "mrkdwn": false
+        }
+      },
+      "name": "Send Slack (Missing)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2500,
+        200
+      ],
+      "id": "send-slack--missing",
+      "onError": "continueErrorOutput",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// Told means that Telegram or Slack took it. Otherwise the next check tells it again:\n// an alert that comes twice is better than one that is lost.\nconst r = $input.first().json;\nconst state = !r.error && r.ok === true ? 'sent' : 'failed';\nreturn [{ json: { run_id: $('Compose Alert').first().json.run_id, state } }];\n"
       },
       "name": "Classify Alert",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2600,
+        2700,
         0
       ],
       "id": "classify-alert"
@@ -552,7 +581,7 @@
         ],
         [
           {
-            "node": "Classify Alert",
+            "node": "Send Slack (Missing)",
             "type": "main",
             "index": 0
           }
@@ -580,12 +609,30 @@
           }
         ]
       ]
+    },
+    "Send Slack (Missing)": {
+      "main": [
+        [
+          {
+            "node": "Classify Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {
     "executionOrder": "v1",
-    "executionTimeout": 300,
+    "executionTimeout": 590,
     "timezone": "Asia/Seoul",
     "saveExecutionProgress": false,
     "saveManualExecutions": false,
