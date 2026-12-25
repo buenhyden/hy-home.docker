@@ -1,13 +1,13 @@
 ---
 title: "Qdrant Operations Policy"
-version: "2.0.5"
+version: "2.0.6"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-25"
 layer: "operations"
 artifact_id: "POL-0034"
 parent_ids:
@@ -87,7 +87,7 @@ next_review_at: "2027-05-13"
 
 ### Exceptions
 
-N/A - 현재 승인된 예외 없음.
+현재 승인된 예외 없음. SSD 이전의 volume 교체는 예외가 아니라 [POL-0102](../10.platform-and-backup/0102-host-storage-placement.md)의 `R21` 조건과 [RUN-0034](../../03.runbooks/09.ai-and-search/0034-qdrant.md) 절차로 소유자가 실행하는 작업이다.
 
 #### Approval and Review
 
