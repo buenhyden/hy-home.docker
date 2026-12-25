@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Task"
-version: 0.1.8
+version: 0.1.9
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -187,6 +187,7 @@ email stays the way of the whole content. A commit, a merge and W10 are not cove
   reported the container as healthy. After an ordered restart the rounds were read at
   08:50. The three Telegram messages went out at 09:00 and the emails at 09:03, 09:13
   and 09:23.
+  The status email of 07:10 was not submitted that day.
 - W7, correction ordered on 2026-12-25: a request whose run ends before the mail server
   is contacted is given back and sent by a later run until it expires. The sender now
   marks the start of a send in the ledger with a database step right before the mail
@@ -208,6 +209,20 @@ email stays the way of the whole content. A commit, a merge and W10 are not cove
   at 20, and the error alert cut its own message. These and the low ones are corrected
   with tests; only the author checked the corrections. One risk stays: if Telegram takes
   an alert but the ledger cannot note it, the alert comes again every ten minutes.
+
+- W10: on 2026-12-25 pull requests 1833, 1834 and 1835 merged as `fa331ef`, `cbcaec4` and
+  `d433530`. At 12:37 KST both ledgers were applied in one transaction with every round and
+  mail unchanged. By 12:39 the error alert was imported and published, and the sender, both
+  briefing flows and the status flow were replaced and published, equal to the source apart
+  from the credentials.
+- W10, tests: an email with a made-up round went out at 12:43, and the owner approved its
+  look. The alert about the email that got lost in the night came at 12:48, was noted
+  once, and the owner saw it. Its bot is shown in Telegram under another name than its
+  user name.
+- W10, first real round: on 2026-12-25 the world news with 12 items went out by Telegram at
+  13:45 and the IT news with 4 items at 13:55. The summaries have 1,412 and 759
+  visible characters. The email of the world news followed at 13:53 on the first attempt;
+  the one of the IT news was still queued when this was written.
 
 #### Lifecycle Events
 
@@ -265,8 +280,9 @@ email stays the way of the whole content. A commit, a merge and W10 are not cove
 | E16 | AC-0001 | W7 | automated | The mail ledger of the correction | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_general_mail` | 0 | PASS | This Task: 14 ledger and import tests, the ledger ones in one shared container; the new ledger over the one of `a10baa0`, applied twice, was tried by a script outside the repository | true | - |
 | E18 | AC-0001, AC-0003, AC-0004 | W9 | automated | The flows of the W9 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_drive_briefing tests.validation.test_n8n_general_mail tests.validation.test_n8n_infra_status_mail tests.validation.test_n8n_vault_export_relay` | 0 | PASS | This Task | true | - |
 | E19 | AC-0001, AC-0003 | W9 | automated | Both ledgers of the W9 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1`, the ledger classes of both test modules | 0 | PASS | This Task: 10 and 14 tests, each set in one shared container | true | - |
-| E20 | AC-0001, AC-0003 | W10 | observation | Real messages of the new templates | Owner-run | - | - | NOT_RUN | Waits for the two pull requests and the owner's order | true | - |
-| E17 | AC-0001 | W8 | observation | A real email through the corrected sender | Owner-run | - | - | NOT_RUN | Waits for the ledger, two grants and the flow on the host | true | - |
+| E20 | AC-0001 | W10 | observation | The first real round in the new templates, 2026-12-25 13:45 to 13:55 KST | The published flows | - | - | PASS | This Task: two summaries and one email sent once; one email still queued. The test email and an alert were seen by the owner | true | - |
+| E21 | AC-0003 | W10 | observation | A real absence alert and the status summary | The published flows | - | - | NOT_RUN | Waits for an absence and for 2026-12-26 07:10 KST | true | - |
+| E17 | AC-0001 | W10 | observation | A real email through the corrected sender, 2026-12-25 12:43 KST | The published flow | - | - | PASS | This Task: `sent` on the first attempt. A lost run has not been seen on the host | true | - |
 
 ### Resolution Links
 
@@ -287,8 +303,8 @@ not.
 
 ### Remaining Conditions
 
-W6, a real absence alert, the first new round of the business and the email tracker,
-and the owner's acceptance.
+A real absence alert, the first new round of the business, the jobs and the money
+tracker, a status summary in the new template, and the owner's acceptance.
 
 ## Handoff
 

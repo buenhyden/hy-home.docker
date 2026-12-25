@@ -1,6 +1,6 @@
 ---
 title: "일일 인프라 상태 메일"
-version: "1.1.4"
+version: "1.1.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -65,7 +65,7 @@ Hermes가 2026-12-04까지 직접 보내던 `[일일 보고] GitHub · Docker ·
 4. 편집기에서 한 번 실행해 `Submit Mail`이 `accepted`인지, 다음 `General Mail: Send` 실행 뒤 메일 한 통이 왔는지 확인합니다. 편집기 실행 기록은 수집 데이터를 담으므로 확인 뒤 지웁니다.
 5. 활성화하고 다음 날 07:10 실행의 자연 발송을 확인합니다.
 
-2026-12-16 기준 1~5단계는 아직 수행하지 않았습니다. 남은 확인은 두 가지입니다. 4단계 수동 실행이 `accepted` 요청 한 건을 남기고 메일이 예상 제목으로 도착하는지, 그리고 5단계 활성화 다음 날 07:10 실행이 수동 조치 없이 발송되는지입니다. 생성기 일치·비활성·SMTP node 없음·허용 host, 격리 원장의 `accepted` 뒤 `duplicate`, PR 호스팅 검사는 통과했습니다. 남은 두 관찰은 소유자 @buenhyden이 맡고 n8n Runbook(`docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md`, Unverified Conditions)이 추적합니다.
+2026-12-25 기준 1~5단계를 마쳤고, 07:10 예약 메일은 2026-12-23과 24일에 나갔습니다. 2026-12-25에는 task runner가 멈춰 나가지 않았습니다. 남은 확인은 새 형식의 메일과 Telegram 요약이 다음 07:10 실행에서 한 통씩 오는지입니다. 생성기 일치·비활성·SMTP node 없음·허용 host, 격리 원장의 `accepted` 뒤 `duplicate`, PR 호스팅 검사는 통과했습니다. 남은 두 관찰은 소유자 @buenhyden이 맡고 n8n Runbook(`docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md`, Unverified Conditions)이 추적합니다.
 
 ## Checks
 

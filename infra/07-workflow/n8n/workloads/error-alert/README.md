@@ -1,6 +1,6 @@
 ---
 title: "n8n 오류 알림"
-version: "1.0.0"
+version: "1.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -20,7 +20,7 @@ n8n 흐름이 실패하면 운영 Telegram 채팅으로 알립니다. 흐름마�
 
 #### Scope
 
-소스만 있고 아직 켜지 않았습니다. 지금 소스에서 이 흐름을 가리키는 것은 [Drive 회차 브리핑](../drive-briefing/README.md) 두 흐름과 [Vault 보고서 중계](../vault-export-relay/README.md)입니다. 나머지 흐름은 다음 변경에서 연결합니다.
+2026-12-25부터 운영 중입니다. 지금 소스에서 이 흐름을 가리키는 것은 [Drive 회차 브리핑](../drive-briefing/README.md) 두 흐름과 [Vault 보고서 중계](../vault-export-relay/README.md)입니다. 나머지 흐름은 다음 변경에서 연결합니다.
 
 #### Structure
 
