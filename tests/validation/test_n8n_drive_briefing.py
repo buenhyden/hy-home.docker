@@ -7,8 +7,10 @@ network. Nothing here reaches Google, Telegram, an SMTP server or HOME.
 
 import concurrent.futures
 import datetime
+import html
 import json
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -568,8 +570,9 @@ class BuildBriefing(unittest.TestCase):
 
     def test_the_report_link_comes_before_the_items(self):
         out = self.build([self.row()])
-        for text in (out["mail"], out["telegram"]):
-            self.assertLess(text.index(f"분석 보고서: {REPORT}"), text.index("제목"))
+        mail = out["mail"]
+        self.assertLess(mail.index(f"분석 보고서: {REPORT}"), mail.index("제목"))
+        self.assertIn(f'📄 <a href="{REPORT}">분석 보고서 열기</a>', out["telegram"])
         for link in ("", "javascript:alert(1)"):
             out = self.build([{**self.row(), "분석 보고서 URL": link}])
             self.assertIn("분석 보고서: 아직 없음", out["mail"])
@@ -673,11 +676,11 @@ class BuildBriefing(unittest.TestCase):
         logs = {"Read Log (Money)": [skipped, money_log("RPT-20261224-2251")]}
         out = self.build([row], job_id=MONEY, slot="h2251", logs=logs)
         self.assertEqual((1, "돈벌이"), (out["count"], out["label"]))
-        self.assertIn(f"분석 보고서: {REPORT}", out["telegram"])
+        self.assertIn(f'<a href="{REPORT}">', out["telegram"])
         for text in (out["rows"], out["mail"], out["telegram"]):
             self.assertNotIn("100만", text, "no price in a briefing")
 
-    def test_the_mail_is_a_report_and_telegram_a_list(self):
+    def test_the_mail_is_a_report_and_telegram_a_summary(self):
         rows = [
             {**self.row(f"제목{i}", rank=rank), "분류": group, "수집 구간": "구간"}
             for i, (rank, group) in enumerate(
@@ -686,16 +689,22 @@ class BuildBriefing(unittest.TestCase):
         ]
         mail = self.build(rows)["mail"]
         self.assertIn(
-            "■ 개요\n- 수집 구간: 구간\n- 항목: 4건 (중요도 높음 1 · 보통 3)\n"
-            "- 분류: 경제 2 · 정치 1 · 기타 1\n\n■ 먼저 볼 것\n- 제목1\n\n■ 경제 (2건)",
+            "■ 개요\n- 항목: 4건 (중요도 높음 1 · 보통 3)\n- 수집 구간: 구간\n"
+            "- 분류: 경제 2 · 정치 1 · 기타 1\n\n■ 먼저 볼 것\n- 제목1 (본문 1번)\n\n■ 경제 (2건)",
             mail,
         )
         order = [mail.index(f". [{r}] 제목{i}") for r, i in (("높음", 1), ("보통", 2))]
         self.assertEqual(sorted(order), order, "a group keeps the order of importance")
         self.assertIn("4. [보통]", mail)
         telegram = self.build(rows)["telegram"]
-        self.assertNotIn("■", telegram)
-        self.assertIn("- [높음] 제목1\n  https://e.invalid/a", telegram)
+        lines = telegram.split("\n")
+        self.assertEqual("<b>국내·세계 뉴스 12-24 오전 · 4건</b>", lines[0])
+        self.assertEqual("🔴 높음 1 · 🟡 보통 3", lines[1])
+        self.assertIn(
+            '1. 🔴 <a href="https://e.invalid/a">제목1</a>\n요약\n\n2. ', telegram
+        )
+        self.assertNotIn("[확인 전]", lines[0])
+        self.assertIn("전체 내용은 메일로", telegram)
 
     def test_a_renamed_detail_column_only_leaves_its_line_out(self):
         row = {**self.row(), "태그": "-", "구분·권역": "국내"}
@@ -724,7 +733,7 @@ class BuildBriefing(unittest.TestCase):
         out = self.build(rows)
         self.assertIn(" · 그 밖 102종", out["mail"])
         self.assertIn("(중요도 높음 1 · constructor 109)", out["mail"])
-        self.assertIn("■ 먼저 볼 것\n- 제목0\n\n", out["mail"])
+        self.assertIn("■ 먼저 볼 것\n- 제목0 (본문 1번)\n\n", out["mail"])
         self.assertIn("1. [높음] 제목0", out["mail"])
         self.assertLess(len(out["mail"].encode()), 100_000)
 
@@ -737,7 +746,9 @@ class BuildBriefing(unittest.TestCase):
             for i in range(110)
         ]
         mail = self.build(rows)["mail"]
-        self.assertRegex(mail, r"\(나머지 \d+건 생략\)$")
+        self.assertRegex(mail, r"■ 제목만 싣는 항목 \(\d+건\)")
+        for i in range(110):
+            self.assertRegex(mail, rf"제목{i}\b", "the mail leaves no item out")
         item = {"request_id": "0" * 8 + "-0000-0000-0000-" + "0" * 12}
         item |= {"to_address": "to@example.invalid", "subject": "s", "body_text": mail}
         done = subprocess.run(
@@ -747,8 +758,8 @@ class BuildBriefing(unittest.TestCase):
             text=True,
             check=True,
         )
-        html = json.loads(done.stdout)["ok"][0]["html"]
-        self.assertNotIn("pre-wrap", html, "the cut must fit the page of the sender")
+        page = json.loads(done.stdout)["ok"][0]["html"]
+        self.assertNotIn("pre-wrap", page, "the cut must fit the page of the sender")
 
     def test_only_the_rows_of_the_round_important_first(self):
         rows = [
@@ -760,16 +771,28 @@ class BuildBriefing(unittest.TestCase):
         self.assertEqual(("r1", 2), (out["round_id"], out["count"]))
         self.assertLess(out["mail"].index("하나"), out["mail"].index("둘"))
         self.assertNotIn("다른 회차", out["telegram"])
-        for text in (out["mail"], out["telegram"]):
-            self.assertRegex(text, r"^(<b>)?\[확인 전\]")
+        self.assertRegex(out["mail"], r"^\[확인 전\]")
+        self.assertIn("확인 전", out["telegram"])
 
     def test_telegram_is_escaped_and_both_texts_say_what_is_left_out(self):
         out = self.build([self.row(f"<b>{i} & " + "가" * 280) for i in range(110)])
-        self.assertLessEqual(len(out["telegram"]), 4000)
+        # Telegram counts what is left when the tags are read.
+        seen = html.unescape(re.sub(r"<[^>]+>", "", out["telegram"]))
+        self.assertLessEqual(len(seen.encode("utf-16-le")) // 2, 4096)
         self.assertIn("&lt;b&gt;0 &amp;", out["telegram"])
+        self.assertIn("<blockquote expandable>", out["telegram"])
+        self.assertEqual(1, out["telegram"].count("</blockquote>"))
+        self.assertRegex(out["telegram"], r"\(나머지 \d+건은 메일에 있습니다\)")
         self.assertLessEqual(len(out["mail"].encode()), 100_000)
-        for text in (out["mail"], out["telegram"]):
-            self.assertRegex(text, r"\(나머지 \d+건 생략\)$")
+
+    def test_long_addresses_do_not_make_the_summary_too_large(self):
+        rows = [
+            self.row(f"제목{i}", url="https://e.invalid/" + "a" * 1900)
+            for i in range(60)
+        ]
+        text = self.build(rows)["telegram"]
+        self.assertLess(len(text.encode()), 32_000)
+        self.assertRegex(text, r"\(나머지 \d+건은 메일에 있습니다\)")
 
     def test_a_template_mark_and_a_foreign_link_are_made_harmless(self):
         out = self.build([self.row("{{{{body}}}}", url="javascript:alert(1)")])
@@ -893,7 +916,8 @@ class FindMissing(unittest.TestCase):
         items = [{"job_id": j, "date": "2026-12-24", "slot": "am"} for j in (IT, JOBS)]
         claimed = {"chat_id": "1", "run_id": "r", "items": items}
         text = run(MISSING, "Compose Alert", [claimed])["ok"][0]["text"]
-        it_line, jobs_line = text.split("\n")[1:]
+        title, it_line, jobs_line = text.split("\n")[:3]
+        self.assertEqual("🔴 <b>브리핑 회차 누락 2건</b>", title)
         self.assertIn("0건이거나", it_line)
         self.assertTrue(jobs_line.endswith("오전 회차 누락(RUN_MISSING)"), jobs_line)
 

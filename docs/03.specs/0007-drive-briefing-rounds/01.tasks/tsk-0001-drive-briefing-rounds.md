@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Task"
-version: 0.1.7
+version: 0.1.8
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -65,6 +65,14 @@ Source: user. On 2026-12-25 @buenhyden asked to review and improve the form of t
 that n8n sends, and then to keep Telegram a list but to make the email a detailed and
 organized report. After the report the user ordered the commit and the pull request. A
 merge and W8 are not covered.
+
+#### W9 Order
+
+Source: user. On 2026-12-25 @buenhyden ordered an alert of the operations bot about emails
+that fail, and messages from improved templates and not from collected plain text. The
+order was then made exact: Telegram gets a summary template that fits its limit, the whole
+content goes out in a template of its own, and outside research has to improve both. The
+email stays the way of the whole content. A commit, a merge and W10 are not covered.
 
 ## Execution Log
 
@@ -189,6 +197,18 @@ merge and W8 are not covered.
   on a fast disk are corrected. One low finding stays: an address with a comma or a
   semicolon, which only a wrong entry by the owner makes, is tried until it expires.
 
+- W9: the sources behind the layout are in the README of the workloads. The email keeps
+  every item: when not all fit in full, the least important keep title and address. The
+  status flow sends a summary too. The alert about emails has a trigger of its own and no
+  Code node, because an outage of the task runner is what stopped the emails that day.
+  Pictures of made-up rounds were looked at in a local browser, the email at two widths;
+  Telegram itself and real mail programs were not tried.
+- W9, review: an independent review found three medium and five low defects. Long
+  addresses could make a summary too large to send, the status email still cut its lists
+  at 20, and the error alert cut its own message. These and the low ones are corrected
+  with tests; only the author checked the corrections. One risk stays: if Telegram takes
+  an alert but the ledger cannot note it, the alert comes again every ten minutes.
+
 #### Lifecycle Events
 
 | Artifact | From | To | Evidence |
@@ -243,6 +263,9 @@ merge and W8 are not covered.
 | E14 | AC-0001 | W8 | observation | Three real emails, 2026-12-25 09:03 to 09:23 KST | The published flows | - | - | PASS | This Task: all three `sent`; how they look in the mailbox was not checked here | true | - |
 | E15 | AC-0001 | W7 | automated | The sender flow of the correction | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_general_mail` | 0 | PASS | This Task: 12 tests without a container | true | - |
 | E16 | AC-0001 | W7 | automated | The mail ledger of the correction | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_general_mail` | 0 | PASS | This Task: 14 ledger and import tests, the ledger ones in one shared container; the new ledger over the one of `a10baa0`, applied twice, was tried by a script outside the repository | true | - |
+| E18 | AC-0001, AC-0003, AC-0004 | W9 | automated | The flows of the W9 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_drive_briefing tests.validation.test_n8n_general_mail tests.validation.test_n8n_infra_status_mail tests.validation.test_n8n_vault_export_relay` | 0 | PASS | This Task | true | - |
+| E19 | AC-0001, AC-0003 | W9 | automated | Both ledgers of the W9 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1`, the ledger classes of both test modules | 0 | PASS | This Task: 10 and 14 tests, each set in one shared container | true | - |
+| E20 | AC-0001, AC-0003 | W10 | observation | Real messages of the new templates | Owner-run | - | - | NOT_RUN | Waits for the two pull requests and the owner's order | true | - |
 | E17 | AC-0001 | W8 | observation | A real email through the corrected sender | Owner-run | - | - | NOT_RUN | Waits for the ledger, two grants and the flow on the host | true | - |
 
 ### Resolution Links

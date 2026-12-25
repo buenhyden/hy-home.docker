@@ -9,6 +9,9 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from message_templates import TELEGRAM
+
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
 SETTINGS = {
     "executionOrder": "v1",
@@ -24,7 +27,9 @@ SETTINGS = {
 # Only a message of our own form is shown: any other one can hold private text. The same
 # error is told once an hour. The memory is static data of n8n, which a Code node gives
 # back only when it does not throw.
-NEW_ERROR = r"""
+NEW_ERROR = (
+    TELEGRAM
+    + r"""
 const st = $getWorkflowStaticData('global');
 const now = Date.now();
 st.told = Object.fromEntries(Object.entries(st.told ?? {}).filter(([, at]) => now - at < 3600 * 1000));
@@ -32,12 +37,13 @@ const failed = $('Workflow Failed').first().json;
 const name = String(failed.workflow?.name ?? '').slice(0, 80);
 // The runner adds the line to an error that a Code node throws.
 const raw = String((failed.execution ?? failed.trigger)?.error?.message ?? '').replace(/ \[line \d+[^\]]*\]$/, '');
-const message = /^(DRIVE_BRIEFING|VAULT_RELAY) [\w:.,\/ -]{1,1500}$/.test(raw) ? raw : '실행 실패(내용은 n8n에서 확인)';
+const message = /^(DRIVE_BRIEFING|VAULT_RELAY) [\w:.,\/ -]{1,1500}$/.test(raw) ? raw : '실행 실패(오류 문구는 비공개일 수 있어 싣지 않음)';
 const key = `${name}|${message}`;
 if (key in st.told) return [];
-const text = `n8n 오류: ${name}\n${message}`.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const text = tgAlert({ title: `n8n 실행 실패: ${name}`, lines: [message], width: 1500, next: '이 흐름의 README에서 이유별 조치를 확인하세요. 같은 오류는 한 시간에 한 번만 알립니다.' });
 return [{ json: { chat_id: $input.first().json.chat_id, text, key } }];
 """
+)
 
 # A definite refusal is told again by the next error. An unclear one may have arrived.
 REMEMBER = r"""

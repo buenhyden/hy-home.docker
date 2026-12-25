@@ -396,9 +396,17 @@ class ErrorAlert(unittest.TestCase):
             None,
         ):
             told = self.tell(message, name="<b>이름")[0]
-            self.assertIn("실행 실패", told["text"])
+            self.assertIn(
+                "• 실행 실패(오류 문구는 비공개일 수 있어 싣지 않음)\n", told["text"]
+            )
             self.assertIn("&lt;b&gt;이름", told["text"])
-            self.assertNotIn("<", told["text"])
+            self.assertNotIn("<", re.sub(r"</?b>", "", told["text"]))
+
+    def test_a_long_message_is_told_in_full(self):
+        message = "DRIVE_BRIEFING " + ", ".join(
+            f"job{i}:read_failed" for i in range(40)
+        )
+        self.assertIn(message, self.tell(message)[0]["text"])
 
     def test_the_same_error_is_told_once_an_hour(self):
         told, _ = self.tell("DRIVE_BRIEFING a:read_failed")

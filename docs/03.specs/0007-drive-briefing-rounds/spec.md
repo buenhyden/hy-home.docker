@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds"
-version: 0.1.5
+version: 0.1.6
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
@@ -75,7 +75,8 @@ rows are no round. The spreadsheet of a later year can be entered ahead.
 
 Output: one email through the general mail ledger and one Telegram message to the
 chat of the job. The jobs and the money briefing each have a chat of their own. The
-message is a list. The email is a report: an overview of the round, what to read first,
+message is a summary: the numbers, the first five items with one sentence each, the other
+titles behind a fold and the link of the report. The email holds every item and is a report: an overview of the round, what to read first,
 and the items in groups with their summary, meaning, source and keywords. It goes out
 as text and as a page made from the same text. Both start with a warning that nothing was checked, list whole
 items only and say how many are left out. Above the items stands the link to the

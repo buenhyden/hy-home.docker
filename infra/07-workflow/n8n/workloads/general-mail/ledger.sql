@@ -105,6 +105,8 @@ CREATE TABLE IF NOT EXISTS general_mail.request (
 -- caller took with claim() is never sent twice.
 ALTER TABLE general_mail.request
   ADD COLUMN IF NOT EXISTS send_started boolean NOT NULL DEFAULT true;
+-- What the owner was told about this request: late, failed, unknown or expired.
+ALTER TABLE general_mail.request ADD COLUMN IF NOT EXISTS told text;
 CREATE INDEX IF NOT EXISTS request_due ON general_mail.request (created_at)
   WHERE state IN ('queued', 'deferred');
 
@@ -387,12 +389,56 @@ LANGUAGE sql SECURITY DEFINER SET search_path = pg_catalog, general_mail AS $$
   RETURNING r.request_id, r.state
 $$;
 
+-- The Telegram alert about mails that did not go out. It is written here and not in a
+-- Code node, because an outage of the task runner is what stops the mails. One message
+-- for at most ten mails; no row when there is nothing new, or while the chat of the
+-- operations bot or the channel is off. A mail is told again only when its state gets
+-- worse. The text has the subject, never the body or an address.
+CREATE OR REPLACE FUNCTION general_mail.mail_alert()
+RETURNS TABLE (chat_id text, alert text, told jsonb)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, general_mail AS $$
+  WITH bad AS (
+    SELECT r.request_id, r.subject, r.created_at, k.kind
+      FROM general_mail.request r,
+           LATERAL (SELECT CASE WHEN r.state IN ('failed', 'unknown', 'expired') THEN r.state
+                                WHEN r.state IN ('queued', 'deferred', 'sending')
+                                 AND GREATEST(r.created_at, r.not_before) < now() - interval '60 minutes' THEN 'late' END) k(kind)
+     WHERE k.kind IS NOT NULL AND r.told IS DISTINCT FROM k.kind
+       AND (k.kind = 'late' OR r.updated_at > now() - interval '2 days')
+     ORDER BY r.created_at LIMIT 10)
+  SELECT d.chat_id,
+         '🔴 <b>메일 발송 문제 ' || count(*) || '건</b>' || E'\n\n'
+         || string_agg('<b>' || replace(replace(replace(left(b.subject, 150), '&', '&amp;'), '<', '&lt;'), '>', '&gt;')
+              || E'</b>\n' || to_char(b.created_at AT TIME ZONE 'Asia/Seoul', 'MM-DD HH24:MI') || ' 접수 · '
+              || CASE b.kind WHEN 'late' THEN '1시간 넘게 대기 중. 계속 다시 시도합니다'
+                             WHEN 'failed' THEN '메일 서버가 거부했습니다. 다시 보내지 않습니다'
+                             WHEN 'expired' THEN '기한이 지나 보내지 않습니다'
+                             ELSE '결과를 모릅니다. 이미 도착했을 수 있어 다시 보내지 않습니다' END,
+              E'\n\n' ORDER BY b.created_at)
+         || E'\n\n<b>영향</b> 위 제목의 전체 내용을 메일로 받지 못했을 수 있습니다.'
+         || E'\n<b>할 일</b> 메일함을 먼저 보고, 없으면 general_mail.request에서 이 제목의 state와 reason을 확인하세요.',
+         jsonb_object_agg(b.request_id, b.kind)
+    FROM bad b, research_mail.telegram_destination d, research_mail.telegram_channel c
+   WHERE d.job_id = 'drive-missing' AND d.enabled AND c.channel = 'telegram' AND c.enabled
+   GROUP BY d.chat_id
+$$;
+
+-- After Telegram took the message. Without this call the next run tells it again.
+CREATE OR REPLACE FUNCTION general_mail.mail_alert_told(p_told jsonb)
+RETURNS integer LANGUAGE sql SECURITY DEFINER SET search_path = pg_catalog, general_mail AS $$
+  WITH done AS (
+    UPDATE general_mail.request r SET told = t.value
+      FROM jsonb_each_text(p_told) t WHERE r.request_id = t.key::uuid RETURNING 1)
+  SELECT count(*)::integer FROM done
+$$;
+
 -- Privilege separation: nobody uses the tables directly. The functions run as
 -- their owner (SECURITY DEFINER, fixed search_path). At apply time the owner
 -- grants schema USAGE and:
 --   - each producer role (mapped in producer_role): EXECUTE on submit only;
 --   - the general-mail sending role (the Postgres credential of
---     general-mail-send): EXECUTE on prepare, begin_send and record only;
+--     general-mail-send): EXECUTE on prepare, begin_send, record,
+--     mail_alert and mail_alert_told only;
 --   - the research Email sending role (research-email-delivery): EXECUTE on
 --     admit_research only.
 -- Template rows are written by the owner only. Approval, registration,
@@ -406,4 +452,6 @@ REVOKE ALL ON FUNCTION general_mail.submit(text, text, text, text, text, text, i
   general_mail.claim(bigint),
   general_mail.prepare(bigint),
   general_mail.begin_send(uuid, bigint),
+  general_mail.mail_alert(),
+  general_mail.mail_alert_told(jsonb),
   general_mail.record(uuid, bigint, text, text, text, integer) FROM PUBLIC;

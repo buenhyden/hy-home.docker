@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Plan"
-version: 0.1.4
+version: 0.1.5
 type: sdlc/plan
 status: approved
 owner: "@buenhyden"
@@ -68,6 +68,8 @@ tracker, its spreadsheet ID in the ledger, and the chats.
 | W6 | W5 runs on the host, and the two trackers are switched on | W4, W5 | SPEC-0007-TSK-0001 | The running n8n and its database, by the owner | AC-0001, AC-0002, AC-0003, AC-0004 | CHK-0004 |
 | W7 | The email as a report, with a page beside the text | W5 | SPEC-0007-TSK-0001 | The write scope of W3, `infra/07-workflow/n8n/workloads/general-mail/` and `infra/07-workflow/n8n/workloads/infra-status-mail/` | AC-0001, AC-0004 | CHK-0001 |
 | W8 | W7 runs on the host | W6, W7 | SPEC-0007-TSK-0001 | The running n8n, by the owner | AC-0001 | CHK-0004 |
+| W9 | A summary template for Telegram, a full template for the email, and an alert about emails that did not go out | W7 | SPEC-0007-TSK-0001 | The write scope of W7, `infra/07-workflow/n8n/workloads/error-alert/` and `infra/07-workflow/n8n/workloads/message_templates.py` | AC-0001, AC-0003, AC-0004 | CHK-0001, CHK-0002 |
+| W10 | W9 runs on the host | W8, W9 | SPEC-0007-TSK-0001 | The running n8n and its database, by the owner | AC-0001, AC-0003 | CHK-0004 |
 
 ### Dependency Edges
 
@@ -82,10 +84,10 @@ flows; the ledger can stay, and it prevents a repeated send later.
 
 | Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| CHK-0001 | Flow contract and logic | Unit tests | No outside service | W1, W3, W5, W7 | Test result |
-| CHK-0002 | Ledger rules | A throwaway PostgreSQL | No real database | W1, W3, W5 | Test result |
+| CHK-0001 | Flow contract and logic | Unit tests | No outside service | W1, W3, W5, W7, W9 | Test result |
+| CHK-0002 | Ledger rules | A throwaway PostgreSQL | No real database | W1, W3, W5, W9 | Test result |
 | CHK-0003 | The backup leaves the ID out | Unit test | Publishes nothing | W1 | Test result |
-| CHK-0004 | Real rounds and alerts | The running n8n | One host | W2, W4, W6, W8 | Observation rows |
+| CHK-0004 | Real rounds and alerts | The running n8n | One host | W2, W4, W6, W8, W10 | Observation rows |
 
 ### Evidence Plan
 
