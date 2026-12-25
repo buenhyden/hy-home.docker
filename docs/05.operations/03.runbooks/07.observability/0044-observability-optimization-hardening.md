@@ -1,13 +1,13 @@
 ---
 title: "06-Observability Optimization Hardening Runbook"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-25"
 layer: "operations"
 artifact_id: "RUN-0044"
 parent_ids:
@@ -144,6 +144,11 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 #### cAdvisor and static-check limits
 
 이 항목은 [POL-0044](../../02.policies/07.observability/0044-observability-optimization-hardening.md#cadvisor-and-static-check-limits)가 소유한다. 요약: cAdvisor는 읽기 전용 filesystem/device mount와 `/dev/kmsg`를 쓰는 privileged 관측기이며, health는 process 응답만 확인하므로 Prometheus target과 예상 container series를 따로 검증한다. 관측 hardening 검사는 일부 문자열·파일만 보므로 통과만으로 통제를 완료하거나 privileged 권한 확대를 승인하지 않는다.
+
+#### 멈춘 컨테이너와 보이지 않는 컨테이너
+
+- `ContainerStopped`: 하루 안에 실행되던 HOME Compose 서비스가 25분가량 없다. `docker ps -a --filter name=<이름>`에 없으면 지워진 것이므로 Compose로 다시 만든다. 있으면 `docker inspect <이름> --format '{{.State.Status}} {{.State.ExitCode}} {{.State.Error}}'`와 마지막 로그로 원인을 보고, 그 서비스의 런북으로 간다. Docker가 재시작을 포기한 컨테이너는 스스로 돌아오지 않는다. 일부러 멈출 때는(DEV 데이터베이스와 선택 서비스 포함) Alertmanager에서 그 이름을 하루 동안 silence한다. 계속 재시작하는 컨테이너는 이 경보로 잡히지 않는다. 하루가 지나면 여전히 멈춰 있어도 경보가 끝나므로 그 전에 처리한다.
+- `CadvisorBlind`: cAdvisor는 기동할 때 한 번만 Docker에 연결하고, 10초 안에 답이 없으면 포기한 채 정상으로 응답한다. 2026-12-20 재부팅 뒤 닷새 동안 컨테이너의 메모리·CPU·throttle 경보가 모두 울릴 수 없었다. `docker logs cadvisor 2>&1 | grep 'docker container factory'`로 확인하고, 승인을 받아 디스크 부하가 낮을 때 `docker restart cadvisor`를 실행한 뒤 `count(container_last_seen{instance="cadvisor:8080",name!=""})`가 0보다 큰지 확인한다.
 
 #### Planned isolated recovery rehearsal
 

@@ -1,13 +1,13 @@
 ---
 title: "Firecrawl Recovery Runbook"
-version: "1.3.10"
+version: "1.3.11"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-25"
 layer: "operations"
 artifact_id: "RUN-0113"
 parent_ids:
@@ -61,6 +61,7 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
 | 2 | 기동: dry-run으로 대상을 확인한 뒤 `--no-build`로 기동한다 | 여섯 서비스 healthy(gate와 `firecrawl-metrics-proxy`는 그 뒤) | 이전 상태로 되돌린다 |
 | 3 | 진단: health, 내부 scrape·search, egress 로그 | liveness 200, 수집 성공 | 중단 조건을 따른다 |
 | 4 | 설정 확인: PostgreSQL SHOW | 명령줄 값이 적용됨 | 재생성 전 원인을 확인한다 |
+| 10 | 멈춘 API 복구: 종료 원인 확인 뒤 `firecrawl-api`만 다시 시작 | healthy, 지표 세 개 수집 | 같은 컨테이너만 재생성한다 |
 
 1. 빌드한다. Docker 데이터 디스크가 HDD라 `pnpm install`의 작은 파일 쓰기가 디스크를 포화시킨다
    (2026-12-04, I/O 압력 60~70%, 다른 DB의 COMMIT이 멈춤). BuildKit 상태를 SSD에 둔 임시 빌더를 쓴다.
@@ -187,6 +188,39 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
 
    - volume을 잃어 새로 만들었으면 같은 명령으로 복원한 뒤 소유자가 6단계의 `gate-ledger-password.psql`을 실행한다.
      dump에는 role 비밀번호가 없어 그 전에는 gate가 503으로 닫힌다.
+
+10. 멈춘 API를 복구한다(`FirecrawlWorkerMetricsDown`, `ContainerStopped`). API 컨테이너의 harness는 worker 하나가
+    끝나거나 포트가 `HARNESS_STARTUP_TIMEOUT_MS`(5분) 안에 열리지 않으면 전체를 끝낸다. 먼저 읽기 전용으로 원인을 가른다.
+
+    ```bash
+    docker inspect firecrawl-api --format '{{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} restarts={{.RestartCount}} {{.State.Error}}'
+    docker logs --tail 60 firecrawl-api
+    docker inspect firecrawl-api --format 'health={{if .State.Health}}{{.State.Health.Status}}{{end}} start_period={{.Config.Healthcheck.StartPeriod}}'
+    docker ps -a --filter name=firecrawl-metrics-proxy --format '{{.Status}}'
+    cat /proc/pressure/io
+    ```
+
+    | 보이는 것 | 뜻 | 조치 |
+    | --- | --- | --- |
+    | API의 health가 `starting` | 아직 기동 중(5분까지) | 끝날 때까지 기다림 |
+    | API가 `running`, proxy가 멈춤 | 지표 중계만 멈춤 | 2단계의 `firecrawl-metrics-proxy` 명령만 실행 |
+    | 로그에 `WORKER STALLED`나 worker의 `exit` | worker가 멈춰 전체가 끝남 | 아래처럼 API 시작 |
+    | 로그에 `did not become available within` | 디스크가 느려 기동 제한을 넘김 | I/O 압력 `avg60`이 50% 아래일 때 시작 |
+    | `start_period`가 `5m30s`가 아님 | 기동 제한이 60초이던 설정으로 만든 컨테이너 | API만 재생성(시작해도 옛 제한을 씀) |
+    | `State.Error`에 `AlreadyExists` | 이전 task가 남아 Docker가 재시작을 포기함 | 시작이 같은 오류로 실패하면 API만 재생성 |
+
+    승인을 받은 뒤 실행한다. 작업 상태는 PostgreSQL·Redis·RabbitMQ에 있어 API를 재생성해도 남는다.
+
+    ```bash
+    docker start firecrawl-api
+    # start_period가 5m30s가 아니거나 위가 AlreadyExists로 실패할 때만
+    docker compose --profile firecrawl up -d --no-deps --no-build --force-recreate --dry-run firecrawl-api
+    docker compose --profile firecrawl up -d --no-deps --no-build --force-recreate firecrawl-api
+    ```
+
+    기동에는 5분까지 걸릴 수 있다. 전체를 한꺼번에 올리는 도구는 300초에 멈출 수 있으므로, 느릴 때는 2단계처럼
+    여섯 서비스를 먼저 올리고 gate와 proxy는 그 뒤에 올린다. healthy가 된 뒤 3단계의 진단과 Prometheus의
+    `up{job=~"firecrawl-.*"}`가 1인지 확인한다.
 
 ### Stop Conditions
 
