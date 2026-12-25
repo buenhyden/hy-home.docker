@@ -1,13 +1,13 @@
 ---
 title: "Qdrant Health and Recovery Triage Runbook"
-version: "2.1.7"
+version: "2.2.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-25"
 layer: "operations"
 artifact_id: "RUN-0034"
 parent_ids:
@@ -24,7 +24,7 @@ next_review_at: "2027-05-13"
 
 범위: root에 포함된 Qdrant 서비스의 상태, SSO 뒤의 REST route 전제, 영속 경로, 증거 수집을 파괴적 데이터 작업 없이 점검한다.
 
-이 런북은 health triage와 별도 승인 후 수행할 Qdrant snapshot의 격리 복원 rehearsal 계약을 제공한다. 이번 변경에서 snapshot create/recover API나 storage mutation은 실행하지 않았다.
+이 런북은 health triage와 별도 승인 후 수행할 Qdrant snapshot의 격리 복원 rehearsal 계약을 제공한다. 이번 변경에서 snapshot create/recover API나 storage mutation은 운영 서비스에 실행하지 않았다. 소유자가 실행하는 SSD 이전 절차도 제공한다.
 
 Qdrant single unprivileged service의 상태, `/readyz` healthcheck, SSO 뒤의 REST Traefik route, snapshot path evidence를 수집하고 compose가 보장하는 범위 안에서만 비파괴 조치를 수행한다.
 
@@ -63,7 +63,7 @@ Qdrant single unprivileged service의 상태, `/readyz` healthcheck, SSO 뒤의 
 
 - [ ] 루트 compose에서 `infra/04-data/qdrant/docker-compose.yml`가 active include인지 확인한다.
 - [ ] `secrets/data/qdrant/qdrant_api_key.txt`와 `secrets/data/qdrant/qdrant_read_only_api_key.txt`가 있고 비어 있지 않은지 값을 읽지 않고 확인한다(`test -s`).
-- [ ] collection delete, snapshot recovery, volume replacement, cluster repair가 필요한 경우 이 런북을 중단하고 에스컬레이션한다.
+- [ ] collection delete, snapshot recovery, volume replacement, cluster repair가 필요한 경우 이 런북을 중단하고 에스컬레이션한다. 소유자가 직접 실행하는 [SSD 이전](#ssd-이전-pol-0102-r21)만 예외다.
 - [ ] 모든 명령 출력은 요약으로 기록하고 application data payload는 기록하지 않는다.
 
 ## Procedure
@@ -211,6 +211,98 @@ ssh hyunyoun@192.168.0.13 "cat ~/data/hy-home.docker/secrets/tools/qdrant/qdrant
 Rollback: `qdrant-api` label, `qdrant-api-auth` middleware, `traefik_qdrant_api_htpasswd` secret과 `QDRANT__SERVICE__JWT_RBAC`를 되돌리고
 Traefik과 Qdrant를 다시 만든다. `vault-notes` collection은 blog-data가 다시 만들 수 있다.
 
+#### SSD 이전 (POL-0102-R21)
+
+`qdrant-data`를 HDD에서 SSD로 옮긴다. [POL-0102](../../02.policies/10.platform-and-backup/0102-host-storage-placement.md)의 `R7`, `R20`, `R21` 조건이
+기록된 뒤 소유자가 서버 A의 저장소 root에서 bash나 zsh로 실행한다. 모든 단계를 같은 shell에서 순서대로 실행한다.
+**기대한 `ok` 줄이 나오지 않으면 다음 단계로 가지 않는다.** 3단계나 4단계가 실패하면 5단계로 되돌린다.
+blog-data 색인은 2단계 전에 멈추고 `move ok`나 `rollback ok` 뒤에 다시 시작한다. 3단계부터 Qdrant가 멈추며, 2분이 넘으면 `QdrantDown` 경보가 온다.
+SSH가 끊겨도 shell이 남도록 `tmux` 안에서 실행하는 것이 좋다.
+
+**1. 준비.** 경로와 함수를 정한다. 아무것도 바꾸지 않는다.
+
+```bash
+vol=hy-home-infra_qdrant-data
+hdd="$(docker compose config --environment | sed -n 's/^DEFAULT_DATA_DIR=//p')/qdrant"
+bak="$hdd/backup"
+new="$HOME/fast-volumes/data/qdrant"
+dev() { docker volume inspect -f '{{.Options.device}}' "$vol"; }
+q() { docker compose exec -T qdrant bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333; printf "%s %s HTTP/1.0\r\napi-key: %s\r\nContent-Type: application/json\r\nContent-Length: %s\r\n\r\n%s" "$1" "$2" "$(tr -d "\r\n" </run/secrets/qdrant_api_key)" "${#3}" "$3" >&3; cat <&3' _ "$1" "$2" "${3:-}" </dev/null; echo; }
+state() {
+  q GET /aliases | grep -oE '\{"alias_name[^}]*\}' | sort
+  q GET /collections | grep -oE '"name":"[^"]+"' | cut -d'"' -f4 | sort | while read -r c; do
+    echo "$c $(q POST "/collections/$c/points/count" '{"exact":true}' | grep -oE '"count":[0-9]+')"
+  done
+}
+backup() {
+  before=$(state)
+  snap=$(q POST /snapshots | grep -oE 'full-snapshot-[0-9-]+\.snapshot' | head -1)
+  [ -n "$snap" ] && echo "$before" | grep -q '"count":' &&
+    mkdir -p "$bak" && chmod 700 "$bak" &&
+    mv "$(dev)/snapshots/$snap" "$(dev)/snapshots/$snap.checksum" "$bak/" &&
+    [ -s "$bak/$snap.checksum" ] &&
+    echo "$(cat "$bak/$snap.checksum")  $bak/$snap" | sha256sum -c - && echo "backup ok"
+}
+switch_to() {
+  [ -d "$1" ] && docker compose rm -sf qdrant &&
+    { ! docker volume inspect "$vol" >/dev/null 2>&1 || docker volume rm "$vol"; } &&
+    sed -i -e '/^QDRANT_DATA_DIR=/d' -e '$a\' .env && echo "QDRANT_DATA_DIR=\"$1\"" >> .env &&
+    docker compose --profile qdrant up -d --no-deps --wait qdrant && [ "$(dev)" = "$1" ] && echo "switch ok: $1"
+}
+src=$(dev)
+[ -d "$src" ] && [ -d "$hdd" ] && echo "from: $src" && df -h --output=source,avail "$hdd" "$HOME" && docker stats --no-stream qdrant
+```
+
+`from:` 뒤의 경로를 따로 적어 둔다. 기대: 그 경로가 HDD이고, `df`의 두 줄이 서로 다른 장치이며, SSD 여유가 25 GiB보다 크다.
+snapshot 임시 파일은 컨테이너 메모리 한도(512 MiB)에 드는 `/tmp`를 쓰므로 메모리 여유도 확인한다.
+
+**2. 백업.** 전체 snapshot을 만들어 HDD의 `backup` 폴더로 옮기고 checksum을 확인한다.
+
+```bash
+backup; echo "$before"
+```
+
+기대: `backup ok`와 collection별 point 수가 나온다.
+
+**3. 중지와 복사.** 멈춘 것을 확인한 뒤에만 비어 있는 새 폴더로 복사하고, 내용과 권한을 비교한다.
+
+```bash
+docker compose stop qdrant && [ -z "$(docker compose ps -q --status running qdrant)" ] &&
+  [ -n "$src" ] && [ "$src" != "$new" ] && mkdir -p "$new" && [ -z "$(ls -A "$new")" ] &&
+  cp -a "$src/." "$new/" && diff -r "$src" "$new" &&
+  [ "$(stat -c '%u:%g %a' "$src")" = "$(stat -c '%u:%g %a' "$new")" ] && echo "copy ok"
+```
+
+복사가 중간에 끊겼으면 5단계로 서비스를 되살리고, `new`를 비어 있는 다른 폴더로 바꿔 다시 한다.
+
+**4. 전환과 확인.** `.env`만 바꾸면 Compose가 경고를 내고도 **기존 volume을 계속 쓸 수 있다**(Compose 5.7.1에서 확인). 그래서 `switch_to`가
+컨테이너와 이 volume 정의 하나를 지우고 새 경로로 만든다. bind volume이므로 정의를 지워도 원래 폴더의 파일은 남는다.
+
+```bash
+switch_to "$new" && [ -n "$before" ] && [ "$(state)" = "$before" ] && echo "move ok"
+```
+
+기대: `move ok`. 이어서 Obsidian의 "연결 확인"이나 blog-data CLI의 `query`로 실제 검색을 확인하고,
+하루 뒤 REST p95·p99(`rest_responses_duration_seconds`)와 쓰기율을 다시 재서 기록한다.
+
+**5. 바로 되돌리기.** 이전 직후에만 쓴다. 이전 뒤에 쓴 내용은 원래 폴더에 없다.
+
+```bash
+switch_to "$src" && [ -n "$before" ] && [ "$(state)" = "$before" ] && echo "rollback ok"
+```
+
+- `rollback ok`가 나오지 않으면 `dev`, `docker compose ps -a qdrant`, `docker ps -a --filter volume="$vol"`을 본다. `dev`가 원래 경로이면
+  `docker compose --profile qdrant up -d --no-deps qdrant`로 시작하고 `healthy`를 기다린다. 다른 컨테이너가 volume을 잡고 있으면 그것이 무엇인지 확인해 멈춘 뒤 5단계를 다시 한다.
+- shell을 잃었으면 1단계를 다시 실행하고 `src`를 적어 둔 경로로 고친다. `before`가 없으므로 `switch_to "$src"`만 실행하고, `switch ok:`의 경로와
+  `state`의 출력을 적어 둔 경로와 2단계에서 나온 point 수에 맞춰 본다.
+
+**이전 뒤의 운영.**
+
+- 색인을 크게 바꾼 뒤에는 1단계와 2단계를 다시 실행한다. `backup`은 어느 디스크에서 실행해도 snapshot을 HDD에 둔다.
+- 나중에 HDD로 돌아갈 때는 1단계 뒤 `new="$hdd/data-return"`으로 바꾸고 2~4단계를 실행한다. 오래된 원래 폴더로 바로 전환하지 않는다.
+- 되돌린 뒤 `.env`의 `QDRANT_DATA_DIR`에는 HDD 경로가 그대로 적힌다. `DEFAULT_DATA_DIR`을 바꿔도 이 값은 따라가지 않는다.
+- 원래 HDD 폴더는 `backup` snapshot의 [격리 복원](#planned-isolated-restore-rehearsal)이 통과한 뒤 소유자가 따로 결정해 지운다(`POL-0102-R9`, `R10`).
+
 #### Planned Isolated Restore Rehearsal
 
 1. 사전 승인 후 source engine minor version, collection list/config/status, aliases, point-count invariants, snapshot scope/identifier와 free disk를 기록한다. API key가 켜져 있는지도 기록한다.
@@ -218,7 +310,7 @@ Traefik과 Qdrant를 다시 만든다. `vault-notes` collection은 blog-data가 
 3. production network/route/volume을 공유하지 않는 fresh target을 same minor 또는 upstream이 허용하는 next minor로 준비한다. snapshot 크기의 약 2배 free disk와 absent target collection을 확인한다.
 4. collection snapshot recovery API 또는 full-storage startup recovery 중 snapshot type에 맞는 upstream procedure 하나만 사용한다. `force`는 target collision이 명시적으로 검토된 경우에만 별도 승인한다.
 5. `/readyz`, collection status/config, aliases, point counts와 representative search invariants를 검증한다. version, checksum 또는 count mismatch면 승격하지 않는다.
-6. 실패하면 target을 보존하고, 정확한 소유 target의 삭제는 별도 승인 후 수행한다. production route switch, API key 교체, collection deletion과 volume replacement는 별도 승인 사항이다.
+6. 실패하면 target을 보존하고, 정확한 소유 target의 삭제는 별도 승인 후 수행한다. production route switch, API key 교체, collection deletion과 [SSD 이전](#ssd-이전-pol-0102-r21) 밖의 volume replacement는 별도 승인 사항이다.
 
 ### Stop Conditions
 
@@ -260,6 +352,7 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 이 런북이 아직 관찰하지 못한 항목은 다음과 같다. 문서는 이번 변경에서 snapshot create/recover API나 storage mutation을 실행하지 않았다고 기록하며, static source 점검만 승인된 경우 모든 runtime command는 `NOT_RUN`이다.
 
 - Planned Isolated Restore Rehearsal 전체(snapshot 생성, fresh target 복원): 별도 승인 후 격리 target에서 `/readyz`, collection status/config, alias, point count가 source와 일치하는 증거가 필요하다.
+- SSD 이전: 2026-12-25에 같은 image와 메모리 한도, 합성 데이터의 임시 Compose project에서 1~5단계와 실패 경우를 확인했다. 운영 데이터로는 실행하지 않았다(`NOT_RUN`). 옮긴 snapshot의 복원도 확인하지 않았다.
 - compose 재기동(6단계): owner 승인 후 `docker compose ps qdrant`에서 running 또는 healthy를 관찰해야 한다.
 - 1~5단계 runtime 점검: 이 문서에는 실행 결과가 기록되어 있지 않다. `docker compose --profile qdrant config --quiet` 통과와 `/readyz` 200 기록이 필요하다.
 
@@ -271,7 +364,7 @@ restart 후에도 `/readyz`가 실패하거나, log에 storage 손상이 나타�
 
 ### Recovery or Forward Repair
 
-데이터 복구는 위 planned isolated rehearsal로만 검증한다. 이번 변경에서는 snapshot mutation, collection restore/delete, volume replacement와 route change를 실행하지 않았다.
+데이터 복구는 위 planned isolated rehearsal로만 검증한다. 이번 변경에서는 운영 서비스에 snapshot mutation, collection restore/delete, volume replacement와 route change를 실행하지 않았다.
 
-1. 이 Runbook의 runtime 복구는 evidence 수집 후 `docker compose --profile qdrant up -d --no-deps qdrant`를 실행하는 범위로 제한한다.
+1. 이 Runbook의 runtime 복구는 evidence 수집 후 `docker compose --profile qdrant up -d --no-deps qdrant`를 실행하는 범위로 제한한다. 소유자가 실행하는 [SSD 이전](#ssd-이전-pol-0102-r21)은 그 절차를 따른다.
 2. 실패한 isolated target과 전용 volume을 보존하고, 정확한 소유 target의 삭제는 별도 승인 후 수행한다. source service, snapshot과 tracked volume은 변경하지 않는다.

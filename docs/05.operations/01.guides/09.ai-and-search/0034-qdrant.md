@@ -1,13 +1,13 @@
 ---
 title: "Qdrant Usage Guide"
-version: "2.1.5"
+version: "2.1.6"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-25"
 layer: "operations"
 artifact_id: "GDE-0034"
 parent_ids:
@@ -77,7 +77,7 @@ API key는 `qdrant_api_key`(읽기 전용은 `qdrant_read_only_api_key`) secret�
 
 #### Identity-specific behavior
 
-Qdrant는 API key를 환경 변수로만 읽으므로, Compose 시작 스크립트가 `/run/secrets/qdrant_api_key`와 `/run/secrets/qdrant_read_only_api_key`를 읽어 export한 뒤 `./entrypoint.sh`를 실행한다. `/readyz`는 health-only이며 collection authorization/search correctness가 아니다. snapshot은 `/qdrant/storage`와 같은 data disk에 있으므로 별도 암호화 사본이 필요하다. 같은/다음 minor 복원과 약 2배 여유라는 upstream 범위도 original collection/version/config/alias 검토를 대신하지 않는다. snapshot/force overwrite·key rotation·collection 삭제는 승인된 target에만 수행한다.
+Qdrant는 API key를 환경 변수로만 읽으므로, Compose 시작 스크립트가 `/run/secrets/qdrant_api_key`와 `/run/secrets/qdrant_read_only_api_key`를 읽어 export한 뒤 `./entrypoint.sh`를 실행한다. `/readyz`는 health-only이며 collection authorization/search correctness가 아니다. snapshot은 `/qdrant/storage`와 같은 디스크에 있으므로 별도 암호화 사본이 필요하다. 같은/다음 minor 복원과 약 2배 여유라는 upstream 범위도 original collection/version/config/alias 검토를 대신하지 않는다. snapshot/force overwrite·key rotation·collection 삭제는 승인된 target에만 수행한다.
 
 | 정확한 식별자 | 목적·상태·기동 차이 | 준비 상태 판단의 한계 | 구현 소유자 |
 | --- | --- | --- | --- |
@@ -88,7 +88,7 @@ Qdrant는 API key를 환경 변수로만 읽으므로, Compose 시작 스크립�
 #### Preflight and normal use
 
 - 루트 [docker-compose.yml](../../../../docker-compose.yml)에 `infra/04-data/qdrant/docker-compose.yml`가 active include인지 확인한다.
-- `DEFAULT_DATA_DIR`, `DEFAULT_URL`, `QDRANT_PORT`, `QDRANT_GRPC_PORT` 값이 로컬 환경과 맞아야 한다. 아래 명령의 `6333`은 기본 `QDRANT_PORT`이며, 바꿨다면 그 값으로 바꿔 쓴다.
+- `DEFAULT_DATA_DIR`, `QDRANT_DATA_DIR`(비워 두면 HDD), `DEFAULT_URL`, `QDRANT_PORT`, `QDRANT_GRPC_PORT` 값이 로컬 환경과 맞아야 한다. `QDRANT_DATA_DIR`은 [RUN-0034](../../03.runbooks/09.ai-and-search/0034-qdrant.md)의 SSD 이전 절차로만 바꾼다. 아래 명령의 `6333`은 기본 `QDRANT_PORT`이며, 바꿨다면 그 값으로 바꿔 쓴다.
 - Qdrant는 `qdrant_api_key` secret(AI-008)을 시작 스크립트가 `QDRANT__SERVICE__API_KEY`로 넘겨 API key를 요구한다. 클라이언트는 `api-key` 또는 `Authorization: Bearer` header로 보낸다. 읽기 전용 key `qdrant_read_only_api_key`(AI-009)는 `QDRANT__SERVICE__READ_ONLY_API_KEY`로 넘어가며, 16자 이상이고 전체 key와 달라야 시작한다. Prometheus는 이 읽기 전용 key만 받아 `bearer_token_file`로 보낸다.
 
 정상 운영 중 점검은 compose profile 렌더링, 서비스 상태, REST `/readyz` health route, API key 기반 read-only `/collections` inventory 확인으로 구성된다. `qdrant.${DEFAULT_URL}` 경로는 SSO 뒤에 있고 그 뒤에서도 API key가 필요하며, gRPC route는 없다. 컨테이너는 `ai_net`에서 `qdrant:6333`(REST)·`qdrant:6334`(gRPC)를 쓴다. 실행 가능한 명령 순서와 기대 결과는 [Qdrant runbook](../../03.runbooks/09.ai-and-search/0034-qdrant.md#steps)을 따른다.
