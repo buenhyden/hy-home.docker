@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay Task"
-version: 0.1.4
+version: 0.1.5
 type: sdlc/task
 status: draft
 owner: "@buenhyden"
@@ -103,6 +103,19 @@ merge and any step on the host are not covered.
   text about a held report left out personal data and the way out after seven days. These
   are corrected with cases, checked by the author only. Not covered: a receiver that
   reports success and does not take Drive reports, as the present one would.
+- W2, prepared on 2026-12-25: the Compose file names the Gateway tag
+  `ingestion-gateway-a864437219`. The scopes stay planned: they follow after the new image
+  has taken mail. The image has to be built before the running checkout gets this change.
+- W2, trial on 2026-12-25: the image was built on the host (`125f090c6682`) and tried on a
+  copy of the live data without a network. It opened the copy with the present setting and
+  with the three scopes. A made-up report was accepted, a repeat was a duplicate, a text
+  with an address was held, and reading and acknowledging worked with the right scope only.
+  The present image then opened the same data again. It refuses a setting with the new
+  scopes, so a return takes them out first. The running Gateway was not touched.
+- W2, a look ahead: the hold rule of the Gateway was run over the nine briefing texts of
+  the ledger. One, the email briefing, would be held back, because a Gmail link in it
+  holds the address of the mailbox. The writer of that tracker has to leave the address
+  out of such links. The reports themselves were not tested.
 
 ### Blockers and Decisions
 
