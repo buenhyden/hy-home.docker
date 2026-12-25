@@ -52,3 +52,23 @@ const tgAlert = ({ title, lines = [], impact, next, width = 300 }) => {
   return make(n);
 };
 """
+
+
+def slack_fallback(source):
+    """Parameters of the Slack node that takes an alert which Telegram did not take.
+
+    `source` is the expression of the Telegram text. Slack reads the same three escapes,
+    so only the tags and the escaped quote go. No Code node: the runner may be down.
+    """
+    return {
+        "authentication": "accessToken",
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {"__rl": True, "mode": "name", "value": "#notification"},
+        "messageType": "text",
+        "text": "={{ '(Telegram 발송 실패로 Slack에 보냄)\\n' + "
+        + source
+        + """.replace(/<[^>]*>/g, '').replace(/&quot;/g, '"') }}""",
+        "otherOptions": {"includeLinkToWorkflow": False, "mrkdwn": False},
+    }

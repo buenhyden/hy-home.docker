@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from message_templates import TELEGRAM
+from message_templates import TELEGRAM, slack_fallback
 
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
 SETTINGS = {
@@ -457,11 +457,10 @@ return [{ json: { document_id, tab, second } }];
 """
 
 CLASSIFY_ALERT = r"""
-// A definite failure may be told again at the next check; an unclear one is not.
+// Told means that Telegram or Slack took it. Otherwise the next check tells it again:
+// an alert that comes twice is better than one that is lost.
 const r = $input.first().json;
-const e = typeof r.error === 'string' ? r.error : typeof r.error?.message === 'string' ? r.error.message : '';
-const state = !e && r.ok === true ? 'sent'
-  : /Too Many Requests|Bad Request|Unauthorized|Forbidden|Not Found|\b4(0[0134]|29)\b|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|certificate/i.test(e) ? 'failed' : 'unknown';
+const state = !r.error && r.ok === true ? 'sent' : 'failed';
 return [{ json: { run_id: $('Compose Alert').first().json.run_id, state } }];
 """
 
@@ -809,7 +808,17 @@ m_nodes = [
         fill(COMPOSE_ALERT, LABELS=LABELS, NOZERO=NO_ZERO_ROW),
     ),
     telegram("Send Telegram (Missing)", 2400, "text"),
-    code("Classify Alert", 2600, CLASSIFY_ALERT),
+    node(
+        "Send Slack (Missing)",
+        "slack",
+        2.3,
+        2500,
+        slack_fallback("$('Compose Alert').first().json.text"),
+        y=200,
+        onError="continueErrorOutput",
+        retryOnFail=False,
+    ),
+    code("Classify Alert", 2700, CLASSIFY_ALERT),
     sql(
         "Record Missing",
         2800,
@@ -832,7 +841,9 @@ m_conn = chain(
     "Record Missing",
     "Fail On Unsent",
 )
-branch(m_conn, "Send Telegram (Missing)", 1, "Classify Alert")
+branch(m_conn, "Send Telegram (Missing)", 1, "Send Slack (Missing)")
+branch(m_conn, "Send Slack (Missing)", 0, "Classify Alert")
+branch(m_conn, "Send Slack (Missing)", 1, "Classify Alert")
 
 for fname, wf in (
     (
@@ -841,7 +852,10 @@ for fname, wf in (
     ),
     (
         "drive-briefing-missing.json",
-        flow("DriveBriefMiss01", "Drive Briefing: Missing Rounds", m_nodes, m_conn),
+        flow("DriveBriefMiss01", "Drive Briefing: Missing Rounds", m_nodes, m_conn)
+        # A Telegram that hangs may take 300 s, and Slack comes after it. The ledger
+        # gives a run up after 600 s.
+        | {"settings": SETTINGS | {"executionTimeout": 590}},
     ),
 ):
     (OUT / fname).write_text(

@@ -1,6 +1,6 @@
 ---
 title: "Drive 회차 브리핑"
-version: "1.0.7"
+version: "1.0.8"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -35,7 +35,8 @@ updated: "2026-12-25"
 | --- | --- | --- | --- | --- |
 | 트래커 6개의 로그 탭, 월별 탭(`YYYY-MM`), 항목 탭 | 수집 예약 작업 | 두 흐름 | 서비스 계정, 읽기 전용. 필요한 탭과 열은 생성기의 `JOBS`, `ITEM_TABS`, `LAYOUT`, `COLUMNS`가 소유 | 읽기 실패나 열 이름 변경은 실행 실패이며, 빈 날로 보지 않음 |
 | `general_mail.submit(...)` | `drive_briefing.prepare_round` | 일반 이메일 원장 | 생산자 `n8n-ops`, 키 `drive-briefing:<job>:<날짜>:<시간대>`, 다음 날 23:59:59 KST 만료 | `accepted`·`duplicate` 밖의 답은 실행을 실패시키고 48시간 안에 다시 제출 |
-| Telegram `sendMessage` | 두 흐름 | job별 채팅, 누락 경고 채팅 | `research_mail`의 채널 스위치·세대·채팅 표를 읽음 | 확실한 실패만 3회까지, 다음 실행에서 재시도. 불명확한 결과는 다시 보내지 않음 |
+| Telegram `sendMessage` | 두 흐름 | job별 채팅, 누락 경고 채팅 | `research_mail`의 채널 스위치·세대·채팅 표를 읽음 | 확실한 실패만 3회까지, 다음 실행에서 재시도. 불명확한 결과는 다시 보내지 않음. 누락 경고는 아래 Slack으로 넘김 |
+| Slack `chat.postMessage` | 누락 경고 흐름 | `#notification` | n8n의 Slack 자격(`chat:write`) | Telegram이 받지 않은 누락 경고만 보냄. 이것도 실패하면 다음 점검에서 다시 알림 |
 
 #### Inputs and Outputs
 
@@ -87,7 +88,7 @@ updated: "2026-12-25"
 1. Google Cloud에서 Sheets API를 켠 서비스 계정을 만들고, 트래커마다 그 계정을 "뷰어"로 공유합니다. n8n에 Google Service Account 자격으로 등록합니다.
 2. n8n Postgres 자격이 쓰는 DB 역할로 `ledger.sql`을 실행합니다.
 3. `drive_briefing.source`에 작업 ID와 시트 ID를 `enabled = false`로 넣습니다. `research_mail.telegram_destination`에는 작업 ID마다 채팅을 하나씩, 누락 경고용 `drive-missing`의 채팅도 넣습니다. 취업과 돈벌이는 각각 별도의 채팅을 씁니다.
-4. 두 JSON을 비활성으로 import합니다. Sheets, Postgres 자격과 `Send Telegram (…)` 노드마다 봇 자격을 연결합니다. 봇은 그 작업의 채팅에 들어 있어야 합니다.
+4. 두 JSON을 비활성으로 import합니다. Sheets, Postgres 자격과 `Send Telegram (…)` 노드마다 봇 자격을 연결합니다. 봇은 그 작업의 채팅에 들어 있어야 합니다. 누락 경고 흐름의 `Send Slack (Missing)`에는 Slack 자격을 연결합니다.
 5. 준비된 트래커만 `enabled = true`로 바꾸고 회차 흐름을 편집기에서 한 번 실행합니다. 이미 있던 회차는 모두 `backfill`이 되고 아무것도 발송되지 않아야 합니다.
 6. 두 흐름을 활성화하고 다음 회차의 메일과 Telegram이 한 통씩 오는지 확인합니다.
 

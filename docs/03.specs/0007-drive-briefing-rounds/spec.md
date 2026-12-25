@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds"
-version: 0.1.6
+version: 0.1.7
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
@@ -105,7 +105,8 @@ columns of the jobs and the money tracker are not shown and not kept.
   never repeated, so a message can be lost but is not sent twice.
 - While the Telegram channel is held or a chat is not enabled, nothing is claimed,
   and the email still goes out. A round older than 48 hours is not sent any more.
-- An absence is told once. An alert that failed or was held is tried again at the
+- An absence is told once, by Telegram, or by Slack when Telegram did not take it. It can
+  come twice when the answer of Telegram is lost. An alert that failed or was held is tried again at the
   next check of the same day, and a failed or unclear send fails the run. An alert
   that is still held after the check at 20:00 is lost. Only the
   morning round is watched, except for the two news trackers. A row with a count
@@ -121,7 +122,7 @@ columns of the jobs and the money tracker are not shown and not kept.
   message, both headed as unchecked, also when runs overlap or repeat.
 - **AC-0002**: History, backfills and empty rounds are recorded and never sent.
 - **AC-0003**: A scheduled round without a row and an unreadable tracker each
-  give one Telegram alert 45 minutes after the round, or at 10:00, 14:00 and 20:00
+  give one alert, by Telegram or else by Slack, 45 minutes after the round, or at 10:00, 14:00 and 20:00
   KST for the IT news and the email, and a complete day gives
   none.
 - **AC-0004**: No spreadsheet ID, address, token or credential is in this

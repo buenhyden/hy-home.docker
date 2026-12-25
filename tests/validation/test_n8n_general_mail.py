@@ -79,7 +79,7 @@ class SenderFlow(unittest.TestCase):
     def test_inactive_bounded_single_recipient(self):
         flow = json.loads(FLOW.read_text(encoding="utf-8"))
         self.assertFalse(flow["active"])
-        self.assertEqual(300, flow["settings"]["executionTimeout"])
+        self.assertEqual(390, flow["settings"]["executionTimeout"])
         self.assertEqual("none", flow["settings"]["saveDataSuccessExecution"])
         types = {n["type"] for n in flow["nodes"]}
         self.assertEqual(
@@ -90,6 +90,7 @@ class SenderFlow(unittest.TestCase):
                 "n8n-nodes-base.emailSend",
                 "n8n-nodes-base.if",
                 "n8n-nodes-base.telegram",
+                "n8n-nodes-base.slack",
             },
             types,
             "no sub-workflow or HTTP node",
@@ -147,9 +148,55 @@ class SenderFlow(unittest.TestCase):
         self.assertEqual(["Mails To Tell", "Any?", "Send Telegram", "Told"], way[1:])
         for name in way:
             self.assertNotEqual("n8n-nodes-base.code", flow_node(name)["type"])
-            self.assertNotIn("onError", flow_node(name), "a refusal is told again")
+            if name != "Send Telegram":
+                self.assertNotIn("onError", flow_node(name), "a refusal is told again")
+        # What Telegram does not take goes to Slack, and only then counts as told.
+        self.assertEqual("continueErrorOutput", flow_node("Send Telegram")["onError"])
+        ways = flow["connections"]["Send Telegram"]["main"]
+        self.assertEqual("Send Slack", ways[1][0]["node"])
+        self.assertEqual(
+            "Told", flow["connections"]["Send Slack"]["main"][0][0]["node"]
+        )
+        self.assertEqual("n8n-nodes-base.slack", flow_node("Send Slack")["type"])
+        self.assertNotIn("onError", flow_node("Send Slack"), "told by the next run")
         fields = flow_node("Send Telegram")["parameters"]["additionalFields"]
         self.assertEqual("HTML", fields["parse_mode"])
+
+    def test_slack_gets_the_alert_as_plain_text(self):
+        folder = FLOW.parents[1]
+        alert = "🔴 <b>메일 1건</b>\n<b>&lt;!channel&gt; &amp; &quot;x&quot;</b>"
+        for file, name, source, field in (
+            (FLOW, "Send Slack", "Mails To Tell", "alert"),
+            (
+                folder / "error-alert/error-alert.json",
+                "Send Slack",
+                "New Error",
+                "text",
+            ),
+            (
+                folder / "drive-briefing/drive-briefing-missing.json",
+                "Send Slack (Missing)",
+                "Compose Alert",
+                "text",
+            ),
+        ):
+            nodes = json.loads(file.read_text(encoding="utf-8"))["nodes"]
+            sent = next(n for n in nodes if n["name"] == name)["parameters"]
+            self.assertEqual("#notification", sent["channelId"]["value"])
+            self.assertFalse(sent["otherOptions"]["mrkdwn"])
+            js = f"const $ = (n) => ({{ first: () => ({{ json: {{ [n === '{source}' ? '{field}' : 'x']: process.argv[1] }} }}) }});"
+            expression = sent["text"].removeprefix("={{").removesuffix("}}")
+            res = subprocess.run(
+                ["node", "-e", f"{js}process.stdout.write({expression})", alert],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            # Slack shows the three escapes as characters, so nobody can be called.
+            self.assertEqual(
+                '(Telegram 발송 실패로 Slack에 보냄)\n🔴 메일 1건\n&lt;!channel&gt; &amp; "x"',
+                res.stdout,
+            )
 
     def page(self, text, subject="제목"):
         item = {"request_id": str(uuid.uuid4()), "to_address": "to@example.com"}

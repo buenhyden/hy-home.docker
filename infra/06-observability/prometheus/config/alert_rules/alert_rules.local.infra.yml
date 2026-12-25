@@ -130,6 +130,43 @@ groups:
           description: 'queue 모드 실행이 실패했습니다. n8n-worker 로그와 mng-valkey 연결을 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
 
+  # n8n tells its own failures by Telegram or Slack, but not when it does not run.
+  # The run counter needs no access to the ledgers. Runs by hand do not count.
+  - name: n8n_flow_alerts
+    interval: 5m
+    rules:
+      # [What] No run of the mail workflow in 1 h (12 are expected) / 메일 흐름 정지
+      # The mail and its alert are two triggers of one workflow, so this tells that
+      # neither runs. If only the mail fails, that alert tells the late mail. A counter
+      # that is new after a long stop needs 20 minutes, hence the 30.
+      - alert: N8nMailFlowStalled
+        expr: |
+          (sum(increase(n8n_workflow_execution_duration_seconds_count{workflow_id="GeneralMailSend1",mode="trigger",status="success"}[1h])) or vector(0)) < 1
+        for: 30m
+        labels:
+          severity: warning
+          domain: workflow
+        annotations:
+          summary: '메일 흐름이 1시간 넘게 한 번도 돌지 못함'
+          description: 'General Mail: Send는 10분마다 돕니다. n8n이나 worker가 멈췄으면 메일과 HyOptBot·Slack 예비 알림이 모두 나가지 않습니다. n8n, n8n-worker, mng-valkey의 상태를 확인하세요. 일부러 껐다면 Alertmanager에서 silence하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
+      # [What] A daily flow without a good run for a day / 하루 한 번도 성공하지 못한 흐름
+      # They run in windows of the day, so an hour without a run says nothing. A flow
+      # that never ran, like the relay before its start, is left out.
+      - alert: N8nDailyFlowStalled
+        expr: |
+          count by (workflow_id) (last_over_time(n8n_workflow_execution_duration_seconds_count{workflow_id=~"DriveBriefRound1|DriveBriefMiss01|VaultExportRel01",mode="trigger",status="success"}[7d]))
+            unless sum by (workflow_id) (increase(n8n_workflow_execution_duration_seconds_count{mode="trigger",status="success"}[1d])) > 0
+        for: 30m
+        labels:
+          severity: warning
+          domain: workflow
+        annotations:
+          summary: 'n8n 흐름이 하루 동안 한 번도 성공하지 못함: {{ $labels.workflow_id }}'
+          description: '날마다 도는 흐름입니다. 브리핑이나 vault 보고서가 밀리고 있을 수 있습니다. n8n에서 이 흐름이 켜져 있는지와 HyOptBot의 오류 알림을 확인하세요. 성공하지 못한 지 7일이 지나면 그대로여도 해제로 표시됩니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
+
   - name: airflow_alerts
     rules:
       # 10분은 DAG 파일을 저장하는 중 잠깐 생기는 오류를 거르는 여유입니다.

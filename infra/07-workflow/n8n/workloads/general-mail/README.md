@@ -1,6 +1,6 @@
 ---
 title: "일반 이메일 발송 계약"
-version: "1.2.5"
+version: "1.2.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -26,7 +26,7 @@ updated: "2026-12-25"
 
 - [ledger.sql](ledger.sql): `general_mail` schema의 수신처·발신 프로필·계정 예산·등록 조합·승인·요청 표와 `submit`·`claim`·`prepare`·`begin_send`·`record` 함수, 템플릿 표와 `render` 함수입니다. `research-mail/ledger.sql` 다음에 적용합니다.
 - [generate_flow.py](generate_flow.py): 발송 workflow 생성기입니다. JSON은 직접 고치지 않고 이 파일을 고친 뒤 다시 생성합니다.
-- [general-mail-send.json](general-mail-send.json): 생성된 발송 workflow(12 node, `active:false`, credential 없음)입니다. 10분마다 `prepare(실행 ID)`로 한 건을 가져와 HTML을 만들고, `begin_send`로 발송 시작을 기록한 뒤 Send Email(글자 본문과 HTML, 단일 수신자, 인증서 검증 유지)로 보내고 `record`에 `sent`·`deferred`·`failed`·`unknown`을 남깁니다. 실행 제한은 300초이며 timeout이나 불명확한 응답은 `unknown`으로 남기고 자동 재발송하거나 Telegram으로 넘기지 않습니다.
+- [general-mail-send.json](general-mail-send.json): 생성된 발송 workflow(13 node, `active:false`, credential 없음)입니다. 10분마다 `prepare(실행 ID)`로 한 건을 가져와 HTML을 만들고, `begin_send`로 발송 시작을 기록한 뒤 Send Email(글자 본문과 HTML, 단일 수신자, 인증서 검증 유지)로 보내고 `record`에 `sent`·`deferred`·`failed`·`unknown`을 남깁니다. 실행 제한은 300초이며 timeout이나 불명확한 응답은 `unknown`으로 남기고 자동 재발송하거나 Telegram으로 넘기지 않습니다.
 
 ### Interfaces
 
@@ -36,7 +36,7 @@ updated: "2026-12-25"
 | `general_mail.claim(generation)` | 2단계 발송 workflow | SMTP 발송 | 계정별 advisory lock 아래 이동 24시간 예산 안에서 기한이 된 요청 하나(새 요청 먼저, 그다음 시도한 지 가장 오래된 요청)를 `sending`으로 바꾸고 그 실행에만 주소를 돌려준다 | 예산 `max_messages`가 NULL이거나 초과면 아무것도 돌려주지 않는다 |
 | `general_mail.prepare(generation)` | 발송 workflow | 같은 실행의 `begin_send` | `claim`과 같지만 아직 발송을 시작하지 않은 것으로 표시한다 | 400초가 지나도 `begin_send`가 없으면 다음 `claim`·`prepare`가 `deferred`(`not_started`)로 돌려놓고 만료 전까지 다시 보낸다. 이 시도는 횟수에 넣지 않는다 |
 | `general_mail.begin_send(request_id, generation)` | 발송 workflow | Send Email | 메일 서버에 연결하기 바로 전에 발송 시작을 기록한다 | 다른 실행의 요청이거나 이미 시작했으면 오류로 실행을 멈추고 아무것도 보내지 않는다 |
-| `general_mail.mail_alert()`, `mail_alert_told(told)` | 같은 흐름의 알림 실행 | HyOptBot 채팅(`drive-missing`) | 이틀 안에 `failed`·`unknown`·`expired`가 되었거나 1시간 넘게 나가지 않은 메일을 한 메시지로 알린다. 문구는 SQL이 만들므로 task runner가 멈춰도 나간다. 제목만 싣고 본문과 주소는 싣지 않는다 | Telegram이 거부하면 10분 뒤 다시 알린다. 응답만 잃으면 같은 알림이 두 번 올 수 있다. Telegram이나 n8n이 멈추면 알리지 못한다 |
+| `general_mail.mail_alert()`, `mail_alert_told(told)` | 같은 흐름의 알림 실행 | HyOptBot 채팅(`drive-missing`) | 이틀 안에 `failed`·`unknown`·`expired`가 되었거나 1시간 넘게 나가지 않은 메일을 한 메시지로 알린다. 문구는 SQL이 만들므로 task runner가 멈춰도 나간다. 제목만 싣고 본문과 주소는 싣지 않는다 | Telegram이 받지 않으면 Slack `#notification`으로 보낸다. 둘 다 실패하면 10분 뒤 다시 알린다. 응답만 잃으면 같은 알림이 두 번 올 수 있다. n8n이 멈추면 알리지 못한다 |
 | `general_mail.record(...)` | 2단계 발송 workflow | 이 원장 | 그 요청을 `sending`으로 바꾼 실행 세대만 `sent`(SMTP 영수증 hash 필수)·`deferred`·`failed`·`unknown`을 기록한다 | 다른 세대의 늦은 응답은 바꾸지 않는다; `unknown`은 자동 재발송하지 않는다; 발송을 시작한 뒤 600초 넘게 `sending`인 요청은 다음 `claim`이 `unknown`(`execution_timeout`)으로 닫는다 |
 
 #### Inputs and Outputs
@@ -61,7 +61,7 @@ HTML은 본문의 줄 모양을 따릅니다. `[확인 전]`으로 시작하면 
 
 새 환경에 다시 적용할 때의 순서: 운영 DB에 이 SQL 적용과 role별 권한 부여, `general-mail-send` 비활성 import 뒤 연구 Email과 같은 SMTP credential과 발송 role의 Postgres credential 연결, 수신처·발신 프로필(`main`)·템플릿(`ops-notice` 1판)·등록 조합(`n8n-ops`) 행 입력, 승인된 실제 발송 한 건과 그 영수증 확인, 그 뒤 활성화입니다.
 
-운영 중인 발송 흐름을 `prepare`·`begin_send` 판으로 바꿀 때는 SQL을 먼저 적용하고 발송 role에 새 함수의 EXECUTE를 준 다음 흐름을 교체하고, `Send Telegram`에 HyOptBot 자격을 연결합니다. 이전 흐름은 새 SQL에서도 그대로 동작하므로 되돌릴 때는 흐름만 되돌립니다.
+운영 중인 발송 흐름을 `prepare`·`begin_send` 판으로 바꿀 때는 SQL을 먼저 적용하고 발송 role에 새 함수의 EXECUTE를 준 다음 흐름을 교체하고, `Send Telegram`에 HyOptBot 자격을, `Send Slack`에 Slack 자격을 연결합니다. 이전 흐름은 새 SQL에서도 그대로 동작하므로 되돌릴 때는 흐름만 되돌립니다.
 
 ## Checks
 
