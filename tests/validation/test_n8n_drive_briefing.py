@@ -201,9 +201,7 @@ class Contract(unittest.TestCase):
 
         windows = ["5-55/10 7-10 * * *", "5-55/10 13-14 * * *", "5-55/10 19-20 * * *"]
         self.assertEqual([*windows, "5 23 * * *"], crons(ROUNDS))
-        self.assertEqual(
-            ["47 7,8,13,19 * * *", "17 8 * * *", "2 10,14,20 * * *"], crons(MISSING)
-        )
+        self.assertEqual(["47 8 * * *", "2 10,14,20 * * *"], crons(MISSING))
         for name in (ROUNDS, MISSING):
             starts = [n for n in load(name)["nodes"] if "Trigger" in n["type"]]
             self.assertEqual(1, len(starts), "a sheet trigger needs a file ID here")
@@ -321,6 +319,18 @@ class FindRounds(unittest.TestCase):
                 rows = [news_row("2026-12-24", "오전", report=r) for r in reports]
                 found = self.find(it=it_rows(rows))[IT][2][0]
                 self.assertEqual(complete, found["complete"])
+
+    def test_a_slot_has_an_old_and_a_new_name(self):
+        # A tab can hold both, and a renamed row must not become a second round.
+        rows = [news_row("2026-12-23", s) for s in ("오전", "am", "야간", "night")]
+        found = self.find(world=rows)[WORLD][2]
+        self.assertEqual(
+            [("am", 2), ("night", 2)], [(r["slot"], r["count"]) for r in found]
+        )
+        for name in ("T1_오전정시(07:00~09:00)", "오전", "am"):
+            row = business_row("2026-12-23 07:30", name)
+            _, problem, found = self.find(business=[row])[BUSINESS]
+            self.assertEqual(("", ["t1"]), (problem, [r["slot"] for r in found]), name)
 
     def test_a_marked_backfill_is_only_recorded(self):
         rows = [
@@ -574,6 +584,12 @@ class FindReports(unittest.TestCase):
             (WORLD, "news-20261224-1900-night", "night"),
         ):
             self.assertEqual(slot, self.find([self.row(key)], job)[1][0]["slot"])
+
+    def test_a_key_keeps_a_slot_name_that_the_tabs_do_not_know(self):
+        # The ledger refuses an empty slot, and that would stop every report.
+        for name in ("dawn", "day", "t2"):
+            _, found = self.find([self.row(f"news-20261226-0030-{name}")], WORLD)
+            self.assertEqual([name], [r["slot"] for r in found])
 
     def test_two_rounds_of_one_slot_keep_both_reports(self):
         rows = [
@@ -858,6 +874,24 @@ class BuildBriefing(unittest.TestCase):
         page = json.loads(done.stdout)["ok"][0]["html"]
         self.assertNotIn("pre-wrap", page, "the cut must fit the page of the sender")
 
+    def test_the_items_are_found_under_both_names_of_a_slot(self):
+        out = self.build(
+            [self.row("하나"), self.row("둘", slot="am"), self.row("셋", slot="pm")]
+        )
+        self.assertEqual(2, out["count"])
+        item = {
+            "수집일": "2026-12-24",
+            "아이템명 / 클러스터명": "하나",
+            "한줄피치 / Zero-PII 핵심가치": "요약",
+            "원문_URL": "https://e.invalid/a",
+            "총점(/35)": "30",
+            "검증상태": "x",
+        }
+        for name in ("T1_오전", "am"):
+            row = {**item, "수집시간대": name}
+            out = self.build([row], job_id=BUSINESS, slot="t1")
+            self.assertEqual(1, out["count"], name)
+
     def test_only_the_rows_of_the_round_important_first(self):
         rows = [
             self.row("둘"),
@@ -1047,11 +1081,26 @@ class FindMissing(unittest.TestCase):
         def due(time):
             return {job for job, _ in self.find(time)}
 
-        self.assertEqual({WORLD}, due("07:45"))
-        self.assertEqual({WORLD, BUSINESS, MONEY}, due("08:15"))
-        self.assertEqual(set(ALL), due("10:00"), "the IT news wait for an approval")
-        self.assertIn((WORLD, "pm"), self.find("13:45"))
-        self.assertNotIn((IT, "pm"), self.find("13:45"))
+        self.assertEqual(set(), due("08:15"))
+        self.assertEqual({JOBS}, due("08:47"), "the jobs are checked early too")
+        self.assertEqual(set(ALL), due("10:02"), "the IT news wait for an approval")
+        for time, slot in (("14:02", "pm"), ("20:02", "night")):
+            found = self.find(time)
+            self.assertIn((WORLD, slot), found)
+            self.assertIn((IT, slot), found)
+
+    def test_both_names_of_a_slot_prove_a_round(self):
+        news = [news_row("2026-12-24", s) for s in ("am", "PM", " night ")]
+        more = {
+            "job_log": [jobs_log("RPT-20261224-0800", slot="am")],
+            "money": [money_log("RPT-20261224-0730") | {"지정시간대": "am"}],
+        }
+        business = [business_row("2026-12-24 07:30", "am")]
+        email = [email_row("2026-12-24", "am")]
+        found = self.find("20:02", news, news, business, email, **more)
+        self.assertEqual([], found)
+        runs = [{"실행 시각(KST)": "2026-12-24 07:24", "시간대": "am", "상태": "ZERO"}]
+        self.assertEqual([], self.find("10:02", jobs=(WORLD,), runs=runs))
 
     def test_the_common_round_log_proves_a_round_too(self):
         def row(key):
@@ -1103,7 +1152,7 @@ class FindMissing(unittest.TestCase):
 
     def test_a_run_of_the_evening_is_not_the_morning_round(self):
         own = [money_log("RPT-20261224-2251")]
-        self.assertEqual([(MONEY, "am")], self.find("08:17", jobs=(MONEY,), money=own))
+        self.assertEqual([(MONEY, "am")], self.find("10:02", jobs=(MONEY,), money=own))
 
     def test_an_unreadable_tracker_is_told_as_such(self):
         found = self.find("14:00", world=[{"error": "403"}], jobs=(WORLD,))

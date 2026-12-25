@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds"
-version: 0.1.8
+version: 0.1.9
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
@@ -133,9 +133,8 @@ columns of the jobs and the money tracker are not shown and not kept.
   message, both headed as unchecked, also when runs overlap or repeat.
 - **AC-0002**: History, backfills and empty rounds are recorded and never sent.
 - **AC-0003**: A scheduled round without a row and an unreadable tracker each
-  give one alert, by Telegram or else by Slack, 45 minutes after the round, or at 10:00, 14:00 and 20:00
-  KST for the IT news and the email, and a complete day gives
-  none.
+  give one alert, by Telegram or else by Slack, at 10:00, 14:00 and 20:00
+  KST, and for the jobs at 08:45 as well. A complete day gives none.
 - **AC-0004**: No spreadsheet ID, address, token or credential is in this
   repository or in the workflow backup, and the flows can only read the sheets.
 
