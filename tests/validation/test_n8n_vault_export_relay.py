@@ -161,7 +161,7 @@ class Contract(unittest.TestCase):
             return found
 
         reads = starts("drive-briefing", "drive-briefing-rounds", "Catch Up")
-        self.assertEqual(49, len(reads))
+        self.assertEqual(50, len(reads))
         self.assertEqual(
             {at + 3 for at in reads}, starts(RELAY, RELAY, "In The Windows")
         )

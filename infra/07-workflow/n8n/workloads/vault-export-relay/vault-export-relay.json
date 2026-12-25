@@ -20,7 +20,7 @@
             },
             {
               "field": "cronExpression",
-              "expression": "8 23 * * *"
+              "expression": "8-18/10 23 * * *"
             }
           ]
         }

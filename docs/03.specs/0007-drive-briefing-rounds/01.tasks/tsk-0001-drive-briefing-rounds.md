@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Task"
-version: 0.1.13
+version: 0.1.14
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -282,6 +282,14 @@ are not covered.
   read-only review found one high and two low points: a slot name that only the common log
   uses had become empty, which the ledger refuses. It was corrected before the commit; only
   the author checked that.
+- W17: on 2026-12-25 the owner decided that extra runs of the business tracker are told as
+  well. The key of the common round log starts them, not the `T0` rows of its own log: those
+  are mostly old backfills and audits. The extra run of 2026-12-24 counted one item, but no
+  row of the month tab named it, so a run without such rows is told with its count and its
+  report. A second run at 23:15 sends on the same night what the first one found. An
+  independent read-only review found three medium and five low points, among them a run named
+  in both logs that would have gone out twice. All were corrected before the commit; only
+  the author checked that.
 - 2026-12-25: the owner decided to keep each tracker in one spreadsheet over the years.
   `source_year` has no row, so the flows already read the same file in January, and no
   file of 2027 is entered. The month tabs are named `01` to `12` from 2027-01-01 on. The
@@ -351,6 +359,8 @@ are not covered.
 | E23 | AC-0001, AC-0003 | W11 | automated | The ledger of the W11 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1`, the ledger class of the test module | 0 | PASS | This Task: 14 tests in one shared container, with an older `open_rounds` in place first | true | - |
 | E24 | AC-0001 | W13 | automated | The ledger of the W13 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1`, the ledger class of the test module | 0 | PASS | This Task: 14 tests in one shared container, with an older `open_rounds` in place first | true | - |
 | E25 | AC-0001, AC-0003 | W15 | automated | The flows of the W15 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: 63 tests, without the ledger class | true | - |
+| E26 | AC-0001, AC-0002 | W17 | automated | The flows of the W17 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_drive_briefing tests.validation.test_n8n_vault_export_relay` | 0 | PASS | This Task: 66 and 21 tests, without the ledger class | true | - |
+| E27 | AC-0001, AC-0002 | W17 | automated | The ledger of the W17 change and the SQL of its switch | PostgreSQL container without a network | `HYHOME_INTEGRATION=1`, the ledger class of the test module | 0 | PASS | This Task: 16 tests in one shared container | true | - |
 | E17 | AC-0001 | W10 | observation | A real email through the corrected sender, 2026-12-25 12:43 KST | The published flow | - | - | PASS | This Task: `sent` on the first attempt. A lost run has not been seen on the host | true | - |
 
 ### Resolution Links
