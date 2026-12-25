@@ -1,6 +1,6 @@
 ---
 title: "Vault 보고서 중계"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -56,7 +56,7 @@ updated: "2026-12-25"
 
 ### Prerequisites
 
-- Blog-data의 tag `ingestion-gateway-a864437219`나 그 뒤의 tag로 Gateway 이미지를 바꾼 뒤여야 합니다. 요청 형식은 이 tag의 계약과 맞췄습니다. `ingestion-gateway-02017c2d1f`는 이전 형식이라 쓰지 않습니다.
+- Blog-data의 tag `ingestion-gateway-a7be17e694`나 그 뒤의 tag로 Gateway 이미지를 바꾼 뒤여야 합니다. 이 tag부터 `-r2`를 첫 보고서와 따로 보관하고, 문서 첫 줄의 `run_id`가 회차 키와 다르면 거절합니다(400 `RUN_ID_MISMATCH`). 이전 tag에서는 `-r2`가 대기 중인 첫 보고서를 지웁니다.
 - [Drive 회차 브리핑](../drive-briefing/README.md)의 새 원장과 흐름, [오류 알림](../error-alert/README.md)이 운영 중이어야 합니다.
 - 서비스 계정의 Google Cloud 프로젝트에 Drive API가 켜져 있어야 합니다.
 

@@ -1,6 +1,6 @@
 ---
 title: "Blog-data 수집 Gateway 운영 설정"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -58,7 +58,7 @@ Gateway의 코드, API, DB schema는 Blog-data가 소유합니다. 컨테이너 
 
 ### Prerequisites
 
-`gh`로 비공개 Blog-data 저장소를 읽을 수 있어야 이미지를 만들 수 있습니다. 현재 이미지 핀은 n8n Compose가 소유하며 Blog-data의 tag `ingestion-gateway-a864437219`입니다. 이 이미지는 이 호스트에서 만들고 받아 오지 않으므로(`pull_policy: never`), 핀을 바꾼 `main`을 운영 폴더에 받기 전에 이미지를 먼저 만듭니다.
+`gh`로 비공개 Blog-data 저장소를 읽을 수 있어야 이미지를 만들 수 있습니다. 현재 이미지 핀은 n8n Compose가 소유하며 Blog-data의 tag `ingestion-gateway-a7be17e694`입니다. 이 이미지는 이 호스트에서 만들고 받아 오지 않으므로(`pull_policy: never`), 핀을 바꾼 `main`을 운영 폴더에 받기 전에 이미지를 먼저 만듭니다.
 
 ### Selected Start
 
