@@ -23,8 +23,8 @@ ALTER TABLE drive_briefing.source ADD CONSTRAINT source_job_id_check CHECK (job_
     'drive-world-news-briefing', 'drive-it-news-briefing', 'drive-business-ideas-briefing', 'drive-email-dev',
     'drive-jobs-briefing', 'drive-money-briefing'));
 
--- A tracker can start a new spreadsheet each year. A row here takes the place of
--- source.document_id for the rounds of that year, so it can be entered ahead.
+-- The trackers keep one spreadsheet over the years, so this stays empty. A row here
+-- would take the place of source.document_id for the rounds of that year.
 CREATE TABLE IF NOT EXISTS drive_briefing.source_year (
     job_id text NOT NULL REFERENCES drive_briefing.source,
     year integer NOT NULL CHECK (year BETWEEN 2026 AND 2100),
@@ -45,10 +45,16 @@ CREATE OR REPLACE FUNCTION drive_briefing.source_day(p_at timestamptz) RETURNS d
   SELECT ((p_at AT TIME ZONE 'Asia/Seoul') - interval '7 hours 15 minutes')::date
 $$;
 
+-- The name of the month tab. Up to December 2026 it carries the year; from 2027 on a
+-- spreadsheet has the tabs 01 to 12 and uses them again each year. The rows have dates.
+CREATE OR REPLACE FUNCTION drive_briefing.month_tab(p_day date) RETURNS text LANGUAGE sql IMMUTABLE AS $$
+  SELECT to_char(p_day, CASE WHEN p_day < DATE '2027-01-01' THEN 'YYYY-MM' ELSE 'MM' END)
+$$;
+
 -- The enabled trackers with the spreadsheet and the month tab of that day.
 CREATE OR REPLACE FUNCTION drive_briefing.sources()
 RETURNS TABLE (job_id text, document_id text, month_tab text) LANGUAGE sql STABLE AS $$
-  SELECT s.job_id, drive_briefing.document_of(s.job_id, t.day), to_char(t.day, 'YYYY-MM')
+  SELECT s.job_id, drive_briefing.document_of(s.job_id, t.day), drive_briefing.month_tab(t.day)
     FROM drive_briefing.source s, (SELECT drive_briefing.source_day(now()) AS day) t
    WHERE s.enabled ORDER BY s.job_id
 $$;
@@ -123,7 +129,8 @@ CREATE TABLE IF NOT EXISTS drive_briefing.missing_alert (
 );
 
 -- Store what one read of a log tab found. p_rounds: [{date, slot, count,
--- record, complete}] where record names why a round is only recorded, or is null,
+-- record, complete}] where record names why a round is only recorded, or is null
+-- ('history': found at the first read, so it is never sent),
 -- and complete is given for a month tab only. A failed read (p_read_ok false) stores nothing and does not end the seeding.
 CREATE OR REPLACE FUNCTION drive_briefing.register_rounds(p_job text, p_read_ok boolean, p_rounds jsonb)
 RETURNS TABLE (added integer) LANGUAGE plpgsql AS $$
@@ -136,7 +143,7 @@ BEGIN
   IF FOUND AND p_read_ok THEN
     INSERT INTO drive_briefing.round AS x (job_id, round_date, slot, state, reason, log_count, complete)
     SELECT p_job, (r->>'date')::date, r->>'slot',
-      CASE WHEN NOT s.seeded OR (r->>'date')::date < today - 1 THEN 'backfill'
+      CASE WHEN NOT s.seeded OR (r->>'date')::date < today - 1 OR r->>'record' = 'history' THEN 'backfill'
            WHEN r->>'record' IS NOT NULL THEN 'recorded' ELSE 'pending' END,
       r->>'record', (r->>'count')::integer, (r->>'complete')::boolean
     FROM jsonb_array_elements(p_rounds) r
@@ -161,9 +168,12 @@ $$;
 -- round that only waits for a held channel or a disabled chat is left out, so it
 -- does not take the place of a round that can move. A round of a month tab may
 -- still be written: it waits until its number of rows has rested for 5 minutes and
--- every row names the report, or for an hour if the report does not come.
-CREATE OR REPLACE FUNCTION drive_briefing.open_rounds()
-RETURNS TABLE (round_id text, job_id text, round_date text, slot text, document_id text, month_tab text)
+-- every row names the report, or for an hour if the report does not come. The log of the
+-- jobs has no address of the report, so a round of it gives the common log one more run.
+-- The result has a new column, which REPLACE alone refuses.
+DROP FUNCTION IF EXISTS drive_briefing.open_rounds();
+CREATE FUNCTION drive_briefing.open_rounds()
+RETURNS TABLE (round_id text, job_id text, round_date text, slot text, document_id text, month_tab text, doc_id text)
 LANGUAGE plpgsql AS $$
 BEGIN
   UPDATE drive_briefing.round r SET telegram_state = 'unknown', telegram_reason = 'execution_timeout', updated_at = now()
@@ -172,10 +182,11 @@ BEGIN
    WHERE r.state = 'pending' AND r.created_at < now() - interval '26 hours';
   RETURN QUERY
   SELECT r.round_id::text, r.job_id, r.round_date::text, r.slot, drive_briefing.document_of(r.job_id, r.round_date),
-         to_char(r.round_date, 'YYYY-MM')
+         drive_briefing.month_tab(r.round_date), r.doc_id
     FROM drive_briefing.round r JOIN drive_briefing.source s USING (job_id)
    WHERE s.enabled AND r.created_at > now() - interval '48 hours'
-     AND ((r.state = 'pending' AND (r.complete IS NULL OR (r.counted_at <= now() - interval '5 minutes'
+     AND ((r.state = 'pending' AND ((r.complete IS NULL AND (r.job_id <> 'drive-jobs-briefing'
+            OR r.doc_id IS NOT NULL OR r.created_at <= now() - interval '5 minutes')) OR (r.counted_at <= now() - interval '5 minutes'
             AND (r.complete OR r.created_at <= now() - interval '1 hour'))))
           OR (r.state = 'ready' AND (
           COALESCE(r.mail_outcome, '') NOT IN ('accepted', 'expired')

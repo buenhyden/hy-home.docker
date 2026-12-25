@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds"
-version: 0.1.7
+version: 0.1.8
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
@@ -47,8 +47,9 @@ for a missing one, in support of
 
 - Storing the reports. A receiver of the Blog-data repository takes them from Drive.
 - Turning off the Hermes research delivery.
-- Judging rounds from the common round log. Until every tracker has it, each one is
-  read from the tabs it has, and the log only names the report for SPEC-0008.
+- Judging every round from the common round log alone. Each tracker is read from the tabs
+  it has. The common log adds a round of the jobs, the money and the business tracker on a
+  day whose morning round their own log lacks at 09:00, and names the report for SPEC-0008.
 - Import, credentials and activation in the running n8n. They are owner steps.
 - Any change to the spreadsheets.
 
@@ -62,6 +63,9 @@ whole and asks the ledger what is
 new. The business, the jobs and the money tracker have a log tab whose row is written
 last. The two news trackers and the email tracker have
 no log. Their rounds are the rows of the month tab that share a date and a slot.
+The month tab is `2026-12` for that month and `01` to `12` from 2027-01-01 on. Each
+tracker keeps one spreadsheet, so a tab is used again the next year; the dates of the
+rows tell the years apart.
 Such a round is written when its number of rows has rested for five minutes and
 every row names the report. Without a report it is sent an hour after it was first
 seen, and the text says so.
@@ -71,7 +75,7 @@ tracker the slot is the time in the report ID, because a day can have two mornin
 rounds; their items name the same ID. The jobs are `drive-world-news-briefing`,
 `drive-it-news-briefing`, `drive-business-ideas-briefing`, `drive-email-dev`,
 `drive-jobs-briefing` and `drive-money-briefing`. Custom-range, audit and total
-rows are no round. The spreadsheet of a later year can be entered ahead.
+rows are no round.
 
 Output: one email through the general mail ledger and one Telegram message to the
 chat of the job. The jobs and the money briefing each have a chat of their own. The
@@ -81,7 +85,9 @@ and the items in groups with their summary, meaning, source and keywords. It goe
 as text and as a page made from the same text. Both start with a warning that nothing was checked, list whole
 items only and say how many are left out. Above the items stands the link to the
 analysis report of the round, except for the business tracker. Its text is not read.
-Where the log holds only the title of the report, the title is shown. Pay and price
+Where the log holds no address, the link comes from the common round log, and without
+one the title is shown. The log of the jobs never holds one, so a round of the jobs
+gives the common log one more run. Pay and price
 columns of the jobs and the money tracker are not shown and not kept.
 
 ### Failure Behavior
@@ -111,7 +117,11 @@ columns of the jobs and the money tracker are not shown and not kept.
   that is still held after the check at 20:00 is lost. Only the
   morning round is watched, except for the two news trackers. A row with a count
   of zero is no absence. The world news keep a run without items in a run log, which
-  counts as such a row. The month tabs hold no such row, so the alert for them says
+  counts as such a row, and so do rows of the common round log that all say zero. For a
+  tracker with a log tab any `am` row of the common log that is not a repeat is enough.
+  A row with neither a count nor a report is not finished and proves nothing. When the
+  common log is needed and cannot be read, the alert says that instead. The
+  month tabs hold no such row, so the alert for them says
   that this can be the reason; only a tracker with a log tab gives `RUN_MISSING`.
 
 ## Acceptance Criteria

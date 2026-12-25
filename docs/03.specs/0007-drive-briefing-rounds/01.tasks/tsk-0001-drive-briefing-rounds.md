@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Task"
-version: 0.1.10
+version: 0.1.11
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -73,6 +73,12 @@ that fail, and messages from improved templates and not from collected plain tex
 order was then made exact: Telegram gets a summary template that fits its limit, the whole
 content goes out in a template of its own, and outside research has to improve both. The
 email stays the way of the whole content. A commit, a merge and W10 are not covered.
+
+#### W11 Order
+
+Source: user. On 2026-12-25 @buenhyden, after the review of that note, ordered to go on
+with the change that takes a round from either log. A commit, a merge and the start on the
+host are not covered.
 
 #### W12 Order
 
@@ -230,6 +236,25 @@ are not covered.
   visible characters. The email of the world news followed at 13:53 on the first attempt;
   the one of the IT news was still queued when this was written.
 
+- W11: a note of the owner's dashboard on 2026-12-25 said that the jobs start at 07:30
+  and that jobs, money and business reach n8n only through the common round log. Their own
+  logs still had the rows of that morning. The morning
+  round of today now comes from the common log when their own log lacks it at 09:00. The
+  jobs stay due at 08:45: on 2026-12-25 their round still ran from 08:00 to 08:22. The ledger gives the address of a report that only it knows. An
+  independent read-only review found one high, six medium and six low points, among them a
+  doubled row that would have stopped the reports of all trackers. The fallback was then
+  narrowed to one round a day. All were corrected before the commit but two: a bad date in
+  a reused tab from 2028 on, and a round whose two logs name different times, which can
+  end as a false failure.
+- W11, second review: an independent read-only review of the corrected change found one
+  high, four medium and five low points. The high one: an early row or a row without items
+  in the own log hid the morning round of the common log, and no alert came. Both flows now
+  use one rule for that morning round. A round with 0 items in the own log still decides,
+  because the common log of the jobs counted two closed postings where its own log had no
+  new one. A round of the first read stays history, a row that
+  is not finished proves nothing, a common log that cannot be read is told as such, and a
+  round of the jobs waits one run for the address of its report. All were corrected before
+  the commit; only the author checked that.
 - W12: an alert about mail, missing rounds or a failed flow goes to Slack when Telegram
   refuses it or gives no clear answer. It counts as told only when one of them took it.
   Prometheus tells when the mail flow had no good run for an hour, or a daily flow for a
@@ -238,6 +263,12 @@ are not covered.
   four low points, all corrected before the commit; only the author checked that. The
   flow, the rule and the document tests pass. A real message in Slack is NOT_RUN: it
   needs the credential.
+- 2026-12-25: the owner decided to keep each tracker in one spreadsheet over the years.
+  `source_year` has no row, so the flows already read the same file in January, and no
+  file of 2027 is entered. The month tabs are named `01` to `12` from 2027-01-01 on. The
+  ledger names the tab, so the flows stay as they are. It has to be applied before the
+  first round of January. The tab `2026-12` keeps its name until the morning of
+  2027-01-03, because an open round of 2026-12-31 is read from it for 48 hours.
 
 #### Lifecycle Events
 
@@ -297,6 +328,9 @@ are not covered.
 | E19 | AC-0001, AC-0003 | W9 | automated | Both ledgers of the W9 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1`, the ledger classes of both test modules | 0 | PASS | This Task: 10 and 14 tests, each set in one shared container | true | - |
 | E20 | AC-0001 | W10 | observation | The first real round in the new templates, 2026-12-25 13:45 to 13:55 KST | The published flows | - | - | PASS | This Task: two summaries and one email sent once; one email still queued. The test email and an alert were seen by the owner | true | - |
 | E21 | AC-0003 | W10 | observation | A real absence alert and the status summary | The published flows | - | - | NOT_RUN | Waits for an absence and for 2026-12-26 07:10 KST | true | - |
+| E22 | AC-0001, AC-0003 | W11 | automated | The flows of the W11 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: 59 tests, without the ledger class | true | - |
+| E23 | AC-0001, AC-0003 | W11 | automated | The ledger of the W11 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1`, the ledger class of the test module | 0 | PASS | This Task: 14 tests in one shared container, with an older `open_rounds` in place first | true | - |
+| E24 | AC-0001 | W13 | automated | The ledger of the W13 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1`, the ledger class of the test module | 0 | PASS | This Task: 14 tests in one shared container, with an older `open_rounds` in place first | true | - |
 | E17 | AC-0001 | W10 | observation | A real email through the corrected sender, 2026-12-25 12:43 KST | The published flow | - | - | PASS | This Task: `sent` on the first attempt. A lost run has not been seen on the host | true | - |
 
 ### Resolution Links
@@ -330,5 +364,4 @@ the open conditions in RUN-0053.
 
 ### Next Owner
 
-@buenhyden, for the acceptance after the morning rounds of 2026-12-25. The
-spreadsheets of 2027 are entered in `source_year` when they exist.
+@buenhyden, for the acceptance after the morning rounds of 2026-12-25.

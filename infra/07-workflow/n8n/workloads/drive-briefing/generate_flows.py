@@ -107,8 +107,9 @@ const slotOfId = (v, day) => {
 };
 // Before the first round of a month its tab does not exist. On the first day that is
 // waiting and no failure.
-const noTabYet = (items) => new Date(Date.now() + 9 * 3600 * 1000).getUTCDate() === 1
-  && items.length > 0 && items.every((i) => /Sheet with .+ not found/.test(String(i.json.error?.message ?? i.json.error ?? '')));
+const noTab = (items) => items.length > 0
+  && items.every((i) => /Sheet with .+ not found/.test(String(i.json.error?.message ?? i.json.error ?? '')));
+const noTabYet = (items) => new Date(Date.now() + 9 * 3600 * 1000).getUTCDate() === 1 && noTab(items);
 // Rows of one read, or the reason why they cannot be trusted. A failed read is an
 // item with `error`; an empty tab is one empty item; a renamed column would look
 // like a day without rounds, so it is an error too.
@@ -120,6 +121,16 @@ const readRows = (items, columns) => {
   if (filled.length && columns.some((c) => ![c].flat().some((k) => filled.some((r) => Object.hasOwn(r, k))))) return { problem: 'columns_changed', rows: [] };
   return { problem: '', rows: filled };
 };
+// The number of items in a cell, or null when it cannot be read. A row of the common log
+// with neither a count nor a report is not finished and says nothing yet.
+const countOf = (v) => { const n = /^\d[\d,]*/.exec(String(v ?? '').trim()); return n ? Math.min(Number(n[0].replace(/,/g, '')), 999999) : null; };
+const isWritten = (r) => ['건수', '보고서 URL'].some((k) => String(r[k] ?? '').trim() !== '');
+// The morning round in the log of a tracker that has one. The slot decides, but a run of
+// the evening can carry the name of the morning, so its report ID must not be of the afternoon.
+const isMorning = (c, r, day) => dateOf(r[c.date]) === day && ['am', 't1'].includes(slotOf(r[c.slot]))
+  && !(c.id && /^h(1[2-9]|2\d)/.test(slotOfId(r[c.id], day)));
+// A key of the common round log: name-YYYYMMDD-HHMM-slot, and -rN for a repeat.
+const RUN_KEY = /^(?!RPT-)([A-Za-z0-9]{1,60})-(\d{4})(\d\d)(\d\d)-((?:[01]\d|2[0-3])[0-5]\d)-((?!r\d)[a-z][a-z0-9]{0,9})(?:-r([1-9]\d?))?$/;
 """
 
 FIND_ROUNDS = (
@@ -255,7 +266,8 @@ const logs = layout.id ? $(LOGS[round.job_id]).all().map((i) => i.json)
   .filter((r) => slotOfId(r[layout.id], round.round_date) === round.slot) : [];
 const logRow = logs.find((r) => linkOf(r[layout.link])) ?? logs.find((r) => /[1-9]/.test(String(r[layout.count] ?? ''))) ?? logs.at(-1);
 const logged = logRow?.[layout.link];
-const link = layout.report ? mine.map((r) => linkOf(r[layout.report])).find(Boolean) : linkOf(logged);
+const link = layout.report ? mine.map((r) => linkOf(r[layout.report])).find(Boolean)
+  : linkOf(logged) || (layout.id && round.doc_id ? `https://docs.google.com/document/d/${round.doc_id}/edit` : '');
 const reportLine = layout.report || layout.id ? [`분석 보고서: ${link || line(logged, 200) || '아직 없음'}`] : [];
 const report = REPORT[round.job_id];
 // Values that say nothing are left out.
@@ -320,26 +332,31 @@ FIND_REPORTS = (
     PARSE
     + r"""
 const NODES = __NODES__;
+const LOGS = __LOGS__;
 // The slot under which the briefing knows a round. A second round in one slot of a day,
 // such as another adhoc one, gets its time added, so that neither report is lost.
 const slotOfKey = (job, time, slot, first) => LAYOUT[job].id ? `h${time}`
   : time !== first ? `${slot}${time}` : job === 'drive-business-ideas-briefing' && slot === 'am' ? 't1' : slot;
 const recent = new Date(Date.now() + (9 - 24) * 3600 * 1000).toISOString().slice(0, 10);
-const enabled = new Set($('Sources').all().map((i) => i.json.job_id));
-return NODES.filter(([job]) => enabled.has(job)).map(([job, name]) => {
+const [today, clock] = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 16).split('T');
+// As it was before this run. The first read of a tracker sends nothing.
+const seeded = new Map($('Sources').all().map((i) => [i.json.job_id, i.json.seeded]));
+return NODES.filter(([job]) => seeded.has(job)).map(([job, name]) => {
   const items = $(name).all();
-  if (items.length && items.every((i) => /Sheet with .+ not found/.test(String(i.json.error?.message ?? i.json.error ?? '')))) {
-    return { json: { job_id: job, problem: '', reports: '[]' } };
+  if (noTab(items)) {
+    return { json: { job_id: job, problem: '', reports: '[]', rounds: '[]' } };
   }
   const { problem, rows } = readRows(items, ['회차 키', '보고서 URL']);
   const newest = new Map();
   const firsts = new Map();
   const found = [];
+  const logged = [];
+  const c = LAYOUT[job];
   let bad = '';
   for (const [i, r] of rows.entries()) {
     const key = String(r['회차 키'] ?? '').trim();
     if (!key) continue;
-    const m = /^(?!RPT-)([A-Za-z0-9]{1,60})-(\d{4})(\d\d)(\d\d)-((?:[01]\d|2[0-3])[0-5]\d)-((?!r\d)[a-z][a-z0-9]{0,9})(?:-r([1-9]\d?))?$/.exec(key);
+    const m = RUN_KEY.exec(key);
     const url = String(r['보고서 URL'] ?? '').trim();
     const doc = /^https:\/\/docs\.google\.com\/document\/d\/([A-Za-z0-9_-]{20,128})(?:[/?#]|$)/.exec(url)?.[1];
     const day = /(\d{4})(\d\d)(\d\d)/.exec(key);
@@ -347,16 +364,30 @@ return NODES.filter(([job]) => enabled.has(job)).map(([job, name]) => {
     // An old row must not fail every run; one without a day counts while it is new.
     if (!m || !date) { if (date ? date >= recent : i >= rows.length - 3) bad = 'bad_run_key'; continue; }
     // A round without items can have no report, and a row can come before its report.
-    if (!doc) { if (/^https?:/.test(url) && date >= recent) bad = 'bad_report_url'; continue; }
+    if (!m[7] && isWritten(r)) logged.push({ date, time: m[5], name: m[6], row: r });
     const place = `${date}:${m[6]}`;
     if (m[5] < (firsts.get(place) ?? '9999')) firsts.set(place, m[5]);
+    if (!doc) { if (/^https?:/.test(url) && date >= recent) bad = 'bad_report_url'; continue; }
     found.push({ date, place, time: m[5], name: m[6], key, revision: Number(m[7] ?? 1), doc });
   }
   for (const { date, place, time, name, key, revision, doc } of found) {
     const slot = slotOfKey(job, time, name, firsts.get(place));
     if (revision >= (newest.get(`${date}:${slot}`)?.revision ?? 0)) newest.set(`${date}:${slot}`, { date, slot, run_key: key, revision, doc_id: doc });
   }
-  return { json: { job_id: job, problem: problem || bad, reports: JSON.stringify([...newest.values()]) } };
+  // A tracker with a log of its own can stop writing it and keep the common one. Then the
+  // first morning round of today, the one that the absence check waits for, comes from
+  // here. The own log gets until 09:00, because it knows more: its morning round decides
+  // even with 0 items, since the common log can count closed items too. Its audits and
+  // later rounds say nothing about the morning.
+  const own = c.count ? readRows($(LOGS[job]).all(), [c.date]) : { problem: 'none', rows: [] };
+  const morning = own.rows.some((r) => isMorning(c, r, today));
+  // At the first read of a tracker the round is history, whatever the time is.
+  const first = own.problem || morning || (seeded.get(job) && clock < '09:00') ? undefined
+    : logged.filter((x) => x.date === today && x.name === 'am').sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0))[0];
+  const rounds = first ? [{ date: today, slot: c.id ? `h${first.time}` : 't1', count: countOf(first.row['건수']) ?? 0,
+    record: !seeded.get(job) ? 'history' : /^\s*\[소급\]/.test(String(first.row['수집 구간'] ?? '')) || String(first.row['생성 구분'] ?? '').trim() === '소급' ? 'backfilled'
+      : countOf(first.row['건수']) === 0 ? 'empty' : null }] : [];
+  return { json: { job_id: job, problem: problem || bad, reports: JSON.stringify([...newest.values()]), rounds: JSON.stringify(rounds) } };
 });
 """
 )
@@ -392,6 +423,7 @@ FIND_MISSING = (
     PARSE
     + r"""
 const NODES = __NODES__;
+const REPORTS = __REPORTS__;
 const EXPECTED = __EXPECTED__;
 const now = new Date(Date.parse($('Check Times').first().json.timestamp) + 9 * 3600 * 1000).toISOString();
 const [today, time] = [now.slice(0, 10), now.slice(11, 16)];
@@ -413,6 +445,21 @@ const emptyRuns = new Set([...lastRuns].filter(([, r]) => /^(ZERO|SKIP)/.test(st
 // Earlier rounds of today too: the ledger tells each one once and repeats an alert
 // that failed or was held.
 const missing = [];
+// The common round log can prove a round too. For a month tab only rows that all say 0
+// items do, because the items of any other round have to be in that tab. The other trackers
+// are briefed from such a row, but not from a repeat. A missing tab proves nothing, and one
+// that cannot be read is told as such.
+const lookUp = (job, slot) => {
+  const items = $(REPORTS[job]).all();
+  if (noTab(items)) return 'missing';
+  const { problem, rows } = readRows(items, ['회차 키', '건수']);
+  if (problem) return 'unreadable';
+  const mine = rows.map((r) => [RUN_KEY.exec(String(r['회차 키'] ?? '').trim()), r])
+    .filter(([m, r]) => m && `${m[2]}-${m[3]}-${m[4]}` === today && isWritten(r));
+  if (!LAYOUT[job].report) return mine.some(([m]) => !m[7] && m[6] === 'am') ? '' : 'missing';
+  const counts = mine.filter(([m]) => m[6] === slot).map(([, r]) => countOf(r['건수']));
+  return counts.length && counts.every((n) => n === 0) ? '' : 'missing';
+};
 for (const [job, name] of NODES.filter(([j]) => enabled.has(j))) {
   const due = EXPECTED.filter(([j, , h]) => j === job && h <= time);
   if (!due.length) continue;
@@ -422,9 +469,12 @@ for (const [job, name] of NODES.filter(([j]) => enabled.has(j))) {
   // An unreadable tracker is not a missing round, but it must not stay silent.
   if (problem) missing.push({ job_id: job, date: today, slot: 'unreadable' });
   else for (const [, slot] of due) {
-    if (rows.some((r) => dateOf(r[c.date]) === today && slotOf(r[c.slot]) === slot)) continue;
+    if (rows.some((r) => (c.report ? dateOf(r[c.date]) === today && slotOf(r[c.slot]) === slot : isMorning(c, r, today)))) continue;
     if (job === WORLD && emptyRuns.has(slot)) continue;
-    missing.push({ job_id: job, date: today, slot });
+    const why = lookUp(job, slot);
+    if (why && !missing.some((m) => m.job_id === job && m.slot === 'unreadable')) {
+      missing.push({ job_id: job, date: today, slot: why === 'missing' ? slot : why });
+    }
   }
 }
 return missing.length ? [{ json: { missing: JSON.stringify(missing) } }] : [];
@@ -470,7 +520,10 @@ if (state !== 'sent') throw new Error(`DRIVE_BRIEFING missing alert ${state}`);
 return [];
 """
 
-SOURCES = "SELECT job_id, document_id, month_tab FROM drive_briefing.sources();"
+SOURCES = (
+    "SELECT s.job_id, s.document_id, s.month_tab, x.seeded FROM drive_briefing.sources() s\n"
+    "  JOIN drive_briefing.source x USING (job_id) ORDER BY 1;"
+)
 
 
 def fill(js, **values):
@@ -549,6 +602,19 @@ def read_logs():
             tab or source_of(job, "month_tab"),
         )
         for i, (job, suffix, _, tab) in enumerate(JOBS)
+    ]
+
+
+def read_round_logs(x, y=0):
+    return [
+        read(
+            f"Read Round Log ({suffix})",
+            x + 200 * i,
+            source_of(job, "document_id"),
+            ROUND_LOG,
+            y=y,
+        )
+        for i, (job, suffix, _, _) in enumerate(JOBS)
     ]
 
 
@@ -714,22 +780,19 @@ w_nodes = [
     ),
     # Below the loop: n8n finishes the upper branches first. A briefing goes out even
     # when the round log cannot be read.
-    *[
-        read(
-            name,
-            1800 + 200 * i,
-            source_of(job, "document_id"),
-            ROUND_LOG,
-            y=1400,
-        )
-        for i, (job, name) in enumerate(REPORT_NODES)
-    ],
-    code("Find Reports", 3000, fill(FIND_REPORTS, NODES=REPORT_NODES), y=1400),
+    *read_round_logs(1800, y=1400),
+    code(
+        "Find Reports",
+        3000,
+        fill(FIND_REPORTS, NODES=REPORT_NODES, LOGS=dict(LOG_NODES)),
+        y=1400,
+    ),
     sql(
         "Register Reports",
         3200,
-        "SELECT added FROM drive_briefing.register_reports($1, $2::jsonb);",
-        "={{ $json.job_id }},{{ $json.reports }}",
+        "SELECT added, (SELECT r.added FROM drive_briefing.register_rounds($1, $3::boolean, $4::jsonb) r) AS rounds\n"
+        " FROM drive_briefing.register_reports($1, $2::jsonb);",
+        "={{ $json.job_id }},{{ $json.reports }},{{ $json.rounds !== '[]' }},{{ $json.rounds }}",
         y=1400,
     ),
     sql(
@@ -784,48 +847,55 @@ chain(
 m_nodes = [
     cron(
         "Check Times",
-        "45 7,8,13,19 * * *",
-        "15 8 * * *",
-        "0 10,14,20 * * *",
+        # Two minutes after the times of EXPECTED, not in one minute with the other flow.
+        "47 7,8,13,19 * * *",
+        "17 8 * * *",
+        "2 10,14,20 * * *",
     ),
     sql("Sources", 200, SOURCES, executeOnce=True),
     *read_logs(),
     read("Read Runs (World)", 1600, source_of(JOBS[0][0], "document_id"), RUN_LOG),
+    *read_round_logs(1800),
     code(
         "Find Missing",
-        1800,
-        fill(FIND_MISSING, NODES=LOG_NODES, EXPECTED=EXPECTED),
+        3000,
+        fill(
+            FIND_MISSING,
+            NODES=LOG_NODES,
+            REPORTS=dict(REPORT_NODES),
+            EXPECTED=EXPECTED,
+        ),
     ),
     sql(
         "Claim Missing",
-        2000,
+        3200,
         "SELECT * FROM drive_briefing.claim_missing($1::jsonb, $2);",
         "={{ $json.missing }},{{ $execution.id }}",
     ),
     code(
         "Compose Alert",
-        2200,
+        3400,
         fill(COMPOSE_ALERT, LABELS=LABELS, NOZERO=NO_ZERO_ROW),
     ),
-    telegram("Send Telegram (Missing)", 2400, "text"),
+    telegram("Send Telegram (Missing)", 3600, "text"),
     node(
         "Send Slack (Missing)",
         "slack",
         2.3,
-        2500,
+        3700,
         slack_fallback("$('Compose Alert').first().json.text"),
         y=200,
         onError="continueErrorOutput",
         retryOnFail=False,
     ),
-    code("Classify Alert", 2700, CLASSIFY_ALERT),
+    code("Classify Alert", 3900, CLASSIFY_ALERT),
     sql(
         "Record Missing",
-        2800,
+        4000,
         "SELECT recorded FROM drive_briefing.record_missing($1, $2);",
         "={{ $json.run_id }},{{ $json.state }}",
     ),
-    code("Fail On Unsent", 3000, FAIL_ON_UNSENT),
+    code("Fail On Unsent", 4300, FAIL_ON_UNSENT),
 ]
 m_conn = chain(
     {},
@@ -833,6 +903,7 @@ m_conn = chain(
     "Sources",
     *(name for _, name in LOG_NODES),
     "Read Runs (World)",
+    *(name for _, name in REPORT_NODES),
     "Find Missing",
     "Claim Missing",
     "Compose Alert",
