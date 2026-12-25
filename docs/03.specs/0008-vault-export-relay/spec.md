@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay"
-version: 0.1.0
+version: 0.1.1
 type: sdlc/spec
 status: draft
 owner: "@buenhyden"
@@ -21,9 +21,9 @@ created: "2026-12-25"
 
 ### Goal
 
-A script in Google Drive exports finished reports as Markdown. A receiver app on the
-owner's Windows host writes them into the vault. This Spec carries the exports from
-Drive to the Blog-data Gateway, where the app takes them, in support of
+Finished reports are Google Docs, and the round log of each tracker names them. A
+receiver app on the owner's Windows host writes them into the vault. This Spec carries
+the reports from Drive to the Blog-data Gateway, where the app takes them, in support of
 [REQ-0008](../../01.requirements/0008-workflow.md) FR-0003.
 
 ### Consumers
@@ -35,14 +35,15 @@ Drive to the Blog-data Gateway, where the app takes them, in support of
 
 ### In Scope
 
-1. An n8n flow that submits new and changed exports to the Gateway.
-2. A flow that tells its failures once in the chat for missing rounds.
+1. An n8n flow that submits new and changed reports to the Gateway, from the round
+   ledger that the briefings of SPEC-0007 already keep.
+2. One shared flow that tells the errors of n8n in the chat for missing rounds.
 3. Two routes for the receiver app: read what waits, acknowledge one report.
 4. The change of the alert for a stopped receiver.
 
 ### Out of Scope
 
-- The export script, the Gateway code, the note format and the receiver app. The
+- The Gateway code, the note format and the receiver app. The
   blog-data repository and the app's own repository hold them (blog-data SPEC-0185).
 - A signature. The owner decided that reports are not signed.
 - Any write to a vault, or a folder of a vault mounted here.
@@ -52,21 +53,39 @@ Drive to the Blog-data Gateway, where the app takes them, in support of
 
 ### Inputs and Outputs
 
-Input: `_manifest.csv` with the columns `path`, `run_id`, `doc_id`, `doc_modified`,
-`exported_at`, `sha256` and `export_file_id`, and the exported files. n8n reads both
-as a service account with viewer access, and each file by its ID, never by its name.
+Input: the tab `회차 로그` of each tracker, with `회차 키` and `보고서 URL`. The briefing
+flow reads it in the same run as the trackers and stores the newest report of each
+round in its ledger, from 2026-12-24 on. The key is `<name>-<YYYYMMDD>-<HHMM>-<slot>`,
+with `-rN` for a repeat, and a repeat replaces the earlier report. It is not briefed
+again. A second round of one slot on a day keeps a report of its own. A tracker without
+the tab, and a row without the address of a Google document,
+wait.
 
-At minute 5 and 35 the flow takes the rows whose `sha256` differs from the last one
-that got a final answer, at most 40 in one run, and rows that failed before last. It
-takes the hash of the text again and submits `path`, `run_id`, `doc_id`,
-`doc_modified`, `sha256` and `content` to `POST /v1/drive-exports` on the internal
-network, as strings and with a time zone in `doc_modified`. The field `result` of the
-answer is `accepted`, `duplicate`, `superseded` or `held`, and all four are final. Only
-a connection that failed is tried again at once, up to three times.
+The relay runs in the windows of the briefing flow, three minutes after it, and takes
+at most 40 rounds in one run: first those that wait, then those
+that failed in the last 30 days and all of the last seven days, the one looked at longest ago
+first. A delivered report is among them, because its document can be corrected without a
+new row in the tracker. A correction after seven days needs a new row. It reads the
+time of change of the document, and only when that is new it takes the text as
+Markdown and its SHA-256. The same hash as the last one with a final answer ends the
+way; only that last one counts, so a text that goes back to an earlier one is sent
+again. Otherwise it submits `run_id`, `bundle`, `doc_id`, `doc_modified`, `source_url`,
+`sha256` and `content` to `POST /v1/drive-exports` on the internal network. The field `result`
+of the answer is `accepted`, `duplicate`, `superseded` or `held`, and all four are
+final. Only a connection that failed is tried again at once, up to three times.
 
-A row without `export_file_id` waits. A run ID of letters, digits and hyphens passes
-whatever its form, so `-r2` and older ones do. The path in the manifest and the file
-in Drive must both be named `<run_id>.md`. The flow computes no item ID.
+A report that is sent again changes nothing in the briefing of its round: no email and
+no Telegram message goes out.
+
+The numbers follow the quota of the Drive API, read on 2026-12-25: 325,000 units a
+minute for one user, and 200 units for an export. Forty reports with two calls each stay
+below 16,000 units even if both calls cost as much as an export. About ten rounds a day make some 70 in a
+week, so each is looked at in every second run.
+
+What depends on the Gateway is in three nodes, `Check Text`, `Submit` and
+`Read Answer`. Another queue in its place changes these only.
+
+Google is read with a credential of its own, whose only scope is reading.
 
 The app reads `GET /v1/drive-exports` and sends `POST /v1/drive-exports/{id}/acks` over
 HTTPS. Both routes admit the address of the one Windows host only. The submission has
@@ -74,18 +93,19 @@ no route from outside.
 
 ### Failure Behavior
 
-- An unreadable, changed or suddenly empty manifest makes the flow forget nothing.
-- A bad row, a wrong file name, a file over the limit and a report that the Gateway
-  refuses, as with a 400, are told at once and do not stop the others. None of them
-  counts as sent. A hash that does not fit and an unreadable file are
-  told after three runs in a row, because the script may be writing.
-- A Gateway that gives no answer, an error or an unknown state ends the run. It is
-  told after two runs in a row, a refused token at once. The report concerned goes last in the next run, so one
-  report that breaks the Gateway does not hold up the others.
-- A problem is told once a day until it is solved, because the export may leave the
-  archive after 30 days. It also fails one run a day only, so other alerts on failed
-  runs stay quiet.
-- The memory of the flow can be lost. The Gateway then answers `duplicate`.
+- A document that cannot be read or is empty is tried again in the next runs and fails
+  after the seventh time in a row; it is still tried, and ends the failure when it can
+  be read. A 500 of the Gateway counts the same way. A report over 1 MiB or refused by the Gateway, as
+  with a 400, fails at once. None of them counts as sent, and none stops the others. A
+  failed report is looked at again when its document changes.
+- Drive or a Gateway that gives no answer or another error ends the run. The report
+  waits and does not use up its tries.
+- A failed report, and one that waits for more than an hour, fails one run a day until
+  it is solved or 30 days old, so other alerts on failed runs stay quiet.
+- The shared alert shows only messages of our own form, because others can hold private
+  text, and tells the same error once an hour.
+- A key or an address of another form in the round log fails the run of the briefing
+  after the briefings went out.
 - A missing round leaves nothing to wait for. The alert for missing rounds therefore
   stays as it is; only the alert for a stopped receiver depends on waiting reports.
 
@@ -93,21 +113,21 @@ no route from outside.
 
 ### Criteria
 
-- **AC-0001**: Each new content of an export reaches the Gateway, also after a failed
-  run, and a row with a final answer is not sent again.
-- **AC-0002**: Each failure is told by Telegram once a day until it is solved and names no more than the run ID
-  and the reason.
+- **AC-0001**: Each new content of the newest report of a round reaches the Gateway,
+  also after a failed run, and one with a final answer is not sent again.
+- **AC-0002**: Each report that needs a person or waits too long is told by Telegram
+  once a day until it is solved or 30 days old, with no more than its run ID and the reason.
 - **AC-0003**: The two routes of the app admit one address, and the submission cannot
   be reached from outside.
 - **AC-0004**: A receiver that does not run raises an alert only while reports wait.
-- **AC-0005**: No file ID, address, token or credential is in this repository or in
+- **AC-0005**: No document ID, address, token or credential is in this repository or in
   the workflow backup.
 
 ### Verification Strategy
 
 | Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| CHK-0001 | Flow contract, selection, answers and alert rules | Unit tests with synthetic files | No Google, Gateway or Telegram | The flows change | Test result |
+| CHK-0001 | Flow contract, selection, answers and alert rules | Unit tests with synthetic data, and the ledger in a throwaway PostgreSQL | No Google, Gateway or Telegram | The flows change | Test result |
 | CHK-0002 | Routes and producers | The Traefik file and the producer map | No running service | The routes change | Test result |
 | CHK-0003 | The alert for a stopped receiver | `promtool` cases | No real Prometheus | The alert changes | Test result |
 | CHK-0004 | Real reports | The running n8n and Gateway | One host | After the activation | Observation rows |

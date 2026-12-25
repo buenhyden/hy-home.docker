@@ -8,145 +8,195 @@
           "interval": [
             {
               "field": "cronExpression",
-              "expression": "5,35 * * * *"
+              "expression": "8-58/10 7-10 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "8-58/10 13-14 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "8-58/10 19-20 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "8 23 * * *"
             }
           ]
         }
       },
-      "name": "Every Half Hour",
+      "name": "In The Windows",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
         0,
         0
       ],
-      "id": "every-half-hour"
+      "id": "in-the-windows"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT manifest_file_id FROM vault_relay.setting WHERE enabled;",
+        "query": "SELECT * FROM drive_briefing.due_exports(40);",
         "options": {}
       },
-      "name": "Setting",
+      "name": "Due Reports",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
         200,
         0
       ],
-      "id": "setting",
+      "id": "due-reports",
       "executeOnce": true
-    },
-    {
-      "parameters": {
-        "authentication": "serviceAccount",
-        "resource": "file",
-        "operation": "download",
-        "fileId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "={{ $json.manifest_file_id }}"
-        },
-        "options": {
-          "binaryPropertyName": "data"
-        }
-      },
-      "name": "Get Manifest",
-      "type": "n8n-nodes-base.googleDrive",
-      "typeVersion": 3,
-      "position": [
-        400,
-        0
-      ],
-      "id": "get-manifest",
-      "retryOnFail": false,
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "jsCode": "const st = $getWorkflowStaticData('global');\nconst noteFailure = (row, reason) => {\n  const old = (st.fail ?? {})[row.path];\n  const n = old?.sha === row.sha256 ? old.n + 1 : 1;\n  st.fail = { ...st.fail, [row.path]: { sha: row.sha256, n, reason, run: /^[A-Za-z0-9-]{1,128}$/.test(row.run_id) ? row.run_id : `line-${row.line}` } };\n};\nconst noteDown = (reason) => { st.down = { reason, n: (st.down?.n ?? 0) + 1, at: Date.now() }; };\n\nconst COLUMNS = ['path', 'run_id', 'doc_id', 'doc_modified', 'exported_at', 'sha256', 'export_file_id'];\nconst parse = (text) => {\n  const rows = [];\n  let row = [], cell = '', quoted = false;\n  for (let i = 0; i < text.length; i += 1) {\n    const c = text[i];\n    if (quoted) {\n      if (c !== '\"') cell += c;\n      else if (text[i + 1] === '\"') { cell += '\"'; i += 1; } else quoted = false;\n    } else if (c === '\"') quoted = true;\n    else if (c === ',') { row.push(cell); cell = ''; }\n    else if (c === '\\n') { row.push(cell.replace(/\\r$/, '')); rows.push(row); row = []; cell = ''; }\n    else cell += c;\n  }\n  if (cell || row.length) { row.push(cell.replace(/\\r$/, '')); rows.push(row); }\n  return quoted ? null : rows.filter((r) => r.some((v) => v.trim()));\n};\nst.run = Date.now();\nconst stop = (reason) => { noteDown(reason); return [{ json: { rows: [] } }]; };\nif (!$input.first()?.binary?.data) return stop('manifest_unreadable');\nconst table = parse((await this.helpers.getBinaryDataBuffer(0, 'data')).toString('utf8').replace(/^\\uFEFF/, ''));\nconst head = table?.[0]?.map((v) => v.trim()) ?? [];\n// A half written file must not look like an empty one.\nif (COLUMNS.some((c) => !head.includes(c))) return stop('manifest_changed');\n// Losing every row at once is a fault of the export and no reason to forget.\nif (table.length === 1 && Object.keys(st.sent ?? {}).length) return stop('manifest_empty');\nif (/^manifest/.test(st.down?.reason ?? '')) st.down = null;\n// The last row of a path counts.\nconst byPath = new Map(table.slice(1).map((r, i) => {\n  const row = Object.fromEntries(COLUMNS.map((c) => [c, (r[head.indexOf(c)] ?? '').trim()]));\n  row.sha256 = row.sha256.toLowerCase();\n  return [row.path || `row-${i + 2}`, { ...row, path: row.path || `row-${i + 2}`, named: row.path !== '', line: i + 2 }];\n}));\nconst keep = (o, still) => Object.fromEntries(Object.entries(o ?? {}).filter(([path, v]) => byPath.has(path) && still(byPath.get(path), v)));\nst.sent = keep(st.sent, () => true);\n// A failure ends with its version: corrected, taken back or waiting for the script.\nst.fail = keep(st.fail, (row, f) => f.sha === row.sha256 && row.export_file_id !== '' && st.sent[row.path] !== row.sha256);\nconst rows = [];\nfor (const row of byPath.values()) {\n  if (!row.export_file_id || st.sent[row.path] === row.sha256) continue;\n  // Only the letters of the run ID are checked: repeats and older forms are welcome.\n  const valid = row.named && row.path.length <= 300 && !/[\\u0000-\\u001f\\\\]|(^|\\/)\\.\\.?(\\/|$)|^\\//.test(row.path)\n    && /^[A-Za-z0-9-]{1,128}$/.test(row.run_id) && /^[A-Za-z0-9_-]{10,128}$/.test(row.doc_id)\n    && /^[A-Za-z0-9_-]{10,128}$/.test(row.export_file_id) && /^[0-9a-f]{64}$/.test(row.sha256)\n    && !Number.isNaN(Date.parse(row.doc_modified)) && /(Z|[+-]\\d\\d:\\d\\d)$/.test(row.doc_modified);\n  if (!valid) noteFailure(row, 'bad_row');\n  else if (row.path.split('/').at(-1) !== `${row.run_id}.md`) noteFailure(row, 'name_mismatch');\n  else rows.push(row);\n}\nreturn [{ json: { rows } }];\n"
-      },
-      "name": "Read Manifest",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        600,
-        0
-      ],
-      "id": "read-manifest"
-    },
-    {
-      "parameters": {
-        "jsCode": "const fail = $getWorkflowStaticData('global').fail ?? {};\nconst tries = (r) => fail[r.path]?.n ?? 0;\nreturn $input.first().json.rows.toSorted((a, b) => tries(a) - tries(b)).slice(0, 40).map((json) => ({ json }));\n"
-      },
-      "name": "Pick Files",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        800,
-        0
-      ],
-      "id": "pick-files"
     },
     {
       "parameters": {
         "batchSize": 1,
         "options": {}
       },
-      "name": "Loop Over Files",
+      "name": "Loop Over Reports",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        1000,
+        400,
         0
       ],
-      "id": "loop-over-files"
+      "id": "loop-over-reports"
     },
     {
       "parameters": {
-        "authentication": "serviceAccount",
-        "resource": "file",
-        "operation": "download",
-        "fileId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "={{ $json.export_file_id }}"
-        },
+        "method": "GET",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.doc_id }}?fields=mimeType,modifiedTime,trashed&supportsAllDrives=true",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
         "options": {
-          "binaryPropertyName": "data"
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
         }
       },
-      "name": "Get File",
-      "type": "n8n-nodes-base.googleDrive",
-      "typeVersion": 3,
+      "name": "Get Info",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
-        1200,
+        600,
         0
       ],
-      "id": "get-file",
+      "id": "get-info",
       "retryOnFail": false,
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "jsCode": "const row = $('Pick Files').all()[$runIndex].json;\nif (!$input.first()?.binary?.data) return [{ json: { row, content: '', problem: 'file_unreadable' } }];\n// The ID leads to the file, and its name must be the one of the round.\nif ($input.first().binary.data.fileName !== `${row.run_id}.md`) return [{ json: { row, content: '', problem: 'name_mismatch' } }];\nconst content = (await this.helpers.getBinaryDataBuffer(0, 'data')).toString('utf8');\nreturn [{ json: { row, content, problem: content.trim() ? '' : 'file_empty' } }];\n"
+        "jsCode": "const denied = (code, body) => code === 404 || (code === 403 && /^(insufficientFilePermissions|cannotExportFile|exportSizeLimitExceeded|cannotDownloadFile)$/.test(body?.error?.errors?.[0]?.reason ?? ''));\n\nconst report = $('Due Reports').all()[$runIndex].json;\nconst r = $input.first().json;\nconst code = Number(r.statusCode) || 0;\nconst info = r.body && typeof r.body === 'object' ? r.body : {};\nconst out = (verdict, error = '') => [{ json: { report, modified: String(info.modifiedTime ?? ''), fetch: verdict === '', verdict, error } }];\nif (denied(code, info)) return out('again', 'doc_unreadable');\nif (code !== 200) return out('down', `drive_${code || 'no_answer'}`);\nif (info.trashed || info.mimeType !== 'application/vnd.google-apps.document' || Number.isNaN(Date.parse(info.modifiedTime))) return out('again', 'doc_unusable');\nreturn out(['done', 'failed'].includes(report.export_state) && report.doc_modified === info.modifiedTime ? 'same' : '');\n"
       },
-      "name": "Read File",
+      "name": "Check Info",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "check-info"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "yes",
+              "leftValue": "={{ $json.fetch }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "name": "Changed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1000,
+        0
+      ],
+      "id": "changed"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.report.doc_id }}/export?mimeType=text%2Fmarkdown",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "name": "Get Text",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "get-text",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const denied = (code, body) => code === 404 || (code === 403 && /^(insufficientFilePermissions|cannotExportFile|exportSizeLimitExceeded|cannotDownloadFile)$/.test(body?.error?.errors?.[0]?.reason ?? ''));\n\nconst { report, modified } = $('Check Info').last().json;\nconst r = $input.first().json;\nconst code = Number(r.statusCode) || 0;\nconst text = typeof r.data === 'string' ? r.data : typeof r.body === 'string' ? r.body : '';\nlet answer = {};\ntry { if (code >= 400) answer = JSON.parse(text); } catch {}\nconst [verdict, error] = denied(code, answer) ? ['again', 'doc_unreadable'] : code !== 200 ? ['down', `drive_${code || 'no_answer'}`]\n  : text.trim() ? ['', ''] : ['again', 'doc_empty'];\nreturn [{ json: { report, modified, text, verdict, error } }];\n"
+      },
+      "name": "Read Text",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1400,
         0
       ],
-      "id": "read-file"
+      "id": "read-text"
     },
     {
       "parameters": {
         "action": "hash",
         "type": "SHA256",
-        "value": "={{ $json.content || ' ' }}",
-        "dataPropertyName": "actual",
+        "value": "={{ $json.text || ' ' }}",
+        "dataPropertyName": "sha256",
         "encoding": "hex"
       },
       "name": "Hash Text",
@@ -160,16 +210,16 @@
     },
     {
       "parameters": {
-        "jsCode": "const { row, content, problem, actual } = $input.first().json;\nconst { path, run_id, doc_id, doc_modified, sha256 } = row;\nconst payload = { path, run_id, doc_id, doc_modified, sha256, content };\nconst reason = problem || (actual !== sha256 ? 'hash_mismatch' : Buffer.byteLength(JSON.stringify(payload)) > 1048576 ? 'too_large' : '');\nreturn [{ json: { row, reason, send: reason === '', payload: reason ? null : payload } }];\n"
+        "jsCode": "const BUNDLES = {\"drive-world-news-briefing\": \"R-World-News-Briefing\", \"drive-it-news-briefing\": \"R-DevOps-Briefing\", \"drive-business-ideas-briefing\": \"R-Solo-Business-Ideas-Research\", \"drive-email-dev\": \"R-Email-Dev-Briefing\", \"drive-jobs-briefing\": \"R-Job-Briefing\", \"drive-money-briefing\": \"R-Income-Briefing\"};\nconst { report, modified, text, sha256, verdict, error } = $input.first().json;\nconst bundle = BUNDLES[report.job_id];\nconst payload = { run_id: report.run_key, bundle, doc_id: report.doc_id, doc_modified: modified,\n  source_url: `https://docs.google.com/document/d/${report.doc_id}/edit`, sha256, content: text };\nconst [end, why] = verdict ? [verdict, error] : !bundle ? ['refused', 'no_bundle'] : sha256 === report.export_sha256 ? ['final', '']\n  : Buffer.byteLength(JSON.stringify(payload)) > 1048576 ? ['refused', 'too_large'] : ['', ''];\n// Without a folder the document is not to blame, so the next run looks again.\nreturn [{ json: { report, modified: why === 'no_bundle' ? '' : modified, sha256, send: end === '', payload: end ? null : payload, verdict: end, error: why } }];\n"
       },
-      "name": "Check File",
+      "name": "Check Text",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1800,
         0
       ],
-      "id": "check-file"
+      "id": "check-text"
     },
     {
       "parameters": {
@@ -211,6 +261,15 @@
         "url": "http://blog-ingestion:8787/v1/drive-exports",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.payload.run_id }}:{{ $json.payload.sha256 }}"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json.payload) }}",
@@ -245,16 +304,33 @@
     },
     {
       "parameters": {
-        "jsCode": "const st = $getWorkflowStaticData('global');\nconst noteFailure = (row, reason) => {\n  const old = (st.fail ?? {})[row.path];\n  const n = old?.sha === row.sha256 ? old.n + 1 : 1;\n  st.fail = { ...st.fail, [row.path]: { sha: row.sha256, n, reason, run: /^[A-Za-z0-9-]{1,128}$/.test(row.run_id) ? row.run_id : `line-${row.line}` } };\n};\nconst noteDown = (reason) => { st.down = { reason, n: (st.down?.n ?? 0) + 1, at: Date.now() }; };\n\nconst FINAL = ['accepted', 'duplicate', 'superseded', 'held'];\nconst { row, reason, send } = $('Check File').last().json;\nlet go = (Date.now() - Date.parse($('Every Half Hour').first().json.timestamp)) / 1000 < 600;\nif (!send) noteFailure(row, reason);\nelse {\n  const r = $input.first().json;\n  const e = r.error;\n  const code = Number(r.statusCode ?? e?.httpCode ?? e?.status ?? e?.statusCode ?? /^(\\d{3})\\b/.exec(e?.message ?? e ?? '')?.[1]) || 0;\n  const body = r.body && typeof r.body === 'object' ? r.body : {};\n  if (!e && code >= 200 && code < 300 && FINAL.includes(body.result)) {\n    st.sent = { ...st.sent, [row.path]: row.sha256 };\n    st.fail = Object.fromEntries(Object.entries(st.fail ?? {}).filter(([path]) => path !== row.path));\n    st.down = null;\n  } else if (code >= 400 && code < 500 && ![401, 403, 404, 408, 429].includes(code)) {\n    noteFailure(row, `refused_${code}`);\n    st.down = null;\n  } else {\n    noteDown(`gateway_${code || 'no_answer'}`);\n    noteFailure(row, `gateway_${code || 'no_answer'}`);\n    go = false;\n  }\n}\nreturn [{ json: { go } }];\n"
+        "jsCode": "const FINAL = ['accepted', 'duplicate', 'superseded', 'held'];\nconst info = $('Check Info').last().json;\nconst { report, modified, sha256 = '', verdict, error } = info.fetch ? $('Check Text').last().json : info;\nlet [result, why] = [verdict, error];\nif (!result) {\n  const r = $input.first().json;\n  const code = Number(r.statusCode) || 0;\n  if ([200, 201].includes(code) && FINAL.includes(r.body?.result)) result = 'final';\n  else if ([400, 409, 413, 415, 422].includes(code)) [result, why] = ['refused', `refused_${code}`];\n  else if (code === 500) [result, why] = ['again', 'gateway_500'];\n  else [result, why] = ['down', `gateway_${code || 'no_answer'}`];\n}\nconst inTime = (Date.now() - Date.parse($('In The Windows').first().json.timestamp)) / 1000 < 300;\nreturn [{ json: { round_id: report.round_id, run_key: report.run_key, doc_id: report.doc_id, result, sha256: result === 'final' ? sha256 : '',\n  modified, error: why, go: result !== 'down' && inTime } }];\n"
       },
-      "name": "Record Answer",
+      "name": "Read Answer",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         2400,
         0
       ],
-      "id": "record-answer"
+      "id": "read-answer"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT state FROM drive_briefing.record_export($1::uuid, $2, $3, $4, $5, $6, $7);",
+        "options": {
+          "queryReplacement": "={{ $json.round_id }},{{ $json.run_key }},{{ $json.doc_id }},{{ $json.result }},{{ $json.sha256 }},{{ $json.modified }},{{ $json.error }}"
+        }
+      },
+      "name": "Record Result",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        2600,
+        0
+      ],
+      "id": "record-result"
     },
     {
       "parameters": {
@@ -263,7 +339,7 @@
           "conditions": [
             {
               "id": "yes",
-              "leftValue": "={{ $json.go }}",
+              "leftValue": "={{ $('Read Answer').last().json.go }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -285,23 +361,26 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2600,
+        2800,
         0
       ],
       "id": "go-on"
     },
     {
       "parameters": {
-        "jsCode": "const st = $getWorkflowStaticData('global');\nconst PATIENCE = { hash_mismatch: 3, file_unreadable: 3, file_empty: 3 };\n// An outage that this run did not meet is over, or nobody knows.\nif (st.down && st.down.at < st.run) st.down = null;\nconst found = Object.values(st.fail ?? {}).filter((f) => f.n >= (f.reason.startsWith('gateway_') ? 3 : PATIENCE[f.reason] ?? 1))\n  .map((f) => `${f.run}:${f.reason}:${/^[0-9a-f]{64}$/.test(f.sha) ? f.sha.slice(0, 8) : 'none'}`);\n// A refused token does not mend itself.\nif (st.down && (st.down.n >= 2 || /_40[13]$/.test(st.down.reason))) found.unshift(`relay:${st.down.reason}:none`);\nconst now = Date.now();\nst.told = Object.fromEntries(Object.entries(st.told ?? {}).filter(([, at]) => now - at < 24 * 3600 * 1000 - 60 * 1000));\nconst fresh = found.filter((e) => !(e in st.told)).slice(0, 20);\nst.told = { ...st.told, ...Object.fromEntries(fresh.map((e) => [e, now])) };\nreturn fresh.length ? [{ json: { message: `VAULT_RELAY ${fresh.join(' ')}` } }] : [];\n"
+        "operation": "executeQuery",
+        "query": "SELECT message FROM drive_briefing.export_problems();",
+        "options": {}
       },
-      "name": "Report Problems",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
+      "name": "Problems",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
       "position": [
-        800,
+        200,
         400
       ],
-      "id": "report-problems"
+      "id": "problems",
+      "executeOnce": true
     },
     {
       "parameters": {
@@ -312,97 +391,104 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        1000,
+        400,
         400
       ],
       "id": "fail-the-run"
     }
   ],
   "connections": {
-    "Every Half Hour": {
+    "In The Windows": {
       "main": [
         [
           {
-            "node": "Setting",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Setting": {
-      "main": [
-        [
-          {
-            "node": "Get Manifest",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Get Manifest": {
-      "main": [
-        [
-          {
-            "node": "Read Manifest",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Read Manifest": {
-      "main": [
-        [
-          {
-            "node": "Pick Files",
+            "node": "Due Reports",
             "type": "main",
             "index": 0
           },
           {
-            "node": "Report Problems",
+            "node": "Problems",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Pick Files": {
+    "Due Reports": {
       "main": [
         [
           {
-            "node": "Loop Over Files",
+            "node": "Loop Over Reports",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Loop Over Files": {
+    "Loop Over Reports": {
       "main": [
         [],
         [
           {
-            "node": "Get File",
+            "node": "Get Info",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Get File": {
+    "Get Info": {
       "main": [
         [
           {
-            "node": "Read File",
+            "node": "Check Info",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Read File": {
+    "Check Info": {
+      "main": [
+        [
+          {
+            "node": "Changed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Changed?": {
+      "main": [
+        [
+          {
+            "node": "Get Text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Text": {
+      "main": [
+        [
+          {
+            "node": "Read Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Text": {
       "main": [
         [
           {
@@ -417,14 +503,14 @@
       "main": [
         [
           {
-            "node": "Check File",
+            "node": "Check Text",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Check File": {
+    "Check Text": {
       "main": [
         [
           {
@@ -446,7 +532,7 @@
         ],
         [
           {
-            "node": "Record Answer",
+            "node": "Read Answer",
             "type": "main",
             "index": 0
           }
@@ -457,14 +543,25 @@
       "main": [
         [
           {
-            "node": "Record Answer",
+            "node": "Read Answer",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Record Answer": {
+    "Read Answer": {
+      "main": [
+        [
+          {
+            "node": "Record Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Result": {
       "main": [
         [
           {
@@ -479,14 +576,14 @@
       "main": [
         [
           {
-            "node": "Loop Over Files",
+            "node": "Loop Over Reports",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Report Problems": {
+    "Problems": {
       "main": [
         [
           {
@@ -501,14 +598,14 @@
   "active": false,
   "settings": {
     "executionOrder": "v1",
-    "executionTimeout": 1500,
+    "executionTimeout": 540,
     "timezone": "Asia/Seoul",
     "saveExecutionProgress": false,
     "saveManualExecutions": false,
     "saveDataErrorExecution": "none",
     "saveDataSuccessExecution": "none",
     "callerPolicy": "workflowsFromSameOwner",
-    "errorWorkflow": "VaultRelayAlert1"
+    "errorWorkflow": "OpsErrorAlert001"
   },
   "pinData": {}
 }

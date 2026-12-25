@@ -2234,6 +2234,7 @@
           "tests/validation/test_n8n_vault_export_relay.py",
           "infra/07-workflow/n8n/workloads/drive-briefing/",
           "infra/07-workflow/n8n/workloads/vault-export-relay/",
+          "infra/07-workflow/n8n/workloads/error-alert/",
           "infra/07-workflow/n8n/workloads/research-mail/",
           "tests/validation/test_blog_gateway_routes.py",
           "infra/07-workflow/n8n/workloads/blog-gateway/",

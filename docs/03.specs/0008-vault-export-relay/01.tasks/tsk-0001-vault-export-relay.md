@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay Task"
-version: 0.1.0
+version: 0.1.1
 type: sdlc/task
 status: draft
 owner: "@buenhyden"
@@ -22,7 +22,7 @@ created: "2026-12-25"
 
 ### Objective and Parent
 
-This Task executes W1 to W3 of [SPEC-0008-PLAN-0001](../plan.md).
+This Task executes W1 to W4 of [SPEC-0008-PLAN-0001](../plan.md).
 
 ### Inputs and Authority
 
@@ -36,6 +36,17 @@ not remembered as sent, that the path is `POST /v1/drive-exports` with the scope
 `drive_submit`, `drive_read` and `drive_ack` and a token for each, and that the file
 and the end of its path are named `<run_id>.md`. With the answers of blog-data the user
 ordered the commit and the pull request.
+
+#### W4 Order
+
+Source: user. On 2026-12-25 @buenhyden handed over the final list of the path: the
+relay takes the documents that the round log names, the export script and its manifest
+are dropped, and briefings and relay share one ledger. After a comparison with the
+running state the user decided: extend `drive_briefing.round` instead of a new table,
+send nothing again for a repeat, compare with the newest hash only, keep the IT news
+and the email at the full hours, and wait for a new tag of the Gateway. The user then
+fixed the run times: windows after the rounds and one run at 23:05, 49 runs a day. A commit, a
+merge and any step on the host are not covered.
 
 ## Execution Log
 
@@ -58,8 +69,44 @@ ordered the commit and the pull request.
   now failed by a node of its own, the text is escaped, and the test runner drops the
   state of a throwing node as n8n does. Three low ones are corrected too. Only the
   author checked these corrections.
+- W1: pull request 1830 merged on 2026-12-25 as `013c1b1`. The two routes went live with
+  it: 403 from this host for both, 404 for the submission from outside.
+- W4: the ledger, the reading of the round log, the relay, the shared error alert and
+  the absence times are written. The manifest, its table and the first alert flow are
+  removed; none of them was ever applied.
+- W4, review: an independent review found two high and seven medium defects. A solved
+  failure would have stayed failed and told every day, and two rounds of one slot on a
+  day would have overwritten each other. These and the medium ones are corrected with
+  tests, except one that is written down: the business tracker overwrites its rows, so
+  of two rounds between two windows only the later one is briefed. A second look found
+  nothing above low. Left as they are: a report that always times out holds up the look
+  at delivered ones, a general 500 uses up tries, and a round log that disappears after
+  use waits in silence.
+- W4, review of the vault folder: an independent review of `dbb644b` found two medium
+  and three low defects. Corrected with tests: a report without a folder was never
+  looked at again after the folder was added, a new run ID with the same text was not
+  submitted, and a very long key stopped the other trackers. The narrower form of the
+  key is written down. Only the author checked these corrections. Open, because all four
+  answers are final by the owner's decision: a row corrected to an older document is
+  answered `superseded`, so the vault keeps the wrong one and nobody is told.
 
 ### Blockers and Decisions
+
+- The list asked for waits of 30 s, 2 min and 5 min inside a run. The relay tries
+  again in its next run instead and ends a run at an outage, because forty reports would not fit
+  into one run otherwise. An outage does not use up the six tries of a report.
+- The relay starts three minutes after the briefing flow. In the same minute it would miss
+  what that flow has just stored, at night until the next morning.
+- The owner asked on 2026-12-25 that a corrected document is sent again without a new row
+  in the tracker. The ledger and the relay of W4 did this already, with the state `done`
+  for a delivered report; the Spec now gives the period, the number and the quota, and a
+  test holds the limit of seven days.
+- The queue of the Gateway stays for now. Kafka or a lighter queue is looked at later.
+- The request was compared on 2026-12-25 with the contract in the Gateway tag
+  `ingestion-gateway-a864437219`. It also needs `bundle`, the folder in the vault, which
+  the relay did not send, so every report would have been refused. The relay now has the
+  folder of each job, and the briefing flow refuses the run IDs that the Gateway does.
+- The world news, the IT news and the email have no round log yet, so their reports wait.
 
 - Three rules of the handover were corrected with the user's consent. The alert for
   missing rounds does not depend on waiting reports, because a missing round leaves
@@ -81,8 +128,11 @@ ordered the commit and the pull request.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | E01 | AC-0001, AC-0002, AC-0005 | W1 | automated | The flows of this change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_vault_export_relay` | 0 | PASS | This Task: 31 tests with synthetic files | true | - |
 | E02 | AC-0003 | W1 | automated | The routes of this change | Python 3.12.3 unittest | `python3 -m unittest tests.validation.test_blog_gateway_routes` | 0 | PASS | This Task: 7 tests | true | - |
-| E03 | AC-0001, AC-0002, AC-0003 | W2 | observation | Real reports in the running n8n and Gateway | Owner-run | - | - | NOT_RUN | Waits for the image and the import | true | - |
+| E03 | AC-0001, AC-0002, AC-0003 | W2 | observation | Real reports in the running n8n and Gateway | Owner-run | - | - | NOT_RUN | Waits for the next tag, the import and the shared folders | true | - |
 | E04 | AC-0004 | W3 | automated | The receiver alerts | `promtool` | - | - | NOT_RUN | Waits for the image, because its metrics do not exist yet | true | - |
+| E05 | AC-0001, AC-0002, AC-0005 | W4 | automated | The flows of the W4 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_vault_export_relay tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: the ledger tests belong to E06 | true | - |
+| E06 | AC-0001, AC-0002 | W4 | automated | The ledger of the W4 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_drive_briefing.LedgerSql` | 0 | PASS | This Task: 10 tests in one shared container; the new ledger over the live one was tried by a script outside the repository | true | - |
+| E07 | AC-0001 | W4 | automated | Requests of the relay for the six jobs, a repeat and a correction | The submission code of the Gateway tag `ingestion-gateway-a864437219`, database in memory | A script outside the repository | 0 | PASS | This Task: all taken; without `bundle` the same request is refused | true | - |
 
 ### Resolution Links
 

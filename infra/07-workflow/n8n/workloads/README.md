@@ -1,6 +1,6 @@
 ---
 title: "n8n 독립 워크로드"
-version: "1.6.6"
+version: "1.6.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -32,8 +32,8 @@ Airflow의 P04가 소유하며, 실제 import·예약·자격 증명 작업은 T
 - [일반 이메일](general-mail/README.md): 연구 보고서가 아닌 일반 이메일의 제출·인가·중복 방지·계정 한도·템플릿 일치를 PostgreSQL 함수로 강제하는 계약과 발송 workflow(추적 JSON은 비활성, 운영에는 2026-12-12부터 적용).
 - [일일 인프라 상태 메일](infra-status-mail/README.md): GitHub·Docker·Kubernetes 상태를 읽기 전용으로 모아
   일반 이메일 원장에 하루 한 건 제출하는 비활성 흐름과 템플릿 등록 SQL입니다.
-- [Vault 보고서 중계](vault-export-relay/README.md): Drive에서 내보낸 보고서를 Blog-data Gateway로 넘기는 비활성 흐름과
-  그 실패 알림입니다.
+- [Vault 보고서 중계](vault-export-relay/README.md): 회차마다 분석 보고서를 Blog-data Gateway로 넘기는 비활성 흐름입니다.
+- [n8n 오류 알림](error-alert/README.md): 실패한 흐름을 운영 Telegram으로 알리는 비활성 흐름입니다.
 - [Drive 회차 브리핑](drive-briefing/README.md): Google 스프레드시트 트래커의 새 회차를 메일과 Telegram으로 알리고
   빠진 정시 회차를 경고하는 비활성 흐름 두 개와 원장 DDL입니다.
 - [Task Runner 예열](task-runner-warmup/README.md): 아침 회차 전에 JS runner를
@@ -47,7 +47,7 @@ Airflow의 P04가 소유하며, 실제 import·예약·자격 증명 작업은 T
 
 ### Interfaces
 
-없음: 이 디렉터리 자체는 포트나 API를 노출하지 않으며, 워크로드별 입출력은 `blog-gateway/`, `drive-briefing/`, `general-mail/`, `infra-status-mail/`, `manifest-outbox-notifier/`, `research-mail/`, `search-tools/`, `task-runner-warmup/`, `vault-export-relay/`, `wiki-dispatch/` 각 README를 따른다.
+없음: 이 디렉터리 자체는 포트나 API를 노출하지 않으며, 워크로드별 입출력은 `blog-gateway/`, `drive-briefing/`, `error-alert/`, `general-mail/`, `infra-status-mail/`, `manifest-outbox-notifier/`, `research-mail/`, `search-tools/`, `task-runner-warmup/`, `vault-export-relay/`, `wiki-dispatch/` 각 README를 따른다.
 
 #### Security Boundary
 

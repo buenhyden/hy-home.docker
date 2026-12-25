@@ -19,6 +19,7 @@ SETTINGS = {
     "saveDataErrorExecution": "none",
     "saveDataSuccessExecution": "none",
     "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorAlert001",
 }
 # job, node suffix, label, log tab. Without a log tab the rounds are read from the
 # month tab, whose name changes.
@@ -39,18 +40,29 @@ ITEM_TABS = {
 # The world news keep such a run in a tab of their own, but no such row was seen yet.
 NO_ZERO_ROW = ("drive-world-news-briefing", "drive-it-news-briefing", "drive-email-dev")
 RUN_LOG = "실행 로그"
-# The scheduled rounds and the hour (KST) at which their rows must exist.
+# After the rounds only, and once at night for late rows and repeats: 49 runs a day.
+WINDOWS = (
+    "5-55/10 7-10 * * *",
+    "5-55/10 13-14 * * *",
+    "5-55/10 19-20 * * *",
+    "5 23 * * *",
+)
+# The common round log. A tracker without the tab has no report for the vault yet.
+ROUND_LOG = "회차 로그"
+# The scheduled rounds and the time (KST) at which their rows must exist: 45 minutes
+# after the round. The IT news wait for an approval by hand, and the email has no fixed
+# minute, so they keep the full hours.
 EXPECTED = (
-    ("drive-world-news-briefing", "am", 10),
-    ("drive-world-news-briefing", "pm", 14),
-    ("drive-world-news-briefing", "night", 20),
-    ("drive-it-news-briefing", "am", 10),
-    ("drive-it-news-briefing", "pm", 14),
-    ("drive-it-news-briefing", "night", 20),
-    ("drive-business-ideas-briefing", "t1", 10),
-    ("drive-email-dev", "am", 10),
-    ("drive-jobs-briefing", "am", 10),
-    ("drive-money-briefing", "am", 10),
+    ("drive-world-news-briefing", "am", "07:45"),
+    ("drive-world-news-briefing", "pm", "13:45"),
+    ("drive-world-news-briefing", "night", "19:45"),
+    ("drive-it-news-briefing", "am", "10:00"),
+    ("drive-it-news-briefing", "pm", "14:00"),
+    ("drive-it-news-briefing", "night", "20:00"),
+    ("drive-business-ideas-briefing", "t1", "08:15"),
+    ("drive-email-dev", "am", "10:00"),
+    ("drive-jobs-briefing", "am", "08:45"),
+    ("drive-money-briefing", "am", "08:15"),
 )
 
 # Shared by both flows. A log tab ends in a total row and holds audit rows, so a
@@ -297,6 +309,53 @@ return [{ json: { round_id: round.round_id, problem, count: items.length, rows: 
 # ok -> sent. A refusal is final. 429 and a failure before the connection are
 # definite: deferred, failed after 3 attempts. Anything else may have delivered
 # the message: unknown, never sent again.
+# The newest report of each round in the common round log. The tab and its keys are new,
+# so a key of another form fails the run and does not stop the others.
+FIND_REPORTS = (
+    PARSE
+    + r"""
+const NODES = __NODES__;
+// The slot under which the briefing knows a round. A second round in one slot of a day,
+// such as another adhoc one, gets its time added, so that neither report is lost.
+const slotOfKey = (job, time, slot, first) => LAYOUT[job].id ? `h${time}`
+  : time !== first ? `${slot}${time}` : job === 'drive-business-ideas-briefing' && slot === 'am' ? 't1' : slot;
+const recent = new Date(Date.now() + (9 - 24) * 3600 * 1000).toISOString().slice(0, 10);
+const enabled = new Set($('Sources').all().map((i) => i.json.job_id));
+return NODES.filter(([job]) => enabled.has(job)).map(([job, name]) => {
+  const items = $(name).all();
+  if (items.length && items.every((i) => /Sheet with .+ not found/.test(String(i.json.error?.message ?? i.json.error ?? '')))) {
+    return { json: { job_id: job, problem: '', reports: '[]' } };
+  }
+  const { problem, rows } = readRows(items, ['회차 키', '보고서 URL']);
+  const newest = new Map();
+  const firsts = new Map();
+  const found = [];
+  let bad = '';
+  for (const [i, r] of rows.entries()) {
+    const key = String(r['회차 키'] ?? '').trim();
+    if (!key) continue;
+    const m = /^(?!RPT-)([A-Za-z0-9]{1,60})-(\d{4})(\d\d)(\d\d)-((?:[01]\d|2[0-3])[0-5]\d)-((?!r\d)[a-z][a-z0-9]{0,9})(?:-r([1-9]\d?))?$/.exec(key);
+    const url = String(r['보고서 URL'] ?? '').trim();
+    const doc = /^https:\/\/docs\.google\.com\/document\/d\/([A-Za-z0-9_-]{20,128})(?:[/?#]|$)/.exec(url)?.[1];
+    const day = /(\d{4})(\d\d)(\d\d)/.exec(key);
+    const date = day ? dateOf(`${day[1]}-${day[2]}-${day[3]}`) : '';
+    // An old row must not fail every run; one without a day counts while it is new.
+    if (!m || !date) { if (date ? date >= recent : i >= rows.length - 3) bad = 'bad_run_key'; continue; }
+    // A round without items can have no report, and a row can come before its report.
+    if (!doc) { if (/^https?:/.test(url) && date >= recent) bad = 'bad_report_url'; continue; }
+    const place = `${date}:${m[6]}`;
+    if (m[5] < (firsts.get(place) ?? '9999')) firsts.set(place, m[5]);
+    found.push({ date, place, time: m[5], name: m[6], key, revision: Number(m[7] ?? 1), doc });
+  }
+  for (const { date, place, time, name, key, revision, doc } of found) {
+    const slot = slotOfKey(job, time, name, firsts.get(place));
+    if (revision >= (newest.get(`${date}:${slot}`)?.revision ?? 0)) newest.set(`${date}:${slot}`, { date, slot, run_key: key, revision, doc_id: doc });
+  }
+  return { json: { job_id: job, problem: problem || bad, reports: JSON.stringify([...newest.values()]) } };
+});
+"""
+)
+
 CLASSIFY_TELEGRAM = r"""
 // The loop handles one round at a time, so this is the round just prepared.
 const m = $('Prepare Round').last().json;
@@ -318,7 +377,7 @@ return [{ json: out }];
 
 FAIL_ON_PROBLEM = r"""
 // Execution data is not stored, so a problem must fail the run to be seen.
-const read = $('Find Rounds').all().filter((i) => i.json.problem).map((i) => `${i.json.job_id}:${i.json.problem}`);
+const read = [...$('Find Rounds').all(), ...$('Find Reports').all()].filter((i) => i.json.problem).map((i) => `${i.json.job_id}:${i.json.problem}`);
 const problems = Number($input.first().json.problems ?? 0);
 if (read.length || problems) throw new Error(`DRIVE_BRIEFING ${[...read, problems ? `rounds:${problems}` : ''].filter(Boolean).join(' ')}`);
 return [];
@@ -330,7 +389,7 @@ FIND_MISSING = (
 const NODES = __NODES__;
 const EXPECTED = __EXPECTED__;
 const now = new Date(Date.parse($('Check Times').first().json.timestamp) + 9 * 3600 * 1000).toISOString();
-const [today, hour] = [now.slice(0, 10), Number(now.slice(11, 13))];
+const [today, time] = [now.slice(0, 10), now.slice(11, 16)];
 const enabled = new Set($('Sources').all().map((i) => i.json.job_id));
 // Runs of the world news that ended without items. The last run of a slot that was not
 // skipped decides, or a skip after a failed run would hide it. Only a known state
@@ -350,7 +409,7 @@ const emptyRuns = new Set([...lastRuns].filter(([, r]) => /^(ZERO|SKIP)/.test(st
 // that failed or was held.
 const missing = [];
 for (const [job, name] of NODES.filter(([j]) => enabled.has(j))) {
-  const due = EXPECTED.filter(([j, , h]) => j === job && h <= hour);
+  const due = EXPECTED.filter(([j, , h]) => j === job && h <= time);
   if (!due.length) continue;
   const c = LAYOUT[job];
   const waiting = c.report && noTabYet($(name).all());
@@ -435,7 +494,7 @@ def sql(name, x, query, params="", y=0, **extra):
     return node(name, "postgres", 2.9, x, params, y, **extra)
 
 
-def read(name, x, document, tab):
+def read(name, x, document, tab, y=0):
     return node(
         name,
         "googleSheets",
@@ -456,6 +515,7 @@ def read(name, x, document, tab):
                 }
             },
         },
+        y,
         executeOnce=True,
         alwaysOutputData=True,
         onError="continueRegularOutput",
@@ -508,9 +568,11 @@ def telegram(name, x, text, y=0):
     )
 
 
-def cron(name, expression, x=0, y=0):
-    rule = {"interval": [{"field": "cronExpression", "expression": expression}]}
-    return node(name, "scheduleTrigger", 1.2, x, {"rule": rule}, y)
+def cron(name, *expressions):
+    rule = {
+        "interval": [{"field": "cronExpression", "expression": e} for e in expressions]
+    }
+    return node(name, "scheduleTrigger", 1.2, 0, {"rule": rule})
 
 
 def route_rule(job):
@@ -563,6 +625,7 @@ def flow(wid, name, nodes, connections):
 
 
 LABELS = {job: label for job, _, label, _ in JOBS}
+REPORT_NODES = [[job, f"Read Round Log ({suffix})"] for job, suffix, _, _ in JOBS]
 LOG_NODES = [[job, f"Read Log ({suffix})"] for job, suffix, _, _ in JOBS]
 
 # --- Rounds: watch, brief ----------------------------------------------------
@@ -570,7 +633,7 @@ LOG_NODES = [[job, f"Read Log ({suffix})"] for job, suffix, _, _ in JOBS]
 w_nodes = [
     # Every run reads all trackers whole: a trigger of n8n returns the last rows only,
     # and it moves on even when the run fails.
-    cron("Catch Up", "*/10 7-21 * * *"),
+    cron("Catch Up", *WINDOWS),
     sql("Sources", 200, SOURCES, executeOnce=True),
     *read_logs(),
     code("Find Rounds", 1500, fill(FIND_ROUNDS, NODES=LOG_NODES)),
@@ -640,15 +703,34 @@ w_nodes = [
         "={{ $json.round_id }},{{ $json.generation }},{{ $json.attempts }},{{ $json.state }},"
         "{{ $json.reason }},{{ $json.receipt }},{{ $json.retry }}",
     ),
-    # Below the loop: n8n finishes the upper branch first.
+    # Below the loop: n8n finishes the upper branches first. A briefing goes out even
+    # when the round log cannot be read.
+    *[
+        read(
+            name,
+            1800 + 200 * i,
+            source_of(job, "document_id"),
+            ROUND_LOG,
+            y=1400,
+        )
+        for i, (job, name) in enumerate(REPORT_NODES)
+    ],
+    code("Find Reports", 3000, fill(FIND_REPORTS, NODES=REPORT_NODES), y=1400),
+    sql(
+        "Register Reports",
+        3200,
+        "SELECT added FROM drive_briefing.register_reports($1, $2::jsonb);",
+        "={{ $json.job_id }},{{ $json.reports }}",
+        y=1400,
+    ),
     sql(
         "Run Problems",
-        1800,
+        3400,
         "SELECT problems FROM drive_briefing.recent_problems();",
-        y=600,
+        y=1400,
         executeOnce=True,
     ),
-    code("Fail On Problem", 2000, FAIL_ON_PROBLEM, y=600),
+    code("Fail On Problem", 3600, FAIL_ON_PROBLEM, y=1400),
 ]
 w_conn = {}
 chain(
@@ -678,12 +760,25 @@ for index, (_, suffix, _, _) in enumerate(JOBS):
     branch(w_conn, send, 1, "Classify Telegram")
 branch(w_conn, "Route Job", len(JOBS), "Loop Over Rounds")
 chain(w_conn, "Classify Telegram", "Record Telegram", "Loop Over Rounds")
-chain(w_conn, "Register Rounds", "Run Problems", "Fail On Problem")
+chain(
+    w_conn,
+    "Register Rounds",
+    *(name for _, name in REPORT_NODES),
+    "Find Reports",
+    "Register Reports",
+    "Run Problems",
+    "Fail On Problem",
+)
 
 # --- Missing rounds ------------------------------------------------------------
 
 m_nodes = [
-    cron("Check Times", "0 10,14,20 * * *"),
+    cron(
+        "Check Times",
+        "45 7,8,13,19 * * *",
+        "15 8 * * *",
+        "0 10,14,20 * * *",
+    ),
     sql("Sources", 200, SOURCES, executeOnce=True),
     *read_logs(),
     read("Read Runs (World)", 1600, source_of(JOBS[0][0], "document_id"), RUN_LOG),

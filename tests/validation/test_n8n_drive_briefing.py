@@ -190,13 +190,17 @@ class Contract(unittest.TestCase):
     def test_the_schedule_is_the_only_start(self):
         def crons(flow):
             return [
-                n["parameters"]["rule"]["interval"][0]["expression"]
+                interval["expression"]
                 for n in load(flow)["nodes"]
                 if n["type"].endswith("scheduleTrigger")
+                for interval in n["parameters"]["rule"]["interval"]
             ]
 
-        self.assertEqual(["*/10 7-21 * * *"], crons(ROUNDS))
-        self.assertEqual(["0 10,14,20 * * *"], crons(MISSING))
+        windows = ["5-55/10 7-10 * * *", "5-55/10 13-14 * * *", "5-55/10 19-20 * * *"]
+        self.assertEqual([*windows, "5 23 * * *"], crons(ROUNDS))
+        self.assertEqual(
+            ["45 7,8,13,19 * * *", "15 8 * * *", "0 10,14,20 * * *"], crons(MISSING)
+        )
         for name in (ROUNDS, MISSING):
             starts = [n for n in load(name)["nodes"] if "Trigger" in n["type"]]
             self.assertEqual(1, len(starts), "a sheet trigger needs a file ID here")
@@ -245,8 +249,10 @@ class Contract(unittest.TestCase):
         # n8n finishes the branch that is drawn higher before it starts the next.
         after = links[("Register Rounds", 0)]
         height = {n["name"]: n["position"][1] for n in flow["nodes"]}
-        self.assertEqual({"Open Rounds", "Run Problems"}, set(after))
-        self.assertLess(height["Open Rounds"], height["Run Problems"])
+        self.assertEqual({"Open Rounds", "Read Round Log (World)"}, set(after))
+        # The briefings go out first, whatever the round log holds.
+        self.assertLess(height["Open Rounds"], height["Read Round Log (World)"])
+        self.assertEqual(["Run Problems"], links[("Register Reports", 0)])
 
     def test_sql_values_are_bound_never_interpolated(self):
         for name in (ROUNDS, MISSING):
@@ -438,6 +444,93 @@ class FindRounds(unittest.TestCase):
 
     def test_a_disabled_tracker_is_left_out(self):
         self.assertEqual([IT], list(self.find(jobs=(IT,))))
+
+
+class FindReports(unittest.TestCase):
+    URL = "https://docs.google.com/document/d/synthetic-document-00{}/edit"
+
+    def find(self, rows, job=JOBS):
+        suffix = {JOBS: "Jobs", BUSINESS: "Business", WORLD: "World"}[job]
+        refs = {"Sources": [{"job_id": job}], f"Read Round Log ({suffix})": rows}
+        out = run(ROUNDS, "Find Reports", [], refs)["ok"][0]
+        return out["problem"], json.loads(out["reports"])
+
+    def row(self, key, n=1, **change):
+        return {"회차 키": key, "보고서 URL": self.URL.format(n), **change}
+
+    def test_the_newest_repeat_of_a_round_counts(self):
+        rows = [
+            self.row("job-20261224-0800-am-r2", 2),
+            self.row("job-20261224-0800-am", 1),
+            self.row("job-20261225-0800-am", 3),
+        ]
+        problem, found = self.find(rows)
+        self.assertEqual("", problem)
+        self.assertEqual(
+            [
+                ("2026-12-24", "h0800", "job-20261224-0800-am-r2", 2),
+                ("2026-12-25", "h0800", "job-20261225-0800-am", 1),
+            ],
+            [(r["date"], r["slot"], r["run_key"], r["revision"]) for r in found],
+        )
+        self.assertEqual("synthetic-document-002", found[0]["doc_id"])
+
+    def test_a_round_keeps_the_slot_of_its_briefing(self):
+        for job, key, slot in (
+            (BUSINESS, "biz-20261224-0730-am", "t1"),
+            (WORLD, "news-20261224-1900-night", "night"),
+        ):
+            self.assertEqual(slot, self.find([self.row(key)], job)[1][0]["slot"])
+
+    def test_two_rounds_of_one_slot_keep_both_reports(self):
+        rows = [
+            self.row("news-20261225-1630-adhoc", 2),
+            self.row("news-20261225-1030-adhoc-r2", 1),
+            self.row("news-20261225-0700-am", 3),
+        ]
+        _, found = self.find(rows, WORLD)
+        self.assertEqual(
+            {("adhoc1630", 1), ("adhoc", 2), ("am", 1)},
+            {(r["slot"], r["revision"]) for r in found},
+        )
+
+    def test_an_old_bad_row_does_not_fail_every_run(self):
+        good = [self.row(f"job-2026122{n}-0800-am") for n in range(5)]
+        old = self.row("job-20260101-0800", 9)
+        self.assertEqual("", self.find([old, *good])[0])
+        link = self.row("job-20260101-0800-am", **{"보고서 URL": "https://e.invalid"})
+        self.assertEqual("", self.find([link, *good])[0])
+
+    def test_no_tab_and_no_report_wait_in_silence(self):
+        gone = [{"error": "Sheet with name 회차 로그 not found"}]
+        self.assertEqual(("", []), self.find(gone))
+        self.assertEqual(("", []), self.find([{}]))
+        row = {"회차 키": "job-20261225-0800-am", "보고서 URL": "신규 적격 0건"}
+        self.assertEqual(("", []), self.find([row]))
+
+    def test_what_cannot_be_used_is_told_and_stops_no_other(self):
+        today = str(datetime.datetime.now(KST).date()).replace("-", "")
+        good = self.row("job-20261225-0800-am")
+        for bad, problem in (
+            (self.row("RPT-0800"), "bad_run_key"),
+            (self.row("job-20261399-0800-am"), "bad_run_key"),
+            # The Gateway refuses these: a report ID, no real time, a repeat without a slot.
+            (self.row(f"RPT-{today}-0800-am"), "bad_run_key"),
+            (self.row(f"job-{today}-2460-am"), "bad_run_key"),
+            (self.row(f"job-{today}-0800-r2"), "bad_run_key"),
+            (self.row(f"{'j' * 61}-{today}-0800-am"), "bad_run_key"),
+            (
+                self.row(
+                    f"job-{today}-0800-am",
+                    **{"보고서 URL": "https://e.invalid/document/d/x"},
+                ),
+                "bad_report_url",
+            ),
+        ):
+            found = self.find([bad, good])
+            self.assertEqual((problem, 1), (found[0], len(found[1])))
+        self.assertEqual("read_failed", self.find([{"error": "403"}])[0])
+        self.assertEqual("columns_changed", self.find([{"키": "x"}])[0])
 
 
 ROUND = {
@@ -738,7 +831,7 @@ class Telegram(unittest.TestCase):
 class FindMissing(unittest.TestCase):
     def find(self, hour, world=(), it=(), business=(), email=(), jobs=None, **more):
         refs = {
-            "Check Times": [{"timestamp": f"2026-12-24T{hour:02}:00:00.000+09:00"}],
+            "Check Times": [{"timestamp": f"2026-12-24T{hour}:00.000+09:00"}],
             "Sources": [{"job_id": j} for j in jobs or ALL],
             "Read Log (World)": list(world) or [{}],
             "Read Log (IT)": list(it) or [{}],
@@ -760,7 +853,7 @@ class FindMissing(unittest.TestCase):
             "job_log": [jobs_log("RPT-20261224-0800", "0")],
             "money": [money_log("RPT-20261224-0730", "0")],
         }
-        for hour in (10, 14, 20):
+        for hour in ("07:45", "08:15", "08:45", "10:00", "14:00", "20:00"):
             found = self.find(hour, news, news, business, email, **more)
             self.assertEqual([], found)
 
@@ -785,15 +878,15 @@ class FindMissing(unittest.TestCase):
             ([{"error": "403"}], True),
         ):
             with self.subTest(log=log):
-                found = self.find(10, jobs=(WORLD,), runs=log)
+                found = self.find("10:00", jobs=(WORLD,), runs=log)
                 self.assertEqual([(WORLD, "am")] if missing else [], found)
-        found = self.find(10, jobs=(IT,), runs=runs("SUCCESS", "0"))
+        found = self.find("10:00", jobs=(IT,), runs=runs("SUCCESS", "0"))
         self.assertEqual([(IT, "am")], found, "the log speaks for its tracker only")
 
     def test_no_month_tab_yet_is_a_missing_round_and_no_read_failure(self):
         for day, slot in ((1, "am"), (2, "unreadable")):
             now = f"2027-01-0{day}T10:00:00+09:00"
-            found = self.find(10, NO_TAB, jobs=(WORLD,), now=now)
+            found = self.find("10:00", NO_TAB, jobs=(WORLD,), now=now)
             self.assertEqual([(WORLD, slot)], found)
 
     def test_the_alert_says_where_zero_items_look_the_same(self):
@@ -807,16 +900,29 @@ class FindMissing(unittest.TestCase):
     def test_a_check_looks_at_the_rounds_due_by_then(self):
         self.assertEqual(
             [(j, "t1" if j == BUSINESS else "am") for j in ALL],
-            self.find(10, business=BUSINESS_LOG),
+            self.find("10:00", business=BUSINESS_LOG),
             "yesterday's row does not count",
         )
         # Earlier rounds stay in the list; the ledger tells each one once.
-        self.assertEqual([(WORLD, "am"), (WORLD, "pm")], self.find(14, jobs=(WORLD,)))
+        self.assertEqual(
+            [(WORLD, "am"), (WORLD, "pm")], self.find("14:00", jobs=(WORLD,))
+        )
         done = [news_row("2026-12-24", s) for s in ("오전", "오후")]
-        self.assertEqual([(WORLD, "night")], self.find(20, done, jobs=(WORLD,)))
+        self.assertEqual([(WORLD, "night")], self.find("20:00", done, jobs=(WORLD,)))
+
+    def test_each_round_is_due_at_its_own_time(self):
+        def due(time):
+            return {job for job, _ in self.find(time)}
+
+        self.assertEqual({WORLD}, due("07:45"))
+        self.assertEqual({WORLD, BUSINESS, MONEY}, due("08:15"))
+        self.assertEqual({WORLD, BUSINESS, MONEY, JOBS}, due("08:45"))
+        self.assertEqual(set(ALL), due("10:00"), "the IT news wait for an approval")
+        self.assertIn((WORLD, "pm"), self.find("13:45"))
+        self.assertNotIn((IT, "pm"), self.find("13:45"))
 
     def test_an_unreadable_tracker_is_told_as_such(self):
-        found = self.find(14, world=[{"error": "403"}], jobs=(WORLD,))
+        found = self.find("14:00", world=[{"error": "403"}], jobs=(WORLD,))
         self.assertEqual([(WORLD, "unreadable")], found)
 
     def test_an_alert_that_was_not_sent_fails_the_run(self):
@@ -1001,6 +1107,155 @@ class LedgerSql(PgCase):
             "drive_briefing.source_day('2027-01-01T07:20:00+09:00');\n"
         )
         self.assertEqual(["3", "1", "2026-12-31|2027-01-01"], out["R"])
+
+    def test_a_report_goes_from_the_round_log_to_a_final_answer(self):
+        today = str(datetime.datetime.now(KST).date())
+        doc = "synthetic-document-00{}"
+
+        def reports(revision, n, slot="am"):
+            key = f"news-{today.replace('-', '')}-0700-{slot}"
+            key += f"-r{revision}" if revision > 1 else ""
+            item = {"date": today, "slot": slot, "run_key": key}
+            item |= {"revision": revision, "doc_id": doc.format(n)}
+            return (
+                "SELECT added FROM drive_briefing.register_reports("
+                f"'{WORLD}', '{json.dumps([item])}');\n"
+            )
+
+        def result(kind, sha="", modified="m1", error="", n=1, revision=1):
+            key = f"news-{today.replace('-', '')}-0700-am"
+            key += f"-r{revision}" if revision > 1 else ""
+            return (
+                "SELECT state FROM drive_briefing.record_export((SELECT round_id FROM "
+                f"drive_briefing.round WHERE slot = 'am'), '{key}', '{doc.format(n)}', "
+                f"'{kind}', '{sha}', '{modified}', '{error}');\n"
+            )
+
+        due = "SELECT count(*) FROM drive_briefing.due_exports(40);\n"
+        state = (
+            "SELECT state, export_state, revision, attempts, last_error, "
+            "left(export_sha256, 2) FROM drive_briefing.round WHERE slot = 'am';\n"
+        )
+        problems = "SELECT message FROM drive_briefing.export_problems();\n"
+        out = self.load(
+            "\\echo @UNSEEDED\n"
+            + reports(1, 1)
+            + "UPDATE drive_briefing.source SET seeded = true;\n"
+            + "\\echo @FIRST\n"
+            + reports(1, 1)
+            + reports(1, 1)
+            + due
+            + "INSERT INTO drive_briefing.relay (enabled) VALUES (true);\n"
+            + due
+            + state
+            + "\\echo @BRIEFING\n"
+            + register([entry(today)])
+            + state
+            + "\\echo @DOWN\n"
+            + result("down", error="gateway_503")
+            + problems
+            + "UPDATE drive_briefing.round SET export_since = now() - interval '61 minutes';\n"
+            + problems
+            + problems
+            + "\\echo @FINAL\n"
+            + result("final", "a" * 64)
+            + due
+            + problems
+            + state
+            + "\\echo @EDITED\n"
+            + result("final", "d" * 64, "m2")
+            + state
+            + "UPDATE drive_briefing.round SET round_date = round_date - 7;\n"
+            + due
+            + "UPDATE drive_briefing.round SET round_date = round_date - 1;\n"
+            + due
+            + "UPDATE drive_briefing.round SET round_date = round_date + 8;\n"
+            + "\\echo @REPEAT\n"
+            + reports(2, 2)
+            + reports(1, 1)
+            + result("final", "b" * 64)
+            + state
+            + "\\echo @OTHER\n"
+            + reports(2, 3, "adhoc")
+            + reports(1, 4, "adhoc").replace("-0700-", "-0900-")
+            + "SELECT run_key LIKE '%-0900-adhoc', doc_id FROM drive_briefing.round "
+            "WHERE slot = 'adhoc';\n"
+            + "DELETE FROM drive_briefing.round WHERE slot = 'adhoc';\n"
+            + "\\echo @AGAIN\n"
+            + result("again", error="doc_empty", n=2, revision=2) * 7
+            + state
+            + problems
+            + result("final", "b" * 64, n=2, revision=2)
+            + problems
+            + result("again", error="doc_empty", n=2, revision=2)
+            + result("same", n=2, revision=2)
+            + state
+            + "\\echo @REFUSED\n"
+            + result("final", "c" * 64, "m2", n=2, revision=2)
+            + result("refused", "", "m3", "refused_400", n=2, revision=2)
+            + result("same", "", "m3", n=2, revision=2)
+            + result("down", "", "", "drive_503", n=2, revision=2)
+            + state
+            + "UPDATE drive_briefing.round SET round_date = round_date - 20;\n"
+            + due
+            + "UPDATE drive_briefing.round SET round_date = round_date - 20;\n"
+            + due
+            + problems
+        )
+        self.assertEqual(["0"], out["UNSEEDED"], "the first read is history")
+        self.assertEqual(
+            ["1", "0", "0", "1", "recorded|new|1|0||"], out["FIRST"], "off, then on"
+        )
+        self.assertEqual(
+            ["1", "pending|new|1|0||"], out["BRIEFING"], "its briefing still goes out"
+        )
+        self.assertEqual(["retry", "VAULT_RELAY late gateway_503"], out["DOWN"])
+        self.assertEqual(["done", "1", "pending|done|1|0||aa"], out["FINAL"])
+        self.assertEqual(
+            ["done", "pending|done|1|0||dd", "1", "0"],
+            out["EDITED"],
+            "looked at for seven days, and its briefing is untouched",
+        )
+        self.assertEqual(
+            ["1", "0", "not_recorded", "pending|new|2|0||"],
+            out["REPEAT"],
+            "a late answer for the earlier report changes nothing",
+        )
+        self.assertEqual(
+            ["1", "1", "t|" + doc.format(4)],
+            out["OTHER"],
+            "revisions count within one round only",
+        )
+        key = f"news-{today.replace('-', '')}-0700-am-r2"
+        self.assertEqual(
+            [
+                *["retry"] * 6,
+                "failed",
+                "pending|failed|2|7|doc_empty|",
+                f"VAULT_RELAY {key} doc_empty",
+                "done",
+                "retry",
+                "done",
+                "pending|done|2|0|doc_empty|bb",
+            ],
+            out["AGAIN"],
+            "a solved failure is over, and a good look starts the count again",
+        )
+        self.assertEqual(
+            ["done", *["failed"] * 3, "pending|failed|2|0|refused_400|cc", "1", "0"],
+            out["REFUSED"],
+            "it stays failed until the document changes, and is looked at for longer",
+        )
+
+    def test_reports_from_before_the_first_day_stay_out(self):
+        old = {"date": "2026-12-23", "slot": "am", "run_key": "news-20261223-0700-am"}
+        old |= {"revision": 1, "doc_id": "synthetic-document-001"}
+        out = self.load(
+            "UPDATE drive_briefing.source SET seeded = true;\n\\echo @R\n"
+            f"SELECT added FROM drive_briefing.register_reports('{WORLD}', "
+            f"'{json.dumps([old])}');\n"
+        )
+        self.assertEqual(["0"], out["R"])
 
     def test_the_spreadsheet_of_a_year_takes_over(self):
         # The day of the sources turns at 07:15.
