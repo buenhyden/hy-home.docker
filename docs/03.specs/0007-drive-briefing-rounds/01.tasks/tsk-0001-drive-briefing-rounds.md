@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Task"
-version: 0.1.6
+version: 0.1.7
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -170,6 +170,24 @@ merge and W8 are not covered.
   page, and strange group names could fill the mail. The low ones are corrected too. A
   second review of the corrected commit found nothing above low; its three low findings
   are corrected, and only the author checked these last ones.
+- W8: pull request 1831 merged on 2026-12-25 as `5e54223`, and the three flows were
+  replaced and published between 02:37 and 03:08 KST. A test email at 03:14 did not go
+  out: the task runner did not answer, the run ended before the mail server, and the
+  request became `unknown`, which is never sent again.
+- W8, the 07:00 rounds: the runs from 07:00 to 07:30 failed because the task runner did
+  not start its tasks in time, and at 07:53 its process ended while Docker still
+  reported the container as healthy. After an ordered restart the rounds were read at
+  08:50. The three Telegram messages went out at 09:00 and the emails at 09:03, 09:13
+  and 09:23.
+- W7, correction ordered on 2026-12-25: a request whose run ends before the mail server
+  is contacted is given back and sent by a later run until it expires. The sender now
+  marks the start of a send in the ledger with a database step right before the mail
+  node. The old flow keeps its behaviour on the new ledger, so the ledger goes first
+  and a return needs the flow only.
+- W7, review of the correction: an independent review found nothing above low. The
+  grants in the README, a test for a return to the old flow and a test that depended
+  on a fast disk are corrected. One low finding stays: an address with a comma or a
+  semicolon, which only a wrong entry by the owner makes, is tried until it expires.
 
 #### Lifecycle Events
 
@@ -222,7 +240,10 @@ merge and W8 are not covered.
 | E11 | AC-0001, AC-0002, AC-0003, AC-0004 | W5 | automated | The flows of the W5 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: 39 tests; the 8 ledger tests belong to E12 | true | - |
 | E12 | AC-0001, AC-0002, AC-0003 | W5 | automated | The ledger of the W5 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_drive_briefing.LedgerSql` | 0 | PASS | This Task: 8 tests in one reused container, and the new ledger applied over the live version with its rounds kept | true | - |
 | E13 | AC-0001, AC-0004 | W7 | automated | The flows of the W7 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_drive_briefing tests.validation.test_n8n_general_mail tests.validation.test_n8n_infra_status_mail` | 0 | PASS | This Task: no ledger changed, so the ledger tests were not repeated | true | - |
-| E14 | AC-0001 | W8 | observation | Real emails | Owner-run | - | - | NOT_RUN | Waits for the import of the three flows | true | - |
+| E14 | AC-0001 | W8 | observation | Three real emails, 2026-12-25 09:03 to 09:23 KST | The published flows | - | - | PASS | This Task: all three `sent`; how they look in the mailbox was not checked here | true | - |
+| E15 | AC-0001 | W7 | automated | The sender flow of the correction | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_general_mail` | 0 | PASS | This Task: 12 tests without a container | true | - |
+| E16 | AC-0001 | W7 | automated | The mail ledger of the correction | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_general_mail` | 0 | PASS | This Task: 14 ledger and import tests, the ledger ones in one shared container; the new ledger over the one of `a10baa0`, applied twice, was tried by a script outside the repository | true | - |
+| E17 | AC-0001 | W8 | observation | A real email through the corrected sender | Owner-run | - | - | NOT_RUN | Waits for the ledger, two grants and the flow on the host | true | - |
 
 ### Resolution Links
 

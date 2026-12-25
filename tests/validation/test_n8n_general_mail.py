@@ -45,6 +45,8 @@ class ContractText(unittest.TestCase):
             "account_used",
             "admit_research",
             "claim",
+            "prepare",
+            "begin_send",
             "record",
         ):
             self.assertIn(f"FUNCTION general_mail.{fn}(", text)
@@ -94,9 +96,16 @@ class SenderFlow(unittest.TestCase):
         p = send["parameters"]
         # Every mail carries the approved text; the page is another form of it.
         self.assertEqual("both", p["emailFormat"])
-        self.assertEqual("={{ $json.body_text }}", p["text"])
-        self.assertEqual("={{ $json.html }}", p["html"])
-        self.assertEqual("={{ $json.to_address }}", p["toEmail"])
+        for field, name in (
+            ("text", "body_text"),
+            ("html", "html"),
+            ("toEmail", "to_address"),
+            ("fromEmail", "from_address"),
+            ("subject", "subject"),
+        ):
+            self.assertEqual(
+                f"={{{{ $('Claimed Request').first().json.{name} }}}}", p[field]
+            )
         self.assertEqual(
             {"appendAttribution": False, "allowUnauthorizedCerts": False},
             p["options"],
@@ -104,8 +113,25 @@ class SenderFlow(unittest.TestCase):
         )
         self.assertFalse(send["retryOnFail"])
         self.assertEqual("continueErrorOutput", send["onError"])
-        for name in ("Claim Request", "Record Result"):
-            self.assertIn("general_mail.", flow_node(name)["parameters"]["query"])
+        for name, fn in (
+            ("Claim Request", "prepare"),
+            ("Begin Send", "begin_send"),
+            ("Record Result", "record"),
+        ):
+            self.assertIn(f"general_mail.{fn}(", flow_node(name)["parameters"]["query"])
+
+    def test_nothing_reaches_the_mail_server_before_begin_send(self):
+        flow = json.loads(FLOW.read_text(encoding="utf-8"))
+        into = [
+            source
+            for source, out in flow["connections"].items()
+            for branch in out["main"]
+            for link in branch
+            if link["node"] == "Send Email"
+        ]
+        self.assertEqual(["Begin Send"], into)
+        # A refused begin must stop the run.
+        self.assertNotIn("onError", flow_node("Begin Send"))
 
     def page(self, text, subject="제목"):
         item = {"request_id": str(uuid.uuid4()), "to_address": "to@example.com"}
@@ -481,6 +507,104 @@ class GeneralMailSql(PgCase):
         self.assertEqual(0, res.returncode, res.stderr[-800:])
         self.assertEqual([], out.get("NEXT", []), "the unknown still uses the budget")
         self.assertEqual(["unknown:execution_timeout", "queued:-"], out["STATES"])
+
+    def test_a_run_lost_before_the_send_gives_the_request_back(self):
+        name = self.start_pg("gm-lost")
+        prep = "SELECT subject || '|' || attempts FROM general_mail.prepare({g});\n"
+        age = (
+            "UPDATE general_mail.request SET sending_at = now() - interval '{s} seconds'"
+            " WHERE state = 'sending';\n"
+        )
+        begin = (
+            "SELECT count(general_mail.begin_send(request_id, {g}))"
+            " FROM general_mail.request WHERE subject = 'first';\n"
+        )
+        state = (
+            "SELECT state || ':' || coalesce(reason, '-') || ':' || attempts"
+            " FROM general_mail.request WHERE subject = 'first';\n"
+        )
+        res, out = self.load(
+            name,
+            submit("key-lost-001")
+            + "UPDATE general_mail.request SET subject = 'first';\n"
+            + "\\echo @TAKEN\n"
+            + prep.format(g=1)
+            + age.format(s=300)
+            + "\\echo @EARLY\n"
+            + prep.format(g=2)
+            + age.format(s=401)
+            + "\\echo @AGAIN\n"
+            + prep.format(g=3)
+            # The lost run wakes up: it may not send.
+            + "\\set ON_ERROR_STOP 0\n\\echo @LATE\n"
+            + begin.format(g=1)
+            + "\\set ON_ERROR_STOP 1\n"
+            + "\\echo @LOSSES\n"
+            # More losses than the three attempts of a refused send.
+            + "".join(age.format(s=401) + prep.format(g=g) for g in (4, 5, 6))
+            + "\\echo @MANY\n"
+            + state
+            + "\\echo @REST\n"
+            # A new request goes before one that keeps failing.
+            + submit("key-lost-002")
+            + age.format(s=401)
+            + "\\echo @NEWFIRST\n"
+            + prep.format(g=7)
+            + "\\echo @THEN\n"
+            + prep.format(g=8)
+            + "\\echo @BEGUN\n"
+            + begin.format(g=8)
+            + "\\set ON_ERROR_STOP 0\n\\echo @TWICE\n"
+            + begin.format(g=8)
+            + "\\set ON_ERROR_STOP 1\n"
+            + "UPDATE general_mail.request SET sending_at = now() - interval '601 seconds'"
+            " WHERE subject = 'first';\n"
+            + "\\echo @UNCLEAR\nSELECT count(*) FROM general_mail.prepare(9);\n"
+            + state,
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertEqual(["first|1"], out["TAKEN"])
+        self.assertEqual([], out.get("EARLY", []), "the run may still be alive")
+        self.assertEqual(["first|1"], out["AGAIN"], "nothing was sent: no attempt used")
+        self.assertEqual([], out.get("LATE", []))
+        self.assertEqual(["sending:not_started:1"], out["MANY"])
+        self.assertEqual(["Ops notice|1"], out["NEWFIRST"])
+        self.assertEqual(["first|1"], out["THEN"])
+        self.assertEqual(["1"], out["BEGUN"])
+        self.assertEqual([], out.get("TWICE", []), "one run sends once")
+        self.assertEqual(["0", "unknown:execution_timeout:1"], out["UNCLEAR"])
+        self.assertEqual(2, res.stderr.count("this run may not send"))
+
+    def test_a_request_given_back_and_taken_by_the_old_flow_is_sent_once(self):
+        name = self.start_pg("gm-back")
+        age = "UPDATE general_mail.request SET sending_at = now() - interval '{s} seconds';\n"
+        res, out = self.load(
+            name,
+            submit("key-back-001")
+            + "SELECT request_id FROM general_mail.prepare(1);\n"
+            + age.format(s=401)
+            + "\\echo @OLD\nSELECT count(*) FROM general_mail.claim(2);\n"
+            + age.format(s=601)
+            + "\\echo @NEXT\nSELECT count(*) FROM general_mail.claim(3);\n"
+            + "SELECT state || ':' || reason FROM general_mail.request;\n",
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertEqual(["1"], out["OLD"])
+        self.assertEqual(["0", "unknown:execution_timeout"], out["NEXT"])
+
+    def test_a_request_given_back_after_its_expiry_is_not_sent(self):
+        name = self.start_pg("gm-late")
+        res, out = self.load(
+            name,
+            submit("key-late-001")
+            + "SELECT request_id FROM general_mail.prepare(1);\n"
+            + "UPDATE general_mail.request SET sending_at = now() - interval '401 seconds',"
+            " expires_at = now() - interval '1 second';\n"
+            + "\\echo @NEXT\nSELECT count(*) FROM general_mail.prepare(2);\n"
+            + "SELECT state FROM general_mail.request;\n",
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertEqual(["0", "expired"], out["NEXT"])
 
     def test_flow_imports_inactive_into_n8n_3_4_4(self):
         script = (
