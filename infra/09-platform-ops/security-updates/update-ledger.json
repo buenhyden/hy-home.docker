@@ -28011,6 +28011,11 @@
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/blog-ingestion"
       },
       "local_pin_change_20261225": {
+        "previous_declared": "hy-home/blog-ingestion:8830163cb0739d24fbce6ae78d1a45091daf4aee",
+        "source_tag": "ingestion-gateway-a864437219",
+        "meaning": "New source commit of the external producer; the review, scan and acceptance fields of this row stay NOT_RUN"
+      },
+      "local_pin_change_20261225_append": {
         "previous_declared": "hy-home/blog-ingestion:a864437219804e83e5cb01bdc94a85d417d0c536",
         "source_tag": "ingestion-gateway-a7be17e694",
         "meaning": "New source commit of the external producer; the review, scan and acceptance fields of this row stay NOT_RUN"

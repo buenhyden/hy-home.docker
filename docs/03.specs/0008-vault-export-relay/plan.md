@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay Plan"
-version: 0.1.1
+version: 0.1.2
 type: sdlc/plan
 status: draft
 owner: "@buenhyden"
@@ -27,11 +27,12 @@ the receiver app.
 
 ### Constraints
 
-Facts, read on 2026-12-25: the running Gateway image has none of the three routes and
-refuses a setting with an unknown scope. The decision PROD-ADR-0108 of blog-data is
+Facts, read on 2026-12-25: the Gateway image that ran until 18:19 KST had none of the three
+routes and refused a setting with an unknown scope. The decision PROD-ADR-0108 of blog-data is
 accepted, but the owner then replaced the exported files by the documents themselves.
 The tag `ingestion-gateway-02017c2d1f` still takes the earlier request, so it is not
-used. The tag `ingestion-gateway-a864437219` takes the new one. Three trackers have the
+used. The tag `ingestion-gateway-a864437219` takes the new one, but a repeat deletes the waiting
+first report there. The tag `ingestion-gateway-a7be17e694` keeps both, so the relay needs it. Three trackers have the
 round log so far: business, jobs and money. The present Windows receiver still
 sends the run signal.
 
@@ -74,8 +75,10 @@ because the flows name the alert. The planned scopes move to `gateway_route_prod
 runs; the present one would not start with them, and the mail would stop too. W3 comes before the app writes its first real note, and the present receiver
 stops before that note, because only one receiver may send the run signal.
 
-To roll back, switch the relay off in `drive_briefing.relay`. Before the earlier image
-runs again, the three scopes leave the setting, because it refuses them.
+To roll back, switch the relay off in `drive_briefing.relay`. That comes before
+any earlier image, because a repeat deletes a waiting first report there. The three scopes
+and their tokens leave the setting only for an image from before `ingestion-gateway-a864437219`,
+because it refuses them.
 
 ## Verification Plan
 
