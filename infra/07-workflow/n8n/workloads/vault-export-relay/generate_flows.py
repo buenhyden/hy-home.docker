@@ -98,11 +98,11 @@ const [end, why] = verdict ? [verdict, error] : !bundle ? ['refused', 'no_bundle
 return [{ json: { report, modified: why === 'no_bundle' ? '' : modified, sha256, send: end === '', payload: end ? null : payload, verdict: end, error: why } }];
 """
 
-# Each of the four results is final. A refusal of one report concerns that report, and so
+# Three of the four results are final. A refusal of one report concerns that report, and so
 # may a 500, which must not hold up the others. Anything else concerns the Gateway and
 # ends the run.
 READ_ANSWER = r"""
-const FINAL = ['accepted', 'duplicate', 'superseded', 'held'];
+const FINAL = ['accepted', 'duplicate', 'held'];
 const info = $('Check Info').last().json;
 const { report, modified, sha256 = '', verdict, error } = info.fetch ? $('Check Text').last().json : info;
 let [result, why] = [verdict, error];
@@ -110,6 +110,9 @@ if (!result) {
   const r = $input.first().json;
   const code = Number(r.statusCode) || 0;
   if ([200, 201].includes(code) && FINAL.includes(r.body?.result)) result = 'final';
+  // The Gateway keeps a newer document of this round, so the one that the tracker names
+  // is not in the vault. An edit of the document makes it the newer one.
+  else if ([200, 201].includes(code) && r.body?.result === 'superseded') [result, why] = ['refused', 'superseded'];
   else if ([400, 409, 413, 415, 422].includes(code)) [result, why] = ['refused', `refused_${code}`];
   else if (code === 500) [result, why] = ['again', 'gateway_500'];
   else [result, why] = ['down', `gateway_${code || 'no_answer'}`];

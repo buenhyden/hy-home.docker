@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay"
-version: 0.1.1
+version: 0.1.2
 type: sdlc/spec
 status: draft
 owner: "@buenhyden"
@@ -71,8 +71,10 @@ Markdown and its SHA-256. The same hash as the last one with a final answer ends
 way; only that last one counts, so a text that goes back to an earlier one is sent
 again. Otherwise it submits `run_id`, `bundle`, `doc_id`, `doc_modified`, `source_url`,
 `sha256` and `content` to `POST /v1/drive-exports` on the internal network. The field `result`
-of the answer is `accepted`, `duplicate`, `superseded` or `held`, and all four are
-final. Only a connection that failed is tried again at once, up to three times.
+of the answer is `accepted`, `duplicate`, `superseded` or `held`. All but `superseded`
+are final. That one means that the Gateway took a newer document of the round before,
+so the vault does not get the one that the tracker names: it counts as a refusal,
+is told, and is sent again when the document changes. Only a connection that failed is tried again at once, up to three times.
 
 A report that is sent again changes nothing in the briefing of its round: no email and
 no Telegram message goes out.
