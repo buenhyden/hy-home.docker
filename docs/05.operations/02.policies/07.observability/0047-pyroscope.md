@@ -1,13 +1,13 @@
 ---
 title: "Pyroscope Operations Policy"
-version: "2.0.5"
+version: "2.0.6"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-25"
 layer: "operations"
 artifact_id: "POL-0047"
 parent_ids:
@@ -61,7 +61,7 @@ storage, capacity boundary, label/cardinality, route, health 기준을 정의한
 | POL-0047-R12 | 항상 | 필수: route는 `gateway-standard-chain@file,sso-errors@file,sso-auth@file` middleware chain 유지 | none | none |
 | POL-0047-R13 | 항상 | 필수: `limits.retention_period: 168h`(7일) 유지 | none | none |
 | POL-0047-R14 | 보관 기간 변경 시 | 필수: config/capacity 검증과 retention policy 갱신을 함께 수행 | 수동 | none |
-| POL-0047-R15 | 항상 | 필수: Alloy `pyroscope.scrape`는 `scrape_interval = "60s"`와 block/mutex profile off 유지 | 수동 | none |
+| POL-0047-R15 | 항상 | 필수: Alloy `pyroscope.scrape`는 `scrape_interval = "5m"`와 block/mutex profile off 유지 | 수동 | none |
 | POL-0047-R16 | Alloy scrape 간격을 줄이거나 profile type을 켤 때 | 필수: 용량 근거 확보 | 수동 | 용량 근거 |
 | POL-0047-R17 | Development/debug 상황 | 허용: 임시 고빈도 profiling | none | none |
 | POL-0047-R18 | 임시 고빈도 profiling 시 | 필수: CPU/storage 영향과 rollback note 기록 | none | rollback note |
@@ -109,7 +109,7 @@ storage, capacity boundary, label/cardinality, route, health 기준을 정의한
     0.12 GB(30초 scrape 기준)가 쌓이므로 기본값 31일은 필요 이상으로 길다. 보관
     기간 변경은 config/capacity 검증과 [retention policy](0048-telemetry-retention.md)
     갱신을 함께 요구한다.
-  - Alloy `pyroscope.scrape`는 `scrape_interval = "60s"`와 block/mutex profile
+  - Alloy `pyroscope.scrape`는 `scrape_interval = "5m"`와 block/mutex profile
     off를 유지한다. 간격을 줄이거나 profile type을 켜는 변경은 용량 근거가 필요하다.
 - **Allowed**:
   - Development/debug 상황에서 임시 고빈도 profiling을 사용할 수 있으나,

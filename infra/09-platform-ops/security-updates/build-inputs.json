@@ -2693,8 +2693,8 @@
     "source_revision": "598e89e7bca27555df241922f714d217d3650d8d",
     "checked_at": "2026-11-09T10:51:25.176224+00:00",
     "source_binding": {
-      "checked_at": "2026-12-25T05:28:07.339456+00:00",
-      "source_revision": "7056b039ea20f7015f5324da3d498bb54a8d5631",
+      "checked_at": "2026-12-25T07:49:38.439322+00:00",
+      "source_revision": "8d451922ecda8b9a2228710e13e86979457b1a5f",
       "source_state": "SOURCE_REVIEW_ONLY: the n8n input files changed on top of this revision and were rehashed.",
       "input_sha256": "4f46eee089fe1437ee427cc4225e251e32138ed9ff9e7d1d00a7cd2404b889c7",
       "algorithm": "SHA256 of sorted relative path UTF-8 bytes + NUL + file bytes; no separator after contents",
@@ -8483,7 +8483,7 @@
         "signature": "NOT_RUN",
         "full_image_sbom_scan": "NOT_RUN",
         "recovery": "NOT_RUN",
-        "archived_at": "2026-12-25T05:28:07.339456+00:00"
+        "archived_at": "2026-12-25T07:49:38.439322+00:00"
       }
     ],
     "isolated_candidate_build_and_module_smoke": {

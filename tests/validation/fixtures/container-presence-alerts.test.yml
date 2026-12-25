@@ -1,0 +1,69 @@
+rule_files:
+- /rules/alert_rules.local.infra.yml
+evaluation_interval: 5m
+tests:
+# "gone" stops after 20 minutes, "steady" runs on, "again" is recreated with a new
+# ID, and a one-off job and a LAB container end.
+- interval: 1m
+  input_series:
+  - series: container_last_seen{instance="cadvisor:8080",name="gone",container_label_com_docker_compose_project="hy-home-infra"}
+    values: 0+60x20 _x1600
+  - series: container_last_seen{instance="cadvisor:8080",name="steady",container_label_com_docker_compose_project="hy-home-infra"}
+    values: 0+60x1620
+  - series: container_last_seen{instance="cadvisor:8080",id="a",name="again",container_label_com_docker_compose_project="hy-home-infra"}
+    values: 0+60x20 _x1600
+  - series: container_last_seen{instance="cadvisor:8080",id="b",name="again",container_label_com_docker_compose_project="hy-home-infra"}
+    values: _x22 1380+60x1597
+  - series: container_last_seen{instance="cadvisor:8080",name="hy-home-infra-restic-run-1",container_label_com_docker_compose_project="hy-home-infra",container_label_hy_home_role="job"}
+    values: 0+60x20 _x1600
+  - series: container_last_seen{instance="cadvisor:8080",name="lab-node",container_label_com_docker_compose_project="lab"}
+    values: 0+60x20 _x1600
+  - series: up{instance="cadvisor:8080",job="cadvisor"}
+    values: 1x1620
+  alert_rule_test:
+  - eval_time: 45m
+    alertname: ContainerStopped
+    exp_alerts: []
+  - eval_time: 50m
+    alertname: ContainerStopped
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: infrastructure
+        name: gone
+      exp_annotations:
+        summary: '컨테이너가 멈춰 있음: gone'
+        description: 'gone 컨테이너가 30m 0s 전부터 실행되지 않습니다. 일부러 멈췄다면 무시하세요. 마지막 실행 뒤 하루가 지나면 아직 멈춰 있어도 해제로 표시됩니다.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0044-observability-optimization-hardening.md
+  # A day after its last run it is no longer told.
+  - eval_time: 1500m
+    alertname: ContainerStopped
+    exp_alerts: []
+  - eval_time: 45m
+    alertname: CadvisorBlind
+    exp_alerts: []
+# cAdvisor answers without any Docker container, but a K3s node still has some.
+- interval: 1m
+  input_series:
+  - series: container_last_seen{instance="cadvisor:8080",name="steady",container_label_com_docker_compose_project="hy-home-infra"}
+    values: 0+60x20 _x60
+  - series: container_last_seen{instance="k3d-node",name="pod"}
+    values: 0+60x80
+  - series: up{instance="cadvisor:8080",job="cadvisor"}
+    values: 1x80
+  alert_rule_test:
+  - eval_time: 60m
+    alertname: ContainerStopped
+    exp_alerts: []
+  - eval_time: 60m
+    alertname: CadvisorBlind
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: infrastructure
+        instance: cadvisor:8080
+        job: cadvisor
+      exp_annotations:
+        summary: 'cAdvisor가 Docker 컨테이너를 보지 못함'
+        description: 'cAdvisor는 응답하지만 컨테이너 지표가 없습니다. 메모리, CPU, 멈춘 컨테이너 경보가 모두 울리지 않습니다. cadvisor 컨테이너를 재시작하세요.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0044-observability-optimization-hardening.md

@@ -6560,6 +6560,7 @@ class ContainerThrottleAlertNativeTests(unittest.TestCase):
         )
         for name in (
             "container-throttle-alerts",
+            "container-presence-alerts",
             "logrotate-alerts",
             "blog-pipeline-alerts",
         ):
