@@ -34,6 +34,7 @@ Airflow의 P04가 소유하며, 실제 import·예약·자격 증명 작업은 T
   일반 이메일 원장에 하루 한 건 제출하는 비활성 흐름과 템플릿 등록 SQL입니다.
 - [Vault 보고서 중계](vault-export-relay/README.md): 회차마다 분석 보고서를 Blog-data Gateway로 넘기는 비활성 흐름입니다.
 - [n8n 오류 알림](error-alert/README.md): 실패한 흐름을 운영 Telegram으로 알리는 비활성 흐름입니다.
+- [message_templates.py](message_templates.py): 브리핑, 상태 요약, 오류 알림이 함께 쓰는 Telegram 템플릿입니다. 아래 "메시지 템플릿"이 기준입니다.
 - [Drive 회차 브리핑](drive-briefing/README.md): Google 스프레드시트 트래커의 새 회차를 메일과 Telegram으로 알리고
   빠진 정시 회차를 경고하는 비활성 흐름 두 개와 원장 DDL입니다.
 - [Task Runner 예열](task-runner-warmup/README.md): 아침 회차 전에 JS runner를
@@ -48,6 +49,23 @@ Airflow의 P04가 소유하며, 실제 import·예약·자격 증명 작업은 T
 ### Interfaces
 
 없음: 이 디렉터리 자체는 포트나 API를 노출하지 않으며, 워크로드별 입출력은 `blog-gateway/`, `drive-briefing/`, `error-alert/`, `general-mail/`, `infra-status-mail/`, `manifest-outbox-notifier/`, `research-mail/`, `search-tools/`, `task-runner-warmup/`, `vault-export-relay/`, `wiki-dispatch/` 각 README를 따른다.
+
+#### 메시지 템플릿
+
+같은 내용을 두 템플릿으로 보냅니다. Telegram은 한 메시지에 담는 **요약**이고, 메일은 빠짐없는 **전체 내용**입니다. 2026-12-25에 공개 자료를 조사해 정했습니다.
+
+| 정한 것 | 근거 |
+| --- | --- |
+| Telegram 첫 줄에 작업, 회차, 건수를 씁니다 | 알림과 대화 목록에는 첫 줄만 보입니다 ([Material 알림 지침](https://m3.material.io/foundations/content-design/notifications)) |
+| Telegram은 태그를 뺀 글자 4,000자 안에서 한 통으로 보냅니다. 넘으면 설명, 그다음 제목 순으로 줄이고 몇 건이 빠졌는지 적습니다 | 한도는 태그를 해석한 뒤 4,096자입니다 ([sendMessage](https://core.telegram.org/bots/api/methods/sendmessage)) |
+| 중요한 5건만 한 문장씩 보이고 나머지는 접습니다 | `blockquote expandable`은 일부만 보이고 누르면 펼쳐집니다 ([서식](https://core.telegram.org/bots/api/formatting)) |
+| 중요도는 색과 말을 함께 쓰고, 메일의 본문 대비는 4.5:1을 넘깁니다 | 색만으로 뜻을 전하지 않습니다 ([Canada.ca](https://a11y.canada.ca/en/making-accessible-emails)) |
+| 메일은 폭 640px 한 단, 인라인 스타일, 배치용 표에 `role="presentation"`, 실제 제목 태그를 씁니다 | Gmail은 잘린 메일에서 `<style>`을 버립니다 ([Gmail CSS](https://developers.google.com/workspace/gmail/design/css)). 흔한 결함은 언어·방향·표 역할 누락입니다 ([2026 접근성 보고서](https://emailmarkup.org/en/reports/accessibility/2026)) |
+| 메일은 100,000바이트를 넘기지 않습니다. 넘칠 항목은 제목과 원문 주소만 싣습니다 | Gmail은 약 102KB에서 자릅니다 ([Klaviyo](https://help.klaviyo.com/hc/en-us/articles/115000591251)) |
+| 메일 안 이동 링크 대신 "본문 N번"으로 가리킵니다 | 여러 메일 앱에서 동작하지 않습니다 ([Can I email](https://www.caniemail.com/features/html-anchor-links/)) |
+| 알림은 무엇이, 어떤 영향, 할 일 순으로 씁니다 | 받은 사람이 다음 행동을 알 수 있어야 합니다 ([Grafana](https://grafana.com/docs/grafana/latest/alerting/guides/best-practices)) |
+
+Telegram의 `sendRichMessage`(최대 32,768자)는 쓰지 않습니다. 요약에는 필요 없고, 전체 내용은 메일이 맡습니다.
 
 #### Security Boundary
 

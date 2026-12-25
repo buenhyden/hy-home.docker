@@ -48,6 +48,8 @@ class ContractText(unittest.TestCase):
             "prepare",
             "begin_send",
             "record",
+            "mail_alert",
+            "mail_alert_told",
         ):
             self.assertIn(f"FUNCTION general_mail.{fn}(", text)
         self.assertNotRegex(text, r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]")
@@ -86,9 +88,11 @@ class SenderFlow(unittest.TestCase):
                 "n8n-nodes-base.postgres",
                 "n8n-nodes-base.code",
                 "n8n-nodes-base.emailSend",
+                "n8n-nodes-base.if",
+                "n8n-nodes-base.telegram",
             },
             types,
-            "no Telegram, sub-workflow or HTTP node",
+            "no sub-workflow or HTTP node",
         )
         for n in flow["nodes"]:
             self.assertNotIn("credentials", n, n["name"])
@@ -133,6 +137,20 @@ class SenderFlow(unittest.TestCase):
         # A refused begin must stop the run.
         self.assertNotIn("onError", flow_node("Begin Send"))
 
+    def test_the_alert_needs_no_task_runner_and_no_run_of_the_mail(self):
+        flow = json.loads(FLOW.read_text(encoding="utf-8"))
+        way, name = [], "Every 10 Minutes (Alert)"
+        while name:
+            way.append(name)
+            links = flow["connections"].get(name, {"main": [[]]})["main"][0]
+            name = links[0]["node"] if links else None
+        self.assertEqual(["Mails To Tell", "Any?", "Send Telegram", "Told"], way[1:])
+        for name in way:
+            self.assertNotEqual("n8n-nodes-base.code", flow_node(name)["type"])
+            self.assertNotIn("onError", flow_node(name), "a refusal is told again")
+        fields = flow_node("Send Telegram")["parameters"]["additionalFields"]
+        self.assertEqual("HTML", fields["parse_mode"])
+
     def page(self, text, subject="제목"):
         item = {"request_id": str(uuid.uuid4()), "to_address": "to@example.com"}
         item |= {"subject": subject, "body_text": text}
@@ -161,23 +179,47 @@ class SenderFlow(unittest.TestCase):
         self.assertIn('href="https://docs.example.com/r"', html)
         self.assertIn(">분석 보고서 열기 · docs.example.com</a>", html)
         self.assertEqual(3, html.count("<h2 "))
-        self.assertIn(">높음</span>1. 첫 제목</div>", html)
-        self.assertIn(">핵심 내용</td>", html)
-        self.assertIn("요약: 둘</td>", html)
+        self.assertIn(">높음</span>1. 첫 제목</h3>", html)
+        self.assertNotIn(">핵심 내용</td>", html, "the first sentence is no table row")
+        self.assertIn(">요약: 둘</p>", html)
+        self.assertIn(">1</div>", html, "the number of items is a tile")
+        self.assertIn('<div lang="ko" dir="ltr">', html, "Gmail drops the html element")
+        self.assertEqual(html.count("<table"), html.count('role="presentation"'))
         self.assertIn("<li>속보: 첫 제목</li>", html, "a colon makes no table here")
         self.assertIn('href="https://www.news.example.com/a?b=1&amp;c=2"', html)
-        self.assertIn("열기 · news.example.com", html)
+        self.assertIn("원문 보기 · news.example.com", html)
         self.assertNotIn("■", html)
-        for tag in ("table", "ul", "div", "td", "tr", "p", "h2", "a", "span"):
+        for tag in ("table", "ul", "div", "td", "tr", "p", "h2", "h3", "a", "span"):
             opened = len(re.findall(rf"<{tag}[ >]", html))
             self.assertEqual(opened, html.count(f"</{tag}>"), tag)
+
+    def test_a_rank_without_a_tile_is_written_out(self):
+        text = self.BRIEFING.replace(
+            "1건\n\n■ 먼저", "5건 (중요도 높음 1 · 상 4)\n\n■ 먼저"
+        )
+        self.assertIn(">중요도: 높음 1 · 상 4</p>", self.page(text))
+        self.assertNotIn(">중요도: ", self.page(self.BRIEFING))
+
+    def test_cards_close_whatever_lines_they_have(self):
+        head = "[확인 전] 안내\n\n제목\n\n■ 경제 (4건)\n\n"
+        for cards in (
+            "1. 줄 없음\n\n2. 둘\n   출처: a\n\n3. 셋\n   핵심 내용: b\n   출처: c",
+            "1. 줄 없음\n\n■ 제목만 싣는 항목 (1건)\n- 넷\n  - 원문: https://e.example/x",
+            "1. 넷\n   원문: https://e.example/x\n\n끝",
+        ):
+            html = self.page(head + cards)
+            self.assertNotIn("pre-wrap", html)
+            for tag in ("table", "div", "ul", "h3", "p", "tr"):
+                opened = len(re.findall(rf"<{tag}[ >]", html))
+                self.assertEqual(opened, html.count(f"</{tag}>"), (tag, cards))
 
     def test_other_mails_get_sections_and_lists(self):
         text = "[요약]\n- 이상 2건\n- 기준: 07:10\n\n[Docker] host\n- 재시작\n  - a (1회)\n- 끝"
         html = self.page(text, "[일일 상태] 제목")
         self.assertIn(">[일일 상태] 제목</h1>", html)
         self.assertEqual(2, html.count("<h2 "))
-        self.assertIn('font-weight:bold">이상 2건</li>', html)
+        self.assertRegex(html, r"<p [^>]*background:#fee2e2\">이상 2건</p>")
+        self.assertIn("</span>멈춤</li>", self.page("[먼저 볼 것]\n- [높음] 멈춤"))
         self.assertEqual(html.count("<ul"), html.count("</ul>"))
         self.assertIn("알림 한 줄</p>", self.page("알림 한 줄"))
 
@@ -591,6 +633,49 @@ class GeneralMailSql(PgCase):
         self.assertEqual(0, res.returncode, res.stderr[-800:])
         self.assertEqual(["1"], out["OLD"])
         self.assertEqual(["0", "unknown:execution_timeout"], out["NEXT"])
+
+    def test_a_mail_that_did_not_go_out_is_told_once_for_each_state(self):
+        name = self.start_pg("gm-tell")
+        chat = (
+            "INSERT INTO research_mail.telegram_destination (job_id, chat_id, enabled)"
+            " VALUES ('drive-missing', '42', {on});\n"
+            "UPDATE research_mail.telegram_channel SET enabled = true WHERE channel = 'telegram';\n"
+            "INSERT INTO research_mail.telegram_channel (channel, enabled, last_seq)"
+            " SELECT 'telegram', true, 0 WHERE NOT EXISTS (SELECT 1 FROM research_mail.telegram_channel);\n"
+        )
+        look = "SELECT chat_id || '|' || (alert LIKE '%{text}%') FROM general_mail.mail_alert();\n"
+        told = "SELECT general_mail.mail_alert_told(told) FROM general_mail.mail_alert();\n"
+        res, out = self.load(
+            name,
+            submit("key-tell-001")
+            + "UPDATE general_mail.request SET subject = 'a <b> & c';\n"
+            + "\\echo @NOCHAT\nUPDATE general_mail.request SET state = 'failed';\n"
+            + look.format(text="%")
+            + chat.format(on="true")
+            + "UPDATE general_mail.request SET state = 'queued';\n"
+            + "\\echo @YOUNG\n"
+            + look.format(text="%")
+            + "UPDATE general_mail.request SET created_at = now() - interval '61 minutes';\n"
+            + "\\echo @LATE\n"
+            + look.format(text="a &lt;b&gt; &amp; c%1시간 넘게")
+            + look.format(text="1시간 넘게")
+            + told
+            + look.format(text="%")
+            + "UPDATE general_mail.request SET state = 'unknown';\n"
+            + "\\echo @WORSE\n"
+            + look.format(text="이미 도착했을 수")
+            + told
+            + look.format(text="%")
+            + "UPDATE general_mail.request SET state = 'sent', told = NULL;\n"
+            + "\\echo @SENT\n"
+            + look.format(text="%"),
+        )
+        self.assertEqual(0, res.returncode, res.stderr[-800:])
+        self.assertEqual([], out.get("NOCHAT", []))
+        self.assertEqual([], out.get("YOUNG", []))
+        self.assertEqual(["42|true", "42|true", "1"], out["LATE"])
+        self.assertEqual(["42|true", "1"], out["WORSE"])
+        self.assertEqual([], out.get("SENT", []))
 
     def test_a_request_given_back_after_its_expiry_is_not_sent(self):
         name = self.start_pg("gm-late")

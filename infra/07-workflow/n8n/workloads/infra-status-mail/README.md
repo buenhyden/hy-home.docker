@@ -1,13 +1,13 @@
 ---
 title: "일일 인프라 상태 메일"
-version: "1.1.3"
+version: "1.1.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-25"
 ---
 
 # 일일 인프라 상태 메일
@@ -25,7 +25,7 @@ Hermes가 2026-12-04까지 직접 보내던 `[일일 보고] GitHub · Docker ·
 #### Structure
 
 - [generate_flow.py](generate_flow.py): workflow 생성기입니다. JSON은 직접 고치지 않고 이 파일을 고친 뒤 다시 생성합니다.
-- [infra-status-mail.json](infra-status-mail.json): 생성된 workflow(14 node, `active:false`, credential 없음, 실행 제한 120초, 실행 데이터 저장 안 함)입니다.
+- [infra-status-mail.json](infra-status-mail.json): 생성된 workflow(17 node, `active:false`, credential 없음, 실행 제한 120초, 실행 데이터 저장 안 함)입니다.
 - [register.sql](register.sql): `general_mail`에 템플릿 `infra-status` 1판과 등록 조합(`n8n-ops`, 목적 `infra-status`, 수신처 `owner`, 발신 `main`)을 넣는 소유자용 SQL입니다. 주소는 없고 다시 실행해도 바뀌지 않습니다.
 
 ### Interfaces
@@ -39,7 +39,9 @@ Hermes가 2026-12-04까지 직접 보내던 `[일일 보고] GitHub · Docker ·
 
 #### Inputs and Outputs
 
-메일 제목은 `[일일 상태] GitHub·Docker·Kubernetes | <날짜> KST · 이상 <N>건`, 본문은 요약·GitHub·Docker·Kubernetes·경보와 상태 점검·수집 실패 순의 일반 텍스트입니다. 이상 건수는 24시간 안 재시작 컨테이너, down 수집 대상(`expected_state="off"`로 꺼 두기로 한 대상은 제외), Ready가 아닌 노드, Pending·Failed·Unknown 파드 수, 재시작한 파드 컨테이너, 활성 경보, 실패 엔드포인트, 수집 실패 출처를 더한 값입니다. 이상이 없어도 "이상 없음"으로 매일 보내므로, 메일이 오지 않은 날은 장애 신호입니다. 목록은 항목마다 20건까지 싣고 나머지는 건수만 적습니다.
+메일 제목은 `[일일 상태] GitHub·Docker·Kubernetes | <날짜> KST · 이상 <N>건`, 본문은 요약·먼저 볼 것·GitHub·Docker·Kubernetes·경보와 상태 점검·수집 실패 순의 일반 텍스트입니다. 이상 건수는 24시간 안 재시작 컨테이너, down 수집 대상(`expected_state="off"`로 꺼 두기로 한 대상은 제외), Ready가 아닌 노드, Pending·Failed·Unknown 파드 수, 재시작한 파드 컨테이너, 활성 경보, 실패 엔드포인트, 수집 실패 출처를 더한 값입니다. 이상이 없어도 "이상 없음"으로 매일 보내므로, 메일이 오지 않은 날은 장애 신호입니다. 목록은 항목마다 20건까지 싣고 나머지는 건수만 적습니다.
+
+메일이 접수되면 HyOptBot 채팅(`drive-missing`)으로 요약 한 통을 보냅니다. 이상 건수, 영역별 숫자, 이상 항목 8건과 접힌 나머지를 싣습니다. 같은 날 다시 실행하면 보내지 않습니다. 실행이 실패하면 [오류 알림](../error-alert/README.md)이 알립니다.
 
 #### Security Boundary
 
@@ -59,7 +61,7 @@ Hermes가 2026-12-04까지 직접 보내던 `[일일 보고] GitHub · Docker ·
 
 1. 운영 DB에서 `register.sql`을 실행합니다. 기존 수신처 참조가 `owner`가 아니면 이 파일과 `generate_flow.py`의 `'owner'`를 같은 값으로 바꾸고 재생성합니다.
 2. GitHub fine-grained PAT(Metadata·Issues·Pull requests 읽기)를 만들어 n8n header credential `github-status-read`(`Authorization: Bearer ...`)로 등록합니다.
-3. `infra-status-mail.json`을 비활성으로 import하고 `GitHub Repos`·`GitHub Open PRs`에 그 credential을, `Submit Mail`에 생산자 role의 Postgres credential을 연결합니다.
+3. `infra-status-mail.json`을 비활성으로 import하고 `GitHub Repos`·`GitHub Open PRs`에 그 credential을, `Submit Mail`과 `Chat`에 생산자 role의 Postgres credential을, `Send Telegram`에 HyOptBot 자격을 연결합니다.
 4. 편집기에서 한 번 실행해 `Submit Mail`이 `accepted`인지, 다음 `General Mail: Send` 실행 뒤 메일 한 통이 왔는지 확인합니다. 편집기 실행 기록은 수집 데이터를 담으므로 확인 뒤 지웁니다.
 5. 활성화하고 다음 날 07:10 실행의 자연 발송을 확인합니다.
 

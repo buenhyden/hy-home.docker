@@ -41,7 +41,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Postgres answers an empty claim with a status item; only a claimed request\n// with one address goes on to the SMTP node.\nconst UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;\nconst esc = (s) => s.replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n// The host of a plain https address, or '' for one that could mislead.\nconst hostOf = (url) => (/^https:\\/\\/(?:www\\.)?([^\\s\\/?#:@\\\\<>\"']+)(?::\\d+)?(?:[\\/?#][^\\s\\\\<>\"]*)?$/.exec(url) ?? [])[1] ?? '';\nconst a = (url, label, style) => `<a href=\"${esc(url)}\" style=\"${style}\">${label}</a>`;\nconst LINK = 'color:#1d4ed8;text-decoration:underline';\nconst inline = (s) => s.split(/(https:\\/\\/[^\\s<>\"]*[^\\s<>\"'.,;:!?)\\]])/).map((part) => (hostOf(part) ? a(part, esc(part), `${LINK};word-break:break-all`) : esc(part))).join('');\nconst badge = (s) => {\n  const [ink, back] = new Map(Object.entries({ '높음': ['#991b1b', '#fee2e2'], '보통': ['#1e40af', '#dbeafe'] })).get(s) ?? (/^\\d+$/.test(s) ? ['#065f46', '#d1fae5'] : ['#374151', '#f3f4f6']);\n  return `<span style=\"display:inline-block;padding:1px 7px;margin-right:5px;border-radius:9px;font-size:12px;line-height:18px;color:${ink};background:${back}\">${esc(s)}</span>`;\n};\nconst MUTED = 'color:#4b5563;font-size:13px;line-height:20px';\nconst page = (preview, title, blocks) => `<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>${esc(title)}</title></head>`\n  + '<body style=\"margin:0;padding:0;background:#f3f4f6\">'\n  + `<div style=\"display:none;max-height:0;overflow:hidden\">${esc(preview)}</div>`\n  + '<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f3f4f6\"><tr><td align=\"center\" style=\"padding:16px 8px\">'\n  + '<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:640px;background:#ffffff;border-radius:8px\"><tr>'\n  + `<td style=\"padding:20px;font-family:-apple-system,'Segoe UI','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-size:15px;line-height:23px;color:#111827;word-break:keep-all;overflow-wrap:anywhere\">`\n  + `<h1 style=\"margin:0 0 12px;font-size:20px;line-height:28px\">${esc(title)}</h1>${blocks}</td></tr></table></td></tr></table></body></html>`;\nconst toHtml = (subject, text) => {\n  // A briefing starts with its warning; its title is the next line. Its sections start\n  // with a square, those of the status mail are in brackets.\n  const lines = text.split('\\n');\n  const briefing = /^\\[확인 전\\] /.test(lines[0]);\n  let title = '';\n  let html = '';\n  let open = '';\n  let part = '';\n  const heads = [];\n  const END = { ul: '</ul>', sub: '</ul></ul>', card: '</table></div>', facts: '</table>' };\n  const TABLE = '<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"';\n  const enter = (kind, tag) => { if (open !== kind) { html += (END[open] ?? '') + tag; open = kind; } };\n  const row = (name, value) => `<tr><td width=\"84\" valign=\"top\" style=\"padding:3px 8px 3px 0;${MUTED};white-space:nowrap\">${esc(name)}</td><td valign=\"top\" style=\"padding:3px 0;font-size:14px;line-height:22px\">${value}</td></tr>`;\n  const linked = (value) => (hostOf(value) ? a(value, `열기 · ${esc(hostOf(value))}`, LINK) : inline(value));\n  const section = (name, rest) => {\n    enter('', '');\n    part = name;\n    html += `<h2 style=\"margin:22px 0 8px;padding-bottom:6px;border-bottom:2px solid #1f2937;font-size:16px;line-height:24px\">${esc(name)}<span style=\"font-weight:normal;${MUTED}\">${esc(rest)}</span></h2>`;\n  };\n  lines.forEach((line, i) => {\n    let m;\n    if (!line.trim()) return;\n    if (briefing && i === 0) html += `<p style=\"margin:0 0 14px;padding:10px 12px;border-left:4px solid #d97706;background:#fffbeb;color:#78350f;font-size:13px;line-height:20px\">${inline(line)}</p>`;\n    else if (briefing && !title) title = line;\n    else if ((m = /^분석 보고서: (.+)$/.exec(line))) {\n      enter('', '');\n      html += hostOf(m[1]) ? `<p style=\"margin:0 0 6px\">${a(m[1], `분석 보고서 열기 · ${esc(hostOf(m[1]))}`, 'display:inline-block;padding:9px 16px;border-radius:6px;background:#1d4ed8;color:#ffffff;font-weight:bold;text-decoration:none')}</p>`\n        : `<p style=\"margin:0 0 6px;${MUTED}\">${inline(line)}</p>`;\n    } else if ((m = briefing ? /^■ (.+?)( \\(\\d+건\\))?$/.exec(line) : /^\\[([^\\[\\]]{1,40})\\](.*)$/.exec(line))) section(m[1], m[2] ?? '');\n    else if (briefing && (m = /^(\\d+)\\. (.+)$/.exec(line))) {\n      const [, rank, rest] = /^\\[([^\\[\\]]{1,12})\\] (.+)$/.exec(m[2]) ?? [null, '', m[2]];\n      enter('', '');\n      enter('card', `<div style=\"margin:0 0 12px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:8px\"><div style=\"margin:0 0 6px;font-weight:bold;line-height:23px\">${rank ? badge(rank) : ''}${m[1]}. ${esc(rest)}</div>${TABLE}>`);\n    } else if (open === 'card' && (m = /^ {3}([^:]{1,14}): (.+)$/.exec(line))) html += row(m[1], linked(m[2]));\n    else if (briefing && part === '개요' && (m = /^- ([^:]{1,14}): (.+)$/.exec(line))) { enter('facts', `${TABLE} style=\"background:#f9fafb;border-radius:8px;padding:8px 12px\">`); html += row(m[1], linked(m[2])); }\n    else if ((m = /^( {2})?- (.+)$/.exec(line))) {\n      if (m[1] && open === 'ul') { html += `<ul style=\"margin:2px 0 6px;padding-left:18px;${MUTED}\">`; open = 'sub'; }\n      if (!m[1] && open === 'sub') { html += '</ul>'; open = 'ul'; }\n      if (open !== 'sub') enter('ul', '<ul style=\"margin:0 0 10px;padding-left:20px\">');\n      const tone = /^이상 \\d+건/.test(m[2]) ? 'color:#991b1b;font-weight:bold' : /^이상 없음/.test(m[2]) ? 'color:#065f46;font-weight:bold' : '';\n      html += `<li${tone ? ` style=\"${tone}\"` : ''}>${inline(m[2])}</li>`;\n      heads.push(m[2]);\n    } else { enter('', ''); html += `<p style=\"margin:0 0 10px\">${inline(line)}</p>`; heads.push(line); }\n  });\n  enter('', '');\n  // What the list of mails shows beside the subject.\n  return page(heads.slice(0, 3).join(' · ').slice(0, 200), title || subject, html);\n};\n// A mail must go out in any case, and Gmail cuts a page above 102 kB.\nconst plain = (subject, text) => page(text.slice(0, 150), subject, `<div style=\"white-space:pre-wrap\">${esc(text)}</div>`);\nconst render = (subject, text) => {\n  try {\n    const html = toHtml(subject, text);\n    if (new TextEncoder().encode(html).length <= 100000) return html;\n  } catch {}\n  return plain(subject, text);\n};\nreturn $input.all().filter((i) => UUID.test(i.json.request_id ?? '') && typeof i.json.to_address === 'string'\n  && !/[,;\\s]/.test(i.json.to_address))\n  .map((i) => ({ json: { ...i.json, html: render(String(i.json.subject ?? ''), String(i.json.body_text ?? '')) } }));\n"
+        "jsCode": "// Postgres answers an empty claim with a status item; only a claimed request\n// with one address goes on to the SMTP node.\nconst UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;\nconst esc = (s) => s.replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n// The host of a plain https address, or '' for one that could mislead.\nconst hostOf = (url) => (/^https:\\/\\/(?:www\\.)?([^\\s\\/?#:@\\\\<>\"']+)(?::\\d+)?(?:[\\/?#][^\\s\\\\<>\"]*)?$/.exec(url) ?? [])[1] ?? '';\nconst a = (url, label, style) => `<a href=\"${esc(url)}\" style=\"${style}\">${label}</a>`;\nconst LINK = 'color:#1d4ed8;text-decoration:underline';\nconst inline = (s) => s.split(/(https:\\/\\/[^\\s<>\"]*[^\\s<>\"'.,;:!?)\\]])/).map((part) => (hostOf(part) ? a(part, esc(part), `${LINK};word-break:break-all`) : esc(part))).join('');\nconst badge = (s) => {\n  const [ink, back] = new Map(Object.entries({ '높음': ['#991b1b', '#fee2e2'], '보통': ['#1e40af', '#dbeafe'] })).get(s) ?? (/^\\d+$/.test(s) ? ['#065f46', '#d1fae5'] : ['#374151', '#f3f4f6']);\n  return `<span style=\"display:inline-block;padding:1px 7px;margin-right:5px;border-radius:9px;font-size:13px;line-height:19px;color:${ink};background:${back}\">${esc(s)}</span>`;\n};\nconst MUTED = 'color:#4b5563;font-size:14px;line-height:21px';\n// These fields are the sentence that a reader wants first, so they are no table row.\nconst LEAD = new Set(['핵심 내용', '가치 제안', '조건']);\nconst page = (preview, title, blocks) => `<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>${esc(title)}</title></head>`\n  + '<body lang=\"ko\" dir=\"ltr\" style=\"margin:0;padding:0;background:#f3f4f6\"><div lang=\"ko\" dir=\"ltr\">'\n  + `<div style=\"display:none;max-height:0;overflow:hidden\">${esc(preview)}</div>`\n  + '<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f3f4f6\"><tr><td align=\"center\" style=\"padding:16px 8px\">'\n  + '<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:640px;background:#ffffff;border-radius:8px\"><tr>'\n  + `<td style=\"padding:20px;font-family:-apple-system,'Segoe UI','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-size:16px;line-height:25px;color:#111827;word-break:keep-all;overflow-wrap:anywhere\">`\n  + `<h1 style=\"margin:0 0 12px;font-size:22px;line-height:30px\">${esc(title)}</h1>${blocks}</td></tr></table></td></tr></table></div></body></html>`;\nconst toHtml = (subject, text) => {\n  // A briefing starts with its warning; its title is the next line. Its sections start\n  // with a square, those of the status mail are in brackets.\n  const lines = text.split('\\n');\n  const briefing = /^\\[확인 전\\] /.test(lines[0]);\n  let title = '';\n  let html = '';\n  let open = '';\n  let part = '';\n  const heads = [];\n  // A card has no table before its first line of facts.\n  let fresh = false;\n  const end = () => ({ ul: '</ul>', sub: '</ul></ul>', card: fresh ? '</div>' : '</table></div>', facts: '</table>' })[open] ?? '';\n  const TABLE = '<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"';\n  const enter = (kind, tag) => { if (open !== kind) { html += end() + tag; open = kind; fresh = false; } };\n  // The numbers of the round as tiles: how much there is, and how much of it matters.\n  const tiles = (pairs) => `<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 12px\"><tr>${pairs.map(([name, value]) => `<td align=\"center\" style=\"padding:8px 14px;border:1px solid #e5e7eb;background:#f9fafb\"><div style=\"font-size:22px;line-height:28px;font-weight:bold\">${esc(value)}</div><div style=\"${MUTED}\">${esc(name)}</div></td>`).join('')}</tr></table>`;\n  const row = (name, value) => `<tr><td width=\"84\" valign=\"top\" style=\"padding:3px 8px 3px 0;${MUTED};white-space:nowrap\">${esc(name)}</td><td valign=\"top\" style=\"padding:3px 0;font-size:15px;line-height:23px\">${value}</td></tr>`;\n  const linked = (value) => (hostOf(value) ? a(value, `열기 · ${esc(hostOf(value))}`, LINK) : inline(value));\n  const section = (name, rest) => {\n    enter('', '');\n    part = name;\n    html += `<h2 style=\"margin:22px 0 8px;padding-bottom:6px;border-bottom:2px solid #1f2937;font-size:18px;line-height:26px\">${esc(name)}<span style=\"font-weight:normal;${MUTED}\">${esc(rest)}</span></h2>`;\n  };\n  lines.forEach((line, i) => {\n    let m;\n    if (!line.trim()) return;\n    if (briefing && i === 0) html += `<p style=\"margin:0 0 14px;padding:10px 12px;border-left:4px solid #d97706;background:#fffbeb;color:#78350f;font-size:14px;line-height:21px\">${inline(line)}</p>`;\n    else if (briefing && !title) title = line;\n    else if ((m = /^분석 보고서: (.+)$/.exec(line))) {\n      enter('', '');\n      html += hostOf(m[1]) ? `<p style=\"margin:0 0 6px\">${a(m[1], `분석 보고서 열기 · ${esc(hostOf(m[1]))}`, 'display:inline-block;padding:11px 18px;border-radius:6px;background:#1d4ed8;color:#ffffff;font-weight:bold;text-decoration:none')}</p>`\n        : `<p style=\"margin:0 0 6px;${MUTED}\">${inline(line)}</p>`;\n    } else if ((m = briefing ? /^■ (.+?)( \\(\\d+건\\))?$/.exec(line) : /^\\[([^\\[\\]]{1,40})\\](.*)$/.exec(line))) section(m[1], m[2] ?? '');\n    else if (briefing && (m = /^(\\d+)\\. (.+)$/.exec(line))) {\n      const [, rank, rest] = /^\\[([^\\[\\]]{1,12})\\] (.+)$/.exec(m[2]) ?? [null, '', m[2]];\n      enter('', '');\n      enter('card', `<div style=\"margin:0 0 12px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:8px\"><h3 style=\"margin:0 0 6px;font-size:16px;line-height:24px\">${rank ? badge(rank) : ''}${m[1]}. ${esc(rest)}</h3>`);\n      fresh = true;\n    } else if (open === 'card' && (m = /^ {3}([^:]{1,14}): (.+)$/.exec(line))) {\n      if (fresh && LEAD.has(m[1])) html += `<p style=\"margin:0 0 8px\">${inline(m[2])}</p>${TABLE}>`;\n      else html += (fresh ? `${TABLE}>` : '') + (m[1] === '원문' && hostOf(m[2])\n        ? `<tr><td colspan=\"2\" style=\"padding:6px 0 0\">${a(m[2], `원문 보기 · ${esc(hostOf(m[2]))}`, `display:inline-block;padding:8px 0;font-weight:bold;${LINK}`)}</td></tr>` : row(m[1], linked(m[2])));\n      fresh = false;\n    }\n    else if (briefing && part === '개요' && (m = /^- 항목: (\\d+)건(?: \\(중요도 (.+)\\))?$/.exec(line))) {\n      enter('', '');\n      html += tiles([['전체', m[1]], ...(m[2] ?? '').split(' · ').map((x) => /^(높음|보통|낮음|미정) (\\d+)$/.exec(x)).filter(Boolean).map((x) => [x[1], x[2]])]);\n      // A rank of another kind has no tile.\n      if ((m[2] ?? '').split(' · ').some((x) => x && !/^(높음|보통|낮음|미정) \\d+$/.test(x))) html += `<p style=\"margin:0 0 10px;${MUTED}\">중요도: ${esc(m[2])}</p>`;\n    } else if (briefing && part === '개요' && (m = /^- ([^:]{1,14}): (.+)$/.exec(line))) { enter('facts', `${TABLE} style=\"background:#f9fafb;border-radius:8px;padding:8px 12px\">`); html += row(m[1], linked(m[2])); }\n    else if ((m = /^( {2})?- (.+)$/.exec(line))) {\n      if (m[1] && open === 'ul') { html += `<ul style=\"margin:2px 0 6px;padding-left:18px;${MUTED}\">`; open = 'sub'; }\n      if (!m[1] && open === 'sub') { html += '</ul>'; open = 'ul'; }\n      if (open !== 'sub') enter('ul', '<ul style=\"margin:0 0 10px;padding-left:20px\">');\n      // The verdict of the status mail is a banner, not one more line of a list.\n      if ((m[2].match(/^이상 (?:\\d+건|없음)/)) && part === '요약') {\n        const good = /^이상 없음/.test(m[2]);\n        enter('', '');\n        html += `<p style=\"margin:0 0 10px;padding:12px 14px;border-radius:8px;font-size:18px;line-height:26px;font-weight:bold;color:${good ? '#065f46' : '#991b1b'};background:${good ? '#d1fae5' : '#fee2e2'}\">${inline(m[2])}</p>`;\n        heads.push(m[2]);\n        return;\n      }\n      const ranked = /^\\[(높음|보통|낮음)\\] (.+)$/.exec(m[2]);\n      if (ranked) { html += `<li>${badge(ranked[1])}${inline(ranked[2])}</li>`; heads.push(ranked[2]); return; }\n      html += `<li>${inline(m[2])}</li>`;\n      heads.push(m[2]);\n    } else { enter('', ''); html += `<p style=\"margin:0 0 10px\">${inline(line)}</p>`; heads.push(line); }\n  });\n  enter('', '');\n  // What the list of mails shows beside the subject.\n  return page(heads.slice(0, 3).join(' · ').slice(0, 200), title || subject, html);\n};\n// A mail must go out in any case, and Gmail cuts a page above 102 kB.\nconst plain = (subject, text) => page(text.slice(0, 150), subject, `<div style=\"white-space:pre-wrap\">${esc(text)}</div>`);\nconst render = (subject, text) => {\n  try {\n    const html = toHtml(subject, text);\n    if (new TextEncoder().encode(html).length <= 100000) return html;\n  } catch {}\n  return plain(subject, text);\n};\nreturn $input.all().filter((i) => UUID.test(i.json.request_id ?? '') && typeof i.json.to_address === 'string'\n  && !/[,;\\s]/.test(i.json.to_address))\n  .map((i) => ({ json: { ...i.json, html: render(String(i.json.subject ?? ''), String(i.json.body_text ?? '')) } }));\n"
       },
       "name": "Claimed Request",
       "type": "n8n-nodes-base.code",
@@ -122,9 +122,161 @@
         0
       ],
       "id": "record-result"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "name": "Every 10 Minutes (Alert)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -250
+      ],
+      "id": "every-10-minutes--alert"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT chat_id, alert, told::text AS told FROM general_mail.mail_alert();",
+        "options": {}
+      },
+      "name": "Mails To Tell",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        200,
+        -250
+      ],
+      "id": "mails-to-tell"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "yes",
+              "leftValue": "={{ !!$json.alert }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "name": "Any?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        -250
+      ],
+      "id": "any"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.alert }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "name": "Send Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        600,
+        -250
+      ],
+      "id": "send-telegram",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT general_mail.mail_alert_told($1::jsonb) AS told;",
+        "options": {
+          "queryReplacement": "={{ $('Mails To Tell').first().json.told }}"
+        }
+      },
+      "name": "Told",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        800,
+        -250
+      ],
+      "id": "told"
     }
   ],
   "connections": {
+    "Every 10 Minutes (Alert)": {
+      "main": [
+        [
+          {
+            "node": "Mails To Tell",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mails To Tell": {
+      "main": [
+        [
+          {
+            "node": "Any?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any?": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram": {
+      "main": [
+        [
+          {
+            "node": "Told",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Every 10 Minutes": {
       "main": [
         [

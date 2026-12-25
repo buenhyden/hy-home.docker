@@ -165,6 +165,7 @@ class StatusFlow(unittest.TestCase):
                 "n8n-nodes-base.httpRequest",
                 "n8n-nodes-base.code",
                 "n8n-nodes-base.postgres",
+                "n8n-nodes-base.telegram",
             },
             {n["type"] for n in flow["nodes"]},
             "the general-mail sender sends; this flow holds no SMTP node",
@@ -213,6 +214,7 @@ class StatusFlow(unittest.TestCase):
         self.assertEqual("0", out["issues"])
         body = out["body"]
         self.assertIn("이상 없음", body)
+        self.assertTrue(out["summary"].startswith("<b>🟢 이상 없음"), out["summary"])
         self.assertIn("저장소 2개", body, "forks and archives are not counted")
         self.assertIn("열린 PR 2건 (Dependabot 1건)", body)
         self.assertIn("old-notes", body, "listed as over 90 days without a push")
@@ -265,6 +267,27 @@ class StatusFlow(unittest.TestCase):
             self.assertIn(text, body)
         self.assertNotIn("{{", body, "a template placeholder in data would fail render")
 
+    def test_the_summary_goes_to_the_chat_unless_it_is_held(self):
+        refs = {"Build Report": [{"summary": "s"}]}
+        self.assertEqual(
+            [{"chat_id": "42", "text": "s"}],
+            run("Summary", refs, [{"chat_id": "42"}])["ok"],
+        )
+        self.assertEqual([], run("Summary", refs, [{"success": True}])["ok"])
+
+    def test_the_mail_names_everything_and_a_flood_is_cut(self):
+        refs = healthy_refs()
+        refs["Docker Restarts"] = vector(*(({"name": f"c{i}."}, 1) for i in range(63)))
+        out = run("Build Report", refs)["ok"][0]
+        for i in range(63):
+            self.assertIn(f"  - c{i}. (1회)", out["body"])
+        # Each value is cut at 160 characters, and one argument holds 128 KiB.
+        long = {k: "a" * 160 for k in ("namespace", "pod", "container")}
+        refs["K8s Restarts"] = vector(*((long, 1) for _ in range(190)))
+        body = run("Build Report", refs)["ok"][0]["body"]
+        self.assertLess(len(body.encode()), 81_000)
+        self.assertTrue(body.endswith("(너무 길어 여기서 줄였습니다)"))
+
     def test_lists_are_sorted_shortened_and_joined(self):
         refs = healthy_refs()
         refs["Docker Restarts"] = vector(({"name": "ab" * 32}, 1))
@@ -291,9 +314,14 @@ class StatusFlow(unittest.TestCase):
                 self.assertIn(f"[수집 실패] {source}", out["body"])
 
     def test_check_submit_fails_the_run_on_a_refusal(self):
-        for outcome in ("accepted", "duplicate", "idempotency_conflict"):
+        for outcome, goes_on in (
+            ("accepted", 1),
+            ("duplicate", 0),
+            ("idempotency_conflict", 0),
+        ):
             with self.subTest(outcome=outcome):
-                self.assertIn("ok", run("Check Submit", {}, [{"outcome": outcome}]))
+                out = run("Check Submit", {}, [{"outcome": outcome}])["ok"]
+                self.assertEqual(goes_on, len(out), "one summary a day")
         for outcome in ("needs_approval", "template_mismatch", "producer_not_allowed"):
             with self.subTest(outcome=outcome):
                 self.assertIn(

@@ -9,6 +9,9 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from message_templates import TELEGRAM
+
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
 SETTINGS = {
     "executionOrder": "v1",
@@ -176,6 +179,7 @@ return NODES.filter(([job]) => enabled.has(job)).map(([job, name]) => {
 
 BUILD_BRIEFING = (
     PARSE
+    + TELEGRAM
     + r"""
 const LABELS = __LABELS__;
 const NAMES = { am: '오전', pm: '오후', night: '야간', adhoc: '수시', dawn: '새벽', day: '종일', hall: '종일' };
@@ -216,10 +220,9 @@ const REPORT = {
 };
 const WARNING = '[확인 전] 자동으로 모은 내용이며 원문과 대조하지 않았습니다. 쓰기 전에 원문을 확인하세요.';
 // The page that the sender makes must stay below 100,000 bytes: three for a character
-// and about 230 of markup for a line.
+// and about 260 of markup for a line.
 const MAIL_SIZE = 90000;
-const sizeOf = (text) => text.length * 3 + text.split('\n').length * 230;
-const TELEGRAM_CHARS = 4000;
+const sizeOf = (text) => text.length * 3 + text.split('\n').length * 260;
 // One round per loop iteration: this run index names it.
 const round = $('Open Rounds').all()[$runIndex].json;
 const c = COLUMNS[round.job_id];
@@ -254,17 +257,9 @@ const logRow = logs.find((r) => linkOf(r[layout.link])) ?? logs.find((r) => /[1-
 const logged = logRow?.[layout.link];
 const link = layout.report ? mine.map((r) => linkOf(r[layout.report])).find(Boolean) : linkOf(logged);
 const reportLine = layout.report || layout.id ? [`분석 보고서: ${link || line(logged, 200) || '아직 없음'}`] : [];
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-// Whole items only, and the text says how many are left out.
-const fit = (blocks, start, limit, gap) => {
-  const text = (k) => [...start, ...blocks.slice(0, k), ...(k < blocks.length ? [`(나머지 ${blocks.length - k}건 생략)`] : [])].join(gap);
-  let kept = blocks.length;
-  while (kept > 0 && text(kept).length > limit) kept -= 1;
-  return text(kept);
-};
 const report = REPORT[round.job_id];
 // Values that say nothing are left out.
-const cell = (r, columns) => [columns].flat().map((k) => line(r?.[k], 600)).filter((v) => v && !/^(-|정상|해당없음|없음)$/.test(v)).join(' · ');
+const cell = (r, columns) => [columns].flat().map((k) => line(r?.[k])).filter((v) => v && !/^(-|정상|해당없음|없음)$/.test(v)).join(' · ');
 const groupOf = (r) => report.group.map((k) => line(r[k], 60)).find(Boolean) || '기타';
 // The eight largest are enough, and a strange column cannot fill the mail.
 const tally = (names, sort = true) => {
@@ -273,35 +268,45 @@ const tally = (names, sort = true) => {
 };
 const words = briefs.some((x) => /^(높음|보통|낮음)$/.test(x.rank));
 const overview = [
-  ...(report.span ? [['수집 구간', cell(mine[0], report.span)]] : (report.log ?? []).map(([name, column]) => [name, cell(logRow, column)])),
   ['항목', `${items.length}건${words ? ` (중요도 ${tally(items.map((x) => x.rank || '미정'), false)})` : ''}`],
+  ...(report.span ? [['수집 구간', cell(mine[0], report.span)]] : (report.log ?? []).map(([name, column]) => [name, cell(logRow, column)])),
   ['분류', tally(briefs.map((x) => groupOf(x.row)))],
 ].filter(([, v]) => v).map(([name, v]) => `- ${name}: ${v}`);
-const first = items.filter((x) => !words || x.rank === '높음').slice(0, words ? 5 : 3);
+const first = briefs.filter((x) => !words || x.rank === '높음').slice(0, words ? 5 : 3);
 const detail = (x) => [`${x.rank ? `[${x.rank}] ` : ''}${x.title}`,
   ...report.fields.map(([name, columns]) => [name, cell(x.row, columns)]).filter(([, v]) => v).map(([name, v]) => `   ${name}: ${v}`),
   report.sheet && linkOf(x.row[report.sheet]) && `   검증 시트: ${linkOf(x.row[report.sheet])}`,
   x.url && `   원문: ${x.url}`].filter(Boolean).join('\n');
-const front = [WARNING, head, ...reportLine, `■ 개요\n${overview.join('\n')}`,
-  ...(items.length > 3 && first.length ? [`■ 먼저 볼 것\n${first.map((x) => `- ${x.title}`).join('\n')}`] : [])].join('\n\n');
-// The least important items are left out first, whatever group they are in.
-const groups = new Map();
-let size = sizeOf(front);
-let kept = 0;
-for (const x of briefs) {
-  const name = groupOf(x.row);
-  const text = detail(x);
-  size += sizeOf(`\n\n${text}`) + (groups.has(name) ? 0 : sizeOf(`\n\n${name}`));
-  if (size > MAIL_SIZE) break;
-  groups.set(name, [...(groups.get(name) ?? []), text]);
-  kept += 1;
-}
-let number = 0;
-const blocks = [...groups].flatMap(([name, texts]) => [`■ ${name} (${texts.length}건)`, ...texts.map((text) => `${(number += 1)}. ${text}`)]);
+const front = [WARNING, head, ...reportLine, `■ 개요\n${overview.join('\n')}`].join('\n\n');
+// The mail holds every item. When they do not all fit in full, the least important ones
+// keep their title and address, whatever group they are in.
+const brief = (x) => [`- ${x.rank ? `[${x.rank}] ` : ''}${x.title}`, x.url && `  - 원문: ${x.url}`].filter(Boolean).join('\n');
+const compose = (full) => {
+  const groups = new Map();
+  for (const x of briefs.slice(0, full)) groups.set(groupOf(x.row), [...(groups.get(groupOf(x.row)) ?? []), x]);
+  let number = 0;
+  const place = new Map([...groups.values()].flat().map((x) => [x, (number += 1)]));
+  const top = first.filter((x) => place.has(x));
+  const rest = briefs.slice(full);
+  return [front,
+    ...(items.length > 3 && top.length ? [`■ 먼저 볼 것\n${top.map((x) => `- ${x.title} (본문 ${place.get(x)}번)`).join('\n')}`] : []),
+    ...[...groups].flatMap(([name, xs]) => [`■ ${name} (${xs.length}건)`, ...xs.map((x) => `${place.get(x)}. ${detail(x)}`)]),
+    ...(rest.length ? [`■ 제목만 싣는 항목 (${rest.length}건)\n${rest.map(brief).join('\n')}`] : [])].join('\n\n');
+};
+let full = briefs.length;
+while (full > 0 && sizeOf(compose(full)) > MAIL_SIZE) full -= 1;
 // The renderer of the mail ledger refuses its own placeholder marks in a value.
-const mail = [front, ...blocks, ...(kept < items.length ? [`(나머지 ${items.length - kept}건 생략)`] : [])].join('\n\n').replace(/\{(?=\{)/g, '{ ');
-const telegram = fit(items.map((x) => `- ${x.rank ? `[${esc(x.rank)}] ` : ''}${esc(x.title)}${x.url ? `\n  ${esc(x.url)}` : ''}`),
-  [`<b>${esc(WARNING)}</b>`, esc(head), ...reportLine.map(esc), ''], TELEGRAM_CHARS, '\n');
+const whole = compose(full);
+const cut = whole.slice(0, MAIL_SIZE / 3).lastIndexOf('\n- ');
+const mail = (sizeOf(whole) > MAIL_SIZE && cut > 0 ? `${whole.slice(0, cut)}\n\n(그 밖의 항목은 트래커에 있습니다)` : whole).replace(/\{(?=\{)/g, '{ ');
+const telegram = tgDigest({
+  title: `${label} ${round.round_date.slice(5)} ${slot} · ${items.length}건`,
+  facts: [words ? tally(items.map((x) => x.rank || '미정'), false).replace(/높음|보통|낮음/g, (w) => `${TG_MARKS[w]} ${w}`) : '',
+    briefs.some((x) => groupOf(x.row) !== '기타') ? `분류: ${tgCut(tally(briefs.map((x) => groupOf(x.row))), 150)}` : ''],
+  items: items.map((x) => ({ ...x, note: x.summary })),
+  link, linkText: '분석 보고서 열기',
+  foot: ['확인 전 자동 수집입니다. 전체 내용은 메일로 보냅니다.'],
+});
 return [{ json: { round_id: round.round_id, problem, count: items.length, rows: JSON.stringify(items), label, slot_label: slot, mail, telegram } }];
 """
 )
@@ -426,7 +431,9 @@ return missing.length ? [{ json: { missing: JSON.stringify(missing) } }] : [];
 """
 )
 
-COMPOSE_ALERT = r"""
+COMPOSE_ALERT = (
+    TELEGRAM
+    + r"""
 const LABELS = __LABELS__;
 // Only a tracker that also writes a row for zero items can prove an absence.
 const NO_ZERO_ROW = new Set(__NOZERO__);
@@ -434,8 +441,11 @@ const NAMES = { am: '오전 회차', pm: '오후 회차', night: '야간 회차'
 const told = (m) => m.slot === 'unreadable' ? '트래커를 읽지 못함'
   : `${NAMES[m.slot] ?? m.slot} ${NO_ZERO_ROW.has(m.job_id) ? '기록 없음(0건이거나 아직 쓰기 전일 수 있음)' : '누락(RUN_MISSING)'}`;
 const { chat_id, items, run_id } = $input.first().json;
-return [{ json: { chat_id, run_id, text: ['Drive 브리핑 누락', ...items.map((m) => `- ${LABELS[m.job_id]} ${m.date}: ${told(m)}`)].join('\n') } }];
+const text = tgAlert({ title: `브리핑 회차 누락 ${items.length}건`, lines: items.map((m) => `${LABELS[m.job_id]} ${m.date}: ${told(m)}`),
+  impact: '이 회차의 메일과 요약은 아직 나가지 않았습니다.', next: '트래커와 그 수집 작업을 확인하세요. 행이 생기면 브리핑은 자동으로 나갑니다.' });
+return [{ json: { chat_id, run_id, text } }];
 """
+)
 
 # The Sheets node takes its tab from the first item only, so a second tab needs a node
 # of its own. A job with one tab reads it twice, and the second read is not used.
