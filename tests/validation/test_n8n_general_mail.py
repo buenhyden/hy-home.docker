@@ -182,7 +182,7 @@ class SenderFlow(unittest.TestCase):
         ):
             nodes = json.loads(file.read_text(encoding="utf-8"))["nodes"]
             sent = next(n for n in nodes if n["name"] == name)["parameters"]
-            self.assertEqual("#notification", sent["channelId"]["value"])
+            self.assertEqual("#n8n-notification", sent["channelId"]["value"])
             self.assertFalse(sent["otherOptions"]["mrkdwn"])
             js = f"const $ = (n) => ({{ first: () => ({{ json: {{ [n === '{source}' ? '{field}' : 'x']: process.argv[1] }} }}) }});"
             expression = sent["text"].removeprefix("={{").removesuffix("}}")

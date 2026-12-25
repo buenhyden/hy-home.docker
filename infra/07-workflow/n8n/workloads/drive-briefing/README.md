@@ -1,6 +1,6 @@
 ---
 title: "Drive 회차 브리핑"
-version: "1.0.10"
+version: "1.0.11"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -36,7 +36,7 @@ updated: "2026-12-25"
 | 트래커 6개의 로그 탭, 월별 탭(2026년은 `2026-12`, 2027년부터 `01`~`12`), 항목 탭 | 수집 예약 작업 | 두 흐름 | 서비스 계정, 읽기 전용. 필요한 탭과 열은 생성기의 `JOBS`, `ITEM_TABS`, `LAYOUT`, `COLUMNS`가 소유 | 읽기 실패나 열 이름 변경은 실행 실패이며, 빈 날로 보지 않음 |
 | `general_mail.submit(...)` | `drive_briefing.prepare_round` | 일반 이메일 원장 | 생산자 `n8n-ops`, 키 `drive-briefing:<job>:<날짜>:<시간대>`, 다음 날 23:59:59 KST 만료 | `accepted`·`duplicate` 밖의 답은 실행을 실패시키고 48시간 안에 다시 제출 |
 | Telegram `sendMessage` | 두 흐름 | job별 채팅, 누락 경고 채팅 | `research_mail`의 채널 스위치·세대·채팅 표를 읽음 | 확실한 실패만 3회까지, 다음 실행에서 재시도. 불명확한 결과는 다시 보내지 않음. 누락 경고는 아래 Slack으로 넘김 |
-| Slack `chat.postMessage` | 누락 경고 흐름 | `#notification` | n8n의 Slack 자격(`chat:write`) | Telegram이 받지 않은 누락 경고만 보냄. 이것도 실패하면 다음 점검에서 다시 알림 |
+| Slack `chat.postMessage` | 누락 경고 흐름 | `#n8n-notification` | n8n의 Slack 자격(`chat:write`) | Telegram이 받지 않은 누락 경고만 보냄. 이것도 실패하면 다음 점검에서 다시 알림 |
 
 #### Inputs and Outputs
 

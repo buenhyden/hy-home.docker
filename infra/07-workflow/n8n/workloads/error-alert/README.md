@@ -1,6 +1,6 @@
 ---
 title: "n8n 오류 알림"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -33,7 +33,7 @@ n8n 흐름이 실패하면 운영 Telegram 채팅으로 알립니다. 흐름마�
 | --- | --- | --- | --- | --- |
 | n8n Error Trigger | 실패한 흐름 | 이 흐름 | 게시된 흐름이 편집기 밖에서 실패할 때만 | 이 흐름이 꺼져 있으면 알림이 없음 |
 | Telegram `sendMessage` | 이 흐름 | 회차 누락 경고와 같은 채팅(`drive-missing`) | `research_mail`의 채널 스위치와 채팅 표를 읽음 | 실패하거나 결과를 모르면 Slack으로 보냄 |
-| Slack `chat.postMessage` | 이 흐름 | `#notification` | n8n의 Slack 자격(`chat:write`) | 이것도 실패하면 다음 오류 때 다시 알림 |
+| Slack `chat.postMessage` | 이 흐름 | `#n8n-notification` | n8n의 Slack 자격(`chat:write`) | 이것도 실패하면 다음 오류 때 다시 알림 |
 
 #### Inputs and Outputs
 
