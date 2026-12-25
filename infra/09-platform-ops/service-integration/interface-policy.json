@@ -2801,7 +2801,7 @@
     "max_calls": "one per receiver run",
     "idempotency": "gauge overwrite",
     "retry": "next run",
-    "unknown": "BlogReceiverRunStale fires on absence while a report waits"
+    "unknown": "BlogReceiverRunStale fires on absence while a report waits, or while the Gateway has no such metric"
    },
    "operations": {
     "health": "BlogReceiverRunStale/Failed/Incomplete",

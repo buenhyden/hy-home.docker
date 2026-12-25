@@ -98,6 +98,11 @@ merge and any step on the host are not covered.
   live ahead of W2, which the Plan had put first. Two alerts are new: a receiver that
   leaves something out for an hour, and a report that the Gateway holds back, because the
   relay takes that answer as final and tells nobody. The handover is open.
+- W3, review of the alerts: an independent review found two medium and four low points.
+  One incomplete run before the host is switched off kept an alert on for a day, and the
+  text about a held report left out personal data and the way out after seven days. These
+  are corrected with cases, checked by the author only. Not covered: a receiver that
+  reports success and does not take Drive reports, as the present one would.
 
 ### Blockers and Decisions
 
@@ -133,7 +138,7 @@ merge and any step on the host are not covered.
   and a run ID has at most 128 letters, digits and hyphens. They will add the form of
   the answer to their contract document.
 - W2 waits for the owner's order: the image tag `ingestion-gateway-a864437219` exists since
-  2026-12-25. W3 waits for W2.
+  2026-12-25. The handover of W3 waits for W2.
 
 ## Verification Evidence
 

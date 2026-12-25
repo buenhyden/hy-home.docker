@@ -244,9 +244,10 @@ groups:
 
       # [What] Run left something out / 일부를 처리하지 못한 실행
       # 0 for an hour is about four runs in a row, so the same report or note
-      # is refused each time and does not heal.
+      # is refused each time and does not heal. The short window ends the alert
+      # when the runs stop: a host that is only off is no case for this rule.
       - alert: BlogReceiverRunIncomplete
-        expr: last_over_time(blog_receiver_last_outcome[26h]) == 0
+        expr: last_over_time(blog_receiver_last_outcome[30m]) == 0
         for: 1h
         labels:
           severity: warning
@@ -267,7 +268,7 @@ groups:
           domain: apps
         annotations:
           summary: 'Gateway가 Drive 보고서를 보류함 ({{ $value }}건)'
-          description: '비밀값처럼 보이는 글이 있어 Gateway가 본문을 버리고 보류한 보고서가 있습니다. vault에는 쓰이지 않습니다. 원본 문서에서 그 글을 고치면 회차가 7일 안이면 다음 중계 실행에서 다시 보냅니다.'
+          description: '비밀값이나 개인정보(메일 주소, 전화번호 등)처럼 보이는 글이 있어 Gateway가 본문을 버리고 보류한 보고서가 있습니다. vault에는 쓰이지 않습니다. 원본 문서에서 그 글을 고치면 7일 안의 회차는 중계가 다시 보냅니다. 7일이 지났으면 트래커의 회차 로그에 -rN 행을 새로 넣어야 보내지고, 그때까지 경보가 이어집니다.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
 
       # [What] Export not acknowledged / 내보낸 자료 미확인 (blog-data

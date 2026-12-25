@@ -164,8 +164,8 @@ tests:
         description: 'blog_receiver_last_success_timestamp_seconds가 1시간 넘게 갱신되지 않았거나 없고 그 상태가 5분 더 이어졌습니다(마지막 완료 신호 후 약 65분, 평가·전달 지연 별도). 15분 주기 실행이 약 네 번 완료되지 않은 것입니다. Windows .22에서 blog-data 수신기의 예약 실행과 최근 결과, signal_url과 token 파일 설정, Alloy blog_receiver 수신기의 401·403 여부를 확인하세요. Gateway가 Drive 대기열 지표를 내면 1시간 넘게 기다리는 보고서가 있을 때만 울립니다.'
         runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
 
-# A running receiver stays silent although a report waits: the next rule or
-# the relay tells what is wrong with it.
+# A running receiver stays silent although a report waits. One that reports
+# success and does not take Drive reports is therefore not noticed here.
 - interval: 15m
   input_series:
   - series: blog_receiver_last_success_timestamp_seconds{service_name="blog-data-receiver"}
@@ -205,6 +205,42 @@ tests:
     alertname: BlogReceiverRunIncomplete
     exp_alerts: []
 
+# One incomplete run, then the host is off: no alert.
+- interval: 15m
+  input_series:
+  - series: blog_receiver_last_outcome{service_name="blog-data-receiver"}
+    values: 1 0 _x20
+  alert_rule_test:
+  - eval_time: 90m
+    alertname: BlogReceiverRunIncomplete
+    exp_alerts: []
+  - eval_time: 4h
+    alertname: BlogReceiverRunIncomplete
+    exp_alerts: []
+
+# The Gateway cannot be scraped: the rule falls back and fires although nothing
+# may wait, because nobody can tell.
+- interval: 5m
+  input_series:
+  - series: blog_receiver_last_success_timestamp_seconds{service_name="blog-data-receiver"}
+    values: 0 _x60
+  - series: blog_ingestion_drive_export_oldest_age_seconds{job="blog-ingestion",state="waiting"}
+    values: 0x24 _x30
+  alert_rule_test:
+  - eval_time: 2h
+    alertname: BlogReceiverRunStale
+    exp_alerts: []
+  - eval_time: 150m
+    alertname: BlogReceiverRunStale
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+      exp_annotations:
+        summary: 'blog-data 수신기가 1시간 넘게 완료된 실행 신호를 보내지 않음'
+        description: 'blog_receiver_last_success_timestamp_seconds가 1시간 넘게 갱신되지 않았거나 없고 그 상태가 5분 더 이어졌습니다(마지막 완료 신호 후 약 65분, 평가·전달 지연 별도). 15분 주기 실행이 약 네 번 완료되지 않은 것입니다. Windows .22에서 blog-data 수신기의 예약 실행과 최근 결과, signal_url과 token 파일 설정, Alloy blog_receiver 수신기의 401·403 여부를 확인하세요. Gateway가 Drive 대기열 지표를 내면 1시간 넘게 기다리는 보고서가 있을 때만 울립니다.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
+
 # Held: waiting reports do not count; a corrected document clears it.
 - interval: 5m
   input_series:
@@ -224,7 +260,7 @@ tests:
         domain: apps
       exp_annotations:
         summary: 'Gateway가 Drive 보고서를 보류함 (2건)'
-        description: '비밀값처럼 보이는 글이 있어 Gateway가 본문을 버리고 보류한 보고서가 있습니다. vault에는 쓰이지 않습니다. 원본 문서에서 그 글을 고치면 회차가 7일 안이면 다음 중계 실행에서 다시 보냅니다.'
+        description: '비밀값이나 개인정보(메일 주소, 전화번호 등)처럼 보이는 글이 있어 Gateway가 본문을 버리고 보류한 보고서가 있습니다. vault에는 쓰이지 않습니다. 원본 문서에서 그 글을 고치면 7일 안의 회차는 중계가 다시 보냅니다. 7일이 지났으면 트래커의 회차 로그에 -rN 행을 새로 넣어야 보내지고, 그때까지 경보가 이어집니다.'
         runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
   - eval_time: 65m
     alertname: BlogDriveExportHeld
