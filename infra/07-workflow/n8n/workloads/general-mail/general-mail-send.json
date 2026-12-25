@@ -25,7 +25,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT request_id::text AS request_id, to_address, from_address, subject, body_text,\n       attempts, $1::bigint::text AS generation\nFROM general_mail.claim($1::bigint);",
+        "query": "SELECT request_id::text AS request_id, to_address, from_address, subject, body_text,\n       attempts, $1::bigint::text AS generation\nFROM general_mail.prepare($1::bigint);",
         "options": {
           "queryReplacement": "={{ $execution.id }}"
         }
@@ -54,12 +54,29 @@
     },
     {
       "parameters": {
-        "fromEmail": "={{ $json.from_address }}",
-        "toEmail": "={{ $json.to_address }}",
-        "subject": "={{ $json.subject }}",
+        "operation": "executeQuery",
+        "query": "SELECT general_mail.begin_send($1::uuid, $2::bigint)::text AS request_id;",
+        "options": {
+          "queryReplacement": "={{ $json.request_id }},{{ $json.generation }}"
+        }
+      },
+      "name": "Begin Send",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        600,
+        0
+      ],
+      "id": "begin-send"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Claimed Request').first().json.from_address }}",
+        "toEmail": "={{ $('Claimed Request').first().json.to_address }}",
+        "subject": "={{ $('Claimed Request').first().json.subject }}",
         "emailFormat": "both",
-        "text": "={{ $json.body_text }}",
-        "html": "={{ $json.html }}",
+        "text": "={{ $('Claimed Request').first().json.body_text }}",
+        "html": "={{ $('Claimed Request').first().json.html }}",
         "options": {
           "appendAttribution": false,
           "allowUnauthorizedCerts": false
@@ -69,7 +86,7 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        600,
+        800,
         0
       ],
       "id": "send-email",
@@ -84,7 +101,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        800,
+        1000,
         0
       ],
       "id": "classify-send"
@@ -101,7 +118,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        1000,
+        1200,
         0
       ],
       "id": "record-result"
@@ -131,6 +148,17 @@
       ]
     },
     "Claimed Request": {
+      "main": [
+        [
+          {
+            "node": "Begin Send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Begin Send": {
       "main": [
         [
           {

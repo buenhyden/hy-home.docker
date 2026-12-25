@@ -100,6 +100,11 @@ CREATE TABLE IF NOT EXISTS general_mail.request (
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (producer_id, idempotency_key)
 );
+-- False only between prepare() and begin_send(): no mail server was contacted, so
+-- the request may go out again. True is the safe default: a row that another
+-- caller took with claim() is never sent twice.
+ALTER TABLE general_mail.request
+  ADD COLUMN IF NOT EXISTS send_started boolean NOT NULL DEFAULT true;
 CREATE INDEX IF NOT EXISTS request_due ON general_mail.request (created_at)
   WHERE state IN ('queued', 'deferred');
 
@@ -287,33 +292,41 @@ $$;
 -- mark it sending, inside the account budget. Accounts are serialized by the
 -- advisory lock admit_research takes, so two runs, general or research, cannot
 -- both take the last slot. Returns the
--- addresses only to the sending run. Expired requests are closed here, and a
--- request left `sending` for 600 s (the sender flow's run is cut off at 300 s)
--- becomes unknown (execution_timeout): it keeps its budget slot and is never
--- resent automatically.
+-- addresses only to the sending run. Expired requests are closed here. The
+-- sender flow's run is cut off at 300 s, so a request still `sending` later has
+-- lost its run. If the send had not begun (400 s), nothing went out: it is due
+-- again at once, the attempt does not count, and only expires_at ends it. If it
+-- had begun (600 s), it becomes unknown (execution_timeout): it keeps its budget
+-- slot and is never resent automatically. The request tried longest ago goes
+-- first and a new one before all, so one that never gets through blocks no other.
 CREATE OR REPLACE FUNCTION general_mail.claim(p_generation bigint)
 RETURNS TABLE (request_id uuid, to_address text, from_address text, subject text, body_text text, attempts integer)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, general_mail AS $$
 DECLARE
   cand record;
 BEGIN
+  UPDATE general_mail.request r
+     SET state = 'deferred', reason = 'not_started', attempts = r.attempts - 1,
+         next_attempt_at = now(), updated_at = now()
+   WHERE r.state = 'sending' AND NOT r.send_started
+     AND r.sending_at < now() - interval '400 seconds';
   UPDATE general_mail.request r SET state = 'expired', reason = 'expired', updated_at = now()
    WHERE r.state IN ('queued', 'deferred') AND r.expires_at <= now();
   UPDATE general_mail.request r SET state = 'unknown', reason = 'execution_timeout', updated_at = now()
-   WHERE r.state = 'sending' AND r.sending_at < now() - interval '600 seconds';
+   WHERE r.state = 'sending' AND r.send_started AND r.sending_at < now() - interval '600 seconds';
   FOR cand IN
     SELECT r.request_id, s.from_address
       FROM general_mail.request r JOIN general_mail.sender_profile s USING (sender_profile)
      WHERE r.state IN ('queued', 'deferred') AND s.enabled
        AND (r.not_before IS NULL OR r.not_before <= now())
        AND (r.next_attempt_at IS NULL OR r.next_attempt_at <= now())
-     ORDER BY r.created_at
+     ORDER BY r.sending_at NULLS FIRST, r.created_at
   LOOP
     CONTINUE WHEN NOT general_mail.admit_research(cand.from_address);
     RETURN QUERY
     UPDATE general_mail.request r
        SET state = 'sending', attempts = r.attempts + 1, generation = p_generation,
-           sending_at = now(), updated_at = now()
+           send_started = true, sending_at = now(), updated_at = now()
       FROM general_mail.recipient x, general_mail.sender_profile s
      WHERE r.request_id = cand.request_id AND r.state IN ('queued', 'deferred')
        AND x.recipient_ref = r.recipient_ref AND x.enabled
@@ -321,6 +334,36 @@ BEGIN
     RETURNING r.request_id, x.address, s.from_address, r.subject, r.body_text, r.attempts;
     IF FOUND THEN RETURN; END IF;
   END LOOP;
+END
+$$;
+
+-- Claim for a run that calls begin_send() right before the mail server.
+CREATE OR REPLACE FUNCTION general_mail.prepare(p_generation bigint)
+RETURNS TABLE (request_id uuid, to_address text, from_address text, subject text, body_text text, attempts integer)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, general_mail AS $$
+#variable_conflict use_column
+BEGIN
+  FOR request_id, to_address, from_address, subject, body_text, attempts IN
+    SELECT * FROM general_mail.claim(p_generation)
+  LOOP
+    UPDATE general_mail.request r SET send_started = false
+     WHERE r.request_id = prepare.request_id;
+    RETURN NEXT;
+  END LOOP;
+END
+$$;
+
+-- The last step before the mail server. An error stops the run: the request was
+-- given back meanwhile, belongs to another run, or has begun already.
+CREATE OR REPLACE FUNCTION general_mail.begin_send(p_request uuid, p_generation bigint)
+RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, general_mail AS $$
+BEGIN
+  UPDATE general_mail.request r SET send_started = true, sending_at = now(), updated_at = now()
+   WHERE r.request_id = p_request AND r.generation = p_generation
+     AND r.state = 'sending' AND NOT r.send_started;
+  IF NOT FOUND THEN RAISE EXCEPTION 'general_mail: this run may not send the request'; END IF;
+  RETURN p_request;
 END
 $$;
 
@@ -349,7 +392,7 @@ $$;
 -- grants schema USAGE and:
 --   - each producer role (mapped in producer_role): EXECUTE on submit only;
 --   - the general-mail sending role (the Postgres credential of
---     general-mail-send): EXECUTE on claim and record only;
+--     general-mail-send): EXECUTE on prepare, begin_send and record only;
 --   - the research Email sending role (research-email-delivery): EXECUTE on
 --     admit_research only.
 -- Template rows are written by the owner only. Approval, registration,
@@ -361,4 +404,6 @@ REVOKE ALL ON FUNCTION general_mail.submit(text, text, text, text, text, text, i
   general_mail.render(text, jsonb, text[]),
   general_mail.admit_research(text),
   general_mail.claim(bigint),
+  general_mail.prepare(bigint),
+  general_mail.begin_send(uuid, bigint),
   general_mail.record(uuid, bigint, text, text, text, integer) FROM PUBLIC;

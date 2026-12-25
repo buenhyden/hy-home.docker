@@ -15,8 +15,8 @@ from pathlib import Path
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
 SETTINGS = {
     "executionOrder": "v1",
-    # Bounds the run. A send cut off here stays `sending`; the next claim
-    # closes it as unknown (execution_timeout) after 600 s, never resent.
+    # Bounds the run. A run that ends before Begin Send gives its request back to
+    # the next one; later the request becomes unknown and is never resent.
     "executionTimeout": 300,
     "saveExecutionProgress": False,
     "saveManualExecutions": False,
@@ -59,14 +59,19 @@ def sql(name, x, query, params):
 
 
 # The run's execution id is its generation: record() lands only on the row
-# this run's claim() marked sending, so a late answer of another run changes
+# this run's prepare() marked sending, so a late answer of another run changes
 # nothing. ponytail: one request per run (every 10 minutes, at most 144 a day,
 # above the 50/day budget); loop with Loop Over Items if a backlog appears.
 CLAIM = r"""
 SELECT request_id::text AS request_id, to_address, from_address, subject, body_text,
        attempts, $1::bigint::text AS generation
-FROM general_mail.claim($1::bigint);
+FROM general_mail.prepare($1::bigint);
 """
+
+# Fails when the request no longer belongs to this run, and nothing is sent. A
+# Postgres node, because the Code nodes need the task runner, and its outage is what
+# this step guards against.
+BEGIN_SEND = "SELECT general_mail.begin_send($1::uuid, $2::bigint)::text AS request_id;"
 
 # The mail carries the text of the ledger and an HTML form of the same text. The ledger
 # keeps, hashes and approves the text only, so a producer has nothing to learn: the
@@ -203,27 +208,33 @@ nodes = [
     ),
     sql("Claim Request", 200, CLAIM, "={{ $execution.id }}"),
     code("Claimed Request", 400, CLAIMED),
+    sql(
+        "Begin Send",
+        600,
+        BEGIN_SEND,
+        "={{ $json.request_id }},{{ $json.generation }}",
+    ),
     node(
         "Send Email",
         "emailSend",
         2.1,
-        600,
+        800,
         {
-            "fromEmail": "={{ $json.from_address }}",
-            "toEmail": "={{ $json.to_address }}",
-            "subject": "={{ $json.subject }}",
+            "fromEmail": "={{ $('Claimed Request').first().json.from_address }}",
+            "toEmail": "={{ $('Claimed Request').first().json.to_address }}",
+            "subject": "={{ $('Claimed Request').first().json.subject }}",
             "emailFormat": "both",
-            "text": "={{ $json.body_text }}",
-            "html": "={{ $json.html }}",
+            "text": "={{ $('Claimed Request').first().json.body_text }}",
+            "html": "={{ $('Claimed Request').first().json.html }}",
             "options": {"appendAttribution": False, "allowUnauthorizedCerts": False},
         },
         onError="continueErrorOutput",
         retryOnFail=False,
     ),
-    code("Classify Send", 800, CLASSIFY),
+    code("Classify Send", 1000, CLASSIFY),
     sql(
         "Record Result",
-        1000,
+        1200,
         RECORD,
         "={{ $json.request_id }},{{ $json.generation }},{{ $json.state }},{{ $json.reason }},{{ $json.receipt }}",
     ),
@@ -234,6 +245,7 @@ for a, b in itertools.pairwise(
         "Every 10 Minutes",
         "Claim Request",
         "Claimed Request",
+        "Begin Send",
         "Send Email",
         "Classify Send",
         "Record Result",
