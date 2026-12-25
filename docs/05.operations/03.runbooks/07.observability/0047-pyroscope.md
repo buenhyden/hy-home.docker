@@ -1,13 +1,13 @@
 ---
 title: "Pyroscope Readiness and Recovery Runbook"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-25"
 layer: "operations"
 artifact_id: "RUN-0047"
 parent_ids:
@@ -135,7 +135,7 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 
 #### Profile storage and source limits
 
-이 항목은 [POL-0047](../../02.policies/07.observability/0047-pyroscope.md#profile-storage-and-source-limits)이 소유한다. 요약: Alloy의 Go/SeaweedFS pprof source는 writer/receiver readiness만으로 수신을 증명하지 않는다. retention은 `limits.retention_period: 168h`(7일)이며 삭제는 block 단위로 유예(`cleanup_grace_period` 6h) 뒤에 일어난다. Alloy는 60초 간격으로 block/mutex 없이 수집한다. readiness는 `wget` 대신 선언된 `profilecli ready` probe를 쓴다.
+이 항목은 [POL-0047](../../02.policies/07.observability/0047-pyroscope.md#profile-storage-and-source-limits)이 소유한다. 요약: Alloy의 Go/SeaweedFS pprof source는 writer/receiver readiness만으로 수신을 증명하지 않는다. retention은 `limits.retention_period: 168h`(7일)이며 삭제는 block 단위로 유예(`cleanup_grace_period` 6h) 뒤에 일어난다. Alloy는 5분 간격으로 block/mutex 없이 수집한다. readiness는 `wget` 대신 선언된 `profilecli ready` probe를 쓴다.
 
 #### Planned isolated restore rehearsal
 
@@ -163,7 +163,7 @@ host port, bind-path, external-network와 route의 충돌을 제거하고 운영
 ### Expected Results
 
 - [ ] 위 `profilecli ready` 명령이 성공 종료한다.
-- [ ] Grafana Pyroscope datasource에서 최근 profile이 조회된다.
+- [ ] Grafana Pyroscope datasource에서 최근 profile이 조회된다(5분 간격이므로 범위를 10분 이상으로 본다. Alloy 재시작 뒤 첫 profile은 10분가량 걸릴 수 있다).
 - [ ] `docker stats --no-stream pyroscope`에서 CPU/memory 사용량이 정상 범위로 돌아온다.
 - [ ] Storage symptom이면 `pyroscope-data`, `pyroscope-metastore`(`/data`), `/var/lib/pyroscope`, filesystem backend boundary가 policy와 일치한다.
 - [ ] 문서 또는 config만 바꾼 경우 관련 repository validation을 실행하고 evidence에 기록한다.
@@ -174,7 +174,7 @@ host port, bind-path, external-network와 route의 충돌을 제거하고 운영
 
 - **Logs**: `docker logs --tail=200 pyroscope`, `docker logs --tail=200 alloy`
 - **Health**: Pyroscope `/ready`, Grafana Pyroscope datasource
-- **Config**: `pyroscope.yaml`, Alloy `pyroscope.scrape "go_services"`(60초, block·mutex off, `dev-pg-exporter` 포함, pprof를 내보내지 않는 `kafka-exporter` 제외), `pyroscope.scrape "seaweedfs"`(block·mutex profile off: SeaweedFS가 scrape timeout 뒤에야 응답한다)와 `pyroscope.write`(HOME은 `config.home.alloy`), Grafana datasource provisioning(UID `Pyroscope`)
+- **Config**: `pyroscope.yaml`, Alloy `pyroscope.scrape "go_services"`(5분, block·mutex off, `dev-pg-exporter` 포함, pprof를 내보내지 않는 `kafka-exporter` 제외), `pyroscope.scrape "seaweedfs"`(block·mutex profile off: SeaweedFS가 scrape timeout 뒤에야 응답한다)와 `pyroscope.write`(HOME은 `config.home.alloy`), Grafana datasource provisioning(UID `Pyroscope`)
 - **Profile sources**: `service_name` label 값을 조회해 수집 중인 서비스를 확인한다. 2026-09-30 기준 11개(alertmanager, alloy, grafana, loki, mng-pg-exporter, node-exporter, prometheus, pyroscope, registry, seaweedfs-s3, tempo)다.
 
   ```bash
