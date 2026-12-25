@@ -205,17 +205,26 @@ groups:
       # activation is an Alertmanager silence; a reload keeps TSDB samples, so
       # it does not reset the window. BlogReceiverRunFailed below keeps its
       # own 26 h window and 5 m.
+      # A stopped receiver matters only while a Drive report has waited for an
+      # hour (SPEC-0008 AC-0004). A Gateway without that metric, an older image
+      # or a failed scrape, keeps the rule as it was: it fires either way.
       - alert: BlogReceiverRunStale
         expr: |
-          time() - max(last_over_time(blog_receiver_last_success_timestamp_seconds[1h])) > 3600
-            or absent_over_time(blog_receiver_last_success_timestamp_seconds[1h])
+          (
+            time() - max(last_over_time(blog_receiver_last_success_timestamp_seconds[1h])) > 3600
+              or absent_over_time(blog_receiver_last_success_timestamp_seconds[1h])
+          )
+          and on() (
+            max(blog_ingestion_drive_export_oldest_age_seconds{state="waiting"}) > 3600
+              or absent(blog_ingestion_drive_export_oldest_age_seconds{state="waiting"})
+          )
         for: 5m
         labels:
           severity: warning
           domain: apps
         annotations:
           summary: 'blog-data 수신기가 1시간 넘게 완료된 실행 신호를 보내지 않음'
-          description: 'blog_receiver_last_success_timestamp_seconds가 1시간 넘게 갱신되지 않았거나 없고 그 상태가 5분 더 이어졌습니다(마지막 완료 신호 후 약 65분, 평가·전달 지연 별도). 15분 주기 실행이 약 네 번 완료되지 않은 것입니다. Windows .22에서 blog-data 수신기의 예약 실행과 최근 결과, signal_url과 token 파일 설정, Alloy blog_receiver 수신기의 401·403 여부를 확인하세요.'
+          description: 'blog_receiver_last_success_timestamp_seconds가 1시간 넘게 갱신되지 않았거나 없고 그 상태가 5분 더 이어졌습니다(마지막 완료 신호 후 약 65분, 평가·전달 지연 별도). 15분 주기 실행이 약 네 번 완료되지 않은 것입니다. Windows .22에서 blog-data 수신기의 예약 실행과 최근 결과, signal_url과 token 파일 설정, Alloy blog_receiver 수신기의 401·403 여부를 확인하세요. Gateway가 Drive 대기열 지표를 내면 1시간 넘게 기다리는 보고서가 있을 때만 울립니다.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
 
       # [What] Last run failed / 마지막 실행 실패
@@ -232,6 +241,34 @@ groups:
           summary: 'blog-data 수신기의 마지막 실행이 실패함'
           description: 'blog_receiver_last_outcome이 -1입니다. 서버 B에서 blog-data 수신기의 마지막 실행 기록을 확인하세요. 다음 실행이 1 또는 0을 보내면 해소됩니다.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
+
+      # [What] Run left something out / 일부를 처리하지 못한 실행
+      # 0 for an hour is about four runs in a row, so the same report or note
+      # is refused each time and does not heal.
+      - alert: BlogReceiverRunIncomplete
+        expr: last_over_time(blog_receiver_last_outcome[26h]) == 0
+        for: 1h
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'blog-data 수신기가 1시간 넘게 일부 자료를 처리하지 못함'
+          description: 'blog_receiver_last_outcome이 1시간 넘게 0입니다. 실행은 끝나지만 충돌하거나 실패한 자료가 남아 있습니다. Windows PC에서 blog-data 수신기의 마지막 실행 기록에 있는 회차 번호와 코드를 확인하세요. 모두 처리한 실행이 1을 보내면 해소됩니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
+
+      # [What] Drive report held / 보류된 Drive 보고서
+      # The Gateway found something like a secret and dropped the text. For the
+      # relay that answer is final, so nothing else tells it.
+      - alert: BlogDriveExportHeld
+        expr: max(blog_ingestion_drive_exports{state="held"}) > 0
+        for: 5m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: 'Gateway가 Drive 보고서를 보류함 ({{ $value }}건)'
+          description: '비밀값처럼 보이는 글이 있어 Gateway가 본문을 버리고 보류한 보고서가 있습니다. vault에는 쓰이지 않습니다. 원본 문서에서 그 글을 고치면 회차가 7일 안이면 다음 중계 실행에서 다시 보냅니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md'
 
       # [What] Export not acknowledged / 내보낸 자료 미확인 (blog-data
       # proposal): the Gateway's own metrics listener on blog_ingestion_metrics_net
