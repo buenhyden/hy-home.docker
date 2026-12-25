@@ -104,7 +104,7 @@ service Docker Secret은 없다. labeled test profile은 승인된 client에서�
 
 5. Flamegraph에서 CPU hot path 또는 allocation-heavy path를 확인한다. 성능 저하 전후를 비교해야 하면 Drilldown의 diff view를 사용한다.
 
-6. Tempo trace의 span 상세에서 "Profiles for this span"은 `service.name`을 `service_name`으로 바꿔 해당 서비스의 CPU profile을 span 시간 구간으로 연다. Alloy pull 방식 profile에는 span ID 라벨이 없으므로 span 단위가 아니라 서비스 단위 시간창 비교다. span 단위 연결에는 서비스 안의 Pyroscope SDK와 OpenTelemetry 연동이 필요하며 현재 HOME에는 없다.
+6. Tempo trace의 span 상세에서 "Profiles for this span"은 `service.name`을 `service_name`으로 바꿔 해당 서비스의 CPU profile을 span 시간 구간으로 연다. Alloy pull 방식 profile에는 span ID 라벨이 없으므로 span 단위가 아니라 서비스 단위 시간창 비교다. span 단위 연결에는 서비스 안의 Pyroscope SDK와 OpenTelemetry 연동이 필요하며 현재 HOME에는 없다. profile은 5분에 하나이므로 짧은 span에서는 비어 보일 수 있다. 그때는 시간 범위를 10분 이상으로 넓힌다.
 
 #### Source-backed operating contract
 

@@ -135,7 +135,7 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 
 #### Profile storage and source limits
 
-이 항목은 [POL-0047](../../02.policies/07.observability/0047-pyroscope.md#profile-storage-and-source-limits)이 소유한다. 요약: Alloy의 Go/SeaweedFS pprof source는 writer/receiver readiness만으로 수신을 증명하지 않는다. retention은 `limits.retention_period: 168h`(7일)이며 삭제는 block 단위로 유예(`cleanup_grace_period` 6h) 뒤에 일어난다. Alloy는 60초 간격으로 block/mutex 없이 수집한다. readiness는 `wget` 대신 선언된 `profilecli ready` probe를 쓴다.
+이 항목은 [POL-0047](../../02.policies/07.observability/0047-pyroscope.md#profile-storage-and-source-limits)이 소유한다. 요약: Alloy의 Go/SeaweedFS pprof source는 writer/receiver readiness만으로 수신을 증명하지 않는다. retention은 `limits.retention_period: 168h`(7일)이며 삭제는 block 단위로 유예(`cleanup_grace_period` 6h) 뒤에 일어난다. Alloy는 5분 간격으로 block/mutex 없이 수집한다. readiness는 `wget` 대신 선언된 `profilecli ready` probe를 쓴다.
 
 #### Planned isolated restore rehearsal
 
@@ -163,7 +163,7 @@ host port, bind-path, external-network와 route의 충돌을 제거하고 운영
 ### Expected Results
 
 - [ ] 위 `profilecli ready` 명령이 성공 종료한다.
-- [ ] Grafana Pyroscope datasource에서 최근 profile이 조회된다.
+- [ ] Grafana Pyroscope datasource에서 최근 profile이 조회된다(5분 간격이므로 범위를 10분 이상으로 본다. Alloy 재시작 뒤 첫 profile은 10분가량 걸릴 수 있다).
 - [ ] `docker stats --no-stream pyroscope`에서 CPU/memory 사용량이 정상 범위로 돌아온다.
 - [ ] Storage symptom이면 `pyroscope-data`, `pyroscope-metastore`(`/data`), `/var/lib/pyroscope`, filesystem backend boundary가 policy와 일치한다.
 - [ ] 문서 또는 config만 바꾼 경우 관련 repository validation을 실행하고 evidence에 기록한다.
