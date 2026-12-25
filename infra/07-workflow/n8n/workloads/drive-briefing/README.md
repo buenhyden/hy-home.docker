@@ -1,6 +1,6 @@
 ---
 title: "Drive 회차 브리핑"
-version: "1.0.6"
+version: "1.0.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"

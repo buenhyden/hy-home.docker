@@ -1,6 +1,6 @@
 ---
 title: "n8n 독립 워크로드"
-version: "1.6.7"
+version: "1.6.8"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
