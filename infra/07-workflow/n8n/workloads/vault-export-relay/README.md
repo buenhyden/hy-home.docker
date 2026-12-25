@@ -93,10 +93,10 @@ updated: "2026-12-25"
 
 | 이유 | 뜻 | 조치 |
 | --- | --- | --- |
-| `no_bundle` | 작업에 정해진 vault 폴더가 없음. 바로 `failed` | `generate_flows.py`의 `BUNDLES`에 작업을 넣고 흐름을 교체 |
+| `no_bundle` | 작업에 정해진 vault 폴더가 없음. 바로 `failed` | `generate_flows.py`의 `BUNDLES`에 작업을 넣고 흐름을 교체하면 다음 실행에서 보냄 |
 | `doc_unreadable`, `doc_unusable`, `doc_empty` | 문서를 읽을 수 없거나 문서가 아니거나 비어 있음. 연속 7번째에 `failed`. 그 뒤에도 계속 시도하며 읽히면 풀림 | 폴더 공유와 `회차 로그`의 주소를 확인 |
 | `gateway_500` | 그 보고서에서 Gateway가 실패함. 위와 같이 셈 | Gateway 로그를 확인 |
-| `too_large`, `refused_<코드>` | 그 보고서만 보낼 수 없음. 바로 `failed` | 문서를 고치면 다시 봄. 다른 회차는 계속 처리됨 |
+| `too_large`, `refused_<코드>` | 그 보고서만 보낼 수 없음. 바로 `failed` | 문서를 고치면 다시 봄. 문서가 아니라 Gateway 쪽 문제였다면 그것을 고친 뒤 그 회차의 `export_state`를 `new`, `doc_modified`를 NULL로 바꿈. 다른 회차는 계속 처리됨 |
 | `drive_<코드>`, `gateway_<코드>`, `..._no_answer` | Google이나 Gateway가 받지 못함. 한 시간 넘으면 `late`로 알림 | 자격, Gateway 상태와 토큰을 확인 |
 
 멈추려면 `drive_briefing.relay`의 `enabled`를 `false`로 바꾸거나 흐름을 비활성으로 바꿉니다.

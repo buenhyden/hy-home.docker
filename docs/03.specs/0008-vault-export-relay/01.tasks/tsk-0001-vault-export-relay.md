@@ -82,6 +82,13 @@ merge and any step on the host are not covered.
   nothing above low. Left as they are: a report that always times out holds up the look
   at delivered ones, a general 500 uses up tries, and a round log that disappears after
   use waits in silence.
+- W4, review of the vault folder: an independent review of `dbb644b` found two medium
+  and three low defects. Corrected with tests: a report without a folder was never
+  looked at again after the folder was added, a new run ID with the same text was not
+  submitted, and a very long key stopped the other trackers. The narrower form of the
+  key is written down. Only the author checked these corrections. Open, because all four
+  answers are final by the owner's decision: a row corrected to an older document is
+  answered `superseded`, so the vault keeps the wrong one and nobody is told.
 
 ### Blockers and Decisions
 

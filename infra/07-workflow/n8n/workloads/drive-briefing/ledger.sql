@@ -278,7 +278,8 @@ RETURNS TABLE (added integer) LANGUAGE sql AS $$
        AND EXISTS (SELECT 1 FROM drive_briefing.source s WHERE s.job_id = p_job AND s.enabled AND s.seeded)
     ON CONFLICT (job_id, round_date, slot) DO UPDATE
       SET run_key = EXCLUDED.run_key, revision = EXCLUDED.revision, doc_id = EXCLUDED.doc_id,
-          export_state = 'new', export_since = now(), attempts = 0, last_error = NULL, doc_modified = NULL
+          export_state = 'new', export_since = now(), attempts = 0, last_error = NULL,
+          doc_modified = NULL, export_sha256 = NULL
       WHERE (EXCLUDED.revision >= COALESCE(x.revision, 0)
              OR regexp_replace(EXCLUDED.run_key, '-r[0-9]+$', '') <> regexp_replace(x.run_key, '-r[0-9]+$', ''))
         AND (x.run_key, x.doc_id) IS DISTINCT FROM (EXCLUDED.run_key, EXCLUDED.doc_id)

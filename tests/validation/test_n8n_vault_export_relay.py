@@ -261,6 +261,16 @@ class OneReport(unittest.TestCase):
         for folder in folders:
             self.assertRegex(folder, r"^R-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$")
 
+    def test_a_job_without_a_folder_is_looked_at_again_once_it_has_one(self):
+        out = self.text({"statusCode": 200, "data": "a"}, job_id="drive-new")
+        self.assertEqual(("refused", ""), (out["verdict"], out["modified"]))
+        again = self.info(
+            {"statusCode": 200, "body": INFO},
+            export_state="failed",
+            doc_modified=out["modified"],
+        )
+        self.assertTrue(again["fetch"])
+
     def test_what_is_not_sent(self):
         for answer, change, verdict, error in (
             (

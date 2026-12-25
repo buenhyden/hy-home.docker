@@ -518,6 +518,7 @@ class FindReports(unittest.TestCase):
             (self.row(f"RPT-{today}-0800-am"), "bad_run_key"),
             (self.row(f"job-{today}-2460-am"), "bad_run_key"),
             (self.row(f"job-{today}-0800-r2"), "bad_run_key"),
+            (self.row(f"{'j' * 61}-{today}-0800-am"), "bad_run_key"),
             (
                 self.row(
                     f"job-{today}-0800-am",
@@ -1216,7 +1217,7 @@ class LedgerSql(PgCase):
             "looked at for seven days, and its briefing is untouched",
         )
         self.assertEqual(
-            ["1", "0", "not_recorded", "pending|new|2|0||dd"],
+            ["1", "0", "not_recorded", "pending|new|2|0||"],
             out["REPEAT"],
             "a late answer for the earlier report changes nothing",
         )
@@ -1230,7 +1231,7 @@ class LedgerSql(PgCase):
             [
                 *["retry"] * 6,
                 "failed",
-                "pending|failed|2|7|doc_empty|dd",
+                "pending|failed|2|7|doc_empty|",
                 f"VAULT_RELAY {key} doc_empty",
                 "done",
                 "retry",

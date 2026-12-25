@@ -334,7 +334,7 @@ return NODES.filter(([job]) => enabled.has(job)).map(([job, name]) => {
   for (const [i, r] of rows.entries()) {
     const key = String(r['회차 키'] ?? '').trim();
     if (!key) continue;
-    const m = /^(?!RPT-)([A-Za-z0-9]+)-(\d{4})(\d\d)(\d\d)-((?:[01]\d|2[0-3])[0-5]\d)-((?!r\d)[a-z][a-z0-9]{0,9})(?:-r([1-9]\d?))?$/.exec(key);
+    const m = /^(?!RPT-)([A-Za-z0-9]{1,60})-(\d{4})(\d\d)(\d\d)-((?:[01]\d|2[0-3])[0-5]\d)-((?!r\d)[a-z][a-z0-9]{0,9})(?:-r([1-9]\d?))?$/.exec(key);
     const url = String(r['보고서 URL'] ?? '').trim();
     const doc = /^https:\/\/docs\.google\.com\/document\/d\/([A-Za-z0-9_-]{20,128})(?:[/?#]|$)/.exec(url)?.[1];
     const day = /(\d{4})(\d\d)(\d\d)/.exec(key);

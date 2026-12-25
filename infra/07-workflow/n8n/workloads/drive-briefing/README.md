@@ -113,7 +113,7 @@ updated: "2026-12-25"
 | --- | --- | --- |
 | `pending` | 항목 탭에 그 회차 행이 아직 없거나, 쓰는 중이거나, 보고서 링크를 기다림 | 26시간 뒤 `failed`로 닫힘. `reason`이 `read_failed`나 `columns_changed`면 탭을 읽지 못한 것이고, `no_rows`면 행이 없는 것 |
 | `telegram_state = unknown` | 보냈는지 알 수 없음 | 채팅을 확인. 자동으로 다시 보내지 않음 |
-| 오류의 `bad_run_key`, `bad_report_url` | `회차 로그`에 형식이 다른 키나 Google 문서가 아닌 주소가 있음 | 그 행을 고침. 브리핑은 먼저 발송됨 |
+| 오류의 `bad_run_key`, `bad_report_url` | `회차 로그`에 형식이 다른 키나 Google 문서가 아닌 주소가 있음 | 그 행을 고침. 키는 `<이름>-<YYYYMMDD>-<HHMM>-<시간대>[-rN]`이고 이름은 영문자와 숫자 60자까지, 시간대는 소문자, N은 99까지임. 브리핑은 먼저 발송됨 |
 | 오류의 `unknown_slot`, `bad_date` | 회차를 찾는 탭에 모르는 시간대, 날짜와 맞지 않는 `보고서ID`, 없는 날짜가 있음 | 그 행을 고침. 다른 회차는 계속 처리됨 |
 | `telegram_state = failed` | 거부됐거나 3회 실패 | 봇과 채팅을 확인 |
 

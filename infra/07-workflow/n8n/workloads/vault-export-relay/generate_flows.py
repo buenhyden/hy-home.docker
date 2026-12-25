@@ -94,7 +94,8 @@ const payload = { run_id: report.run_key, bundle, doc_id: report.doc_id, doc_mod
   source_url: `https://docs.google.com/document/d/${report.doc_id}/edit`, sha256, content: text };
 const [end, why] = verdict ? [verdict, error] : !bundle ? ['refused', 'no_bundle'] : sha256 === report.export_sha256 ? ['final', '']
   : Buffer.byteLength(JSON.stringify(payload)) > 1048576 ? ['refused', 'too_large'] : ['', ''];
-return [{ json: { report, modified, sha256, send: end === '', payload: end ? null : payload, verdict: end, error: why } }];
+// Without a folder the document is not to blame, so the next run looks again.
+return [{ json: { report, modified: why === 'no_bundle' ? '' : modified, sha256, send: end === '', payload: end ? null : payload, verdict: end, error: why } }];
 """
 
 # Each of the four results is final. A refusal of one report concerns that report, and so
