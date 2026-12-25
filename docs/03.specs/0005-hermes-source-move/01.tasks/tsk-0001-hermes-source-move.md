@@ -1,6 +1,6 @@
 ---
 title: "Hermes Source Move Task"
-version: 0.1.9
+version: 0.1.10
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-24"
+updated: "2026-12-25"
 layer: specs
 artifact_id: "SPEC-0005-TSK-0001"
 parent_ids:
@@ -66,6 +66,12 @@ tag, install or deletion.
   now pins and changes the installer in its own unit before the install.
 - W2: PROD-ADR-0026 records D1, D2 and D6. It merged as `proposed` and the owner
   ordered it `accepted` on 2026-12-23.
+- W7: pull request 1828 merged on 2026-12-24 as `0729e88`. Steps 1 to 3 of RUN-0053 are
+  done: the owner stopped the timer of the Attester, the checkout was updated and
+  Prometheus read the rules again. The webhook and the signing route answer 404, and the
+  three alerts of the path are gone. On 2026-12-25 the timer is still off.
+  Steps 4 to 6 are open: the ingestion flow is still active, the Gateway keeps its old
+  settings, and the files of the Attester are still on the host.
 
 #### Lifecycle Events
 

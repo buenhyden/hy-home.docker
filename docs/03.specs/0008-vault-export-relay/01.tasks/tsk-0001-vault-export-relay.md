@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay Task"
-version: 0.1.1
+version: 0.1.2
 type: sdlc/task
 status: draft
 owner: "@buenhyden"
@@ -89,6 +89,9 @@ merge and any step on the host are not covered.
   key is written down. Only the author checked these corrections. Open, because all four
   answers are final by the owner's decision: a row corrected to an older document is
   answered `superseded`, so the vault keeps the wrong one and nobody is told.
+- W4: pull request 1834 merged on 2026-12-25 as `cbcaec4`. The new briefing ledger, the
+  briefing flows that read the round log and the error alert run on the host since 12:39
+  KST. The relay is not imported and the table `relay` is empty, so nothing is submitted.
 
 ### Blockers and Decisions
 
@@ -118,7 +121,8 @@ merge and any step on the host are not covered.
   `result`, the report ID is a lower-case UUID, the limit of 1 MiB counts the JSON body,
   and a run ID has at most 128 letters, digits and hyphens. They will add the form of
   the answer to their contract document.
-- W2 waits for the image of blog-data, and W3 for W2.
+- W2 waits for the owner's order: the image tag `ingestion-gateway-a864437219` exists since
+  2026-12-25. W3 waits for W2.
 
 ## Verification Evidence
 
@@ -136,7 +140,7 @@ merge and any step on the host are not covered.
 
 ### Resolution Links
 
-E03 and E04 are open. No run in a real n8n engine has happened.
+E03 and E04 are open. The relay has not run in a real n8n engine.
 
 ## Acceptance Decision
 
