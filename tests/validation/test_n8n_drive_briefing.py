@@ -137,7 +137,8 @@ def money_log(report_id, count="2", link=REPORT):
     }
 
 
-NO_TAB = [{"error": {"message": "Sheet with name 2027-01 not found"}}]
+SUFFIXES = ("World", "IT", "Business", "Email", "Jobs", "Money")
+NO_TAB = [{"error": {"message": "Sheet with name 01 not found"}}]
 
 
 class Contract(unittest.TestCase):
@@ -201,7 +202,7 @@ class Contract(unittest.TestCase):
         windows = ["5-55/10 7-10 * * *", "5-55/10 13-14 * * *", "5-55/10 19-20 * * *"]
         self.assertEqual([*windows, "5 23 * * *"], crons(ROUNDS))
         self.assertEqual(
-            ["45 7,8,13,19 * * *", "15 8 * * *", "0 10,14,20 * * *"], crons(MISSING)
+            ["47 7,8,13,19 * * *", "17 8 * * *", "2 10,14,20 * * *"], crons(MISSING)
         )
         for name in (ROUNDS, MISSING):
             starts = [n for n in load(name)["nodes"] if "Trigger" in n["type"]]
@@ -460,6 +461,96 @@ class FindReports(unittest.TestCase):
     def row(self, key, n=1, **change):
         return {"회차 키": key, "보고서 URL": self.URL.format(n), **change}
 
+    def logged(self, rows, own, job=JOBS, clock="09:05", seeded=True):
+        suffix = {JOBS: "Jobs", BUSINESS: "Business", WORLD: "World"}[job]
+        refs = {"Sources": [{"job_id": job, "seeded": seeded}]}
+        refs[f"Read Round Log ({suffix})"] = rows
+        refs[f"Read Log ({suffix})"] = own
+        now = f"2026-12-25T{clock}:00+09:00"
+        out = run(ROUNDS, "Find Reports", [], refs, now=now)["ok"][0]
+        return json.loads(out["rounds"])
+
+    def test_the_morning_round_can_come_from_the_common_log(self):
+        first = self.row("job-20261225-0730-am", 건수="3")
+        others = [
+            self.row("job-20261225-0730-am-r2", 건수="5"),
+            self.row("job-20261225-0900-am", 건수="6"),
+            self.row("job-20261225-0730-adhoc", 건수="7"),
+            self.row("job-20261224-0800-am", 건수="2"),
+        ]
+        own = [jobs_log("RPT-20261224-0800")]
+        new = {"date": "2026-12-25", "slot": "h0730", "count": 3, "record": None}
+        # One round at most, or the ledger refuses the whole statement.
+        self.assertEqual([new], self.logged([first, first, *others], own))
+        self.assertEqual([], self.logged(others[:1] + others[2:], own))
+        self.assertEqual([], self.logged([first], own, clock="08:55"), "too early")
+        self.assertEqual([], self.logged([first], [{"error": "403"}]), "no guess")
+        # A late round of the own log says nothing about the morning, an early one does.
+        late = [*own, jobs_log("RPT-20261225-2236")]
+        self.assertEqual([new], self.logged([first], late))
+        self.assertEqual([], self.logged([first], [jobs_log("RPT-20261225-0800")]))
+        # Neither does an early run of another slot, but a morning run without items does.
+        dawn = jobs_log("RPT-20261225-0030", slot="새벽")
+        skipped = jobs_log("RPT-20261225-0730-SKIP", "0")
+        self.assertEqual([new], self.logged([first], [dawn]))
+        self.assertEqual([], self.logged([first], [dawn, skipped]))
+        unclear = jobs_log("RPT-20261225-0800", "약 5건")
+        self.assertEqual([], self.logged([first], [unclear]), "no zero")
+
+    def test_a_common_row_without_items_or_from_the_past_is_only_recorded(self):
+        for change, record in (
+            ({"건수": "0", "보고서 URL": ""}, "empty"),
+            ({"건수": ""}, None),
+            ({"건수": "약 5건", "보고서 URL": ""}, None),
+            ({"건수": "3", "수집 구간": "[a, b) KST (소급 4소스)"}, None),
+        ):
+            row = {**self.row("job-20261225-0730-am"), **change}
+            self.assertEqual(record, self.logged([row], [{}])[0]["record"], change)
+        row = self.row("job-20261225-0730-am", 건수="3")
+        for clock in ("08:05", "09:35"):
+            first = self.logged([row], [{}], clock=clock, seeded=False)
+            self.assertEqual(
+                "history", first[0]["record"], "a first read sends nothing"
+            )
+        # A marked row is no morning round, and an unfinished one is awaited.
+        real = self.row("job-20261225-0900-am", 건수="3")
+        for change in ({"생성 구분": "소급"}, {"수집 구간": "[소급] x"}):
+            found = self.logged([row | change, real], [{}])
+            self.assertEqual(["h0900"], [r["slot"] for r in found], change)
+        blank = {**row, "건수": "", "보고서 URL": ""}
+        self.assertEqual([], self.logged([blank, real], [{}]), "one round a day")
+        own = [{**jobs_log("RPT-20261225-0800"), "수집구간_시작": "[소급] x"}]
+        self.assertEqual("h0730", self.logged([row], own)[0]["slot"])
+        own = [{**jobs_log("RPT-20261225-0730"), "수집구간_시작": "x (소급)"}]
+        self.assertEqual([], self.logged([row], own), "the own log knows this round")
+        # A renamed column of the own log is no log without a morning.
+        own = [
+            {
+                k: v
+                for k, v in jobs_log("RPT-20261224-0800").items()
+                if k != "총신규건수"
+            }
+        ]
+        self.assertEqual([], self.logged([row], own, seeded=False))
+        self.assertEqual([], self.logged([blank], [{}]), "not written yet")
+
+    def test_the_business_round_of_the_common_log_is_t1(self):
+        def log(slot, count="8"):
+            return business_row("2026-12-25 07:30", slot, count)
+
+        rows = [
+            self.row("biz-20261225-0730-am", 건수="1") | {"보고서 URL": ""},
+            self.row("biz-20261225-0900-am", 건수="2"),
+            self.row("biz-20261225-1300-pm", 건수="3"),
+        ]
+        found = self.logged(rows, [log("T0_감사")], BUSINESS)
+        self.assertEqual([("t1", 1)], [(r["slot"], r["count"]) for r in found])
+        self.assertEqual([], self.logged(rows, [log("T1_오전")], BUSINESS))
+        self.assertEqual([], self.logged(rows, [log("T1_오전", "0")], BUSINESS))
+        # A month tab names its report itself and needs no second source.
+        row = self.row("news-20261225-0700-am")
+        self.assertEqual([], self.logged([row], [{}], WORLD))
+
     def test_the_newest_repeat_of_a_round_counts(self):
         rows = [
             self.row("job-20261224-0800-am-r2", 2),
@@ -679,6 +770,12 @@ class BuildBriefing(unittest.TestCase):
         self.assertIn(f'<a href="{REPORT}">', out["telegram"])
         for text in (out["rows"], out["mail"], out["telegram"]):
             self.assertNotIn("100만", text, "no price in a briefing")
+        # Without a row in the own log the ledger knows the document.
+        only = dict(job_id=MONEY, slot="h2251", doc_id="d" * 30)
+        text = self.build([row], **only, logs={"Read Log (Money)": [skipped]})["mail"]
+        self.assertIn(
+            f"분석 보고서: https://docs.google.com/document/d/{'d' * 30}/", text
+        )
 
     def test_the_mail_is_a_report_and_telegram_a_summary(self):
         rows = [
@@ -863,6 +960,9 @@ class FindMissing(unittest.TestCase):
             "Read Log (Jobs)": more.get("job_log") or [{}],
             "Read Log (Money)": more.get("money") or [{}],
             "Read Runs (World)": more.get("runs") or [{}],
+            # An empty tab is one empty item.
+            **{f"Read Round Log ({s})": [{}] for s in SUFFIXES},
+            **more.get("logs", {}),
         }
         out = run(MISSING, "Find Missing", [], refs, now=more.get("now"))["ok"]
         return [(m["job_id"], m["slot"]) for o in out for m in json.loads(o["missing"])]
@@ -913,9 +1013,18 @@ class FindMissing(unittest.TestCase):
             self.assertEqual([(WORLD, slot)], found)
 
     def test_the_alert_says_where_zero_items_look_the_same(self):
-        items = [{"job_id": j, "date": "2026-12-24", "slot": "am"} for j in (IT, JOBS)]
-        claimed = {"chat_id": "1", "run_id": "r", "items": items}
-        text = run(MISSING, "Compose Alert", [claimed])["ok"][0]["text"]
+        def compose(why):
+            items = [
+                {"job_id": j, "date": "2026-12-24", "slot": "am"} for j in (IT, JOBS)
+            ]
+            claimed = {"chat_id": "1", "run_id": "r", "items": items}
+            found = json.dumps([{**i, "why": why} for i in items])
+            refs = {"Find Missing": [{"missing": found}]}
+            return run(MISSING, "Compose Alert", [claimed], refs)["ok"][0]["text"]
+
+        text = compose("missing")
+        self.assertNotIn("RUN_MISSING", compose("unreadable"))
+        self.assertIn("회차 로그를 읽지 못함", compose("unreadable"))
         title, it_line, jobs_line = text.split("\n")[:3]
         self.assertEqual("🔴 <b>브리핑 회차 누락 2건</b>", title)
         self.assertIn("0건이거나", it_line)
@@ -940,10 +1049,61 @@ class FindMissing(unittest.TestCase):
 
         self.assertEqual({WORLD}, due("07:45"))
         self.assertEqual({WORLD, BUSINESS, MONEY}, due("08:15"))
-        self.assertEqual({WORLD, BUSINESS, MONEY, JOBS}, due("08:45"))
         self.assertEqual(set(ALL), due("10:00"), "the IT news wait for an approval")
         self.assertIn((WORLD, "pm"), self.find("13:45"))
         self.assertNotIn((IT, "pm"), self.find("13:45"))
+
+    def test_the_common_round_log_proves_a_round_too(self):
+        def row(key):
+            return {"회차 키": key, "건수": "0", "보고서 URL": ""}
+
+        logs = {
+            "Read Round Log (Jobs)": [row("job-20261224-0730-am")],
+            "Read Round Log (Business)": [row("biz-20261224-0730-am")],
+            "Read Round Log (IT)": [row("it-20261224-0700-am")],
+            "Read Round Log (Money)": [row("money-20261223-0730-am")],
+            "Read Round Log (World)": [
+                {"error": "Sheet with name 회차 로그 not found"}
+            ],
+        }
+        found = {job for job, _ in self.find("10:00", logs=logs)}
+        self.assertEqual({WORLD, EMAIL, MONEY}, found, "yesterday proves nothing")
+        # Items need their month tab, and a repeat is never briefed.
+        logs["Read Round Log (IT)"][0]["건수"] = "4"
+        logs["Read Round Log (Jobs)"] = [row("job-20261224-0730-am-r2")]
+        found = {job for job, _ in self.find("10:00", logs=logs)}
+        self.assertEqual({WORLD, EMAIL, MONEY, IT, JOBS}, found)
+        # A row that is not finished, a strange count and another run with items prove no 0.
+        one = "Read Round Log (IT)"
+        zero = row("it-20261224-0700-am")
+        for rows in (
+            [zero | {"건수": ""}],
+            [zero | {"건수": "약 5건"}],
+            [zero | {"건수": "4"}, zero | {"회차 키": "it-20261224-0700-am-r2"}],
+        ):
+            found = self.find("10:00", jobs=(IT,), logs={one: rows})
+            self.assertEqual([(IT, "am")], found, rows)
+        blank = [row("job-20261224-0730-am") | {"건수": ""}]
+        found = self.find("10:00", jobs=(JOBS,), logs={"Read Round Log (Jobs)": blank})
+        self.assertEqual([(JOBS, "am")], found)
+
+    def test_an_unreadable_common_log_does_not_hide_a_later_round(self):
+        # The ledger tells each name once a day, so every round keeps its own.
+        logs = {"Read Round Log (IT)": [{"error": "429"}]}
+        found = self.find("20:02", jobs=(IT,), logs=logs)
+        self.assertEqual([(IT, "am"), (IT, "pm"), (IT, "night")], found)
+        one = "Read Round Log (Jobs)"
+        for rows in ([{"error": "429"}], [{"키": "job-20261224-0730-am", "건수": "3"}]):
+            found = self.find("08:47", jobs=(JOBS,), logs={one: rows})
+            self.assertEqual([(JOBS, "am")], found)
+            # It does not matter while the own log has the round.
+            own = [jobs_log("RPT-20261224-0800")]
+            found = self.find("08:47", jobs=(JOBS,), job_log=own, logs={one: rows})
+            self.assertEqual([], found)
+
+    def test_a_run_of_the_evening_is_not_the_morning_round(self):
+        own = [money_log("RPT-20261224-2251")]
+        self.assertEqual([(MONEY, "am")], self.find("08:17", jobs=(MONEY,), money=own))
 
     def test_an_unreadable_tracker_is_told_as_such(self):
         found = self.find("14:00", world=[{"error": "403"}], jobs=(WORLD,))
@@ -979,6 +1139,10 @@ class FindMissing(unittest.TestCase):
             self.assertEqual(failed, "error" in out, state)
 
 
+def month_tab(day):
+    return day[:7] if day < "2027" else day[5:7]
+
+
 SETUP = """
 INSERT INTO research_mail.email_channel (channel, enabled, last_seq, from_address) VALUES ('email', true, 0, 'from@example.invalid');
 INSERT INTO research_mail.telegram_channel (channel, enabled, last_seq) VALUES ('telegram', true, 0);
@@ -1004,6 +1168,13 @@ def entry(date, slot="am", record=None, **month):
     return {"date": date, "slot": slot, "count": 3, "record": record, **month}
 
 
+# On the host the function has fewer columns, which REPLACE alone would refuse.
+OLDER = """
+DROP FUNCTION drive_briefing.open_rounds();
+CREATE FUNCTION drive_briefing.open_rounds() RETURNS TABLE (round_id text) LANGUAGE sql AS 'SELECT NULL::text';
+"""
+
+
 @unittest.skipUnless(INTEGRATION, "HYHOME_INTEGRATION=1 runs throwaway containers")
 class LedgerSql(PgCase):
     def load(self, body):
@@ -1015,7 +1186,9 @@ class LedgerSql(PgCase):
             script += (WORKLOADS / part / "ledger.sql").read_text(encoding="utf-8")
         ledger = (DIR / "ledger.sql").read_text(encoding="utf-8")
         # The addresses exist first, as on the host. Twice: the file may run again.
-        res, out = psql_markers(name, script + SETUP + ledger + ledger + SOURCE + body)
+        res, out = psql_markers(
+            name, script + SETUP + ledger + OLDER + ledger + SOURCE + body
+        )
         self.assertEqual(0, res.returncode, res.stderr[-1500:])
         return out
 
@@ -1085,7 +1258,7 @@ class LedgerSql(PgCase):
             out["NEW"],
         )
         self.assertEqual(
-            [f"{WORLD}|pm|synthetic-document-0001|{today[:7]}"], out["OPEN"]
+            [f"{WORLD}|pm|synthetic-document-0001|{month_tab(today)}"], out["OPEN"]
         )
         self.assertEqual(["none||||", "1"], out["NOROWS"], "a failed read is seen")
         self.assertEqual([f"{WORLD}|-1001|first|1|1"], out["READY"])
@@ -1099,6 +1272,106 @@ class LedgerSql(PgCase):
             [f"[확인 전] 국내·세계 뉴스 {today} 오후 브리핑 2건|first|queued"],
             out["MAIL"],
         )
+
+    def test_the_statement_of_the_flow_takes_a_round_of_the_common_log(self):
+        flow = json.loads((DIR / f"{ROUNDS}.json").read_text(encoding="utf-8"))
+        query = {n["name"]: n["parameters"].get("query") for n in flow["nodes"]}
+        today = str(datetime.datetime.now(KST).date())
+        doc = "synthetic-document-009"
+        key = f"news-{today.replace('-', '')}-0730-am"
+        report = {
+            "date": today,
+            "slot": "am",
+            "run_key": key,
+            "revision": 1,
+            "doc_id": doc,
+        }
+        new = {"date": today, "slot": "am", "count": 3, "record": None}
+        call = (
+            f"EXECUTE q('{WORLD}', '{json.dumps([report])}', true, "
+            f"'{json.dumps([new])}');\n"
+        )
+        out = self.load(
+            register([entry(today, "night")])
+            + "PREPARE q(text, jsonb, boolean, jsonb) AS "
+            + query["Register Reports"]
+            + "\n\\echo @TWICE\n"
+            + call
+            + call
+            + "\\echo @ROUND\n"
+            + "SELECT slot, state, doc_id FROM drive_briefing.round WHERE slot = 'am';\n"
+            + "SELECT slot, doc_id FROM drive_briefing.open_rounds();\n"
+            + "\\echo @SOURCES\n"
+            + query["Sources"]
+            + "\n"
+        )
+        self.assertEqual(2, len(out["TWICE"]))
+        self.assertEqual([f"am|pending|{doc}", f"am|{doc}"], out["ROUND"])
+        self.assertTrue(out["SOURCES"][0].endswith("|t"), out["SOURCES"])
+
+    def test_a_round_of_the_first_read_stays_history(self):
+        today = str(datetime.datetime.now(KST).date())
+        report = {
+            "date": today,
+            "slot": "am",
+            "run_key": f"news-{today.replace('-', '')}-0730-am",
+            "revision": 1,
+            "doc_id": "synthetic-document-009",
+        }
+        out = self.load(
+            register([entry(today, "night")])
+            # The report comes first in the statement of the flow.
+            + f"SELECT added FROM drive_briefing.register_reports('{WORLD}', '{json.dumps([report])}');\n"
+            + "\\echo @REPORT\n"
+            + "SELECT state FROM drive_briefing.round WHERE slot = 'am';\n"
+            + register([entry(today, "am", "history")])
+            + register([entry(today, "am")])
+            + "\\echo @STATE\n"
+            + "SELECT slot, state FROM drive_briefing.round ORDER BY slot;\n"
+        )
+        # Then the first read makes it history, and a later run changes nothing.
+        self.assertEqual(["recorded", "1", "0"], out["REPORT"])
+        self.assertEqual(["am|backfill", "night|backfill"], out["STATE"])
+
+    def test_a_round_of_the_jobs_waits_one_run_for_its_report(self):
+        today = str(datetime.datetime.now(KST).date())
+        opened = "SELECT slot FROM drive_briefing.open_rounds() ORDER BY slot;\n"
+        change = "UPDATE drive_briefing.round SET {} WHERE slot = '{}';\n"
+        both = [entry(today, "h0800"), entry(today, "h0900")]
+        out = self.load(
+            f"INSERT INTO drive_briefing.source (job_id, document_id, enabled, seeded) VALUES ('{JOBS}', 'synthetic-document-0002', true, true);\n"
+            + register(both).replace(WORLD, JOBS)
+            + "\\echo @NEW\n"
+            + opened
+            + change.format("doc_id = 'synthetic-document-009'", "h0800")
+            + "\\echo @KNOWN\n"
+            + opened
+            + change.format("created_at = now() - interval '6 minutes'", "h0900")
+            + "\\echo @RESTED\n"
+            + opened
+        )
+        self.assertEqual([], out["NEW"])
+        self.assertEqual(["h0800"], out["KNOWN"])
+        self.assertEqual(["h0800", "h0900"], out["RESTED"])
+
+    def test_the_month_tab_loses_its_year_in_2027(self):
+        days = ("2026-12-31", "2027-01-01", "2027-12-31", "2028-01-01")
+        tabs = ", ".join(f"drive_briefing.month_tab('{day}')" for day in days)
+        at = "drive_briefing.month_tab(drive_briefing.source_day('2027-01-01T07:{}:00+09:00'))"
+        old = (
+            "INSERT INTO drive_briefing.round (job_id, round_date, slot, state, complete, counted_at) VALUES "
+            f"('{WORLD}', '2026-12-31', 'night', 'pending', true, now() - interval '10 minutes');\n"
+        )
+        out = self.load(
+            "\\echo @TABS\n"
+            + f"SELECT {tabs};\n"
+            + f"SELECT {at.format('10')}, {at.format('20')};\n"
+            + old
+            + "\\echo @OPEN\n"
+            + "SELECT round_date, month_tab FROM drive_briefing.open_rounds();\n"
+        )
+        self.assertEqual(["2026-12|01|12|01", "2026-12|01"], out["TABS"])
+        self.assertEqual(["2026-12-31|2026-12"], out["OPEN"])
 
     def test_a_month_tab_round_waits_until_it_is_written(self):
         today = str(datetime.datetime.now(KST).date())
@@ -1321,7 +1594,7 @@ class LedgerSql(PgCase):
             + year.format(day.year)
             + source
         )
-        month = str(day)[:7]
+        month = month_tab(str(day))
         self.assertEqual(
             [
                 f"{WORLD}|synthetic-document-0001|{month}",

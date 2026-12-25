@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Plan"
-version: 0.1.6
+version: 0.1.7
 type: sdlc/plan
 status: approved
 owner: "@buenhyden"
@@ -70,7 +70,10 @@ tracker, its spreadsheet ID in the ledger, and the chats.
 | W8 | W7 runs on the host | W6, W7 | SPEC-0007-TSK-0001 | The running n8n, by the owner | AC-0001 | CHK-0004 |
 | W9 | A summary template for Telegram, a full template for the email, and an alert about emails that did not go out | W7 | SPEC-0007-TSK-0001 | The write scope of W7, `infra/07-workflow/n8n/workloads/error-alert/` and `infra/07-workflow/n8n/workloads/message_templates.py` | AC-0001, AC-0003, AC-0004 | CHK-0001, CHK-0002 |
 | W10 | W9 runs on the host | W8, W9 | SPEC-0007-TSK-0001 | The running n8n and its database, by the owner | AC-0001, AC-0003 | CHK-0004 |
+| W11 | The morning round comes from the common round log when the own log lacks it | W9 | SPEC-0007-TSK-0001 | `infra/07-workflow/n8n/workloads/drive-briefing/` | AC-0001, AC-0003 | CHK-0001, CHK-0002 |
 | W12 | Slack takes an alert that Telegram did not take, and Prometheus tells a flow that does not run | W9 | SPEC-0007-TSK-0001 | The write scope of W9, `infra/06-observability/prometheus/config/alert_rules/` | AC-0003 | CHK-0001 |
+| W13 | The month tabs are named `01` to `12` from 2027 on, in the same spreadsheet | W9 | SPEC-0007-TSK-0001 | `infra/07-workflow/n8n/workloads/drive-briefing/`, `tests/validation/` | AC-0001 | CHK-0002 |
+| W14 | W11, W12 and W13 run on the host before 2027-01-01 | W10, W11, W12, W13 | SPEC-0007-TSK-0001 | The running n8n and its database, by the owner | AC-0001, AC-0003 | CHK-0004 |
 
 ### Dependency Edges
 
@@ -85,10 +88,10 @@ flows; the ledger can stay, and it prevents a repeated send later.
 
 | Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| CHK-0001 | Flow contract and logic | Unit tests | No outside service | W1, W3, W5, W7, W9, W12 (with the rule cases of promtool) | Test result |
-| CHK-0002 | Ledger rules | A throwaway PostgreSQL | No real database | W1, W3, W5, W9 | Test result |
+| CHK-0001 | Flow contract and logic | Unit tests | No outside service | W1, W3, W5, W7, W9, W11, W12 (with the rule cases of promtool) | Test result |
+| CHK-0002 | Ledger rules | A throwaway PostgreSQL | No real database | W1, W3, W5, W9, W11, W13 | Test result |
 | CHK-0003 | The backup leaves the ID out | Unit test | Publishes nothing | W1 | Test result |
-| CHK-0004 | Real rounds and alerts | The running n8n | One host | W2, W4, W6, W8, W10 | Observation rows |
+| CHK-0004 | Real rounds and alerts | The running n8n | One host | W2, W4, W6, W8, W10, W14 | Observation rows |
 
 ### Evidence Plan
 
