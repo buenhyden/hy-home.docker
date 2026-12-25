@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay Task"
-version: 0.1.3
+version: 0.1.4
 type: sdlc/task
 status: draft
 owner: "@buenhyden"
@@ -93,6 +93,17 @@ merge and any step on the host are not covered.
   briefing flows that read the round log and the error alert run on the host since 12:39
   KST. The relay is not imported and the table `relay` is empty, so nothing is submitted.
 
+- W3, alerts: the alert for a stopped receiver fires only while a report has waited for an
+  hour. As long as the Gateway has no such metric it works as before, so the change can go
+  live ahead of W2, which the Plan had put first. Two alerts are new: a receiver that
+  leaves something out for an hour, and a report that the Gateway holds back, because the
+  relay takes that answer as final and tells nobody. The handover is open.
+- W3, review of the alerts: an independent review found two medium and four low points.
+  One incomplete run before the host is switched off kept an alert on for a day, and the
+  text about a held report left out personal data and the way out after seven days. These
+  are corrected with cases, checked by the author only. Not covered: a receiver that
+  reports success and does not take Drive reports, as the present one would.
+
 ### Blockers and Decisions
 
 - The list asked for waits of 30 s, 2 min and 5 min inside a run. The relay tries
@@ -127,7 +138,7 @@ merge and any step on the host are not covered.
   and a run ID has at most 128 letters, digits and hyphens. They will add the form of
   the answer to their contract document.
 - W2 waits for the owner's order: the image tag `ingestion-gateway-a864437219` exists since
-  2026-12-25. W3 waits for W2.
+  2026-12-25. The handover of W3 waits for W2.
 
 ## Verification Evidence
 
@@ -138,7 +149,7 @@ merge and any step on the host are not covered.
 | E01 | AC-0001, AC-0002, AC-0005 | W1 | automated | The flows of this change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_vault_export_relay` | 0 | PASS | This Task: 31 tests with synthetic files | true | - |
 | E02 | AC-0003 | W1 | automated | The routes of this change | Python 3.12.3 unittest | `python3 -m unittest tests.validation.test_blog_gateway_routes` | 0 | PASS | This Task: 7 tests | true | - |
 | E03 | AC-0001, AC-0002, AC-0003 | W2 | observation | Real reports in the running n8n and Gateway | Owner-run | - | - | NOT_RUN | Waits for the next tag, the import and the shared folders | true | - |
-| E04 | AC-0004 | W3 | automated | The receiver alerts | `promtool` | - | - | NOT_RUN | Waits for the image, because its metrics do not exist yet | true | - |
+| E04 | AC-0004 | W3 | automated | The receiver alerts, with made-up series | promtool 3.16.0, the image of the running Prometheus | `promtool test rules blog-pipeline-alerts.test.yml` | 0 | PASS | This Task: the metric names come from the contract of blog-data; no real series exists yet | true | - |
 | E05 | AC-0001, AC-0002, AC-0005 | W4 | automated | The flows of the W4 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_vault_export_relay tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: the ledger tests belong to E06 | true | - |
 | E06 | AC-0001, AC-0002 | W4 | automated | The ledger of the W4 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_drive_briefing.LedgerSql` | 0 | PASS | This Task: 10 tests in one shared container; the new ledger over the live one was tried by a script outside the repository | true | - |
 | E07 | AC-0001 | W4 | automated | Requests of the relay for the six jobs, a repeat and a correction | The submission code of the Gateway tag `ingestion-gateway-a864437219`, database in memory | A script outside the repository | 0 | PASS | This Task: all taken; without `bundle` the same request is refused | true | - |
@@ -146,7 +157,7 @@ merge and any step on the host are not covered.
 
 ### Resolution Links
 
-E03 and E04 are open. The relay has not run in a real n8n engine.
+E03 is open, and E04 has no real series yet. The relay has not run in a real n8n engine.
 
 ## Acceptance Decision
 

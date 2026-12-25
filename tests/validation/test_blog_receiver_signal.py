@@ -158,6 +158,10 @@ class AlertTests(unittest.TestCase):
             stale["expr"],
         )
         self.assertNotIn("26", stale["expr"])
+        # SPEC-0008 AC-0004: only while a report waits, and as before without the metric.
+        waiting = 'blog_ingestion_drive_export_oldest_age_seconds{state="waiting"}'
+        self.assertIn(f"max({waiting}) > 3600", stale["expr"])
+        self.assertIn(f"or absent({waiting})", stale["expr"])
         self.assertEqual("5m", stale["for"])
         failed = rules["BlogReceiverRunFailed"]
         self.assertEqual(
@@ -165,7 +169,12 @@ class AlertTests(unittest.TestCase):
             failed["expr"].strip(),
         )
         self.assertEqual("5m", failed["for"])
-        for name in ("BlogReceiverRunStale", "BlogReceiverRunFailed"):
+        for name in (
+            "BlogReceiverRunStale",
+            "BlogReceiverRunFailed",
+            "BlogReceiverRunIncomplete",
+            "BlogDriveExportHeld",
+        ):
             self.assertEqual("warning", rules[name]["labels"]["severity"])
             self.assertEqual("apps", rules[name]["labels"]["domain"])
 

@@ -2712,7 +2712,7 @@
     "unknown": "read again"
    },
    "operations": {
-    "health": "BlogIngestionExportUnacknowledged, BlogReceiverRunStale/Failed",
+    "health": "BlogIngestionExportUnacknowledged, BlogReceiverRunStale/Failed/Incomplete",
     "owner": "blog-data for the receiver; hy-home.docker for the Gateway",
     "revision": "Gateway image sha256:631b9f377a2d"
    }
@@ -2801,10 +2801,10 @@
     "max_calls": "one per receiver run",
     "idempotency": "gauge overwrite",
     "retry": "next run",
-    "unknown": "BlogReceiverRunStale fires on absence"
+    "unknown": "BlogReceiverRunStale fires on absence while a report waits, or while the Gateway has no such metric"
    },
    "operations": {
-    "health": "BlogReceiverRunStale/Failed",
+    "health": "BlogReceiverRunStale/Failed/Incomplete",
     "owner": "hy-home.docker D-OBS",
     "revision": "infra/06-observability/alloy/config/config.home.alloy at the merged main revision"
    }
