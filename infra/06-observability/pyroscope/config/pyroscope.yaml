@@ -17,7 +17,7 @@ limits:
   # Steady growth measured 2026-11-10 (file mtimes): about 0.12 GB/day at the
   # 30 s scrape, plus a 2.7 GB burst on 2026-10-16/17; the volume held 5.2 GB.
   # The 31d default keeps that burst until mid-November and settles near
-  # 3.7 GB steady. 7d settles near 0.45 GB at the 60 s scrape and still answers
+  # 3.7 GB steady. 7d settles near 0.45 GB at a 60 s scrape and still answers
   # "what changed since last weekend". v2 storage deletes whole blocks only
   # after all their data has aged out plus the metastore.index
   # cleanup_grace_period (6h default), so disk use lags the setting by that.

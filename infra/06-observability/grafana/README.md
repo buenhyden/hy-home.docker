@@ -1,13 +1,13 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.9.5"
+version: "2.9.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-24"
+updated: "2026-12-25"
 created: "2026-01-12"
 ---
 
@@ -95,7 +95,7 @@ grafana/
 - **Loki**: `uid: Loki`, URL `http://loki:3100`
 - **Tempo**: `uid: Tempo`, URL `http://tempo:3200`, `tracesToLogsV2`가 `Loki`와 연결됨
 - **Alertmanager**: `uid: alertmanager`, URL `http://alertmanager:9093`
-- **Pyroscope**: `uid: Pyroscope`, 데이터소스 타입 `grafana-pyroscope-datasource`, URL `http://pyroscope:4040`, `minStep: 60s`(Alloy scrape 간격). 데이터소스는 한 개뿐이며 파일 맨 위 `deleteDatasources`는 UID 없이 만든 옛 항목을 한 번 지우는 마이그레이션이다. Drilldown > Profiles 앱은 Grafana 기본 preinstall로 설치되므로 provisioning이 없다
+- **Pyroscope**: `uid: Pyroscope`, 데이터소스 타입 `grafana-pyroscope-datasource`, URL `http://pyroscope:4040`, `minStep: 5m`(Alloy scrape 간격). 데이터소스는 한 개뿐이며 파일 맨 위 `deleteDatasources`는 UID 없이 만든 옛 항목을 한 번 지우는 마이그레이션이다. Drilldown > Profiles 앱은 Grafana 기본 preinstall로 설치되므로 provisioning이 없다
 - **n8n DB / Airflow DB**: `uid: n8n-db`, `airflow-db`, 타입 `grafana-postgresql-datasource`, `mng-pg`에 읽기 전용 `grafana_reader`로 연결
 
 ##### Dashboards and Access

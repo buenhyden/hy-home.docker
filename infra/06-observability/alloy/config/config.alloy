@@ -213,11 +213,12 @@ pyroscope.scrape "go_services" {
     {"__address__" = "registry:5001", "service_name" = "registry"},
     {"__address__" = "dev-pg-exporter:9187", "service_name" = "dev-pg-exporter"},
   ]
-  // 60 s halves the ingested volume of 30 s; the CPU profile still covers the
-  // whole interval, so no CPU time goes unsampled. block and mutex stay off:
+  // Five minutes: at 60 s Pyroscope made about a quarter of the small reads and
+  // writes on a saturated HDD (measured 2026-12-25). The CPU profile still covers
+  // the whole interval, so no CPU time goes unsampled. block and mutex stay off:
   // they are empty unless a service sets a sampling rate, and only four
   // services here do (checked 2026-11-10).
-  scrape_interval = "60s"
+  scrape_interval = "5m"
   forward_to      = [pyroscope.write.local_pyroscope.receiver]
 
   profiling_config {
@@ -237,7 +238,7 @@ pyroscope.scrape "seaweedfs" {
   targets = [
     {"__address__" = "seaweedfs-s3:9327", "service_name" = "seaweedfs-s3"},
   ]
-  scrape_interval = "60s"
+  scrape_interval = "5m"
   forward_to      = [pyroscope.write.local_pyroscope.receiver]
 
   profiling_config {
