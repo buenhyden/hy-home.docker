@@ -43,12 +43,13 @@ ITEM_TABS = {
 # The world news keep such a run in a tab of their own, but no such row was seen yet.
 NO_ZERO_ROW = ("drive-world-news-briefing", "drive-it-news-briefing", "drive-email-dev")
 RUN_LOG = "실행 로그"
-# After the rounds only, and once at night for late rows and repeats: 49 runs a day.
+# After the rounds only, and at night for late rows and repeats: 50 runs a day.
+# A round that the first run of the night finds in the common log goes out in the second.
 WINDOWS = (
     "5-55/10 7-10 * * *",
     "5-55/10 13-14 * * *",
     "5-55/10 19-20 * * *",
-    "5 23 * * *",
+    "5-15/10 23 * * *",
 )
 # The common round log. A tracker without the tab has no report for the vault yet.
 ROUND_LOG = "회차 로그"
@@ -135,12 +136,13 @@ const isMorning = (c, r, day) => dateOf(r[c.date]) === day && ['am', 't1'].inclu
   && !(c.id && /^h(1[2-9]|2\d)/.test(slotOfId(r[c.id], day))) && !/소급/.test(String(r[c.span] ?? ''));
 // A key of the common round log: name-YYYYMMDD-HHMM-slot, and -rN for a repeat.
 const RUN_KEY = /^(?!RPT-)([A-Za-z0-9]{1,60})-(\d{4})(\d\d)(\d\d)-((?:[01]\d|2[0-3])[0-5]\d)-((?!r\d)[a-z][a-z0-9]{0,9})(?:-r([1-9]\d?))?$/;
+// A backfill has one of these marks in the common log.
+const isPast = (r) => /^\s*\[소급\]/.test(String(r['수집 구간'] ?? '')) || String(r['생성 구분'] ?? '').trim() === '소급';
 // The same round in the common log: the first of the day that is neither a repeat nor marked
 // as a backfill. Until its row is finished no later one takes its place.
 const morningOf = (rows, day) => {
   const [first] = rows.map((r) => ({ r, m: RUN_KEY.exec(String(r['회차 키'] ?? '').trim()) }))
-    .filter(({ r, m }) => m && !m[7] && m[6] === 'am' && `${m[2]}-${m[3]}-${m[4]}` === day
-      && !/^\s*\[소급\]/.test(String(r['수집 구간'] ?? '')) && String(r['생성 구분'] ?? '').trim() !== '소급')
+    .filter(({ r, m }) => m && !m[7] && m[6] === 'am' && `${m[2]}-${m[3]}-${m[4]}` === day && !isPast(r))
     .map(({ r, m }) => ({ row: r, time: m[5] })).sort((a, b) => Number(a.time) - Number(b.time));
   return first && isWritten(first.row) ? first : undefined;
 };
@@ -163,6 +165,8 @@ return NODES.filter(([job]) => enabled.has(job)).map(([job, name]) => {
     const date = dateOf(r[c.date]);
     const text = String(r[c.id ?? c.slot] ?? '').trim();
     const slot = c.id ? slotOfId(text, date) : slotIn(job, text);
+    // Only the common log starts an extra run of the business tracker, or it goes out twice.
+    if (job === 'drive-business-ideas-briefing' && slot === 'adhoc') continue;
     if (!slot && (date || !c.id)) {
       // Only of today and yesterday, or one old row would fail every run. A month
       // tab has a title here and a dated row of a log a report ID, so a blank would lose
@@ -255,21 +259,30 @@ const needed = Object.values({ ...c, rank: null, summary: null }).filter(Boolean
 const tabs = [$('Read Items').all()];
 if ($('Item Tabs').last().json.second) tabs.push($('Read Second Tab').all());
 const reads = tabs.map((t) => readRows(t, needed));
-const problem = reads.find((x) => x.problem)?.problem ?? '';
+// An extra run of a new month does not wait for the first tab of that month.
+const extra = round.job_id === 'drive-business-ideas-briefing' && /^adhoc\d{4}$/.test(round.slot);
+const problem = extra && noTab(tabs[0]) ? '' : reads.find((x) => x.problem)?.problem ?? '';
 const rows = problem ? [] : reads.flatMap((x) => x.rows);
 // jsonb refuses a NUL and half of a surrogate pair, which a cut can leave.
 const line = (v, max = 2000) => String(v ?? '').replace(/[\s\u0000-\u001f]+/g, ' ').trim().slice(0, max).toWellFormed();
 const score = (v) => new Map([['높음', 100], ['보통', 50], ['낮음', 10]]).get(line(v)) ?? (Number(line(v)) || 0);
+// An extra run of the business tracker: its items have the slot T0. It is told even when no
+// item names it, because its finds can have gone into items of earlier rounds.
+const isExtra = (v) => /^T0(?!\d)/.test(String(v ?? '').trim()) || slotOf(v) === 'adhoc';
 const mine = rows.filter((r) => line(r[c.title]) && (c.id ? slotOfId(r[c.id], round.round_date) === round.slot
-  : dateOf(r[c.date]) === round.round_date && slotIn(round.job_id, r[c.slot]) === round.slot));
+  : dateOf(r[c.date]) === round.round_date && (extra ? isExtra(r[c.slot]) : slotIn(round.job_id, r[c.slot]) === round.slot)));
 const briefs = mine
   .map((r) => ({ row: r, title: line(r[c.title], 300), summary: line([c.summary].flat().map((k) => line(r[k])).filter(Boolean).join(' · '), 600),
     url: linkOf(r[c.url]), rank: line([c.rank].flat().map((k) => r[k]).find((v) => line(v)), 20), from: line(r[c.from], 80) }))
   .sort((a, b) => score(b.rank) - score(a.rank));
 const items = briefs.map(({ row, ...x }) => x);
 const label = LABELS[round.job_id];
-const slot = NAMES[round.slot] ?? round.slot.toUpperCase().replace(/^H(\d\d)(\d\d)$/, '$1:$2');
-const head = `${label} · ${round.round_date} ${slot} · ${items.length}건`;
+const runKey = String(round.run_key ?? '').replace(/-r\d+$/, '');
+const count = items.length || (extra && !problem ? Math.max(1, Number(round.log_count) || 0) : 0);
+const slot = extra ? `추가 수집 ${runKey || round.slot.replace(/^adhoc(..)(..)$/, '$1:$2')}` : NAMES[round.slot] ?? round.slot.toUpperCase().replace(/^H(\d\d)(\d\d)$/, '$1:$2');
+const head = `${label} · ${round.round_date} ${slot} · ${count}건`;
+const nameless = extra && items.length < (Number(round.log_count) || 1)
+  ? `회차 로그에는 ${Number(round.log_count) || 1}건이고, 항목 표에서 ${items.length}건을 찾았습니다. 나머지는 분석 보고서를 확인하세요.` : '';
 // The report of the round. Its text is not read: the link opens for the owner only.
 // A log can show the title of the report instead of its address.
 const layout = LAYOUT[round.job_id];
@@ -280,8 +293,8 @@ const logs = layout.id ? $(LOGS[round.job_id]).all().map((i) => i.json)
 const logRow = logs.find((r) => linkOf(r[layout.link])) ?? logs.find((r) => /[1-9]/.test(String(r[layout.count] ?? ''))) ?? logs.at(-1);
 const logged = logRow?.[layout.link];
 const link = layout.report ? mine.map((r) => linkOf(r[layout.report])).find(Boolean)
-  : linkOf(logged) || (layout.id && round.doc_id ? `https://docs.google.com/document/d/${round.doc_id}/edit` : '');
-const reportLine = layout.report || layout.id ? [`분석 보고서: ${link || line(logged, 200) || '아직 없음'}`] : [];
+  : linkOf(logged) || ((layout.id || extra) && round.doc_id ? `https://docs.google.com/document/d/${round.doc_id}/edit` : '');
+const reportLine = layout.report || layout.id || extra ? [`분석 보고서: ${link || line(logged, 200) || '아직 없음'}`] : [];
 const report = REPORT[round.job_id];
 // Values that say nothing are left out.
 const cell = (r, columns) => [columns].flat().map((k) => line(r?.[k])).filter((v) => v && !/^(-|정상|해당없음|없음)$/.test(v)).join(' · ');
@@ -293,7 +306,7 @@ const tally = (names, sort = true) => {
 };
 const words = briefs.some((x) => /^(높음|보통|낮음)$/.test(x.rank));
 const overview = [
-  ['항목', `${items.length}건${words ? ` (중요도 ${tally(items.map((x) => x.rank || '미정'), false)})` : ''}`],
+  ['항목', `${count}건${words ? ` (중요도 ${tally(items.map((x) => x.rank || '미정'), false)})` : ''}`],
   ...(report.span ? [['수집 구간', cell(mine[0], report.span)]] : (report.log ?? []).map(([name, column]) => [name, cell(logRow, column)])),
   ['분류', tally(briefs.map((x) => groupOf(x.row)))],
 ].filter(([, v]) => v).map(([name, v]) => `- ${name}: ${v}`);
@@ -302,7 +315,7 @@ const detail = (x) => [`${x.rank ? `[${x.rank}] ` : ''}${x.title}`,
   ...report.fields.map(([name, columns]) => [name, cell(x.row, columns)]).filter(([, v]) => v).map(([name, v]) => `   ${name}: ${v}`),
   report.sheet && linkOf(x.row[report.sheet]) && `   검증 시트: ${linkOf(x.row[report.sheet])}`,
   x.url && `   원문: ${x.url}`].filter(Boolean).join('\n');
-const front = [WARNING, head, ...reportLine, `■ 개요\n${overview.join('\n')}`].join('\n\n');
+const front = [WARNING, head, ...reportLine, ...(nameless ? [nameless] : []), `■ 개요\n${overview.join('\n')}`].join('\n\n');
 // The mail holds every item. When they do not all fit in full, the least important ones
 // keep their title and address, whatever group they are in.
 const brief = (x) => [`- ${x.rank ? `[${x.rank}] ` : ''}${x.title}`, x.url && `  - 원문: ${x.url}`].filter(Boolean).join('\n');
@@ -325,14 +338,14 @@ const whole = compose(full);
 const cut = whole.slice(0, MAIL_SIZE / 3).lastIndexOf('\n- ');
 const mail = (sizeOf(whole) > MAIL_SIZE && cut > 0 ? `${whole.slice(0, cut)}\n\n(그 밖의 항목은 트래커에 있습니다)` : whole).replace(/\{(?=\{)/g, '{ ');
 const telegram = tgDigest({
-  title: `${label} ${round.round_date.slice(5)} ${slot} · ${items.length}건`,
-  facts: [words ? tally(items.map((x) => x.rank || '미정'), false).replace(/높음|보통|낮음/g, (w) => `${TG_MARKS[w]} ${w}`) : '',
+  title: `${label} ${round.round_date.slice(5)} ${slot} · ${count}건`,
+  facts: [nameless, words ? tally(items.map((x) => x.rank || '미정'), false).replace(/높음|보통|낮음/g, (w) => `${TG_MARKS[w]} ${w}`) : '',
     briefs.some((x) => groupOf(x.row) !== '기타') ? `분류: ${tgCut(tally(briefs.map((x) => groupOf(x.row))), 150)}` : ''],
   items: items.map((x) => ({ ...x, note: x.summary })),
   link, linkText: '분석 보고서 열기',
   foot: ['확인 전 자동 수집입니다. 전체 내용은 메일로 보냅니다.'],
 });
-return [{ json: { round_id: round.round_id, problem, count: items.length, rows: JSON.stringify(items), label, slot_label: slot, mail, telegram } }];
+return [{ json: { round_id: round.round_id, problem, count, rows: JSON.stringify(items), label, slot_label: slot, mail, telegram } }];
 """
 )
 
@@ -349,7 +362,7 @@ const LOGS = __LOGS__;
 // The slot under which the briefing knows a round. A second round in one slot of a day,
 // such as another adhoc one, gets its time added, so that neither report is lost.
 const slotOfKey = (job, time, slot, first) => LAYOUT[job].id ? `h${time}`
-  : time !== first ? `${slot}${time}` : job === 'drive-business-ideas-briefing' && slot === 'am' ? 't1' : slot;
+  : time !== first || (job === 'drive-business-ideas-briefing' && slot === 'adhoc') ? `${slot}${time}` : job === 'drive-business-ideas-briefing' && slot === 'am' ? 't1' : slot;
 const recent = new Date(Date.now() + (9 - 24) * 3600 * 1000).toISOString().slice(0, 10);
 const [today, clock] = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 16).split('T');
 // As it was before this run. The first read of a tracker sends nothing.
@@ -363,6 +376,7 @@ return NODES.filter(([job]) => seeded.has(job)).map(([job, name]) => {
   const newest = new Map();
   const firsts = new Map();
   const found = [];
+  const extras = new Map();
   const c = LAYOUT[job];
   let bad = '';
   for (const [i, r] of rows.entries()) {
@@ -377,6 +391,13 @@ return NODES.filter(([job]) => seeded.has(job)).map(([job, name]) => {
     if (!m || !date) { if (date ? date >= recent : i >= rows.length - 3) bad = 'bad_run_key'; continue; }
     const place = `${date}:${m[6]}`;
     if (m[5] < (firsts.get(place) ?? '9999')) firsts.set(place, m[5]);
+    // An extra run of the business tracker. Its own log names it T0, as it does old
+    // backfills and audits, so only the key of the common log starts a briefing.
+    if (job === 'drive-business-ideas-briefing' && m[6] === 'adhoc' && !m[7] && date >= recent && isWritten(r) && !isPast(r)) {
+      const n = countOf(r['건수']);
+      if (n !== null) extras.set(`${date}:${m[5]}`, { date, slot: `adhoc${m[5]}`, count: n, record: !seeded.get(job) ? 'history' : n === 0 ? 'empty' : null });
+      else if (String(r['건수'] ?? '').trim()) bad = 'bad_extra_count';
+    }
     if (!doc) { if (/^https?:/.test(url) && date >= recent) bad = 'bad_report_url'; continue; }
     found.push({ date, place, time: m[5], name: m[6], key, revision: Number(m[7] ?? 1), doc });
   }
@@ -396,8 +417,9 @@ return NODES.filter(([job]) => seeded.has(job)).map(([job, name]) => {
   // The own log has this very round, for example marked as a backfill: then it decides.
   const first = candidate && c.id && own.rows.some((r) => slotOfId(r[c.id], today) === `h${candidate.time}`) ? undefined : candidate;
   const count = first && countOf(first.row['건수']);
-  const rounds = first ? [{ date: today, slot: c.id ? `h${first.time}` : 't1', count: count ?? 0,
-    record: !seeded.get(job) ? 'history' : count === 0 ? 'empty' : null }] : [];
+  // Without its own log the first read is not done, and a round here would end it.
+  const rounds = [...(own.problem && !seeded.get(job) ? [] : extras.values()), ...(first ? [{ date: today, slot: c.id ? `h${first.time}` : 't1', count: count ?? 0,
+    record: !seeded.get(job) ? 'history' : count === 0 ? 'empty' : null }] : [])];
   return { json: { job_id: job, problem: problem || bad, reports: JSON.stringify([...newest.values()]), rounds: JSON.stringify(rounds) } };
 });
 """

@@ -200,7 +200,7 @@ class Contract(unittest.TestCase):
             ]
 
         windows = ["5-55/10 7-10 * * *", "5-55/10 13-14 * * *", "5-55/10 19-20 * * *"]
-        self.assertEqual([*windows, "5 23 * * *"], crons(ROUNDS))
+        self.assertEqual([*windows, "5-15/10 23 * * *"], crons(ROUNDS))
         self.assertEqual(["47 8 * * *", "2 10,14,20 * * *"], crons(MISSING))
         for name in (ROUNDS, MISSING):
             starts = [n for n in load(name)["nodes"] if "Trigger" in n["type"]]
@@ -331,6 +331,11 @@ class FindRounds(unittest.TestCase):
             row = business_row("2026-12-23 07:30", name)
             _, problem, found = self.find(business=[row])[BUSINESS]
             self.assertEqual(("", ["t1"]), (problem, [r["slot"] for r in found]), name)
+
+    def test_the_own_log_starts_no_extra_business_run(self):
+        for name in ("수시", "adhoc", "T0_기간지정"):
+            row = business_row("2026-12-23 22:17", name)
+            self.assertEqual((True, "", []), self.find(business=[row])[BUSINESS], name)
 
     def test_a_marked_backfill_is_only_recorded(self):
         rows = [
@@ -560,6 +565,43 @@ class FindReports(unittest.TestCase):
         # A month tab names its report itself and needs no second source.
         row = self.row("news-20261225-0700-am")
         self.assertEqual([], self.logged([row], [{}], WORLD))
+
+    def test_an_extra_business_run_starts_a_briefing(self):
+        # The own log names it T0, like old backfills and audits, so it starts nothing.
+        own = [business_row("2026-12-25 22:17", "T0_기간지정(커스텀구간)", "3")]
+        key = "biz-20261225-{}-adhoc"
+        extra = self.row(key.format("2217"), 건수="3")
+        new = {"date": "2026-12-25", "slot": "adhoc2217", "count": 3, "record": None}
+        clock = {"clock": "23:05"}
+        self.assertEqual([], self.logged([{}], own, BUSINESS, **clock))
+        for own_log in (own, [{}], [{"error": "429"}]):
+            found = self.logged([extra, extra], own_log, BUSINESS, **clock)
+            self.assertEqual([new], found, "once, whatever the own log says")
+        rows = [
+            self.row(key.format("2217") + "-r2", 건수="1"),
+            self.row(key.format("1500"), 건수="2") | {"생성 구분": "소급"},
+            self.row(key.format("1600")) | {"건수": "", "보고서 URL": ""},
+            self.row("biz-20261223-1700-adhoc", 건수="2"),
+        ]
+        self.assertEqual([], self.logged(rows, own, BUSINESS, **clock))
+        empty = self.row(key.format("2217"), 건수="0")
+        for row, seeded, record in ((empty, True, "empty"), (extra, False, "history")):
+            found = self.logged([row], own, BUSINESS, seeded=seeded, **clock)
+            self.assertEqual([record], [r["record"] for r in found])
+        # A first read that lacks the own log is no first read.
+        lost = self.logged([extra], [{"error": "429"}], BUSINESS, seeded=False, **clock)
+        self.assertEqual([], lost)
+        for count, problem in (("", ""), ("약 3건", "bad_extra_count")):
+            row = extra | {"건수": count}
+            self.assertEqual([], self.logged([row], own, BUSINESS, **clock))
+            today = datetime.datetime.now(KST).strftime("%Y%m%d")
+            row |= {"회차 키": f"biz-{today}-0001-adhoc"}
+            self.assertEqual(problem, self.find([row], BUSINESS)[0])
+        # Its report has the same slot, and other trackers have their own adhoc rounds.
+        _, reports = self.find([extra], BUSINESS)
+        self.assertEqual(["adhoc2217"], [r["slot"] for r in reports])
+        jobs = self.row("job-20261225-2217-adhoc", 건수="3")
+        self.assertEqual([], self.logged([jobs], [{}], **clock))
 
     def test_the_newest_repeat_of_a_round_counts(self):
         rows = [
@@ -891,6 +933,48 @@ class BuildBriefing(unittest.TestCase):
             row = {**item, "수집시간대": name}
             out = self.build([row], job_id=BUSINESS, slot="t1")
             self.assertEqual(1, out["count"], name)
+
+    def test_an_extra_business_run_is_told_with_its_key(self):
+        def item(title, slot, day="2026-12-24"):
+            return {
+                "수집일": day,
+                "수집시간대": slot,
+                "아이템명 / 클러스터명": title,
+                "한줄피치 / Zero-PII 핵심가치": "요약",
+                "원문_URL": "https://e.invalid/a",
+                "총점(/35)": "30",
+                "검증상태": "x",
+            }
+
+        run_name = "biz-20261224-2217-adhoc"
+        change = {"job_id": BUSINESS, "slot": "adhoc2217", "log_count": 2}
+        change |= {"run_key": run_name + "-r2", "doc_id": "synthetic-document-009"}
+        rows = [
+            item("정시", "T1_오전"),
+            item("추가", "T0_기간지정"),
+            item("옛", "T0_x", "2026-12-23"),
+        ]
+        out = self.build(rows, **change)
+        self.assertEqual(
+            (1, f"추가 수집 {run_name}"), (out["count"], out["slot_label"])
+        )
+        for text in (out["mail"], out["telegram"]):
+            self.assertIn(f"추가 수집 {run_name} · 1건", text)
+            self.assertIn("synthetic-document-009", text)
+            self.assertNotIn("정시", text)
+            self.assertNotIn("옛", text)
+        # Its finds can be in items of earlier rounds: it is told with its report.
+        out = self.build(rows[:1], **change)
+        self.assertEqual((2, "[]"), (out["count"], out["rows"]))
+        for text in (out["mail"], out["telegram"]):
+            self.assertIn(f"추가 수집 {run_name} · 2건", text)
+            self.assertIn("2건이고, 항목 표에서 0건을", text)
+        self.assertEqual(2, self.build(NO_TAB, **change)["count"], "a new month")
+        # An unreadable tab is tried again, and a scheduled round needs its items.
+        self.assertEqual(0, self.build([{"error": "403"}], **change)["count"])
+        self.assertEqual(0, self.build([], **{**change, "slot": "t1"})["count"])
+        out = self.build(rows, **{**change, "run_key": None})
+        self.assertEqual("추가 수집 22:17", out["slot_label"])
 
     def test_only_the_rows_of_the_round_important_first(self):
         rows = [
@@ -1402,6 +1486,70 @@ class LedgerSql(PgCase):
         self.assertEqual([], out["NEW"])
         self.assertEqual(["h0800"], out["KNOWN"])
         self.assertEqual(["h0800", "h0900"], out["RESTED"])
+
+    def test_an_extra_business_run_is_sent_once_with_its_key(self):
+        now = datetime.datetime.now(KST).date()
+        today, day = str(now), str(now).replace("-", "")
+        report = {
+            "date": today,
+            "slot": "adhoc2217",
+            "run_key": f"biz-{day}-2217-adhoc",
+            "revision": 1,
+            "doc_id": "synthetic-document-009",
+        }
+        extra = entry(today, "adhoc2217")
+        label = f"추가 수집 biz-{day}-2217-adhoc"
+        prepare = (
+            "SELECT p.route FROM drive_briefing.round r, drive_briefing.prepare_round(r.round_id, '', 2, "
+            f"'[]', '사업화 아이템', '{label}', '본문', '요약') p WHERE r.slot = 'adhoc2217';\n"
+        )
+        opened = "SELECT slot, run_key, log_count FROM drive_briefing.open_rounds();\n"
+        out = self.load(
+            f"INSERT INTO drive_briefing.source (job_id, document_id, enabled, seeded) VALUES ('{BUSINESS}', 'synthetic-document-0002', true, true);\n"
+            f"INSERT INTO research_mail.telegram_destination VALUES ('{BUSINESS}', '-1003', true);\n"
+            + register([extra]).replace(WORLD, BUSINESS)
+            + "\\echo @WAITS\n"
+            + opened
+            + f"SELECT added FROM drive_briefing.register_reports('{BUSINESS}', '{json.dumps([report])}');\n"
+            + "\\echo @OPEN\n"
+            + opened
+            + "\\echo @SENT\n"
+            + prepare
+            + prepare
+            + register([extra]).replace(WORLD, BUSINESS)
+            + "SELECT count(*), max(state) FROM drive_briefing.round;\n"
+            + "SELECT count(*) FROM general_mail.request;\n"
+        )
+        self.assertEqual(["1"], out["WAITS"], "only the row of register_reports")
+        self.assertEqual([f"adhoc2217|biz-{day}-2217-adhoc|3"], out["OPEN"])
+        self.assertEqual([BUSINESS, "none", "0", "1|ready", "1"], out["SENT"])
+
+    def test_extra_runs_from_before_the_switch_stay_unsent(self):
+        readme = (DIR / "README.md").read_text(encoding="utf-8")
+        switch = readme.split("```sql\nUPDATE drive_briefing.round r")[1].split("```")[
+            0
+        ]
+        today = str(datetime.datetime.now(KST).date())
+        old = {
+            "date": today,
+            "slot": "adhoc",
+            "run_key": f"biz-{today.replace('-', '')}-1010-adhoc-r2",
+            "revision": 2,
+            "doc_id": "synthetic-document-009",
+        }
+        new = {**old, "slot": "adhoc1010"}
+        report = "SELECT added FROM drive_briefing.register_reports('{}', '{}');\n"
+        out = self.load(
+            f"INSERT INTO drive_briefing.source (job_id, document_id, enabled, seeded) VALUES ('{BUSINESS}', 'synthetic-document-0002', true, true);\n"
+            + report.format(BUSINESS, json.dumps([old]))
+            + "UPDATE drive_briefing.round r"
+            + switch
+            + register([entry(today, "adhoc1010")]).replace(WORLD, BUSINESS)
+            + report.format(BUSINESS, json.dumps([new]))
+            + "\\echo @ROUNDS\n"
+            + "SELECT slot, state FROM drive_briefing.round;\n"
+        )
+        self.assertEqual(["adhoc1010|backfill"], out["ROUNDS"])
 
     def test_the_month_tab_loses_its_year_in_2027(self):
         days = ("2026-12-31", "2027-01-01", "2027-12-31", "2028-01-01")

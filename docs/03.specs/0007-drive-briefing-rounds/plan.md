@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Plan"
-version: 0.1.8
+version: 0.1.9
 type: sdlc/plan
 status: approved
 owner: "@buenhyden"
@@ -76,6 +76,8 @@ tracker, its spreadsheet ID in the ledger, and the chats.
 | W14 | W11, W12 and W13 run on the host before 2027-01-01 | W10, W11, W12, W13 | SPEC-0007-TSK-0001 | The running n8n and its database, by the owner | AC-0001, AC-0003 | CHK-0004 |
 | W15 | Both names of a slot are read, and an absence is checked at 10:00, 14:00 and 20:00, the jobs at 08:45 too | W11 | SPEC-0007-TSK-0001 | `infra/07-workflow/n8n/workloads/drive-briefing/`, `tests/validation/` | AC-0001, AC-0003 | CHK-0001 |
 | W16 | W15 runs on the host before the trackers rename a slot | W14, W15 | SPEC-0007-TSK-0001 | The running n8n, by the owner | AC-0001, AC-0003 | CHK-0004 |
+| W17 | An extra run of the business tracker is briefed once, headed with its key | W15 | SPEC-0007-TSK-0001 | `infra/07-workflow/n8n/workloads/drive-briefing/`, `tests/validation/` | AC-0001, AC-0002 | CHK-0001, CHK-0002 |
+| W18 | W17 runs on the host, and the extra runs from before it stay unsent | W16, W17 | SPEC-0007-TSK-0001 | The running n8n and its database, by the owner | AC-0001, AC-0002 | CHK-0004 |
 
 ### Dependency Edges
 
@@ -90,10 +92,10 @@ flows; the ledger can stay, and it prevents a repeated send later.
 
 | Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| CHK-0001 | Flow contract and logic | Unit tests | No outside service | W1, W3, W5, W7, W9, W11, W15, W12 (with the rule cases of promtool) | Test result |
-| CHK-0002 | Ledger rules | A throwaway PostgreSQL | No real database | W1, W3, W5, W9, W11, W13 | Test result |
+| CHK-0001 | Flow contract and logic | Unit tests | No outside service | W1, W3, W5, W7, W9, W11, W15, W17, W12 (with the rule cases of promtool) | Test result |
+| CHK-0002 | Ledger rules | A throwaway PostgreSQL | No real database | W1, W3, W5, W9, W11, W13, W17 | Test result |
 | CHK-0003 | The backup leaves the ID out | Unit test | Publishes nothing | W1 | Test result |
-| CHK-0004 | Real rounds and alerts | The running n8n | One host | W2, W4, W6, W8, W10, W14, W16 | Observation rows |
+| CHK-0004 | Real rounds and alerts | The running n8n | One host | W2, W4, W6, W8, W10, W14, W16, W18 | Observation rows |
 
 ### Evidence Plan
 

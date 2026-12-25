@@ -171,11 +171,13 @@ $$;
 -- does not take the place of a round that can move. A round of a month tab may
 -- still be written: it waits until its number of rows has rested for 5 minutes and
 -- every row names the report, or for an hour if the report does not come. The log of the
--- jobs has no address of the report, so a round of it gives the common log one more run.
--- The result has a new column, which REPLACE alone refuses.
+-- jobs has no address of the report, so a round of it gives the common log one more run,
+-- and so does an extra round of the business tracker, whose address can come later.
+-- The result has new columns, which REPLACE alone refuses.
 DROP FUNCTION IF EXISTS drive_briefing.open_rounds();
 CREATE FUNCTION drive_briefing.open_rounds()
-RETURNS TABLE (round_id text, job_id text, round_date text, slot text, document_id text, month_tab text, doc_id text)
+RETURNS TABLE (round_id text, job_id text, round_date text, slot text, document_id text, month_tab text, doc_id text,
+  run_key text, log_count integer)
 LANGUAGE plpgsql AS $$
 BEGIN
   UPDATE drive_briefing.round r SET telegram_state = 'unknown', telegram_reason = 'execution_timeout', updated_at = now()
@@ -184,10 +186,10 @@ BEGIN
    WHERE r.state = 'pending' AND r.created_at < now() - interval '26 hours';
   RETURN QUERY
   SELECT r.round_id::text, r.job_id, r.round_date::text, r.slot, drive_briefing.document_of(r.job_id, r.round_date),
-         drive_briefing.month_tab(r.round_date), r.doc_id
+         drive_briefing.month_tab(r.round_date), r.doc_id, r.run_key, r.log_count
     FROM drive_briefing.round r JOIN drive_briefing.source s USING (job_id)
    WHERE s.enabled AND r.created_at > now() - interval '48 hours'
-     AND ((r.state = 'pending' AND ((r.complete IS NULL AND (r.job_id <> 'drive-jobs-briefing'
+     AND ((r.state = 'pending' AND ((r.complete IS NULL AND ((r.job_id <> 'drive-jobs-briefing' AND r.slot !~ '^adhoc[0-9]{4}$')
             OR r.doc_id IS NOT NULL OR r.created_at <= now() - interval '5 minutes')) OR (r.counted_at <= now() - interval '5 minutes'
             AND (r.complete OR r.created_at <= now() - interval '1 hour'))))
           OR (r.state = 'ready' AND (

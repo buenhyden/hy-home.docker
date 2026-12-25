@@ -16,7 +16,7 @@ WINDOWS = (
     "8-58/10 7-10 * * *",
     "8-58/10 13-14 * * *",
     "8-58/10 19-20 * * *",
-    "8 23 * * *",
+    "8-18/10 23 * * *",
 )
 REPORTS_PER_RUN = 40
 # No new report is started after 300 s. One report takes 145 s at worst: two reads of

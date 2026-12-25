@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds"
-version: 0.1.9
+version: 0.1.10
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
@@ -58,7 +58,7 @@ for a missing one, in support of
 ### Inputs and Outputs
 
 Input: the tabs of each tracker, read as a service account that has viewer access.
-Every ten minutes in the hours after the rounds, and once at 23:05, the flow reads them
+Every ten minutes in the hours after the rounds, and at 23:05 and 23:15, the flow reads them
 whole and asks the ledger what is
 new. The business, the jobs and the money tracker have a log tab whose row is written
 last. The two news trackers and the email tracker have
@@ -75,7 +75,9 @@ tracker the slot is the time in the report ID, because a day can have two mornin
 rounds; their items name the same ID. The jobs are `drive-world-news-briefing`,
 `drive-it-news-briefing`, `drive-business-ideas-briefing`, `drive-email-dev`,
 `drive-jobs-briefing` and `drive-money-briefing`. Custom-range, audit and total
-rows are no round.
+rows are no round. An extra run of the business tracker is one: a key of the common round
+log that ends in `-adhoc` and counts items starts its briefing, headed with that key. The
+`T0` rows of its own log start nothing, because old backfills and audits have them too.
 
 Output: one email through the general mail ledger and one Telegram message to the
 chat of the job. The jobs and the money briefing each have a chat of their own. The
@@ -84,7 +86,7 @@ titles behind a fold and the link of the report. The email holds every item and 
 and the items in groups with their summary, meaning, source and keywords. It goes out
 as text and as a page made from the same text. Both start with a warning that nothing was checked, list whole
 items only and say how many are left out. Above the items stands the link to the
-analysis report of the round, except for the business tracker. Its text is not read.
+analysis report of the round, except for the scheduled rounds of the business tracker. Its text is not read.
 Where the log holds no address, the link comes from the common round log, and without
 one the title is shown. The log of the jobs never holds one, so a round of the jobs
 gives the common log one more run. Pay and price
