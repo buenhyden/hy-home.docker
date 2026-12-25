@@ -127,3 +127,17 @@ groups:
           description: "얼럿매니저 인스턴스 간 설정이 동기화되지 않았습니다.\n  VALUE = {{
             $value }}\n  LABELS = {{ $labels }}"
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0039-alertmanager.md'
+
+      # [What] Remote Write Rejected / remote write 샘플 거부
+      # The write receiver answers 400 when a batch holds an out-of-order or a
+      # duplicate sample, and the sender drops that batch for good. The k3d
+      # Alloy (cluster="k3d-hyhome"), the host Alloy and Tempo write here.
+      - alert: PrometheusRemoteWriteRejected
+        expr: sum(increase(prometheus_http_requests_total{job="prometheus",handler="/api/v1/write",code=~"4.."}[15m])) > 0
+        labels:
+          severity: warning
+          domain: prometheus
+        annotations:
+          summary: 'remote write 요청 거부'
+          description: "최근 15분 동안 Prometheus가 remote write 요청 {{ $value | printf \"%.0f\" }}건을 4xx로 거부했고, 보낸 쪽은 그 샘플을 버렸습니다. k3d Alloy·host Alloy·Tempo 로그에서 out of order 또는 duplicate sample 오류를 찾고, `docker logs prometheus`에서 거부된 시계열을 확인하세요."
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
