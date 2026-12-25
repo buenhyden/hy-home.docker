@@ -1,13 +1,13 @@
 ---
 title: "Pyroscope Usage Guide"
-version: "2.0.5"
+version: "2.0.6"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-25"
 layer: "operations"
 artifact_id: "GDE-0047"
 parent_ids:
@@ -117,7 +117,7 @@ service Docker Secret은 없다. labeled test profile은 승인된 client에서�
 
 #### Profile storage and source limits
 
-이 항목은 [POL-0047](../../02.policies/07.observability/0047-pyroscope.md#profile-storage-and-source-limits)이 소유한다. 요약: Alloy의 Go/SeaweedFS pprof source는 writer/receiver readiness만으로 수신을 증명하지 않는다. retention은 `limits.retention_period: 168h`(7일)이며 삭제는 block 단위로 유예(`cleanup_grace_period` 6h) 뒤에 일어난다. Alloy는 `scrape_interval = "60s"`로 block/mutex를 끄고 수집한다. readiness는 `wget` 대신 선언된 `profilecli ready` probe를 쓴다.
+이 항목은 [POL-0047](../../02.policies/07.observability/0047-pyroscope.md#profile-storage-and-source-limits)이 소유한다. 요약: Alloy의 Go/SeaweedFS pprof source는 writer/receiver readiness만으로 수신을 증명하지 않는다. retention은 `limits.retention_period: 168h`(7일)이며 삭제는 block 단위로 유예(`cleanup_grace_period` 6h) 뒤에 일어난다. Alloy는 `scrape_interval = "5m"`로 block/mutex를 끄고 수집한다. readiness는 `wget` 대신 선언된 `profilecli ready` probe를 쓴다.
 
 #### 운영 시 주의점
 
