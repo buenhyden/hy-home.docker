@@ -65,6 +65,40 @@ groups:
           description: "컨테이너가 25% 이상 CPU 쓰로틀링되고 있습니다.\n  VALUE = {{ $value }}"
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0044-observability-optimization-hardening.md'
 
+  # A range of a day is read, so these are evaluated every 5 minutes only.
+  - name: container_presence_alerts
+    interval: 5m
+    rules:
+      # [What] A Compose service ran within the last day and is gone / 멈춘 컨테이너
+      # Docker gives up on a restart without any other signal (firecrawl-api,
+      # 2026-12-25). One-off jobs are left out. Without any container in the
+      # metrics the rule is silent, because then CadvisorBlind tells it.
+      - alert: ContainerStopped
+        expr: |
+          time() - max by (name) (last_over_time(container_last_seen{instance="cadvisor:8080",name!="",container_label_com_docker_compose_project!="",container_label_hy_home_role!="job"}[1d])) > 900
+          and on() count(container_last_seen{instance="cadvisor:8080",name!=""}) > 0
+        labels:
+          severity: warning
+          domain: infrastructure
+        annotations:
+          summary: '컨테이너가 멈춰 있음: {{ $labels.name }}'
+          description: '{{ $labels.name }} 컨테이너가 {{ $value | humanizeDuration }} 전부터 실행되지 않습니다. 일부러 멈췄다면 마지막 실행 뒤 하루가 지나면 사라집니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0044-observability-optimization-hardening.md'
+
+      # [What] cAdvisor answers but knows no Docker container / 컨테이너 지표 없음
+      # It registers with Docker once at its start and gives up after 10 s. After
+      # the boot of 2026-12-20 every container alert was blind for five days.
+      - alert: CadvisorBlind
+        expr: up{instance="cadvisor:8080"} == 1 unless on() count(container_last_seen{instance="cadvisor:8080",name!=""}) > 0
+        for: 15m
+        labels:
+          severity: warning
+          domain: infrastructure
+        annotations:
+          summary: 'cAdvisor가 Docker 컨테이너를 보지 못함'
+          description: 'cAdvisor는 응답하지만 컨테이너 지표가 없습니다. 메모리, CPU, 멈춘 컨테이너 경보가 모두 울리지 않습니다. cadvisor 컨테이너를 재시작하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0044-observability-optimization-hardening.md'
+
   # ============================================================================
   # [2] Workflow automation (n8n, Airflow)
   # ============================================================================

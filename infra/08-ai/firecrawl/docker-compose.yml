@@ -85,7 +85,10 @@ services:
       # not set because the pinned code does not read them for this.
       NUQ_WORKER_COUNT: '1'
       NUQ_WORKER_START_PORT: '3006'
-      HARNESS_STARTUP_TIMEOUT_MS: '60000'
+      # The harness stops everything when a port is not open in time. On a
+      # saturated HDD a start took more than 60 s, so every restart failed
+      # (2026-12-25). start_period below covers the same time.
+      HARNESS_STARTUP_TIMEOUT_MS: '300000'
       POSTGRES_HOST: firecrawl-nuq-postgres
       POSTGRES_PORT: '5432'
       POSTGRES_USER: postgres
@@ -124,7 +127,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 90s
+      start_period: 330s
     networks:
       firecrawl_data_net: {}
       firecrawl_browser_net: {}
