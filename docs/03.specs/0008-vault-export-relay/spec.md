@@ -72,8 +72,8 @@ way; only that last one counts, so a text that goes back to an earlier one is se
 again. Otherwise it submits `run_id`, `bundle`, `doc_id`, `doc_modified`, `source_url`,
 `sha256` and `content` to `POST /v1/drive-exports` on the internal network. The field `result`
 of the answer is `accepted`, `duplicate`, `superseded` or `held`. All but `superseded`
-are final. That one means that a document with a later change was delivered for the round
-before, so the vault does not hold the one that the tracker names: it counts as a refusal,
+are final. That one means that the Gateway took a newer document of the round before,
+so the vault does not get the one that the tracker names: it counts as a refusal,
 is told, and is sent again when the document changes. Only a connection that failed is tried again at once, up to three times.
 
 A report that is sent again changes nothing in the briefing of its round: no email and

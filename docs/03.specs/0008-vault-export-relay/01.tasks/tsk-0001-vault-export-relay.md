@@ -119,6 +119,8 @@ merge and any step on the host are not covered.
 - The owner decided on 2026-12-25 that `superseded` is told by the operations bot and is no
   final answer any more. The other three stay final. The relay always sends the newest
   report of the ledger, so no normal case with this answer is known.
+  An independent review found one rare one, two extra rounds of a day that change places,
+  and two inexact words; the README and the test are corrected, checked by the author only.
 - The scopes are kept apart as planned, because the present image refuses them.
 - The maintainers of blog-data confirmed the contract on 2026-12-25: the field is
   `result`, the report ID is a lower-case UUID, the limit of 1 MiB counts the JSON body,

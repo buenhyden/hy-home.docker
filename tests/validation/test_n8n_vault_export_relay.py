@@ -330,6 +330,7 @@ class OneReport(unittest.TestCase):
             ("refused", "superseded", "", True),
             (out["result"], out["error"], out["sha256"], out["go"]),
         )
+        self.assertEqual("m", out["modified"], "kept, so it is not sent in every run")
         body = {"statusCode": 200, "body": INFO}
         seen = {"export_state": "failed", "doc_modified": INFO["modifiedTime"]}
         self.assertFalse(self.info(body, **seen)["fetch"])
