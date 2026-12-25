@@ -1,6 +1,6 @@
 ---
 title: "n8n Workflow Backup Task"
-version: 0.1.3
+version: 0.1.4
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-24"
+updated: "2026-12-25"
 layer: specs
 artifact_id: "SPEC-0006-TSK-0001"
 parent_ids:
@@ -76,6 +76,15 @@ package and its pull requests. They cover no merge and no step on the host.
   nothing had changed since `6290697`.
 - After that run two workflows of SPEC-0007 were added to n8n, so the next timer run
   has a change to commit.
+- W2, failure: the timer run of 2026-12-25 started at 04:42:29 KST and failed at 04:47:33
+  with `n8n export: TimeoutExpired`. Nothing was committed. The host had no free memory
+  and no free swap, and the full backup, which started at 03:40, was still running.
+- The timer moves from 04:40 to 05:45 KST. This gives room for a long full backup and is
+  no remedy for that failure: in the journal since 2026-11-20 the full backup ends within
+  ten minutes, except for 92 minutes on 2026-12-24 and the 252 minutes until it was
+  stopped on 2026-12-25. The cause was the memory of the host, which was still short at
+  05:45. The limit of 300 s stays. The owner has not installed the new timer yet
+  (`NOT_RUN`).
 
 #### Lifecycle Events
 
@@ -110,11 +119,11 @@ package and its pull requests. They cover no merge and no step on the host.
 | E04 | AC-0001 | W2 | observation | The first run of the installed timer, due 2026-12-24 | systemd | `hyhome-n8n-workflow-backup.service` | 0 | PASS | Unit journal: `workflows=14 committed=0`; an unchanged n8n made no commit | true | - |
 | E05 | AC-0003 | W2 | observation | The three alerts in the running Prometheus, 2026-12-23 | Rules API | `wget -qO- http://localhost:9090/api/v1/rules` | 0 | PASS | Loaded without an error; the difference alert went pending and cleared. The failure and missing-run alerts have fired only in the timing tests | true | - |
 | E06 | AC-0004 | W2 | observation | One restore, 2026-12-23 | Run on the owner's instruction | `n8n import:workflow --activeState=false` | 0 | PASS | `AI Chat Test` from `f48ebdc`: inactive, equal to the commit, four credential links kept | true | - |
-| E07 | AC-0001 | W2 | observation | A changed workflow committed by the timer, due 2026-12-25 | systemd | - | - | NOT_RUN | Waits for the next timer run | true | - |
+| E07 | AC-0001 | W2 | observation | A changed workflow committed by the timer, due 2026-12-25 | systemd | `hyhome-n8n-workflow-backup.service` | 1 | FAIL | Unit journal: `n8n export: TimeoutExpired`, nothing committed; waits for the next run | true | - |
 
 ### Resolution Links
 
-E07 stays open: the timer has run once, but not yet with a change to commit.
+E07 stays open: the second timer run failed before it could commit a change.
 
 ## Acceptance Decision
 
