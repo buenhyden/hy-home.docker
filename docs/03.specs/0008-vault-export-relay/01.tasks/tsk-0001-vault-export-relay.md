@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay Task"
-version: 0.1.2
+version: 0.1.3
 type: sdlc/task
 status: draft
 owner: "@buenhyden"
@@ -116,6 +116,9 @@ merge and any step on the host are not covered.
   none. All four states are final, not only success. A failure is not told in every run; at
   first once in 30 days for one version, and since the advice of blog-data once a day
   until it is solved.
+- The owner decided on 2026-12-25 that `superseded` is told by the operations bot and is no
+  final answer any more. The other three stay final. The relay always sends the newest
+  report of the ledger, so no normal case with this answer is known.
 - The scopes are kept apart as planned, because the present image refuses them.
 - The maintainers of blog-data confirmed the contract on 2026-12-25: the field is
   `result`, the report ID is a lower-case UUID, the limit of 1 MiB counts the JSON body,
@@ -137,6 +140,7 @@ merge and any step on the host are not covered.
 | E05 | AC-0001, AC-0002, AC-0005 | W4 | automated | The flows of the W4 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_vault_export_relay tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: the ledger tests belong to E06 | true | - |
 | E06 | AC-0001, AC-0002 | W4 | automated | The ledger of the W4 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_drive_briefing.LedgerSql` | 0 | PASS | This Task: 10 tests in one shared container; the new ledger over the live one was tried by a script outside the repository | true | - |
 | E07 | AC-0001 | W4 | automated | Requests of the relay for the six jobs, a repeat and a correction | The submission code of the Gateway tag `ingestion-gateway-a864437219`, database in memory | A script outside the repository | 0 | PASS | This Task: all taken; without `bundle` the same request is refused | true | - |
+| E08 | AC-0001, AC-0002 | W4 | automated | The relay that tells `superseded` | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_vault_export_relay` | 0 | PASS | This Task: the new test failed before the change | true | - |
 
 ### Resolution Links
 

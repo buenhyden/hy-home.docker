@@ -316,12 +316,25 @@ class OneReport(unittest.TestCase):
         }
         return run(RELAY, "Read Answer", [response], refs, now=now)["ok"][0]
 
-    def test_the_four_results_are_final(self):
-        for result in ("accepted", "duplicate", "superseded", "held"):
+    def test_three_results_are_final(self):
+        for result in ("accepted", "duplicate", "held"):
             out = self.answer({"statusCode": 200, "body": {"result": result}})
             self.assertEqual(
                 ("final", sha("a"), True), (out["result"], out["sha256"], out["go"])
             )
+
+    def test_an_older_document_is_told_and_waits_for_an_edit(self):
+        # The row names document A again after a newer one, B, was delivered.
+        out = self.answer({"statusCode": 200, "body": {"result": "superseded"}})
+        self.assertEqual(
+            ("refused", "superseded", "", True),
+            (out["result"], out["error"], out["sha256"], out["go"]),
+        )
+        body = {"statusCode": 200, "body": INFO}
+        seen = {"export_state": "failed", "doc_modified": INFO["modifiedTime"]}
+        self.assertFalse(self.info(body, **seen)["fetch"])
+        seen["doc_modified"] = "2026-12-24T00:00:00.000Z"
+        self.assertTrue(self.info(body, **seen)["fetch"], "edited, so it is sent")
 
     def test_other_answers_are_never_taken_as_sent(self):
         for response, result, error, go in (

@@ -1,6 +1,6 @@
 ---
 title: "Vault 보고서 중계"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -34,7 +34,7 @@ updated: "2026-12-25"
 | --- | --- | --- | --- | --- |
 | `drive_briefing.due_exports`, `record_export` | Drive 회차 브리핑 흐름 | 중계 흐름 | 회차마다 가장 새 판의 보고서 하나 | 상태는 원장에만 있고 흐름은 기억하지 않음 |
 | Google Drive API 문서 정보와 Markdown 내보내기 | 분석 보고서 | 중계 흐름 | 서비스 계정, 범위 `drive.readonly`인 별도 자격 | 문서 하나의 문제는 그 회차만, 나머지는 실행을 끝내고 다음에 다시 |
-| `POST http://blog-ingestion:8787/v1/drive-exports` | 중계 흐름 | Blog-data Gateway | 내부망, 생산자 `drive-export`의 `drive_submit` Bearer. 요청은 `Check Text` 노드가 소유. `result`가 `accepted`, `duplicate`, `superseded`, `held`이면 최종 답 | 연결 실패만 바로 3회까지. 503을 포함한 그 밖의 답은 다음 실행에서 다시 보냄 |
+| `POST http://blog-ingestion:8787/v1/drive-exports` | 중계 흐름 | Blog-data Gateway | 내부망, 생산자 `drive-export`의 `drive_submit` Bearer. 요청은 `Check Text` 노드가 소유. `result`가 `accepted`, `duplicate`, `held`이면 최종 답. `superseded`는 그 보고서의 실패로 기록 | 연결 실패만 바로 3회까지. 503을 포함한 그 밖의 답은 다음 실행에서 다시 보냄 |
 
 #### Inputs and Outputs
 
@@ -93,6 +93,7 @@ updated: "2026-12-25"
 
 | 이유 | 뜻 | 조치 |
 | --- | --- | --- |
+| `superseded` | 트래커가 가리키는 문서보다 새로 수정된 다른 문서가 이미 vault로 갔음. 트래커의 링크를 더 오래된 문서로 바로잡았을 때 생김. 바로 `failed` | 링크가 맞으면 그 문서를 한 번 수정함. 다음 실행에서 보내고 vault의 문서가 바뀜. 링크가 틀렸으면 트래커를 고침 |
 | `no_bundle` | 작업에 정해진 vault 폴더가 없음. 바로 `failed` | `generate_flows.py`의 `BUNDLES`에 작업을 넣고 흐름을 교체하면 다음 실행에서 보냄 |
 | `doc_unreadable`, `doc_unusable`, `doc_empty` | 문서를 읽을 수 없거나 문서가 아니거나 비어 있음. 연속 7번째에 `failed`. 그 뒤에도 계속 시도하며 읽히면 풀림 | 폴더 공유와 `회차 로그`의 주소를 확인 |
 | `gateway_500` | 그 보고서에서 Gateway가 실패함. 위와 같이 셈 | Gateway 로그를 확인 |
