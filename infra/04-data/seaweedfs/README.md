@@ -1,13 +1,13 @@
 ---
 title: "SeaweedFS"
-version: "2.1.2"
+version: "2.1.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-25"
 created: "2025-12-06"
 ---
 
@@ -107,3 +107,5 @@ HYHOME_SEAWEEDFS_REHEARSAL=1 python3 -m unittest \
 
 최초 활성화, 백업, 복구는 RUN-0024를 따릅니다. 일일 백업은 filer metadata와
 volume/master 트리를 순서 있는 한 세트로 담습니다(RUN-0021).
+
+`seaweedfs-filer`의 메모리 한도는 1GB입니다. 2026-12-25 백업에서 metadata를 내보내는 동안 이전 한도 512MB를 넘어 강제 종료됐고, 그 백업에는 metadata가 빠졌습니다. 백업 로그에 `SeaweedFS filer metadata export failed`가 있으면 `docker inspect`의 재시작 횟수와 커널 로그의 `Memory cgroup out of memory`를 먼저 봅니다.

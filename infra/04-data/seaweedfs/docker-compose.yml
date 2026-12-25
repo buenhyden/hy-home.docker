@@ -141,6 +141,9 @@ services:
       file: ../../common-optimizations.yml
       service: template-stateful-med
     container_name: seaweedfs-filer
+    # The metadata export of the backup passed the 512m of the template on 2026-12-25 and
+    # the kernel stopped the filer (owner decision, 2026-12-25).
+    mem_limit: 1g
     # Own reservation: peak 0.011 CPU / 194 MiB, above its template's other members;
     # peak x 1.5 with the 0.05 / 32M floor (owner decision, 2026-11-06).
     deploy:
