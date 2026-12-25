@@ -52,20 +52,20 @@ WINDOWS = (
 )
 # The common round log. A tracker without the tab has no report for the vault yet.
 ROUND_LOG = "회차 로그"
-# The scheduled rounds and the time (KST) at which their rows must exist: 45 minutes
-# after the round. The IT news wait for an approval by hand, and the email has no fixed
-# minute, so they keep the full hours.
+# The scheduled rounds and the time (KST) at which their rows must exist: the full hours
+# after the rounds, because some rows wait for an approval by hand (owner decision of
+# 2026-12-25). The jobs are written until 08:40 and are checked early as well.
 EXPECTED = (
-    ("drive-world-news-briefing", "am", "07:45"),
-    ("drive-world-news-briefing", "pm", "13:45"),
-    ("drive-world-news-briefing", "night", "19:45"),
+    ("drive-world-news-briefing", "am", "10:00"),
+    ("drive-world-news-briefing", "pm", "14:00"),
+    ("drive-world-news-briefing", "night", "20:00"),
     ("drive-it-news-briefing", "am", "10:00"),
     ("drive-it-news-briefing", "pm", "14:00"),
     ("drive-it-news-briefing", "night", "20:00"),
-    ("drive-business-ideas-briefing", "t1", "08:15"),
+    ("drive-business-ideas-briefing", "t1", "10:00"),
     ("drive-email-dev", "am", "10:00"),
     ("drive-jobs-briefing", "am", "08:45"),
-    ("drive-money-briefing", "am", "08:15"),
+    ("drive-money-briefing", "am", "10:00"),
 )
 
 # Shared by both flows. A log tab ends in a total row and holds audit rows, so a
@@ -86,7 +86,9 @@ const LAYOUT = {
   'drive-money-briefing': { date: '작성일자', slot: '지정시간대', span: '수집지정구간_KST', count: '신규수집건수',
     id: '보고서ID', link: '보고서_문서링크' },
 };
-const SLOTS = { '오전': 'am', '오후': 'pm', '야간': 'night', '수시': 'adhoc', '새벽': 'dawn', '종일': 'day' };
+const SLOTS = { '오전': 'am', '오후': 'pm', '야간': 'night', '수시': 'adhoc', '새벽': 'dawn', '종일': 'day',
+  // The trackers change to these names, and old rows keep the ones above.
+  am: 'am', pm: 'pm', night: 'night', adhoc: 'adhoc' };
 const linkOf = (v) => /^https:\/\/[^\s<>"]{1,2000}$/.test(String(v ?? '').trim()) ? String(v).trim() : '';
 const dateOf = (v) => {
   const m = /^\s*(20\d\d)[-./]\s?(\d{1,2})[-./]\s?(\d{1,2})(?!\d)/.exec(String(v ?? ''));
@@ -98,8 +100,10 @@ const dateOf = (v) => {
 };
 const slotOf = (v) => {
   const s = String(v ?? '').trim();
-  return SLOTS[s] ?? (/^T([1-9])(?!\d)/.test(s) ? `t${s[1]}` : '');
+  return SLOTS[s] ?? SLOTS[s.toLowerCase()] ?? (/^T([1-9])(?!\d)/.test(s) ? `t${s[1]}` : '');
 };
+// The morning round of the business tracker is T1 under each of its names.
+const slotIn = (job, v) => { const s = slotOf(v); return job === 'drive-business-ideas-briefing' && s === 'am' ? 't1' : s; };
 // 'RPT-20261224-0800-SKIP' on that day is the round 'h0800'.
 const slotOfId = (v, day) => {
   const m = /^RPT-(\d{8})-(\d{4}|ALL)(?![0-9A-Za-z])/.exec(String(v ?? '').trim());
@@ -158,7 +162,7 @@ return NODES.filter(([job]) => enabled.has(job)).map(([job, name]) => {
     if (c.report && !String(r[c.title] ?? '').trim()) continue;
     const date = dateOf(r[c.date]);
     const text = String(r[c.id ?? c.slot] ?? '').trim();
-    const slot = c.id ? slotOfId(text, date) : slotOf(text);
+    const slot = c.id ? slotOfId(text, date) : slotIn(job, text);
     if (!slot && (date || !c.id)) {
       // Only of today and yesterday, or one old row would fail every run. A month
       // tab has a title here and a dated row of a log a report ID, so a blank would lose
@@ -257,7 +261,7 @@ const rows = problem ? [] : reads.flatMap((x) => x.rows);
 const line = (v, max = 2000) => String(v ?? '').replace(/[\s\u0000-\u001f]+/g, ' ').trim().slice(0, max).toWellFormed();
 const score = (v) => new Map([['높음', 100], ['보통', 50], ['낮음', 10]]).get(line(v)) ?? (Number(line(v)) || 0);
 const mine = rows.filter((r) => line(r[c.title]) && (c.id ? slotOfId(r[c.id], round.round_date) === round.slot
-  : dateOf(r[c.date]) === round.round_date && slotOf(r[c.slot]) === round.slot));
+  : dateOf(r[c.date]) === round.round_date && slotIn(round.job_id, r[c.slot]) === round.slot));
 const briefs = mine
   .map((r) => ({ row: r, title: line(r[c.title], 300), summary: line([c.summary].flat().map((k) => line(r[k])).filter(Boolean).join(' · '), 600),
     url: linkOf(r[c.url]), rank: line([c.rank].flat().map((k) => r[k]).find((v) => line(v)), 20), from: line(r[c.from], 80) }))
@@ -855,8 +859,7 @@ m_nodes = [
     cron(
         "Check Times",
         # Two minutes after the times of EXPECTED, not in one minute with the other flow.
-        "47 7,8,13,19 * * *",
-        "17 8 * * *",
+        "47 8 * * *",
         "2 10,14,20 * * *",
     ),
     sql("Sources", 200, SOURCES, executeOnce=True),

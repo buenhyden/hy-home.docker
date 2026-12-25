@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Task"
-version: 0.1.11
+version: 0.1.12
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -273,6 +273,13 @@ are not covered.
   four low points, all corrected before the commit; only the author checked that. The
   flow, the rule and the document tests pass. A real message in Slack is NOT_RUN: it
   needs the credential.
+- W15: the operating rules v1.2 of the owner name the slots `am`, `pm` and `night`. The
+  flows knew only the Korean names and `T1`, so a renamed row would have stopped its
+  briefing. They now read both. By another decision of the owner on 2026-12-25 every absence
+  is checked at 10:00, 14:00 and 20:00, and the jobs at 08:45 as well. An independent
+  read-only review found one high and two low points: a slot name that only the common log
+  uses had become empty, which the ledger refuses. It was corrected before the commit; only
+  the author checked that.
 - 2026-12-25: the owner decided to keep each tracker in one spreadsheet over the years.
   `source_year` has no row, so the flows already read the same file in January, and no
   file of 2027 is entered. The month tabs are named `01` to `12` from 2027-01-01 on. The
@@ -341,6 +348,7 @@ are not covered.
 | E22 | AC-0001, AC-0003 | W11 | automated | The flows of the W11 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: 59 tests, without the ledger class | true | - |
 | E23 | AC-0001, AC-0003 | W11 | automated | The ledger of the W11 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1`, the ledger class of the test module | 0 | PASS | This Task: 14 tests in one shared container, with an older `open_rounds` in place first | true | - |
 | E24 | AC-0001 | W13 | automated | The ledger of the W13 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1`, the ledger class of the test module | 0 | PASS | This Task: 14 tests in one shared container, with an older `open_rounds` in place first | true | - |
+| E25 | AC-0001, AC-0003 | W15 | automated | The flows of the W15 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: 63 tests, without the ledger class | true | - |
 | E17 | AC-0001 | W10 | observation | A real email through the corrected sender, 2026-12-25 12:43 KST | The published flow | - | - | PASS | This Task: `sent` on the first attempt. A lost run has not been seen on the host | true | - |
 
 ### Resolution Links
