@@ -388,7 +388,9 @@ return NODES.filter(([job]) => seeded.has(job)).map(([job, name]) => {
   const own = c.count ? readRows($(LOGS[job]).all(), Object.values(c)) : { problem: 'none', rows: [] };
   const morning = own.rows.some((r) => isMorning(c, r, today));
   // At the first read of a tracker the round is history, whatever the time is.
-  const first = own.problem || morning || (seeded.get(job) && clock < '09:00') ? undefined : morningOf(rows, today);
+  const candidate = own.problem || morning || (seeded.get(job) && clock < '09:00') ? undefined : morningOf(rows, today);
+  // The own log has this very round, for example marked as a backfill: then it decides.
+  const first = candidate && c.id && own.rows.some((r) => slotOfId(r[c.id], today) === `h${candidate.time}`) ? undefined : candidate;
   const count = first && countOf(first.row['건수']);
   const rounds = first ? [{ date: today, slot: c.id ? `h${first.time}` : 't1', count: count ?? 0,
     record: !seeded.get(job) ? 'history' : count === 0 ? 'empty' : null }] : [];

@@ -521,6 +521,8 @@ class FindReports(unittest.TestCase):
         self.assertEqual([], self.logged([blank, real], [{}]), "one round a day")
         own = [{**jobs_log("RPT-20261225-0800"), "수집구간_시작": "[소급] x"}]
         self.assertEqual("h0730", self.logged([row], own)[0]["slot"])
+        own = [{**jobs_log("RPT-20261225-0730"), "수집구간_시작": "x (소급)"}]
+        self.assertEqual([], self.logged([row], own), "the own log knows this round")
         # A renamed column of the own log is no log without a morning.
         own = [
             {
