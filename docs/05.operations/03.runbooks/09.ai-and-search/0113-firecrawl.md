@@ -195,26 +195,31 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
     ```bash
     docker inspect firecrawl-api --format '{{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} restarts={{.RestartCount}} {{.State.Error}}'
     docker logs --tail 60 firecrawl-api
-    docker ps --filter name=firecrawl-metrics-proxy --format '{{.Status}}'
+    docker inspect firecrawl-api --format 'health={{if .State.Health}}{{.State.Health.Status}}{{end}} start_period={{.Config.Healthcheck.StartPeriod}}'
+    docker ps -a --filter name=firecrawl-metrics-proxy --format '{{.Status}}'
     cat /proc/pressure/io
     ```
 
     | 보이는 것 | 뜻 | 조치 |
     | --- | --- | --- |
-    | API가 `running`, proxy가 멈춤 | 지표 중계만 멈춤 | `firecrawl-metrics-proxy`만 시작 |
+    | API의 health가 `starting` | 아직 기동 중(5분까지) | 끝날 때까지 기다림 |
+    | API가 `running`, proxy가 멈춤 | 지표 중계만 멈춤 | 2단계의 `firecrawl-metrics-proxy` 명령만 실행 |
     | 로그에 `WORKER STALLED`나 worker의 `exit` | worker가 멈춰 전체가 끝남 | 아래처럼 API 시작 |
     | 로그에 `did not become available within` | 디스크가 느려 기동 제한을 넘김 | I/O 압력 `avg60`이 50% 아래일 때 시작 |
+    | `start_period`가 `5m30s`가 아님 | 기동 제한이 60초이던 설정으로 만든 컨테이너 | API만 재생성(시작해도 옛 제한을 씀) |
     | `State.Error`에 `AlreadyExists` | 이전 task가 남아 Docker가 재시작을 포기함 | 시작이 같은 오류로 실패하면 API만 재생성 |
 
     승인을 받은 뒤 실행한다. 작업 상태는 PostgreSQL·Redis·RabbitMQ에 있어 API를 재생성해도 남는다.
 
     ```bash
     docker start firecrawl-api
-    # 위가 AlreadyExists로 실패할 때만
+    # start_period가 5m30s가 아니거나 위가 AlreadyExists로 실패할 때만
+    docker compose --profile firecrawl up -d --no-deps --no-build --force-recreate --dry-run firecrawl-api
     docker compose --profile firecrawl up -d --no-deps --no-build --force-recreate firecrawl-api
     ```
 
-    기동에는 5분까지 걸릴 수 있다. healthy가 된 뒤 3단계의 진단과 Prometheus의
+    기동에는 5분까지 걸릴 수 있다. 전체를 한꺼번에 올리는 도구는 300초에 멈출 수 있으므로, 느릴 때는 2단계처럼
+    여섯 서비스를 먼저 올리고 gate와 proxy는 그 뒤에 올린다. healthy가 된 뒤 3단계의 진단과 Prometheus의
     `up{job=~"firecrawl-.*"}`가 1인지 확인한다.
 
 ### Stop Conditions

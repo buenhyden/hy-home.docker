@@ -53,13 +53,14 @@ groups:
       # [What] Worker metrics not scraped / 워커 지표 수집 실패
       - alert: FirecrawlWorkerMetricsDown
         expr: up{job=~"firecrawl-nuq-worker|firecrawl-nuq-prefetch|firecrawl-reconciler"} == 0
-        for: 5m
+        # A start may take 5 minutes (HARNESS_STARTUP_TIMEOUT_MS).
+        for: 10m
         labels:
           severity: warning
           domain: ai
         annotations:
           summary: 'Firecrawl {{ $labels.job }} 지표 수집 실패'
-          description: '{{ $labels.instance }}에서 5분 이상 지표를 받지 못했습니다. firecrawl-api 또는 firecrawl-metrics-proxy가 멈췄을 수 있습니다.'
+          description: '{{ $labels.instance }}에서 10분 이상 지표를 받지 못했습니다. firecrawl-api 또는 firecrawl-metrics-proxy가 멈췄을 수 있습니다.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0113-firecrawl.md'
 
       # [What] NuQ PostgreSQL pool has waiters for 10 minutes: work is queued
