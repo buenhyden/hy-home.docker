@@ -23,7 +23,7 @@ http:
       tls: {}
       middlewares:
         - blog-export-windows
-        - gateway-standard-chain@file
+        - gateway-machine-chain@file
         - blog-export-rate
       service: blog-ingestion-export
     blog-export-ack:
@@ -33,7 +33,7 @@ http:
       tls: {}
       middlewares:
         - blog-export-windows
-        - gateway-standard-chain@file
+        - gateway-machine-chain@file
         - blog-export-rate
         - blog-export-small-body
       service: blog-ingestion-export
@@ -46,7 +46,7 @@ http:
       tls: {}
       middlewares:
         - blog-export-windows
-        - gateway-standard-chain@file
+        - gateway-machine-chain@file
         - blog-mail-triage-rate
       service: blog-ingestion-export
     blog-mail-triage:
@@ -56,7 +56,7 @@ http:
       tls: {}
       middlewares:
         - blog-export-windows
-        - gateway-standard-chain@file
+        - gateway-machine-chain@file
         - blog-mail-triage-rate
         - blog-export-small-body
       service: blog-ingestion-export
@@ -69,7 +69,7 @@ http:
       tls: {}
       middlewares:
         - blog-export-windows
-        - gateway-standard-chain@file
+        - gateway-machine-chain@file
         - blog-export-rate
       service: blog-ingestion-export
     drive-export-ack:
@@ -79,7 +79,7 @@ http:
       tls: {}
       middlewares:
         - blog-export-windows
-        - gateway-standard-chain@file
+        - gateway-machine-chain@file
         - blog-export-rate
         - blog-export-small-body
       service: blog-ingestion-export
