@@ -23,7 +23,10 @@ SAMPLE = {
 }
 HOST = f"Host(`blog-export.{SAMPLE['DEFAULT_URL']}`)"
 UUID = "[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"
-STANDARD = "gateway-standard-chain@file"
+# Low-volume machine APIs avoid req-circuit-breaker (which tripped on a
+# Gateway restart on 2026-12-26 and blocked the next 15-min receiver run
+# with 503) and req-retry (avoiding duplicate non-idempotent POSTs).
+MACHINE = "gateway-machine-chain@file"
 WINDOWS = [f"{SAMPLE['BLOG_EXPORT_RECEIVER_IP']}/32"]
 RULES = {
     "blog-export-read": (
@@ -75,11 +78,11 @@ class GatewayRouteTests(unittest.TestCase):
                 self.assertEqual("blog-ingestion-export", router["service"])
                 # POL-0013: the shared chain follows the source check. Then rate,
                 # then buffering: a limited request is never buffered.
-                self.assertEqual(STANDARD, router["middlewares"][1])
+                self.assertEqual(MACHINE, router["middlewares"][1])
                 kinds = [
                     next(iter(self.middlewares[item].items()))
                     for item in router["middlewares"]
-                    if item != STANDARD
+                    if item != MACHINE
                 ]
                 expected = ["ipAllowList", "rateLimit"]
                 if "POST" in router["rule"]:
@@ -96,7 +99,7 @@ class GatewayRouteTests(unittest.TestCase):
                 if "buffering" in values:
                     self.assertEqual(16384, values["buffering"]["maxRequestBodyBytes"])
         used = {m for r in self.routers.values() for m in r["middlewares"]}
-        self.assertEqual(set(self.middlewares), used - {STANDARD})
+        self.assertEqual(set(self.middlewares), used - {MACHINE})
 
     def test_site_values_come_from_the_traefik_environment(self) -> None:
         names = {
