@@ -20,9 +20,12 @@ groups:
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0044-observability-optimization-hardening.md'
 
       # [What] High Memory Usage / 메모리 사용률 높음
+      # The k3d cluster remote-writes its kubelet cAdvisor series with
+      # cluster="k3d-hyhome"; their name label is a containerd ID, not a
+      # Docker name. Those pods have their own rule in alert_rules.local.k3s.yml.
       - alert: ContainerHighMemoryUsage
-        expr: (sum(container_memory_working_set_bytes{name!=""}) BY (instance, name)
-          / sum(container_spec_memory_limit_bytes > 0) BY (instance, name) *
+        expr: (sum(container_memory_working_set_bytes{name!="",cluster!="k3d-hyhome"}) BY (instance, name)
+          / sum(container_spec_memory_limit_bytes{cluster!="k3d-hyhome"} > 0) BY (instance, name) *
           100) > 90
         for: 10m
         labels:
@@ -35,8 +38,8 @@ groups:
 
       # [What] Container Memory Critical / 메모리 위험 수준
       - alert: ContainerMemoryCritical
-        expr: (sum(container_memory_working_set_bytes{name!=""}) BY (instance, name)
-          / sum(container_spec_memory_limit_bytes > 0) BY (instance, name) *
+        expr: (sum(container_memory_working_set_bytes{name!="",cluster!="k3d-hyhome"}) BY (instance, name)
+          / sum(container_spec_memory_limit_bytes{cluster!="k3d-hyhome"} > 0) BY (instance, name) *
           100) > 95
         for: 10m
         labels:

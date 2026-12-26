@@ -41,3 +41,35 @@ groups:
           summary: 'k3d-hyhome 클러스터 지표 수신 없음'
           description: 'kube_node_info가 10분 넘게 들어오지 않습니다. 클러스터가 멈췄거나 in-cluster Alloy의 remote write가 끊겼습니다. 의도한 정지라면 무시합니다.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
+
+      # [What] A pod container is near its memory limit / 파드 컨테이너 메모리 한도 근접
+      # kubelet cAdvisor series carry namespace, pod, container and node. The
+      # pod-level cgroup (container="") and the sandbox (container="POD") are left out.
+      - alert: K3sPodHighMemoryUsage
+        expr: |
+          sum by (namespace, pod, container, node) (container_memory_working_set_bytes{cluster="k3d-hyhome",container!="",container!="POD"})
+            / sum by (namespace, pod, container, node) (container_spec_memory_limit_bytes{cluster="k3d-hyhome",container!="",container!="POD"} > 0)
+            * 100 > 90
+        for: 10m
+        labels:
+          severity: warning
+          domain: k8s
+        annotations:
+          summary: '{{ $labels.namespace }}/{{ $labels.pod }} 메모리 한도 근접'
+          description: '{{ $labels.node }}의 {{ $labels.namespace }}/{{ $labels.pod }} {{ $labels.container }} 컨테이너가 메모리 limit의 {{ $value | printf "%.1f" }}%를 10분 넘게 씁니다. 노드 메모리가 아니라 이 컨테이너 limit 기준입니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
+
+      # [What] A container restarts several times an hour / 시간당 반복 재시작
+      # K3sContainerRestarting needs four restarts in 15 minutes. A failing
+      # liveness probe that restarts a container about twice an hour never
+      # reaches that.
+      - alert: K3sContainerRestartingHourly
+        expr: increase(kube_pod_container_status_restarts_total{cluster="k3d-hyhome"}[1h]) > 2
+        for: 5m
+        labels:
+          severity: warning
+          domain: k8s
+        annotations:
+          summary: '{{ $labels.namespace }}/{{ $labels.pod }} 시간당 재시작 반복'
+          description: '{{ $labels.namespace }}/{{ $labels.pod }}의 {{ $labels.container }}가 1시간 동안 {{ $value | printf "%.0f" }}회 재시작했습니다. `kubectl describe pod`의 Last State와 probe 이벤트를 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'

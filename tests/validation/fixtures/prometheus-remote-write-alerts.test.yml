@@ -1,0 +1,26 @@
+rule_files:
+- /rules/alert_rules.local.prometheus.yml
+evaluation_interval: 1m
+tests:
+- interval: 1m
+  input_series:
+  # Five rejected batches within the last 15 minutes.
+  - series: prometheus_http_requests_total{job="prometheus",handler="/api/v1/write",code="400"}
+    values: 0x10 1 2 3 4 5x10
+  - series: prometheus_http_requests_total{job="prometheus",handler="/api/v1/write",code="204"}
+    values: 0+100x30
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: PrometheusRemoteWriteRejected
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: prometheus
+      exp_annotations:
+        summary: 'remote write 요청 거부'
+        description: "최근 15분 동안 Prometheus가 remote write 요청 5건을 4xx로 거부했고, 보낸 쪽은 그 샘플을 버렸습니다. k3d Alloy·host Alloy·Tempo 로그에서 out of order 또는 duplicate sample 오류를 찾고, `docker logs prometheus`에서 거부된 시계열을 확인하세요."
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md
+  # The counter stops rising; 15 minutes later the alert ends.
+  - eval_time: 40m
+    alertname: PrometheusRemoteWriteRejected
+    exp_alerts: []

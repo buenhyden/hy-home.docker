@@ -6553,21 +6553,22 @@ class ContainerThrottleAlertNativeTests(unittest.TestCase):
             self.skipTest("NOT_RUN: cached promtool container did not finish")
         if missing:
             self.skipTest("cached promtool image is not available")
-        rules = (
-            ROOT
-            / "infra/06-observability/prometheus/config/alert_rules"
-            / "alert_rules.local.infra.yml"
-        )
-        for name in (
-            "container-throttle-alerts",
-            "container-presence-alerts",
-            "n8n-flow-alerts",
-            "logrotate-alerts",
-            "blog-pipeline-alerts",
+        folder = ROOT / "infra/06-observability/prometheus/config/alert_rules"
+        for rule_file, name in (
+            ("alert_rules.local.infra.yml", "container-throttle-alerts"),
+            ("alert_rules.local.infra.yml", "container-presence-alerts"),
+            ("alert_rules.local.infra.yml", "container-memory-alerts"),
+            ("alert_rules.local.infra.yml", "n8n-flow-alerts"),
+            ("alert_rules.local.infra.yml", "logrotate-alerts"),
+            ("alert_rules.local.infra.yml", "blog-pipeline-alerts"),
+            ("alert_rules.local.k3s.yml", "k3s-pod-alerts"),
+            ("alert_rules.local.prometheus.yml", "prometheus-remote-write-alerts"),
         ):
             with self.subTest(cases=name):
                 self._promtool(
-                    image, rules, ROOT / f"tests/validation/fixtures/{name}.test.yml"
+                    image,
+                    folder / rule_file,
+                    ROOT / f"tests/validation/fixtures/{name}.test.yml",
                 )
 
     def test_the_retired_research_jobs_raise_no_alert(self) -> None:

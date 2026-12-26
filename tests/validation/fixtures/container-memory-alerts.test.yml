@@ -1,0 +1,33 @@
+rule_files:
+- /rules/alert_rules.local.infra.yml
+evaluation_interval: 1m
+tests:
+- interval: 1m
+  input_series:
+  # A host container from the Docker cAdvisor job at 94% of its limit.
+  - series: container_memory_working_set_bytes{cluster="hy-home",instance="cadvisor:8080",name="loki"}
+    values: 470x20
+  - series: container_spec_memory_limit_bytes{cluster="hy-home",instance="cadvisor:8080",name="loki"}
+    values: 500x20
+  # A k3d pod container from the cluster's remote write at 94% of its limit.
+  # Its name is a containerd ID; K3sPodHighMemoryUsage covers it instead.
+  - series: container_memory_working_set_bytes{cluster="k3d-hyhome",instance="kubernetes.default.svc:443",name="9733c479",namespace="monitoring",pod="alloy-0",container="alloy",node="k3d-hyhome-agent-0"}
+    values: 470x20
+  - series: container_spec_memory_limit_bytes{cluster="k3d-hyhome",instance="kubernetes.default.svc:443",name="9733c479",namespace="monitoring",pod="alloy-0",container="alloy",node="k3d-hyhome-agent-0"}
+    values: 500x20
+  alert_rule_test:
+  - eval_time: 15m
+    alertname: ContainerHighMemoryUsage
+    exp_alerts:
+    - exp_labels:
+        instance: cadvisor:8080
+        name: loki
+        severity: warning
+        domain: infrastructure
+      exp_annotations:
+        summary: '메모리 사용량 높음: loki'
+        description: "loki 컨테이너가 메모리 리밋의 90% 이상을 사용 중입니다.\n  VALUE = 94"
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0044-observability-optimization-hardening.md
+  - eval_time: 15m
+    alertname: ContainerMemoryCritical
+    exp_alerts: []
