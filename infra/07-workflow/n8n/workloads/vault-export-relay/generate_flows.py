@@ -8,6 +8,7 @@ holds what is due and what became of it; this flow keeps nothing itself.
 import json
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
 # The windows of the briefing flow, three minutes later, so that a run finds the reports
@@ -149,11 +150,27 @@ return [{ json: { report_id: report.report_id, run_key: report.run_key, doc_id: 
 """
 
 
-# The Gateway tells only by its metrics how many reports the receiver took. n8n cannot
-# reach them, so the number comes from Prometheus. No number is told as unknown.
-COUNT_WRITTEN = r"""
-const n = $input.first().json.body?.data?.result?.[0]?.value?.[1];
-return [{ json: { written: /^\d{1,9}$/.test(n ?? '') ? n : '' } }];
+# The Gateway tells only by its metrics how many reports the receiver took, and the receiver
+# tells by a signal how its daily backup went. n8n cannot reach either, so one query of
+# Prometheus gives them all, each under its name. A daily value is no present one there, so
+# the last one of 14 days counts; Prometheus keeps 15.
+VAULT_STATE = " or ".join(
+    f'label_replace(max({series}), "of", "{name}", "", "")'
+    for name, series in {
+        "written": 'blog_ingestion_drive_exports{state="written"}',
+        "stalled": "last_over_time(blog_receiver_backup_stalled_notes[14d])",
+        "outcome": "last_over_time(blog_receiver_backup_last_outcome[14d])",
+        "backup": "last_over_time(blog_receiver_backup_last_run_timestamp_seconds[14d])",
+    }.items()
+)
+READ_VAULT = r"""
+const found = new Map(($input.first().json.body?.data?.result ?? []).map((r) => [r.metric?.of, r.value?.[1]]));
+const count = (name) => (/^\d{1,9}$/.test(found.get(name) ?? '') ? found.get(name) : '');
+// 0 to 4 are the outcomes of a backup; any other number is an unknown one, not no news.
+const ended = found.get('outcome') ?? 'NaN';
+const outcome = /^[0-4]$/.test(ended) ? ended : ended === 'NaN' ? '' : '-1';
+const at = Number(found.get('backup') ?? NaN) * 1000;
+return [{ json: { written: count('written'), stalled: count('stalled'), outcome, backup: at > 0 && at < 253402300800000 ? new Date(at).toISOString() : '' } }];
 """
 
 
@@ -383,13 +400,13 @@ relay = flow(
         ),
         # Between the two: a run that fails for its problems has kept the number before.
         node(
-            "Get Written",
+            "Get Vault State",
             "httpRequest",
             4.2,
             200,
             {
                 "method": "GET",
-                "url": "http://prometheus:9090/api/v1/query?query=max(blog_ingestion_drive_exports%7Bstate%3D%22written%22%7D)",
+                "url": f"http://prometheus:9090/api/v1/query?query={quote(VAULT_STATE)}",
                 "options": {
                     "redirect": {"redirect": {"followRedirects": False}},
                     "response": {
@@ -406,24 +423,25 @@ relay = flow(
             retryOnFail=False,
             onError="continueRegularOutput",
         ),
-        code("Count Written", 400, COUNT_WRITTEN, 200),
+        code("Read Vault State", 400, READ_VAULT, 200),
         sql(
-            "Keep Written",
+            "Keep Vault State",
             600,
-            "SELECT kept FROM drive_briefing.record_written(NULLIF($1, '')::integer);",
-            "={{ $json.written }}",
+            "SELECT kept FROM drive_briefing.record_vault(NULLIF($1, '')::integer, "
+            "NULLIF($2, '')::integer, NULLIF($3, '')::integer, NULLIF($4, '')::timestamptz);",
+            "={{ $json.written }},{{ $json.stalled }},{{ $json.outcome }},{{ $json.backup }}",
             200,
         ),
     ],
     connect(
         ("In The Windows", 0, "Due Reports"),
-        ("In The Windows", 0, "Get Written"),
+        ("In The Windows", 0, "Get Vault State"),
         ("In The Windows", 0, "Problems"),
         ("Due Reports", 0, "List Folders"),
         ("List Folders", 0, "Each Report"),
         ("Each Report", 0, "Loop Over Reports"),
-        ("Get Written", 0, "Count Written"),
-        ("Count Written", 0, "Keep Written"),
+        ("Get Vault State", 0, "Read Vault State"),
+        ("Read Vault State", 0, "Keep Vault State"),
         ("Loop Over Reports", 1, "Get Info"),
         ("Get Info", 0, "Check Info"),
         ("Check Info", 0, "Changed?"),

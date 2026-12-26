@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 WORKLOADS = ROOT / "infra/07-workflow/n8n/workloads"
@@ -105,7 +106,7 @@ class Contract(unittest.TestCase):
 
     def test_the_relay_only_reads_drive_and_submits_inside(self):
         web = [n for n in load(RELAY)["nodes"] if n["type"].endswith("httpRequest")]
-        names = ["List Folders", "Get Info", "Get Text", "Submit", "Get Written"]
+        names = ["List Folders", "Get Info", "Get Text", "Submit", "Get Vault State"]
         self.assertEqual(names, [n["name"] for n in web])
         for n in web[:3]:
             p = n["parameters"]
@@ -118,8 +119,22 @@ class Contract(unittest.TestCase):
         metrics = web[4]["parameters"]
         self.assertEqual("GET", metrics["method"])
         # The Gateway shows its metrics to Prometheus only.
-        self.assertTrue(
-            metrics["url"].startswith("http://prometheus:9090/api/v1/query?")
+        base = "http://prometheus:9090/api/v1/query?query="
+        self.assertTrue(metrics["url"].startswith(base))
+        query = urllib.parse.unquote(metrics["url"][len(base) :])
+        # The signals of the receiver, by the names that Alloy lets through.
+        for of, series in {
+            "written": 'blog_ingestion_drive_exports{state="written"}',
+            "stalled": "last_over_time(blog_receiver_backup_stalled_notes[14d])",
+            "outcome": "last_over_time(blog_receiver_backup_last_outcome[14d])",
+            "backup": "last_over_time(blog_receiver_backup_last_run_timestamp_seconds[14d])",
+        }.items():
+            self.assertIn(f'label_replace(max({series}), "of", "{of}", "", "")', query)
+        # In the order of the parameters of record_vault.
+        keep = node(RELAY, "Keep Vault State")["parameters"]
+        self.assertEqual(
+            "={{ $json.written }},{{ $json.stalled }},{{ $json.outcome }},{{ $json.backup }}",
+            keep["options"]["queryReplacement"],
         )
         submit = web[3]
         self.assertEqual(
@@ -296,17 +311,40 @@ class OneReport(unittest.TestCase):
         out = self.answer({"statusCode": 400, "body": {"error": "RUN_ID_MISMATCH"}})
         self.assertEqual(("refused", "wrong_run_id"), (out["result"], out["error"]))
 
-    def test_the_written_reports_are_counted_or_unknown(self):
-        def count(result):
-            body = {"status": "success", "data": {"result": result}}
-            answer = {"statusCode": 200, "body": body}
-            return run(RELAY, "Count Written", [answer])["ok"][0]["written"]
+    def test_the_state_of_the_vault_is_read_or_unknown(self):
+        def read(**values):
+            result = [{"metric": {"of": k}, "value": [1, v]} for k, v in values.items()]
+            answer = {"statusCode": 200, "body": {"data": {"result": result}}}
+            return run(RELAY, "Read Vault State", [answer])["ok"][0]
 
-        self.assertEqual("17", count([{"value": [1, "17"]}]))
-        for unknown in ([], [{"value": [1, "NaN"]}]):
-            self.assertEqual("", count(unknown))
-        found = run(RELAY, "Count Written", [{"error": "x"}])["ok"]
-        self.assertEqual([{"written": ""}], found)
+        state = read(written="17", stalled="2", outcome="1", backup="1798210200.5")
+        self.assertEqual(
+            {
+                "written": "17",
+                "stalled": "2",
+                "outcome": "1",
+                "backup": "2026-12-25T14:50:00.500Z",
+            },
+            state,
+        )
+        unknown = {"written": "", "stalled": "", "outcome": "", "backup": ""}
+        self.assertEqual(unknown, read())
+        self.assertEqual(
+            unknown, read(written="NaN", stalled="-1", outcome="NaN", backup="NaN")
+        )
+        for given, told in {
+            "0": "0",
+            "4": "4",
+            "5": "-1",
+            "-1": "-1",
+            "1.5": "-1",
+        }.items():
+            self.assertEqual(told, read(outcome=given)["outcome"], given)
+        # Milliseconds instead of seconds would be a year that the ledger refuses.
+        self.assertEqual(unknown, read(backup="1798210200500"))
+        self.assertEqual(
+            [unknown], run(RELAY, "Read Vault State", [{"error": "x"}])["ok"]
+        )
 
     def text(self, answer, **change):
         refs = {"Check Info": [{"report": report(**change), "modified": "m"}]}

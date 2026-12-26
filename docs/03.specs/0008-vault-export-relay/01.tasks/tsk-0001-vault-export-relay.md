@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay Task"
-version: 0.1.7
+version: 0.1.8
 type: sdlc/task
 status: draft
 owner: "@buenhyden"
@@ -22,7 +22,7 @@ created: "2026-12-25"
 
 ### Objective and Parent
 
-This Task executes W1 to W5 of [SPEC-0008-PLAN-0001](../plan.md).
+This Task executes W1 to W6 of [SPEC-0008-PLAN-0001](../plan.md).
 
 ### Inputs and Authority
 
@@ -171,6 +171,15 @@ merge and any step on the host are not covered.
   nothing was written. The number now comes from Prometheus, and is told as unknown when it
   is missing. All were corrected before the commit; only the author checked that. One limit
   stays: a folder that is not shared cannot be seen, so an archive must lie in a shared one.
+- W6: on 2026-12-26 the owner decided that the receiver tells its daily backup of the vault by
+  three more values of its present signal, not by the Gateway: the notes left out, the time
+  and the outcome, which is a number from 0 to 4. A value that comes once a day is
+  no present one for Prometheus after five minutes, so the last one of 14 days is read, and
+  the ledger keeps the time of the last backup longer than Prometheus does. An independent
+  read-only review found one high, one medium and two low points: a look without news of a
+  backup had counted as a backup that ran now, and the briefing of 07:05 would have called
+  every backup of the night missing. All were corrected, and a second review of the
+  outcome and of these corrections found only low points, corrected as well.
 - The handover of W3 waits for W2.
 
 ## Verification Evidence
@@ -190,6 +199,8 @@ merge and any step on the host are not covered.
 | E09 | AC-0001, AC-0002, AC-0006 | W5 | automated | The flows of the W5 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_vault_export_relay tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: 24 and 67 tests, without the ledger class | true | - |
 | E10 | AC-0001, AC-0002, AC-0006 | W5 | automated | The ledger of the W5 change, also over the one of main | PostgreSQL container without a network | `HYHOME_INTEGRATION=1`, the ledger class of `tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: 17 tests in one shared container | true | - |
 | E11 | AC-0001, AC-0006 | W5 | automated | Requests of the relay for the six jobs, a repeat and a wrong key | The submission code of the Gateway tag `ingestion-gateway-a7be17e694`, database in memory | A script outside the repository | 0 | PASS | This Task: made-up documents; the wrong key was refused | true | - |
+| E12 | AC-0007 | W6 | observation | A real signal of a backup in the briefing | The running receiver, Alloy, Prometheus and n8n | - | - | NOT_RUN | Waits for the receiver and for the relay on the host | true | - |
+| E13 | AC-0007 | W6 | automated | The three backup values through the filter, the relay and the ledger | Python 3.12.3 unittest, Node.js, PostgreSQL container without a network | `python3 -m unittest tests.validation.test_blog_receiver_signal tests.validation.test_n8n_vault_export_relay tests.validation.test_n8n_drive_briefing`, the ledger class with `HYHOME_INTEGRATION=1` | 0 | PASS | This Task: made-up values | true | - |
 
 ### Resolution Links
 
@@ -207,6 +218,7 @@ E03 is open, and E04 has no real series yet. The relay has not run in a real n8n
 | AC-0004 | undecided | pending | - | - | - | @buenhyden | - |
 | AC-0005 | undecided | pending | - | - | - | @buenhyden | - |
 | AC-0006 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0007 | undecided | pending | - | - | - | @buenhyden | - |
 
 ### Remaining Conditions
 

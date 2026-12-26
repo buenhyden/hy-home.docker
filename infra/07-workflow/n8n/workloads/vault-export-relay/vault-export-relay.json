@@ -446,7 +446,7 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "http://prometheus:9090/api/v1/query?query=max(blog_ingestion_drive_exports%7Bstate%3D%22written%22%7D)",
+        "url": "http://prometheus:9090/api/v1/query?query=label_replace%28max%28blog_ingestion_drive_exports%7Bstate%3D%22written%22%7D%29%2C%20%22of%22%2C%20%22written%22%2C%20%22%22%2C%20%22%22%29%20or%20label_replace%28max%28last_over_time%28blog_receiver_backup_stalled_notes%5B14d%5D%29%29%2C%20%22of%22%2C%20%22stalled%22%2C%20%22%22%2C%20%22%22%29%20or%20label_replace%28max%28last_over_time%28blog_receiver_backup_last_outcome%5B14d%5D%29%29%2C%20%22of%22%2C%20%22outcome%22%2C%20%22%22%2C%20%22%22%29%20or%20label_replace%28max%28last_over_time%28blog_receiver_backup_last_run_timestamp_seconds%5B14d%5D%29%29%2C%20%22of%22%2C%20%22backup%22%2C%20%22%22%2C%20%22%22%29",
         "options": {
           "redirect": {
             "redirect": {
@@ -463,46 +463,46 @@
           "timeout": 10000
         }
       },
-      "name": "Get Written",
+      "name": "Get Vault State",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         200,
         200
       ],
-      "id": "get-written",
+      "id": "get-vault-state",
       "retryOnFail": false,
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "jsCode": "const n = $input.first().json.body?.data?.result?.[0]?.value?.[1];\nreturn [{ json: { written: /^\\d{1,9}$/.test(n ?? '') ? n : '' } }];\n"
+        "jsCode": "const found = new Map(($input.first().json.body?.data?.result ?? []).map((r) => [r.metric?.of, r.value?.[1]]));\nconst count = (name) => (/^\\d{1,9}$/.test(found.get(name) ?? '') ? found.get(name) : '');\n// 0 to 4 are the outcomes of a backup; any other number is an unknown one, not no news.\nconst ended = found.get('outcome') ?? 'NaN';\nconst outcome = /^[0-4]$/.test(ended) ? ended : ended === 'NaN' ? '' : '-1';\nconst at = Number(found.get('backup') ?? NaN) * 1000;\nreturn [{ json: { written: count('written'), stalled: count('stalled'), outcome, backup: at > 0 && at < 253402300800000 ? new Date(at).toISOString() : '' } }];\n"
       },
-      "name": "Count Written",
+      "name": "Read Vault State",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         400,
         200
       ],
-      "id": "count-written"
+      "id": "read-vault-state"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT kept FROM drive_briefing.record_written(NULLIF($1, '')::integer);",
+        "query": "SELECT kept FROM drive_briefing.record_vault(NULLIF($1, '')::integer, NULLIF($2, '')::integer, NULLIF($3, '')::integer, NULLIF($4, '')::timestamptz);",
         "options": {
-          "queryReplacement": "={{ $json.written }}"
+          "queryReplacement": "={{ $json.written }},{{ $json.stalled }},{{ $json.outcome }},{{ $json.backup }}"
         }
       },
-      "name": "Keep Written",
+      "name": "Keep Vault State",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
         600,
         200
       ],
-      "id": "keep-written"
+      "id": "keep-vault-state"
     }
   ],
   "connections": {
@@ -515,7 +515,7 @@
             "index": 0
           },
           {
-            "node": "Get Written",
+            "node": "Get Vault State",
             "type": "main",
             "index": 0
           },
@@ -560,22 +560,22 @@
         ]
       ]
     },
-    "Get Written": {
+    "Get Vault State": {
       "main": [
         [
           {
-            "node": "Count Written",
+            "node": "Read Vault State",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Count Written": {
+    "Read Vault State": {
       "main": [
         [
           {
-            "node": "Keep Written",
+            "node": "Keep Vault State",
             "type": "main",
             "index": 0
           }

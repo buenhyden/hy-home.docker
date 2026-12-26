@@ -94,16 +94,22 @@ class AlloyTests(unittest.TestCase):
         self.assertNotIn("logs", receiver)
         self.assertEqual(1, self.config.count(f'"0.0.0.0:{PORT}"'))
 
-    def test_only_the_service_and_the_two_gauges_pass(self) -> None:
+    def test_only_the_service_and_the_five_gauges_pass(self) -> None:
         filt = self.block('otelcol.processor.filter "blog_receiver"')
         self.assertIn(
             'resource.attributes["service.name"] != "blog-data-receiver"', filt
         )
-        for name in (
+        # The receiver and this filter share these names; a metric must equal none of them
+        # to be dropped.
+        names = (
             "blog_receiver_last_success_timestamp_seconds",
             "blog_receiver_last_outcome",
-        ):
-            self.assertIn(f'name != "{name}"', filt)
+            "blog_receiver_backup_stalled_notes",
+            "blog_receiver_backup_last_run_timestamp_seconds",
+            "blog_receiver_backup_last_outcome",
+        )
+        self.assertIn(" and ".join(f'name != "{n}"' for n in names) + "`", filt)
+        self.assertEqual(5, filt.count("name != "))
         transform = self.block('otelcol.processor.transform "blog_receiver"')
         self.assertIn('keep_keys(attributes, ["service_name"])', transform)
         self.assertNotIn("service.instance.id", transform)

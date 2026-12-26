@@ -135,6 +135,15 @@ CREATE TABLE IF NOT EXISTS drive_briefing.relay (
 ALTER TABLE drive_briefing.relay ADD COLUMN IF NOT EXISTS written integer;
 ALTER TABLE drive_briefing.relay ADD COLUMN IF NOT EXISTS mailed_written integer NOT NULL DEFAULT 0;
 ALTER TABLE drive_briefing.relay ADD COLUMN IF NOT EXISTS mailed_at timestamptz;
+-- The backup of the vault on the host of the receiver: the notes that the last one left
+-- out, how it ended (0 ok, 1 notes stalled, 2 tool missing, 3 push failed, 4 error,
+-- -1 any other number; the receiver sends 0 to 4, so they stay), and when it ran. The time stays here when Prometheus has forgotten it.
+ALTER TABLE drive_briefing.relay ADD COLUMN IF NOT EXISTS backup_stalled integer;
+ALTER TABLE drive_briefing.relay ADD COLUMN IF NOT EXISTS backup_outcome integer;
+ALTER TABLE drive_briefing.relay ADD COLUMN IF NOT EXISTS backup_at timestamptz;
+-- The last look that gave an answer. The backup runs after the last look of a day, so its
+-- age counts from there and not from the briefing.
+ALTER TABLE drive_briefing.relay ADD COLUMN IF NOT EXISTS looked_at timestamptz;
 
 -- One row per missing round or unreadable tracker and day, so it is told once.
 CREATE TABLE IF NOT EXISTS drive_briefing.missing_alert (
@@ -233,6 +242,7 @@ LANGUAGE plpgsql AS $$
 DECLARE
   r drive_briefing.round;
   mail text;
+  note text;
   gen bigint;
   chat text;
 BEGIN
@@ -240,11 +250,12 @@ BEGIN
   SELECT * INTO r FROM drive_briefing.round x WHERE x.round_id = p_round FOR UPDATE;
   IF NOT FOUND THEN RETURN NEXT; RETURN; END IF;
   IF r.state = 'pending' AND p_count > 0 THEN
+    note := drive_briefing.vault_note();
     UPDATE drive_briefing.round x
        SET state = 'ready', reason = NULL, item_count = p_count, rows = p_rows,
-           -- The email is kept as it goes out, so the lines about the vault are told once.
-           mail_text = p_mail || COALESCE(E'\n\n' || drive_briefing.vault_note(), ''),
-           telegram_text = p_telegram, updated_at = now()
+           -- Both texts are kept as they go out, so the lines about the vault are told once.
+           mail_text = p_mail || COALESCE(E'\n\n' || note, ''),
+           telegram_text = p_telegram || COALESCE(E'\n\n' || split_part(note, E'\n', 1), ''), updated_at = now()
      WHERE x.round_id = p_round RETURNING * INTO r;
   ELSIF r.state = 'pending' THEN
     UPDATE drive_briefing.round x SET reason = NULLIF(p_problem, ''), updated_at = now() WHERE x.round_id = p_round;
@@ -393,15 +404,25 @@ RETURNS TABLE (state text) LANGUAGE sql AS $$
   SELECT COALESCE((SELECT export_state FROM done), 'not_recorded')
 $$;
 
--- The number of reports that the Gateway counts as written into the vault, or NULL.
-CREATE OR REPLACE FUNCTION drive_briefing.record_written(p_written integer)
+-- What the Gateway and the receiver tell about the vault: the reports written into it, or
+-- NULL when unknown, and the last backup, or NULL when there is no news of one.
+DROP FUNCTION IF EXISTS drive_briefing.record_written(integer);
+CREATE OR REPLACE FUNCTION drive_briefing.record_vault(
+  p_written integer, p_stalled integer, p_outcome integer, p_backup timestamptz)
 RETURNS TABLE (kept integer) LANGUAGE sql AS $$
-  WITH done AS (UPDATE drive_briefing.relay s SET written = p_written WHERE s.enabled RETURNING 1)
+  WITH done AS (UPDATE drive_briefing.relay s SET written = p_written,
+                backup_stalled = COALESCE(p_stalled, s.backup_stalled),
+                backup_outcome = COALESCE(p_outcome, s.backup_outcome),
+                -- LEAST would take now() for no news.
+                backup_at = GREATEST(s.backup_at, CASE WHEN p_backup > now() THEN now() ELSE p_backup END),
+                looked_at = CASE WHEN p_written IS NULL AND p_backup IS NULL THEN s.looked_at ELSE now() END
+                WHERE s.enabled RETURNING 1)
   SELECT count(*)::integer FROM done
 $$;
 
 -- The lines about the vault for the next briefing email, or NULL while the relay is off.
--- They tell what is new since the last one, so each is told in one email.
+-- They tell what is new since the last one, so each is told in one email. The first line
+-- also tells the state of the backup, which runs once a day, and goes to Telegram as well.
 CREATE OR REPLACE FUNCTION drive_briefing.vault_note() RETURNS text LANGUAGE plpgsql AS $$
 DECLARE
   s drive_briefing.relay;
@@ -427,6 +448,13 @@ BEGIN
            WHERE r.export_state = 'failed' AND r.failed_at > since) f;
   UPDATE drive_briefing.relay x SET mailed_at = now(), mailed_written = COALESCE(x.written, x.mailed_written);
   RETURN format('vault: 반영 %s · 보류 %s · 거절 %s', CASE WHEN s.written IS NULL THEN '확인 못 함' ELSE greatest(s.written - s.mailed_written, 0)::text END, held, refused)
+    -- A number that is not known is no success.
+    || CASE WHEN s.backup_outcome = 1 OR (s.backup_outcome IS NULL AND s.backup_stalled > 0)
+              THEN format(' · 백업 멈춤 %s건', COALESCE(s.backup_stalled, 0))
+            WHEN s.backup_outcome <> 0 THEN format(' · 백업 실패(%s)', CASE s.backup_outcome
+              WHEN 2 THEN '도구 없음' WHEN 3 THEN '올리기 실패' WHEN 4 THEN '오류' ELSE '알 수 없는 값' END)
+            ELSE '' END
+    || CASE WHEN s.backup_at < s.looked_at - interval '26 hours' THEN ' · 백업 안 돎' ELSE '' END
     || COALESCE(wrong, '') || CASE WHEN more > 0 THEN format(E'\n검증 실패: 그 밖 %s건', more) ELSE '' END;
 END
 $$;

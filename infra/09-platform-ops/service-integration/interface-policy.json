@@ -623,7 +623,7 @@
    "upstream": [
     "http://alloy:4323"
    ],
-   "b_access": "One OTLP metrics request per run with service.name blog-data-receiver and two gauges (last success time, last outcome); other resources and metrics are dropped"
+   "b_access": "One OTLP metrics request per run with service.name blog-data-receiver and two gauges (last success time, last outcome), and one after the daily backup of the vault with three more (notes left out, last backup time and outcome); other resources and metrics are dropped"
   },
   {
    "id": "file/hermes-otlp.yml/hermes-otlp",
@@ -2788,17 +2788,17 @@
     "method": "source allowlist plus Alloy bearer",
     "secret_ref": "secrets/observability/alloy/blog_receiver_signal_token.txt",
     "manager": "owner on .13",
-    "scope": "two gauges with service.name blog-data-receiver",
+    "scope": "five gauges with service.name blog-data-receiver",
     "lifecycle": "replaced at the stage-B account switch (owner-run)"
    },
    "data": {
     "class": "internal",
-    "export": "last success time and last outcome only",
+    "export": "last success time and last outcome, and of the daily backup the notes left out, last time and outcome",
     "retention": "Prometheus retention"
    },
    "execution": {
     "deadline_s": "UNVERIFIED",
-    "max_calls": "one per receiver run",
+    "max_calls": "one per receiver run and one per daily backup",
     "idempotency": "gauge overwrite",
     "retry": "next run",
     "unknown": "BlogReceiverRunStale fires on absence while a report waits, or while the Gateway has no such metric"

@@ -1,6 +1,7 @@
 # The blog-data receiver on server B (native Windows, 192.168.0.22) sends ONE
 # OTLP/HTTP metrics request after each run (blog-data SPEC-0169 WU-0002):
-# last success time and last outcome, nothing else. It
+# last success time and last outcome, and one after the daily backup of the
+# vault: notes left out, last backup time and outcome. Nothing else. It
 # has its own host and bearer (blog_receiver_signal_token, never Hermes's), so
 # only POST /v1/metrics from B matches and Alloy's blog_receiver receiver
 # checks the token and keeps only service.name=blog-data-receiver. The
