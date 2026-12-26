@@ -1,13 +1,13 @@
 ---
 title: "Qdrant Usage Guide"
-version: "2.1.6"
+version: "2.1.7"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-25"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "GDE-0034"
 parent_ids:
@@ -60,10 +60,10 @@ Qdrant를 vector storage로 사용하며 service name, route, protocol, persiste
 | Ollama embedding 연동 | Qdrant가 Ollama를 부르지 않는다. 클라이언트가 서버 B의 Ollama(HOME 소비자는 `http://192.168.0.22:11434/api/embed`, 서버 B의 blog-data는 `http://127.0.0.1:11434/api/embed`)(구 `/api/embeddings`는 쓰지 않음)로 vector를 만들고 `qdrant:6333`에 쓴다. 기본 모델은 `embeddinggemma-2:740m`(768차원)이고 collection은 이 크기와 `Cosine`으로 만든다(`/api/embed` vector는 길이 1이다). Ollama는 입력을 그대로 보내므로 클라이언트가 질의에 `task: search result \| query: {query}`, 문서에 `title: none \| text: {document}`를 붙이고, 너무 긴 입력이 잘린 채 embedding되지 않게 `truncate: false`를 보낸다. 모델이나 `dimensions`를 바꾸면 collection 크기도 함께 바꾸고 다시 색인한다. 근거: [Qdrant Ollama 문서](https://qdrant.tech/documentation/embeddings/ollama/). |
 | Source·update 책임 | [Compose](../../../../infra/04-data/qdrant/docker-compose.yml)가 image source를 소유한다. snapshot/version 변경은 호환성 검토가 소유한다. |
 | 서비스·profile | 단일 `qdrant`; 정확한 profile은 `ai`, `ai-llm`, `qdrant`. |
-| 흐름·노출 | REST는 SSO 뒤의 Traefik HTTPS를 통한다. 서버 B의 blog-data만 `qdrant-api` router(Basic, `vault-notes` collection·index·point 경로만, snapshot·shard·cluster 제외)로 들어오며 JWT RBAC가 켜져 있어 collection별 읽기 전용 token을 쓸 수 있다([RUN-0034](../../03.runbooks/09.ai-and-search/0034-qdrant.md)). gRPC는 network 내부의 `qdrant:6334`에서만 사용하며 host에는 공개하지 않는다. |
+| 흐름·노출 | REST는 SSO 뒤의 Traefik HTTPS를 통한다. 서버 B의 blog-data만 `qdrant-api` router(`gateway-machine-chain@file` [`POL-0013-R8`], Basic, `vault-notes` collection·index·point 경로만, snapshot·shard·cluster 제외)로 들어오며 JWT RBAC가 켜져 있어 collection별 읽기 전용 token을 쓸 수 있다([RUN-0034](../../03.runbooks/09.ai-and-search/0034-qdrant.md)). gRPC는 network 내부의 `qdrant:6334`에서만 사용하며 host에는 공개하지 않는다. |
 | 영속성·환경 설정 | `qdrant-data:/qdrant/storage`에 저장하고 snapshot은 `/qdrant/storage/snapshots` 아래에 둔다. service port/path는 Compose 환경 key이다. |
 | Secret·보안 | API key는 `qdrant_api_key` secret(AI-008)에서 가져온다. `/readyz`, `/livez`, `/healthz`를 제외한 모든 REST/gRPC 호출에는 이 key 또는 읽기 전용 key가 필요하다. Prometheus는 읽기 전용 key `qdrant_read_only_api_key`(AI-009)만 보유한다. |
-| Health·자원 | `/readyz`와 `template-stateful-med`를 사용한다. |
+| Health·자원 | `/readyz`와 `template-stateful-med` 기반 `read_only: true`(+ `/tmp` `tmpfs`)를 사용한다. |
 | Backup·upgrade | 약 2x의 disk 용량으로 같은 minor 또는 다음 minor 대상에 snapshot을 복구한다. 승격 전에 collection/alias/count를 검증한다. |
 | License·edition | Qdrant source에는 Apache-2.0이 적용된다. managed-cloud 기능은 이 self-hosted single-node 계약에 포함되지 않는다. |
 

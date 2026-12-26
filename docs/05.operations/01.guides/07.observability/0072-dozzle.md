@@ -1,13 +1,13 @@
 ---
 title: "Dozzle Usage Guide"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "GDE-0072"
 parent_ids:
@@ -69,7 +69,7 @@ Dozzle은 `admin`과 `admin-logs` 하위의 OPTIONAL admin 로그 뷰어이다. 
   현재 소스는 socket proxy를 선언하지 않는다. Compose는 `DOZZLE_ENABLE_ACTIONS`,
   `DOZZLE_ENABLE_SHELL`, `DOZZLE_ENABLE_MCP`를 `'false'`로, 자동 업데이트·release·image
   check를 꺼진 상태로 선언한다.
-- `/data`는 설정을 영속화한다. CA 파일은 issuer 신뢰를 지원한다. health 명령은
+- 컨테이너는 `read_only: true`(+ `/tmp` `tmpfs`)와 `15s` healthcheck 주기를 사용하며 `/data`에 설정을 영속화한다. CA 파일은 issuer 신뢰를 지원한다. health 명령은
   OIDC, socket 인가, 로그 커버리지가 아니라 Dozzle 프로세스 health만 증명한다.
 
 ### Authority

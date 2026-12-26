@@ -1,13 +1,13 @@
 ---
 title: "Gateway Tier Architecture Description"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-26"
 artifact_id: "PROD-AD-0001"
 parent_ids:
 - "REQ-0001"
@@ -41,7 +41,7 @@ Clients reach the tier over HTTPS from the LAN. Traefik discovers services throu
 
 ### Constraints
 
-The tier is the only ingress and has no state of its own. Traefik sets no TLS minimum version, so Go defaults apply; changing it is covered under 지속 운영 문서 승격 계획. Full payload logging and service-mesh control are non-goals.
+The tier is the only ingress and has no state of its own. `dynamic/tls.yaml` explicitly configures `tls.options.default` with `minVersion: VersionTLS12` and PFS AEAD cipher suites (`POL-0013-R34`), and `config/traefik.yml` bounds `websecure` timeouts (`readTimeout: 60s`, `idleTimeout: 180s`) and OTLP trace sampling (`sampleRate: 0.1`). Full payload logging and service-mesh control are non-goals.
 
 ## 컴포넌트 및 데이터 흐름
 
@@ -95,14 +95,13 @@ publishes host ports 80/443. The Traefik image is pinned by digest.
 
 - [Derived Compose image projection](../../../infra/tech-stack.versions.json)
 
-A Traefik TLS minimum version needs a Stage 03 change.
+Traefik TLS minimum version (`VersionTLS12` with PFS AEAD cipher suites) and machine-chain routing are governed by [POL-0013](../../05.operations/02.policies/02.gateway-and-networking/0013-traefik.md) (`POL-0013-R8`, `POL-0013-R34`).
 
 ## Quality Attributes
 
 - **Security:** rate limiting, retry, circuit breaking and `Forwarded`
   stripping come from `dynamic/middleware.yml`; request body limits are set per
-  route. No HSTS header is configured. Traefik sets no TLS minimum
-  version, so Go defaults apply.
+  route. No HSTS header is configured. `dynamic/tls.yaml` sets `minVersion: VersionTLS12` with PFS AEAD cipher suites (`POL-0013-R34`).
 - **Reliability:** the Docker provider adds and removes routes as containers
   change health and state.
 - **Scalability:** a new service is routed by Docker labels only.
@@ -119,8 +118,7 @@ A Traefik TLS minimum version needs a Stage 03 change.
 
 - Traefik is the single ingress and keeps no state of its own; the accepted cost
   (Risks) is that a Traefik outage affects every routed UI.
-- Traefik sets no TLS minimum version, so Go defaults apply (Constraints,
-  Quality Attributes); setting one needs a Stage 03 change (지속 운영 문서 승격 계획).
+- `dynamic/tls.yaml` enforces `minVersion: VersionTLS12` with PFS AEAD cipher suites rather than `VersionTLS13`-only to preserve compatibility with LAN clients, while omitting HSTS for the private `.arpa` CA boundary (Constraints, Quality Attributes).
 - Full payload logging and service-mesh control are non-goals (Constraints).
 
 ## Related Documents
