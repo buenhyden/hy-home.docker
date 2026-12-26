@@ -201,7 +201,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
         # D-N8N added the search-tools budget SQL and isolated import; D-AGENT
         # its ledger SQL and isolated import; the infra status mail its submit
         # SQL (46); A08 moved the workflow candidate rehearsal to the pin leaf;
-        # SPEC-0006 its scan with the installed gitleaks (46).
+        # n8n workflow backup its scan with the installed gitleaks (46).
         self.assertEqual(47, len(optional))
         self.assertEqual(len(optional), len(set(optional)))
         self.assertTrue(
