@@ -1,13 +1,13 @@
 ---
 title: "Data Optimization and Hardening Architecture"
-version: "3.0.3"
+version: "3.0.4"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-26"
 artifact_id: "PROD-AD-0015"
 parent_ids:
 - "REQ-0004"
@@ -52,13 +52,13 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
   and exporters)
 - Management database: `mng-db`
 - Object storage: SeaweedFS
-- Specialized: Neo4j, Qdrant
+- Specialized: Qdrant
 - Administration: RedisInsight
 - Operational platforms: management database
 
-The Valkey cluster, Cassandra, CouchDB, MongoDB, PostgreSQL HA and OpenSearch
-cluster packages are standalone LABs under `labs/`, outside this tier; none is
-promoted.
+The Valkey cluster, Cassandra, CouchDB, MongoDB, Neo4j (moved from HOME on
+2026-12-26), PostgreSQL HA and OpenSearch cluster packages are standalone LABs
+under `labs/`, outside this tier; none is promoted.
 
 Each component keeps its own configuration and volume, and combines the
 common optimization, secret, healthcheck, and network contract in Compose.
@@ -71,19 +71,18 @@ common optimization, secret, healthcheck, and network contract in Compose.
 | Redis/Valkey protocol | Valkey in `dev-db` and `mng-db` | Services that connect to the data tier | The description links no contract for this interface. | Per-engine recovery is owned by the [Data hardening runbook](../../05.operations/03.runbooks/05.databases-and-storage/0030-data-optimization-hardening.md). |
 | S3-compatible object storage | SeaweedFS | Services that connect to the data tier | The description links no contract for this interface. | Per-engine recovery is owned by the [Data hardening runbook](../../05.operations/03.runbooks/05.databases-and-storage/0030-data-optimization-hardening.md). |
 | Vector protocol | Qdrant | Services that connect to the data tier | The description links no contract for this interface. | Per-engine recovery is owned by the [Data hardening runbook](../../05.operations/03.runbooks/05.databases-and-storage/0030-data-optimization-hardening.md). |
-| Graph protocol | Neo4j | Services that connect to the data tier | The description links no contract for this interface. | Per-engine recovery is owned by the [Data hardening runbook](../../05.operations/03.runbooks/05.databases-and-storage/0030-data-optimization-hardening.md). |
 | Compose secret credential supply | `03-security` layer | Data tier engines | Compose secret contract | The description records no failure handling for this interface. |
 | Gateway routing | Gateway layer | The description names no consumer for this interface. | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Telemetry collection | The description names no producer for this interface. | `06-observability` layer | The description links no contract for this interface. | The description records no failure handling for this interface. |
 
-Services connect through SQL, Redis/Valkey, S3-compatible, vector, and graph protocols, with credentials injected through the Compose secret contract (see Normal Flow).
+Services connect through SQL, Redis/Valkey, S3-compatible, and vector protocols, with credentials injected through the Compose secret contract (see Normal Flow); graph workloads use standalone `labs/neo4j`.
 
 ### Runtime Behavior
 
 #### Normal Flow
 
 Services connect explicitly through SQL, Redis/Valkey, S3-compatible,
-vector, and graph protocols. Compose declares the state path of each service.
+and vector protocols. Compose declares the state path of each service.
 Management PostgreSQL and Valkey use `${DEFAULT_MANAGEMENT_DIR}`; development
 PostgreSQL and Valkey use `${DEFAULT_DATA_DIR}`. The Compose secret contract
 supplies credentials.

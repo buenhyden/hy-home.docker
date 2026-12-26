@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Task"
-version: 0.1.15
+version: 0.1.16
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -372,12 +372,11 @@ are not covered.
 | E27 | AC-0001, AC-0002 | W17 | automated | The ledger of the W17 change and the SQL of its switch | PostgreSQL container without a network | `HYHOME_INTEGRATION=1`, the ledger class of the test module | 0 | PASS | This Task: 16 tests in one shared container | true | - |
 | E17 | AC-0001 | W10 | observation | A real email through the corrected sender, 2026-12-25 12:43 KST | The published flow | - | - | PASS | This Task: `sent` on the first attempt. A lost run has not been seen on the host | true | - |
 | E28 | AC-0001, AC-0002 | W17 | observation | Morning sends (`infra-status:2026-12-26` 07:10 KST, `drive-email-dev:2026-12-26:am` 07:56 KST) and 11:00 KST rollout of PRs 1848–1849 (`ledger.sql`, 4 flows imported/published, business `adhoc` backfill, `workflow_backup.py`) | PostgreSQL (`research_mail`), n8n CLI 3.5.6, `workflow_backup.py` | `n8n import:workflow`, `n8n publish:workflow`, `workflow_backup.py` | 0 | PASS | This Task: both emails `sent`; 1 `adhoc` row migrated to `adhoc2217` `backfill`; `workflows=17 committed=4`, `drifted_workflows=0` | false | - |
+| E29 | AC-0003 | W10 | observation | Real absence alerts (`drive_briefing.missing_alert`, 2026-12-25 19:45 KST, `run_id=7326`) and morning status summary (`infra-status:2026-12-26`, 2026-12-26 07:10 KST) | PostgreSQL (`research_mail`), published `DriveBriefMiss01` and `InfraStatusMail1` | - | 0 | PASS | This Task: `drive-jobs-briefing` and `drive-money-briefing` `2026-12-25 am` absence alerts `state=sent`; `infra-status:2026-12-26` `state=sent` | true | E21 |
 
 ### Resolution Links
 
-E04 is open, and W6 adds the first rounds of the jobs and the money tracker to it. The Google read, the ledger and the schedule have been seen in the
-running n8n, and so have the first emails and Telegram messages. An absence alert has
-not.
+E29 resolves E21: two real absence alerts (`drive-jobs-briefing` and `drive-money-briefing`, `2026-12-25 am`) were sent on 2026-12-25 19:45 KST and the `2026-12-26` 07:10 KST status summary was sent. `drive-email-dev` delivered its first new round on 2026-12-26 07:56 KST (`ready`/`sent`). E04 stays open for the first non-empty (`item_count > 0`) briefing rounds of the business, jobs and money trackers (their 2026-12-26 morning rounds were `recorded` with `reason=empty`).
 
 ## Acceptance Decision
 
@@ -392,8 +391,7 @@ not.
 
 ### Remaining Conditions
 
-A real absence alert, the first new round of the business, the jobs and the money
-tracker, a status summary in the new template, and the owner's acceptance.
+The first non-empty (`item_count > 0`) new briefing round of the business, jobs and money trackers, and the owner's acceptance.
 
 ## Handoff
 
@@ -404,4 +402,4 @@ the open conditions in RUN-0053.
 
 ### Next Owner
 
-@buenhyden, for the acceptance after the morning rounds of 2026-12-25.
+@buenhyden, for the acceptance after the first non-empty briefing rounds of business, jobs and money.
