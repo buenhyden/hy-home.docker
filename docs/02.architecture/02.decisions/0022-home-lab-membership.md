@@ -1,13 +1,13 @@
 ---
 title: "HOME Membership and Planned LABs"
-version: "2.0.7"
+version: "2.0.8"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-26"
 artifact_id: "PROD-ADR-0022"
 parent_ids:
 - "PROD-AD-0004"
@@ -54,13 +54,14 @@ Target HOME members by tier, after the follow-up moves:
 | `12-analytics` | none |
 | `13-experience` | none (storybook moved to a LAB on 2026-12-10) |
 
-Planned LABs, pending until each move lands under `labs/<name>/`: neo4j,
-pact-broker and wiremock.
+Planned LABs, pending until each move lands under `labs/<name>/`: pact-broker
+and wiremock.
 Until its move merges, each still runs from its root include.
 
 Existing LABs: cassandra, couchdb, dbt, jupyterlab, kafka-cluster (with Schema
 Registry and Kafka Connect), lakehouse (Flink,
-Spark, Trino, Great Expectations), locust, mongodb, open-notebook (with its
+Spark, Trino, Great Expectations), locust, mongodb, neo4j (moved from HOME on
+2026-12-26), open-notebook (with its
 surrealdb), open-webui, opensearch-cluster,
 postgresql-ha, sonarqube, stalwart, storybook (moved from HOME on 2026-12-10),
 superset, terrakube and valkey-cluster.

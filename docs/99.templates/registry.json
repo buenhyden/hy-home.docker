@@ -3920,7 +3920,8 @@
         "labs/open-notebook/surrealdb/README.md",
         "labs/storybook/README.md",
         "labs/storybook/nextjs/README.md",
-        "labs/storybook/nextjs/packages/ui/README.md"
+        "labs/storybook/nextjs/packages/ui/README.md",
+        "labs/neo4j/README.md"
       ],
       "artifact_id_pattern": null,
       "identity_relation": "none",
@@ -5671,7 +5672,7 @@
         "TERM-PROFILE",
         "TERM-REGISTRY"
       ],
-      "applicability": "Applies to every file the package-readme profile owns: infra/{subpath}/README.md, examples/sample-web-service/README.md, labs/cassandra/README.md, labs/couchdb/README.md and 34 more registered paths.",
+      "applicability": "Applies to every file the package-readme profile owns: infra/{subpath}/README.md, examples/sample-web-service/README.md, labs/cassandra/README.md, labs/couchdb/README.md and 35 more registered paths.",
       "relationships": [
         "Describes the infra/ package beside it and links its Guide, Runbook and Policy owners."
       ],

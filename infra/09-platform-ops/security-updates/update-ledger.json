@@ -65,7 +65,6 @@
     "n8n-sandbox-runner-1",
     "n8n-task-runner-worker",
     "n8n-worker",
-    "neo4j",
     "node-exporter",
     "oauth2-proxy",
     "ollama-exporter",
@@ -97,7 +96,7 @@
   "include_inputs": [
     {
       "path": "docker-compose.yml",
-      "sha256": "d21e83e96f5848aa642f15e1c57d5a313618042b246eaf966efd1012bd118580"
+      "sha256": "8ae90064fa42f3084cf946dfc15086a6c0e684a9bdece6e7b53d9f48e5201af9"
     },
     {
       "path": "infra/01-gateway/traefik/docker-compose.yml",
@@ -122,10 +121,6 @@
     {
       "path": "infra/04-data/mng-db/docker-compose.yml",
       "sha256": "d68562a9bbf8a52a1e5ad5a01b2203dd5fb9b1bd86b07700a33d07e6c88f6fa4"
-    },
-    {
-      "path": "infra/04-data/neo4j/docker-compose.yml",
-      "sha256": "d14b4a6bbb0b16784483088eed48b302aaf64f191a4f2a8abd7eecd017ff520b"
     },
     {
       "path": "infra/04-data/qdrant/docker-compose.yml",
@@ -18698,272 +18693,6 @@
       },
       "sec01_fresh_review_20261214": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261214/services/n8n-worker"
-      }
-    },
-    {
-      "service": "neo4j",
-      "scope": "root",
-      "compose_file": "infra/04-data/neo4j/docker-compose.yml",
-      "current_declared": "neo4j:5.26.34-community@sha256:0bf0ec1c55ca60ea3841fe33615921909b3dd355cd77c1f37ef121fb7192cc88",
-      "profiles_declared": [
-        "graph"
-      ],
-      "build_source": null,
-      "current_running": [],
-      "runtime_presence": "NOT_OBSERVED",
-      "latest_version": "5.26.34",
-      "target_version": "5.26.34",
-      "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
-      "release_url": "https://hub.docker.com/v2/repositories/library/neo4j/tags?page_size=100&ordering=last_updated",
-      "target_index_digest": "UNKNOWN",
-      "target_manifest_digest": "UNKNOWN",
-      "target_config_digest": "UNKNOWN",
-      "platform": "UNKNOWN",
-      "source_release_date": "2026-11-24",
-      "advisory_urls": [
-        "https://neo4j.com/security/advisories/",
-        "https://neo4j.com/release-notes/database/neo4j-5-26-34/",
-        "https://neo4j.com/release-notes/database/neo4j-5-26-31/",
-        "https://api.github.com/advisories?ecosystem=maven&affects=org.neo4j:neo4j&per_page=50"
-      ],
-      "applicability": "UNKNOWN",
-      "support_end": "UNKNOWN",
-      "compatibility": "NOT_RUN",
-      "backup": "NOT_RUN",
-      "rollback": "NOT_RUN",
-      "native_test": "NOT_RUN",
-      "deployment": "NOT_RUN",
-      "signature": "NOT_RUN",
-      "sbom_scan": "NOT_RUN",
-      "disposition": "BLOCKED",
-      "blocker": {
-        "owner": "SEC01",
-        "discovered_at": "2026-12-09T14:54:17.387604+00:00",
-        "next_validation_due": "2026-12-16T14:54:17.387604+00:00",
-        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-        "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
-        "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
-        "service_owner_role": "Existing service owner named by current_public_assessment"
-      },
-      "source_owner_repository": "UNKNOWN",
-      "current_repo_digests": [],
-      "current_image_ids": [],
-      "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
-      "next_fact_command": [
-        "docker",
-        "buildx",
-        "imagetools",
-        "inspect",
-        "neo4j:5.26.30-community",
-        "--format",
-        "{{json (index .Image \"linux/amd64\").Config.Labels}}"
-      ],
-      "source_refreshed_at": "2026-12-09T14:54:17.387604+00:00",
-      "source_input_sha256": "d14b4a6bbb0b16784483088eed48b302aaf64f191a4f2a8abd7eecd017ff520b",
-      "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
-      "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
-      "official_supplier_lookup_refs": [
-        "neo4j"
-      ],
-      "supplier_lookup_blocker": "Calendar release2026.09.0 and current-LTS patch5.26.32 differ; extension/license/restore compatibility and major migration remain unresolved.",
-      "official_supplier_observation_scope": "release-lookups.json#/root_official_refresh; candidate observations only. Stable/target/security/runtime fields retain their separate dated evidence.",
-      "official_release_assessment": {
-        "assessed_at": "2026-10-15T19:11:19.381778+00:00",
-        "release_status": "COMPONENT_RELEASES_VERIFIED_IMAGE_MAPPING_REQUIRED",
-        "release_fact_refs": [
-          "release-lookups.json#/root_official_refresh/release_metadata_refresh/supplier_release_interpretations/neo4j"
-        ],
-        "remaining_barrier": "Calendar release2026.09.0 and current-LTS patch5.26.32 differ; extension/license/restore compatibility and major migration remain unresolved.",
-        "next_owner": "SEC01 release/artifact evidence owner and neo4j service build/migration/recovery owner",
-        "source_target_security_native_deployment": "UNCHANGED",
-        "legacy_supplier_lookup_blocker": "Historical source-only interpretation preserved verbatim; current dated remaining_barrier supersedes its release-channel assessment only."
-      },
-      "current_public_assessment": {
-        "supplier_group": "neo4j",
-        "owner": "SEC01 and existing service owner",
-        "review_at": "2026-10-27",
-        "source_implementation": "CURRENT_SOURCE_RETAINED; see specific disposition",
-        "runtime_security_delivery": "NOT_RUN; no acceptance promotion",
-        "rollback": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
-        "candidate": "5.26.32retainedline;calendar2026.10.1latest",
-        "decision": "DEFER_IMAGE_SOAK_AND_STATE",
-        "reason": "Product5.26.32published9Oct(matured16Oct),butselectedDockerartifacttaglastpushed23Oct(7daysoakuntil30Oct). Calendar2026.10.1published23Octrequiresseparatemigration. SupportarticleHTTP200renderedemptyJSthusEOLnotverified.",
-        "exit_condition": "ConfirmmanagerreleaseTimestampforselectedimage;conservatively30Oct+Cypher/plugin/storeformat/emptyrestorechecks;noinplacecalendarupgrade.",
-        "eligible_after_7_days": "product2026-10-16;selectedOCI2026-10-30T17:18:27.429151Z",
-        "evidence_refs": [
-          "neo4j-downloads",
-          "neo4j-lts-oci",
-          "neo4j-support(JScontentunusable)",
-          "https://neo4j.com/deployment-center/",
-          "https://hub.docker.com/v2/repositories/library/neo4j/tags/5.26.32-community"
-        ],
-        "fact_checked_at": "2026-10-26T09:45:12.544894+00:00",
-        "service": "neo4j",
-        "compose_file": "infra/04-data/neo4j/docker-compose.yml",
-        "current_declared": "neo4j:5.26.30-community",
-        "resolved_source": {
-          "image": "neo4j:5.26.30-community",
-          "build": null,
-          "chain": [
-            "infra/04-data/neo4j/docker-compose.yml#neo4j",
-            "infra/common-optimizations.yml#template-stateful-med"
-          ]
-        },
-        "existing_target_version": "2026.09.0",
-        "assessed_at": "2026-10-26T10:32:14.784990+00:00",
-        "selected_component": {
-          "latest": "5.26.32",
-          "current_source_target": "5.26.30",
-          "channel": "stable",
-          "meaning": "Selected application/component source fact only. Other components and exact artifact/runtime have independent disposition; global major is not conflated with retained channel."
-        }
-      },
-      "historical_target_artifact_binding": {
-        "source_revision": "c05a59007aa16e8874b05805f41e7aed606260fe",
-        "fields": {
-          "target_version": "2026.09.0",
-          "target_index_digest": "UNKNOWN",
-          "target_manifest_digest": "UNKNOWN",
-          "target_config_digest": "UNKNOWN"
-        },
-        "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
-      },
-      "target_source_image": "neo4j:5.26.34-community@sha256:0bf0ec1c55ca60ea3841fe33615921909b3dd355cd77c1f37ef121fb7192cc88",
-      "target_build_materials": [],
-      "target_declared_digest": "UNKNOWN",
-      "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "current_target_artifact_binding": {
-        "source_version": "5.26.34",
-        "source_image": "neo4j:5.26.34-community@sha256:0bf0ec1c55ca60ea3841fe33615921909b3dd355cd77c1f37ef121fb7192cc88",
-        "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
-      },
-      "upstream_reported_tag": "UNKNOWN",
-      "master_20261110_public_refresh": {
-        "task": "SEC01 round Task retired before the P17 cutover (round master_20261110_public_refresh)",
-        "retrieved_at": "2026-11-10T13:47:09.345Z",
-        "declared_source_retained": true,
-        "result": "VENDOR_RELEASE_LINE_FACTS",
-        "lookup_ref": "release-lookups.json#/master_20261110_public_refresh/vendor/3",
-        "latest_product_version": "2026.10.2",
-        "selected_lts_latest": "5.26.33",
-        "top_level_stable_lookup": "UNCHANGED; selected LTS and product latest require an explicit channel decision",
-        "artifact_boundary": {
-          "declared_subject": "neo4j:5.26.33-community@sha256:ec10d705830a340c7438e125cb5c4f90522b85369d877c9a581c3de5974ab3d6",
-          "declared_digest": "sha256:ec10d705830a340c7438e125cb5c4f90522b85369d877c9a581c3de5974ab3d6",
-          "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
-          "signature": "NOT_RUN",
-          "provenance": "NOT_RUN",
-          "sbom": "NOT_RUN",
-          "upstream_metadata_proves_custom_image": false,
-          "next_owner": "RUN-0009 per-artifact promotion step"
-        }
-      },
-      "master_20261111_public_refresh": {
-        "task": "SEC01 round Task retired before the P17 cutover (round master_20261111_public_refresh)",
-        "assessed_at": "2026-11-10T21:08:37.550397+00:00",
-        "previously_missing_fresh_lookup": true,
-        "lookup_ref": "release-lookups.json#/master_20261111_public_refresh/channel_research/platform",
-        "previous_lookup_fields": {
-          "latest_version": "5.26.32",
-          "channel": "stable",
-          "checked_at": "2026-10-26T09:45:12.544894+00:00",
-          "release_url": "https://neo4j.com/deployment-center/"
-        },
-        "channel_rationale": "Global current production download2026.10.2; selected5.26LTS patch5.26.33 is separately recorded and not relabeled latest.",
-        "target_version_retained": "5.26.33",
-        "declared_source_retained": true,
-        "security_applicability_review": "NOT_RUN; release/channel research does not renew reviewed_at or supply an applicability decision.",
-        "artifact_boundary": {
-          "declared_subject": "neo4j:5.26.33-community@sha256:ec10d705830a340c7438e125cb5c4f90522b85369d877c9a581c3de5974ab3d6",
-          "declared_digest": "sha256:ec10d705830a340c7438e125cb5c4f90522b85369d877c9a581c3de5974ab3d6",
-          "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
-          "signature": "NOT_RUN",
-          "provenance": "NOT_RUN",
-          "sbom": "NOT_RUN",
-          "upstream_metadata_proves_custom_image": false,
-          "next_owner": "RUN-0009 per-artifact promotion step"
-        },
-        "latest_gate_missing": [
-          "latest_mismatch"
-        ],
-        "security_gate_missing": [
-          "fresh_review",
-          "primary_advisory",
-          "reviewed_decision"
-        ],
-        "remaining_latest_actions": [
-          "W109: disposition candidate5.26.33 against observed latest2026.10.2; compatibility/recovery and an approved source update remain separate. Candidate retained."
-        ],
-        "next_evidence_owner": "RUN-0009 per-artifact promotion step"
-      },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
-      "decision": "not-affected",
-      "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 5.26.34 is the latest 5.26 LTS tag. GHSA-4j3g-rwwq-4p54 is fixed in 5.26.21; GHSA-xr72-g735-4vwp (low) needs the query log opened as HTML and the vendor states no security impact, and HOME reads logs as plain text.",
-      "master_20261111_advisory_review": {
-        "task": "SEC01 round Task retired before the P17 cutover (round master_20261111_advisory_review)",
-        "reviewed_at": "2026-11-26T10:20:33.945350+00:00",
-        "reviewed_subject": {
-          "declaration": "neo4j:5.26.34-community@sha256:2c48628bc28c68d7e2787f76262dfc9d7c21a8f7f290e30da901c489aa7fe50d",
-          "source_input_sha256": "f7cf17b4fa054c88a792d2a07e1315a5dd62b0e3b7046cfb71a8acd955ba71ec",
-          "assessment_version": "5.26.34",
-          "version_binding_note": "Same-tag registry digest refresh on 2026-11-24; the version-based assessment carries over and runtime contents were not newly inspected."
-        },
-        "security_applicability": "NOT_AFFECTED",
-        "bounded_research_applicability": "NOT_AFFECTED",
-        "source_action": "retain",
-        "security_decision": "not-affected",
-        "advisory_refs": [
-          "https://neo4j.com/security/advisories/",
-          "https://neo4j.com/release-notes/database/neo4j-5-26-34/",
-          "https://neo4j.com/release-notes/database/neo4j-5-26-31/"
-        ],
-        "concrete_advisory_refs": [
-          "https://neo4j.com/security/advisories/",
-          "https://neo4j.com/release-notes/database/neo4j-5-26-34/",
-          "https://neo4j.com/release-notes/database/neo4j-5-26-31/"
-        ],
-        "advisory_discovery": [],
-        "coverage_limits": [
-          "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
-          "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred."
-        ],
-        "reason": "5.26.34 is at or above every 5.26 fixed version the Neo4j advisories name for Community (5.26.15, 5.26.21, 5.26.29) and the 5.26.31 floor recorded for CVE-2026-1337; re-checked on 2026-11-26 for the Renovate update from 5.26.33.",
-        "next_action": "Keep 5.26.34; runtime acceptance is recorded at the owner-approved recreate.",
-        "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/data",
-        "latest_disposition": {
-          "action": "retain-supported-line",
-          "target_retained": "5.26.34",
-          "observed_latest": "2026.10.2",
-          "previous_gate_missing": [
-            "latest_mismatch"
-          ],
-          "reason": "5.26.34 is at or above every 5.26 fixed version the Neo4j advisories name for Community (5.26.15, 5.26.21, 5.26.29) and the 5.26.31 floor recorded for CVE-2026-1337; re-checked on 2026-11-26 for the Renovate update from 5.26.33.",
-          "next_action": "Keep 5.26.34; runtime acceptance is recorded at the owner-approved recreate."
-        },
-        "operational_execution": "NOT_RUN",
-        "owner": "POL-0086 release-age gate and RUN-0009 per-artifact promotion step",
-        "previous_security_fields": {
-          "reviewed_at": null,
-          "decision": null,
-          "affected_confirmed": null,
-          "reason": null,
-          "advisory_urls": [],
-          "current_version": null,
-          "candidate_version": null
-        }
-      },
-      "master_20261111_artifact_review": {
-        "latest_ref": "release-lookups.json#/master_20261111_artifact_review/latest/neo4j"
-      },
-      "sec01_fresh_review_20261127": {
-        "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/neo4j"
-      },
-      "sec01_fresh_review_20261130": {
-        "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/neo4j"
       }
     },
     {
@@ -76514,6 +76243,141 @@
         }
       ],
       "meaning": "5 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 34 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance."
+    },
+    {
+      "source_revision": "7b993ad8e8d5b12e931bba832b2a50edb876cbae",
+      "refreshed_at": "2026-12-26T04:26:49.643279+00:00",
+      "revision_scope": "Compose file hash re-binding only",
+      "input_manifest_sha256": "a23e973f12f21281efd57fe57208a2c0f57556adaaa5f8fc4a5108d4ad903574",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "d21e83e96f5848aa642f15e1c57d5a313618042b246eaf966efd1012bd118580"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "d16591bc74cba24e5149438fe30ef233ec7ec5324e255b06dd769491d4db9a31"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "27207140e8e14f93a2c390a286044e5f7bce51c82cbe8df87a3bade2307b721f"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "96ecf480b97bfe9c30775f65f16ed0b60c5fb1b013e7870e0fdea809e2a78610"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "c69fadc765558eb1dd310ac8b7cf3ad2430284c0dc56055bfd358efe883b0638"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "657dff4241f7b6ee5ba1488706a04062249b1f7bb7f08dfd255d15cf448e5225"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "d68562a9bbf8a52a1e5ad5a01b2203dd5fb9b1bd86b07700a33d07e6c88f6fa4"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "8c6756c20eb61c82b4e3cbf487be0c3da5b40bddf1f7f747c7fe456d489bfe82"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "b931a8ab3b9d595df8948daecdb3ad9964f04f83f488549bca5045221ac0823f"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "5e7e98c75bd592b87ad51b3f06c3d77bf12b016db30992cdbe6abc6d1e792d43"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "b21a0590313e3889d1dd31a334361cae24daa8ff1bde7dbecec45e0b07cea7fe"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "98d91aa9baa913be34235b2f6e0f7d9ff6eee05bc57b5fdb145c6ca832957ae1"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "8f0d7906b89bf7b376d077f65dbcbe138eed919175e0ba4cdc25b30323cb41eb"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "2c969ff74c0e2188c2a484c12bc7746b9913a4ba5ecb9ea222bec9bc8cb980bf"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "42e11a93bfd066dde73cf172bba56a02a4be3ce39a3c0ce14bcb8fcee682c6a9"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "1b6eba1039ef05f5e6bb78f379886bdffb933ef3a93644258f1c252737f72009"
+        },
+        {
+          "path": "infra/08-ai/firecrawl/docker-compose.yml",
+          "sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "cdf234f335592b0d87335db7189ccd0db1d9fbfcffe37ad221f14313ff28e6a7"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "62f6de423e085e43a70cb09922afd8445b05e8f472e4478bf82452d2215e657a"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "3545d18508569dbd574ce1505f5865044239638ed3e1b301eb2230653b47f6b0"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "4791346adcb4cda16e44540b806ff9e4f4ec651b0c9c63376c57c4b370084d7d"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "7e4e1b9d586dce32342118e62389182246bfceaeb6716fd597cb4aa019a4667c"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "888f6950e946fc0d5c06cf07f93abe395d09a3d13ba9603669afb76fa2802f7d"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "a87408f58b8dcaa68f2862ae6f1dcbb0733e153263a31d50aba36069c0fae6fb"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "b7fb3c5dd61abe151fbbbf650f86ccf1e6e13ebb20b917153ad278608b77cbd0"
+        },
+        {
+          "path": "infra/11-quality/pact-broker/docker-compose.yml",
+          "sha256": "4b8cbc3dd32d0ec322fff6b08367ce9bed54465e60d9fa02707ec8f01f33023d"
+        },
+        {
+          "path": "infra/11-quality/wiremock/docker-compose.yml",
+          "sha256": "2db0e30ac05c10278f8d949a45cc5fdc208c54cc901cb4f6154b6775e2999445"
+        }
+      ],
+      "changed_inputs": [
+        "docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [],
+      "meaning": "1 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 0 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance.",
+      "removed_inputs": [
+        "infra/04-data/neo4j/docker-compose.yml"
+      ],
+      "removed_services": [
+        "neo4j"
+      ]
     }
   ],
   "delivery_preconditions": {
@@ -85182,6 +85046,278 @@
         },
         "sec01_fresh_review_20261130": {
           "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/storybook-mcp"
+        }
+      }
+    },
+    {
+      "service": "neo4j",
+      "current_scope": "lab",
+      "current_compose_file": "labs/neo4j/docker-compose.yml",
+      "disposition": "OUT_OF_SCOPE",
+      "original_root_row": {
+        "service": "neo4j",
+        "scope": "root",
+        "compose_file": "infra/04-data/neo4j/docker-compose.yml",
+        "current_declared": "neo4j:5.26.34-community@sha256:0bf0ec1c55ca60ea3841fe33615921909b3dd355cd77c1f37ef121fb7192cc88",
+        "profiles_declared": [
+          "graph"
+        ],
+        "build_source": null,
+        "current_running": [],
+        "runtime_presence": "NOT_OBSERVED",
+        "latest_version": "5.26.34",
+        "target_version": "5.26.34",
+        "channel": "stable",
+        "checked_at": "2026-11-30T11:35:33+00:00",
+        "release_url": "https://hub.docker.com/v2/repositories/library/neo4j/tags?page_size=100&ordering=last_updated",
+        "target_index_digest": "UNKNOWN",
+        "target_manifest_digest": "UNKNOWN",
+        "target_config_digest": "UNKNOWN",
+        "platform": "UNKNOWN",
+        "source_release_date": "2026-11-24",
+        "advisory_urls": [
+          "https://neo4j.com/security/advisories/",
+          "https://neo4j.com/release-notes/database/neo4j-5-26-34/",
+          "https://neo4j.com/release-notes/database/neo4j-5-26-31/",
+          "https://api.github.com/advisories?ecosystem=maven&affects=org.neo4j:neo4j&per_page=50"
+        ],
+        "applicability": "UNKNOWN",
+        "support_end": "UNKNOWN",
+        "compatibility": "NOT_RUN",
+        "backup": "NOT_RUN",
+        "rollback": "NOT_RUN",
+        "native_test": "NOT_RUN",
+        "deployment": "NOT_RUN",
+        "signature": "NOT_RUN",
+        "sbom_scan": "NOT_RUN",
+        "disposition": "BLOCKED",
+        "blocker": {
+          "owner": "SEC01",
+          "discovered_at": "2026-12-09T14:54:17.387604+00:00",
+          "next_validation_due": "2026-12-16T14:54:17.387604+00:00",
+          "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+          "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+          "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+          "service_owner_role": "Existing service owner named by current_public_assessment"
+        },
+        "source_owner_repository": "UNKNOWN",
+        "current_repo_digests": [],
+        "current_image_ids": [],
+        "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
+        "next_fact_command": [
+          "docker",
+          "buildx",
+          "imagetools",
+          "inspect",
+          "neo4j:5.26.30-community",
+          "--format",
+          "{{json (index .Image \"linux/amd64\").Config.Labels}}"
+        ],
+        "source_refreshed_at": "2026-12-09T14:54:17.387604+00:00",
+        "source_input_sha256": "d14b4a6bbb0b16784483088eed48b302aaf64f191a4f2a8abd7eecd017ff520b",
+        "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
+        "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
+        "official_supplier_lookup_refs": [
+          "neo4j"
+        ],
+        "supplier_lookup_blocker": "Calendar release2026.09.0 and current-LTS patch5.26.32 differ; extension/license/restore compatibility and major migration remain unresolved.",
+        "official_supplier_observation_scope": "release-lookups.json#/root_official_refresh; candidate observations only. Stable/target/security/runtime fields retain their separate dated evidence.",
+        "official_release_assessment": {
+          "assessed_at": "2026-10-15T19:11:19.381778+00:00",
+          "release_status": "COMPONENT_RELEASES_VERIFIED_IMAGE_MAPPING_REQUIRED",
+          "release_fact_refs": [
+            "release-lookups.json#/root_official_refresh/release_metadata_refresh/supplier_release_interpretations/neo4j"
+          ],
+          "remaining_barrier": "Calendar release2026.09.0 and current-LTS patch5.26.32 differ; extension/license/restore compatibility and major migration remain unresolved.",
+          "next_owner": "SEC01 release/artifact evidence owner and neo4j service build/migration/recovery owner",
+          "source_target_security_native_deployment": "UNCHANGED",
+          "legacy_supplier_lookup_blocker": "Historical source-only interpretation preserved verbatim; current dated remaining_barrier supersedes its release-channel assessment only."
+        },
+        "current_public_assessment": {
+          "supplier_group": "neo4j",
+          "owner": "SEC01 and existing service owner",
+          "review_at": "2026-10-27",
+          "source_implementation": "CURRENT_SOURCE_RETAINED; see specific disposition",
+          "runtime_security_delivery": "NOT_RUN; no acceptance promotion",
+          "rollback": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+          "candidate": "5.26.32retainedline;calendar2026.10.1latest",
+          "decision": "DEFER_IMAGE_SOAK_AND_STATE",
+          "reason": "Product5.26.32published9Oct(matured16Oct),butselectedDockerartifacttaglastpushed23Oct(7daysoakuntil30Oct). Calendar2026.10.1published23Octrequiresseparatemigration. SupportarticleHTTP200renderedemptyJSthusEOLnotverified.",
+          "exit_condition": "ConfirmmanagerreleaseTimestampforselectedimage;conservatively30Oct+Cypher/plugin/storeformat/emptyrestorechecks;noinplacecalendarupgrade.",
+          "eligible_after_7_days": "product2026-10-16;selectedOCI2026-10-30T17:18:27.429151Z",
+          "evidence_refs": [
+            "neo4j-downloads",
+            "neo4j-lts-oci",
+            "neo4j-support(JScontentunusable)",
+            "https://neo4j.com/deployment-center/",
+            "https://hub.docker.com/v2/repositories/library/neo4j/tags/5.26.32-community"
+          ],
+          "fact_checked_at": "2026-10-26T09:45:12.544894+00:00",
+          "service": "neo4j",
+          "compose_file": "infra/04-data/neo4j/docker-compose.yml",
+          "current_declared": "neo4j:5.26.30-community",
+          "resolved_source": {
+            "image": "neo4j:5.26.30-community",
+            "build": null,
+            "chain": [
+              "infra/04-data/neo4j/docker-compose.yml#neo4j",
+              "infra/common-optimizations.yml#template-stateful-med"
+            ]
+          },
+          "existing_target_version": "2026.09.0",
+          "assessed_at": "2026-10-26T10:32:14.784990+00:00",
+          "selected_component": {
+            "latest": "5.26.32",
+            "current_source_target": "5.26.30",
+            "channel": "stable",
+            "meaning": "Selected application/component source fact only. Other components and exact artifact/runtime have independent disposition; global major is not conflated with retained channel."
+          }
+        },
+        "historical_target_artifact_binding": {
+          "source_revision": "c05a59007aa16e8874b05805f41e7aed606260fe",
+          "fields": {
+            "target_version": "2026.09.0",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN"
+          },
+          "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
+        },
+        "target_source_image": "neo4j:5.26.34-community@sha256:0bf0ec1c55ca60ea3841fe33615921909b3dd355cd77c1f37ef121fb7192cc88",
+        "target_build_materials": [],
+        "target_declared_digest": "UNKNOWN",
+        "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "current_target_artifact_binding": {
+          "source_version": "5.26.34",
+          "source_image": "neo4j:5.26.34-community@sha256:0bf0ec1c55ca60ea3841fe33615921909b3dd355cd77c1f37ef121fb7192cc88",
+          "status": "UNBOUND_CURRENT_TARGET",
+          "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
+        },
+        "upstream_reported_tag": "UNKNOWN",
+        "master_20261110_public_refresh": {
+          "task": "SEC01 round Task retired before the P17 cutover (round master_20261110_public_refresh)",
+          "retrieved_at": "2026-11-10T13:47:09.345Z",
+          "declared_source_retained": true,
+          "result": "VENDOR_RELEASE_LINE_FACTS",
+          "lookup_ref": "release-lookups.json#/master_20261110_public_refresh/vendor/3",
+          "latest_product_version": "2026.10.2",
+          "selected_lts_latest": "5.26.33",
+          "top_level_stable_lookup": "UNCHANGED; selected LTS and product latest require an explicit channel decision",
+          "artifact_boundary": {
+            "declared_subject": "neo4j:5.26.33-community@sha256:ec10d705830a340c7438e125cb5c4f90522b85369d877c9a581c3de5974ab3d6",
+            "declared_digest": "sha256:ec10d705830a340c7438e125cb5c4f90522b85369d877c9a581c3de5974ab3d6",
+            "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
+            "signature": "NOT_RUN",
+            "provenance": "NOT_RUN",
+            "sbom": "NOT_RUN",
+            "upstream_metadata_proves_custom_image": false,
+            "next_owner": "RUN-0009 per-artifact promotion step"
+          }
+        },
+        "master_20261111_public_refresh": {
+          "task": "SEC01 round Task retired before the P17 cutover (round master_20261111_public_refresh)",
+          "assessed_at": "2026-11-10T21:08:37.550397+00:00",
+          "previously_missing_fresh_lookup": true,
+          "lookup_ref": "release-lookups.json#/master_20261111_public_refresh/channel_research/platform",
+          "previous_lookup_fields": {
+            "latest_version": "5.26.32",
+            "channel": "stable",
+            "checked_at": "2026-10-26T09:45:12.544894+00:00",
+            "release_url": "https://neo4j.com/deployment-center/"
+          },
+          "channel_rationale": "Global current production download2026.10.2; selected5.26LTS patch5.26.33 is separately recorded and not relabeled latest.",
+          "target_version_retained": "5.26.33",
+          "declared_source_retained": true,
+          "security_applicability_review": "NOT_RUN; release/channel research does not renew reviewed_at or supply an applicability decision.",
+          "artifact_boundary": {
+            "declared_subject": "neo4j:5.26.33-community@sha256:ec10d705830a340c7438e125cb5c4f90522b85369d877c9a581c3de5974ab3d6",
+            "declared_digest": "sha256:ec10d705830a340c7438e125cb5c4f90522b85369d877c9a581c3de5974ab3d6",
+            "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
+            "signature": "NOT_RUN",
+            "provenance": "NOT_RUN",
+            "sbom": "NOT_RUN",
+            "upstream_metadata_proves_custom_image": false,
+            "next_owner": "RUN-0009 per-artifact promotion step"
+          },
+          "latest_gate_missing": [
+            "latest_mismatch"
+          ],
+          "security_gate_missing": [
+            "fresh_review",
+            "primary_advisory",
+            "reviewed_decision"
+          ],
+          "remaining_latest_actions": [
+            "W109: disposition candidate5.26.33 against observed latest2026.10.2; compatibility/recovery and an approved source update remain separate. Candidate retained."
+          ],
+          "next_evidence_owner": "RUN-0009 per-artifact promotion step"
+        },
+        "reviewed_at": "2026-11-30T11:35:33+00:00",
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 5.26.34 is the latest 5.26 LTS tag. GHSA-4j3g-rwwq-4p54 is fixed in 5.26.21; GHSA-xr72-g735-4vwp (low) needs the query log opened as HTML and the vendor states no security impact, and HOME reads logs as plain text.",
+        "master_20261111_advisory_review": {
+          "task": "SEC01 round Task retired before the P17 cutover (round master_20261111_advisory_review)",
+          "reviewed_at": "2026-11-26T10:20:33.945350+00:00",
+          "reviewed_subject": {
+            "declaration": "neo4j:5.26.34-community@sha256:2c48628bc28c68d7e2787f76262dfc9d7c21a8f7f290e30da901c489aa7fe50d",
+            "source_input_sha256": "f7cf17b4fa054c88a792d2a07e1315a5dd62b0e3b7046cfb71a8acd955ba71ec",
+            "assessment_version": "5.26.34",
+            "version_binding_note": "Same-tag registry digest refresh on 2026-11-24; the version-based assessment carries over and runtime contents were not newly inspected."
+          },
+          "security_applicability": "NOT_AFFECTED",
+          "bounded_research_applicability": "NOT_AFFECTED",
+          "source_action": "retain",
+          "security_decision": "not-affected",
+          "advisory_refs": [
+            "https://neo4j.com/security/advisories/",
+            "https://neo4j.com/release-notes/database/neo4j-5-26-34/",
+            "https://neo4j.com/release-notes/database/neo4j-5-26-31/"
+          ],
+          "concrete_advisory_refs": [
+            "https://neo4j.com/security/advisories/",
+            "https://neo4j.com/release-notes/database/neo4j-5-26-34/",
+            "https://neo4j.com/release-notes/database/neo4j-5-26-31/"
+          ],
+          "advisory_discovery": [],
+          "coverage_limits": [
+            "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
+            "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred."
+          ],
+          "reason": "5.26.34 is at or above every 5.26 fixed version the Neo4j advisories name for Community (5.26.15, 5.26.21, 5.26.29) and the 5.26.31 floor recorded for CVE-2026-1337; re-checked on 2026-11-26 for the Renovate update from 5.26.33.",
+          "next_action": "Keep 5.26.34; runtime acceptance is recorded at the owner-approved recreate.",
+          "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/data",
+          "latest_disposition": {
+            "action": "retain-supported-line",
+            "target_retained": "5.26.34",
+            "observed_latest": "2026.10.2",
+            "previous_gate_missing": [
+              "latest_mismatch"
+            ],
+            "reason": "5.26.34 is at or above every 5.26 fixed version the Neo4j advisories name for Community (5.26.15, 5.26.21, 5.26.29) and the 5.26.31 floor recorded for CVE-2026-1337; re-checked on 2026-11-26 for the Renovate update from 5.26.33.",
+            "next_action": "Keep 5.26.34; runtime acceptance is recorded at the owner-approved recreate."
+          },
+          "operational_execution": "NOT_RUN",
+          "owner": "POL-0086 release-age gate and RUN-0009 per-artifact promotion step",
+          "previous_security_fields": {
+            "reviewed_at": null,
+            "decision": null,
+            "affected_confirmed": null,
+            "reason": null,
+            "advisory_urls": [],
+            "current_version": null,
+            "candidate_version": null
+          }
+        },
+        "master_20261111_artifact_review": {
+          "latest_ref": "release-lookups.json#/master_20261111_artifact_review/latest/neo4j"
+        },
+        "sec01_fresh_review_20261127": {
+          "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/neo4j"
+        },
+        "sec01_fresh_review_20261130": {
+          "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/neo4j"
         }
       }
     }

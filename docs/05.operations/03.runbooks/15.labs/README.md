@@ -1,13 +1,13 @@
 ---
 title: "독립 LAB 문서 런북"
-version: "1.3.2"
+version: "1.3.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 ---
 
@@ -34,6 +34,7 @@ layer: "operations"
 | [0026-couchdb.md](0026-couchdb.md) | 범위: LAB 전용 CouchDB 3노드 cluster의 상태, cluster-init 결과, membership, 격리 network의 route 한계를 점검한다. 이 런북은 현재 compose에 맞는 점검 순서와, 별도 승인 후 수행할 fresh |
 | [0027-mongodb.md](0027-mongodb.md) | 범위: LAB 전용 MongoDB replica set의 상태, init job 결과, Mongo Express 접속을 파괴적 데이터 작업 없이 점검한다. 이 런북은 현재 compose에 맞는 점검 순서와, 별도 승인 후 수행할 oplog-consis |
 | [0031-postgresql-cluster.md](0031-postgresql-cluster.md) | 범위: LAB 전용 PostgreSQL HA cluster의 상태, etcd quorum 증상, HAProxy routing, Patroni leadership, init job 상태, exporter readiness를 파괴적 데이터 작업 없이 점검 |
+| [0033-neo4j.md](0033-neo4j.md) | 독립 LAB 단일 Community `neo4j`의 health triage, offline dump 격리 복원 rehearsal 및 HOME 잔존 자원 처분 계약을 다룬다. |
 | [0057-open-webui.md](0057-open-webui.md) | Open WebUI LAB의 준비·기동·장애 대응과 HOME 컨테이너·volume 퇴역 단계를 다루는 런북이다. |
 | [0062-locust.md](0062-locust.md) | Locust LAB 실행 중 target 상태가 나빠지거나 worker 연결이 끊길 때 부하를 멈추고 진단하는 절차다. 시나리오 파일 복구와 승인된 upgrade canary도 다룬다. |
 | [0066-sonarqube.md](0066-sonarqube.md) | SonarQube(`sonarqube` service)의 health·DB 연결 장애, 검색 인덱스 복구, 토큰 사고, DB 복원, 업그레이드 절차다. |

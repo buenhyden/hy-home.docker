@@ -1,13 +1,13 @@
 ---
 title: "데이터베이스와 저장소 정책"
-version: "1.1.2"
+version: "1.1.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 ---
 
@@ -33,7 +33,6 @@ layer: "operations"
 | [0024-seaweedfs.md](0024-seaweedfs.md) | 이 정책은 현재 소스 구성을 데이터 보호, 보안, 리소스, 생명주기와 독립적으로 검증 가능한 운영 통제에 묶는다. |
 | [0028-management-database.md](0028-management-database.md) | 이 정책은 현재 소스 구성을 데이터 보호, 보안, 리소스, 생명주기와 독립적으로 검증 가능한 운영 통제에 묶는다. |
 | [0030-data-optimization-hardening.md](0030-data-optimization-hardening.md) | 이 정책은 현재 소스 구성을 데이터 보호, 보안, 리소스, 생명주기와 독립적으로 검증 가능한 운영 통제에 묶는다. |
-| [0033-neo4j.md](0033-neo4j.md) | 이 정책은 root-active `OPTIONAL` Neo4j 운영 기준을 정의한다. |
 | [0076-redisinsight.md](0076-redisinsight.md) | RedisInsight는 OPTIONAL 자격 증명 보유 관리자 클라이언트다. Gateway 접근은 각 대상 데이터베이스에 대한 최소 권한 부여를 대체하지 않는다. |
 | [0100-development-database.md](0100-development-database.md) | `dev-pg`·`dev-valkey`의 관리 데이터 분리, 최소 권한 provision, 승인 전 실행 금지 경계를 정한다. |
 

@@ -90,8 +90,8 @@
       "release_condition": "Remove when the data directory is pre-owned and the image starts directly as postgres"
     },
     {
-      "scope": "root",
-      "compose_file": "infra/04-data/neo4j/docker-compose.yml",
+      "scope": "lab:neo4j",
+      "compose_file": "labs/neo4j/docker-compose.yml",
       "service": "neo4j",
       "control": "cap_add",
       "allowed_value": [
@@ -105,10 +105,10 @@
       "owner": "@buenhyden",
       "reason": "The neo4j entrypoint wrapper chowns its data and switches to the neo4j user",
       "impact": "Root in the container can change file ownership and switch user until the entrypoint drops privileges",
-      "mitigation": "cap_drop ALL first; no-new-privileges",
-      "verification": "Declared with cap_drop ALL; outside the HOME selection, not run in a retired Spec",
-      "reviewed": "2026-10-09",
-      "review_by": "2027-04-07",
+      "mitigation": "cap_drop ALL first; no-new-privileges; isolated LAB network and data root",
+      "verification": "Declared with cap_drop ALL in labs/neo4j/docker-compose.yml; outside the root HOME selection",
+      "reviewed": "2026-12-26",
+      "review_by": "2027-06-26",
       "release_condition": "Remove when the image starts directly as the neo4j user on pre-owned data"
     },
     {

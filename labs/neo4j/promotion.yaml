@@ -1,0 +1,34 @@
+# Promotion manifest (POL-0107) for the neo4j LAB.
+# resources.services copies the rendered per-container limits and
+# reservations; disk_gib is an estimate.
+# Secret destinations are a plan only and are never created here.
+# Moved out of HOME on 2026-12-26; no HOME service is
+# left to replace, so a promotion adds it back.
+kind: add
+target:
+  folder: infra/04-data/neo4j/
+  profile: graph
+integrations:
+- kind: gateway-route
+  owner: infra/01-gateway/traefik/
+- kind: openbao
+  owner: infra/03-security/openbao/
+secrets:
+- row: LAB-045
+  destination: secrets/db/neo4j/neo4j_password.txt
+documents:
+  guide: docs/05.operations/01.guides/15.labs/0033-neo4j.md
+  runbook: docs/05.operations/03.runbooks/15.labs/0033-neo4j.md
+  guide_target: docs/05.operations/01.guides/05.databases-and-storage/
+  runbook_target: docs/05.operations/03.runbooks/05.databases-and-storage/
+resources:
+  services:
+    neo4j:
+      cpus: 1.0
+      memory_mib: 512
+      reservations:
+        cpus: 0.05
+        memory_mib: 192
+  disk_gib:
+    data: 5
+    images: 1

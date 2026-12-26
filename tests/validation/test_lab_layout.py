@@ -28,6 +28,7 @@ LABS = (
     "lakehouse",
     "locust",
     "mongodb",
+    "neo4j",
     "open-notebook",
     "open-webui",
     "opensearch-cluster",

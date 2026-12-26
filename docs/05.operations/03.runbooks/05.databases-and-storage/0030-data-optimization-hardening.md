@@ -1,13 +1,13 @@
 ---
 title: "04-Data Optimization Hardening Runbook"
-version: "2.2.3"
+version: "2.2.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "RUN-0030"
 parent_ids:
@@ -89,7 +89,7 @@ plaintext로 대체하지 않는다. state-path 충돌이 있으면 ownership이
 때까지 변경을 중단한다.
 
 실제 데이터 손실이나 손상이 발생하면 쓰기를 중단하고 엔진별 runbook을 사용한다.
-management PostgreSQL/Valkey [RUN-0028](0028-management-database.md), 개발 DB [RUN-0100](0100-development-database.md), Neo4j [RUN-0033](0033-neo4j.md), RedisInsight 설정 [RUN-0076](0076-redisinsight.md),
+management PostgreSQL/Valkey [RUN-0028](0028-management-database.md), 개발 DB [RUN-0100](0100-development-database.md), RedisInsight 설정 [RUN-0076](0076-redisinsight.md), LAB 전용 Neo4j [RUN-0033](../15.labs/0033-neo4j.md),
 LAB 전용 Valkey Cluster [RUN-0022](../15.labs/0022-valkey-cluster.md), 또는 SeaweedFS
 [RUN-0024](0024-seaweedfs.md), Qdrant [RUN-0034](../09.ai-and-search/0034-qdrant.md). 이 범용 runbook은 restore shortcut을 제공하지
 않는다.

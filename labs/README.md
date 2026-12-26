@@ -1,13 +1,13 @@
 ---
 title: "독립 LAB source"
-version: "1.4.3"
+version: "1.4.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 created: "2026-10-12"
 ---
 
@@ -47,6 +47,7 @@ build source·설정·helper·Grafana 대시보드가 함께 있습니다. `labs
 | Cassandra | [Compose](cassandra/docker-compose.yml), [안내](cassandra/README.md) | [promotion.yaml](cassandra/promotion.yaml) | 대시보드 |
 | CouchDB | [Compose](couchdb/docker-compose.yml), [안내](couchdb/README.md) | [promotion.yaml](couchdb/promotion.yaml) | [initializer](couchdb/couchdb-cluster-init.sh) |
 | MongoDB | [Compose](mongodb/docker-compose.yml), [안내](mongodb/README.md) | [promotion.yaml](mongodb/promotion.yaml) | 대시보드 |
+| Neo4j | [Compose](neo4j/docker-compose.yml), [안내](neo4j/README.md) | [promotion.yaml](neo4j/promotion.yaml) | secret-aware entrypoint |
 | Kafka | [Compose](kafka-cluster/docker-compose.yml), [안내](kafka-cluster/README.md) | [promotion.yaml](kafka-cluster/promotion.yaml) | Schema Registry·Connect(Debezium) build·대시보드 |
 | OpenSearch | [Compose](opensearch-cluster/docker-compose.yml), [안내](opensearch-cluster/README.md) | [promotion.yaml](opensearch-cluster/promotion.yaml) | build·[Dashboards 설정](opensearch-cluster/opensearch-cluster-dashboards.config)·대시보드 |
 | Open Notebook | [Compose](open-notebook/docker-compose.yml), [안내](open-notebook/README.md) | [promotion.yaml](open-notebook/promotion.yaml) | SurrealDB build·모델 정책 |
@@ -74,6 +75,7 @@ build source·설정·helper·Grafana 대시보드가 함께 있습니다. `labs
 | [Cassandra](cassandra/README.md) | wide-column 저장소 | `cassandra` | 독립 LAB |
 | [CouchDB](couchdb/README.md) | 문서 동기화 저장소 | `couchdb` | 독립 LAB |
 | [MongoDB](mongodb/README.md) | 문서 저장소·replica set | `mongodb` | 독립 LAB |
+| [Neo4j](neo4j/README.md) | 단일 Community 그래프 저장소 | `lab-neo4j` | 2026-12-26 HOME에서 이전 |
 | [Kafka Cluster](kafka-cluster/README.md) | 세 broker KRaft·Schema Registry·Connect 토폴로지 | `lab-kafka` | HOME 단일 broker와 별개 |
 | [OpenSearch Cluster](opensearch-cluster/README.md) | 세 노드 검색 토폴로지 | `opensearch-cluster` | HOME 단일 노드는 2026-12-05 퇴역 |
 | [Open Notebook](open-notebook/README.md) | 노트북 워크스페이스와 전용 SurrealDB | `lab-open-notebook` | 2026-12-05 HOME에서 이전 |

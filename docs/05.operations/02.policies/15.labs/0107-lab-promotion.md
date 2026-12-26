@@ -1,13 +1,13 @@
 ---
 title: "LAB Promotion Policy"
-version: "1.4.3"
+version: "1.4.4"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "POL-0107"
 parent_ids:
@@ -149,7 +149,7 @@ next_review_at: "2027-05-13"
   시작 순서나 격리 보장이 아니다. LAB은 루트에 include하지 않고 LAB 전용 profile과
   `${LAB_DATA_DIR}`를 쓴다.
 - 현재 LAB은 `labs/` 아래 cassandra, couchdb, dbt, jupyterlab, kafka-cluster(Kafka Connect와
-  Schema Registry 포함), lakehouse, locust, mongodb, open-notebook, open-webui, opensearch-cluster,
+  Schema Registry 포함), lakehouse, locust, mongodb, neo4j, open-notebook, open-webui, opensearch-cluster,
   postgresql-ha, sonarqube, stalwart, storybook, superset, terrakube, valkey-cluster다.
 - HOME의 Kafka는 단일 broker KRaft(`kafka-1`, `kafka-init`, `kafka-exporter`, `kafbat-ui`)뿐이며 multi-broker와
   Connect는 LAB 경계다. 메일은 HOME Mailpit이 SMTP trap이고 Stalwart는 LAB이며 production mail
@@ -169,7 +169,7 @@ next_review_at: "2027-05-13"
   선택된다. ComfyUI는 HOME에서 퇴역했고 LAB 이동 대상이 아니다. HOME `08-ai/ollama`는
   `ollama-exporter`만 선언한다.
 - open-notebook(전용 SurrealDB 포함)은 2026-12-05 LAB으로 옮겼고 HOME 단일 opensearch는 같은 날
-  퇴역했다. neo4j, pact-broker, wiremock은 owner가 LAB 이동을 결정했으나 이동
+  퇴역했다. neo4j는 2026-12-26 LAB(`labs/neo4j`)으로 옮겼다. pact-broker, wiremock은 owner가 LAB 이동을 결정했으나 이동
   변경이 반영되기 전까지 루트 include에 남아 있다. 구현은 이 상태를 기준으로 한다. 이 정책은
   예정된 이동을 실행하라는 지시가 아니며, 각 이동은 별도 변경과 승인으로 한다. storybook은
   이미 LAB(`labs/storybook`, `kind: add`)이다.
@@ -179,7 +179,8 @@ next_review_at: "2027-05-13"
   잔존 자원이 여기에 해당하며 처분 절차는 각 서비스 runbook
   ([RUN-0073](../../03.runbooks/15.labs/0073-open-notebook.md),
   [RUN-0057](../../03.runbooks/15.labs/0057-open-webui.md),
-  [RUN-0069](../../03.runbooks/15.labs/0069-terrakube.md))이 소유한다.
+  [RUN-0069](../../03.runbooks/15.labs/0069-terrakube.md),
+  [RUN-0033](../../03.runbooks/15.labs/0033-neo4j.md))이 소유한다.
 - 서비스를 HOME과 LAB 사이에서 옮기면 그 hardening 검사도 같은 변경에서 함께 옮긴다.
 
 #### Promotion manifest

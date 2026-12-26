@@ -1,0 +1,85 @@
+# Independent Neo4j LAB entrypoint (PROD-ADR-0022); never included by the root.
+# Moved out of HOME on 2026-12-26 (owner decision). It joins no HOME network
+# and has no gateway route; Browser HTTP and Bolt bind on the LAB address only.
+name: hy-home-lab-neo4j
+
+x-tier-label: &tier-label
+  hy-home.tier: lab
+  traefik.enable: 'false'
+
+volumes:
+  neo4j-data:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: ${LAB_DATA_DIR:?set isolated LAB data root}/neo4j/data
+
+networks:
+  lab_neo4j_net:
+    name: hy-home-lab-neo4j
+
+# LAB-only secret under LAB_SECRET_DIR; no root value is shared. It mounts at
+# its original name, which the wrapper script and healthcheck read inside the container.
+secrets:
+  lab_neo4j_password:
+    file: ${LAB_SECRET_DIR:-../../secrets/labs}/neo4j/neo4j_password.txt
+
+services:
+  neo4j:
+    profiles:
+      - lab-neo4j
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    extends:
+      file: ../../infra/common-optimizations.yml
+      service: template-stateful-med
+    image: neo4j:5.26.34-community@sha256:0bf0ec1c55ca60ea3841fe33615921909b3dd355cd77c1f37ef121fb7192cc88
+    container_name: lab-neo4j
+    hostname: neo4j
+    group_add:
+      - '${LAB_SECRETS_GID:-1000}'
+    restart: unless-stopped
+    read_only: false
+    # LAB access is loopback only; HOME Traefik does not route LABs.
+    ports:
+      - '${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_NEO4J_HTTP_HOST_PORT:-18102}:7474'
+      - '${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_NEO4J_BOLT_HOST_PORT:-18103}:7687'
+    expose:
+      - '7687'
+      - '7474'
+      - '7473'
+    environment:
+      # Neo4j 5 메모리 튜닝
+      NEO4J_server_memory_heap_initial__size: '128M'
+      NEO4J_server_memory_heap_max__size: '256M'
+      NEO4J_server_memory_pagecache_size: '128M'
+
+      # LAB loopback 바인딩 주소 광고
+      NEO4J_server_default__listen__address: '0.0.0.0'
+      NEO4J_server_bolt_advertised__address: '${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_NEO4J_BOLT_HOST_PORT:-18103}'
+      NEO4J_server_http_advertised__address: '${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_NEO4J_HTTP_HOST_PORT:-18102}'
+
+    entrypoint: [ '/bin/sh', '/startup/neo4j-entrypoint-with-secrets.sh' ]
+    volumes:
+      - neo4j-data:/data:rw
+      - ./scripts/neo4j-entrypoint-with-secrets.sh:/startup/neo4j-entrypoint-with-secrets.sh:ro
+    secrets:
+      - source: lab_neo4j_password
+        target: neo4j_password
+    networks:
+      lab_neo4j_net: {}
+    labels:
+      <<: *tier-label
+    healthcheck:
+      test: [ 'CMD-SHELL', "cypher-shell -a bolt://localhost:7687 -u neo4j -p \"$(tr -d '\\n' < /run/secrets/neo4j_password)\" 'RETURN 1;' >/dev/null 2>&1 || exit 1" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s

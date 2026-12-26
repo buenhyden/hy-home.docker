@@ -504,6 +504,16 @@ check_04_data() {
     fail "redisinsight registry drift"
   fi
   check_contains "$redisinsight_compose" "traefik.http.routers.redisinsight.middlewares: gateway-standard-chain@file,redisinsight-admin-ip@docker,sso-errors@file,sso-auth@file" "redisinsight middleware chain mismatch"
+
+  local neo4j_compose="labs/neo4j/docker-compose.yml"
+  check_file "$neo4j_compose"
+  # LAB since 2026-12-26: no gateway route; HTTP Browser and Bolt bind on the LAB address only.
+  check_contains "$neo4j_compose" "traefik.enable: 'false'" "neo4j LAB must have no gateway route"
+  check_contains "$neo4j_compose" "\${LAB_HOST_BIND_IP:-127.0.0.1}:\${LAB_NEO4J_HTTP_HOST_PORT:-18102}:7474" "neo4j LAB HTTP must bind the LAB address"
+  check_contains "$neo4j_compose" "\${LAB_HOST_BIND_IP:-127.0.0.1}:\${LAB_NEO4J_BOLT_HOST_PORT:-18103}:7687" "neo4j LAB Bolt must bind the LAB address"
+  check_contains "$neo4j_compose" "target: neo4j_password" "neo4j LAB password secret target missing"
+  check_service_network "$neo4j_compose" "neo4j" "lab_neo4j_net"
+  check_service_healthcheck "$neo4j_compose" "neo4j"
   check_contains "$redisinsight_compose" "traefik.http.routers.redisinsight-static.middlewares: gateway-standard-chain@file,redisinsight-admin-ip@docker,sso-errors@file,sso-auth@file" "redisinsight static middleware chain mismatch"
   check_service_network "$redisinsight_compose" "redisinsight" "mng_data_net"
 

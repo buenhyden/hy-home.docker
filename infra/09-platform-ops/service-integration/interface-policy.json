@@ -1331,31 +1331,6 @@
    "b_access": "Browser editor and authenticated API; not the B-only Hermes webhook"
   },
   {
-   "id": "neo4j/internal",
-   "current": "internal-only",
-   "target": "internal-only",
-   "status": "NO_CHANGE",
-   "consumers": [
-    "declared peers on edge_net"
-   ],
-   "auth": "service-level",
-   "b_access": "none"
-  },
-  {
-   "id": "neo4j/router/neo4j",
-   "current": "inactive-optional",
-   "target": "lan-traefik-http",
-   "consumers": [
-    "operator browser on A or B"
-   ],
-   "auth": "Neo4j login",
-   "status": "NOT_RUN",
-   "handoff": [
-    "NET-W04-H01"
-   ],
-   "b_access": "Browser UI when the graph profile runs"
-  },
-  {
    "id": "node-exporter/internal",
    "current": "internal-only",
    "target": "internal-only",

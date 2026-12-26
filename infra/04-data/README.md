@@ -1,13 +1,13 @@
 ---
 title: "데이터 계층 (04-data)"
-version: "2.1.3"
+version: "2.1.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 created: "2025-11-12"
 ---
 
@@ -36,7 +36,6 @@ HOME 공유 상태와 개발 DB, 오브젝트·벡터 저장소, OPTIONAL 데이
 | [mng-db](mng-db/) | 공유 PostgreSQL·Valkey | HOME | 관리 metadata·세션·큐; 패키지의 profile 참조 |
 | [dev-db](dev-db/) | 개발 PostgreSQL·Valkey | OPTIONAL | `dev-data`; 프로젝트별 업무 데이터 provision |
 | [seaweedfs](seaweedfs/) | 공유 S3(Iceberg REST catalog는 2026-11-28부터 꺼짐) | HOME | `storage`; 관측·AI·Analytics가 함께 사용 |
-| [neo4j](neo4j/) | 그래프 저장소 | OPTIONAL | `graph` |
 | [redisinsight](redisinsight/) | Redis/Valkey 관리 UI | OPTIONAL | `admin`, `admin-data`; 대상 데이터는 각 엔진 소유 |
 | [qdrant](qdrant/) | 벡터 저장소 | HOME | `ai`, `ai-llm`, `qdrant` |
 
@@ -56,7 +55,7 @@ admin CIDR·SSO 경계를 유지하고 내부 네트워크 접근도 별도로 �
 
 #### Security Boundary
 
-없음: 이 디렉터리는 Compose 서비스나 secret 참조를 직접 선언하지 않으며, 하위 `dev-db/`, `mng-db/`, `neo4j/`, `qdrant/`, `redisinsight/`, `seaweedfs/`가 각자 선언한다.
+없음: 이 디렉터리는 Compose 서비스나 secret 참조를 직접 선언하지 않으며, 하위 `dev-db/`, `mng-db/`, `qdrant/`, `redisinsight/`, `seaweedfs/`가 각자 선언한다.
 
 ## Usage
 
@@ -93,4 +92,4 @@ PostgreSQL·Valkey·SeaweedFS·Qdrant와 선택형 데이터 엔진의 버전은
 
 #### Observability and Recovery
 
-없음: 이 디렉터리는 자체 헬스체크나 관측 대상을 선언하지 않으며, 하위 `dev-db/`, `mng-db/`, `neo4j/`, `qdrant/`, `redisinsight/`, `seaweedfs/`가 각자 선언한다.
+없음: 이 디렉터리는 자체 헬스체크나 관측 대상을 선언하지 않으며, 하위 `dev-db/`, `mng-db/`, `qdrant/`, `redisinsight/`, `seaweedfs/`가 각자 선언한다.
