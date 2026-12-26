@@ -134,7 +134,6 @@ class TierLayoutTests(unittest.TestCase):
         placements = {
             "11-quality": (
                 "k6",
-                "pact-broker",
                 "conftest",
                 "mailpit",
             ),
@@ -197,18 +196,11 @@ class TierLayoutTests(unittest.TestCase):
             "labs/open-notebook/docker-compose.yml",
             "labs/sonarqube/docker-compose.yml",
             "labs/wiremock/docker-compose.yml",
-            "infra/11-quality/pact-broker/docker-compose.yml",
+            "labs/pact-broker/docker-compose.yml",
             "infra/11-quality/mailpit/docker-compose.yml",
             "labs/neo4j/docker-compose.yml",
         )
         cases = (
-            (
-                "11-quality",
-                "pact-broker",
-                "PACT_BROKER_ALLOW_PUBLIC_READ: 'false'",
-                "PACT_BROKER_ALLOW_PUBLIC_READ: 'true'",
-                "pact-broker public read must stay disabled",
-            ),
             (
                 "06-observability",
                 "dozzle",

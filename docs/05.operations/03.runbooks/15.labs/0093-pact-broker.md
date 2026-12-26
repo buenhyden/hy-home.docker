@@ -1,13 +1,13 @@
 ---
-title: "Pact Broker Recovery Runbook"
-version: "2.0.2"
+title: "Pact Broker LAB Recovery Runbook"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "RUN-0093"
 parent_ids:
@@ -16,7 +16,7 @@ created: "2026-09-23"
 next_review_at: "2027-05-13"
 ---
 
-# Pact Broker Recovery Runbook
+# Pact Broker LAB Recovery Runbook
 
 ## Trigger and Scope
 
@@ -29,9 +29,9 @@ Pact Broker의 프로비저닝 실패, 비정상 상태, 401 오류, 데이터�
 
 ### Targets
 
-- [Guide](../../01.guides/12.testing-and-quality/0093-pact-broker.md) (`GDE-0093`)
-- [Policy](../../02.policies/12.testing-and-quality/0093-pact-broker.md) (`POL-0093`)
-- [Pact Broker Compose](../../../../infra/11-quality/pact-broker/docker-compose.yml)
+- [Guide](../../01.guides/15.labs/0093-pact-broker.md) (`GDE-0093`)
+- [Policy](../../02.policies/15.labs/0093-pact-broker.md) (`POL-0093`)
+- [Pact Broker Compose](../../../../labs/pact-broker/docker-compose.yml)
 
 - [관리 데이터베이스 런북](../05.databases-and-storage/0028-management-database.md)
 - [백업 및 복원 런북](../10.platform-and-backup/0021-backup-and-restore.md) (`RUN-0021`)
@@ -61,20 +61,20 @@ broker 변경 전 정확한 서비스·데이터 경로·승인자·중단 영�
 
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
-| 1 | `config --quiet`/`ps`/`logs --tail=100`/heartbeat(`/diagnostic/status/heartbeat`)로 broker와 `pact-broker-db-provision`을 점검한다 | heartbeat가 응답한다 | basic auth 비활성화, 공개 읽기, loopback 밖 포트 노출 등은 Stop Conditions에 따라 중단 |
+| 1 | `config --quiet`/`ps`/`logs --tail=100`/heartbeat(`/diagnostic/status/heartbeat`)로 broker와 `pact-broker-pg`을 점검한다 | heartbeat가 응답한다 | basic auth 비활성화, 공개 읽기, loopback 밖 포트 노출 등은 Stop Conditions에 따라 중단 |
 | 2 | helper의 `64`와 psql 오류를 단계/연결/소유권/권한으로 구분한다 | 문서에 기록 없음 | 다른 소유 role/DB의 인수를 우회하지 말고 적용 범위/복구본 확인 후 재실행을 별도로 승인받음 |
 | 3 | broker 엔트리포인트의 `64` 종료와 시작 직후 종료, DB 연결 오류를 DB 준비/이름/권한/secret 교체 이력으로 값 없이 확인한다 | 문서에 기록 없음 | 단일 원인으로 단정하지 않으며 helper 재실행은 별도 승인과 회전 절차를 따름 |
 | 4 | 401이면 사용자 이름, 클라이언트 인증 전달 방식, 설정, 회전 이력을 확인한다 | 문서에 기록 없음 | 비밀번호 불일치로 단정하거나 secret을 출력하지 않음 |
-| 5 | Credential rotation: 승인된 workflow로 secret을 교체하고 broker를 재생성하며 `pact-broker-db-provision` helper를 명시적으로 실행한다 | 이전 자격 증명은 거부되고 새 자격 증명의 합성 publish/read-back과 heartbeat가 성공한다 | 오류가 나면 부분 변경을 확인하고 자동 반복하지 않음 |
+| 5 | Credential rotation: 승인된 workflow로 secret을 교체하고 broker를 재생성하며 `pact-broker-pg` helper를 명시적으로 실행한다 | 이전 자격 증명은 거부되고 새 자격 증명의 합성 publish/read-back과 heartbeat가 성공한다 | 오류가 나면 부분 변경을 확인하고 자동 반복하지 않음 |
 | 6 | 복원·업그레이드 경계: writer를 정지하고 검증된 DB 복구본을 격리 대상에 복원한 뒤 pact/검증 이력/인증을 확인하고 helper 이미지와 broker 버전의 release/schema 근거를 검토한다 | 문서에 기록 없음 | 승인 전 활성 DB를 덮어쓰지 않고 `mng-pg` 전체 복원을 이 broker만의 일반 복구로 실행하지 않음 |
 
 1. 점검한다.
 
    ```bash
-   docker compose --profile contract-testing config --quiet
-   docker compose --profile contract-testing ps pact-broker pact-broker-db-provision
-   docker compose --profile contract-testing logs --tail=100 pact-broker-db-provision pact-broker
-   curl -s http://127.0.0.1:${PACT_BROKER_HOST_PORT:-19292}/diagnostic/status/heartbeat
+   LAB_DATA_DIR=/tmp/hyhome-pact-static docker compose --env-file labs/.env.example -f labs/pact-broker/docker-compose.yml --profile lab-pact-broker config --quiet
+   docker compose --env-file labs/.env -f labs/pact-broker/docker-compose.yml --profile lab-pact-broker ps pact-broker pact-broker-pg
+   docker compose --env-file labs/.env -f labs/pact-broker/docker-compose.yml --profile lab-pact-broker logs --tail=100 pact-broker-pg pact-broker
+   curl -s http://${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_PACT_BROKER_HOST_PORT:-19292}/diagnostic/status/heartbeat
    ```
 
 2. helper의 `64`는 입력 검증 실패 또는 readiness 대기 만료일 수 있다. psql
@@ -96,7 +96,7 @@ broker 변경 전 정확한 서비스·데이터 경로·승인자·중단 영�
 정확한 secret·서비스·클라이언트·중단 영향을 승인받고 등록된 workflow로 교체한다.
 공통 단일 파일 bind 정책에 따라 broker를 재생성하며 재시작만으로 교체 반영을
 가정하지 않는다. DB 비밀번호는 PG/init 준비와 보호된 복구본을 확인한 뒤
-`docker compose --profile contract-testing run --rm --no-deps pact-broker-db-provision`으로
+`python3 scripts/operations/lab.py down pact-broker && python3 scripts/operations/lab.py up pact-broker --purpose "credential-rotation" --lease 2h`으로
 새 helper를 명시적으로 실행한다. 오류가 나면 부분 변경을 확인하고 자동 반복하지 않는다.
 Basic secret은 모든 승인된 client에도 반영한다. 이전 자격 증명 거부, 새 자격 증명의
 합성 publish/read-back 및 heartbeat를 각각 확인한다.

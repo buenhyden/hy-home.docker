@@ -1,6 +1,6 @@
 ---
 title: "Management Database Usage Guide"
-version: "2.3.7"
+version: "2.3.8"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -63,7 +63,7 @@ management database를 사용하는 서비스 소유자와 운영자를 위한 �
 [`infra/04-data/mng-db/docker-compose.yml`](../../../../infra/04-data/mng-db/docker-compose.yml)은
 `mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`,
 `mng-valkey`, `mng-valkey-exporter`를 정의한다. `mng`, `core`, `dev`, `local`
-profile은 여섯 service를 모두 선택한다. PostgreSQL 쪽 네 service(`mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`)는 추가로 `mlops`, `data-science`, `contract-testing`, `bi`에서도 선택된다.
+profile은 여섯 service를 모두 선택한다. PostgreSQL 쪽 네 service(`mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`)는 추가로 `mlops`, `data-science`, `bi`에서도 선택된다.
 
 Windows 운영자(.22)는 DBeaver의 SSH 터널로 `127.0.0.1:25432`에 붙는다. `mng-pg-windows-reader-provision`(profile `windows-db-readers`, 명시 실행만)이 읽기 전용 로그인 `win_ops_reader`를 만든다. 이 계정은 `pg_read_all_data`와 airflow·app_db·mlflow·n8n·pact_broker·sonarqube·superset의 CONNECT만 갖고(keycloak 제외), 모든 세션이 읽기 전용이다. 같은 작업이 airflow·app_db·keycloak·n8n·sonarqube의 PUBLIC CONNECT·TEMP를, `postgres`에서는 PUBLIC TEMP만 회수한다(소유 앱과 `grafana_reader`·`dbt`·`debezium`의 명시 허가는 유지). 되돌리기: `GRANT CONNECT, TEMP ON DATABASE <db> TO PUBLIC;`, `GRANT TEMP ON DATABASE postgres TO PUBLIC;`, `ALTER ROLE win_ops_reader NOLOGIN;`.
 
@@ -77,10 +77,10 @@ exporter는 `mng_data_net`과 `obs_net`에 붙고 호스트 포트는 없다. mo
 PostgreSQL은 `${DEFAULT_MANAGEMENT_DIR}/pg`의 `mng-pg-data`를 소유하고
 `mng_postgres_password` secret을 사용한다. 기본 init job은 base 서비스별 데이터베이스
 비밀번호 secret만 읽어 해당 role/database를 idempotent하게 생성한다. 선택적
-기능은 자체 객체를 별도 feature job(`mlflow-db-provision`, `superset-db-provision`(LAB), `pact-broker-db-provision`)에서 provision한다. 이 job들은 입력을 검증하는
+기능은 자체 객체를 별도 feature job(`mlflow-db-provision`, `superset-db-provision`(LAB))에서 provision한다. 이 job들은 입력을 검증하는
 [runner](../../../../infra/04-data/mng-db/pg/provision/run-feature-provision.sh)를
 공유하지만 SQL과 grant는 각자의 패키지에 둔다. `mlops`, `data-science`,
-`bi`, `contract-testing`도 의존성 closure를 위해 `mng-pg`와 `mng-pg-init`을
+`bi`도 의존성 closure를 위해 `mng-pg`와 `mng-pg-init`을
 선택하지만, base job은 이들의 credential을 읽지 않으므로 `core`, `mng`, `dev`,
 `local`은 이들 없이 기동한다.
 
@@ -107,7 +107,7 @@ PostgreSQL은 `${DEFAULT_MANAGEMENT_DIR}/pg`의 `mng-pg-data`를 소유하고
 
 #### Identity-specific behavior
 
-`mng-pg`는 pgBackRest 기반 physical/WAL 백업을, `mng-valkey`는 AOF state와 백업 orchestrator의 RDB export를 사용한다. `mng-pg-init`은 base role/database DDL이며 선택 기능의 runner/SQL은 해당 subject가 소유한다(MLflow, Superset, Pact 등). PG는 loopback, Valkey는 `HOST_LAN_BIND_IP`에 host port를 게시한다. 두 exporter는 각각 PG/Valkey 한 대상만 보며 health는 업무 정합성을 확인하지 않는다. feature profile에는 `bi`, `contract-testing`도 포함한다. 앱 quiescence와 조정된 logical dump 요구는 여전히 필수이며, 현재 daily physical/RDB automation은 앱별 동시 복구를 보장하지 않는다.
+`mng-pg`는 pgBackRest 기반 physical/WAL 백업을, `mng-valkey`는 AOF state와 백업 orchestrator의 RDB export를 사용한다. `mng-pg-init`은 base role/database DDL이며 선택 기능의 runner/SQL은 해당 subject가 소유한다(MLflow, Superset, Pact 등). PG는 loopback, Valkey는 `HOST_LAN_BIND_IP`에 host port를 게시한다. 두 exporter는 각각 PG/Valkey 한 대상만 보며 health는 업무 정합성을 확인하지 않는다. feature profile에는 `bi`도 포함한다. 앱 quiescence와 조정된 logical dump 요구는 여전히 필수이며, 현재 daily physical/RDB automation은 앱별 동시 복구를 보장하지 않는다.
 
 | 정확한 식별자 | 목적·상태·기동 차이 | 준비 상태 판단의 한계 | 구현 소유자 |
 | --- | --- | --- | --- |

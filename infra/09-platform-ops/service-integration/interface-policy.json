@@ -1427,46 +1427,6 @@
    "b_access": "none"
   },
   {
-   "id": "pact-broker-db-provision/internal",
-   "current": "internal-only",
-   "target": "internal-only",
-   "status": "NO_CHANGE",
-   "consumers": [
-    "declared peers on mng_data_net"
-   ],
-   "auth": "service-level",
-   "b_access": "none"
-  },
-  {
-   "id": "pact-broker/internal",
-   "current": "internal-only",
-   "target": "internal-only",
-   "status": "NO_CHANGE",
-   "consumers": [
-    "declared peers on mng_data_net"
-   ],
-   "auth": "service-level",
-   "b_access": "none"
-  },
-  {
-   "id": "pact-broker/port/127.0.0.1:${PACT_BROKER_HOST_PORT:-19292}:9292",
-   "current": "restricted-direct",
-   "target": "restricted-direct",
-   "consumers": [
-    "contract tests on A"
-   ],
-   "auth": "service credential (ACL, bearer or none on loopback)",
-   "status": "NO_CHANGE",
-   "handoff": [],
-   "exception": {
-    "reason": "Host-only Pact Broker",
-    "scope": "loopback 127.0.0.1 on A",
-    "lifetime": "while contract tests run",
-    "alternative": "none"
-   },
-   "b_access": "none"
-  },
-  {
    "id": "prometheus/internal",
    "current": "internal-only",
    "target": "internal-only",

@@ -1,0 +1,118 @@
+# Independent Pact Broker LAB entrypoint (PROD-ADR-0022); never included by the root.
+# Moved out of HOME on 2026-12-26 (owner decision). Uses a self-contained LAB
+# PostgreSQL instance; joins no HOME network and has no gateway route.
+name: hy-home-lab-pact-broker
+
+x-tier-label: &tier-label
+  hy-home.tier: lab
+  traefik.enable: 'false'
+
+volumes:
+  pact-broker-pg-data:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: ${LAB_DATA_DIR:?set isolated LAB data root}/pact-broker/pg
+
+networks:
+  lab_pact_broker_net:
+    name: hy-home-lab-pact-broker
+
+# LAB-only secrets under LAB_SECRET_DIR; no root value is shared.
+secrets:
+  lab_pact_broker_db_password:
+    file: ${LAB_SECRET_DIR:-../../secrets/labs}/pact-broker/db_password.txt
+  lab_pact_broker_basic_auth_password:
+    file: ${LAB_SECRET_DIR:-../../secrets/labs}/pact-broker/basic_auth_password.txt
+
+services:
+  pact-broker-pg:
+    profiles:
+      - lab-pact-broker
+    extends:
+      file: ../../infra/common-optimizations.yml
+      service: template-stateful-low
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    container_name: lab-pact-broker-pg
+    hostname: pact-broker-pg
+    group_add:
+      - '${LAB_SECRETS_GID:-1000}'
+    environment:
+      POSTGRES_DB: pact_broker
+      POSTGRES_USER: pact_broker
+      POSTGRES_PASSWORD_FILE: /run/secrets/pact_broker_db_password
+    secrets:
+      - source: lab_pact_broker_db_password
+        target: pact_broker_db_password
+    volumes:
+      - pact-broker-pg-data:/var/lib/postgresql:rw
+    networks:
+      lab_pact_broker_net: {}
+    labels:
+      <<: *tier-label
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U pact_broker -d pact_broker || exit 1']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  pact-broker:
+    profiles:
+      - lab-pact-broker
+    extends:
+      file: ../../infra/common-optimizations.yml
+      service: template-infra-readonly-med
+    image: pactfoundation/pact-broker:3.2.0-pactbroker2.124.0@sha256:b5b9af2e571e2f6a2f9e2ebe85f0e09158ae5e707349d5afce66bfc7cb7437a5
+    container_name: lab-pact-broker
+    hostname: pact-broker
+    group_add:
+      - '${LAB_SECRETS_GID:-1000}'
+    environment:
+      PACT_BROKER_PORT: '9292'
+      PACT_BROKER_DATABASE_ADAPTER: postgres
+      PACT_BROKER_DATABASE_HOST: pact-broker-pg
+      PACT_BROKER_DATABASE_PORT: '5432'
+      PACT_BROKER_DATABASE_USERNAME: pact_broker
+      PACT_BROKER_DATABASE_NAME: pact_broker
+      # Basic auth covers the UI and the API; only the heartbeat is public so
+      # the healthcheck needs no credential.
+      PACT_BROKER_BASIC_AUTH_USERNAME: '${LAB_PACT_BROKER_BASIC_AUTH_USERNAME:-pact}'
+      PACT_BROKER_ALLOW_PUBLIC_READ: 'false'
+      PACT_BROKER_PUBLIC_HEARTBEAT: 'true'
+      PACT_BROKER_LOG_LEVEL: INFO
+      # The image entrypoint otherwise pings a third-party analytics endpoint.
+      PACT_DO_NOT_TRACK: 'true'
+    secrets:
+      - source: lab_pact_broker_db_password
+        target: pact_broker_db_password
+      - source: lab_pact_broker_basic_auth_password
+        target: pact_broker_basic_auth_password
+    entrypoint:
+      - /bin/sh
+      - -ec
+    command:
+      - |
+        PACT_BROKER_DATABASE_PASSWORD="$$(tr -d '\r\n' </run/secrets/pact_broker_db_password)"
+        PACT_BROKER_BASIC_AUTH_PASSWORD="$$(tr -d '\r\n' </run/secrets/pact_broker_basic_auth_password)"
+        [ -n "$$PACT_BROKER_DATABASE_PASSWORD" ] && [ -n "$$PACT_BROKER_BASIC_AUTH_PASSWORD" ] || { echo 'pact-broker: empty credential secret' >&2; exit 64; }
+        export PACT_BROKER_DATABASE_PASSWORD PACT_BROKER_BASIC_AUTH_PASSWORD
+        exec sh ./entrypoint.sh
+    # The UI and API sit behind basic auth over plain HTTP, so the host port
+    # stays on LAB_HOST_BIND_IP loopback and no HOME Traefik route exists.
+    ports:
+      - '${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_PACT_BROKER_HOST_PORT:-19292}:9292'
+    depends_on:
+      pact-broker-pg:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:9292/diagnostic/status/heartbeat >/dev/null 2>&1 || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      lab_pact_broker_net: {}
+    labels:
+      <<: *tier-label

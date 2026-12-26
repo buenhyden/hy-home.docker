@@ -1,6 +1,6 @@
 ---
 title: "Management Database (mng-db)"
-version: "2.3.7"
+version: "2.3.8"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -29,7 +29,7 @@ created: "2025-12-03"
 `mng-pg-exporter`, `mng-valkey`, `mng-valkey-exporter`와 명시 실행용
 `mng-pg-windows-reader-provision`(profile `windows-db-readers`)을 정의합니다. `mng`,
 `core`, `dev`, `local` profile이 두 엔진/init과 기존 monitor provisioner·exporter를
-함께 선택합니다. `mlops`, `data-science`, `contract-testing`, `bi`도
+함께 선택합니다. `mlops`, `data-science`, `bi`도
 `mng-pg`·`mng-pg-init`과 monitor provisioner·exporter를 선택합니다. 선언된 `mng-pg` 명령은 CDC와 pgBackRest 연속 WAL 아카이빙(`wal_level=logical`, `archive_timeout=300`, slot·sender·retention cap)과 함께 HDD 쓰기 증폭·OLTP 튜닝(`wal_compression=lz4`, `wal_buffers=16MB`, `checkpoint_timeout=15min`, `max_wal_size=2GB`, `random_page_cost=4`, `effective_io_concurrency=16`, `jit=off`, `idle_in_transaction_session_timeout=5min`, `log_min_duration_statement=1000ms`)을 활성화합니다. 실행 중인
 인스턴스는 승인된 재생성 전까지 이전 설정을 유지합니다.
 
@@ -125,7 +125,7 @@ Compose가 참조하는 secret은 `airflow_db_password`, `keycloak_db_password`,
 
 ### Prerequisites
 
-런타임은 `infra/04-data/mng-db/docker-compose.yml`의 `mng-valkey`, `mng-valkey-exporter`, `mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-windows-reader-provision`, `mng-pg-exporter` 서비스로 정의되며, 이미지와 태그는 해당 Compose 선언이 소유한다. 활성화 프로파일은 `bi`, `contract-testing`, `core`, `data-science`, `dev`, `local`, `mlops`, `mng`, `windows-db-readers`이다.
+런타임은 `infra/04-data/mng-db/docker-compose.yml`의 `mng-valkey`, `mng-valkey-exporter`, `mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-windows-reader-provision`, `mng-pg-exporter` 서비스로 정의되며, 이미지와 태그는 해당 Compose 선언이 소유한다. 활성화 프로파일은 `bi`, `core`, `data-science`, `dev`, `local`, `mlops`, `mng`, `windows-db-readers`이다.
 
 ### Selected Start
 

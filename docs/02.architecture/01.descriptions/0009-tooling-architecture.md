@@ -1,6 +1,6 @@
 ---
 title: "Platform Operations and Software Verification Architecture Description"
-version: "4.0.3"
+version: "4.0.4"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -94,8 +94,8 @@ The root `docker-compose.yml` includes every leaf; a profile selects the
 service. `tooling` and `registry` select Registry, published only on
 `127.0.0.1:${REGISTRY_PORT:-5000}`; `iac` selects OpenTofu; `dependency-update` selects Renovate; `backup` selects
 Restic, `restic-offsite` and the SQLite export job; `testing` selects k6;
-`contract-testing` selects Pact Broker and its provisioning job; `policy-check` selects Conftest; (WireMock moved to standalone LAB `labs/wiremock` on 2026-12-26); `dev`, `local` and
-`mail-dev` select Mailpit. Pact Broker is an optional root
+`policy-check` selects Conftest; (WireMock and Pact Broker moved to standalone LABs `labs/wiremock` and `labs/pact-broker` on 2026-12-26); `dev`, `local` and
+`mail-dev` select Mailpit. Both WireMock and Pact Broker moved to standalone LABs and are no longer root
 packages. Their standalone LAB moves are planned in PROD-ADR-0022; Terrakube has already moved to `labs/terrakube/`. Registry and
 Mailpit remain in root Compose. Membership in the root project does not
 indicate which profiles are active.
@@ -103,7 +103,7 @@ indicate which profiles are active.
 ## 지속 운영 문서 승격 계획
 
 - [OpenTofu operations](../../05.operations/01.guides/10.platform-and-backup/0082-opentofu.md)
-- [Pact Broker operations](../../05.operations/01.guides/12.testing-and-quality/0093-pact-broker.md)
+- [Pact Broker LAB operations](../../05.operations/01.guides/15.labs/0093-pact-broker.md)
 - [Derived Compose image projection](../../../infra/tech-stack.versions.json)
 
 Promoting SonarQube, Locust or dbt back into a root tier is an owner decision

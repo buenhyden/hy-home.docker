@@ -1,6 +1,6 @@
 ---
 title: "HOME Membership and Planned LABs"
-version: "2.0.9"
+version: "2.0.10"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -54,15 +54,14 @@ Target HOME members by tier, after the follow-up moves:
 | `12-analytics` | none |
 | `13-experience` | none (storybook moved to a LAB on 2026-12-10) |
 
-Planned LABs, pending until each move lands under `labs/<name>/`: pact-broker.
-Until its move merges, each still runs from its root include.
+Planned LABs: none (neo4j, wiremock and pact-broker all moved to `labs/` on 2026-12-26).
 
 Existing LABs: cassandra, couchdb, dbt, jupyterlab, kafka-cluster (with Schema
 Registry and Kafka Connect), lakehouse (Flink,
 Spark, Trino, Great Expectations), locust, mongodb, neo4j (moved from HOME on
 2026-12-26), open-notebook (with its
 surrealdb), open-webui, opensearch-cluster,
-postgresql-ha, sonarqube, stalwart, storybook (moved from HOME on 2026-12-10),
+pact-broker (moved from HOME on 2026-12-26), postgresql-ha, sonarqube, stalwart, storybook (moved from HOME on 2026-12-10),
 superset, terrakube, valkey-cluster and wiremock (moved from HOME on 2026-12-26).
 
 Drivers:

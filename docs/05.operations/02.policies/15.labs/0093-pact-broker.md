@@ -1,13 +1,13 @@
 ---
-title: "Pact Broker Operations Policy"
-version: "2.0.4"
+title: "Pact Broker LAB Policy"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "POL-0093"
 parent_ids:
@@ -16,7 +16,7 @@ created: "2026-09-23"
 next_review_at: "2027-05-13"
 ---
 
-# Pact Broker Operations Policy
+# Pact Broker LAB Policy
 
 ## Purpose and Scope
 
@@ -27,8 +27,8 @@ verify를 할 수 있는지, 그리고 어디까지 도달할 수 있는지가 �
 
 #### Authority
 
-- [Pact Broker Usage Guide](../../01.guides/12.testing-and-quality/0093-pact-broker.md)
-- [Pact Broker Compose source](../../../../infra/11-quality/pact-broker/docker-compose.yml)
+- [Pact Broker LAB Guide](../../01.guides/15.labs/0093-pact-broker.md)
+- [Pact Broker Compose source](../../../../labs/pact-broker/docker-compose.yml)
 
 ### Applies To
 
@@ -40,7 +40,7 @@ verify를 할 수 있는지, 그리고 어디까지 도달할 수 있는지가 �
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| POL-0093-R1 | Pact Broker 선택 시 | 필수: `contract-testing`을 통해서만 선택한다 | none | none |
+| POL-0093-R1 | Pact Broker 선택 시 | 필수: `lab-pact-broker`을 통해서만 선택한다 | none | none |
 | POL-0093-R2 | 항상 | 금지: HOME에 추가 | none | none |
 | POL-0093-R3 | 항상 | 필수: 프로비저닝은 `mng-pg-init`이 아니라 feature SQL에 둔다 | none | none |
 | POL-0093-R4 | 항상 | 필수: role은 `NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`로 한다 | none | none |
@@ -63,7 +63,7 @@ verify를 할 수 있는지, 그리고 어디까지 도달할 수 있는지가 �
 | POL-0093-R21 | 새 network consumer와 DB 보존·복원·삭제 시 | 필수: 영향을 받는 소유자를 확인하고 승인한다 | 수동 | none |
 | POL-0093-R22 | 항상 | 금지: raw 환경 조회를 검증 방법으로 사용 | none | none |
 
-- `contract-testing`를 통해서만 선택한다. HOME에는 절대 추가하지 않는다.
+- `lab-pact-broker`를 통해서만 선택한다. HOME에는 절대 추가하지 않는다.
 - 프로비저닝은 `mng-pg-init`이 아니라 feature SQL에 둔다. 역할(role)은
   `NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`이며 자신의
   데이터베이스만 소유한다. job은 관리자 권한, 자신이 생성하지 않은 role, 다른
@@ -131,6 +131,6 @@ non-root이고 읽기 전용인지, Compose 설정·argv·로그에 비밀 값�
 
 ### Review Triggers
 
-- [가이드](../../01.guides/12.testing-and-quality/0093-pact-broker.md) (`GDE-0093`)
-- [런북](../../03.runbooks/12.testing-and-quality/0093-pact-broker.md) (`RUN-0093`)
+- [가이드](../../01.guides/15.labs/0093-pact-broker.md) (`GDE-0093`)
+- [런북](../../03.runbooks/15.labs/0093-pact-broker.md) (`RUN-0093`)
 - [Management database policy](../05.databases-and-storage/0028-management-database.md)

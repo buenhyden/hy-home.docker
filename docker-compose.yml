@@ -600,14 +600,8 @@ secrets:
   mlflow_db_password:
     file: ./secrets/db/mng-pg/mlflow_password.txt
 
-  pact_broker_db_password:
-    file: ./secrets/db/mng-pg/pact_broker_password.txt
-
   grafana_reader_password:
     file: ./secrets/db/mng-pg/grafana_reader_password.txt
-
-  pact_broker_basic_auth_password:
-    file: ./secrets/tools/pact-broker/pact_broker_basic_auth_password.txt
 
   # ── Backup ─────────────────────────────────────────────────────
   pgbackrest_cipher_pass:
@@ -670,4 +664,3 @@ include:
   - infra/11-quality/conftest/docker-compose.yml
   - infra/11-quality/k6/docker-compose.yml
   - infra/11-quality/mailpit/docker-compose.yml
-  - infra/11-quality/pact-broker/docker-compose.yml

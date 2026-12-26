@@ -1,6 +1,6 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.9.8"
+version: "2.9.9"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -187,8 +187,6 @@ grafana/
 | 11-quality | `conftest` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 11-quality | `k6` | k6 remote write | `Infrastructure/k6`, `Infrastructure/containers` |  |
 | 09-platform-ops | `opentofu` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
-| 11-quality | `pact-broker` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
-| 11-quality | `pact-broker-db-provision` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 09-platform-ops | `registry` | `registry` | `Infrastructure/docker-registry`, `Infrastructure/containers` |  |
 | 09-platform-ops | `renovate` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 09-platform-ops | `restic` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |

@@ -1,6 +1,6 @@
 ---
 title: "Platform Operations and Quality Optimization Hardening Usage Guide"
-version: "2.2.3"
+version: "2.2.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -69,7 +69,6 @@ profile이 선택하지만, root project에 속한다고 실행 중이라는 뜻
 | --- | --- | --- | --- |
 | profile 서비스 | Registry | `tooling`, `registry` | 계속 실행. gateway route 없이 `127.0.0.1:${REGISTRY_PORT:-5000}`에만 게시 |
 | profile 서비스 | Mailpit | `dev`, `local`, `mail-dev` | 계속 실행. UI는 `gateway-standard-chain`, `sso-errors`, `sso-auth`를 거친다 |
-| profile 서비스 | Pact Broker(+ DB provision job) | `contract-testing` | profile이 켜져 있는 동안 실행. 자기 `mng-pg` database 사용 |
 | 명시 job | OpenTofu | `iac` | 이름 붙은 작업에서만 실행(`restart: "no"`) |
 | 명시 job | Renovate | `dependency-update` | 이름 붙은 작업 또는 host `hyhome-renovate.timer` |
 | 명시 job | Restic, `restic-offsite`, SQLite export | `backup` | Compose에는 schedule이 없고 host `hyhome-backup.timer`가 매일 실행 |

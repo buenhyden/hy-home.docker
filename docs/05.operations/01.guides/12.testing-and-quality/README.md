@@ -1,6 +1,6 @@
 ---
 title: "시험과 품질 가이드"
-version: "1.0.3"
+version: "1.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -31,7 +31,6 @@ layer: "operations"
 | --- | --- |
 | [0061-k6.md](0061-k6.md) | root `k6` inventory job과 `quality_run.py` 격리 executor의 경계, OTLP 지표 경로와 결과 해석 |
 | [0064-performance-testing.md](0064-performance-testing.md) | k6·WireMock·Locust LAB의 역할, 실행 전 입력, 결과 판정과 `perf_db` 적재 기준 |
-| [0093-pact-broker.md](0093-pact-broker.md) | `contract-testing` 계약 저장소의 게시·검증 흐름, 인증, 준비 상태 |
 | [0095-conftest.md](0095-conftest.md) | `policy-check` Rego 정책 검사의 규칙, 명령, 검사 범위 |
 
 ### Owners
