@@ -1,13 +1,13 @@
 ---
 title: "Management Database Usage Guide"
-version: "2.3.6"
+version: "2.3.7"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "GDE-0028"
 parent_ids:
@@ -84,8 +84,7 @@ PostgreSQL은 `${DEFAULT_MANAGEMENT_DIR}/pg`의 `mng-pg-data`를 소유하고
 선택하지만, base job은 이들의 credential을 읽지 않으므로 `core`, `mng`, `dev`,
 `local`은 이들 없이 기동한다.
 
-선언된 command는 CDC를 위해 `wal_level=logical`, `max_replication_slots`,
-`max_wal_senders`, `max_slot_wal_keep_size`를 설정한다. 실행 중인 인스턴스는
+선언된 command는 CDC와 pgBackRest 연속 WAL 아카이빙(`archive_timeout=300`)을 위한 `wal_level=logical`, `max_replication_slots`, `max_wal_senders`, `max_slot_wal_keep_size`와 함께 HDD 쓰기 증폭·OLTP 안정성 튜닝(`wal_compression=lz4`, `wal_buffers=16MB`, `checkpoint_timeout=15min`, `max_wal_size=2GB`, `random_page_cost=4`, `effective_io_concurrency=16`, `jit=off`, `idle_in_transaction_session_timeout=5min`, `log_min_duration_statement=1000ms`)을 설정한다. 실행 중인 인스턴스는
 승인된 recreate 전까지 이전 설정을 유지한다. recreate하면 management database의
 공유 DB 연결이 중단된다. Compose는 모든 consumer를 자동 재시작하지 않는다. logical WAL은 WAL 볼륨을 소폭 늘리고, slot은
 등록된 CDC connector만 생성한다(현재 HOME에는 CDC connector가 없다). Valkey는 `${DEFAULT_MANAGEMENT_DIR}/valkey`의
@@ -129,7 +128,7 @@ Compose 파일은 PostgreSQL custom image `hy-home/mng-pg`(`pg/backup/Dockerfile
 `POSTGRES_DB`, `PGDATA`, `POSTGRES_PORT`와 pgBackRest `PGBACKREST_*` 값을 사용하며, init은
 관리 서비스의 계정·DB 이름만 추가한다. root 포트 키가
 host binding을 제어한다. `mng-pg`는 `template-stateful-db-med`를,
-`mng-valkey`는 `template-stateful-low`를, init은 `template-job-low`를,
+`mng-valkey`는 `template-stateful-low`에 `read_only: true`와 `/tmp`·`/run/valkey` `tmpfs`를 더해, init은 `template-job-low`를,
 exporter는 `template-infra-readonly-low`를 extend하며, 엔진/exporter
 healthcheck가 선언되어 있다. 현재 consumer는 `mng_data_net`으로 연결되며,
 init은 PostgreSQL health 이후 role/database를 생성하고 exporter는 엔진을

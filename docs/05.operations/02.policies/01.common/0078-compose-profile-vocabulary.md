@@ -1,13 +1,13 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.7.7"
+version: "2.7.8"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "POL-0078"
 created: "2026-09-04"
@@ -487,26 +487,26 @@ LAB `lab-terrakube`로, Open Notebook과 SurrealDB는 2026-12-05에 LAB `lab-ope
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Traefik | 기본 ingress·TLS·ForwardAuth | 모든 routed UI | 1 / 512 | 없음(설정은 Git) | HOME 유지 | 대체하지 않음 | 실행 |
 | Loki | HOME 로그 저장·Grafana 조회 | Alloy, Grafana | 2 / 2048 | `loki-data` | HOME 유지 | 로그 수집을 다른 backend로 옮길 때 | 실행 |
-| Dozzle | 실시간 container 로그 UI | 운영자 | 1 / 512 | `dozzle-data` | OPTIONAL `admin`; 상주는 소유자 선택 | Grafana Loki 조회로 충분해질 때 | 실행 |
+| Dozzle | 실시간 container 로그 UI | 운영자 | 1 / 512 | `dozzle-data` | OPTIONAL `admin`; 2026-12-26 실측(7일 요청 0, 유휴 CPU 7.25%)으로 소유자 승인 아래 라이브 중단(데이터 유지, 필요 시 on-demand 기동) | Grafana Loki 조회로 충분해질 때 | 실행 |
 | OpenSearch (single) | 전문 검색·분석 실험 | 이름 있는 소비자 없음 | 3 / 2560 | `opensearch-data`, `opensearch-dashboards-data` | 2026-12-05 HOME 퇴역; 다중 노드 검색 실험은 독립 LAB `opensearch-cluster`에 유지 | 완료. HOME 데이터는 소유자가 정할 때까지 지우지 않음 | 미실행 |
 | Airflow | 예약 batch·backfill DAG | DAG; Flower는 opt-in `airflow-flower` | 10 / 9472 | `airflow-dags`·`-config`·`-plugins`·`-logs` | HOME 유지 | 예약 DAG가 없어질 때 | 실행 |
 | n8n | 외부 이벤트·webhook·알림 | workflow | 5 / 4608 | `n8n-data`, task runner volume | HOME 유지 | 이벤트 workflow가 없어질 때 | 실행 |
 | Mailpit | 개발 SMTP 캡처 | 앱 메일 시험 | 1 / 512 | `mailpit-data` | DEV on-demand | 메일 시험이 없을 때 | 미실행 |
 | Stalwart | 실제 메일 서버 | 이름 있는 소비자 없음 | 1.5 / 768 | `stalwart-data`(퇴역한 Spec 이후 `${LAB_DATA_DIR}/stalwart/data`) | 2026-11-04 LAB `labs/stalwart/docker-compose.yml`로 이전 | 메일 수신 계획이 없으면 퇴역 검토 | 미실행 |
-| Kafka `kafka-1`, kafbat UI | 단일 broker 메시징 | kafbat | 개정 전 7 / 5632에서 Schema Registry·Connect 제외 | `kafka-1-data` | OPTIONAL `messaging`; Schema Registry·Connect는 LAB `labs/kafka-cluster`(PROD-ADR-0022 개정 2026-11-10) | 메시징 소비자가 없어질 때 | 실행 |
+| Kafka `kafka-1`, kafbat UI | 단일 broker 메시징 | kafbat | 개정 전 7 / 5632에서 Schema Registry·Connect 제외 | `kafka-1-data` | OPTIONAL `messaging`; 2026-12-26 실측(사용자 토픽 0·7일 메시지 0, RAM 673 MiB·5일 HDD 쓰기 6.44 GB)으로 소유자 승인 아래 라이브 중단(데이터 유지). `labs/kafka-cluster`와 중복으로 후속 단일화/퇴역 검토 대상 | 메시징 소비자가 없어질 때 | 실행 |
 | Spark, Flink, Trino, Great Expectations | lakehouse batch·stream·query·검증 | lakehouse 작업 | 8 / 7936 | `flink-checkpoints`(퇴역한 Spec 이후 `${LAB_DATA_DIR}/lakehouse/flink/checkpoints`); 데이터는 object store | 2026-11-04 LAB `labs/lakehouse/docker-compose.yml`로 이전; one-shot·예산 검사 | 기능·학습 시나리오가 없을 때 선택하지 않음 | 미실행 |
 | Superset | BI | 운영자 | 2.5 / 1792 | MNG PostgreSQL DB | 2026-11-04 LAB `labs/superset/docker-compose.yml`로 이전 | 대시보드 소비자가 없을 때 | 미실행 |
 | Open WebUI | 채팅·RAG UI | 사용자 1명, 마지막 활동 2026-10-26 | 2 / 2048 | `open-webui`(이전 후 `${LAB_DATA_DIR}/open-webui/data`) | 2026-11-10 LAB `labs/open-webui/docker-compose.yml`로 이전; HOME 컨테이너·volume 퇴역은 별도 승인 | 채팅 실험 수요가 없을 때 | 실행 |
 | Neo4j | graph | 이름 있는 소비자 없음 | 1 / 512 | `neo4j-data` | 현재 루트의 선택형 `graph`; 독립 LAB 이동 예정 | 별도 이동 작업에서 상태와 소비자를 확인 | 미실행 |
 | RedisInsight | Valkey UI | 운영자 | 1 / 512 | `redisinsight-data`(연결 정의) | OPTIONAL `admin` | Valkey 조회 수요가 없을 때 | 실행 |
 | Terrakube | IaC server | 운영자 | 5 / 3584 | LAB `terrakube-pg`와 `${LAB_DATA_DIR}/terrakube/state`(이전 전 HOME DB는 빈 상태) | 2026-11-26 LAB `labs/terrakube/docker-compose.yml`로 이전; HOME role·DB·bucket 런타임 정리는 별도 승인 단계 | IaC 협업 실험 수요가 없을 때 | 미실행 |
-| JupyterLab, MLflow | data science·실험 추적 | MLflow는 JupyterLab | 3.5 / 3328 | MNG PostgreSQL DB, object store artifact | MLflow OPTIONAL; JupyterLab은 2026-11-04 LAB `labs/jupyterlab/docker-compose.yml`로 이전 | 실험 추적 수요가 없을 때 | 미실행 |
+| JupyterLab, MLflow | data science·실험 추적 | MLflow는 JupyterLab | 3.5 / 3328 | MNG PostgreSQL DB, object store artifact | MLflow OPTIONAL; 2026-12-26 실측(7일 요청 0, 누적 run 7건, 주 소비자 JupyterLab 이미 LAB 이전)으로 소유자 승인 아래 라이브 중단(데이터 유지) 및 독립 LAB 이전 검토 대상; JupyterLab은 2026-11-04 LAB `labs/jupyterlab/docker-compose.yml`로 이전 | 실험 추적 수요가 없을 때 | 미실행 |
 | Open Notebook, SurrealDB | notebook | 이름 있는 소비자 없음 | 1.5 / 768 | `open-notebook-data`, `surrealdb-data` | 2026-12-05 LAB `labs/open-notebook`으로 이전 | 완료. HOME 데이터는 소유자가 정할 때까지 지우지 않음 | 미실행 |
 | Crawl4AI | crawling API | 서버 B의 Hermes·OpenClaw와 n8n(`crawl4ai-api`) | 2 / 4096 | 없음 | OPTIONAL; 등록된 소비자가 쓰는 동안 유지 | 등록된 소비자가 모두 해제될 때 | 미실행 |
 | Pact Broker, SonarQube | contract·SAST | 이름 있는 소비자 없음 | 3.5 / 2816 | `sonarqube-*` volume, MNG PostgreSQL DB | Pact Broker는 현재 루트의 선택형 `contract-testing`으로 독립 LAB 이동 예정; SonarQube는 2026-11-04 LAB `labs/sonarqube/docker-compose.yml`로 이전 | Pact Broker 이동 작업에서 상태와 소비자를 확인; SAST 소비자가 없으면 SonarQube LAB 미선택 | 미실행 |
 | n8n-sandbox(`n8n-sandbox-api`, `n8n-sandbox-certs`, `n8n-sandbox-runner-1`) | n8n Assistant code sandbox; runner는 privileged Docker-in-Docker | n8n main만 `n8n_sandbox_net`으로 접근; host port·route 없음 | UNKNOWN | 없음(stateless) | HOME: 2026-11-25 소유자 결정으로 `n8n-sandbox`를 HOME 선택에 포함([HOME activation](#home-activation)). m0021: privileged runner는 소유자가 Docker-in-Docker 결정(2026-11-09)을 유지하는 동안만 두고 2027-05-09까지 검토 | sandbox를 없앨 때 API·certificate job과 함께 제거 | UNKNOWN |
 | Firecrawl(8개 서비스: `firecrawl-api`, `firecrawl-gate`, `firecrawl-egress`, `firecrawl-metrics-proxy`, `firecrawl-playwright`, `firecrawl-rabbitmq`, `firecrawl-redis`, `firecrawl-nuq-postgres`) | Q04/Q10 2단계 검색과 웹 수집 | `firecrawl-gate`를 거친 consumer별 접근(Q07) | UNKNOWN | 전용 NuQ PostgreSQL과 전용 Redis(`mng-db`·`mng-valkey`가 아님) | keep, OPTIONAL `firecrawl`; 공용 web egress는 `firecrawl-egress`뿐이고 consumer 앞에는 gate가 있다 | UNKNOWN | UNKNOWN |
-| Pushgateway | batch metric 전달 | 이름 있는 현재 workload 미확인 | UNKNOWN | UNKNOWN | on-demand OPTIONAL `batch-metrics`/`obs` 유지 | 소비자와 격리 복구 근거 없이 승격·제거하지 않음 | UNKNOWN |
+| Pushgateway | batch metric 전달 | 이름 있는 현재 workload 미확인 | UNKNOWN | UNKNOWN | on-demand OPTIONAL `batch-metrics`/`obs` 유지; 2026-12-26 6주간 종료 상태였던 컨테이너 정리 완료(Prometheus scrape job 미구현·소비자 0으로 `obs` 분리/퇴역 후속 검토 대상) | 소비자와 격리 복구 근거 없이 승격·제거하지 않음 | UNKNOWN |
 | dev-data(`dev-pg`, `dev-valkey`; provisioner `dev-pg-monitor-provision`, `dev-pg-windows-reader-provision`, `dev-platform-provision`, `dev-perf-provision`; exporter `dev-pg-exporter`, `dev-valkey-exporter`) | 개발용 TimescaleDB·Valkey engine, one-shot provisioning, 최소 권한 metric exporter | 외부 project traffic 미확인 | UNKNOWN | UNKNOWN | DEV opt-in(`dev-data`와 관련 profile). m0021은 source 계약을 더한 변경 범위에서 HOME 활성화·credential 발급·data 이전이 없었다고 적는다. 현재 HOME 활성화는 [HOME activation](#home-activation)의 `--dev-data-expected on` 규칙을 따른다. project별 provisioning은 이후 승인된 manifest가 필요하고 project writer/reader/verdict LOGIN과 live traffic은 별도 승인이 필요하다 | UNKNOWN | UNKNOWN |
 | backup job(`restic`, `restic-offsite`, `backup-sqlite-export`) | host timer backup, Cloudflare R2 offsite copy, Grafana·Gatus SQLite export | `hyhome-backup.timer` | UNKNOWN | Restic repository | on-demand `backup` profile; host timer와 명시적 명령만 실행하며 HOME에 넣지 않음 | UNKNOWN | UNKNOWN |
 | DEV 도구 job(`k6`, `opentofu`, `renovate`; `conftest`) | 부하 시험 script, 운영자 실행 IaC, dependency 유지보수; Conftest는 container baseline 검사 | 실행할 때의 운영자 | UNKNOWN | UNKNOWN | k6·OpenTofu·Renovate는 on-demand DEV이며 HOME에 넣지 않음. Conftest는 on-demand OPTIONAL `policy-check`(소유자 요청 2026-09-23) | 저장소/CI 소비자와 선언된 data가 없거나 처리되었음을 증명할 때 | UNKNOWN |

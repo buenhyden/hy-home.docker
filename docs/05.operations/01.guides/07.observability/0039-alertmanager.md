@@ -1,13 +1,13 @@
 ---
 title: "Alertmanager Usage Guide"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "GDE-0039"
 parent_ids:
@@ -81,7 +81,7 @@ next_review_at: "2027-05-13"
    - **Critical route**: `severity="critical"` alerts는 `critical-notifications` receiver로 전달되고 `repeat_interval`은 `1h`이다.
    - **Slack receivers**: 기본 receiver는 `#notification`, critical receiver는 `#critical-alerts` 채널을 사용한다.
    - **Email receiver**: SMTP placeholders는 유지하지만 `email_configs`가 commented state이면 email delivery를 활성 기능으로 간주하지 않는다.
-   - **Inhibition**: critical alert가 같은 warning alert를 억제하고, `InstanceDown`은 같은 instance의 app/datastore/messaging service-level alerts를 억제한다.
+   - **Inhibition**: critical alert가 같은 warning alert를 억제하고, `PrometheusAllTargetsMissing`은 같은 `cluster`의 warning을, `PostgresDown`·`DevPostgresDown`·`ValkeyDown`·`DevValkeyDown`은 같은 `db_scope`/`db_engine`의 exporter·느린 스크레이프 경고를, `SeaweedFSS3Down`은 같은 `domain`의 `SeaweedFSNodeMetricsDown`을 억제한다.
 
 3. Prometheus `alertmanagers` target과 Grafana Alertmanager datasource 연결도 같은 RUN-0039 절차에서 확인한다.
 
@@ -95,7 +95,7 @@ next_review_at: "2027-05-13"
 
 - **목적·분류·구현 소유권**: `alertmanager`는 `HOME` 알림 라우팅 서비스이며 `obs`/`alerting`으로 선택한다. [observability Compose](../../../../infra/06-observability/docker-compose.yml), mount된 config template과 entrypoint가 구현을 소유한다.
 - **흐름·의존성·보안**: Prometheus는 `obs_net`으로 alert를 보낸다. Alertmanager는 이를 grouping·inhibition하고, 승인되어 활성화된 Slack receiver로 라우팅한다(email_configs는 주석 처리되어 있다). Traefik이 UI를 보호한다. entrypoint는 `smtp_username`, `smtp_password`, `slack_webhook` Docker Secret의 credential을 임시 runtime config로 렌더링한다. 이 파일을 일반 evidence로 렌더링하거나 보관하지 않는다.
-- **상태·자원**: `alertmanager-data:/alertmanager`는 silence와 notification log를 보존한다. 이 data를 잃어도 Prometheus alert가 삭제되지는 않지만 알림이 반복되거나 silence가 사라질 수 있다. Compose limit은 source 설정이며 측정된 여유 용량이 아니다.
+- **상태·자원**: `alertmanager`는 `read_only: true` + `/tmp` `tmpfs`로 실행되며 `alertmanager-data:/alertmanager`에 silence와 notification log를 보존한다. 이 data를 잃어도 Prometheus alert가 삭제되지는 않지만 알림이 반복되거나 silence가 사라질 수 있다. Compose limit은 source 설정이며 측정된 여유 용량이 아니다.
 - **정상 사용·수명 주기**: 저장소 root에서 `docker compose --profile obs config --quiet`를 실행하고, 렌더링된 secret을 출력하지 않은 채 source config를 검증한다. receiver test 이후에만 시작하거나 reload한다. 정지 상태의 data volume과 source template, secret 참조를 함께 backup한다. 고정된 image를 한 번에 하나씩 upgrade하고 grouping, inhibition, silence 보존과 통제된 알림 전송을 검증한다.
 - **공식 문서·license**: 공식 [Alertmanager 설정 문서](https://prometheus.io/docs/alerting/latest/configuration/)를 따른다. Alertmanager에는 Apache-2.0 license가 적용된다.
 

@@ -1,13 +1,13 @@
 ---
 title: "06-Observability Optimization Hardening Usage Guide"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "GDE-0044"
 parent_ids:
@@ -82,7 +82,8 @@ next_review_at: "2027-05-13"
    - service-local context: root networks/secrets를 선언한 임시 validation overlay를 함께 사용한다.
 2. Gateway/SSO 경계 정렬
    - 네이티브 OIDC router인 `grafana`·`gatus`는 `gateway-standard-chain@file`을 사용하며 각 애플리케이션이 인증을 담당한다. 별도 Compose의 OPTIONAL `dozzle`도 네이티브 OIDC이며 `gateway-standard-chain@file,dozzle-admin-ip@docker`(admin CIDR 허용목록)를 쓴다.
-   - 프록시로 보호하는 `prometheus`·`alloy`·`alertmanager`·`pushgateway`·`loki`·`tempo`·`pyroscope`·`cadvisor`는 `gateway-standard-chain@file,sso-errors@file,sso-auth@file`을 사용한다.
+   - 프록시로 보호하는 `prometheus`·`alloy`·`alertmanager`·`pushgateway`·`loki`·`tempo`·`pyroscope`·`cadvisor`의 UI 라우터는 `gateway-standard-chain@file,sso-errors@file,sso-auth@file`을 사용한다. 기계 클라이언트용 `prometheus-api` 라우터는 [POL-0013](../../02.policies/02.gateway-and-networking/0013-traefik.md#rules)(`POL-0013-R8`)에 따라 `gateway-machine-chain@file,prometheus-api-auth@file`을 사용한다.
+   - 영속 볼륨을 별도 마운트하는 8개 관측 서비스(`prometheus`, `loki`, `tempo`, `alloy`, `gatus`, `pyroscope`, `alertmanager`, `dozzle`)는 `read_only: true`와 `/tmp` `tmpfs`를 선언해 루트 파일시스템 쓰기를 차단한다.
 3. 의존성/헬스 보강
    - Alloy/Grafana의 선언된 `service_healthy` 및 `required: false` 경계를 확인한다. Optional backend가 없을 때 전체 pipeline 수신을 주장하지 않는다.
    - 선언된 cAdvisor `/healthz`와 Prometheus scrape 결과를 구분한다.

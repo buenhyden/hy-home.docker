@@ -1,6 +1,6 @@
 ---
 title: "Traefik Dynamic Configuration"
-version: "2.2.6"
+version: "2.2.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -14,8 +14,8 @@ updated: "2026-12-26"
 
 Traefik은 이 디렉터리의 설정을 재시작 없이 hot-reload합니다.
 
-- **middleware.yml**: `sso-auth`(ForwardAuth), `dashboard-auth`(BasicAuth) 같은 재사용 가능한 미들웨어를 정의합니다.
-- **tls.yaml**: 기본 TLS store와 인증서 위치를 정의합니다.
+- **middleware.yml**: `gateway-standard-chain`, `gateway-machine-chain`, `sso-auth`(ForwardAuth), `dashboard-auth`(BasicAuth) 같은 재사용 가능한 미들웨어를 정의합니다(라우터별 체인 소속 정본은 `POL-0013-R8`).
+- **tls.yaml**: `tls.options.default`(`VersionTLS12` + PFS AEAD 암호군, `POL-0013-R34`), 기본 TLS store, 인증서 위치와 `openbao-tls` transport를 정의합니다.
 - **hermes-otlp.yml**: 서버 B(native Windows)의 Hermes가 보내는 OTLP를 `hermes-otlp.<DEFAULT_URL>`에서 Alloy `hermes`
   수신기(4320)로 보냅니다. OpenClaw와 출발지가 같아 host를 따로 두며, 출발지 `<HERMES_OTLP_SOURCE_IP>/32`와 Alloy Bearer가 경계입니다.
   Hermes dashboard와 `hermes.yml` route는 2026-12-04에 퇴역했습니다.

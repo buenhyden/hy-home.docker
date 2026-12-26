@@ -1,13 +1,13 @@
 ---
 title: "Infrastructure Surface"
-version: "2.3.3"
+version: "2.3.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 created: "2025-11-24"
 ---
 
@@ -145,11 +145,11 @@ AppRole provisioning, bind directory 권한, GPU 준비, 데이터 백업을 먼
 | **01** | **Gateway** | [Traefik](./01-gateway/traefik) | HOME / 선택적; disposition 참고 |
 | **02** | **Identity** | [Keycloak](./02-auth/keycloak), [OAuth2-Proxy](./02-auth/oauth2-proxy) | HOME / 선택적; disposition 참고 |
 | **03** | **Security** | [OpenBao](./03-security/openbao) | HOME 부트스트랩 |
-| **04** | **Data** | [mng-db](./04-data/mng-db), [SeaweedFS](./04-data/seaweedfs), [Qdrant](./04-data/qdrant), [RedisInsight](./04-data/redisinsight) | HOME / 선택적; disposition 참고 |
+| **04** | **Data** | [mng-db](./04-data/mng-db), [dev-db](./04-data/dev-db), [SeaweedFS](./04-data/seaweedfs), [Qdrant](./04-data/qdrant), [RedisInsight](./04-data/redisinsight), [Neo4j](./04-data/neo4j) | HOME / 선택적; disposition은 POL-0078 참고 |
 | **05** | **Messaging** | [Kafka](./05-messaging/kafka) | 선택적; 패키지의 profile 참조 |
 | **06** | **Observability** | [Grafana](./06-observability/grafana), [Prometheus](./06-observability/prometheus), [Loki](./06-observability/loki), [Tempo](./06-observability/tempo), [Dozzle](./06-observability/dozzle) | HOME / 선택적; disposition 참고 |
-| **07** | **Workflow** | [Airflow](./07-workflow/airflow), [n8n](./07-workflow/n8n) | HOME / 선택적; disposition 참고 |
-| **08** | **AI** | [Ollama](./08-ai/ollama), [MLflow](./08-ai/mlflow); Open WebUI와 Open Notebook은 [LAB](../labs/README.md)으로 이동(PROD-ADR-0022 개정) | HOME / 선택적 |
+| **07** | **Workflow** | [Airflow](./07-workflow/airflow), [n8n](./07-workflow/n8n)(`blog-ingestion` 포함) | HOME / 선택적; disposition은 POL-0078 참고 |
+| **08** | **AI** | [Ollama](./08-ai/ollama)(exporter), [SearXNG](./08-ai/searxng), [Crawl4AI](./08-ai/crawl4ai), [Firecrawl](./08-ai/firecrawl), [MLflow](./08-ai/mlflow); Open WebUI와 Open Notebook은 [LAB](../labs/README.md)으로 이동(PROD-ADR-0022 개정) | HOME / 선택적; disposition은 POL-0078 참고 |
 | **09** | **Platform Operations** | [OpenTofu](./09-platform-ops/opentofu), [Registry](./09-platform-ops/registry), [Renovate](./09-platform-ops/renovate), [Restic](./09-platform-ops/restic) | HOME / 명시적 작업 |
 | **10** | **Communication** | 없음; Stalwart는 [LAB](../labs/README.md)으로 이동 | root 패키지 없음 |
 | **11** | **Quality** | [k6](./11-quality/k6), [WireMock](./11-quality/wiremock), [Pact Broker](./11-quality/pact-broker), [Conftest](./11-quality/conftest), [Mailpit](./11-quality/mailpit) | DEV / 명시적 검증 |

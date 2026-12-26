@@ -1,13 +1,13 @@
 ---
 title: "01-Gateway Traefik Usage Guide"
-version: "2.2.3"
+version: "2.2.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "GDE-0013"
 parent_ids:
@@ -79,10 +79,13 @@ Docker Secret `traefik_basicauth_password`, `traefik_prometheus_api_htpasswd`, `
 Compose의 `HTTP_PORT`/`HTTPS_PORT`는 일치해야 한다. Compose `depends_on`은 없지만 실제 요청은
 대상 앱·OAuth2 Proxy·Keycloak과 공유 DB/Valkey readiness에 의존한다.
 
-[동적 middleware](../../../../infra/01-gateway/traefik/dynamic/middleware.yml)의
-`gateway-standard-chain` 멤버는 `req-rate-limit`, `req-retry`, `req-circuit-breaker`, `strip-forwarded`다.
+[동적 middleware](../../../../infra/01-gateway/traefik/dynamic/middleware.yml)는 두 표준 체인을 제공한다.
+`gateway-standard-chain`은 `req-rate-limit`, `req-retry`, `req-circuit-breaker`, `strip-forwarded`를 포함하며,
+`gateway-machine-chain`은 `req-rate-limit`과 `strip-forwarded`만 담아 비멱등·저빈도 기계 API의 재시도와
+단발 503 회로 차단을 막는다. 라우터별 체인 소속의 정본은
+[POL-0013](../../02.policies/02.gateway-and-networking/0013-traefik.md#rules)(`POL-0013-R8`)이 소유한다.
 limiter는 라우터·TCP peer별 bucket(100 req/s, burst 200)이고 bucket을 넘는 요청은
-곧바로 429를 받는다([POL-0013](../../02.policies/02.gateway-and-networking/0013-traefik.md#rules)).
+곧바로 429를 받는다.
 route에 chain 이름이 있다는 사실이나 하드닝 문자열 검사 통과는 HOME 적용 증거가 아니다. 근거는 소스와
 [선언 릴리스 계열의 Chain 동작](https://doc.traefik.io/traefik/v3.7/reference/routing-configuration/http/middlewares/chain/)이다.
 
@@ -111,8 +114,10 @@ alias는 OAuth2 Proxy·Airflow의 proxy trust 설정과 연결된다.
 mount는 Docker API를 저권한으로 만들지 않으므로 host 제어 경계로 취급한다.
 
 Docker provider는 기본 노출을 끄고 `edge_net`을 사용한다. dashboard는 HTTPS
-`dashboard.${DEFAULT_URL}`에서 BasicAuth를 요구한다. 내부 8082의 ping·Prometheus
-metrics는 host에 게시하지 않으며, OTLP는 `tempo:4317`로 전달한다. Docker access/error
+`dashboard.${DEFAULT_URL}`에서 BasicAuth를 요구한다. `websecure` entrypoint는 `respondingTimeouts`(`readTimeout: 60s`, `idleTimeout: 180s`, `writeTimeout` 무제한)로
+느린 헤더·유휴 연결을 제한하며, `dynamic/tls.yaml`의 `tls.options.default`가 TLS 최소 버전 `VersionTLS12`와
+PFS AEAD 암호군을 명시한다(`POL-0013-R34`). 내부 8082의 ping·Prometheus
+metrics는 host에 게시하지 않으며, OTLP 트레이싱은 `sampleRate: 0.1`로 `tempo:4317`에 전달한다. Docker access/error
 로그는 공통 rotation을 상속한다. `template-infra-readonly-med`의 CPU 1,
 메모리 512 MiB와 요청·재시도·오류·OOM을 함께 관찰한다. ping은 라우터 인가나
 backend 성공을 보장하지 않는다. directory mount `/dynamic`은 file watch 대상이고,

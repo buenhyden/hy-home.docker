@@ -1,13 +1,13 @@
 ---
 title: "Gatus Guide"
-version: "1.0.3"
+version: "1.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "GDE-0087"
 parent_ids:
@@ -46,7 +46,7 @@ Gatus는 `obs`, `availability`, `dev`가 선택하는 상시 실행 HOME availab
 
 root Compose가 포함 여부를 관장하며,
 [observability Compose source](../../../../infra/06-observability/docker-compose.yml)가
-local build(`hy/gatus:<GATUS_VERSION>-local`, 태그 버전은 Dockerfile의 `GATUS_VERSION`을 따름, `template-stateful-low`이라 root filesystem은 쓰기 가능), UID/GID, `GATUS_PORT`, read-only config bind, healthcheck, network,
+local build(`hy/gatus:<GATUS_VERSION>-local`, 태그 버전은 Dockerfile의 `GATUS_VERSION`을 따름, `read_only: true` + `/tmp` `tmpfs`), UID/GID, `GATUS_PORT`, read-only config bind, healthcheck, network,
 `gatus-data` mount, Traefik label을 관장한다.
 
 활성 mount는 `config.oidc.yaml`이다. Gatus는 confidential한 `home-gatus`
@@ -57,7 +57,7 @@ UI가 아니라 내부 monitoring 경계이다. Gatus session은 local에서 1�
 설정되어 있다. Keycloak logout이 Gatus session revocation으로 즉시
 이어지는지는 관찰한 테스트가 없어 확인되지 않았다.
 
-SQLite history는 `gatus-data`를 통해 `/data/gatus.db`에 저장된다. probe
+SQLite history는 `gatus-data`를 통해 `/data/gatus.db`에 저장되며 `maximum-number-of-results: 100`, `maximum-number-of-events: 50` 상한과 상시 엔드포인트 `60s` 점검 주기로 HDD 쓰기 증폭을 제한한다(유휴 중단된 선택형 `Kafka broker` 점검은 제외). probe
 결과는 운영 data이다. 설정과 database는 probe 대상 application이 완전히
 수용되었음을 증명하지 않으며, 선언된 endpoint check만 기록한다.
 
