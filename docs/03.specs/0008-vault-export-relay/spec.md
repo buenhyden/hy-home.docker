@@ -1,8 +1,8 @@
 ---
 title: "Vault Export Relay"
-version: 0.1.5
+version: 0.1.6
 type: sdlc/spec
-status: draft
+status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker

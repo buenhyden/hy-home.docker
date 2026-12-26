@@ -1,13 +1,13 @@
 ---
 title: "Blog-data 수집 Gateway 운영 설정"
-version: "1.0.3"
+version: "1.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-25"
+updated: "2026-12-26"
 ---
 
 # Blog-data 수집 Gateway 운영 설정
@@ -31,7 +31,7 @@ Gateway의 코드, API, DB schema는 Blog-data가 소유합니다. 컨테이너 
 #### Structure
 
 - [`build-image.sh`](build-image.sh): Blog-data의 정확한 커밋 하나로 `hy-home/blog-ingestion:<커밋>` 이미지를 만듭니다.
-- [`deploy/route-producers.json`](deploy/route-producers.json): 운영 설정 `route_producers`의 목표 값과 경로별 생산자입니다. `planned_route_producers`는 중계와 수신 앱을 켤 때 토큰과 함께 더합니다. 2026-12-25 18:19 전의 이미지는 이 권한을 모릅니다.
+- [`deploy/route-producers.json`](deploy/route-producers.json): 운영 설정 `route_producers`의 목표 값과 경로별 생산자입니다. 2026-12-26에 `drive-export` 세 권한(`drive_submit`, `drive_read`, `drive_ack`)을 `gateway_route_producers`로 승격했습니다(`ingestion-gateway-a7be17e694` 이상에서 사용; 2026-12-25 18:19 전의 이미지는 이 권한을 모름).
 - [`deploy/gateway-metrics.json`](deploy/gateway-metrics.json): 운영 설정에 합치는 지표 수신 주소입니다.
 - [`test_blog_gateway_routes.py`](../../../../../tests/validation/test_blog_gateway_routes.py): 외부 경로와 생산자 지도의 시험입니다.
 

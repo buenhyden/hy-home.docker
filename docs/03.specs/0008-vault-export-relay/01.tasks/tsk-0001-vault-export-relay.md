@@ -1,8 +1,8 @@
 ---
 title: "Vault Export Relay Task"
-version: 0.1.8
+version: 0.1.9
 type: sdlc/task
-status: draft
+status: in-progress
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -47,6 +47,15 @@ send nothing again for a repeat, compare with the newest hash only, keep the IT 
 and the email at the full hours, and wait for a new tag of the Gateway. The user then
 fixed the run times: windows after the rounds and one run at 23:05, 49 runs a day. A commit, a
 merge and any step on the host are not covered.
+
+#### Package Approval
+
+Source: user. On 2026-12-26 @buenhyden approved `SPEC-0008` and `SPEC-0008-PLAN-0001`,
+ordered the promotion of `drive_submit`, `drive_read` and `drive_ack` from
+`planned_route_producers` into `gateway_route_producers` (with `blog-ingestion` already
+running `hy-home/blog-ingestion:a7be17e69437fafd573e5a4d56040fc2b03dd3a7` and `alloy`
+already carrying the W6 backup signal filter), and authorized proceeding to the W2
+Gateway token and n8n Relay rollout steps.
 
 ## Execution Log
 
@@ -116,6 +125,19 @@ merge and any step on the host are not covered.
   the ledger. One, the email briefing, would be held back, because a Gmail link in it
   holds the address of the mailbox. The writer of that tracker has to leave the address
   out of such links. The reports themselves were not tested.
+- W2, scope promotion (2026-12-26): `blog-ingestion` runs `ingestion-gateway-a7be17e694`
+  (`healthy`, Prometheus `up=1`) and `alloy` runs with the W6 backup-signal filter. The
+  three `drive-export` scopes (`drive_submit`, `drive_read`, `drive_ack`) moved from
+  `planned_route_producers` into `gateway_route_producers` in `route-producers.json`.
+
+#### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0008 | draft | approved | #package-approval |
+| SPEC-0008-PLAN-0001 | draft | approved | #package-approval |
+| SPEC-0008-TSK-0001 | draft | ready | #package-approval |
+| SPEC-0008-TSK-0001 | ready | in-progress | #work-performed |
 
 ### Blockers and Decisions
 
@@ -222,7 +244,7 @@ E03 is open, and E04 has no real series yet. The relay has not run in a real n8n
 
 ### Remaining Conditions
 
-The approval of this package, W2, W3, and the owner's acceptance.
+W2 host rollout (Gateway tokens, Google Drive credential, relay import and activation), W3 handover, and the owner's acceptance.
 
 ## Handoff
 
@@ -233,4 +255,4 @@ the open conditions in RUN-0053.
 
 ### Next Owner
 
-@buenhyden, for the approval of the package.
+@buenhyden, for the W2 host steps (Gateway tokens, Google Drive credential, relay import and activation) and W3 handover.
