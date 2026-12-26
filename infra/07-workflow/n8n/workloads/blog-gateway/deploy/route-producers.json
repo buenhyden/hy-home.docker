@@ -1,19 +1,34 @@
 {
   "schema": "hy-home route-producers/1",
-  "note": "Which authenticated producer may use each route into the blog-data Gateway on HOME (blog-data SPEC-0167). gateway_route_producers is the target of the live Gateway route_producers setting: gmail submits (blog-data SPEC-0174) and is read and triaged by the operator (blog-data SPEC-0175), owner 2026-12-12; hermes keeps the read and acknowledgement of its old Exports only. The owner ended the Hermes submission, the signing and the report delivery on 2026-12-24. A scope without a producer is left out, because the Gateway refuses an empty list; no credential may hold such a scope. No token, digest or secret belongs here.",
+  "note": "Which authenticated producer may use each route into the blog-data Gateway on HOME (blog-data SPEC-0167, SPEC-0185). gateway_route_producers is the target of the live Gateway route_producers setting: gmail submits (blog-data SPEC-0174) and is read and triaged by the operator (blog-data SPEC-0175), owner 2026-12-12; hermes keeps the read and acknowledgement of its old Exports only; drive-export submits, reads and acknowledges Drive reports on ingestion-gateway-a7be17e694 and later (SPEC-0008, owner 2026-12-26). The owner ended the Hermes submission, the signing and the report delivery on 2026-12-24. A scope without a producer is left out, because the Gateway refuses an empty list; no credential may hold such a scope. No token, digest or secret belongs here.",
   "gateway_route_producers": {
-    "ingest": ["gmail"],
-    "read": ["gmail"],
-    "export_read": ["hermes"],
-    "export_ack": ["hermes"],
-    "triage": ["gmail"]
+    "ingest": [
+      "gmail"
+    ],
+    "read": [
+      "gmail"
+    ],
+    "export_read": [
+      "hermes"
+    ],
+    "export_ack": [
+      "hermes"
+    ],
+    "triage": [
+      "gmail"
+    ],
+    "drive_submit": [
+      "drive-export"
+    ],
+    "drive_read": [
+      "drive-export"
+    ],
+    "drive_ack": [
+      "drive-export"
+    ]
   },
-  "planned_note": "Add these scopes to gateway_route_producers together with their credentials, when the relay and the receiver app are switched on. Images from before ingestion-gateway-a864437219 refuse them (blog-data SPEC-0185).",
-  "planned_route_producers": {
-    "drive_submit": ["drive-export"],
-    "drive_read": ["drive-export"],
-    "drive_ack": ["drive-export"]
-  },
+  "planned_note": "No planned scopes remain: drive_submit, drive_read and drive_ack moved into gateway_route_producers on 2026-12-26 after ingestion-gateway-a7be17e694 went live. Images from before ingestion-gateway-a864437219 refuse them (blog-data SPEC-0185).",
+  "planned_route_producers": {},
   "routes": [
     {
       "route": "Receiver Export read",
@@ -67,7 +82,7 @@
       "path": "/v1/drive-exports",
       "producer": "drive-export",
       "scope": "drive_submit",
-      "status": "planned"
+      "status": "active"
     },
     {
       "route": "Receiver app Drive report read",
@@ -76,7 +91,7 @@
       "path": "/v1/drive-exports",
       "producer": "drive-export",
       "scope": "drive_read",
-      "status": "planned"
+      "status": "active"
     },
     {
       "route": "Receiver app Drive report ACK",
@@ -85,7 +100,7 @@
       "path": "/v1/drive-exports/{id}/acks",
       "producer": "drive-export",
       "scope": "drive_ack",
-      "status": "planned"
+      "status": "active"
     }
   ]
 }

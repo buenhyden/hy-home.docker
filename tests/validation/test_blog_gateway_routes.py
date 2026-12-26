@@ -124,12 +124,15 @@ class ProducerMapTests(unittest.TestCase):
                 "export_read": ["hermes"],
                 "export_ack": ["hermes"],
                 "triage": ["gmail"],
+                "drive_submit": ["drive-export"],
+                "drive_read": ["drive-export"],
+                "drive_ack": ["drive-export"],
             },
             allowed,
         )
-        # The scopes of the relay and the app wait for their tokens, so they stay apart.
+        # All Drive export scopes are promoted to gateway_route_producers (SPEC-0008 W2).
         planned = MAP["planned_route_producers"]
-        self.assertEqual(set(), set(planned) & set(allowed))
+        self.assertEqual({}, planned)
         for route in MAP["routes"]:
             scopes = planned if route["status"] == "planned" else allowed
             self.assertIn(route["producer"], scopes[route["scope"]], route["route"])
