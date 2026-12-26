@@ -201,8 +201,9 @@ class GithubWorkflowContractTests(unittest.TestCase):
         # D-N8N added the search-tools budget SQL and isolated import; D-AGENT
         # its ledger SQL and isolated import; the infra status mail its submit
         # SQL (46); A08 moved the workflow candidate rehearsal to the pin leaf;
-        # n8n workflow backup its scan with the installed gitleaks (46).
-        self.assertEqual(47, len(optional))
+        # n8n workflow backup its scan with the installed gitleaks (46 -> 47);
+        # retiring Hermes research delivery flows removed 4 delivery SQL classes (43).
+        self.assertEqual(43, len(optional))
         self.assertEqual(len(optional), len(set(optional)))
         self.assertTrue(
             all(scope.rsplit(".", 1)[0] in required_modules for scope in optional)
@@ -437,7 +438,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
             boundary = split_args.index("--optional-runtime-skips")
             optional.extend(split_args[boundary + 1 : -1])
         self.assertNotIn(module, optional)
-        self.assertEqual(47, len(optional))  # counted above
+        self.assertEqual(43, len(optional))  # counted above
         # C07 (D-05): the wiki consumer tests left the Compose bundle for their
         # own leaf, required there with their native classes optional; C10 added
         # the isolated API-stub and runner classes (eight in all).
