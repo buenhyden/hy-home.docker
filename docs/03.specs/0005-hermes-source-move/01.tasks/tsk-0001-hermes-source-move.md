@@ -1,14 +1,14 @@
 ---
 title: "Hermes Source Move Task"
-version: 0.1.10
+version: 0.1.11
 type: sdlc/task
-status: in-progress
+status: completed
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-25"
+updated: "2026-12-26"
 layer: specs
 artifact_id: "SPEC-0005-TSK-0001"
 parent_ids:
@@ -70,8 +70,13 @@ tag, install or deletion.
   done: the owner stopped the timer of the Attester, the checkout was updated and
   Prometheus read the rules again. The webhook and the signing route answer 404, and the
   three alerts of the path are gone. On 2026-12-25 the timer is still off.
-  Steps 4 to 6 are open: the ingestion flow is still active, the Gateway keeps its old
-  settings, and the files of the Attester are still on the host.
+  On 2026-12-26 the owner completed Steps 4 (disabled `HermesBlogIngest`; deferred
+  workflow and credential deletion stays in RUN-0053) and 5 (`blog-ingestion`
+  `config.json` backed up as `config.json.bak-20261226-step5`, five obsolete `hermes`
+  credentials and the `export` signer section removed, `route_producers` aligned to
+  `gateway_route_producers`, container recreated healthy with `/v1/summary` 401,
+  Prometheus `up=1`, and `research_mail.gmail_ingest` 0 `unknown`). Step 6 host file
+  removal remains in RUN-0053 after the 7-day wait (after 2026-12-31).
 
 #### Lifecycle Events
 
@@ -81,6 +86,7 @@ tag, install or deletion.
 | SPEC-0005-PLAN-0001 | draft | approved | #package-approval |
 | SPEC-0005-TSK-0001 | draft | ready | #package-approval |
 | SPEC-0005-TSK-0001 | ready | in-progress | #work-performed |
+| SPEC-0005-TSK-0001 | in-progress | completed | #acceptance-decision |
 
 - W3, first step: pull request 55 of the plugin repository merged on 2026-12-23 as
   `0388b4d`. It proposes the matching decision, ADR-0031, and plans the move as
@@ -166,10 +172,14 @@ tag, install or deletion.
 | E08 | AC-0003 | W6 | observation | Release `8cbbcc4` on server A, 2026-12-24 00:48 to 21:47 KST | systemd journal and the Gateway store | - | - | NOT_RUN | Interim: 237 of 252 runs succeeded until 21:47 KST and 2 reports were attested. The owner judges the result | true | - |
 | E09 | AC-0001, AC-0004 | W7 | automated | The removal, uncommitted, on `b6ae74d` | Linux, Python 3.12, the installed promtool | the gate contract, compose baseline, metadata, supply-chain, route, observability and document suites, and `promtool test rules` on the remaining cases | 0 | PASS | The pull request of W7. 25 compose cases were skipped here and run hosted | true | - |
 | E10 | AC-0004 | W7 | review | The removal before its last corrections | Independent code reviewer and security reviewer, both read-only | review | - | PASS | One blocker, a hash ledger that was not rewritten, one medium, a restart that could strand mail, and ten low. All were corrected afterwards; nobody else has read the corrections | true | - |
+| E11 | AC-0001 | W2 | observation | PROD-ADR-0026 accepted on 2026-12-23 | GitHub PR and repository document | - | 0 | PASS | `docs/02.architecture/02.decisions/0026-hermes-source-home.md` (`status: accepted`) records D1, D2 and D6 | true | - |
+| E12 | AC-0005 | W5 | observation | Pinned installer PR 1821 (`19a9151`), 2026-12-24 | Repository commit and release directory layout | - | 0 | PASS | `install-attester.sh` installs `v0.5.0` beside previous release `e2349ab` without removing it so rollback needs no rebuild | true | - |
+| E13 | AC-0003, AC-0005 | W6 | observation | Owner judgement of W6 observation (`8cbbcc4` on server A, 2026-12-24) and host rollback state, 2026-12-26 | systemd journal, Gateway store, host `/opt/hermes-attester` | - | 0 | PASS | Owner accepted W6: 237/252 runs succeeded and 2 real reports were attested and delivered before research ended 2026-12-24; 15 timeouts matched pre-install host HDD saturation with 0 unsigned reports; `/opt/hermes-attester/current -> releases/8cbbcc4fda227ccec63e883d49e728d64992d698` stays intact until Step 6 deletion after 2026-12-31 | true | E08 |
+| E14 | AC-0001, AC-0004 | W7 | observation | W7 merge (`0729e88`, PR 1828) and RUN-0053 Steps 1–5 live verification, 2026-12-24 to 2026-12-26 | Traefik, Prometheus, n8n, `blog-ingestion`, `mng-pg` | - | 0 | PASS | Webhook/signing routes return 404, 3 Hermes alerts removed, `HermesBlogIngest` disabled, `blog-ingestion` `config.json` reduced to 5 credentials with `export` removed and `route_producers` aligned to `gateway_route_producers` (`/v1/summary` 401, container `healthy`, Prometheus `up=1`, `research_mail.gmail_ingest` 21 `persisted` / 0 `unknown`) | true | - |
 
 ### Resolution Links
 
-None: no row resolves an earlier failure.
+E13 resolves E08: on 2026-12-26 @buenhyden accepted W6 based on the two real reports attested and delivered before Hermes research ended on 2026-12-24, the pre-existing host HDD timeout cause of the 15 timeouts, and the zero unsigned reports remaining.
 
 ## Acceptance Decision
 
@@ -177,24 +187,22 @@ None: no row resolves an earlier failure.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0002 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0003 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0004 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0005 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0001 | accept | accepted | E01, E09, E11, E14 | Owner accepted, 2026-12-26 | @buenhyden | @buenhyden | - |
+| AC-0002 | accept | accepted | E02, E03, E04 | Owner accepted, 2026-12-26 | @buenhyden | @buenhyden | - |
+| AC-0003 | accept | accepted | E13 | Owner accepted W6 observation, 2026-12-26 | @buenhyden | @buenhyden | - |
+| AC-0004 | accept | accepted | E05, E06, E07, E09, E10, E14 | Owner accepted, 2026-12-26 | @buenhyden | @buenhyden | - |
+| AC-0005 | accept | accepted | E12, E13 | Owner accepted (Git rollback and `/opt/hermes-attester` intact until Step 6 after 2026-12-31), 2026-12-26 | @buenhyden | @buenhyden | - |
 
 ### Remaining Conditions
 
-The judgement of W6 with its failed runs, the merge of W7, and the steps of
-[RUN-0053](../../../05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md#hermes-제출서명-경로-종료)
-on the server.
+None. Deferred Step 4 workflow/credential deletion and Step 6 host file removal after the 7-day wait (after 2026-12-31) are tracked in [RUN-0053](../../../05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md#hermes-제출서명-경로-종료).
 
 ## Handoff
 
 ### Promotion Receipt
 
-None yet. The Plan's Promotion Map names the durable owners.
+- AC-0001 to AC-0005 (W1–W7): PROD-ADR-0026 (`docs/02.architecture/02.decisions/0026-hermes-source-home.md`) (`accepted`, D1/D2/D6 source home), `buenhyden/hermes-producer-plugin` (`v0.5.0`, `8cbbcc4`, moved plugin and Attester source), [RUN-0053](../../../05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md#hermes-제출서명-경로-종료) (host shutdown steps including deferred Step 4 deletion and Step 6 removal after 2026-12-31), and [Blog-data Gateway README](../../../../infra/07-workflow/n8n/workloads/blog-gateway/README.md) (surviving mail Gateway settings and producer map) hold the durable owners named by the Promotion Map.
 
 ### Next Owner
 
-The owner, for the judgement of W6, the merge of W7 and the steps on the server.
+@buenhyden, for the separately approved retirement of the package.
