@@ -1,13 +1,13 @@
 ---
 title: "Docker Registry"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-26"
 created: "2026-03-19"
 ---
 
@@ -57,8 +57,8 @@ registry/
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | Registry HTTP API v2 `127.0.0.1:${REGISTRY_PORT:-5000}` -> `5000` | `registry` | 승인된 신뢰 네트워크의 호스트 클라이언트(Operators, CI/CD Developers) | 인증·TLS 없는 HTTP로 비민감 OCI 이미지를 저장·배포하며 데이터는 `${DEFAULT_REGISTRY_DIR}`에 둔다 | Compose 헬스체크가 선언되어 있으며 Registry Runbook을 따른다 |
-| 내부 `registry:5000` | `registry` | 같은 network(`obs_net`)의 컨테이너 | 인증 없이 접근할 수 있는 Registry HTTP API이다 | 이 README는 실패 처리를 기록하지 않는다. |
-| 내부 debug/metrics 포트 `5001` | `registry` | 이 README는 소비자를 기록하지 않는다. | 호스트에 게시하지 않는 내부 debug/metrics 수신 포트이다 | 이 README는 실패 처리를 기록하지 않는다. |
+| 내부 `registry:5000` | `registry` | 같은 network(`registry_metrics_net`)의 컨테이너 | 인증 없이 접근할 수 있는 Registry HTTP API이다 (`obs_net`에서 분리됨) | 이 README는 실패 처리를 기록하지 않는다. |
+| 내부 debug/metrics 포트 `5001` (`10.250.59.2:5001`) | `registry` | Prometheus, Alloy | `registry_metrics_net` 고정 `.2` 주소에만 바인딩하는 내부 debug/metrics(Go pprof 포함) 포트이다 | 이 README는 실패 처리를 기록하지 않는다. |
 
 #### Inputs and Outputs
 
@@ -131,7 +131,7 @@ registry/
 | Config files | `docker-compose.yml` |
 | Config values | 프로필: `tooling`, `registry` |
 | Compose linkage | [root docker-compose.yml](../../../docker-compose.yml) -> `infra/09-platform-ops/registry/docker-compose.yml` 경로로 무조건 루트 include되며 프로필로 선택됨 |
-| Networks | `obs_net`; 동일 네트워크의 peer 접근은 loopback 호스트 게시와 별개 |
+| Networks | `registry_metrics_net`(`10.250.59.2`, internal, isolated, 소비자: Prometheus·Alloy); `obs_net` 미참여 |
 | Volumes | `registry-data:/var/lib/registry:rw`, `registry-data` |
 | Ports | `127.0.0.1:${REGISTRY_PORT:-5000}:5000`; 내부 debug/metrics 수신 포트 `5001`은 호스트에 게시하지 않음 |
 | Labels | `hy-home.tier` |

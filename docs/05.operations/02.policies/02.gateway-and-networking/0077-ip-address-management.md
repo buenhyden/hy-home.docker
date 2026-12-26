@@ -1,13 +1,13 @@
 ---
 title: "Compose Network Membership Operations Policy"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "POL-0077"
 parent_ids:
@@ -68,7 +68,7 @@ repository가 root Compose에서 소유하지 않는 network는 이 정책의 �
   - 고정 주소는 다른 곳이 그 주소를 신뢰할 때만 부여하고, 사유를 Compose 주석에
     남긴다(현재: Traefik의 `edge_net` 주소 `10.250.1.2`, RedisInsight의
     `redisinsight_ingress_net` 주소 `10.250.18.3`, Crawl4AI egress gateway와 crawler의
-    `crawl4ai_egress_net` 주소 `10.250.200.2`/`10.250.200.3`, 자체 인증이 없는 보조 listener의 소비자 전용 network `.2` 주소: `seaweedfs_s3_metrics_net` `10.250.41.2`, `n8n_worker_runner_net` `10.250.23.2`(n8n broker), `oauth2_proxy_metrics_net` `10.250.43.2`, `keycloak_management_net` `10.250.44.2`, `grafana_pprof_net` `10.250.45.2`, `traefik_metrics_net` `10.250.46.2`, `kafbat_ui_metrics_net` `10.250.51.2`, `mailpit_metrics_net` `10.250.52.2`, `n8n_worker_metrics_net` `10.250.53.2`, `firecrawl_metrics_net` `10.250.57.2`, `blog_ingestion_metrics_net` `10.250.58.2`, SearXNG API gate의 `searxng_api_ingress_net` `10.250.55.2`, Firecrawl egress gateway·API·browser의 `firecrawl_egress_net` `10.250.201.2`/`.3`/`.4`).
+    `crawl4ai_egress_net` 주소 `10.250.200.2`/`10.250.200.3`, 자체 인증이 없는 보조 listener의 소비자 전용 network `.2` 주소: `seaweedfs_s3_metrics_net` `10.250.41.2`, `n8n_worker_runner_net` `10.250.23.2`(n8n broker), `oauth2_proxy_metrics_net` `10.250.43.2`, `keycloak_management_net` `10.250.44.2`, `grafana_pprof_net` `10.250.45.2`, `traefik_metrics_net` `10.250.46.2`, `kafbat_ui_metrics_net` `10.250.51.2`, `mailpit_metrics_net` `10.250.52.2`, `n8n_worker_metrics_net` `10.250.53.2`, `firecrawl_metrics_net` `10.250.57.2`, `blog_ingestion_metrics_net` `10.250.58.2`, `registry_metrics_net` `10.250.59.2`, `seaweedfs_metrics_net` `10.250.19.2`/`.3`/`.4`, SearXNG API gate의 `searxng_api_ingress_net` `10.250.55.2`, Firecrawl egress gateway·API·browser의 `firecrawl_egress_net` `10.250.201.2`/`.3`/`.4`).
   - 고정 주소는 해당 network의 dynamic range 밖에 둔다.
   - 루트가 정의하는 network는 `10.250.0.0/16` 안의 명시 `/24` subnet을 가진다. `10.250.0.0/24`는
     hy-home.k8s k3d용으로 예약되어 어떤 Compose network도 쓰지 않는다.

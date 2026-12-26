@@ -5197,6 +5197,7 @@ class NetworkSegmentationContractTests(unittest.TestCase):
             "seaweedfs-master": "seaweedfs_metrics_net",
             "seaweedfs-volume": "seaweedfs_metrics_net",
             "seaweedfs-filer": "seaweedfs_metrics_net",
+            "registry": "registry_metrics_net",
         }
         missing = [
             name

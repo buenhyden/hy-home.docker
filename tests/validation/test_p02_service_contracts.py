@@ -401,6 +401,13 @@ SECONDARY_LISTENERS = (
         "blog-ingestion-metrics",
         {"prometheus"},
     ),
+    (
+        "registry",
+        "registry_metrics_net",
+        "10.250.59.2",
+        None,
+        {"prometheus", "alloy"},
+    ),
 )
 
 # Consumer configuration that must name the network-scoped alias.
@@ -486,9 +493,14 @@ class SecondaryListenerContractTests(unittest.TestCase):
             else "N8N_RUNNERS_BROKER_LISTEN_ADDRESS",
             "kafbat-ui": "MANAGEMENT_SERVER_ADDRESS",
             "mailpit": "MP_ENABLE_PROMETHEUS",
+            "registry": "REGISTRY_HTTP_DEBUG_ADDR",
         }[name]
         value = str(environment.get(key, ""))
-        return value.rsplit(":", 1)[0] if name in ("oauth2-proxy", "mailpit") else value
+        return (
+            value.rsplit(":", 1)[0]
+            if name in ("oauth2-proxy", "mailpit", "registry")
+            else value
+        )
 
     def test_each_listener_binds_one_address_on_a_consumer_only_network(self) -> None:
         import ipaddress
@@ -515,6 +527,43 @@ class SecondaryListenerContractTests(unittest.TestCase):
                 if alias:
                     self.assertIn(alias, attachment.get("aliases") or [])
                 self.assertEqual(address, self._bind_value(name, network))
+
+    def test_seaweedfs_internal_metrics_bind_fixed_metrics_net_addresses(
+        self,
+    ) -> None:
+        import ipaddress
+
+        network = "seaweedfs_metrics_net"
+        expected = {
+            "seaweedfs-master": "10.250.19.2",
+            "seaweedfs-filer": "10.250.19.3",
+            "seaweedfs-volume": "10.250.19.4",
+        }
+        self.assertEqual({"prometheus"} | set(expected), self.members.get(network))
+        declared = self.config["networks"][network]
+        self.assertTrue(declared.get("internal"))
+        self.assertEqual(
+            "isolated",
+            (declared.get("driver_opts") or {}).get(
+                "com.docker.network.bridge.gateway_mode_ipv4"
+            ),
+        )
+        block = declared["ipam"]["config"][0]
+        subnet = ipaddress.ip_network(block["subnet"])
+        dynamic = ipaddress.ip_network(block["ip_range"])
+        for name, address in expected.items():
+            with self.subTest(service=name):
+                ip = ipaddress.ip_address(address)
+                self.assertIn(ip, subnet)
+                self.assertNotIn(ip, dynamic)
+                attachment = self.services[name]["networks"][network] or {}
+                self.assertEqual(address, attachment.get("ipv4_address"))
+                flags = [
+                    arg
+                    for arg in self.services[name]["command"]
+                    if arg.startswith("-metricsIp=")
+                ]
+                self.assertEqual([f"-metricsIp={address}"], flags)
 
     def test_grafana_preinstalled_plugins_do_not_auto_update(self) -> None:
         # Since 13.2 Grafana fetches newer preinstalled plugins on each start,

@@ -1,13 +1,13 @@
 ---
 title: "Compose Network Segmentation Architecture Description"
-version: "3.0.4"
+version: "3.1.0"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-26"
 artifact_id: "PROD-AD-0022"
 parent_ids:
 - "REQ-0014"
@@ -80,7 +80,8 @@ networks beside it, then it left the services and the root.
 | `mailpit_metrics_net` | 10.250.52.0/24, internal, isolated, dynamic from .128/25 | Mailpit (metrics listener bound to fixed .2, alias `mailpit-metrics`) and Prometheus | metrics scrape of 9090 only |
 | `n8n_worker_metrics_net` | 10.250.53.0/24, internal, isolated, dynamic from .128/25 | `n8n-worker` (worker server bound to fixed .2, alias `n8n-worker-metrics`) and Prometheus | health and metrics on 5678 only |
 | `blog_ingestion_metrics_net` | 10.250.58.0/24, internal, isolated, dynamic from .128/25 | `blog-ingestion` (Gateway metrics listener bound to fixed .2 through its owner-only config, alias `blog-ingestion-metrics`) and Prometheus | `GET /metrics` on 9464 only |
-| `seaweedfs_metrics_net` | 10.250.19.0/24, internal, isolated | Prometheus and the SeaweedFS master, volume and filer | metrics scrape only |
+| `registry_metrics_net` | 10.250.59.0/24, internal, isolated, dynamic from .128/25 | `registry` (debug/metrics listener `:5001` bound to fixed .2), Prometheus and Alloy | metrics and Go pprof scrape on 5001 only |
+| `seaweedfs_metrics_net` | 10.250.19.0/24, internal, isolated, dynamic from .128/25 | Prometheus and SeaweedFS master (fixed .2), filer (fixed .3) and volume (fixed .4), each binding `-metricsIp` | metrics scrape on 9324–9326 only |
 | `n8n_blog_ingest_net` | 10.250.20.0/24, internal, isolated | `n8n-worker` and `blog-ingestion` | worker → Blog-data ingestion Gateway |
 | `blog_export_net` | 10.250.21.0/24, internal, isolated | Traefik and `blog-ingestion` | exact-path Traefik routes → Gateway; no published port |
 | `n8n_worker_runner_net` | 10.250.23.0/24, internal, isolated, dynamic from .128/25 | `n8n-worker` (task broker bound to fixed .2, `10.250.23.2`) with `n8n-task-runner-worker` | broker ↔ its external Code runner only; `10.250.22.0/24` (the removed main runner network) is not reused |
@@ -114,9 +115,8 @@ Open WebUI and the Kafka CDC companions use their own LAB Compose projects
 without attachment to these HOME networks.
 
 Services with no container peer (Renovate, OpenTofu) use the project default
-network. WireMock also uses it until a named consumer exists;
-that network is then its trust boundary, and the consumer gets a scoped network. `restic`, `backup-sqlite-export` and Conftest keep
-`network_mode: none`, and `node-exporter` uses `network_mode: host`; only `restic-offsite` has egress. Registry joins `obs_net` for its metrics scrape; its loopback host publication remains separately declared. Mailpit uses `mailpit_ingress_net` for its routed UI and `mail_net` for SMTP. LABs, including Stalwart, declare their own networks in their standalone projects.
+network (WireMock moved to standalone LAB `labs/wiremock` on 2026-12-26). `restic`, `backup-sqlite-export` and Conftest keep
+`network_mode: none`, and `node-exporter` uses `network_mode: host`; only `restic-offsite` has egress. Registry joins only `registry_metrics_net` (`10.250.59.2:5001`) for its Prometheus metrics and Alloy Go pprof scrape; its loopback host publication remains separately declared. Mailpit uses `mailpit_ingress_net` for its routed UI and `mail_net` for SMTP. LABs, including Stalwart, declare their own networks in their standalone projects.
 
 ### Interfaces
 
@@ -158,7 +158,7 @@ consumer-only metrics or management network: `seaweedfs_s3_metrics_net`
 `oauth2_proxy_metrics_net` (10.250.43.2), `keycloak_management_net`
 (10.250.44.2), `grafana_pprof_net` (10.250.45.2), `traefik_metrics_net`
 (10.250.46.2), `kafbat_ui_metrics_net` (10.250.51.2), `mailpit_metrics_net`
-(10.250.52.2), `n8n_worker_metrics_net` (10.250.53.2), `firecrawl_metrics_net` (10.250.57.2) and `blog_ingestion_metrics_net` (10.250.58.2). 10.250.9.0/24 is no longer allocated in the root. A
+(10.250.52.2), `n8n_worker_metrics_net` (10.250.53.2), `firecrawl_metrics_net` (10.250.57.2), `blog_ingestion_metrics_net` (10.250.58.2), `registry_metrics_net` (10.250.59.2), and `seaweedfs_metrics_net` (10.250.19.2 to .4). 10.250.9.0/24 is no longer allocated in the root. A
 multi-homed server listens on `0.0.0.0`, never on the address its own name
 resolves to, because that resolves on only one of its networks. The exception
 is a listener without its own authentication: it binds only to its fixed `.2`
@@ -185,8 +185,6 @@ Compose configuration.
 - [IP address management runbook](../../05.operations/03.runbooks/02.gateway-and-networking/0077-ip-address-management.md)
 - ComfyUI is retired (PROD-ADR-0023): `comfyui_ingress_net` (10.250.27.0/24) and `comfyui_egress_net` (10.250.42.0/24) are released and may be reused.
 - This document carries the retired Spec secondary-listener hardening outcome; that package was retired before the P17 cutover.
-
-- WireMock moves to a scoped network once a named consumer exists.
 
 Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose image projection](../../../infra/tech-stack.versions.json) supplies Compose-image drift verification.
 
@@ -219,9 +217,8 @@ Runtime pins are owned by Compose/Dockerfile declarations; the [derived Compose 
 - A listener without its own authentication binds only to its fixed `.2`
   address on a consumer-only internal network instead of `0.0.0.0`
   (Normal Flow).
-- Services with no container peer and WireMock use the project default
-  network, which is then their trust boundary until a named consumer exists
-  (Building Blocks, 지속 운영 문서 승격 계획).
+- Services with no container peer (Renovate, OpenTofu) use the project default
+  network (Building Blocks); WireMock runs in standalone `labs/wiremock`.
 - `searxng_outbound_net` has no destination or port limit, and the n8n
   sandbox outbound network relies on the runner's built-in egress rules
   (Networks).
