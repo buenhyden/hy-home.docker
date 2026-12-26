@@ -53,10 +53,6 @@ class P03RunnerConsumerTests(unittest.TestCase):
                 "workflows/manifest-outbox-mailpit.json",
                 "infra/07-workflow/n8n/workloads/task-runner-warmup/workflow.json",
                 "infra/07-workflow/n8n/workloads/research-mail/gmail-ingestion.json",
-                "infra/07-workflow/n8n/workloads/research-mail/"
-                "research-email-delivery.json",
-                "infra/07-workflow/n8n/workloads/research-mail/"
-                "research-telegram-delivery.json",
                 "infra/07-workflow/n8n/workloads/search-tools/searxng-search.json",
                 "infra/07-workflow/n8n/workloads/search-tools/firecrawl-collect.json",
                 "infra/07-workflow/n8n/workloads/search-tools/crawl4ai-collect.json",

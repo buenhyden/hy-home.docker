@@ -22,7 +22,6 @@ from tests.validation.test_n8n_research_mail import (
     RUNNER,
     PgCase,
     docker,
-    prepared,
     psql_markers,
 )
 
@@ -846,25 +845,52 @@ class GeneralMailSql(PgCase):
         self.assertEqual(1, sum(1 for r in results if r), results)
 
 
-D = "research-email-delivery"
-R_FUTURE = "2100-01-01T00:00:00Z"
 CLAIM_GENERAL = "SELECT request_id FROM general_mail.claim(1);\n"
 
 
 def research_send(r, t0=None):
-    """Claim one research report and run Mark Sending as the flow does. Prints
-    the row Mark Sending returns: none means no provider call."""
+    """Insert a claimed research_mail.delivery_ledger row and run the shared
+    account-budget admission SQL (general_mail.admit_research). Prints the
+    admitted row: none means deferred due to budget."""
     wait = (
         f"SELECT pg_sleep(GREATEST(0, {t0} - extract(epoch FROM clock_timestamp())));\n"
         if t0
         else ""
     )
     return (
-        prepared("claimd", D, "Claim Delivery", ["text"] * 4)
-        + prepared("sending", D, "Mark Sending", ["text"] * 3)
-        + f"EXECUTE claimd('{r}', '7', 'jobA', '{R_FUTURE}') \\gset c_\n"
+        "INSERT INTO research_mail.delivery_ledger "
+        "(channel, report_id, delivery_seq, job_id, state, generation) "
+        f"VALUES ('email', '{r}'::uuid, 7, 'jobA', 'claimed', 1);\n"
         + wait
-        + f"EXECUTE sending('{r}', '{'f' * 64}', :'c_generation');\n"
+        + f"""WITH c AS (
+  SELECT generation, from_address FROM research_mail.email_channel
+  WHERE channel = 'email' AND enabled FOR SHARE
+), dst AS (
+  SELECT d.job_id, d.to_address FROM research_mail.email_destination d
+  JOIN research_mail.delivery_ledger l0 ON l0.job_id = d.job_id
+  WHERE l0.channel = 'email' AND l0.report_id = '{r}'::uuid AND d.enabled FOR SHARE OF d
+), own AS (
+  SELECT l.report_id, l.job_id FROM research_mail.delivery_ledger l, dst d, c
+  WHERE l.channel = 'email' AND l.report_id = '{r}'::uuid AND l.state = 'claimed'
+    AND d.job_id = l.job_id AND l.generation = c.generation
+  FOR UPDATE OF l
+), adm AS (
+  SELECT own.report_id, own.job_id, general_mail.admit_research(c.from_address) AS ok
+  FROM own, c
+), held AS (
+  UPDATE research_mail.delivery_ledger l
+  SET state = 'deferred', reason = 'account_budget',
+      next_attempt_at = now() + interval '30 minutes', updated_at = now()
+  FROM adm
+  WHERE NOT adm.ok AND l.channel = 'email' AND l.report_id = adm.report_id AND l.state = 'claimed'
+)
+UPDATE research_mail.delivery_ledger l
+SET state = 'sending', attempts = l.attempts + 1, content_sha256 = '{"f" * 64}',
+    intent_at = now(), updated_at = now()
+FROM dst d, c, adm
+WHERE adm.ok AND l.channel = 'email' AND l.report_id = adm.report_id AND l.state = 'claimed'
+  AND d.job_id = adm.job_id
+RETURNING l.report_id::text AS report_id;\n"""
     )
 
 
