@@ -129,7 +129,6 @@ services:
       # live in each feature job, not here.
       - mlops
       - data-science
-      - contract-testing
       - bi
     extends:
       file: ../../common-optimizations.yml
@@ -247,7 +246,6 @@ services:
       # live in each feature job, not here.
       - mlops
       - data-science
-      - contract-testing
       - bi
     extends:
       file: ../../common-optimizations.yml
@@ -316,7 +314,6 @@ services:
       - local
       - mlops
       - data-science
-      - contract-testing
       - bi
     extends:
       file: ../../common-optimizations.yml
@@ -402,7 +399,6 @@ services:
       - local
       - mlops
       - data-science
-      - contract-testing
       - bi
     extends:
       file: ../../common-optimizations.yml

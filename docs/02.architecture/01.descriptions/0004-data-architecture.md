@@ -1,6 +1,6 @@
 ---
 title: "Data Tier (04-data) Architecture Description"
-version: "3.0.4"
+version: "3.0.5"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -97,7 +97,7 @@ in management databases. No automatic ingestion pipeline exists.
 
 The root Compose includes every `infra/04-data` package; profiles select them:
 `mng-db` by `mng`, `core`, `dev` and `local` (`mng-pg` also by `mlops`,
-`data-science`, `contract-testing` and `bi`); `dev-db` by `dev-data`,
+`data-science` and `bi`); `dev-db` by `dev-data`,
 `analytics-engineering` and `quality-results`; `seaweedfs` by
 `seaweedfs`, `storage`, the observability storage profiles, `mlops`,
 `data-science` and `lakehouse`; `qdrant` by `ai`, `ai-llm` and `qdrant`;

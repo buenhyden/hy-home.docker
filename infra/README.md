@@ -1,6 +1,6 @@
 ---
 title: "Infrastructure Surface"
-version: "2.3.6"
+version: "2.3.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -152,7 +152,7 @@ AppRole provisioning, bind directory 권한, GPU 준비, 데이터 백업을 먼
 | **08** | **AI** | [Ollama](./08-ai/ollama)(exporter), [SearXNG](./08-ai/searxng), [Crawl4AI](./08-ai/crawl4ai), [Firecrawl](./08-ai/firecrawl), [MLflow](./08-ai/mlflow); Open WebUI와 Open Notebook은 [LAB](../labs/README.md)으로 이동(PROD-ADR-0022 개정) | HOME / 선택적; disposition은 POL-0078 참고 |
 | **09** | **Platform Operations** | [OpenTofu](./09-platform-ops/opentofu), [Registry](./09-platform-ops/registry), [Renovate](./09-platform-ops/renovate), [Restic](./09-platform-ops/restic) | HOME / 명시적 작업 |
 | **10** | **Communication** | 없음; Stalwart는 [LAB](../labs/README.md)으로 이동 | root 패키지 없음 |
-| **11** | **Quality** | [k6](./11-quality/k6), [Pact Broker](./11-quality/pact-broker), [Conftest](./11-quality/conftest), [Mailpit](./11-quality/mailpit) | DEV / 명시적 검증 (WireMock은 [LAB](../labs/wiremock/README.md)) |
+| **11** | **Quality** | [k6](./11-quality/k6), [Conftest](./11-quality/conftest), [Mailpit](./11-quality/mailpit) | DEV / 명시적 검증 (WireMock·Pact Broker는 [LAB](../labs/README.md)) |
 | **12** | **Analytics** | 없음; Lakehouse·dbt·Superset·JupyterLab은 [LAB](../labs/README.md)으로 이동 | root 패키지 없음 |
 | **13** | **Experience** | 없음; Storybook은 [LAB](../labs/storybook/README.md)(2026-12-10) | - |
 

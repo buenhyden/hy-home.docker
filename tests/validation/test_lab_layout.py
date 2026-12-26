@@ -32,6 +32,7 @@ LABS = (
     "open-notebook",
     "open-webui",
     "opensearch-cluster",
+    "pact-broker",
     "postgresql-ha",
     "sonarqube",
     "stalwart",

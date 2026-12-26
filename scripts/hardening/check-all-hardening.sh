@@ -704,10 +704,16 @@ check_11_quality() {
   check_contains "$wiremock_compose" '${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_WIREMOCK_HOST_PORT:-18088}:8080' "wiremock admin API publication must be loopback"
   check_service_network "$wiremock_compose" "wiremock" "lab_wiremock_net"
 
-  local pact_compose="infra/11-quality/pact-broker/docker-compose.yml"
+  local pact_compose="labs/pact-broker/docker-compose.yml"
   check_file "$pact_compose"
-  check_contains "$pact_compose" '127.0.0.1:${PACT_BROKER_HOST_PORT:-19292}:9292' "pact-broker publication must be loopback"
+  # LAB since 2026-12-26: self-contained LAB PostgreSQL, loopback publication, no gateway route.
+  check_contains "$pact_compose" "traefik.enable: 'false'" "pact-broker LAB must have no gateway route"
+  check_contains "$pact_compose" '${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_PACT_BROKER_HOST_PORT:-19292}:9292' "pact-broker publication must be loopback"
   check_contains "$pact_compose" "PACT_BROKER_ALLOW_PUBLIC_READ: 'false'" "pact-broker public read must stay disabled"
+  check_service_network "$pact_compose" "pact-broker" "lab_pact_broker_net"
+  check_service_network "$pact_compose" "pact-broker-pg" "lab_pact_broker_net"
+  check_service_healthcheck "$pact_compose" "pact-broker-pg"
+  check_service_healthcheck "$pact_compose" "pact-broker"
 
   local mailpit_compose="infra/11-quality/mailpit/docker-compose.yml"
   check_file "$mailpit_compose"

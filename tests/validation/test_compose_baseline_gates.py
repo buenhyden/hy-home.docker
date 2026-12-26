@@ -926,7 +926,7 @@ class MailpitHealthContractTests(unittest.TestCase):
                 "scripts/lib/hardening-lib.sh",
                 "labs/sonarqube/docker-compose.yml",
                 "labs/wiremock/docker-compose.yml",
-                "infra/11-quality/pact-broker/docker-compose.yml",
+                "labs/pact-broker/docker-compose.yml",
                 "infra/11-quality/mailpit/docker-compose.yml",
             ):
                 target = root / name
@@ -1101,12 +1101,6 @@ FEATURE_JOBS = (
         {"lab-dbt"},
     ),
     (
-        "infra/11-quality/pact-broker/docker-compose.yml",
-        "pact-broker-db-provision",
-        "infra/11-quality/pact-broker/provisioning/mng-pg.sql",
-        {"contract-testing"},
-    ),
-    (
         "labs/superset/docker-compose.yml",
         "superset-db-provision",
         "labs/superset/provisioning/mng-pg.sql",
@@ -1117,7 +1111,6 @@ FEATURE_SECRETS = {
     "mlflow_db_password",
     "dbt_db_password",
     "seaweedfs_s3_mlflow_secret_key",
-    "pact_broker_db_password",
     "superset_db_password",
 }
 

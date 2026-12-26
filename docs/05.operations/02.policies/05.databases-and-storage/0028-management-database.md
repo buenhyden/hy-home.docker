@@ -1,13 +1,13 @@
 ---
 title: "Management Database Operations Policy"
-version: "2.1.3"
+version: "2.1.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "POL-0028"
 parent_ids:
@@ -90,7 +90,7 @@ HOME `mng-pg`와 `mng-valkey`는 failover 없는 단일 인스턴스이며 LAB �
 | POL-0028-R40 | 소유 artifact·복구 지점·expiry가 불명확할 때 | 필수: 삭제/재생성을 중단한다 | none | none |
 | POL-0028-R41 | 항상 | 금지: 기존 Exceptions 외의 새 예외를 승인된 것으로 간주 | none | none |
 
-- `mng`, `core`, `dev`, `local` 중 하나와 함께 root project를 통해 운영한다(PostgreSQL 쪽은 `mlops`, `data-science`, `contract-testing`, `bi`가 의존성 closure로도 선택한다).
+- `mng`, `core`, `dev`, `local` 중 하나와 함께 root project를 통해 운영한다(PostgreSQL 쪽은 `mlops`, `data-science`, `bi`가 의존성 closure로도 선택한다).
   Leaf Compose 파일을 독립적으로 실행하지 않는다.
 - PostgreSQL과 Valkey를 별도의 bind-backed volume에 유지하고 `mng_data_net`,
   health check, secret 파일, 공유 리소스 제한을 보존한다.

@@ -1,6 +1,6 @@
 ---
 title: "독립 LAB 문서 정책"
-version: "1.3.4"
+version: "1.3.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -45,6 +45,7 @@ layer: "operations"
 | [0089-jupyterlab.md](0089-jupyterlab.md) | JupyterLab LAB은 임의의 코드를 실행한다. mandatory token, loopback 게시, 단일 사용자와 work directory 보존을 통제한다. |
 | [0090-dbt.md](0090-dbt.md) | dbt LAB의 권한은 source 읽기와 target schema 소유로 제한하며 HOME dev-pg endpoint는 별도 승인으로만 연다. |
 | [0092-wiremock.md](0092-wiremock.md) | 독립 LAB `labs/wiremock/docker-compose.yml`의 기능·부하 모드 선택, loopback 노출, 합성 stub, request journal 통제를 정의한다. |
+| [0093-pact-broker.md](0093-pact-broker.md) | 독립 LAB `labs/pact-broker/docker-compose.yml`의 전용 PostgreSQL, Basic 인증, loopback 노출, LAB 자격 증명(`LAB-046`·`LAB-047`) 경계를 정의한다. |
 | [0094-lakehouse.md](0094-lakehouse.md) | lakehouse LAB 엔진의 identity 범위, 파괴적 유지보수, 테스트 데이터 분리와 HOME catalog endpoint 승인을 통제한다. |
 | [0097-superset.md](0097-superset.md) | Superset LAB의 native OIDC 로그인, role 부여, 자격 증명 처리와 HOME mng-pg endpoint 승인을 통제한다. |
 | [0107-lab-promotion.md](0107-lab-promotion.md) | LAB 구조, 승격 manifest, secret, 목적지 규칙, readiness 규칙과 host reserve를 정한다. |

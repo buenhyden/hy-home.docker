@@ -1,6 +1,6 @@
 ---
 title: "04-Data Optimization Hardening Usage Guide"
-version: "2.2.4"
+version: "2.2.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -55,7 +55,7 @@ root Compose는 `infra/04-data`의 여섯 package를 모두 include하고 profil
 
 | Package | 역할 | 선택 profile |
 | --- | --- | --- |
-| `mng-db` | 서비스 metadata용 단일 PostgreSQL(`mng-pg`, 일반 PostgreSQL)과 Valkey(`mng-valkey`), provision job과 exporter | `mng`, `core`, `dev`, `local`(`mng-pg`는 `mlops`, `data-science`, `contract-testing`, `bi`에서도) |
+| `mng-db` | 서비스 metadata용 단일 PostgreSQL(`mng-pg`, 일반 PostgreSQL)과 Valkey(`mng-valkey`), provision job과 exporter | `mng`, `core`, `dev`, `local`(`mng-pg`는 `mlops`, `data-science`, `bi`에서도) |
 | `dev-db` | 개발용 단일 TimescaleDB Community PostgreSQL(`dev-pg`)과 Valkey(`dev-valkey`), 프로젝트별 DB·role·ACL | `dev-data`, `analytics-engineering`, `quality-results` |
 | `seaweedfs` | 공유 S3 저장소(Iceberg REST catalog는 2026-11-28부터 꺼짐) | `seaweedfs`, `storage`, 관측 저장 profile, `mlops`, `data-science`, `lakehouse` |
 | `qdrant` | AI 소비자용 vector 저장소 | `ai`, `ai-llm`, `qdrant` |

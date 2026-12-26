@@ -142,8 +142,8 @@ class HostPublicationContractTests(unittest.TestCase):
     def test_every_profile_publishes_only_loopback_or_approved_lan_ports(self) -> None:
         services = _render_root({"HOST_LAN_BIND_IP": LAN_SENTINEL}, ("*",))
         self.assertEqual([], _publication_violations(services))
-        # The loopback consumers named by D02 stay published for host callers.
-        for name in ("pact-broker",):
+        # Loopback host publication stays enforced on remaining root loopback services.
+        for name in ("mailpit", "registry"):
             hosts = {p.get("host_ip") for p in services[name].get("ports") or []}
             self.assertEqual({"127.0.0.1"}, hosts, name)
 

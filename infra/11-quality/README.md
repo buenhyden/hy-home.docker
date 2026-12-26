@@ -1,6 +1,6 @@
 ---
 title: "품질 계층 (11-quality)"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -29,8 +29,7 @@ created: "2026-10-01"
 
 - [k6](k6/README.md)는 root에서 버전만 확인하는 1회성 작업이며, 부하는 승인된 격리 runner가 실행합니다.
 - WireMock은 2026-12-26 독립 [LAB](../../labs/wiremock/docker-compose.yml)으로 이전했습니다.
-- [Pact Broker](pact-broker/README.md)는 pact와 검증 결과를 기능 전용 management
-  DB에 저장합니다.
+- Pact Broker는 2026-12-26 자체 LAB PostgreSQL을 포함한 독립 [LAB](../../labs/pact-broker/docker-compose.yml)으로 이전했습니다.
 - [Conftest](conftest/README.md), [Mailpit](mailpit/README.md)은 각 package 문서의
   권한·상태 경계를 따릅니다. SonarQube는 독립 [LAB](../../labs/sonarqube/docker-compose.yml)으로
   옮겼습니다.
@@ -40,7 +39,6 @@ created: "2026-10-01"
 ~~~text
 11-quality/
 ├── k6/
-├── pact-broker/
 ├── conftest/
 └── mailpit/
 ~~~
@@ -61,7 +59,6 @@ created: "2026-10-01"
 | Package | 선택 profile 또는 진입점 | 실행·상태 경계 |
 | --- | --- | --- |
 | [k6](k6/) | **testing** | root는 비트래픽 버전 확인; 승인된 격리 runner가 부하 실행 |
-| [pact-broker](pact-broker/) | **contract-testing** | 기능 전용 DB provisioner와 Broker |
 | [conftest](conftest/) | **policy-check** | 읽기 전용 infra·labs 검증, network 없음 |
 | [mailpit](mailpit/) | **dev**, **local**, **mail-dev** | 테스트 메시지 SQLite capture |
 

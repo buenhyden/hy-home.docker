@@ -1,6 +1,6 @@
 ---
 title: "Platform Operations and Quality Optimization Hardening Architecture Description"
-version: "4.0.4"
+version: "4.0.5"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -54,9 +54,8 @@ Every routed tooling UI passes the gateway chain and SSO, and the registry stays
   (`iac` profile), the image registry (`tooling` or `registry` profile), Renovate
   (`dependency-update`), restic backup (`backup`), and the project-registration,
   resource-optimization, security-updates and service-integration packages.
-- **Quality** (`infra/11-quality/`): k6 (`testing`), Pact Broker
-  (`contract-testing`), Conftest (`policy-check`) and
-  Mailpit (`dev`, `local` or `mail-dev`). WireMock moved to standalone LAB `labs/wiremock` (`lab-wiremock`) on 2026-12-26.
+- **Quality** (`infra/11-quality/`): k6 (`testing`), Conftest (`policy-check`) and
+  Mailpit (`dev`, `local` or `mail-dev`). WireMock and Pact Broker moved to standalone LABs `labs/wiremock` (`lab-wiremock`) and `labs/pact-broker` (`lab-pact-broker`) on 2026-12-26.
 - **Ingress**: Traefik `websecure` routes the Mailpit UI through
   `gateway-standard-chain`, `sso-errors` and `sso-auth`
   (`infra/11-quality/mailpit/docker-compose.yml`). The registry has no

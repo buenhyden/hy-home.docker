@@ -1,6 +1,6 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.7.10"
+version: "2.7.11"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -63,7 +63,6 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | `blog-ingestion` | capability | 서버 A의 Blog-data 수집 Gateway; n8n-worker(수집)와 Traefik(Export·Attestation 정확한 경로)만 각자의 내부 격리망으로 접근 | `blog-ingestion` | No | 검토된 Blog-data `dev` 커밋으로 로컬 빌드한 이미지가 없으면 시작 실패 | current |
 | `batch-metrics` | capability | 배치 작업 메트릭 수집 | `prometheus`, `grafana`, `pushgateway` | No | normal service startup | current |
 | `cassandra` | topology | 독립 LAB 단일 Cassandra 노드; 내부망 무인증 | `cassandra-node1` | No | normal service startup; 실제 기동은 별도 승인 | current |
-| `contract-testing` | capability | Pact Broker 계약 저장·검증 결과와 feature 소유 DB 준비 | `mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`, `pact-broker-db-provision`, `pact-broker` | No | initialization: pact-broker-db-provision (role·database); pact 게시·검증 결과 쓰기; monitoring initialization: mng-pg-monitor-provision | current |
 | `core` | baseline | 접근·인증·secret 기반과 관리 DB; HOME 앱 전체는 아님 | `traefik`, `keycloak`, `oauth2-proxy`, `openbao`, `openbao-agent`, `mng-valkey`, `mng-valkey-exporter`, `mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter` | No | initialization: mng-pg-init; monitoring initialization: mng-pg-monitor-provision | current |
 | `couchdb` | topology | 독립 LAB CouchDB 복제 구성과 초기화 | `couchdb-1`, `couchdb-2`, `couchdb-3`, `couchdb-cluster-init` | No | initialization: couchdb-cluster-init | current |
 | `crawl4ai` | capability | 격리 network의 token 보호 웹 crawler, `crawl4ai-egress` 출구 gateway와 `crawl4ai-gate` 기계 API gate; 소비자 POL-0091 | `crawl4ai`, `crawl4ai-egress`, `crawl4ai-gate` | No | normal service startup | current |
@@ -80,6 +79,7 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | `lab-locust` | topology | root에서 분리된 Locust master/worker headless 부하 LAB | `lab-locust-master`, `lab-locust-worker` | No | `labs/locust/docker-compose.yml`의 별도 project/network/volume; target 승인 후에만 트래픽 생성 | current |
 | `lab-neo4j` | topology | 독립 LAB `labs/neo4j/docker-compose.yml`의 단일 Community 그래프 저장소; gateway route 없음(2026-12-26 HOME에서 이전) | `neo4j` | No | `${LAB_DATA_DIR}/neo4j/data` bind; host port(HTTP `18102`, Bolt `18103`)는 `LAB_HOST_BIND_IP`에만 | current |
 | `lab-open-notebook` | topology | 독립 LAB `labs/open-notebook/docker-compose.yml`의 노트북 워크스페이스와 전용 SurrealDB; gateway route 없음(2026-12-05 HOME에서 이전) | `open_notebook`, `surrealdb` | No | `${LAB_DATA_DIR}/open-notebook` bind; host port는 `LAB_HOST_BIND_IP`에만; `LAB_OPEN_NOTEBOOK_OLLAMA_BASE_URL` 필수 | current |
+| `lab-pact-broker` | topology | 독립 LAB `labs/pact-broker/docker-compose.yml`의 계약 저장소와 자체 PostgreSQL(2026-12-26 HOME에서 이전); gateway route 없음 | `pact-broker`, `pact-broker-pg` | No | `${LAB_DATA_DIR}/pact-broker/pg` bind; host port(`19292`)는 `LAB_HOST_BIND_IP`에만; Basic 인증 보호 | current |
 | `lab-open-webui` | topology | 독립 LAB `labs/open-webui/docker-compose.yml`의 채팅·RAG 웹; Keycloak native OIDC(PROD-ADR-0022 개정 2026-11-10) | `open-webui` | No | `${LAB_DATA_DIR}/open-webui/data` bind; host port는 `LAB_HOST_BIND_IP`에만; `LAB_OPEN_WEBUI_OLLAMA_BASE_URL` 승인 전 렌더링 전용 | current |
 | `lab-storybook` | topology | 독립 LAB `labs/storybook/docker-compose.yml`의 정적 Storybook과 읽기 전용 문서 MCP; gateway route 없음(2026-12-10 HOME에서 이전) | `storybook`, `storybook-mcp` | No | host port는 `LAB_HOST_BIND_IP`에만; MCP는 https resource host·issuer·CA 파일을 LAB 입력으로 받음; 기본 정지 | current |
 | `lab-superset` | topology | 독립 LAB `labs/superset/docker-compose.yml`의 Superset BI 웹; Keycloak native OIDC | `superset-db-provision`, `superset-init`, `superset` | No | initialization: superset-db-provision (role·database), superset-init (migration·role 동기화·`lakehouse` DB 등록); `LAB_SUPERSET_DB_HOST` 승인 전 렌더링 전용 | current |
@@ -218,7 +218,7 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | POL-0078-R82 | tooling | 필수: root는 registry만 선택한다 | none | none |
 | POL-0078-R83 | tooling의 SonarQube | 필수: LAB `sast` profile로 `labs/sonarqube/docker-compose.yml`에서만 선택한다 | none | none |
 | POL-0078-R84 | tooling | 금지: update/IaC/load 작업을 포함한다 | none | none |
-| POL-0078-R85 | mlops/data-science/analytics-engineering/contract-testing/bi 기능 SQL·credential | 필수: 각 feature job이 소유한다 | none | none |
+| POL-0078-R85 | mlops/data-science/analytics-engineering/bi 기능 SQL·credential | 필수: 각 feature job이 소유한다 | none | none |
 | POL-0078-R86 | crawl4ai | 필수: internal network만 사용하고 외부로는 `crawl4ai-egress`만 통과한다 | none | none |
 | POL-0078-R87 | crawl4ai 소비자 | 필수: 승인된 변경으로 `crawl4ai_net`에 합류한다 | 수동 | none |
 | POL-0078-R88 | n8n-sandbox runner | 필수: runner만 `privileged`를 쓴다(예외: `infra/common-optimizations.exceptions.json`/Conftest/p02 시험) | none | none |
@@ -226,8 +226,8 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | POL-0078-R90 | n8n-sandbox runner | 금지: n8n 망에 합류한다 | none | none |
 | POL-0078-R91 | n8n-sandbox runner | 필수: API와 `n8n_sandbox_runner_net`, 인터넷과 `n8n_sandbox_outbound_net`만 사용한다 | none | none |
 | POL-0078-R92 | n8n-sandbox 기동 | 필수: secret 파일 3개가 있어야 한다 | none | none |
-| POL-0078-R93 | contract-testing UI/API | 필수: host port를 `127.0.0.1`에만 게시한다 | none | none |
-| POL-0078-R94 | contract-testing UI/API | 금지: route를 추가한다(heartbeat만 공개) | none | none |
+| POL-0078-R93 | lab-pact-broker UI/API | 필수: host port를 `LAB_HOST_BIND_IP`(기본 `127.0.0.1`)에만 게시한다 | none | none |
+| POL-0078-R94 | lab-pact-broker UI/API | 금지: route를 추가한다(heartbeat만 공개) | none | none |
 | POL-0078-R95 | lakehouse 엔진 | 필수: `labs/lakehouse/docker-compose.yml` LAB에만 두고 HOME S3·catalog는 `LAB_LAKEHOUSE_*` 입력으로만 찾는다 | none | none |
 | POL-0078-R96 | lakehouse 테이블 쓰기/`rewrite_data_files`/`expire_snapshots` | 필수: `run --rm spark`로 대상 table을 명시한다 | none | none |
 | POL-0078-R97 | lakehouse `trino`/`flink-*` | 필수: host port를 `127.0.0.1`에만 게시한다 | none | none |
@@ -270,8 +270,8 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | POL-0078-R134 | 현재 선언과 목표를 읽을 때 | 필수: 2026-10-08 관찰과 구분한다 | none | none |
 | POL-0078-R135 | 서비스 퇴역 | 필수: 소비자 부재를 다시 확인한 별도 변경에서 source/문서/secret을 함께 제거한다 | 수동 | none |
 | POL-0078-R136 | Optional service disposition 표 | 금지: 이 표로 서비스를 삭제한다 | none | none |
-| POL-0078-R137 | 독립 LAB 이동이 예정된 root 서비스(Pact Broker `contract-testing`; Neo4j·WireMock은 2026-12-26 각각 `lab-neo4j`·`lab-wiremock`으로 이전 완료) | 필수: `labs/<name>/`로 옮기는 각자의 변경이 들어오기 전까지 현재 root 소속과 profile로 다룬다. 문서·거버넌스 정리 변경으로 이동을 수행하거나 완료로 기록하지 않는다 | none | none |
-| POL-0078-R138 | quality 책임 구분 | 필수: `infra/11-quality`(k6, Pact Broker, Conftest, Mailpit; WireMock은 LAB `lab-wiremock`)는 소프트웨어 검증을, 데이터 품질 검사는 LAB `lab-lakehouse`를 담당하게 하고 두 책임을 한 profile로 합치지 않는다 | none | none |
+| POL-0078-R137 | 독립 LAB 이동 대상이던 root 서비스(Neo4j·WireMock·Pact Broker 모두 2026-12-26 각각 `lab-neo4j`·`lab-wiremock`·`lab-pact-broker`로 이전 완료) | 필수: `labs/<name>/`로 옮기는 각자의 변경이 들어오기 전까지 현재 root 소속과 profile로 다룬다. 문서·거버넌스 정리 변경으로 이동을 수행하거나 완료로 기록하지 않는다 | none | none |
+| POL-0078-R138 | quality 책임 구분 | 필수: `infra/11-quality`(k6, Conftest, Mailpit; WireMock·Pact Broker는 각각 LAB `lab-wiremock`·`lab-pact-broker`)는 소프트웨어 검증을, 데이터 품질 검사는 LAB `lab-lakehouse`를 담당하게 하고 두 책임을 한 profile로 합치지 않는다 | none | none |
 | POL-0078-R139 | Restic `backup` | 필수: `infra/09-platform-ops/restic`의 backup orchestration으로 유지하고, 추적된 host unit source 변경 뒤 설치된 unit 갱신은 별도 승인된 운영 handoff로 한다 | 수동 | none |
 
 `Default? = No`는 직접 service target, CLI profile, `COMPOSE_PROFILES` 활성화가
@@ -424,11 +424,11 @@ Grafana query와 선택 profile의 예상 상태는 별도로 확인한다.
 | testing | root는 k6 버전만 확인; 격리 runner의 부하·샘플 데이터 생성은 대상과 실행량을 별도 승인 |
 | iac | OpenTofu 명령·대상·credential·apply 승인 확인 |
 | tooling | root는 registry만 선택; SonarQube는 LAB `sast` profile로 `labs/sonarqube/docker-compose.yml`에서만 선택; update/IaC/load 작업 제외 |
-| mlops / data-science / analytics-engineering / contract-testing / bi | 도구 metadata는 `mng-pg`·`mng-pg-init`을 사용한다. dbt 업무 원천은 `dev-pg`·`dev-platform-provision`을 요구한다. dbt·Superset LAB은 HOME network에 합류하지 않으므로 같은 profile 이름의 root 선택은 그 DB를 LAB에 도달 가능하게 만들지 않는다. 기능 SQL·credential은 각 feature job 소유이며 기본 `mng-pg-init`은 그 secret을 읽지 않는다 |
+| mlops / data-science / analytics-engineering / bi | 도구 metadata는 `mng-pg`·`mng-pg-init`을 사용한다. dbt 업무 원천은 `dev-pg`·`dev-platform-provision`을 요구한다. dbt·Superset LAB은 HOME network에 합류하지 않으므로 같은 profile 이름의 root 선택은 그 DB를 LAB에 도달 가능하게 만들지 않는다. 기능 SQL·credential은 각 feature job 소유이며 기본 `mng-pg-init`은 그 secret을 읽지 않는다 |
 | obs-gpu | GPU·driver·Container Toolkit 없는 host에서는 기동 실패; 선택해도 수집 성공을 증명하지 않음 |
 | crawl4ai | internal network만 사용하고 외부로는 `crawl4ai-egress`만 통과; 소비자는 승인된 변경으로 `crawl4ai_net`에 합류 |
 | n8n-sandbox | runner만 `privileged`(예외: `infra/common-optimizations.exceptions.json`, Conftest, p02 시험); host port·Traefik route·host Docker socket 없음; runner는 n8n 망에 합류하지 않고 API와 `n8n_sandbox_runner_net`, 인터넷과 `n8n_sandbox_outbound_net`만 사용; secret 파일 3개가 있어야 기동 |
-| contract-testing | UI·API는 plain HTTP basic auth이므로 host port는 `127.0.0.1`에만 게시하고 route를 추가하지 않음; heartbeat만 공개 |
+| lab-pact-broker | 독립 LAB 전용 PostgreSQL(`pact-broker-pg`) 사용; UI·API는 plain HTTP basic auth이므로 host port는 `LAB_HOST_BIND_IP`에만 게시하고 route를 추가하지 않음; heartbeat만 공개(2026-12-26 HOME에서 이전) |
 | lakehouse | 엔진은 `labs/lakehouse/docker-compose.yml` LAB에만 있고 HOME S3·catalog는 `LAB_LAKEHOUSE_*` 입력으로만 찾는다. `spark`는 one-shot 작업이며 `up`은 namespace 조회만 수행; 테이블 쓰기·`rewrite_data_files`·`expire_snapshots`는 `run --rm spark`로 대상 table을 명시. `trino`는 인증 없는 HTTP API이므로 host port는 `127.0.0.1`에만 게시하고 route를 추가하지 않음. `flink-*`도 같으며 REST JAR 업로드는 끔(`web.submit.enable=false`); Flink는 HOME `kafka_net`에 합류하지 않으며 Kafka에는 승인된 도달 가능 endpoint가 필요. `great-expectations`는 one-shot이며 기본 명령은 suite 목록만 출력 |
 | bi | Superset LAB은 gateway route 없이 `LAB_HOST_BIND_IP`의 `LAB_SUPERSET_HOST_PORT`에만 게시; native OIDC redirect의 LAB origin 등록은 미결정; 가입 사용자는 `Gamma`(데이터 접근 없음) |
 | lab-wiremock | 인증 없는 admin API가 있으므로 기능 모드 host port는 `LAB_HOST_BIND_IP`에만 게시하고 route를 추가하지 않음; LAB network에서 `wiremock:8080` 사용(2026-12-26 HOME에서 이전) |
@@ -480,7 +480,7 @@ named volume 또는 bind 경로이고, 퇴역 시 함께 다룰 상태다.
 [POL-0107](../15.labs/0107-lab-promotion.md)이 소유하는 HOME·LAB 구분에 따른
 독립 LAB 이동은 서비스마다 따로 한다. ComfyUI는 PROD-ADR-0023로 HOME에서 퇴역했다. Terrakube는 2026-11-26에
 LAB `lab-terrakube`로, Open Notebook과 SurrealDB는 2026-12-05에 LAB `lab-open-notebook`으로 이전했고
-단일 OpenSearch는 같은 날 퇴역했다. Storybook과 문서 MCP는 2026-12-10에 LAB `lab-storybook`으로, Neo4j와 WireMock은 2026-12-26에 각각 LAB `lab-neo4j`, `lab-wiremock`으로 이전했다. Pact Broker는 이동 전까지 루트 profile에 남는다.
+단일 OpenSearch는 같은 날 퇴역했다. Storybook과 문서 MCP는 2026-12-10에 LAB `lab-storybook`으로, Neo4j, WireMock, Pact Broker는 2026-12-26에 각각 LAB `lab-neo4j`, `lab-wiremock`, `lab-pact-broker`로 이전해 예정 LAB 이전을 모두 완료했다.
 현재 선언과 목표를 읽을 때 2026-10-08 관찰과 구분한다.
 
 | Service group | Role | Consumer | 비용(CPU / MiB) | 보존 데이터 | Decision | 퇴역 조건 | Host 2026-10-08 |
@@ -503,7 +503,7 @@ LAB `lab-terrakube`로, Open Notebook과 SurrealDB는 2026-12-05에 LAB `lab-ope
 | JupyterLab, MLflow | data science·실험 추적 | MLflow는 JupyterLab | 3.5 / 3328 | MNG PostgreSQL DB, object store artifact | MLflow OPTIONAL; 2026-12-26 실측(7일 요청 0, 누적 run 7건, 주 소비자 JupyterLab 이미 LAB 이전)으로 소유자 승인 아래 라이브 중단(데이터 유지) 및 독립 LAB 이전 검토 대상; JupyterLab은 2026-11-04 LAB `labs/jupyterlab/docker-compose.yml`로 이전 | 실험 추적 수요가 없을 때 | 미실행 |
 | Open Notebook, SurrealDB | notebook | 이름 있는 소비자 없음 | 1.5 / 768 | `open-notebook-data`, `surrealdb-data` | 2026-12-05 LAB `labs/open-notebook`으로 이전 | 완료. HOME 데이터는 소유자가 정할 때까지 지우지 않음 | 미실행 |
 | Crawl4AI | crawling API | 서버 B의 Hermes·OpenClaw와 n8n(`crawl4ai-api`) | 2 / 4096 | 없음 | OPTIONAL; 등록된 소비자가 쓰는 동안 유지 | 등록된 소비자가 모두 해제될 때 | 미실행 |
-| Pact Broker, SonarQube | contract·SAST | 이름 있는 소비자 없음 | 3.5 / 2816 | `sonarqube-*` volume, MNG PostgreSQL DB | Pact Broker는 현재 루트의 선택형 `contract-testing`으로 독립 LAB 이동 예정; SonarQube는 2026-11-04 LAB `labs/sonarqube/docker-compose.yml`로 이전 | Pact Broker 이동 작업에서 상태와 소비자를 확인; SAST 소비자가 없으면 SonarQube LAB 미선택 | 미실행 |
+| Pact Broker, SonarQube | contract·SAST | 이름 있는 소비자 없음 | 3.5 / 2816 | `sonarqube-*` volume, LAB `${LAB_DATA_DIR}/pact-broker/pg` | Pact Broker는 2026-12-26 자체 PostgreSQL 포함 LAB `labs/pact-broker/docker-compose.yml`로 이전(`lab-pact-broker`); SonarQube는 2026-11-04 LAB `labs/sonarqube/docker-compose.yml`로 이전 | 완료(HOME 잔존 데이터·secret은 소유자 처분 결정 전 보존) | 미실행 |
 | n8n-sandbox(`n8n-sandbox-api`, `n8n-sandbox-certs`, `n8n-sandbox-runner-1`) | n8n Assistant code sandbox; runner는 privileged Docker-in-Docker | n8n main만 `n8n_sandbox_net`으로 접근; host port·route 없음 | UNKNOWN | 없음(stateless) | HOME: 2026-11-25 소유자 결정으로 `n8n-sandbox`를 HOME 선택에 포함([HOME activation](#home-activation)). m0021: privileged runner는 소유자가 Docker-in-Docker 결정(2026-11-09)을 유지하는 동안만 두고 2027-05-09까지 검토 | sandbox를 없앨 때 API·certificate job과 함께 제거 | UNKNOWN |
 | Firecrawl(8개 서비스: `firecrawl-api`, `firecrawl-gate`, `firecrawl-egress`, `firecrawl-metrics-proxy`, `firecrawl-playwright`, `firecrawl-rabbitmq`, `firecrawl-redis`, `firecrawl-nuq-postgres`) | Q04/Q10 2단계 검색과 웹 수집 | `firecrawl-gate`를 거친 consumer별 접근(Q07) | UNKNOWN | 전용 NuQ PostgreSQL과 전용 Redis(`mng-db`·`mng-valkey`가 아님) | keep, OPTIONAL `firecrawl`; 공용 web egress는 `firecrawl-egress`뿐이고 consumer 앞에는 gate가 있다 | UNKNOWN | UNKNOWN |
 | Pushgateway | batch metric 전달 | 이름 있는 현재 workload 미확인 | UNKNOWN | UNKNOWN | on-demand OPTIONAL `batch-metrics`/`obs` 유지; 2026-12-26 6주간 종료 상태였던 컨테이너 정리 완료(Prometheus scrape job 미구현·소비자 0으로 `obs` 분리/퇴역 후속 검토 대상) | 소비자와 격리 복구 근거 없이 승격·제거하지 않음 | UNKNOWN |
@@ -525,7 +525,7 @@ n8n-sandbox부터 WireMock까지의 행은 2026-12-15 소유자 결정에 따라
 이 표는 서비스를 삭제하지 않는다. 퇴역은 소비자 부재를 다시 확인한 별도 변경에서
 source·문서·secret을 함께 제거한다.
 
-Pact Broker의 LAB 이동은 예정 의무이며 현재 상태가 아니다(Neo4j·WireMock은 2026-12-26 각각 `labs/neo4j/`, `labs/wiremock/`로 이전 완료). 각 이동은 `labs/<name>/`에
+예정되었던 Neo4j·WireMock·Pact Broker의 LAB 이동은 2026-12-26 각각 `labs/neo4j/`, `labs/wiremock/`, `labs/pact-broker/`로 모두 완료되었다. 각 이동은 `labs/<name>/`에
 들어오는 자기 변경으로만 끝나고, 그 전까지는 root include와 위 profile이 정본이다. 이동 뒤에도 HOME에
 남은 데이터의 보존·삭제는 소유자 결정 전까지 지우지 않는다. quality 책임은 나눈다:
 `infra/11-quality`는 소프트웨어 검증(k6, WireMock, Pact Broker, Conftest, Mailpit)을, 데이터 품질 검사는

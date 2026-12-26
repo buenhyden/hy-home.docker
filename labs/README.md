@@ -1,6 +1,6 @@
 ---
 title: "독립 LAB source"
-version: "1.4.5"
+version: "1.4.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -61,6 +61,7 @@ build source·설정·helper·Grafana 대시보드가 함께 있습니다. `labs
 | Open WebUI | [Compose](open-webui/docker-compose.yml), [안내](open-webui/README.md) | [promotion.yaml](open-webui/promotion.yaml) | OIDC entrypoint |
 | Terrakube | [Compose](terrakube/docker-compose.yml), [안내](terrakube/README.md) | [promotion.yaml](terrakube/promotion.yaml) | CA binding |
 | WireMock | [Compose](wiremock/docker-compose.yml), [안내](wiremock/README.md) | [promotion.yaml](wiremock/promotion.yaml) | `mappings/`, `__files/`, `wiremock.load.yml` |
+| Pact Broker | [Compose](pact-broker/docker-compose.yml), [안내](pact-broker/README.md) | [promotion.yaml](pact-broker/promotion.yaml) | 자체 LAB PostgreSQL(`pact-broker-pg`) |
 
 [공개 환경 예시](.env.example)는 정적 구성 입력이며 실제 비밀값을 저장하지 않습니다.
 
@@ -78,6 +79,7 @@ build source·설정·helper·Grafana 대시보드가 함께 있습니다. `labs
 | [MongoDB](mongodb/README.md) | 문서 저장소·replica set | `mongodb` | 독립 LAB |
 | [Neo4j](neo4j/README.md) | 단일 Community 그래프 저장소 | `lab-neo4j` | 2026-12-26 HOME에서 이전 |
 | [WireMock](wiremock/README.md) | 합성 HTTP 스텁(기능·부하 모드) | `lab-wiremock` | 2026-12-26 HOME에서 이전 |
+| [Pact Broker](pact-broker/README.md) | 계약 저장소·전용 PostgreSQL | `lab-pact-broker` | 2026-12-26 HOME에서 이전 |
 | [Kafka Cluster](kafka-cluster/README.md) | 세 broker KRaft·Schema Registry·Connect 토폴로지 | `lab-kafka` | HOME 단일 broker와 별개 |
 | [OpenSearch Cluster](opensearch-cluster/README.md) | 세 노드 검색 토폴로지 | `opensearch-cluster` | HOME 단일 노드는 2026-12-05 퇴역 |
 | [Open Notebook](open-notebook/README.md) | 노트북 워크스페이스와 전용 SurrealDB | `lab-open-notebook` | 2026-12-05 HOME에서 이전 |

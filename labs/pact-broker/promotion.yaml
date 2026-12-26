@@ -1,0 +1,42 @@
+# Promotion manifest (POL-0107) for the pact-broker LAB.
+# resources.services copies the rendered per-container limits and
+# reservations; disk_gib is an estimate.
+# Secret destinations are a plan only and are never created here.
+# Moved out of HOME on 2026-12-26; no HOME service is
+# left to replace, so a promotion adds it back.
+kind: add
+target:
+  folder: infra/11-quality/pact-broker/
+  profile: contract-testing
+integrations:
+- kind: database-role
+  owner: infra/04-data/mng-db/
+- kind: openbao
+  owner: infra/03-security/openbao/
+secrets:
+- row: LAB-046
+  destination: secrets/db/mng-pg/pact_broker_password.txt
+- row: LAB-047
+  destination: secrets/tools/pact-broker/pact_broker_basic_auth_password.txt
+documents:
+  guide: docs/05.operations/01.guides/15.labs/0093-pact-broker.md
+  runbook: docs/05.operations/03.runbooks/15.labs/0093-pact-broker.md
+  guide_target: docs/05.operations/01.guides/12.testing-and-quality/
+  runbook_target: docs/05.operations/03.runbooks/12.testing-and-quality/
+resources:
+  services:
+    pact-broker:
+      cpus: 1.0
+      memory_mib: 512
+      reservations:
+        cpus: 0.05
+        memory_mib: 192
+    pact-broker-pg:
+      cpus: 0.5
+      memory_mib: 256
+      reservations:
+        cpus: 0.05
+        memory_mib: 128
+  disk_gib:
+    data: 2
+    images: 1
