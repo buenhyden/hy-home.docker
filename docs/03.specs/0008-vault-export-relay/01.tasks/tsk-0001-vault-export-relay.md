@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay Task"
-version: 0.1.10
+version: 0.1.11
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -145,7 +145,11 @@ Gateway token and n8n Relay rollout steps.
   21:08–21:10 KST run processed all 23 reports: 13 `done` (`blog_ingestion_drive_exports`
   `waiting=13`, `held=0`, `written=0`) and 10 pre-`run_id` legacy reports (2026-12-24 to
   2026-12-25) cleanly blocked as `failed (no_run_id)` per AC-0006 and logged in
-  `drive_briefing.relay.told`.
+  `drive_briefing.relay.told`. After the owner added/moved the `run_id:` header line to
+  line 1 of those 10 legacy Google Docs, the 21:23 KST rerun automatically detected the
+  updated `modifiedTime` and delivered all remaining 10 reports: 23/23 `done`, `failed=0`,
+  `blog_ingestion_drive_exports` `waiting=23`, `held=0`, `written=0`, and
+  `drive_briefing.relay.told` cleared to `NULL`.
 
 #### Lifecycle Events
 
@@ -240,11 +244,11 @@ Gateway token and n8n Relay rollout steps.
 | E11 | AC-0001, AC-0006 | W5 | automated | Requests of the relay for the six jobs, a repeat and a wrong key | The submission code of the Gateway tag `ingestion-gateway-a7be17e694`, database in memory | A script outside the repository | 0 | PASS | This Task: made-up documents; the wrong key was refused | true | - |
 | E12 | AC-0007 | W6 | observation | A real signal of a backup in the briefing | The running receiver, Alloy, Prometheus and n8n | - | - | NOT_RUN | Waits for the receiver and for the relay on the host | true | - |
 | E13 | AC-0007 | W6 | automated | The three backup values through the filter, the relay and the ledger | Python 3.12.3 unittest, Node.js, PostgreSQL container without a network | `python3 -m unittest tests.validation.test_blog_receiver_signal tests.validation.test_n8n_vault_export_relay tests.validation.test_n8n_drive_briefing`, the ledger class with `HYHOME_INTEGRATION=1` | 0 | PASS | This Task: made-up values | true | - |
-| E14 | AC-0001, AC-0002, AC-0003 | W2 | observation | Live W2 rollout on 2026-12-26 21:08–21:10 KST (`blog-ingestion` `a7be17e694`, `VaultExportRel01`, 23 reports in `drive_briefing.report`) | PostgreSQL (`research_mail`), Prometheus (`blog_ingestion_drive_exports`), `blog-ingestion`, n8n 3.5.6 | - | 0 | PASS | This Task: 13 `done` (`waiting=13`, `held=0`, `written=0`), 10 legacy pre-`run_id` reports refused as `failed (no_run_id)` and recorded in `drive_briefing.relay.told`, `research_mail.gmail_ingest` 0 `unknown` | true | E03 |
+| E14 | AC-0001, AC-0002, AC-0003 | W2 | observation | Live W2 rollout on 2026-12-26 21:08–21:24 KST (`blog-ingestion` `a7be17e694`, `VaultExportRel01`, 23 reports in `drive_briefing.report`) | PostgreSQL (`research_mail`), Prometheus (`blog_ingestion_drive_exports`), `blog-ingestion`, n8n 3.5.6 | - | 0 | PASS | This Task: initial run accepted 13 and blocked 10 legacy pre-`run_id` docs (`no_run_id`); after adding line-1 `run_id:` to those 10 docs, the 21:23 KST rerun delivered all 23/23 `done` (`waiting=23`, `held=0`, `written=0`, `failed=0`, `drive_briefing.relay.told=NULL`, `research_mail.gmail_ingest` 0 `unknown`) | true | E03 |
 
 ### Resolution Links
 
-E14 resolves E03: W2 went live on 2026-12-26 with 13 real Drive reports accepted by `blog-ingestion` (`waiting=13`, `held=0`) and 10 legacy pre-`run_id` reports blocked per AC-0006. E12 (live receiver backup signal) and W3 receiver handover (`drive_read`/`drive_ack`) remain open.
+E14 resolves E03: W2 went live on 2026-12-26 and after correcting line-1 `run_id:` on the 10 legacy pre-`run_id` docs, all 23/23 Drive reports reached `blog-ingestion` (`waiting=23`, `held=0`, `failed=0`, `told=NULL`). E12 (live receiver backup signal) and W3 receiver handover (`drive_read`/`drive_ack`) remain open.
 
 ## Acceptance Decision
 
