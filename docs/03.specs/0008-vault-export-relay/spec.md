@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay"
-version: 0.1.4
+version: 0.1.5
 type: sdlc/spec
 status: draft
 owner: "@buenhyden"
@@ -69,7 +69,12 @@ folders above it is called `_archive`: the Gateway and the receiver app cannot s
 folder. An archive therefore has to lie inside a shared folder. A key that leaves the round
 log takes its undelivered report along. The next briefing
 email tells each report that failed a check, and how many reports the vault took, the
-Gateway held and the way refused since the last email.
+Gateway held and the way refused since the last email. The same line, which goes to
+Telegram too, tells how many notes the last
+daily backup of the vault left out or why it failed, and that no backup ran for 26 hours.
+The receiver sends the three values with the signal of its runs. The outcome is a number,
+because a metric holds no text: 0 ok, 1 notes stalled, 2 tool missing, 3 push failed,
+4 error. Any other number is told as an unknown value.
 
 The relay runs in the windows of the briefing flow, three minutes after it, and takes
 at most 40 rounds in one run: first those that wait, then those
@@ -140,6 +145,9 @@ no route from outside.
 - **AC-0006**: A report from an archive, from an unknown folder, without its key in the
   first line or from a row of another form never reaches the Gateway, and the next briefing
   email tells it. A key that cannot be read fails the briefing run instead.
+- **AC-0007**: A backup of the vault that left notes out, failed or did not run for 26 hours
+  is told in the first briefing after the next look of the relay. Without any signal of a
+  backup nothing is told.
 
 ### Verification Strategy
 

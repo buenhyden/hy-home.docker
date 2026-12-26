@@ -1833,6 +1833,7 @@ class LedgerSql(PgCase):
             "SELECT p.route FROM drive_briefing.round r, drive_briefing.prepare_round(r.round_id, '', 1, "
             "'[]', '뉴스', '오전', '본문', '요약') p WHERE r.slot = 'am';\n"
             "SELECT replace(mail_text, E'\\n', '/') FROM drive_briefing.round WHERE slot = 'am';\n"
+            "SELECT replace(telegram_text, E'\\n', '/') FROM drive_briefing.round WHERE slot = 'am';\n"
         )
         out = self.load(
             "UPDATE drive_briefing.source SET seeded = true;\n"
@@ -1847,16 +1848,16 @@ class LedgerSql(PgCase):
             + result("0700-am", "final", answer="accepted")
             + result("0700-am-r2", "final", answer="held")
             + result("1300-pm", "refused", "archived")
-            + "SELECT kept FROM drive_briefing.record_written(3);\n"
+            + "SELECT kept FROM drive_briefing.record_vault(3, NULL, NULL, NULL);\n"
             + register([entry(today)])
             + mail
             + "\\echo @LATER\n"
             + "SELECT pg_sleep(0.01);\n"
             + result("1300-pm", "refused", "archived")
-            + "SELECT kept FROM drive_briefing.record_written(5);\n"
+            + "SELECT kept FROM drive_briefing.record_vault(5, NULL, NULL, NULL);\n"
             + note
             + result("1300-pm", "refused", "folder_unknown")
-            + "SELECT kept FROM drive_briefing.record_written(1);\n"
+            + "SELECT kept FROM drive_briefing.record_vault(1, NULL, NULL, NULL);\n"
             + note
             + "\\echo @FIXED\n"
             + store.replace("bad_span", "bad_slot").replace('"bad_slot"', "null")
@@ -1871,7 +1872,7 @@ class LedgerSql(PgCase):
             + "\\echo @HELD\n"
             + "UPDATE drive_briefing.report SET round_date = round_date - 20;\n"
             + "SELECT run_key FROM drive_briefing.due_exports(40) WHERE export_state = 'done';\n"
-            + "SELECT kept FROM drive_briefing.record_written(NULL);\n"
+            + "SELECT kept FROM drive_briefing.record_vault(NULL, NULL, NULL, NULL);\n"
             + note
             + "\\echo @MANY\n"
             + "INSERT INTO drive_briefing.report (job_id, round_date, run_key, invalid, export_state, last_error, failed_at) "
@@ -1893,6 +1894,7 @@ class LedgerSql(PgCase):
                 f"/검증 실패: _archive 안 보고서 news-{day}-1300-pm"
                 f"/검증 실패: 수집 구간 news-{day}-1900-night"
                 f"/검증 실패: 보고서 URL news-{day}-2100-adhoc",
+                "요약//vault: 반영 3 · 보류 1 · 거절 3",
             ],
             out["MAIL"],
         )
@@ -1921,6 +1923,113 @@ class LedgerSql(PgCase):
             "a held report can be corrected for thirty days",
         )
         self.assertEqual(["검증 실패: 그 밖 2건"], out["MANY"])
+
+    def test_the_line_about_the_vault_tells_the_backup(self):
+        today = str(datetime.datetime.now(KST).date())
+        # Told as they are now, not since the last email: the backup runs once a day.
+        line = (
+            "SELECT drive_briefing.vault_note();\n"
+            "SELECT kept FROM drive_briefing.record_vault({});\n"
+        )
+        out = self.load(
+            "INSERT INTO drive_briefing.relay (enabled) VALUES (true);\n"
+            "UPDATE drive_briefing.source SET seeded = true;\n"
+            + "\\echo @NONE\n"
+            + "SELECT kept FROM drive_briefing.record_vault(4, NULL, NULL, NULL);\n"
+            "SELECT backup_at IS NULL, looked_at > now() - interval '1 minute' FROM drive_briefing.relay;\n"
+            # An answer without anything is no look.
+            "UPDATE drive_briefing.relay SET looked_at = now() - interval '2 days';\n"
+            "SELECT kept FROM drive_briefing.record_vault(NULL, NULL, NULL, NULL);\n"
+            "SELECT looked_at < now() - interval '1 day' FROM drive_briefing.relay;\n"
+            "UPDATE drive_briefing.relay SET mailed_written = 0, written = NULL;\n"
+            + "\\echo @LINES\n"
+            + line.format("4, 2, NULL, now() - interval '25 hours'")
+            + line.format("4, 2, NULL, NULL")
+            + line.format("4, 0, NULL, now() - interval '1 hour'")
+            + line.format("4, NULL, NULL, now() + interval '9 days'")
+            + "SELECT backup_at <= now(), backup_stalled FROM drive_briefing.relay;\n"
+            + "UPDATE drive_briefing.relay SET backup_at = now() - interval '27 hours', "
+            "backup_stalled = 3;\n"
+            + line.format("NULL, NULL, NULL, now() - interval '20 days'")
+            + "SELECT backup_at > now() - interval '28 hours' FROM drive_briefing.relay;\n"
+            + "\\echo @LATER\n"
+            # No news, for example after 14 days: the last backup is as old as it was.
+            + line.format("5, NULL, NULL, NULL")
+            + line.format("NULL, NULL, NULL, NULL")
+            + "UPDATE drive_briefing.relay SET backup_at = now() - interval '31 hours', "
+            "looked_at = now() - interval '7 hours 47 minutes', backup_stalled = 0;\n"
+            # At 07:05 the ledger knows the look of 23:18, before the backup of 23:50.
+            "SELECT drive_briefing.vault_note();\n"
+            + "UPDATE drive_briefing.relay SET backup_at = now() - interval '27 hours', "
+            "looked_at = now(), backup_stalled = 3, written = NULL;\n"
+            + "\\echo @TEXTS\n"
+            + register([entry(today)])
+            + "SELECT p.route FROM drive_briefing.round r, drive_briefing.prepare_round(r.round_id, '', 1, "
+            "'[]', '뉴스', '오전', '본문', '요약') p WHERE r.slot = 'am';\n"
+            + "SELECT replace(mail_text, E'\\n', '/'), replace(telegram_text, E'\\n', '/') "
+            "FROM drive_briefing.round WHERE slot = 'am';\n"
+        )
+        plain = "vault: 반영 {} · 보류 0 · 거절 0"
+        zero = plain.format(0)
+        self.assertEqual(
+            [
+                *[plain.format("확인 못 함"), "1"],
+                *[plain.format(4) + " · 백업 멈춤 2건", "1"],
+                *[zero + " · 백업 멈춤 2건", "1", zero, "1"],
+                "t|0",
+                *[zero + " · 백업 멈춤 3건 · 백업 안 돎", "1"],
+                "t",
+            ],
+            [x for x in out["LINES"] if x != "0"],
+        )
+        self.assertEqual(["1", "t|t", "1", "t"], out["NONE"])
+        late = " · 백업 멈춤 3건 · 백업 안 돎"
+        self.assertEqual(
+            [
+                *[plain.format("확인 못 함") + late, "1"],
+                *[plain.format(1) + late, "1"],
+                plain.format("확인 못 함"),
+            ],
+            [x for x in out["LATER"] if x != "0"],
+        )
+        told = plain.format("확인 못 함") + " · 백업 멈춤 3건 · 백업 안 돎"
+        self.assertEqual([f"본문//{told}|요약//{told}"], out["TEXTS"][-1:])
+
+    def test_the_line_tells_why_a_backup_failed(self):
+        ends = {
+            "0, 0": "",
+            "0, 2": "",
+            "NULL, 2": " · 백업 멈춤 2건",
+            "NULL, 0": "",
+            "1, 2": " · 백업 멈춤 2건",
+            "2, 0": " · 백업 실패(도구 없음)",
+            "3, 0": " · 백업 실패(올리기 실패)",
+            "4, 0": " · 백업 실패(오류)",
+            "9, 0": " · 백업 실패(알 수 없는 값)",
+            "-1, 0": " · 백업 실패(알 수 없는 값)",
+        }
+        body = "INSERT INTO drive_briefing.relay (enabled) VALUES (true);\n"
+        for n, end in enumerate(ends):
+            outcome, stalled = end.split(", ")
+            body += (
+                f"\\echo @N{n}\n"
+                "UPDATE drive_briefing.relay SET backup_outcome = NULL;\n"
+                "SELECT kept FROM drive_briefing.record_vault("
+                f"0, {stalled}, {outcome}, now());\n"
+                "SELECT drive_briefing.vault_note();\n"
+            )
+        body += (
+            "\\echo @OLD\n"
+            "UPDATE drive_briefing.relay SET backup_outcome = 3, "
+            "backup_at = now() - interval '27 hours', looked_at = now();\n"
+            "SELECT drive_briefing.vault_note();\n"
+        )
+        out = self.load(body)
+        plain = "vault: 반영 0 · 보류 0 · 거절 0"
+        for n, (given, end) in enumerate(ends.items()):
+            self.assertEqual(["1", plain + end], out[f"N{n}"], given)
+        both = plain + " · 백업 실패(올리기 실패) · 백업 안 돎"
+        self.assertEqual([both], out["OLD"])
 
     def test_reports_from_before_the_first_day_stay_out(self):
         old = {"date": "2026-12-23", "slot": "am", "run_key": "news-20261223-0700-am"}

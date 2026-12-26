@@ -382,10 +382,15 @@ prometheus.relabel "hermes_metrics" {
 // Traefik route blog-receiver-otlp.<domain> (POST /v1/metrics from B only plus
 // this bearer). It has its own token, never Hermes's, and the receiver is
 // unpublished. The filter drops every resource that is not
-// service.name=blog-data-receiver and every metric except the two gauges
+// service.name=blog-data-receiver and every metric except five gauges:
 // blog_receiver_last_success_timestamp_seconds (set only when a run completed)
 // and blog_receiver_last_outcome (1 completed, 0 completed with conflicts or
-// failures, -1 run failed). No datapoint attribute and no instance id survive,
+// failures, -1 run failed), and once a day, after the backup of the vault,
+// blog_receiver_backup_stalled_notes (notes that this backup left out),
+// blog_receiver_backup_last_run_timestamp_seconds (sent after a failed one too) and
+// blog_receiver_backup_last_outcome (0 ok, 1 notes stalled, 2 tool missing,
+// 3 push failed, 4 error).
+// No datapoint attribute and no instance id survive,
 // so each gauge is one series that carries only service_name, and a receiver
 // restart cannot leave an old value beside the new one.
 local.file "blog_receiver_signal_token" {
@@ -414,7 +419,7 @@ otelcol.processor.filter "blog_receiver" {
   metrics {
     metric = [
       `resource.attributes["service.name"] != "blog-data-receiver"`,
-      `name != "blog_receiver_last_success_timestamp_seconds" and name != "blog_receiver_last_outcome"`,
+      `name != "blog_receiver_last_success_timestamp_seconds" and name != "blog_receiver_last_outcome" and name != "blog_receiver_backup_stalled_notes" and name != "blog_receiver_backup_last_run_timestamp_seconds" and name != "blog_receiver_backup_last_outcome"`,
     ]
   }
 
