@@ -544,10 +544,21 @@ class WorkflowBackupTests(_Fixture):
         self.assertEqual(0, self.metric("drifted_workflows"))
 
     def test_a_dropped_setting_is_drift_unless_it_is_the_default(self) -> None:
-        for value, expected in (("none", 0), ("headerAuth", 1), (False, 1)):
-            with self.subTest(value=value):
+        for key, value, expected in (
+            ("authentication", "none", 0),
+            ("authentication", "headerAuth", 1),
+            ("authentication", False, 1),
+            ("errorType", "errorMessage", 0),
+            ("outputPropertyName", "data", 0),
+            ("action", "hash", 0),
+            ("type", "SHA256", 0),
+            ("encoding", "hex", 0),
+            ("batchSize", 1, 0),
+            ("batchSize", 5, 1),
+        ):
+            with self.subTest(key=key, value=value):
                 source = workflow("w1", "One")
-                source["nodes"][0]["parameters"]["authentication"] = value
+                source["nodes"][0]["parameters"][key] = value
                 self.source_repo(source)
                 self.put(workflow("w1", "One"))
                 self.assertEqual(0, self.run_backup().returncode)

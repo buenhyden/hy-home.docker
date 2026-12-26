@@ -97,6 +97,12 @@ _DROPPED_DEFAULTS = (
     ("authentication", "none"),
     ("mode", "runOnceForAllItems"),
     ("source", "database"),
+    ("errorType", "errorMessage"),
+    ("outputPropertyName", "data"),
+    ("action", "hash"),
+    ("type", "SHA256"),
+    ("encoding", "hex"),
+    ("batchSize", 1),
 )
 
 
