@@ -1,8 +1,8 @@
 ---
 title: "n8n Workflow Backup Task"
-version: 0.1.6
+version: 0.1.7
 type: sdlc/task
-status: in-progress
+status: completed
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -104,6 +104,7 @@ package and its pull requests. They cover no merge and no step on the host.
 | SPEC-0006-PLAN-0001 | draft | approved | #package-approval |
 | SPEC-0006-TSK-0001 | draft | ready | #package-approval |
 | SPEC-0006-TSK-0001 | ready | in-progress | #work-performed |
+| SPEC-0006-TSK-0001 | in-progress | completed | #acceptance-decision |
 
 ### Blockers and Decisions
 
@@ -133,6 +134,7 @@ package and its pull requests. They cover no merge and no step on the host.
 | E08 | AC-0001 | W2 | observation | Changed workflows committed by the service, started by hand 2026-12-25 11:55 KST | systemd | `hyhome-n8n-workflow-backup.service` | 0 | PASS | Unit journal: `workflows=16 committed=6`; the timer itself has not committed a change yet | true | - |
 | E09 | AC-0001 | W2 | observation | Changed workflows committed by the scheduled timer on 2026-12-26 05:49:58–05:51:41 KST | systemd | `hyhome-n8n-workflow-backup.service` | 0 | PASS | Unit journal: `workflows=17 committed=5`; four drifts matched unimported PRs 1848–1849 | true | E07 |
 | E10 | AC-0003 | W2 | observation | Post-sync backup run on 2026-12-26 11:02 KST after aligning the four drifted workflows | Python 3.12.3 | `/usr/bin/python3 -I infra/07-workflow/n8n/backup/workflow_backup.py` | 0 | PASS | `workflows=17 committed=4`, `drifted_workflows=0`, `last_run_success=1` | false | - |
+| E11 | AC-0002 | W3 | observation | Cleanup of unused backup templates in private repository `buenhyden/hy-home.n8n`, 2026-12-23 | GitHub PR 1 | - | 0 | PASS | `buenhyden/hy-home.n8n` merge `20b7afa`: seven unused backup templates and their descriptions removed | true | - |
 
 ### Resolution Links
 
@@ -144,22 +146,21 @@ E09 resolves E07: the scheduled timer committed changed workflows cleanly on 202
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0002 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0003 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0004 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0001 | accept | accepted | E03, E04, E09 | Owner accepted, 2026-12-26 | @buenhyden | @buenhyden | - |
+| AC-0002 | accept | accepted | E01, E02, E11 | Owner accepted, 2026-12-26 | @buenhyden | @buenhyden | - |
+| AC-0003 | accept | accepted | E01, E05, E10 | Owner accepted, 2026-12-26 | @buenhyden | @buenhyden | - |
+| AC-0004 | accept | accepted | E06 | Owner accepted, 2026-12-26 | @buenhyden | @buenhyden | - |
 
 ### Remaining Conditions
 
-The owner's acceptance (every required criterion now has PASS evidence, with E09 resolving E07).
+None.
 
 ## Handoff
 
 ### Promotion Receipt
 
-Pending. The rules and the procedure are already in POL-0053 and RUN-0053 in this
-change.
+- AC-0001 to AC-0004 (W1–W3): [POL-0053](../../../05.operations/02.policies/08.workflows-and-automation/0053-n8n.md) (`R73`–`R75`), [RUN-0053](../../../05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md), and [n8n README](../../../../infra/07-workflow/n8n/README.md) hold the durable rules, restore/install procedures, and backup interface; `buenhyden/hy-home.n8n` commit `20b7afa` retired the unused templates.
 
 ### Next Owner
 
-@buenhyden, for the acceptance after the timer has committed a change.
+@buenhyden, for the separately approved retirement of the package.
