@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay Task"
-version: 0.1.9
+version: 0.1.10
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -128,7 +128,24 @@ Gateway token and n8n Relay rollout steps.
 - W2, scope promotion (2026-12-26): `blog-ingestion` runs `ingestion-gateway-a7be17e694`
   (`healthy`, Prometheus `up=1`) and `alloy` runs with the W6 backup-signal filter. The
   three `drive-export` scopes (`drive_submit`, `drive_read`, `drive_ack`) moved from
-  `planned_route_producers` into `gateway_route_producers` in `route-producers.json`.
+  `planned_route_producers` into `gateway_route_producers` in `route-producers.json`
+  (PR 1867, `82c53e2`).
+- W2, live rollout (2026-12-26 20:45–21:10 KST): the owner backed up `config.json` as
+  `config.json.bak-20261226-w2`, added three separate `drive-export` SHA-256 credentials
+  (`drive_submit`, `drive_read`, `drive_ack`) and the eight `route_producers`, recreated
+  `blog-ingestion` (`healthy`, `/v1/summary` 401, `research_mail.gmail_ingest` 21
+  `persisted` / 0 `unknown`), enabled Google Drive API, shared all six bundle folders as
+  Viewer with the service account, created dedicated `drive-briefing drive readonly`
+  (`drive.readonly`) and `blog-ingestion drive submit` credentials, imported and published
+  `Vault Export: Relay` (`VaultExportRel01`, all 8 nodes bound), marked the 2026-12-24
+  `-am-r2` row (`money-20261224-0730-am-r2`) as `replaced_by_adhoc`, and set
+  `drive_briefing.relay.enabled = true`. The initial 20:58 KST run hit `drive_403` before
+  the `drive.readonly` credential and Drive API were enabled, confirming `OpsErrorAlert001`
+  delivery. After switching the three Drive nodes to `drive-briefing drive readonly`, the
+  21:08–21:10 KST run processed all 23 reports: 13 `done` (`blog_ingestion_drive_exports`
+  `waiting=13`, `held=0`, `written=0`) and 10 pre-`run_id` legacy reports (2026-12-24 to
+  2026-12-25) cleanly blocked as `failed (no_run_id)` per AC-0006 and logged in
+  `drive_briefing.relay.told`.
 
 #### Lifecycle Events
 
@@ -223,10 +240,11 @@ Gateway token and n8n Relay rollout steps.
 | E11 | AC-0001, AC-0006 | W5 | automated | Requests of the relay for the six jobs, a repeat and a wrong key | The submission code of the Gateway tag `ingestion-gateway-a7be17e694`, database in memory | A script outside the repository | 0 | PASS | This Task: made-up documents; the wrong key was refused | true | - |
 | E12 | AC-0007 | W6 | observation | A real signal of a backup in the briefing | The running receiver, Alloy, Prometheus and n8n | - | - | NOT_RUN | Waits for the receiver and for the relay on the host | true | - |
 | E13 | AC-0007 | W6 | automated | The three backup values through the filter, the relay and the ledger | Python 3.12.3 unittest, Node.js, PostgreSQL container without a network | `python3 -m unittest tests.validation.test_blog_receiver_signal tests.validation.test_n8n_vault_export_relay tests.validation.test_n8n_drive_briefing`, the ledger class with `HYHOME_INTEGRATION=1` | 0 | PASS | This Task: made-up values | true | - |
+| E14 | AC-0001, AC-0002, AC-0003 | W2 | observation | Live W2 rollout on 2026-12-26 21:08–21:10 KST (`blog-ingestion` `a7be17e694`, `VaultExportRel01`, 23 reports in `drive_briefing.report`) | PostgreSQL (`research_mail`), Prometheus (`blog_ingestion_drive_exports`), `blog-ingestion`, n8n 3.5.6 | - | 0 | PASS | This Task: 13 `done` (`waiting=13`, `held=0`, `written=0`), 10 legacy pre-`run_id` reports refused as `failed (no_run_id)` and recorded in `drive_briefing.relay.told`, `research_mail.gmail_ingest` 0 `unknown` | true | E03 |
 
 ### Resolution Links
 
-E03 is open, and E04 has no real series yet. The relay has not run in a real n8n engine.
+E14 resolves E03: W2 went live on 2026-12-26 with 13 real Drive reports accepted by `blog-ingestion` (`waiting=13`, `held=0`) and 10 legacy pre-`run_id` reports blocked per AC-0006. E12 (live receiver backup signal) and W3 receiver handover (`drive_read`/`drive_ack`) remain open.
 
 ## Acceptance Decision
 
@@ -244,7 +262,7 @@ E03 is open, and E04 has no real series yet. The relay has not run in a real n8n
 
 ### Remaining Conditions
 
-W2 host rollout (Gateway tokens, Google Drive credential, relay import and activation), W3 handover, and the owner's acceptance.
+W3 Windows receiver handover (`drive_read`/`drive_ack` consumption and live backup signal E12), workflow backup sync, and the owner's acceptance.
 
 ## Handoff
 
@@ -255,4 +273,4 @@ the open conditions in RUN-0053.
 
 ### Next Owner
 
-@buenhyden, for the W2 host steps (Gateway tokens, Google Drive credential, relay import and activation) and W3 handover.
+@buenhyden, for W3 Windows receiver handover (`drive_read`/`drive_ack` and live backup signal) and final acceptance.
