@@ -13,7 +13,9 @@ x-airflow-common-env: &airflow-common-env
     python3 /opt/airflow/bin/connection_uri.py broker
   AIRFLOW__CORE__FERNET_KEY_CMD: cat /run/secrets/airflow_fernet_key
   AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
-  AIRFLOW__CORE__LOAD_EXAMPLES: 'true'
+  AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+  AIRFLOW__DAG_PROCESSOR__MIN_FILE_PROCESS_INTERVAL: '60'
+  AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: '120'
   AIRFLOW__CORE__EXECUTION_API_SERVER_URL: 'http://airflow-apiserver:${AIRFLOW_PORT:-8080}/execution/'
   AIRFLOW__API__PORT: '${AIRFLOW_PORT:-8080}'
   POSTGRES_PORT: '${POSTGRES_PORT:-5432}'

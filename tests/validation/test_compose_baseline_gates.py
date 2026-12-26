@@ -6825,6 +6825,77 @@ class GatewayObsDataTuningTests(unittest.TestCase):
                     "/etc/seaweedfs:uid=1000,gid=1000,mode=0700", entry["tmpfs"]
                 )
 
+    def test_airflow_disables_examples_and_bounds_dag_parsing_intervals(self) -> None:
+        raw = (ROOT / "infra/07-workflow/airflow/docker-compose.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("AIRFLOW__CORE__LOAD_EXAMPLES: 'false'", raw)
+        self.assertIn(
+            "AIRFLOW__DAG_PROCESSOR__MIN_FILE_PROCESS_INTERVAL: '60'",
+            raw,
+        )
+        self.assertIn(
+            "AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: '120'",
+            raw,
+        )
+
+    def test_n8n_prunes_executions_and_sizes_task_runner_memory(self) -> None:
+        raw = (ROOT / "infra/07-workflow/n8n/docker-compose.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("EXECUTIONS_DATA_PRUNE: 'true'", raw)
+        self.assertIn("EXECUTIONS_DATA_MAX_AGE: '336'", raw)
+        self.assertIn(
+            "EXECUTIONS_DATA_PRUNE_MAX_COUNT: '10000'",
+            raw,
+        )
+        runner = _compose_service(
+            "infra/07-workflow/n8n/docker-compose.yml", "n8n-task-runner-worker"
+        )
+        self.assertEqual("384m", runner["mem_limit"])
+
+    def test_loki_bounds_ingestion_and_global_streams(self) -> None:
+        cfg = self._yaml("infra/06-observability/loki/config/loki-config.yaml")
+        limits = cfg["limits_config"]
+        self.assertEqual("168h", limits["retention_period"])
+        self.assertEqual(16, limits["ingestion_rate_mb"])
+        self.assertEqual(32, limits["ingestion_burst_size_mb"])
+        self.assertEqual(5000, limits["max_global_streams_per_user"])
+        self.assertEqual("256KB", limits["max_line_size"])
+
+    def test_keycloak_bounds_jvm_heap_percentages(self) -> None:
+        kc = _compose_service("infra/02-auth/keycloak/docker-compose.yml", "keycloak")
+        java_opts = kc["environment"]["JAVA_OPTS_APPEND"]
+        self.assertIn("-XX:InitialRAMPercentage=20.0", java_opts)
+        self.assertIn("-XX:MaxRAMPercentage=60.0", java_opts)
+
+    def test_grafana_cadvisor_and_openbao_agent_use_read_only_rootfs(self) -> None:
+        for rel, svc in (
+            ("infra/06-observability/docker-compose.yml", "grafana"),
+            ("infra/06-observability/docker-compose.yml", "cadvisor"),
+            ("infra/03-security/openbao/docker-compose.yml", "openbao-agent"),
+        ):
+            entry = _compose_service(rel, svc)
+            with self.subTest(service=svc):
+                self.assertIs(True, entry["read_only"])
+                self.assertTrue(
+                    any(str(x).startswith("/tmp") for x in entry.get("tmpfs") or []),
+                    f"{svc} must mount /tmp tmpfs with read_only rootfs",
+                )
+
+    def test_opsflow_smtp_pins_patched_axios_release(self) -> None:
+        base = (
+            ROOT
+            / "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp"
+        )
+        pkg = json.loads((base / "package.json").read_text(encoding="utf-8"))
+        lock = json.loads((base / "package-lock.json").read_text(encoding="utf-8"))
+        override_ver = pkg["overrides"]["n8n-workflow"]["axios"]
+        lock_ver = lock["packages"]["node_modules/axios"]["version"]
+        for ver in (override_ver, lock_ver):
+            parts = tuple(int(x) for x in ver.split(".")[:3])
+            self.assertGreaterEqual(parts, (1, 22, 0))
+
 
 if __name__ == "__main__":
     unittest.main()

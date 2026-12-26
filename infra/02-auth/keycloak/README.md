@@ -1,13 +1,13 @@
 ---
 title: "Keycloak IAM"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 created: "2025-11-12"
 ---
 
@@ -82,6 +82,7 @@ keycloak/
 
 - `KC_HOSTNAME=keycloak.${DEFAULT_URL}`
 - `KC_PROXY_HEADERS=xforwarded`
+- `JAVA_OPTS_APPEND`: `-XX:InitialRAMPercentage=20.0 -XX:MaxRAMPercentage=60.0` 및 Quarkus JDBC 유휴 풀 정리 옵션
 - PostgreSQL backend
 - Traefik TLS 뒤의 공개 HTTP
 - `KEYCLOAK_ADMIN_PASSWORD_FILE`: 비어 있으면 `/run/secrets/keycloak_admin_password`, OpenBao 소비 시

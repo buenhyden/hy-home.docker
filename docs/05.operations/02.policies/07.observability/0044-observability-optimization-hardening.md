@@ -1,6 +1,6 @@
 ---
 title: "Observability Optimization Hardening Policy"
-version: "2.2.3"
+version: "2.2.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -81,6 +81,7 @@ next_review_at: "2027-05-13"
 | POL-0044-R31 | 항상 | 필수: cAdvisor health(process 응답)와 별도로 Prometheus target과 예상 container series 검증 | none | none |
 | POL-0044-R32 | 항상 | 금지: Grafana/Gatus native 인증에 일괄 proxy SSO 적용 | none | none |
 | POL-0044-R33 | 항상 | 금지: 검사 통과만으로 통제 완료나 privileged 권한 확대 승인으로 간주 | none | none |
+| POL-0044-R34 | 항상 | 필수: `grafana`와 `cadvisor`는 `read_only: true`와 `/tmp` `tmpfs`를 유지한다 | `DTuneStageTwoTests` | 2026-12-26 Compose 반영 |
 
 - **Required**:
   - Native OIDC routers `grafana`/`gatus`는

@@ -123,6 +123,7 @@ services:
     image: hy-home/openbao:2.7.3-go1.27.4-net0.62.0-r1@sha256:240e4a8870b2732eb24c3851611f3c5bda296e25ae4521691023f169afbdf8fa
     container_name: openbao-agent
     hostname: openbao-agent
+    read_only: true
     # Writes a data directory owned by the host group (common-optimizations.exceptions.json).
     group_add:
       - '${SECRETS_GID:-1000}'
