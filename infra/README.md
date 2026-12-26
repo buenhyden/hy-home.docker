@@ -1,6 +1,6 @@
 ---
 title: "Infrastructure Surface"
-version: "2.3.4"
+version: "2.3.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -145,7 +145,7 @@ AppRole provisioning, bind directory 권한, GPU 준비, 데이터 백업을 먼
 | **01** | **Gateway** | [Traefik](./01-gateway/traefik) | HOME / 선택적; disposition 참고 |
 | **02** | **Identity** | [Keycloak](./02-auth/keycloak), [OAuth2-Proxy](./02-auth/oauth2-proxy) | HOME / 선택적; disposition 참고 |
 | **03** | **Security** | [OpenBao](./03-security/openbao) | HOME 부트스트랩 |
-| **04** | **Data** | [mng-db](./04-data/mng-db), [dev-db](./04-data/dev-db), [SeaweedFS](./04-data/seaweedfs), [Qdrant](./04-data/qdrant), [RedisInsight](./04-data/redisinsight), [Neo4j](./04-data/neo4j) | HOME / 선택적; disposition은 POL-0078 참고 |
+| **04** | **Data** | [mng-db](./04-data/mng-db), [dev-db](./04-data/dev-db), [SeaweedFS](./04-data/seaweedfs), [Qdrant](./04-data/qdrant), [RedisInsight](./04-data/redisinsight); Neo4j는 [LAB](../labs/neo4j/README.md)으로 이동 | HOME / 선택적; disposition은 POL-0078 참고 |
 | **05** | **Messaging** | [Kafka](./05-messaging/kafka) | 선택적; 패키지의 profile 참조 |
 | **06** | **Observability** | [Grafana](./06-observability/grafana), [Prometheus](./06-observability/prometheus), [Loki](./06-observability/loki), [Tempo](./06-observability/tempo), [Dozzle](./06-observability/dozzle) | HOME / 선택적; disposition 참고 |
 | **07** | **Workflow** | [Airflow](./07-workflow/airflow), [n8n](./07-workflow/n8n)(`blog-ingestion` 포함) | HOME / 선택적; disposition은 POL-0078 참고 |
