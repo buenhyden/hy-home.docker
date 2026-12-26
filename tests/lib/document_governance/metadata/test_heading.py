@@ -2948,7 +2948,7 @@ class RegisteredTableContractTests(unittest.TestCase):
         "postmortem": "docs/05.operations/04.incidents/2026/inc-0002-airflow-keycloak-native-auth/postmortem.md",
         "governance-vocabulary": ".agents/knowledge/glossary.md",
         "incident": "docs/05.operations/04.incidents/2026/inc-0002-airflow-keycloak-native-auth/incident.md",
-        "runbook": "docs/05.operations/03.runbooks/12.testing-and-quality/0092-wiremock.md",
+        "runbook": "docs/05.operations/03.runbooks/15.labs/0092-wiremock.md",
     }
     HEADERS: ClassVar[dict[str, str]] = {
         "postmortem": "| Action | Owner | Condition | Evidence |",
