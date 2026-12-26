@@ -6678,6 +6678,54 @@ class DTuneStageTwoTests(unittest.TestCase):
         ]
         self.assertIn("/home/appuser/.config:uid=999,gid=999,mode=0700", tmpfs)
 
+    def test_airflow_worker_bounds_celery_concurrency_and_triggerer_memory(
+        self,
+    ) -> None:
+        # Measured 2026-12-26: unset concurrency forked 16 workers into 3.22 GiB
+        # of swap, and airflow-triggerer OOMKilled at 384m during health checks.
+        worker = _compose_service(
+            "infra/07-workflow/airflow/docker-compose.yml", "airflow-worker"
+        )
+        self.assertEqual(
+            "${AIRFLOW_CELERY_WORKER_CONCURRENCY:-4}",
+            worker["environment"]["AIRFLOW__CELERY__WORKER_CONCURRENCY"],
+        )
+        triggerer = _compose_service(
+            "infra/07-workflow/airflow/docker-compose.yml", "airflow-triggerer"
+        )
+        self.assertEqual("512m", triggerer["mem_limit"])
+
+    def test_dozzle_health_check_avoids_three_second_exec_churn(self) -> None:
+        check = _compose_service(
+            "infra/06-observability/dozzle/docker-compose.yml", "dozzle"
+        )["healthcheck"]
+        self.assertEqual("15s", check["interval"])
+
+    def test_volume_backed_services_keep_readonly_rootfs(self) -> None:
+        targets = (
+            ("infra/06-observability/docker-compose.yml", "prometheus"),
+            ("infra/06-observability/docker-compose.yml", "loki"),
+            ("infra/06-observability/docker-compose.yml", "tempo"),
+            ("infra/06-observability/docker-compose.yml", "alloy"),
+            ("infra/06-observability/docker-compose.yml", "gatus"),
+            ("infra/06-observability/docker-compose.yml", "pyroscope"),
+            ("infra/06-observability/docker-compose.yml", "alertmanager"),
+            ("infra/06-observability/dozzle/docker-compose.yml", "dozzle"),
+            ("infra/04-data/qdrant/docker-compose.yml", "qdrant"),
+            ("infra/09-platform-ops/registry/docker-compose.yml", "registry"),
+            ("infra/11-quality/mailpit/docker-compose.yml", "mailpit"),
+        )
+        for path, name in targets:
+            service = _compose_service(path, name)
+            self.assertIs(True, service.get("read_only"), f"{path}:{name}")
+            tmpfs = service.get("tmpfs") or []
+            self.assertTrue(
+                any(
+                    entry == "/tmp" or str(entry).startswith("/tmp:") for entry in tmpfs
+                ),
+                f"{path}:{name} missing /tmp tmpfs",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

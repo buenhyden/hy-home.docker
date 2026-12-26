@@ -74,6 +74,7 @@ services:
     hostname: prometheus
     group_add:
       - '${SECRETS_GID:-1000}'
+    read_only: true
     tmpfs:
       - /tmp
       # Owned by the image's nobody user so start.sh can render the DEV targets.
@@ -169,6 +170,9 @@ services:
     group_add:
       - '${SECRETS_GID:-1000}'
     user: '10001:10001'
+    read_only: true
+    tmpfs:
+      - /tmp
     volumes:
       - ./loki/config/loki-config.yaml:/etc/loki/loki-config.yaml:ro
       - loki-data:/loki:rw
@@ -220,6 +224,9 @@ services:
     group_add:
       - '${SECRETS_GID:-1000}'
     user: '10001:10001'
+    read_only: true
+    tmpfs:
+      - /tmp
     volumes:
       - ./tempo/config/tempo.yaml:/etc/tempo.yaml:ro
       - tempo-data:/var/tempo:rw
@@ -281,6 +288,7 @@ services:
     group_add:
       - '${DOCKER_GID:-989}'
       - '${SECRETS_GID:-1000}'
+    read_only: true
     tmpfs:
       - /tmp
       - /run
@@ -710,6 +718,9 @@ services:
     group_add:
       - '${SECRETS_GID:-1000}'
     user: '${GATUS_UID:-1000}:${GATUS_GID:-1000}'
+    read_only: true
+    tmpfs:
+      - /tmp
     environment:
       GATUS_CONFIG_PATH: /config/config.yaml
       OPENBAO_PORT: '${OPENBAO_PORT:-8200}'
@@ -783,6 +794,9 @@ services:
     # Writes a data directory owned by the host group (common-optimizations.exceptions.json).
     group_add:
       - '${SECRETS_GID:-1000}'
+    read_only: true
+    tmpfs:
+      - /tmp
     command:
       - -config.file=/etc/pyroscope/pyroscope.yaml
       - -config.expand-env=true
@@ -830,6 +844,7 @@ services:
     hostname: alertmanager
     group_add:
       - '${SECRETS_GID:-1000}'
+    read_only: true
     tmpfs:
       - /tmp
       - /etc/alertmanager:size=1M

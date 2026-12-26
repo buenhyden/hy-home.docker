@@ -24,7 +24,7 @@ services:
     hostname: qdrant
     group_add:
       - '${SECRETS_GID:-1000}'
-    read_only: false
+    read_only: true
     tmpfs:
       - /tmp
     # Traefik 완전 통합형이면 host ports 제거

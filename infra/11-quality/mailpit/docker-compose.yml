@@ -22,6 +22,9 @@ services:
     hostname: mailpit
     restart: unless-stopped
     user: '${MAILPIT_UID:-1000}:${MAILPIT_GID:-1000}'
+    read_only: true
+    tmpfs:
+      - /tmp
     volumes:
       - mailpit-data:/data
     ports:

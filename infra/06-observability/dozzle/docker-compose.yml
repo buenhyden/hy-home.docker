@@ -28,6 +28,9 @@ services:
     hostname: dozzle
     group_add:
       - '${SECRETS_GID:-1000}'
+    read_only: true
+    tmpfs:
+      - /tmp
     image: amir20/dozzle:v11.6.2@sha256:eb26b30adc2284e7b1a0ba2aeda78b1665c5271942c4b00c9d68e5a313ea4ac9
     secrets:
       - dozzle_client_secret
@@ -60,7 +63,7 @@ services:
       DOZZLE_DISABLE_SETUP_WIZARD: 'true'
     healthcheck:
       test: [ 'CMD', '/dozzle', 'healthcheck' ]
-      interval: 3s
+      interval: 15s
       timeout: 30s
       retries: 5
       start_period: 30s

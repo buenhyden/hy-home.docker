@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds Task"
-version: 0.1.14
+version: 0.1.15
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-25"
+updated: "2026-12-26"
 layer: specs
 artifact_id: "SPEC-0007-TSK-0001"
 parent_ids:
@@ -296,6 +296,15 @@ are not covered.
   ledger names the tab, so the flows stay as they are. It has to be applied before the
   first round of January. The tab `2026-12` keeps its name until the morning of
   2027-01-03, because an open round of 2026-12-31 is read from it for 48 hours.
+- 2026-12-26: the morning status summary (`infra-status:2026-12-26`, 07:10 KST) and the
+  first new email briefing (`drive-briefing:drive-email-dev:2026-12-26:am`, 07:56 KST)
+  were sent through `general_mail.request`. During the 11:00 KST quiet window, the
+  owner-approved rollout applied `drive-briefing/ledger.sql` as `research_mail`, imported
+  and published the four updated flows (`DriveBriefMiss01`, `DriveBriefRound1`,
+  `GeneralMailSend1`, `OpsErrorAlert001`) with existing and Slack (`#n8n-notification`)
+  credentials bound, ran the business `adhoc` backfill SQL (1 row updated: `2026-12-24`
+  `adhoc` to `adhoc2217` `backfill`), and verified `drifted_workflows=0` via
+  `workflow_backup.py`.
 
 #### Lifecycle Events
 
@@ -362,6 +371,7 @@ are not covered.
 | E26 | AC-0001, AC-0002 | W17 | automated | The flows of the W17 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_drive_briefing tests.validation.test_n8n_vault_export_relay` | 0 | PASS | This Task: 66 and 21 tests, without the ledger class | true | - |
 | E27 | AC-0001, AC-0002 | W17 | automated | The ledger of the W17 change and the SQL of its switch | PostgreSQL container without a network | `HYHOME_INTEGRATION=1`, the ledger class of the test module | 0 | PASS | This Task: 16 tests in one shared container | true | - |
 | E17 | AC-0001 | W10 | observation | A real email through the corrected sender, 2026-12-25 12:43 KST | The published flow | - | - | PASS | This Task: `sent` on the first attempt. A lost run has not been seen on the host | true | - |
+| E28 | AC-0001, AC-0002 | W17 | observation | Morning sends (`infra-status:2026-12-26` 07:10 KST, `drive-email-dev:2026-12-26:am` 07:56 KST) and 11:00 KST rollout of PRs 1848–1849 (`ledger.sql`, 4 flows imported/published, business `adhoc` backfill, `workflow_backup.py`) | PostgreSQL (`research_mail`), n8n CLI 3.5.6, `workflow_backup.py` | `n8n import:workflow`, `n8n publish:workflow`, `workflow_backup.py` | 0 | PASS | This Task: both emails `sent`; 1 `adhoc` row migrated to `adhoc2217` `backfill`; `workflows=17 committed=4`, `drifted_workflows=0` | false | - |
 
 ### Resolution Links
 
