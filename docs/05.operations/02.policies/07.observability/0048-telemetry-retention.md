@@ -1,6 +1,6 @@
 ---
 title: "Retention and Performance Policies"
-version: "2.2.3"
+version: "2.2.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -60,7 +60,7 @@ backup 책임 경계를 다룬다.
 | POL-0048-R11 | 항상 | 금지: 문서만 수정해서 runtime retention이 변경된 것처럼 선언 | none | none |
 | POL-0048-R12 | 항상 | 금지: 구현되지 않은 external archive를 active control로 표기 | none | none |
 | POL-0048-R13 | 항상 | 금지: secret 값/credential/token/certificate 원문을 정책 문서나 검증 evidence에 기록 | none | none |
-| POL-0048-R14 | 항상 | 필수: Loki 168h 요구와 지속적인 삭제 처리를 유지하고 marker 위치 결함은 별도 구현 변경으로 닫음 | none | none |
+| POL-0048-R14 | 항상 | 필수: Loki 168h 요구와 지속적인 삭제 처리를 유지하고 compactor marker는 영속 `/loki/compactor`에 둠(2026-12-26 해소) | none | none |
 | POL-0048-R15 | 항상 | 필수: 동일 컨테이너 재시작과 재생성의 상태 영향을 구분 | none | none |
 | POL-0048-R16 | 항상 | 필수: Loki/Tempo SeaweedFS collection(`loki-bucket`/`tempo-bucket`)을 Restic state set에서 제외(owner 2026-10-10) | none | none |
 | POL-0048-R17 | 항상 | 필수: 보존 기간은 백업이 아니라 각 서비스 설정으로 지킴 | none | none |
@@ -100,7 +100,7 @@ backup 책임 경계를 다룬다.
 
 #### Implementation and recovery gaps
 
-Loki marker는 영속 `/loki` 밖의 `/tmp/loki/compactor`에 있고 object-store prefix도 없다. 재생성 시 marker가 사라질 수 있으며 `loki-data`만 백업하면 보존되지 않는다. 168h 요구와 지속적인 삭제 처리는 유지하되 이 결함은 별도 구현 변경으로 닫아야 한다. 동일 컨테이너 재시작과 재생성의 상태 영향을 구분한다.
+Loki compactor marker는 2026-12-26부터 영속 `loki-data`의 `/loki/compactor`에 있어 재시작·재생성과 `loki-data` 백업에 함께 남는다([POL-0043](0043-loki.md#pending-deletion-marker-persistence)). 168h 요구와 지속적인 삭제 처리는 유지한다.
 
 Loki와 Tempo는 각자 SeaweedFS bucket(`loki-bucket`, `tempo-bucket`)과 별도 S3 identity(`loki`, `tempo`)를 쓰며 secret key는 Docker secret(`seaweedfs_s3_loki_secret_key`, `seaweedfs_s3_tempo_secret_key`)으로만 주입한다. 두 bucket collection은 Restic state set에서 제외한다. 보존 기간이 짧은 telemetry라 손실 시 복원하지 않고 새로 수집하며, 위 보존 기간은 백업이 아니라 각 서비스 설정으로 지킨다. 이 제외는 telemetry 이력에만 적용되며, tracked config·provisioning, Prometheus TSDB, Grafana `grafana-data` SQLite state, Gatus `gatus-data` SQLite history 같은 운영 설정·상태를 backup에서 빼는 근거가 아니다([POL-0021](../10.platform-and-backup/0021-backup-and-restore.md)).
 
@@ -143,7 +143,7 @@ Prometheus는 시간 보존은 선언 릴리스의 15d 기본값을 따르며, S
 - 변경 절차: `POL-0048-R9`, `POL-0048-R10`는 승인/검토 등 수동 절차에 의존한다.
 - 구현/복구 결함: `POL-0048-R14`, `POL-0048-R15`, `POL-0048-R16`, `POL-0048-R17`, `POL-0048-R18`, `POL-0048-R19`는 이름 붙은 검사가 지정되지 않았다.
 - 정책은 보존 설정 문자열 점검만 이름 붙여 두며 실제 삭제 동작은 증명하지 않는다고 명시한다.
-- Tempo 필수값은 `tempo.yaml`에 선언되어 있으나 실제 만료·삭제는 관찰되지 않았다. Loki marker 위치 결함은 열려 있다.
+- Tempo 필수값은 `tempo.yaml`에 선언되어 있으나 실제 만료·삭제는 관찰되지 않았다. Loki marker 위치 결함은 2026-12-26 config로 닫혔으나 재생성 뒤 삭제 동작은 관찰하지 않았다.
 
 ## Ownership
 
