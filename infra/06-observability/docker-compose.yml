@@ -381,6 +381,9 @@ services:
     image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
     container_name: grafana
     hostname: grafana
+    read_only: true
+    tmpfs:
+      - /tmp
     group_add:
       - '${SECRETS_GID:-1000}'
     # 512 MiB (template) peaked at 97% in a measurement window before the P17
@@ -659,6 +662,9 @@ services:
     image: ghcr.io/google/cadvisor:v0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916
     container_name: cadvisor
     hostname: cadvisor
+    read_only: true
+    tmpfs:
+      - /tmp
     privileged: true
     devices:
       - /dev/kmsg

@@ -1,13 +1,13 @@
 ---
 title: "Loki Log Aggregation System"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-26"
 created: "2026-01-12"
 ---
 
@@ -97,6 +97,7 @@ loki/
 - **Secret key source**: Docker Secret `seaweedfs_s3_loki_secret_key`, `S3_SECRET_KEY`로 내보내짐
 - **Retention**: `retention_enabled: true`, `retention_period: 168h`
 - **Compactor**: `compaction_interval: 10m`, `retention_delete_delay: 2h`
+- **Ingestion / Stream limits**: `ingestion_rate_mb: 16`, `ingestion_burst_size_mb: 32`, `max_global_streams_per_user: 5000`, `max_line_size: 256KB`
 
 ##### Ingestion and Querying
 

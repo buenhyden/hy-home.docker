@@ -1,13 +1,13 @@
 ---
 title: "02-Auth Keycloak Operations Policy"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "POL-0014"
 parent_ids:
@@ -74,6 +74,7 @@ OAuth2 Proxy ForwardAuth는 [POL-0015](0015-oauth2-proxy.md)가 다룬다.
 | POL-0014-R25 | upgrade 전 | 필수: 격리 복제본에서 migration과 대표 OIDC 흐름을 검증한다 | none | none |
 | POL-0014-R26 | rollback | 필수: 이전 image와 이전 database를 함께 갖춘다 | none | none |
 | POL-0014-R27 | Keycloak 템플릿 변경 | 금지: stateful 특성과 현재 resource 기준선을 검토하지 않고 readonly 템플릿으로 강제 전환한다 | none | none |
+| POL-0014-R28 | 항상 | 필수: `JAVA_OPTS_APPEND`에 컨테이너 메모리 기준 JVM 힙 비율(`-XX:InitialRAMPercentage=20.0 -XX:MaxRAMPercentage=60.0`)을 명시한다 | `DTuneStageTwoTests` | 2026-12-26 Compose 반영 |
 
 - **필수**:
   - `check-all-hardening.sh 02-auth` 실패 0건을 유지해야 한다.

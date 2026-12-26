@@ -1,13 +1,13 @@
 ---
 title: "Airflow Operations Policy"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "POL-0050"
 parent_ids:
@@ -53,7 +53,7 @@ next_review_at: "2027-05-13"
 | POL-0050-R6 | 이미지 빌드 | 필수: `infra/07-workflow/airflow/Dockerfile`에서 고정된 Airflow/Python constraints와 Keycloak provider 버전으로 재현 가능하게 빌드한다 | none | none |
 | POL-0050-R7 | API server | 필수: temporary CA bundle과 `--proxy-headers` 실행을 유지한다 | none | none |
 | POL-0050-R8 | API server | 필수: `FORWARDED_ALLOW_IPS`를 신뢰된 Traefik 주소로 제한한다 | none | none |
-| POL-0050-R9 | 운영 승격 전 | 필수: `AIRFLOW__CORE__LOAD_EXAMPLES` 상태를 별도 변경/evidence로 검토한다 | 수동 | none |
+| POL-0050-R9 | 항상 | 필수: `AIRFLOW__CORE__LOAD_EXAMPLES: 'false'`와 DAG 파싱 주기 상한(`MIN_FILE_PROCESS_INTERVAL=60`, `REFRESH_INTERVAL=120`)을 유지한다 | `DTuneStageTwoTests` | 2026-12-26 Compose 반영 |
 | POL-0050-R10 | 워커 확장 | 허용: 검토된 Compose 변경으로만 한다 | 수동 | none |
 | POL-0050-R11 | 읽기 전용 UI 접근 | 허용: native Keycloak `Viewer` 역할을 명시적으로 부여한 사용자의 접근 | none | none |
 | POL-0050-R12 | 항상 | 금지: Scheduler 노드에서의 직접적인 대용량 외부 API 호출 또는 파일 입출력 | 수동 | none |
@@ -81,7 +81,7 @@ next_review_at: "2027-05-13"
     Python constraints와 Keycloak provider 버전으로 재현 가능하게 빌드함.
   - API server의 temporary CA bundle과 `--proxy-headers` 실행을 유지하고,
     `FORWARDED_ALLOW_IPS`는 신뢰된 Traefik 주소로 제한함.
-  - 운영 승격 전 `AIRFLOW__CORE__LOAD_EXAMPLES` 상태를 별도 변경/evidence로 검토함.
+  - `AIRFLOW__CORE__LOAD_EXAMPLES: 'false'`를 기본값으로 두고 `airflow-dag-processor` 파싱 주기(`MIN_FILE_PROCESS_INTERVAL=60`, `REFRESH_INTERVAL=120`)를 명시해 유휴 CPU·메타데이터 DB 부하를 제한함.
 - **Allowed**:
   - 워커 확장은 검토된 Compose 변경으로만 한다. 현재 `airflow-worker`는 고정 `container_name`이라 `--scale`로 replica를 늘릴 수 없다.
   - 읽기 전용 UI 접근 (native Keycloak `Viewer` 역할을 명시적으로 부여한 사용자).

@@ -97,6 +97,7 @@ services:
       KC_DB_POOL_MIN_SIZE: 1
       KC_DB_POOL_MAX_SIZE: 10
       JAVA_OPTS_APPEND: >-
+        -XX:InitialRAMPercentage=20.0 -XX:MaxRAMPercentage=60.0
         -Dquarkus.datasource.jdbc.idle-removal-interval=5M -Dquarkus.datasource.jdbc.background-validation-interval=1M
     expose:
       - ${KEYCLOAK_MANAGEMENT_PORT:-9000}
