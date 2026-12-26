@@ -1,6 +1,6 @@
 ---
 title: "명세 패키지"
-version: "2.3.0"
+version: "2.4.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -39,18 +39,17 @@ Task와 그 상태는 각 package가 소유하므로 여기에 옮겨 적지 않
 - 제외: 운영 절차, 감사·조사 데이터, 이미 삭제된 package의 본문, 이전 경로의
   복제본과 redirect. 운영·참조 자료는 각 Stage의 현재 owner가 소유합니다.
   Registry의 `spec` identity space는 `high_water` 8, `next_number` 9이고
-  `reserved_history`에 2, 3, 4, 6이 있습니다. 네 package는 완료되어 삭제됐고(2·3: 2026-12-21, 4·6: 2026-12-26) 번호는 다시 쓰지 않습니다.
+  `reserved_history`에 2, 3, 4, 5, 6이 있습니다. 다섯 package는 완료되어 삭제됐고(2·3: 2026-12-21, 4·5·6: 2026-12-26) 번호는 다시 쓰지 않습니다.
 
 ## Current Contents
 
 ### Paths
 
-현재 Stage 03에는 package 디렉터리가 네 개 있습니다.
+현재 Stage 03에는 package 디렉터리가 세 개 있습니다.
 
 | Path | Purpose |
 | --- | --- |
 | [0001-openbao-recovery-gate](./0001-openbao-recovery-gate/) | OpenBao 복구 gate의 Spec·Plan·Task |
-| [0005-hermes-source-move](./0005-hermes-source-move/) | Hermes 수집 코드 이관의 Spec·Plan·Task |
 | [0007-drive-briefing-rounds](./0007-drive-briefing-rounds/) | Drive 회차 브리핑의 Spec·Plan·Task |
 | [0008-vault-export-relay](./0008-vault-export-relay/) | Vault 보고서 중계의 Spec·Plan·Task |
 
@@ -70,7 +69,6 @@ lifecycle generation 8의 Spec·Plan·Task 양식으로 씁니다. package를 �
 | ID | Package | 목적 |
 | --- | --- | --- |
 | SPEC-0001 | [OpenBao 복구 gate](./0001-openbao-recovery-gate/) | HOME cold boot, 실제 snapshot 복원과 경과 시간, 장소 A 값만으로 한 R2 복원, 자연 audit 회전과 용량 추세, cold boot 뒤 첫 backup의 snapshot 성공을 검증 |
-| SPEC-0005 | [Hermes 수집 코드 이관](./0005-hermes-source-move/) | Hermes 플러그인과 Attester 소스를 `hermes-producer-plugin` 저장소로 옮기고, 이 저장소에는 호스트 설정만 남김 |
 | SPEC-0007 | [Drive 회차 브리핑](./0007-drive-briefing-rounds/) | Google 스프레드시트 트래커의 새 수집 회차를 메일과 Telegram으로 알리고, 빠진 정시 회차를 경고 |
 | SPEC-0008 | [Vault 보고서 중계](./0008-vault-export-relay/) | 트래커의 회차 로그가 가리키는 분석 보고서를 Blog-data Gateway 대기열로 넘기고, 수신 앱의 조회·ACK 경로를 엶 |
 
