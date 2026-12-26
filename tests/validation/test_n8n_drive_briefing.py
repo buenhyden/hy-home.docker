@@ -464,6 +464,9 @@ class FindRounds(unittest.TestCase):
         self.assertEqual([IT], list(self.find(jobs=(IT,))))
 
 
+SPAN_OF_LOG = "[2026-12-24 08:00, 2026-12-25 08:00) KST"
+
+
 class FindReports(unittest.TestCase):
     URL = "https://docs.google.com/document/d/synthetic-document-00{}/edit"
 
@@ -474,7 +477,9 @@ class FindReports(unittest.TestCase):
         return out["problem"], json.loads(out["reports"])
 
     def row(self, key, n=1, **change):
-        return {"회차 키": key, "보고서 URL": self.URL.format(n), **change}
+        row = {"회차 키": key, "보고서 URL": self.URL.format(n), "시간대": "am"}
+        row |= {"수집 구간": SPAN_OF_LOG, "건수": "1", "생성 구분": "정시"}
+        return {**row, **change}
 
     def logged(self, rows, own, job=JOBS, clock="09:05", seeded=True):
         suffix = {JOBS: "Jobs", BUSINESS: "Business", WORLD: "World"}[job]
@@ -603,7 +608,7 @@ class FindReports(unittest.TestCase):
         jobs = self.row("job-20261225-2217-adhoc", 건수="3")
         self.assertEqual([], self.logged([jobs], [{}], **clock))
 
-    def test_the_newest_repeat_of_a_round_counts(self):
+    def test_each_repeat_is_a_report_of_its_own(self):
         rows = [
             self.row("job-20261224-0800-am-r2", 2),
             self.row("job-20261224-0800-am", 1),
@@ -614,11 +619,49 @@ class FindReports(unittest.TestCase):
         self.assertEqual(
             [
                 ("2026-12-24", "h0800", "job-20261224-0800-am-r2", 2),
+                ("2026-12-24", "h0800", "job-20261224-0800-am", 1),
                 ("2026-12-25", "h0800", "job-20261225-0800-am", 1),
             ],
             [(r["date"], r["slot"], r["run_key"], r["revision"]) for r in found],
         )
         self.assertEqual("synthetic-document-002", found[0]["doc_id"])
+        self.assertEqual([None] * 3, [r["invalid"] for r in found])
+        # A corrected row further down counts.
+        fixed = self.row("job-20261225-0800-am", 4)
+        found = self.find([*rows, fixed])[1]
+        self.assertEqual("synthetic-document-004", found[2]["doc_id"])
+
+    def test_a_row_that_breaks_the_rules_names_its_fault(self):
+        good = "job-20261224-0800-am"
+        for key, change, fault in (
+            (good, {}, None),
+            (good, {"시간대": "night"}, None),
+            (good, {"수집 구간": "[소급] " + SPAN_OF_LOG}, None),
+            (good, {"시간대": "오전"}, "bad_slot"),
+            (good, {"시간대": ""}, "bad_slot"),
+            (
+                good,
+                {"수집 구간": "2026-12-24 07:00 ~ 2026-12-24 13:00 KST"},
+                "bad_span",
+            ),
+            (good, {"수집 구간": ""}, "bad_span"),
+            (good, {"보고서 URL": "https://e.invalid/x"}, "bad_url"),
+            ("job-20261224-0800-dawn", {}, "bad_key"),
+            (good + "-r1", {}, "bad_key"),
+        ):
+            _, found = self.find([self.row(key, **change)])
+            self.assertEqual([fault], [r["invalid"] for r in found], (key, change))
+        row = self.row(good)
+        del row["생성 구분"]
+        self.assertEqual("bad_columns", self.find([row])[1][0]["invalid"])
+        # A round and its extra run named one document on 2026-12-24.
+        twice = [self.row(good), self.row("job-20261224-2236-adhoc")]
+        found = self.find(twice)[1]
+        self.assertEqual([None, "doc_twice"], [r["invalid"] for r in found])
+        # A corrected row no longer holds the document that it named before.
+        moved = [self.row(good), self.row(good, 2), self.row("job-20261224-2236-adhoc")]
+        found = self.find(moved)[1]
+        self.assertEqual([None, None], [r["invalid"] for r in found])
 
     def test_a_round_keeps_the_slot_of_its_briefing(self):
         for job, key, slot in (
@@ -679,7 +722,8 @@ class FindReports(unittest.TestCase):
             ),
         ):
             found = self.find([bad, good])
-            self.assertEqual((problem, 1), (found[0], len(found[1])))
+            usable = [r for r in found[1] if r["invalid"] is None]
+            self.assertEqual((problem, 1), (found[0], len(usable)))
         self.assertEqual("read_failed", self.find([{"error": "403"}])[0])
         self.assertEqual("columns_changed", self.find([{"키": "x"}])[0])
 
@@ -1422,11 +1466,11 @@ class LedgerSql(PgCase):
         new = {"date": today, "slot": "am", "count": 3, "record": None}
         call = (
             f"EXECUTE q('{WORLD}', '{json.dumps([report])}', true, "
-            f"'{json.dumps([new])}');\n"
+            f"'{json.dumps([new])}', true);\n"
         )
         out = self.load(
             register([entry(today, "night")])
-            + "PREPARE q(text, jsonb, boolean, jsonb) AS "
+            + "PREPARE q(text, jsonb, boolean, jsonb, boolean) AS "
             + query["Register Reports"]
             + "\n\\echo @TWICE\n"
             + call
@@ -1639,19 +1683,19 @@ class LedgerSql(PgCase):
                 f"'{WORLD}', '{json.dumps([item])}');\n"
             )
 
-        def result(kind, sha="", modified="m1", error="", n=1, revision=1):
+        def result(kind, sha="", modified="m1", error="", n=1, revision=1, answer=""):
             key = f"news-{today.replace('-', '')}-0700-am"
             key += f"-r{revision}" if revision > 1 else ""
             return (
-                "SELECT state FROM drive_briefing.record_export((SELECT round_id FROM "
-                f"drive_briefing.round WHERE slot = 'am'), '{key}', '{doc.format(n)}', "
-                f"'{kind}', '{sha}', '{modified}', '{error}');\n"
+                "SELECT state FROM drive_briefing.record_export((SELECT report_id FROM "
+                f"drive_briefing.report WHERE run_key = '{key}'), '{key}', '{doc.format(n)}', "
+                f"'{kind}', '{sha}', '{modified}', '{error}', '{answer}');\n"
             )
 
         due = "SELECT count(*) FROM drive_briefing.due_exports(40);\n"
         state = (
-            "SELECT state, export_state, revision, attempts, last_error, "
-            "left(export_sha256, 2) FROM drive_briefing.round WHERE slot = 'am';\n"
+            "SELECT export_state, attempts, last_error, left(export_sha256, 2) "
+            "FROM drive_briefing.report ORDER BY run_key DESC LIMIT 1;\n"
         )
         problems = "SELECT message FROM drive_briefing.export_problems();\n"
         out = self.load(
@@ -1667,11 +1711,11 @@ class LedgerSql(PgCase):
             + state
             + "\\echo @BRIEFING\n"
             + register([entry(today)])
-            + state
+            + "SELECT state, run_key LIKE '%-0700-am' FROM drive_briefing.round;\n"
             + "\\echo @DOWN\n"
             + result("down", error="gateway_503")
             + problems
-            + "UPDATE drive_briefing.round SET export_since = now() - interval '61 minutes';\n"
+            + "UPDATE drive_briefing.report SET export_since = now() - interval '61 minutes';\n"
             + problems
             + problems
             + "\\echo @FINAL\n"
@@ -1682,22 +1726,18 @@ class LedgerSql(PgCase):
             + "\\echo @EDITED\n"
             + result("final", "d" * 64, "m2")
             + state
-            + "UPDATE drive_briefing.round SET round_date = round_date - 7;\n"
+            + "UPDATE drive_briefing.report SET round_date = round_date - 7;\n"
             + due
-            + "UPDATE drive_briefing.round SET round_date = round_date - 1;\n"
+            + "UPDATE drive_briefing.report SET round_date = round_date - 1;\n"
             + due
-            + "UPDATE drive_briefing.round SET round_date = round_date + 8;\n"
+            + "UPDATE drive_briefing.report SET round_date = round_date + 8;\n"
             + "\\echo @REPEAT\n"
             + reports(2, 2)
             + reports(1, 1)
-            + result("final", "b" * 64)
-            + state
-            + "\\echo @OTHER\n"
-            + reports(2, 3, "adhoc")
-            + reports(1, 4, "adhoc").replace("-0700-", "-0900-")
-            + "SELECT run_key LIKE '%-0900-adhoc', doc_id FROM drive_briefing.round "
-            "WHERE slot = 'adhoc';\n"
-            + "DELETE FROM drive_briefing.round WHERE slot = 'adhoc';\n"
+            + "SELECT run_key LIKE '%-r2', export_state FROM drive_briefing.report ORDER BY run_key;\n"
+            + "SELECT doc_id FROM drive_briefing.round;\n"
+            + result("final", "b" * 64, n=3)
+            + due
             + "\\echo @AGAIN\n"
             + result("again", error="doc_empty", n=2, revision=2) * 7
             + state
@@ -1713,56 +1753,174 @@ class LedgerSql(PgCase):
             + result("same", "", "m3", n=2, revision=2)
             + result("down", "", "", "drive_503", n=2, revision=2)
             + state
-            + "UPDATE drive_briefing.round SET round_date = round_date - 20;\n"
+            + "UPDATE drive_briefing.report SET round_date = round_date - 20;\n"
             + due
-            + "UPDATE drive_briefing.round SET round_date = round_date - 20;\n"
+            + "UPDATE drive_briefing.report SET round_date = round_date - 20;\n"
             + due
             + problems
         )
         self.assertEqual(["0"], out["UNSEEDED"], "the first read is history")
+        self.assertEqual(["1", "0", "0", "1", "new|0||"], out["FIRST"], "off, then on")
         self.assertEqual(
-            ["1", "0", "0", "1", "recorded|new|1|0||"], out["FIRST"], "off, then on"
-        )
-        self.assertEqual(
-            ["1", "pending|new|1|0||"], out["BRIEFING"], "its briefing still goes out"
+            ["1", "pending|t"], out["BRIEFING"], "its briefing still goes out"
         )
         self.assertEqual(["retry", "VAULT_RELAY late gateway_503"], out["DOWN"])
-        self.assertEqual(["done", "1", "pending|done|1|0||aa"], out["FINAL"])
+        self.assertEqual(["done", "1", "done|0||aa"], out["FINAL"])
         self.assertEqual(
-            ["done", "pending|done|1|0||dd", "1", "0"],
-            out["EDITED"],
-            "looked at for seven days, and its briefing is untouched",
+            ["done", "done|0||dd", "1", "0"], out["EDITED"], "looked at for seven days"
         )
         self.assertEqual(
-            ["1", "0", "not_recorded", "pending|new|2|0||"],
+            ["1", "0", "f|done", "t|new", doc.format(1), "not_recorded", "2"],
             out["REPEAT"],
-            "a late answer for the earlier report changes nothing",
-        )
-        self.assertEqual(
-            ["1", "1", "t|" + doc.format(4)],
-            out["OTHER"],
-            "revisions count within one round only",
+            "both are kept, the briefing links the first, a late answer changes nothing",
         )
         key = f"news-{today.replace('-', '')}-0700-am-r2"
         self.assertEqual(
             [
                 *["retry"] * 6,
                 "failed",
-                "pending|failed|2|7|doc_empty|",
+                "failed|7|doc_empty|",
                 f"VAULT_RELAY {key} doc_empty",
                 "done",
                 "retry",
                 "done",
-                "pending|done|2|0|doc_empty|bb",
+                "done|0|doc_empty|bb",
             ],
             out["AGAIN"],
             "a solved failure is over, and a good look starts the count again",
         )
         self.assertEqual(
-            ["done", *["failed"] * 3, "pending|failed|2|0|refused_400|cc", "1", "0"],
+            ["done", *["failed"] * 3, "failed|0|refused_400|cc", "1", "0"],
             out["REFUSED"],
             "it stays failed until the document changes, and is looked at for longer",
         )
+
+    def test_the_next_email_tells_once_what_became_of_the_reports(self):
+        today = str(datetime.datetime.now(KST).date())
+        day = today.replace("-", "")
+
+        def item(slot, n, revision=1, **change):
+            key = f"news-{day}-{slot}" + (f"-r{revision}" if revision > 1 else "")
+            given = {"date": today, "slot": slot[5:], "run_key": key}
+            given |= {"revision": revision, "doc_id": f"synthetic-document-00{n}"}
+            return {**given, "invalid": None, **change}
+
+        def result(key, kind, error="", answer=""):
+            return (
+                "SELECT r.state FROM drive_briefing.report x, drive_briefing.record_export("
+                f"x.report_id, x.run_key, x.doc_id, '{kind}', '{'a' * 64 if answer else ''}', 'm', "
+                f"'{error}', '{answer}') r WHERE x.run_key = 'news-{day}-{key}';\n"
+            )
+
+        items = [
+            item("0700-am", 1),
+            item("0700-am", 2, 2),
+            item("1300-pm", 3),
+            item("1900-night", 4, invalid="bad_span"),
+            item("2100-adhoc", None, doc_id=None, invalid="bad_url"),
+        ]
+        store = (
+            "SELECT added FROM drive_briefing.register_reports("
+            f"'{WORLD}', '{json.dumps(items)}');\n"
+        )
+        note = "SELECT drive_briefing.vault_note();\n"
+        states = (
+            "SELECT string_agg(export_state, '|' ORDER BY run_key) "
+            "FROM drive_briefing.report;\n"
+        )
+        due = "SELECT run_key FROM drive_briefing.due_exports(40);\n"
+        mail = (
+            "SELECT p.route FROM drive_briefing.round r, drive_briefing.prepare_round(r.round_id, '', 1, "
+            "'[]', '뉴스', '오전', '본문', '요약') p WHERE r.slot = 'am';\n"
+            "SELECT replace(mail_text, E'\\n', '/') FROM drive_briefing.round WHERE slot = 'am';\n"
+        )
+        out = self.load(
+            "UPDATE drive_briefing.source SET seeded = true;\n"
+            + "\\echo @OFF\n"
+            + store
+            + store
+            + "SELECT drive_briefing.vault_note() IS NULL;\n"
+            + "INSERT INTO drive_briefing.relay (enabled) VALUES (true);\n"
+            + "\\echo @DUE\n"
+            + due
+            + "\\echo @MAIL\n"
+            + result("0700-am", "final", answer="accepted")
+            + result("0700-am-r2", "final", answer="held")
+            + result("1300-pm", "refused", "archived")
+            + "SELECT kept FROM drive_briefing.record_written(3);\n"
+            + register([entry(today)])
+            + mail
+            + "\\echo @LATER\n"
+            + "SELECT pg_sleep(0.01);\n"
+            + result("1300-pm", "refused", "archived")
+            + "SELECT kept FROM drive_briefing.record_written(5);\n"
+            + note
+            + result("1300-pm", "refused", "folder_unknown")
+            + "SELECT kept FROM drive_briefing.record_written(1);\n"
+            + note
+            + "\\echo @FIXED\n"
+            + store.replace("bad_span", "bad_slot").replace('"bad_slot"', "null")
+            + "SELECT export_state FROM drive_briefing.report WHERE run_key LIKE '%night';\n"
+            + "\\echo @GONE\n"
+            + store.replace('"invalid": null', '"invalid": "bad_columns"')
+            + states
+            + store.replace(json.dumps(items), json.dumps(items[2:3])).replace(
+                "');", "', true);"
+            )
+            + states
+            + "\\echo @HELD\n"
+            + "UPDATE drive_briefing.report SET round_date = round_date - 20;\n"
+            + "SELECT run_key FROM drive_briefing.due_exports(40) WHERE export_state = 'done';\n"
+            + "SELECT kept FROM drive_briefing.record_written(NULL);\n"
+            + note
+            + "\\echo @MANY\n"
+            + "INSERT INTO drive_briefing.report (job_id, round_date, run_key, invalid, export_state, last_error, failed_at) "
+            f"SELECT '{WORLD}', '{today}', 'x-' || n, 'bad_key', 'failed', 'bad_key', now() FROM generate_series(1, 12) n;\n"
+            + "SELECT split_part(drive_briefing.vault_note(), E'\\n', 12);\n"
+        )
+        self.assertEqual(["5", "0", "t"], out["OFF"])
+        rounds = ["0700-am", "0700-am-r2", "1300-pm"]
+        self.assertEqual([f"news-{day}-{r}" for r in rounds], out["DUE"])
+        self.assertEqual(
+            [
+                "done",
+                "done",
+                "failed",
+                "1",
+                "1",
+                WORLD,
+                "본문//vault: 반영 3 · 보류 1 · 거절 3"
+                f"/검증 실패: _archive 안 보고서 news-{day}-1300-pm"
+                f"/검증 실패: 수집 구간 news-{day}-1900-night"
+                f"/검증 실패: 보고서 URL news-{day}-2100-adhoc",
+            ],
+            out["MAIL"],
+        )
+        self.assertEqual(
+            [
+                *["failed", "1", "vault: 반영 2 · 보류 0 · 거절 0", "failed", "1"],
+                "vault: 반영 0 · 보류 0 · 거절 1",
+                f"검증 실패: 폴더 확인 못 함 news-{day}-1300-pm",
+            ],
+            out["LATER"],
+            "only what is new, and never less than none",
+        )
+        self.assertEqual(["1", "new"], out["FIXED"])
+        # A lost column does not touch what was delivered, and a key that left the log
+        # takes its undelivered report along.
+        self.assertEqual(
+            ["2", "done|done|failed|failed|failed", "1", "done|done|new"], out["GONE"]
+        )
+        self.assertEqual(
+            [
+                f"news-{day}-0700-am-r2",
+                "1",
+                "vault: 반영 확인 못 함 · 보류 0 · 거절 0",
+            ],
+            out["HELD"],
+            "a held report can be corrected for thirty days",
+        )
+        self.assertEqual(["검증 실패: 그 밖 2건"], out["MANY"])
 
     def test_reports_from_before_the_first_day_stay_out(self):
         old = {"date": "2026-12-23", "slot": "am", "run_key": "news-20261223-0700-am"}

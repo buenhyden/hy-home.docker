@@ -361,6 +361,12 @@ const NODES = __NODES__;
 const LOGS = __LOGS__;
 // The slot under which the briefing knows a round. A second round in one slot of a day,
 // such as another adhoc one, gets its time added, so that neither report is lost.
+// What is wrong with a row whose report would go to the vault, or null. The rules are the
+// owner's: six columns, a known slot, a span '[from, to) KST' and a Google document.
+const SPAN = /^(?:\[소급\]\s*)?\[20\d\d-\d\d-\d\d \d\d:\d\d, 20\d\d-\d\d-\d\d \d\d:\d\d\) KST$/;
+const wrongWith = (r, m, doc) => !['am', 'pm', 'night', 'adhoc'].includes(m[6]) || m[7] === '1' ? 'bad_key'
+  : !['am', 'pm', 'night'].includes(String(r['시간대'] ?? '').trim()) ? 'bad_slot'
+  : !SPAN.test(String(r['수집 구간'] ?? '').trim()) ? 'bad_span' : !doc ? 'bad_url' : null;
 const slotOfKey = (job, time, slot, first) => LAYOUT[job].id ? `h${time}`
   : time !== first || (job === 'drive-business-ideas-briefing' && slot === 'adhoc') ? `${slot}${time}` : job === 'drive-business-ideas-briefing' && slot === 'am' ? 't1' : slot;
 const recent = new Date(Date.now() + (9 - 24) * 3600 * 1000).toISOString().slice(0, 10);
@@ -370,10 +376,12 @@ const seeded = new Map($('Sources').all().map((i) => [i.json.job_id, i.json.seed
 return NODES.filter(([job]) => seeded.has(job)).map(([job, name]) => {
   const items = $(name).all();
   if (noTab(items)) {
-    return { json: { job_id: job, problem: '', reports: '[]', rounds: '[]' } };
+    return { json: { job_id: job, problem: '', whole: false, reports: '[]', rounds: '[]' } };
   }
   const { problem, rows } = readRows(items, ['회차 키', '보고서 URL']);
-  const newest = new Map();
+  // A lost column keeps the reports back, but not the briefings.
+  const whole = ['시간대', '수집 구간', '건수', '생성 구분'].every((k) => rows.some((r) => Object.hasOwn(r, k)));
+  const reports = new Map();
   const firsts = new Map();
   const found = [];
   const extras = new Map();
@@ -398,12 +406,19 @@ return NODES.filter(([job]) => seeded.has(job)).map(([job, name]) => {
       if (n !== null) extras.set(`${date}:${m[5]}`, { date, slot: `adhoc${m[5]}`, count: n, record: !seeded.get(job) ? 'history' : n === 0 ? 'empty' : null });
       else if (String(r['건수'] ?? '').trim()) bad = 'bad_extra_count';
     }
-    if (!doc) { if (/^https?:/.test(url) && date >= recent) bad = 'bad_report_url'; continue; }
-    found.push({ date, place, time: m[5], name: m[6], key, revision: Number(m[7] ?? 1), doc });
+    // Words such as '없음' stand for no report.
+    if (!/^https?:/.test(url)) continue;
+    if (!doc && date >= recent) bad = 'bad_report_url';
+    found.push({ date, place, time: m[5], name: m[6], key, revision: Number(m[7] ?? 1), doc, invalid: whole ? wrongWith(r, m, doc) : 'bad_columns' });
   }
-  for (const { date, place, time, name, key, revision, doc } of found) {
+  // The last row of a key counts, and one document belongs to the first key that names it.
+  const last = new Map(found.map((f) => [f.key, f.doc]));
+  const owners = new Map();
+  for (const [key, doc] of last) if (doc && !owners.has(doc)) owners.set(doc, key);
+  for (const { date, place, time, name, key, revision, doc, invalid } of found) {
     const slot = slotOfKey(job, time, name, firsts.get(place));
-    if (revision >= (newest.get(`${date}:${slot}`)?.revision ?? 0)) newest.set(`${date}:${slot}`, { date, slot, run_key: key, revision, doc_id: doc });
+    reports.set(key, { date, slot, run_key: key, revision, doc_id: doc ?? null,
+      invalid: invalid ?? (last.get(key) === doc && owners.get(doc) !== key ? 'doc_twice' : null) });
   }
   // A tracker with a log of its own can stop writing it and keep the common one. Then the
   // first morning round of today, the one that the absence check waits for, comes from
@@ -420,7 +435,7 @@ return NODES.filter(([job]) => seeded.has(job)).map(([job, name]) => {
   // Without its own log the first read is not done, and a round here would end it.
   const rounds = [...(own.problem && !seeded.get(job) ? [] : extras.values()), ...(first ? [{ date: today, slot: c.id ? `h${first.time}` : 't1', count: count ?? 0,
     record: !seeded.get(job) ? 'history' : count === 0 ? 'empty' : null }] : [])];
-  return { json: { job_id: job, problem: problem || bad, reports: JSON.stringify([...newest.values()]), rounds: JSON.stringify(rounds) } };
+  return { json: { job_id: job, problem: problem || bad, whole: problem === '', reports: JSON.stringify([...reports.values()]), rounds: JSON.stringify(rounds) } };
 });
 """
 )
@@ -824,8 +839,8 @@ w_nodes = [
         "Register Reports",
         3200,
         "SELECT added, (SELECT r.added FROM drive_briefing.register_rounds($1, $3::boolean, $4::jsonb) r) AS rounds\n"
-        " FROM drive_briefing.register_reports($1, $2::jsonb);",
-        "={{ $json.job_id }},{{ $json.reports }},{{ $json.rounds !== '[]' }},{{ $json.rounds }}",
+        " FROM drive_briefing.register_reports($1, $2::jsonb, $5::boolean);",
+        "={{ $json.job_id }},{{ $json.reports }},{{ $json.rounds !== '[]' }},{{ $json.rounds }},{{ $json.whole }}",
         y=1400,
     ),
     sql(

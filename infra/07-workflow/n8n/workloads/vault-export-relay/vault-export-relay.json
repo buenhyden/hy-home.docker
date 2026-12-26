@@ -52,6 +52,53 @@
     },
     {
       "parameters": {
+        "method": "GET",
+        "url": "=https://www.googleapis.com/drive/v3/files?q=mimeType%3D%27application%2Fvnd.google-apps.folder%27%20and%20trashed%3Dfalse&fields=nextPageToken,files(id,name,parents)&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "name": "List Folders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        0
+      ],
+      "id": "list-folders",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('Due Reports').all();\n"
+      },
+      "name": "Each Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        350,
+        0
+      ],
+      "id": "each-report"
+    },
+    {
+      "parameters": {
         "batchSize": 1,
         "options": {}
       },
@@ -67,7 +114,7 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.doc_id }}?fields=mimeType,modifiedTime,trashed&supportsAllDrives=true",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.doc_id }}?fields=mimeType,modifiedTime,trashed,parents&supportsAllDrives=true",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "googleApi",
         "options": {
@@ -99,7 +146,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const denied = (code, body) => code === 404 || (code === 403 && /^(insufficientFilePermissions|cannotExportFile|exportSizeLimitExceeded|cannotDownloadFile)$/.test(body?.error?.errors?.[0]?.reason ?? ''));\n\nconst report = $('Due Reports').all()[$runIndex].json;\nconst r = $input.first().json;\nconst code = Number(r.statusCode) || 0;\nconst info = r.body && typeof r.body === 'object' ? r.body : {};\nconst out = (verdict, error = '') => [{ json: { report, modified: String(info.modifiedTime ?? ''), fetch: verdict === '', verdict, error } }];\nif (denied(code, info)) return out('again', 'doc_unreadable');\nif (code !== 200) return out('down', `drive_${code || 'no_answer'}`);\nif (info.trashed || info.mimeType !== 'application/vnd.google-apps.document' || Number.isNaN(Date.parse(info.modifiedTime))) return out('again', 'doc_unusable');\nreturn out(['done', 'failed'].includes(report.export_state) && report.doc_modified === info.modifiedTime ? 'same' : '');\n"
+        "jsCode": "const denied = (code, body) => code === 404 || (code === 403 && /^(insufficientFilePermissions|cannotExportFile|exportSizeLimitExceeded|cannotDownloadFile)$/.test(body?.error?.errors?.[0]?.reason ?? ''));\n\nconst report = $('Due Reports').all()[$runIndex].json;\nconst r = $input.first().json;\nconst code = Number(r.statusCode) || 0;\nconst info = r.body && typeof r.body === 'object' ? r.body : {};\nconst out = (verdict, error = '') => [{ json: { report, modified: /^(archived|folder_unknown)$/.test(error) ? '' : String(info.modifiedTime ?? ''), fetch: verdict === '', verdict, error } }];\nif (denied(code, info)) return out('again', 'doc_unreadable');\nif (code !== 200) return out('down', `drive_${code || 'no_answer'}`);\nif (info.trashed || info.mimeType !== 'application/vnd.google-apps.document' || Number.isNaN(Date.parse(info.modifiedTime))) return out('again', 'doc_unusable');\nif (['done', 'failed'].includes(report.export_state) && report.doc_modified === info.modifiedTime) return out('same');\n// The receiver cannot see the folder, so an archived report has to stop here.\nconst list = $('List Folders').first().json;\nconst listed = Number(list.statusCode) || 0;\nif (listed !== 200 || !Array.isArray(list.body?.files) || list.body.nextPageToken) return out('down', listed === 200 ? 'drive_folders_incomplete' : `drive_folders_${listed || 'no_answer'}`);\nconst folders = new Map(list.body.files.map((f) => [f.id, f]));\nlet folder = folders.get(info.parents?.[0]);\nif (!folder) return out('refused', 'folder_unknown');\nfor (let n = 0; folder && n < 50; n += 1) {\n  if (folder.name === '_archive') return out('refused', 'archived');\n  folder = folders.get(folder.parents?.[0]);\n}\nreturn out('');\n"
       },
       "name": "Check Info",
       "type": "n8n-nodes-base.code",
@@ -210,7 +257,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const BUNDLES = {\"drive-world-news-briefing\": \"R-World-News-Briefing\", \"drive-it-news-briefing\": \"R-DevOps-Briefing\", \"drive-business-ideas-briefing\": \"R-Solo-Business-Ideas-Research\", \"drive-email-dev\": \"R-Email-Dev-Briefing\", \"drive-jobs-briefing\": \"R-Job-Briefing\", \"drive-money-briefing\": \"R-Income-Briefing\"};\nconst { report, modified, text, sha256, verdict, error } = $input.first().json;\nconst bundle = BUNDLES[report.job_id];\nconst payload = { run_id: report.run_key, bundle, doc_id: report.doc_id, doc_modified: modified,\n  source_url: `https://docs.google.com/document/d/${report.doc_id}/edit`, sha256, content: text };\nconst [end, why] = verdict ? [verdict, error] : !bundle ? ['refused', 'no_bundle'] : sha256 === report.export_sha256 ? ['final', '']\n  : Buffer.byteLength(JSON.stringify(payload)) > 1048576 ? ['refused', 'too_large'] : ['', ''];\n// Without a folder the document is not to blame, so the next run looks again.\nreturn [{ json: { report, modified: why === 'no_bundle' ? '' : modified, sha256, send: end === '', payload: end ? null : payload, verdict: end, error: why } }];\n"
+        "jsCode": "const BUNDLES = {\"drive-world-news-briefing\": \"R-World-News-Briefing\", \"drive-it-news-briefing\": \"R-DevOps-Briefing\", \"drive-business-ideas-briefing\": \"R-Solo-Business-Ideas-Research\", \"drive-email-dev\": \"R-Email-Dev-Briefing\", \"drive-jobs-briefing\": \"R-Job-Briefing\", \"drive-money-briefing\": \"R-Income-Briefing\"};\nconst { report, modified, text, sha256, verdict, error } = $input.first().json;\nconst bundle = BUNDLES[report.job_id];\nconst payload = { run_id: report.run_key, bundle, doc_id: report.doc_id, doc_modified: modified,\n  source_url: `https://docs.google.com/document/d/${report.doc_id}/edit`, sha256, content: text };\n// The first line names the key of the round log. The Gateway refuses another key, but it\n// takes a report that names none.\nconst first = String(text ?? '').replace(/^\\uFEFF/, '').trimStart().split(/[\\r\\n]/, 1)[0].slice(0, 300).replace(/[\\\\*`]/g, '');\nconst stated = /^run_id:\\s*([\\w-]+)/.exec(first)?.[1] ?? '';\nconst [end, why] = verdict ? [verdict, error] : !bundle ? ['refused', 'no_bundle']\n  : stated !== report.run_key ? ['refused', stated ? 'wrong_run_id' : 'no_run_id'] : sha256 === report.export_sha256 ? ['final', '']\n  : Buffer.byteLength(JSON.stringify(payload)) > 1048576 ? ['refused', 'too_large'] : ['', ''];\n// Without a folder the document is not to blame, so the next run looks again.\nreturn [{ json: { report, modified: why === 'no_bundle' ? '' : modified, sha256, send: end === '', payload: end ? null : payload, verdict: end, error: why } }];\n"
       },
       "name": "Check Text",
       "type": "n8n-nodes-base.code",
@@ -304,7 +351,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const FINAL = ['accepted', 'duplicate', 'held'];\nconst info = $('Check Info').last().json;\nconst { report, modified, sha256 = '', verdict, error } = info.fetch ? $('Check Text').last().json : info;\nlet [result, why] = [verdict, error];\nif (!result) {\n  const r = $input.first().json;\n  const code = Number(r.statusCode) || 0;\n  if ([200, 201].includes(code) && FINAL.includes(r.body?.result)) result = 'final';\n  // The Gateway keeps a newer document of this round, so the one that the tracker names\n  // is not in the vault. An edit of the document makes it the newer one.\n  else if ([200, 201].includes(code) && r.body?.result === 'superseded') [result, why] = ['refused', 'superseded'];\n  else if ([400, 409, 413, 415, 422].includes(code)) [result, why] = ['refused', `refused_${code}`];\n  else if (code === 500) [result, why] = ['again', 'gateway_500'];\n  else [result, why] = ['down', `gateway_${code || 'no_answer'}`];\n}\nconst inTime = (Date.now() - Date.parse($('In The Windows').first().json.timestamp)) / 1000 < 300;\nreturn [{ json: { round_id: report.round_id, run_key: report.run_key, doc_id: report.doc_id, result, sha256: result === 'final' ? sha256 : '',\n  modified, error: why, go: result !== 'down' && inTime } }];\n"
+        "jsCode": "const FINAL = ['accepted', 'duplicate', 'held'];\nconst info = $('Check Info').last().json;\nconst { report, modified, sha256 = '', verdict, error } = info.fetch ? $('Check Text').last().json : info;\nlet [result, why, answer] = [verdict, error, ''];\nif (!result) {\n  const r = $input.first().json;\n  const code = Number(r.statusCode) || 0;\n  if ([200, 201].includes(code) && FINAL.includes(r.body?.result)) [result, answer] = ['final', r.body.result];\n  // The Gateway keeps a newer document of this key, so the one that the tracker names is\n  // not in the vault. An edit of the document makes it the newer one.\n  else if ([200, 201].includes(code) && r.body?.result === 'superseded') [result, why] = ['refused', 'superseded'];\n  else if (code === 400 && r.body?.error === 'RUN_ID_MISMATCH') [result, why] = ['refused', 'wrong_run_id'];\n  else if ([400, 409, 413, 415, 422].includes(code)) [result, why] = ['refused', `refused_${code}`];\n  else if (code === 500) [result, why] = ['again', 'gateway_500'];\n  else [result, why] = ['down', `gateway_${code || 'no_answer'}`];\n}\nconst inTime = (Date.now() - Date.parse($('In The Windows').first().json.timestamp)) / 1000 < 300;\nreturn [{ json: { report_id: report.report_id, run_key: report.run_key, doc_id: report.doc_id, result, answer, sha256: result === 'final' ? sha256 : '',\n  modified, error: why, go: result !== 'down' && inTime } }];\n"
       },
       "name": "Read Answer",
       "type": "n8n-nodes-base.code",
@@ -318,9 +365,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT state FROM drive_briefing.record_export($1::uuid, $2, $3, $4, $5, $6, $7);",
+        "query": "SELECT state FROM drive_briefing.record_export($1::uuid, $2, $3, $4, $5, $6, $7, $8);",
         "options": {
-          "queryReplacement": "={{ $json.round_id }},{{ $json.run_key }},{{ $json.doc_id }},{{ $json.result }},{{ $json.sha256 }},{{ $json.modified }},{{ $json.error }}"
+          "queryReplacement": "={{ $json.report_id }},{{ $json.run_key }},{{ $json.doc_id }},{{ $json.result }},{{ $json.sha256 }},{{ $json.modified }},{{ $json.error }},{{ $json.answer }}"
         }
       },
       "name": "Record Result",
@@ -395,6 +442,67 @@
         400
       ],
       "id": "fail-the-run"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://prometheus:9090/api/v1/query?query=max(blog_ingestion_drive_exports%7Bstate%3D%22written%22%7D)",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "name": "Get Written",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        200,
+        200
+      ],
+      "id": "get-written",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const n = $input.first().json.body?.data?.result?.[0]?.value?.[1];\nreturn [{ json: { written: /^\\d{1,9}$/.test(n ?? '') ? n : '' } }];\n"
+      },
+      "name": "Count Written",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        200
+      ],
+      "id": "count-written"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT kept FROM drive_briefing.record_written(NULLIF($1, '')::integer);",
+        "options": {
+          "queryReplacement": "={{ $json.written }}"
+        }
+      },
+      "name": "Keep Written",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        600,
+        200
+      ],
+      "id": "keep-written"
     }
   ],
   "connections": {
@@ -403,6 +511,11 @@
         [
           {
             "node": "Due Reports",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Written",
             "type": "main",
             "index": 0
           },
@@ -418,7 +531,51 @@
       "main": [
         [
           {
+            "node": "List Folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Folders": {
+      "main": [
+        [
+          {
+            "node": "Each Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Each Report": {
+      "main": [
+        [
+          {
             "node": "Loop Over Reports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Written": {
+      "main": [
+        [
+          {
+            "node": "Count Written",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count Written": {
+      "main": [
+        [
+          {
+            "node": "Keep Written",
             "type": "main",
             "index": 0
           }
