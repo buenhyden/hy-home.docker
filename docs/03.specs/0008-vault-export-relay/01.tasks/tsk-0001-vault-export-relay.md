@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay Task"
-version: 0.1.5
+version: 0.1.6
 type: sdlc/task
 status: draft
 owner: "@buenhyden"
@@ -150,8 +150,17 @@ merge and any step on the host are not covered.
   `result`, the report ID is a lower-case UUID, the limit of 1 MiB counts the JSON body,
   and a run ID has at most 128 letters, digits and hyphens. They will add the form of
   the answer to their contract document.
-- W2 waits for the owner's order: the image tag `ingestion-gateway-a864437219` exists since
-  2026-12-25. The handover of W3 waits for W2.
+- W2, first image: on 2026-12-25 at 18:19 KST the Gateway was recreated with the tag
+  `ingestion-gateway-a864437219`, after a backup and with the mail flow stopped. It was
+  healthy, refused a request without a token, showed the metrics of the Drive reports and
+  counted the same 141 reports as before. The mail flow ran again from 18:34.
+- W2, second image: on 2026-12-25 blog-data handed over the tag
+  `ingestion-gateway-a7be17e694`. It keeps a repeated run beside the first one, by the
+  owner's decision that a repeat only adds to its round, and refuses a report whose first
+  line names another run ID. The tag before it would delete the first report. The pin
+  changes here; the exchange on the host waits for the owner. The relay stays off until
+  its own change for repeats, checks and folders is on the host.
+- The handover of W3 waits for W2.
 
 ## Verification Evidence
 

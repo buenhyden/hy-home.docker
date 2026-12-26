@@ -124,7 +124,7 @@ class ProducerMapTests(unittest.TestCase):
             },
             allowed,
         )
-        # The present image refuses the scopes of the next one, so they stay apart.
+        # The scopes of the relay and the app wait for their tokens, so they stay apart.
         planned = MAP["planned_route_producers"]
         self.assertEqual(set(), set(planned) & set(allowed))
         for route in MAP["routes"]:

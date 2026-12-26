@@ -8,7 +8,7 @@
     "export_ack": ["hermes"],
     "triage": ["gmail"]
   },
-  "planned_note": "Add these scopes to gateway_route_producers only together with the Gateway image that knows them (blog-data SPEC-0185): the present image refuses an unknown scope.",
+  "planned_note": "Add these scopes to gateway_route_producers together with their credentials, when the relay and the receiver app are switched on. Images from before ingestion-gateway-a864437219 refuse them (blog-data SPEC-0185).",
   "planned_route_producers": {
     "drive_submit": ["drive-export"],
     "drive_read": ["drive-export"],

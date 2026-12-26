@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay"
-version: 0.1.2
+version: 0.1.3
 type: sdlc/spec
 status: draft
 owner: "@buenhyden"
@@ -56,8 +56,9 @@ the reports from Drive to the Blog-data Gateway, where the app takes them, in su
 Input: the tab `회차 로그` of each tracker, with `회차 키` and `보고서 URL`. The briefing
 flow reads it in the same run as the trackers and stores the newest report of each
 round in its ledger, from 2026-12-24 on. The key is `<name>-<YYYYMMDD>-<HHMM>-<slot>`,
-with `-rN` for a repeat, and a repeat replaces the earlier report. It is not briefed
-again. A second round of one slot on a day keeps a report of its own. A tracker without
+with `-rN` for a repeat. A repeat adds to its round and does not replace the first report
+(owner decision of 2026-12-25). The relay still passes on only the newest one, so it stays
+off until it sends each. A repeat is not briefed again. A second round of one slot on a day keeps a report of its own. A tracker without
 the tab, and a row without the address of a Google document,
 wait.
 
