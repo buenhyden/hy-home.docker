@@ -925,7 +925,7 @@ class MailpitHealthContractTests(unittest.TestCase):
                 "scripts/hardening/check-all-hardening.sh",
                 "scripts/lib/hardening-lib.sh",
                 "labs/sonarqube/docker-compose.yml",
-                "infra/11-quality/wiremock/docker-compose.yml",
+                "labs/wiremock/docker-compose.yml",
                 "infra/11-quality/pact-broker/docker-compose.yml",
                 "infra/11-quality/mailpit/docker-compose.yml",
             ):

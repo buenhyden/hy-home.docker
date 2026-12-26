@@ -1,13 +1,13 @@
 ---
-title: "WireMock Operations Policy"
-version: "2.0.4"
+title: "WireMock LAB Policy"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "POL-0092"
 parent_ids:
@@ -16,7 +16,7 @@ created: "2026-09-23"
 next_review_at: "2027-05-13"
 ---
 
-# WireMock Operations Policy
+# WireMock LAB Policy
 
 ## Purpose and Scope
 
@@ -28,8 +28,8 @@ journal을 기록하고, load override 모드는 journal을 기록하지 않는�
 
 #### Authority
 
-- [WireMock Usage Guide](../../01.guides/12.testing-and-quality/0092-wiremock.md)
-- [WireMock Compose source](../../../../infra/11-quality/wiremock/docker-compose.yml)
+- [WireMock LAB Guide](../../01.guides/15.labs/0092-wiremock.md)
+- [WireMock Compose source](../../../../labs/wiremock/docker-compose.yml)
 
 ### Applies To
 
@@ -41,8 +41,8 @@ journal을 기록하고, load override 모드는 journal을 기록하지 않는�
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| POL-0092-R1 | 기능 모드 선택 시 | 필수: `api-mock`만 선택한다 | none | none |
-| POL-0092-R2 | 부하 모드 선택 시 | 필수: root Compose와 `wiremock.load.yml` override를 함께 사용해 같은 `api-mock`을 선택한다 | none | none |
+| POL-0092-R1 | 기능 모드 선택 시 | 필수: `lab-wiremock`만 선택한다 | none | none |
+| POL-0092-R2 | 부하 모드 선택 시 | 필수: LAB Compose(`labs/wiremock/docker-compose.yml`)와 `wiremock.load.yml` override를 함께 사용해 같은 `lab-wiremock`을 선택한다 | none | none |
 | POL-0092-R3 | 항상 | 금지: 기능 모드와 부하 모드의 동시 선택 | none | none |
 | POL-0092-R4 | 항상 | 금지: HOME·도메인 profile에 추가 | none | none |
 | POL-0092-R5 | 기능 모드 | 필수: host 포트는 `127.0.0.1`에만 게시한다 | none | none |
@@ -63,8 +63,8 @@ journal을 기록하고, load override 모드는 journal을 기록하지 않는�
 | POL-0092-R20 | 항상 | 금지: 민감한 요청을 보존 근거로 복제 | none | none |
 | POL-0092-R21 | mapping·이미지 변경 시 | 필수: 합성 canary와 검토된 rollback 원본을 확보하고 적용한다 | 수동 | none |
 
-- 기능 모드는 `api-mock`만 선택한다. 부하 모드는 root Compose와
-  `wiremock.load.yml` override를 함께 사용해 같은 `api-mock`을 선택한다.
+- 기능 모드는 `lab-wiremock`만 선택한다. 부하 모드는 LAB Compose(`labs/wiremock/docker-compose.yml`)와
+  `wiremock.load.yml` override를 함께 사용해 같은 `lab-wiremock`을 선택한다.
   두 모드는 같은 service state를 공유하므로 동시에 선택하거나 HOME·도메인 profile에
   추가하지 않는다.
 - 기능 모드 host 포트는 `127.0.0.1`에만 게시하고 Traefik route를 추가하지 않는다.
@@ -132,6 +132,6 @@ host port 없음과 `--no-request-journal`을 격리된 실행에서 별도로 �
 
 ### Review Triggers
 
-- [Guide](../../01.guides/12.testing-and-quality/0092-wiremock.md) (`GDE-0092`)
-- [Runbook](../../03.runbooks/12.testing-and-quality/0092-wiremock.md) (`RUN-0092`)
+- [Guide](../../01.guides/15.labs/0092-wiremock.md) (`GDE-0092`)
+- [Runbook](../../03.runbooks/15.labs/0092-wiremock.md) (`RUN-0092`)
 - [Compose profile vocabulary](../01.common/0078-compose-profile-vocabulary.md)

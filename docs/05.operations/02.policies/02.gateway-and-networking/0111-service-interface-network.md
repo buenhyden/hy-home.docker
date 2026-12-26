@@ -1,13 +1,13 @@
 ---
 title: 'Service Interface Network Policy'
-version: "0.8.4"
+version: "0.8.5"
 type: operation/policy
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: operations
 artifact_id: POL-0111
 parent_ids:
@@ -83,7 +83,7 @@ next_review_at: '2027-05-27'
 | 예외 | 담당 | 위험 | 종료 조건 |
 | --- | --- | --- | --- |
 | Loki 3100, Tempo 3200, Alloy 4317·4318·4322, mng-valkey 26379의 A LAN 주소 publication | @buenhyden | `HYHOME-LAN-GUARD`가 LAN으로 들어오는 새 연결을 막아 A 자신과 k3d만 닿는다. B 거부는 여섯 포트 모두에서 관찰했다(NET-W02-H02, NET-W04-H02; 4322는 D-WLAN-H02) | `hy-home.k8s`가 host 주소 방식(그쪽 ADR-0046)을 그만둘 때 |
-| loopback host publication 10개(2026-12-11: dev-pg, mng-pg, kafka-1 2개, mailpit 2개, pact-broker, pyroscope, registry, wiremock; searxng 게시는 HERMES-MOVE-H01로 제거) | @buenhyden | 같은 호스트 프로세스만 닿는다 | 해당 호스트 소비자가 없어질 때. dev-pg·mng-pg의 Windows .22 접속(사용자 결정 Q13-DB-SCOPE)은 수용된 SSH 터널로 이 loopback 게시에 붙는다(D-WLAN-H01 종료). SSH를 쓸 수 없는 이름 있는 프로그램이 확인될 때만 LAN TLS 경로를 따로 설계한다 |
+| loopback host publication 9개(dev-pg, mng-pg, kafka-1 2개, mailpit 2개, pact-broker, pyroscope, registry; searxng 게시는 HERMES-MOVE-H01로 제거, wiremock은 2026-12-26 LAB `labs/wiremock`으로 이전) | @buenhyden | 같은 호스트 프로세스만 닿는다 | 해당 호스트 소비자가 없어질 때. dev-pg·mng-pg의 Windows .22 접속(사용자 결정 Q13-DB-SCOPE)은 수용된 SSH 터널로 이 loopback 게시에 붙는다(D-WLAN-H01 종료). SSH를 쓸 수 없는 이름 있는 프로그램이 확인될 때만 LAN TLS 경로를 따로 설계한다 |
 
 ## Enforcement
 

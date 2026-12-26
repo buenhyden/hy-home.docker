@@ -1,6 +1,6 @@
 ---
 title: "독립 LAB 문서 가이드"
-version: "1.3.4"
+version: "1.3.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -44,6 +44,7 @@ layer: "operations"
 | [0080-surrealdb.md](0080-surrealdb.md) | Open Notebook LAB 전용 SurrealDB v2의 구성·연결·백업 전제다. |
 | [0089-jupyterlab.md](0089-jupyterlab.md) | 독립 LAB `labs/jupyterlab/docker-compose.yml`의 token 보호 single-user notebook server이며 LAB profile `jupyterlab`으로 선택한다. gateway route가 없고 MLflow endpoint는 선택 입력이다. |
 | [0090-dbt.md](0090-dbt.md) | 독립 LAB `labs/dbt/docker-compose.yml`의 command-line 변환 작업이다. HOME dev-pg는 필수 LAB 입력 endpoint로만 지정하며 승인 전에는 렌더링 전용이다. |
+| [0092-wiremock.md](0092-wiremock.md) | 독립 LAB `labs/wiremock/docker-compose.yml`의 `lab-wiremock` 기능·부하 모드, 추적 stub, loopback admin 경계를 설명한다(2026-12-26 HOME에서 이전). |
 | [0094-lakehouse.md](0094-lakehouse.md) | 독립 LAB `labs/lakehouse/docker-compose.yml`의 Iceberg 엔진(Spark·Trino·Flink·Great Expectations)과 table bucket 작업이다. HOME SeaweedFS S3·REST catalog는 필수 LAB 입력 endpoint로만 지정한다. |
 | [0097-superset.md](0097-superset.md) | 독립 LAB `labs/superset/docker-compose.yml`의 BI 웹 애플리케이션이다. gateway route 없이 loopback port로 게시하며 HOME mng-pg와 Keycloak은 LAB 입력으로만 찾는다. |
 | [0101-storybook.md](0101-storybook.md) | 공유 Storybook은 `labs/storybook/nextjs`의 UI story와 문서를 읽기 전용 정적 origin(`storybook`)과 문서 MCP(`storybook-mcp`)로 제공하는 독립 LAB이다(2026-12-10 HOME에서 이전). |

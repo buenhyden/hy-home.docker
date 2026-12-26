@@ -1,13 +1,13 @@
 ---
 title: "Pact Broker Usage Guide"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "GDE-0093"
 parent_ids:
@@ -46,7 +46,7 @@ Pact Broker는 `contract-testing`으로 선택되는 OPTIONAL 계약 저장소�
 #### Related Documents
 
 - [Pact Broker package README](../../../../infra/11-quality/pact-broker/README.md) and [derived version projection](../../../../infra/tech-stack.versions.json)
-- [WireMock guide](0092-wiremock.md)
+- [WireMock LAB guide](../15.labs/0092-wiremock.md)
 - [Pact Broker Docker configuration](https://docs.pact.io/pact_broker/docker_images/pactfoundation)
 
 ## Prerequisites

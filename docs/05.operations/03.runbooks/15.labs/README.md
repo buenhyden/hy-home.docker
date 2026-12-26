@@ -1,6 +1,6 @@
 ---
 title: "독립 LAB 문서 런북"
-version: "1.3.3"
+version: "1.3.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -44,6 +44,7 @@ layer: "operations"
 | [0080-surrealdb.md](0080-surrealdb.md) | Open Notebook LAB 전용 SurrealDB의 헬스 트리아지와 격리 export/import 리허설이다. |
 | [0089-jupyterlab.md](0089-jupyterlab.md) | JupyterLab LAB의 시작 실패, 토큰 노출, 커널 정지, 작업 파일 손실, 이미지 업그레이드를 다루는 복구 런북이다. |
 | [0090-dbt.md](0090-dbt.md) | dbt LAB의 프로비저닝 실패, 연결·권한 오류, 잘못된 모델 실행, 크리덴셜 교체를 다루는 런북이다. |
+| [0092-wiremock.md](0092-wiremock.md) | 독립 LAB WireMock의 기능·부하 모드 이상, stub 404, 매핑 로드 실패, 메모리 한계 대응을 다룬다. |
 | [0094-lakehouse.md](0094-lakehouse.md) | lakehouse LAB의 Spark·Trino·Flink·Great Expectations 실패, 카탈로그 오류, 접근 거부, 테이블 롤백을 다루는 런북이다. |
 | [0097-superset.md](0097-superset.md) | Superset LAB의 최초 설정, 로그인 실패, 웹 서버 비정상, 업그레이드를 다루는 런북이다. |
 | [0107-lab-promotion.md](0107-lab-promotion.md) | readiness 검사 실행과 `add`, `replace-same`, `replace-substitute` 승격 절차를 다룬다. |

@@ -1,25 +1,25 @@
 ---
-title: "WireMock Usage Guide"
-version: "2.0.3"
+title: "WireMock LAB Guide"
+version: "2.1.0"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "GDE-0092"
 parent_ids:
 - "POL-0092"
 implementation_services:
-  infra/11-quality/wiremock/docker-compose.yml:
+  labs/wiremock/docker-compose.yml:
   - wiremock
 created: "2026-09-23"
 next_review_at: "2027-05-13"
 ---
 
-# WireMock Usage Guide
+# WireMock LAB Guide
 
 ## Purpose
 
@@ -29,7 +29,7 @@ next_review_at: "2027-05-13"
 
 ### Outcome
 
-WireMock은 기능 검사와 mock 자체 부하 측정에 공통 `api-mock` profile로
+WireMock은 기능 검사와 mock 자체 부하 측정에 공통 `lab-wiremock` profile로
 선택되는 OPTIONAL HTTP 스텁 서버다. 개발과 테스트 중 외부 HTTP 의존성을
 대신해 실제 서비스를 호출하지 않고도 소비자를 테스트할 수 있게 한다. 주 데이터를
 보유하지 않고 웹 UI도 없어 라우트나 OIDC 클라이언트는 없고 필요하지도 않다.
@@ -38,13 +38,13 @@ WireMock은 기능 검사와 mock 자체 부하 측정에 공통 `api-mock` prof
 
 #### Traceability
 
-- [Policy](../../02.policies/12.testing-and-quality/0092-wiremock.md) (`POL-0092`)
-- [Runbook](../../03.runbooks/12.testing-and-quality/0092-wiremock.md) (`RUN-0092`)
-- [WireMock Operations Policy](../../02.policies/12.testing-and-quality/0092-wiremock.md)
+- [Policy](../../02.policies/15.labs/0092-wiremock.md) (`POL-0092`)
+- [Runbook](../../03.runbooks/15.labs/0092-wiremock.md) (`RUN-0092`)
+- [WireMock LAB Policy](../../02.policies/15.labs/0092-wiremock.md)
 
 #### Related Documents
 
-- [WireMock package README](../../../../infra/11-quality/wiremock/README.md) and [derived version projection](../../../../infra/tech-stack.versions.json)
+- [WireMock package README](../../../../labs/wiremock/README.md) and [derived version projection](../../../../infra/tech-stack.versions.json)
 - [WireMock stubbing reference](https://wiremock.org/docs/stubbing/)
 - [WireMock standalone Docker](https://wiremock.org/docs/standalone/docker/)
 
@@ -52,14 +52,14 @@ WireMock은 기능 검사와 mock 자체 부하 측정에 공통 `api-mock` prof
 
 ### Environment
 
-- [WireMock Compose](../../../../infra/11-quality/wiremock/docker-compose.yml)는
+- [WireMock Compose](../../../../labs/wiremock/docker-compose.yml)는
   프로젝트 기본 네트워크에 하나의 `wiremock` 서비스를 정의한다. 기능 모드는
-  `api-mock`으로 선택하며 호스트는 `http://127.0.0.1:${WIREMOCK_HOST_PORT:-18088}`로
-  접근한다. 부하 모드는 같은 root Compose model에
-  [load override](../../../../infra/11-quality/wiremock/wiremock.load.yml)를
-  더해 `api-mock`을 선택한다. 이 override는 host port와 request journal을
+  `lab-wiremock`으로 선택하며 호스트는 `http://${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_WIREMOCK_HOST_PORT:-18088}`로
+  접근한다. 부하 모드는 같은 LAB Compose model(`hy-home-lab-wiremock`)에
+  [load override](../../../../labs/wiremock/wiremock.load.yml)를
+  더해 `lab-wiremock`을 선택한다. 이 override는 host port와 request journal을
   제거하므로, 두 모드를 같은 Compose model에서 동시에 선택할 수 없다.
-- 스텁은 `infra/11-quality/wiremock/mappings/`의 JSON 파일이며 읽기
+- 스텁은 `labs/wiremock/mappings/`의 JSON 파일이며 읽기
   전용으로 마운트된다. 추적되는 `hyhome-ping.json`은 `GET /hyhome/ping`에
   응답하며 매핑이 로드됨을 증명하는 용도다.
 - 기능 모드의 `/__admin` API는 인증이 없다. 이 모드에서만 매 승인된 실행 전
@@ -83,7 +83,7 @@ WireMock은 기능 검사와 mock 자체 부하 측정에 공통 `api-mock` prof
 
 #### Adding a stub
 
-실행 순서와 실패·복구 판단은 [런북](../../03.runbooks/12.testing-and-quality/0092-wiremock.md)의 `매핑 변경·기동·재적용` 절차를 따른다. 데이터와 권한 경계는 해당 정책을 유지한다.
+실행 순서와 실패·복구 판단은 [런북](../../03.runbooks/15.labs/0092-wiremock.md)의 `매핑 변경·기동·재적용` 절차를 따른다. 데이터와 권한 경계는 해당 정책을 유지한다.
 
 #### 정상 사용과 보존
 
@@ -97,8 +97,8 @@ WireMock은 외부 대상과의 실제 계약 검증을 대신하지 않는다. 
 
 ### Expected Results
 
-- `HYHOME_COMPOSE_PROFILES=api-mock bash scripts/validation/validate-docker-compose.sh`
-- `docker compose --env-file .env.example -f docker-compose.yml -f infra/11-quality/wiremock/wiremock.load.yml --profile api-mock config --quiet`
+- `docker compose --env-file labs/.env.example -f labs/wiremock/docker-compose.yml --profile lab-wiremock config --quiet`
+- `docker compose --env-file labs/.env.example -f labs/wiremock/docker-compose.yml -f labs/wiremock/wiremock.load.yml --profile lab-wiremock config --quiet`
 - `python3 scripts/validation/check-operations-catalog.py`
 
 ## Troubleshooting
@@ -106,13 +106,13 @@ WireMock은 외부 대상과의 실제 계약 검증을 대신하지 않는다. 
 ### Symptoms
 
 먼저 활성 모드를 확인한다. 예상치 못한 404, 매핑 로드 실패, `OOMKilled`의 진단과 복구는
-[runbook](../../03.runbooks/12.testing-and-quality/0092-wiremock.md)이 소유한다.
+[runbook](../../03.runbooks/15.labs/0092-wiremock.md)이 소유한다.
 
 #### Runbook Handoff
 
 서비스가 비정상이거나 스텁이 일치하지 않거나 메모리 한도에 도달하면
-[runbook](../../03.runbooks/12.testing-and-quality/0092-wiremock.md)을 사용한다.
+[runbook](../../03.runbooks/15.labs/0092-wiremock.md)을 사용한다.
 
 ### Next Action
 
-서비스가 비정상이거나 스텁이 일치하지 않거나 메모리 한도에 도달하면 [runbook](../../03.runbooks/12.testing-and-quality/0092-wiremock.md)을 따른다.
+서비스가 비정상이거나 스텁이 일치하지 않거나 메모리 한도에 도달하면 [runbook](../../03.runbooks/15.labs/0092-wiremock.md)을 따른다.

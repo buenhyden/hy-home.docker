@@ -1,13 +1,13 @@
 ---
 title: "Platform Operations and Software Verification Architecture Description"
-version: "4.0.2"
+version: "4.0.3"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-26"
 artifact_id: "PROD-AD-0009"
 parent_ids:
 - "REQ-0010"
@@ -94,9 +94,8 @@ The root `docker-compose.yml` includes every leaf; a profile selects the
 service. `tooling` and `registry` select Registry, published only on
 `127.0.0.1:${REGISTRY_PORT:-5000}`; `iac` selects OpenTofu; `dependency-update` selects Renovate; `backup` selects
 Restic, `restic-offsite` and the SQLite export job; `testing` selects k6;
-`contract-testing` selects Pact Broker and its provisioning job; `api-mock`
-selects WireMock; `policy-check` selects Conftest; `dev`, `local` and
-`mail-dev` select Mailpit. Pact Broker and WireMock are optional root
+`contract-testing` selects Pact Broker and its provisioning job; `policy-check` selects Conftest; (WireMock moved to standalone LAB `labs/wiremock` on 2026-12-26); `dev`, `local` and
+`mail-dev` select Mailpit. Pact Broker is an optional root
 packages. Their standalone LAB moves are planned in PROD-ADR-0022; Terrakube has already moved to `labs/terrakube/`. Registry and
 Mailpit remain in root Compose. Membership in the root project does not
 indicate which profiles are active.

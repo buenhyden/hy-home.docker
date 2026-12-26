@@ -1,0 +1,27 @@
+# Promotion manifest (POL-0107) for the wiremock LAB.
+# resources.services copies the rendered per-container limits and
+# reservations; disk_gib is an estimate.
+# Moved out of HOME on 2026-12-26; no HOME service is
+# left to replace, so a promotion adds it back.
+kind: add
+target:
+  folder: infra/11-quality/wiremock/
+  profile: api-mock
+integrations: []
+secrets: []
+documents:
+  guide: docs/05.operations/01.guides/15.labs/0092-wiremock.md
+  runbook: docs/05.operations/03.runbooks/15.labs/0092-wiremock.md
+  guide_target: docs/05.operations/01.guides/12.testing-and-quality/
+  runbook_target: docs/05.operations/03.runbooks/12.testing-and-quality/
+resources:
+  services:
+    wiremock:
+      cpus: 1.0
+      memory_mib: 512
+      reservations:
+        cpus: 0.05
+        memory_mib: 192
+  disk_gib:
+    data: 1
+    images: 1

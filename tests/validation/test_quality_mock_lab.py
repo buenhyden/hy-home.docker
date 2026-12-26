@@ -10,24 +10,24 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class QualityMockLabContractTest(unittest.TestCase):
     def test_wiremock_modes_have_distinct_journal_and_exposure_contracts(self):
+        self.assertFalse((ROOT / "infra/11-quality/wiremock").exists())
         compose = yaml.safe_load(
-            (ROOT / "infra/11-quality/wiremock/docker-compose.yml").read_text()
+            (ROOT / "labs/wiremock/docker-compose.yml").read_text()
         )
+        self.assertEqual(compose["name"], "hy-home-lab-wiremock")
         function = compose["services"]["wiremock"]
-        load_path = ROOT / "infra/11-quality/wiremock/wiremock.load.yml"
-        self.assertFalse(
-            (ROOT / "infra/11-quality/wiremock/docker-compose.load.yml").exists()
-        )
+        load_path = ROOT / "labs/wiremock/wiremock.load.yml"
+        self.assertFalse((ROOT / "labs/wiremock/docker-compose.load.yml").exists())
         self.assertTrue(load_path.is_file())
         load = load_path.read_text()
 
-        self.assertEqual(function["profiles"], ["api-mock"])
+        self.assertEqual(function["profiles"], ["lab-wiremock"])
         self.assertIn("--max-request-journal-entries", function["command"])
         self.assertNotIn("--no-request-journal", function["command"])
         self.assertEqual(set(compose["services"]), {"wiremock"})
         self.assertEqual(
             function["ports"],
-            ["127.0.0.1:${WIREMOCK_HOST_PORT:-18088}:8080"],
+            ["${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_WIREMOCK_HOST_PORT:-18088}:8080"],
         )
         self.assertIn("./mappings:/home/wiremock/mappings:ro", function["volumes"])
         self.assertIn("./__files:/home/wiremock/__files:ro", function["volumes"])
@@ -38,7 +38,7 @@ class QualityMockLabContractTest(unittest.TestCase):
         self.assertIn("--admin-api-require-https", load)
         self.assertIn("http://localhost:8080/hyhome/ping", load)
         self.assertNotIn("wiremock-load:", load)
-        readme = (ROOT / "infra/11-quality/wiremock/README.md").read_text()
+        readme = (ROOT / "labs/wiremock/README.md").read_text()
         self.assertIn("GET /__admin/requests", readme)
         self.assertIn("HTTP 500", readme)
         self.assertIn("빈 요청 저널", readme)

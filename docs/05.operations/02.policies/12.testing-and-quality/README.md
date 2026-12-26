@@ -1,13 +1,13 @@
 ---
 title: "시험과 품질 정책"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 ---
 
@@ -31,7 +31,6 @@ layer: "operations"
 | --- | --- |
 | [0061-k6.md](0061-k6.md) | 격리 executor 전용 트래픽, 지표 relay·token, 증거와 정리 통제 |
 | [0064-performance-testing.md](0064-performance-testing.md) | 대상 승인, 환경 격리, 결과 이력·보존과 접근 통제 |
-| [0092-wiremock.md](0092-wiremock.md) | 모드 선택, loopback 노출, 합성 stub, request journal 통제 |
 | [0093-pact-broker.md](0093-pact-broker.md) | 프로비저닝 권한, Basic 인증, loopback 노출, 자격 증명 경계 |
 | [0095-conftest.md](0095-conftest.md) | 규칙·allowlist·unit test, job 접근 범위, corpus 권위 |
 
