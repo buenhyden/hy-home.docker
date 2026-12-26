@@ -6856,6 +6856,7 @@ class GatewayObsDataTuningTests(unittest.TestCase):
 
     def test_loki_bounds_ingestion_and_global_streams(self) -> None:
         cfg = self._yaml("infra/06-observability/loki/config/loki-config.yaml")
+        self.assertEqual("/loki/compactor", cfg["compactor"]["working_directory"])
         limits = cfg["limits_config"]
         self.assertEqual("168h", limits["retention_period"])
         self.assertEqual(16, limits["ingestion_rate_mb"])
@@ -6895,6 +6896,10 @@ class GatewayObsDataTuningTests(unittest.TestCase):
         for ver in (override_ver, lock_ver):
             parts = tuple(int(x) for x in ver.split(".")[:3])
             self.assertGreaterEqual(parts, (1, 22, 0))
+
+    def test_neo4j_lab_healthcheck_allows_initial_db_bootstrap(self) -> None:
+        neo4j = _compose_service("labs/neo4j/docker-compose.yml", "neo4j")
+        self.assertEqual("120s", neo4j["healthcheck"]["start_period"])
 
 
 if __name__ == "__main__":

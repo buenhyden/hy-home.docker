@@ -1,6 +1,6 @@
 ---
 title: "Neo4j LAB"
-version: "2.1.0"
+version: "2.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -99,7 +99,7 @@ secret은 `${LAB_SECRET_DIR:-../../secrets/labs}/neo4j/neo4j_password.txt`를 �
 
 1. `LAB_DATA_DIR`과 LAB secret 파일(`${LAB_SECRET_DIR}/neo4j/neo4j_password.txt`)을 독립 경로로 준비한다.
 2. 실제 기동 없이 `LAB_DATA_DIR=/tmp/hyhome-neo4j-static docker compose --env-file labs/.env.example -f labs/neo4j/docker-compose.yml --profile '*' config --quiet`로 렌더링한다.
-3. 기동은 `python3 scripts/operations/lab.py up neo4j --purpose "<목적>" --lease <30m|4h>`로만 한다. 이 명령은 다른 LAB·HOME과의 이름·port·data 경로 충돌, 예산과 동시 LAB 수를 먼저 검사하고 `${LAB_DATA_DIR}/.ledger/neo4j.json`에 정리 대상을 기록한다. 종료는 `lab.py down neo4j`이며 volume과 data를 지우지 않는다. 만료 lease는 `lab.py reap`이 정지한다(정책 `POL-0078`).
+3. 기동은 `python3 scripts/operations/lab.py up neo4j --purpose "<목적>" --lease <30m|4h>`로만 한다. 이 명령은 다른 LAB·HOME과의 이름·port·data 경로 충돌, 예산과 동시 LAB 수를 먼저 검사하고 `${LAB_DATA_DIR}/.ledger/neo4j.json`에 정리 대상을 기록한다. 종료는 `lab.py down neo4j`이며 volume과 data를 지우지 않는다. 첫 기동은 database를 만들므로 `healthy`까지 수 분 걸릴 수 있어 healthcheck `start_period`를 120초로 둔다(2026-12-26 HDD 부하 중 첫 기동 실패, 재시도 약 2분 40초 뒤 `healthy`). 만료 lease는 `lab.py reap`이 정지한다(정책 `POL-0078`).
 
 #### Available Scripts
 

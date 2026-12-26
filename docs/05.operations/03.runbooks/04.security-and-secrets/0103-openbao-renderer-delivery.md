@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Renderer SecretID Delivery"
-version: "1.1.6"
+version: "1.1.7"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "RUN-0103"
 parent_ids:
@@ -252,4 +252,4 @@ unseal한다. Agent는 restart policy로 다시 시작되지만 시작 스크립
 1. server를 다시 시작하고 수동으로 unseal한다.
 2. 설치된 issuer로 위 3단계 `agent-restart`를 실행한다.
 
-2026-10-28 사례는 P17 전환 전에 퇴역한 Spec Task가 기록했다.
+2026-10-28 사례는 P17 전환 전에 퇴역한 Spec Task가 기록했다. 2026-12-26 `openbao-agent` 단독 재생성(`read_only: true` 반영)에서는 `openbao` 서버가 unseal 상태를 유지했으므로 1단계 없이 2단계 `agent-restart`만으로 복구(`issue rc=0`, `agent: healthy`, `ReadonlyRootfs=true`)를 확인했다.

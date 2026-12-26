@@ -1,13 +1,13 @@
 ---
 title: "Host Storage Placement Policy"
-version: "1.2.0"
+version: "1.3.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-25"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "POL-0102"
 created: "2026-10-27"
@@ -43,7 +43,7 @@ next_review_at: "2027-05-13"
 
 #### Exclusions
 
-- k3s·k3d와 다른 저장소의 데이터는 범위 밖이다.
+- k3s·k3d 클러스터 워크로드와 다른 저장소의 데이터는 범위 밖이다. 단, 이 호스트의 SSD 공간과 `/etc/fstab`을 공유하는 `k3d-hyhome-server-0` 서버 볼륨의 호스트 수준 bind-mount 예외(`POL-0102-R22`)만 기록한다.
 
 ## Rules
 
@@ -72,6 +72,7 @@ next_review_at: "2027-05-13"
 | POL-0102-R19 | 항상 | 필수: 대용량·보관·백업 데이터는 HDD에 둔다. Kafka는 측정값이 달리 보이지 않는 한 HDD에 둔다 | none | none |
 | POL-0102-R20 | dataset 배치를 정할 때 | 필수: 24시간 이상 떨어진 두 snapshot의 비교가 나오기 전에는 모든 dataset 결정을 `DEFERRED`로 둔다 | `scripts/operations/storage-write-rate.py` compare | Task 기록 |
 | POL-0102-R21 | Qdrant(`qdrant-data`)를 SSD로 옮길 때 | 허용: R7의 SSD 마모 기준(잔여 수명 5년)만 면제한다. Qdrant의 쓰기가 하루 250 MB 이하일 때만 하며, 나머지 규칙은 그대로 적용한다 | 수동(`scripts/operations/storage-write-rate.py` compare의 `stores.qdrant.bytes_per_day`) | 측정값과 소유자 결정의 기록 |
+| POL-0102-R22 | `k3d-hyhome-server-0` 서버 볼륨을 SSD에 유지·재생성할 때 | 필수: 호스트 수준 `/etc/fstab` bind-mount(`/home/hyunyoun/data/docker-ssd/k3s-server` → k3d 서버 볼륨 `_data`)와 HDD의 SQLite/TLS 백업 사본을 함께 관리하고, 클러스터·볼륨 재생성 전 반드시 unmount 및 `/etc/fstab` 정리를 선행한다 | 수동(`findmnt`, `/etc/fstab`) | 2026-12-26 소유자 이관·백업 기록 |
 
 #### 배치
 
@@ -84,7 +85,8 @@ next_review_at: "2027-05-13"
 | Ollama 모델 | 서버 B | 서버 B 로컬 저장소 | HOME 배치 대상이 아니며 서버 B가 모델 집합을 소유(PROD-ADR-0023) |
 | Registry blob | HDD | `${DEFAULT_REGISTRY_DIR}` | push한 이미지마다 보관 ledger 행 |
 | Prometheus, Tempo | SSD | `${PROMETHEUS_DATA_DIR}`, `${TEMPO_DATA_DIR}`(로컬 `.env`) | 각 저장소 보존 설정 |
-| Qdrant | HDD. `POL-0102-R21` 조건을 지켜 옮긴 뒤에는 SSD | `${DEFAULT_DATA_DIR}/qdrant/data`, 옮기거나 되돌린 뒤 `${QDRANT_DATA_DIR}`(로컬 `.env`) | 각 서비스 소유 |
+| Qdrant | SSD (2026-12-26 이전 완료, `POL-0102-R21`) | `${QDRANT_DATA_DIR}`(로컬 `.env`, `/home/hyunyoun/data/docker-ssd/qdrant/data`), 수동 snapshot은 HDD `/home/hyunyoun/storage/volumes/data/qdrant/backup` | 각 서비스 소유 |
+| `k3d-hyhome-server-0` (호스트 예외) | SSD (2026-12-26 이전 완료, `POL-0102-R22`) | `/home/hyunyoun/data/docker-ssd/k3s-server` (`/etc/fstab` bind-mount → k3d 서버 볼륨 `_data`), SQLite/TLS 백업은 HDD `/home/hyunyoun/storage/k3s-server-db-backup-20261226.tgz` | 호스트 소유자 관리 (`k3s` SQLite state) |
 | Loki, Pyroscope, Alloy | HDD | `${DEFAULT_OBSERVABILITY_DIR}` 하위 경로 | 각 저장소 보존 설정 |
 | 루트 파일시스템 여유 공간 | SSD | `/` | 기존 `HostSystemDiskLow` 경보(여유 25 GiB) |
 
@@ -108,7 +110,7 @@ next_review_at: "2027-05-13"
 
 ### Exceptions
 
-예외는 Qdrant 하나다(`POL-0102-R21`). 다른 저장소를 SSD로 옮기려면 위 조건의 측정값과 소유자 결정을 해당 Task에 기록한다.
+예외는 Qdrant(`POL-0102-R21`)와 호스트 수준 `k3d-hyhome-server-0` 서버 볼륨(`POL-0102-R22`) 두 건이다. 다른 저장소를 SSD로 옮기려면 위 조건의 측정값과 소유자 결정을 해당 Task에 기록한다.
 
 - **대상과 책임자**: `qdrant-data` volume, @buenhyden.
 - **면제하는 것**: `POL-0102-R7`의 SSD 마모 기준(잔여 수명 5년)뿐이다. 정격 TBW 기준 잔여 수명이 이미 약 3.7년이라 쓰기가 거의 없는 저장소도 통과할 수 없기 때문이다. 지연 측정, 용량, 추가 쓰기량, 다른 물리 장치의 독립 백업, 24시간 비교는 그대로 필수다.
@@ -118,6 +120,13 @@ next_review_at: "2027-05-13"
 - **근거**: 2026-12-25 측정에서 REST p95(최근 2일, `rest_responses_duration_seconds`의 `histogram_quantile` 추정값)가 `points/query` 약 42초, `points/scroll` 약 35초였다. p99는 아직 재지 않았으므로 이전 전에 함께 기록한다. HDD는 읽기 한 번에 평균 62 ms, 사용률 58%였고 SSD는 1 ms 미만, 0%였다. Qdrant 컨테이너의 block 쓰기는 5일 동안 약 37 MB였다. HDD 지연이 원인이라는 것은 데이터를 메모리에 올린 직후 검색이 회복된 데서 나온 추정이다. 이 값은 24시간 비교를 대신하지 않는다.
 - **위험**: SSD 하나가 고장 나면 Qdrant 데이터도 함께 잃는다. HDD에 둔 snapshot이나 색인 재생성으로 복구한다.
 - **종료 조건**: 비교 결과가 한도를 넘거나, SSD를 교체하거나, 지연 문제가 없어지면 예외를 다시 검토한다. 되돌릴 때는 [RUN-0034](../../03.runbooks/09.ai-and-search/0034-qdrant.md)의 절차로 HDD에 옮긴다.
+
+#### 호스트 수준 예외: `k3d-hyhome-server-0` (`POL-0102-R22`)
+
+- **대상과 책임자**: `k3d-hyhome-server-0` 서버 볼륨(`2f33cab6dc88f91a9e955869e66aa1983e78c96bcf59d6134ee17fa4184f5290/_data`, 약 4.9 GiB), @buenhyden.
+- **적용 상태(2026-12-26)**: HDD(`sdb`) 포화 시 k3s API 응답 지연을 줄이기 위해 데이터를 SSD `/home/hyunyoun/data/docker-ssd/k3s-server`로 무손실 이전(`rsync -aHAX`)하고 `/etc/fstab`에 `bind 0 0`으로 영구 마운트했다(`systemctl daemon-reload` 포함).
+- **백업 위치**: 정지된 상태에서 묶은 SQLite/TLS/토큰 백업 사본을 HDD `/home/hyunyoun/storage/k3s-server-db-backup-20261226.tgz`(8.7 MiB, `server/db`, `server/tls`, `server/token`, `server/cred`)에 보관한다.
+- **재설치·복구 경계**: `k3d` 클러스터나 서버 볼륨을 삭제·재생성하면 새 Docker 볼륨 ID가 부여되므로, 삭제 전에 반드시 `docker stop k3d-hyhome-server-0` → `sudo umount <기존 _data 경로>` → `/etc/fstab` 항목 제거(또는 새 볼륨 ID 경로로 갱신)를 먼저 수행한다. SSD 장애 시 새 서버 볼륨의 `server/{db,tls,token,cred}`를 HDD 백업 아카이브에서 복원한 뒤 기동한다.
 
 #### Approval and Review
 

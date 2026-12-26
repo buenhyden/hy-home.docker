@@ -1,13 +1,13 @@
 ---
 title: "Qdrant Health and Recovery Triage Runbook"
-version: "2.2.0"
+version: "2.2.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-25"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "RUN-0034"
 parent_ids:
@@ -352,7 +352,7 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 이 런북이 아직 관찰하지 못한 항목은 다음과 같다. 문서는 이번 변경에서 snapshot create/recover API나 storage mutation을 실행하지 않았다고 기록하며, static source 점검만 승인된 경우 모든 runtime command는 `NOT_RUN`이다.
 
 - Planned Isolated Restore Rehearsal 전체(snapshot 생성, fresh target 복원): 별도 승인 후 격리 target에서 `/readyz`, collection status/config, alias, point count가 source와 일치하는 증거가 필요하다.
-- SSD 이전: 2026-12-25에 같은 image와 메모리 한도, 합성 데이터의 임시 Compose project에서 1~5단계와 실패 경우를 확인했다. 운영 데이터로는 실행하지 않았다(`NOT_RUN`). 옮긴 snapshot의 복원도 확인하지 않았다.
+- SSD 이전: 2026-12-25 합성 데이터 검증에 이어 2026-12-26 운영 `qdrant-data`를 SSD(`/home/hyunyoun/data/docker-ssd/qdrant/data`)로 전환하고 `vault-notes` 1/1(10,631 points) 복구 및 `up{job="qdrant"}=1`을 확인했다. HDD 전체 snapshot(`full-snapshot-2026-12-26-09-59-11-1.snapshot`, 250 MiB, SHA-256 일치)을 `/home/hyunyoun/storage/volumes/data/qdrant/backup`에 생성했다. 옮긴 snapshot의 격리 복원은 아직 실행하지 않았다(`NOT_RUN`).
 - compose 재기동(6단계): owner 승인 후 `docker compose ps qdrant`에서 running 또는 healthy를 관찰해야 한다.
 - 1~5단계 runtime 점검: 이 문서에는 실행 결과가 기록되어 있지 않다. `docker compose --profile qdrant config --quiet` 통과와 `/readyz` 200 기록이 필요하다.
 
