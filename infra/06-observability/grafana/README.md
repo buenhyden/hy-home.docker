@@ -1,13 +1,13 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.9.6"
+version: "2.9.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-25"
+updated: "2026-12-26"
 created: "2026-01-12"
 ---
 
@@ -125,7 +125,6 @@ grafana/
 | 04-data | `mng-pg-windows-reader-provision` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 04-data | `mng-valkey` | `mng-valkey-exporter` | `Infrastructure/redis`, `Infrastructure/containers` |  |
 | 04-data | `mng-valkey-exporter` | `mng-valkey-exporter` | `Infrastructure/redis`, `Infrastructure/containers` |  |
-| 04-data | `neo4j` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | Community edition has no metrics endpoint |
 | 04-data | `qdrant` | `qdrant` | `Infrastructure/qdrant-overview`, `Infrastructure/containers` |  |
 | 04-data | `seaweedfs-buckets` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 04-data | `seaweedfs-filer` | `seaweedfs-filer` | `Infrastructure/seaweedfs`, `Infrastructure/containers` | scraped over `seaweedfs_metrics_net` |

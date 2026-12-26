@@ -1,13 +1,13 @@
 ---
 title: "Infrastructure Optimization Governance Policy"
-version: "3.2.4"
+version: "3.2.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "POL-0006"
 created: "2026-06-04"
@@ -212,8 +212,8 @@ path와 tier heading은 현재 package를 가리킨다. 예전 laboratory의 doz
   - [postgresql-cluster](../../../../labs/postgresql-ha/README.md): Patroni failover SLA 수립, VACUUM/Autovacuum 지표 기반 튜닝, PITR 리허설 자동화
     ([OPER](../../01.guides/15.labs/0031-postgresql-cluster.md), [RUN](../../03.runbooks/15.labs/0031-postgresql-cluster.md))
 - Specialized
-  - [neo4j](../../../../infra/04-data/neo4j/README.md): graph 백업(online/offline) 정책, 대형 질의 timeout/메모리 가드레일 적용
-    ([OPER](../../01.guides/05.databases-and-storage/0033-neo4j.md), [RUN](../../03.runbooks/05.databases-and-storage/0033-neo4j.md))
+  - [neo4j](../../../../labs/neo4j/README.md): 독립 LAB(`lab-neo4j`), Community offline dump/load 정책 및 메모리 가드레일 적용
+    ([OPER](../../01.guides/15.labs/0033-neo4j.md), [RUN](../../03.runbooks/15.labs/0033-neo4j.md))
   - [qdrant](../../../../infra/04-data/qdrant/README.md): 컬렉션별 HNSW/quantization 정책 표준화, 임베딩 재색인 운영 절차 추가
     ([OPER](../../01.guides/09.ai-and-search/0034-qdrant.md), [RUN](../../03.runbooks/09.ai-and-search/0034-qdrant.md))
 

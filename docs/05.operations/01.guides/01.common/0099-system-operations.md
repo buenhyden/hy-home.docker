@@ -1,13 +1,13 @@
 ---
 title: "System Operations Guide"
-version: "1.6.4"
+version: "1.6.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "GDE-0099"
 parent_ids:
@@ -190,7 +190,7 @@ object 저장 경로와 [lakehouse LAB](../15.labs/0094-lakehouse.md)의 기반�
 | 01 Gateway | [Traefik](../02.gateway-and-networking/0013-traefik.md): 도메인 요청 진입 | 인증 경로와 대상 앱의 network·readiness; ingress 실패는 여러 웹 앱에 영향 |
 | 02 Auth | [Keycloak](../03.identity-and-access/0014-keycloak.md), [OAuth2 Proxy](../03.identity-and-access/0015-oauth2-proxy.md): 로그인과 세션 | 관리 PostgreSQL·Valkey, gateway·CA; 여러 앱 로그인에 공통 영향 |
 | 03 Security | [OpenBao](../04.security-and-secrets/0085-openbao.md): secret authority와 renderer | owner unseal·인증, 보존된 Raft·Agent 상태; healthy만으로 소비자 갱신 불명 |
-| 04 Data | [관리 DB](../05.databases-and-storage/0028-management-database.md), [개발 DB](../05.databases-and-storage/0100-development-database.md), [객체 저장소](../05.databases-and-storage/0024-seaweedfs.md), [Neo4j](../05.databases-and-storage/0033-neo4j.md), [Qdrant](../09.ai-and-search/0034-qdrant.md), [RedisInsight](../05.databases-and-storage/0076-redisinsight.md) | 공유 상태와 선택적 DB 관리; 대상 데이터와 관리 UI 상태를 구분 |
+| 04 Data | [관리 DB](../05.databases-and-storage/0028-management-database.md), [개발 DB](../05.databases-and-storage/0100-development-database.md), [객체 저장소](../05.databases-and-storage/0024-seaweedfs.md), [Qdrant](../09.ai-and-search/0034-qdrant.md), [RedisInsight](../05.databases-and-storage/0076-redisinsight.md) | 공유 상태와 선택적 DB 관리; 대상 데이터와 관리 UI 상태를 구분(Neo4j는 LAB [GDE-0033](../15.labs/0033-neo4j.md)) |
 | 05 Messaging | [Kafka](../06.messaging-and-cdc/0036-kafka.md): 메시지 broker와 관리 UI | broker와 초기화; schema·connector·CDC는 LAB `lab-kafka`, 재처리 여부는 서비스 판단 |
 | 06 Observability | [LGTM](../07.observability/0042-lgtm-stack.md), [Dozzle](../07.observability/0072-dozzle.md) | 공유 객체 저장소·host/GPU 가시성; Dozzle leaf는 기존 admin 선택 유지 |
 | 07 Workflow | [Airflow](../08.workflows-and-automation/0050-airflow.md), [n8n](../08.workflows-and-automation/0053-n8n.md): 스케줄·작업 실행 | 관리 DB·broker·초기화·worker·runner; 화면 성공은 작업 성공이 아님 |

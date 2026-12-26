@@ -1,13 +1,13 @@
 ---
 title: "Data Tier (04-data) Architecture Description"
-version: "3.0.3"
+version: "3.0.4"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-26"
 artifact_id: "PROD-AD-0004"
 parent_ids:
 - "REQ-0004"
@@ -51,9 +51,8 @@ Data owns its database and object-store configuration and state contracts only, 
 | dev-db | single TimescaleDB Community PostgreSQL and Valkey, project-scoped DB/roles and ACLs | DEV |
 | seaweedfs | shared S3 storage and Iceberg REST catalog (catalog off since 2026-11-28, `-port.iceberg=0`) | HOME |
 | qdrant | vector persistence for AI consumers | HOME |
-| neo4j | optional single-node graph persistence | OPTIONAL |
 | redisinsight | local connection/settings metadata and Redis/Valkey administration | OPTIONAL |
-| `labs/postgresql-ha`, `labs/valkey-cluster`, `labs/opensearch-cluster` | independent cluster rehearsals | LAB |
+| `labs/postgresql-ha`, `labs/valkey-cluster`, `labs/opensearch-cluster`, `labs/neo4j` | independent cluster and graph rehearsals (`labs/neo4j` moved from HOME on 2026-12-26) | LAB |
 | `labs/cassandra`, `labs/couchdb`, `labs/mongodb` | selected nonrelational engines | LAB |
 
 The PostgreSQL HA LAB keeps Patroni, etcd, the router and exporters; they do
@@ -102,7 +101,7 @@ The root Compose includes every `infra/04-data` package; profiles select them:
 `analytics-engineering` and `quality-results`; `seaweedfs` by
 `seaweedfs`, `storage`, the observability storage profiles, `mlops`,
 `data-science` and `lakehouse`; `qdrant` by `ai`, `ai-llm` and `qdrant`;
-`neo4j` by `graph`; `redisinsight` by `admin`
+`redisinsight` by `admin`
 and `admin-data`. LAB entrypoints are separate projects, excluded even from
 root `--profile '*'`, with their own network, state and credential contracts.
 POL-0078 owns the profile vocabulary.

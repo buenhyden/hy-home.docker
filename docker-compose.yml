@@ -503,9 +503,6 @@ secrets:
   # ── PostgreSQL (Patroni / Spilo) ───────────────────────
   # ── Cassandra ───────────────────────────────────────────
   # ── MongoDB ─────────────────────────────────────────────
-  # ── Neo4j ───────────────────────────────────────────────
-  neo4j_password:
-    file: ./secrets/db/neo4j/neo4j_password.txt
   # ── Valkey / Redis ─────────────────────────────────────
   mng_valkey_password:
     file: ./secrets/db/mng-valkey/mng_password.txt
@@ -647,7 +644,6 @@ include:
   # 04-data
   - infra/04-data/dev-db/docker-compose.yml
   - infra/04-data/mng-db/docker-compose.yml
-  - infra/04-data/neo4j/docker-compose.yml
   - infra/04-data/qdrant/docker-compose.yml
   - infra/04-data/redisinsight/docker-compose.yml
   - infra/04-data/seaweedfs/docker-compose.yml

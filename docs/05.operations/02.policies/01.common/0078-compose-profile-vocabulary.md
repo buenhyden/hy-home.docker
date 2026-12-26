@@ -1,6 +1,6 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.7.8"
+version: "2.7.9"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -73,13 +73,13 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | `dev` | baseline | 개발 접근·관측·메일 캡처; HOME 최소 선택과 다름 | `traefik`, `keycloak`, `oauth2-proxy`, `openbao`, `openbao-agent`, `mng-valkey`, `mng-valkey-exporter`, `mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`, `prometheus`, `grafana`, `grafana-db-provision`, `node-exporter`, `cadvisor`, `gatus`, `mailpit` | No | initialization: mng-pg-init, mng-pg-monitor-provision, grafana-db-provision | current |
 | `dev-data` | capability | 단일 개발 PG·Valkey와 그 지표 exporter를 명시적으로 선택 | `dev-pg`, `dev-pg-monitor-provision`, `dev-pg-exporter`, `dev-valkey`, `dev-valkey-exporter` | No | 새 개발 저장소 기동; 관리 DB·Valkey와 상태 분리; initialization: dev-pg-monitor-provision | current |
 | `firecrawl` | capability | 자체 호스팅 Firecrawl: API·Playwright·전용 NuQ PostgreSQL·valkey·RabbitMQ와 `firecrawl-egress`; host 포트 없음, 소비자는 `firecrawl-gate` 뒤(POL-0113) | `firecrawl-api`, `firecrawl-egress`, `firecrawl-gate`, `firecrawl-metrics-proxy`, `firecrawl-nuq-postgres`, `firecrawl-playwright`, `firecrawl-rabbitmq`, `firecrawl-redis` | No | normal service startup | current |
-| `graph` | role | 그래프 데이터 저장 | `neo4j` | No | normal service startup | current |
 | `iac` | automation | OpenTofu IaC 작업; apply는 별도 승인; Terrakube는 LAB `lab-terrakube`(PROD-ADR-0022 개정 2026-11-26) | `opentofu` | No | operator IaC execution | current |
 | `jupyterlab` | topology | 독립 LAB `labs/jupyterlab/docker-compose.yml`의 token 보호 단일 사용자 notebook | `jupyterlab` | No | `${LAB_DATA_DIR}/jupyterlab/work` bind; host port는 `LAB_HOST_BIND_IP`에만; MLflow endpoint는 선택 입력 | current |
 | `lab-dbt` | topology | 독립 LAB `labs/dbt/docker-compose.yml`의 dbt 변환 작업 | `dbt-db-provision`, `dbt` | No | initialization: dbt-db-provision (role·grant·target schema); `dbt run`/`build`는 target schema 쓰기; `LAB_DBT_DB_HOST` 승인 전 렌더링 전용 | current |
 | `lab-kafka` | topology | 독립 LAB Kafka 3-broker KRaft 구성·exporter·초기화와 Schema Registry·Debezium plugin Connect(PROD-ADR-0022 개정 2026-11-10) | `lab-kafka-1`, `lab-kafka-2`, `lab-kafka-3`, `lab-kafka-exporter`, `lab-kafka-init`, `lab-schema-registry`, `lab-kafka-connect` | No | initialization: lab-kafka-init; connector·원천 DB·credential은 선언하지 않으며 운영자 승인 대상 | current |
 | `lab-lakehouse` | topology | 독립 LAB `labs/lakehouse/docker-compose.yml`의 Iceberg batch·유지보수, SQL 조회, streaming 적재, 데이터 품질 검사 | `seaweedfs-table-bucket`, `spark`, `trino`, `flink-jobmanager`, `flink-taskmanager`, `great-expectations` | No | initialization: seaweedfs-table-bucket (table bucket·policy·namespace); 기본 `spark` 명령은 namespace 조회만; S3·catalog endpoint 승인 전 렌더링 전용 | current |
 | `lab-locust` | topology | root에서 분리된 Locust master/worker headless 부하 LAB | `lab-locust-master`, `lab-locust-worker` | No | `labs/locust/docker-compose.yml`의 별도 project/network/volume; target 승인 후에만 트래픽 생성 | current |
+| `lab-neo4j` | topology | 독립 LAB `labs/neo4j/docker-compose.yml`의 단일 Community 그래프 저장소; gateway route 없음(2026-12-26 HOME에서 이전) | `neo4j` | No | `${LAB_DATA_DIR}/neo4j/data` bind; host port(HTTP `18102`, Bolt `18103`)는 `LAB_HOST_BIND_IP`에만 | current |
 | `lab-open-notebook` | topology | 독립 LAB `labs/open-notebook/docker-compose.yml`의 노트북 워크스페이스와 전용 SurrealDB; gateway route 없음(2026-12-05 HOME에서 이전) | `open_notebook`, `surrealdb` | No | `${LAB_DATA_DIR}/open-notebook` bind; host port는 `LAB_HOST_BIND_IP`에만; `LAB_OPEN_NOTEBOOK_OLLAMA_BASE_URL` 필수 | current |
 | `lab-open-webui` | topology | 독립 LAB `labs/open-webui/docker-compose.yml`의 채팅·RAG 웹; Keycloak native OIDC(PROD-ADR-0022 개정 2026-11-10) | `open-webui` | No | `${LAB_DATA_DIR}/open-webui/data` bind; host port는 `LAB_HOST_BIND_IP`에만; `LAB_OPEN_WEBUI_OLLAMA_BASE_URL` 승인 전 렌더링 전용 | current |
 | `lab-storybook` | topology | 독립 LAB `labs/storybook/docker-compose.yml`의 정적 Storybook과 읽기 전용 문서 MCP; gateway route 없음(2026-12-10 HOME에서 이전) | `storybook`, `storybook-mcp` | No | host port는 `LAB_HOST_BIND_IP`에만; MCP는 https resource host·issuer·CA 파일을 LAB 입력으로 받음; 기본 정지 | current |
@@ -270,7 +270,7 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | POL-0078-R134 | 현재 선언과 목표를 읽을 때 | 필수: 2026-10-08 관찰과 구분한다 | none | none |
 | POL-0078-R135 | 서비스 퇴역 | 필수: 소비자 부재를 다시 확인한 별도 변경에서 source/문서/secret을 함께 제거한다 | 수동 | none |
 | POL-0078-R136 | Optional service disposition 표 | 금지: 이 표로 서비스를 삭제한다 | none | none |
-| POL-0078-R137 | 독립 LAB 이동이 예정된 root 서비스(Neo4j `graph`, Pact Broker `contract-testing`, WireMock `api-mock`) | 필수: `labs/<name>/`로 옮기는 각자의 변경이 들어오기 전까지 현재 root 소속과 profile로 다룬다. 문서·거버넌스 정리 변경으로 이동을 수행하거나 완료로 기록하지 않는다 | none | none |
+| POL-0078-R137 | 독립 LAB 이동이 예정된 root 서비스(Pact Broker `contract-testing`, WireMock `api-mock`; Neo4j는 2026-12-26 `lab-neo4j`로 이전 완료) | 필수: `labs/<name>/`로 옮기는 각자의 변경이 들어오기 전까지 현재 root 소속과 profile로 다룬다. 문서·거버넌스 정리 변경으로 이동을 수행하거나 완료로 기록하지 않는다 | none | none |
 | POL-0078-R138 | quality 책임 구분 | 필수: `infra/11-quality`(k6, WireMock, Pact Broker, Conftest, Mailpit)는 소프트웨어 검증을, 데이터 품질 검사는 LAB `lab-lakehouse`를 담당하게 하고 두 책임을 한 profile로 합치지 않는다 | none | none |
 | POL-0078-R139 | Restic `backup` | 필수: `infra/09-platform-ops/restic`의 backup orchestration으로 유지하고, 추적된 host unit source 변경 뒤 설치된 unit 갱신은 별도 승인된 운영 handoff로 한다 | 수동 | none |
 
@@ -480,7 +480,7 @@ named volume 또는 bind 경로이고, 퇴역 시 함께 다룰 상태다.
 [POL-0107](../15.labs/0107-lab-promotion.md)이 소유하는 HOME·LAB 구분에 따른
 독립 LAB 이동은 서비스마다 따로 한다. ComfyUI는 PROD-ADR-0023로 HOME에서 퇴역했다. Terrakube는 2026-11-26에
 LAB `lab-terrakube`로, Open Notebook과 SurrealDB는 2026-12-05에 LAB `lab-open-notebook`으로 이전했고
-단일 OpenSearch는 같은 날 퇴역했다. Storybook과 문서 MCP는 2026-12-10에 LAB `lab-storybook`으로 이전했다. Neo4j, Pact Broker, WireMock은 이동 전까지 각 루트 profile에 남는다.
+단일 OpenSearch는 같은 날 퇴역했다. Storybook과 문서 MCP는 2026-12-10에 LAB `lab-storybook`으로, Neo4j는 2026-12-26에 LAB `lab-neo4j`로 이전했다. Pact Broker, WireMock은 이동 전까지 각 루트 profile에 남는다.
 현재 선언과 목표를 읽을 때 2026-10-08 관찰과 구분한다.
 
 | Service group | Role | Consumer | 비용(CPU / MiB) | 보존 데이터 | Decision | 퇴역 조건 | Host 2026-10-08 |
@@ -497,7 +497,7 @@ LAB `lab-terrakube`로, Open Notebook과 SurrealDB는 2026-12-05에 LAB `lab-ope
 | Spark, Flink, Trino, Great Expectations | lakehouse batch·stream·query·검증 | lakehouse 작업 | 8 / 7936 | `flink-checkpoints`(퇴역한 Spec 이후 `${LAB_DATA_DIR}/lakehouse/flink/checkpoints`); 데이터는 object store | 2026-11-04 LAB `labs/lakehouse/docker-compose.yml`로 이전; one-shot·예산 검사 | 기능·학습 시나리오가 없을 때 선택하지 않음 | 미실행 |
 | Superset | BI | 운영자 | 2.5 / 1792 | MNG PostgreSQL DB | 2026-11-04 LAB `labs/superset/docker-compose.yml`로 이전 | 대시보드 소비자가 없을 때 | 미실행 |
 | Open WebUI | 채팅·RAG UI | 사용자 1명, 마지막 활동 2026-10-26 | 2 / 2048 | `open-webui`(이전 후 `${LAB_DATA_DIR}/open-webui/data`) | 2026-11-10 LAB `labs/open-webui/docker-compose.yml`로 이전; HOME 컨테이너·volume 퇴역은 별도 승인 | 채팅 실험 수요가 없을 때 | 실행 |
-| Neo4j | graph | 이름 있는 소비자 없음 | 1 / 512 | `neo4j-data` | 현재 루트의 선택형 `graph`; 독립 LAB 이동 예정 | 별도 이동 작업에서 상태와 소비자를 확인 | 미실행 |
+| Neo4j | graph | 이름 있는 소비자 없음 | 1 / 512 | `neo4j-data`(이전 후 `${LAB_DATA_DIR}/neo4j/data`) | 2026-12-26 LAB `labs/neo4j/docker-compose.yml`로 이전(`lab-neo4j`) | 완료. HOME 데이터는 소유자가 정할 때까지 지우지 않음 | 미실행 |
 | RedisInsight | Valkey UI | 운영자 | 1 / 512 | `redisinsight-data`(연결 정의) | OPTIONAL `admin` | Valkey 조회 수요가 없을 때 | 실행 |
 | Terrakube | IaC server | 운영자 | 5 / 3584 | LAB `terrakube-pg`와 `${LAB_DATA_DIR}/terrakube/state`(이전 전 HOME DB는 빈 상태) | 2026-11-26 LAB `labs/terrakube/docker-compose.yml`로 이전; HOME role·DB·bucket 런타임 정리는 별도 승인 단계 | IaC 협업 실험 수요가 없을 때 | 미실행 |
 | JupyterLab, MLflow | data science·실험 추적 | MLflow는 JupyterLab | 3.5 / 3328 | MNG PostgreSQL DB, object store artifact | MLflow OPTIONAL; 2026-12-26 실측(7일 요청 0, 누적 run 7건, 주 소비자 JupyterLab 이미 LAB 이전)으로 소유자 승인 아래 라이브 중단(데이터 유지) 및 독립 LAB 이전 검토 대상; JupyterLab은 2026-11-04 LAB `labs/jupyterlab/docker-compose.yml`로 이전 | 실험 추적 수요가 없을 때 | 미실행 |
@@ -525,7 +525,7 @@ n8n-sandbox부터 WireMock까지의 행은 2026-12-15 소유자 결정에 따라
 이 표는 서비스를 삭제하지 않는다. 퇴역은 소비자 부재를 다시 확인한 별도 변경에서
 source·문서·secret을 함께 제거한다.
 
-Neo4j, Pact Broker, WireMock의 LAB 이동은 예정 의무이며 현재 상태가 아니다. 각 이동은 `labs/<name>/`에
+Pact Broker, WireMock의 LAB 이동은 예정 의무이며 현재 상태가 아니다(Neo4j는 2026-12-26 `labs/neo4j/`로 이전 완료). 각 이동은 `labs/<name>/`에
 들어오는 자기 변경으로만 끝나고, 그 전까지는 root include와 위 profile이 정본이다. 이동 뒤에도 HOME에
 남은 데이터의 보존·삭제는 소유자 결정 전까지 지우지 않는다. quality 책임은 나눈다:
 `infra/11-quality`는 소프트웨어 검증(k6, WireMock, Pact Broker, Conftest, Mailpit)을, 데이터 품질 검사는

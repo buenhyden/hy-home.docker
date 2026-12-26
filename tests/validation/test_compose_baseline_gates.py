@@ -5937,7 +5937,6 @@ ROUTES_WITHOUT_SSO = {
     "oauth2-proxy": "identity-provider",
     # Application or gateway credentials
     "dashboard": "gateway-basic-auth",
-    "neo4j": "app-credentials",
     "prometheus-api": "gateway-basic-auth",
     "searxng-api": "gateway-basic-auth",
     "qdrant-api": "gateway-basic-auth",

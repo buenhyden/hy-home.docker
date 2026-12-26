@@ -1,13 +1,13 @@
 ---
 title: "독립 LAB 문서 가이드"
-version: "1.3.3"
+version: "1.3.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 ---
 
@@ -34,6 +34,7 @@ layer: "operations"
 | [0026-couchdb.md](0026-couchdb.md) | 이 문서는 CouchDB Compose 구현의 3노드 클러스터 사용 기준을 설명한다. `couchdb-1`, `couchdb-2`, `couchdb-3`, `couchdb-cluster-init`는 정확히 `couchdb` profile과 선언된 ne |
 | [0027-mongodb.md](0027-mongodb.md) | 이 문서는 MongoDB Compose 구현의 replica set 사용 기준을 설명한다. 여섯 서비스는 모두 정확히 `mongodb` profile과 선언된 network에서 동작한다. frozen classification은 `LAB`이고 두 da |
 | [0031-postgresql-cluster.md](0031-postgresql-cluster.md) | 이 문서는 PostgreSQL cluster Compose 구현의 etcd/Patroni/HAProxy stack을 설명한다. 열한 서비스는 모두 exact `postgres-ha` profile에서 동작한다. frozen classification은 |
+| [0033-neo4j.md](0033-neo4j.md) | 독립 LAB `labs/neo4j/docker-compose.yml`의 단일 Community `neo4j`(`lab-neo4j` profile) 구성, loopback 게시, secret, healthcheck를 설명한다(2026-12-26 HOME에서 이전). |
 | [0057-open-webui.md](0057-open-webui.md) | 독립 LAB `labs/open-webui/docker-compose.yml`의 채팅·RAG 웹 애플리케이션이다. gateway route 없이 loopback port로 게시하며 Ollama와 Keycloak은 LAB 입력으로만 찾는다. |
 | [0062-locust.md](0062-locust.md) | Locust는 `labs/locust/docker-compose.yml`의 `lab-locust-master`와 `lab-locust-worker`로 구성된 독립 LAB 분산 부하 생성기다. HOME root Compose와 `testing` profile에는 포함되지 않는다. |
 | [0066-sonarqube.md](0066-sonarqube.md) | SonarQube Community Build는 독립 LAB `labs/sonarqube/docker-compose.yml`(project `hy-home-lab-sonarqube`)의 `sonarqube` service로 운영하는 코드 품질·SAST 도구다. |

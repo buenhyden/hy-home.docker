@@ -23,7 +23,6 @@ DATA = (
     "mng-db",
     "dev-db",
     "seaweedfs",
-    "neo4j",
     "qdrant",
 )
 # Analytics packages left the root for standalone LABs.
@@ -201,6 +200,7 @@ class TierLayoutTests(unittest.TestCase):
             "infra/11-quality/wiremock/docker-compose.yml",
             "infra/11-quality/pact-broker/docker-compose.yml",
             "infra/11-quality/mailpit/docker-compose.yml",
+            "labs/neo4j/docker-compose.yml",
         )
         cases = (
             (

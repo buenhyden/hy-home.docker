@@ -88,9 +88,6 @@ check_dir() {
 is_optional_secret() {
   local path="$1"
   case "$path" in
-  ./secrets/db/neo4j/neo4j_password.txt)
-    return 0
-    ;;
   *)
     return 1
     ;;

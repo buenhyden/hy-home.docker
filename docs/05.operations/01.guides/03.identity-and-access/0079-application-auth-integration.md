@@ -1,13 +1,13 @@
 ---
 title: "Application Authentication Integration Guide"
-version: "1.10.7"
+version: "1.10.8"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-25"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "GDE-0079"
 parent_ids:
@@ -408,7 +408,6 @@ TCP router는 두지 않는다.
 | `airflow`, `dozzle`, `gatus`, `grafana`, `kafka-ui`, `openbao` | native OIDC(Dozzle은 IP allowlist도 적용) |
 | `n8n` | n8n 자체 로그인과 API 인증(owner 결정 2026-11-09, `gateway-standard-chain@file`만 사용); 요청 본문은 `N8N_PAYLOAD_SIZE_MAX`로 제한 |
 | `keycloak`, `oauth2-proxy` | identity provider와 ForwardAuth 서비스 자체 |
-| `neo4j` | application 관리자 credential |
 | `dashboard`(Traefik), `prometheus-api`, `searxng-api`, `qdrant-api` | Traefik basic auth(`prometheus-api`, `searxng-api`, `qdrant-api`는 `Authorization: Basic` 헤더가 있는 요청만 받고, 헤더 없는 요청은 SSO router로 간다. `qdrant-api`는 서버 B만 받고 Qdrant `api-key`도 필요하다. `searxng-api`는 `searxng-gate`로 가며 htpasswd 사용자 이름별 예산(값은 POL-0110-R14)과 retry 없는 `gateway-machine-chain@file`을 쓴다(POL-0110-R12~R15)) |
 | `s3` | S3 SigV4 identity |
 | `blog-receiver-otlp` | Alloy `blog_receiver` 수신기의 Bearer(`blog_receiver_signal_token`, 수신기 전용, Hermes 토큰과 별개); `blog-receiver-otlp.<domain>`의 `POST /v1/metrics`만, 출발지 `HERMES_OTLP_SOURCE_IP`(서버 B의 수신기, Hermes와 같은 호스트) |
