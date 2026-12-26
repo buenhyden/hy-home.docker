@@ -14,10 +14,13 @@ x-seaweedfs: &seaweedfs
   image: chrislusf/seaweedfs:4.56@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d
   user: '1000:1000'
   entrypoint: [ '/bin/sh', '/opt/hyhome/hyhome-seaweedfs.sh' ]
-  # weed reads security.toml from the working directory first; keep that the
-  # generated file's directory, never a data bind.
+  # weed reads security.toml from the working directory first; keep generated
+  # security.toml and s3.json in RAM-only tmpfs, never container overlayfs or a data bind.
   working_dir: /etc/seaweedfs
-  read_only: false
+  read_only: true
+  tmpfs:
+    - /tmp
+    - /etc/seaweedfs:uid=1000,gid=1000,mode=0700
   secrets:
     - seaweedfs_jwt_volume_key
     - seaweedfs_jwt_filer_key
@@ -241,7 +244,7 @@ services:
       traefik.http.routers.s3.entrypoints: websecure
       traefik.http.routers.s3.tls: 'true'
       traefik.http.services.s3.loadbalancer.server.port: ${SEAWEEDFS_S3_HTTP_PORT:-8333}
-      traefik.http.routers.s3.middlewares: gateway-standard-chain@file
+      traefik.http.routers.s3.middlewares: gateway-machine-chain@file
     depends_on:
       seaweedfs-filer:
         condition: service_healthy

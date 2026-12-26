@@ -84,6 +84,21 @@ services:
       - maintenance_work_mem=128MB
       - -c
       - statement_timeout=30s
+      # Align planner and WAL settings with the HDD backing dev-pg-data (POL-0102).
+      - -c
+      - wal_compression=lz4
+      - -c
+      - wal_buffers=16MB
+      - -c
+      - checkpoint_timeout=15min
+      - -c
+      - random_page_cost=4
+      - -c
+      - effective_io_concurrency=16
+      - -c
+      - idle_in_transaction_session_timeout=5min
+      - -c
+      - log_min_duration_statement=1000ms
     ports:
       - '127.0.0.1:${DEV_PG_HOST_PORT:-25433}:5432'
     volumes:

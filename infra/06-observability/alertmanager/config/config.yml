@@ -24,10 +24,20 @@ inhibit_rules:
     target_matchers: [severity="warning"]
     equal: ["alertname", "instance", "job"]
 
-  # Suppress service-level alerts if the underlying Node/Infrastructure is down
-  - source_matchers: [alertname="InstanceDown"]
-    target_matchers: [domain=~"apps|datastores|messaging"]
-    equal: ["instance"]
+  # Suppress secondary warning alerts when Prometheus loses all scrape targets
+  - source_matchers: [alertname="PrometheusAllTargetsMissing"]
+    target_matchers: [severity="warning"]
+    equal: ["cluster"]
+
+  # Suppress datastore exporter/slow-scrape warnings when the database itself is down
+  - source_matchers: [alertname=~"PostgresDown|DevPostgresDown|ValkeyDown|DevValkeyDown"]
+    target_matchers: [alertname=~"MngDatastoreExporterDown|DevDatastoreExporterDown|DatastoreScrapeSlow"]
+    equal: ["db_scope", "db_engine"]
+
+  # Suppress SeaweedFS node metric warnings when the S3 gateway is already down
+  - source_matchers: [alertname="SeaweedFSS3Down"]
+    target_matchers: [alertname="SeaweedFSNodeMetricsDown"]
+    equal: ["domain"]
 
 receivers:
   - name: "team-notifications-slack"
