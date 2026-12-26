@@ -76371,7 +76371,13 @@
         "docker-compose.yml"
       ],
       "previous_service_source_bindings": [],
-      "meaning": "1 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 0 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance."
+      "meaning": "1 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 0 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance.",
+      "removed_inputs": [
+        "infra/04-data/neo4j/docker-compose.yml"
+      ],
+      "removed_services": [
+        "neo4j"
+      ]
     }
   ],
   "delivery_preconditions": {
