@@ -64,7 +64,7 @@ def sha(text):
 
 def report(**change):
     given = {
-        "round_id": "r1",
+        "report_id": "r1",
         "job_id": "drive-jobs-briefing",
         "run_key": "job-20261225-0800-am",
         "doc_id": DOC,
@@ -105,15 +105,23 @@ class Contract(unittest.TestCase):
 
     def test_the_relay_only_reads_drive_and_submits_inside(self):
         web = [n for n in load(RELAY)["nodes"] if n["type"].endswith("httpRequest")]
-        self.assertEqual(["Get Info", "Get Text", "Submit"], [n["name"] for n in web])
-        for n in web[:2]:
+        names = ["List Folders", "Get Info", "Get Text", "Submit", "Get Written"]
+        self.assertEqual(names, [n["name"] for n in web])
+        for n in web[:3]:
             p = n["parameters"]
             self.assertEqual("GET", p["method"])
-            self.assertTrue(
-                p["url"].startswith("=https://www.googleapis.com/drive/v3/files/")
+            self.assertRegex(
+                p["url"], r"^=https://www\.googleapis\.com/drive/v3/files[/?]"
             )
             self.assertFalse(n["retryOnFail"])
-        submit = web[2]
+        self.assertTrue(web[0]["executeOnce"])
+        metrics = web[4]["parameters"]
+        self.assertEqual("GET", metrics["method"])
+        # The Gateway shows its metrics to Prometheus only.
+        self.assertTrue(
+            metrics["url"].startswith("http://prometheus:9090/api/v1/query?")
+        )
+        submit = web[3]
         self.assertEqual(
             "http://blog-ingestion:8787/v1/drive-exports", submit["parameters"]["url"]
         )
@@ -132,6 +140,9 @@ class Contract(unittest.TestCase):
             for i, targets in enumerate(outs["main"])
         }
         loop = "Loop Over Reports"
+        self.assertEqual(["List Folders"], links[("Due Reports", 0)])
+        self.assertEqual(["Each Report"], links[("List Folders", 0)])
+        self.assertEqual([loop], links[("Each Report", 0)])
         self.assertEqual([], links[(loop, 0)])
         self.assertEqual(["Get Info"], links[(loop, 1)])
         self.assertEqual(["Read Answer"], links[("Changed?", 1)])
@@ -184,12 +195,22 @@ LIMIT = {"error": {"errors": [{"reason": "userRateLimitExceeded"}]}}
 INFO = {
     "mimeType": "application/vnd.google-apps.document",
     "modifiedTime": "2026-12-25T00:01:00.000Z",
+    "parents": ["month"],
 }
+FOLDERS = [
+    {"id": "month", "name": "2026-12", "parents": ["year"]},
+    {"id": "year", "name": "2026", "parents": ["not-shared"]},
+    {"id": "old", "name": "2025", "parents": ["archive"]},
+    {"id": "archive", "name": "_archive", "parents": ["not-shared"]},
+]
+RUN = "run_id: job-20261225-0800-am\n\n"
 
 
 class OneReport(unittest.TestCase):
-    def info(self, answer, **change):
+    def info(self, answer, folders=None, **change):
         refs = {"Due Reports": [report(run_key="other"), report(**change)]}
+        listed = {"statusCode": 200, "body": {"files": FOLDERS}}
+        refs["List Folders"] = [folders or listed]
         return run(RELAY, "Check Info", [answer], refs, index=1)["ok"][0]
 
     def test_a_document_is_fetched_when_it_is_new_or_changed(self):
@@ -226,6 +247,67 @@ class OneReport(unittest.TestCase):
                 (False, verdict, error), (out["fetch"], out["verdict"], out["error"])
             )
 
+    def test_the_folder_of_a_report_must_be_known_and_no_archive(self):
+        def info(*parents, **change):
+            body = {**INFO, "parents": list(parents)}
+            return self.info({"statusCode": 200, "body": body}, **change)
+
+        self.assertEqual((True, ""), (info("month")["fetch"], info("month")["error"]))
+        for parents, error in (
+            (["old"], "archived"),
+            (["archive"], "archived"),
+            (["elsewhere"], "folder_unknown"),
+            ([], "folder_unknown"),
+        ):
+            out = info(*parents)
+            self.assertEqual(
+                (False, "refused", error), (out["fetch"], out["verdict"], out["error"])
+            )
+            # Sharing or moving a folder does not change the document.
+            self.assertEqual("", out["modified"])
+        # A delivered report may be archived later.
+        same = {"export_state": "done", "doc_modified": INFO["modifiedTime"]}
+        self.assertEqual("same", info("old", **same)["verdict"])
+        # Without the whole list nothing can be said about a report.
+        for listed, error in (
+            ({"statusCode": 500, "body": {}}, "drive_folders_500"),
+            ({"error": "timeout"}, "drive_folders_no_answer"),
+            (
+                {"statusCode": 200, "body": {"files": [], "nextPageToken": "x"}},
+                "drive_folders_incomplete",
+            ),
+        ):
+            out = info("month", folders=listed)
+            self.assertEqual(("down", error), (out["verdict"], out["error"]))
+
+    def test_the_first_line_must_name_the_key(self):
+        key = "job-20261225-0800-am"
+        for text, error in (
+            (f"run_id: {key}\n본문", ""),
+            (f"\ufeff\n**run\\_id:** {key}  \n본문", ""),
+            (f"run\\_id: {key}, 실행 시각: 2026-12-25 08:00 KST\n", ""),
+            (f"run_id: {key}-r2\n본문", "wrong_run_id"),
+            ("run_id: job-20261224-2236-adhoc\n본문", "wrong_run_id"),
+            (f"제목\nrun_id: {key}\n", "no_run_id"),
+            ("본문", "no_run_id"),
+        ):
+            out = self.text({"statusCode": 200, "data": text})
+            self.assertEqual((error == "", error), (out["send"], out["error"]), text)
+        out = self.answer({"statusCode": 400, "body": {"error": "RUN_ID_MISMATCH"}})
+        self.assertEqual(("refused", "wrong_run_id"), (out["result"], out["error"]))
+
+    def test_the_written_reports_are_counted_or_unknown(self):
+        def count(result):
+            body = {"status": "success", "data": {"result": result}}
+            answer = {"statusCode": 200, "body": body}
+            return run(RELAY, "Count Written", [answer])["ok"][0]["written"]
+
+        self.assertEqual("17", count([{"value": [1, "17"]}]))
+        for unknown in ([], [{"value": [1, "NaN"]}]):
+            self.assertEqual("", count(unknown))
+        found = run(RELAY, "Count Written", [{"error": "x"}])["ok"]
+        self.assertEqual([{"written": ""}], found)
+
     def text(self, answer, **change):
         refs = {"Check Info": [{"report": report(**change), "modified": "m"}]}
         out = run(RELAY, "Read Text", [answer], refs)["ok"][0]
@@ -234,7 +316,8 @@ class OneReport(unittest.TestCase):
         ][0]
 
     def test_the_payload_is_what_the_gateway_takes(self):
-        out = self.text({"statusCode": 200, "data": "본문"})
+        text = RUN + "본문"
+        out = self.text({"statusCode": 200, "data": text})
         self.assertTrue(out["send"])
         self.assertEqual(
             {
@@ -243,8 +326,8 @@ class OneReport(unittest.TestCase):
                 "doc_id": DOC,
                 "doc_modified": "m",
                 "source_url": f"https://docs.google.com/document/d/{DOC}/edit",
-                "sha256": sha("본문"),
-                "content": "본문",
+                "sha256": sha(text),
+                "content": text,
             },
             out["payload"],
         )
@@ -254,7 +337,7 @@ class OneReport(unittest.TestCase):
         jobs = set(re.findall(r'^    \("(drive-[a-z-]+)", "[A-Z]', source, re.M))
         self.assertEqual(6, len(jobs))
         folders = {
-            self.text({"statusCode": 200, "data": "a"}, job_id=job)["payload"]["bundle"]
+            self.text({"statusCode": 200, "data": RUN}, job_id=job)["payload"]["bundle"]
             for job in jobs
         }
         self.assertEqual(6, len(folders))
@@ -280,8 +363,8 @@ class OneReport(unittest.TestCase):
                 "no_bundle",
             ),
             (
-                {"statusCode": 200, "data": "a"},
-                {"export_sha256": sha("a")},
+                {"statusCode": 200, "data": RUN + "a"},
+                {"export_sha256": sha(RUN + "a")},
                 "final",
                 "",
             ),
@@ -292,7 +375,12 @@ class OneReport(unittest.TestCase):
                 "again",
                 "doc_unreadable",
             ),
-            ({"statusCode": 200, "data": "가" * 400_000}, {}, "refused", "too_large"),
+            (
+                {"statusCode": 200, "data": RUN + "가" * 400_000},
+                {},
+                "refused",
+                "too_large",
+            ),
             ({"statusCode": 200, "data": " "}, {}, "again", "doc_empty"),
             ({"statusCode": 404}, {}, "again", "doc_unreadable"),
             ({"error": "x"}, {}, "down", "drive_no_answer"),
@@ -304,7 +392,7 @@ class OneReport(unittest.TestCase):
             self.assertIsNone(out["payload"])
         # A text that goes back to an earlier one is sent again: only the last counts.
         self.assertTrue(
-            self.text({"statusCode": 200, "data": "a"}, export_sha256=sha("b"))["send"]
+            self.text({"statusCode": 200, "data": RUN}, export_sha256=sha("b"))["send"]
         )
 
     def answer(self, response, now=START, fetch=True, **checked):
@@ -322,6 +410,7 @@ class OneReport(unittest.TestCase):
             self.assertEqual(
                 ("final", sha("a"), True), (out["result"], out["sha256"], out["go"])
             )
+            self.assertEqual(result, out["answer"])
 
     def test_an_older_document_is_told_and_waits_for_an_edit(self):
         # The row names document A again after a newer one, B, was delivered.

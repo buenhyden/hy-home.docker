@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay Task"
-version: 0.1.6
+version: 0.1.7
 type: sdlc/task
 status: draft
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-25"
+updated: "2026-12-26"
 layer: specs
 artifact_id: "SPEC-0008-TSK-0001"
 parent_ids:
@@ -22,7 +22,7 @@ created: "2026-12-25"
 
 ### Objective and Parent
 
-This Task executes W1 to W4 of [SPEC-0008-PLAN-0001](../plan.md).
+This Task executes W1 to W5 of [SPEC-0008-PLAN-0001](../plan.md).
 
 ### Inputs and Authority
 
@@ -160,6 +160,17 @@ merge and any step on the host are not covered.
   line names another run ID. The tag before it would delete the first report. The pin
   changes here; the exchange on the host waits for the owner. The relay stays off until
   its own change for repeats, checks and folders is on the host.
+- W5: the owner's rules of 2026-12-25 ask that a repeat adds to its round, that the relay
+  checks row, folder and run ID before it sends, and that the next briefing email tells what
+  became of the reports. Each key of the round log now has a report of its own in the
+  ledger. The folders come from one list for each run, not from a walk for each document.
+  Three rounds of 2026-12-24 had been stored under an old `-r2` key and again under an extra
+  key, with one document each; the new table never held those old keys.
+  An independent read-only review found one high, four medium and five low points. The high
+  one: n8n cannot reach the metrics of the Gateway, so the email would always have told that
+  nothing was written. The number now comes from Prometheus, and is told as unknown when it
+  is missing. All were corrected before the commit; only the author checked that. One limit
+  stays: a folder that is not shared cannot be seen, so an archive must lie in a shared one.
 - The handover of W3 waits for W2.
 
 ## Verification Evidence
@@ -176,6 +187,9 @@ merge and any step on the host are not covered.
 | E06 | AC-0001, AC-0002 | W4 | automated | The ledger of the W4 change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_drive_briefing.LedgerSql` | 0 | PASS | This Task: 10 tests in one shared container; the new ledger over the live one was tried by a script outside the repository | true | - |
 | E07 | AC-0001 | W4 | automated | Requests of the relay for the six jobs, a repeat and a correction | The submission code of the Gateway tag `ingestion-gateway-a864437219`, database in memory | A script outside the repository | 0 | PASS | This Task: all taken; without `bundle` the same request is refused | true | - |
 | E08 | AC-0001, AC-0002 | W4 | automated | The relay that tells `superseded` | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_vault_export_relay` | 0 | PASS | This Task: the new test failed before the change | true | - |
+| E09 | AC-0001, AC-0002, AC-0006 | W5 | automated | The flows of the W5 change | Python 3.12.3 unittest, Node.js | `python3 -m unittest tests.validation.test_n8n_vault_export_relay tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: 24 and 67 tests, without the ledger class | true | - |
+| E10 | AC-0001, AC-0002, AC-0006 | W5 | automated | The ledger of the W5 change, also over the one of main | PostgreSQL container without a network | `HYHOME_INTEGRATION=1`, the ledger class of `tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: 17 tests in one shared container | true | - |
+| E11 | AC-0001, AC-0006 | W5 | automated | Requests of the relay for the six jobs, a repeat and a wrong key | The submission code of the Gateway tag `ingestion-gateway-a7be17e694`, database in memory | A script outside the repository | 0 | PASS | This Task: made-up documents; the wrong key was refused | true | - |
 
 ### Resolution Links
 
@@ -192,6 +206,7 @@ E03 is open, and E04 has no real series yet. The relay has not run in a real n8n
 | AC-0003 | undecided | pending | - | - | - | @buenhyden | - |
 | AC-0004 | undecided | pending | - | - | - | @buenhyden | - |
 | AC-0005 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0006 | undecided | pending | - | - | - | @buenhyden | - |
 
 ### Remaining Conditions
 

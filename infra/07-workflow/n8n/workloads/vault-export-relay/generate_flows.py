@@ -33,7 +33,14 @@ SETTINGS = {
     "callerPolicy": "workflowsFromSameOwner",
     "errorWorkflow": "OpsErrorAlert001",
 }
-DRIVE = "https://www.googleapis.com/drive/v3/files/"
+DRIVE = "https://www.googleapis.com/drive/v3/files"
+# Every folder that is shared with the service account. One list for each run is enough to
+# walk up from a report.
+FOLDERS = (
+    "?q=mimeType%3D%27application%2Fvnd.google-apps.folder%27%20and%20trashed%3Dfalse"
+    "&fields=nextPageToken,files(id,name,parents)&pageSize=1000"
+    "&supportsAllDrives=true&includeItemsFromAllDrives=true"
+)
 
 # Google answers 403 for a document that is not shared, and also for a rate limit or an
 # API that is switched off. Only the first concerns the report.
@@ -42,7 +49,8 @@ const denied = (code, body) => code === 404 || (code === 403 && /^(insufficientF
 """
 
 # The nodes of the loop run once for each report, so the run index names it. A verdict
-# ends the way of a report: same, again, refused or down (see record_export).
+# ends the way of a report: same, again, refused or down (see record_export). A folder is
+# no part of the document, so a report that is refused for it is looked at in every run.
 CHECK_INFO = (
     DENIED
     + r"""
@@ -50,11 +58,23 @@ const report = $('Due Reports').all()[$runIndex].json;
 const r = $input.first().json;
 const code = Number(r.statusCode) || 0;
 const info = r.body && typeof r.body === 'object' ? r.body : {};
-const out = (verdict, error = '') => [{ json: { report, modified: String(info.modifiedTime ?? ''), fetch: verdict === '', verdict, error } }];
+const out = (verdict, error = '') => [{ json: { report, modified: /^(archived|folder_unknown)$/.test(error) ? '' : String(info.modifiedTime ?? ''), fetch: verdict === '', verdict, error } }];
 if (denied(code, info)) return out('again', 'doc_unreadable');
 if (code !== 200) return out('down', `drive_${code || 'no_answer'}`);
 if (info.trashed || info.mimeType !== 'application/vnd.google-apps.document' || Number.isNaN(Date.parse(info.modifiedTime))) return out('again', 'doc_unusable');
-return out(['done', 'failed'].includes(report.export_state) && report.doc_modified === info.modifiedTime ? 'same' : '');
+if (['done', 'failed'].includes(report.export_state) && report.doc_modified === info.modifiedTime) return out('same');
+// The receiver cannot see the folder, so an archived report has to stop here.
+const list = $('List Folders').first().json;
+const listed = Number(list.statusCode) || 0;
+if (listed !== 200 || !Array.isArray(list.body?.files) || list.body.nextPageToken) return out('down', listed === 200 ? 'drive_folders_incomplete' : `drive_folders_${listed || 'no_answer'}`);
+const folders = new Map(list.body.files.map((f) => [f.id, f]));
+let folder = folders.get(info.parents?.[0]);
+if (!folder) return out('refused', 'folder_unknown');
+for (let n = 0; folder && n < 50; n += 1) {
+  if (folder.name === '_archive') return out('refused', 'archived');
+  folder = folders.get(folder.parents?.[0]);
+}
+return out('');
 """
 )
 
@@ -85,14 +105,19 @@ BUNDLES = {
 }
 
 # The contract with the Gateway is in this node, in BUNDLES and in Read Answer only
-# (openapi-drive-v1.json of the Gateway, tag ingestion-gateway-a864437219).
+# (openapi-drive-v1.json of the Gateway, tag ingestion-gateway-a7be17e694).
 CHECK_TEXT = r"""
 const BUNDLES = __BUNDLES__;
 const { report, modified, text, sha256, verdict, error } = $input.first().json;
 const bundle = BUNDLES[report.job_id];
 const payload = { run_id: report.run_key, bundle, doc_id: report.doc_id, doc_modified: modified,
   source_url: `https://docs.google.com/document/d/${report.doc_id}/edit`, sha256, content: text };
-const [end, why] = verdict ? [verdict, error] : !bundle ? ['refused', 'no_bundle'] : sha256 === report.export_sha256 ? ['final', '']
+// The first line names the key of the round log. The Gateway refuses another key, but it
+// takes a report that names none.
+const first = String(text ?? '').replace(/^\uFEFF/, '').trimStart().split(/[\r\n]/, 1)[0].slice(0, 300).replace(/[\\*`]/g, '');
+const stated = /^run_id:\s*([\w-]+)/.exec(first)?.[1] ?? '';
+const [end, why] = verdict ? [verdict, error] : !bundle ? ['refused', 'no_bundle']
+  : stated !== report.run_key ? ['refused', stated ? 'wrong_run_id' : 'no_run_id'] : sha256 === report.export_sha256 ? ['final', '']
   : Buffer.byteLength(JSON.stringify(payload)) > 1048576 ? ['refused', 'too_large'] : ['', ''];
 // Without a folder the document is not to blame, so the next run looks again.
 return [{ json: { report, modified: why === 'no_bundle' ? '' : modified, sha256, send: end === '', payload: end ? null : payload, verdict: end, error: why } }];
@@ -105,21 +130,30 @@ READ_ANSWER = r"""
 const FINAL = ['accepted', 'duplicate', 'held'];
 const info = $('Check Info').last().json;
 const { report, modified, sha256 = '', verdict, error } = info.fetch ? $('Check Text').last().json : info;
-let [result, why] = [verdict, error];
+let [result, why, answer] = [verdict, error, ''];
 if (!result) {
   const r = $input.first().json;
   const code = Number(r.statusCode) || 0;
-  if ([200, 201].includes(code) && FINAL.includes(r.body?.result)) result = 'final';
-  // The Gateway keeps a newer document of this round, so the one that the tracker names
-  // is not in the vault. An edit of the document makes it the newer one.
+  if ([200, 201].includes(code) && FINAL.includes(r.body?.result)) [result, answer] = ['final', r.body.result];
+  // The Gateway keeps a newer document of this key, so the one that the tracker names is
+  // not in the vault. An edit of the document makes it the newer one.
   else if ([200, 201].includes(code) && r.body?.result === 'superseded') [result, why] = ['refused', 'superseded'];
+  else if (code === 400 && r.body?.error === 'RUN_ID_MISMATCH') [result, why] = ['refused', 'wrong_run_id'];
   else if ([400, 409, 413, 415, 422].includes(code)) [result, why] = ['refused', `refused_${code}`];
   else if (code === 500) [result, why] = ['again', 'gateway_500'];
   else [result, why] = ['down', `gateway_${code || 'no_answer'}`];
 }
 const inTime = (Date.now() - Date.parse($('In The Windows').first().json.timestamp)) / 1000 < __BUDGET__;
-return [{ json: { round_id: report.round_id, run_key: report.run_key, doc_id: report.doc_id, result, sha256: result === 'final' ? sha256 : '',
+return [{ json: { report_id: report.report_id, run_key: report.run_key, doc_id: report.doc_id, result, answer, sha256: result === 'final' ? sha256 : '',
   modified, error: why, go: result !== 'down' && inTime } }];
+"""
+
+
+# The Gateway tells only by its metrics how many reports the receiver took. n8n cannot
+# reach them, so the number comes from Prometheus. No number is told as unknown.
+COUNT_WRITTEN = r"""
+const n = $input.first().json.body?.data?.result?.[0]?.value?.[1];
+return [{ json: { written: /^\d{1,9}$/.test(n ?? '') ? n : '' } }];
 """
 
 
@@ -153,7 +187,7 @@ def sql(name, x, query, params="", y=0, **extra):
     return node(name, "postgres", 2.9, x, params, y, **extra)
 
 
-def drive(name, x, path, **response):
+def drive(name, x, path, once=False, **response):
     # A credential of its own for HTTP requests, whose only scope is reading.
     return node(
         name,
@@ -175,6 +209,7 @@ def drive(name, x, path, **response):
         },
         retryOnFail=False,
         onError="continueRegularOutput",
+        **({"executeOnce": True} if once else {}),
     )
 
 
@@ -240,6 +275,8 @@ relay = flow(
             f"SELECT * FROM drive_briefing.due_exports({REPORTS_PER_RUN});",
             executeOnce=True,
         ),
+        drive("List Folders", 300, FOLDERS, once=True, responseFormat="json"),
+        code("Each Report", 350, "return $('Due Reports').all();"),
         node(
             "Loop Over Reports",
             "splitInBatches",
@@ -250,7 +287,7 @@ relay = flow(
         drive(
             "Get Info",
             600,
-            "{{ $json.doc_id }}?fields=mimeType,modifiedTime,trashed&supportsAllDrives=true",
+            "/{{ $json.doc_id }}?fields=mimeType,modifiedTime,trashed,parents&supportsAllDrives=true",
             responseFormat="json",
         ),
         code("Check Info", 800, CHECK_INFO),
@@ -258,7 +295,7 @@ relay = flow(
         drive(
             "Get Text",
             1200,
-            "{{ $json.report.doc_id }}/export?mimeType=text%2Fmarkdown",
+            "/{{ $json.report.doc_id }}/export?mimeType=text%2Fmarkdown",
             responseFormat="text",
             outputPropertyName="data",
         ),
@@ -323,9 +360,9 @@ relay = flow(
         sql(
             "Record Result",
             2600,
-            "SELECT state FROM drive_briefing.record_export($1::uuid, $2, $3, $4, $5, $6, $7);",
-            "={{ $json.round_id }},{{ $json.run_key }},{{ $json.doc_id }},{{ $json.result }},"
-            "{{ $json.sha256 }},{{ $json.modified }},{{ $json.error }}",
+            "SELECT state FROM drive_briefing.record_export($1::uuid, $2, $3, $4, $5, $6, $7, $8);",
+            "={{ $json.report_id }},{{ $json.run_key }},{{ $json.doc_id }},{{ $json.result }},"
+            "{{ $json.sha256 }},{{ $json.modified }},{{ $json.error }},{{ $json.answer }}",
         ),
         when("Go On?", 2800, "={{ $('Read Answer').last().json.go }}"),
         # Below the loop: n8n finishes the upper branch first.
@@ -344,11 +381,49 @@ relay = flow(
             {"errorType": "errorMessage", "errorMessage": "={{ $json.message }}"},
             400,
         ),
+        # Between the two: a run that fails for its problems has kept the number before.
+        node(
+            "Get Written",
+            "httpRequest",
+            4.2,
+            200,
+            {
+                "method": "GET",
+                "url": "http://prometheus:9090/api/v1/query?query=max(blog_ingestion_drive_exports%7Bstate%3D%22written%22%7D)",
+                "options": {
+                    "redirect": {"redirect": {"followRedirects": False}},
+                    "response": {
+                        "response": {
+                            "fullResponse": True,
+                            "neverError": True,
+                            "responseFormat": "json",
+                        }
+                    },
+                    "timeout": 10000,
+                },
+            },
+            200,
+            retryOnFail=False,
+            onError="continueRegularOutput",
+        ),
+        code("Count Written", 400, COUNT_WRITTEN, 200),
+        sql(
+            "Keep Written",
+            600,
+            "SELECT kept FROM drive_briefing.record_written(NULLIF($1, '')::integer);",
+            "={{ $json.written }}",
+            200,
+        ),
     ],
     connect(
         ("In The Windows", 0, "Due Reports"),
+        ("In The Windows", 0, "Get Written"),
         ("In The Windows", 0, "Problems"),
-        ("Due Reports", 0, "Loop Over Reports"),
+        ("Due Reports", 0, "List Folders"),
+        ("List Folders", 0, "Each Report"),
+        ("Each Report", 0, "Loop Over Reports"),
+        ("Get Written", 0, "Count Written"),
+        ("Count Written", 0, "Keep Written"),
         ("Loop Over Reports", 1, "Get Info"),
         ("Get Info", 0, "Check Info"),
         ("Check Info", 0, "Changed?"),

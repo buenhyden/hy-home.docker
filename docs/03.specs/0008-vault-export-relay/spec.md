@@ -1,13 +1,13 @@
 ---
 title: "Vault Export Relay"
-version: 0.1.3
+version: 0.1.4
 type: sdlc/spec
 status: draft
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-25"
+updated: "2026-12-26"
 layer: specs
 artifact_id: "SPEC-0008"
 parent_ids:
@@ -54,20 +54,30 @@ the reports from Drive to the Blog-data Gateway, where the app takes them, in su
 ### Inputs and Outputs
 
 Input: the tab `회차 로그` of each tracker, with `회차 키` and `보고서 URL`. The briefing
-flow reads it in the same run as the trackers and stores the newest report of each
-round in its ledger, from 2026-12-24 on. The key is `<name>-<YYYYMMDD>-<HHMM>-<slot>`,
+flow reads it in the same run as the trackers and stores one report for each key in its
+ledger, from 2026-12-24 on. The key is `<name>-<YYYYMMDD>-<HHMM>-<slot>`,
 with `-rN` for a repeat. A repeat adds to its round and does not replace the first report
-(owner decision of 2026-12-25). The relay still passes on only the newest one, so it stays
-off until it sends each. A repeat is not briefed again. A second round of one slot on a day keeps a report of its own. A tracker without
+(owner decision of 2026-12-25), so both are sent. A repeat is not briefed again. A second round of one slot on a day keeps a report of its own. A tracker without
 the tab, and a row without the address of a Google document,
 wait.
 
+A report is sent only when it passes these checks. The row has the six columns, a key that
+ends in `am`, `pm`, `night` or `adhoc`, a known slot, a span `[from, to) KST` and the
+address of a Google document that no other key names. The first line of the document names
+the key. The folder of the document is visible to the service account, and none of the visible
+folders above it is called `_archive`: the Gateway and the receiver app cannot see a
+folder. An archive therefore has to lie inside a shared folder. A key that leaves the round
+log takes its undelivered report along. The next briefing
+email tells each report that failed a check, and how many reports the vault took, the
+Gateway held and the way refused since the last email.
+
 The relay runs in the windows of the briefing flow, three minutes after it, and takes
 at most 40 rounds in one run: first those that wait, then those
-that failed in the last 30 days and all of the last seven days, the one looked at longest ago
+that failed or were held in the last 30 days and all of the last seven days, the one looked at longest ago
 first. A delivered report is among them, because its document can be corrected without a
-new row in the tracker. A correction after seven days needs a new row. It reads the
-time of change of the document, and only when that is new it takes the text as
+new row in the tracker. After that the owner sets the report back
+in the ledger. One list of the shared folders is read first. The relay reads the time of
+change of the document, and only when that is new it takes the text as
 Markdown and its SHA-256. The same hash as the last one with a final answer ends the
 way; only that last one counts, so a text that goes back to an earlier one is sent
 again. Otherwise it submits `run_id`, `bundle`, `doc_id`, `doc_modified`, `source_url`,
@@ -96,6 +106,8 @@ no route from outside.
 
 ### Failure Behavior
 
+- A report that fails a check is refused. A row is read again when it changes, a document
+  when it changes, and a folder in every run. Without the list of folders the run ends.
 - A document that cannot be read or is empty is tried again in the next runs and fails
   after the seventh time in a row; it is still tried, and ends the failure when it can
   be read. A 500 of the Gateway counts the same way. A report over 1 MiB or refused by the Gateway, as
@@ -116,7 +128,7 @@ no route from outside.
 
 ### Criteria
 
-- **AC-0001**: Each new content of the newest report of a round reaches the Gateway,
+- **AC-0001**: Each new content of each report that passes the checks reaches the Gateway,
   also after a failed run, and one with a final answer is not sent again.
 - **AC-0002**: Each report that needs a person or waits too long is told by Telegram
   once a day until it is solved or 30 days old, with no more than its run ID and the reason.
@@ -125,6 +137,9 @@ no route from outside.
 - **AC-0004**: A receiver that does not run raises an alert only while reports wait.
 - **AC-0005**: No document ID, address, token or credential is in this repository or in
   the workflow backup.
+- **AC-0006**: A report from an archive, from an unknown folder, without its key in the
+  first line or from a row of another form never reaches the Gateway, and the next briefing
+  email tells it. A key that cannot be read fails the briefing run instead.
 
 ### Verification Strategy
 

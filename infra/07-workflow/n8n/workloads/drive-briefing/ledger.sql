@@ -92,21 +92,36 @@ CREATE TABLE IF NOT EXISTS drive_briefing.round (
 ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS complete boolean;
 ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS counted_at timestamptz NOT NULL DEFAULT now();
 
--- The report of a round on its way to the vault. The key, the revision and the address
--- come from the round log of the tracker. `new` and `retry` wait, `done` has a final
--- answer of the Gateway, and `failed` needs a person. A repeat replaces the earlier one.
+-- The report that the briefing links: the first run of the round in the round log.
 ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS run_key text
     CHECK (run_key ~ '^[A-Za-z0-9-]{1,128}$');
 ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS revision integer CHECK (revision >= 1);
 ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS doc_id text CHECK (doc_id ~ '^[A-Za-z0-9_-]{20,128}$');
-ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS export_state text
-    CHECK (export_state IN ('new', 'retry', 'done', 'failed'));
-ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS export_sha256 text CHECK (export_sha256 ~ '^[0-9a-f]{64}$');
-ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS doc_modified text;
-ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS attempts integer NOT NULL DEFAULT 0;
-ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS last_error text CHECK (last_error ~ '^[a-z0-9_]{1,80}$');
-ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS export_since timestamptz;
-ALTER TABLE drive_briefing.round ADD COLUMN IF NOT EXISTS checked_at timestamptz;
+
+-- One report on its way to the vault for each key of the round log. A repeat (-rN) adds
+-- to its round and is a report of its own. `new` and `retry` wait, `done` has a final
+-- answer of the Gateway, and `failed` needs a person. `invalid` names what is wrong with
+-- the row of the round log; such a report is never sent.
+CREATE TABLE IF NOT EXISTS drive_briefing.report (
+    report_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    job_id text NOT NULL REFERENCES drive_briefing.source,
+    round_date date NOT NULL,
+    run_key text NOT NULL CHECK (run_key ~ '^[A-Za-z0-9-]{1,128}$'),
+    doc_id text CHECK (doc_id ~ '^[A-Za-z0-9_-]{20,128}$'),
+    invalid text CHECK (invalid ~ '^[a-z0-9_]{1,80}$'),
+    export_state text NOT NULL CHECK (export_state IN ('new', 'retry', 'done', 'failed')),
+    export_sha256 text CHECK (export_sha256 ~ '^[0-9a-f]{64}$'),
+    doc_modified text,
+    attempts integer NOT NULL DEFAULT 0,
+    last_error text CHECK (last_error ~ '^[a-z0-9_]{1,80}$'),
+    answer text CHECK (answer IN ('accepted', 'duplicate', 'held')),
+    answered_at timestamptz,
+    failed_at timestamptz,
+    export_since timestamptz NOT NULL DEFAULT now(),
+    checked_at timestamptz,
+    UNIQUE (job_id, run_key),
+    CHECK (doc_id IS NOT NULL OR invalid IS NOT NULL)
+);
 
 -- The switch of the relay. No row or false: nothing is due.
 CREATE TABLE IF NOT EXISTS drive_briefing.relay (
@@ -115,6 +130,11 @@ CREATE TABLE IF NOT EXISTS drive_briefing.relay (
     told text,
     told_at timestamptz
 );
+-- For the line about the vault in the next briefing email: the reports that the receiver
+-- took, as the Gateway counts them (NULL: not known now), and what the last email has told.
+ALTER TABLE drive_briefing.relay ADD COLUMN IF NOT EXISTS written integer;
+ALTER TABLE drive_briefing.relay ADD COLUMN IF NOT EXISTS mailed_written integer NOT NULL DEFAULT 0;
+ALTER TABLE drive_briefing.relay ADD COLUMN IF NOT EXISTS mailed_at timestamptz;
 
 -- One row per missing round or unreadable tracker and day, so it is told once.
 CREATE TABLE IF NOT EXISTS drive_briefing.missing_alert (
@@ -221,7 +241,9 @@ BEGIN
   IF NOT FOUND THEN RETURN NEXT; RETURN; END IF;
   IF r.state = 'pending' AND p_count > 0 THEN
     UPDATE drive_briefing.round x
-       SET state = 'ready', reason = NULL, item_count = p_count, rows = p_rows, mail_text = p_mail,
+       SET state = 'ready', reason = NULL, item_count = p_count, rows = p_rows,
+           -- The email is kept as it goes out, so the lines about the vault are told once.
+           mail_text = p_mail || COALESCE(E'\n\n' || drive_briefing.vault_note(), ''),
            telegram_text = p_telegram, updated_at = now()
      WHERE x.round_id = p_round RETURNING * INTO r;
   ELSIF r.state = 'pending' THEN
@@ -278,74 +300,137 @@ RETURNS TABLE (round_id text, state text) LANGUAGE sql AS $$
   SELECT p_round::text, COALESCE((SELECT telegram_state FROM done), 'not_recorded')
 $$;
 
--- Store the newest report of each round. p_reports: [{date, slot, run_key, revision,
--- doc_id}]. Reports before the first day of the vault path are left out. A round that
--- the trackers did not show yet is only recorded, so its briefing can still follow.
-CREATE OR REPLACE FUNCTION drive_briefing.register_reports(p_job text, p_reports jsonb)
+-- Store the reports of the round log. p_reports: [{date, slot, run_key, revision, doc_id,
+-- invalid}]. Reports before the first day of the vault path are left out. A round that
+-- the trackers did not show yet is only recorded, so its briefing can still follow. With
+-- p_whole the list holds every key of the round log, so an undelivered report whose key is
+-- gone goes too. A delivered one stays as it is, whatever happens to its row.
+DROP FUNCTION IF EXISTS drive_briefing.register_reports(text, jsonb);
+CREATE OR REPLACE FUNCTION drive_briefing.register_reports(p_job text, p_reports jsonb, p_whole boolean DEFAULT false)
 RETURNS TABLE (added integer) LANGUAGE sql AS $$
-  WITH stored AS (
-    INSERT INTO drive_briefing.round AS x
-      (job_id, round_date, slot, state, reason, run_key, revision, doc_id, export_state, export_since)
-    SELECT p_job, (r->>'date')::date, r->>'slot', 'recorded', 'report_only', r->>'run_key',
-           (r->>'revision')::integer, r->>'doc_id', 'new', now()
+  WITH given AS (
+    SELECT (r->>'date')::date AS day, r->>'slot' AS slot, r->>'run_key' AS run_key,
+           (r->>'revision')::integer AS revision, r->>'doc_id' AS doc_id, r->>'invalid' AS invalid
       FROM jsonb_array_elements(p_reports) r
      WHERE (r->>'date')::date >= '2026-12-24'
        AND EXISTS (SELECT 1 FROM drive_briefing.source s WHERE s.job_id = p_job AND s.enabled AND s.seeded)
+  ), linked AS (
+    INSERT INTO drive_briefing.round AS x (job_id, round_date, slot, state, reason, run_key, revision, doc_id)
+    SELECT DISTINCT ON (g.day, g.slot) p_job, g.day, g.slot, 'recorded', 'report_only', g.run_key, g.revision, g.doc_id
+      FROM given g WHERE g.doc_id IS NOT NULL ORDER BY g.day, g.slot, g.revision
     ON CONFLICT (job_id, round_date, slot) DO UPDATE
-      SET run_key = EXCLUDED.run_key, revision = EXCLUDED.revision, doc_id = EXCLUDED.doc_id,
-          export_state = 'new', export_since = now(), attempts = 0, last_error = NULL,
-          doc_modified = NULL, export_sha256 = NULL
-      WHERE (EXCLUDED.revision >= COALESCE(x.revision, 0)
+      SET run_key = EXCLUDED.run_key, revision = EXCLUDED.revision, doc_id = EXCLUDED.doc_id
+      WHERE (EXCLUDED.revision <= COALESCE(x.revision, EXCLUDED.revision)
              OR regexp_replace(EXCLUDED.run_key, '-r[0-9]+$', '') <> regexp_replace(x.run_key, '-r[0-9]+$', ''))
         AND (x.run_key, x.doc_id) IS DISTINCT FROM (EXCLUDED.run_key, EXCLUDED.doc_id)
+  ), gone AS (
+    DELETE FROM drive_briefing.report x
+     WHERE p_whole AND x.job_id = p_job AND x.export_state <> 'done'
+       AND NOT EXISTS (SELECT 1 FROM given g WHERE g.run_key = x.run_key)
+  ), stored AS (
+    INSERT INTO drive_briefing.report AS x (job_id, round_date, run_key, doc_id, invalid, export_state, last_error, failed_at)
+    SELECT p_job, g.day, g.run_key, g.doc_id, g.invalid, CASE WHEN g.invalid IS NULL THEN 'new' ELSE 'failed' END,
+           g.invalid, CASE WHEN g.invalid IS NOT NULL THEN now() END
+      FROM given g
+    ON CONFLICT (job_id, run_key) DO UPDATE
+      SET doc_id = EXCLUDED.doc_id, invalid = EXCLUDED.invalid, export_state = EXCLUDED.export_state,
+          last_error = EXCLUDED.last_error, failed_at = EXCLUDED.failed_at, export_since = now(), attempts = 0,
+          doc_modified = NULL, export_sha256 = CASE WHEN x.doc_id = EXCLUDED.doc_id THEN x.export_sha256 END
+      WHERE (x.doc_id, x.invalid) IS DISTINCT FROM (EXCLUDED.doc_id, EXCLUDED.invalid)
+        AND NOT (x.export_state = 'done' AND x.doc_id IS NOT DISTINCT FROM EXCLUDED.doc_id)
     RETURNING 1)
   SELECT count(*)::integer FROM stored
 $$;
 
--- What the relay looks at: waiting reports first, then failed ones of the last 30 days
--- and all of the last week, because a report can be corrected in Drive without a new row in the tracker.
-CREATE OR REPLACE FUNCTION drive_briefing.due_exports(p_limit integer)
-RETURNS TABLE (round_id text, job_id text, run_key text, doc_id text, export_state text, export_sha256 text, doc_modified text)
+-- What the relay looks at: waiting reports first, then failed and held ones of the last 30
+-- days and all of the last seven days, because a document can be corrected without a new row.
+DROP FUNCTION IF EXISTS drive_briefing.due_exports(integer);
+CREATE FUNCTION drive_briefing.due_exports(p_limit integer)
+RETURNS TABLE (report_id text, job_id text, run_key text, doc_id text, export_state text, export_sha256 text, doc_modified text)
 LANGUAGE sql STABLE AS $$
-  SELECT r.round_id::text, r.job_id, r.run_key, r.doc_id, r.export_state, r.export_sha256, r.doc_modified
-    FROM drive_briefing.round r
+  SELECT r.report_id::text, r.job_id, r.run_key, r.doc_id, r.export_state, r.export_sha256, r.doc_modified
+    FROM drive_briefing.report r
    WHERE EXISTS (SELECT 1 FROM drive_briefing.relay s WHERE s.enabled)
+     AND r.invalid IS NULL
      AND (r.export_state IN ('new', 'retry')
-          OR (r.export_state = 'failed' AND r.round_date >= (now() AT TIME ZONE 'Asia/Seoul')::date - 30)
+          OR ((r.export_state = 'failed' OR r.answer = 'held') AND r.round_date >= (now() AT TIME ZONE 'Asia/Seoul')::date - 30)
           OR r.round_date >= (now() AT TIME ZONE 'Asia/Seoul')::date - 7)
-     AND r.export_state IS NOT NULL
-   ORDER BY r.export_state NOT IN ('new', 'retry'), r.checked_at NULLS FIRST, r.export_since
+   ORDER BY r.export_state NOT IN ('new', 'retry'), r.checked_at NULLS FIRST, r.export_since, r.run_key
    LIMIT p_limit
 $$;
 
--- The result of one look. p_result: final (the Gateway knows this text), same (the
--- document did not change since the last result), again (this report only; the seventh
--- time in a row it has failed, and it is still tried), refused (this version is not
--- accepted) or down (Drive or the Gateway, so no fault of the report). A newer report that came in meanwhile is not touched.
+-- What one look at a report gave. p_result: final (p_answer says which), same, again,
+-- refused or down. A report that changed meanwhile is left alone.
+DROP FUNCTION IF EXISTS drive_briefing.record_export(uuid, text, text, text, text, text, text);
 CREATE OR REPLACE FUNCTION drive_briefing.record_export(
-  p_round uuid, p_run_key text, p_doc text, p_result text, p_sha text, p_modified text, p_error text)
+  p_report uuid, p_run_key text, p_doc text, p_result text, p_sha text, p_modified text, p_error text, p_answer text)
 RETURNS TABLE (state text) LANGUAGE sql AS $$
-  WITH done AS (
-    UPDATE drive_briefing.round x
-       SET checked_at = now(),
-           export_state = CASE p_result
+  WITH next AS (
+    SELECT x.report_id AS id, CASE p_result
              WHEN 'final' THEN 'done' WHEN 'refused' THEN 'failed'
              WHEN 'same' THEN CASE WHEN x.export_state = 'failed' THEN 'failed' ELSE 'done' END
              WHEN 'again' THEN CASE WHEN x.export_state = 'failed' OR x.attempts >= 6 THEN 'failed' ELSE 'retry' END
-             ELSE CASE WHEN x.export_state = 'new' THEN 'retry' ELSE x.export_state END END,
+             ELSE CASE WHEN x.export_state = 'new' THEN 'retry' ELSE x.export_state END END AS state
+      FROM drive_briefing.report x
+     WHERE x.report_id = p_report AND x.run_key = p_run_key AND x.doc_id = p_doc AND x.invalid IS NULL FOR UPDATE
+  ), done AS (
+    UPDATE drive_briefing.report x
+       SET checked_at = now(), export_state = n.state,
            export_since = CASE WHEN p_result = 'again' AND x.export_state = 'done' THEN now() ELSE x.export_since END,
            attempts = CASE p_result WHEN 'again' THEN x.attempts + 1 WHEN 'down' THEN x.attempts ELSE 0 END,
            export_sha256 = CASE WHEN p_result = 'final' THEN p_sha ELSE x.export_sha256 END,
            doc_modified = CASE p_result WHEN 'again' THEN NULL WHEN 'down' THEN x.doc_modified ELSE p_modified END,
+           answer = CASE WHEN p_result = 'final' THEN COALESCE(NULLIF(p_answer, ''), x.answer) ELSE x.answer END,
+           answered_at = CASE WHEN p_result = 'final' AND p_answer <> '' THEN now() ELSE x.answered_at END,
+           -- The time of this failure, so that one email tells it.
+           failed_at = CASE WHEN n.state <> 'failed' THEN NULL
+                            WHEN x.export_state <> 'failed' OR (p_result = 'refused' AND x.last_error IS DISTINCT FROM p_error) THEN now()
+                            ELSE x.failed_at END,
            last_error = CASE WHEN p_result IN ('again', 'refused') OR (p_result = 'down' AND x.export_state <> 'failed') THEN p_error
                              WHEN p_result = 'final' THEN NULL ELSE x.last_error END
-     WHERE x.round_id = p_round AND x.run_key = p_run_key AND x.doc_id = p_doc
+      FROM next n WHERE x.report_id = n.id
     RETURNING x.export_state)
   SELECT COALESCE((SELECT export_state FROM done), 'not_recorded')
 $$;
 
--- Why a run of the relay has to fail: reports that need a person, or that wait for more
--- than an hour. The same problem fails one run a day. No row when nothing is new.
+-- The number of reports that the Gateway counts as written into the vault, or NULL.
+CREATE OR REPLACE FUNCTION drive_briefing.record_written(p_written integer)
+RETURNS TABLE (kept integer) LANGUAGE sql AS $$
+  WITH done AS (UPDATE drive_briefing.relay s SET written = p_written WHERE s.enabled RETURNING 1)
+  SELECT count(*)::integer FROM done
+$$;
+
+-- The lines about the vault for the next briefing email, or NULL while the relay is off.
+-- They tell what is new since the last one, so each is told in one email.
+CREATE OR REPLACE FUNCTION drive_briefing.vault_note() RETURNS text LANGUAGE plpgsql AS $$
+DECLARE
+  s drive_briefing.relay;
+  since timestamptz;
+  held integer;
+  refused integer;
+  wrong text;
+  more integer;
+BEGIN
+  SELECT * INTO s FROM drive_briefing.relay x WHERE x.enabled FOR UPDATE;
+  IF NOT FOUND THEN RETURN NULL; END IF;
+  since := COALESCE(s.mailed_at, now() - interval '1 day');
+  SELECT count(*) FILTER (WHERE r.answer = 'held' AND r.answered_at > since),
+         count(*) FILTER (WHERE r.export_state = 'failed' AND r.failed_at > since)
+    INTO held, refused FROM drive_briefing.report r;
+  SELECT string_agg(E'\n검증 실패: ' || f.why || ' ' || f.run_key, '' ORDER BY f.run_key) FILTER (WHERE f.n <= 10),
+         count(*) FILTER (WHERE f.n > 10) INTO wrong, more
+    FROM (SELECT r.run_key, w.why, row_number() OVER (ORDER BY r.failed_at DESC, r.run_key) AS n FROM drive_briefing.report r JOIN (VALUES
+            ('bad_columns', '회차 로그의 열'), ('bad_key', '회차 키 형식'), ('bad_slot', '시간대'), ('bad_span', '수집 구간'), ('bad_url', '보고서 URL'),
+            ('doc_twice', '같은 문서가 두 회차에 있음'), ('no_run_id', '문서에 run_id 없음'),
+            ('wrong_run_id', '문서의 run_id가 다름'), ('archived', '_archive 안 보고서'),
+            ('folder_unknown', '폴더 확인 못 함')) w (error, why) ON w.error = r.last_error
+           WHERE r.export_state = 'failed' AND r.failed_at > since) f;
+  UPDATE drive_briefing.relay x SET mailed_at = now(), mailed_written = COALESCE(x.written, x.mailed_written);
+  RETURN format('vault: 반영 %s · 보류 %s · 거절 %s', CASE WHEN s.written IS NULL THEN '확인 못 함' ELSE greatest(s.written - s.mailed_written, 0)::text END, held, refused)
+    || COALESCE(wrong, '') || CASE WHEN more > 0 THEN format(E'\n검증 실패: 그 밖 %s건', more) ELSE '' END;
+END
+$$;
+
 CREATE OR REPLACE FUNCTION drive_briefing.export_problems()
 RETURNS TABLE (message text) LANGUAGE sql AS $$
   -- Late ones first, then the newest failures. After 30 days nobody can mend them.
@@ -353,7 +438,7 @@ RETURNS TABLE (message text) LANGUAGE sql AS $$
     SELECT concat_ws(' ', 'VAULT_RELAY', CASE WHEN r.export_state = 'failed' THEN r.run_key ELSE 'late' END,
                      COALESCE(r.last_error, 'waiting')) AS line,
            bool_or(r.export_state = 'failed') AS failed, max(r.round_date) AS day
-      FROM drive_briefing.round r
+      FROM drive_briefing.report r
      WHERE r.round_date >= (now() AT TIME ZONE 'Asia/Seoul')::date - 30
        AND (r.export_state = 'failed' OR (r.export_state IN ('new', 'retry') AND r.export_since < now() - interval '60 minutes'))
      GROUP BY 1 ORDER BY 2, 3 DESC, 1 LIMIT 10), problem AS (
