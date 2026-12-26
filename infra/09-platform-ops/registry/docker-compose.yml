@@ -30,9 +30,9 @@ services:
     ports:
       - '127.0.0.1:${REGISTRY_PORT:-5000}:5000'
     environment:
-      # Debug listener with Prometheus metrics for job registry;
-      # reachable only on obs_net, never published.
-      REGISTRY_HTTP_DEBUG_ADDR: ':5001'
+      # Debug/metrics listener bound to registry_metrics_net (.2) only;
+      # reachable only by Prometheus and Alloy, never published.
+      REGISTRY_HTTP_DEBUG_ADDR: '10.250.59.2:5001'
       REGISTRY_HTTP_DEBUG_PROMETHEUS_ENABLED: 'true'
       REGISTRY_HTTP_DEBUG_PROMETHEUS_PATH: /metrics
     volumes:
@@ -45,6 +45,7 @@ services:
       start_period: 15s
     labels:
       <<: *tier-label
-    # Prometheus job registry scrapes the debug listener over obs_net.
+    # Prometheus and Alloy scrape the bound debug/metrics listener over registry_metrics_net.
     networks:
-      obs_net: {}
+      registry_metrics_net:
+        ipv4_address: 10.250.59.2

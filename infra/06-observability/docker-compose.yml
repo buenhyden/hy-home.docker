@@ -150,6 +150,8 @@ services:
       mailpit_metrics_net: {}
       # Firecrawl worker metrics through firecrawl-metrics-proxy.
       firecrawl_metrics_net: {}
+      # Docker Registry debug/metrics listener bound to 10.250.59.2:5001.
+      registry_metrics_net: {}
       n8n_worker_metrics_net: {}
       # Gateway metrics listener bound to 10.250.58.2.
       blog_ingestion_metrics_net: {}
@@ -364,6 +366,8 @@ services:
       quality_otlp_net: {}
       # Grafana pprof scrape.
       grafana_pprof_net: {}
+      # Docker Registry Go pprof scrape (10.250.59.2:5001).
+      registry_metrics_net: {}
 
   grafana:
     profiles:

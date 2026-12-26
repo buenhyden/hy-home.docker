@@ -1,13 +1,13 @@
 ---
 title: "Compose Network Membership Usage Guide"
-version: "2.2.3"
+version: "2.2.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "GDE-0077"
 parent_ids:
@@ -61,7 +61,7 @@ next_review_at: "2027-05-13"
 Traefik이 route하는 backend 중 자체 인증이 있는 것은 `edge_net`, `sso-auth`만으로 보호되는 것은
 Traefik만 함께 붙는 `<service>_ingress_net`(아래 현재 network map의 ingress 행)을 쓰고
 `traefik.docker.network`로 그 망을 지정한다. `seaweedfs-s3` 메트릭은 `seaweedfs_s3_metrics_net`
-(`10.250.41.0/24`)에서 scrape한다. 자체 인증이 없는 보조 listener는 소비자만 붙는 내부 망의 고정 주소 `.2`에만 bind한다: `oauth2_proxy_metrics_net`(`10.250.43.0/24`), `keycloak_management_net`(`10.250.44.0/24`), `grafana_pprof_net`(`10.250.45.0/24`), `traefik_metrics_net`(`10.250.46.0/24`), Gateway 지표용 `blog_ingestion_metrics_net`(`10.250.58.0/24`, `blog-ingestion` `.2`), 그리고 기존 `seaweedfs_s3_metrics_net`의 `10.250.41.2`와 `n8n_worker_runner_net`의 `10.250.23.2`. 이 망들은 동적 범위를 `.128/25`로 둔다. 퇴역한 망이 쓰던 `10.250.9.0/24`·`10.250.12.0/24`와 퇴역한 Spec에서 없앤 `n8n_main_runner_net`의 `10.250.22.0/24`는 재사용하지 않는다. Ollama를 서버 B로 옮기며 없앤 `ollama_ingress_net`의 `10.250.34.0/24`와 `n8n_ollama_net`의 `10.250.47.0/24`, ComfyUI 퇴역으로 없앤 `comfyui_ingress_net`의 `10.250.27.0/24`와 `comfyui_egress_net`의 `10.250.42.0/24`는 해제되어 재사용 가능하다. n8n-worker 전용 내부 망 `opsflow_capture_net`(`10.250.48.0/24`), `opsflow_notifier_db_net`(`10.250.49.0/24`)도 명시 subnet을 쓴다. `10.250.0.0/24`는 hy-home.k8s가 k3d로 만드는 외부 망 `k3d-hyhome`에 예약되어 있다(소유: hy-home.k8s `infrastructure/k3d/k3d-cluster.yaml`의 `subnet`, node는 동적 `.2`–`.6`, MetalLB pool `.240`–`.250`, k8s Traefik LB `10.250.0.240`). Compose network가 아니므로 새 Compose `/24`를 할당할 때 `10.250.0.0/24`는 쓸 수 없고, 어떤 Compose 서비스도 이 망에 붙지 않는다([POL-0077](../../02.policies/02.gateway-and-networking/0077-ip-address-management.md)).
+(`10.250.41.0/24`)에서 scrape한다. 자체 인증이 없는 보조 listener는 소비자만 붙는 내부 망의 고정 주소 `.2`에만 bind한다: `oauth2_proxy_metrics_net`(`10.250.43.0/24`), `keycloak_management_net`(`10.250.44.0/24`), `grafana_pprof_net`(`10.250.45.0/24`), `traefik_metrics_net`(`10.250.46.0/24`), Gateway 지표용 `blog_ingestion_metrics_net`(`10.250.58.0/24`, `blog-ingestion` `.2`), Registry 지표·pprof용 `registry_metrics_net`(`10.250.59.0/24`, `registry` `.2`), SeaweedFS 내부 지표용 `seaweedfs_metrics_net`(`10.250.19.0/24`, master `.2`·filer `.3`·volume `.4`), 그리고 기존 `seaweedfs_s3_metrics_net`의 `10.250.41.2`와 `n8n_worker_runner_net`의 `10.250.23.2`. 이 망들은 동적 범위를 `.128/25`로 둔다. 퇴역한 망이 쓰던 `10.250.9.0/24`·`10.250.12.0/24`와 퇴역한 Spec에서 없앤 `n8n_main_runner_net`의 `10.250.22.0/24`는 재사용하지 않는다. Ollama를 서버 B로 옮기며 없앤 `ollama_ingress_net`의 `10.250.34.0/24`와 `n8n_ollama_net`의 `10.250.47.0/24`, ComfyUI 퇴역으로 없앤 `comfyui_ingress_net`의 `10.250.27.0/24`와 `comfyui_egress_net`의 `10.250.42.0/24`는 해제되어 재사용 가능하다. n8n-worker 전용 내부 망 `opsflow_capture_net`(`10.250.48.0/24`), `opsflow_notifier_db_net`(`10.250.49.0/24`)도 명시 subnet을 쓴다. `10.250.0.0/24`는 hy-home.k8s가 k3d로 만드는 외부 망 `k3d-hyhome`에 예약되어 있다(소유: hy-home.k8s `infrastructure/k3d/k3d-cluster.yaml`의 `subnet`, node는 동적 `.2`–`.6`, MetalLB pool `.240`–`.250`, k8s Traefik LB `10.250.0.240`). Compose network가 아니므로 새 Compose `/24`를 할당할 때 `10.250.0.0/24`는 쓸 수 없고, 어떤 Compose 서비스도 이 망에 붙지 않는다([POL-0077](../../02.policies/02.gateway-and-networking/0077-ip-address-management.md)).
 Prometheus scrape 대상은 `obs_net`,
 관리 PostgreSQL/Valkey 소비자는 `mng_data_net`, S3 소비자는 `object_net`처럼
 실제 peer가 있는 network만 사용한다. peer가 없으면 project default network를
@@ -76,7 +76,7 @@ networks:
 고정 주소는 다른 곳이 해당 주소를 신뢰하는 경우에만 부여하고 Compose 주석으로
 이유를 남긴다. 현재 예는 Traefik trusted-proxy 주소(`edge_net` `10.250.1.2`),
 RedisInsight의 `RI_APP_HOST`·healthcheck 주소(`redisinsight_ingress_net` `10.250.18.3`),
-Crawl4AI egress gateway·crawler 주소(`crawl4ai_egress_net` `10.250.200.2`/`.3`)와, 자체 인증이 없는 보조 listener가 바인딩하는 소비자 전용 internal network의 `.2` 주소(`seaweedfs_s3_metrics_net` `10.250.41.2`, `n8n_worker_runner_net` `10.250.23.2`(n8n broker), `oauth2_proxy_metrics_net` `10.250.43.2`, `keycloak_management_net` `10.250.44.2`, `grafana_pprof_net` `10.250.45.2`, `traefik_metrics_net` `10.250.46.2`, `kafbat_ui_metrics_net` `10.250.51.2`, `mailpit_metrics_net` `10.250.52.2`, `n8n_worker_metrics_net` `10.250.53.2`, `firecrawl_metrics_net` `10.250.57.2`, `blog_ingestion_metrics_net` `10.250.58.2`), SearXNG API gate 주소(`searxng_api_ingress_net` `10.250.55.2`), Firecrawl egress gateway·API·browser 주소(`firecrawl_egress_net` `10.250.201.2`/`.3`/`.4`)다. 대부분의 서비스는 dynamic 주소를 받는다. 고정 주소는 같은 network의
+Crawl4AI egress gateway·crawler 주소(`crawl4ai_egress_net` `10.250.200.2`/`.3`)와, 자체 인증이 없는 보조 listener가 바인딩하는 소비자 전용 internal network의 `.2` 주소(`seaweedfs_s3_metrics_net` `10.250.41.2`, `n8n_worker_runner_net` `10.250.23.2`(n8n broker), `oauth2_proxy_metrics_net` `10.250.43.2`, `keycloak_management_net` `10.250.44.2`, `grafana_pprof_net` `10.250.45.2`, `traefik_metrics_net` `10.250.46.2`, `kafbat_ui_metrics_net` `10.250.51.2`, `mailpit_metrics_net` `10.250.52.2`, `n8n_worker_metrics_net` `10.250.53.2`, `firecrawl_metrics_net` `10.250.57.2`, `blog_ingestion_metrics_net` `10.250.58.2`, `registry_metrics_net` `10.250.59.2`, `seaweedfs_metrics_net` `10.250.19.2`/`.3`/`.4`), SearXNG API gate 주소(`searxng_api_ingress_net` `10.250.55.2`), Firecrawl egress gateway·API·browser 주소(`firecrawl_egress_net` `10.250.201.2`/`.3`/`.4`)다. 대부분의 서비스는 dynamic 주소를 받는다. 고정 주소는 같은 network의
 subnet 안, dynamic pool 밖이어야 하며 다른 service와 겹치지 않아야 한다.
 
 root include는 파일을 읽고 profile·직접 service target은 실행 대상을 정한다.

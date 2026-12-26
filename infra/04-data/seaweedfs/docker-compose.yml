@@ -74,7 +74,7 @@ services:
       - ${SEAWEEDFS_MASTER_GRPC_PORT:-19333}
     # -ip is the advertised name; listening on every attached network keeps the
     # server reachable whichever network a peer resolves the name on.
-    command: [ 'master', '-mdir=/data', '-ip=seaweedfs-master', '-ip.bind=0.0.0.0', '-port=${SEAWEEDFS_MASTER_HTTP_PORT:-9333}', '-port.grpc=${SEAWEEDFS_MASTER_GRPC_PORT:-19333}', '-volumeSizeLimitMB=1024', '-defaultReplication=000', '-metricsPort=9324' ]
+    command: [ 'master', '-mdir=/data', '-ip=seaweedfs-master', '-ip.bind=0.0.0.0', '-port=${SEAWEEDFS_MASTER_HTTP_PORT:-9333}', '-port.grpc=${SEAWEEDFS_MASTER_GRPC_PORT:-19333}', '-volumeSizeLimitMB=1024', '-defaultReplication=000', '-metricsPort=9324', '-metricsIp=10.250.19.2' ]
     volumes:
       - ./config/hyhome-seaweedfs.sh:/opt/hyhome/hyhome-seaweedfs.sh:ro
       - type: bind
@@ -86,7 +86,8 @@ services:
       - seaweedfs-master-data:/data:rw
     networks:
       seaweed_internal: {}
-      seaweedfs_metrics_net: {}
+      seaweedfs_metrics_net:
+        ipv4_address: 10.250.19.2
     healthcheck:
       test: [ 'CMD-SHELL', 'wget -q --spider http://localhost:${SEAWEEDFS_MASTER_HTTP_PORT:-9333}/cluster/status || exit 1' ]
       interval: 15s
@@ -112,7 +113,7 @@ services:
       - ${SEAWEEDFS_VOLUME_GRPC_PORT:-18085}
     # -max=0 sizes the volume count from free space; -minFreeSpace stops writes
     # before the shared data disk fills (POL-0035).
-    command: [ 'volume', '-dir=/data', '-max=0', '-minFreeSpace=20GiB', '-mserver=seaweedfs-master:${SEAWEEDFS_MASTER_HTTP_PORT:-9333}', '-port=${SEAWEEDFS_VOLUME_HTTP_PORT:-8085}', '-port.grpc=${SEAWEEDFS_VOLUME_GRPC_PORT:-18085}', '-ip=seaweedfs-volume', '-ip.bind=0.0.0.0', '-preStopSeconds=1', '-metricsPort=9325' ]
+    command: [ 'volume', '-dir=/data', '-max=0', '-minFreeSpace=20GiB', '-mserver=seaweedfs-master:${SEAWEEDFS_MASTER_HTTP_PORT:-9333}', '-port=${SEAWEEDFS_VOLUME_HTTP_PORT:-8085}', '-port.grpc=${SEAWEEDFS_VOLUME_GRPC_PORT:-18085}', '-ip=seaweedfs-volume', '-ip.bind=0.0.0.0', '-preStopSeconds=1', '-metricsPort=9325', '-metricsIp=10.250.19.4' ]
     volumes:
       - ./config/hyhome-seaweedfs.sh:/opt/hyhome/hyhome-seaweedfs.sh:ro
       - type: bind
@@ -127,7 +128,8 @@ services:
         condition: service_healthy
     networks:
       seaweed_internal: {}
-      seaweedfs_metrics_net: {}
+      seaweedfs_metrics_net:
+        ipv4_address: 10.250.19.4
     healthcheck:
       test: [ 'CMD-SHELL', 'wget -q --spider http://localhost:${SEAWEEDFS_VOLUME_HTTP_PORT:-8085}/status || exit 1' ]
       interval: 15s
@@ -164,7 +166,7 @@ services:
     # Embedded leveldb2 store (image filer.toml: /data/filerldb2). No route:
     # direct filer HTTP needs a filer JWT, so objects are reached only via S3.
     # Disable unused TUS: GHSA-99q7-x53r-6j4g bypasses JWT path scope.
-    command: [ 'filer', '-tusBasePath=', '-ip=seaweedfs-filer', '-ip.bind=0.0.0.0', '-port=${SEAWEEDFS_FILER_HTTP_PORT:-8888}', '-port.grpc=${SEAWEEDFS_FILER_GRPC_PORT:-18888}', '-master=seaweedfs-master:${SEAWEEDFS_MASTER_HTTP_PORT:-9333}', '-metricsPort=9326' ]
+    command: [ 'filer', '-tusBasePath=', '-ip=seaweedfs-filer', '-ip.bind=0.0.0.0', '-port=${SEAWEEDFS_FILER_HTTP_PORT:-8888}', '-port.grpc=${SEAWEEDFS_FILER_GRPC_PORT:-18888}', '-master=seaweedfs-master:${SEAWEEDFS_MASTER_HTTP_PORT:-9333}', '-metricsPort=9326', '-metricsIp=10.250.19.3' ]
     volumes:
       - ./config/hyhome-seaweedfs.sh:/opt/hyhome/hyhome-seaweedfs.sh:ro
       - type: bind
@@ -181,7 +183,8 @@ services:
         condition: service_healthy
     networks:
       seaweed_internal: {}
-      seaweedfs_metrics_net: {}
+      seaweedfs_metrics_net:
+        ipv4_address: 10.250.19.3
     healthcheck:
       test: [ 'CMD-SHELL', 'wget -q --spider http://localhost:${SEAWEEDFS_FILER_HTTP_PORT:-8888}/healthz || exit 1' ]
       interval: 15s

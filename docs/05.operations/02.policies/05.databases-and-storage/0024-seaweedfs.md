@@ -1,6 +1,6 @@
 ---
 title: "SeaweedFS Operations Policy"
-version: "2.2.6"
+version: "2.2.7"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -62,7 +62,7 @@ S3 consumer를 선택하는 모든 profile(`storage`, `obs`, `logs`, `tracing`,
 | POL-0024-R11 | gRPC port | 필수: SeaweedFS 전용 CA(`infra/04-data/seaweedfs/bin/gen-grpc-certs.sh`)로 mutual TLS를 사용한다 | `tests.validation.test_compose_baseline_gates.SeaweedfsRehearsalTests` | none |
 | POL-0024-R12 | CA 발급 후 | 필수: CA key를 폐기한다 | none | none |
 | POL-0024-R13 | S3 전송 | 필수: `object_net`에서 SigV4 서명을 사용한 plain HTTP를 쓰고 host client에는 Traefik을 통한 HTTPS를 제공한다 | none | none |
-| POL-0024-R14 | network 배치 | 필수: master/volume/filer는 `seaweed_internal`(internal)과 `seaweedfs_metrics_net`(internal, host 주소 없음)에만 둔다 | none | none |
+| POL-0024-R14 | network 배치 | 필수: master/volume/filer는 `seaweed_internal`(internal)과 `seaweedfs_metrics_net`(internal, host 주소 없음)에만 두고 각 메트릭 포트를 `-metricsIp`(`10.250.19.2`/`.4`/`.3`)로 바인딩한다 | none | none |
 | POL-0024-R15 | `seaweedfs_metrics_net` 구성 | 필수: 이 망의 다른 구성원은 Prometheus뿐이다 | none | none |
 | POL-0024-R16 | master `/dir/assign`/`/col/delete` | 필수: 이 두 network의 구성원만 접근하게 하고 Prometheus도 신뢰 경계 안에 둔다 | none | none |
 | POL-0024-R17 | 항상 | 필수: Lance listener와 내장 IAM API를 끈다 | none | none |

@@ -1,13 +1,13 @@
 ---
 title: "Platform Operations and Quality Optimization Hardening Operations Policy"
-version: "2.3.2"
+version: "2.3.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "POL-0063"
 parent_ids:
@@ -46,7 +46,7 @@ next_review_at: "2027-05-13"
 | --- | --- | --- | --- | --- |
 | POL-0063-R1 | 항상 | 필수: Terrakube는 독립 LAB(`labs/terrakube/`)이며 Traefik route 없이 loopback port만 게시한다 | none | none |
 | POL-0063-R2 | 항상 | 필수: SonarQube LAB(`labs/sonarqube/docker-compose.yml`)은 gateway route 없이 `LAB_HOST_BIND_IP` bind의 loopback port만 게시한다 | none | none |
-| POL-0063-R3 | 항상 | 필수: registry는 `obs_net`, restic은 `network_mode: none` 또는 `restic_offsite_net`에 연결한다 | 루트 Compose 네트워크 문맥 검증 | none |
+| POL-0063-R3 | 항상 | 필수: registry는 소비자 전용 `registry_metrics_net`(`10.250.59.2:5001`), restic은 `network_mode: none` 또는 `restic_offsite_net`에 연결한다 | 루트 Compose 네트워크 문맥 검증 | none |
 | POL-0063-R4 | 항상 | 필수: `labs/locust/docker-compose.yml`의 Locust LAB worker healthcheck를 유지한다 | none | none |
 | POL-0063-R5 | 항상 | 필수: k6 volume 계약(`k6-data:/scripts:ro`)을 유지한다 | none | none |
 | POL-0063-R6 | tooling 변경 시 | 필수: `bash scripts/hardening/check-all-hardening.sh 09-platform-ops 11-quality` 및 CI `infrastructure-hardening`을 통과한다 | `bash scripts/hardening/check-all-hardening.sh 09-platform-ops 11-quality` / CI `infrastructure-hardening` | none |
