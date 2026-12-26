@@ -1,10 +1,10 @@
 ---
 title: "합성 부하 시험 HTTP 경로 경계"
-version: "0.2.0"
+version: "0.2.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
-updated: "2026-10-20"
+updated: "2026-12-26"
 ---
 
 # 합성 부하 시험 HTTP 경로 경계
@@ -34,7 +34,7 @@ WireMock에 전달하며 정상 HOME root는 이 Compose를 include하지 않습
 ## Tech Stack
 
 이미지는 기존 [Traefik 선언](../../../infra/01-gateway/traefik/docker-compose.yml)과
-[WireMock 선언](../../../infra/11-quality/wiremock/docker-compose.yml)의 버전을 재사용합니다.
+[WireMock 선언](../../../labs/wiremock/docker-compose.yml)의 버전을 재사용합니다.
 실행 시 공식 이미지 digest와 architecture를 확인하여 `QUALITY_GUARD_IMAGE`와
 `QUALITY_MOCK_IMAGE`에 SHA256 참조를 전달합니다. 새 HTTP mock이나 상주 gateway는 추가하지 않습니다.
 

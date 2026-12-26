@@ -134,7 +134,6 @@ class TierLayoutTests(unittest.TestCase):
         placements = {
             "11-quality": (
                 "k6",
-                "wiremock",
                 "pact-broker",
                 "conftest",
                 "mailpit",
@@ -197,19 +196,12 @@ class TierLayoutTests(unittest.TestCase):
             "infra/06-observability/dozzle/docker-compose.yml",
             "labs/open-notebook/docker-compose.yml",
             "labs/sonarqube/docker-compose.yml",
-            "infra/11-quality/wiremock/docker-compose.yml",
+            "labs/wiremock/docker-compose.yml",
             "infra/11-quality/pact-broker/docker-compose.yml",
             "infra/11-quality/mailpit/docker-compose.yml",
             "labs/neo4j/docker-compose.yml",
         )
         cases = (
-            (
-                "11-quality",
-                "wiremock",
-                "127.0.0.1:${WIREMOCK_HOST_PORT:-18088}:8080",
-                "0.0.0.0:18088:8080",
-                "wiremock admin API publication must be loopback",
-            ),
             (
                 "11-quality",
                 "pact-broker",

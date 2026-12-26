@@ -1,6 +1,6 @@
 ---
 title: "LAB Promotion Policy"
-version: "1.4.4"
+version: "1.4.5"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
@@ -150,7 +150,7 @@ next_review_at: "2027-05-13"
   `${LAB_DATA_DIR}`를 쓴다.
 - 현재 LAB은 `labs/` 아래 cassandra, couchdb, dbt, jupyterlab, kafka-cluster(Kafka Connect와
   Schema Registry 포함), lakehouse, locust, mongodb, neo4j, open-notebook, open-webui, opensearch-cluster,
-  postgresql-ha, sonarqube, stalwart, storybook, superset, terrakube, valkey-cluster다.
+  postgresql-ha, sonarqube, stalwart, storybook, superset, terrakube, valkey-cluster, wiremock이다.
 - HOME의 Kafka는 단일 broker KRaft(`kafka-1`, `kafka-init`, `kafka-exporter`, `kafbat-ui`)뿐이며 multi-broker와
   Connect는 LAB 경계다. 메일은 HOME Mailpit이 SMTP trap이고 Stalwart는 LAB이며 production mail
   서비스는 선정되지 않았다. 부하 도구는 HOME k6가 기본이고 Locust는 LAB이다. analytics 엔진은
@@ -169,7 +169,7 @@ next_review_at: "2027-05-13"
   선택된다. ComfyUI는 HOME에서 퇴역했고 LAB 이동 대상이 아니다. HOME `08-ai/ollama`는
   `ollama-exporter`만 선언한다.
 - open-notebook(전용 SurrealDB 포함)은 2026-12-05 LAB으로 옮겼고 HOME 단일 opensearch는 같은 날
-  퇴역했다. neo4j는 2026-12-26 LAB(`labs/neo4j`)으로 옮겼다. pact-broker, wiremock은 owner가 LAB 이동을 결정했으나 이동
+  퇴역했다. neo4j와 wiremock은 2026-12-26 각각 LAB(`labs/neo4j`, `labs/wiremock`)으로 옮겼다. pact-broker는 owner가 LAB 이동을 결정했으나 이동
   변경이 반영되기 전까지 루트 include에 남아 있다. 구현은 이 상태를 기준으로 한다. 이 정책은
   예정된 이동을 실행하라는 지시가 아니며, 각 이동은 별도 변경과 승인으로 한다. storybook은
   이미 LAB(`labs/storybook`, `kind: add`)이다.

@@ -39,6 +39,7 @@ LABS = (
     "superset",
     "terrakube",
     "valkey-cluster",
+    "wiremock",
 )
 ENV_FILE = ROOT / "labs/.env.example"
 # Synthetic operator inputs: only enough to render each LAB. LAB_DATA_DIR is a

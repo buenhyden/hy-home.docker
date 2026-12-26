@@ -1,13 +1,13 @@
 ---
 title: "품질 계층 (11-quality)"
-version: "1.0.3"
+version: "1.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 created: "2026-10-01"
 ---
 
@@ -28,9 +28,7 @@ created: "2026-10-01"
 #### Scope
 
 - [k6](k6/README.md)는 root에서 버전만 확인하는 1회성 작업이며, 부하는 승인된 격리 runner가 실행합니다.
-- [WireMock](wiremock/README.md)은 추적 합성 HTTP stub을 제공합니다. 기능 모드는
-  loopback에만 게시하고 부하 모드는 같은 서비스를 override하여 host port와 요청
-  journal을 제거합니다.
+- WireMock은 2026-12-26 독립 [LAB](../../labs/wiremock/docker-compose.yml)으로 이전했습니다.
 - [Pact Broker](pact-broker/README.md)는 pact와 검증 결과를 기능 전용 management
   DB에 저장합니다.
 - [Conftest](conftest/README.md), [Mailpit](mailpit/README.md)은 각 package 문서의
@@ -42,7 +40,6 @@ created: "2026-10-01"
 ~~~text
 11-quality/
 ├── k6/
-├── wiremock/
 ├── pact-broker/
 ├── conftest/
 └── mailpit/
@@ -51,8 +48,7 @@ created: "2026-10-01"
 ### Interfaces
 
 각 package의 Compose/Dockerfile이 image, profile, network, volume과 health
-계약을 소유합니다. WireMock load 모드는 root Compose와
-**wiremock/wiremock.load.yml**을 같은 명령에서 결합합니다.
+계약을 소유합니다. WireMock은 독립 LAB(`labs/wiremock/`)으로 이전되어 이 tier의 root Compose에 포함되지 않습니다.
 
 #### Security Boundary
 
@@ -65,7 +61,6 @@ created: "2026-10-01"
 | Package | 선택 profile 또는 진입점 | 실행·상태 경계 |
 | --- | --- | --- |
 | [k6](k6/) | **testing** | root는 비트래픽 버전 확인; 승인된 격리 runner가 부하 실행 |
-| [wiremock](wiremock/) | **api-mock**, load override | 한 Compose model에 기능·부하 중 한 모드만 존재 |
 | [pact-broker](pact-broker/) | **contract-testing** | 기능 전용 DB provisioner와 Broker |
 | [conftest](conftest/) | **policy-check** | 읽기 전용 infra·labs 검증, network 없음 |
 | [mailpit](mailpit/) | **dev**, **local**, **mail-dev** | 테스트 메시지 SQLite capture |

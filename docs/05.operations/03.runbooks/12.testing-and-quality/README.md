@@ -1,13 +1,13 @@
 ---
 title: "시험과 품질 런북"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 ---
 
@@ -31,7 +31,6 @@ layer: "operations"
 | --- | --- |
 | [0061-k6.md](0061-k6.md) | 승인된 격리 k6 실행의 준비, 취소·정리, 지표 누락 진단 |
 | [0064-performance-testing.md](0064-performance-testing.md) | 공유 서비스에 영향을 준 k6·Locust LAB 부하의 중단과 대상 회복 판정 |
-| [0092-wiremock.md](0092-wiremock.md) | 모드 이상, stub 404, 매핑 로드 실패, 메모리 한계 대응 |
 | [0093-pact-broker.md](0093-pact-broker.md) | 프로비저닝 실패, 비정상 broker, 401, DB 손실, 자격 증명 교체 |
 | [0095-conftest.md](0095-conftest.md) | 정책 검사 실패 단계 분리와 선언·규칙 수정 |
 

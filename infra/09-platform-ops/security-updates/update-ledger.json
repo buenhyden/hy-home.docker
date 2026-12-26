@@ -90,13 +90,12 @@
     "seaweedfs-s3",
     "seaweedfs-volume",
     "tempo",
-    "traefik",
-    "wiremock"
+    "traefik"
   ],
   "include_inputs": [
     {
       "path": "docker-compose.yml",
-      "sha256": "8ae90064fa42f3084cf946dfc15086a6c0e684a9bdece6e7b53d9f48e5201af9"
+      "sha256": "434038dddc510b9c7ab3dd4f1a84099d779ecf80d6500d5dc276c49e371bb652"
     },
     {
       "path": "infra/01-gateway/traefik/docker-compose.yml",
@@ -205,10 +204,6 @@
     {
       "path": "infra/11-quality/pact-broker/docker-compose.yml",
       "sha256": "4b8cbc3dd32d0ec322fff6b08367ce9bed54465e60d9fa02707ec8f01f33023d"
-    },
-    {
-      "path": "infra/11-quality/wiremock/docker-compose.yml",
-      "sha256": "2db0e30ac05c10278f8d949a45cc5fdc208c54cc901cb4f6154b6775e2999445"
     }
   ],
   "runtime_collection": {
@@ -27305,260 +27300,6 @@
       },
       "sec01_fresh_review_20261216_owner_exception": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261216_owner_exception/services/traefik"
-      }
-    },
-    {
-      "service": "wiremock",
-      "scope": "root",
-      "compose_file": "infra/11-quality/wiremock/docker-compose.yml",
-      "current_declared": "wiremock/wiremock:3.13.2-alpine@sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147",
-      "profiles_declared": [
-        "api-mock"
-      ],
-      "build_source": null,
-      "current_running": [],
-      "runtime_presence": "NOT_OBSERVED",
-      "latest_version": "3.13.2",
-      "target_version": "3.13.2",
-      "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
-      "release_url": "https://github.com/wiremock/wiremock/releases/tag/3.13.2",
-      "target_index_digest": "UNKNOWN",
-      "target_manifest_digest": "UNKNOWN",
-      "target_config_digest": "UNKNOWN",
-      "platform": "UNKNOWN",
-      "source_release_date": "2025-11-14",
-      "advisory_urls": [
-        "https://api.github.com/repos/wiremock/wiremock/security-advisories?per_page=100&page=1",
-        "https://github.com/wiremock/wiremock/security/advisories/GHSA-676j-xrv3-73vc",
-        "https://github.com/wiremock/wiremock/security/advisories/GHSA-hq8w-9w8w-pmx7",
-        "https://github.com/wiremock/wiremock/security/advisories/GHSA-pmxq-pj47-j8j4",
-        "https://api.github.com/repos/wiremock/wiremock/security-advisories?per_page=100&state=published",
-        "https://api.github.com/advisories?ecosystem=maven&affects=org.wiremock:wiremock&per_page=100"
-      ],
-      "applicability": "UNKNOWN",
-      "support_end": "UNKNOWN",
-      "compatibility": "NOT_RUN",
-      "backup": "NOT_RUN",
-      "rollback": "NOT_RUN",
-      "native_test": "NOT_RUN",
-      "deployment": "NOT_RUN",
-      "signature": "NOT_RUN",
-      "sbom_scan": "NOT_RUN",
-      "disposition": "BLOCKED",
-      "blocker": {
-        "owner": "SEC01",
-        "discovered_at": "2026-11-10T12:48:10+09:00",
-        "next_validation_due": "2026-11-17T12:48:10+09:00",
-        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-        "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
-        "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
-        "service_owner_role": "Existing service owner named by current_public_assessment"
-      },
-      "source_owner_repository": "wiremock/wiremock",
-      "current_repo_digests": [],
-      "current_image_ids": [],
-      "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
-      "upstream_reported_tag": "UNKNOWN",
-      "next_fact_command": "gh release view --repo wiremock/wiremock --json tagName,publishedAt,isPrerelease,url",
-      "source_refreshed_at": "2026-11-10T12:48:10+09:00",
-      "source_input_sha256": "2db0e30ac05c10278f8d949a45cc5fdc208c54cc901cb4f6154b6775e2999445",
-      "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
-      "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
-      "official_supplier_lookup_refs": [
-        "wiremock/wiremock public-latest"
-      ],
-      "supplier_lookup_blocker": null,
-      "official_supplier_observation_scope": "release-lookups.json#/root_official_refresh; candidate observations only. Stable/target/security/runtime fields retain their separate dated evidence.",
-      "official_release_assessment": {
-        "assessed_at": "2026-10-15T19:11:19.381778+00:00",
-        "release_status": "VERIFIED_STABLE_RELEASE_FACTS",
-        "release_fact_refs": [
-          "release-lookups.json#/root_official_refresh/release_metadata_refresh/supplier_release_interpretations/wiremock~1wiremock public-latest"
-        ],
-        "remaining_barrier": "Official product release is verified; the existing target/source pin is preserved. Exact selected artifact/platform, advisory/support applicability, image compatibility, recovery and HOME acceptance retain their separate recorded scope.",
-        "next_owner": "SEC01 release/artifact evidence owner and wiremock service build/migration/recovery owner",
-        "source_target_security_native_deployment": "UNCHANGED"
-      },
-      "current_public_assessment": {
-        "supplier_group": "wiremock/wiremock public-latest",
-        "owner": "SEC01 and existing service owner",
-        "review_at": "2026-10-27",
-        "source_implementation": "CURRENT_SOURCE_RETAINED; see specific disposition",
-        "runtime_security_delivery": "NOT_RUN; no acceptance promotion",
-        "rollback": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
-        "candidate": "3.13.2",
-        "fact_checked_at": "2026-10-26T09:43:16.531111+00:00",
-        "published_at": "2025-11-14T14:39:57Z",
-        "eligible_after_7_days": "2025-11-21T14:39:57+00:00",
-        "evidence_refs": [
-          "https://github.com/wiremock/wiremock/releases/tag/3.13.2",
-          "/tmp/hyhome-v30-r27-public/github-observations-retry.json"
-        ],
-        "decision": "NO_CHANGE_APPLICATION_VERSION",
-        "reason": "The exact selected application version matches this fresh published final release. Build wrappers/base images/packages, unsigned artifact metadata and operational acceptance retain their separate recorded boundaries.",
-        "exit_condition": "Retain current application selection; recheck release/channel at review date and separately resolve component build/security/runtime evidence.",
-        "service": "wiremock",
-        "compose_file": "infra/11-quality/wiremock/docker-compose.yml",
-        "current_declared": "wiremock/wiremock:3.13.2-alpine",
-        "resolved_source": {
-          "image": "wiremock/wiremock:3.13.2-alpine",
-          "build": null,
-          "chain": [
-            "infra/11-quality/wiremock/docker-compose.yml#wiremock",
-            "infra/common-optimizations.yml#template-infra-readonly-med"
-          ]
-        },
-        "existing_target_version": "UNKNOWN",
-        "assessed_at": "2026-10-26T10:32:14.784990+00:00"
-      },
-      "historical_target_artifact_binding": {
-        "source_revision": "c05a59007aa16e8874b05805f41e7aed606260fe",
-        "fields": {
-          "target_version": "UNKNOWN",
-          "target_index_digest": "UNKNOWN",
-          "target_manifest_digest": "UNKNOWN",
-          "target_config_digest": "UNKNOWN",
-          "upstream_reported_tag": "3.13.2"
-        },
-        "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
-      },
-      "target_source_image": "wiremock/wiremock:3.13.2-alpine@sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147",
-      "target_build_materials": [],
-      "target_declared_digest": "UNKNOWN",
-      "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "current_target_artifact_binding": {
-        "source_version": "3.13.2",
-        "source_image": "wiremock/wiremock:3.13.2-alpine@sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147",
-        "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
-      },
-      "master_20261110_public_refresh": {
-        "task": "SEC01 round Task retired before the P17 cutover (round master_20261110_public_refresh)",
-        "retrieved_at": "2026-11-10T13:47:09.345Z",
-        "declared_source_retained": true,
-        "result": "PUBLISHED_FINAL_RELEASE",
-        "lookup_ref": "release-lookups.json#/master_20261110_public_refresh/github/wiremock~1wiremock",
-        "published_final_tag": "3.13.2",
-        "vendor_stable_channel": "NOT_INFERRED",
-        "top_level_stable_lookup": "UNCHANGED; separate vendor channel interpretation required",
-        "artifact_boundary": {
-          "declared_subject": "wiremock/wiremock:3.13.2-alpine@sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147",
-          "declared_digest": "sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147",
-          "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
-          "signature": "NOT_RUN",
-          "provenance": "NOT_RUN",
-          "sbom": "NOT_RUN",
-          "upstream_metadata_proves_custom_image": false,
-          "next_owner": "RUN-0009 per-artifact promotion step"
-        }
-      },
-      "master_20261111_public_refresh": {
-        "task": "SEC01 round Task retired before the P17 cutover (round master_20261111_public_refresh)",
-        "assessed_at": "2026-11-10T21:08:37.550397+00:00",
-        "previously_missing_fresh_lookup": true,
-        "lookup_ref": "release-lookups.json#/master_20261111_public_refresh/github/wiremock~1wiremock",
-        "previous_lookup_fields": {
-          "latest_version": "3.13.2",
-          "channel": "stable",
-          "checked_at": "2026-10-26T09:43:16.531111+00:00",
-          "release_url": "https://github.com/wiremock/wiremock/releases/tag/3.13.2"
-        },
-        "channel_rationale": "Supplier current official Docker installation guide selects exact released version 3.13.2.",
-        "target_version_retained": "3.13.2",
-        "declared_source_retained": true,
-        "security_applicability_review": "NOT_RUN; release/channel research does not renew reviewed_at or supply an applicability decision.",
-        "artifact_boundary": {
-          "declared_subject": "wiremock/wiremock:3.13.2-alpine@sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147",
-          "declared_digest": "sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147",
-          "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
-          "signature": "NOT_RUN",
-          "provenance": "NOT_RUN",
-          "sbom": "NOT_RUN",
-          "upstream_metadata_proves_custom_image": false,
-          "next_owner": "RUN-0009 per-artifact promotion step"
-        },
-        "latest_gate_missing": [],
-        "security_gate_missing": [
-          "fresh_review",
-          "primary_advisory",
-          "reviewed_decision"
-        ],
-        "remaining_latest_actions": [],
-        "next_evidence_owner": "RUN-0009 per-artifact promotion step"
-      },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
-      "decision": "not-affected",
-      "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 3.13.2 is the latest release and above every fixed version of the WireMock advisories.",
-      "master_20261111_advisory_review": {
-        "task": "SEC01 round Task retired before the P17 cutover (round master_20261111_advisory_review)",
-        "reviewed_at": "2026-11-10T21:47:20.284064+00:00",
-        "reviewed_subject": {
-          "declaration": "wiremock/wiremock:3.13.2-alpine@sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147",
-          "source_input_sha256": "2db0e30ac05c10278f8d949a45cc5fdc208c54cc901cb4f6154b6775e2999445",
-          "assessment_version": "3.13.2",
-          "version_binding_note": "Use this named component/source binding, not an unrelated candidate or base-image receipt; runtime contents were not newly inspected."
-        },
-        "security_applicability": "NOT_AFFECTED",
-        "bounded_research_applicability": "NOT_AFFECTED",
-        "source_action": "retain",
-        "security_decision": "not-affected",
-        "advisory_refs": [
-          "https://api.github.com/repos/wiremock/wiremock/security-advisories?per_page=100&page=1",
-          "https://github.com/wiremock/wiremock/security/advisories/GHSA-676j-xrv3-73vc",
-          "https://github.com/wiremock/wiremock/security/advisories/GHSA-hq8w-9w8w-pmx7",
-          "https://github.com/wiremock/wiremock/security/advisories/GHSA-pmxq-pj47-j8j4"
-        ],
-        "concrete_advisory_refs": [
-          "https://github.com/wiremock/wiremock/security/advisories/GHSA-676j-xrv3-73vc",
-          "https://github.com/wiremock/wiremock/security/advisories/GHSA-hq8w-9w8w-pmx7",
-          "https://github.com/wiremock/wiremock/security/advisories/GHSA-pmxq-pj47-j8j4"
-        ],
-        "advisory_discovery": [
-          {
-            "supplier": "wiremock/wiremock",
-            "url": "https://api.github.com/repos/wiremock/wiremock/security-advisories?per_page=100&page=1",
-            "unique_advisories": 3,
-            "endpoint_listing_complete": true,
-            "result": "PUBLISHED_ADVISORIES_OBSERVED",
-            "meaning": "A checked source, not an absence proof or a product/package applicability transfer."
-          }
-        ],
-        "coverage_limits": [
-          "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
-          "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred.",
-          "Primary references include queried official discovery endpoints; empty/failed listings are explicitly not vulnerability-absence proof. Concrete notices are separately recorded."
-        ],
-        "reason": "Tracked service runs core WireMock 3.13.2 in api-mock mode with a loopback host port; no webhooks extension, proxy mode or recorder command is configured.",
-        "next_action": "Keep proxy/recorder/webhooks disabled and scan exact image.",
-        "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/applications/supplier_assessments/wiremock",
-        "latest_disposition": {
-          "action": "retain-current-version",
-          "target_retained": "3.13.2",
-          "observed_latest": "3.13.2",
-          "previous_gate_missing": [],
-          "reason": "Current submitted candidate matches the observed selected channel; separate security/artifact residuals remain.",
-          "next_action": "Keep proxy/recorder/webhooks disabled and scan exact image."
-        },
-        "operational_execution": "NOT_RUN",
-        "owner": "POL-0086 release-age gate and RUN-0009 per-artifact promotion step",
-        "previous_security_fields": {
-          "reviewed_at": null,
-          "decision": null,
-          "affected_confirmed": null,
-          "reason": null,
-          "advisory_urls": [],
-          "current_version": null,
-          "candidate_version": null
-        }
-      },
-      "sec01_fresh_review_20261127": {
-        "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/wiremock"
-      },
-      "sec01_fresh_review_20261130": {
-        "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/wiremock"
       }
     },
     {
@@ -76378,6 +76119,137 @@
       "removed_services": [
         "neo4j"
       ]
+    },
+    {
+      "source_revision": "a6c1d91b23359d8e28f0fa14f17c6d729469d08d",
+      "refreshed_at": "2026-12-26T04:53:49.085251+00:00",
+      "revision_scope": "Compose file hash re-binding only",
+      "input_manifest_sha256": "5f18e5c078df37ad03b8cee4519e3f9316e1f831ed15a8c5f041cd584ca3cb90",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "8ae90064fa42f3084cf946dfc15086a6c0e684a9bdece6e7b53d9f48e5201af9"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "d16591bc74cba24e5149438fe30ef233ec7ec5324e255b06dd769491d4db9a31"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "27207140e8e14f93a2c390a286044e5f7bce51c82cbe8df87a3bade2307b721f"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "96ecf480b97bfe9c30775f65f16ed0b60c5fb1b013e7870e0fdea809e2a78610"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "c69fadc765558eb1dd310ac8b7cf3ad2430284c0dc56055bfd358efe883b0638"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "657dff4241f7b6ee5ba1488706a04062249b1f7bb7f08dfd255d15cf448e5225"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "d68562a9bbf8a52a1e5ad5a01b2203dd5fb9b1bd86b07700a33d07e6c88f6fa4"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "8c6756c20eb61c82b4e3cbf487be0c3da5b40bddf1f7f747c7fe456d489bfe82"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "b931a8ab3b9d595df8948daecdb3ad9964f04f83f488549bca5045221ac0823f"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "5e7e98c75bd592b87ad51b3f06c3d77bf12b016db30992cdbe6abc6d1e792d43"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "b21a0590313e3889d1dd31a334361cae24daa8ff1bde7dbecec45e0b07cea7fe"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "98d91aa9baa913be34235b2f6e0f7d9ff6eee05bc57b5fdb145c6ca832957ae1"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "8f0d7906b89bf7b376d077f65dbcbe138eed919175e0ba4cdc25b30323cb41eb"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "2c969ff74c0e2188c2a484c12bc7746b9913a4ba5ecb9ea222bec9bc8cb980bf"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "42e11a93bfd066dde73cf172bba56a02a4be3ce39a3c0ce14bcb8fcee682c6a9"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "1b6eba1039ef05f5e6bb78f379886bdffb933ef3a93644258f1c252737f72009"
+        },
+        {
+          "path": "infra/08-ai/firecrawl/docker-compose.yml",
+          "sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "cdf234f335592b0d87335db7189ccd0db1d9fbfcffe37ad221f14313ff28e6a7"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "62f6de423e085e43a70cb09922afd8445b05e8f472e4478bf82452d2215e657a"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "3545d18508569dbd574ce1505f5865044239638ed3e1b301eb2230653b47f6b0"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "4791346adcb4cda16e44540b806ff9e4f4ec651b0c9c63376c57c4b370084d7d"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "7e4e1b9d586dce32342118e62389182246bfceaeb6716fd597cb4aa019a4667c"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "888f6950e946fc0d5c06cf07f93abe395d09a3d13ba9603669afb76fa2802f7d"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "a87408f58b8dcaa68f2862ae6f1dcbb0733e153263a31d50aba36069c0fae6fb"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "b7fb3c5dd61abe151fbbbf650f86ccf1e6e13ebb20b917153ad278608b77cbd0"
+        },
+        {
+          "path": "infra/11-quality/pact-broker/docker-compose.yml",
+          "sha256": "4b8cbc3dd32d0ec322fff6b08367ce9bed54465e60d9fa02707ec8f01f33023d"
+        }
+      ],
+      "changed_inputs": [
+        "docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [],
+      "meaning": "1 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 0 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance.",
+      "removed_inputs": [
+        "infra/11-quality/wiremock/docker-compose.yml"
+      ],
+      "removed_services": [
+        "wiremock"
+      ]
     }
   ],
   "delivery_preconditions": {
@@ -85318,6 +85190,266 @@
         },
         "sec01_fresh_review_20261130": {
           "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/neo4j"
+        }
+      }
+    },
+    {
+      "service": "wiremock",
+      "current_scope": "lab",
+      "current_compose_file": "labs/wiremock/docker-compose.yml",
+      "disposition": "OUT_OF_SCOPE",
+      "original_root_row": {
+        "service": "wiremock",
+        "scope": "root",
+        "compose_file": "infra/11-quality/wiremock/docker-compose.yml",
+        "current_declared": "wiremock/wiremock:3.13.2-alpine@sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147",
+        "profiles_declared": [
+          "api-mock"
+        ],
+        "build_source": null,
+        "current_running": [],
+        "runtime_presence": "NOT_OBSERVED",
+        "latest_version": "3.13.2",
+        "target_version": "3.13.2",
+        "channel": "stable",
+        "checked_at": "2026-11-30T11:35:33+00:00",
+        "release_url": "https://github.com/wiremock/wiremock/releases/tag/3.13.2",
+        "target_index_digest": "UNKNOWN",
+        "target_manifest_digest": "UNKNOWN",
+        "target_config_digest": "UNKNOWN",
+        "platform": "UNKNOWN",
+        "source_release_date": "2025-11-14",
+        "advisory_urls": [
+          "https://api.github.com/repos/wiremock/wiremock/security-advisories?per_page=100&page=1",
+          "https://github.com/wiremock/wiremock/security/advisories/GHSA-676j-xrv3-73vc",
+          "https://github.com/wiremock/wiremock/security/advisories/GHSA-hq8w-9w8w-pmx7",
+          "https://github.com/wiremock/wiremock/security/advisories/GHSA-pmxq-pj47-j8j4",
+          "https://api.github.com/repos/wiremock/wiremock/security-advisories?per_page=100&state=published",
+          "https://api.github.com/advisories?ecosystem=maven&affects=org.wiremock:wiremock&per_page=100"
+        ],
+        "applicability": "UNKNOWN",
+        "support_end": "UNKNOWN",
+        "compatibility": "NOT_RUN",
+        "backup": "NOT_RUN",
+        "rollback": "NOT_RUN",
+        "native_test": "NOT_RUN",
+        "deployment": "NOT_RUN",
+        "signature": "NOT_RUN",
+        "sbom_scan": "NOT_RUN",
+        "disposition": "BLOCKED",
+        "blocker": {
+          "owner": "SEC01",
+          "discovered_at": "2026-11-10T12:48:10+09:00",
+          "next_validation_due": "2026-11-17T12:48:10+09:00",
+          "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+          "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+          "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+          "service_owner_role": "Existing service owner named by current_public_assessment"
+        },
+        "source_owner_repository": "wiremock/wiremock",
+        "current_repo_digests": [],
+        "current_image_ids": [],
+        "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
+        "upstream_reported_tag": "UNKNOWN",
+        "next_fact_command": "gh release view --repo wiremock/wiremock --json tagName,publishedAt,isPrerelease,url",
+        "source_refreshed_at": "2026-11-10T12:48:10+09:00",
+        "source_input_sha256": "2db0e30ac05c10278f8d949a45cc5fdc208c54cc901cb4f6154b6775e2999445",
+        "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
+        "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
+        "official_supplier_lookup_refs": [
+          "wiremock/wiremock public-latest"
+        ],
+        "supplier_lookup_blocker": null,
+        "official_supplier_observation_scope": "release-lookups.json#/root_official_refresh; candidate observations only. Stable/target/security/runtime fields retain their separate dated evidence.",
+        "official_release_assessment": {
+          "assessed_at": "2026-10-15T19:11:19.381778+00:00",
+          "release_status": "VERIFIED_STABLE_RELEASE_FACTS",
+          "release_fact_refs": [
+            "release-lookups.json#/root_official_refresh/release_metadata_refresh/supplier_release_interpretations/wiremock~1wiremock public-latest"
+          ],
+          "remaining_barrier": "Official product release is verified; the existing target/source pin is preserved. Exact selected artifact/platform, advisory/support applicability, image compatibility, recovery and HOME acceptance retain their separate recorded scope.",
+          "next_owner": "SEC01 release/artifact evidence owner and wiremock service build/migration/recovery owner",
+          "source_target_security_native_deployment": "UNCHANGED"
+        },
+        "current_public_assessment": {
+          "supplier_group": "wiremock/wiremock public-latest",
+          "owner": "SEC01 and existing service owner",
+          "review_at": "2026-10-27",
+          "source_implementation": "CURRENT_SOURCE_RETAINED; see specific disposition",
+          "runtime_security_delivery": "NOT_RUN; no acceptance promotion",
+          "rollback": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+          "candidate": "3.13.2",
+          "fact_checked_at": "2026-10-26T09:43:16.531111+00:00",
+          "published_at": "2025-11-14T14:39:57Z",
+          "eligible_after_7_days": "2025-11-21T14:39:57+00:00",
+          "evidence_refs": [
+            "https://github.com/wiremock/wiremock/releases/tag/3.13.2",
+            "/tmp/hyhome-v30-r27-public/github-observations-retry.json"
+          ],
+          "decision": "NO_CHANGE_APPLICATION_VERSION",
+          "reason": "The exact selected application version matches this fresh published final release. Build wrappers/base images/packages, unsigned artifact metadata and operational acceptance retain their separate recorded boundaries.",
+          "exit_condition": "Retain current application selection; recheck release/channel at review date and separately resolve component build/security/runtime evidence.",
+          "service": "wiremock",
+          "compose_file": "infra/11-quality/wiremock/docker-compose.yml",
+          "current_declared": "wiremock/wiremock:3.13.2-alpine",
+          "resolved_source": {
+            "image": "wiremock/wiremock:3.13.2-alpine",
+            "build": null,
+            "chain": [
+              "infra/11-quality/wiremock/docker-compose.yml#wiremock",
+              "infra/common-optimizations.yml#template-infra-readonly-med"
+            ]
+          },
+          "existing_target_version": "UNKNOWN",
+          "assessed_at": "2026-10-26T10:32:14.784990+00:00"
+        },
+        "historical_target_artifact_binding": {
+          "source_revision": "c05a59007aa16e8874b05805f41e7aed606260fe",
+          "fields": {
+            "target_version": "UNKNOWN",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "upstream_reported_tag": "3.13.2"
+          },
+          "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
+        },
+        "target_source_image": "wiremock/wiremock:3.13.2-alpine@sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147",
+        "target_build_materials": [],
+        "target_declared_digest": "UNKNOWN",
+        "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "current_target_artifact_binding": {
+          "source_version": "3.13.2",
+          "source_image": "wiremock/wiremock:3.13.2-alpine@sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147",
+          "status": "UNBOUND_CURRENT_TARGET",
+          "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
+        },
+        "master_20261110_public_refresh": {
+          "task": "SEC01 round Task retired before the P17 cutover (round master_20261110_public_refresh)",
+          "retrieved_at": "2026-11-10T13:47:09.345Z",
+          "declared_source_retained": true,
+          "result": "PUBLISHED_FINAL_RELEASE",
+          "lookup_ref": "release-lookups.json#/master_20261110_public_refresh/github/wiremock~1wiremock",
+          "published_final_tag": "3.13.2",
+          "vendor_stable_channel": "NOT_INFERRED",
+          "top_level_stable_lookup": "UNCHANGED; separate vendor channel interpretation required",
+          "artifact_boundary": {
+            "declared_subject": "wiremock/wiremock:3.13.2-alpine@sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147",
+            "declared_digest": "sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147",
+            "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
+            "signature": "NOT_RUN",
+            "provenance": "NOT_RUN",
+            "sbom": "NOT_RUN",
+            "upstream_metadata_proves_custom_image": false,
+            "next_owner": "RUN-0009 per-artifact promotion step"
+          }
+        },
+        "master_20261111_public_refresh": {
+          "task": "SEC01 round Task retired before the P17 cutover (round master_20261111_public_refresh)",
+          "assessed_at": "2026-11-10T21:08:37.550397+00:00",
+          "previously_missing_fresh_lookup": true,
+          "lookup_ref": "release-lookups.json#/master_20261111_public_refresh/github/wiremock~1wiremock",
+          "previous_lookup_fields": {
+            "latest_version": "3.13.2",
+            "channel": "stable",
+            "checked_at": "2026-10-26T09:43:16.531111+00:00",
+            "release_url": "https://github.com/wiremock/wiremock/releases/tag/3.13.2"
+          },
+          "channel_rationale": "Supplier current official Docker installation guide selects exact released version 3.13.2.",
+          "target_version_retained": "3.13.2",
+          "declared_source_retained": true,
+          "security_applicability_review": "NOT_RUN; release/channel research does not renew reviewed_at or supply an applicability decision.",
+          "artifact_boundary": {
+            "declared_subject": "wiremock/wiremock:3.13.2-alpine@sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147",
+            "declared_digest": "sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147",
+            "digest_evidence": "Source declaration only; not a retrieved/verified artifact",
+            "signature": "NOT_RUN",
+            "provenance": "NOT_RUN",
+            "sbom": "NOT_RUN",
+            "upstream_metadata_proves_custom_image": false,
+            "next_owner": "RUN-0009 per-artifact promotion step"
+          },
+          "latest_gate_missing": [],
+          "security_gate_missing": [
+            "fresh_review",
+            "primary_advisory",
+            "reviewed_decision"
+          ],
+          "remaining_latest_actions": [],
+          "next_evidence_owner": "RUN-0009 per-artifact promotion step"
+        },
+        "reviewed_at": "2026-11-30T11:35:33+00:00",
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 3.13.2 is the latest release and above every fixed version of the WireMock advisories.",
+        "master_20261111_advisory_review": {
+          "task": "SEC01 round Task retired before the P17 cutover (round master_20261111_advisory_review)",
+          "reviewed_at": "2026-11-10T21:47:20.284064+00:00",
+          "reviewed_subject": {
+            "declaration": "wiremock/wiremock:3.13.2-alpine@sha256:f8c42a38dca3f4a1d7219af11c80438740f39eebb1505b0f029aed743c20e147",
+            "source_input_sha256": "2db0e30ac05c10278f8d949a45cc5fdc208c54cc901cb4f6154b6775e2999445",
+            "assessment_version": "3.13.2",
+            "version_binding_note": "Use this named component/source binding, not an unrelated candidate or base-image receipt; runtime contents were not newly inspected."
+          },
+          "security_applicability": "NOT_AFFECTED",
+          "bounded_research_applicability": "NOT_AFFECTED",
+          "source_action": "retain",
+          "security_decision": "not-affected",
+          "advisory_refs": [
+            "https://api.github.com/repos/wiremock/wiremock/security-advisories?per_page=100&page=1",
+            "https://github.com/wiremock/wiremock/security/advisories/GHSA-676j-xrv3-73vc",
+            "https://github.com/wiremock/wiremock/security/advisories/GHSA-hq8w-9w8w-pmx7",
+            "https://github.com/wiremock/wiremock/security/advisories/GHSA-pmxq-pj47-j8j4"
+          ],
+          "concrete_advisory_refs": [
+            "https://github.com/wiremock/wiremock/security/advisories/GHSA-676j-xrv3-73vc",
+            "https://github.com/wiremock/wiremock/security/advisories/GHSA-hq8w-9w8w-pmx7",
+            "https://github.com/wiremock/wiremock/security/advisories/GHSA-pmxq-pj47-j8j4"
+          ],
+          "advisory_discovery": [
+            {
+              "supplier": "wiremock/wiremock",
+              "url": "https://api.github.com/repos/wiremock/wiremock/security-advisories?per_page=100&page=1",
+              "unique_advisories": 3,
+              "endpoint_listing_complete": true,
+              "result": "PUBLISHED_ADVISORIES_OBSERVED",
+              "meaning": "A checked source, not an absence proof or a product/package applicability transfer."
+            }
+          ],
+          "coverage_limits": [
+            "Scope: explicitly reviewed official advisories and bound direct/named components only; this is not full-image or transitive/OS vulnerability clearance.",
+            "No new image pull/build/scan, signature/provenance/SBOM execution, compatibility/recovery trial, deployment, credential or runtime operation occurred.",
+            "Primary references include queried official discovery endpoints; empty/failed listings are explicitly not vulnerability-absence proof. Concrete notices are separately recorded."
+          ],
+          "reason": "Tracked service runs core WireMock 3.13.2 in api-mock mode with a loopback host port; no webhooks extension, proxy mode or recorder command is configured.",
+          "next_action": "Keep proxy/recorder/webhooks disabled and scan exact image.",
+          "lookup_ref": "release-lookups.json#/master_20261111_advisory_review/research_packets/applications/supplier_assessments/wiremock",
+          "latest_disposition": {
+            "action": "retain-current-version",
+            "target_retained": "3.13.2",
+            "observed_latest": "3.13.2",
+            "previous_gate_missing": [],
+            "reason": "Current submitted candidate matches the observed selected channel; separate security/artifact residuals remain.",
+            "next_action": "Keep proxy/recorder/webhooks disabled and scan exact image."
+          },
+          "operational_execution": "NOT_RUN",
+          "owner": "POL-0086 release-age gate and RUN-0009 per-artifact promotion step",
+          "previous_security_fields": {
+            "reviewed_at": null,
+            "decision": null,
+            "affected_confirmed": null,
+            "reason": null,
+            "advisory_urls": [],
+            "current_version": null,
+            "candidate_version": null
+          }
+        },
+        "sec01_fresh_review_20261127": {
+          "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/wiremock"
+        },
+        "sec01_fresh_review_20261130": {
+          "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/wiremock"
         }
       }
     }

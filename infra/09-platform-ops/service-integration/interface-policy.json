@@ -1938,35 +1938,6 @@
     "NET-W04-H01"
    ],
    "b_access": "Traefik dashboard (read-only API)"
-  },
-  {
-   "id": "wiremock/internal",
-   "current": "internal-only",
-   "target": "internal-only",
-   "status": "NO_CHANGE",
-   "consumers": [
-    "declared peers on no network"
-   ],
-   "auth": "service-level",
-   "b_access": "none"
-  },
-  {
-   "id": "wiremock/port/127.0.0.1:${WIREMOCK_HOST_PORT:-18088}:8080",
-   "current": "restricted-direct",
-   "target": "restricted-direct",
-   "consumers": [
-    "tests on A"
-   ],
-   "auth": "service credential (ACL, bearer or none on loopback)",
-   "status": "NO_CHANGE",
-   "handoff": [],
-   "exception": {
-    "reason": "Host-only HTTP mock for tests",
-    "scope": "loopback 127.0.0.1 on A",
-    "lifetime": "while tests run",
-    "alternative": "none"
-   },
-   "b_access": "none"
   }
  ],
  "flows": [

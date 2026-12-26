@@ -1,6 +1,6 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.9.7"
+version: "2.9.8"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -193,7 +193,6 @@ grafana/
 | 09-platform-ops | `renovate` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 09-platform-ops | `restic` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 09-platform-ops | `restic-offsite` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
-| 11-quality | `wiremock` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 11-quality | `mailpit` | `mailpit` | `Applications/mailpit`, `Infrastructure/containers`, `Infrastructure/service-logs` | metrics listener 9090 bound to `mailpit_metrics_net` |
 | 06-observability | `dozzle` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 08-ai | `mlflow` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |

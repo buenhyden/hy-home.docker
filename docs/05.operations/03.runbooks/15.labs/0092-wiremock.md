@@ -1,13 +1,13 @@
 ---
-title: "WireMock Recovery Runbook"
-version: "2.0.2"
+title: "WireMock LAB Recovery Runbook"
+version: "2.1.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "RUN-0092"
 parent_ids:
@@ -16,7 +16,7 @@ created: "2026-09-23"
 next_review_at: "2027-05-13"
 ---
 
-# WireMock Recovery Runbook
+# WireMock LAB Recovery Runbook
 
 ## Trigger and Scope
 
@@ -29,11 +29,11 @@ WireMock의 모드 이상, 스텁 404, 매핑 로드 실패, 메모리 한계 �
 
 ### Targets
 
-- [Guide](../../01.guides/12.testing-and-quality/0092-wiremock.md) (`GDE-0092`)
-- [Policy](../../02.policies/12.testing-and-quality/0092-wiremock.md) (`POL-0092`)
-- [WireMock Compose](../../../../infra/11-quality/wiremock/docker-compose.yml)
+- [Guide](../../01.guides/15.labs/0092-wiremock.md) (`GDE-0092`)
+- [Policy](../../02.policies/15.labs/0092-wiremock.md) (`POL-0092`)
+- [WireMock Compose](../../../../labs/wiremock/docker-compose.yml)
 
-- [WireMock 패키지 README](../../../../infra/11-quality/wiremock/README.md)
+- [WireMock 패키지 README](../../../../labs/wiremock/README.md)
 - [WireMock admin API](https://wiremock.org/docs/standalone/admin-api-reference/)
 
 ## Preflight
@@ -54,8 +54,8 @@ reset 및 journal 조회 없이 새 Compose model로 시작한다. 실패하면 
 
 ### Environment
 
-먼저 활성 mode를 확인한다. root의 `api-mock`은 기능 모드, root와 load
-override를 함께 지정한 `api-mock`은 journal 없는 부하 모드다. 두 mode를
+먼저 활성 mode를 확인한다. LAB `labs/wiremock/docker-compose.yml`의 `lab-wiremock`은 기능 모드, LAB Compose와 load
+override를 함께 지정한 `lab-wiremock`은 journal 없는 부하 모드다. 두 mode를
 동시에 복구하지 않는다. 모든 명령은 저장소 루트에서 실행한다.
 
 ## Procedure
@@ -73,10 +73,10 @@ override를 함께 지정한 `api-mock`은 journal 없는 부하 모드다. 두 
 1. 기능 모드만 다음 loopback 상태 확인을 실행한다.
 
    ```bash
-   docker compose --profile api-mock config --quiet
-   docker compose --profile api-mock ps wiremock
-   docker compose --profile api-mock logs --tail=100 wiremock
-   curl -s http://127.0.0.1:${WIREMOCK_HOST_PORT:-18088}/__admin/health
+   docker compose --env-file labs/.env.example -f labs/wiremock/docker-compose.yml --profile lab-wiremock config --quiet
+   docker compose --env-file labs/.env -f labs/wiremock/docker-compose.yml --profile lab-wiremock ps wiremock
+   docker compose --env-file labs/.env -f labs/wiremock/docker-compose.yml --profile lab-wiremock logs --tail=100 wiremock
+   curl -s http://${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_WIREMOCK_HOST_PORT:-18088}/__admin/health
    ```
 
    load 모드는 host port가 없으므로 다음처럼 root와 override를 함께 지정해
@@ -84,13 +84,13 @@ override를 함께 지정한 `api-mock`은 journal 없는 부하 모드다. 두 
    거부되며 load healthcheck는 `GET /hyhome/ping`을 사용한다.
 
    ```bash
-   docker compose -f docker-compose.yml -f infra/11-quality/wiremock/wiremock.load.yml --profile api-mock config --quiet
-   docker compose -f docker-compose.yml -f infra/11-quality/wiremock/wiremock.load.yml --profile api-mock ps wiremock
+   docker compose --env-file labs/.env.example -f labs/wiremock/docker-compose.yml -f labs/wiremock/wiremock.load.yml --profile lab-wiremock config --quiet
+   docker compose --env-file labs/.env -f labs/wiremock/docker-compose.yml -f labs/wiremock/wiremock.load.yml --profile lab-wiremock ps wiremock
    ```
 
 2. 파싱에 실패한 매핑은 시작할 때 로그에 나타난다.
-   `infra/11-quality/wiremock/mappings/`의 JSON을 수정하고
-   `curl -s -X POST http://127.0.0.1:${WIREMOCK_HOST_PORT:-18088}/__admin/mappings/reset`으로
+   `labs/wiremock/mappings/`의 JSON을 수정하고
+   `curl -s -X POST http://${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_WIREMOCK_HOST_PORT:-18088}/__admin/mappings/reset`으로
    다시 로드한다.
 3. 예상치 못한 404의 경우, 기능 모드에서만 요청을 스텁과 비교한다.
    관리 API의 unmatched/near-misses 결과는 요청 본문·헤더를 포함할 수 있다.
@@ -110,11 +110,11 @@ override를 함께 지정한 `api-mock`은 journal 없는 부하 모드다. 두 
 
 | Command | Effect |
 | --- | --- |
-| `docker compose --profile api-mock up -d wiremock` | 기능 모드 스텁 서버 시작 |
-| `docker compose -f docker-compose.yml -f infra/11-quality/wiremock/wiremock.load.yml --profile api-mock up -d wiremock` | journal·host port 없는 load 모드 시작 |
-| `curl -s http://127.0.0.1:${WIREMOCK_HOST_PORT:-18088}/__admin/health` | 상태, 버전, 가동 시간 |
+| `python3 scripts/operations/lab.py up wiremock --purpose "<목적>" --lease 2h` | 기능 모드 스텁 서버 시작 |
+| `docker compose --env-file labs/.env -f labs/wiremock/docker-compose.yml -f labs/wiremock/wiremock.load.yml --profile lab-wiremock up -d wiremock` | journal·host port 없는 load 모드 시작 |
+| `curl -s http://${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_WIREMOCK_HOST_PORT:-18088}/__admin/health` | 상태, 버전, 가동 시간 |
 | 요청 journal 조회 | 승인된 비공개 환경에서 필요한 항목만 확인하고 본문·헤더를 보고서에 출력하지 않음 |
-| `curl -s -X POST http://127.0.0.1:${WIREMOCK_HOST_PORT:-18088}/__admin/mappings/reset` | 추적된 매핑을 다시 로드하고 메모리상 매핑은 삭제 |
+| `curl -s -X POST http://${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_WIREMOCK_HOST_PORT:-18088}/__admin/mappings/reset` | 추적된 매핑을 다시 로드하고 메모리상 매핑은 삭제 |
 
 ### Stop Conditions
 

@@ -1,5 +1,5 @@
-# Load mode overrides the root-included function service in the same project.
-# It is intentionally incomplete by itself; always combine it with root Compose.
+# Load mode overrides the LAB function service in the same project.
+# It is intentionally incomplete by itself; always combine it with labs/wiremock/docker-compose.yml.
 services:
   wiremock:
     ports: !reset []

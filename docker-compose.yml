@@ -671,4 +671,3 @@ include:
   - infra/11-quality/k6/docker-compose.yml
   - infra/11-quality/mailpit/docker-compose.yml
   - infra/11-quality/pact-broker/docker-compose.yml
-  - infra/11-quality/wiremock/docker-compose.yml

@@ -1,13 +1,13 @@
 ---
 title: "Performance Testing Operations Policy"
-version: "2.2.3"
+version: "2.2.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "POL-0064"
 parent_ids:
@@ -38,7 +38,7 @@ next_review_at: "2027-05-13"
 ### Applies To
 
 - `infra/11-quality/k6/`와 실행별 원본·판정·적재 계약
-- `infra/11-quality/wiremock/`의 기능/부하 모의 모드
+- `labs/wiremock/` 독립 LAB의 기능/부하 모의 모드
 - `labs/locust/docker-compose.yml`의 독립 실습 실행
 - 개발 `perf_db`의 프로젝트별 조회·적재·판정 권한
 - 승인된 local·development·homelab 성능 테스트 시간대

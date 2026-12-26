@@ -1,13 +1,13 @@
 ---
 title: "Performance Testing Usage Guide"
-version: "2.1.1"
+version: "2.1.2"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "GDE-0064"
 parent_ids:
@@ -43,7 +43,7 @@ next_review_at: "2027-05-13"
 
 - [k6 Guide](0061-k6.md)
 - [Locust Guide](../15.labs/0062-locust.md)
-- [WireMock Guide](0092-wiremock.md)
+- [WireMock LAB Guide](../15.labs/0092-wiremock.md)
 - [Operations index](../../README.md)
 
 ## Prerequisites

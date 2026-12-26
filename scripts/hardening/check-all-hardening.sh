@@ -697,9 +697,12 @@ check_11_quality() {
   check_contains "$sonarqube_compose" '${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_SONARQUBE_HOST_PORT:-18094}:9000' "sonarqube LAB port must use the LAB bind address"
   check_not_contains "$sonarqube_compose" "traefik.http" "sonarqube LAB must not have a gateway route"
 
-  local wiremock_compose="infra/11-quality/wiremock/docker-compose.yml"
+  local wiremock_compose="labs/wiremock/docker-compose.yml"
   check_file "$wiremock_compose"
-  check_contains "$wiremock_compose" '127.0.0.1:${WIREMOCK_HOST_PORT:-18088}:8080' "wiremock admin API publication must be loopback"
+  # LAB since 2026-12-26: no gateway route; function mode binds on the LAB address only.
+  check_contains "$wiremock_compose" "traefik.enable: 'false'" "wiremock LAB must have no gateway route"
+  check_contains "$wiremock_compose" '${LAB_HOST_BIND_IP:-127.0.0.1}:${LAB_WIREMOCK_HOST_PORT:-18088}:8080' "wiremock admin API publication must be loopback"
+  check_service_network "$wiremock_compose" "wiremock" "lab_wiremock_net"
 
   local pact_compose="infra/11-quality/pact-broker/docker-compose.yml"
   check_file "$pact_compose"

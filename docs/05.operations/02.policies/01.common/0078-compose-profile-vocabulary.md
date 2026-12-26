@@ -1,6 +1,6 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.7.9"
+version: "2.7.10"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -55,7 +55,6 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | `ai-llm` | capability | 언어 모델 추론 지표·검색 저장소 | `qdrant`, `ollama-exporter` | No | normal service startup | current |
 | `alerting` | capability | 메트릭 경보 전달 | `prometheus`, `grafana`, `alertmanager` | No | normal service startup | current |
 | `analytics-engineering` | capability | dbt 업무 원천 dev-pg 기반; dbt 작업은 LAB `lab-dbt` | `dev-pg`, `dev-platform-provision`, `dev-pg-monitor-provision`, `dev-pg-exporter` | No | monitoring initialization: dev-pg-monitor-provision | current |
-| `api-mock` | capability | 개발·기능 테스트용 HTTP stub 서버; bounded journal과 tracked mapping 제공 | `wiremock` | No | normal service startup; host 게시만 loopback 전용이며 project default network peer는 인증 없는 admin API에 접근 가능 | current |
 | `auth` | domain | 접근 인증과 SSO | `keycloak`, `oauth2-proxy` | No | normal service startup | current |
 | `availability` | capability | HTTP 가용성 점검 | `gatus` | No | normal service startup | current |
 | `backup` | automation | Restic 백업·SQLite export·R2 offsite copy 작업; host timer와 명시적 명령만 실행 | `restic`, `restic-offsite`, `backup-sqlite-export` | No | backup repository and export staging writes when run; `restic-offsite`는 R2 원격 저장소에 추가만 함 | current |
@@ -85,6 +84,7 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | `lab-storybook` | topology | 독립 LAB `labs/storybook/docker-compose.yml`의 정적 Storybook과 읽기 전용 문서 MCP; gateway route 없음(2026-12-10 HOME에서 이전) | `storybook`, `storybook-mcp` | No | host port는 `LAB_HOST_BIND_IP`에만; MCP는 https resource host·issuer·CA 파일을 LAB 입력으로 받음; 기본 정지 | current |
 | `lab-superset` | topology | 독립 LAB `labs/superset/docker-compose.yml`의 Superset BI 웹; Keycloak native OIDC | `superset-db-provision`, `superset-init`, `superset` | No | initialization: superset-db-provision (role·database), superset-init (migration·role 동기화·`lakehouse` DB 등록); `LAB_SUPERSET_DB_HOST` 승인 전 렌더링 전용 | current |
 | `lab-terrakube` | topology | 독립 LAB `labs/terrakube/docker-compose.yml`의 IaC 협업 플랫폼; 자체 PostgreSQL·Valkey·로컬 state, Keycloak native OIDC(PROD-ADR-0022 개정 2026-11-26) | `terrakube-api`, `terrakube-ui`, `terrakube-executor`, `terrakube-pg`, `terrakube-valkey` | No | `${LAB_DATA_DIR}/terrakube/{pg,valkey,state}` bind; host port는 `LAB_HOST_BIND_IP`에만; Docker socket 없음 | current |
+| `lab-wiremock` | topology | 독립 LAB `labs/wiremock/docker-compose.yml`의 합성 HTTP stub(2026-12-26 HOME에서 이전); 부하 모드는 `wiremock.load.yml` override | `wiremock` | No | 기능 모드 host port는 `LAB_HOST_BIND_IP`에만; 부하 모드는 host port와 request journal 없음 | current |
 | `lakehouse` | capability | SeaweedFS S3·Iceberg REST catalog 저장소; 엔진은 LAB `lab-lakehouse` | `seaweedfs-master`, `seaweedfs-volume`, `seaweedfs-filer`, `seaweedfs-s3`, `seaweedfs-buckets` | No | initialization: seaweedfs-buckets | current |
 | `local` | baseline | 로컬 접근·인증·관리 DB와 메일 캡처 | `traefik`, `keycloak`, `oauth2-proxy`, `openbao`, `openbao-agent`, `mng-valkey`, `mng-valkey-exporter`, `mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`, `mailpit` | No | initialization: mng-pg-init; monitoring initialization: mng-pg-monitor-provision | current |
 | `logs` | capability | 로그 수집·조회와 object 저장소 | `seaweedfs-master`, `seaweedfs-volume`, `seaweedfs-filer`, `seaweedfs-s3`, `seaweedfs-buckets`, `loki`, `alloy`, `grafana` | No | initialization: seaweedfs-buckets | current |
@@ -243,7 +243,7 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | POL-0078-R107 | lab-storybook | 필수: 자체 LAB network에만 연결하고 host port는 `LAB_HOST_BIND_IP`에만 게시한다 | none | none |
 | POL-0078-R108 | lab-storybook | 금지: root에 include하거나 gateway route를 선언한다 | none | none |
 | POL-0078-R109 | lab-storybook MCP | 필수: https resource host와 Keycloak issuer를 LAB 입력으로 받아 `/admins` bearer token만 허용한다 | none | none |
-| POL-0078-R110 | api-mock load mode | 필수: root Compose와 `infra/11-quality/wiremock/wiremock.load.yml`을 같은 model로 결합해 같은 `api-mock` profile의 `wiremock` 설정을 대체한다 | none | none |
+| POL-0078-R110 | lab-wiremock load mode | 필수: LAB Compose(`labs/wiremock/docker-compose.yml`)와 `labs/wiremock/wiremock.load.yml`을 같은 model로 결합해 같은 `lab-wiremock` profile의 `wiremock` 설정을 대체한다 | none | none |
 | POL-0078-R111 | LAB 선택 | 필수: root의 `--profile '*'`나 서비스 이름 지정으로 선택되지 않는다 | `tests/validation/test_lab_isolation.py` | none |
 | POL-0078-R112 | LAB 기동/종료 | 필수: `python3 scripts/operations/lab.py`만 사용한다 | none | none |
 | POL-0078-R113 | LAB `up` | 필수: 목적과 `LAB_MAX_LEASE_MINUTES` 이하의 lease를 요구한다 | `python3 scripts/operations/lab.py` | none |
@@ -270,8 +270,8 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | POL-0078-R134 | 현재 선언과 목표를 읽을 때 | 필수: 2026-10-08 관찰과 구분한다 | none | none |
 | POL-0078-R135 | 서비스 퇴역 | 필수: 소비자 부재를 다시 확인한 별도 변경에서 source/문서/secret을 함께 제거한다 | 수동 | none |
 | POL-0078-R136 | Optional service disposition 표 | 금지: 이 표로 서비스를 삭제한다 | none | none |
-| POL-0078-R137 | 독립 LAB 이동이 예정된 root 서비스(Pact Broker `contract-testing`, WireMock `api-mock`; Neo4j는 2026-12-26 `lab-neo4j`로 이전 완료) | 필수: `labs/<name>/`로 옮기는 각자의 변경이 들어오기 전까지 현재 root 소속과 profile로 다룬다. 문서·거버넌스 정리 변경으로 이동을 수행하거나 완료로 기록하지 않는다 | none | none |
-| POL-0078-R138 | quality 책임 구분 | 필수: `infra/11-quality`(k6, WireMock, Pact Broker, Conftest, Mailpit)는 소프트웨어 검증을, 데이터 품질 검사는 LAB `lab-lakehouse`를 담당하게 하고 두 책임을 한 profile로 합치지 않는다 | none | none |
+| POL-0078-R137 | 독립 LAB 이동이 예정된 root 서비스(Pact Broker `contract-testing`; Neo4j·WireMock은 2026-12-26 각각 `lab-neo4j`·`lab-wiremock`으로 이전 완료) | 필수: `labs/<name>/`로 옮기는 각자의 변경이 들어오기 전까지 현재 root 소속과 profile로 다룬다. 문서·거버넌스 정리 변경으로 이동을 수행하거나 완료로 기록하지 않는다 | none | none |
+| POL-0078-R138 | quality 책임 구분 | 필수: `infra/11-quality`(k6, Pact Broker, Conftest, Mailpit; WireMock은 LAB `lab-wiremock`)는 소프트웨어 검증을, 데이터 품질 검사는 LAB `lab-lakehouse`를 담당하게 하고 두 책임을 한 profile로 합치지 않는다 | none | none |
 | POL-0078-R139 | Restic `backup` | 필수: `infra/09-platform-ops/restic`의 backup orchestration으로 유지하고, 추적된 host unit source 변경 뒤 설치된 unit 갱신은 별도 승인된 운영 handoff로 한다 | 수동 | none |
 
 `Default? = No`는 직접 service target, CLI profile, `COMPOSE_PROFILES` 활성화가
@@ -431,9 +431,9 @@ Grafana query와 선택 profile의 예상 상태는 별도로 확인한다.
 | contract-testing | UI·API는 plain HTTP basic auth이므로 host port는 `127.0.0.1`에만 게시하고 route를 추가하지 않음; heartbeat만 공개 |
 | lakehouse | 엔진은 `labs/lakehouse/docker-compose.yml` LAB에만 있고 HOME S3·catalog는 `LAB_LAKEHOUSE_*` 입력으로만 찾는다. `spark`는 one-shot 작업이며 `up`은 namespace 조회만 수행; 테이블 쓰기·`rewrite_data_files`·`expire_snapshots`는 `run --rm spark`로 대상 table을 명시. `trino`는 인증 없는 HTTP API이므로 host port는 `127.0.0.1`에만 게시하고 route를 추가하지 않음. `flink-*`도 같으며 REST JAR 업로드는 끔(`web.submit.enable=false`); Flink는 HOME `kafka_net`에 합류하지 않으며 Kafka에는 승인된 도달 가능 endpoint가 필요. `great-expectations`는 one-shot이며 기본 명령은 suite 목록만 출력 |
 | bi | Superset LAB은 gateway route 없이 `LAB_HOST_BIND_IP`의 `LAB_SUPERSET_HOST_PORT`에만 게시; native OIDC redirect의 LAB origin 등록은 미결정; 가입 사용자는 `Gamma`(데이터 접근 없음) |
-| api-mock | 인증 없는 admin API가 있으므로 host port는 `127.0.0.1`에만 게시하고 route를 추가하지 않음; 컨테이너 소비자는 project default network에서 `wiremock:8080` 사용 |
+| lab-wiremock | 인증 없는 admin API가 있으므로 기능 모드 host port는 `LAB_HOST_BIND_IP`에만 게시하고 route를 추가하지 않음; LAB network에서 `wiremock:8080` 사용(2026-12-26 HOME에서 이전) |
 | lab-storybook | 독립 LAB의 자체 network만 사용하고 host port는 `LAB_HOST_BIND_IP`에만 게시; gateway route와 HOME network 없음. 원격 문서 MCP는 https resource host·Keycloak issuer·CA 파일을 LAB 입력으로 받고 자기 URL을 audience로 가진 `/admins` bearer token만 받음. 원격 클라이언트용 HTTPS 앞단은 운영자가 따로 둠. 2026-12-10 HOME에서 이전 |
-| api-mock load mode | root Compose와 `infra/11-quality/wiremock/wiremock.load.yml`을 같은 model로 결합해 같은 `api-mock` profile의 `wiremock` 설정을 대체; host port와 request journal이 없으며 mock performance만 판정 |
+| lab-wiremock load mode | LAB Compose(`labs/wiremock/docker-compose.yml`)와 `labs/wiremock/wiremock.load.yml`을 같은 model로 결합해 같은 `lab-wiremock` profile의 `wiremock` 설정을 대체; host port와 request journal이 없으며 mock performance만 판정 |
 
 #### LAB lifecycle and budget
 
@@ -480,7 +480,7 @@ named volume 또는 bind 경로이고, 퇴역 시 함께 다룰 상태다.
 [POL-0107](../15.labs/0107-lab-promotion.md)이 소유하는 HOME·LAB 구분에 따른
 독립 LAB 이동은 서비스마다 따로 한다. ComfyUI는 PROD-ADR-0023로 HOME에서 퇴역했다. Terrakube는 2026-11-26에
 LAB `lab-terrakube`로, Open Notebook과 SurrealDB는 2026-12-05에 LAB `lab-open-notebook`으로 이전했고
-단일 OpenSearch는 같은 날 퇴역했다. Storybook과 문서 MCP는 2026-12-10에 LAB `lab-storybook`으로, Neo4j는 2026-12-26에 LAB `lab-neo4j`로 이전했다. Pact Broker, WireMock은 이동 전까지 각 루트 profile에 남는다.
+단일 OpenSearch는 같은 날 퇴역했다. Storybook과 문서 MCP는 2026-12-10에 LAB `lab-storybook`으로, Neo4j와 WireMock은 2026-12-26에 각각 LAB `lab-neo4j`, `lab-wiremock`으로 이전했다. Pact Broker는 이동 전까지 루트 profile에 남는다.
 현재 선언과 목표를 읽을 때 2026-10-08 관찰과 구분한다.
 
 | Service group | Role | Consumer | 비용(CPU / MiB) | 보존 데이터 | Decision | 퇴역 조건 | Host 2026-10-08 |
@@ -512,7 +512,7 @@ LAB `lab-terrakube`로, Open Notebook과 SurrealDB는 2026-12-05에 LAB `lab-ope
 | DEV 도구 job(`k6`, `opentofu`, `renovate`; `conftest`) | 부하 시험 script, 운영자 실행 IaC, dependency 유지보수; Conftest는 container baseline 검사 | 실행할 때의 운영자 | UNKNOWN | UNKNOWN | k6·OpenTofu·Renovate는 on-demand DEV이며 HOME에 넣지 않음. Conftest는 on-demand OPTIONAL `policy-check`(소유자 요청 2026-09-23) | 저장소/CI 소비자와 선언된 data가 없거나 처리되었음을 증명할 때 | UNKNOWN |
 | blog-ingestion | Blog-data ingestion Gateway | `n8n-worker`, Traefik exact-path export·attestation route | UNKNOWN | UNKNOWN | opt-in OPTIONAL `blog-ingestion`; image build·시작·credential·route는 각각 별도 승인(RUN-0053) | UNKNOWN | UNKNOWN |
 | crawl4ai-gate | Crawl4AI 앞의 consumer별 bearer gate | Traefik `crawl4ai-api` route(`POST /crawl`만) | UNKNOWN | UNKNOWN | keep: crawler로 들어가는 유일한 Traefik 진입점(Q07) | UNKNOWN | UNKNOWN |
-| WireMock | HTTP stub | 이름 있는 소비자 없음 | UNKNOWN | UNKNOWN | m0021: on-demand OPTIONAL `api-mock`; admin API는 loopback 전용이고 승격에는 이름 있는 consumer가 필요. 이 정책: 독립 LAB 이동 예정(R137) | UNKNOWN | UNKNOWN |
+| WireMock | HTTP stub | 이름 있는 소비자 없음 | 1 / 512 | 없음(추적 mapping만) | 2026-12-26 LAB `labs/wiremock/docker-compose.yml`로 이전(`lab-wiremock`) | 완료 | 미실행 |
 | 독립 `labs/*/docker-compose.yml` | HA·replica·backend·부하 실습 | 실습 목적별 | LAB별 렌더 | `LAB_DATA_DIR` 아래 LAB별 경로 | LAB; `lab.py`로만 실행 | 실습 목적이 없어지면 해당 LAB 퇴역 | `hy-home-lab-*` project 없음 |
 
 LAB 안의 exporter(`pg-*-exporter`, `valkey-cluster-exporter`, `lab-kafka-exporter`)는 LAB
@@ -525,7 +525,7 @@ n8n-sandbox부터 WireMock까지의 행은 2026-12-15 소유자 결정에 따라
 이 표는 서비스를 삭제하지 않는다. 퇴역은 소비자 부재를 다시 확인한 별도 변경에서
 source·문서·secret을 함께 제거한다.
 
-Pact Broker, WireMock의 LAB 이동은 예정 의무이며 현재 상태가 아니다(Neo4j는 2026-12-26 `labs/neo4j/`로 이전 완료). 각 이동은 `labs/<name>/`에
+Pact Broker의 LAB 이동은 예정 의무이며 현재 상태가 아니다(Neo4j·WireMock은 2026-12-26 각각 `labs/neo4j/`, `labs/wiremock/`로 이전 완료). 각 이동은 `labs/<name>/`에
 들어오는 자기 변경으로만 끝나고, 그 전까지는 root include와 위 profile이 정본이다. 이동 뒤에도 HOME에
 남은 데이터의 보존·삭제는 소유자 결정 전까지 지우지 않는다. quality 책임은 나눈다:
 `infra/11-quality`는 소프트웨어 검증(k6, WireMock, Pact Broker, Conftest, Mailpit)을, 데이터 품질 검사는
