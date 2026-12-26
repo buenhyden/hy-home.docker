@@ -2903,50 +2903,6 @@
     "owner": "hy-home.docker D-OBS",
     "revision": "Windows reader acceptance by a Spec task retired before the P17 cutover"
    }
-  },
-  {
-   "id": "n8n.research_delivery",
-   "interfaces": [],
-   "business": {
-    "capability": "research report Email and Telegram",
-    "operation": "send one message per report and channel",
-    "owner": "n8n in this repository (ledger, recipients, retry, receipts)",
-    "callers": [
-     "n8n research-email-delivery and research-telegram-delivery (inactive until the n8n 3.4.4 upgrade and the delivery steps)"
-    ]
-   },
-   "deployment": {
-    "kind": "external",
-    "owner": "SMTP provider and Telegram Bot API (outside); n8n on .13 calls them"
-   },
-   "endpoints": {
-    "docker-internal": "n8n worker egress to the SMTP host and api.telegram.org; Gateway delivery_read on n8n_blog_ingest_net"
-   },
-   "protocol": "SMTP (Nodemailer in n8n 3.4.4), HTTPS Bot API",
-   "auth": {
-    "method": "n8n SMTP and Telegram credentials; Gateway delivery_read bearer per channel",
-    "secret_ref": "external:n8n credential store",
-    "manager": "owner on .13",
-    "scope": "one owner address; each job's bot to the owner DM",
-    "lifecycle": "replace the n8n credential; revoke the bot token at Telegram"
-   },
-   "data": {
-    "class": "internal",
-    "export": "report title list and HTTPS source URLs only, with exact counts; no report body",
-    "retention": "research_mail ledger (receipt hash, not the message)"
-   },
-   "execution": {
-    "deadline_s": 180,
-    "max_calls": "one send per report and channel; 50 items per message",
-    "idempotency": "ledger claim per report and channel, generation-checked Record Send",
-    "retry": "deferred with next_attempt_at; Telegram retry_after kept as given",
-    "unknown": "sending at timeout or an unclear answer becomes unknown and is reconciled, never resent automatically"
-   },
-   "operations": {
-    "health": "research_mail ledger states, n8n execution log",
-    "owner": "hy-home.docker D-N8N",
-    "revision": "generate_flows.py at main 32985e220 (PR #1608)"
-   }
   }
  ]
 }
