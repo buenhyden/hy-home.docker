@@ -1,13 +1,13 @@
 ---
 title: "RedisInsight Operations Policy"
-version: "2.0.5"
+version: "2.0.6"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "POL-0076"
 parent_ids:
@@ -72,6 +72,7 @@ RedisInsight는 OPTIONAL 자격 증명 보유 관리자 클라이언트다. Gate
 | POL-0076-R24 | 항상 | 금지: 저장된 credential을 진단 출력으로 사용 | none | none |
 | POL-0076-R25 | 업그레이드 전 | 필수: 릴리스 노트/텔레메트리 설정/적용 가능한 SSPL·라이선스 조건을 검토한다 | 수동 | none |
 | POL-0076-R26 | 제거 전 | 필수: 저장된 대상 자격 증명을 폐기한다 | none | none |
+| POL-0076-R27 | 항상 | 필수: `read_only: true`와 `/tmp` `tmpfs`를 유지한다 | `DTuneStageTwoTests` | 2026-12-26 Compose 반영 |
 
 - `admin`/`admin-data`만 사용하며 상시 기본 profile에 넣지 않는다.
 - ForwardAuth와 관리자 CIDR을 보존한다. listener는 Traefik만 함께 붙는

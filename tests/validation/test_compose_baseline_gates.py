@@ -6901,6 +6901,13 @@ class GatewayObsDataTuningTests(unittest.TestCase):
         neo4j = _compose_service("labs/neo4j/docker-compose.yml", "neo4j")
         self.assertEqual("120s", neo4j["healthcheck"]["start_period"])
 
+    def test_redisinsight_uses_read_only_rootfs_and_tmpfs(self) -> None:
+        entry = _compose_service(
+            "infra/04-data/redisinsight/docker-compose.yml", "redisinsight"
+        )
+        self.assertIs(True, entry["read_only"])
+        self.assertIn("/tmp", entry["tmpfs"])
+
 
 if __name__ == "__main__":
     unittest.main()
