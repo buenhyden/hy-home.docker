@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.5.9
+version: 0.5.10
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-26"
+updated: "2026-12-27"
 layer: specs
 artifact_id: "SPEC-0001-TSK-0001"
 parent_ids:
@@ -311,6 +311,7 @@ no runtime condition.
 | E11 | AC-0004 | W5 | observation | Sample S5, 2026-12-22T23:24:52Z (2026-12-23 08:24 KST): `audit.json` inode 115609123 at 89,332,182 bytes; `audit.json.1` inode 115607686 at 255,277,895 bytes, last written 2026-12-23 00:00 KST; 15 files, 449.2 MiB; `/dev/sdb` 17% | stat in the `openbao` container; df on the host | - | 0 | PASS | This Task, agent-read; no secret content read | false | - |
 | E12 | AC-0004 | W5 | observation | Sample S6, 2026-12-23T16:35:06Z (2026-12-24 01:35 KST): `audit.json` inode 115607686 at 16,812,765 bytes; `audit.json.1` inode 115609123 at 254,003,733 bytes, last written 2026-12-24 00:00 KST; 15 files, 378.8 MiB; `/dev/sdb` 17% | stat in the `openbao` container; df on the host | - | 0 | PASS | This Task, agent-read; no secret content read | false | - |
 | E13 | AC-0004 | W5 | observation | Sample S7, 2026-12-26T01:59:06Z (2026-12-26 10:59 KST): `audit.json` inode 115607686 at 112,760,551 bytes; `audit.json.1` inode 115607754 at 228,045,765 bytes, last written 2026-12-26 00:03 KST; 15 files, 445.5 MiB; `/dev/sdb` 17% | stat, ls, du in the `openbao` container; df on the host | - | 0 | PASS | This Task, agent-read; no secret content read | false | - |
+| E14 | AC-0004 | W5 | observation | Sample S8, 2026-12-26T23:05:55Z (2026-12-27 08:05 KST): `audit.json` inode 115607754 at 86,523,792 bytes; `audit.json.1` inode 115607686 at 213,909,960 bytes, last written 2026-12-27 00:00 KST; 15 files, 405.9 MiB; `/dev/sdb` 17% | stat in the `openbao` container; df on the host | - | 0 | PASS | This Task, agent-read; no secret content read | false | - |
 | E08 | AC-0002 | W3 | observation | Snapshot `9f8a536d…` of the HOME server and the empty target `p01-restore-20261217-08` | Owner-run `window-run.sh` at `cd5f6cf` | `window-run.sh cd5f6cf7…`: `SAVED`, `W3B_STORED`, `RESTORE_ACCEPTED`, `ROOT_REVOKED_OPERATOR_HEALTHY` | 0 | PASS | This Task, owner-attested and re-read by the agent; 195 s against the 1800 s target | true | - |
 
 ### Resolution Links
