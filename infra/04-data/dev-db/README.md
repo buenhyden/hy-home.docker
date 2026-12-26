@@ -1,13 +1,13 @@
 ---
 title: "개발 데이터베이스 (dev-db)"
-version: "1.1.5"
+version: "1.1.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 created: "2026-10-02"
 ---
 
@@ -51,7 +51,7 @@ created: "2026-10-02"
 
 #### Configuration
 
-[`docker-compose.yml`](docker-compose.yml)의 `dev-data` profile, `dev_data_net`(dev-pg는 notifier용 내부 `opsflow_notifier_db_net`도 추가로 사용), 별도 데이터 경로와 Docker secret 참조를 사용합니다. 프로젝트별 DB·ACL은 승인된 명시적 명세로만 등록합니다.
+[`docker-compose.yml`](docker-compose.yml)의 `dev-data` profile, `dev_data_net`(dev-pg는 notifier용 내부 `opsflow_notifier_db_net`도 추가로 사용), 별도 데이터 경로와 Docker secret 참조를 사용합니다. `dev-pg`는 HDD 배치(`POL-0102`)에 맞춰 `wal_compression=lz4`, `wal_buffers=16MB`, `checkpoint_timeout=15min`, `random_page_cost=4`, `effective_io_concurrency=16`, `idle_in_transaction_session_timeout=5min`, `log_min_duration_statement=1000ms`를 선언합니다. 프로젝트별 DB·ACL은 승인된 명시적 명세로만 등록합니다.
 
 #### Security Boundary
 

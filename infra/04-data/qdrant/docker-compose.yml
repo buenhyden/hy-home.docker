@@ -24,7 +24,7 @@ services:
     hostname: qdrant
     group_add:
       - '${SECRETS_GID:-1000}'
-    read_only: false
+    read_only: true
     tmpfs:
       - /tmp
     # Traefik 완전 통합형이면 host ports 제거
@@ -93,6 +93,6 @@ services:
       traefik.http.routers.qdrant-api.rule: Host(`qdrant.${DEFAULT_URL}`) && HeaderRegexp(`Authorization`, `^Basic `) && (Path(`/collections/vault-notes`) || Path(`/collections/vault-notes/index`) || Path(`/collections/vault-notes/points`) || Path(`/collections/vault-notes/points/scroll`) || Path(`/collections/vault-notes/points/query`) || Path(`/collections/vault-notes/points/delete`))
       traefik.http.routers.qdrant-api.entrypoints: websecure
       traefik.http.routers.qdrant-api.tls: 'true'
-      traefik.http.routers.qdrant-api.middlewares: blog-export-windows@file,gateway-standard-chain@file,qdrant-api-auth@file
+      traefik.http.routers.qdrant-api.middlewares: blog-export-windows@file,gateway-machine-chain@file,qdrant-api-auth@file
       traefik.http.routers.qdrant-api.service: qdrant
       traefik.http.services.qdrant.loadbalancer.server.port: ${QDRANT_PORT:-6333}

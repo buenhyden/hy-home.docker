@@ -1,13 +1,13 @@
 ---
 title: "SeaweedFS Operations Policy"
-version: "2.2.5"
+version: "2.2.6"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "POL-0024"
 parent_ids:
@@ -68,7 +68,7 @@ S3 consumer를 선택하는 모든 profile(`storage`, `obs`, `logs`, `tracing`,
 | POL-0024-R17 | 항상 | 필수: Lance listener와 내장 IAM API를 끈다 | none | none |
 | POL-0024-R18 | Iceberg REST catalog | 필수: `object_net`에서만 접근 가능하게 하고 route/host port를 두지 않는다 | none | none |
 | POL-0024-R19 | Iceberg 격리 | 필수: 별도 source 변경과 network별 부정 접근 검증으로 격리한다(단순 `expose` 제거로는 격리되지 않는다) | none | none |
-| POL-0024-R20 | S3 router | 필수: `s3.${DEFAULT_URL}`는 `gateway-standard-chain@file`만 쓰고 인증은 SigV4 identity가 맡는다 | none | none |
+| POL-0024-R20 | S3 router | 필수: `s3.${DEFAULT_URL}`는 [POL-0013](../02.gateway-and-networking/0013-traefik.md#rules)(`POL-0013-R8`)에 따라 `gateway-machine-chain@file`만 쓰고 인증은 SigV4 identity가 맡는다 | none | none |
 | POL-0024-R21 | table bucket | 필수: table bucket은 `lakehouse` 하나뿐이며 admin이 소유한다 | none | none |
 | POL-0024-R22 | table bucket policy | 필수: `lakehouse` identity에 catalog와 table action만 부여한다 | none | none |
 | POL-0024-R23 | table bucket policy | 금지: `lakehouse` identity에 policy 변경이나 bucket 삭제 권한 부여 | none | none |
@@ -133,7 +133,7 @@ S3 consumer를 선택하는 모든 profile(`storage`, `obs`, `logs`, `tracing`,
   Prometheus뿐이다. Master의 인증되지 않은 `/dir/assign`과 `/col/delete`에는 이 두
   network의 구성원만 접근할 수 있으므로 Prometheus도 신뢰 경계 안에 둔다.
 - **최소 노출면.** Lance listener와 내장 IAM API는 꺼져 있다. Iceberg REST
-  catalog는 `object_net`에서만 접근 가능해야 하며 route/host port를 두지 않는다. 끄기 전 구현은 `seaweedfs-s3`의 Iceberg listener가 `0.0.0.0:8181`로 edge_net/seaweed_internal/object_net 모두에서 도달 가능했다. host port와 catalog router는 없다. S3 router `s3.${DEFAULT_URL}`는 `gateway-standard-chain@file`만 쓰고 인증은 SigV4 identity가 맡는다. 단순 `expose` 제거로 격리되지 않으며 별도 source 변경과 network별 부정 접근 검증이 필요하다. 예외는 승인되지 않았다. 2026-11-28부터 GHSA-25hp-4mw7-9c75(수정 release 없음, 익명 S3 Tables·Iceberg·Lance 관리 접근)로 listener를 껐다(`-port.iceberg=0`). 다시 켜려면 수정된 SeaweedFS와 이 `object_net` 한정 통제를 먼저 충족해야 한다. 동일 identity(SigV4)를 사용한다. Table bucket은 `lakehouse`
+  catalog는 `object_net`에서만 접근 가능해야 하며 route/host port를 두지 않는다. 끄기 전 구현은 `seaweedfs-s3`의 Iceberg listener가 `0.0.0.0:8181`로 edge_net/seaweed_internal/object_net 모두에서 도달 가능했다. host port와 catalog router는 없다. S3 router `s3.${DEFAULT_URL}`는 [POL-0013](../02.gateway-and-networking/0013-traefik.md#rules)(`POL-0013-R8`)에 따라 `gateway-machine-chain@file`만 쓰고 인증은 SigV4 identity가 맡는다. 네 SeaweedFS 서비스는 `read_only: true`와 RAM 전용 `/etc/seaweedfs` `tmpfs`(0700)로 실행해 생성된 `security.toml`·`s3.json`이 overlayfs에 남지 않게 한다. 단순 `expose` 제거로 격리되지 않으며 별도 source 변경과 network별 부정 접근 검증이 필요하다. 예외는 승인되지 않았다. 2026-11-28부터 GHSA-25hp-4mw7-9c75(수정 release 없음, 익명 S3 Tables·Iceberg·Lance 관리 접근)로 listener를 껐다(`-port.iceberg=0`). 다시 켜려면 수정된 SeaweedFS와 이 `object_net` 한정 통제를 먼저 충족해야 한다. 동일 identity(SigV4)를 사용한다. Table bucket은 `lakehouse`
   하나뿐이며 admin이 소유한다. 해당 policy는 `lakehouse` identity에 catalog와
   table action만 부여한다(policy 변경이나 bucket 삭제는 불가). Run마다
   lakehouse LAB의 `seaweedfs-table-bucket`이 이를 재작성하므로 수동 편집한 policy는 유지되지

@@ -1,13 +1,13 @@
 ---
 title: "Traefik Edge Router"
-version: "2.2.4"
+version: "2.2.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-24"
+updated: "2026-12-26"
 created: "2025-11-12"
 ---
 
@@ -73,9 +73,9 @@ traefik/
 
 ##### Core Files
 
-- `config/traefik.yml`: 정적 설정(entrypoint, provider, API).
-- `dynamic/middleware.yml`: 공유 미들웨어(SSO/ForwardAuth, RateLimit, BasicAuth).
-- `dynamic/tls.yaml`: TLS 인증서 매핑과 store.
+- `config/traefik.yml`: 정적 설정(entrypoint, `websecure` `respondingTimeouts`, provider, API, OTLP tracing `sampleRate: 0.1`).
+- `dynamic/middleware.yml`: 공유 미들웨어(`gateway-standard-chain`, `gateway-machine-chain`, SSO/ForwardAuth, RateLimit, BasicAuth; 라우터별 체인 정본은 `POL-0013-R8`).
+- `dynamic/tls.yaml`: 기본 TLS 옵션(`VersionTLS12` + PFS AEAD 암호군, `POL-0013-R34`), 인증서 매핑과 store.
 
 ##### Docker Healthcheck
 

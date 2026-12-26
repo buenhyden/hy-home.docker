@@ -1,13 +1,13 @@
 ---
 title: "Development Database Usage Guide"
-version: "1.2.5"
+version: "1.2.6"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "GDE-0100"
 parent_ids:
@@ -147,7 +147,7 @@ python3 scripts/operations/app-db-account.py plan --project-id hyhome-<앱> --cl
 `dev-data`는 HOME의 기존 `dev` profile과 별도다. HOME 선택은 POL-0078에 따라 `--dev-data-expected on`일 때만 `dev-data`를 더한다. `dev-pg` readiness는 연결 수락만 확인하며 extension,
 project grant, 백업 또는 application readiness를 증명하지 않는다.
 
-`dev-pg`는 `archive_mode=on`으로 시작한다. 새 호스트에서 `dev-data`를 처음 올리기 전에
+`dev-pg`는 `archive_mode=on`으로 시작하며, HDD 배치([POL-0102](../../02.policies/10.platform-and-backup/0102-host-storage-placement.md))에 맞춰 `wal_compression=lz4`, `wal_buffers=16MB`, `checkpoint_timeout=15min`, `random_page_cost=4`, `effective_io_concurrency=16`, `idle_in_transaction_session_timeout=5min`, `log_min_duration_statement=1000ms`를 선언한다. 새 호스트에서 `dev-data`를 처음 올리기 전에
 RUN-0021의 순서대로 repository 최상위 디렉터리를 `70:70 0750`으로 두고 `dev` stanza를
 만든다. stanza 없이 시작하면 `archive_timeout`(300초)마다 archive가 실패하고, `pg_wal`이 쌓인다.
 `archive-push-queue-max=2GiB`를 넘는 WAL은 버려지고 그 구간은 PITR 공백이 된다([POL-0021](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md)).

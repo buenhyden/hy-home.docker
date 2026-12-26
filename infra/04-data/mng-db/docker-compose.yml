@@ -37,7 +37,9 @@ services:
     group_add:
       - '${SECRETS_GID:-1000}'
     user: '999:999'
+    read_only: true
     tmpfs:
+      - /tmp
       - /run/valkey:uid=999,gid=999,mode=0700
     entrypoint: [ '/bin/sh', '/usr/local/libexec/mng-valkey/start.sh' ]
     environment:
@@ -191,6 +193,25 @@ services:
 
       - -c
       - max_slot_wal_keep_size=${POSTGRES_MAX_SLOT_WAL_KEEP_SIZE:-2048MB}
+      # HDD write-amplification and OLTP stability tuning (RPO stays bound by archive_timeout=300).
+      - -c
+      - wal_compression=lz4
+      - -c
+      - wal_buffers=16MB
+      - -c
+      - checkpoint_timeout=15min
+      - -c
+      - max_wal_size=2GB
+      - -c
+      - random_page_cost=4
+      - -c
+      - effective_io_concurrency=16
+      - -c
+      - jit=off
+      - -c
+      - idle_in_transaction_session_timeout=5min
+      - -c
+      - log_min_duration_statement=1000ms
     ports:
       - '127.0.0.1:${POSTGRES_HOST_PORT:-25432}:${POSTGRES_PORT:-5432}'
     volumes:

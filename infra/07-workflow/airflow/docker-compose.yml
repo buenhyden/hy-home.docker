@@ -326,6 +326,9 @@ services:
     environment:
       <<: *airflow-common-env
       DUMB_INIT_SETSID: '0'
+      # Cap Celery prefork workers instead of host CPU count (16), which forced
+      # ~3.2 GiB of idle worker processes into host swap (measured 2026-12-26).
+      AIRFLOW__CELERY__WORKER_CONCURRENCY: '${AIRFLOW_CELERY_WORKER_CONCURRENCY:-4}'
     # A celery ping costs about 6 CPU-s (2026-12-08): every 120 s.
     healthcheck:
       test: [ 'CMD-SHELL', 'celery --app airflow.providers.celery.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}" || celery --app airflow.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}"' ]
@@ -366,7 +369,9 @@ services:
         bind: {create_host_path: false}
     group_add:
       - '${SECRETS_GID:-1000}'
-    mem_limit: 384m
+    # Raised from 384m after OOMKilled on 2026-12-25 during `airflow jobs check`
+    # CLI import; reservation stays at 384M.
+    mem_limit: 512m
     # The minute `airflow jobs check` health probe imports the CLI inside this
     # cgroup; at the template's 0.50 CPU it was throttled 500 s in 110 min.
     # The limit is raised; the reservation stays.

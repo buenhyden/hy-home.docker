@@ -1,13 +1,13 @@
 ---
 title: "Management Database (mng-db)"
-version: "2.3.6"
+version: "2.3.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 created: "2025-12-03"
 ---
 
@@ -30,9 +30,7 @@ created: "2025-12-03"
 `mng-pg-windows-reader-provision`(profile `windows-db-readers`)을 정의합니다. `mng`,
 `core`, `dev`, `local` profile이 두 엔진/init과 기존 monitor provisioner·exporter를
 함께 선택합니다. `mlops`, `data-science`, `contract-testing`, `bi`도
-`mng-pg`·`mng-pg-init`과 monitor provisioner·exporter를 선택합니다. 선언된 `mng-pg`
-명령은 CDC와 pgBackRest로의 연속 WAL 아카이빙을 위해 logical WAL
-(`wal_level=logical`과 slot, sender, retention cap)을 활성화합니다. 실행 중인
+`mng-pg`·`mng-pg-init`과 monitor provisioner·exporter를 선택합니다. 선언된 `mng-pg` 명령은 CDC와 pgBackRest 연속 WAL 아카이빙(`wal_level=logical`, `archive_timeout=300`, slot·sender·retention cap)과 함께 HDD 쓰기 증폭·OLTP 튜닝(`wal_compression=lz4`, `wal_buffers=16MB`, `checkpoint_timeout=15min`, `max_wal_size=2GB`, `random_page_cost=4`, `effective_io_concurrency=16`, `jit=off`, `idle_in_transaction_session_timeout=5min`, `log_min_duration_statement=1000ms`)을 활성화합니다. 실행 중인
 인스턴스는 승인된 재생성 전까지 이전 설정을 유지합니다.
 
 `mng-pg`는 일반 PostgreSQL 이미지에 고정된 Alpine pgBackRest 패키지를 더한
@@ -57,8 +55,7 @@ n8n, Keycloak, Airflow, SonarQube와 설정된 애플리케이션 database를
 `grafana_reader`로 n8n·airflow DB를 datasource로 조회합니다.
 
 PostgreSQL은 `mng_postgres_password`와 `pgbackrest_cipher_pass`를 읽습니다.
-init은 서비스 database password secret을 읽습니다. Valkey는 시작할 때
-`valkey/scripts/render-acl.sh`로 `/run/valkey` tmpfs에 ACL을 만듭니다. OAuth2 Proxy·n8n·Airflow는
+init은 서비스 database password secret을 읽습니다. Valkey는 `read_only: true`(+ `/tmp`, `/run/valkey` tmpfs)로 실행되며 시작할 때 `valkey/scripts/render-acl.sh`로 `/run/valkey` tmpfs에 ACL을 만듭니다. OAuth2 Proxy·n8n·Airflow는
 각자의 이름 계정(`oauth2proxy`, `n8n`, `airflow`)으로 인증하고, `default`는 `mng_valkey_password`로
 관리·health·backup·rollback에 씁니다. LAN 외부 클라이언트용 이름 계정은 없어 외부 k8s의
 Argo CD cache도 `default`로 인증합니다(GDE-0096, Gatus는 인증 없는 TCP 검사). RedisInsight 조회용

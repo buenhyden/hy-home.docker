@@ -3,6 +3,8 @@ metrics: true
 storage:
   type: sqlite
   path: /data/gatus.db
+  maximum-number-of-results: 100
+  maximum-number-of-events: 50
 
 ui:
   title: Hy Home Status
@@ -25,7 +27,7 @@ endpoints:
   - name: Prometheus
     group: observability
     url: http://prometheus:9090/-/ready
-    interval: 30s
+    interval: 60s
     conditions:
       - '[STATUS] == 200'
       - '[RESPONSE_TIME] < 1000'
@@ -42,7 +44,7 @@ endpoints:
   - name: Grafana
     group: observability
     url: http://grafana:3000/api/health
-    interval: 30s
+    interval: 60s
     conditions:
       - '[STATUS] == 200'
 
@@ -59,21 +61,21 @@ endpoints:
   - name: Keycloak
     group: core
     url: http://keycloak-management:${KEYCLOAK_MANAGEMENT_PORT}/health/ready
-    interval: 30s
+    interval: 60s
     conditions:
       - '[STATUS] == 200'
 
   - name: OAuth2 Proxy
     group: core
     url: http://oauth2-proxy:${OAUTH2_PROXY_PORT}/ping
-    interval: 30s
+    interval: 60s
     conditions:
       - '[STATUS] == 200'
 
   - name: OpenBao
     group: security
     url: https://openbao:${OPENBAO_PORT}/v1/sys/health
-    interval: 30s
+    interval: 60s
     conditions:
       - '[STATUS] == 200'
       - '[CERTIFICATE_EXPIRATION] > 720h'
@@ -81,38 +83,30 @@ endpoints:
   - name: Management PostgreSQL
     group: data
     url: tcp://mng-pg:${POSTGRES_PORT}
-    interval: 30s
+    interval: 60s
     conditions:
       - '[CONNECTED] == true'
 
   - name: Management Valkey
     group: data
     url: tcp://mng-valkey:${VALKEY_PORT}
-    interval: 30s
+    interval: 60s
     conditions:
       - '[CONNECTED] == true'
 
-  # 워크플로·메시징 백엔드입니다. 기본 profile에서 켜져 있고 Prometheus도
-  # 같은 서비스를 켜진 대상으로 수집합니다. dev-pg는 dev_data_net에만 있어
-  # Gatus가 닿지 않으므로 넣지 않습니다.
-  - name: Kafka broker
-    group: messaging
-    url: tcp://kafka-1:${KAFKA_INTERNAL_PORT}
-    interval: 30s
-    conditions:
-      - '[CONNECTED] == true'
-
+  # 워크플로 백엔드입니다. 선택형 messaging(Kafka)은 유휴 중단 상태라
+  # 상시 상태 체크에서 제외했고, dev-pg는 dev_data_net에만 있어 넣지 않습니다.
   - name: n8n
     group: workflow
     url: http://n8n:${N8N_PORT}/healthz/readiness
-    interval: 30s
+    interval: 60s
     conditions:
       - '[STATUS] == 200'
 
   - name: Airflow API server
     group: workflow
     url: http://airflow-apiserver:${AIRFLOW_PORT}/api/v2/monitor/health
-    interval: 30s
+    interval: 60s
     conditions:
       - '[STATUS] == 200'
       - '[BODY].metadatabase.status == healthy'

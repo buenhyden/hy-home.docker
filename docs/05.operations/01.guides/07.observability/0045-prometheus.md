@@ -1,13 +1,13 @@
 ---
 title: "Prometheus Usage Guide"
-version: "2.1.4"
+version: "2.1.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "GDE-0045"
 parent_ids:
@@ -189,7 +189,7 @@ Rule은 `config/alert_rules/`에 domain별 file로 나뉘어 있다.
 ##### Storage (TSDB)
 
 - Prometheus data는 `prometheus-data` volume에 저장된다.
-- Compose에는 명시적 `--storage.tsdb.retention.*` flag가 없어 upstream 기본 보존 기간이 적용된다.
+- Compose는 `--storage.tsdb.retention.size=${PROMETHEUS_RETENTION_SIZE:-12GB}`로 SSD TSDB 용량 상한을 명시하며, 보존 기간은 upstream 기본 15d가 적용된다. `prometheus` 컨테이너는 `read_only: true`와 `/tmp`·`/etc/prometheus` `tmpfs`로 실행된다.
 - Recording rule로 비용이 큰 PromQL expression을 미리 계산한다.
 
 #### Integration Patterns
@@ -210,7 +210,7 @@ deduplication과 notification routing을 위해 Alertmanager로 전달한다.
 hy-home.k8s cluster처럼 SSO를 통과할 수 없는 machine client는 Traefik을 통해
 `https://prometheus.${DEFAULT_URL}/api/v1/`에서 Prometheus HTTP API를 사용한다.
 Alloy는 `/api/v1/write`로 remote write하고, Kiali는 `/api/v1/query*`로 query한다.
-`prometheus-api` router는 Basic `Authorization` header를 가진 `/api/v1/` request만
+`prometheus-api` router는 `gateway-machine-chain@file,prometheus-api-auth@file`([POL-0013](../../02.policies/02.gateway-and-networking/0013-traefik.md#rules))로 Basic `Authorization` header를 가진 `/api/v1/` request만
 허용하고, `prometheus-api-auth`는 `gen-secrets.sh`가 `PROMETHEUS_API_USERNAME`
 (`OBS-012`)과 `secrets/observability/prometheus/prometheus_api_password.txt`(`OBS-013`)에서
 유도한 `INFRA-007`에 대해 Basic Auth를 확인한다. Client는 해당 username과 password,
@@ -245,7 +245,7 @@ Keycloak application listener와 다르며, 기본값이 `9000`이라는 선언�
 
 `dcgm-exporter`는 POL-0078에 따라 HOME에 포함되는 `obs-gpu` 전용 서비스다. 선언된 GPU를 예약하고 Compose healthcheck는 `/metrics` HTTP 200만 확인한다. GPU, DCGM metric, scrape 상태를 구분해서 본다. GPU 유지보수는 [RUN-0055](../../03.runbooks/09.ai-and-search/0055-gpu-recovery.md)가 맡는다.
 
-`PROMETHEUS_CONFIG_FILE`이 마운트 파일을 선택하며 Compose 기본값은 `prometheus.dev.yml`이다. 두 tracked config의 job은 현재 동일하다. Retention flag가 없어 선언 버전의 15d 기본값이 적용되며 무기한 보존을 약속하지 않는다. Admin snapshot API는 비활성 상태다. 일관된 정지 TSDB 백업은 [RUN-0045](../../03.runbooks/07.observability/0045-prometheus.md)와 백업 소유자 절차를 따른다.
+`PROMETHEUS_CONFIG_FILE`이 마운트 파일을 선택하며 Compose 기본값은 `prometheus.dev.yml`이다. 두 tracked config의 job은 현재 동일하다. 시간 보존은 선언 버전의 15d 기본값이 적용되고, 용량은 `--storage.tsdb.retention.size=${PROMETHEUS_RETENTION_SIZE:-12GB}`로 상한을 두어 무기한 보존이나 SSD 고갈을 방지한다. Admin snapshot API는 비활성 상태다. 일관된 정지 TSDB 백업은 [RUN-0045](../../03.runbooks/07.observability/0045-prometheus.md)와 백업 소유자 절차를 따른다.
 
 ### Expected Results
 

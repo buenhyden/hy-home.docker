@@ -1,13 +1,13 @@
 ---
 title: "Prometheus"
-version: "2.3.4"
+version: "2.3.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-26"
 created: "2026-01-12"
 ---
 
@@ -56,7 +56,7 @@ infra/06-observability/prometheus/
   DEV를 일부러 내릴 때는 `.env`의 이 값을 `off`로 바꾸고 Prometheus를 재생성합니다. 그동안 DEV
   대상은 계속 수집되지만 장애 경보는 울리지 않고, `off`인데 1시간 넘게 응답하면 선언을 고치라는
   경고가 납니다.
-- **Storage**: 영속 TSDB 볼륨. 명시적 보존 플래그는 Compose에 선언되어 있지 않습니다.
+- **Storage**: 영속 TSDB 볼륨(`prometheus-data`). Compose는 `--storage.tsdb.retention.size=${PROMETHEUS_RETENTION_SIZE:-12GB}` 용량 상한(시간 보존은 기본 15d)과 `read_only: true`(+ `/tmp`, `/etc/prometheus` `tmpfs`)를 선언합니다.
 
 ### Interfaces
 

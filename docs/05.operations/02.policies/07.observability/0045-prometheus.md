@@ -1,13 +1,13 @@
 ---
 title: "Prometheus Operations Policy"
-version: "2.1.4"
+version: "2.1.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "POL-0045"
 parent_ids:
@@ -48,7 +48,7 @@ alert-rule surface에 적용된다.
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
 | POL-0045-R1 | 항상 | 필수: `template-stateful-high`, 고정 image, tmpfs `/tmp`와 `/etc/prometheus:size=10M,uid=65534,gid=65534,mode=0755`, read-only config/rules mount, DEV target을 렌더링하는 `start.sh` entrypoint, persistent `prometheus-data` volume 유지 | none | none |
-| POL-0045-R2 | 항상 | 필수: runtime command의 `--config.file=/etc/prometheus/prometheus.yml`/`--storage.tsdb.path=/prometheus`/`--web.enable-lifecycle`/`--web.enable-remote-write-receiver` 유지 | none | none |
+| POL-0045-R2 | 항상 | 필수: runtime command의 `--config.file=/etc/prometheus/prometheus.yml`/`--storage.tsdb.path=/prometheus`/`--storage.tsdb.retention.size=${PROMETHEUS_RETENTION_SIZE:-12GB}`/`--web.enable-lifecycle`/`--web.enable-remote-write-receiver` 유지 | none | none |
 | POL-0045-R3 | `PROMETHEUS_DEV_DATA_EXPECTED` 설정 시 | 필수: 값은 `on` 또는 `off` | 시작 시 값 검증: 다른 값이면 Prometheus가 시작하지 않음 | none |
 | POL-0045-R4 | 항상 | 필수: datastore job은 `db_scope`/`db_engine`/`expected_state` label 유지 | none | none |
 | POL-0045-R5 | 항상 | 필수: global cadence는 `scrape_interval: 30s`/`evaluation_interval: 30s` 기준 | none | none |
@@ -67,7 +67,7 @@ alert-rule surface에 적용된다.
 | POL-0045-R18 | `SEC-002` / `openbao_token` | 필수: 수동 least-privilege OpenBao `prometheus`-policy credential contract로 취급 | none | none |
 | POL-0045-R19 | 항상 | 금지: source declaration을 token 발급/container 로드/UP scrape target의 증거로 사용 | none | none |
 | POL-0045-R20 | 항상 | 필수: Prometheus route는 `gateway-standard-chain@file,sso-errors@file,sso-auth@file` 유지 | none | none |
-| POL-0045-R21 | `prometheus-api` route | 필수: Prometheus host에서 Basic `Authorization` header를 가진 `/api/v1/` 요청만 `prometheus-api-auth@file` 뒤에서 허용 | none | none |
+| POL-0045-R21 | `prometheus-api` route | 필수: Prometheus host에서 Basic `Authorization` header를 가진 `/api/v1/` 요청만 `gateway-machine-chain@file,prometheus-api-auth@file`(`POL-0013-R8`) 뒤에서 허용 | none | none |
 | POL-0045-R22 | `prometheus-api` route | 필수: UI와 그 외 모든 경로(UI 자체의 `/api/v1/` 호출 포함)는 SSO 뒤에 유지하고 admin API는 비활성 유지 | none | none |
 | POL-0045-R23 | `prometheus-api` route | 필수: `OBS-013`/`INFRA-007`/OpenBao `secret/platform/prometheus-api`를 함께 회전 | none | none |
 | POL-0045-R24 | TSDB retention 변경 시 | 필수: retention policy/volume impact review/plan/task evidence와 함께 진행 | 수동 | plan/task evidence |
@@ -108,8 +108,9 @@ alert-rule surface에 적용된다.
     read-only config/rules mount, DEV target을 렌더링하는 `start.sh` entrypoint, persistent `prometheus-data` volume을
     유지한다.
   - Runtime command는 `--config.file=/etc/prometheus/prometheus.yml`,
-    `--storage.tsdb.path=/prometheus`, `--web.enable-lifecycle`,
-    `--web.enable-remote-write-receiver`를 유지한다.
+    `--storage.tsdb.path=/prometheus`,
+    `--storage.tsdb.retention.size=${PROMETHEUS_RETENTION_SIZE:-12GB}`,
+    `--web.enable-lifecycle`, `--web.enable-remote-write-receiver`를 유지한다.
   - `PROMETHEUS_DEV_DATA_EXPECTED`는 `on` 또는 `off`여야 한다. 다른 값이면
     Prometheus가 시작하지 않으며, 이는 오타로 DEV 경보가 꺼지는 것을 막는
     통제다. Datastore job은 `db_scope`, `db_engine`,
@@ -159,7 +160,8 @@ alert-rule surface에 적용된다.
     `401`을 받는다.
   - TSDB retention 변경은 [retention policy](0048-telemetry-retention.md), volume impact review,
     plan/task evidence와 함께 진행해야 한다. 현재 compose command는
-    명시적인 `--storage.tsdb.retention.*` flag를 선언하지 않는다.
+    `--storage.tsdb.retention.size=${PROMETHEUS_RETENTION_SIZE:-12GB}`로 용량 상한을 선언하며
+    시간 보존은 upstream 기본 15d가 적용된다.
 - **Allowed**:
   - target이 Prometheus network에서 도달 가능한 안정적인 metrics
     endpoint를 노출하고 일치하는 alerting이나 문서화된 no-alert

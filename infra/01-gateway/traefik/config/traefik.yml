@@ -20,6 +20,12 @@ entryPoints:
     # A router that names no entryPoint lands here, never on web or metrics
     # (Traefik v3 asDefault; existing routers still name websecure).
     asDefault: true
+    transport:
+      respondingTimeouts:
+        # Bound slow request headers and idle keep-alives without cutting
+        # long-running streaming or Grafana/Qdrant responses (writeTimeout stays 0).
+        readTimeout: 60s
+        idleTimeout: 180s
     http:
       aliasHeadersStrategy: delete
       tls: true
@@ -74,7 +80,6 @@ tracing:
       insecure: true # 내부 tempo:4317 전송은 현재 TLS 없이 보낸다(설계 선택, 필수 조건 아님)
 
 
-    # [선택사항] 샘플링 비율 (0.0 ~ 1.0)
-    # 1.0 = 모든 요청 기록 (개발용 추천)
-    # 0.1 = 10%만 기록 (운영용 추천)
-    # sampleRate: 1.0
+  # 10% sampling matches Grafana and prevents high-rate machine scrapes
+  # (e.g. prometheus-api remote_write) from saturating Tempo and span_metrics.
+  sampleRate: 0.1

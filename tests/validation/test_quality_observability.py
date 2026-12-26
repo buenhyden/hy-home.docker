@@ -563,6 +563,8 @@ class OpenClawObservabilityContractTest(unittest.TestCase):
         )
         relabel = self.block('prometheus.relabel "openclaw_metrics" {')
         self.assertIn('regex         = "openclaw-gateway"', relabel)
+        self.assertIn('action = "labelkeep"', relabel)
+        self.assertIn("openclaw_[A-Za-z0-9_]+", relabel)
         self.assertIn("prometheus.remote_write.local_prometheus.receiver", relabel)
 
     def test_receiver_is_reached_only_through_the_server_b_route(self) -> None:

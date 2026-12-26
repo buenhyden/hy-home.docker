@@ -1,13 +1,13 @@
 ---
 title: "Gatus Implementation"
-version: "1.2.3"
+version: "1.2.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 ---
 
 # Gatus
@@ -55,11 +55,9 @@ Lifecycle: **HOME**. 운영 통제와 복구는 [documentation index](../../../d
 내부 상태 대상은 Provider의 실제 listener를 따릅니다. Keycloak readiness는
 `${KEYCLOAK_MANAGEMENT_PORT:-9000}`, OAuth2 Proxy ping은
 `${OAUTH2_PROXY_PORT:-4180}`, 관리 PostgreSQL·Valkey는 각각
-`${POSTGRES_PORT:-5432}`·`${VALKEY_PORT:-6379}`를 사용합니다. Kafka 브로커는
-`${KAFKA_INTERNAL_PORT:-19092}` TCP 연결, n8n은 `${N8N_PORT:-5678}`의
+`${POSTGRES_PORT:-5432}`·`${VALKEY_PORT:-6379}`를 사용합니다. n8n은 `${N8N_PORT:-5678}`의
 `/healthz/readiness`, Airflow API 서버는 `${AIRFLOW_PORT:-8080}`의
-`/api/v2/monitor/health`(메타DB·스케줄러 healthy)를 봅니다. dev-pg는
-`dev_data_net`과 `opsflow_notifier_db_net`에만 있어 Gatus 대상이 아닙니다. 이 제한된 probe는
+`/api/v2/monitor/health`(메타DB·스케줄러 healthy)를 봅니다. 선택형 messaging(Kafka)은 유휴 중단 상태라 상시 점검에서 제외했고, dev-pg는 `dev_data_net`과 `opsflow_notifier_db_net`에만 있어 Gatus 대상이 아닙니다. 컨테이너는 `read_only: true` + `/tmp` `tmpfs`로 실행되며 SQLite history는 `maximum-number-of-results: 100`, `maximum-number-of-events: 50` 상한과 상시 `60s` 주기로 HDD 쓰기를 제한합니다. 이 제한된 probe는
 DNS·전송·프로세스 준비 증거이며 로그인이나 데이터 기능 완료를 대신하지 않습니다.
 
 기밀 클라이언트 ID는 `home-gatus`이며 정확한 콜백은

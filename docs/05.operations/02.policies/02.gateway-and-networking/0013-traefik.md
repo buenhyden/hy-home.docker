@@ -1,6 +1,6 @@
 ---
 title: "01-Gateway Traefik Operations Policy"
-version: "2.6.5"
+version: "2.7.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -50,7 +50,7 @@ next_review_at: "2027-05-13"
 | POL-0013-R5 | `req-rate-limit` | 필수: `average=100`/`period=1s`/`burst=200`을 사용한다 | none | none |
 | POL-0013-R6 | `req-rate-limit` | 필수: 출발지를 TCP peer(`ipStrategy.depth=0`)로 구분한다 | none | none |
 | POL-0013-R7 | `req-rate-limit` | 금지: 클라이언트가 보낸 헤더를 출발지로 쓴다 | none | none |
-| POL-0013-R8 | middlewares가 있는 모든 라우터 | 필수: `gateway-standard-chain@file`을 거친다(SSO 라우터는 그 뒤에 `sso-errors@file`, `sso-auth@file`을 직접 나열한다). 비멱등 기계 POST 라우터(`crawl4ai-api`, `firecrawl-api`, `hermes-otlp`, `openclaw-otlp`, `blog-receiver-otlp`), 저빈도 기계 간 export·triage 라우터(`blog-export-read`, `blog-export-ack`, `blog-mail-triage-read`, `blog-mail-triage`, `drive-export-read`, `drive-export-ack`), 그리고 분류된 503을 그대로 돌려줘야 하는 gate 라우터(`searxng-api`)는 같은 `req-rate-limit`과 `strip-forwarded`만 담고 `req-retry`·`req-circuit-breaker`가 없는 `gateway-machine-chain@file`을 거친다. 두 체인 모두 클라이언트가 보낸 RFC 7239 `Forwarded` 헤더를 지운다 | `test_every_router_chain_rate_limits_by_peer_address` | none |
+| POL-0013-R8 | middlewares가 있는 모든 라우터 | 필수: `gateway-standard-chain@file`을 거친다(SSO 라우터는 그 뒤에 `sso-errors@file`, `sso-auth@file`을 직접 나열한다). 비멱등 기계 POST·PUT·DELETE 또는 저빈도 기계 API 라우터(`crawl4ai-api`, `firecrawl-api`, `hermes-otlp`, `openclaw-otlp`, `blog-receiver-otlp`, `blog-export-read`, `blog-export-ack`, `blog-mail-triage-read`, `blog-mail-triage`, `drive-export-read`, `drive-export-ack`, `qdrant-api`, `prometheus-api`, `s3`)와 분류된 503을 그대로 돌려줘야 하는 gate 라우터(`searxng-api`)는 같은 `req-rate-limit`과 `strip-forwarded`만 담고 `req-retry`·`req-circuit-breaker`가 없는 `gateway-machine-chain@file`을 거친다. 두 체인 모두 클라이언트가 보낸 RFC 7239 `Forwarded` 헤더를 지운다 | `test_every_router_chain_rate_limits_by_peer_address` | none |
 | POL-0013-R9 | `req-retry` | 필수: `attempts=2`/`initialInterval=100ms`를 사용한다 | none | none |
 | POL-0013-R10 | `req-circuit-breaker` | 필수: `NetworkErrorRatio() > 0.30`을 사용한다 | none | none |
 | POL-0013-R11 | Traefik 서비스 | 필수: readonly 템플릿(`template-infra-readonly-med`)을 사용한다 | none | none |
@@ -76,7 +76,7 @@ next_review_at: "2027-05-13"
 | POL-0013-R31 | rollback | 필수: config rollback과 certificate rollback을 구분한다 | none | none |
 | POL-0013-R32 | 80/443 트래픽 수용 전 | 필수: 이전 config와 certificate의 호환을 격리 route에서 확인한다 | none | none |
 | POL-0013-R33 | Image upgrade | 필수: 공식 migration/release note 검토/config 검증/dashboard 인증/대표 route/metrics/명시적 이전 image rollback을 요구한다 | none | none |
-| POL-0013-R34 | Traefik 구성 | 필수: Traefik이 유일한 ingress이며 장애가 라우팅되는 모든 UI에 영향을 준다고 전제하고, TLS 최소 버전을 설정하지 않아 Go 기본값이 적용됨을 인지한다. 최소 버전을 정하려면 별도 변경으로 한다 | none | none |
+| POL-0013-R34 | Traefik 구성 | 필수: Traefik이 유일한 ingress이며 장애가 라우팅되는 모든 UI에 영향을 준다고 전제하고, `dynamic/tls.yaml`의 `tls.options.default`에서 TLS 최소 버전을 `VersionTLS12`와 PFS AEAD 암호군으로 명시한다 | none | none |
 | POL-0013-R35 | 외부 노출 | 필수: Traefik을 유일한 gateway이자 ingress로 유지하고, 별도 proxy leaf(예: 폐기된 Nginx leaf)를 새 gateway로 추가하지 않는다 | none | none |
 | POL-0013-R36 | `web`(:80) entrypoint | 필수: 모든 요청을 `websecure`(:443, TLS)로 영구 redirect한다 | none | none |
 | POL-0013-R37 | `metrics`·`ping` entrypoint | 필수: internal `traefik_metrics_net`의 `10.250.46.2:8082`에만 bind하고 host port로 게시하지 않는다 | none | none |
@@ -91,7 +91,12 @@ next_review_at: "2027-05-13"
   - `req-rate-limit`은 `average=100`, `period=1s`, `burst=200`을 사용하고 출발지를
     TCP peer(`ipStrategy.depth=0`)로 구분한다. 클라이언트가 보낸 헤더를 출발지로 쓰지 않는다.
   - middlewares가 있는 모든 라우터는 `gateway-standard-chain@file`을 거쳐야 한다.
-    SSO 라우터는 그 뒤에 `sso-errors@file`과 `sso-auth@file`을 직접 나열한다. 다만 비멱등 기계 POST 라우터(`crawl4ai-api`, `firecrawl-api`, `hermes-otlp`, `openclaw-otlp`, `blog-receiver-otlp`), 단발 503으로 회로가 열려 후속 저빈도 cron 호출까지 차단되거나 POST가 재시도되면 안 되는 기계 간 export·triage 라우터(`blog-export-read`, `blog-export-ack`, `blog-mail-triage-read`, `blog-mail-triage`, `drive-export-read`, `drive-export-ack`), 그리고 분류된 503을 그대로 돌려줘야 하는 `searxng-api`는 `req-rate-limit`과 `strip-forwarded`만 담은 `gateway-machine-chain@file`을 쓴다.
+    SSO 라우터는 그 뒤에 `sso-errors@file`과 `sso-auth@file`을 직접 나열한다. 다만 비멱등 기계 POST·PUT·DELETE 또는
+    저빈도 기계 API 라우터(`crawl4ai-api`, `firecrawl-api`, `hermes-otlp`, `openclaw-otlp`, `blog-receiver-otlp`,
+    `blog-export-read`, `blog-export-ack`, `blog-mail-triage-read`, `blog-mail-triage`, `drive-export-read`,
+    `drive-export-ack`, `qdrant-api`, `prometheus-api`, `s3`)와 분류된 503을 그대로 돌려줘야 하는 `searxng-api`는
+    Traefik이 접수된 요청을 다시 보내거나 단발 오류로 회로를 열지 않도록 `req-rate-limit`과 `strip-forwarded`만 담은
+    `gateway-machine-chain@file`을 쓴다.
   - 두 체인의 `strip-forwarded`는 클라이언트가 보낸 RFC 7239 `Forwarded` 헤더를 지운다. Traefik은
     `X-Forwarded-For`는 바꾸지만 `Forwarded`는 그대로 넘기므로, 어떤 backend도 위조된 값을 받지 않게 한다.
   - `req-retry`는 `attempts=2`, `initialInterval=100ms`를 사용한다.
@@ -100,8 +105,8 @@ next_review_at: "2027-05-13"
   - Traefik process는 상태를 보유하지 않으며 설정은 Git에서 관리하고 읽기 전용으로 마운트한다.
   - `${DEFAULT_CERT_DIR}`의 private certificate material은 별도 private owner가
     백업·회전한다. 현재 구성에 없는 ACME state를 있다고 가정하지 않는다.
-  - Traefik은 유일한 ingress라서 장애가 라우팅되는 모든 UI에 영향을 주며, TLS 최소 버전은
-    설정하지 않아 Go 기본값이 적용된다. 최소 버전을 정하려면 별도 변경으로 한다.
+  - Traefik은 유일한 ingress라서 장애가 라우팅되는 모든 UI에 영향을 주며, `dynamic/tls.yaml`의
+    `tls.options.default`에서 TLS 최소 버전을 `VersionTLS12`와 PFS AEAD 암호군으로 명시한다.
   - Docker socket은 read-only mount여도 host-control API다. 접근 주체와 노출
     경로를 제한하고 일반 애플리케이션에 전달하지 않는다.
   - Traefik이 유일한 gateway이자 ingress다. Docker label만으로 새 서비스를 라우팅하고 두 번째

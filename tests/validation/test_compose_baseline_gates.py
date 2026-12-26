@@ -1056,7 +1056,7 @@ class OllamaPortContractTests(unittest.TestCase):
         for forbidden in ("PathPrefix", "PathRegexp", "snapshots", "shards", "cluster"):
             self.assertNotIn(forbidden, rule)
         self.assertEqual(
-            "blog-export-windows@file,gateway-standard-chain@file,qdrant-api-auth@file",
+            "blog-export-windows@file,gateway-machine-chain@file,qdrant-api-auth@file",
             labels["traefik.http.routers.qdrant-api.middlewares"],
         )
         self.assertEqual("qdrant", labels["traefik.http.routers.qdrant-api.service"])
@@ -6677,6 +6677,161 @@ class DTuneStageTwoTests(unittest.TestCase):
             "tmpfs"
         ]
         self.assertIn("/home/appuser/.config:uid=999,gid=999,mode=0700", tmpfs)
+
+    def test_airflow_worker_bounds_celery_concurrency_and_triggerer_memory(
+        self,
+    ) -> None:
+        # Measured 2026-12-26: unset concurrency forked 16 workers into 3.22 GiB
+        # of swap, and airflow-triggerer OOMKilled at 384m during health checks.
+        worker = _compose_service(
+            "infra/07-workflow/airflow/docker-compose.yml", "airflow-worker"
+        )
+        self.assertEqual(
+            "${AIRFLOW_CELERY_WORKER_CONCURRENCY:-4}",
+            worker["environment"]["AIRFLOW__CELERY__WORKER_CONCURRENCY"],
+        )
+        triggerer = _compose_service(
+            "infra/07-workflow/airflow/docker-compose.yml", "airflow-triggerer"
+        )
+        self.assertEqual("512m", triggerer["mem_limit"])
+
+    def test_dozzle_health_check_avoids_three_second_exec_churn(self) -> None:
+        check = _compose_service(
+            "infra/06-observability/dozzle/docker-compose.yml", "dozzle"
+        )["healthcheck"]
+        self.assertEqual("15s", check["interval"])
+
+    def test_volume_backed_services_keep_readonly_rootfs(self) -> None:
+        targets = (
+            ("infra/06-observability/docker-compose.yml", "prometheus"),
+            ("infra/06-observability/docker-compose.yml", "loki"),
+            ("infra/06-observability/docker-compose.yml", "tempo"),
+            ("infra/06-observability/docker-compose.yml", "alloy"),
+            ("infra/06-observability/docker-compose.yml", "gatus"),
+            ("infra/06-observability/docker-compose.yml", "pyroscope"),
+            ("infra/06-observability/docker-compose.yml", "alertmanager"),
+            ("infra/06-observability/dozzle/docker-compose.yml", "dozzle"),
+            ("infra/04-data/qdrant/docker-compose.yml", "qdrant"),
+            ("infra/09-platform-ops/registry/docker-compose.yml", "registry"),
+            ("infra/11-quality/mailpit/docker-compose.yml", "mailpit"),
+        )
+        for path, name in targets:
+            service = _compose_service(path, name)
+            self.assertIs(True, service.get("read_only"), f"{path}:{name}")
+            tmpfs = service.get("tmpfs") or []
+            self.assertTrue(
+                any(
+                    entry == "/tmp" or str(entry).startswith("/tmp:") for entry in tmpfs
+                ),
+                f"{path}:{name} missing /tmp tmpfs",
+            )
+
+
+class GatewayObsDataTuningTests(unittest.TestCase):
+    @staticmethod
+    def _yaml(rel: str) -> dict:
+        import yaml
+
+        return yaml.safe_load((ROOT / rel).read_text(encoding="utf-8"))
+
+    def test_traefik_bounds_tracing_sample_rate_and_websecure_timeouts(self) -> None:
+        cfg = self._yaml("infra/01-gateway/traefik/config/traefik.yml")
+        self.assertEqual(0.1, cfg["tracing"]["sampleRate"])
+        timeouts = cfg["entryPoints"]["websecure"]["transport"]["respondingTimeouts"]
+        self.assertEqual("60s", timeouts["readTimeout"])
+        self.assertEqual("180s", timeouts["idleTimeout"])
+        self.assertNotIn("writeTimeout", timeouts)
+
+    def test_traefik_tls_sets_min_version_12_and_aead_ciphers(self) -> None:
+        tls_cfg = self._yaml("infra/01-gateway/traefik/dynamic/tls.yaml")
+        default_opt = tls_cfg["tls"]["options"]["default"]
+        self.assertEqual("VersionTLS12", default_opt["minVersion"])
+        self.assertGreaterEqual(len(default_opt["cipherSuites"]), 4)
+        for suite in default_opt["cipherSuites"]:
+            self.assertTrue(suite.startswith("TLS_ECDHE_"))
+
+    def test_machine_api_routes_use_machine_chain(self) -> None:
+        prom_labels = _compose_service(
+            "infra/06-observability/docker-compose.yml", "prometheus"
+        )["labels"]
+        self.assertEqual(
+            "gateway-machine-chain@file,prometheus-api-auth@file",
+            prom_labels["traefik.http.routers.prometheus-api.middlewares"],
+        )
+        s3_labels = _compose_service(
+            "infra/04-data/seaweedfs/docker-compose.yml", "seaweedfs-s3"
+        )["labels"]
+        self.assertEqual(
+            "gateway-machine-chain@file",
+            s3_labels["traefik.http.routers.s3.middlewares"],
+        )
+
+    def test_prometheus_caps_tsdb_size_and_gatus_bounds_sqlite_churn(self) -> None:
+        prom_cmd = _compose_service(
+            "infra/06-observability/docker-compose.yml", "prometheus"
+        )["command"]
+        self.assertIn(
+            "--storage.tsdb.retention.size=${PROMETHEUS_RETENTION_SIZE:-12GB}",
+            prom_cmd,
+        )
+        for rel in (
+            "infra/06-observability/gatus/config/config.oidc.yaml",
+            "infra/06-observability/gatus/config/config.yaml",
+        ):
+            cfg = self._yaml(rel)
+            self.assertEqual(100, cfg["storage"]["maximum-number-of-results"])
+            self.assertEqual(50, cfg["storage"]["maximum-number-of-events"])
+            for ep in cfg["endpoints"]:
+                self.assertNotEqual("30s", ep["interval"])
+
+    def test_alertmanager_inhibit_rules_reference_defined_alerts(self) -> None:
+        cfg = self._yaml("infra/06-observability/alertmanager/config/config.yml")
+        raw = str(cfg["inhibit_rules"])
+        self.assertNotIn("InstanceDown", raw)
+        self.assertIn("PrometheusAllTargetsMissing", raw)
+        self.assertIn("PostgresDown", raw)
+        self.assertIn("SeaweedFSS3Down", raw)
+
+    def test_mng_pg_and_dev_pg_apply_hdd_wal_and_checkpoint_tuning(self) -> None:
+        for path, svc in (
+            ("infra/04-data/mng-db/docker-compose.yml", "mng-pg"),
+            ("infra/04-data/dev-db/docker-compose.yml", "dev-pg"),
+        ):
+            cmd = _compose_service(path, svc)["command"]
+            for flag in (
+                "wal_compression=lz4",
+                "wal_buffers=16MB",
+                "checkpoint_timeout=15min",
+                "random_page_cost=4",
+                "effective_io_concurrency=16",
+                "idle_in_transaction_session_timeout=5min",
+                "log_min_duration_statement=1000ms",
+            ):
+                with self.subTest(service=svc, flag=flag):
+                    self.assertIn(flag, cmd)
+        mng_cmd = _compose_service("infra/04-data/mng-db/docker-compose.yml", "mng-pg")[
+            "command"
+        ]
+        self.assertIn("jit=off", mng_cmd)
+        self.assertIn("max_wal_size=2GB", mng_cmd)
+
+    def test_mng_valkey_and_seaweedfs_run_with_read_only_rootfs_and_tmpfs(self) -> None:
+        vk = _compose_service("infra/04-data/mng-db/docker-compose.yml", "mng-valkey")
+        self.assertIs(True, vk["read_only"])
+        self.assertIn("/tmp", vk["tmpfs"])
+        for svc in (
+            "seaweedfs-master",
+            "seaweedfs-volume",
+            "seaweedfs-filer",
+            "seaweedfs-s3",
+        ):
+            entry = _compose_service("infra/04-data/seaweedfs/docker-compose.yml", svc)
+            with self.subTest(service=svc):
+                self.assertIs(True, entry["read_only"])
+                self.assertIn("/tmp", entry["tmpfs"])
+                self.assertIn(
+                    "/etc/seaweedfs:uid=1000,gid=1000,mode=0700", entry["tmpfs"]
+                )
 
 
 if __name__ == "__main__":

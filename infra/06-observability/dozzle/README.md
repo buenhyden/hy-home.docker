@@ -1,13 +1,13 @@
 ---
 title: "Dozzle"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 created: "2026-03-27"
 ---
 
@@ -117,7 +117,7 @@ Docker 소켓의 `:ro` 마운트는 Docker API 호출 권한을 읽기 전용으
 | --- | --- |
 | Purpose | `06-observability`의 Dozzle 서비스 leaf; 서비스: `dozzle`; [root docker-compose.yml](../../../docker-compose.yml) -> `infra/06-observability/dozzle/docker-compose.yml` 경로로 루트 include가 활성화됨 |
 | Config files | `docker-compose.yml` |
-| Config values | 프로필: `admin`, `admin-logs` |
+| Config values | 프로필: `admin`, `admin-logs`; `read_only: true`(`/tmp` tmpfs), `healthcheck.interval: 15s` |
 | Compose linkage | [root docker-compose.yml](../../../docker-compose.yml) -> `infra/06-observability/dozzle/docker-compose.yml` 경로로 루트 include가 활성화됨 |
 | Networks | `edge_net` |
 | Volumes | `/var/run/docker.sock:/var/run/docker.sock:ro`, `dozzle-data:/data`, `dozzle-data` |

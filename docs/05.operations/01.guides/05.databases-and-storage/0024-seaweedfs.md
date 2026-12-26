@@ -1,13 +1,13 @@
 ---
 title: "SeaweedFS Usage Guide"
-version: "2.1.7"
+version: "2.1.8"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "GDE-0024"
 parent_ids:
@@ -95,7 +95,7 @@ filesystem free 15% 미만 10분).
 
 #### Identity-specific behavior
 
-master는 topology/volume 배정, volume은 객체 bytes, filer는 metadata/leveldb2를 보존한다. s3는 Docker secret과 `config/s3-identities.conf`에서 시작 시 생성한 S3 identity config와 gRPC mTLS를 쓰며 네트워크 4개(`edge_net`, `seaweed_internal`, `object_net`, `seaweedfs_s3_metrics_net`)에 참여한다. Iceberg listener는 GHSA-25hp-4mw7-9c75로 2026-11-28부터 꺼져 있다(`-port.iceberg=0`). 다시 켜려면 `object_net` 한정 격리를 먼저 구현한다. host mapping과 catalog router는 없다. `s3.${DEFAULT_URL}` router는 `gateway-standard-chain@file`만 쓰며 요청 인증은 S3 signature identity가 담당한다. buckets job은 admin으로 bucket을 생성하며 table-bucket은 GDE-0094 소유다. 인증서 교체는 모든 peer의 새 CA/leaf 수용을 검증한 승인 작업이다.
+master는 topology/volume 배정, volume은 객체 bytes, filer는 metadata/leveldb2를 보존한다. s3는 Docker secret과 `config/s3-identities.conf`에서 시작 시 생성한 S3 identity config와 gRPC mTLS를 쓰며 네트워크 4개(`edge_net`, `seaweed_internal`, `object_net`, `seaweedfs_s3_metrics_net`)에 참여한다. Iceberg listener는 GHSA-25hp-4mw7-9c75로 2026-11-28부터 꺼져 있다(`-port.iceberg=0`). 다시 켜려면 `object_net` 한정 격리를 먼저 구현한다. host mapping과 catalog router는 없다. `s3.${DEFAULT_URL}` router는 [POL-0013](../../02.policies/02.gateway-and-networking/0013-traefik.md#rules)(`POL-0013-R8`)에 따라 `gateway-machine-chain@file`만 쓰며 요청 인증은 S3 signature identity가 담당한다. 네 SeaweedFS 서비스(`master`·`volume`·`filer`·`s3`)는 모두 `read_only: true`로 실행되며, `hyhome-seaweedfs.sh`가 생성하는 `security.toml`과 `s3.json`은 RAM 전용 `/etc/seaweedfs` `tmpfs`(mode `0700`)에만 쓴다. buckets job은 admin으로 bucket을 생성하며 table-bucket은 GDE-0094 소유다. 인증서 교체는 모든 peer의 새 CA/leaf 수용을 검증한 승인 작업이다.
 
 | 정확한 식별자 | 목적·상태·기동 차이 | 준비 상태 판단의 한계 | 구현 소유자 |
 | --- | --- | --- | --- |

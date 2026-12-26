@@ -1,13 +1,13 @@
 ---
 title: "Airflow Usage Guide"
-version: "2.1.5"
+version: "2.1.6"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "GDE-0050"
 parent_ids:
@@ -107,6 +107,7 @@ Init 전에 소유자 절차로 host DAG/log/plugin/config의 runtime UID 권한
 - API server는 시작 전에 시스템 CA와 `${DEFAULT_CERT_DIR}/rootCA.pem`을 합쳐
   임시 CA bundle을 만들고 `airflow api-server --proxy-headers`로 실행한다.
   Forwarded header 신뢰 범위는 Traefik 고정 주소 `10.250.1.2`(`edge_net`)로 제한한다.
+- `airflow-worker`는 `AIRFLOW_CELERY_WORKER_CONCURRENCY`(기본값 `4`)로 포크 수를 제한해 호스트 스왑 과점유를 막고, `airflow-triggerer`는 `mem_limit: 512m`을 사용한다.
 - Celery broker는 공유 `mng-valkey`다. `AIRFLOW_VALKEY_HOST`와
   `AIRFLOW_VALKEY_SECRET`의 기본값(`mng-valkey`, `mng_valkey_airflow_password`, 계정 `airflow`)과 롤백용 공유 기본 계정 쌍(`mng-valkey`, `mng_valkey_password`)만
   `connection_uri.py`가 허용한다.

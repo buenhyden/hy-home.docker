@@ -1,13 +1,13 @@
 ---
 title: "Airflow (07-workflow)"
-version: "2.1.6"
+version: "2.1.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 created: "2025-11-12"
 ---
 
@@ -80,6 +80,7 @@ airflow/
 - local CA: certifi + 마운트된 mkcert root
 - API server: `--proxy-headers`
 - trusted proxy: [docker-compose.yml](docker-compose.yml)의 `FORWARDED_ALLOW_IPS`에 선언됨 (`edge_net`)
+- Celery worker 동시성: `AIRFLOW_CELERY_WORKER_CONCURRENCY`(기본값 `4`, 호스트 CPU 코어 수 기본 포크에 따른 스왑 과점유 완화) 및 `airflow-triggerer` `mem_limit: 512m`(예약 `384M` 유지)
 - Airflow route:
   `traefik.http.routers.airflow.middlewares: gateway-standard-chain@file`
 - OAuth2 Proxy ForwardAuth: **Airflow에는 적용되지 않음**

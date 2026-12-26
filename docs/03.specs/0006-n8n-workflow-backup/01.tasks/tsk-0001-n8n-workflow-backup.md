@@ -1,6 +1,6 @@
 ---
 title: "n8n Workflow Backup Task"
-version: 0.1.5
+version: 0.1.6
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-25"
+updated: "2026-12-26"
 layer: specs
 artifact_id: "SPEC-0006-TSK-0001"
 parent_ids:
@@ -89,6 +89,12 @@ package and its pull requests. They cover no merge and no step on the host.
   a database test of this work loaded the disk. The owner started the service again at
   11:55:51, and it stored 16 workflows and committed 6. The next timer run is due on
   2026-12-26 at 05:53 KST.
+- W2, timer commit (2026-12-26): the scheduled timer run started at 05:49:58 KST and
+  finished at 05:51:41 with `workflows=17 committed=5`, resolving E07. It reported four
+  workflows differing from `origin/main` (from pull requests 1848 and 1849 merged the night
+  before). After the four workflows were imported and published during the 11:00 KST quiet
+  window, a follow-up run at 11:02 KST committed those four updates (`workflows=17
+  committed=4`) and reported `drifted_workflows=0`.
 
 #### Lifecycle Events
 
@@ -125,10 +131,12 @@ package and its pull requests. They cover no merge and no step on the host.
 | E06 | AC-0004 | W2 | observation | One restore, 2026-12-23 | Run on the owner's instruction | `n8n import:workflow --activeState=false` | 0 | PASS | `AI Chat Test` from `f48ebdc`: inactive, equal to the commit, four credential links kept | true | - |
 | E07 | AC-0001 | W2 | observation | A changed workflow committed by the timer, due 2026-12-25 | systemd | `hyhome-n8n-workflow-backup.service` | 1 | FAIL | Unit journal: `n8n export: TimeoutExpired`, nothing committed; waits for the next run | true | - |
 | E08 | AC-0001 | W2 | observation | Changed workflows committed by the service, started by hand 2026-12-25 11:55 KST | systemd | `hyhome-n8n-workflow-backup.service` | 0 | PASS | Unit journal: `workflows=16 committed=6`; the timer itself has not committed a change yet | true | - |
+| E09 | AC-0001 | W2 | observation | Changed workflows committed by the scheduled timer on 2026-12-26 05:49:58–05:51:41 KST | systemd | `hyhome-n8n-workflow-backup.service` | 0 | PASS | Unit journal: `workflows=17 committed=5`; four drifts matched unimported PRs 1848–1849 | true | E07 |
+| E10 | AC-0003 | W2 | observation | Post-sync backup run on 2026-12-26 11:02 KST after aligning the four drifted workflows | Python 3.12.3 | `/usr/bin/python3 -I infra/07-workflow/n8n/backup/workflow_backup.py` | 0 | PASS | `workflows=17 committed=4`, `drifted_workflows=0`, `last_run_success=1` | false | - |
 
 ### Resolution Links
 
-E07 stays open: the second timer run failed before it could commit a change.
+E09 resolves E07: the scheduled timer committed changed workflows cleanly on 2026-12-26.
 
 ## Acceptance Decision
 
@@ -143,7 +151,7 @@ E07 stays open: the second timer run failed before it could commit a change.
 
 ### Remaining Conditions
 
-E07 of W2, and the owner's acceptance.
+The owner's acceptance (every required criterion now has PASS evidence, with E09 resolving E07).
 
 ## Handoff
 

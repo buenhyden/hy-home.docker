@@ -1,13 +1,13 @@
 ---
 title: "Observability Optimization Hardening Policy"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "POL-0044"
 parent_ids:
@@ -120,7 +120,7 @@ next_review_at: "2027-05-13"
 | --- | --- | --- |
 | `grafana`, `gatus` | `gateway-standard-chain@file` | 서비스 자체 Keycloak OIDC |
 | `dozzle` | `gateway-standard-chain@file,dozzle-admin-ip@docker` | Dozzle 자체 OIDC(`DOZZLE_AUTH_PROVIDER: oidc`)와 관리자 IP allowlist |
-| `prometheus-api` | `gateway-standard-chain@file,prometheus-api-auth@file` | `/api/v1/`와 `Authorization: Basic` 요청만 받는 Traefik Basic auth |
+| `prometheus-api` | `gateway-machine-chain@file,prometheus-api-auth@file` | `/api/v1/`와 `Authorization: Basic` 요청만 받는 Traefik Basic auth (`POL-0013-R8`) |
 | `prometheus`, `loki`, `tempo`, `alloy`, `cadvisor`, `pyroscope`, `alertmanager`, `pushgateway` | `gateway-standard-chain@file,sso-errors@file,sso-auth@file` | ForwardAuth SSO |
 
 내부 scrape, OTLP, log·trace 전송은 Traefik을 거치지 않고 `obs_net` 같은 내부 network에서 흐른다. 장기 metrics 저장소, HA, 샘플링 재설계는 현재 기본 요구사항이 아니며 필요할 때 아래 확장 승인 조건을 따른다.

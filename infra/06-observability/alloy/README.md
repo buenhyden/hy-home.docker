@@ -1,6 +1,6 @@
 ---
 title: "Grafana Alloy Unified Collector"
-version: "2.5.5"
+version: "2.5.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -34,7 +34,7 @@ Alloy는 `hy-home.docker` 플랫폼의 통합 수집 에이전트입니다. 프�
 - **Ingestion**: OTLP(gRPC/HTTP), Docker 소켓 디스커버리. 공개 4317/4318은 trace만 받고, 품질 metrics는 `config.home.alloy`의 인증된 OTLP HTTP 수신기(4319, host 비공개, secret `quality_otlp_token`)로만 받습니다. 이 수신기에는 internal network `quality_otlp_net`에 붙은 run별 k6 relay만 닿습니다.
 - **blog-data 수신기 실행 신호**: 서버 B의 blog-data 수신기는 실행이 끝날 때마다 Traefik `blog-receiver-otlp`(`POST /v1/metrics`만, 출발지 서버 B)를 거쳐 `config.home.alloy`의 인증된 OTLP HTTP 수신기 `blog_receiver`(4323, secret `blog_receiver_signal_token`, Hermes와 별도 token)로 metric 요청을 한 번 보냅니다. `service.name=blog-data-receiver`와 gauge 다섯 개만 통과하고 나머지는 버리며, 시계열은 `service_name`만 가진 채 Prometheus로 갑니다. 실행마다 `blog_receiver_last_success_timestamp_seconds`와 `blog_receiver_last_outcome`이 오고, 매일 vault 백업 끝에 `blog_receiver_backup_stalled_notes`(그 백업이 남긴 노트 수), `blog_receiver_backup_last_run_timestamp_seconds`(실패한 백업도 포함한 마지막 실행 시각), `blog_receiver_backup_last_outcome`(0 정상, 1 멈춘 노트 있음, 2 도구 없음, 3 올리기 실패, 4 오류)이 옵니다. 이름과 뜻은 수신기와의 계약이라 바꾸지 않습니다. Compose는 이 포트를 게시하지 않습니다.
 - **Hermes OTLP**: 서버 B의 Hermes agent는 Traefik `hermes-otlp`를 거쳐 `config.home.alloy`의 인증된 OTLP HTTP 수신기(4320, secret `hermes_otlp_token`)로 trace·log·metric을 보냅니다. Compose는 이 포트를 게시하지 않습니다(서버 A의 Hermes용 loopback `127.0.0.1:4320`은 퇴역한 Spec Task 전환 뒤 없앴습니다). trace는 Tempo, log는 Loki(`service_name=~"hermes-(agent|gateway)"`), metric은 `service_name`·`instance`와 hermes-otel이 제한한 속성(`profile`·`platform`·`tool_name`·`token_type`·`gen_ai_request_model` 등)만 남기고 `service_name=~"hermes-(agent|gateway|research)"`인 series만 Prometheus remote write로 전달합니다. `hermes-research`는 보고서 플러그인이 보내는 `hermes_research_*` series이며 `job_kind`·`outcome`·`blocked_reason` label을 유지합니다. Hermes는 누적(cumulative) temporality로 export해야 합니다.
-- **OpenClaw OTLP**: 서버 B의 OpenClaw gateway는 Traefik route `openclaw-otlp`(TLS, 출발지 `OPENCLAW_OTLP_SOURCE_IP`/32)를 거쳐 인증된 OTLP HTTP 수신기(4321, host 비공개, secret `openclaw_otlp_token`)로 trace·log·metric을 보냅니다. metric은 `service_name="openclaw-gateway"`만 남깁니다. Grafana dashboard는 `Applications/openclaw-gateway.json`(`hyhome-openclaw-gateway`)입니다.
+- **OpenClaw OTLP**: 서버 B의 OpenClaw gateway는 Traefik route `openclaw-otlp`(TLS, 출발지 `OPENCLAW_OTLP_SOURCE_IP`/32)를 거쳐 인증된 OTLP HTTP 수신기(4321, host 비공개, secret `openclaw_otlp_token`)로 trace·log·metric을 보냅니다. metric은 `service_name="openclaw-gateway"` 필터와 `labelkeep`(`openclaw_*`, `gen_ai_*`, `cause`, `le`, `quantile` 등) 카디널리티 가드를 적용하며, 컨테이너는 `read_only: true`로 실행됩니다. Grafana dashboard는 `Applications/openclaw-gateway.json`(`hyhome-openclaw-gateway`)입니다.
 - **k8s OTLP**: hy-home.k8s의 in-cluster Alloy는 LAN 주소 `${HOST_LAN_BIND_IP}:4322`의 인증된 OTLP HTTP 수신기(secret `k8s_otlp_token`)로 trace·log를 보냅니다(운영자 결정 2026-12-02, metric은 2026-12-03 k8s 결정에 따라 기존 Prometheus remote_write 경로에 남음). 모든 신호에 `cluster="hy-k8s"`를 고정합니다. log는 `k8s.namespace.name`·`k8s.pod.name`·`k8s.container.name`·`k8s.node.name`을 Loki label `namespace`·`pod`·`container`·`node`로, `service.name`을 `app`으로, `deployment.environment`를 `env`로 바꾸고, `service.name=kubernetes-events`인 stream에는 `job="kubernetes-events"`를 붙입니다. 이 수신기에는 metric 출력이 없습니다. 인증 없는 기존 4317/4318 수신기는 다른 사용자가 있어 그대로 둡니다.
 - **Processing**: 대상 재레이블링, 메타데이터 보강, 배치 처리.
 - **Exporting**:

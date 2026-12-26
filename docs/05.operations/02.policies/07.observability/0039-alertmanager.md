@@ -1,13 +1,13 @@
 ---
 title: "Alertmanager Operations Policy"
-version: "2.0.5"
+version: "2.0.6"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "POL-0039"
 parent_ids:
@@ -53,7 +53,7 @@ guide가, 장애 대응 절차는 Alertmanager runbook이 담당한다.
 | POL-0039-R5 | 항상 | 필수: SMTP placeholder와 `smtp_username`/`smtp_password` secret 유지 | none | none |
 | POL-0039-R6 | `email_configs`가 commented 상태일 때 | 금지: email delivery를 active control로 선언 | none | none |
 | POL-0039-R7 | 항상 | 필수: `smtp_username`/`smtp_password`/`slack_webhook` 값은 Docker Secret으로만 주입하고 entrypoint에서 rendered `/tmp/config.yml`로 변환 | none | none |
-| POL-0039-R8 | 항상 | 필수: inhibition은 critical이 같은 alert의 warning을 억제하고 `InstanceDown`이 app/datastore/messaging service-level alert를 억제하는 현재 규칙 준수 | none | none |
+| POL-0039-R8 | 항상 | 필수: inhibition은 critical이 같은 alert의 warning을 억제하고, 실존 경보(`PrometheusAllTargetsMissing`, `PostgresDown`/`DevPostgresDown`/`ValkeyDown`/`DevValkeyDown`, `SeaweedFSS3Down`)가 하위 warning·exporter 경보를 억제하는 현재 규칙 준수 | none | none |
 | POL-0039-R9 | 항상 | 필수: route는 `gateway-standard-chain@file,sso-errors@file,sso-auth@file` middleware chain 유지 | none | none |
 | POL-0039-R10 | planned maintenance silence 생성 시 | 필수: 종료 시각과 사유 포함 | none | none |
 | POL-0039-R11 | receiver/grouping/inhibition/silence policy 변경 시 | 필수: plan/task evidence와 config diff를 함께 남긴다 | none | plan/task evidence / config diff |
@@ -86,8 +86,8 @@ guide가, 장애 대응 절차는 Alertmanager runbook이 담당한다.
   - `smtp_username`, `smtp_password`, `slack_webhook` 값은 Docker Secret으로만
     주입하고, entrypoint에서 rendered `/tmp/config.yml`로 변환한다.
   - Inhibition은 critical이 같은 alert의 warning을 억제하고,
-    `InstanceDown`이 app/datastore/messaging service-level alerts를 억제하는
-    현재 규칙을 따른다.
+    실존 경보(`PrometheusAllTargetsMissing`, `PostgresDown`/`DevPostgresDown`/`ValkeyDown`/`DevValkeyDown`,
+    `SeaweedFSS3Down`)가 하위 warning·exporter 경보를 억제하는 현재 규칙을 따른다.
   - Alertmanager route는
     `gateway-standard-chain@file,sso-errors@file,sso-auth@file` middleware
     chain을 유지한다.

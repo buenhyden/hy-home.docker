@@ -1,13 +1,13 @@
 ---
 title: "Gatus Policy"
-version: "1.0.4"
+version: "1.0.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-26"
 layer: "operations"
 artifact_id: "POL-0087"
 parent_ids:
@@ -42,8 +42,8 @@ Gatus는 native OIDC와 지속적인 probe history를 가진 HOME availability m
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
 | POL-0087-R1 | 항상 | 금지: 직접 host 포트 게시(`expose: ${GATUS_PORT}`만 사용) | none | none |
-| POL-0087-R2 | 항상 | 필수: 설정된 non-root identity(`${GATUS_UID:-1000}:${GATUS_GID:-1000}`)/read-only root filesystem/read-only config bind/쓰기 가능한 `gatus-data` mount 유지(2026-11-06 확인: `read_only: false`로 미준수) | none | 미준수 확인 2026-11-06 |
-| POL-0087-R3 | read-only root filesystem 미준수 상태 | 필수: owner가 기한 있는 예외로 수용하거나 Compose를 `read_only: true`와 tmpfs로 고칠 때까지 열린 항목으로 유지 | 수동 | none |
+| POL-0087-R2 | 항상 | 필수: 설정된 non-root identity(`${GATUS_UID:-1000}:${GATUS_GID:-1000}`)/read-only root filesystem(`read_only: true` + `/tmp` `tmpfs`)/read-only config bind/쓰기 가능한 `gatus-data` mount 유지 | `DTuneStageTwoTests` | 2026-12-26 Compose `read_only: true` 반영 |
+| POL-0087-R3 | read-only root filesystem 회귀 시 | 필수: Compose의 `read_only: true`와 `/tmp` `tmpfs`를 제거하려면 owner 예외 승인을 먼저 받는다(2026-11-06 미준수는 2026-12-26 해소) | 수동 | 2026-12-26 해소 |
 | POL-0087-R4 | UI 접근 | 필수: native `home-gatus` OIDC와 `gateway-standard-chain@file` 사용 | none | none |
 | POL-0087-R5 | UI 접근 | 금지: `sso-auth@file`/local-password fallback/넓은 subject allowlist 추가 | none | none |
 | POL-0087-R6 | 항상 | 필수: `/metrics`는 브라우저 route 밖에 둠 | none | none |
@@ -69,8 +69,7 @@ Gatus는 native OIDC와 지속적인 probe history를 가진 HOME availability m
 
 - 직접 host 포트는 게시하지 않고(`expose: ${GATUS_PORT}`만), 설정된 non-root identity(`${GATUS_UID:-1000}:${GATUS_GID:-1000}`),
   read-only root filesystem, read-only config bind, 쓰기 가능한 `gatus-data` mount를 유지한다.
-- **미준수(2026-11-06 확인):** `template-stateful-low`가 `read_only: false`라 root filesystem이 현재 쓰기
-  가능하다. owner가 기한 있는 예외로 수용하거나 Compose를 `read_only: true`와 tmpfs로 고칠 때까지 열린 항목이다.
+- **준수 전환(2026-12-26):** 기존 미준수(2026-11-06 확인)는 Compose에 `read_only: true`와 `/tmp` `tmpfs`를 명시해 소스 기준으로 해소했다. SQLite는 `maximum-number-of-results: 100`, `maximum-number-of-events: 50` 상한과 상시 `60s` 점검 주기를 유지한다.
 - UI에는 native `home-gatus` OIDC와 `gateway-standard-chain@file`을 사용한다.
   `sso-auth@file`, local-password fallback, 넓은 subject allowlist를 추가하지 않는다.
   `/metrics`는 브라우저 route 밖에 두고 승인된 모니터링 설계 없이는 외부에 노출하지
@@ -134,7 +133,7 @@ probe 커버리지, backup, restore는 별도로 승인된 target이 필요한 �
 - build 수용: `POL-0087-R20`, `POL-0087-R21`, `POL-0087-R22`, `POL-0087-R23`, `POL-0087-R25`는 이름 붙은 검사가 지정되지 않았다.
 - build 수용: `POL-0087-R24`는 승인/검토 등 수동 절차에 의존한다.
 - 정적 소스와 catalog 검사는 선언만 검증한다고 정책이 명시하며 컨테이너 health, native 로그인, 세션 만료, probe 커버리지, backup, restore는 별도 승인된 target의 런타임 증거가 필요하고 이 문서에는 없다.
-- read-only root filesystem은 `read_only: false`라 2026-11-06 기준 미준수이며 owner 예외나 Compose 수정 전까지 열려 있다.
+- `read_only: true`와 `/tmp` `tmpfs`는 2026-12-26 소스에 반영되어 정적 테스트(`DTuneStageTwoTests`)로 검증되며, 라이브 컨테이너 재생성은 승인된 창에서 별도 확인한다.
 - `/metrics`는 내부 peer에게 인증 없이 열려 있으며 owner 수용(2026-11-07)에 의존한다.
 
 ## Ownership
