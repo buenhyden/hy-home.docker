@@ -1,6 +1,6 @@
 ---
 title: "Data Tier (04-data) Architecture Description"
-version: "3.0.5"
+version: "3.0.6"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -106,8 +106,8 @@ and `admin-data`. LAB entrypoints are separate projects, excluded even from
 root `--profile '*'`, with their own network, state and credential contracts.
 POL-0078 owns the profile vocabulary.
 
-The root still declares Neo4j as an optional package; PROD-ADR-0022 records its
-planned LAB move. The single-node OpenSearch was retired on 2026-12-05;
+Neo4j moved to standalone LAB `labs/neo4j` on 2026-12-26 under PROD-ADR-0022 and
+is no longer declared in the root Compose. The single-node OpenSearch was retired on 2026-12-05;
 search experiments use the OpenSearch cluster LAB.
 
 ## 지속 운영 문서 승격 계획
