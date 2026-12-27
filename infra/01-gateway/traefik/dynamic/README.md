@@ -1,13 +1,13 @@
 ---
 title: "Traefik Dynamic Configuration"
-version: "2.2.7"
+version: "2.2.8"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-27"
 ---
 
 # Traefik Dynamic Configuration
@@ -17,14 +17,13 @@ Traefik은 이 디렉터리의 설정을 재시작 없이 hot-reload합니다.
 - **middleware.yml**: `gateway-standard-chain`, `gateway-machine-chain`, `sso-auth`(ForwardAuth), `dashboard-auth`(BasicAuth) 같은 재사용 가능한 미들웨어를 정의합니다(라우터별 체인 소속 정본은 `POL-0013-R8`).
 - **tls.yaml**: `tls.options.default`(`VersionTLS12` + PFS AEAD 암호군, `POL-0013-R34`), 기본 TLS store, 인증서 위치와 `openbao-tls` transport를 정의합니다.
 - **hermes-otlp.yml**: 서버 B(native Windows)의 Hermes가 보내는 OTLP를 `hermes-otlp.<DEFAULT_URL>`에서 Alloy `hermes`
-  수신기(4320)로 보냅니다. OpenClaw와 출발지가 같아 host를 따로 두며, 출발지 `<HERMES_OTLP_SOURCE_IP>/32`와 Alloy Bearer가 경계입니다.
+  수신기(4320)로 보냅니다. 출발지 `<HERMES_OTLP_SOURCE_IP>/32`와 Alloy Bearer가 경계입니다.
   Hermes dashboard와 `hermes.yml` route는 2026-12-04에 퇴역했습니다.
 - **blog-receiver-otlp.yml**: 서버 B의 blog-data 수신기가 실행 뒤 한 번 보내는 OTLP metric(마지막 성공 시각과 결과)과 매일 vault 백업 뒤 보내는 metric(남긴 노트 수, 마지막 백업 시각과 결과)을 `blog-receiver-otlp.<DEFAULT_URL>`에서 Alloy `blog_receiver` 수신기(4323)로 보냅니다. `POST /v1/metrics` 하나만 받고, 같은 서버 B이므로 출발지는 기존 `<HERMES_OTLP_SOURCE_IP>/32`를 다시 쓰며, 분당 30회·본문 64 KiB입니다. Hermes와 다른 자체 Bearer(`blog_receiver_signal_token`)가 경계입니다. 이 파일을 지우면 되돌립니다.
-- **openclaw-otlp.yml**: 서버 B OpenClaw의 OTLP를 `otlp.<DEFAULT_URL>`에서 Alloy `openclaw` 수신기로 보냅니다.
 - **blog-export.yml**: `blog-export.<DEFAULT_URL>`에서 Windows B(`<BLOG_EXPORT_RECEIVER_IP>/32`)의 Export 조회·ACK, Drive 보고서 조회·ACK와 메일 후보 조회·triage만
   Blog-data Gateway로 보냅니다. 다른 경로는 404입니다.
   네 route 파일의 호스트와 출발지는 `{{ env "이름" }}`으로 Traefik 환경에서 읽습니다. 값은 `.env`의 `DEFAULT_URL`,
-  `BLOG_EXPORT_RECEIVER_IP`, `OPENCLAW_OTLP_SOURCE_IP`, `HERMES_OTLP_SOURCE_IP`이고 Traefik Compose가 전달하므로, 값을 바꾸면 Traefik을 재생성합니다.
+  `BLOG_EXPORT_RECEIVER_IP`, `HERMES_OTLP_SOURCE_IP`이고 Traefik Compose가 전달하므로, 값을 바꾸면 Traefik을 재생성합니다.
   변수가 비면 해당 router가 비활성화되어 요청을 받지 않습니다.
   `blog-export.yml`의 배치 절차는 RUN-0053, 생산자는 [Gateway 설정](../../../07-workflow/n8n/workloads/blog-gateway/README.md)이 소유합니다.
 
@@ -66,7 +65,6 @@ infra/01-gateway/traefik/dynamic/
 ├── blog-receiver-otlp.yml  # 서버 B blog-data 수신기 실행 신호 route
 ├── hermes-otlp.yml  # 서버 B Hermes OTLP route
 ├── middleware.yml  # 구성 파일
-├── openclaw-otlp.yml  # 서버 B OpenClaw OTLP route
 ├── README.md  # 이 파일
 └── tls.yaml  # 구성 파일
 ```
@@ -93,7 +91,7 @@ infra/01-gateway/traefik/dynamic/
 
 ### Prerequisites
 
-파일 공급자용 동적 설정(`blog-export.yml`, `blog-receiver-otlp.yml`, `hermes-otlp.yml`, `middleware.yml`, `openclaw-otlp.yml`, `tls.yaml`)만 두며 Compose와 Dockerfile은 없다. 상위 Compose가 이 폴더를 `/dynamic`에 읽기 전용으로 마운트한다.
+파일 공급자용 동적 설정(`blog-export.yml`, `blog-receiver-otlp.yml`, `hermes-otlp.yml`, `middleware.yml`, `tls.yaml`)만 두며 Compose와 Dockerfile은 없다. 상위 Compose가 이 폴더를 `/dynamic`에 읽기 전용으로 마운트한다.
 
 ### Selected Start
 

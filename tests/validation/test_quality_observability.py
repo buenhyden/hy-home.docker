@@ -435,9 +435,6 @@ class HermesObservabilityContractTest(unittest.TestCase):
         )
 
 
-OPENCLAW_ROUTE = ROOT / "infra/01-gateway/traefik/dynamic/openclaw-otlp.yml"
-
-
 class K8sObservabilityContractTest(unittest.TestCase):
     """The k8s cluster's Alloy exports OTLP/HTTP with its own token (2026-12-02)."""
 
@@ -529,101 +526,6 @@ class K8sObservabilityContractTest(unittest.TestCase):
         )
 
 
-class OpenClawObservabilityContractTest(unittest.TestCase):
-    """OpenClaw on server B exports OTLP through Traefik to an authenticated receiver."""
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        cls.config = ALLOY.read_text(encoding="utf-8")
-        cls.compose = (ROOT / "infra/06-observability/docker-compose.yml").read_text(
-            encoding="utf-8"
-        )
-        cls.route = OPENCLAW_ROUTE.read_text(encoding="utf-8")
-
-    def block(self, header: str) -> str:
-        start = self.config.index(header)
-        return self.config[start : self.config.index("\n}\n", start)]
-
-    def test_receiver_requires_its_own_token_and_fans_out_by_signal(self) -> None:
-        self.assertIn('filename  = "/run/secrets/openclaw_otlp_token"', self.config)
-        self.assertIn(
-            "token = local.file.openclaw_otlp_token.content",
-            self.block('otelcol.auth.bearer "openclaw" {'),
-        )
-        receiver = self.block('otelcol.receiver.otlp "openclaw" {')
-        self.assertIn("auth     = otelcol.auth.bearer.openclaw.handler", receiver)
-        self.assertIn('endpoint = "0.0.0.0:4321"', receiver)
-        self.assertNotIn("grpc", receiver)
-        self.assertIn("traces  = [otelcol.processor.batch.default.input]", receiver)
-        self.assertIn("otelcol.processor.transform.openclaw_logs.input", receiver)
-        self.assertIn("otelcol.processor.transform.openclaw_metrics.input", receiver)
-        self.assertIn(
-            "forward_to = [loki.write.local_loki.receiver]",
-            self.block('otelcol.exporter.loki "openclaw" {'),
-        )
-        relabel = self.block('prometheus.relabel "openclaw_metrics" {')
-        self.assertIn('regex         = "openclaw-gateway"', relabel)
-        self.assertIn('action = "labelkeep"', relabel)
-        self.assertIn("openclaw_[A-Za-z0-9_]+", relabel)
-        self.assertIn("prometheus.remote_write.local_prometheus.receiver", relabel)
-
-    def test_receiver_is_reached_only_through_the_server_b_route(self) -> None:
-        # Not published on the host: Traefik reaches it on alloy_ingress_net.
-        self.assertNotIn(
-            ":4321", self.compose.split("ports:")[1].split("depends_on:")[0]
-        )
-        self.assertIn("      - openclaw_otlp_token\n", self.compose)
-        root = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
-        self.assertIn(
-            "  openclaw_otlp_token:\n    file: ./secrets/observability/alloy/openclaw_otlp_token.txt\n",
-            root,
-        )
-        self.assertIn(
-            'Host(`otlp.{{ env "DEFAULT_URL" }}`) && Method(`POST`) && (Path(`/v1/traces`) || Path(`/v1/metrics`) || Path(`/v1/logs`))',
-            self.route,
-        )
-        self.assertIn("'{{ env \"OPENCLAW_OTLP_SOURCE_IP\" }}/32'", self.route)
-        self.assertIn("- openclaw-otlp-source\n", self.route)
-        self.assertIn("url: http://alloy:4321", self.route)
-        traefik = (ROOT / "infra/01-gateway/traefik/docker-compose.yml").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn(
-            "OPENCLAW_OTLP_SOURCE_IP: ${OPENCLAW_OTLP_SOURCE_IP:-192.168.0.22}", traefik
-        )
-        self.assertIn("      alloy_ingress_net: {}", traefik)
-
-    def test_dashboard_reads_only_the_openclaw_gateway_signals(self) -> None:
-        dashboard = json.loads(
-            (
-                ROOT
-                / "infra/06-observability/grafana/dashboards/Applications/openclaw-gateway.json"
-            ).read_text(encoding="utf-8")
-        )
-        self.assertEqual("hyhome-openclaw-gateway", dashboard["uid"])
-        self.assertTrue(dashboard["description"].startswith("Local dashboard"))
-        kinds = set()
-        for panel in dashboard["panels"]:
-            for target in panel["targets"]:
-                kind = target["datasource"]["type"]
-                kinds.add(kind)
-                if kind == "prometheus":
-                    self.assertIn('service_name="openclaw-gateway"', target["expr"])
-                elif kind == "loki":
-                    self.assertEqual(
-                        '{service_name="openclaw-gateway"}', target["expr"]
-                    )
-                else:
-                    self.assertIn(
-                        'resource.service.name = "openclaw-gateway"', target["query"]
-                    )
-        self.assertEqual({"prometheus", "loki", "tempo"}, kinds)
-
-
-if __name__ == "__main__":
-    unittest.main()
-
-
 class OtlpRouteBreakerTest(unittest.TestCase):
     """One 502 on a low-volume OTLP route tripped the shared circuit breaker
     (NetworkErrorRatio > 0.30) and answered 503 for ~30 s (a retired Spec task,
@@ -652,7 +554,7 @@ class OtlpRouteBreakerTest(unittest.TestCase):
             "req-circuit-breaker",
             middlewares["gateway-standard-chain"]["chain"]["middlewares"],
         )
-        for route in ("hermes-otlp", "openclaw-otlp"):
+        for route in ("hermes-otlp",):
             router = yaml.safe_load((self.DYNAMIC / f"{route}.yml").read_text())[
                 "http"
             ]["routers"][route]

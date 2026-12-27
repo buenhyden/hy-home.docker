@@ -1,13 +1,13 @@
 ---
 title: "n8n 검색·수집 도구 흐름"
-version: "0.3.4"
+version: "0.3.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-27"
 ---
 
 # n8n 검색·수집 도구 흐름
@@ -24,7 +24,7 @@ n8n workflow 작성자, 자격 등록·활성화 승인자입니다.
 
 #### Scope
 
-정의·binding·원장 DDL·검사만 둡니다. 실제 import, credential 연결, `budget.sql` 적용, main·worker 실제 호출은 업그레이드된 n8n 판본(`binding.json`의 `n8n_version`) 적용 뒤 소유자의 자격 준비와 승인으로 합니다. Hermes·OpenClaw 연결은 D-CLIENT가 소유하고, Wiki dispatch는 [wiki-dispatch](../wiki-dispatch/README.md) workload가 다룹니다.
+정의·binding·원장 DDL·검사만 둡니다. 실제 import, credential 연결, `budget.sql` 적용, main·worker 실제 호출은 업그레이드된 n8n 판본(`binding.json`의 `n8n_version`) 적용 뒤 소유자의 자격 준비와 승인으로 합니다. Hermes 연결은 D-CLIENT가 소유하고, Wiki dispatch는 [wiki-dispatch](../wiki-dispatch/README.md) workload가 다룹니다.
 
 #### Structure
 

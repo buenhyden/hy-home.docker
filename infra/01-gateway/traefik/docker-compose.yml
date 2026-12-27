@@ -23,7 +23,6 @@ services:
       # Read by dynamic/*.yml as {{ env "NAME" }}; a change needs a recreation.
       DEFAULT_URL: ${DEFAULT_URL}
       BLOG_EXPORT_RECEIVER_IP: ${BLOG_EXPORT_RECEIVER_IP:-192.168.0.22}
-      OPENCLAW_OTLP_SOURCE_IP: ${OPENCLAW_OTLP_SOURCE_IP:-192.168.0.22}
       # Hermes on server B.
       HERMES_OTLP_SOURCE_IP: ${HERMES_OTLP_SOURCE_IP:-192.168.0.22}
       OAUTH2_PROXY_PORT: ${OAUTH2_PROXY_PORT:-4180}
@@ -99,8 +98,6 @@ services:
         ipv4_address: 10.250.46.2
         aliases:
           - traefik-metrics
-      # openclaw_default:
-      #   ipv4_address: 172.20.0.5
     secrets:
       - traefik_basicauth_password
       - traefik_prometheus_api_htpasswd

@@ -15,7 +15,7 @@ groups:
           domain: ai
         annotations:
           summary: '서버 B Ollama 응답 없음'
-          description: 'ollama-exporter가 10분 넘게 서버 B Ollama에 닿지 못했습니다. Wiki 임베딩과 Hermes·OpenClaw의 B 모델 호출이 실패합니다.'
+          description: 'ollama-exporter가 10분 넘게 서버 B Ollama에 닿지 못했습니다. Wiki 임베딩과 Hermes의 B 모델 호출이 실패합니다.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md'
 
       - alert: WikiEmbeddingModelMissing

@@ -343,17 +343,18 @@ class GateTests(unittest.TestCase):
         self.assertEqual(1, len(FakeSearxng.searches))
 
     def test_owner_limits_split_seven_four_four_under_fifteen(self):
-        # Owner decision 2026-12-06 (D-AGENT J): hermes 7, openclaw 4 and one
+        # Owner decision 2026-12-06 (D-AGENT J) & 2026-12-27 retirement: hermes 7, n8n 4 and one
         # agent pool of 4 inside the unchanged global 15 a minute.
         limits = self.gate.LIMITS
         self.assertEqual((15, 6, 3), self.gate.TOTAL)
         self.assertEqual(self.gate.TOTAL, limits["*"])
         self.assertEqual((7, 3, 1), limits["hermes"])
-        self.assertEqual((4, 2, 1), limits["openclaw"])
+        self.assertNotIn("openclaw", limits)
+        self.assertEqual((4, 2, 1), limits["n8n"])
         self.assertEqual((4, 2, 1), limits["agents"])
         self.assertEqual(
             limits["*"][0],
-            limits["hermes"][0] + limits["openclaw"][0] + limits["agents"][0],
+            limits["hermes"][0] + limits["n8n"][0] + limits["agents"][0],
         )
 
     def test_n8n_has_an_explicit_share(self):
@@ -392,7 +393,7 @@ class GateTests(unittest.TestCase):
         )
         self.assertEqual("consumer_rate", body["detail"])
         self.assertEqual(body["diagnostic_id"], headers["X-Diagnostic-Id"])
-        self.assertEqual(200, self.call(consumer="openclaw")[0])  # its own budget
+        self.assertEqual(200, self.call(consumer="n8n")[0])  # its own budget
         self.assertEqual(burst + 1, len(FakeSearxng.searches))
         # Concurrency: two hung searches hold the slots; a third is deferred.
         self.gate._buckets.clear()
@@ -419,33 +420,31 @@ class GateTests(unittest.TestCase):
         return dict(self.gate._in_flight)
 
     def test_global_bucket_caps_every_consumer_together(self):
-        self._limits(
-            LIMITS={"*": (60, 2, 3), "hermes": (60, 2, 2), "openclaw": (60, 2, 1)}
-        )
+        self._limits(LIMITS={"*": (60, 2, 3), "hermes": (60, 2, 2), "n8n": (60, 2, 1)})
         self.assertEqual(200, self.call()[0])
         self.assertEqual(200, self.call()[0])
-        _status, body, _ = self.call(consumer="openclaw")
+        _status, body, _ = self.call(consumer="n8n")
         self.assert_error(body, 429, "local_policy", "DEFERRED")
         self.assertEqual("global_rate", body["detail"])
 
     def test_global_concurrency_is_shared(self):
         self._limits(
-            LIMITS={"*": (600, 10, 1), "hermes": (600, 5, 2), "openclaw": (600, 5, 1)}
+            LIMITS={"*": (600, 10, 1), "hermes": (600, 5, 2), "n8n": (600, 5, 1)}
         )
         self.gate.DEADLINE_SECONDS = 2.0
         FakeSearxng.reply = lambda: None
         hung = threading.Thread(target=self.call)
         hung.start()
         time.sleep(0.5)
-        _status, body, _ = self.call(consumer="openclaw")
+        _status, body, _ = self.call(consumer="n8n")
         self.assert_error(body, 429, "local_policy", "DEFERRED")
         self.assertEqual("global_concurrency", body["detail"])
         hung.join()
         self.assertEqual({}, self.wait_idle())
 
-    def test_legacy_and_other_users_get_the_openclaw_share(self):
+    def test_legacy_and_other_users_get_the_fallback_share(self):
         # searxng-api is kept for the switch; it can never exceed 6 a minute.
-        _rate, burst, _ = self.gate.LIMITS["openclaw"]
+        _rate, burst, _ = self.gate.LIMITS["n8n"]
         for name in ("searxng-api", "someone-else"):
             for _ in range(burst):
                 self.assertEqual(200, self.call(consumer=name)[0])

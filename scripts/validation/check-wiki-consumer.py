@@ -55,7 +55,7 @@ ACCESS = {
     "telemetry": {"emit"},
 }
 # Services outside the Docker ledger, each tied to the ledger client that records it.
-EXTERNAL = {"external:server-b-ollama": ("CL-OPENCLAW-B", "Ollama")}
+EXTERNAL = {"external:server-b-ollama": ("CL-BLOGDATA-B", "Ollama")}
 RESERVED_COLLECTIONS = {"vault-notes"}
 # LLM Wiki v6.7 R114: Kafka is not selected for the Wiki, so nothing is
 # issued on it. Selecting it is a new decision: the Wiki owner names the

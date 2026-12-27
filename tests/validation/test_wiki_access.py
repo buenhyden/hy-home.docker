@@ -56,11 +56,11 @@ class AccessPolicyTests(unittest.TestCase):
 
     def test_server_b_stays_read_only_and_off_a_routes(self):
         self.assertRefused(
-            lambda p: _principal(p, "client-openclaw-b")["routes"].append("jobs"),
+            lambda p: _principal(p, "client-hermes-a")["routes"].append("jobs"),
             "route jobs is not open to ['B']",
         )
         self.assertRefused(
-            lambda p: _principal(p, "client-openclaw-b")["grants"].update(
+            lambda p: _principal(p, "client-hermes-a")["grants"].update(
                 documents=["read", "write"]
             ),
             "a server B principal may only read",

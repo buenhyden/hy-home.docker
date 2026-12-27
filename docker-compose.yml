@@ -410,9 +410,6 @@ networks:
   hyhome-external-net:
     external: true
     name: ${HYHOME_EXTERNAL_NET_NAME:-hyhome-external-net}
-  # openclaw_default:
-  #   external: true
-  #   name: ${OPENCLAW_DEFAULT_NAME:-openclaw_default}
 
 secrets:
   # ── Communication ─────────────────────────────────────────────
@@ -471,8 +468,6 @@ secrets:
     file: ./secrets/observability/alloy/hermes_otlp_token.txt
   blog_receiver_signal_token:
     file: ./secrets/observability/alloy/blog_receiver_signal_token.txt
-  openclaw_otlp_token:
-    file: ./secrets/observability/alloy/openclaw_otlp_token.txt
   k8s_otlp_token:
     file: ./secrets/observability/alloy/k8s_otlp_token.txt
 

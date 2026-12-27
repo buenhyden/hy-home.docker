@@ -18,7 +18,6 @@ ENV = re.compile(r'\{\{ env "([A-Z_]+)" \}\}')
 SAMPLE = {
     "DEFAULT_URL": "example.test",
     "BLOG_EXPORT_RECEIVER_IP": "10.0.0.22",
-    "OPENCLAW_OTLP_SOURCE_IP": "10.0.0.22",
     "HERMES_OTLP_SOURCE_IP": "10.0.0.122",
 }
 HOST = f"Host(`blog-export.{SAMPLE['DEFAULT_URL']}`)"
