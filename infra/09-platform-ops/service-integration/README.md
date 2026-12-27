@@ -1,13 +1,13 @@
 ---
 title: "서비스 연결 포트 계약"
-version: "1.6.2"
+version: "1.6.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-27"
 created: "2026-10-11"
 ---
 
@@ -49,7 +49,7 @@ schema에서 모두 unknown이며, 차후 정확한 대상과 별도 관측 계�
 | --- | --- | --- | --- | --- |
 | 포트 계약 JSON 출력(`port-contract.schema.json`) | CLI `scripts/operations/port-inventory.py` | 서비스 소비자, ingress·네트워크 연결 검토 담당자 | listener·내부 DNS·호스트 publication·Traefik backend를 분리한 값 없는 JSON이며 알 수 없는 필드를 거부한다 | `protocol`·`mode`·`scheme`의 미해결 표현식은 거부하고 DNS 조합 4,096개, endpoint 합 16,384개 한도를 생성 전에 적용한다 |
 | interface 정책 원장(`interface-policy.json`) | NET-W01 작성자 | `check-interface-policy.py`, NET-W02·03·04 작업자 | 모든 root 서비스·router·host publication·file router에 행이 정확히 하나 있고 분류·인증·서버 B 기능·예외·handoff가 채워진다 | 미분류·고아·중복 행, 빠진 예외 필드, 알 수 없는 interface를 가리키거나 계약 항목이 빠진 binding, 경로가 아닌 `secret_ref`가 있으면 검증기가 0이 아닌 코드로 끝나고 위반을 stderr에 출력한다 |
-| 검색 공급자 정책(`search-provider-policy.json`) | D-CLIENT | `scripts/lib/ops/agent_service_call.py`, n8n search-tools, Windows Hermes·OpenClaw | 공급자 순서·전환 조건·무료 상한·배분·시간 예산; `tests/lib/ops/test_agent_service_call.py`의 `SearchProviderPolicy`가 불변식을 검사 | 불변식 위반은 시험 실패; 소비자가 정책보다 넓은 전환 조건을 쓰면 helper 시험이 실패 |
+| 검색 공급자 정책(`search-provider-policy.json`) | D-CLIENT | `scripts/lib/ops/agent_service_call.py`, n8n search-tools, Windows Hermes(OpenClaw 2026-12-27 퇴역) | 공급자 순서·전환 조건·무료 상한·배분·시간 예산; `tests/lib/ops/test_agent_service_call.py`의 `SearchProviderPolicy`가 불변식을 검사 | 불변식 위반은 시험 실패; 소비자가 정책보다 넓은 전환 조건을 쓰면 helper 시험이 실패 |
 
 #### Inputs and Outputs
 

@@ -270,7 +270,7 @@ class InterfacePolicyTests(unittest.TestCase):
         hosts = {c["id"]: c["host"] for c in ledger["clients"]}
         self.assertEqual("B", hosts["CL-HERMES-B"], "active Hermes is on Windows .22")
         self.assertEqual("A", hosts["CL-HERMES-A"], "retired Hermes was on Linux .13")
-        self.assertEqual("B", hosts["CL-OPENCLAW-B"])
+        self.assertEqual("B", hosts["CL-BLOGDATA-B"])
         self.assertEqual("A", hosts["CL-CLAUDE-A"])
         self.assertEqual(
             ("windows-192.168.0.22", "192.168.0.22"),

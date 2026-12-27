@@ -1,6 +1,6 @@
 # Hermes on server B (native Windows, 192.168.0.22) exports OTLP/HTTP (traces,
 # metrics, logs) to HOME's Alloy. It has its own host
-# because OpenClaw sends from the same address: only POSTs to the three OTLP
+# from server B: only POSTs to the three OTLP
 # signal paths from HERMES_OTLP_SOURCE_IP match, and Alloy's hermes receiver
 # checks the bearer token (hermes_otlp_token). Deleting this file is the
 # rollback; the former loopback publication 127.0.0.1:4320 was removed after

@@ -1,13 +1,13 @@
 ---
 title: "LLM Wiki 소비 계약"
-version: "1.7.3"
+version: "1.7.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-27"
 ---
 
 # LLM Wiki 소비 계약
@@ -18,7 +18,7 @@ updated: "2026-12-23"
 
 독립 LLM Wiki가 이 워크스페이스에서 소비할 것을 한 파일에 기록하는 계약입니다.
 기본 Git 원천 4개의 ref·불변 revision·권리·수집 경로, Git 수집 완전성 규칙, 공유 자원과
-접근 범위, 소비자(Hermes·OpenClaw, 둘 다 서버 B; Hermes는 퇴역한 Spec Task에서 이전), 원본·파생 데이터 소유권, 운영 값, 인계와
+접근 범위, 소비자(Hermes, 서버 B; Hermes는 퇴역한 Spec Task에서 이전; OpenClaw 2026-12-27 퇴역), 원본·파생 데이터 소유권, 운영 값, 인계와
 후속 업무를 담습니다. 정해지지 않은 값은 `null`로 두고 상태와 소유자를 함께 적습니다.
 
 | 상태 | 뜻 |

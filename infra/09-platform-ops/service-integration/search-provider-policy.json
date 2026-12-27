@@ -7,7 +7,7 @@
   "consumers": {
     "helper": "scripts/lib/ops/agent_service_call.py",
     "n8n": "infra/07-workflow/n8n/workloads/search-tools (D-N8N, draft #1508)",
-    "windows_clients": "Hermes and OpenClaw on Windows 192.168.0.22 (CL-HERMES-B, CL-OPENCLAW-B)"
+    "windows_clients": "Hermes on Windows 192.168.0.22 (CL-HERMES-B; OpenClaw deleted 2026-12-27)"
   },
   "scope": "Public web search only. Private Wiki content, mail bodies, internal addresses, paths, source text and secrets never leave at any step.",
   "steps": [
@@ -17,7 +17,11 @@
       "role": "default public web search through searxng-gate",
       "billable": false,
       "budget_seconds": 12,
-      "to_next_on": ["TRANSIENT_NETWORK", "UPSTREAM_UNAVAILABLE", "UPSTREAM_ERROR"],
+      "to_next_on": [
+        "TRANSIENT_NETWORK",
+        "UPSTREAM_UNAVAILABLE",
+        "UPSTREAM_ERROR"
+      ],
       "next": "2a"
     },
     {
@@ -26,7 +30,11 @@
       "role": "independent search through firecrawl-gate (its own engine, never calls SearXNG back)",
       "billable": false,
       "budget_seconds": 14,
-      "to_next_on": ["TRANSIENT_NETWORK", "UPSTREAM_UNAVAILABLE", "UPSTREAM_ERROR"],
+      "to_next_on": [
+        "TRANSIENT_NETWORK",
+        "UPSTREAM_UNAVAILABLE",
+        "UPSTREAM_ERROR"
+      ],
       "next": "2b"
     },
     {
@@ -35,8 +43,19 @@
       "role": "availability fallback of 2a only, same API family; search without scrapeOptions",
       "billable": true,
       "budget_seconds": 8,
-      "requires": ["public query", "allowed operation", "free budget reserved", "time left"],
-      "to_next_on": ["TRANSIENT_NETWORK", "UPSTREAM_UNAVAILABLE", "UPSTREAM_ERROR", "FREE_LIMIT_REACHED", "NOT_READY"],
+      "requires": [
+        "public query",
+        "allowed operation",
+        "free budget reserved",
+        "time left"
+      ],
+      "to_next_on": [
+        "TRANSIENT_NETWORK",
+        "UPSTREAM_UNAVAILABLE",
+        "UPSTREAM_ERROR",
+        "FREE_LIMIT_REACHED",
+        "NOT_READY"
+      ],
       "next": "3a"
     },
     {
@@ -46,8 +65,16 @@
       "billable": true,
       "budget_seconds": 8,
       "budget_shared_with": "3b",
-      "to_3b_on": ["FREE_LIMIT_REACHED", "NOT_READY", "FREE_CREDIT_EXHAUSTED"],
-      "to_4_on": ["TRANSIENT_NETWORK", "UPSTREAM_UNAVAILABLE", "UPSTREAM_ERROR"],
+      "to_3b_on": [
+        "FREE_LIMIT_REACHED",
+        "NOT_READY",
+        "FREE_CREDIT_EXHAUSTED"
+      ],
+      "to_4_on": [
+        "TRANSIENT_NETWORK",
+        "UPSTREAM_UNAVAILABLE",
+        "UPSTREAM_ERROR"
+      ],
       "note": "A Tavily call that was sent and then failed never also bills Exa; at most one billable call in step 3."
     },
     {
@@ -57,7 +84,13 @@
       "billable": true,
       "budget_seconds": 8,
       "budget_shared_with": "3a",
-      "to_next_on": ["TRANSIENT_NETWORK", "UPSTREAM_UNAVAILABLE", "UPSTREAM_ERROR", "FREE_LIMIT_REACHED", "NOT_READY"],
+      "to_next_on": [
+        "TRANSIENT_NETWORK",
+        "UPSTREAM_UNAVAILABLE",
+        "UPSTREAM_ERROR",
+        "FREE_LIMIT_REACHED",
+        "NOT_READY"
+      ],
       "next": "4"
     },
     {
@@ -95,7 +128,10 @@
   },
   "retry": {
     "search_and_provider_calls": "one logical call per step; no SDK or transport retry",
-    "retry_after_formats": ["delta-seconds", "HTTP-date"],
+    "retry_after_formats": [
+      "delta-seconds",
+      "HTTP-date"
+    ],
     "gate_internal_wait_cap_seconds": 3600,
     "longer_retry_after": "persist as a not-before time (or the equivalent hold) and do not call earlier because the gate's internal cap ended",
     "defaulted_wait": "a wait applied without an origin value is recorded as estimated",
@@ -139,7 +175,6 @@
   "allocations": {
     "firecrawl-cloud": {
       "hermes": 400,
-      "openclaw": 200,
       "n8n": 150,
       "agents_pooled": 50,
       "agents_host_leases": {
@@ -147,7 +182,7 @@
         "windows-192.168.0.22": 25,
         "decision": "Owner 2026-12-11: the pooled 50 split 25/25; each host helper's budget limit is its lease, and the leases never sum above agents_pooled"
       },
-      "unallocated": 100,
+      "unallocated": 300,
       "rule": "Shares sum to the account cap; the 50 agent credits are one pool across both hosts, never copied per host; 90 % is applied once at the account cap, never again per share; the helper's limit is the final share"
     },
     "tavily": "UNALLOCATED until the account and its consumers are verified",
@@ -169,7 +204,11 @@
       "provider_request_id",
       "settlement_ref"
     ],
-    "states": ["RESERVED", "CONFIRMED", "UNKNOWN"],
+    "states": [
+      "RESERVED",
+      "CONFIRMED",
+      "UNKNOWN"
+    ],
     "rules": [
       "reserve atomically and durably before the call; refund only an unbilled request",
       "one logical ledger across hosts, or fixed allocations or leases whose sum stays within the account cap",

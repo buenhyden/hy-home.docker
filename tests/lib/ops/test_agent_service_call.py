@@ -606,9 +606,7 @@ class SearchProviderPolicy(unittest.TestCase):
             for k, v in shares.items()
             if k not in ("unallocated", "rule", "agents_host_leases")
         }
-        self.assertEqual(
-            {"hermes": 400, "openclaw": 200, "n8n": 150, "agents_pooled": 50}, assigned
-        )
+        self.assertEqual({"hermes": 400, "n8n": 150, "agents_pooled": 50}, assigned)
         self.assertEqual(cap, sum(assigned.values()) + shares["unallocated"])
 
     def test_agent_host_leases_fit_the_pool(self):

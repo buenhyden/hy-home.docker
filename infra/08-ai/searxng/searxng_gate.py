@@ -54,18 +54,18 @@ MAX_RESPONSE = 4 * 1024 * 1024
 # budget every consumer shares; a search spends one token from it and one
 # from its consumer's share. Owner decisions 2026-12-06: 15 a minute, below
 # the about 20 a minute at which Google CSE answered 429 from HOME on
-# 2026-12-03, split hermes 7, openclaw 4 and one agent pool of 4.
+# 2026-12-03, split hermes 7, n8n 4 and one agent pool of 4 (openclaw
+# retired 2026-12-27).
 # TOTAL is the one value to change; (10, 5, 2) gives 5/2/1, 3/1/1 and 3/1/1.
 TOTAL = (15, 6, 3)
 # Owner decision 2026-12-11: n8n gets a named share equal to the
-# former fallback; the shares may sum above TOTAL because the global bucket
+# fallback; the shares may sum above TOTAL because the global bucket
 # still caps the upstream rate at 15 a minute.
-SHARES = {"hermes": 7 / 15, "openclaw": 4 / 15, "agents": 4 / 15, "n8n": 4 / 15}
+SHARES = {"hermes": 7 / 15, "agents": 4 / 15, "n8n": 4 / 15}
 # Basic users that spend one shared share: each Claude Code and Codex client
 # keeps its own credential (revocable alone) but the four draw on one bucket.
 POOLS = {name: "agents" for name in ("claude-a", "claude-b", "codex-a", "codex-b")}
-# Every other Basic user, including the legacy shared `searxng-api` kept until
-# the Windows host has switched to `hermes`, gets the openclaw share; the
+# Every other Basic user gets the fallback share (equal to n8n); the
 # global budget still caps the sum.
 LIMITS = {
     "*": TOTAL,
@@ -201,7 +201,7 @@ def parse_query(target):
 
 
 def _limits(key):
-    return LIMITS.get(key) or LIMITS["openclaw"]
+    return LIMITS.get(key) or LIMITS["n8n"]
 
 
 def _refill(key, now):

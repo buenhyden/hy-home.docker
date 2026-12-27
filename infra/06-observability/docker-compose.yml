@@ -317,15 +317,12 @@ services:
     # Blog-data receiver signal (4323) is unpublished: Traefik's
     # blog-receiver-otlp route reaches it for server B only
     # (blog_receiver_signal_token, separate from Hermes's).
-    # OpenClaw receiver (4321) is unpublished: Traefik's openclaw-otlp route
-    # reaches it on alloy_ingress_net for server B only (openclaw_otlp_token).
     # Authenticated k8s receiver (4322) is published on the LAN address: the
     # hy-home.k8s in-cluster Alloy exports OTLP/HTTP with k8s_otlp_token.
     secrets:
       - quality_otlp_token
       - hermes_otlp_token
       - blog_receiver_signal_token
-      - openclaw_otlp_token
       - k8s_otlp_token
     ports:
       - '${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_GRPC_HOST_PORT:-4317}:${ALLOY_OTLP_GRPC_PORT:-4317}'

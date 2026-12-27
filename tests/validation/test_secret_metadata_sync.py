@@ -39,7 +39,6 @@ HTPASSWD_ID_INPUTS = {
 }
 REGISTRY_PATH_EXCEPTIONS = {
     "AI-023": "secrets/tools/searxng/searxng_api_hermes_password.txt",
-    "AI-024": "secrets/tools/searxng/searxng_api_openclaw_password.txt",
     "AI-015": "secrets/tools/qdrant/qdrant_api_password.txt",
     "INFRA-002": "secrets/auth/traefik/traefik_admin_password.txt",
     "OBS-013": "secrets/observability/prometheus/prometheus_api_password.txt",
