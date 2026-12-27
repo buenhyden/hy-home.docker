@@ -80,7 +80,7 @@ groups:
       # again is seen each time, so this rule does not tell a crash loop.
       - alert: ContainerStopped
         expr: |
-          time() - max by (name) (last_over_time(container_last_seen{instance="cadvisor:8080",name!="",container_label_com_docker_compose_project="hy-home-infra",container_label_hy_home_role!="job"}[1d])) > 900
+          time() - max by (name) (last_over_time(container_last_seen{instance="cadvisor:8080",name!="",name!~".*-(init|provision|certs)$|seaweedfs-buckets",container_label_com_docker_compose_project="hy-home-infra",container_label_hy_home_role!="job"}[1d])) > 900
           and on() count(container_last_seen{instance="cadvisor:8080",name!=""}) > 0
         for: 10m
         labels:

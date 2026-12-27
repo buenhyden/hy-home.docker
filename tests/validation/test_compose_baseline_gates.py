@@ -6681,6 +6681,23 @@ class DTuneStageTwoTests(unittest.TestCase):
             "${AIRFLOW_CELERY_WORKER_CONCURRENCY:-4}",
             worker["environment"]["AIRFLOW__CELERY__WORKER_CONCURRENCY"],
         )
+        self.assertEqual(
+            "${AIRFLOW_CELERY_WORKER_AUTOSCALE:-4,1}",
+            worker["environment"]["AIRFLOW__CELERY__WORKER_AUTOSCALE"],
+        )
+        self.assertEqual(
+            "1",
+            worker["environment"]["AIRFLOW__CELERY__WORKER_PREFETCH_MULTIPLIER"],
+        )
+        self.assertEqual(
+            "${AIRFLOW_CORE_PARALLELISM:-8}",
+            worker["environment"]["AIRFLOW__CORE__PARALLELISM"],
+        )
+        self.assertEqual(
+            "${AIRFLOW_MAX_ACTIVE_TASKS_PER_DAG:-4}",
+            worker["environment"]["AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG"],
+        )
+        self.assertEqual("2g", worker["memswap_limit"])
         triggerer = _compose_service(
             "infra/07-workflow/airflow/docker-compose.yml", "airflow-triggerer"
         )
@@ -6782,6 +6799,8 @@ class GatewayObsDataTuningTests(unittest.TestCase):
         self.assertIn("PrometheusAllTargetsMissing", raw)
         self.assertIn("PostgresDown", raw)
         self.assertIn("SeaweedFSS3Down", raw)
+        self.assertIn("K3dControlPlaneRestarting", raw)
+        self.assertIn("K3sContainerRestartingHourly", raw)
 
     def test_mng_pg_and_dev_pg_apply_hdd_wal_and_checkpoint_tuning(self) -> None:
         for path, svc in (

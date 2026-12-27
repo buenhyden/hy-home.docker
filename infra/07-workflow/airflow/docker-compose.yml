@@ -14,6 +14,9 @@ x-airflow-common-env: &airflow-common-env
   AIRFLOW__CORE__FERNET_KEY_CMD: cat /run/secrets/airflow_fernet_key
   AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
   AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+  # Cap global and per-DAG concurrency to avoid overnight task fan-out spikes.
+  AIRFLOW__CORE__PARALLELISM: '${AIRFLOW_CORE_PARALLELISM:-8}'
+  AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: '${AIRFLOW_MAX_ACTIVE_TASKS_PER_DAG:-4}'
   AIRFLOW__DAG_PROCESSOR__MIN_FILE_PROCESS_INTERVAL: '60'
   AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: '120'
   AIRFLOW__CORE__EXECUTION_API_SERVER_URL: 'http://airflow-apiserver:${AIRFLOW_PORT:-8080}/execution/'
@@ -318,6 +321,9 @@ services:
         bind: {create_host_path: false}
     group_add:
       - '${SECRETS_GID:-1000}'
+    # Keep worker heap in RAM (2g limit) instead of spilling idle Celery prefork
+    # pages into host swap (memswap_limit == mem_limit disables container swap).
+    memswap_limit: 2g
     read_only: false
     command: celery worker
     networks:
@@ -330,7 +336,11 @@ services:
       DUMB_INIT_SETSID: '0'
       # Cap Celery prefork workers instead of host CPU count (16), which forced
       # ~3.2 GiB of idle worker processes into host swap (measured 2026-12-26).
+      # Autoscale keeps 1 idle child resident (bursting up to 4) and prefetch=1
+      # prevents one worker from hoarding queued tasks.
       AIRFLOW__CELERY__WORKER_CONCURRENCY: '${AIRFLOW_CELERY_WORKER_CONCURRENCY:-4}'
+      AIRFLOW__CELERY__WORKER_AUTOSCALE: '${AIRFLOW_CELERY_WORKER_AUTOSCALE:-4,1}'
+      AIRFLOW__CELERY__WORKER_PREFETCH_MULTIPLIER: '1'
     # A celery ping costs about 6 CPU-s (2026-12-08): every 120 s.
     healthcheck:
       test: [ 'CMD-SHELL', 'celery --app airflow.providers.celery.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}" || celery --app airflow.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}"' ]

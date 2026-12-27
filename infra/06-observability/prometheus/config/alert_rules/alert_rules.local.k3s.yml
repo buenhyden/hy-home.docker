@@ -73,3 +73,18 @@ groups:
           summary: '{{ $labels.namespace }}/{{ $labels.pod }} 시간당 재시작 반복'
           description: '{{ $labels.namespace }}/{{ $labels.pod }}의 {{ $labels.container }}가 1시간 동안 {{ $value | printf "%.0f" }}회 재시작했습니다. `kubectl describe pod`의 Last State와 probe 이벤트를 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
+
+      # [What] k3d control-plane container restarted or was recreated / 제어면 재시작
+      # Uses host cAdvisor container_start_time_seconds so it works even while
+      # in-cluster kube-state-metrics is temporarily unavailable. Alertmanager
+      # inhibits cascading worker pod restart alerts (K3sContainerRestarting*)
+      # on domain="k8s" for the 1h recovery window.
+      - alert: K3dControlPlaneRestarting
+        expr: changes((max(container_start_time_seconds{instance="cadvisor:8080",name="k3d-hyhome-server-0"}))[1h:1m]) > 0
+        labels:
+          severity: warning
+          domain: k8s
+        annotations:
+          summary: 'k3d 제어면 컨테이너(k3d-hyhome-server-0) 재시작 감지'
+          description: '최근 1시간 안에 k3d 제어면 컨테이너(k3d-hyhome-server-0)가 재시작하거나 재생성되었습니다. 제어면 복구 중 발생하는 워커 파드 연쇄 재시작 알림은 Alertmanager에서 자동 억제됩니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'

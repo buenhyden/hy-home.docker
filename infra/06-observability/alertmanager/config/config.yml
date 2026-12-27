@@ -39,6 +39,11 @@ inhibit_rules:
     target_matchers: [alertname="SeaweedFSNodeMetricsDown"]
     equal: ["domain"]
 
+  # Suppress worker pod cascade restart alerts while k3d control plane is restarting
+  - source_matchers: [alertname="K3dControlPlaneRestarting"]
+    target_matchers: [alertname=~"K3sContainerRestarting|K3sContainerRestartingHourly"]
+    equal: ["domain"]
+
 receivers:
   - name: "team-notifications-slack"
     slack_configs:
