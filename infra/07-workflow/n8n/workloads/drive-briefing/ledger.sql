@@ -398,7 +398,7 @@ RETURNS TABLE (state text) LANGUAGE sql AS $$
                             WHEN x.export_state <> 'failed' OR (p_result = 'refused' AND x.last_error IS DISTINCT FROM p_error) THEN now()
                             ELSE x.failed_at END,
            last_error = CASE WHEN p_result IN ('again', 'refused') OR (p_result = 'down' AND x.export_state <> 'failed') THEN p_error
-                             WHEN p_result = 'final' THEN NULL ELSE x.last_error END
+                             WHEN p_result = 'final' OR (p_result = 'same' AND n.state = 'done') THEN NULL ELSE x.last_error END
       FROM next n WHERE x.report_id = n.id
     RETURNING x.export_state)
   SELECT COALESCE((SELECT export_state FROM done), 'not_recorded')
