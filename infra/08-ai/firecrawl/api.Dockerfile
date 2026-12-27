@@ -6,7 +6,7 @@
 # The runtime runs as the image's unprivileged node user.
 ARG FIRECRAWL_COMMIT=7666c1f9ae8720a6bba271e0f60b6a217f8a5210
 
-FROM node:22-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS source
+FROM node:22-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS source
 ARG FIRECRAWL_COMMIT
 RUN apt-get update && apt-get install -y --no-install-recommends patch \
     && rm -rf /var/lib/apt/lists/*
@@ -15,13 +15,13 @@ COPY patches/api /patches
 WORKDIR /src
 RUN for p in /patches/*.patch; do patch -p1 --forward --batch < "$p"; done
 
-FROM node:22-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS base
+FROM node:22-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 ENV CI=true
 RUN corepack enable && corepack prepare pnpm@11.4.0 --activate
 
-FROM golang:1.27@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb AS go-build
+FROM golang:1.27@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a AS go-build
 WORKDIR /app
 COPY --from=source /src/apps/api/sharedLibs/go-html-to-md ./sharedLibs/go-html-to-md
 RUN cd sharedLibs/go-html-to-md && \

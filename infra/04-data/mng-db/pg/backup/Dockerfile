@@ -2,7 +2,7 @@
 # The management PostgreSQL server with pgBackRest installed in the same image,
 # so archive_command runs the real binary, config and repository as the server's
 # own postgres user (UID/GID 70). Keep the base identical to the plain image.
-ARG PG_BASE=postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+ARG PG_BASE=postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
 
 # Alpine 3.24 only packages pgBackRest 2.58, below the 2.59.3 fix for weak
 # encryption subkeys, so 2.60.1 is built from its checksum-pinned release

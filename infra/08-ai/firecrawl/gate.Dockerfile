@@ -1,6 +1,6 @@
 # Firecrawl machine API gate: the standard library
 # plus pg8000 for the receipt ledger, installed only from hashed pure wheels.
-FROM python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568
+FROM python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
 COPY gate-requirements.lock /tmp/gate-requirements.lock
 RUN pip install --no-cache-dir --no-deps --only-binary=:all: --require-hashes \
       -r /tmp/gate-requirements.lock \

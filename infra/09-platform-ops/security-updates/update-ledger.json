@@ -97,7 +97,7 @@
     },
     {
       "path": "infra/01-gateway/traefik/docker-compose.yml",
-      "sha256": "cd32abdeee0eb82b9200b42b0af8a40249fb803ffa4909d0d3913911fcff535a"
+      "sha256": "7e9fb6a6848971dfe6d37893e778eae6a1fbf7c28cc2b24af71fff13ba2d1b11"
     },
     {
       "path": "infra/02-auth/keycloak/docker-compose.yml",
@@ -117,7 +117,7 @@
     },
     {
       "path": "infra/04-data/mng-db/docker-compose.yml",
-      "sha256": "a41526d3343e69b73e0cf4896b9026ac909ed80d0af89a1828c9a3ed7b0dd1d8"
+      "sha256": "dd9e309365b9388147d6b48f8bab5183111a4b0626b339f93ffec29c73926688"
     },
     {
       "path": "infra/04-data/qdrant/docker-compose.yml",
@@ -137,7 +137,7 @@
     },
     {
       "path": "infra/06-observability/docker-compose.yml",
-      "sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37"
+      "sha256": "c126df606595f2071e6138de7c103a8dd77f8df6fc3d993054498a3afb1fec85"
     },
     {
       "path": "infra/06-observability/dozzle/docker-compose.yml",
@@ -153,15 +153,15 @@
     },
     {
       "path": "infra/08-ai/crawl4ai/docker-compose.yml",
-      "sha256": "1b6eba1039ef05f5e6bb78f379886bdffb933ef3a93644258f1c252737f72009"
+      "sha256": "5212af09f7df0ba97c4898599df6578596daf99deb9f3f341057ab596b5d53a7"
     },
     {
       "path": "infra/08-ai/firecrawl/docker-compose.yml",
-      "sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df"
+      "sha256": "fbeff9e7e2d597108649648151f945fba9aab3f16305823506b44ac702c2e78c"
     },
     {
       "path": "infra/08-ai/mlflow/docker-compose.yml",
-      "sha256": "cdf234f335592b0d87335db7189ccd0db1d9fbfcffe37ad221f14313ff28e6a7"
+      "sha256": "a19ac566e7a77e273fe678ab0e5d3b2576e77fd1e5d32a2ed13cdb8bff5e9ade"
     },
     {
       "path": "infra/08-ai/ollama/docker-compose.yml",
@@ -169,7 +169,7 @@
     },
     {
       "path": "infra/08-ai/searxng/docker-compose.yml",
-      "sha256": "3545d18508569dbd574ce1505f5865044239638ed3e1b301eb2230653b47f6b0"
+      "sha256": "57138e26b17fa3678e66056895816843fc057fef4c1dc788fcb4d8b65136c43a"
     },
     {
       "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
@@ -177,7 +177,7 @@
     },
     {
       "path": "infra/09-platform-ops/registry/docker-compose.yml",
-      "sha256": "eb83cb1db787aedca571d8aed5ce07c613d58aa541c2a387e0583f11737e44bf"
+      "sha256": "bba4a90a230dddad7b726dbfc4adbed39f173803e9a5126006c48c414e2f1d13"
     },
     {
       "path": "infra/09-platform-ops/renovate/docker-compose.yml",
@@ -185,7 +185,7 @@
     },
     {
       "path": "infra/09-platform-ops/restic/docker-compose.yml",
-      "sha256": "888f6950e946fc0d5c06cf07f93abe395d09a3d13ba9603669afb76fa2802f7d"
+      "sha256": "865dca15271d2cd4bf0d37666ea1a140066a9ab1fa3d7836ae7fcaa2b6a0c71a"
     },
     {
       "path": "infra/11-quality/conftest/docker-compose.yml",
@@ -2475,7 +2475,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo prometheus/alertmanager --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+      "source_input_sha256": "c126df606595f2071e6138de7c103a8dd77f8df6fc3d993054498a3afb1fec85",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -2755,7 +2755,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+      "source_input_sha256": "c126df606595f2071e6138de7c103a8dd77f8df6fc3d993054498a3afb1fec85",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
@@ -2943,7 +2943,7 @@
       "service": "backup-sqlite-export",
       "scope": "root",
       "compose_file": "infra/09-platform-ops/restic/docker-compose.yml",
-      "current_declared": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+      "current_declared": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
       "profiles_declared": [
         "backup"
       ],
@@ -2977,9 +2977,9 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-12-16T09:30:00+00:00",
-        "next_validation_due": "2026-12-23T09:30:00+00:00",
-        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+        "discovered_at": "2026-12-27T15:33:41+09:00",
+        "next_validation_due": "2027-01-03T15:33:41+09:00",
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
         "service_owner_role": "Existing service owner named by current_public_assessment"
@@ -2997,8 +2997,8 @@
         "--format",
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
-      "source_refreshed_at": "2026-12-16T02:03:25+09:00",
-      "source_input_sha256": "888f6950e946fc0d5c06cf07f93abe395d09a3d13ba9603669afb76fa2802f7d",
+      "source_refreshed_at": "2026-12-27T15:33:41+09:00",
+      "source_input_sha256": "865dca15271d2cd4bf0d37666ea1a140066a9ab1fa3d7836ae7fcaa2b6a0c71a",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -3072,16 +3072,16 @@
         },
         "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
       },
-      "target_source_image": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+      "target_source_image": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
       "target_build_materials": [],
-      "target_declared_digest": "sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
-      "target_digest_evidence": "UNKNOWN: Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
-      "candidate_evidence_scope": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+      "target_declared_digest": "UNKNOWN",
+      "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
         "source_version": "3.15.3",
-        "source_image": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+        "source_image": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
         "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet."
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
       "upstream_reported_tag": "UNKNOWN",
       "historical_stable_lookup_observations": [
@@ -3276,7 +3276,7 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+      "source_input_sha256": "c126df606595f2071e6138de7c103a8dd77f8df6fc3d993054498a3afb1fec85",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "ghcr.io/google/cadvisor:v0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916",
@@ -3789,7 +3789,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo unclecode/crawl4ai --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T16:40:00+00:00",
-      "source_input_sha256": "1b6eba1039ef05f5e6bb78f379886bdffb933ef3a93644258f1c252737f72009",
+      "source_input_sha256": "5212af09f7df0ba97c4898599df6578596daf99deb9f3f341057ab596b5d53a7",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -4045,7 +4045,7 @@
       "service": "crawl4ai-egress",
       "scope": "root",
       "compose_file": "infra/08-ai/crawl4ai/docker-compose.yml",
-      "current_declared": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+      "current_declared": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
       "profiles_declared": [
         "crawl4ai"
       ],
@@ -4093,9 +4093,9 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-12-16T09:30:00+00:00",
-        "next_validation_due": "2026-12-23T09:30:00+00:00",
-        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+        "discovered_at": "2026-12-27T15:33:41+09:00",
+        "next_validation_due": "2027-01-03T15:33:41+09:00",
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
         "service_owner_role": "Existing service owner named by current_public_assessment"
@@ -4117,8 +4117,8 @@
         "--format",
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
-      "source_refreshed_at": "2026-12-16T02:03:25+09:00",
-      "source_input_sha256": "1b6eba1039ef05f5e6bb78f379886bdffb933ef3a93644258f1c252737f72009",
+      "source_refreshed_at": "2026-12-27T15:33:41+09:00",
+      "source_input_sha256": "5212af09f7df0ba97c4898599df6578596daf99deb9f3f341057ab596b5d53a7",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -4192,16 +4192,16 @@
         },
         "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
       },
-      "target_source_image": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+      "target_source_image": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
       "target_build_materials": [],
-      "target_declared_digest": "sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
-      "target_digest_evidence": "UNKNOWN: Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
-      "candidate_evidence_scope": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+      "target_declared_digest": "UNKNOWN",
+      "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
         "source_version": "3.15.3",
-        "source_image": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+        "source_image": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
         "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet."
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
       "upstream_reported_tag": "UNKNOWN",
       "historical_stable_lookup_observations": [
@@ -4329,7 +4329,7 @@
       "service": "crawl4ai-gate",
       "scope": "root",
       "compose_file": "infra/08-ai/crawl4ai/docker-compose.yml",
-      "current_declared": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+      "current_declared": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
       "profiles_declared": [
         "crawl4ai"
       ],
@@ -4363,9 +4363,9 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-12-16T09:30:00+00:00",
-        "next_validation_due": "2026-12-23T09:30:00+00:00",
-        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+        "discovered_at": "2026-12-27T15:33:41+09:00",
+        "next_validation_due": "2027-01-03T15:33:41+09:00",
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit; no runtime state is held by the gate.",
         "service_owner_role": "Existing crawl4ai service owner"
@@ -4376,22 +4376,22 @@
       "effective_current_digest_type": "NOT_OBSERVED",
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "BLOCKED: no release lookup or artifact inspection has been run for this service",
-      "source_refreshed_at": "2026-12-16T02:03:25+09:00",
-      "source_input_sha256": "1b6eba1039ef05f5e6bb78f379886bdffb933ef3a93644258f1c252737f72009",
+      "source_refreshed_at": "2026-12-27T15:33:41+09:00",
+      "source_input_sha256": "5212af09f7df0ba97c4898599df6578596daf99deb9f3f341057ab596b5d53a7",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
       "supplier_lookup_blocker": "No supplier lookup has been recorded for this service; the shared image pin is not a verified release observation.",
       "official_supplier_observation_scope": "NONE; existing vendor observations of other rows do not verify this service.",
-      "target_declared_digest": "sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
-      "target_source_image": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
-      "target_digest_evidence": "UNKNOWN: Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
-      "candidate_evidence_scope": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+      "target_declared_digest": "UNKNOWN",
+      "target_source_image": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
+      "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
         "source_version": "3.15.3",
-        "source_image": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+        "source_image": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
         "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet."
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
       "historical_stable_lookup_observations": [
         {
@@ -4569,7 +4569,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view v2.11.162 --repo firecrawl/firecrawl --json tagName,publishedAt,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df",
+      "source_input_sha256": "fbeff9e7e2d597108649648151f945fba9aab3f16305823506b44ac702c2e78c",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -4739,7 +4739,7 @@
       "service": "firecrawl-egress",
       "scope": "root",
       "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
-      "current_declared": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+      "current_declared": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
       "profiles_declared": [
         "firecrawl"
       ],
@@ -4773,9 +4773,9 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-12-16T09:30:00+00:00",
-        "next_validation_due": "2026-12-23T09:30:00+00:00",
-        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+        "discovered_at": "2026-12-27T15:33:41+09:00",
+        "next_validation_due": "2027-01-03T15:33:41+09:00",
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
         "service_owner_role": "Existing service owner named by current_public_assessment"
@@ -4797,8 +4797,8 @@
         "--format",
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
-      "source_refreshed_at": "2026-12-16T02:03:25+09:00",
-      "source_input_sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df",
+      "source_refreshed_at": "2026-12-27T15:33:41+09:00",
+      "source_input_sha256": "fbeff9e7e2d597108649648151f945fba9aab3f16305823506b44ac702c2e78c",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -4872,16 +4872,16 @@
         },
         "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
       },
-      "target_source_image": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+      "target_source_image": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
       "target_build_materials": [],
-      "target_declared_digest": "sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
-      "target_digest_evidence": "UNKNOWN: Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
-      "candidate_evidence_scope": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+      "target_declared_digest": "UNKNOWN",
+      "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
         "source_version": "3.15.3",
-        "source_image": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+        "source_image": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
         "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet."
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
       "upstream_reported_tag": "UNKNOWN",
       "historical_stable_lookup_observations": [
@@ -5060,7 +5060,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "curl -fsS https://pypi.org/pypi/pg8000/json",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df",
+      "source_input_sha256": "fbeff9e7e2d597108649648151f945fba9aab3f16305823506b44ac702c2e78c",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5230,7 +5230,7 @@
       "service": "firecrawl-metrics-proxy",
       "scope": "root",
       "compose_file": "infra/08-ai/firecrawl/docker-compose.yml",
-      "current_declared": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+      "current_declared": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
       "profiles_declared": [
         "firecrawl"
       ],
@@ -5264,9 +5264,9 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-12-16T09:30:00+00:00",
-        "next_validation_due": "2026-12-23T09:30:00+00:00",
-        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+        "discovered_at": "2026-12-27T15:33:41+09:00",
+        "next_validation_due": "2027-01-03T15:33:41+09:00",
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit; the proxy holds no runtime state.",
         "service_owner_role": "Existing firecrawl service owner"
@@ -5277,22 +5277,22 @@
       "effective_current_digest_type": "NOT_OBSERVED",
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "BLOCKED: no release lookup or artifact inspection has been run for this service",
-      "source_refreshed_at": "2026-12-16T02:03:25+09:00",
-      "source_input_sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df",
+      "source_refreshed_at": "2026-12-27T15:33:41+09:00",
+      "source_input_sha256": "fbeff9e7e2d597108649648151f945fba9aab3f16305823506b44ac702c2e78c",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
       "supplier_lookup_blocker": "No supplier lookup has been recorded for this service; the shared image pin is not a verified release observation.",
       "official_supplier_observation_scope": "NONE; existing vendor observations of other rows do not verify this service.",
-      "target_declared_digest": "sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
-      "target_source_image": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
-      "target_digest_evidence": "UNKNOWN: Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
-      "candidate_evidence_scope": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+      "target_declared_digest": "UNKNOWN",
+      "target_source_image": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
+      "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
         "source_version": "3.15.3",
-        "source_image": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+        "source_image": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
         "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet."
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
       "historical_stable_lookup_observations": [
         {
@@ -5470,7 +5470,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view v2.11.162 --repo firecrawl/firecrawl --json tagName,publishedAt,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df",
+      "source_input_sha256": "fbeff9e7e2d597108649648151f945fba9aab3f16305823506b44ac702c2e78c",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5691,7 +5691,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view v2.11.162 --repo firecrawl/firecrawl --json tagName,publishedAt,url",
       "source_refreshed_at": "2026-11-27T20:26:53+09:00",
-      "source_input_sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df",
+      "source_input_sha256": "fbeff9e7e2d597108649648151f945fba9aab3f16305823506b44ac702c2e78c",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -5908,7 +5908,7 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "next_fact_command": "gh release list --repo rabbitmq/rabbitmq-server --limit 5",
       "source_refreshed_at": "2026-12-22T21:36:29+09:00",
-      "source_input_sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df",
+      "source_input_sha256": "fbeff9e7e2d597108649648151f945fba9aab3f16305823506b44ac702c2e78c",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [],
@@ -6148,7 +6148,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo valkey-io/valkey --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-12-11T03:31:48.295303+00:00",
-      "source_input_sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df",
+      "source_input_sha256": "fbeff9e7e2d597108649648151f945fba9aab3f16305823506b44ac702c2e78c",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -6467,7 +6467,7 @@
       "service": "searxng-gate",
       "scope": "root",
       "compose_file": "infra/08-ai/searxng/docker-compose.yml",
-      "current_declared": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+      "current_declared": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
       "profiles_declared": [
         "searxng"
       ],
@@ -6501,9 +6501,9 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-12-16T09:30:00+00:00",
-        "next_validation_due": "2026-12-23T09:30:00+00:00",
-        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+        "discovered_at": "2026-12-27T15:33:41+09:00",
+        "next_validation_due": "2027-01-03T15:33:41+09:00",
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit; no runtime state is held by the gate.",
         "service_owner_role": "Existing crawl4ai service owner"
@@ -6514,22 +6514,22 @@
       "effective_current_digest_type": "NOT_OBSERVED",
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "BLOCKED: no release lookup or artifact inspection has been run for this service",
-      "source_refreshed_at": "2026-12-16T02:03:25+09:00",
-      "source_input_sha256": "3545d18508569dbd574ce1505f5865044239638ed3e1b301eb2230653b47f6b0",
+      "source_refreshed_at": "2026-12-27T15:33:41+09:00",
+      "source_input_sha256": "57138e26b17fa3678e66056895816843fc057fef4c1dc788fcb4d8b65136c43a",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
       "supplier_lookup_blocker": "No supplier lookup has been recorded for this service; the shared image pin is not a verified release observation.",
       "official_supplier_observation_scope": "NONE; existing vendor observations of other rows do not verify this service.",
-      "target_declared_digest": "sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
-      "target_source_image": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
-      "target_digest_evidence": "UNKNOWN: Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
-      "candidate_evidence_scope": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+      "target_declared_digest": "UNKNOWN",
+      "target_source_image": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
+      "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
         "source_version": "3.15.3",
-        "source_image": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+        "source_image": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
         "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet."
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
       "historical_stable_lookup_observations": [
         {
@@ -6723,7 +6723,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo NVIDIA/dcgm-exporter --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-10T07:19:46+09:00",
-      "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+      "source_input_sha256": "c126df606595f2071e6138de7c103a8dd77f8df6fc3d993054498a3afb1fec85",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -10141,7 +10141,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo TwiN/gatus --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T12:32:48.266573+00:00",
-      "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+      "source_input_sha256": "c126df606595f2071e6138de7c103a8dd77f8df6fc3d993054498a3afb1fec85",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -10773,7 +10773,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo grafana/grafana --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-12-11T14:35:04.308268+00:00",
-      "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+      "source_input_sha256": "c126df606595f2071e6138de7c103a8dd77f8df6fc3d993054498a3afb1fec85",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2",
@@ -10989,7 +10989,7 @@
       "service": "grafana-db-provision",
       "scope": "root",
       "compose_file": "infra/06-observability/docker-compose.yml",
-      "current_declared": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+      "current_declared": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
       "profiles_declared": [
         "obs",
         "obs-core",
@@ -11039,8 +11039,8 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-24T16:21:46+09:00",
-        "next_validation_due": "2026-12-01T16:21:46+09:00",
+        "discovered_at": "2026-12-27T15:33:41+09:00",
+        "next_validation_due": "2027-01-03T15:33:41+09:00",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
@@ -11063,8 +11063,8 @@
         "--format",
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
-      "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+      "source_refreshed_at": "2026-12-27T15:33:41+09:00",
+      "source_input_sha256": "c126df606595f2071e6138de7c103a8dd77f8df6fc3d993054498a3afb1fec85",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -11125,12 +11125,12 @@
       },
       "target_declared_digest": "UNKNOWN",
       "upstream_reported_tag": "UNKNOWN",
-      "target_source_image": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+      "target_source_image": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
       "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
         "source_version": "18.7",
-        "source_image": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+        "source_image": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
         "status": "UNBOUND_CURRENT_TARGET",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
@@ -13317,7 +13317,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo grafana/loki --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00",
-      "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+      "source_input_sha256": "c126df606595f2071e6138de7c103a8dd77f8df6fc3d993054498a3afb1fec85",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -13945,7 +13945,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo mlflow/mlflow --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-12-11T14:35:04.308268+00:00",
-      "source_input_sha256": "cdf234f335592b0d87335db7189ccd0db1d9fbfcffe37ad221f14313ff28e6a7",
+      "source_input_sha256": "a19ac566e7a77e273fe678ab0e5d3b2576e77fd1e5d32a2ed13cdb8bff5e9ade",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -14204,7 +14204,7 @@
       "service": "mlflow-db-provision",
       "scope": "root",
       "compose_file": "infra/08-ai/mlflow/docker-compose.yml",
-      "current_declared": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+      "current_declared": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
       "profiles_declared": [
         "mlops",
         "data-science"
@@ -14239,9 +14239,9 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-24T10:54:44.844868+00:00",
-        "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
-        "reason": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "discovered_at": "2026-12-27T15:33:41+09:00",
+        "next_validation_due": "2027-01-03T15:33:41+09:00",
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
         "service_owner_role": "Existing service owner named by current_public_assessment"
@@ -14259,8 +14259,8 @@
         "--format",
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
-      "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "cdf234f335592b0d87335db7189ccd0db1d9fbfcffe37ad221f14313ff28e6a7",
+      "source_refreshed_at": "2026-12-27T15:33:41+09:00",
+      "source_input_sha256": "a19ac566e7a77e273fe678ab0e5d3b2576e77fd1e5d32a2ed13cdb8bff5e9ade",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -14321,14 +14321,14 @@
       },
       "target_declared_digest": "UNKNOWN",
       "upstream_reported_tag": "UNKNOWN",
-      "target_source_image": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
-      "target_digest_evidence": "UNKNOWN: Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "candidate_evidence_scope": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "target_source_image": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
+      "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
         "source_version": "18.7",
-        "source_image": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+        "source_image": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
         "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
       "historical_stable_lookup_observations": [
         {
@@ -14539,7 +14539,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "a41526d3343e69b73e0cf4896b9026ac909ed80d0af89a1828c9a3ed7b0dd1d8",
+      "source_input_sha256": "dd9e309365b9388147d6b48f8bab5183111a4b0626b339f93ffec29c73926688",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -14832,7 +14832,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-11-27T00:00:25+09:00",
-      "source_input_sha256": "a41526d3343e69b73e0cf4896b9026ac909ed80d0af89a1828c9a3ed7b0dd1d8",
+      "source_input_sha256": "dd9e309365b9388147d6b48f8bab5183111a4b0626b339f93ffec29c73926688",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -15038,7 +15038,7 @@
       "service": "mng-pg-init",
       "scope": "root",
       "compose_file": "infra/04-data/mng-db/docker-compose.yml",
-      "current_declared": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+      "current_declared": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
       "profiles_declared": [
         "mng",
         "core",
@@ -15093,9 +15093,9 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-24T10:54:44.844868+00:00",
-        "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
-        "reason": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "discovered_at": "2026-12-27T15:33:41+09:00",
+        "next_validation_due": "2027-01-03T15:33:41+09:00",
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
         "service_owner_role": "Existing service owner named by current_public_assessment"
@@ -15117,8 +15117,8 @@
         "--format",
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
-      "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "a41526d3343e69b73e0cf4896b9026ac909ed80d0af89a1828c9a3ed7b0dd1d8",
+      "source_refreshed_at": "2026-12-27T15:33:41+09:00",
+      "source_input_sha256": "dd9e309365b9388147d6b48f8bab5183111a4b0626b339f93ffec29c73926688",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -15179,14 +15179,14 @@
       },
       "target_declared_digest": "UNKNOWN",
       "upstream_reported_tag": "UNKNOWN",
-      "target_source_image": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
-      "target_digest_evidence": "UNKNOWN: Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "candidate_evidence_scope": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "target_source_image": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
+      "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
         "source_version": "18.7",
-        "source_image": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+        "source_image": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
         "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
       "historical_stable_lookup_observations": [
         {
@@ -15312,7 +15312,7 @@
       "service": "mng-pg-monitor-provision",
       "scope": "root",
       "compose_file": "infra/04-data/mng-db/docker-compose.yml",
-      "current_declared": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+      "current_declared": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
       "profiles_declared": [
         "mng",
         "core",
@@ -15367,9 +15367,9 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-24T10:54:44.844868+00:00",
-        "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
-        "reason": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "discovered_at": "2026-12-27T15:33:41+09:00",
+        "next_validation_due": "2027-01-03T15:33:41+09:00",
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
         "service_owner_role": "Existing service owner named by current_public_assessment"
@@ -15391,8 +15391,8 @@
         "--format",
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
-      "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "a41526d3343e69b73e0cf4896b9026ac909ed80d0af89a1828c9a3ed7b0dd1d8",
+      "source_refreshed_at": "2026-12-27T15:33:41+09:00",
+      "source_input_sha256": "dd9e309365b9388147d6b48f8bab5183111a4b0626b339f93ffec29c73926688",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -15453,14 +15453,14 @@
       },
       "target_declared_digest": "UNKNOWN",
       "upstream_reported_tag": "UNKNOWN",
-      "target_source_image": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
-      "target_digest_evidence": "UNKNOWN: Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "candidate_evidence_scope": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "target_source_image": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
+      "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
         "source_version": "18.7",
-        "source_image": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+        "source_image": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
         "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
       "historical_stable_lookup_observations": [
         {
@@ -15586,7 +15586,7 @@
       "service": "mng-pg-windows-reader-provision",
       "scope": "root",
       "compose_file": "infra/04-data/mng-db/docker-compose.yml",
-      "current_declared": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+      "current_declared": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
       "profiles_declared": [
         "mng",
         "core",
@@ -15627,9 +15627,9 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-24T10:54:44.844868+00:00",
-        "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
-        "reason": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+        "discovered_at": "2026-12-27T15:33:41+09:00",
+        "next_validation_due": "2027-01-03T15:33:41+09:00",
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
         "service_owner_role": "Existing service owner named by current_public_assessment"
@@ -15651,8 +15651,8 @@
         "--format",
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
-      "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
-      "source_input_sha256": "a41526d3343e69b73e0cf4896b9026ac909ed80d0af89a1828c9a3ed7b0dd1d8",
+      "source_refreshed_at": "2026-12-27T15:33:41+09:00",
+      "source_input_sha256": "dd9e309365b9388147d6b48f8bab5183111a4b0626b339f93ffec29c73926688",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -15713,14 +15713,14 @@
       },
       "target_declared_digest": "UNKNOWN",
       "upstream_reported_tag": "UNKNOWN",
-      "target_source_image": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
-      "target_digest_evidence": "UNKNOWN: Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
-      "candidate_evidence_scope": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "target_source_image": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
+      "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
         "source_version": "18.7",
-        "source_image": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+        "source_image": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
         "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
       "historical_stable_lookup_observations": [
         {
@@ -15925,7 +15925,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo valkey-io/valkey --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-12-11T03:31:48.295303+00:00",
-      "source_input_sha256": "a41526d3343e69b73e0cf4896b9026ac909ed80d0af89a1828c9a3ed7b0dd1d8",
+      "source_input_sha256": "dd9e309365b9388147d6b48f8bab5183111a4b0626b339f93ffec29c73926688",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -16314,7 +16314,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo oliver006/redis_exporter --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "a41526d3343e69b73e0cf4896b9026ac909ed80d0af89a1828c9a3ed7b0dd1d8",
+      "source_input_sha256": "dd9e309365b9388147d6b48f8bab5183111a4b0626b339f93ffec29c73926688",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior running observations retained; current SOURCE does not prove HOME rollout",
       "target_source_image": "oliver006/redis_exporter:v1.99.0-alpine@sha256:7c3fbd30b73ffa151654f092713ff7b39a98dcbf35266439c4e8f08ad93b005e",
@@ -18756,7 +18756,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo prometheus/node_exporter --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+      "source_input_sha256": "c126df606595f2071e6138de7c103a8dd77f8df6fc3d993054498a3afb1fec85",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -21296,7 +21296,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run the owner steps under POL-0086 in the current Task: approved pull, offline scan, promtool checks, HOME recreation.",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+      "source_input_sha256": "c126df606595f2071e6138de7c103a8dd77f8df6fc3d993054498a3afb1fec85",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
@@ -21588,7 +21588,7 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
       "source_refreshed_at": "2026-11-10T11:20:38+00:00",
-      "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+      "source_input_sha256": "c126df606595f2071e6138de7c103a8dd77f8df6fc3d993054498a3afb1fec85",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "prom/pushgateway:v1.11.5@sha256:bf6442633f6129d3e3f9861fa14c77bc012d74b33a1dd213d7b458b89ce3cc5d",
@@ -21852,7 +21852,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
       "source_refreshed_at": "2026-12-06T10:17:33.271283+00:00",
-      "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+      "source_input_sha256": "c126df606595f2071e6138de7c103a8dd77f8df6fc3d993054498a3afb1fec85",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "grafana/pyroscope:2.5.1@sha256:ffa320ec820b7d0b3c4f043d50c322172a7efad3c66a2eb3e2b3d18b9f58ecbd",
@@ -22623,7 +22623,7 @@
       "service": "registry",
       "scope": "root",
       "compose_file": "infra/09-platform-ops/registry/docker-compose.yml",
-      "current_declared": "registry:3.1.4@sha256:638d463b27fba27db23aede408d3460dbf887a5062d5035d05cfeea5505df1e7",
+      "current_declared": "registry:3.1.4@sha256:5899cc96578f6bebce9d7cf8a910ced5f15b42ca5914544d2552ba8e89cfb92a",
       "profiles_declared": [
         "tooling",
         "registry"
@@ -22684,8 +22684,8 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-12-11T14:35:04.308268+00:00",
-        "next_validation_due": "2026-12-18T14:35:04.308268+00:00",
+        "discovered_at": "2026-12-27T15:33:41+09:00",
+        "next_validation_due": "2027-01-03T15:33:41+09:00",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
@@ -22700,11 +22700,11 @@
       ],
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
-      "source_refreshed_at": "2026-12-11T14:35:04.308268+00:00",
-      "source_input_sha256": "eb83cb1db787aedca571d8aed5ce07c613d58aa541c2a387e0583f11737e44bf",
+      "source_refreshed_at": "2026-12-27T15:33:41+09:00",
+      "source_input_sha256": "bba4a90a230dddad7b726dbfc4adbed39f173803e9a5126006c48c414e2f1d13",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
-      "target_source_image": "registry:3.1.4@sha256:638d463b27fba27db23aede408d3460dbf887a5062d5035d05cfeea5505df1e7",
+      "target_source_image": "registry:3.1.4@sha256:5899cc96578f6bebce9d7cf8a910ced5f15b42ca5914544d2552ba8e89cfb92a",
       "target_declared_digest": "UNKNOWN",
       "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "official_supplier_lookup_refs": [
@@ -22886,7 +22886,7 @@
       "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
         "source_version": "3.1.4",
-        "source_image": "registry:3.1.4@sha256:638d463b27fba27db23aede408d3460dbf887a5062d5035d05cfeea5505df1e7",
+        "source_image": "registry:3.1.4@sha256:5899cc96578f6bebce9d7cf8a910ced5f15b42ca5914544d2552ba8e89cfb92a",
         "status": "UNBOUND_CURRENT_TARGET",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
@@ -23288,7 +23288,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo restic/restic --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T08:27:55+09:00",
-      "source_input_sha256": "888f6950e946fc0d5c06cf07f93abe395d09a3d13ba9603669afb76fa2802f7d",
+      "source_input_sha256": "865dca15271d2cd4bf0d37666ea1a140066a9ab1fa3d7836ae7fcaa2b6a0c71a",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -23535,7 +23535,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo restic/restic --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T08:27:55+09:00",
-      "source_input_sha256": "888f6950e946fc0d5c06cf07f93abe395d09a3d13ba9603669afb76fa2802f7d",
+      "source_input_sha256": "865dca15271d2cd4bf0d37666ea1a140066a9ab1fa3d7836ae7fcaa2b6a0c71a",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -25861,7 +25861,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo grafana/tempo --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-12-16T02:03:25+09:00",
-      "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+      "source_input_sha256": "c126df606595f2071e6138de7c103a8dd77f8df6fc3d993054498a3afb1fec85",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior running observations retained; current SOURCE does not prove HOME rollout",
       "target_source_image": "hy/tempo:3.1.2-seaweedfs",
@@ -26082,7 +26082,7 @@
       "service": "traefik",
       "scope": "root",
       "compose_file": "infra/01-gateway/traefik/docker-compose.yml",
-      "current_declared": "traefik:v3.8.2@sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267",
+      "current_declared": "traefik:v3.8.2@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968",
       "profiles_declared": [
         "core",
         "dev",
@@ -26235,9 +26235,9 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-12-16T09:30:00+00:00",
-        "next_validation_due": "2026-12-23T09:30:00+00:00",
-        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+        "discovered_at": "2026-12-27T15:33:41+09:00",
+        "next_validation_due": "2027-01-03T15:33:41+09:00",
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
         "service_owner_role": "Existing service owner named by current_public_assessment"
@@ -26258,8 +26258,8 @@
         "traefik:v3.7.17",
         "--raw"
       ],
-      "source_refreshed_at": "2026-12-16T02:03:25+09:00",
-      "source_input_sha256": "cd32abdeee0eb82b9200b42b0af8a40249fb803ffa4909d0d3913911fcff535a",
+      "source_refreshed_at": "2026-12-27T15:33:41+09:00",
+      "source_input_sha256": "7e9fb6a6848971dfe6d37893e778eae6a1fbf7c28cc2b24af71fff13ba2d1b11",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "vendor_channel_evidence": {
@@ -26340,8 +26340,8 @@
         "target_config_digest": "sha256:5a93040e5abdf181145d7c242964eca7999ffd700e0447b242ef212f3ee44d55"
       },
       "source_release_note": "Digests verified through the anonymous registry API on 2026-11-09T10:22:16Z: index and linux/amd64 manifest raw SHA256 equal the registry Docker-Content-Digest / requested digest; config digest is a descriptor only.",
-      "target_declared_digest": "sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267",
-      "target_source_image": "traefik:v3.8.2@sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267",
+      "target_declared_digest": "UNKNOWN",
+      "target_source_image": "traefik:v3.8.2@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968",
       "superseded_pin_2026_11_09": {
         "current_declared": "traefik:v3.7.16@sha256:1336e85aaed293bd63d005086e0dd013b04078b26aaeb1c18b26a2f928af7e65",
         "latest_version": "3.7.16",
@@ -26762,13 +26762,13 @@
         "security_ref": "release-lookups.json#/master_20261111_artifact_review/defer_resolved/traefik"
       },
       "upstream_reported_tag": "UNKNOWN",
-      "target_digest_evidence": "UNKNOWN: Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
-      "candidate_evidence_scope": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+      "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+      "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
         "source_version": "3.8.2",
-        "source_image": "traefik:v3.8.2@sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267",
+        "source_image": "traefik:v3.8.2@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968",
         "status": "UNBOUND_CURRENT_TARGET",
-        "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet."
+        "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
       "sec01_fresh_review_20261127": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261127/services/traefik"
@@ -27022,7 +27022,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "docker buildx imagetools inspect searxng/searxng:latest",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "3545d18508569dbd574ce1505f5865044239638ed3e1b301eb2230653b47f6b0",
+      "source_input_sha256": "57138e26b17fa3678e66056895816843fc057fef4c1dc788fcb4d8b65136c43a",
       "runtime_observed_at": null,
       "runtime_refresh": "NOT_RUN",
       "official_supplier_lookup_refs": [],
@@ -77039,6 +77039,821 @@
         }
       ],
       "meaning": "1 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 8 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance."
+    },
+    {
+      "source_revision": "288fba9966a97fe192cbf94c826a2f25674c3547",
+      "refreshed_at": "2026-12-27T15:33:41+09:00",
+      "revision_scope": "Renovate-proposed image pins and Compose file hash re-binding",
+      "input_manifest_sha256": "1751fe920c8ae1bd088036a3b3096e42724357f2297f496da4dc1cd597b4666f",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "7e1a4167680415ad1fca3c3b15600ac79b7d5c76569c4981e224fca8f360bec4"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "cd32abdeee0eb82b9200b42b0af8a40249fb803ffa4909d0d3913911fcff535a"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "af294dbddf7698cab6984a99e1bd16828908db214ba477eb63ffb52ad9ce0c67"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "96ecf480b97bfe9c30775f65f16ed0b60c5fb1b013e7870e0fdea809e2a78610"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "86ebc2757f1009c13e4abf0d96b92bc5b46dd5424f76894dcce3f0be5a0d8795"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "657dff4241f7b6ee5ba1488706a04062249b1f7bb7f08dfd255d15cf448e5225"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "a41526d3343e69b73e0cf4896b9026ac909ed80d0af89a1828c9a3ed7b0dd1d8"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "8c6756c20eb61c82b4e3cbf487be0c3da5b40bddf1f7f747c7fe456d489bfe82"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "537baf100152581b2673dfbbb12de97a874a5b702d6aa7080435b562bdd373d1"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "bfa410dbf315c856db886c7ac1975e6c698ad7a4eabd27efd7e34e66627243e4"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "b21a0590313e3889d1dd31a334361cae24daa8ff1bde7dbecec45e0b07cea7fe"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "8f0d7906b89bf7b376d077f65dbcbe138eed919175e0ba4cdc25b30323cb41eb"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "6d16bcb7dfc917cc48e05bfee443815eb9cb0099bdd30c0fb99d785d7ea50697"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "09823751f4b4b4442acc0dd735399288aabc37fe77320e835732789bb5ea9398"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "1b6eba1039ef05f5e6bb78f379886bdffb933ef3a93644258f1c252737f72009"
+        },
+        {
+          "path": "infra/08-ai/firecrawl/docker-compose.yml",
+          "sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "cdf234f335592b0d87335db7189ccd0db1d9fbfcffe37ad221f14313ff28e6a7"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "62f6de423e085e43a70cb09922afd8445b05e8f472e4478bf82452d2215e657a"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "3545d18508569dbd574ce1505f5865044239638ed3e1b301eb2230653b47f6b0"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "eb83cb1db787aedca571d8aed5ce07c613d58aa541c2a387e0583f11737e44bf"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "7e4e1b9d586dce32342118e62389182246bfceaeb6716fd597cb4aa019a4667c"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "888f6950e946fc0d5c06cf07f93abe395d09a3d13ba9603669afb76fa2802f7d"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "a87408f58b8dcaa68f2862ae6f1dcbb0733e153263a31d50aba36069c0fae6fb"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "b7fb3c5dd61abe151fbbbf650f86ccf1e6e13ebb20b917153ad278608b77cbd0"
+        }
+      ],
+      "changed_inputs": [
+        "infra/01-gateway/traefik/docker-compose.yml",
+        "infra/04-data/mng-db/docker-compose.yml",
+        "infra/06-observability/docker-compose.yml",
+        "infra/08-ai/crawl4ai/docker-compose.yml",
+        "infra/08-ai/firecrawl/docker-compose.yml",
+        "infra/08-ai/mlflow/docker-compose.yml",
+        "infra/08-ai/searxng/docker-compose.yml",
+        "infra/09-platform-ops/registry/docker-compose.yml",
+        "infra/09-platform-ops/restic/docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [
+        {
+          "service": "alertmanager",
+          "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "alloy",
+          "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "backup-sqlite-export",
+          "source_input_sha256": "888f6950e946fc0d5c06cf07f93abe395d09a3d13ba9603669afb76fa2802f7d",
+          "source_refreshed_at": "2026-12-16T02:03:25+09:00"
+        },
+        {
+          "service": "cadvisor",
+          "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "crawl4ai",
+          "source_input_sha256": "1b6eba1039ef05f5e6bb78f379886bdffb933ef3a93644258f1c252737f72009",
+          "source_refreshed_at": "2026-11-27T16:40:00+00:00"
+        },
+        {
+          "service": "crawl4ai-egress",
+          "source_input_sha256": "1b6eba1039ef05f5e6bb78f379886bdffb933ef3a93644258f1c252737f72009",
+          "source_refreshed_at": "2026-12-16T02:03:25+09:00"
+        },
+        {
+          "service": "crawl4ai-gate",
+          "source_input_sha256": "1b6eba1039ef05f5e6bb78f379886bdffb933ef3a93644258f1c252737f72009",
+          "source_refreshed_at": "2026-12-16T02:03:25+09:00"
+        },
+        {
+          "service": "dcgm-exporter",
+          "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+          "source_refreshed_at": "2026-11-10T07:19:46+09:00"
+        },
+        {
+          "service": "firecrawl-api",
+          "source_input_sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        },
+        {
+          "service": "firecrawl-egress",
+          "source_input_sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df",
+          "source_refreshed_at": "2026-12-16T02:03:25+09:00"
+        },
+        {
+          "service": "firecrawl-gate",
+          "source_input_sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        },
+        {
+          "service": "firecrawl-metrics-proxy",
+          "source_input_sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df",
+          "source_refreshed_at": "2026-12-16T02:03:25+09:00"
+        },
+        {
+          "service": "firecrawl-nuq-postgres",
+          "source_input_sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        },
+        {
+          "service": "firecrawl-playwright",
+          "source_input_sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df",
+          "source_refreshed_at": "2026-11-27T20:26:53+09:00"
+        },
+        {
+          "service": "firecrawl-rabbitmq",
+          "source_input_sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df",
+          "source_refreshed_at": "2026-12-22T21:36:29+09:00"
+        },
+        {
+          "service": "firecrawl-redis",
+          "source_input_sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df",
+          "source_refreshed_at": "2026-12-11T03:31:48.295303+00:00"
+        },
+        {
+          "service": "gatus",
+          "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+          "source_refreshed_at": "2026-11-27T12:32:48.266573+00:00"
+        },
+        {
+          "service": "grafana",
+          "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+          "source_refreshed_at": "2026-12-11T14:35:04.308268+00:00"
+        },
+        {
+          "service": "grafana-db-provision",
+          "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "loki",
+          "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+          "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00"
+        },
+        {
+          "service": "mlflow",
+          "source_input_sha256": "cdf234f335592b0d87335db7189ccd0db1d9fbfcffe37ad221f14313ff28e6a7",
+          "source_refreshed_at": "2026-12-11T14:35:04.308268+00:00"
+        },
+        {
+          "service": "mlflow-db-provision",
+          "source_input_sha256": "cdf234f335592b0d87335db7189ccd0db1d9fbfcffe37ad221f14313ff28e6a7",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "mng-pg",
+          "source_input_sha256": "a41526d3343e69b73e0cf4896b9026ac909ed80d0af89a1828c9a3ed7b0dd1d8",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "mng-pg-exporter",
+          "source_input_sha256": "a41526d3343e69b73e0cf4896b9026ac909ed80d0af89a1828c9a3ed7b0dd1d8",
+          "source_refreshed_at": "2026-11-27T00:00:25+09:00"
+        },
+        {
+          "service": "mng-pg-init",
+          "source_input_sha256": "a41526d3343e69b73e0cf4896b9026ac909ed80d0af89a1828c9a3ed7b0dd1d8",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "mng-pg-monitor-provision",
+          "source_input_sha256": "a41526d3343e69b73e0cf4896b9026ac909ed80d0af89a1828c9a3ed7b0dd1d8",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "mng-pg-windows-reader-provision",
+          "source_input_sha256": "a41526d3343e69b73e0cf4896b9026ac909ed80d0af89a1828c9a3ed7b0dd1d8",
+          "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00"
+        },
+        {
+          "service": "mng-valkey",
+          "source_input_sha256": "a41526d3343e69b73e0cf4896b9026ac909ed80d0af89a1828c9a3ed7b0dd1d8",
+          "source_refreshed_at": "2026-12-11T03:31:48.295303+00:00"
+        },
+        {
+          "service": "mng-valkey-exporter",
+          "source_input_sha256": "a41526d3343e69b73e0cf4896b9026ac909ed80d0af89a1828c9a3ed7b0dd1d8",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "node-exporter",
+          "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "prometheus",
+          "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "pushgateway",
+          "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+          "source_refreshed_at": "2026-11-10T11:20:38+00:00"
+        },
+        {
+          "service": "pyroscope",
+          "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+          "source_refreshed_at": "2026-12-06T10:17:33.271283+00:00"
+        },
+        {
+          "service": "registry",
+          "source_input_sha256": "eb83cb1db787aedca571d8aed5ce07c613d58aa541c2a387e0583f11737e44bf",
+          "source_refreshed_at": "2026-12-11T14:35:04.308268+00:00"
+        },
+        {
+          "service": "restic",
+          "source_input_sha256": "888f6950e946fc0d5c06cf07f93abe395d09a3d13ba9603669afb76fa2802f7d",
+          "source_refreshed_at": "2026-11-27T08:27:55+09:00"
+        },
+        {
+          "service": "restic-offsite",
+          "source_input_sha256": "888f6950e946fc0d5c06cf07f93abe395d09a3d13ba9603669afb76fa2802f7d",
+          "source_refreshed_at": "2026-11-27T08:27:55+09:00"
+        },
+        {
+          "service": "searxng",
+          "source_input_sha256": "3545d18508569dbd574ce1505f5865044239638ed3e1b301eb2230653b47f6b0",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "searxng-gate",
+          "source_input_sha256": "3545d18508569dbd574ce1505f5865044239638ed3e1b301eb2230653b47f6b0",
+          "source_refreshed_at": "2026-12-16T02:03:25+09:00"
+        },
+        {
+          "service": "tempo",
+          "source_input_sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37",
+          "source_refreshed_at": "2026-12-16T02:03:25+09:00"
+        },
+        {
+          "service": "traefik",
+          "source_input_sha256": "cd32abdeee0eb82b9200b42b0af8a40249fb803ffa4909d0d3913911fcff535a",
+          "source_refreshed_at": "2026-12-16T02:03:25+09:00"
+        }
+      ],
+      "meaning": "13 rows now declare a Renovate-proposed image (a full name:tag@sha256 reference of the same repository, or a locally built tag renamed to its Dockerfile base version). The digest was not verified against a registry and the signature and provenance were not verified: their target digests are UNKNOWN, review, scan and acceptance fields are NOT_RUN and the previous values are kept in previous_service_images. Include hashes and the source_input_sha256 of 40 rows were re-bound. No vendor lookup, SBOM, scan, native, deployment or recovery acceptance.",
+      "updated_services": [
+        "backup-sqlite-export",
+        "crawl4ai-egress",
+        "crawl4ai-gate",
+        "firecrawl-egress",
+        "firecrawl-metrics-proxy",
+        "grafana-db-provision",
+        "mlflow-db-provision",
+        "mng-pg-init",
+        "mng-pg-monitor-provision",
+        "mng-pg-windows-reader-provision",
+        "registry",
+        "searxng-gate",
+        "traefik"
+      ],
+      "previous_service_images": [
+        {
+          "service": "backup-sqlite-export",
+          "current_declared": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+          "proposed_declared": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
+          "previous_fields": {
+            "target_version": "3.15.3",
+            "target_source_image": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+            "target_digest_evidence": "UNKNOWN: Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+            "candidate_evidence_scope": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-12-16T09:30:00+00:00",
+              "next_validation_due": "2026-12-23T09:30:00+00:00",
+              "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-12-16T02:03:25+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "crawl4ai-egress",
+          "current_declared": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+          "proposed_declared": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
+          "previous_fields": {
+            "target_version": "3.15.3",
+            "target_source_image": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+            "target_digest_evidence": "UNKNOWN: Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+            "candidate_evidence_scope": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-12-16T09:30:00+00:00",
+              "next_validation_due": "2026-12-23T09:30:00+00:00",
+              "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-12-16T02:03:25+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "crawl4ai-gate",
+          "current_declared": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+          "proposed_declared": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
+          "previous_fields": {
+            "target_version": "3.15.3",
+            "target_source_image": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+            "target_digest_evidence": "UNKNOWN: Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+            "candidate_evidence_scope": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-12-16T09:30:00+00:00",
+              "next_validation_due": "2026-12-23T09:30:00+00:00",
+              "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit; no runtime state is held by the gate.",
+              "service_owner_role": "Existing crawl4ai service owner"
+            },
+            "source_refreshed_at": "2026-12-16T02:03:25+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "firecrawl-egress",
+          "current_declared": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+          "proposed_declared": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
+          "previous_fields": {
+            "target_version": "3.15.3",
+            "target_source_image": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+            "target_digest_evidence": "UNKNOWN: Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+            "candidate_evidence_scope": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-12-16T09:30:00+00:00",
+              "next_validation_due": "2026-12-23T09:30:00+00:00",
+              "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-12-16T02:03:25+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "firecrawl-metrics-proxy",
+          "current_declared": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+          "proposed_declared": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
+          "previous_fields": {
+            "target_version": "3.15.3",
+            "target_source_image": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+            "target_digest_evidence": "UNKNOWN: Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+            "candidate_evidence_scope": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-12-16T09:30:00+00:00",
+              "next_validation_due": "2026-12-23T09:30:00+00:00",
+              "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit; the proxy holds no runtime state.",
+              "service_owner_role": "Existing firecrawl service owner"
+            },
+            "source_refreshed_at": "2026-12-16T02:03:25+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "grafana-db-provision",
+          "current_declared": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+          "proposed_declared": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
+          "previous_fields": {
+            "target_version": "18.7",
+            "target_source_image": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+            "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-24T16:21:46+09:00",
+              "next_validation_due": "2026-12-01T16:21:46+09:00",
+              "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-11-24T16:21:46+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "mlflow-db-provision",
+          "current_declared": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+          "proposed_declared": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
+          "previous_fields": {
+            "target_version": "18.7",
+            "target_source_image": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+            "target_digest_evidence": "UNKNOWN: Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-24T10:54:44.844868+00:00",
+              "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
+              "reason": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "mng-pg-init",
+          "current_declared": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+          "proposed_declared": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
+          "previous_fields": {
+            "target_version": "18.7",
+            "target_source_image": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+            "target_digest_evidence": "UNKNOWN: Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-24T10:54:44.844868+00:00",
+              "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
+              "reason": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "mng-pg-monitor-provision",
+          "current_declared": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+          "proposed_declared": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
+          "previous_fields": {
+            "target_version": "18.7",
+            "target_source_image": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+            "target_digest_evidence": "UNKNOWN: Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-24T10:54:44.844868+00:00",
+              "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
+              "reason": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "mng-pg-windows-reader-provision",
+          "current_declared": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+          "proposed_declared": "postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
+          "previous_fields": {
+            "target_version": "18.7",
+            "target_source_image": "postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+            "target_digest_evidence": "UNKNOWN: Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-24T10:54:44.844868+00:00",
+              "next_validation_due": "2026-12-01T10:54:44.844868+00:00",
+              "reason": "Owner-requested pin (2026-11-24) of the official postgres:18.7-alpine digest already used by mng-pg: no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-11-24T10:54:44.844868+00:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "registry",
+          "current_declared": "registry:3.1.4@sha256:638d463b27fba27db23aede408d3460dbf887a5062d5035d05cfeea5505df1e7",
+          "proposed_declared": "registry:3.1.4@sha256:5899cc96578f6bebce9d7cf8a910ced5f15b42ca5914544d2552ba8e89cfb92a",
+          "previous_fields": {
+            "target_version": "3.1.4",
+            "target_source_image": "registry:3.1.4@sha256:638d463b27fba27db23aede408d3460dbf887a5062d5035d05cfeea5505df1e7",
+            "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-12-11T14:35:04.308268+00:00",
+              "next_validation_due": "2026-12-18T14:35:04.308268+00:00",
+              "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-12-11T14:35:04.308268+00:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "searxng-gate",
+          "current_declared": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+          "proposed_declared": "python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
+          "previous_fields": {
+            "target_version": "3.15.3",
+            "target_source_image": "python:3.15.3-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+            "target_digest_evidence": "UNKNOWN: Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+            "candidate_evidence_scope": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-12-16T09:30:00+00:00",
+              "next_validation_due": "2026-12-23T09:30:00+00:00",
+              "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit; no runtime state is held by the gate.",
+              "service_owner_role": "Existing crawl4ai service owner"
+            },
+            "source_refreshed_at": "2026-12-16T02:03:25+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        },
+        {
+          "service": "traefik",
+          "current_declared": "traefik:v3.8.2@sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267",
+          "proposed_declared": "traefik:v3.8.2@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968",
+          "previous_fields": {
+            "target_version": "3.8.2",
+            "target_source_image": "traefik:v3.8.2@sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267",
+            "target_digest_evidence": "UNKNOWN: Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+            "candidate_evidence_scope": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-12-16T09:30:00+00:00",
+              "next_validation_due": "2026-12-23T09:30:00+00:00",
+              "reason": "Owner exception to the 168-hour wait (2026-12-16, \"python까지 버전 업데이트는 지금 진행한다\"; not a POL-0086-R61 security exception): the index digest was verified with docker buildx imagetools inspect on 2026-12-16, but no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it yet.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-12-16T02:03:25+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        }
+      ]
     }
   ],
   "delivery_preconditions": {
