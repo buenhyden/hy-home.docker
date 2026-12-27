@@ -80,7 +80,7 @@ airflow/
 - local CA: certifi + 마운트된 mkcert root
 - API server: `--proxy-headers`
 - trusted proxy: [docker-compose.yml](docker-compose.yml)의 `FORWARDED_ALLOW_IPS`에 선언됨 (`edge_net`)
-- Celery worker 동시성·스왑 완화: `AIRFLOW_CELERY_WORKER_CONCURRENCY`(기본값 `4`), `AIRFLOW_CELERY_WORKER_AUTOSCALE`(기본값 `4,1`, 유휴 워커 1개만 상주), `WORKER_PREFETCH_MULTIPLIER=1`, `AIRFLOW_CORE_PARALLELISM`(기본값 `8`), `AIRFLOW_MAX_ACTIVE_TASKS_PER_DAG`(기본값 `4`), `airflow-worker` `memswap_limit: 2g`(스왑 유입 차단) 및 `airflow-triggerer` `mem_limit: 512m`(예약 `384M` 유지)
+- Celery worker 동시성·스왑 완화: `AIRFLOW_CELERY_WORKER_CONCURRENCY`(기본값 `4`), `WORKER_AUTOSCALE=4,1`(유휴 워커 1개만 상주), `WORKER_PREFETCH_MULTIPLIER=1`, `CORE__PARALLELISM=8`, `CORE__MAX_ACTIVE_TASKS_PER_DAG=4`(모두 고정 값), `airflow-worker` `memswap_limit: 2g`(스왑 유입 차단) 및 `airflow-triggerer` `mem_limit: 512m`(예약 `384M` 유지)
 - Airflow route:
   `traefik.http.routers.airflow.middlewares: gateway-standard-chain@file`
 - OAuth2 Proxy ForwardAuth: **Airflow에는 적용되지 않음**

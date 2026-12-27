@@ -6682,7 +6682,7 @@ class DTuneStageTwoTests(unittest.TestCase):
             worker["environment"]["AIRFLOW__CELERY__WORKER_CONCURRENCY"],
         )
         self.assertEqual(
-            "${AIRFLOW_CELERY_WORKER_AUTOSCALE:-4,1}",
+            "4,1",
             worker["environment"]["AIRFLOW__CELERY__WORKER_AUTOSCALE"],
         )
         self.assertEqual(
@@ -6690,11 +6690,11 @@ class DTuneStageTwoTests(unittest.TestCase):
             worker["environment"]["AIRFLOW__CELERY__WORKER_PREFETCH_MULTIPLIER"],
         )
         self.assertEqual(
-            "${AIRFLOW_CORE_PARALLELISM:-8}",
+            "8",
             worker["environment"]["AIRFLOW__CORE__PARALLELISM"],
         )
         self.assertEqual(
-            "${AIRFLOW_MAX_ACTIVE_TASKS_PER_DAG:-4}",
+            "4",
             worker["environment"]["AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG"],
         )
         self.assertEqual("2g", worker["memswap_limit"])
