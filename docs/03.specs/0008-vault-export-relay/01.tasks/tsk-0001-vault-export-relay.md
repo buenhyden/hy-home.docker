@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay Task"
-version: 0.1.11
+version: 0.1.12
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-26"
+updated: "2026-12-27"
 layer: specs
 artifact_id: "SPEC-0008-TSK-0001"
 parent_ids:
@@ -245,6 +245,7 @@ Gateway token and n8n Relay rollout steps.
 | E12 | AC-0007 | W6 | observation | A real signal of a backup in the briefing | The running receiver, Alloy, Prometheus and n8n | - | - | NOT_RUN | Waits for the receiver and for the relay on the host | true | - |
 | E13 | AC-0007 | W6 | automated | The three backup values through the filter, the relay and the ledger | Python 3.12.3 unittest, Node.js, PostgreSQL container without a network | `python3 -m unittest tests.validation.test_blog_receiver_signal tests.validation.test_n8n_vault_export_relay tests.validation.test_n8n_drive_briefing`, the ledger class with `HYHOME_INTEGRATION=1` | 0 | PASS | This Task: made-up values | true | - |
 | E14 | AC-0001, AC-0002, AC-0003 | W2 | observation | Live W2 rollout on 2026-12-26 21:08–21:24 KST (`blog-ingestion` `a7be17e694`, `VaultExportRel01`, 23 reports in `drive_briefing.report`) | PostgreSQL (`research_mail`), Prometheus (`blog_ingestion_drive_exports`), `blog-ingestion`, n8n 3.5.6 | - | 0 | PASS | This Task: initial run accepted 13 and blocked 10 legacy pre-`run_id` docs (`no_run_id`); after adding line-1 `run_id:` to those 10 docs, the 21:23 KST rerun delivered all 23/23 `done` (`waiting=23`, `held=0`, `written=0`, `failed=0`, `drive_briefing.relay.told=NULL`, `research_mail.gmail_ingest` 0 `unknown`) | true | E03 |
+| E15 | AC-0001, AC-0002, AC-0006 | W5 | observation | Live scheduled 2026-12-27 08:08 KST relay run after publishing `VaultExportRel01` (`activeVersionId == versionId`) and merging n8n UI-default drift hardening (`PR #1872`) | PostgreSQL (`research_mail`, `n8n`), Prometheus (`blog_ingestion_drive_exports`, `hyhome_n8n_workflow_backup_drifted_workflows`) | - | 0 | PASS | This Task: automatic 08:08 KST run delivered today's 3 morning reports (`dw`/`it`/`mail-20261227-0700-am`), bringing totals to 26/26 `done`, `waiting=26`, `held=0`, `written=0`, `drive_briefing.relay.told=NULL`, and `hyhome_n8n_workflow_backup_drifted_workflows=0` | true | - |
 
 ### Resolution Links
 
@@ -266,7 +267,7 @@ E14 resolves E03: W2 went live on 2026-12-26 and after correcting line-1 `run_id
 
 ### Remaining Conditions
 
-W3 Windows receiver handover (`drive_read`/`drive_ack` consumption and live backup signal E12), workflow backup sync, and the owner's acceptance.
+W3 Windows receiver handover (`drive_read`/`drive_ack` consumption and live backup signal E12) and the owner's acceptance.
 
 ## Handoff
 

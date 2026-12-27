@@ -439,8 +439,8 @@ $$;
 --   - the general-mail sending role (the Postgres credential of
 --     general-mail-send): EXECUTE on prepare, begin_send, record,
 --     mail_alert and mail_alert_told only;
---   - the research Email sending role (research-email-delivery): EXECUTE on
---     admit_research only.
+--   - any legacy research Email sending role (workflow retired 2026-12-26;
+--     function kept for shared account-budget compatibility): EXECUTE on admit_research only.
 -- Template rows are written by the owner only. Approval, registration,
 -- recipient, sender and budget rows are written by the owner or an approver
 -- role, never by n8n.

@@ -1747,6 +1747,9 @@ class LedgerSql(PgCase):
             + result("again", error="doc_empty", n=2, revision=2)
             + result("same", n=2, revision=2)
             + state
+            + result("down", error="drive_403", n=2, revision=2)
+            + result("same", n=2, revision=2)
+            + state
             + "\\echo @REFUSED\n"
             + result("final", "c" * 64, "m2", n=2, revision=2)
             + result("refused", "", "m3", "refused_400", n=2, revision=2)
@@ -1784,7 +1787,10 @@ class LedgerSql(PgCase):
                 "done",
                 "retry",
                 "done",
-                "done|0|doc_empty|bb",
+                "done|0||bb",
+                "done",
+                "done",
+                "done|0||bb",
             ],
             out["AGAIN"],
             "a solved failure is over, and a good look starts the count again",

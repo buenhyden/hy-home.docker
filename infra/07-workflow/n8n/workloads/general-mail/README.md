@@ -1,13 +1,13 @@
 ---
 title: "일반 이메일 발송 계약"
-version: "1.2.7"
+version: "1.2.8"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-25"
+updated: "2026-12-27"
 ---
 
 # 일반 이메일 발송 계약
@@ -53,7 +53,7 @@ HTML은 본문의 줄 모양을 따릅니다. `[확인 전]`으로 시작하면 
 
 ### Prerequisites
 
-운영 적용 전에 소유자가 계정 예산(`account_budget.max_messages`), 수신처, 발신 프로필, 등록 조합을 정합니다. 예산 행이 없으면 소유자 기본값(이동 86,400초 50건)을, `max_messages`가 NULL이면 발송 중지를 뜻합니다(v20 E-EMAIL 2단계). 연구 Email의 `Mark Sending`도 `general_mail.admit_research`로 같은 계정 잠금과 예산을 거치므로, 두 경로가 마지막 한 자리를 함께 가져가지 못합니다. 적용 시 연구 Email 발송 role에는 schema USAGE와 `admit_research` EXECUTE만 줍니다. 소유자 결정(2026-12-11): 계정 한도는 연구·일반 메일을 합쳐 이동 24시간 50건이고, 자동 발송은 소유자 본인 주소(연구 메일 수신처)에 대한 `n8n-ops`의 `ops-notice` 템플릿 1판만입니다. 주소는 Git 밖에서 운영 DB에 입력합니다.
+운영 적용 전에 소유자가 계정 예산(`account_budget.max_messages`), 수신처, 발신 프로필, 등록 조합을 정합니다. 예산 행이 없으면 소유자 기본값(이동 86,400초 50건)을, `max_messages`가 NULL이면 발송 중지를 뜻합니다(v20 E-EMAIL 2단계). `general_mail.admit_research`와 `account_used`는 같은 From 주소의 연구 Email 발송 원장(`research_mail.delivery_ledger`)과 계정 잠금·예산을 공유하도록 설계됐습니다(연구 보고서 발송 흐름은 2026-12-26 퇴역했으나 기존 원장·예산 호환을 위해 함수를 유지합니다). 소유자 결정(2026-12-11): 계정 한도는 연구·일반 메일을 합쳐 이동 24시간 50건이고, 자동 발송은 소유자 본인 주소(연구 메일 수신처)에 대한 `n8n-ops`의 `ops-notice` 템플릿 1판만입니다. 주소는 Git 밖에서 운영 DB에 입력합니다.
 
 ### Selected Start
 
