@@ -69,7 +69,7 @@ services:
     extends:
       file: ../common-optimizations.yml
       service: template-stateful-high
-    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
     container_name: prometheus
     hostname: prometheus
     group_add:
@@ -273,7 +273,7 @@ services:
     extends:
       file: ../common-optimizations.yml
       service: template-infra-med
-    image: grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189
+    image: grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74
     container_name: alloy
     # Own reservation: peak 0.023 CPU / 217 MiB, above its template's other members;
     # peak x 1.5 with the 0.05 / 32M floor (owner decision, 2026-11-06).
@@ -660,7 +660,7 @@ services:
         reservations:
           cpus: "0.05"
           memory: 64M
-    image: ghcr.io/google/cadvisor:v0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916
+    image: ghcr.io/google/cadvisor:v0.62.0@sha256:9147ad910480c9e00cc47cd5519b9477de2e91c643faa9f85f1226cb3a23d8f3
     container_name: cadvisor
     hostname: cadvisor
     read_only: true
@@ -934,7 +934,7 @@ services:
       file: ../common-optimizations.yml
       service: template-host-observer-med
 
-    image: nvcr.io/nvidia/k8s/dcgm-exporter:4.9.0@sha256:2490e1dfb5baaee6765ef2841813af7d978bb459a566c22c326a8fc27c64eea9
+    image: nvcr.io/nvidia/k8s/dcgm-exporter:4.10.0@sha256:6cb85cec88759cd5c71565db2dc9b77588ab3a43981bdc87ac5258589bdee1ed
     container_name: dcgm-exporter
     hostname: dcgm-exporter
 
