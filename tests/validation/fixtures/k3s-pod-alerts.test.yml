@@ -60,3 +60,34 @@ tests:
   - eval_time: 100m
     alertname: K3sContainerRestarting
     exp_alerts: []
+
+- interval: 1m
+  input_series:
+  # Steady k3d control plane: start_time never changes (brief scrape gap ignored).
+  - series: container_start_time_seconds{instance="cadvisor:8080",name="k3d-hyhome-server-0",id="old"}
+    values: 1000x30 _x2 1000x40
+  alert_rule_test:
+  - eval_time: 65m
+    alertname: K3dControlPlaneRestarting
+    exp_alerts: []
+- interval: 1m
+  input_series:
+  # k3d control plane recreated with a new container id and new start_time at t=30m.
+  - series: container_start_time_seconds{instance="cadvisor:8080",name="k3d-hyhome-server-0",id="old"}
+    values: 1000x30 _x45
+  - series: container_start_time_seconds{instance="cadvisor:8080",name="k3d-hyhome-server-0",id="new"}
+    values: _x31 2800x44
+  alert_rule_test:
+  - eval_time: 25m
+    alertname: K3dControlPlaneRestarting
+    exp_alerts: []
+  - eval_time: 35m
+    alertname: K3dControlPlaneRestarting
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: k8s
+      exp_annotations:
+        summary: 'k3d 제어면 컨테이너(k3d-hyhome-server-0) 재시작 감지'
+        description: '최근 1시간 안에 k3d 제어면 컨테이너(k3d-hyhome-server-0)가 재시작하거나 재생성되었습니다. 제어면 복구 중 발생하는 워커 파드 연쇄 재시작 알림은 Alertmanager에서 자동 억제됩니다.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'

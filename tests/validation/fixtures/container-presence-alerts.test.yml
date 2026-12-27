@@ -16,6 +16,15 @@ tests:
     values: _x22 1380+60x1597
   - series: container_last_seen{instance="cadvisor:8080",name="hy-home-infra-restic-run-1",container_label_com_docker_compose_project="hy-home-infra",container_label_hy_home_role="job"}
     values: 0+60x20 _x1600
+  # One-shot init/provision/certs/buckets containers stay excluded even without role label.
+  - series: container_last_seen{instance="cadvisor:8080",name="airflow-init",container_label_com_docker_compose_project="hy-home-infra"}
+    values: 0+60x20 _x1600
+  - series: container_last_seen{instance="cadvisor:8080",name="mng-pg-monitor-provision",container_label_com_docker_compose_project="hy-home-infra"}
+    values: 0+60x20 _x1600
+  - series: container_last_seen{instance="cadvisor:8080",name="n8n-sandbox-certs",container_label_com_docker_compose_project="hy-home-infra"}
+    values: 0+60x20 _x1600
+  - series: container_last_seen{instance="cadvisor:8080",name="seaweedfs-buckets",container_label_com_docker_compose_project="hy-home-infra"}
+    values: 0+60x20 _x1600
   - series: container_last_seen{instance="cadvisor:8080",name="lab-node",container_label_com_docker_compose_project="lab"}
     values: 0+60x20 _x1600
   - series: up{instance="cadvisor:8080",job="cadvisor"}
