@@ -140,6 +140,18 @@ loki.process "search_gates" {
       }
     }
   }
+
+  // Tempo 3.1.x single-binary backendworker logs gRPC NotFound ("no jobs found")
+  // at level=error/warn every 15-60 s while the compaction queue is idle.
+  // Drop only those two benign idle-queue lines; keep all real Tempo errors.
+  stage.match {
+    selector = "{service_name=\"tempo\"}"
+
+    stage.drop {
+      expression          = "(method=/tempopb\\.BackendScheduler/Next|msg=\"error calling scheduler\").*no jobs found"
+      drop_counter_reason = "tempo_idle_scheduler_not_found"
+    }
+  }
 }
 
 loki.write "local_loki" {

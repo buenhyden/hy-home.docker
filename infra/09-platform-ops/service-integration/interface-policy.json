@@ -326,7 +326,7 @@
     "n8n worker (D-N8N)"
    ],
    "auth": "Per-consumer bearer checked by crawl4ai-gate (SHA-256 list, revocable); POST /crawl only; gateway-machine-chain without retry; upstream crawl4ai_api_token held by the gate only",
-   "status": "HANDOFF",
+   "status": "NO_CHANGE",
    "handoff": [
     "D-NET-H01",
     "D-NET-H02"
@@ -1720,7 +1720,7 @@
     "OpenClaw on B (CL-OPENCLAW-B, Basic user openclaw)",
     "Claude Code and Codex on A and B (Basic users claude-a, claude-b, codex-a, codex-b, one pooled agents share; #1512)",
     "legacy shared Basic user searxng-api until the B switch to hermes is confirmed (gets the openclaw share)",
-    "n8n worker only if D-N8N routes it here (D-SEARX-H02, #1508 open)"
+    "n8n worker via searxng-search workflow (D-SEARX-H02 done)"
    ],
    "auth": "Traefik basicAuth searxng-api-auth (htpasswd INFRA-008, one user per consumer: hermes, openclaw, claude-a, claude-b, codex-a, codex-b) names the consumer for searxng-gate; GET /search only; a global budget of 15/min, burst 6, 3 at once with per-consumer shares hermes 7/min, burst 3, 1 at once, openclaw 4/min, burst 2, 1 at once and the pooled agents 4/min, burst 2, 1 at once (searxng_gate.py, corrected 2026-12-10 v4 §9); a search over either budget waits up to 6 s (4 waiters) before 429 DEFERRED naming the limit (consumer_* or global_*); gateway-machine-chain without retry",
    "status": "HANDOFF",
@@ -2082,7 +2082,7 @@
    "id": "D-NET-H02",
    "owner": "D-N8N",
    "item": "Give the n8n worker (not the runners or sandbox) a path to crawl4ai-gate (Traefik with the HOME CA, or a reviewed crawl4ai_net admission) and its own gate bearer in an n8n credential; consume web-access-error/1 without node retry on the crawl POST.",
-   "status": "open"
+   "status": "done: implemented in infra/07-workflow/n8n/workloads/search-tools/crawl4ai-collect.json (hyhCrawl4aiColl1, active in live n8n); consumes web-access-error/1 without node retry on POST"
   },
   {
    "id": "D-SEARX-H01",
@@ -2094,13 +2094,13 @@
    "id": "D-SEARX-H02",
    "owner": "D-N8N",
    "item": "n8n main reaches SearXNG directly on search_net without the gate or a budget (POL-0110). Decide the worker's search path (search_net admission, or searxng-api with its own Basic user and the HOME CA) and consume search_status and web-access-error/1 without node retry.",
-   "status": "open"
+   "status": "done: implemented in infra/07-workflow/n8n/workloads/search-tools/searxng-search.json (hyhSearxngSrch01, active in live n8n); consumes search_status and web-access-error/1 without node retry"
   },
   {
    "id": "D-SEARX-H03",
    "owner": "D-OBS",
    "item": "Accept SearXNG observation: Prometheus job searxng exposes searxng_engines_request_count_total, searxng_engines_reliability_total, searxng_engines_result_count_total and searxng_engines_response_time_{http,processing,total}_seconds by engine_name; searxng-gate logs one line per request (diagnostic ID, consumer, status, search_status or error class, result count); no query, URL or credential in labels or logs. Dashboards and alerts are D-OBS.",
-   "status": "open"
+   "status": "done: accepted live — Prometheus searxng job (up=1, expected_state=on), Alloy search_gates pipeline, alert_rules.local.search.yml, and Grafana searxng.json and search-gates.json dashboards"
   },
   {
    "id": "D-FIRE-H01",
@@ -2112,13 +2112,13 @@
    "id": "D-FIRE-H02",
    "owner": "D-N8N",
    "item": "Give the n8n worker its own Firecrawl bearer and the gate URL with the HOME CA; no node retry on POST; crawl status and cancel only for jobs it created.",
-   "status": "open"
+   "status": "done: implemented in infra/07-workflow/n8n/workloads/search-tools/firecrawl-collect.json (hyhFirecrawlCol1) and search-and-collect.json (hyhSearchCollect, active in live n8n); no node retry on POST"
   },
   {
    "id": "D-FIRE-H03",
    "owner": "D-OBS",
    "item": "Accept Firecrawl observation: harness /metrics on 3006 (NuQ worker), 3007 (prefetch) and 3008 (reconciler) inside firecrawl-api; firecrawl-gate logs one line per request (diagnostic ID, consumer, operation, status, error class) with no query, URL or token; the firecrawl_gate schema (receipts, jobs) and the NuQ queue are in firecrawl-nuq-postgres for backup and restore order.",
-   "status": "open"
+   "status": "done: accepted live — Prometheus firecrawl-nuq-worker/prefetch/reconciler (up=1, expected_state=on via POL-0078 HOME), Alloy search_gates pipeline, alert_rules.local.search.yml, and Grafana search-gates.json dashboard"
   },
   {
    "id": "BLOG-RECEIVER-SIGNAL-H01",
