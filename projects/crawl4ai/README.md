@@ -1,10 +1,10 @@
 ---
 title: "Crawl4AI 수집 adapter"
-version: "0.1.1"
+version: "0.1.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
-updated: "2026-12-22"
+updated: "2026-12-28"
 created: "2026-10-09"
 ---
 
@@ -29,7 +29,7 @@ Crawl4AI 소비를 계획하는 외부 워크스페이스 소유자와, 소비�
 
 ## Tech Stack
 
-Python 3.12 이상 표준 라이브러리(`sqlite3`, `urllib`, `hashlib`)와 Crawl4AI의 `POST /crawl` API입니다(버전은 `infra/08-ai/crawl4ai/docker-compose.yml`이 소유).
+Python 3.14 표준 라이브러리(`sqlite3`, `urllib`, `hashlib`)와 Crawl4AI의 `POST /crawl` API입니다(버전은 `infra/08-ai/crawl4ai/docker-compose.yml`이 소유).
 
 ## Configuration
 

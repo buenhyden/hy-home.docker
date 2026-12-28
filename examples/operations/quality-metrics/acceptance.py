@@ -18,7 +18,7 @@ COMPOSE = Path(__file__).with_name("docker-compose.yml")
 TAGS = {
     "alloy": "grafana/alloy:v1.20.1@sha256:2aa2099af76c0098d4af7a4d6e48f86cb66dc1a000222ad927a1c67c6542d13f",
     "prom": "prom/prometheus:v3.15.1@sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2",
-    "probe": "python:3.13.15-alpine",
+    "probe": "python:3.14.11-alpine",
 }
 
 
@@ -189,7 +189,7 @@ def command(args, **kwargs):
         result = subprocess.run(
             args, capture_output=True, text=True, timeout=60, check=False, **kwargs
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         raise RuntimeError("command failed (output withheld)") from None
     if result.returncode:
         raise RuntimeError(f"command failed ({result.returncode}; output withheld)")

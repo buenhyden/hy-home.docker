@@ -1,13 +1,13 @@
 ---
 title: "Environment Onboarding"
-version: "3.0.5"
+version: "3.0.6"
 type: "governance/workspace-environment-spec"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-28"
 artifact_id: "WS-ENV-0001"
 created: "2026-11-19"
 ---
@@ -42,6 +42,7 @@ check and a link to a command do not authorize that command or accept a feature;
 | Need | Source of truth |
 | --- | --- |
 | Git, Docker Engine, the Docker Compose CLI plugin, a local `.env` from `.env.example`, required files under `secrets/` | [Repository README prerequisites](../../../README.md#prerequisites) |
+| Python and Node.js versions | `.python-version` (uv) and `.nvmrc` (nvm). A test compares both with `.github/workflows/ci-quality.yml` |
 | Python validation dependencies | `scripts/requirements.txt`, installed from the hash lock `scripts/requirements-controller.lock` |
 | Opt-in integration tests | `tests/requirements-integration.txt` and a Docker daemon |
 

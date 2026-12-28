@@ -1,13 +1,13 @@
 ---
 title: "Utilities and Automation Scripts"
-version: "2.0.9"
+version: "2.0.10"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-24"
+updated: "2026-12-28"
 created: "2026-02-21"
 ---
 
@@ -52,7 +52,7 @@ created: "2026-02-21"
 GitHub Actions controller는 `requirements.txt`와
 `requirements-pre-commit.txt`에서 uv 0.12.18로 생성한
 `requirements-controller.lock`만 `--require-hashes`로 설치합니다. 이 lock은
-Linux x86-64의 Python 3.12와 3.14 조건을 함께 담습니다. 로컬 pre-commit
+Linux x86-64의 Python 3.14용입니다. 로컬 pre-commit
 도구 준비는 기존 `requirements-pre-commit.txt`를 계속 직접 소비하며, lock
 재생성은 입력 변경을 동반한 별도 리뷰 대상입니다.
 

@@ -412,7 +412,7 @@ IMAGE = (
         "image"
     ].rsplit("@", 1)[1]
 )
-PYTHON = "python:3.13.15-alpine"
+PYTHON = "python:3.14.11-alpine"
 PUBLIC_IP = "11.200.0.10"  # globally routable form, on an internal network only
 FIXTURE = r"""
 import http.server, sys

@@ -1,5 +1,6 @@
 """Offline workflow bundle regressions; these do not prove deployment."""
 
+import ast
 import hashlib
 import json
 import os
@@ -85,6 +86,28 @@ class WorkflowVersionBundleTests(unittest.TestCase):
         self.assertIn("apache-airflow-providers-keycloak==0.11.2", upstream.read_text())
         self.assertIn(hashlib.sha256(upstream.read_bytes()).hexdigest(), source)
         self.assertIn("constraints-reviewed.txt", source)
+
+    def test_files_for_an_older_image_python_parse_there(self):
+        # Ruff formats the whole repository for 3.14, whose syntax these images refuse.
+        airflow = re.search(
+            r"^ARG PYTHON_VERSION=3\.(\d+)$", (AIRFLOW / "Dockerfile").read_text(), re.M
+        )
+        gx = ROOT / "labs/lakehouse/great-expectations"
+        gx_python = re.search(
+            r"^FROM python:3\.(\d+)", (gx / "Dockerfile").read_text(), re.M
+        )
+        native = ROOT / "tests/validation/_opsflow_airflow_native_data.py"
+        locust = ROOT / "examples/operations/locust-telemetry/locustfile.py"
+        # The images of Superset 6.1.0 and Locust 2.46.6 bring Python 3.10 and 3.13.
+        for minor, files in (
+            (int(airflow[1]), [*AIRFLOW.rglob("*.py"), native]),
+            (int(gx_python[1]), [gx / "hyhome-gx.py"]),
+            (10, [ROOT / "labs/superset/superset_config.py"]),
+            (13, [locust]),
+        ):
+            for path in files:
+                with self.subTest(path=path.name, python=f"3.{minor}"):
+                    ast.parse(path.read_text("utf-8"), feature_version=(3, minor))
 
     def test_n8n_main_worker_runners_and_both_builds_align(self):
         # One n8n version names every pin; the value itself is free to move.

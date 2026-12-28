@@ -2,6 +2,9 @@
   "name": "nextjs",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "engines": { "node": ">=26.13.1 <27" },
+  "packageManager": "npm@11.20.0",
   "scripts": {
     "prepare": "npm run build:ui",
     "dev": "next dev",
@@ -17,7 +20,7 @@
     "build:ui:if-stale": "node -e \"import('node:fs').then(fs=>{const d='packages/ui/dist';if(!fs.existsSync(d+'/index.js')||!fs.existsSync(d+'/index.d.ts'))process.exit(1);const m=Math.min(fs.statSync(d+'/index.js').mtimeMs,fs.statSync(d+'/index.d.ts').mtimeMs);const walk=(p)=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(p+'/'+e.name):[p+'/'+e.name]);const inputs=['packages/ui/package.json','packages/ui/tsconfig.json',...walk('packages/ui/src')];process.exit(inputs.some(f=>fs.statSync(f).mtimeMs>m)?1:0)})\" || npm run build:ui",
     "test:artifacts": "node --experimental-strip-types --test tests/artifacts.test.mjs tests/mcp.test.mjs",
     "mcp:docs": "node --experimental-strip-types mcp/server.ts",
-    "build:mcp": "esbuild mcp/server.ts --bundle --platform=node --format=esm --target=node24 --outfile=mcp-dist/server.mjs"
+    "build:mcp": "esbuild mcp/server.ts --bundle --platform=node --format=esm --target=node26 --outfile=mcp-dist/server.mjs"
   },
   "dependencies": {
     "@hy-home/storybook-ui": "file:packages/ui",

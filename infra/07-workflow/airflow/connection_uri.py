@@ -19,6 +19,7 @@ from urllib.parse import quote
 MAX_SECRET_BYTES = 4096
 SECRETS_DIRECTORY = Path("/run/secrets")
 ERROR = "Airflow connection: invalid input"
+_INVALID_INPUT = (OSError, UnicodeError, ValueError, TypeError)
 # Supported broker logins: the named airflow role (default) and the shared
 # default user kept for rollback. The value is the ACL username ("" = default).
 BROKERS = {
@@ -172,7 +173,7 @@ def render(
         password = _read_secret(secrets_dir, secret, broker=True)
         user = BROKERS[(host, secret)]
         return f"redis://{user}:{quote(password, safe='')}@{host}:{port}/0"
-    except (OSError, UnicodeError, ValueError, TypeError):
+    except _INVALID_INPUT:
         pass
     # Raise outside the handler so even the suppressed exception context cannot
     # retain a UnicodeDecodeError containing the original credential bytes.
