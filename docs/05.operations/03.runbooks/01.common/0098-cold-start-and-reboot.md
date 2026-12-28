@@ -1,13 +1,13 @@
 ---
 title: "Cold Start and Reboot Runbook"
-version: "1.2.5"
+version: "1.3.0"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-29"
 layer: "operations"
 artifact_id: "RUN-0098"
 created: "2026-09-25"
@@ -95,7 +95,7 @@ Restic 백업, 그리고 `restic check`(`infra/09-platform-ops/restic/bin/hyhome
 | 9 | Owner unseal: 숨김 프롬프트로 share 2개 입력(`bao operator unseal`) | 두 번째 명령 뒤 `Sealed  false`이고 시작·종료 시간을 Task에 기록한다 | unseal이 실패하면 중단한다 |
 | 10 | Owner OIDC 로그인(role `home-admin`) | 결과 정책이 `default`와 `hy-home-operator`뿐이고 `root`가 아니다 | Keycloak이 `healthy`가 아니면 이 로그인은 실패한다 |
 | 11 | Wrapped SecretID 발급과 Agent 전달(owner-run, 60초 이내) | `health-agent.sh` exit 0, unsealed, token lookup, template 출력과 KV 값·version 일치, 파일 권한 0640/0600 | RUN-0103의 실패 처리를 따르고 replay·만료 시 새 wrap을 재발급한다 |
-| 12 | hy-home.k8s(k3d) 컨테이너와 External Secrets 확인 | External Secrets Operator pod가 `Running`이고 `k3d-hyhome` 네트워크에는 `k3d-hyhome-*` 컨테이너만 있다 | 컨테이너가 없으면 cluster inventory와 이전 stop 의도를 확인하고 중단한다 |
+| 12 | hy-home.k8s(k3d) 컨테이너와 External Secrets 확인 | External Secrets Operator pod가 `Running`이고 `k3d-hyhome` 네트워크에는 `k3d-hyhome-*` 컨테이너만 있다 | 컨테이너가 없으면 cluster inventory와 이전 stop 의도를 확인하고 중단한다. `k3d-hyhome-server-0`만 멈춰 있으면 아래 "k3d 서버의 주소 충돌"을 따른다 |
 
 실행 중인 checkout의 저장소 root에서 명령을 수행한다. secret file, unseal share,
 SecretID, token, 렌더링된 Compose model을 출력하지 않는다. 현재 Task에 host·project·
@@ -281,6 +281,27 @@ docker network inspect k3d-hyhome --format '{{range .Containers}}{{.Name}} {{end
 Prometheus 시리즈 count나 pod Running만으로 클러스터 전체 건강을 선언하지 않는다. `k3d-hyhome` 네트워크에는 `k3d-hyhome-*` 컨테이너만 있어야
 한다.
 
+#### k3d 서버의 주소 충돌
+
+`k3d-hyhome-server-0`만 `Exited`이고 오류가 `Address already in use`이면, 먼저 켜진 다른 k3d 컨테이너가 서버의 고정 주소를 가져간 것이다. k3d는 서버에만 고정 주소를 주기 때문이며, 스스로 회복되지 않는다. 2026-12-28 Docker 패키지 교체 뒤에 있었다.
+
+```bash
+docker inspect k3d-hyhome-server-0 --format '{{.State.Error}} {{json .NetworkSettings.Networks}}'
+docker network inspect k3d-hyhome --format '{{range .Containers}}{{.Name}} {{.IPv4Address}}{{println}}{{end}}'
+```
+
+- **회복**: 서버의 고정 주소를 가진 컨테이너를 멈추고, 서버를 시작한 뒤, 그 컨테이너를 다시 시작한다. 승인된 시작이다.
+- **예방**: 나머지 네 컨테이너(agent 셋과 `serverlb`)도 지금 쓰는 주소로 고정한다. 클러스터를 다시 만들면 풀리므로 다시 한다. 한 번에 하나씩, 노드가 `Ready`가 된 뒤 다음으로 간다. 승인된 변경이다.
+
+```bash
+C=k3d-hyhome-agent-0
+IP=$(docker inspect "$C" --format '{{(index .NetworkSettings.Networks "k3d-hyhome").IPAddress}}')
+echo "$C $IP" && docker stop "$C" && docker network disconnect k3d-hyhome "$C" &&
+  docker network connect --ip "$IP" k3d-hyhome "$C" && docker start "$C"
+```
+
+예상 결과: `docker inspect`의 `IPAMConfig`에 그 주소가 있고 `kubectl get nodes`가 모두 `Ready`이다. 2026-12-29에 임시 네트워크에서 같은 충돌을 재현해, 고정한 뒤에는 나쁜 순서로 켜도 충돌하지 않는 것을 확인했다. 실제 클러스터에는 아직 적용하지 않았다.
+
 #### 타이밍 요약
 
 | 단계 | 근거 | 예상 소요 |
@@ -295,9 +316,18 @@ Prometheus 시리즈 count나 pod Running만으로 클러스터 전체 건강을
 
 Docker Engine이나 containerd를 재시작한 뒤에는 모든 컨테이너가 HDD에서 한꺼번에 올라와 IO 압력이 크게 오른다. 2026-12-06 Docker Engine 패키지 갱신(퇴역한 Spec의 업그레이드 Task) 뒤 재시작 폭주가 있었다: `oauth2-proxy` 11회, `gatus` 11회, `kafbat-ui` 7회, `firecrawl-api` 5회. 같은 IO 압력에서 첫 `agent-restart`는 `rolled_back`으로 끝났다. 다음 순서로 기동을 확인한다.
 
+재시작 전에 두 가지를 지킨다.
+
+- **부팅 직후에는 Docker를 다시 시작하지 않는다.** 2026-12-28에 부팅 34초 뒤 재시작하자 dockerd가 제때 멈추지 못해 강제 종료됐고 컨테이너 41개가 멈춘 채 남았다. 모든 컨테이너가 돌아온 뒤에 한다.
+- **멈춤 대기 시간을 10분으로 둔다.** 호스트의 `/etc/systemd/system/docker.service.d/20-stop-timeout.conf`가 `TimeoutStopSec=600`을 정한다. `systemctl show docker -p TimeoutStopUSec`가 `10min`이어야 한다. 기본값 90초는 이 디스크에서 모자란다.
+
+재시작 전에 `docker ps --format '{{.Names}}' | sort`를 저장해 두면, 뒤에 돌아오지 않은 컨테이너를 바로 찾을 수 있다.
+
 1. 공유 DB와 Valkey(`mng-pg`, `dev-pg`, `mng-valkey`, `dev-valkey`)가 `healthy`인지 먼저 확인한다.
 2. 그다음 소비자(`oauth2-proxy`, `gatus`, `kafbat-ui`, `firecrawl-api` 등)를 확인한다. 재시작을 반복하는 소비자는 의존 대상이 `healthy`가 된 뒤 그 서비스만 다시 시작한다.
 3. OpenBao는 4단계 unseal로 연다. IO 압력(`/proc/pressure/io`의 `some avg10`)이 약 40 아래로 내려간 뒤 6단계 RUN-0103 `agent-restart`를 실행한다. 압력이 계속 높으면 k3d 클러스터를 잠시 멈춘 뒤 실행하고 다시 시작한다.
+4. `k3d-hyhome-server-0`이 켜졌는지 본다. 멈춰 있으면 위 "k3d 서버의 주소 충돌"을 따른다.
+5. cAdvisor는 Docker보다 먼저 켜지면 컨테이너를 보지 못한다. 상태 검사가 이를 알아채 1~2분 안에 스스로 다시 시작한다. `CadvisorBlind`가 15분 넘게 남으면 `docker restart cadvisor`를 실행한다.
 
 ### Stop Conditions
 

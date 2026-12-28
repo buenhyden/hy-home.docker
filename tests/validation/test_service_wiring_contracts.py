@@ -20,6 +20,45 @@ def _service(path: str, name: str) -> dict:
     return yaml.safe_load((ROOT / path).read_text(encoding="utf-8"))["services"][name]
 
 
+class CadvisorSelfHealTests(unittest.TestCase):
+    """A cAdvisor that started before Docker answered sees no container for good."""
+
+    def test_the_check_ends_a_blind_process_and_the_policy_starts_it_again(self):
+        path = "infra/06-observability/docker-compose.yml"
+        kind, script = _service(path, "cadvisor")["healthcheck"]["test"]
+        self.assertEqual("CMD-SHELL", kind)
+        script = script.replace("$$", "$").replace("${CADVISOR_PORT:-8080}", "8080")
+        # The sandbox gives wget its answer, keeps the marker and only notes the kill.
+        for answer, failed, age, code, killed in (
+            ('{"/docker-1":{}}', 0, 5, 0, False),
+            ("{}", 0, 0, 1, False),
+            ("{}", 0, 5, 1, True),
+            ("", 1, 5, 1, False),
+        ):
+            with tempfile.TemporaryDirectory() as folder:
+                marker = Path(folder) / "first"
+                if age:
+                    marker.touch()
+                    old = marker.stat().st_mtime - age * 60
+                    os.utime(marker, (old, old))
+                stubs = (
+                    f"wget() {{ printf '%s' '{answer}'; return {failed}; }}\n"
+                    f"kill() {{ touch '{folder}/killed'; }}\n"
+                )
+                done = subprocess.run(
+                    ["sh", "-c", stubs + script.replace("/tmp/first", str(marker))],
+                    check=False,
+                )
+                self.assertEqual(code, done.returncode, answer)
+                self.assertEqual(killed, (Path(folder) / "killed").exists(), answer)
+
+    def test_the_restart_policy_is_there(self):
+        common = yaml.safe_load(
+            (ROOT / "infra/common-optimizations.yml").read_text(encoding="utf-8")
+        )["services"]["template-host-observer-med"]
+        self.assertEqual("unless-stopped", common["restart"])
+
+
 class OptionalIntegrationContractTests(unittest.TestCase):
     def test_explicit_targets_close_companions_for_direct_and_dependency_starts(self):
         from scripts.lib.document_governance.operations_catalog import _compose_mapping
