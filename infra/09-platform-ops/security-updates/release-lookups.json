@@ -80792,5 +80792,56 @@
         }
       }
     }
+  },
+  "sec01_fresh_review_20261229": {
+    "task": "dependency refresh of 2026-12-29, replacing pull requests 1878 and 1879; ledger owner infra/09-platform-ops/security-updates/README.md",
+    "reviewed_at": "2026-12-28T23:05:00+00:00",
+    "collected_at": "2026-12-28T23:05:00+00:00",
+    "meaning": "Official release and advisory lookups for alloy 1.23.0 and prometheus 3.17.0, queried from the GitHub releases, the repository security advisories and the Go advisory database. cAdvisor 0.62.0 is still inside the 7-day wait and dcgm-exporter 4.10.0 renames metrics and drops its health path, so both were left out. Dozzle 11.6.4 is still in the range of GHSA-qjqf-gc43-r57c (low), as the selected 11.6.2 is; 11.6.7 is to be reviewed when it leaves the wait on 2027-01-01. Signatures, SBOMs and scans are not covered.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "alloy": {
+        "component": "alloy",
+        "current_version": "1.23.0",
+        "latest_version": "1.23.0",
+        "latest_published_at": "2026-12-14T12:23:43Z",
+        "release_url": "https://github.com/grafana/alloy/releases/tag/v1.23.0",
+        "advisory_sources": [
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/grafana/alloy&per_page=100",
+          "https://api.github.com/repos/grafana/alloy/security-advisories?per_page=100&state=published"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 1.23.0 (2026-12-14) is the latest release and past the 7-day wait. The repository lists no advisory and the one Go-module advisory is fixed in 1.3.4 and 1.4.1 (re-queried 2026-12-29).",
+        "previous_row_fields": {
+          "target_version": "1.22.0",
+          "latest_version": "1.22.0",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
+          "decision": "not-affected"
+        }
+      },
+      "prometheus": {
+        "component": "prometheus",
+        "current_version": "3.17.0",
+        "latest_version": "3.17.0",
+        "latest_published_at": "2026-12-11T09:08:54Z",
+        "release_url": "https://github.com/prometheus/prometheus/releases/tag/v3.17.0",
+        "advisory_sources": [
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/prometheus/prometheus&per_page=100",
+          "https://api.github.com/repos/prometheus/prometheus/security-advisories?per_page=100&state=published"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 3.17.0 (2026-12-11) is the latest release, past the 7-day wait and above every fixed version of the 6 repository advisories (highest 3.12.0; re-queried 2026-12-29). Its release notes list Go and golang.org/x/net security updates.",
+        "previous_row_fields": {
+          "target_version": "3.16.0",
+          "latest_version": "3.16.0",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+          "decision": "not-affected"
+        }
+      }
+    }
   }
 }

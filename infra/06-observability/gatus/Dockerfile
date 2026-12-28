@@ -29,7 +29,7 @@ RUN patch --batch --forward --fuzz=0 -p1 < /tmp/oidc-hardening.patch \
 
 RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o /gatus .
 
-FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 
 ARG GATUS_VERSION
 LABEL org.opencontainers.image.version="${GATUS_VERSION}"
