@@ -182,7 +182,7 @@ class FirecrawlGateTests(unittest.TestCase):
         gate.CONSUMERS_FILE = str(self.consumers)
 
     def drain(self):
-        """Wait for the slots: the gate answers before its `finally` returns one."""
+        """Wait for the slots: a request whose caller left may still be served."""
         deadline = time.monotonic() + 2
         while any(gate._in_flight.values()) and time.monotonic() < deadline:
             time.sleep(0.01)
@@ -411,6 +411,24 @@ class FirecrawlGateTests(unittest.TestCase):
         )
         self.assertEqual((429, "DEFERRED"), (status, payload["failure_class"]))
         self.assertTrue(response.getheader("Retry-After"))
+
+    def test_the_slot_is_free_before_the_answer_leaves(self):
+        # A caller that has its answer may call again at once.
+        held = []
+        send = gate.Handler._send
+
+        def spy(handler, *args):
+            held.append(sum(gate._in_flight.values()))
+            return send(handler, *args)
+
+        gate.Handler._send = spy
+        try:
+            self.assertEqual(200, self.call("POST", "/v2/search", {"query": "q"})[0])
+            FakeApi.reply = self.page(403, markdown="denied")
+            self.assertEqual(502, self.scrape()[0])
+        finally:
+            gate.Handler._send = send
+        self.assertEqual([0, 0], held)
 
     @staticmethod
     def page(status, markdown="", title="Example", url="https://example.com/a"):
