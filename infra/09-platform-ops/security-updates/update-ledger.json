@@ -129,7 +129,7 @@
     },
     {
       "path": "infra/04-data/seaweedfs/docker-compose.yml",
-      "sha256": "bfa410dbf315c856db886c7ac1975e6c698ad7a4eabd27efd7e34e66627243e4"
+      "sha256": "40ea9251fcd600ef387d5e0a3d6bd3e413961cc58f9bc75b040f20ed94cbfa74"
     },
     {
       "path": "infra/05-messaging/kafka/docker-compose.yml",
@@ -23795,7 +23795,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
       "source_refreshed_at": "2026-12-16T02:03:25+09:00",
-      "source_input_sha256": "bfa410dbf315c856db886c7ac1975e6c698ad7a4eabd27efd7e34e66627243e4",
+      "source_input_sha256": "40ea9251fcd600ef387d5e0a3d6bd3e413961cc58f9bc75b040f20ed94cbfa74",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "amazon/aws-cli:2.43.7@sha256:7c55c4b0a46756763006bc78766dcbcbb30f1642f26a5ec73b31af255bff12bd",
@@ -24137,7 +24137,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "bfa410dbf315c856db886c7ac1975e6c698ad7a4eabd27efd7e34e66627243e4",
+      "source_input_sha256": "40ea9251fcd600ef387d5e0a3d6bd3e413961cc58f9bc75b040f20ed94cbfa74",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "chrislusf/seaweedfs:4.56@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d",
@@ -24595,7 +24595,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "bfa410dbf315c856db886c7ac1975e6c698ad7a4eabd27efd7e34e66627243e4",
+      "source_input_sha256": "40ea9251fcd600ef387d5e0a3d6bd3e413961cc58f9bc75b040f20ed94cbfa74",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "chrislusf/seaweedfs:4.56@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d",
@@ -25037,7 +25037,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "bfa410dbf315c856db886c7ac1975e6c698ad7a4eabd27efd7e34e66627243e4",
+      "source_input_sha256": "40ea9251fcd600ef387d5e0a3d6bd3e413961cc58f9bc75b040f20ed94cbfa74",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "chrislusf/seaweedfs:4.56@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d",
@@ -25479,7 +25479,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "bfa410dbf315c856db886c7ac1975e6c698ad7a4eabd27efd7e34e66627243e4",
+      "source_input_sha256": "40ea9251fcd600ef387d5e0a3d6bd3e413961cc58f9bc75b040f20ed94cbfa74",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "chrislusf/seaweedfs:4.56@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d",
@@ -77039,6 +77039,153 @@
         }
       ],
       "meaning": "1 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 8 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance."
+    },
+    {
+      "source_revision": "288fba9966a97fe192cbf94c826a2f25674c3547",
+      "refreshed_at": "2026-12-28T11:55:42.109870+00:00",
+      "revision_scope": "Compose file hash re-binding only",
+      "input_manifest_sha256": "f0ccd61a89995e8ec747aedd7828c6908daf22f32f0bc1e41ac8d3e8490dfdb3",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "7e1a4167680415ad1fca3c3b15600ac79b7d5c76569c4981e224fca8f360bec4"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "cd32abdeee0eb82b9200b42b0af8a40249fb803ffa4909d0d3913911fcff535a"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "af294dbddf7698cab6984a99e1bd16828908db214ba477eb63ffb52ad9ce0c67"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "96ecf480b97bfe9c30775f65f16ed0b60c5fb1b013e7870e0fdea809e2a78610"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "86ebc2757f1009c13e4abf0d96b92bc5b46dd5424f76894dcce3f0be5a0d8795"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "657dff4241f7b6ee5ba1488706a04062249b1f7bb7f08dfd255d15cf448e5225"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "a41526d3343e69b73e0cf4896b9026ac909ed80d0af89a1828c9a3ed7b0dd1d8"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "8c6756c20eb61c82b4e3cbf487be0c3da5b40bddf1f7f747c7fe456d489bfe82"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "537baf100152581b2673dfbbb12de97a874a5b702d6aa7080435b562bdd373d1"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "bfa410dbf315c856db886c7ac1975e6c698ad7a4eabd27efd7e34e66627243e4"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "b21a0590313e3889d1dd31a334361cae24daa8ff1bde7dbecec45e0b07cea7fe"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "fb93aa6a125d39efe573bf546d8bfa4c1c20fbbb1c51b6c57fcbe6acc52e4f37"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "8f0d7906b89bf7b376d077f65dbcbe138eed919175e0ba4cdc25b30323cb41eb"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "6d16bcb7dfc917cc48e05bfee443815eb9cb0099bdd30c0fb99d785d7ea50697"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "09823751f4b4b4442acc0dd735399288aabc37fe77320e835732789bb5ea9398"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "1b6eba1039ef05f5e6bb78f379886bdffb933ef3a93644258f1c252737f72009"
+        },
+        {
+          "path": "infra/08-ai/firecrawl/docker-compose.yml",
+          "sha256": "23fdc696f84c5ccf522f544e3b604e9c972111be4e3f518d33eb74afb05191df"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "cdf234f335592b0d87335db7189ccd0db1d9fbfcffe37ad221f14313ff28e6a7"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "62f6de423e085e43a70cb09922afd8445b05e8f472e4478bf82452d2215e657a"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "3545d18508569dbd574ce1505f5865044239638ed3e1b301eb2230653b47f6b0"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "eb83cb1db787aedca571d8aed5ce07c613d58aa541c2a387e0583f11737e44bf"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "7e4e1b9d586dce32342118e62389182246bfceaeb6716fd597cb4aa019a4667c"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "888f6950e946fc0d5c06cf07f93abe395d09a3d13ba9603669afb76fa2802f7d"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "a87408f58b8dcaa68f2862ae6f1dcbb0733e153263a31d50aba36069c0fae6fb"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "b7fb3c5dd61abe151fbbbf650f86ccf1e6e13ebb20b917153ad278608b77cbd0"
+        }
+      ],
+      "changed_inputs": [
+        "infra/04-data/seaweedfs/docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [
+        {
+          "service": "seaweedfs-buckets",
+          "source_input_sha256": "bfa410dbf315c856db886c7ac1975e6c698ad7a4eabd27efd7e34e66627243e4",
+          "source_refreshed_at": "2026-12-16T02:03:25+09:00"
+        },
+        {
+          "service": "seaweedfs-filer",
+          "source_input_sha256": "bfa410dbf315c856db886c7ac1975e6c698ad7a4eabd27efd7e34e66627243e4",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "seaweedfs-master",
+          "source_input_sha256": "bfa410dbf315c856db886c7ac1975e6c698ad7a4eabd27efd7e34e66627243e4",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "seaweedfs-s3",
+          "source_input_sha256": "bfa410dbf315c856db886c7ac1975e6c698ad7a4eabd27efd7e34e66627243e4",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "seaweedfs-volume",
+          "source_input_sha256": "bfa410dbf315c856db886c7ac1975e6c698ad7a4eabd27efd7e34e66627243e4",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        }
+      ],
+      "meaning": "1 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 5 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance."
     }
   ],
   "delivery_preconditions": {

@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 import unittest
 import uuid
 from pathlib import Path
@@ -6842,6 +6843,23 @@ class GatewayObsDataTuningTests(unittest.TestCase):
                 self.assertIn(
                     "/etc/seaweedfs:uid=1000,gid=1000,mode=0700", entry["tmpfs"]
                 )
+
+    def test_the_seaweedfs_filer_index_stays_on_the_data_volume(self) -> None:
+        # The tmpfs hides the image's filer.toml; without one the index lives in RAM.
+        script = (
+            ROOT / "infra/04-data/seaweedfs/config/hyhome-seaweedfs.sh"
+        ).read_text(encoding="utf-8")
+        branch = script.split("\n    filer)\n", 1)[1].split(";;", 1)[0]
+        setting = re.search(r"printf '(.*)' >/etc/seaweedfs/filer.toml\n", branch)
+        self.assertEqual(
+            {"leveldb2": {"enabled": True, "dir": "/data/filerldb2"}},
+            tomllib.loads(setting[1].replace("\\n", "\n")),
+        )
+        self.assertLess(setting.end(), branch.index("exec /usr/bin/weed"))
+        filer = _compose_service(
+            "infra/04-data/seaweedfs/docker-compose.yml", "seaweedfs-filer"
+        )
+        self.assertIn("seaweedfs-filer-data:/data:rw", filer["volumes"])
 
     def test_airflow_disables_examples_and_bounds_dag_parsing_intervals(self) -> None:
         raw = (ROOT / "infra/07-workflow/airflow/docker-compose.yml").read_text(

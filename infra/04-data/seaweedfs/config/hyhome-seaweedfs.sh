@@ -3,6 +3,7 @@
 # Docker secrets and the mounted gRPC certificates, then exec weed.
 #   security.toml: JWT keys for volume and filer HTTP (reads and writes), so
 #     neither can be used directly to bypass S3 IAM; mTLS for every gRPC port.
+#   filer.toml (filer only): the index on the data disk.
 #   s3.json (s3 only): admin plus the bucket-scoped identities in
 #     s3-identities.conf; anonymous access exists only where that file grants it.
 # Nothing here is written to a mounted path or printed.
@@ -89,7 +90,14 @@ case "$component" in
         unset admin_key
         exec /usr/bin/weed -logtostderr=true s3 -config=/etc/seaweedfs/s3.json "$@"
         ;;
-    master | volume | filer)
+    filer)
+        # The tmpfs over /etc/seaweedfs hides the filer.toml of the image. Without one the
+        # filer keeps its index in the working directory, which is RAM, and every restart
+        # loses the names of all objects.
+        printf '[leveldb2]\nenabled = true\ndir = "/data/filerldb2"\n' >/etc/seaweedfs/filer.toml
+        exec /usr/bin/weed -logtostderr=true filer "$@"
+        ;;
+    master | volume)
         exec /usr/bin/weed -logtostderr=true "$component" "$@"
         ;;
     shell)
