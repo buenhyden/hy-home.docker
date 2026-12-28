@@ -33,8 +33,8 @@ LIST_URL = (
 )
 N8N_IMAGE = "docker.n8n.io/n8nio/n8n:3.5.6@sha256:9a233a6b05e1265c17b6969e4e8514529981cb2b9711c8b8e3d5be2b6b44eb03"
 PG_IMAGE = "postgres:18.7-alpine"
-# The pinned Gateway (blog-data tag ingestion-gateway-c67ef7102c), built locally.
-GATEWAY_IMAGE = "hy-home/blog-ingestion:c67ef7102c2cf6daaff16d92aa721e38366f2f88"
+# The pinned Gateway (blog-data commit 351e6dde47), built locally.
+GATEWAY_IMAGE = "hy-home/blog-ingestion:351e6dde47cf9c1c25893940b43c0260a9a304d5"
 INTEGRATION = os.environ.get("HYHOME_INTEGRATION") == "1"
 
 

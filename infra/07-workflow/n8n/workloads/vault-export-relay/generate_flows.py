@@ -474,9 +474,9 @@ STUDY_TABS = ("회차 로그", "노트 목록")
 STUDY_FROM = "2026-12-26"
 FIND_NOTES = r"""
 const FROM = __FROM__;
-// The keys that the Gateway takes (openapi-drive-notes-v1.json, tag ingestion-gateway-c67ef7102c).
+// The keys that the Gateway takes (openapi-drive-notes-v1.json, blog-data commit 351e6dde47).
 const RUN = /^(civil|english|ai|cs)-(20\d{6})-(?:[01]\d|2[0-3])[0-5]\d-(?!r\d)[A-Za-z0-9]{1,20}(?:-r(?:[2-9]|[1-9]\d{1,3}))?$/;
-const NOTE = /^(civil|english|ai|cs)-(20\d{6})-E?W\d{2}-(?:D\d{2}|00)(?:-(LAW|ADM|KOR|ENG))?(?:-(?:gate|experiment|adr|weekly|review|mock|exam|interview))?$/;
+const NOTE = /^(civil|english|ai|cs)-(20\d{6})-E?W\d{2}-(?:D\d{2}|00)(?:-(LAW|ADM|KOR|ENG|ALL(?=-(?:review|mock|exam)$)))?(?:-(?:gate|experiment|adr|weekly|review|mock|exam|interview))?$/;
 const dayOf = (s) => {
   const day = `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}`;
   const at = Date.parse(`${day}T00:00:00Z`);

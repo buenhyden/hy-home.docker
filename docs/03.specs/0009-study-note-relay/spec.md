@@ -1,6 +1,6 @@
 ---
 title: "Study Note Relay"
-version: 0.1.0
+version: 0.1.1
 type: sdlc/spec
 status: draft
 owner: "@buenhyden"
@@ -59,7 +59,8 @@ round log. A note is therefore taken only when its round is in the round log.
 
 The round key is `<job>-<YYYYMMDD>-<HHMM>-<slot>` with `-rN` for a repeat, and the job is
 `civil`, `english`, `ai` or `cs`. The note key is `<job>-<YYYYMMDD>-<session>`, for `civil`
-with the subject, and with a kind when it has one. Both follow the pattern of the
+with the subject, and with a kind when it has one. The subject `ALL` stands for a document on
+several subjects and needs the kind `review`, `mock` or `exam`. Both follow the pattern of the
 Gateway. Rounds before 2026-12-26 are left out, by the date of the round key. A round and a
 note key together name one note, so a repeat with the same note key is a note of its own.
 

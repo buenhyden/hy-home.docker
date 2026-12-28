@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay Task"
-version: 0.1.14
+version: 0.1.15
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-28"
+updated: "2026-12-29"
 layer: specs
 artifact_id: "SPEC-0008-TSK-0001"
 parent_ids:
@@ -161,6 +161,10 @@ Gateway token and n8n Relay rollout steps.
   within 22 seconds and kept 141 reports and 37 Drive reports. The mail flow (23:48) and
   the receiver on the PC (23:43) succeeded afterwards. The first run of the relay on it
   is due on 2026-12-29 at 07:08.
+- W2, one more key: on 2026-12-29 blog-data asked for an image of its `main` commit
+  `351e6dde47`. Only the pattern of the study note keys differs: the civil service exam gets
+  the subject `ALL` for the kinds `review`, `mock` and `exam`. The pin changes here; the
+  exchange on the host waits for the owner.
 - W3, waiting reports: 12 Drive reports stay `waiting` (6 world news, 5 IT news, 1
   email). blog-data confirmed on 2026-12-28 that their text is in the vault, but the
   receiver could not read an item from them (`PARSE_FAILED`) and sends no ACK then. They
