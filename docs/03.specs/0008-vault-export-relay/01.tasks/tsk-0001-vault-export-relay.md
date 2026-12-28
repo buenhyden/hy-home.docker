@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay Task"
-version: 0.1.12
+version: 0.1.13
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-27"
+updated: "2026-12-28"
 layer: specs
 artifact_id: "SPEC-0008-TSK-0001"
 parent_ids:
@@ -150,6 +150,13 @@ Gateway token and n8n Relay rollout steps.
   updated `modifiedTime` and delivered all remaining 10 reports: 23/23 `done`, `failed=0`,
   `blog_ingestion_drive_exports` `waiting=23`, `held=0`, `written=0`, and
   `drive_briefing.relay.told` cleared to `NULL`.
+- W2, Node.js 26 image: on 2026-12-28 blog-data handed over the tag
+  `ingestion-gateway-c67ef7102c`. It runs on Node.js 26.15.1 and adds a queue for study
+  notes (`/v1/drive-notes`, table `drive_notes`); the schema stays 7 and Traefik does not
+  open the new path. On a copy of the live data without a network, the new image, the
+  running one and the new one again each started, refused a request without a token and
+  kept the 141 reports and 36 Drive reports. The pin changes here; the exchange on the
+  host waits for the owner.
 
 #### Lifecycle Events
 
