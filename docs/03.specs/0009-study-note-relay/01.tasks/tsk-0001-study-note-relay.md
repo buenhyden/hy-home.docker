@@ -1,6 +1,6 @@
 ---
 title: "Study Note Relay Task"
-version: 0.1.1
+version: 0.1.2
 type: sdlc/task
 status: draft
 owner: "@buenhyden"
@@ -40,6 +40,12 @@ note is sent again when only its title changed; only the four settled names are 
 another one is told when it stands for a note. The others were met already or concern the
 reports.
 
+blog-data then answered the open points. Corrections wait too while a round contradicts its
+list, the first row of a document decides, and the relay stays off until the end of January
+2027 or later. The source was compared with the Failure Behavior of SPEC-0187 at blog-data
+`351e6dde47`, which also asked for two rules it lacked: a row without its round, and another
+round that names a note again.
+
 On the same day blog-data added the subject `ALL` to the keys, and the user passed the request on.
 
 ## Execution Log
@@ -59,9 +65,8 @@ On the same day blog-data added the subject `ALL` to the keys, and the user pass
 - W2 waits for the shared folders, an independent review and the word of blog-data. blog-data
   reported on 2026-12-29 that all four trackers have the tab `노트 목록`, still without a row,
   and that the orders of the study jobs ask for the first line. No document shows it yet.
-- Two points of the contract were read in one way and wait for the answer of blog-data: the
-  date of the round key decides what is older than 2026-12-26, and a later round that names
-  a document again is held back while the first one stays.
+- One point of the contract was read in one way and waits for the answer of blog-data: the
+  date of the round key decides what is older than 2026-12-26.
 
 ## Verification Evidence
 

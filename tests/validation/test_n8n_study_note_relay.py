@@ -117,8 +117,9 @@ class FindNotes(unittest.TestCase):
             [(ROUND, NOTE, DOCS[0], None), (ROUND, second, DOCS[1], None)],
             [tuple(n.values()) for n in notes],
         )
-        # The round log is written last, so its row says that the list is complete.
-        self.assertEqual(("", []), find(tabs([], rows)))
+        # The round log is written last. Without its row the round may not be finished.
+        _, notes = find(tabs([], rows))
+        self.assertEqual(["no_round"] * 2, [n["invalid"] for n in notes])
 
     def test_older_rounds_are_left_out_and_repeats_are_notes_of_their_own(self):
         old, again = "civil-20261225-0700-am", f"{ROUND}-r2"
@@ -182,6 +183,19 @@ class FindNotes(unittest.TestCase):
         rows = [(ROUND, NOTE, url(DOCS[0])), (again, NOTE, url(DOCS[0]))]
         _, notes = find(tabs([(ROUND, "1"), (again, "1")], rows))
         self.assertEqual([None, "doc_twice"], [n["invalid"] for n in notes])
+
+        # Nor does it go when the first one is not finished, or has a key of another name.
+        for first, problem in ((again, ""), ("eng-20261227-0700-am", "bad_run_key")):
+            rows = [(first, NOTE, url(DOCS[0])), (ROUND, NOTE, url(DOCS[0]))]
+            told, notes = find(tabs([(ROUND, "1")], rows))
+            self.assertEqual((problem, "doc_twice"), (told, notes[-1]["invalid"]))
+
+    def test_only_a_repeat_may_name_a_note_again(self):
+        repeat, extra = f"{ROUND}-r2", "civil-20261227-2100-adhoc"
+        for second, invalid in ((repeat, None), (extra, "key_twice")):
+            rows = [(ROUND, NOTE, url(DOCS[0])), (second, NOTE, url(DOCS[1]))]
+            _, notes = find(tabs([(ROUND, "1"), (second, "1")], rows))
+            self.assertEqual([invalid] * 2, [n["invalid"] for n in notes], second)
 
     def test_a_round_with_another_count_is_not_sent_at_all(self):
         other, late = "civil-20261227-W01-D05-KOR", "civil-20261227-2100-adhoc"
@@ -392,6 +406,7 @@ class LedgerSql(PgCase):
             )
             + "SELECT note_key, export_state, last_error FROM study_note.note ORDER BY 1;\n"
             + self.register(note)
+            + self.record("same")
             + "\\echo @LATER\n"
             + "UPDATE study_note.note SET created_at = now() - interval '8 days';\n"
             + due
@@ -422,11 +437,67 @@ class LedgerSql(PgCase):
                 f"{NOTE}|done|",
                 "x|failed|bad_count",
                 "0",
+                "done",
             ],
             out["HELD"],
             "a held note is looked at in every run",
         )
         self.assertEqual([ROUND, held], out["LATER"], "only a held one is due and told")
+
+    def test_a_contradiction_also_stops_corrections_until_it_is_mended(self):
+        due = "SELECT run_key FROM study_note.due(40);\n"
+        problems = "SELECT message FROM study_note.problems();\n"
+        note = (ROUND, NOTE, DOCS[2], None)
+        wrong = (ROUND, NOTE, DOCS[2], "bad_count")
+        old = "UPDATE study_note.note SET created_at = now() - interval '40 days';\n"
+        out = self.load(
+            self.register(note)
+            + self.record("final", sha("a"), answer="accepted")
+            + old
+            + "\\echo @QUIET\n"
+            + due
+            + "\\echo @WRONG\n"
+            + self.register(wrong)
+            + due
+            + "SELECT export_state, export_sha256 = '"
+            + sha("a")
+            + "' FROM study_note.note;\n"
+            + problems
+            + "\\echo @MENDED\n"
+            + self.register(note)
+            + due
+            + self.record("down", error="gateway_503")
+            + due
+            + self.record("same")
+            + due
+            + problems
+        )
+        self.assertEqual([], out["QUIET"], "old and delivered")
+        told = f"VAULT_RELAY {ROUND}/{NOTE} bad_count"
+        self.assertEqual(["0", "done|t", told], out["WRONG"], "kept, but not looked at")
+        self.assertEqual(
+            ["0", ROUND, "done", ROUND, "done"], out["MENDED"], "looked at once more"
+        )
+
+    def test_a_row_without_its_round_is_told_after_the_second_run(self):
+        problems = "SELECT message FROM study_note.problems();\n"
+        row = (ROUND, NOTE, DOCS[2], "no_round")
+        out = self.load(
+            "\\echo @FRESH\n"
+            + self.register(row)
+            + problems
+            + "UPDATE study_note.note SET export_since = now() - interval '1 hour';\n"
+            + "\\echo @LEFT\n"
+            + self.register(row)
+            + problems
+            + "\\echo @FINISHED\n"
+            + self.register((ROUND, NOTE, DOCS[2], None))
+            + problems
+            + "SELECT run_key FROM study_note.due(40);\n"
+        )
+        self.assertEqual(["1"], out["FRESH"], "the round log is written last")
+        self.assertEqual(["0", f"VAULT_RELAY {ROUND}/{NOTE} no_round"], out["LEFT"])
+        self.assertEqual(["1", ROUND], out["FINISHED"])
 
     def test_a_failure_is_told_once_a_day_and_ends_with_a_mended_row(self):
         problems = "SELECT message FROM study_note.problems();\n"

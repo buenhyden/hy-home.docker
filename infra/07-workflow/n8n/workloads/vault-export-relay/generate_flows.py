@@ -512,25 +512,31 @@ return $input.all().map((item, n) => {
     else if (Number(count) > 0) bad = 'bad_run_key';
   }
   const rows = [];
+  const owners = new Map();
   for (const [run, key, url] of list) {
-    if ((!run && !key && !url) || dayIn(run) < FROM) continue;
+    if (!run && !key && !url) continue;
+    const doc = /^https:\/\/docs\.google\.com\/document\/d\/([A-Za-z0-9_-]{20,128})(?:[/?#]|$)/.exec(url)?.[1];
+    // The first row that names a document owns it, also when that row cannot be sent.
+    if (doc && !owners.has(doc)) owners.set(doc, run);
+    if (dayIn(run) < FROM) continue;
     if (!isOurs(run)) bad = 'bad_run_key';
-    else if (rounds.has(run)) rows.push({ run, key, id: `${run} ${key}`,
-      doc: /^https:\/\/docs\.google\.com\/document\/d\/([A-Za-z0-9_-]{20,128})(?:[/?#]|$)/.exec(url)?.[1] });
+    else rows.push({ run, key, doc, id: `${run} ${key}`, base: run.replace(/-r\d+$/, '') });
   }
   const times = (name, value) => rows.filter((x) => x[name] === value).length;
   // Without any row there is no note that could tell the wrong number.
   for (const [run, count] of rounds) if (count !== '0' && times('run', run) === 0) bad ||= 'bad_count';
   const notes = new Map();
-  for (const { run, key, id, doc } of rows) {
+  for (const { run, key, id, doc, base } of rows) {
     // The key becomes a file name in the vault and stands in our messages.
     if (!/^[A-Za-z0-9-]{1,128}$/.test(key)) { bad = 'bad_note_key'; continue; }
     const k = NOTE.exec(key);
     // One document is one note. Two rows of one round leave open which is right, and a
     // later round that names the document again adds nothing.
-    const twice = doc && (rows.filter((x) => x.run === run && x.doc === doc).length > 1 || rows.find((x) => x.doc === doc).run !== run);
+    const twice = doc && (rows.filter((x) => x.run === run && x.doc === doc).length > 1 || owners.get(doc) !== run);
+    // Only a repeat adds to a note. Another round with its key leaves open which is right.
+    const again = times('id', id) > 1 || rows.some((x) => x.key === key && x.base !== base);
     const invalid = !k || !dayOf(k[2]) || k[1] !== job || (job === 'civil') !== Boolean(k[3]) ? 'bad_note_key'
-      : !doc ? 'bad_url' : times('id', id) > 1 ? 'key_twice' : twice ? 'doc_twice'
+      : !doc ? 'bad_url' : again ? 'key_twice' : twice ? 'doc_twice' : !rounds.has(run) ? 'no_round'
       // The number in the round log is the number of notes. If it differs, none of them goes.
       : String(times('run', run)) !== rounds.get(run) ? 'bad_count' : null;
     notes.set(id, { run_key: run, note_key: key, doc_id: doc ?? null, invalid });
