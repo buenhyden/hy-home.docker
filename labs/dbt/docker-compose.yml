@@ -96,6 +96,8 @@ services:
       - '${LAB_SECRETS_GID:-1000}'
     environment:
       DBT_PROFILES_DIR: /config
+      DBT_TARGET_PATH: /tmp/dbt/target
+      DBT_LOG_PATH: /tmp/dbt/logs
       DBT_DB_HOST: '${LAB_DBT_DB_HOST:?set an approved dev-pg endpoint host}'
       DBT_DB_PORT: '${LAB_DBT_DB_PORT:-5432}'
       DBT_DB_USER: '${LAB_DBT_DB_USER:-dbt}'
@@ -107,7 +109,7 @@ services:
       - source: lab_dbt_db_password
         target: dbt_db_password
     # Project and profiles are read-only; target/, logs/ and packages live on
-    # the job's /tmp tmpfs (see dbt_project.yml) and vanish with the container.
+    # the job's /tmp tmpfs and vanish with the container.
     volumes:
       - ./profiles:/config:ro
       - ./projects:/workspace:ro

@@ -7,9 +7,8 @@ model-paths:
   - models
 
 # The project mount is read-only; every generated artifact goes to the job's
-# /tmp tmpfs and disappears with the container.
-target-path: /tmp/dbt/target
-log-path: /tmp/dbt/logs
+# /tmp tmpfs and disappears with the container. The Compose file sets the target and
+# log paths, which dbt no longer takes from here.
 packages-install-path: /tmp/dbt/packages
 
 clean-targets:

@@ -4,7 +4,7 @@
   "private": true,
   "description": "Restricted draft DEV manifest outbox Mailpit capture node",
   "license": "UNLICENSED",
-  "engines": { "node": ">=22.15.0" },
+  "engines": { "node": ">=26.13.1 <27" },
   "files": ["dist"],
   "n8n": { "n8nNodesApiVersion": 1, "nodes": ["dist/OpsflowSmtp.node.js"] },
   "scripts": {

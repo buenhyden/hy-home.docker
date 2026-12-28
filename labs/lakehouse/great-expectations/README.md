@@ -1,13 +1,13 @@
 ---
 title: "Great Expectations (lakehouse data quality)"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-28"
 created: "2026-09-23"
 ---
 
@@ -141,7 +141,7 @@ UID 1000, 합성 suite 읽기 전용 마운트, 기본 `list` 명령과
 [공식 변경 이력](https://docs.greatexpectations.io/docs/core/changelog/)과
 [공식 릴리스](https://github.com/fivetran/great_expectations/releases)는
 context 소유권 수정·SQL in-set의 NULL 처리·DB URL 마스킹 변경을 포함한다.
-Python 3.12는 공개 지원 범위에 포함되며 wrapper의 ephemeral context·
+Python 3.14는 공개 지원 범위에 포함되며 wrapper의 ephemeral context·
 suite·SQL asset API가 후보 릴리스 소스에 존재한다.
 
 합성 wrapper 시험은 GX 설치·실제 Trino/SQL 결과 검증의 증거가 아니다.

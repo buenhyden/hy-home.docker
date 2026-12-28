@@ -1,4 +1,4 @@
-FROM python:3.12-slim-bookworm
+FROM python:3.14.11-slim-bookworm
 
 # Pins live in requirements.txt, the single file Renovate updates.
 COPY requirements.txt /tmp/requirements.txt

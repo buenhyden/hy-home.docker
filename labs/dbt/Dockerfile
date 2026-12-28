@@ -1,4 +1,4 @@
-FROM python:3.12-slim-bookworm
+FROM python:3.14.11-slim-bookworm
 
 # dbt debug checks for git and dbt deps needs it for git packages.
 RUN apt-get update \

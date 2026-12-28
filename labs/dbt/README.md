@@ -1,13 +1,13 @@
 ---
 title: "분석 dbt 변환 작업"
-version: "2.0.1"
+version: "2.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-29"
 created: "2026-09-21"
 ---
 
@@ -47,7 +47,7 @@ endpoint를 승인하기 전(미결정)까지는 render 검증만 합니다.
 ├── docker-entrypoint.sh        # Reads dbt_db_password into DBT_PASSWORD, then runs dbt
 ├── profiles/profiles.yml       # hyhome profile; every connection value comes from env
 ├── projects/
-│   ├── dbt_project.yml         # target/log/packages paths on the job's /tmp tmpfs
+│   ├── dbt_project.yml         # packages path on the job's /tmp tmpfs
 │   └── models/platform/        # hyhome_dbt_connectivity smoke model and test
 ├── provisioning/dev-pg.sql     # Role, source read grants, target schema (feature-owned)
 └── README.md

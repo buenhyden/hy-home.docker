@@ -51,7 +51,7 @@ x-airflow-common: &airflow-common
     dockerfile: infra/07-workflow/airflow/Dockerfile
     args:
       AIRFLOW_VERSION: '3.4.0'
-      PYTHON_VERSION: '3.13'
+      PYTHON_VERSION: '3.14'
       KEYCLOAK_PROVIDER_VERSION: '0.13.0'
       COMMON_COMPAT_PROVIDER_VERSION: '1.23.1'
       CELERY_PROVIDER_VERSION: '3.26.0'

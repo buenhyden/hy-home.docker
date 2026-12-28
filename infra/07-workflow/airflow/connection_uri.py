@@ -185,7 +185,7 @@ def _discard_failed_stdout(output) -> None:
 
     Leave injected/test streams alone. Only the failed process stdout file
     descriptor is redirected; no credential is written to a fallback output.
-    https://docs.python.org/3.13/library/signal.html#note-on-sigpipe
+    https://docs.python.org/3.14/library/signal.html#note-on-sigpipe
     """
     if output is not sys.stdout:
         return
