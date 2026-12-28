@@ -182,7 +182,7 @@ class FirecrawlGateTests(unittest.TestCase):
         gate.CONSUMERS_FILE = str(self.consumers)
 
     def drain(self):
-        """Wait for the slots: the gate answers before its `finally` returns one."""
+        """Wait for the slots: a request whose caller left may still be served."""
         deadline = time.monotonic() + 2
         while any(gate._in_flight.values()) and time.monotonic() < deadline:
             time.sleep(0.01)

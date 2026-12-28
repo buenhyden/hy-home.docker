@@ -57,7 +57,9 @@ DB_PASSWORD_FILE = os.environ.get(
 )
 
 MAX_BODY = 32768
-MAX_RESPONSE = 8 * 1024 * 1024  # relayed as bytes; four in flight fit in 128 MiB
+# Relayed as bytes. Four upstream calls fit in 128 MiB; an answer on its way to a
+# slow caller holds no slot and comes on top.
+MAX_RESPONSE = 8 * 1024 * 1024
 SMALL_JSON = 65536  # the largest reply the gate decodes (errors, crawl receipts)
 MAX_URL_LENGTH = 2048
 SEARCH_DEADLINE_MS = 10000  # the second search stage's server deadline (Q10)
