@@ -35,6 +35,10 @@ CREATE TABLE IF NOT EXISTS study_note.note (
     export_since timestamptz NOT NULL DEFAULT now(),
     checked_at timestamptz,
     created_at timestamptz NOT NULL DEFAULT now(),
+    -- Only for a delivered note: why its round contradicts the tracker now. Until that is
+    -- mended no correction of it is sent, and then it is looked at once more, however old.
+    paused text CHECK (paused ~ '^[a-z0-9_]{1,80}$'),
+    recheck boolean NOT NULL DEFAULT false,
     UNIQUE (job_id, run_key, note_key),
     CHECK (doc_id IS NOT NULL OR invalid IS NOT NULL)
 );
@@ -71,17 +75,22 @@ RETURNS TABLE (added integer) LANGUAGE sql AS $$
     DELETE FROM study_note.note x
      WHERE p_notes IS NOT NULL AND x.job_id = p_job AND x.export_state <> 'done'
        AND NOT EXISTS (SELECT 1 FROM given g WHERE g.run_key = x.run_key AND g.note_key = x.note_key)
+  ), kept AS (
+    SELECT x.report_id, x.run_key, x.note_key, g.invalid FROM study_note.note x JOIN given g USING (run_key, note_key)
+     WHERE x.job_id = p_job AND x.export_state = 'done' AND x.doc_id IS NOT DISTINCT FROM g.doc_id
+  ), paused AS (
+    UPDATE study_note.note x SET paused = k.invalid, recheck = k.invalid IS NULL
+      FROM kept k WHERE x.report_id = k.report_id AND x.paused IS DISTINCT FROM k.invalid
   ), stored AS (
     INSERT INTO study_note.note AS x (job_id, run_key, note_key, doc_id, invalid, export_state, last_error)
     SELECT p_job, g.run_key, g.note_key, g.doc_id, g.invalid,
            CASE WHEN g.invalid IS NULL THEN 'new' ELSE 'failed' END, g.invalid
-      FROM given g
+      FROM given g WHERE NOT EXISTS (SELECT 1 FROM kept k WHERE k.run_key = g.run_key AND k.note_key = g.note_key)
     ON CONFLICT (job_id, run_key, note_key) DO UPDATE
       SET doc_id = EXCLUDED.doc_id, invalid = EXCLUDED.invalid, export_state = EXCLUDED.export_state,
-          last_error = EXCLUDED.last_error, export_since = now(), attempts = 0, doc_modified = NULL,
+          last_error = EXCLUDED.last_error, export_since = now(), attempts = 0, doc_modified = NULL, paused = NULL,
           export_sha256 = CASE WHEN x.doc_id = EXCLUDED.doc_id THEN x.export_sha256 END
       WHERE (x.doc_id, x.invalid) IS DISTINCT FROM (EXCLUDED.doc_id, EXCLUDED.invalid)
-        AND NOT (x.export_state = 'done' AND x.doc_id IS NOT DISTINCT FROM EXCLUDED.doc_id)
     RETURNING 1)
   SELECT count(*)::integer FROM stored
 $$;
@@ -94,8 +103,8 @@ RETURNS TABLE (report_id text, job_id text, run_key text, note_key text, doc_id 
   export_sha256 text, doc_modified text, answer text) LANGUAGE sql STABLE AS $$
   SELECT x.report_id::text, x.job_id, x.run_key, x.note_key, x.doc_id, x.export_state, x.export_sha256, x.doc_modified, x.answer
     FROM study_note.note x JOIN study_note.source s USING (job_id)
-   WHERE s.enabled AND x.invalid IS NULL
-     AND (x.export_state IN ('new', 'retry')
+   WHERE s.enabled AND x.invalid IS NULL AND x.paused IS NULL
+     AND (x.export_state IN ('new', 'retry') OR x.recheck
           OR ((x.export_state = 'failed' OR x.answer = 'held') AND x.created_at > now() - interval '30 days')
           OR x.created_at > now() - interval '7 days')
    -- The first run of a round goes before its repeat, which adds to the same note.
@@ -120,7 +129,7 @@ RETURNS TABLE (state text) LANGUAGE sql AS $$
      WHERE x.report_id = p_report AND x.run_key = p_run_key AND x.doc_id = p_doc AND x.invalid IS NULL FOR UPDATE
   ), done AS (
     UPDATE study_note.note x
-       SET checked_at = now(), export_state = n.state,
+       SET checked_at = now(), export_state = n.state, recheck = x.recheck AND p_result = 'down',
            export_since = CASE WHEN p_result = 'wait' OR (p_result = 'again' AND x.export_state = 'done') THEN now()
                                ELSE x.export_since END,
            attempts = CASE p_result WHEN 'again' THEN x.attempts + 1 WHEN 'down' THEN x.attempts ELSE 0 END,
@@ -153,9 +162,12 @@ CREATE OR REPLACE FUNCTION study_note.problems() RETURNS TABLE (message text) LA
        AND x.checked_at IS NOT NULL
     UNION ALL
     -- No alert of Prometheus knows a held note, so it is told here.
-    SELECT 2, concat_ws(' ', x.run_key || '/' || x.note_key, CASE WHEN x.export_state = 'failed' THEN x.last_error ELSE 'held' END), x.created_at
+    SELECT 2, concat_ws(' ', x.run_key || '/' || x.note_key, CASE WHEN x.export_state = 'failed' THEN x.last_error ELSE COALESCE(x.paused, 'held') END), x.created_at
       FROM study_note.note x JOIN study_note.source s USING (job_id)
-     WHERE s.enabled AND (x.export_state = 'failed' OR (x.export_state = 'done' AND x.answer = 'held')) AND x.created_at > now() - interval '30 days'
+     WHERE s.enabled AND (x.paused IS NOT NULL OR (x.created_at > now() - interval '30 days'
+       AND (x.export_state = 'failed' OR (x.export_state = 'done' AND x.answer = 'held'))
+       -- The round log is written last, so its row may only be a little late.
+       AND (x.invalid IS DISTINCT FROM 'no_round' OR x.export_since < now() - interval '50 minutes')))
   ), first AS (
     SELECT * FROM line ORDER BY rank, at DESC NULLS LAST, text LIMIT 10
   ), problem AS (

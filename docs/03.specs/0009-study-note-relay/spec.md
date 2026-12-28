@@ -1,6 +1,6 @@
 ---
 title: "Study Note Relay"
-version: 0.1.1
+version: 0.1.2
 type: sdlc/spec
 status: draft
 owner: "@buenhyden"
@@ -90,9 +90,16 @@ note is told, because its text is not in the vault and no other alert knows it.
 - A row that is gone or has other keys takes its undelivered note along.
 - A document whose title starts with `[예정]` waits without a failure and without a time limit.
 - A round whose number in the round log differs from its rows in the list is told, and none
-  of its notes is sent until the tracker is mended. A note that was delivered before stays.
-- Two rows of one round that name the same document are both held back and told. When a
-  later round names it again, only the later row is.
+  of its notes is sent until the tracker is mended. A note that was delivered before stays in
+  the vault, but its corrections wait too. Once the tracker is mended it is looked at once
+  more, however old it is. The other contradictions below stop a delivered note the same way.
+- A row whose round is not in the round log is held back, and told after the second run,
+  because the round log is written last.
+- Two rows of one round that name the same document are both held back and told. Of two rounds
+  that name it, only the first row can be sent. The later one is held back also when the first
+  fails its checks.
+- Only a repeat, `-rN`, may name a note again. When another round does, or one round twice,
+  neither row is sent and both are told.
 - A key of another name, such as `eng-` or `csce-`, is never changed on the way. With 0 notes it
   is ignored, and with more it is told.
 - Drive or a Gateway that gives no answer or another error ends the run, and the note waits.
