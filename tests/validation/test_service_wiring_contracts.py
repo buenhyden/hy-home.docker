@@ -330,10 +330,10 @@ class BlogIngestionGatewayTests(unittest.TestCase):
         gateway = merged["services"]["blog-ingestion"]
         # Built locally from a reviewed Blog-data commit; never pulled.
         self.assertRegex(gateway["image"], r"^hy-home/blog-ingestion:[0-9a-f]{40}$")
-        # Blog-data tag ingestion-gateway-c67ef7102c: schema 7 unchanged. The queue of the
+        # Blog-data commit 351e6dde47: schema 7 unchanged. The queue of the
         # Drive reports keeps a repeated run beside the first one.
         self.assertEqual(
-            "hy-home/blog-ingestion:c67ef7102c2cf6daaff16d92aa721e38366f2f88",
+            "hy-home/blog-ingestion:351e6dde47cf9c1c25893940b43c0260a9a304d5",
             gateway["image"],
         )
         self.assertEqual("never", gateway["pull_policy"])

@@ -1,6 +1,6 @@
 ---
 title: "Study Note Relay Task"
-version: 0.1.0
+version: 0.1.1
 type: sdlc/task
 status: draft
 owner: "@buenhyden"
@@ -40,6 +40,8 @@ note is sent again when only its title changed; only the four settled names are 
 another one is told when it stands for a note. The others were met already or concern the
 reports.
 
+On the same day blog-data added the subject `ALL` to the keys, and the user passed the request on.
+
 ## Execution Log
 
 ### Work Performed
@@ -54,8 +56,9 @@ reports.
 
 ### Blockers and Decisions
 
-- W2 waits for the tab `노트 목록`, the first line of the documents, the shared folders and the
-  word of blog-data.
+- W2 waits for the shared folders, an independent review and the word of blog-data. blog-data
+  reported on 2026-12-29 that all four trackers have the tab `노트 목록`, still without a row,
+  and that the orders of the study jobs ask for the first line. No document shows it yet.
 - Two points of the contract were read in one way and wait for the answer of blog-data: the
   date of the round key decides what is older than 2026-12-26, and a later round that names
   a document again is held back while the first one stays.

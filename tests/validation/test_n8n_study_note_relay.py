@@ -138,6 +138,13 @@ class FindNotes(unittest.TestCase):
             ("civil", "civil-20261227-W1-D05-LAW", False),
             ("civil", "civil-20261232-W01-D05-LAW", False),
             ("civil", "cs-20261227-W01-D05", False),
+            # One document for all subjects, only of the kinds that cover several.
+            ("civil", "civil-20261227-W01-D07-ALL-review", True),
+            ("civil", "civil-20261227-W01-D07-ALL-mock", True),
+            ("civil", "civil-20261227-W01-D07-ALL-exam", True),
+            ("civil", "civil-20261227-W01-D07-ALL", False),
+            ("civil", "civil-20261227-W01-00-ALL-weekly", False),
+            ("cs", "cs-20261227-W01-D07-ALL-mock", False),
             ("cs", "cs-20261227-W01-D05-experiment", True),
             ("cs", "cs-20261227-W01-D05-LAW", False),
             ("ai", "ai-20261227-EW01-D01", True),
