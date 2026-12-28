@@ -1,6 +1,6 @@
 ---
 title: "Utilities and Automation Scripts"
-version: "2.0.10"
+version: "2.0.11"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -50,7 +50,7 @@ created: "2026-02-21"
 저장소 검증 스크립트는 `scripts/requirements.txt`에 유지되는 Python 모듈에 의존하며, 스크립트는 `python3`와 Bash로 실행합니다.
 
 GitHub Actions controller는 `requirements.txt`와
-`requirements-pre-commit.txt`에서 uv 0.12.18로 생성한
+`requirements-pre-commit.txt`에서 uv 0.14.0로 생성한
 `requirements-controller.lock`만 `--require-hashes`로 설치합니다. 이 lock은
 Linux x86-64의 Python 3.14용입니다. 로컬 pre-commit
 도구 준비는 기존 `requirements-pre-commit.txt`를 계속 직접 소비하며, lock
@@ -345,7 +345,7 @@ bash scripts/operations/sync-update-ledger.sh --write
 # 기존 PATH 우선순위를 유지한 채 선택적 QA/CI 도구를 명시적으로 추가합니다
 source scripts/operations/use-qa-ci-tools.sh
 
-# agent가 사용할 수 있는 QA/CI 툴체인을 확인합니다
+# QA/CI 도구가 있는지, CI가 고정한 버전과 같은지 확인합니다
 ./scripts/operations/use-qa-ci-tools.sh
 
 ```

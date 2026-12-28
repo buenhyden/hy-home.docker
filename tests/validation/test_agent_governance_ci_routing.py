@@ -2222,6 +2222,46 @@ class QaCiToolEnvironmentTests(unittest.TestCase):
             self.assertIn("python3=MISSING", result.stdout)
             self.assertIn("shellcheck=MISSING", result.stdout)
 
+    def test_the_node_of_nvmrc_is_chosen_and_another_version_is_told(self) -> None:
+        pin = (ROOT / ".nvmrc").read_text(encoding="utf-8").strip()
+        with tempfile.TemporaryDirectory() as directory:
+            home = pathlib.Path(directory)
+            # 26.9.0 sorts after 26.15.1 by name.
+            for version in (pin, "26.9.0"):
+                node = home / f".nvm/versions/node/v{version}/bin/node"
+                node.parent.mkdir(parents=True)
+                node.write_text(f"#!/bin/sh\necho v{version}\n", encoding="utf-8")
+                node.chmod(0o755)
+            env = {"PATH": "/usr/bin:/bin", "HOME": directory, "QA_CI_NODE_BIN": ""}
+            chosen = subprocess.run(
+                [
+                    "/bin/bash",
+                    "-c",
+                    '. "$1"; printf %s "$PATH"',
+                    "bash",
+                    str(QA_CI_TOOLS),
+                ],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                env=env,
+                check=True,
+            )
+            self.assertIn(f"/node/v{pin}/bin", chosen.stdout)
+            self.assertNotIn("v26.9.0", chosen.stdout)
+            for version, told in ((pin, False), ("26.9.0", True)):
+                first = home / f".nvm/versions/node/v{version}/bin"
+                report = subprocess.run(
+                    ["/bin/sh", str(QA_CI_TOOLS)],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    env={**env, "PATH": f"{first}:/usr/bin:/bin"},
+                    check=False,
+                )
+                line = f"node: not the pinned {pin}"
+                self.assertEqual(told, line in report.stdout, report.stdout)
+
 
 class PostToolFormattingOwnershipTests(unittest.TestCase):
     """The hook may format only in agreement with the registered owner.

@@ -42,7 +42,7 @@ repos:
         files: \.(yml|yaml)$
 
   - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: v0.22.1
+    rev: v0.23.0
     hooks:
       - id: markdownlint-cli2
         require_serial: true
@@ -62,7 +62,7 @@ repos:
   # Python fenced in Markdown, so this selector keeps either hook off every
   # non-Python file.
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.12
+    rev: v0.16.10
     hooks:
       - id: ruff-format
         args: [--check]
