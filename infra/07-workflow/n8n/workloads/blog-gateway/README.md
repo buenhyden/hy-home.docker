@@ -1,6 +1,6 @@
 ---
 title: "Blog-data 수집 Gateway 운영 설정"
-version: "1.0.5"
+version: "1.0.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -43,7 +43,7 @@ Gateway의 코드, API, DB schema는 Blog-data가 소유합니다. 컨테이너 
 | `https://blog-export.<DEFAULT_URL>` 후보 조회·분류 | `blog-ingestion` Gateway | Windows의 운영자 | 출발지 `<BLOG_EXPORT_RECEIVER_IP>/32`, 생산자 `gmail`의 `read`·`triage` Bearer | 다른 경로는 404, 다른 출발지는 403 |
 | 같은 호스트의 Export 조회·ACK | `blog-ingestion` Gateway | Windows의 Blog-data 수신기 | 생산자 `hermes`의 `export_read`·`export_ack` Bearer. 이미 만든 Export만 남아 있다 | 새 Export는 생기지 않는다 |
 | `POST /v1/drive-exports` | Gateway | n8n worker의 [Vault 보고서 중계](../vault-export-relay/README.md) | 내부망, 생산자 `drive-export`의 `drive_submit` Bearer. 외부 경로 없음 | 권한과 토큰을 더하기 전에는 401이나 403 |
-| `https://blog-export.<DEFAULT_URL>/v1/drive-exports` 조회·ACK | Gateway | Windows의 수신 앱 | 출발지 `<BLOG_EXPORT_RECEIVER_IP>/32`, 생산자 `drive-export`의 `drive_read`·`drive_ack` Bearer | 권한과 토큰을 더하기 전에는 401이나 403 |
+| `https://blog-export.<DEFAULT_URL>/v1/drive-exports`(보고서)와 `/v1/drive-notes`(학습 노트) 조회·ACK | Gateway | Windows의 수신 앱 | 출발지 `<BLOG_EXPORT_RECEIVER_IP>/32`, 생산자 `drive-export`의 `drive_read`·`drive_ack` Bearer | 권한과 토큰을 더하기 전에는 401이나 403 |
 | `GET /metrics` `blog-ingestion-metrics:9464` | API와 분리된 listener | Prometheus job `blog-ingestion` | 내부망 `blog_ingestion_metrics_net`만. 생산자 이름만 표지로 쓴다 | 경보 `BlogIngestionExportUnacknowledged`, `BlogIngestionMetricsDown`, `BlogIngestionMetricsMissing` |
 
 #### Inputs and Outputs

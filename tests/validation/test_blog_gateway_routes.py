@@ -43,6 +43,10 @@ RULES = {
     "drive-export-ack": (
         f"{HOST} && Method(`POST`) && PathRegexp(`^/v1/drive-exports/{UUID}/acks$`)"
     ),
+    "drive-note-read": f"{HOST} && Method(`GET`) && Path(`/v1/drive-notes`)",
+    "drive-note-ack": (
+        f"{HOST} && Method(`POST`) && PathRegexp(`^/v1/drive-notes/{UUID}/acks$`)"
+    ),
 }
 
 
@@ -144,7 +148,7 @@ class ProducerMapTests(unittest.TestCase):
 
     def test_the_drive_submission_has_no_route_from_outside(self) -> None:
         for name, rule in RULES.items():
-            if "drive-exports" in rule and "POST" in rule:
+            if "/v1/drive-" in rule and "POST" in rule:
                 self.assertIn("/acks$", rule, name)
 
     def test_the_map_carries_no_secret(self) -> None:
