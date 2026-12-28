@@ -1115,8 +1115,9 @@ class UpdateEvidencePackageTests(unittest.TestCase):
             # Five 2026-11-11 patch rows were resolved on 2026-11-24, Qdrant,
             # Open Notebook and Keycloak on 2026-11-26, storybook-mcp and Tempo
             # on 2026-11-27, and OpenTofu by the 2026-11-27 official-source
-            # round (patch_resolved).
-            ("patch", "patch", 1),
+            # round (patch_resolved). Dozzle joined on 2026-12-29: its fixed
+            # release is still inside the waiting time.
+            ("patch", "patch", 2),
             ("no-fix", "no_fix", 6),
             # Traefik's deferred row was resolved on 2026-11-26, Loki's,
             # MLflow's and Gatus's on 2026-11-27, and 29 more by the

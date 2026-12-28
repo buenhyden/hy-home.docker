@@ -35,7 +35,7 @@ CONTRACT = (
 CONSUMER = (
     ROOT / "infra/09-platform-ops/project-registration/wiki-consumer/wiki-consumer.json"
 )
-PROM_IMAGE = "sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06"
+PROM_IMAGE = "sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c"
 INTEGRATION = os.environ.get("HYHOME_INTEGRATION") == "1"
 OPS = json.loads(CONTRACT.read_text(encoding="utf-8"))
 RULE_DOC = yaml.safe_load(RULES.read_text(encoding="utf-8"))
