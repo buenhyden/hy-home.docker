@@ -66061,6 +66061,18 @@
         "producer": "labs/open-notebook/surrealdb/Dockerfile",
         "build_input_image": "docker.io/surrealdb/surrealdb@sha256:d9501f6da5e1b8f83e81a9f6893899b0a3b84aec16748ac685718c75ce27b9ea",
         "next_action": "Resolve the patched major-version upgrade and verify the custom storage image, migration, and recovery."
+      },
+      "dozzle": {
+        "decision": "patch",
+        "previous_review": "release-lookups.json#/master_20261111_advisory_review/reviews/dozzle",
+        "declared_subject": "amir20/dozzle:v11.6.2@sha256:eb26b30adc2284e7b1a0ba2aeda78b1665c5271942c4b00c9d68e5a313ea4ac9",
+        "source_input_sha256": "8f0d7906b89bf7b376d077f65dbcbe138eed919175e0ba4cdc25b30323cb41eb",
+        "operational_execution": "NOT_RUN",
+        "component": "Dozzle",
+        "fixed_candidate_version": "11.6.7",
+        "component_primary_refs": "release-lookups.json#/sec01_fresh_review_20261229/services/dozzle/advisory_sources",
+        "final_image": null,
+        "next_action": "Select 11.6.7 or later once it is past the 7-day wait on 2027-01-01, then exchange the container."
       }
     },
     "no_fix": {
@@ -80788,6 +80800,80 @@
           "checked_at": "2026-12-16T09:30:00+00:00",
           "release_url": "https://www.python.org/api/v2/downloads/release/1175/",
           "current_declared": "python:3.14.11-alpine@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193",
+          "decision": "not-affected"
+        }
+      }
+    }
+  },
+  "sec01_fresh_review_20261229": {
+    "task": "dependency refresh of 2026-12-29, replacing pull requests 1878 and 1879; ledger owner infra/09-platform-ops/security-updates/README.md",
+    "reviewed_at": "2026-12-28T23:05:00+00:00",
+    "collected_at": "2026-12-28T23:05:00+00:00",
+    "meaning": "Official release and advisory lookups for alloy 1.23.0, prometheus 3.17.0 and dozzle, queried from the GitHub releases, the repository security advisories and the Go advisory database. Two offered updates were left out: cAdvisor 0.62.0 (https://github.com/google/cadvisor/releases/tag/v0.62.0, 2026-12-24T14:30:56Z) is inside the 7-day wait, and dcgm-exporter 4.10.0 (https://github.com/NVIDIA/dcgm-exporter/releases/tag/4.10.0) renames metrics and drops its health path. Signatures, SBOMs and scans are not covered.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "alloy": {
+        "component": "alloy",
+        "current_version": "1.23.0",
+        "latest_version": "1.23.0",
+        "latest_published_at": "2026-12-14T12:23:43Z",
+        "release_url": "https://github.com/grafana/alloy/releases/tag/v1.23.0",
+        "advisory_sources": [
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/grafana/alloy&per_page=100",
+          "https://api.github.com/repos/grafana/alloy/security-advisories?per_page=100&state=published"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 1.23.0 (2026-12-14) is the latest release and past the 7-day wait. The repository lists no advisory and the one Go-module advisory is fixed in 1.3.4 and 1.4.1 (re-queried 2026-12-29).",
+        "previous_row_fields": {
+          "target_version": "1.22.0",
+          "latest_version": "1.22.0",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
+          "decision": "not-affected"
+        }
+      },
+      "prometheus": {
+        "component": "prometheus",
+        "current_version": "3.17.0",
+        "latest_version": "3.17.0",
+        "latest_published_at": "2026-12-11T09:08:54Z",
+        "release_url": "https://github.com/prometheus/prometheus/releases/tag/v3.17.0",
+        "advisory_sources": [
+          "https://api.github.com/advisories?ecosystem=go&affects=github.com/prometheus/prometheus&per_page=100",
+          "https://api.github.com/repos/prometheus/prometheus/security-advisories?per_page=100&state=published"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 3.17.0 (2026-12-11) is the latest release, past the 7-day wait and above every fixed version of the 6 repository advisories (highest 3.12.0; re-queried 2026-12-29). Its release notes list Go and golang.org/x/net security updates.",
+        "previous_row_fields": {
+          "target_version": "3.16.0",
+          "latest_version": "3.16.0",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+          "decision": "not-affected"
+        }
+      },
+      "dozzle": {
+        "component": "dozzle",
+        "current_version": "11.6.2",
+        "latest_version": "11.6.7",
+        "latest_published_at": "2026-12-25T18:18:14Z",
+        "release_url": "https://github.com/amir20/dozzle/releases/tag/v11.6.2",
+        "advisory_sources": [
+          "https://api.github.com/repos/amir20/dozzle/security-advisories?per_page=100&state=published",
+          "https://github.com/amir20/dozzle/security/advisories/GHSA-qjqf-gc43-r57c",
+          "https://github.com/amir20/dozzle/security/advisories/GHSA-52qg-m326-cwq5",
+          "https://github.com/amir20/dozzle/security/advisories/GHSA-5mcx-3wrg-pvwj"
+        ],
+        "decision": "patch",
+        "affected_confirmed": true,
+        "reason": "The selected 11.6.2 is in the published ranges of GHSA-qjqf-gc43-r57c (low, SSRF through the avatar of an OIDC user, to 11.6.4), GHSA-52qg-m326-cwq5 (medium, a changed users.yml password keeps its sessions, to 11.6.3) and GHSA-5mcx-3wrg-pvwj (high, setup window on Podman without /data, 11.6.0 to 11.6.2), all of 2026-12-22. This host uses OIDC, not users.yml, and Docker, not Podman. 11.6.7 (2026-12-25T18:18:14Z) is outside all three ranges and leaves the 7-day wait on 2027-01-01.",
+        "previous_row_fields": {
+          "target_version": "11.6.2",
+          "latest_version": "11.6.3",
+          "checked_at": "2026-12-16T09:30:00+00:00",
+          "current_declared": "amir20/dozzle:v11.6.2@sha256:eb26b30adc2284e7b1a0ba2aeda78b1665c5271942c4b00c9d68e5a313ea4ac9",
           "decision": "not-affected"
         }
       }
