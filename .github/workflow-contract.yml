@@ -1054,6 +1054,7 @@
         "tests.validation.test_n8n_general_mail.GeneralMailSql",
         "tests.validation.test_n8n_infra_status_mail.StatusSubmitSql",
         "tests.validation.test_n8n_drive_briefing.LedgerSql",
+        "tests.validation.test_n8n_study_note_relay.LedgerSql",
         "tests.validation.test_n8n_search_tools.SearchBudgetSql",
         "tests.validation.test_n8n_search_tools.IsolatedImport",
         "tests.validation.test_n8n_agent_gateway.GatewayLedgerSql",
