@@ -1,6 +1,6 @@
 ---
 title: "Study Note Relay"
-version: 0.1.2
+version: 0.1.3
 type: sdlc/spec
 status: draft
 owner: "@buenhyden"
@@ -23,8 +23,8 @@ created: "2026-12-29"
 
 Four study trackers in Google Drive name the finished study documents. The Blog-data
 Gateway has a queue for them, and a receiver app on the owner's Windows host writes them
-into the vault as notes. This Spec carries the documents from Drive to that queue, in
-support of [REQ-0008](../../01.requirements/0008-workflow.md) FR-0003.
+into the vault as notes. This Spec carries the documents from Drive to that queue, and three
+personal reports to the queue of the reports, in support of [REQ-0008](../../01.requirements/0008-workflow.md) FR-0003.
 
 ### Consumers
 
@@ -38,6 +38,8 @@ support of [REQ-0008](../../01.requirements/0008-workflow.md) FR-0003.
 1. An n8n flow that reads the round log and the list of notes of each study tracker and
    submits new and changed documents to the Gateway.
 2. A ledger of its own for the notes, with one switch for each tracker.
+3. A second flow on the same ledger for the morning brief, the daily review and the weekly
+   review (blog-data SPEC-0188).
 
 ### Out of Scope
 
@@ -46,7 +48,7 @@ support of [REQ-0008](../../01.requirements/0008-workflow.md) FR-0003.
 - The Gateway, the note format and the receiver app. The blog-data repository holds them
   (blog-data SPEC-0187).
 - The reports of SPEC-0008. Their flow, ledger and alert stay as they are.
-- A briefing of study rounds by email or Telegram.
+- A briefing of study rounds or personal reports by email or Telegram.
 
 ## Behavior Contract
 
@@ -81,6 +83,28 @@ It submits `run_id`, `note_key`, `title`, `doc_id`, `doc_modified`, `sha256`, `s
 `content` to `POST /v1/drive-notes` on the internal network. The answers mean the same as for
 the reports: `accepted`, `duplicate` and `held` are final, `superseded` is a failure. A held
 note is told, because its text is not in the vault and no other alert knows it.
+
+#### Personal Reports
+
+The owner approved the design on 2026-12-29: these reports go to the vault only. They
+therefore stay out of the ledger of the briefings, from which each new round would be
+mailed. Each of the three jobs has a tracker with the tab `회차 로그`. Only rows with exactly
+one of these keys are taken, also with `-rN`:
+
+| Job | Round key |
+| --- | --- |
+| `brief` | `brief-<YYYYMMDD>-0710-am` |
+| `daily-review` | `daily-review-<YYYYMMDD>-2000-night` |
+| `weekly-review` | `weekly-review-<YYYYMMDD>-2100-night` |
+
+Every other row of the log is passed over and is no failure, also one with an old key. A
+row with the number 0 and no address is a normal round without a document.
+
+The flow runs in the windows of the report relay, so the three reports can go from 07:18,
+20:08 and 23:08 on. It submits to `POST /v1/drive-exports` with the bundle
+`R-Personal-Briefing`. The checks of the document, of the folder and of a document that two
+rows name are those above; the title is neither read nor sent. The flow and the study flow
+see none of each other's trackers, notes and problems.
 
 ### Failure Behavior
 
@@ -121,6 +145,8 @@ note is told, because its text is not in the vault and no other alert knows it.
 - **AC-0004**: No document ID, address, token or credential is in this repository or in the
   workflow backup.
 - **AC-0005**: The relay of the reports sends and tells the same as before.
+- **AC-0006**: Each personal report reaches the Gateway once with the one bundle, no other row
+  of its log does, and no email or Telegram message holds more than its round key and a reason.
 
 ### Verification Strategy
 

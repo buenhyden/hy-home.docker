@@ -68,6 +68,8 @@ class P03RunnerConsumerTests(unittest.TestCase):
                 "vault-export-relay.json",
                 "infra/07-workflow/n8n/workloads/vault-export-relay/"
                 "study-note-relay.json",
+                "infra/07-workflow/n8n/workloads/vault-export-relay/"
+                "personal-report-relay.json",
                 "infra/07-workflow/n8n/workloads/error-alert/error-alert.json",
             },
             reviewed_paths,

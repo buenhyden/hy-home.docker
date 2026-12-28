@@ -1,6 +1,6 @@
 ---
 title: "Vault 보고서 중계"
-version: "1.0.10"
+version: "1.0.11"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -26,7 +26,7 @@ updated: "2026-12-29"
 
 - [generate_flows.py](generate_flows.py): 흐름의 생성기입니다. JSON은 직접 고치지 않습니다.
 - [vault-export-relay.json](vault-export-relay.json): 중계 흐름입니다(비활성).
-- [study-note-relay.json](study-note-relay.json), [study.sql](study.sql): 학습 노트 중계 흐름(비활성)과 그 원장 `study_note`입니다. 아래 [학습 노트](#학습-노트)를 봅니다.
+- [study-note-relay.json](study-note-relay.json), [notes.sql](notes.sql): 학습 노트 중계 흐름(비활성)과 그 원장 `vault_note`입니다. 아래 [학습 노트](#학습-노트)를 봅니다.
 - [Drive 회차 브리핑의 ledger.sql](../drive-briefing/ledger.sql): 회차 키마다 보고서와 전달 상태를 담는 원장 `drive_briefing.report`, 켜기 스위치 `drive_briefing.relay`입니다.
 
 ### Interfaces
@@ -60,6 +60,15 @@ updated: "2026-12-29"
 - **기다림**: 제목이 `[예정]`으로 시작하면 실패로 치지 않고 다음에 다시 봅니다.
 - **제목만 바뀐 문서**는 다시 보내지 않습니다. `held`인 노트만 예외로, 제목을 고치면 풀릴 수 있어 실행마다 다시 보냅니다.
 - **다른 이름의 회차 키**(`eng-`, `csce-` 등)는 바꿔 보내지 않습니다. 0건이면 무시하고 1건 이상이면 알립니다.
+
+#### 개인 보고서
+
+`Vault Export: Personal Reports`([personal-report-relay.json](personal-report-relay.json), 비활성)는 아침 브리핑, 일일 회고, 주간 회고의 트래커 세 개에서 `회차 로그`를 읽어 보고서 대기열(`POST /v1/drive-exports`)로 넘깁니다. 원장은 학습 노트와 같은 [notes.sql](notes.sql)이고, 흐름과 스위치, 알림은 서로 나뉩니다.
+
+- **vault에만 넣습니다.** 새 회차의 요약 메일과 Telegram은 나가지 않습니다. 브리핑 원장에 넣지 않는 이유입니다. 실패와 보류는 회차 키와 이유만 알립니다.
+- **고르는 회차 키**: `brief-YYYYMMDD-0710-am`, `daily-review-YYYYMMDD-2000-night`, `weekly-review-YYYYMMDD-2100-night`와 그 `-r2` 이상입니다. 다른 행과 옛 키는 실패로 치지 않고 건너뜁니다.
+- **건수가 0이고 주소가 빈 행**은 보낼 문서가 없는 정상 회차입니다. 1건 이상인데 주소가 없으면 `bad_url`로 알립니다.
+- **실행 시각**은 보고서 중계와 같아, 07:18, 20:08, 23:08 실행부터 각각 가져갑니다.
 
 #### Security Boundary
 
@@ -102,17 +111,21 @@ UPDATE drive_briefing.round SET reason = 'replaced_by_adhoc', updated_at = now()
 `노트 목록` 탭과 문서 첫 줄이 준비되고 blog-data가 수신 준비를 알린 뒤에 합니다. 단계마다 승인받습니다. 새 토큰은 필요 없습니다.
 
 1. 학습 트래커와 노트 폴더를 서비스 계정에 "뷰어"로 공유하고, 그 Google Cloud 프로젝트에 Sheets API가 켜져 있는지 확인합니다.
-2. `research_mail` DB에서 n8n Postgres 자격의 역할로 [study.sql](study.sql)을 실행합니다. 다시 실행해도 됩니다.
+2. `research_mail` DB에서 n8n Postgres 자격의 역할로 [notes.sql](notes.sql)을 실행합니다. 다시 실행해도 됩니다.
 3. `study-note-relay.json`을 비활성으로 import하고, 보고서 중계와 같은 자격 세 개(Postgres, 읽기 전용 Google, `drive_submit` Header Auth)를 연결한 뒤 활성화합니다.
 4. 트래커 하나를 넣고 켭니다. ID는 이 DB에만 둡니다.
 
    ```sql
-   INSERT INTO study_note.source (job_id, document_id, enabled) VALUES ('<작업>', '<스프레드시트 ID>', true);
+   INSERT INTO vault_note.source (job_id, document_id, enabled) VALUES ('<작업>', '<스프레드시트 ID>', true);
    ```
 
-5. 다음 실행 뒤 `study_note.note`의 상태와 Gateway의 `blog_ingestion_drive_notes`를 확인하고, vault에 노트가 생긴 뒤 나머지를 켭니다.
+5. 다음 실행 뒤 `vault_note.note`의 상태와 Gateway의 `blog_ingestion_drive_notes`를 확인하고, vault에 노트가 생긴 뒤 나머지를 켭니다.
 
-멈추려면 `study_note.source`의 `enabled`를 `false`로 바꿉니다. 대기열에 있는 노트는 남습니다.
+멈추려면 `vault_note.source`의 `enabled`를 `false`로 바꿉니다. 대기열에 있는 노트는 남습니다.
+
+#### 개인 보고서 중계 켜기
+
+blog-data가 수신 준비를 알린 뒤에 합니다. 순서는 위 학습 노트와 같고, 단계마다 승인받습니다. 흐름은 `personal-report-relay.json`, 자격은 같은 세 개, `job_id`는 `brief`, `daily-review`, `weekly-review`입니다. 트래커 ID와 보고서 내용은 저장소, 이슈, 로그에 남기지 않습니다.
 
 ## Checks
 
@@ -145,7 +158,7 @@ UPDATE drive_briefing.round SET reason = 'replaced_by_adhoc', updated_at = now()
 | `too_large`, `refused_<코드>` | 그 보고서만 보낼 수 없음. 바로 `failed` | 문서를 고치면 다시 봄. 문서가 아니라 Gateway 쪽 문제였다면 그것을 고친 뒤 그 회차의 `export_state`를 `new`, `doc_modified`를 NULL로 바꿈. 다른 회차는 계속 처리됨 |
 | `drive_<코드>`, `drive_folders_<이유>`, `gateway_<코드>`, `..._no_answer` | Google이나 Gateway가 받지 못함. 한 시간 넘으면 `late`로 알림 | 자격, Gateway 상태와 토큰을 확인 |
 
-학습 노트의 오류는 `VAULT_RELAY <회차 키>/<노트 키> <이유>`나 `VAULT_RELAY <작업> <이유>`입니다. 위 표에 더해 다음 이유가 있습니다. 상태는 `study_note.note`와 `study_note.source`에서 봅니다.
+학습 노트의 오류는 `VAULT_RELAY <회차 키>/<노트 키> <이유>`나 `VAULT_RELAY <작업> <이유>`입니다. 위 표에 더해 다음 이유가 있습니다. 상태는 `vault_note.note`와 `vault_note.source`에서 봅니다.
 
 | 이유 | 뜻 | 조치 |
 | --- | --- | --- |
