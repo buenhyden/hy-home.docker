@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay Task"
-version: 0.1.13
+version: 0.1.14
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -155,8 +155,20 @@ Gateway token and n8n Relay rollout steps.
   notes (`/v1/drive-notes`, table `drive_notes`); the schema stays 7 and Traefik does not
   open the new path. On a copy of the live data without a network, the new image, the
   running one and the new one again each started, refused a request without a token and
-  kept the 141 reports and 36 Drive reports. The pin changes here; the exchange on the
-  host waits for the owner.
+  kept the 141 reports and 36 Drive reports. The pin changed in PR 1883.
+- W2, Node.js 26 exchange (2026-12-28 23:32 KST): with the mail flow and the relay off
+  and after a backup, `blog-ingestion` was recreated on that image. It was healthy
+  within 22 seconds and kept 141 reports and 37 Drive reports. The mail flow (23:48) and
+  the receiver on the PC (23:43) succeeded afterwards. The first run of the relay on it
+  is due on 2026-12-29 at 07:08.
+- W3, waiting reports: 12 Drive reports stay `waiting` (6 world news, 5 IT news, 1
+  email). blog-data confirmed on 2026-12-28 that their text is in the vault, but the
+  receiver could not read an item from them (`PARSE_FAILED`) and sends no ACK then. They
+  are not to be changed in the database. While they wait, `BlogReceiverRunStale` also
+  fires when the PC is only off for an hour. More than 12 is news for blog-data.
+- W3, study notes: the PC gets `GET /v1/drive-notes` and its ACK through Traefik, with
+  the source check, limits and scopes of the Drive reports. Their submission stays
+  internal.
 
 #### Lifecycle Events
 

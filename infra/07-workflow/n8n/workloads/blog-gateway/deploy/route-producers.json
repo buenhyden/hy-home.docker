@@ -101,6 +101,24 @@
       "producer": "drive-export",
       "scope": "drive_ack",
       "status": "active"
+    },
+    {
+      "route": "Receiver app Drive study note read",
+      "router": "drive-note-read",
+      "method": "GET",
+      "path": "/v1/drive-notes",
+      "producer": "drive-export",
+      "scope": "drive_read",
+      "status": "active"
+    },
+    {
+      "route": "Receiver app Drive study note ACK",
+      "router": "drive-note-ack",
+      "method": "POST",
+      "path": "/v1/drive-notes/{id}/acks",
+      "producer": "drive-export",
+      "scope": "drive_ack",
+      "status": "active"
     }
   ]
 }

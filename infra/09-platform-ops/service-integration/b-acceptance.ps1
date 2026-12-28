@@ -65,9 +65,10 @@ $Cases = @(
   Case 'file/blog-export.yml/blog-export-ack' 'blog-export' "/v1/exports/$Uuid/acks" @(401) 'POST'
   Case 'file/blog-export.yml/blog-mail-triage-read' 'blog-export' '/v1/candidates?kind=mail&status=pending' @(401)
   Case 'file/blog-export.yml/blog-mail-triage' 'blog-export' "/v1/candidates/$Uuid/triage" @(401) 'POST'
-  # The Gateway answers 404 until its image serves the Drive reports.
-  Case 'file/blog-export.yml/drive-export-read' 'blog-export' '/v1/drive-exports' @(401, 404)
-  Case 'file/blog-export.yml/drive-export-ack' 'blog-export' "/v1/drive-exports/$Uuid/acks" @(401, 404) 'POST'
+  Case 'file/blog-export.yml/drive-export-read' 'blog-export' '/v1/drive-exports' @(401)
+  Case 'file/blog-export.yml/drive-export-ack' 'blog-export' "/v1/drive-exports/$Uuid/acks" @(401) 'POST'
+  Case 'file/blog-export.yml/drive-note-read' 'blog-export' '/v1/drive-notes' @(401)
+  Case 'file/blog-export.yml/drive-note-ack' 'blog-export' "/v1/drive-notes/$Uuid/acks" @(401) 'POST'
   Case 'file/hermes-otlp.yml/hermes-otlp' 'hermes-otlp' '/v1/traces' @(401) 'POST'
   Case 'file/blog-receiver-otlp.yml/blog-receiver-otlp' 'blog-receiver-otlp' '/v1/metrics' @(401) 'POST'
 )
