@@ -39,15 +39,15 @@ while read -r P01_SOURCE_HASH P01_SOURCE_PATH; do
   printf '%s  %s\n' "$P01_SOURCE_HASH" "$P01_CLIENT_DIR/$P01_SOURCE_PATH" | /usr/bin/sha256sum -c - || exit 1
   /usr/bin/chmod 0400 "$P01_CLIENT_DIR/$P01_SOURCE_PATH" || exit 1
 done <<'P01_SOURCE_MANIFEST'
-0aead560593cd30d4e0f2d45f1a7a69a2ac7c1dd032c3abca6c1c6270daf861b infra/03-security/openbao/scripts/protected-maintenance.py
-e3990624265db39a4b3ffaaaf6910800492559cb8ae41e25dae4672fc854389e infra/03-security/openbao/scripts/protected-token-operations.py
-e9a1c8cae939553a81228f20d2db9b609a5fa05b72e3e62047f826f13a82f8df infra/03-security/openbao/scripts/protected-raft-snapshot.py
-48ff7d0e0ee6e39b00c5105df5fa20891b70ac5e0e820715aad0b675ab028868 infra/03-security/openbao/scripts/protected-snapshot-archive.py
-fd266cdd46d950cc8d6cc8704497fd1454bd51c47f1c4b071b24cfbf79bba724 infra/03-security/openbao/scripts/protected-snapshot-custody.py
-b8ca7119aa7bb877ab5fdd713499e4045751a1b8de108a76636c1c942cfd47b7 infra/03-security/openbao/scripts/protected-semantic-restore.py
-b5aa92bdf528eb92993fc46061ead65b72bf71efe30182cca7cc5b5706ab396e infra/03-security/openbao/scripts/protected-semantic-execution.py
+c1dc7ca70e2c351c3fd61f39060f5bb174a92e5d482d0ec4cf5c503656089cb0 infra/03-security/openbao/scripts/protected-maintenance.py
+8a1bd1de5d76b59aacecea2e6f5d54b98c549904516ddb32f5cb6091533b2a4c infra/03-security/openbao/scripts/protected-token-operations.py
+95fc9e6f9a0faf6dd68a117a4b46c1610cbcbc8e2375a76be1eb8c556b416dcc infra/03-security/openbao/scripts/protected-raft-snapshot.py
+b4896724d7af7798a5864cabf4f452b53b5d9b6686807adc667653476c4e56d7 infra/03-security/openbao/scripts/protected-snapshot-archive.py
+7f7bf92d590c16234f49eba93312579b3e5af27e04e81cd9da10048114fcc57d infra/03-security/openbao/scripts/protected-snapshot-custody.py
+fc4efb93123761efce50e150ccca167db7670b8115415c2eccba6eecd4248d43 infra/03-security/openbao/scripts/protected-semantic-restore.py
+8eb222b2a1f273ed5d7fa5a33e93c0d73ea8fd164c454f974472c89ba211f986 infra/03-security/openbao/scripts/protected-semantic-execution.py
 1aa658e05aee76127c7961abd218020fe6a319fd26253c78ecefb3ae99d4b622 infra/03-security/openbao/config/policies/backup-snapshot.hcl
-2f5f75a9709e3a12375d734e4ac3d4e2be04fef73b306411269bed7882275fb8 infra/03-security/openbao/scripts/protected-renderer-roles.py
+ee19f88ac79ccb992c669714d4483a5d33d12538ab25e926dfc672c0ba3920f3 infra/03-security/openbao/scripts/protected-renderer-roles.py
 62d6c50034e680a3dfc8a269386c9f579f30f1e5dd0c59c7cda1855b4966088f infra/03-security/openbao/config/policies/renderer.hcl
 0ab86b526e0506b658184e0be20a9713a737262f921f1019f2f38609c394d3e5 infra/03-security/openbao/config/policies/renderer-issuer.hcl
 a42f0b23de31acbeaf3c88761ebc2ba5a696fbdfcfe6667062ed864e9998a7a5 infra/03-security/openbao/config/policies/renderer-cleanup.hcl

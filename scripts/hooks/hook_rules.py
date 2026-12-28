@@ -199,7 +199,7 @@ def stop_rule_enabled(root: pathlib.Path) -> bool:
         lines, _ = _split_frontmatter(
             (root / RULES_DIRECTORY / STOP_RULE).read_text(encoding="utf-8")
         )
-    except (OSError, UnicodeError):
+    except OSError, UnicodeError:
         return True
     for line in lines:
         key, _, value = line.partition(":")
@@ -344,7 +344,7 @@ def _git(directory: pathlib.Path, location: list[str], *arguments: str) -> str |
             timeout=3,
             check=False,
         )
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         return None
     return result.stdout.strip() if result.returncode == 0 else None
 

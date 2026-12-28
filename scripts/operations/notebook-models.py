@@ -74,7 +74,7 @@ def main(argv=None):
     except KeyboardInterrupt:
         print("Model registration cancelled; no completion claimed.", file=sys.stderr)
         return 130
-    except (PolicyError, ApiError, OSError, TypeError, ValueError):
+    except PolicyError, ApiError, OSError, TypeError, ValueError:
         print(
             "Model registration failed; input values and API bodies are not printed.",
             file=sys.stderr,

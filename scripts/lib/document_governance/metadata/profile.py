@@ -29,7 +29,7 @@ def _repository_root() -> pathlib.Path:
     try:
         descriptor = os.fstat(int(match.group(1)))
         direct = fallback.stat()
-    except (OSError, ValueError, OverflowError):
+    except OSError, ValueError, OverflowError:
         raise SystemExit(_ROOT_ERROR) from None
     if not stat.S_ISDIR(descriptor.st_mode) or (
         descriptor.st_dev,

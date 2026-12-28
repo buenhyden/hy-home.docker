@@ -100,7 +100,7 @@ def _recorded(text, kind: type):
         return kind()
     try:
         value = json.loads(text)
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return None
     if not isinstance(value, kind):
         return None
@@ -279,7 +279,7 @@ def report(
     degraded = memory_layout.path(directory, "degraded_log")
     try:
         lines = capture.degraded_lines(directory)
-    except (OSError, UnicodeDecodeError):
+    except OSError, UnicodeDecodeError:
         lines = []
         fail("capture", "degraded.log unavailable", 1, CAPTURE_OWNER,
              f"check {degraded}")  # fmt: skip
@@ -334,7 +334,7 @@ def report(
     elif status_path.is_file():
         try:
             status = json.loads(status_path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except OSError, ValueError:
             status = None
             fail("analysis", "analysis-status.json unreadable", 1, ANALYSIS_OWNER,
                  "session_analysis.py status")  # fmt: skip
@@ -532,7 +532,7 @@ def report(
             run = json.loads(path.read_text(encoding="utf-8"))
             if not isinstance(run, dict):
                 raise ValueError("not an object")
-        except (OSError, ValueError):
+        except OSError, ValueError:
             fail("dispatch", f"{name} unreadable", 1, DISPATCH_OWNER,
                  "inspect that run folder")  # fmt: skip
             continue

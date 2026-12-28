@@ -21,7 +21,7 @@ import time
 import types
 from pathlib import Path
 
-MAINTENANCE_SHA256 = "0aead560593cd30d4e0f2d45f1a7a69a2ac7c1dd032c3abca6c1c6270daf861b"
+MAINTENANCE_SHA256 = "c1dc7ca70e2c351c3fd61f39060f5bb174a92e5d482d0ec4cf5c503656089cb0"
 PRIOR_POLICY_SHA256 = "84af105c666312712a0d6809e0a4c037ed66e7157027e94ac1d79c132131a608"
 POLICY_SHA256 = "1aa658e05aee76127c7961abd218020fe6a319fd26253c78ecefb3ae99d4b622"
 POLICY_FILE = "infra/03-security/openbao/config/policies/backup-snapshot.hcl"
@@ -123,7 +123,7 @@ def load_maintenance():
 
 try:
     BASE = load_maintenance()
-except (BindingBlocked, OSError, ValueError):
+except BindingBlocked, OSError, ValueError:
     BASE = None
 
 Blocked = BASE.Blocked if BASE else BindingBlocked
@@ -402,7 +402,7 @@ class TokenAPI:
             if time.monotonic() >= deadline:
                 raise Indeterminate()
             return None if response.status == 204 else BASE.parse_response(raw)
-        except (OSError, http.client.HTTPException, ValueError):
+        except OSError, http.client.HTTPException, ValueError:
             raise Indeterminate() from None
         except Blocked:
             if method == "POST":
@@ -743,7 +743,7 @@ def main(arguments=None):
             file=sys.stderr,
         )
         return 2
-    except (Blocked, BindingBlocked, OSError, ValueError, EOFError, KeyboardInterrupt):
+    except Blocked, BindingBlocked, OSError, ValueError, EOFError, KeyboardInterrupt:
         print(
             "BLOCKED: no completion claimed; preserve protected custody",
             file=sys.stderr,

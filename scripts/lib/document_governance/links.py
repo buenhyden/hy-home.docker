@@ -800,7 +800,7 @@ def build_document_graph(
                 )
             )
             continue
-        except (OSError, OperationsAuthorityError):
+        except OSError, OperationsAuthorityError:
             input_findings.append(
                 LinkFinding(
                     relative.as_posix(), "document-unreadable", relative.as_posix()
@@ -1438,7 +1438,7 @@ def _checked_root_registry(root: pathlib.Path):
 
     try:
         return load_registry(pathlib.Path(root) / "docs/99.templates/registry.json")
-    except (RegistryError, OSError, ValueError):
+    except RegistryError, OSError, ValueError:
         return None
 
 
@@ -1471,7 +1471,7 @@ def _is_terminal_task(
                 pathlib.Path(node.path.as_posix()), node.text
             ).body
             items = _execution_item_rows(body, registry, node.path)
-        except (FrontmatterError, SpecPackageError, ValueError):
+        except FrontmatterError, SpecPackageError, ValueError:
             return False
         if not items:
             return False
@@ -2266,7 +2266,7 @@ def _task_status(node: DocumentNode, registry) -> object:
     try:
         body = frontmatter_record_from_text(node.path.as_posix(), node.text).body
         rows = spec_packages._execution_item_rows(body, registry, node.path)
-    except (FrontmatterError, spec_packages.SpecPackageError):
+    except FrontmatterError, spec_packages.SpecPackageError:
         return None
     if not rows:
         return None

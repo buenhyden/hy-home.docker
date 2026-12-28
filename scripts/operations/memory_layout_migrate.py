@@ -1001,7 +1001,7 @@ def _tolerated(line: str, since: str) -> bool:
     stamp, _, rest = line.partition(" ")
     try:
         after = dt.datetime.fromisoformat(stamp) >= dt.datetime.fromisoformat(since)
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return False
     return after and rest.split(" ", 1)[0] == GATE_REFUSED
 
@@ -1020,7 +1020,7 @@ def _set_aside_refusals(m: Migration) -> None:
     for relative in (log, f"{log}.1"):  # a fenced hook may rotate its log
         try:
             lines = [x for x in (root / relative).read_text().splitlines() if x.strip()]
-        except (FileNotFoundError, UnicodeDecodeError):
+        except FileNotFoundError, UnicodeDecodeError:
             continue  # absent, or counted as content by `_left`
         if lines and all(_tolerated(line, since) for line in lines):
             _move(m, [relative], f"gate_refused-{time.time_ns()}")
@@ -1247,7 +1247,7 @@ def _live_run(run: Path) -> bool:
         return False
     try:
         return process_status(json.loads(owner.read_text())) != "absent"
-    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+    except OSError, ValueError, TypeError, KeyError, AttributeError:
         return True
 
 

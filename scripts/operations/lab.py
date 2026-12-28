@@ -1215,7 +1215,7 @@ def _compose_services(path: str) -> set[str] | None:
         return None
     try:
         loaded = yaml.safe_load(file.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, yaml.YAMLError):
+    except OSError, UnicodeDecodeError, yaml.YAMLError:
         return None
     return (
         set((loaded or {}).get("services") or {}) if isinstance(loaded, dict) else set()
@@ -1228,7 +1228,7 @@ def _root_includes() -> set[str]:
 
     try:
         loaded = yaml.safe_load((ROOT / "docker-compose.yml").read_text("utf-8"))
-    except (OSError, UnicodeDecodeError, yaml.YAMLError):
+    except OSError, UnicodeDecodeError, yaml.YAMLError:
         return set()
     items = (loaded or {}).get("include") or [] if isinstance(loaded, dict) else []
     return {str(item.get("path") if isinstance(item, dict) else item) for item in items}
@@ -2192,7 +2192,7 @@ def cmd_up(args, env, *, wait: bool = True, operation_id=None) -> int:
             admission=admission,
             token=claimed["token"],
         )
-    except (subprocess.TimeoutExpired, KeyboardInterrupt):
+    except subprocess.TimeoutExpired, KeyboardInterrupt:
         write_entry(target, {**entry, "state": "failed"})
         raise
     reason = result.stderr.strip() if result.returncode != 0 else None
@@ -2421,7 +2421,7 @@ def supervise(
                 admission=admission,
                 token=token,
             )
-        except (subprocess.SubprocessError, ValueError, LabError):
+        except subprocess.SubprocessError, ValueError, LabError:
             pass  # the caller's `down` still removes the project
         return outcome, code
     finally:
@@ -2614,7 +2614,7 @@ def cmd_reap(args, env) -> int:
                         snapshot_token=entry.get("admission_token"),
                     ),
                 )
-            except (LabError, OSError, ValueError, subprocess.SubprocessError):
+            except LabError, OSError, ValueError, subprocess.SubprocessError:
                 code = max(code, 1)  # one stuck LAB must not stop the others
     return code
 

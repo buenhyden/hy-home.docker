@@ -170,7 +170,7 @@ def refuse(detail, status=400):
 def _expiry(value):
     try:
         moment = datetime.datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
     return moment.replace(tzinfo=datetime.UTC).timestamp()
 
@@ -207,7 +207,7 @@ def load_consumers(path=None):
         items = data["consumers"] if data.get("version") == 1 else None
         if isinstance(items, list) and all(_valid_consumer(c) for c in items):
             consumers = items
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+    except OSError, ValueError, KeyError, TypeError, AttributeError:
         consumers = None
     with _state_lock:
         _consumers_cache = (key, consumers)
@@ -623,7 +623,7 @@ def _small_json(raw):
         return None
     try:
         parsed = json.loads(raw)
-    except (ValueError, RecursionError):
+    except ValueError, RecursionError:
         return None
     return parsed if isinstance(parsed, dict) else None
 
@@ -802,7 +802,7 @@ def serve(operation, consumer, upstream_path, job_id, raw, key):
         return _relay(operation, status, raw, retry_after)
     try:
         body = json.loads(raw)
-    except (ValueError, RecursionError):
+    except ValueError, RecursionError:
         raise refuse("body is not JSON") from None
     body = NORMALIZERS[operation](body)
     host = _target_host(body)
@@ -841,7 +841,7 @@ def _peer_gone(sock):
     try:
         readable, _, _ = select.select([sock], [], [], 0)
         return bool(readable) and sock.recv(1, socket.MSG_PEEK) == b""
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return True
 
 
@@ -867,7 +867,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(data)
-        except (BrokenPipeError, ConnectionResetError):
+        except BrokenPipeError, ConnectionResetError:
             raise ClientClosed(status) from None
 
     def _closed(self, diagnostic_id, consumer_id, operation, ready_status):

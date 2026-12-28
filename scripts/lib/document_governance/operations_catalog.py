@@ -174,7 +174,7 @@ def _kill_and_reap(process: subprocess.Popen[bytes]) -> None:
     if process.poll() is None:
         try:
             os.killpg(process.pid, signal.SIGKILL)
-        except (OSError, ProcessLookupError):
+        except OSError, ProcessLookupError:
             try:
                 process.kill()
             except OSError:
@@ -287,7 +287,7 @@ def _run_git_bounded(
         for stream in streams:
             try:
                 selector.unregister(stream)
-            except (KeyError, ValueError):
+            except KeyError, ValueError:
                 pass
             if not stream.closed:
                 stream.close()
@@ -1931,7 +1931,7 @@ def _incident_closure_findings(
             # One read serves every candidate; none is read when none is named.
             inventory = _owner_inventory(root) if candidates else ()
             valid = any(_current_owner(inventory, value) for value in candidates)
-    except (KeyError, OSError, ValueError, UnicodeError):
+    except KeyError, OSError, ValueError, UnicodeError:
         valid = False
     if not valid:
         return (

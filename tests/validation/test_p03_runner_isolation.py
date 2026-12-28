@@ -482,7 +482,7 @@ class P03RunnerNativeRehearsal(unittest.TestCase):
         if result.returncode:
             try:
                 failure = json.loads(result.stdout).get("failure", {})
-            except (AttributeError, TypeError, ValueError):
+            except AttributeError, TypeError, ValueError:
                 failure = {}
             kind = failure.get("kind")
             error = failure.get("error", {})
@@ -513,7 +513,7 @@ class P03RunnerNativeRehearsal(unittest.TestCase):
             raise RehearsalFailure("n8n REST operation failed (payload withheld)")
         try:
             value = json.loads(result.stdout)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             raise RehearsalFailure("n8n REST safe summary rejected") from None
         if not isinstance(value, dict):
             raise RehearsalFailure("n8n REST safe summary shape rejected")
@@ -775,7 +775,7 @@ class P03RunnerNativeRehearsal(unittest.TestCase):
             raise RehearsalFailure("execution cancellation failed (output withheld)")
         try:
             summary = json.loads(result.stdout)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             raise RehearsalFailure("cancellation safe summary rejected") from None
         if summary not in (
             {"status": 200, "accepted": True},

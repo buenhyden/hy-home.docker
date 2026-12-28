@@ -47,7 +47,7 @@ def captured(argv, *, data=None, allow_failure=False, timeout=60):
             timeout=timeout,
             check=False,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         raise RehearsalFailure(
             "isolated fixture command unavailable or timed out"
         ) from None
@@ -95,7 +95,7 @@ class OwnedFixture:
         inspected = self.docker("image", "inspect", self.image)
         try:
             image = json.loads(inspected.stdout)[0]
-        except (ValueError, IndexError, KeyError):
+        except ValueError, IndexError, KeyError:
             raise RehearsalFailure("cached image identity unavailable") from None
         if image.get("Id") != self.image or image.get("Architecture") != "amd64":
             raise RehearsalFailure(
@@ -269,7 +269,7 @@ class OwnedFixture:
         )
         try:
             identity = created.stdout.strip().decode("ascii")
-        except (AttributeError, UnicodeError):
+        except AttributeError, UnicodeError:
             raise RehearsalFailure("created container identity unavailable") from None
         if not re.fullmatch(r"[a-f0-9]{64}", identity):
             raise RehearsalFailure("created container identity unavailable")
@@ -303,7 +303,7 @@ class OwnedFixture:
                     ):
                         raise ValueError()
                     names.add(name)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             raise RehearsalFailure("created container mounts unavailable") from None
         return names
 
@@ -360,7 +360,7 @@ class OwnedFixture:
                 or not 0 <= state["exit_code"] <= 255
             ):
                 return "STATE_UNAVAILABLE"
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             return "STATE_UNAVAILABLE"
         if state["running"] and (state["oom_killed"] or state["exit_code"] != 0):
             return "STATE_UNAVAILABLE"

@@ -92,7 +92,7 @@ class OpenBaoClientCases:
             connection.request("GET", path)
             response = connection.getresponse()
             return response.status, response.read()
-        except (OSError, http.client.HTTPException):
+        except OSError, http.client.HTTPException:
             return 0, b""
         finally:
             connection.close()

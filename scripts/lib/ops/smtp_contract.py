@@ -506,7 +506,7 @@ def _proof_receipt(root, proof):
         receipt = json.loads(
             _proof_bytes(root, proof), object_pairs_hook=_unique_object
         )
-    except (json.JSONDecodeError, UnicodeDecodeError):
+    except json.JSONDecodeError, UnicodeDecodeError:
         raise ContractError("audit_receipt_invalid") from None
     if not isinstance(receipt, dict) or set(receipt) != PROOF_KEYS:
         raise ContractError("audit_receipt_invalid")
@@ -602,7 +602,7 @@ def _quarantine_remove(parent, name, snapshot, on_mutation=None):
         _unchanged(parent, temporary, adjusted)
         os.unlink(temporary, dir_fd=parent)
         os.fsync(parent)
-    except (OSError, ContractError):
+    except OSError, ContractError:
         try:
             _rename_noreplace(parent, temporary, name)
             os.fsync(parent)
@@ -655,7 +655,7 @@ def _publish_metadata(parent, snapshot, updated, on_mutation=None):
         os.unlink(displaced, dir_fd=parent)
         moved = False
         os.fsync(parent)
-    except (OSError, ContractError):
+    except OSError, ContractError:
         if moved and not published:
             try:
                 _rename_noreplace(parent, displaced, "SENSITIVE_ENV_VARS.md")

@@ -198,7 +198,7 @@ class DockerNotebookRuntime:
                 ) as response:
                     if response.status == 200:
                         return endpoint
-            except (OSError, urllib.error.URLError):
+            except OSError, urllib.error.URLError:
                 pass
             self._sleep(0.5)
         raise NativeFixtureError("notebook_start_timeout")
@@ -593,7 +593,7 @@ class DockerNotebookRuntime:
                 shutil.rmtree(self.root)
                 self.root = None
                 self._root_identity = None
-            except (NativeFixtureError, OSError):
+            except NativeFixtureError, OSError:
                 failures.append("host")
         if failures:
             raise NativeFixtureError("native_cleanup_incomplete")

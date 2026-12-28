@@ -194,7 +194,7 @@ def _positive_limit(value: object, kind: str) -> bool:
                 and value > 0
                 and (kind != "pids" or int(value) == value)
             )
-        except (OverflowError, ValueError):
+        except OverflowError, ValueError:
             return False
     if not isinstance(value, str) or len(value) > 64:
         return False
@@ -322,13 +322,13 @@ def _compose(
                 check=False,
                 timeout=120,
             )
-        except (OSError, subprocess.TimeoutExpired):
+        except OSError, subprocess.TimeoutExpired:
             raise ValueError("compose_render_unavailable") from None
     if result.returncode != 0:
         raise ValueError("compose_render_failed")
     try:
         model = json.loads(result.stdout)
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         raise ValueError("compose_render_invalid") from None
     if not isinstance(model, dict) or not isinstance(model.get("services"), dict):
         raise ValueError("compose_render_invalid")

@@ -159,7 +159,7 @@ class WikiAlertRuleNativeTests(unittest.TestCase):
                 check=False,
                 timeout=30,
             )
-        except (subprocess.TimeoutExpired, OSError):
+        except subprocess.TimeoutExpired, OSError:
             self.skipTest("NOT_RUN: cached promtool container did not finish")
         if present.returncode:
             self.skipTest("NOT_RUN: the running Prometheus image is not cached")
@@ -174,7 +174,7 @@ class WikiAlertRuleNativeTests(unittest.TestCase):
                 ],
                 capture_output=True, text=True, check=False, timeout=120,
             )  # fmt: skip
-        except (subprocess.TimeoutExpired, OSError):
+        except subprocess.TimeoutExpired, OSError:
             self.skipTest("NOT_RUN: cached promtool container did not finish")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 

@@ -93,7 +93,7 @@ def _expected_document_type(profile_id: str) -> str:
 
     try:
         return document_type(profile_id)
-    except (KeyError, RegistryError):
+    except KeyError, RegistryError:
         return profile_id
 
 
@@ -980,7 +980,7 @@ def _metadata_at_ref(
         return _normalized_document_values(
             path, _parse_frontmatter_text(known_text), profiles
         )
-    except (FrontmatterError, RegistryError):
+    except FrontmatterError, RegistryError:
         return None
 
 
@@ -1653,7 +1653,7 @@ def _declares_execution_items(
     markers = {"### " + subsection, "#### " + subsection}
     try:
         lines = pathlib.Path(record.path).read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
+    except OSError, UnicodeDecodeError:
         return False
     lines = lines.splitlines()
     return header in lines and any(marker in lines for marker in markers)

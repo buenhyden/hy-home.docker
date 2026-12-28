@@ -53,7 +53,7 @@ def _run(argv, *, timeout, stdin=None):
         done = subprocess.run(
             argv, input=stdin, capture_output=True, timeout=timeout, check=False
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return 1, b""
     return done.returncode, done.stdout + done.stderr
 

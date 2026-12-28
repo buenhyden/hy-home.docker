@@ -264,7 +264,7 @@ class OwnedDocker:
             if not isinstance(value, dict):
                 raise ValueError
             return value
-        except (TypeError, ValueError, json.JSONDecodeError):
+        except TypeError, ValueError, json.JSONDecodeError:
             raise NativeFixtureError("owned_resource_metadata_invalid") from None
 
     def remove_container(self, name: str) -> None:
@@ -459,7 +459,7 @@ class OwnedDocker:
         except BlockingIOError:
             os.close(descriptor)
             raise NativeFixtureError("native_lock_held") from None
-        except (OSError, NativeFixtureError):
+        except OSError, NativeFixtureError:
             if "descriptor" in locals():
                 os.close(descriptor)
             raise

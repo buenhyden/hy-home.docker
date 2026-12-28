@@ -85,7 +85,7 @@ def main():
         monitor = read_secret(Path("/run/secrets/dev_pg_monitor_password"))
         if monitor == admin:
             raise ValueError("monitor secret reuses the admin secret")
-    except (ValueError, OSError, UnicodeError):
+    except ValueError, OSError, UnicodeError:
         print("invalid monitor secret reference", file=sys.stderr)
         return 64
     env = {**os.environ, "PGPASSWORD": admin, "DEV_MONITOR_PASSWORD": monitor}

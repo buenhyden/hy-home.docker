@@ -53,7 +53,7 @@ def captured(args, *, check=True, timeout=180, input_=None, env=None):
             input=input_,
             env=env,
         )
-    except (subprocess.TimeoutExpired, OSError):
+    except subprocess.TimeoutExpired, OSError:
         raise RehearsalFailure(
             "isolated fixture command timeout/unavailable (output withheld)"
         ) from None
@@ -174,7 +174,7 @@ func main() {
         try:
             summary = json.loads(result.stdout)
             return summary["status"], summary["smtp_failure"], summary["total"]
-        except (ValueError, KeyError, TypeError):
+        except ValueError, KeyError, TypeError:
             raise RehearsalFailure(
                 "owned HTTP peer returned invalid status summary"
             ) from None
@@ -586,7 +586,7 @@ func main() {
                     ).returncode
                     != 0
                 )
-            except (subprocess.TimeoutExpired, RehearsalFailure):
+            except subprocess.TimeoutExpired, RehearsalFailure:
                 failed = True
         if self.network_created:
             failed |= (

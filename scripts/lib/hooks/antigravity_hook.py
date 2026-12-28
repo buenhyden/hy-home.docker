@@ -232,7 +232,7 @@ def _is_new_user_turn(
     previous = None
     try:
         previous = json.loads(state_file.read_text(encoding="utf-8")).get("digest")
-    except (OSError, ValueError, AttributeError):
+    except OSError, ValueError, AttributeError:
         previous = None
     if previous == prompt_digest:
         return False
@@ -357,7 +357,7 @@ def session_start_output(status: int, output: str) -> dict[str, object]:
     try:
         result = json.loads(output) if status == 0 and output.strip() else {}
         context = result["hookSpecificOutput"]["additionalContext"]
-    except (ValueError, KeyError, TypeError):
+    except ValueError, KeyError, TypeError:
         return {}
     if not isinstance(context, str) or not context:
         return {}

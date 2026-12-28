@@ -151,7 +151,7 @@ def _git(root: pathlib.Path, *args: str) -> str | None:
             timeout=30,
             check=False,
         )
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         return None
     return result.stdout if result.returncode == 0 else None
 
@@ -178,7 +178,7 @@ def base_rows(root: pathlib.Path) -> list[dict[str, str]] | None:
         return [] if _git(root, "cat-file", "-e", base.strip()) is not None else None
     try:
         rows = json.loads(blob).get("pending_disposition", [])
-    except (ValueError, AttributeError):
+    except ValueError, AttributeError:
         return None
     return rows if isinstance(rows, list) else None
 

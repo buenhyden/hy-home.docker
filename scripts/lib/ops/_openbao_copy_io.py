@@ -206,5 +206,5 @@ def verified_context(held, expected_sha256):
         context.load_verify_locations(cadata=held.data.decode("ascii"))
         held.check()
         return context
-    except (ValueError, UnicodeError, ssl.SSLError):
+    except ValueError, UnicodeError, ssl.SSLError:
         raise MigrationError("copy_ca_invalid") from None

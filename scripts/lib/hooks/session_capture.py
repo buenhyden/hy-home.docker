@@ -600,7 +600,7 @@ def _stale(path: Path) -> bool:
             first = stream.readline(64)
         stamp = dt.datetime.fromisoformat(first[:25].decode())
         return dt.datetime.now(dt.UTC) - stamp > dt.timedelta(days=DEGRADED_LOG_DAYS)
-    except (OSError, ValueError, TypeError, UnicodeDecodeError):
+    except OSError, ValueError, TypeError, UnicodeDecodeError:
         return False
 
 
@@ -913,7 +913,7 @@ def _after(line: object, cutoff: int) -> bool:
     try:
         stamp = str(line.get("timestamp")).replace("Z", "+00:00")
         parsed = dt.datetime.fromisoformat(stamp)
-    except (AttributeError, ValueError):
+    except AttributeError, ValueError:
         return False
     return parsed.tzinfo is not None and parsed.timestamp() >= cutoff
 
@@ -1044,7 +1044,7 @@ def status(directory: Path) -> dict:
     path = memory_layout.path(directory, "sessions")
     try:
         lines = degraded_lines(directory)
-    except (OSError, UnicodeDecodeError):
+    except OSError, UnicodeDecodeError:
         lines = ["degraded.log unreadable"]
     refusals = [line for line in lines if f" {GATE_REFUSED} " in line]
     failures = [line for line in lines if f" {GATE_REFUSED} " not in line]

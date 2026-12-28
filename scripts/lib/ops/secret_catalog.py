@@ -580,7 +580,7 @@ def generation_allowed(catalog, identifier):
                 for lane in LIFECYCLE_FIELDS - {"declared"}
             )
         )
-    except (ValueError, TypeError, KeyError):
+    except ValueError, TypeError, KeyError:
         return False
 
 
@@ -819,6 +819,6 @@ def main(argv=None):
                 )
             )
         return 0
-    except (ValueError, TypeError, KeyError, OSError, ImportError):
+    except ValueError, TypeError, KeyError, OSError, ImportError:
         print("P02_METADATA_BLOCKED", file=sys.stderr)
         return 2

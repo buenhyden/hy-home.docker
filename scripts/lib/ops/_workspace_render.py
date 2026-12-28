@@ -129,7 +129,7 @@ def _prepare_sources(copied, sources):
             doc = yaml.compose((copied / source).read_bytes())
             transformed = transform(doc, source)
             (copied / source).write_text(yaml.serialize(transformed), encoding="utf-8")
-        except (InventoryError, OSError, ValueError, yaml.YAMLError):
+        except InventoryError, OSError, ValueError, yaml.YAMLError:
             blocked.append(source)
     return substitutions, blocked
 
@@ -464,7 +464,7 @@ def render_inventory(
                         "service_count": count,
                     }
                 )
-            except (OSError, subprocess.TimeoutExpired, ValueError, TypeError):
+            except OSError, subprocess.TimeoutExpired, ValueError, TypeError:
                 results.append(
                     {
                         **outcome,

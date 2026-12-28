@@ -438,7 +438,7 @@ def _local_schema(schema):
                     try:
                         for part in reference[2:].split("/"):
                             target = target[part.replace("~1", "/").replace("~0", "~")]
-                    except (KeyError, TypeError):
+                    except KeyError, TypeError:
                         raise PortContractError(
                             "invalid local schema reference"
                         ) from None
@@ -459,7 +459,7 @@ def validate_contract(document, schema):
     try:
         Draft202012Validator.check_schema(schema)
         valid = Draft202012Validator(schema).is_valid(document)
-    except (ValueError, TypeError, RecursionError, SchemaError):
+    except ValueError, TypeError, RecursionError, SchemaError:
         raise PortContractError("invalid contract schema") from None
     _require(valid, "invalid port contract")
     rows = document["services"]
@@ -596,7 +596,7 @@ def _synthetic_document(raw):
     _require(isinstance(raw, bytes) and len(raw) <= 65536, "invalid synthetic bytes")
     try:
         document = yaml.load(raw, Loader=_SyntheticLoader)
-    except (yaml.YAMLError, UnicodeError, RecursionError):
+    except yaml.YAMLError, UnicodeError, RecursionError:
         raise PortContractError("invalid synthetic document") from None
     _require(
         isinstance(document, Mapping) and set(document) <= {"services", "networks"},

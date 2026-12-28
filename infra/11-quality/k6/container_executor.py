@@ -560,7 +560,7 @@ def execute(
         _write_exit(attempt_dir, "interrupted", 124, started_at, "runner_timeout")
         remove_owned_runner()
         return 124
-    except (KeyboardInterrupt, SystemExit):
+    except KeyboardInterrupt, SystemExit:
         # SIGINT/SIGTERM to the controller: record the cancel, stop the runner.
         _write_exit(attempt_dir, "interrupted", 130, started_at, "runner_cancelled")
         remove_owned_runner()

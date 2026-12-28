@@ -159,7 +159,7 @@ def retry_after_seconds(value, now=None):
     else:
         try:
             when = email.utils.parsedate_to_datetime(value).timestamp()
-        except (TypeError, ValueError, IndexError, OverflowError):
+        except TypeError, ValueError, IndexError, OverflowError:
             return None
         seconds = math.ceil(when - (time.time() if now is None else now))
     return min(max(seconds, 1), 3600)
@@ -325,7 +325,7 @@ def web_engines():
             for e in engines
             if e.get("enabled") and "web" in (e.get("categories") or [])
         )
-    except (GateError, ValueError, KeyError, TypeError):
+    except GateError, ValueError, KeyError, TypeError:
         names = frozenset()
     if names:
         _web_engines.update(at=now, names=names)
@@ -440,7 +440,7 @@ def _peer_gone(sock):
     try:
         readable, _, _ = select.select([sock], [], [], 0)
         return bool(readable) and sock.recv(1, socket.MSG_PEEK) == b""
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return True
 
 
@@ -468,7 +468,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(data)
-        except (BrokenPipeError, ConnectionResetError):
+        except BrokenPipeError, ConnectionResetError:
             return False  # the client hung up; the caller logs one 499 line
         return True
 

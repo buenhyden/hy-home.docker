@@ -22,7 +22,7 @@ import types
 from pathlib import Path
 
 TOKEN_OPERATIONS_SHA256 = (
-    "e3990624265db39a4b3ffaaaf6910800492559cb8ae41e25dae4672fc854389e"
+    "8a1bd1de5d76b59aacecea2e6f5d54b98c549904516ddb32f5cb6091533b2a4c"
 )
 CONFIG = "infra/03-security/openbao/config/"
 # (name, source file, sha256); order is the write order.
@@ -121,7 +121,7 @@ def load_token_operations():
 try:
     OPS = load_token_operations()
     BASE = OPS.BASE
-except (OSError, ValueError, AttributeError):
+except OSError, ValueError, AttributeError:
     OPS = BASE = None
 
 Blocked = BASE.Blocked if BASE else ValueError
@@ -253,7 +253,7 @@ class RoleAPI:
             if time.monotonic() >= deadline:
                 raise Indeterminate()
             return None if response.status == 204 else BASE.parse_response(raw)
-        except (OSError, http.client.HTTPException, ValueError):
+        except OSError, http.client.HTTPException, ValueError:
             raise Indeterminate() from None
         except Blocked:
             if method == "POST":

@@ -440,7 +440,7 @@ def has_root_gotrue_service(_documents, selected=None):
 def _json_dump(value, error):
     try:
         return json.dumps(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         raise error("invalid_compose_document") from None
 
 

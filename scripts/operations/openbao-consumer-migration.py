@@ -50,7 +50,7 @@ def main(argv=None) -> int:
     except MigrationError as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 2
-    except (OSError, ValueError):
+    except OSError, ValueError:
         print("FAIL: public_input_unavailable", file=sys.stderr)
         return 2
     print("PASS: public contract shape only")

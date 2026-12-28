@@ -213,7 +213,7 @@ class NativeFixture:
             if not isinstance(value, dict):
                 raise ValueError
             return value
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             raise RehearsalFailure("Docker metadata shape rejected") from None
 
     def verify_prerequisites(self) -> None:
@@ -255,7 +255,7 @@ class NativeFixture:
             raise RehearsalFailure(headroom_failure)
         try:
             self.none_network_id = inspect_none_network(self.client)
-        except (ValueError, TypeError, json.JSONDecodeError):
+        except ValueError, TypeError, json.JSONDecodeError:
             raise RehearsalFailure("built-in none network identity changed") from None
         for reference, expected in IMAGE_IDS.items():
             result = self.client.run_result("image", "inspect", reference)
@@ -349,7 +349,7 @@ class NativeFixture:
     def _verify_network_owned(self, role: str, record: Network) -> dict:
         try:
             return inspect_network_identity(self.client, record, role, self.attempt)
-        except (ValueError, TypeError, json.JSONDecodeError):
+        except ValueError, TypeError, json.JSONDecodeError:
             raise RehearsalFailure("owned network metadata changed") from None
 
     def _adopt_pending_container(self, role: str) -> None:
@@ -514,7 +514,7 @@ class NativeFixture:
     def _consume_cidfile(self, path: Path) -> str | None:
         try:
             return consume_cidfile(path, os.geteuid())
-        except (UnicodeDecodeError, OSError, ValueError):
+        except UnicodeDecodeError, OSError, ValueError:
             raise RehearsalFailure("container identity file rejected") from None
 
     def chown_secret(self, path: Path, uid: int) -> None:
@@ -546,7 +546,7 @@ class NativeFixture:
     def _verify_owned(self, record: Container) -> dict:
         try:
             return inspect_container_identity(self.client, record, self.attempt)
-        except (ValueError, TypeError, json.JSONDecodeError):
+        except ValueError, TypeError, json.JSONDecodeError:
             raise RehearsalFailure("owned container metadata changed") from None
 
     # fmt: off

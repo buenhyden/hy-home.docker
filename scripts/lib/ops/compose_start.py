@@ -451,7 +451,7 @@ def validate_plan(root, document):
             values=document["selection"],
             dev_data_expected=document["dev_data_expected"],
         )
-    except (KeyError, TypeError):
+    except KeyError, TypeError:
         raise ValueError("invalid_plan") from None
     if document != expected:
         raise ValueError("plan_mismatch")
@@ -534,7 +534,7 @@ def _operating_admission(root, plan):
                         and row["kind"] == "compose-start"
                     ),
                 )
-        except (OSError, ValueError, lab.LabError, StopIteration):
+        except OSError, ValueError, lab.LabError, StopIteration:
             pass
         raise _OperatingSetupError(
             claimed["token"], released, cleanup_pending
@@ -695,7 +695,7 @@ def recover_start(root, token):
     try:
         admission = lab.execution_admission(root)
         matches = [row for row in admission.records() if row["token"] == token]
-    except (OSError, subprocess.SubprocessError, ValueError, lab.LabError):
+    except OSError, subprocess.SubprocessError, ValueError, lab.LabError:
         return {"result": "RECOVERY_BLOCKED", "reason": "environment_unavailable"}
     if len(matches) != 1:
         return {"result": "RECOVERY_BLOCKED", "reason": "unknown_token"}
@@ -729,7 +729,7 @@ def recover_start(root, token):
     if controller_started:
         try:
             controller_stopped = verify_registered_docker_absent(record, stop=True)
-        except (OSError, subprocess.SubprocessError, ValueError):
+        except OSError, subprocess.SubprocessError, ValueError:
             controller_stopped = False
     else:
         # A pre-spawn failure has no controller token and can only be removed
@@ -778,7 +778,7 @@ def recover_start(root, token):
 
     try:
         released = admission.release(token, verify=accounted)
-    except (OSError, subprocess.SubprocessError, ValueError, lab.LabError):
+    except OSError, subprocess.SubprocessError, ValueError, lab.LabError:
         released = False
     if not released:
         return {"result": "RECOVERY_BLOCKED", "reason": "resources_partial_or_unknown"}
@@ -812,7 +812,7 @@ def recover_abandoned(root):
             and row["daemon_id"] == admission.daemon_id
             and process_status(row["owner"]) == "absent"
         ]
-    except (OSError, subprocess.SubprocessError, ValueError, lab.LabError):
+    except OSError, subprocess.SubprocessError, ValueError, lab.LabError:
         return {"result": "RECOVERY_BLOCKED", "reason": "environment_unavailable"}
     claims = {token: recover_start(root, token) for token in tokens}
     blocked = any(item["result"] != "RECOVERED" for item in claims.values())
@@ -849,5 +849,5 @@ def load_plan(root, path):
             object_pairs_hook=unique,
             parse_constant=lambda _: (_ for _ in ()).throw(ValueError("invalid_json")),
         )
-    except (UnicodeError, json.JSONDecodeError):
+    except UnicodeError, json.JSONDecodeError:
         raise ValueError("invalid_json") from None

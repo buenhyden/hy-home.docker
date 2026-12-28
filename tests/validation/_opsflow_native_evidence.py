@@ -187,7 +187,7 @@ def body_fetch_failure_facts(result, consumer: str) -> dict[str, object]:
             raise ValueError("body-fetch JSON fact rejected")
         if kind == "unknown" and (name, source, code) != ("other", "none", "other"):
             raise ValueError("body-fetch unknown fact rejected")
-    except (UnicodeError, json.JSONDecodeError, TypeError, ValueError):
+    except UnicodeError, json.JSONDecodeError, TypeError, ValueError:
         return invalid
     return {"consumer": consumer, "kind": kind, "status": status, "error": dict(error)}
 

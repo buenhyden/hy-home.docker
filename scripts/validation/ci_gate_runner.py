@@ -390,7 +390,7 @@ def _authenticated_execution_environment(
             timeout=_GIT_TIMEOUT_SECONDS,
             check=False,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         raise GateContractError(
             "ci-gate-execution-context",
             "pull_request",
@@ -884,7 +884,7 @@ def _candidate_input_identity(
         if not stat.S_ISREG(metadata.st_mode) or metadata.st_size > 1_048_576:
             raise ValueError("invalid manifest")
         manifest_digest = _descriptor_sha256(descriptor, metadata.st_size)
-    except (OSError, ValueError):
+    except OSError, ValueError:
         raise GateContractError(
             "ci-gate-prepared-plan", "manifest", "candidate plan inputs are unavailable"
         ) from None
@@ -1052,7 +1052,7 @@ def restore_candidate_plan(
             public, suites, restored, ExecutionContext.PULL_REQUEST
         )
         return paths, suites, roots, restored
-    except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
+    except ValueError, TypeError, KeyError, AttributeError, RecursionError:
         raise GateContractError(
             "ci-gate-prepared-plan",
             "plan",
@@ -2393,7 +2393,7 @@ def _git_line(
             timeout=_GIT_TIMEOUT_SECONDS,
             check=False,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return -1, ""
     return result.returncode, result.stdout.decode("ascii", errors="replace").strip()
 
@@ -2603,7 +2603,7 @@ def collect_changed_paths(
                 timeout=_GIT_TIMEOUT_SECONDS,
                 check=False,
             )
-        except (OSError, subprocess.TimeoutExpired):
+        except OSError, subprocess.TimeoutExpired:
             raise GateContractError(
                 "ci-gate-changed-paths",
                 "git",
@@ -2644,7 +2644,7 @@ def collect_changed_paths(
                     index += path_count
             else:
                 values.extend(item.decode("utf-8", errors="strict") for item in fields)
-        except (UnicodeDecodeError, ValueError):
+        except UnicodeDecodeError, ValueError:
             raise GateContractError(
                 "ci-gate-changed-paths",
                 "git",
@@ -2712,7 +2712,7 @@ def image_pin_change(
                 timeout=_GIT_TIMEOUT_SECONDS,
                 check=False,
             )
-        except (OSError, subprocess.TimeoutExpired):
+        except OSError, subprocess.TimeoutExpired:
             return None
         if result.returncode not in ok or len(result.stdout) > _MAX_CHANGED_PATH_BYTES:
             return None
@@ -3084,7 +3084,7 @@ def _tracked_entrypoint(
             check=False,
             timeout=_GIT_TIMEOUT_SECONDS,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         raise GateContractError(
             "ci-gate-entrypoint-provenance",
             path.as_posix(),
@@ -3099,7 +3099,7 @@ def _tracked_entrypoint(
         metadata, recorded_path = records[0].split(b"\t", 1)
         mode, object_id, stage = metadata.decode("ascii").split(" ")
         decoded_path = recorded_path.decode("utf-8", errors="strict")
-    except (UnicodeDecodeError, ValueError):
+    except UnicodeDecodeError, ValueError:
         return None, ""
     if stage != "0" or decoded_path != path.as_posix():
         return None, ""
@@ -3127,7 +3127,7 @@ def _descriptor_matches_object(
                 check=False,
                 timeout=_GIT_TIMEOUT_SECONDS,
             )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return False
     finally:
         if duplicate >= 0:
@@ -3478,7 +3478,7 @@ def _pidfd_ready(pidfd: int, timeout_seconds: float) -> bool:
     poller = select.poll()
     try:
         poller.register(pidfd, select.POLLIN)
-    except (OSError, ValueError):
+    except OSError, ValueError:
         raise GateContractError(
             "ci-gate-runner-pidfd-readiness",
             "pidfd",

@@ -156,7 +156,7 @@ def load_consumers(path=CONSUMERS_FILE):
             for c in items
         ):
             consumers = items
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+    except OSError, ValueError, KeyError, TypeError, AttributeError:
         consumers = None
     with _state_lock:
         _consumers_cache = (mtime, consumers)
@@ -217,7 +217,7 @@ def check_url(value):
 def parse_request(raw, consumer):
     try:
         body = json.loads(raw)
-    except (ValueError, RecursionError):
+    except ValueError, RecursionError:
         raise GateError(
             400, "local_policy", "POLICY_DENIED", "gate", detail="body is not JSON"
         ) from None
@@ -271,7 +271,7 @@ def parse_retry_after(value, now=None):
     elif isinstance(value, str) and value.strip():
         try:
             seconds = int(email.utils.parsedate_to_datetime(value).timestamp() - now)
-        except (TypeError, ValueError, OverflowError):
+        except TypeError, ValueError, OverflowError:
             seconds = None
     if seconds is None or seconds < 1:
         seconds = DEFAULT_RETRY_AFTER
@@ -499,7 +499,7 @@ def call_upstream(urls, profile, deadline):
         results = json.loads(raw)["results"]
         if not isinstance(results, list):
             raise TypeError
-    except (ValueError, KeyError, TypeError):
+    except ValueError, KeyError, TypeError:
         raise GateError(502, "network", "UNCLASSIFIED", "crawler") from None
     return results
 
@@ -605,7 +605,7 @@ def _peer_gone(sock):
     try:
         readable, _, _ = select.select([sock], [], [], 0)
         return bool(readable) and sock.recv(1, socket.MSG_PEEK) == b""
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return True
 
 
@@ -630,7 +630,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(data)
-        except (BrokenPipeError, ConnectionResetError):
+        except BrokenPipeError, ConnectionResetError:
             return False  # the client hung up; the caller logs one 499 line
         return True
 

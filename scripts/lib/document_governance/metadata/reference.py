@@ -1919,7 +1919,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 continue
             try:
                 text = template.read_text(encoding="utf-8")
-            except (OSError, UnicodeError):
+            except OSError, UnicodeError:
                 contract_findings.append(
                     Finding(
                         source,
@@ -1941,7 +1941,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     values = normalize_profile_frontmatter(
                         _parse_frontmatter_text(text), profile
                     )
-                except (FrontmatterError, RegistryError):
+                except FrontmatterError, RegistryError:
                     contract_findings.append(
                         Finding(
                             source,
@@ -2276,7 +2276,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     record.path,
                     max_bytes=4 * 1024 * 1024,
                 ).decode("utf-8")
-            except (OSError, UnicodeError, OperationsAuthorityError):
+            except OSError, UnicodeError, OperationsAuthorityError:
                 continue  # Existing record parsing owns unreadable-file errors.
             path_text = record.path.as_posix()
             findings_by_path[path_text] = [

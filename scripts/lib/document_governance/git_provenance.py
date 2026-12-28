@@ -96,7 +96,7 @@ def _kill_and_reap(
     if process.poll() is None:
         try:
             os.killpg(process.pid, signal.SIGKILL)
-        except (OSError, ProcessLookupError):
+        except OSError, ProcessLookupError:
             try:
                 process.kill()
             except OSError:
@@ -186,7 +186,7 @@ def _run_git(
         try:
             process.stdin.write(input_bytes)
             process.stdin.close()
-        except (BrokenPipeError, OSError):
+        except BrokenPipeError, OSError:
             writer_error.set()
 
     writer = (
@@ -449,7 +449,7 @@ def resolve_git_provenance(
         mode = mode_bytes.decode("ascii")
         object_type = type_bytes.decode("ascii")
         object_id = object_bytes.decode("ascii")
-    except (UnicodeError, ValueError):
+    except UnicodeError, ValueError:
         return dataclasses.replace(empty, commit=commit_id)
     exists = (
         listed_path == relative.as_posix()

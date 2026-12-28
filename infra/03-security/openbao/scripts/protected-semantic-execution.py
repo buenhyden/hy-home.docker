@@ -64,7 +64,7 @@ def strict_json(raw, maximum=65536):
 
     try:
         value = json.loads(raw.decode("utf-8", "strict"), object_pairs_hook=unique)
-    except (UnicodeError, ValueError, TypeError, RecursionError):
+    except UnicodeError, ValueError, TypeError, RecursionError:
         raise CustodyError() from None
     pending, count = [(value, 0)], 0
     while pending:
@@ -134,7 +134,7 @@ class HeldBytes:
             info = os.fstat(self.fd)
             current = os.lstat(self.path)
             raw = os.pread(self.fd, info.st_size, 0)
-        except (OSError, TypeError):
+        except OSError, TypeError:
             raise CustodyError() from None
         if (
             _signature(info) != self.signature
@@ -322,7 +322,7 @@ class ContainerRuntime:
     def remember(self, kind, result):
         try:
             value = result.stdout.strip().decode("ascii", "strict")
-        except (AttributeError, UnicodeError):
+        except AttributeError, UnicodeError:
             raise self.failure() from None
         if kind not in {"container", "network", "volume"} or not re.fullmatch(
             r"[a-f0-9]{64}", value

@@ -664,7 +664,7 @@ def _adopt_root(root: pathlib.Path) -> tuple[pathlib.Path, int]:
         inherited_fd = int(match.group(1))
         try:
             metadata = os.fstat(inherited_fd)
-        except (OSError, ValueError):
+        except OSError, ValueError:
             raise AdapterError(
                 "ci-gate-adapter-root",
                 "the repository root descriptor is unavailable",

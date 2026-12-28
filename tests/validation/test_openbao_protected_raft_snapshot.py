@@ -649,7 +649,7 @@ class TLSFixtureTests(unittest.TestCase):
                         else:
                             self.wfile.write(piece)
                         self.wfile.flush()
-                    except (OSError, ssl.SSLError):
+                    except OSError, ssl.SSLError:
                         return
                     if slow:
                         time.sleep(0.05)

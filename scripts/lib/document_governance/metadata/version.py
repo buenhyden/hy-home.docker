@@ -59,7 +59,7 @@ def _content_changed(
         base_text = _text_at_ref(root, record.path, base_ref)
     try:
         head_text = (root / record.path).read_text(encoding="utf-8")
-    except (OSError, UnicodeError):
+    except OSError, UnicodeError:
         return False  # An unreadable body is reported by the body checks.
     if base_text is None or base_text == head_text:
         return base_text is None
@@ -157,7 +157,7 @@ def _product_version(text: str | None) -> tuple[bool, object]:
         return False, None
     try:
         values = json.loads(text)
-    except (ValueError, AttributeError):
+    except ValueError, AttributeError:
         return False, None
     return isinstance(values, dict), values.get("version") if isinstance(
         values, dict
@@ -178,7 +178,7 @@ def product_version_findings(root: pathlib.Path, base_ref: str | None) -> list[F
     for path in PRODUCT_VERSION_FILES:
         try:
             head_text = (root / path).read_text(encoding="utf-8")
-        except (OSError, UnicodeError):
+        except OSError, UnicodeError:
             continue
         base_ok, base = _product_version(
             _text_at_ref(root, pathlib.Path(path), base_ref)

@@ -535,7 +535,7 @@ class TLSFixtureTests(unittest.TestCase):
                     try:
                         self.wfile.write(bytes([byte]))
                         self.wfile.flush()
-                    except (OSError, ssl.SSLError):
+                    except OSError, ssl.SSLError:
                         break
                     time.sleep(0.08)
 

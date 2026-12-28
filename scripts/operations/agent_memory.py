@@ -366,7 +366,7 @@ def _timestamp(value: str | None, name: str) -> str | None:
         return None
     try:
         parsed = dt.datetime.fromisoformat(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         parsed = None
     if parsed is None or parsed.tzinfo is None:
         raise MemoryStoreError(

@@ -75,7 +75,7 @@ def inspect_cached_images(
         except PermissionError:
             blocked_reason = "docker_permission"
             return None
-        except (OSError, subprocess.TimeoutExpired):
+        except OSError, subprocess.TimeoutExpired:
             blocked_reason = "docker_unavailable"
             return None
         if result.returncode:
@@ -112,7 +112,7 @@ def inspect_cached_images(
         except PermissionError:
             blocked_reason = "docker_permission"
             return False
-        except (OSError, subprocess.TimeoutExpired):
+        except OSError, subprocess.TimeoutExpired:
             blocked_reason = "docker_unavailable"
             return False
         if result.returncode == 0:

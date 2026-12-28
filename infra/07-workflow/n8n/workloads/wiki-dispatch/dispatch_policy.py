@@ -46,7 +46,7 @@ def _retry_after(headers: dict, now: float | None):
         return delay, (None if now is None else now + delay)
     try:
         moment = parsedate_to_datetime(text)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None, None
     if moment is None or moment.tzinfo is None:
         return None, None

@@ -134,7 +134,7 @@ def main():
         else:
             print(sql_for(project), end="")
         return 0
-    except (ValueError, OSError, UnicodeError, json.JSONDecodeError):
+    except ValueError, OSError, UnicodeError, json.JSONDecodeError:
         print("invalid perf_db project manifest", file=sys.stderr)
         return 64
 

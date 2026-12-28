@@ -23,12 +23,12 @@ from pathlib import Path
 
 HOST = "openbao.hy.home.arpa"
 PARENT_NAME = "protected-maintenance.py"
-PARENT_SHA256 = "0aead560593cd30d4e0f2d45f1a7a69a2ac7c1dd032c3abca6c1c6270daf861b"
+PARENT_SHA256 = "c1dc7ca70e2c351c3fd61f39060f5bb174a92e5d482d0ec4cf5c503656089cb0"
 ARCHIVE_NAME = "protected-snapshot-archive.py"
-ARCHIVE_SHA256 = "48ff7d0e0ee6e39b00c5105df5fa20891b70ac5e0e820715aad0b675ab028868"
+ARCHIVE_SHA256 = "b4896724d7af7798a5864cabf4f452b53b5d9b6686807adc667653476c4e56d7"
 ARCHIVE_API = ("ArchiveBlocked", "MAX_COMPRESSED", "validate_archive")
 CUSTODY_NAME = "protected-snapshot-custody.py"
-CUSTODY_SHA256 = "fd266cdd46d950cc8d6cc8704497fd1454bd51c47f1c4b071b24cfbf79bba724"
+CUSTODY_SHA256 = "7f7bf92d590c16234f49eba93312579b3e5af27e04e81cd9da10048114fcc57d"
 POLICY = "backup-snapshot"
 PERIOD = 720 * 60 * 60
 MAX_COMPRESSED = 32 * 1024 * 1024
@@ -108,7 +108,7 @@ def _load_public(name, expected_sha256, required, module_name):
         info = os.fstat(directory)
         module.source_identity = (info.st_dev, info.st_ino)
         return module
-    except (OSError, SyntaxError, ValueError, TypeError):
+    except OSError, SyntaxError, ValueError, TypeError:
         raise Blocked() from None
     finally:
         if descriptor is not None:
@@ -268,7 +268,7 @@ def validate_headers(response, maximum=MAX_COMPRESSED):
         return None
     try:
         length = int(lengths[0], 10)
-    except (IndexError, ValueError):
+    except IndexError, ValueError:
         raise Blocked() from None
     if str(length) != lengths[0] or not 0 <= length <= maximum:
         raise Blocked()
@@ -368,7 +368,7 @@ def verify_completion(artifacts, token_fd, token_before):
         if token_fd is not None and _signature(os.fstat(token_fd)) != token_before:
             raise Indeterminate()
         artifacts.recheck_attempt()
-    except (Blocked, OSError, KeyboardInterrupt):
+    except Blocked, OSError, KeyboardInterrupt:
         raise Indeterminate() from None
 
 
@@ -457,7 +457,7 @@ class SnapshotAPI:
             if effect_started:
                 raise Indeterminate() from None
             raise Blocked() from None
-        except (OSError, ssl.SSLError, http.client.HTTPException, ValueError):
+        except OSError, ssl.SSLError, http.client.HTTPException, ValueError:
             raise Indeterminate() from None
         finally:
             timer.cancel()
@@ -550,7 +550,7 @@ def save_snapshot(
     check_lookup(api.lookup())
     try:
         check_renewal(api.renew(), token)
-    except (Blocked, KeyboardInterrupt):
+    except Blocked, KeyboardInterrupt:
         raise Indeterminate() from None
     check_lookup(api.lookup(), REQUEST_SECONDS + TTL_MARGIN)
     check_seal(api.seal(), cluster, version)
@@ -568,7 +568,7 @@ def save_snapshot(
         )
         artifacts.publish_receipt(receipt)
         return receipt
-    except (Blocked, OSError, KeyboardInterrupt):
+    except Blocked, OSError, KeyboardInterrupt:
         raise Indeterminate() from None
 
 

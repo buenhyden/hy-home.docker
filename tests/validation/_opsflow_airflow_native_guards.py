@@ -97,7 +97,7 @@ def validate_s3_policy(raw):
             or rule["volumeGrowthCount"] != 1
         ):
             raise ValueError("exact policy scope and count required")
-    except (ValueError, TypeError, KeyError):
+    except ValueError, TypeError, KeyError:
         raise RehearsalFailure("S3 policy readback rejected") from None
 
 
