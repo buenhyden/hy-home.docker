@@ -1,13 +1,13 @@
 ---
 title: "명세 패키지"
-version: "2.4.0"
+version: "2.4.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-29"
 layer: "specs"
 ---
 
@@ -38,20 +38,21 @@ Task와 그 상태는 각 package가 소유하므로 여기에 옮겨 적지 않
 
 - 제외: 운영 절차, 감사·조사 데이터, 이미 삭제된 package의 본문, 이전 경로의
   복제본과 redirect. 운영·참조 자료는 각 Stage의 현재 owner가 소유합니다.
-  Registry의 `spec` identity space는 `high_water` 8, `next_number` 9이고
+  Registry의 `spec` identity space는 `high_water` 9, `next_number` 10이고
   `reserved_history`에 2, 3, 4, 5, 6이 있습니다. 다섯 package는 완료되어 삭제됐고(2·3: 2026-12-21, 4·5·6: 2026-12-26) 번호는 다시 쓰지 않습니다.
 
 ## Current Contents
 
 ### Paths
 
-현재 Stage 03에는 package 디렉터리가 세 개 있습니다.
+현재 Stage 03에는 package 디렉터리가 네 개 있습니다.
 
 | Path | Purpose |
 | --- | --- |
 | [0001-openbao-recovery-gate](./0001-openbao-recovery-gate/) | OpenBao 복구 gate의 Spec·Plan·Task |
 | [0007-drive-briefing-rounds](./0007-drive-briefing-rounds/) | Drive 회차 브리핑의 Spec·Plan·Task |
 | [0008-vault-export-relay](./0008-vault-export-relay/) | Vault 보고서 중계의 Spec·Plan·Task |
+| [0009-study-note-relay](./0009-study-note-relay/) | 학습 노트 중계의 Spec·Plan·Task |
 
 #### Current Items
 
@@ -71,6 +72,7 @@ lifecycle generation 8의 Spec·Plan·Task 양식으로 씁니다. package를 �
 | SPEC-0001 | [OpenBao 복구 gate](./0001-openbao-recovery-gate/) | HOME cold boot, 실제 snapshot 복원과 경과 시간, 장소 A 값만으로 한 R2 복원, 자연 audit 회전과 용량 추세, cold boot 뒤 첫 backup의 snapshot 성공을 검증 |
 | SPEC-0007 | [Drive 회차 브리핑](./0007-drive-briefing-rounds/) | Google 스프레드시트 트래커의 새 수집 회차를 메일과 Telegram으로 알리고, 빠진 정시 회차를 경고 |
 | SPEC-0008 | [Vault 보고서 중계](./0008-vault-export-relay/) | 트래커의 회차 로그가 가리키는 분석 보고서를 Blog-data Gateway 대기열로 넘기고, 수신 앱의 조회·ACK 경로를 엶 |
+| SPEC-0009 | [학습 노트 중계](./0009-study-note-relay/) | 학습 트래커 네 개의 노트 목록이 가리키는 문서를 Blog-data Gateway의 학습 노트 대기열로 넘김 |
 
 package가 removal review 준비 상태인지는 [SDLC](../00.workspace/03.process/0006-sdlc.md#sequence)
 규칙대로 읽을 때 계산하며 표나 frontmatter에 적지 않습니다. 새 lifecycle

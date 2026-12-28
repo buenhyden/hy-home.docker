@@ -1,10 +1,12 @@
-"""Generate the vault-export-relay n8n workflow.
+"""Generate the vault-export-relay and study-note-relay n8n workflows.
 
 Usage: python3 generate_flows.py [OUT_DIR]  (default: this folder). The JSON is
 generated; edit this file, never the JSON. The ledger of the drive-briefing workload
-holds what is due and what became of it; this flow keeps nothing itself.
+holds what is due and what became of it, and study.sql does so for the study notes; the
+flows keep nothing themselves.
 """
 
+import copy
 import json
 import sys
 from pathlib import Path
@@ -462,5 +464,160 @@ relay = flow(
 )
 (OUT / "vault-export-relay.json").write_text(
     json.dumps(relay, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+)
+# The study notes. One round can bring several documents, which stand in a list of their
+# own, so this flow reads the trackers itself. From the due documents on it is the relay
+# above: a "report" is a note here, and only the request and the ledger are others.
+SHEETS = "https://sheets.googleapis.com/v4/spreadsheets"
+STUDY_TABS = ("회차 로그", "노트 목록")
+# Notes made before this day are not received (owner decision, blog-data SPEC-0187).
+STUDY_FROM = "2026-12-26"
+FIND_NOTES = r"""
+const FROM = __FROM__;
+// The keys that the Gateway takes (openapi-drive-notes-v1.json, tag ingestion-gateway-c67ef7102c).
+const RUN = /^(civil|english|ai|cs)-(20\d{6})-(?:[01]\d|2[0-3])[0-5]\d-(?!r\d)[A-Za-z0-9]{1,20}(?:-r(?:[2-9]|[1-9]\d{1,3}))?$/;
+const NOTE = /^(civil|english|ai|cs)-(20\d{6})-E?W\d{2}-(?:D\d{2}|00)(?:-(LAW|ADM|KOR|ENG))?(?:-(?:gate|experiment|adr|weekly|review|mock|exam|interview))?$/;
+const dayOf = (s) => {
+  const day = `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}`;
+  const at = Date.parse(`${day}T00:00:00Z`);
+  return Number.isFinite(at) && new Date(at).toISOString().startsWith(day) ? day : '';
+};
+// The rows of a tab by the headings of its first row, or null when one of them is missing.
+const table = (range, names) => {
+  const [head = [], ...rows] = range?.values ?? [];
+  const at = names.map((n) => head.findIndex((h) => String(h).trim() === n));
+  return at.includes(-1) ? null : rows.map((r) => at.map((i) => String(r[i] ?? '').trim()));
+};
+const trackers = $('Trackers').all();
+return $input.all().map((item, n) => {
+  const job = trackers[n].json.job_id;
+  const out = (problem, notes) => ({ json: { job_id: job, problem, notes: notes ? JSON.stringify(notes) : '' } });
+  const code = Number(item.json.statusCode) || 0;
+  const ranges = item.json.body?.valueRanges;
+  // 400 is the answer for a tab that does not exist.
+  if (code === 400) return out('no_tab');
+  if (code !== 200 || !Array.isArray(ranges)) return out(`read_${code || 'no_answer'}`);
+  const log = table(ranges[0], ['회차 키', '건수']);
+  const list = table(ranges[1], ['회차 키', '노트 키', '노트 URL']);
+  if (!log || !list) return out('columns_changed');
+  let bad = '';
+  // A key of another form or name, such as eng-, is told when it stands for a note.
+  const dayIn = (key) => dayOf(/-(20\d{6})-/.exec(`${key}-`)?.[1] ?? '') || FROM;
+  const isOurs = (key) => { const r = RUN.exec(key); return Boolean(r) && r[1] === job && dayOf(r[2]) !== ''; };
+  // The jobs write the round log last, so a round that is not in it is not finished.
+  const rounds = new Map();
+  for (const [key, count] of log) {
+    if (!key || dayIn(key) < FROM) continue;
+    if (isOurs(key)) rounds.set(key, count);
+    else if (Number(count) > 0) bad = 'bad_run_key';
+  }
+  const rows = [];
+  for (const [run, key, url] of list) {
+    if ((!run && !key && !url) || dayIn(run) < FROM) continue;
+    if (!isOurs(run)) bad = 'bad_run_key';
+    else if (rounds.has(run)) rows.push({ run, key, id: `${run} ${key}`,
+      doc: /^https:\/\/docs\.google\.com\/document\/d\/([A-Za-z0-9_-]{20,128})(?:[/?#]|$)/.exec(url)?.[1] });
+  }
+  const times = (name, value) => rows.filter((x) => x[name] === value).length;
+  // Without any row there is no note that could tell the wrong number.
+  for (const [run, count] of rounds) if (count !== '0' && times('run', run) === 0) bad ||= 'bad_count';
+  const notes = new Map();
+  for (const { run, key, id, doc } of rows) {
+    // The key becomes a file name in the vault and stands in our messages.
+    if (!/^[A-Za-z0-9-]{1,128}$/.test(key)) { bad = 'bad_note_key'; continue; }
+    const k = NOTE.exec(key);
+    // One document is one note. Two rows of one round leave open which is right, and a
+    // later round that names the document again adds nothing.
+    const twice = doc && (rows.filter((x) => x.run === run && x.doc === doc).length > 1 || rows.find((x) => x.doc === doc).run !== run);
+    const invalid = !k || !dayOf(k[2]) || k[1] !== job || (job === 'civil') !== Boolean(k[3]) ? 'bad_note_key'
+      : !doc ? 'bad_url' : times('id', id) > 1 ? 'key_twice' : twice ? 'doc_twice'
+      // The number in the round log is the number of notes. If it differs, none of them goes.
+      : String(times('run', run)) !== rounds.get(run) ? 'bad_count' : null;
+    notes.set(id, { run_key: run, note_key: key, doc_id: doc ?? null, invalid });
+  }
+  return out(bad, [...notes.values()]);
+});
+"""
+
+# The contract with the Gateway is in this node and in the keys above.
+CHECK_NOTE = r"""
+const { report, modified, text, sha256, verdict, error } = $input.first().json;
+const title = String($('Get Info').last().json.body?.name ?? '').trim();
+const payload = { run_id: report.run_key, note_key: report.note_key, title, doc_id: report.doc_id, doc_modified: modified,
+  sha256, source_url: `https://docs.google.com/document/d/${report.doc_id}/edit`, content: text };
+const first = String(text ?? '').replace(/^\uFEFF/, '').trimStart().split(/[\r\n]/, 1)[0].slice(0, 300).replace(/[\\*`]/g, '');
+const stated = /^run_id:\s*([\w-]+)/.exec(first)?.[1] ?? '';
+const [end, why] = verdict === 'down' ? [verdict, error] : title.startsWith('[예정]') ? ['wait', 'planned'] : verdict ? [verdict, error]
+  : !title || title.length > 200 || /\p{Cc}/u.test(title) ? ['refused', 'bad_title']
+  : stated !== report.run_key ? ['refused', stated ? 'wrong_run_id' : 'no_run_id'] : sha256 === report.export_sha256 && report.answer !== 'held' ? ['final', '']
+  : Buffer.byteLength(JSON.stringify(payload)) > 1048576 ? ['refused', 'too_large'] : ['', ''];
+return [{ json: { report, modified, sha256, send: end === '', payload: end ? null : payload, verdict: end, error: why } }];
+"""
+
+
+def study_flow():
+    vault = ("Get Vault State", "Read Vault State", "Keep Vault State")
+    nodes = {
+        n["name"]: n for n in copy.deepcopy(relay["nodes"]) if n["name"] not in vault
+    }
+    links = {k: v for k, v in relay["connections"].items() if k not in vault}
+    trigger = nodes["In The Windows"]
+    # A study round has no fixed time and may be run by hand.
+    trigger["parameters"]["rule"]["interval"] = [
+        {"field": "cronExpression", "expression": "25 6-23 * * *"}
+    ]
+    due = nodes["Due Reports"]["parameters"]
+    due["query"] = f"SELECT * FROM study_note.due({REPORTS_PER_RUN});"
+    info = nodes["Get Info"]["parameters"]
+    info["url"] = info["url"].replace("?fields=", "?fields=name,")
+    nodes["Check Text"]["parameters"]["jsCode"] = CHECK_NOTE.strip() + "\n"
+    submit = nodes["Submit"]["parameters"]
+    submit["url"] = "http://blog-ingestion:8787/v1/drive-notes"
+    submit["headerParameters"]["parameters"][0]["value"] = (
+        "={{ $json.payload.run_id }}:{{ $json.payload.note_key }}:{{ $json.payload.sha256 }}"
+    )
+    record = nodes["Record Result"]["parameters"]
+    record["query"] = record["query"].replace(
+        "drive_briefing.record_export", "study_note.record"
+    )
+    nodes["Problems"]["parameters"]["query"] = (
+        "SELECT message FROM study_note.problems();"
+    )
+    ranges = "&".join(f"ranges={quote(tab)}" for tab in STUDY_TABS)
+    tabs = drive("Read Tabs", -600, "", responseFormat="json")
+    tabs["parameters"]["url"] = (
+        f"={SHEETS}/{{{{ $json.document_id }}}}/values:batchGet?{ranges}"
+        "&majorDimension=ROWS&valueRenderOption=FORMATTED_VALUE"
+    )
+    first = [
+        sql("Trackers", -800, "SELECT * FROM study_note.sources();", executeOnce=True),
+        tabs,
+        code("Find Notes", -400, fill(FIND_NOTES, FROM=STUDY_FROM)),
+        sql(
+            "Register Notes",
+            -200,
+            "SELECT added FROM study_note.register($1, $2, NULLIF($3, '')::jsonb);",
+            "={{ $json.job_id }},{{ $json.problem }},{{ $json.notes }}",
+        ),
+    ]
+    trigger["position"] = [-1000, 0]
+    chain = connect(
+        ("In The Windows", 0, "Trackers"),
+        ("In The Windows", 0, "Problems"),
+        ("Trackers", 0, "Read Tabs"),
+        ("Read Tabs", 0, "Find Notes"),
+        ("Find Notes", 0, "Register Notes"),
+        ("Register Notes", 0, "Due Reports"),
+    )
+    return flow(
+        "StudyNoteRelay01",
+        "Vault Export: Study Notes",
+        [trigger, *first, *(n for n in nodes.values() if n is not trigger)],
+        {**links, **chain},
+    )
+
+
+(OUT / "study-note-relay.json").write_text(
+    json.dumps(study_flow(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
 )
 print("written", OUT)

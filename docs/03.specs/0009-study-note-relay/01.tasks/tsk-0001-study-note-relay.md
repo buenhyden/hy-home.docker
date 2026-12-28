@@ -1,0 +1,103 @@
+---
+title: "Study Note Relay Task"
+version: 0.1.0
+type: sdlc/task
+status: draft
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+document_lifecycle: draft
+updated: "2026-12-29"
+layer: specs
+artifact_id: "SPEC-0009-TSK-0001"
+parent_ids:
+- "SPEC-0009-PLAN-0001"
+created: "2026-12-29"
+---
+
+# Study Note Relay Task
+
+## Scope
+
+### Objective and Parent
+
+This Task executes W1 and W2 of [SPEC-0009-PLAN-0001](../plan.md).
+
+### Inputs and Authority
+
+Source: user. On 2026-12-29 @buenhyden ordered the draft of the Spec and the source of the
+relay on a new branch, up to the point before the commit. A commit, a merge and any step on
+the host are not covered. The contract is blog-data SPEC-0187, read at its `main` on that
+day. blog-data asked to leave the relay off until it names the time.
+
+#### Rules of blog-data
+
+Source: user. On 2026-12-29 @buenhyden handed over eight requests of blog-data and ordered
+four of them into the source, the tests and the Spec: a round with another number of notes is
+not sent at all; two rows of one round with the same document are both held back; a held
+note is sent again when only its title changed; only the four settled names are taken, and
+another one is told when it stands for a note. The others were met already or concern the
+reports.
+
+## Execution Log
+
+### Work Performed
+
+- W1: the flow, its ledger, the tests, the README and the runbook line are written. The
+  generated flow of the reports did not change.
+- W1, trial: requests of the flow for the four jobs, a repeat, a weekly summary and a
+  correction went to the submission code of the pinned Gateway image, without a network and
+  with a database in memory. All were accepted, the same text again was a duplicate, and a
+  text with an address was held. The trial showed that nobody would be told of a held note,
+  so the relay tells it now.
+
+### Blockers and Decisions
+
+- W2 waits for the tab `노트 목록`, the first line of the documents, the shared folders and the
+  word of blog-data.
+- Two points of the contract were read in one way and wait for the answer of blog-data: the
+  date of the round key decides what is older than 2026-12-26, and a later round that names
+  a document again is held back while the first one stays.
+
+## Verification Evidence
+
+### Results
+
+| Evidence ID | Criteria | Work Unit | Method | Input | Tool and Config | Command | Exit | Result | Location | Required | Resolves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | AC-0001, AC-0002, AC-0003, AC-0004, AC-0005 | W1 | automated | The flows of this change | Python 3.14.11 unittest, Node.js 26.15.1 | `python3 -m unittest tests.validation.test_n8n_study_note_relay tests.validation.test_n8n_vault_export_relay` | 0 | PASS | This Task: the notes and the unchanged reports | true | - |
+| E02 | AC-0001, AC-0002 | W1 | automated | The ledger of this change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_study_note_relay.LedgerSql` | 0 | PASS | This Task: 2 tests | true | - |
+| E03 | AC-0001, AC-0003 | W1 | automated | Requests for the four jobs, a repeat, a correction and a private text | The image of the tag `ingestion-gateway-c67ef7102c` without a network, database in memory | A script outside the repository | 0 | PASS | This Task: work performed | true | - |
+| E04 | AC-0001, AC-0002, AC-0003 | W2 | observation | Real notes in the running n8n and Gateway | Owner-run | - | - | NOT_RUN | Waits for the tabs and the word of blog-data | true | - |
+
+### Resolution Links
+
+None.
+
+## Acceptance Decision
+
+### Criterion Decisions
+
+| Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-0001 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0002 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0003 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0004 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0005 | undecided | pending | - | - | - | @buenhyden | - |
+
+### Remaining Conditions
+
+An independent review before W2, W2 itself, and the owner's acceptance.
+
+## Handoff
+
+### Promotion Receipt
+
+Pending. The interface and the owner steps are already in the workload README, and
+the open conditions in RUN-0053.
+
+### Next Owner
+
+@buenhyden, for the approval of the package and the prerequisites of W2.

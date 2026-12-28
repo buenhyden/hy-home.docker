@@ -1,13 +1,13 @@
 ---
 title: "n8n 독립 워크로드"
-version: "1.6.10"
+version: "1.6.11"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-25"
+updated: "2026-12-29"
 ---
 
 # n8n 독립 워크로드
@@ -32,7 +32,7 @@ Airflow의 P04가 소유하며, 실제 import·예약·자격 증명 작업은 T
 - [일반 이메일](general-mail/README.md): 연구 보고서가 아닌 일반 이메일의 제출·인가·중복 방지·계정 한도·템플릿 일치를 PostgreSQL 함수로 강제하는 계약과 발송 workflow(추적 JSON은 비활성, 운영에는 2026-12-12부터 적용).
 - [일일 인프라 상태 메일](infra-status-mail/README.md): GitHub·Docker·Kubernetes 상태를 읽기 전용으로 모아
   일반 이메일 원장에 하루 한 건 제출하는 비활성 흐름과 템플릿 등록 SQL입니다.
-- [Vault 보고서 중계](vault-export-relay/README.md): 회차마다 분석 보고서를 Blog-data Gateway로 넘기는 비활성 흐름입니다.
+- [Vault 보고서 중계](vault-export-relay/README.md): 회차마다 분석 보고서를 Blog-data Gateway로 넘기는 흐름과, 학습 트래커의 노트를 넘기는 흐름입니다(추적 JSON은 모두 비활성).
 - [n8n 오류 알림](error-alert/README.md): 실패한 흐름을 운영 Telegram으로 알리는 비활성 흐름입니다.
 - [message_templates.py](message_templates.py): 브리핑, 상태 요약, 오류 알림이 함께 쓰는 Telegram 템플릿입니다. 아래 "메시지 템플릿"이 기준입니다.
 - [Drive 회차 브리핑](drive-briefing/README.md): Google 스프레드시트 트래커의 새 회차를 메일과 Telegram으로 알리고
