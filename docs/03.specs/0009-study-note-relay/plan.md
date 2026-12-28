@@ -1,6 +1,6 @@
 ---
 title: "Study Note Relay Plan"
-version: 0.1.0
+version: 0.1.1
 type: sdlc/plan
 status: draft
 owner: "@buenhyden"
@@ -21,8 +21,8 @@ created: "2026-12-29"
 
 ### Outcome
 
-This Plan delivers [SPEC-0009](spec.md) in two work units: the source, and the start on
-the host.
+This Plan delivers [SPEC-0009](spec.md) in four work units: for the study notes and for the
+personal reports the source, and the start on the host.
 
 ### Constraints
 
@@ -38,7 +38,9 @@ so a fault of one does not stop the other.
 
 ### Prerequisites
 
-- W1: none.
+- W1 and W3: none.
+- W4: the merge of the receiving code in blog-data and the word that the PC is ready; the three
+  trackers and the folders of the reports shared with the service account as a viewer.
 - W2: the tab `노트 목록` and the first line `run_id:` in Drive; the trackers and the folders with
   the documents shared with the service account as a viewer; the Google Sheets API switched
   on; the word of blog-data that the receiver is ready.
@@ -55,15 +57,18 @@ so a fault of one does not stop the other.
 | Work Unit | Outcome | Depends On | Owner | Write Scope | Acceptance | Checks |
 | --- | --- | --- | --- | --- | --- | --- |
 | W1 | The flow, its ledger, tests and README | None | SPEC-0009-TSK-0001 | `infra/07-workflow/n8n/workloads/vault-export-relay/`, `tests/validation/`, the gate contract, RUN-0053 | AC-0001, AC-0002, AC-0003, AC-0004, AC-0005 | CHK-0001, CHK-0002 |
+| W3 | The flow for the personal reports on the same ledger | W1 | SPEC-0009-TSK-0001 | `infra/07-workflow/n8n/workloads/vault-export-relay/`, `tests/validation/`, RUN-0053 | AC-0004, AC-0005, AC-0006 | CHK-0001, CHK-0002 |
+| W4 | The relay runs for the three personal jobs | W3 | SPEC-0009-TSK-0001 | The running n8n and its database, by the owner | AC-0006 | CHK-0003 |
 | W2 | The relay runs for the four trackers | W1 | SPEC-0009-TSK-0001 | The running n8n and its database, by the owner | AC-0001, AC-0002, AC-0003 | CHK-0003 |
 
 ### Dependency Edges
 
-W1 can merge at any time, because nothing applies it. In W2 the order is ledger, flow,
+W1 and W3 can merge at any time, because nothing applies them. W4 does not wait for W2: each
+tracker has its own switch, and the ledger is the same. In W2 the order is ledger, flow,
 trackers. One tracker is enabled first, and the others follow when its notes stand in the
 vault.
 
-To roll back, set `enabled` to false in `study_note.source`. The notes in the queue stay.
+To roll back, set `enabled` to false in `vault_note.source`. The notes in the queue stay.
 
 ## Verification Plan
 
@@ -71,15 +76,15 @@ To roll back, set `enabled` to false in `study_note.source`. The notes in the qu
 
 | Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| CHK-0001 | Flow contract and logic | Unit tests | No outside service | W1 | Test result |
-| CHK-0002 | The request fits the Gateway | The code of the Gateway | No running service | W1 | Test result |
-| CHK-0003 | Real notes and alerts | The running services | One host | W2 | Observation rows |
+| CHK-0001 | Flow contract and logic | Unit tests | No outside service | W1, W3 | Test result |
+| CHK-0002 | The request fits the Gateway | The code of the Gateway | No running service | W1, W3 | Test result |
+| CHK-0003 | Real notes and alerts | The running services | One host | W2, W4 | Observation rows |
 
 ### Evidence Plan
 
 The author runs CHK-0001 and CHK-0002 before the commit, and the hosted gate repeats
 CHK-0001 without the database. The flow passes on private text, so an independent review
-reads it before W2.
+reads it before W2 and W4.
 
 ## Promotion Map
 

@@ -1,4 +1,4 @@
-"""The relay of the study notes: its flow, its checks and its ledger.
+"""The relays of the study notes and the personal reports, and their ledger.
 
 The Code nodes run in node with synthetic data, and the ledger in a throwaway
 PostgreSQL. Nothing here reaches Google, the Gateway or a real database.
@@ -21,6 +21,8 @@ DIR = (
 )
 FLOW = json.loads((DIR / "study-note-relay.json").read_text(encoding="utf-8"))
 NODES = {n["name"]: n for n in FLOW["nodes"]}
+PERSONAL = json.loads((DIR / "personal-report-relay.json").read_text(encoding="utf-8"))
+PERSONAL_NODES = {n["name"]: n for n in PERSONAL["nodes"]}
 ROUND = "civil-20261227-0700-am"
 NOTE = "civil-20261227-W01-D05-LAW"
 DOCS = [f"synthetic-document-{i:04d}" for i in range(6)]
@@ -28,10 +30,10 @@ RUN = f"run_id: {ROUND}\n\n"
 NOW = "2026-12-27T08:25:00.000+09:00"
 
 
-def run(name, items, refs=None, index=0):
+def run(name, items, refs=None, index=0, nodes=NODES):
     given = {"items": items, "refs": refs or {}, "index": index, "now": NOW}
     done = subprocess.run(
-        ["node", "-e", RUNNER, NODES[name]["parameters"]["jsCode"]],
+        ["node", "-e", RUNNER, nodes[name]["parameters"]["jsCode"]],
         input=json.dumps({**given, "state": {}}),
         capture_output=True,
         text=True,
@@ -71,7 +73,7 @@ class Contract(unittest.TestCase):
             self.assertEqual("none", FLOW["settings"][state])
         for name, node in NODES.items():
             self.assertNotIn("credentials", node, name)
-        for name in ("study-note-relay.json", "study.sql"):
+        for name in ("study-note-relay.json", "notes.sql"):
             text = (DIR / name).read_text(encoding="utf-8")
             self.assertNotRegex(text, r"/d/[A-Za-z0-9_-]{20,}")
 
@@ -325,18 +327,139 @@ class OneNote(unittest.TestCase):
             self.assertEqual(error, run("Check Info", [answer], refs)[0]["error"])
 
 
+class PersonalReports(unittest.TestCase):
+    def find(self, rows, job="brief", **change):
+        head = change.get("head", ["회차 키", "시간대", "건수", "보고서 URL"])
+        values = [head, *([key, "am", count, link] for key, count, link in rows)]
+        body = {"valueRanges": [{"values": values}]}
+        answer = change.get("answer", {"statusCode": 200, "body": body})
+        refs = {"Trackers": [{"job_id": job}]}
+        [out] = run("Find Notes", [answer], refs, nodes=PERSONAL_NODES)
+        return out["problem"], json.loads(out["notes"]) if out["notes"] else None
+
+    def test_no_briefing_and_no_title_can_come_from_this_flow(self):
+        self.assertFalse(PERSONAL["active"])
+        kinds = {n["type"].rsplit(".", 1)[1] for n in PERSONAL["nodes"]}
+        self.assertFalse(kinds & {"telegram", "emailSend", "slack", "gmail"})
+        queries = " ".join(n["parameters"].get("query", "") for n in PERSONAL["nodes"])
+        self.assertNotIn("general_mail", queries)
+        self.assertNotIn("drive_briefing", queries)
+        self.assertEqual(5, queries.count("vault_note."))
+        self.assertEqual(3, queries.count("'personal'"))
+        self.assertNotIn(
+            "name",
+            PERSONAL_NODES["Get Info"]["parameters"]["url"]
+            .split("fields=")[1]
+            .split("&")[0],
+        )
+        self.assertIn(
+            "/v1/drive-exports", PERSONAL_NODES["Submit"]["parameters"]["url"]
+        )
+        self.assertNotIn(
+            "%EB%85%B8%ED%8A%B8", PERSONAL_NODES["Read Tabs"]["parameters"]["url"]
+        )
+        self.assertNotRegex(json.dumps(PERSONAL), r"/d/[A-Za-z0-9_-]{20,}")
+
+    def test_each_time_of_the_jobs_lies_in_a_window(self):
+        rules = PERSONAL_NODES["In The Windows"]["parameters"]["rule"]["interval"]
+        self.assertEqual(
+            {
+                "8-58/10 7-10 * * *",
+                "8-58/10 13-14 * * *",
+                "8-58/10 19-20 * * *",
+                "8-18/10 23 * * *",
+            },
+            {rule["expression"] for rule in rules},
+        )
+
+    def test_only_the_rounds_of_the_job_are_taken(self):
+        for job, key, taken in (
+            ("brief", "brief-20261230-0710-am", True),
+            ("brief", "brief-20261230-0710-am-r2", True),
+            ("brief", "brief-20261230-0710-am-r1", False),
+            ("brief", "brief-20261230-0800-am", False),
+            ("brief", "brief-20261232-0710-am", False),
+            ("brief", "2026-12-28_0710", False),
+            ("brief", "subscription-20261230-0710-am", False),
+            ("brief", "daily-review-20261230-2000-night", False),
+            ("daily-review", "daily-review-20261230-2000-night", True),
+            ("weekly-review", "weekly-review-20270103-2100-night-r3", True),
+        ):
+            problem, notes = self.find([(key, "3", url(DOCS[0]))], job)
+            self.assertEqual("", problem, "another row is no failure")
+            self.assertEqual([key] if taken else [], [n["run_key"] for n in notes], key)
+
+    def test_a_round_without_a_document_is_normal_only_with_0(self):
+        run_id = "brief-20261230-0710-am"
+        self.assertEqual(("", []), self.find([(run_id, "0", "")]))
+        self.assertEqual(("", []), self.find([(run_id, "", "")]), "not finished")
+        for count, link, invalid in (
+            ("3", "", "bad_url"),
+            ("0", "없음", "bad_url"),
+            ("0", url(DOCS[0]), None),
+        ):
+            _, [note] = self.find([(run_id, count, link)])
+            self.assertEqual(invalid, note["invalid"], (count, link))
+
+    def test_a_key_or_a_document_that_stands_twice_is_held_back(self):
+        run_id = "brief-20261230-0710-am"
+        rows = [(run_id, "1", url(DOCS[0])), (run_id, "1", url(DOCS[1]))]
+        self.assertEqual(["key_twice"], [n["invalid"] for n in self.find(rows)[1]])
+        # An old row owns its document too, although it is never sent itself.
+        rows = [("2026-12-29_0710", "1", url(DOCS[0])), (run_id, "1", url(DOCS[0]))]
+        self.assertEqual(["doc_twice"], [n["invalid"] for n in self.find(rows)[1]])
+
+    def test_a_tracker_that_cannot_be_read_is_told(self):
+        for answer, problem in (
+            ({"statusCode": 400}, "no_tab"),
+            ({"statusCode": 403}, "read_403"),
+            ({"error": "x"}, "read_no_answer"),
+        ):
+            self.assertEqual((problem, None), self.find([], answer=answer))
+        found = self.find([], head=["회차 키", "건수", "주소"])
+        self.assertEqual(("columns_changed", None), found)
+
+    def test_the_payload_has_the_one_bundle_and_no_title(self):
+        for job in ("brief", "daily-review", "weekly-review"):
+            run_id = f"{job}-20261230-0710-am"
+            text = f"run_id: {run_id}\n본문"
+            note = {
+                "job_id": job,
+                "run_key": run_id,
+                "doc_id": DOCS[0],
+                "export_sha256": None,
+            }
+            item = {"report": note, "modified": "m", "text": text, "sha256": sha(text)}
+            item |= {"verdict": "", "error": ""}
+            [out] = run("Check Text", [item], nodes=PERSONAL_NODES)
+            self.assertEqual(
+                {
+                    "run_id": run_id,
+                    "bundle": "R-Personal-Briefing",
+                    "doc_id": DOCS[0],
+                    "doc_modified": "m",
+                    "source_url": url(DOCS[0]),
+                    "sha256": sha(text),
+                    "content": text,
+                },
+                out["payload"],
+            )
+            [out] = run("Check Text", [{**item, "text": "본문"}], nodes=PERSONAL_NODES)
+            self.assertEqual("no_run_id", out["error"])
+
+
 @unittest.skipUnless(INTEGRATION, "HYHOME_INTEGRATION=1 runs throwaway containers")
 class LedgerSql(PgCase):
     def load(self, body):
         name = self.start_pg("study")
-        ledger = (DIR / "study.sql").read_text(encoding="utf-8")
+        ledger = (DIR / "notes.sql").read_text(encoding="utf-8")
         script = (
             "\\set ON_ERROR_STOP 1\n\\pset tuples_only on\n\\pset format unaligned\n"
         )
         # Twice: the file may run again.
         script += ledger + ledger
         script += (
-            "INSERT INTO study_note.source (job_id, document_id, enabled) VALUES "
+            "INSERT INTO vault_note.source (job_id, document_id, enabled) VALUES "
             f"('civil', '{DOCS[0]}', true), ('ai', '{DOCS[1]}', false);\n"
         )
         res, out = psql_markers(name, script + body)
@@ -349,24 +472,24 @@ class LedgerSql(PgCase):
         given = json.dumps([dict(zip(keys, n, strict=True)) for n in notes])
         value = f"'{given}'" if read else "NULL"
         return (
-            f"SELECT added FROM study_note.register('civil', '{problem}', {value});\n"
+            f"SELECT added FROM vault_note.register('civil', '{problem}', {value});\n"
         )
 
     @staticmethod
     def record(result, sha256="", error="", answer="", key=ROUND, doc=DOCS[2]):
-        found = f"(SELECT report_id FROM study_note.note WHERE run_key = '{key}')"
+        found = f"(SELECT report_id FROM vault_note.note WHERE run_key = '{key}')"
         return (
-            f"SELECT state FROM study_note.record({found}, '{key}', '{doc}', "
+            f"SELECT state FROM vault_note.record({found}, '{key}', '{doc}', "
             f"'{result}', '{sha256}', 'm', '{error}', '{answer}');\n"
         )
 
     def test_a_note_from_the_list_to_the_answer(self):
         note, again = (ROUND, NOTE, DOCS[2], None), (f"{ROUND}-r2", NOTE, DOCS[3], None)
-        due = "SELECT run_key FROM study_note.due(40);\n"
-        state = "SELECT export_state, last_error FROM study_note.note;\n"
-        problems = "SELECT message FROM study_note.problems();\n"
+        due = "SELECT run_key FROM vault_note.due('study', 40);\n"
+        state = "SELECT export_state, last_error FROM vault_note.note;\n"
+        problems = "SELECT message FROM vault_note.problems('study');\n"
         out = self.load(
-            "\\echo @SOURCES\nSELECT job_id FROM study_note.sources();\n"
+            "\\echo @SOURCES\nSELECT job_id FROM vault_note.sources('study');\n"
             + "\\echo @NEW\n"
             + self.register(again, note)
             + self.register(again, note)
@@ -379,13 +502,13 @@ class LedgerSql(PgCase):
             + self.register(note)
             + due
             + "\\echo @WAIT\n"
-            + "UPDATE study_note.note SET export_since = now() - interval '1 day';\n"
+            + "UPDATE vault_note.note SET export_since = now() - interval '1 day';\n"
             + self.record("wait", error="planned")
             + state
             + problems
             + "\\echo @DOWN\n"
             + self.record("down", error="gateway_503")
-            + "UPDATE study_note.note SET export_since = now() - interval '3 hours';\n"
+            + "UPDATE vault_note.note SET export_since = now() - interval '3 hours';\n"
             + problems
             + problems
             + "\\echo @SENT\n"
@@ -393,24 +516,24 @@ class LedgerSql(PgCase):
             + state
             + problems
             + self.register()
-            + "SELECT count(*) FROM study_note.note;\n"
+            + "SELECT count(*) FROM vault_note.note;\n"
             + "\\echo @HELD\n"
             + self.register(note)
-            + "SELECT answer, doc_modified FROM study_note.due(40);\n"
+            + "SELECT answer, doc_modified FROM vault_note.due('study', 40);\n"
             + self.record("final", sha("a"), answer="held")
-            + "SELECT answer, doc_modified FROM study_note.due(40);\n"
+            + "SELECT answer, doc_modified FROM vault_note.due('study', 40);\n"
             + self.record("final", sha("a"), answer="accepted")
             # A round whose count is wrong later keeps the notes that were delivered.
             + self.register(
                 (ROUND, NOTE, DOCS[2], "bad_count"), (ROUND, "x", DOCS[4], "bad_count")
             )
-            + "SELECT note_key, export_state, last_error FROM study_note.note ORDER BY 1;\n"
+            + "SELECT note_key, export_state, last_error FROM vault_note.note ORDER BY 1;\n"
             + self.register(note)
             + self.record("same")
             + "\\echo @LATER\n"
-            + "UPDATE study_note.note SET created_at = now() - interval '8 days';\n"
+            + "UPDATE vault_note.note SET created_at = now() - interval '8 days';\n"
             + due
-            + "UPDATE study_note.note SET answer = 'held';\n"
+            + "UPDATE vault_note.note SET answer = 'held';\n"
             + due
             + problems
         )
@@ -445,11 +568,11 @@ class LedgerSql(PgCase):
         self.assertEqual([ROUND, held], out["LATER"], "only a held one is due and told")
 
     def test_a_contradiction_also_stops_corrections_until_it_is_mended(self):
-        due = "SELECT run_key FROM study_note.due(40);\n"
-        problems = "SELECT message FROM study_note.problems();\n"
+        due = "SELECT run_key FROM vault_note.due('study', 40);\n"
+        problems = "SELECT message FROM vault_note.problems('study');\n"
         note = (ROUND, NOTE, DOCS[2], None)
         wrong = (ROUND, NOTE, DOCS[2], "bad_count")
-        old = "UPDATE study_note.note SET created_at = now() - interval '40 days';\n"
+        old = "UPDATE vault_note.note SET created_at = now() - interval '40 days';\n"
         out = self.load(
             self.register(note)
             + self.record("final", sha("a"), answer="accepted")
@@ -461,7 +584,7 @@ class LedgerSql(PgCase):
             + due
             + "SELECT export_state, export_sha256 = '"
             + sha("a")
-            + "' FROM study_note.note;\n"
+            + "' FROM vault_note.note;\n"
             + problems
             + "\\echo @MENDED\n"
             + self.register(note)
@@ -480,35 +603,81 @@ class LedgerSql(PgCase):
         )
 
     def test_a_row_without_its_round_is_told_after_the_second_run(self):
-        problems = "SELECT message FROM study_note.problems();\n"
+        problems = "SELECT message FROM vault_note.problems('study');\n"
         row = (ROUND, NOTE, DOCS[2], "no_round")
         out = self.load(
             "\\echo @FRESH\n"
             + self.register(row)
             + problems
-            + "UPDATE study_note.note SET export_since = now() - interval '1 hour';\n"
+            + "UPDATE vault_note.note SET export_since = now() - interval '1 hour';\n"
             + "\\echo @LEFT\n"
             + self.register(row)
             + problems
             + "\\echo @FINISHED\n"
             + self.register((ROUND, NOTE, DOCS[2], None))
             + problems
-            + "SELECT run_key FROM study_note.due(40);\n"
+            + "SELECT run_key FROM vault_note.due('study', 40);\n"
         )
         self.assertEqual(["1"], out["FRESH"], "the round log is written last")
         self.assertEqual(["0", f"VAULT_RELAY {ROUND}/{NOTE} no_round"], out["LEFT"])
         self.assertEqual(["1", ROUND], out["FINISHED"])
 
+    def test_the_two_kinds_see_nothing_of_each_other(self):
+        run_id = "brief-20261230-0710-am"
+        note = json.dumps(
+            [
+                {
+                    "run_key": run_id,
+                    "note_key": "report",
+                    "doc_id": None,
+                    "invalid": "bad_url",
+                }
+            ]
+        )
+        good = json.dumps(
+            [
+                {
+                    "run_key": f"{run_id}-r2",
+                    "note_key": "report",
+                    "doc_id": DOCS[3],
+                    "invalid": None,
+                }
+            ]
+        )
+        both = "".join(
+            f"SELECT '{kind}', job_id FROM vault_note.sources('{kind}');\n"
+            f"SELECT '{kind}', run_key FROM vault_note.due('{kind}', 40);\n"
+            f"SELECT '{kind}', message FROM vault_note.problems('{kind}');\n"
+            for kind in ("study", "personal")
+        )
+        out = self.load(
+            "INSERT INTO vault_note.source (job_id, document_id, enabled) VALUES "
+            f"('brief', '{DOCS[4]}', true), ('daily-review', '{DOCS[5]}', false);\n"
+            + self.register((ROUND, NOTE, DOCS[2], None))
+            + "\\echo @WRONG\n"
+            + f"SELECT added FROM vault_note.register('brief', '', '{note}');\n"
+            + both
+            + "\\echo @GOOD\n"
+            + f"SELECT added FROM vault_note.register('brief', '', '{good}');\n"
+            + both
+        )
+        study = ["study|civil", f"study|{ROUND}"]
+        told = f"personal|VAULT_RELAY {run_id} bad_url"
+        self.assertEqual(["1", *study, "personal|brief", told], out["WRONG"])
+        self.assertEqual(
+            ["1", *study, "personal|brief", f"personal|{run_id}-r2"], out["GOOD"]
+        )
+
     def test_a_failure_is_told_once_a_day_and_ends_with_a_mended_row(self):
-        problems = "SELECT message FROM study_note.problems();\n"
+        problems = "SELECT message FROM vault_note.problems('study');\n"
         wrong = (ROUND, NOTE, None, "bad_url")
         out = self.load(
             "\\echo @WRONG\n"
             + self.register(wrong, problem="bad_count")
-            + "SELECT count(*) FROM study_note.due(40);\n"
+            + "SELECT count(*) FROM vault_note.due('study', 40);\n"
             + problems
             + problems
-            + "UPDATE study_note.told SET at = now() - interval '1 day';\n"
+            + "UPDATE vault_note.told SET at = now() - interval '1 day';\n"
             + problems
             + "\\echo @MENDED\n"
             + self.register((ROUND, NOTE, DOCS[2], None))
@@ -517,11 +686,11 @@ class LedgerSql(PgCase):
             + problems
             + "\\echo @AGAIN\n"
             + self.register((ROUND, NOTE, DOCS[3], None))
-            + "SELECT export_state, last_error FROM study_note.note;\n"
+            + "SELECT export_state, last_error FROM vault_note.note;\n"
             + self.record("again", error="doc_empty", doc=DOCS[3]) * 7
             + "\\echo @OUTAGE\n"
             + self.register(problem="read_500", read=False)
-            + "UPDATE study_note.source SET problem_since = now() - interval '1 hour';\n"
+            + "UPDATE vault_note.source SET problem_since = now() - interval '1 hour';\n"
             + self.register(problem="read_500", read=False)
             + problems
         )

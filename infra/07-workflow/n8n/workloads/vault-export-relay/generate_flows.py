@@ -1,9 +1,9 @@
-"""Generate the vault-export-relay and study-note-relay n8n workflows.
+"""Generate the vault-export-relay, study-note-relay and personal-report-relay workflows.
 
 Usage: python3 generate_flows.py [OUT_DIR]  (default: this folder). The JSON is
 generated; edit this file, never the JSON. The ledger of the drive-briefing workload
-holds what is due and what became of it, and study.sql does so for the study notes; the
-flows keep nothing themselves.
+holds what is due and what became of it, and notes.sql does so for the study notes and the
+personal reports; the flows keep nothing themselves.
 """
 
 import copy
@@ -472,6 +472,7 @@ SHEETS = "https://sheets.googleapis.com/v4/spreadsheets"
 STUDY_TABS = ("회차 로그", "노트 목록")
 # Notes made before this day are not received (owner decision, blog-data SPEC-0187).
 STUDY_FROM = "2026-12-26"
+PERSONAL_BUNDLE = "R-Personal-Briefing"
 FIND_NOTES = r"""
 const FROM = __FROM__;
 // The keys that the Gateway takes (openapi-drive-notes-v1.json, blog-data commit 351e6dde47).
@@ -561,48 +562,85 @@ return [{ json: { report, modified, sha256, send: end === '', payload: end ? nul
 """
 
 
-def study_flow():
+# The personal reports. Each job has one document for each round, named by the round log of
+# its tracker. They go to the queue of the reports, but no briefing tells them: only this
+# flow knows them (blog-data SPEC-0188). Other rows of the same log are none of its rounds.
+FIND_PERSONAL = r"""
+const ENDS = { brief: '0710-am', 'daily-review': '2000-night', 'weekly-review': '2100-night' };
+const dayOf = (s) => {
+  const day = `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}`;
+  const at = Date.parse(`${day}T00:00:00Z`);
+  return Number.isFinite(at) && new Date(at).toISOString().startsWith(day) ? day : '';
+};
+const trackers = $('Trackers').all();
+return $input.all().map((item, n) => {
+  const job = trackers[n].json.job_id;
+  const out = (problem, notes) => ({ json: { job_id: job, problem, notes: notes ? JSON.stringify(notes) : '' } });
+  const code = Number(item.json.statusCode) || 0;
+  const ranges = item.json.body?.valueRanges;
+  if (code === 400) return out('no_tab');
+  if (code !== 200 || !Array.isArray(ranges)) return out(`read_${code || 'no_answer'}`);
+  const [head = [], ...lines] = ranges[0]?.values ?? [];
+  const at = ['회차 키', '건수', '보고서 URL'].map((name) => head.findIndex((h) => String(h).trim() === name));
+  if (at.includes(-1)) return out('columns_changed');
+  const RUN = new RegExp(`^${job}-(20\\d{6})-${ENDS[job]}(?:-r(?:[2-9]|[1-9]\\d{1,3}))?$`);
+  const owners = new Map();
+  const rows = [];
+  for (const line of lines) {
+    const [run, count, url] = at.map((i) => String(line[i] ?? '').trim());
+    const doc = /^https:\/\/docs\.google\.com\/document\/d\/([A-Za-z0-9_-]{20,128})(?:[/?#]|$)/.exec(url)?.[1];
+    if (doc && !owners.has(doc)) owners.set(doc, run);
+    if (!dayOf(RUN.exec(run)?.[1] ?? '')) continue;
+    // No document: the round had nothing to say, or its row is not finished.
+    if (!url && (count === '0' || !count)) continue;
+    rows.push({ run, doc });
+  }
+  const notes = new Map(rows.map(({ run, doc }) => [run, { run_key: run, note_key: 'report', doc_id: doc ?? null,
+    invalid: !doc ? 'bad_url' : rows.filter((x) => x.run === run).length > 1 ? 'key_twice' : owners.get(doc) !== run ? 'doc_twice' : null }]));
+  return out('', [...notes.values()]);
+});
+"""
+
+
+def direct_flow(kind, wid, name, cron, tab_names, find):
+    """The relay above, but it reads its trackers itself and has the ledger of notes.sql."""
     vault = ("Get Vault State", "Read Vault State", "Keep Vault State")
     nodes = {
         n["name"]: n for n in copy.deepcopy(relay["nodes"]) if n["name"] not in vault
     }
     links = {k: v for k, v in relay["connections"].items() if k not in vault}
     trigger = nodes["In The Windows"]
-    # A study round has no fixed time and may be run by hand.
     trigger["parameters"]["rule"]["interval"] = [
-        {"field": "cronExpression", "expression": "25 6-23 * * *"}
+        {"field": "cronExpression", "expression": expression} for expression in cron
     ]
     due = nodes["Due Reports"]["parameters"]
-    due["query"] = f"SELECT * FROM study_note.due({REPORTS_PER_RUN});"
-    info = nodes["Get Info"]["parameters"]
-    info["url"] = info["url"].replace("?fields=", "?fields=name,")
-    nodes["Check Text"]["parameters"]["jsCode"] = CHECK_NOTE.strip() + "\n"
-    submit = nodes["Submit"]["parameters"]
-    submit["url"] = "http://blog-ingestion:8787/v1/drive-notes"
-    submit["headerParameters"]["parameters"][0]["value"] = (
-        "={{ $json.payload.run_id }}:{{ $json.payload.note_key }}:{{ $json.payload.sha256 }}"
-    )
+    due["query"] = f"SELECT * FROM vault_note.due('{kind}', {REPORTS_PER_RUN});"
     record = nodes["Record Result"]["parameters"]
     record["query"] = record["query"].replace(
-        "drive_briefing.record_export", "study_note.record"
+        "drive_briefing.record_export", "vault_note.record"
     )
     nodes["Problems"]["parameters"]["query"] = (
-        "SELECT message FROM study_note.problems();"
+        f"SELECT message FROM vault_note.problems('{kind}');"
     )
-    ranges = "&".join(f"ranges={quote(tab)}" for tab in STUDY_TABS)
+    ranges = "&".join(f"ranges={quote(tab)}" for tab in tab_names)
     tabs = drive("Read Tabs", -600, "", responseFormat="json")
     tabs["parameters"]["url"] = (
         f"={SHEETS}/{{{{ $json.document_id }}}}/values:batchGet?{ranges}"
         "&majorDimension=ROWS&valueRenderOption=FORMATTED_VALUE"
     )
     first = [
-        sql("Trackers", -800, "SELECT * FROM study_note.sources();", executeOnce=True),
+        sql(
+            "Trackers",
+            -800,
+            f"SELECT * FROM vault_note.sources('{kind}');",
+            executeOnce=True,
+        ),
         tabs,
-        code("Find Notes", -400, fill(FIND_NOTES, FROM=STUDY_FROM)),
+        code("Find Notes", -400, find),
         sql(
             "Register Notes",
             -200,
-            "SELECT added FROM study_note.register($1, $2, NULLIF($3, '')::jsonb);",
+            "SELECT added FROM vault_note.register($1, $2, NULLIF($3, '')::jsonb);",
             "={{ $json.job_id }},{{ $json.problem }},{{ $json.notes }}",
         ),
     ]
@@ -616,14 +654,55 @@ def study_flow():
         ("Register Notes", 0, "Due Reports"),
     )
     return flow(
-        "StudyNoteRelay01",
-        "Vault Export: Study Notes",
+        wid,
+        name,
         [trigger, *first, *(n for n in nodes.values() if n is not trigger)],
         {**links, **chain},
     )
 
 
-(OUT / "study-note-relay.json").write_text(
-    json.dumps(study_flow(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-)
+def study_flow():
+    # A study round has no fixed time and may be run by hand.
+    made = direct_flow(
+        "study",
+        "StudyNoteRelay01",
+        "Vault Export: Study Notes",
+        ["25 6-23 * * *"],
+        STUDY_TABS,
+        fill(FIND_NOTES, FROM=STUDY_FROM),
+    )
+    nodes = {n["name"]: n["parameters"] for n in made["nodes"]}
+    info, submit = nodes["Get Info"], nodes["Submit"]
+    info["url"] = info["url"].replace("?fields=", "?fields=name,")
+    nodes["Check Text"]["jsCode"] = CHECK_NOTE.strip() + "\n"
+    submit["url"] = "http://blog-ingestion:8787/v1/drive-notes"
+    submit["headerParameters"]["parameters"][0]["value"] = (
+        "={{ $json.payload.run_id }}:{{ $json.payload.note_key }}:{{ $json.payload.sha256 }}"
+    )
+    return made
+
+
+def personal_flow():
+    # The windows of the reports hold all three times: 07:18, 20:08 and 23:08.
+    made = direct_flow(
+        "personal",
+        "PersonalRelay001",
+        "Vault Export: Personal Reports",
+        WINDOWS,
+        STUDY_TABS[:1],
+        FIND_PERSONAL,
+    )
+    nodes = {n["name"]: n["parameters"] for n in made["nodes"]}
+    bundles = dict.fromkeys(("brief", "daily-review", "weekly-review"), PERSONAL_BUNDLE)
+    nodes["Check Text"]["jsCode"] = fill(CHECK_TEXT, BUNDLES=bundles).strip() + "\n"
+    return made
+
+
+for slug, made in (
+    ("study-note-relay", study_flow()),
+    ("personal-report-relay", personal_flow()),
+):
+    (OUT / f"{slug}.json").write_text(
+        json.dumps(made, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
 print("written", OUT)

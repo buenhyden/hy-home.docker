@@ -1,6 +1,6 @@
 ---
 title: "Study Note Relay Task"
-version: 0.1.2
+version: 0.1.3
 type: sdlc/task
 status: draft
 owner: "@buenhyden"
@@ -22,7 +22,7 @@ created: "2026-12-29"
 
 ### Objective and Parent
 
-This Task executes W1 and W2 of [SPEC-0009-PLAN-0001](../plan.md).
+This Task executes W1 to W4 of [SPEC-0009-PLAN-0001](../plan.md).
 
 ### Inputs and Authority
 
@@ -48,6 +48,13 @@ round that names a note again.
 
 On the same day blog-data added the subject `ALL` to the keys, and the user passed the request on.
 
+#### W3 Order
+
+Source: user. On 2026-12-29 @buenhyden handed over the approval of the design of the personal
+reports by blog-data and its answers: no email and no Telegram message of a new round, alerts
+with the round key and the reason only, exactly three key forms, and 0 without an address as a
+normal round. The start on the host waits for the word of blog-data.
+
 ## Execution Log
 
 ### Work Performed
@@ -60,7 +67,14 @@ On the same day blog-data added the subject `ALL` to the keys, and the user pass
   text with an address was held. The trial showed that nobody would be told of a held note,
   so the relay tells it now.
 
+- W3: the flow of the personal reports, its tests and its text in the README are written. The
+  ledger was not on the host yet, so it was renamed to `vault_note` and now serves both flows,
+  each with its own trackers and its own memory of what was told. The generated flow of the
+  reports did not change.
+
 ### Blockers and Decisions
+
+- W4 waits for the shared folders, an independent review and the word of blog-data.
 
 - W2 waits for the shared folders, an independent review and the word of blog-data. blog-data
   reported on 2026-12-29 that all four trackers have the tab `노트 목록`, still without a row,
@@ -78,6 +92,9 @@ On the same day blog-data added the subject `ALL` to the keys, and the user pass
 | E02 | AC-0001, AC-0002 | W1 | automated | The ledger of this change | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_study_note_relay.LedgerSql` | 0 | PASS | This Task: 2 tests | true | - |
 | E03 | AC-0001, AC-0003 | W1 | automated | Requests for the four jobs, a repeat, a correction and a private text | The image of the tag `ingestion-gateway-c67ef7102c` without a network, database in memory | A script outside the repository | 0 | PASS | This Task: work performed | true | - |
 | E04 | AC-0001, AC-0002, AC-0003 | W2 | observation | Real notes in the running n8n and Gateway | Owner-run | - | - | NOT_RUN | Waits for the tabs and the word of blog-data | true | - |
+| E05 | AC-0004, AC-0005, AC-0006 | W3 | automated | Both flows and the ledger | Python 3.14.11 unittest, Node.js 26.15.1, PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_study_note_relay` | 0 | PASS | This Task: also the separation of the two kinds | true | - |
+| E06 | AC-0006 | W3 | automated | Requests for the three jobs, a repeat and a text with an address | The image of blog-data `351e6dde47` without a network, database in memory | A script outside the repository | 0 | PASS | This Task: four accepted, one held | true | - |
+| E07 | AC-0006 | W4 | observation | One real report of each job | Owner-run | - | - | NOT_RUN | Waits for the word of blog-data | true | - |
 
 ### Resolution Links
 
@@ -94,10 +111,11 @@ None.
 | AC-0003 | undecided | pending | - | - | - | @buenhyden | - |
 | AC-0004 | undecided | pending | - | - | - | @buenhyden | - |
 | AC-0005 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0006 | undecided | pending | - | - | - | @buenhyden | - |
 
 ### Remaining Conditions
 
-An independent review before W2, W2 itself, and the owner's acceptance.
+An independent review before W2 and W4, both of them, and the owner's acceptance.
 
 ## Handoff
 

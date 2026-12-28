@@ -25,7 +25,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM study_note.sources();",
+        "query": "SELECT * FROM vault_note.sources('study');",
         "options": {}
       },
       "name": "Trackers",
@@ -87,7 +87,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT added FROM study_note.register($1, $2, NULLIF($3, '')::jsonb);",
+        "query": "SELECT added FROM vault_note.register($1, $2, NULLIF($3, '')::jsonb);",
         "options": {
           "queryReplacement": "={{ $json.job_id }},{{ $json.problem }},{{ $json.notes }}"
         }
@@ -104,7 +104,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM study_note.due(40);",
+        "query": "SELECT * FROM vault_note.due('study', 40);",
         "options": {}
       },
       "name": "Due Reports",
@@ -432,7 +432,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT state FROM study_note.record($1::uuid, $2, $3, $4, $5, $6, $7, $8);",
+        "query": "SELECT state FROM vault_note.record($1::uuid, $2, $3, $4, $5, $6, $7, $8);",
         "options": {
           "queryReplacement": "={{ $json.report_id }},{{ $json.run_key }},{{ $json.doc_id }},{{ $json.result }},{{ $json.sha256 }},{{ $json.modified }},{{ $json.error }},{{ $json.answer }}"
         }
@@ -483,7 +483,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT message FROM study_note.problems();",
+        "query": "SELECT message FROM vault_note.problems('study');",
         "options": {}
       },
       "name": "Problems",
