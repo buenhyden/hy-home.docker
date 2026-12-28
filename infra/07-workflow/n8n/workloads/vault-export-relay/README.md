@@ -1,6 +1,6 @@
 ---
 title: "Vault 보고서 중계"
-version: "1.0.11"
+version: "1.0.12"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -111,7 +111,7 @@ UPDATE drive_briefing.round SET reason = 'replaced_by_adhoc', updated_at = now()
 `노트 목록` 탭과 문서 첫 줄이 준비되고 blog-data가 수신 준비를 알린 뒤에 합니다. 단계마다 승인받습니다. 새 토큰은 필요 없습니다.
 
 1. 학습 트래커와 노트 폴더를 서비스 계정에 "뷰어"로 공유하고, 그 Google Cloud 프로젝트에 Sheets API가 켜져 있는지 확인합니다.
-2. `research_mail` DB에서 n8n Postgres 자격의 역할로 [notes.sql](notes.sql)을 실행합니다. 다시 실행해도 됩니다.
+2. `research_mail` DB에서 n8n Postgres 자격의 역할로 [notes.sql](notes.sql)을 한 트랜잭션(`psql -1 -v ON_ERROR_STOP=1`)으로 실행합니다. 다시 실행해도 됩니다.
 3. `study-note-relay.json`을 비활성으로 import하고, 보고서 중계와 같은 자격 세 개(Postgres, 읽기 전용 Google, `drive_submit` Header Auth)를 연결한 뒤 활성화합니다.
 4. 트래커 하나를 넣고 켭니다. ID는 이 DB에만 둡니다.
 
@@ -125,7 +125,25 @@ UPDATE drive_briefing.round SET reason = 'replaced_by_adhoc', updated_at = now()
 
 #### 개인 보고서 중계 켜기
 
-blog-data가 수신 준비를 알린 뒤에 합니다. 순서는 위 학습 노트와 같고, 단계마다 승인받습니다. 흐름은 `personal-report-relay.json`, 자격은 같은 세 개, `job_id`는 `brief`, `daily-review`, `weekly-review`입니다. 트래커 ID와 보고서 내용은 저장소, 이슈, 로그에 남기지 않습니다.
+blog-data가 수신 준비를 알린 뒤에 합니다. 단계마다 승인받습니다. 트래커 ID와 보고서 내용은 저장소, 이슈, 로그에 남기지 않습니다.
+
+1. 트래커 세 개와 보고서 폴더를 서비스 계정에 "뷰어"로 공유합니다. 다른 개인 자료가 있는 상위 폴더는 공유하지 않습니다.
+2. 원장은 위 학습 노트의 2단계와 같습니다.
+3. `personal-report-relay.json`을 비활성으로 import하고 같은 자격 세 개를 연결한 뒤 활성화합니다.
+4. `vault_note.source`에 `brief`를 먼저 넣고 켭니다. `daily-review`와 `weekly-review`는 `enabled`를 `false`로 넣습니다.
+5. 다음 실행 뒤 `vault_note.note`의 상태와 Gateway의 `blog_ingestion_drive_exports`를 확인하고, vault에 보고서가 생긴 뒤 나머지를 켭니다.
+
+```sql
+UPDATE vault_note.source SET enabled = true WHERE job_id = '<작업>';
+```
+
+멈출 때는 같은 문장에 `false`를 넣습니다. 고친 뒤에도 실패로 남은 보고서는 아래 문장으로 다시 보냅니다.
+
+```sql
+UPDATE vault_note.note SET export_state = 'new', doc_modified = NULL, export_since = now() WHERE run_key = '<회차 키>' AND invalid IS NULL;
+```
+
+브리핑 메일의 `vault: 반영 n`은 Gateway 대기열 전체의 수입니다. 이 중계를 켜면 개인 보고서도 함께 셉니다.
 
 ## Checks
 
