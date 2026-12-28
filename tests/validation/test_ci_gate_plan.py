@@ -1654,6 +1654,8 @@ class CiGateRunnerContractTests(unittest.TestCase):
             ".markdownlint-cli2.yaml",
             ".cz.toml",
             ".hadolint.yaml",
+            ".nvmrc",
+            ".python-version",
             ".shellcheckrc",
             ".yamllint",
             "ruff.toml",
