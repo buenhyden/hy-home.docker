@@ -78,8 +78,8 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
         with:
-          version: '0.12.18'
-          checksum: 89eadd7c76fc063887959510d5ba0ab1264dfd5f1143b925ddb73021a40acf16
+          version: '0.14.0'
+          checksum: 5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9
           enable-cache: true
           cache-dependency-glob: scripts/requirements-controller.lock
       - name: Capture trusted uv context
@@ -128,7 +128,7 @@ jobs:
         if: steps.prerequisites.outputs.node == 'true'
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version: '26.13.1'
+          node-version: '26.15.1'
           cache: 'npm'
           cache-dependency-path: labs/storybook/nextjs/package-lock.json
       - name: Capture selected Node context
@@ -306,8 +306,8 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
         with:
-          version: '0.12.18'
-          checksum: 89eadd7c76fc063887959510d5ba0ab1264dfd5f1143b925ddb73021a40acf16
+          version: '0.14.0'
+          checksum: 5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9
           enable-cache: true
           cache-dependency-glob: scripts/requirements-controller.lock
       - name: Capture trusted uv context
@@ -469,8 +469,8 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
         with:
-          version: '0.12.18'
-          checksum: 89eadd7c76fc063887959510d5ba0ab1264dfd5f1143b925ddb73021a40acf16
+          version: '0.14.0'
+          checksum: 5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9
           enable-cache: true
           cache-dependency-glob: scripts/requirements-controller.lock
       - name: Capture trusted uv context

@@ -1593,7 +1593,7 @@ class CiGateAdapterTests(unittest.TestCase):
             "executables": [
                 {"name": "git", "version": "git 2.43", "sha256": "a" * 64},
                 {"name": "python", "version": "Python 3.14.8", "sha256": "b" * 64},
-                {"name": "uv", "version": "uv 0.12.18", "sha256": "c" * 64},
+                {"name": "uv", "version": "uv 0.14.0", "sha256": "c" * 64},
             ],
             "dependency_inputs": [
                 {"path": "scripts/requirements-controller.lock", "sha256": "d" * 64}
@@ -1671,7 +1671,7 @@ class CiGateAdapterTests(unittest.TestCase):
             "executables": [
                 {"name": "git", "version": "git 2.43", "sha256": "a" * 64},
                 {"name": "python", "version": "Python 3.14.8", "sha256": "b" * 64},
-                {"name": "uv", "version": "uv 0.12.18", "sha256": "c" * 64},
+                {"name": "uv", "version": "uv 0.14.0", "sha256": "c" * 64},
             ],
             "dependency_inputs": [
                 {"path": "scripts/requirements-controller.lock", "sha256": "d" * 64}

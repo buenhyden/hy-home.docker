@@ -1305,8 +1305,8 @@ class GithubWorkflowContractTests(unittest.TestCase):
         )
         self.assertEqual(setup_uv, security_uv["uses"])
         expected_uv_inputs = {
-            "version": "0.12.18",
-            "checksum": "89eadd7c76fc063887959510d5ba0ab1264dfd5f1143b925ddb73021a40acf16",
+            "version": "0.14.0",
+            "checksum": "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9",
             "enable-cache": True,
             "cache-dependency-glob": "scripts/requirements-controller.lock",
         }
@@ -1330,7 +1330,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
         self.assertEqual(expected_uv_inputs, candidate_uv["with"])
         self.assertEqual(
             {
-                "node-version": "26.13.1",
+                "node-version": "26.15.1",
                 "cache": "npm",
                 "cache-dependency-path": "labs/storybook/nextjs/package-lock.json",
             },

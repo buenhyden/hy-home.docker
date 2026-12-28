@@ -227,7 +227,7 @@ class EvidenceStoreTests(unittest.TestCase):
             "status": "CAPTURED",
             "executables": [
                 {"name": "python", "version": "3.14.8", "sha256": "a" * 64},
-                {"name": "uv", "version": "0.12.18", "sha256": "b" * 64},
+                {"name": "uv", "version": "0.14.0", "sha256": "b" * 64},
             ],
             "dependency_inputs": [
                 {"path": "scripts/requirements-controller.lock", "sha256": "c" * 64}
@@ -244,7 +244,7 @@ class EvidenceStoreTests(unittest.TestCase):
             },
             "node": {
                 "status": "SELECTED_NOT_YET_OBSERVED",
-                "version": "26.13.1",
+                "version": "26.15.1",
                 "sha256": None,
             },
         }
@@ -267,7 +267,7 @@ class EvidenceStoreTests(unittest.TestCase):
             runtime_observation={
                 "node": {
                     "status": "CAPTURED",
-                    "version": "v26.13.1",
+                    "version": "v26.15.1",
                     "sha256": "d" * 64,
                 }
             }
@@ -276,7 +276,7 @@ class EvidenceStoreTests(unittest.TestCase):
         plan = json.loads((self.output / "plan.json").read_bytes())
         result = json.loads((self.output / "result.json").read_bytes())
         self.assertEqual("CAPTURED", plan["toolchain"]["status"])
-        self.assertEqual("v26.13.1", result["runtime_observation"]["node"]["version"])
+        self.assertEqual("v26.15.1", result["runtime_observation"]["node"]["version"])
 
     def test_controller_toolchain_captures_allowlisted_identity_and_rejects_drift(
         self,
@@ -513,7 +513,7 @@ class EvidenceStoreTests(unittest.TestCase):
         # case is the one that proves per-input digests are compared.
         toolchain = {
             "status": "CAPTURED",
-            "executables": [{"name": "uv", "version": "0.12.18", "sha256": "b" * 64}],
+            "executables": [{"name": "uv", "version": "0.14.0", "sha256": "b" * 64}],
             "dependency_inputs": [
                 {"path": "scripts/requirements-controller.lock", "sha256": "c" * 64}
             ],

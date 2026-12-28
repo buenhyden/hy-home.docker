@@ -134,7 +134,7 @@ def capture_controller_toolchain(
         "node": (
             {
                 "status": "SELECTED_NOT_YET_OBSERVED",
-                "version": "26.13.1",
+                "version": "26.15.1",
                 "sha256": None,
             }
             if node_selected
