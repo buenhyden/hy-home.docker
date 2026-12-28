@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay Task"
-version: 0.1.15
+version: 0.1.16
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -163,13 +163,18 @@ Gateway token and n8n Relay rollout steps.
   is due on 2026-12-29 at 07:08.
 - W2, one more key: on 2026-12-29 blog-data asked for an image of its `main` commit
   `351e6dde47`. Only the pattern of the study note keys differs: the civil service exam gets
-  the subject `ALL` for the kinds `review`, `mock` and `exam`. The pin changes here; the
-  exchange on the host waits for the owner.
-- W3, waiting reports: 12 Drive reports stay `waiting` (6 world news, 5 IT news, 1
-  email). blog-data confirmed on 2026-12-28 that their text is in the vault, but the
-  receiver could not read an item from them (`PARSE_FAILED`) and sends no ACK then. They
-  are not to be changed in the database. While they wait, `BlogReceiverRunStale` also
-  fires when the PC is only off for an hour. More than 12 is news for blog-data.
+  the subject `ALL` for the kinds `review`, `mock` and `exam`. The pin changed in PR 1888.
+- W2, second exchange (2026-12-29 02:28 KST): in the same way, after a backup,
+  `blog-ingestion` was recreated on the image of `351e6dde47`. It kept 141 reports and 37
+  Drive reports. The mail flow (02:44) and the receiver (02:47) succeeded afterwards.
+- W3, waiting reports: 12 Drive reports stayed `waiting` on 2026-12-28 (6 world news, 5 IT
+  news, 1 email). Their text was in the vault, but the receiver could not read an item from
+  them (`PARSE_FAILED`) and sent no ACK. blog-data corrected its receiver, not the
+  Gateway; 4 were acknowledged at 00:46 KST on 2026-12-29 and the other 8 by 07:10 KST.
+- W3, the queue is empty: after the relay of 2026-12-29 07:08 KST all 38 reports of
+  2026-12-24 to 2026-12-28 are `written` in the Gateway and `done` in the ledger, with
+  `waiting=0` and `held=0`. A document that was still empty on 2026-12-28 was sent again
+  by the relay without help.
 - W3, study notes: the PC gets `GET /v1/drive-notes` and its ACK through Traefik, with
   the source check, limits and scopes of the Drive reports. Their submission stays
   internal.
@@ -269,10 +274,13 @@ Gateway token and n8n Relay rollout steps.
 | E13 | AC-0007 | W6 | automated | The three backup values through the filter, the relay and the ledger | Python 3.12.3 unittest, Node.js, PostgreSQL container without a network | `python3 -m unittest tests.validation.test_blog_receiver_signal tests.validation.test_n8n_vault_export_relay tests.validation.test_n8n_drive_briefing`, the ledger class with `HYHOME_INTEGRATION=1` | 0 | PASS | This Task: made-up values | true | - |
 | E14 | AC-0001, AC-0002, AC-0003 | W2 | observation | Live W2 rollout on 2026-12-26 21:08–21:24 KST (`blog-ingestion` `a7be17e694`, `VaultExportRel01`, 23 reports in `drive_briefing.report`) | PostgreSQL (`research_mail`), Prometheus (`blog_ingestion_drive_exports`), `blog-ingestion`, n8n 3.5.6 | - | 0 | PASS | This Task: initial run accepted 13 and blocked 10 legacy pre-`run_id` docs (`no_run_id`); after adding line-1 `run_id:` to those 10 docs, the 21:23 KST rerun delivered all 23/23 `done` (`waiting=23`, `held=0`, `written=0`, `failed=0`, `drive_briefing.relay.told=NULL`, `research_mail.gmail_ingest` 0 `unknown`) | true | E03 |
 | E15 | AC-0001, AC-0002, AC-0006 | W5 | observation | Live scheduled 2026-12-27 08:08 KST relay run after publishing `VaultExportRel01` (`activeVersionId == versionId`) and merging n8n UI-default drift hardening (`PR #1872`) | PostgreSQL (`research_mail`, `n8n`), Prometheus (`blog_ingestion_drive_exports`, `hyhome_n8n_workflow_backup_drifted_workflows`) | - | 0 | PASS | This Task: automatic 08:08 KST run delivered today's 3 morning reports (`dw`/`it`/`mail-20261227-0700-am`), bringing totals to 26/26 `done`, `waiting=26`, `held=0`, `written=0`, `drive_briefing.relay.told=NULL`, and `hyhome_n8n_workflow_backup_drifted_workflows=0` | true | - |
+| E16 | AC-0001 | W2 | observation | The 38 reports of 2026-12-24 to 2026-12-28 after the relay of 2026-12-29 07:08 KST, image of `351e6dde47` | `blog-ingestion`, PostgreSQL (`research_mail`), Prometheus (`blog_ingestion_drive_exports`, `blog_receiver_last_success_timestamp_seconds`) | - | 0 | PASS | This Task: `written=38`, `waiting=0`, `held=0`, ledger `done=38`, last receiver run completed at 07:13 KST | true | - |
 
 ### Resolution Links
 
 E14 resolves E03: W2 went live on 2026-12-26 and after correcting line-1 `run_id:` on the 10 legacy pre-`run_id` docs, all 23/23 Drive reports reached `blog-ingestion` (`waiting=23`, `held=0`, `failed=0`, `told=NULL`). E12 (live receiver backup signal) and W3 receiver handover (`drive_read`/`drive_ack`) remain open.
+
+E16 closes the handover to the receiver: it reads and acknowledges every report. E12 stays open, because the receiver sends no backup signal yet.
 
 ## Acceptance Decision
 
@@ -290,7 +298,7 @@ E14 resolves E03: W2 went live on 2026-12-26 and after correcting line-1 `run_id
 
 ### Remaining Conditions
 
-W3 Windows receiver handover (`drive_read`/`drive_ack` consumption and live backup signal E12) and the owner's acceptance.
+The live backup signal of the receiver (E12), which blog-data has to send, and the owner's acceptance.
 
 ## Handoff
 
@@ -301,4 +309,4 @@ the open conditions in RUN-0053.
 
 ### Next Owner
 
-@buenhyden, for W3 Windows receiver handover (`drive_read`/`drive_ack` and live backup signal) and final acceptance.
+@buenhyden, for the live backup signal and final acceptance.

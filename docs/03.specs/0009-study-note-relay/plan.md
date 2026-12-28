@@ -1,6 +1,6 @@
 ---
 title: "Study Note Relay Plan"
-version: 0.1.1
+version: 0.1.2
 type: sdlc/plan
 status: draft
 owner: "@buenhyden"
@@ -26,10 +26,11 @@ personal reports the source, and the start on the host.
 
 ### Constraints
 
-Facts, read on 2026-12-29: the Gateway runs the tag `ingestion-gateway-c67ef7102c`, which has
+Facts, read on 2026-12-29: the Gateway runs the image of blog-data `351e6dde47`, which has
 the queue, and it is empty. The three scopes of the producer `drive-export` cover the study
-notes too, so no new token is needed. No study tracker has the tab `노트 목록` yet; blog-data
-expects the tabs and the first line of the documents in January 2027.
+notes too, so no new token is needed. The four study trackers have the tab
+`노트 목록` since that day, still without a row; no document with the first line `run_id:`
+has been seen yet.
 
 The flow shares the generator and most nodes with the relay of the reports, but no table,
 so a fault of one does not stop the other.
