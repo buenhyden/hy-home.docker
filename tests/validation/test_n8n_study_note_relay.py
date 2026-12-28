@@ -151,7 +151,6 @@ class FindNotes(unittest.TestCase):
         good = (ROUND, NOTE, url(DOCS[0]))
         for row, problem, invalid in (
             ((ROUND, "civil-20261227-W01-D05-KOR", "없음"), "", "bad_url"),
-            ((ROUND, "civil-20261227-W01-D05-KOR", url(DOCS[0])), "", "doc_twice"),
             ((ROUND, "한글", url(DOCS[1])), "bad_note_key", None),
             (("civil-20261227", NOTE, url(DOCS[1])), "bad_run_key", None),
             (("cs-20261227-0700-am", NOTE, url(DOCS[1])), "bad_run_key", None),
@@ -166,11 +165,49 @@ class FindNotes(unittest.TestCase):
         _, [note] = find(tabs([(ROUND, "2")], [good, (ROUND, NOTE, url(DOCS[1]))]))
         self.assertEqual("key_twice", note["invalid"], "nobody can tell which counts")
 
-    def test_a_count_that_differs_is_told_and_the_notes_go(self):
-        problem, notes = find(tabs([(ROUND, "3")], [(ROUND, NOTE, url(DOCS[0]))]))
-        self.assertEqual(("bad_count", 1), (problem, len(notes)))
+    def test_one_document_is_one_note(self):
+        other, again = "civil-20261227-W01-D05-KOR", f"{ROUND}-r2"
+        # Two rows of one round: nobody can tell which is right, so neither goes.
+        rows = [(ROUND, NOTE, url(DOCS[0])), (ROUND, other, url(DOCS[0]))]
+        _, notes = find(tabs([(ROUND, "2")], rows))
+        self.assertEqual(["doc_twice"] * 2, [n["invalid"] for n in notes])
+        # Another round that names it again adds nothing. The first round stays.
+        rows = [(ROUND, NOTE, url(DOCS[0])), (again, NOTE, url(DOCS[0]))]
+        _, notes = find(tabs([(ROUND, "1"), (again, "1")], rows))
+        self.assertEqual([None, "doc_twice"], [n["invalid"] for n in notes])
+
+    def test_a_round_with_another_count_is_not_sent_at_all(self):
+        other, late = "civil-20261227-W01-D05-KOR", "civil-20261227-2100-adhoc"
+        rows = [
+            (ROUND, NOTE, url(DOCS[0])),
+            (ROUND, other, url(DOCS[1])),
+            (late, "civil-20261227-W01-00-LAW-weekly", url(DOCS[2])),
+        ]
+        for count in ("3", "1", "0", "", "둘"):
+            problem, notes = find(tabs([(ROUND, count), (late, "1")], rows))
+            self.assertEqual("", problem)
+            self.assertEqual(
+                ["bad_count", "bad_count", None], [n["invalid"] for n in notes], count
+            )
+        # Without any row there is no note to tell it.
+        self.assertEqual(("bad_count", []), find(tabs([(ROUND, "1")], [])))
         self.assertEqual(("", []), find(tabs([(ROUND, "0")], [])))
-        self.assertEqual("bad_count", find(tabs([(ROUND, "1")], []))[0])
+
+    def test_a_round_of_another_name_is_told_only_with_notes(self):
+        for key, count, problem in (
+            ("eng-20261227-0700-am", "0", ""),
+            ("eng-20261227-0700-am", "1", "bad_run_key"),
+            ("eng-20261227-0700-am", "", ""),
+            ("eng-20261225-0700-am", "4", ""),
+            ("english-20261227-0700-am", "2", "bad_count"),
+            ("civil-20261227-0700-am", "2", "bad_run_key"),
+        ):
+            log = [("english-20261227-0600-am", "0"), (key, count)]
+            self.assertEqual((problem, []), find(tabs(log, []), "english"), key)
+        # Its rows in the list are told too, but not those from before the first day.
+        for day, problem in (("20261227", "bad_run_key"), ("20261225", "")):
+            row = (f"eng-{day}-0700-am", f"english-{day}-W01-D05", url(DOCS[0]))
+            self.assertEqual((problem, []), find(tabs([], [row]), "english"))
 
     def test_a_tracker_that_cannot_be_read_says_nothing_about_its_notes(self):
         renamed = tabs([], [], head=["회차 키", "키", "제목", "노트 URL"])
@@ -236,6 +273,7 @@ class OneNote(unittest.TestCase):
             ({"title": ""}, "refused", "bad_title"),
             ({"title": "가" * 201}, "refused", "bad_title"),
             ({"export_sha256": sha(text)}, "final", ""),
+            ({"export_sha256": sha(text), "answer": "duplicate"}, "final", ""),
         ):
             out = self.check(text, **change)
             self.assertEqual(
@@ -248,6 +286,13 @@ class OneNote(unittest.TestCase):
             (RUN + "가" * 400_000, "too_large"),
         ):
             self.assertEqual(("refused", error), tuple(self.check(body).values())[-2:])
+
+    def test_a_held_note_is_sent_again_with_the_same_text(self):
+        # Only its title may have changed, and the Gateway looks at the title too.
+        text = RUN + "본문"
+        self.assertTrue(
+            self.check(text, export_sha256=sha(text), answer="held")["send"]
+        )
 
     def test_an_archived_note_stops_here(self):
         refs = {
@@ -328,6 +373,18 @@ class LedgerSql(PgCase):
             + problems
             + self.register()
             + "SELECT count(*) FROM study_note.note;\n"
+            + "\\echo @HELD\n"
+            + self.register(note)
+            + "SELECT answer, doc_modified FROM study_note.due(40);\n"
+            + self.record("final", sha("a"), answer="held")
+            + "SELECT answer, doc_modified FROM study_note.due(40);\n"
+            + self.record("final", sha("a"), answer="accepted")
+            # A round whose count is wrong later keeps the notes that were delivered.
+            + self.register(
+                (ROUND, NOTE, DOCS[2], "bad_count"), (ROUND, "x", DOCS[4], "bad_count")
+            )
+            + "SELECT note_key, export_state, last_error FROM study_note.note ORDER BY 1;\n"
+            + self.register(note)
             + "\\echo @LATER\n"
             + "UPDATE study_note.note SET created_at = now() - interval '8 days';\n"
             + due
@@ -347,6 +404,21 @@ class LedgerSql(PgCase):
         )
         self.assertEqual(["done", "done|", "0", "1"], out["SENT"])
         held = f"VAULT_RELAY {ROUND}/{NOTE} held"
+        self.assertEqual(
+            [
+                "0",
+                "accepted|m",
+                "done",
+                "held|",
+                "done",
+                "1",
+                f"{NOTE}|done|",
+                "x|failed|bad_count",
+                "0",
+            ],
+            out["HELD"],
+            "a held note is looked at in every run",
+        )
         self.assertEqual([ROUND, held], out["LATER"], "only a held one is due and told")
 
     def test_a_failure_is_told_once_a_day_and_ends_with_a_mended_row(self):

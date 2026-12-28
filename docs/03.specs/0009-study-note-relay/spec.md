@@ -64,7 +64,8 @@ Gateway. Rounds before 2026-12-26 are left out, by the date of the round key. A 
 note key together name one note, so a repeat with the same note key is a note of its own.
 
 A note is sent only when it passes these checks. Its keys are valid and belong to the
-tracker, and its address is a Google document that no earlier row of the tracker names. The
+tracker, and its address is a Google document that no other row of its round and no earlier
+round names. The number in the round log equals the rows of the round in the list. The
 folder of the document is known, and no folder above it is called `_archive`. The title
 has 1 to 200 characters. The first line of the document is `run_id: <round key>`.
 
@@ -72,7 +73,8 @@ The flow runs every hour from 06:25 to 23:25 KST and takes at most 40 notes in o
 first those that wait, then the failed and held ones of the last 30 days and all of the last
 seven days, counted from the day a note was first seen. The text is taken as Markdown only
 when the document has changed, and it is sent only when its SHA-256 differs from the last
-one with a final answer. A change of the title alone is not sent.
+one with a final answer. A change of the title alone is not sent, except for a held note:
+that one is read and sent in every run, because a new title can release it.
 
 It submits `run_id`, `note_key`, `title`, `doc_id`, `doc_modified`, `sha256`, `source_url` and
 `content` to `POST /v1/drive-notes` on the internal network. The answers mean the same as for
@@ -86,8 +88,12 @@ note is told, because its text is not in the vault and no other alert knows it.
 - A row that fails a check stops no other. It is told, and read again in every run.
 - A row that is gone or has other keys takes its undelivered note along.
 - A document whose title starts with `[예정]` waits without a failure and without a time limit.
-- A round whose number in the round log differs from its rows in the list is told, and
-  its notes are sent.
+- A round whose number in the round log differs from its rows in the list is told, and none
+  of its notes is sent until the tracker is mended. A note that was delivered before stays.
+- Two rows of one round that name the same document are both held back and told. When a
+  later round names it again, only the later row is.
+- A key of another name, such as `eng-` or `csce-`, is never changed on the way. With 0 notes it
+  is ignored, and with more it is told.
 - Drive or a Gateway that gives no answer or another error ends the run, and the note waits.
   Waiting for more than 130 minutes is told.
 - The same problem fails one run a day. The message holds the keys and the reason only,
@@ -101,8 +107,9 @@ note is told, because its text is not in the vault and no other alert knows it.
   after a failed run, and one with a final answer is not sent again.
 - **AC-0002**: Each note that needs a person or waits too long, and each tracker that cannot be
   read, is told by Telegram once a day until it is solved or 30 days old.
-- **AC-0003**: A note without its round in the round log, with a wrong key, from an archive,
-  from an unknown folder or without its round key in the first line never reaches the Gateway.
+- **AC-0003**: A note without its round in the round log, with a wrong key, from a round whose
+  number differs, from an archive, from an unknown folder or without its round key in the first
+  line never reaches the Gateway.
 - **AC-0004**: No document ID, address, token or credential is in this repository or in the
   workflow backup.
 - **AC-0005**: The relay of the reports sends and tells the same as before.

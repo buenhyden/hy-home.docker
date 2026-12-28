@@ -500,34 +500,40 @@ return $input.all().map((item, n) => {
   const log = table(ranges[0], ['회차 키', '건수']);
   const list = table(ranges[1], ['회차 키', '노트 키', '노트 URL']);
   if (!log || !list) return out('columns_changed');
-  // The jobs write the round log last, so a round that is not in it is not finished.
-  const rounds = new Map(log.filter(([key]) => key).map(([key, count]) => [key, count]));
-  const notes = new Map();
-  const owners = new Map();
-  const found = new Map();
   let bad = '';
+  // A key of another form or name, such as eng-, is told when it stands for a note.
+  const dayIn = (key) => dayOf(/-(20\d{6})-/.exec(`${key}-`)?.[1] ?? '') || FROM;
+  const isOurs = (key) => { const r = RUN.exec(key); return Boolean(r) && r[1] === job && dayOf(r[2]) !== ''; };
+  // The jobs write the round log last, so a round that is not in it is not finished.
+  const rounds = new Map();
+  for (const [key, count] of log) {
+    if (!key || dayIn(key) < FROM) continue;
+    if (isOurs(key)) rounds.set(key, count);
+    else if (Number(count) > 0) bad = 'bad_run_key';
+  }
+  const rows = [];
   for (const [run, key, url] of list) {
-    if (!run && !key && !url) continue;
-    const r = RUN.exec(run);
-    const day = r ? dayOf(r[2]) : '';
-    if (!day || r[1] !== job) { bad = 'bad_run_key'; continue; }
-    if (day < FROM || !rounds.has(run)) continue;
-    found.set(run, (found.get(run) ?? 0) + 1);
+    if ((!run && !key && !url) || dayIn(run) < FROM) continue;
+    if (!isOurs(run)) bad = 'bad_run_key';
+    else if (rounds.has(run)) rows.push({ run, key, id: `${run} ${key}`,
+      doc: /^https:\/\/docs\.google\.com\/document\/d\/([A-Za-z0-9_-]{20,128})(?:[/?#]|$)/.exec(url)?.[1] });
+  }
+  const times = (name, value) => rows.filter((x) => x[name] === value).length;
+  // Without any row there is no note that could tell the wrong number.
+  for (const [run, count] of rounds) if (count !== '0' && times('run', run) === 0) bad ||= 'bad_count';
+  const notes = new Map();
+  for (const { run, key, id, doc } of rows) {
     // The key becomes a file name in the vault and stands in our messages.
     if (!/^[A-Za-z0-9-]{1,128}$/.test(key)) { bad = 'bad_note_key'; continue; }
     const k = NOTE.exec(key);
-    const doc = /^https:\/\/docs\.google\.com\/document\/d\/([A-Za-z0-9_-]{20,128})(?:[/?#]|$)/.exec(url)?.[1];
-    const id = `${run} ${key}`;
-    // One document is one note. Only its first row counts.
-    if (doc && !owners.has(doc)) owners.set(doc, id);
+    // One document is one note. Two rows of one round leave open which is right, and a
+    // later round that names the document again adds nothing.
+    const twice = doc && (rows.filter((x) => x.run === run && x.doc === doc).length > 1 || rows.find((x) => x.doc === doc).run !== run);
     const invalid = !k || !dayOf(k[2]) || k[1] !== job || (job === 'civil') !== Boolean(k[3]) ? 'bad_note_key'
-      : !doc ? 'bad_url' : notes.has(id) ? 'key_twice' : owners.get(doc) !== id ? 'doc_twice' : null;
+      : !doc ? 'bad_url' : times('id', id) > 1 ? 'key_twice' : twice ? 'doc_twice'
+      // The number in the round log is the number of notes. If it differs, none of them goes.
+      : String(times('run', run)) !== rounds.get(run) ? 'bad_count' : null;
     notes.set(id, { run_key: run, note_key: key, doc_id: doc ?? null, invalid });
-  }
-  // The number in the round log is the number of notes of the round.
-  for (const [run, count] of rounds) {
-    const r = RUN.exec(run);
-    if (r && r[1] === job && dayOf(r[2]) >= FROM && /^\d+$/.test(count) && Number(count) !== (found.get(run) ?? 0)) bad ||= 'bad_count';
   }
   return out(bad, [...notes.values()]);
 });
@@ -543,7 +549,7 @@ const first = String(text ?? '').replace(/^\uFEFF/, '').trimStart().split(/[\r\n
 const stated = /^run_id:\s*([\w-]+)/.exec(first)?.[1] ?? '';
 const [end, why] = verdict === 'down' ? [verdict, error] : title.startsWith('[예정]') ? ['wait', 'planned'] : verdict ? [verdict, error]
   : !title || title.length > 200 || /\p{Cc}/u.test(title) ? ['refused', 'bad_title']
-  : stated !== report.run_key ? ['refused', stated ? 'wrong_run_id' : 'no_run_id'] : sha256 === report.export_sha256 ? ['final', '']
+  : stated !== report.run_key ? ['refused', stated ? 'wrong_run_id' : 'no_run_id'] : sha256 === report.export_sha256 && report.answer !== 'held' ? ['final', '']
   : Buffer.byteLength(JSON.stringify(payload)) > 1048576 ? ['refused', 'too_large'] : ['', ''];
 return [{ json: { report, modified, sha256, send: end === '', payload: end ? null : payload, verdict: end, error: why } }];
 """

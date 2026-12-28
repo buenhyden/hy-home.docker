@@ -31,6 +31,15 @@ relay on a new branch, up to the point before the commit. A commit, a merge and 
 the host are not covered. The contract is blog-data SPEC-0187, read at its `main` on that
 day. blog-data asked to leave the relay off until it names the time.
 
+#### Rules of blog-data
+
+Source: user. On 2026-12-29 @buenhyden handed over eight requests of blog-data and ordered
+four of them into the source, the tests and the Spec: a round with another number of notes is
+not sent at all; two rows of one round with the same document are both held back; a held
+note is sent again when only its title changed; only the four settled names are taken, and
+another one is told when it stands for a note. The others were met already or concern the
+reports.
+
 ## Execution Log
 
 ### Work Performed
@@ -47,9 +56,9 @@ day. blog-data asked to leave the relay off until it names the time.
 
 - W2 waits for the tab `노트 목록`, the first line of the documents, the shared folders and the
   word of blog-data.
-- Three points of the contract were read in one way and wait for the answer of blog-data: the
-  date of the round key decides what is older than 2026-12-26; a change of the title alone is
-  not sent; a round with another number of notes than its list is sent and told.
+- Two points of the contract were read in one way and wait for the answer of blog-data: the
+  date of the round key decides what is older than 2026-12-26, and a later round that names
+  a document again is held back while the first one stays.
 
 ## Verification Evidence
 

@@ -91,8 +91,8 @@ $$;
 -- seen, because the first run takes notes that are weeks old.
 CREATE OR REPLACE FUNCTION study_note.due(p_limit integer)
 RETURNS TABLE (report_id text, job_id text, run_key text, note_key text, doc_id text, export_state text,
-  export_sha256 text, doc_modified text) LANGUAGE sql STABLE AS $$
-  SELECT x.report_id::text, x.job_id, x.run_key, x.note_key, x.doc_id, x.export_state, x.export_sha256, x.doc_modified
+  export_sha256 text, doc_modified text, answer text) LANGUAGE sql STABLE AS $$
+  SELECT x.report_id::text, x.job_id, x.run_key, x.note_key, x.doc_id, x.export_state, x.export_sha256, x.doc_modified, x.answer
     FROM study_note.note x JOIN study_note.source s USING (job_id)
    WHERE s.enabled AND x.invalid IS NULL
      AND (x.export_state IN ('new', 'retry')
@@ -125,7 +125,8 @@ RETURNS TABLE (state text) LANGUAGE sql AS $$
                                ELSE x.export_since END,
            attempts = CASE p_result WHEN 'again' THEN x.attempts + 1 WHEN 'down' THEN x.attempts ELSE 0 END,
            export_sha256 = CASE WHEN p_result = 'final' THEN p_sha ELSE x.export_sha256 END,
-           doc_modified = CASE WHEN p_result IN ('again', 'wait') THEN NULL
+           -- A new title can release a held note, so its document is read in every run.
+           doc_modified = CASE WHEN p_result IN ('again', 'wait') OR p_answer = 'held' THEN NULL
                                WHEN p_result = 'down' THEN x.doc_modified ELSE p_modified END,
            answer = CASE WHEN p_result = 'final' THEN COALESCE(NULLIF(p_answer, ''), x.answer) ELSE x.answer END,
            answered_at = CASE WHEN p_result = 'final' AND p_answer <> '' THEN now() ELSE x.answered_at END,
