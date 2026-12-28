@@ -42,7 +42,7 @@ def process_identity(pid=None):
         fields = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
     except FileNotFoundError:
         return None
-    except (OSError, IndexError):
+    except OSError, IndexError:
         raise AdmissionError("process_identity_unavailable") from None
     try:
         boot_id = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
@@ -54,7 +54,7 @@ def process_identity(pid=None):
             "boot_id": boot_id,
             "pgid": int(fields[2]),
         }
-    except (OSError, ValueError, IndexError):
+    except OSError, ValueError, IndexError:
         raise AdmissionError("process_identity_unavailable") from None
 
 
@@ -192,7 +192,7 @@ def _json(value):
         encoded = json.dumps(
             value, sort_keys=True, separators=(",", ":"), allow_nan=False
         )
-    except (TypeError, ValueError, RecursionError):
+    except TypeError, ValueError, RecursionError:
         raise AdmissionError("invalid_record_metadata") from None
     if len(encoded.encode()) > 65536:
         raise AdmissionError("record_metadata_too_large")
@@ -289,7 +289,7 @@ class Admission:
                 )
             yield connection
             connection.execute("COMMIT")
-        except (sqlite3.Error, OSError, json.JSONDecodeError):
+        except sqlite3.Error, OSError, json.JSONDecodeError:
             raise AdmissionError("admission_state_unavailable") from None
         finally:
             if connection is not None:
@@ -349,7 +349,7 @@ class Admission:
                 raise AdmissionError("invalid_admission_record")
             _json(value)
             return value
-        except (KeyError, TypeError, json.JSONDecodeError):
+        except KeyError, TypeError, json.JSONDecodeError:
             raise AdmissionError("invalid_admission_record") from None
 
     @classmethod
@@ -618,7 +618,7 @@ def host_state_directory():
     """Return the fixed UID-bound state path without creating or changing it."""
     try:
         return Path(pwd.getpwuid(os.getuid()).pw_dir) / ".hy-home-execution"
-    except (KeyError, OSError):
+    except KeyError, OSError:
         raise AdmissionError("host_binding_unavailable") from None
 
 
@@ -651,7 +651,7 @@ def _host_binding(root, daemon_id):
         if not machine or not common.is_dir():
             raise AdmissionError("host_binding_unavailable")
         directory = host_state_directory()
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         raise AdmissionError("host_binding_unavailable") from None
     return root, common, directory, f"host:{machine}", daemon_id
 

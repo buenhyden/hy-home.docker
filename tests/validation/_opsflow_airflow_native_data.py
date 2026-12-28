@@ -16,6 +16,7 @@ MAX_OBJECT_BYTES = 1024 * 1024
 MAX_OBJECTS = 16
 MAX_SNAPSHOT_BYTES = 2 * 1024 * 1024
 BUCKET = "opsflow-dev"
+INVALID_BODY = (ValueError, TypeError)
 # 4.48 static identities set generatePrincipalArn(name) with default account
 # before binding Account. buildPrincipalARN prefers that explicit principal.
 # https://github.com/seaweedfs/seaweedfs/blob/4.48/weed/s3api/auth_credentials.go
@@ -350,7 +351,7 @@ def _restore_rows(snapshot):
             raise RehearsalFailure("aggregate object snapshot size rejected")
         try:
             raw = base64.b64decode(row["body"], validate=True)
-        except (ValueError, TypeError):
+        except INVALID_BODY:
             raise RehearsalFailure("object snapshot body rejected") from None
         if (
             len(raw) > MAX_OBJECT_BYTES

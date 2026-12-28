@@ -134,7 +134,7 @@ def _exception(candidate: dict, row: dict, now: datetime, eligible: str) -> dict
             raise ValueError("consumed")
         start, end = _time(row["not_before"]), _time(row["expires_at"])
         approved = row["approved_at"] and _time(row["approved_at"])
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return _result("REFUSED", "invalid_exception", eligible_after=eligible)
     if any(row[key] != candidate.get(key) for key in ("service", "target", "digest")):
         return _result("REFUSED", "target_mismatch", eligible_after=eligible)
@@ -201,7 +201,7 @@ def decide(
         return _result("REFUSED", "unclassified_update")
     try:
         published = _time(candidate.get("published_at"))
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         # POL-0086-R19: without a release timestamp no age is claimed.
         return _result("REFUSED", "no_release_timestamp", timestamp_status="unverified")
     if published > now:
@@ -222,7 +222,7 @@ def decide(
             return _result("REFUSED", "invalid_previous")
         try:
             previous_at = _time(previous.get("published_at"))
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             return _result(
                 "REFUSED",
                 "no_previous_release_timestamp",

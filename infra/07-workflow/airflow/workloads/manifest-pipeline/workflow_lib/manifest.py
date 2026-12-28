@@ -31,6 +31,8 @@ _FIELDS = frozenset(
     ("schema_version", "source", "repository", "ref", "captured_at", "records")
 )
 _ROW_FIELDS = frozenset(("path", "revision", "content_sha256", "title"))
+_INVALID_JSON = (UnicodeError, json.JSONDecodeError, RecursionError)
+_INVALID_TIME = (ValueError, OverflowError)
 _TIMESTAMP = re.compile(
     r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})"
 )
@@ -124,7 +126,7 @@ def _decode(raw: bytes) -> Any:
         text = raw.decode("utf-8")
         _depth(text)
         value = json.loads(text, object_pairs_hook=_pairs, parse_constant=_constant)
-    except (UnicodeError, json.JSONDecodeError, RecursionError):
+    except _INVALID_JSON:
         raise ContractError("invalid_json") from None
     _finite(value)
     return value
@@ -140,7 +142,7 @@ def _captured(value: Any) -> datetime:
     try:
         captured = datetime.fromisoformat(value.replace("Z", "+00:00"))
         return captured.astimezone(UTC)
-    except (ValueError, OverflowError):
+    except _INVALID_TIME:
         raise ContractError("captured_at") from None
 
 

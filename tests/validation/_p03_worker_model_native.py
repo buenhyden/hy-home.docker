@@ -202,7 +202,7 @@ class WorkerModelNativeRehearsal:
             raise RehearsalFailure("n8n model REST operation failed (output withheld)")
         try:
             value = json.loads(result.stdout)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             raise RehearsalFailure("n8n model REST summary rejected") from None
         if not isinstance(value, dict):
             raise RehearsalFailure("n8n model REST summary rejected")
@@ -317,7 +317,7 @@ class WorkerModelNativeRehearsal:
         )
         try:
             rows = [json.loads(line) for line in result.stdout.splitlines()]
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             raise RehearsalFailure("controlled Worker event summary rejected") from None
         expected = {
             "execution_id": execution_id,

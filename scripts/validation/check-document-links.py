@@ -178,7 +178,7 @@ def _print_impact(root: pathlib.Path, target: pathlib.PurePosixPath) -> int:
             print(f"impact: {target} is not a current document", file=sys.stderr)
             return 2
         inbound = inbound_link_lookup(graph, target, registry)
-    except (OSError, ValueError, TypeError, KeyError, OperationsAuthorityError):
+    except OSError, ValueError, TypeError, KeyError, OperationsAuthorityError:
         print(
             "document-link-input-invalid: bounded document or Registry input is invalid",
             file=sys.stderr,
@@ -243,7 +243,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     if pending:
         # Listed pre-existing temporary-source references: not a pass, not a failure.
-        print(f"PENDING_DISPOSITION: {pending} listed reference(s) awaiting disposition")
+        print(
+            f"PENDING_DISPOSITION: {pending} listed reference(s) awaiting disposition"
+        )
     if failures:
         return 1
     if graph.selected_paths == frozenset():

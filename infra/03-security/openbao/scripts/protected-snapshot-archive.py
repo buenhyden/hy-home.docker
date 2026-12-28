@@ -53,7 +53,7 @@ def _json(raw):
             object_pairs_hook=_unique,
             parse_constant=lambda _value: (_ for _ in ()).throw(ArchiveBlocked()),
         )
-    except (ArchiveBlocked, ValueError, TypeError, UnicodeError, RecursionError):
+    except ArchiveBlocked, ValueError, TypeError, UnicodeError, RecursionError:
         raise ArchiveBlocked() from None
     pending = [(value, 0)]
     nodes = 0
@@ -113,7 +113,7 @@ def _metadata(raw, state_size):
             raise ArchiveBlocked()
         try:
             base64.b64decode(peers, validate=True)
-        except (ValueError, binascii.Error):
+        except ValueError, binascii.Error:
             raise ArchiveBlocked() from None
     configuration = value["Configuration"]
     if not isinstance(configuration, dict) or set(configuration) != {"Servers"}:
@@ -234,7 +234,7 @@ def validate_archive(descriptor):
                 while trailing := limited.read(65536):
                     if any(trailing):
                         raise ArchiveBlocked()
-            except (OSError, EOFError, tarfile.TarError, gzip.BadGzipFile):
+            except OSError, EOFError, tarfile.TarError, gzip.BadGzipFile:
                 raise ArchiveBlocked() from None
         if tuple(names) != ORDER or not bodies["SHA256SUMS.sealed"]:
             raise ArchiveBlocked()
@@ -258,7 +258,7 @@ def validate_archive(descriptor):
             "metadata": metadata,
             "signature": _signature(after),
         }
-    except (OSError, ValueError, UnicodeError, json.JSONDecodeError):
+    except OSError, ValueError, UnicodeError, json.JSONDecodeError:
         raise ArchiveBlocked() from None
     finally:
         if duplicate is not None:

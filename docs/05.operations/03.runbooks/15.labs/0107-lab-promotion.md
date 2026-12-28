@@ -1,13 +1,13 @@
 ---
 title: "LAB Promotion Runbook"
-version: "1.0.4"
+version: "1.0.5"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-28"
 layer: "operations"
 artifact_id: "RUN-0107"
 parent_ids:
@@ -217,8 +217,8 @@ secret을 쓴다.
    동기화한다. 아래 venv 경로는 예시이며, 같은 package를 가진 다른 환경이어도 된다.
 
    ```bash
-   PATH="$HOME/.local/share/hy-home/controller-venv-py312/bin:$PATH" bash scripts/operations/gen-secrets.sh --sync-metadata-check
-   PATH="$HOME/.local/share/hy-home/controller-venv-py312/bin:$PATH" bash scripts/operations/gen-secrets.sh --sync-metadata
+   PATH="$HOME/.local/share/hy-home/controller-venv-py31411/bin:$PATH" bash scripts/operations/gen-secrets.sh --sync-metadata-check
+   PATH="$HOME/.local/share/hy-home/controller-venv-py31411/bin:$PATH" bash scripts/operations/gen-secrets.sh --sync-metadata
    ```
 
 4. `--sync-metadata-prune`은 private registry가 COMM-003을 갖고 있는 동안 막힌다. COMM-003은

@@ -400,7 +400,7 @@ class LocalDocker:
                 try:
                     self.captured(["rm", "--force", cid])
                     record = {**record, "cleanup": "exact-created-id-removed"}
-                except (Blocked, subprocess.SubprocessError):
+                except Blocked, subprocess.SubprocessError:
                     record = {**record, "status": "FAIL", "cleanup": "FAILED"}
             exclusive_json(
                 self.directory / f"{label}-receipt.json",

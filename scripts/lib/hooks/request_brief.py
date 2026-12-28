@@ -242,7 +242,7 @@ def _rotate_revision(
     try:
         try:
             previous = _load(directory, marker)
-        except (OSError, BriefError):
+        except OSError, BriefError:
             if existing:
                 raise
             previous = None
@@ -322,7 +322,7 @@ def _prior_authority(
         if recovered:
             _check_inputs(root, recovered["inputs"])
         return recovered
-    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+    except OSError, ValueError, RuntimeError, subprocess.SubprocessError:
         return None
 
 
@@ -366,7 +366,7 @@ def observe_request(root: Path, data: dict) -> str:
                     prior = _prior_authority(
                         root, _load(directory, f"{name}.json"), observed, previous
                     )
-                except (OSError, BriefError):
+                except OSError, BriefError:
                     prior = None
                 _require_revision(directory, name, revision)
                 _save(
@@ -374,7 +374,7 @@ def observe_request(root: Path, data: dict) -> str:
                     f"{name}.json",
                     {"request": observed, "brief": None, "prior_authority": prior},
                 )
-    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+    except OSError, ValueError, RuntimeError, subprocess.SubprocessError:
         return ""
     if previous is not None:
         return (
@@ -447,7 +447,7 @@ def invalidate_request(root: Path, data: dict) -> None:
                     f"{name}.json",
                     {"request": refreshed, "brief": None, "prior_authority": prior},
                 )
-    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+    except OSError, ValueError, RuntimeError, subprocess.SubprocessError:
         return
 
 
@@ -759,7 +759,7 @@ def guard_edits(root: Path, data: dict, edits: tuple[str, ...]) -> str | None:
             _bind_draft(root, data.get("session_id"))
         except BriefError as error:
             return f"{BRIEF_DRAFTS}SESSION.json was not bound: {error}"
-        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+        except OSError, ValueError, RuntimeError, subprocess.SubprocessError:
             return MISSING_BRIEF
     enrolled = False
     try:
@@ -786,7 +786,7 @@ def guard_edits(root: Path, data: dict, edits: tuple[str, ...]) -> str | None:
         return UNOBSERVED_REQUEST if covered else None
     except BriefError as error:
         return str(error)
-    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+    except OSError, ValueError, RuntimeError, subprocess.SubprocessError:
         return MISSING_BRIEF
     return None
 
@@ -823,7 +823,7 @@ def first_edit_notice(root: Path, data: dict) -> str | None:
                     "shown_at": datetime.now(UTC).isoformat(timespec="seconds"),
                 },
             )
-    except (FileNotFoundError, BriefError, OSError, ValueError):
+    except FileNotFoundError, BriefError, OSError, ValueError:
         return None
     allowed, held = brief["allowed"], brief.get("held") or []
     listed = ", ".join(allowed[:6]) + (" ..." if len(allowed) > 6 else "")
@@ -899,7 +899,7 @@ def main(argv: list[str] | None = None) -> int:
     except BriefError as error:
         print(str(error), file=sys.stderr)
         return 1
-    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+    except OSError, ValueError, RuntimeError, subprocess.SubprocessError:
         print(MISSING_BRIEF, file=sys.stderr)
         return 1
     return 0

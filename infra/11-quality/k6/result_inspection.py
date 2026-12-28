@@ -48,7 +48,7 @@ def inspect_summary(
         return summary, 0, False, ["summary metrics are missing"]
     try:
         samples = metrics["iterations"]["values"]["count"]
-    except (KeyError, TypeError):
+    except KeyError, TypeError:
         samples = 0
     if (
         isinstance(samples, bool)

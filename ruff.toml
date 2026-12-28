@@ -11,7 +11,9 @@
 # left 105 of 106.
 
 line-length = 88
-target-version = "py311"
+# The hosted runner, this host and the scripts run on Python 3.14 (.python-version).
+# test_workflow_version_bundle.py keeps files for older images on their own syntax.
+target-version = "py314"
 extend-exclude = ["graphify-out"]
 
 [format]

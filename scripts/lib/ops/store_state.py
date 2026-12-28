@@ -80,7 +80,7 @@ def fingerprint(token: str) -> str:
 def _time(value: str) -> dt.datetime:
     try:
         moment = dt.datetime.fromisoformat(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         moment = None
     if moment is None or moment.tzinfo is None:
         raise StoreStateError("STATE_DISALLOWED", f"not a zoned time: {value!r}")

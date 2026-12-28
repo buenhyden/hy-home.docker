@@ -663,7 +663,7 @@ def load_contract_document(root: pathlib.Path) -> dict[str, object]:
             _CONTRACT_PATH.as_posix(),
             "the contract input contains a duplicate JSON key",
         ) from None
-    except (json.JSONDecodeError, RecursionError, ValueError):
+    except json.JSONDecodeError, RecursionError, ValueError:
         raise GateContractError(
             "ci-gate-json-invalid",
             _CONTRACT_PATH.as_posix(),
@@ -1895,7 +1895,7 @@ def _parse_node(record: Mapping[str, object], path: str) -> GateNode:
         )
     try:
         kind = GateKind(record.get("kind"))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         raise GateContractError(
             "ci-gate-kind", path, "the gate kind is invalid"
         ) from None
@@ -2346,7 +2346,7 @@ def _heading_anchors(root: pathlib.Path, document: str) -> frozenset[str]:
     try:
         text = (root / document).read_text(encoding="utf-8")
         headings = _rule_owner_headings(text, load_contract(root=root))
-    except (OSError, UnicodeDecodeError, CommonDocumentError):
+    except OSError, UnicodeDecodeError, CommonDocumentError:
         return frozenset()
     anchors = set()
     for _, title in headings:
@@ -2384,7 +2384,7 @@ def _tracked_regular_file(root: pathlib.Path, path: pathlib.PurePosixPath) -> bo
             timeout=_GIT_TIMEOUT_SECONDS,
         )
         return result.returncode == 0
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return False
 
 

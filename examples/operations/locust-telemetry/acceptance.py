@@ -88,7 +88,7 @@ def read_evidence(path):
     try:
         evidence = json.loads(bounded_read(path, 65536), object_pairs_hook=_pairs)
         _reject_nonfinite(evidence)
-    except (ValueError, TypeError, OverflowError, RecursionError):
+    except ValueError, TypeError, OverflowError, RecursionError:
         raise ValueError("invalid bounded event artifact") from None
     required = {
         "schema_version",

@@ -143,7 +143,7 @@ def _links(source, doc, gaps):
             if target != base:
                 raise ValueError("invalid_overlay_annotation")
             relations.append({"kind": "overlay", "source": source, "target": target})
-        except (OperationsAuthorityError, ValueError):
+        except OperationsAuthorityError, ValueError:
             gaps.append({"source": source, "code": "invalid_overlay_annotation"})
     includes = doc.get("include", [])
     if not isinstance(includes, list):
@@ -319,7 +319,7 @@ def _overlay_gaps(documents, relations, gaps):
                 included=included,
                 root_model=documents.get("docker-compose.yml", {}),
             )
-        except (OperationsAuthorityError, ValueError):
+        except OperationsAuthorityError, ValueError:
             gaps.append({"source": link["source"], "code": "overlay_base_unresolved"})
 
 
@@ -354,7 +354,7 @@ def _service_rows(documents, members, gaps):
                         ],
                     },
                 }
-            except (PortContractError, TypeError, ValueError, RecursionError):
+            except PortContractError, TypeError, ValueError, RecursionError:
                 endpoints = None
                 gaps.append(
                     {
@@ -466,7 +466,7 @@ def inspect_services(root: Path, source_paths: list[str]) -> dict:
                 or {item["path"] for item in evidence["input_files"]} != members
             ):
                 raise ValueError("root_membership_mismatch")
-        except (ValueError, OSError, OperationsAuthorityError, yaml.YAMLError):
+        except ValueError, OSError, OperationsAuthorityError, yaml.YAMLError:
             gaps.append(
                 {"source": "docker-compose.yml", "code": "root_authority_unresolved"}
             )

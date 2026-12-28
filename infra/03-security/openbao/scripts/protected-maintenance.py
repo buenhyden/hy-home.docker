@@ -82,7 +82,7 @@ def parse_response(raw):
             depth -= 1
     try:
         value = json.loads(raw, object_pairs_hook=unique_fields)
-    except (ValueError, TypeError, UnicodeError, RecursionError):
+    except ValueError, TypeError, UnicodeError, RecursionError:
         raise Blocked() from None
     if not isinstance(value, dict):
         raise Blocked()
@@ -397,7 +397,7 @@ class API:
             if time.monotonic() >= deadline:
                 raise Indeterminate()
             return None if response.status == 204 else parse_response(raw)
-        except (OSError, ssl.SSLError, http.client.HTTPException, ValueError):
+        except OSError, ssl.SSLError, http.client.HTTPException, ValueError:
             raise Indeterminate() from None
         except Blocked:
             if method in {"POST", "DELETE"}:
@@ -513,7 +513,7 @@ def decode_token(encoded, otp):
         if len(raw) != len(pad) or not 1 <= len(raw) <= 4096:
             raise Blocked()
         token = bytes(a ^ b for a, b in zip(raw, pad, strict=True)).decode("ascii")
-    except (ValueError, UnicodeError, binascii.Error):
+    except ValueError, UnicodeError, binascii.Error:
         raise Blocked() from None
     return validate_secret(token)
 

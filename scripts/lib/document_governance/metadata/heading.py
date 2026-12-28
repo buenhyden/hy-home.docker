@@ -1468,7 +1468,7 @@ def _runtime_version_findings(
             )
         )
         entries += _runtime_direct_build_entries(record.path, root)
-    except (OSError, UnicodeError, ValueError, subprocess.SubprocessError):
+    except OSError, UnicodeError, ValueError, subprocess.SubprocessError:
         return [
             _finding(
                 record,

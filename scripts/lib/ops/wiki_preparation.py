@@ -350,7 +350,7 @@ def validate_preparation(
         )
     except PreparationError:
         raise
-    except (KeyError, TypeError, ValueError, AttributeError):
+    except KeyError, TypeError, ValueError, AttributeError:
         raise PreparationError("invalid caller policy or synthetic input") from None
     return {
         "contract": kind,

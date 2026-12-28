@@ -604,7 +604,7 @@ def _safe_interface_reference(value: object) -> bool:
         target = urllib.parse.urlsplit(value)
         decoded_path = urllib.parse.unquote(target.path, errors="strict")
         _ = target.port
-    except (ValueError, UnicodeError):
+    except ValueError, UnicodeError:
         return False
     if any(
         character.isspace() or ord(character) < 32 or ord(character) == 127
@@ -882,7 +882,7 @@ def _root_reserved_requirements(stage_root: pathlib.Path) -> tuple[int, ...]:
     path = stage_root.parent.parent / "docs/99.templates/registry.json"
     try:
         space = registry_module.load_registry(path).identity_spaces.get("requirement")
-    except (registry_module.RegistryError, OSError, ValueError):
+    except registry_module.RegistryError, OSError, ValueError:
         return ()
     return space.reserved_history if space is not None else ()
 

@@ -275,7 +275,7 @@ def _fresh(value, now):
         return stamp.tzinfo is not None and timedelta(0) <= now - stamp <= timedelta(
             hours=1
         )
-    except (AttributeError, TypeError, ValueError):
+    except AttributeError, TypeError, ValueError:
         return False
 
 
@@ -502,7 +502,7 @@ def load_manifest(root: Path, path: Path):
                 object_pairs_hook=_unique_json_object,
                 parse_constant=_invalid_json_constant,
             )
-        except (UnicodeError, ValueError, RecursionError):
+        except UnicodeError, ValueError, RecursionError:
             raise ValueError("invalid_manifest") from None
         if (
             not isinstance(document, dict)
@@ -640,7 +640,7 @@ def apply_plan(root: Path, rows: list, now=None):
                         outcome = "already-absent"
                     else:
                         outcome = _unlink_regular(root, row, handle, parent_updates)
-                except (ValueError, OSError):
+                except ValueError, OSError:
                     outcome = "failed"
                 results.append({"path": row["path"], "result": outcome})
                 if outcome not in {"deleted", "already-absent"}:
@@ -682,7 +682,7 @@ def main(argv=None):
             )
         )
         return 2
-    except (ValueError, OSError, KeyError, TypeError):
+    except ValueError, OSError, KeyError, TypeError:
         print(
             "Retirement blocked; recheck the receipt and partial file state. No secret values are printed.",
             file=sys.stderr,

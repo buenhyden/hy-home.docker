@@ -1011,7 +1011,7 @@ def _semantic_findings(repo_root: Path, document: object) -> list[Finding]:
             for reference in values:
                 try:
                     text = read_repository_text(repo_root, str(reference))
-                except (ContractLoadError, OSError, UnicodeError):
+                except ContractLoadError, OSError, UnicodeError:
                     findings.append(
                         _finding(
                             f"{field}-unreadable", path, f"cannot read {reference}"
@@ -1054,7 +1054,7 @@ def _repo_regular_path(repo_root: Path, relative: str) -> bool:
         resolved = candidate.resolve(strict=True)
         resolved.relative_to(root)
         return resolved.is_file() and not resolved.is_symlink()
-    except (OSError, RuntimeError, ValueError):
+    except OSError, RuntimeError, ValueError:
         return False
 
 
@@ -1108,7 +1108,7 @@ def _authority_findings(repo_root: Path, document: object) -> list[Finding]:
             continue
         try:
             text = read_repository_text(repo_root, authority)
-        except (ContractLoadError, OSError, UnicodeError):
+        except ContractLoadError, OSError, UnicodeError:
             findings.append(
                 _finding(
                     "runtime-authority-unreadable",
@@ -1162,7 +1162,7 @@ def _runtime_authority_type(repo_root: Path, authority: str) -> str | None:
         return None
     try:
         registry = load_registry(repo_root / "docs/99.templates/registry.json")
-    except (OSError, ValueError, TypeError, KeyError):
+    except OSError, ValueError, TypeError, KeyError:
         return None
     return {
         "runbook": "operation/runbook",

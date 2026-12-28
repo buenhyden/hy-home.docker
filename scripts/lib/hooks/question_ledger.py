@@ -154,7 +154,7 @@ def _ledger(root: Path, session: object):
         with _session_location(root, session) as (directory, name):
             try:
                 task = _task(root, session, directory, name)
-            except (FileNotFoundError, BriefError):
+            except FileNotFoundError, BriefError:
                 raise QuestionError(
                     "Question refused: no request was observed for this session."
                 ) from None
@@ -238,7 +238,7 @@ def gateway(root: Path, data: dict) -> str | None:
                 save()
     except QuestionError as error:
         return str(error)
-    except (OSError, ValueError, RuntimeError, BriefError):
+    except OSError, ValueError, RuntimeError, BriefError:
         return LEDGER_UNAVAILABLE
     return None
 
@@ -369,7 +369,7 @@ def main(argv: list[str] | None = None) -> int:
     except (QuestionError, BriefError) as error:
         print(str(error), file=sys.stderr)
         return 1
-    except (OSError, ValueError, RuntimeError):
+    except OSError, ValueError, RuntimeError:
         print(LEDGER_UNAVAILABLE, file=sys.stderr)
         return 1
     print(USAGE, file=sys.stderr)

@@ -317,7 +317,7 @@ def send(request, timeout, http) -> dict:
         sent = not (
             tls or isinstance(exc.reason, (ConnectionRefusedError, socket.gaierror))
         )
-    except (OSError, HTTPException):
+    except OSError, HTTPException:
         pass  # timeout, reset or a broken answer after sending
     lower = {k.lower(): v for k, v in headers.items()}
     result = {
@@ -364,7 +364,7 @@ def _not_before(retry_after, now):
             return now + datetime.timedelta(seconds=int(value)), False
         try:
             moment = email.utils.parsedate_to_datetime(value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             moment = None
         if moment is not None and moment.tzinfo is not None:
             return moment, False
@@ -545,7 +545,7 @@ def call(service, operation, payload, credential, http, *, cloud=None) -> dict:
             fallback["retry_after"],
             body.get("id") if isinstance(body, dict) else None,
         )
-    except (LedgerError, StopIteration):
+    except LedgerError, StopIteration:
         fallback["ledger"] = "SETTLE_FAILED"  # the entry stays RESERVED (spent)
     return {
         "service": service,

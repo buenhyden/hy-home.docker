@@ -170,7 +170,7 @@ def main(argv=None):
             ),
             "expected_source": inventory,
         }
-    except (KeyError, ValueError, OSError, TypeError, AttributeError):
+    except KeyError, ValueError, OSError, TypeError, AttributeError:
         print(
             "Invalid security ledger; input contents are not printed.", file=sys.stderr
         )

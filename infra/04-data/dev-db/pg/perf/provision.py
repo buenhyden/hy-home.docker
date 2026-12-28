@@ -49,7 +49,7 @@ def close_guard(guard):
             guard.stdin.write("\\q\n")
             guard.stdin.flush()
         guard.communicate(timeout=5)
-    except (BrokenPipeError, OSError):
+    except BrokenPipeError, OSError:
         guard.wait(timeout=5)
     except subprocess.TimeoutExpired:
         guard.terminate()
@@ -64,7 +64,7 @@ def main():
         return fail("bootstrap SQL is unavailable")
     try:
         password = read_secret(ADMIN_SECRET)
-    except (OSError, UnicodeError, ValueError):
+    except OSError, UnicodeError, ValueError:
         return fail("admin secret is unavailable or invalid")
 
     env = os.environ.copy()
@@ -115,7 +115,7 @@ def main():
                 result.returncode,
             )
         return 0
-    except (OSError, BrokenPipeError):
+    except OSError, BrokenPipeError:
         return fail("psql process failed", 69)
     except subprocess.TimeoutExpired:
         return fail("bootstrap SQL timed out", 70)

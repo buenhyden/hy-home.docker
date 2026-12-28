@@ -1122,7 +1122,7 @@ def integrate_native(repo: Path, state: Path, plan: dict) -> dict:
     runs = state / "runs" / ("native-" + root.name)
     try:
         before = json.loads((runs / "report.json").read_text())["status"]
-    except (FileNotFoundError, ValueError, KeyError, TypeError):
+    except FileNotFoundError, ValueError, KeyError, TypeError:
         before = None
     if before == "succeeded":
         raise PlanError("this plan was already integrated")
@@ -1342,7 +1342,7 @@ def cleanup(repo: Path, state: Path) -> list[str]:
             owner = json.loads((root / "dispatcher.json").read_text())
             if process_status(owner) != "absent":
                 continue
-        except (OSError, ValueError):
+        except OSError, ValueError:
             continue
         records = {r["token"]: r for r in admission.records()}
         recovered = True
@@ -1395,7 +1395,7 @@ def cleanup(repo: Path, state: Path) -> list[str]:
                     recovered = False
                     continue
                 path.unlink()
-            except (OSError, ValueError, KeyError, AdmissionError):
+            except OSError, ValueError, KeyError, AdmissionError:
                 recovered = False
         if not recovered or list(root.glob("*.process.json")):
             continue

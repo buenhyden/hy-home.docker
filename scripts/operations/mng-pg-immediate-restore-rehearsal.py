@@ -133,7 +133,7 @@ def _run(argv, *, timeout, input=None):
             timeout=timeout,
             check=False,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return 1, ""
     return done.returncode, done.stdout.decode(errors="replace")
 
@@ -214,7 +214,7 @@ def read_source(run) -> dict:
             "repo": mounts[REPO_TARGET]["Source"],
             "secret": mounts[SECRET_TARGET]["Source"],
         }
-    except (ValueError, KeyError, IndexError, TypeError):
+    except ValueError, KeyError, IndexError, TypeError:
         raise Stop("source_inspect") from None
     if code or not source["running"] or source["image_tag"] != SOURCE_IMAGE_TAG:
         raise Stop("source_state")
@@ -337,7 +337,7 @@ def backup_stop(out: str, label: str) -> datetime:
         stanzas, _ = json.JSONDecoder().raw_decode(out[out.index("[") :])
         sets = [b for b in stanzas[0]["backup"] if b["label"] == label]
         return datetime.fromtimestamp(sets[0]["timestamp"]["stop"], UTC)
-    except (ValueError, KeyError, IndexError, TypeError, OSError, OverflowError):
+    except ValueError, KeyError, IndexError, TypeError, OSError, OverflowError:
         raise Stop("backup_info") from None
 
 

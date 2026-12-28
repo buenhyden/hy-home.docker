@@ -225,7 +225,7 @@ def namespace_predecessor_commit(root: pathlib.Path) -> str | None:
         if path.is_symlink() or not path.is_file():
             return None
         raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return None
     namespaces = raw.get("identity_namespaces") if isinstance(raw, dict) else None
     value = (
@@ -511,12 +511,12 @@ def _terminate_and_reap(
         for key, _ in selector.select(0.02):
             try:
                 chunk = os.read(key.fileobj.fileno(), 64 * 1024)
-            except (BlockingIOError, OSError):
+            except BlockingIOError, OSError:
                 continue
             if not chunk:
                 try:
                     selector.unregister(key.fileobj)
-                except (KeyError, ValueError):
+                except KeyError, ValueError:
                     pass
     if process.poll() is None:
         try:
@@ -1306,7 +1306,7 @@ def validate_allocation_transition(
                 if target_path in entries
                 else None
             )
-        except (IdentityHistoryError, ValueError):
+        except IdentityHistoryError, ValueError:
             recovery_findings.append(finding)
             continue
         source_slots: dict[str, set[int]] = {}

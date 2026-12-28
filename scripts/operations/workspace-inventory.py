@@ -112,7 +112,7 @@ def main(argv=None):
     except KeyboardInterrupt:
         print("Inventory cancelled; no acceptance claimed.", file=sys.stderr)
         return 130
-    except (InventoryError, OSError, TypeError, KeyError, RecursionError):
+    except InventoryError, OSError, TypeError, KeyError, RecursionError:
         print(
             "Inventory failed; values and raw errors are not printed.", file=sys.stderr
         )

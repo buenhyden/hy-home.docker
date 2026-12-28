@@ -88,7 +88,7 @@ def tracked_guides(root: Path) -> frozenset[str]:
             timeout=2,
             check=False,
         )
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         return frozenset()
     if result.returncode != 0:
         return frozenset()
@@ -204,7 +204,7 @@ def _full_messages(
     if state and state.is_file():
         try:
             seen = set(json.loads(state.read_text(encoding="utf-8")))
-        except (OSError, ValueError, TypeError):
+        except OSError, ValueError, TypeError:
             seen = set()
     fresh = [guide for guide in guides if guide not in seen]
     # Build every message before recording delivery, so a read failure never
@@ -278,7 +278,7 @@ def once(session_id: object, key: str) -> bool:
         seen = set(json.loads(state.read_text(encoding="utf-8")))
     except FileNotFoundError:
         seen = set()
-    except (OSError, ValueError, TypeError):
+    except OSError, ValueError, TypeError:
         return True
     if key in seen:
         return False

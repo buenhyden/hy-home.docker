@@ -115,7 +115,7 @@ def _git(root, *args):
             stderr=subprocess.DEVNULL,
             timeout=20,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return None
     return result.stdout if result.returncode == 0 else None
 
@@ -289,7 +289,7 @@ def _file_row(root, relative, tracked, public, outputs, reviews):
             return {**row, "state": "BINARY_NOT_OPENED"}
         raw = _read_public(root, relative)
         row.update(state="HASHED", sha256=hashlib.sha256(raw).hexdigest())
-    except (OSError, ValueError, RuntimeError):
+    except OSError, ValueError, RuntimeError:
         return {**row, "state": "UNREADABLE"}
     review = reviews.get(relative)
     row["review"] = (
@@ -697,7 +697,7 @@ def atomic_write(root, relative, document):
         os.replace(
             temporary, parts[-1], src_dir_fd=directory_fd, dst_dir_fd=directory_fd
         )
-    except (OSError, ValueError):
+    except OSError, ValueError:
         raise InventoryError(
             "Inventory output failed; previous output preserved."
         ) from None
@@ -714,7 +714,7 @@ def load_public(root, relative):
     """Load a bounded public YAML/JSON document without arbitrary constructors."""
     try:
         return yaml.safe_load(_read_public(Path(root).resolve(), relative))
-    except (OSError, ValueError, yaml.YAMLError):
+    except OSError, ValueError, yaml.YAMLError:
         raise InventoryError("Inventory input failed.") from None
 
 

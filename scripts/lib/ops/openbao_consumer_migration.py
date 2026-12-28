@@ -199,7 +199,7 @@ def _schema(kind):
     try:
         schema = json.loads((PACKAGE / f"{kind}.schema.json").read_bytes())
         Draft202012Validator.check_schema(schema)
-    except (OSError, ValueError, SchemaError):
+    except OSError, ValueError, SchemaError:
         raise MigrationError("public_schema_invalid") from None
     return schema
 
@@ -209,7 +209,7 @@ def validate_public(kind: str, document: dict) -> None:
     _bounded(document)
     try:
         Draft202012Validator(_schema(kind)).validate(document)
-    except (ValidationError, TypeError):
+    except ValidationError, TypeError:
         raise MigrationError("public_contract_invalid") from None
     if kind == "receipt":
         identifiers = tuple(item["id"] for item in document["items"])
@@ -419,7 +419,7 @@ def _data(document):
         ):
             raise ValueError
         return fields["value"].encode("utf-8"), version
-    except (KeyError, TypeError, ValueError, UnicodeError):
+    except KeyError, TypeError, ValueError, UnicodeError:
         raise MigrationError("copy_version_unverifiable") from None
 
 
@@ -432,7 +432,7 @@ def _metadata(document):
             raise ValueError
         _active(versions[str(version)])
         return version
-    except (KeyError, TypeError, ValueError):
+    except KeyError, TypeError, ValueError:
         raise MigrationError("copy_version_unverifiable") from None
 
 

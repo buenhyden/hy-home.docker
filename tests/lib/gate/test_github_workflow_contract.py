@@ -2806,6 +2806,16 @@ class GithubWorkflowContractTests(unittest.TestCase):
             python_jobs,
         )
 
+    def test_the_version_files_name_the_hosted_versions(self) -> None:
+        # uv and nvm read these files; the workflows name the versions literally.
+        workflow = (ROOT / ".github/workflows/ci-quality.yml").read_text(
+            encoding="utf-8"
+        )
+        for name, key in ((".python-version", "python"), (".nvmrc", "node")):
+            pin = (ROOT / name).read_text(encoding="utf-8").strip()
+            hosted = set(re.findall(rf"^ +{key}-version: '([^']+)'$", workflow, re.M))
+            self.assertEqual({pin}, hosted, name)
+
     def test_python_pin_drift_and_missing_setup_are_rejected(self) -> None:
         pin = "          python-version: '3.14.11'\n"
         release = "publish-release.yml"

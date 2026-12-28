@@ -63,7 +63,7 @@ def _json_bytes(data: bytes) -> dict:
         if not isinstance(value, dict):
             raise ValueError()
         return value
-    except (ValueError, UnicodeError):
+    except ValueError, UnicodeError:
         raise ObjectStoreError("invalid_json") from None
 
 
@@ -109,7 +109,7 @@ def _contract(contract: dict) -> None:
             or endpoint.port == 0
         ):
             raise ValueError()
-    except (ValueError, TypeError, AttributeError):
+    except ValueError, TypeError, AttributeError:
         raise ObjectStoreError("invalid_endpoint") from None
     for key, ceiling in (
         ("max_file_bytes", 64 * 1024 * 1024),
@@ -130,7 +130,7 @@ def _identity(identity: dict, contract: dict) -> None:
     try:
         if str(uuid.UUID(identity["run_id"])) != identity["run_id"]:
             raise ValueError()
-    except (ValueError, TypeError, AttributeError):
+    except ValueError, TypeError, AttributeError:
         raise ObjectStoreError("invalid_run_id") from None
     if (
         identity["project_id"] != contract["project_id"]
@@ -301,7 +301,7 @@ def _environment(
             ) not in (0o600, 0o640):
                 raise ObjectStoreError("unsafe_credential_permissions")
             value = _regular(path, 4096).decode("utf-8").rstrip("\r\n")
-        except (OSError, UnicodeError):
+        except OSError, UnicodeError:
             raise ObjectStoreError("invalid_credential_file") from None
         if not value or any(ord(c) < 33 or ord(c) > 126 for c in value):
             raise ObjectStoreError("invalid_credential_file")
@@ -357,7 +357,7 @@ def _client(
         )
     except subprocess.TimeoutExpired:
         raise ObjectStoreError("object_client_timeout", 124) from None
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         raise ObjectStoreError("object_client_unavailable", 127) from None
     if result.returncode != 0:
         if operation == "put-object" and b"(PreconditionFailed)" in result.stderr:
@@ -370,7 +370,7 @@ def _client(
         if not isinstance(value, dict):
             raise ValueError()
         return value
-    except (ValueError, UnicodeError):
+    except ValueError, UnicodeError:
         raise ObjectStoreError("invalid_object_client_response") from None
 
 
@@ -510,7 +510,7 @@ def upload(
             _head(aws_binary, receipt, item, env)
     try:
         _write_once(receipt_path, receipt)
-    except (ContractError, OSError):
+    except ContractError, OSError:
         raise ObjectStoreError("immutable_receipt_conflict") from None
     return receipt
 
@@ -585,7 +585,7 @@ def restore(
             target = scratch / receipt_source.name
             os.link(receipt_source, target, follow_symlinks=False)
             linked.append((target, info.st_dev, info.st_ino))
-        except (OSError, ContractError):
+        except OSError, ContractError:
             for target, device, inode in reversed(linked):
                 try:
                     info = target.lstat()

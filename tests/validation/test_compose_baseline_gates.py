@@ -3343,9 +3343,9 @@ class SsoStack:
                "-v", f"{cls.tmp}/import:/opt/keycloak/data/import:ro",
                cls.keycloak_image, *_sso_keycloak_start_args(tls_issuer=cls.TLS_ISSUER))  # fmt: skip
         _sso_docker("run", "-d", "--name", f"{cls.tag}-upstream", *net, "--network-alias", "upstream",
-               "python:3.13.15-alpine", "python", "-c", SSO_UPSTREAM)  # fmt: skip
+               "python:3.14.11-alpine", "python", "-c", SSO_UPSTREAM)  # fmt: skip
         _sso_docker("run", "-d", "--name", f"{cls.tag}-client", *net,
-               "python:3.13.15-alpine", "sleep", "infinity")  # fmt: skip
+               "python:3.14.11-alpine", "sleep", "infinity")  # fmt: skip
         cls.wait(cls.fetch_ok("http://keycloak:8080/realms/r"), "keycloak", tries=60)
         cls.keycloak_start_seconds = time.monotonic() - keycloak_start_started
         print(
@@ -4056,7 +4056,7 @@ class SeaweedfsRehearsalTests(unittest.TestCase):
     """
 
     AWS_IMAGE = "amazon/aws-cli:2.39.3@sha256:d557b3524475d70dd3104cf44d96568ee3188897b73a6ece2b37aa50e1af362f"
-    PROBE_IMAGE = "python:3.13.15-alpine"
+    PROBE_IMAGE = "python:3.14.11-alpine"
     ACCESS = "rehearsaladmin"
 
     @classmethod
@@ -6541,7 +6541,7 @@ class ContainerThrottleAlertNativeTests(unittest.TestCase):
                     timeout=30,
                 ).returncode
             )
-        except (subprocess.TimeoutExpired, OSError):
+        except subprocess.TimeoutExpired, OSError:
             self.skipTest("NOT_RUN: cached promtool container did not finish")
         if missing:
             self.skipTest("cached promtool image is not available")
@@ -6577,7 +6577,7 @@ class ContainerThrottleAlertNativeTests(unittest.TestCase):
     def _promtool(self, image, rules, cases) -> None:
         try:
             result = self._promtool_run(image, rules, cases)
-        except (subprocess.TimeoutExpired, OSError):
+        except subprocess.TimeoutExpired, OSError:
             self.skipTest("NOT_RUN: cached promtool container did not finish")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 

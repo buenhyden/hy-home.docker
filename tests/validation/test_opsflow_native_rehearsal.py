@@ -214,7 +214,7 @@ class OpsflowN8nNativeRehearsal(unittest.TestCase):
             raise RehearsalFailure("n8n REST operation failed (payload withheld)")
         try:
             out = json.loads(result.stdout)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             raise RehearsalFailure("n8n REST safe summary rejected") from None
         if isinstance(out, dict) and "_session" in out:
             self._session = out.pop("_session")
@@ -248,7 +248,7 @@ class OpsflowN8nNativeRehearsal(unittest.TestCase):
             if set(value) != {"total", "matched", "safe", "digest"}:
                 raise ValueError
             return value
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             raise RehearsalFailure("Mailpit safe capture summary rejected") from None
 
     def validate_dump(
@@ -285,7 +285,7 @@ class OpsflowN8nNativeRehearsal(unittest.TestCase):
                 r"[0-9a-f]{64}", digest
             ):
                 raise ValueError
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             raise RehearsalFailure("dump integrity summary rejected") from None
         receipt = {"size": metadata.st_size, "sha256": digest}
         if fixture.dump_receipts.get(name, receipt) != receipt:
@@ -895,7 +895,7 @@ class OpsflowN8nNativeRehearsal(unittest.TestCase):
             raise RehearsalFailure("credential probe failed (output withheld)")
         try:
             return parse_probe(result.stdout)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             raise RehearsalFailure("credential probe summary rejected") from None
 
     def scenario_paired_restore_decrypt(self) -> None:

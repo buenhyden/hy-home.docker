@@ -574,7 +574,7 @@ def main_readiness_failure_facts(
     try:
         item = inspect_container_identity(client, record, attempt)
         inspect_available = True
-    except (ValueError, TypeError, json.JSONDecodeError):
+    except ValueError, TypeError, json.JSONDecodeError:
         inspect_available = False
     # The retained copy keeps its tail contract and does not depend on the
     # whole-log read below succeeding.
@@ -706,7 +706,7 @@ def node_status_probe(execute, *urls: str) -> tuple[bool, dict[str, object]]:
         if not isinstance(results, list) or len(results) != len(urls):
             raise ValueError("status result count rejected")
         closed_results = [_status_result(item) for item in results]
-    except (json.JSONDecodeError, TypeError, ValueError):
+    except json.JSONDecodeError, TypeError, ValueError:
         return False, {
             **failed,
             "exec_exit_zero": True,

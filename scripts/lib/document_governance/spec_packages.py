@@ -5647,7 +5647,7 @@ def _acceptance_basis(
             for reference in _cell_references(raw_tasks, "Plan Task")
             if _unit_is_live(members[references[reference]], unit)
         )
-    except (StopIteration, KeyError, SpecPackageError):
+    except StopIteration, KeyError, SpecPackageError:
         return None
     return decision[:4], evidence, live
 
@@ -5908,7 +5908,7 @@ def _recorded_retirements(
     path = pathlib.Path(root) / "docs/99.templates/registry.json"
     try:
         space = registry_module.load_registry(path).identity_spaces.get("spec")
-    except (RegistryError, OSError, ValueError):
+    except RegistryError, OSError, ValueError:
         space = None
     reserved = frozenset(space.reserved_history) if space is not None else frozenset()
     recorded = {

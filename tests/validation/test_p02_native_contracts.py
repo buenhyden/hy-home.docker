@@ -26,7 +26,7 @@ class GrafanaStaticRouteNativeTests(unittest.TestCase):
         "traefik:v3.7.17@sha256:"
         "f4bb143d1135a579b630ed491e17ec50f6f7c9c6a30585ff3d385471d2a86f5a"
     )
-    PYTHON_IMAGE = "python:3.13.15-alpine"
+    PYTHON_IMAGE = "python:3.14.11-alpine"
 
     @classmethod
     def docker(cls, *args: str, check: bool = True) -> subprocess.CompletedProcess[str]:

@@ -117,7 +117,7 @@ class Proxy:
                 asyncio.LimitOverrunError,
             ):
                 await self._reply(writer, b"400 Bad Request")
-            except (TimeoutError, OSError):
+            except TimeoutError, OSError:
                 await self._reply(writer, b"502 Bad Gateway")
             finally:
                 writer.close()
@@ -287,7 +287,7 @@ class DnsRelay(asyncio.DatagramProtocol):
                 )
             if reply[:2] == data[:2]:
                 self.transport.sendto(reply, addr)
-        except (TimeoutError, OSError):
+        except TimeoutError, OSError:
             pass
         finally:
             self.inflight -= 1

@@ -129,7 +129,7 @@ def main() -> int:
     except RegistrationError as error:
         print(f"project-registration: FAIL ({error})")
         return 1
-    except (OSError, UnicodeError, json.JSONDecodeError, ValueError):
+    except OSError, UnicodeError, json.JSONDecodeError, ValueError:
         # Unexpected parser or filesystem errors never echo input or path values.
         print("project-registration: FAIL (invalid input)")
         return 1

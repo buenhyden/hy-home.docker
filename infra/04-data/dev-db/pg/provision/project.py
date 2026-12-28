@@ -540,7 +540,7 @@ def main():
                 file=sys.stderr,
             )
         return result.returncode
-    except (ValueError, OSError, UnicodeError, json.JSONDecodeError):
+    except ValueError, OSError, UnicodeError, json.JSONDecodeError:
         print("invalid project manifest or secret reference", file=sys.stderr)
         return 64
 

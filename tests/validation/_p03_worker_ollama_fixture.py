@@ -181,7 +181,7 @@ class WorkerOllamaFixture:
                 shutil.rmtree(self.root)
                 self.root = None
                 self._root_identity = None
-            except (NativeFixtureError, OSError):
+            except NativeFixtureError, OSError:
                 failures.append("host")
         if failures:
             raise NativeFixtureError("worker_probe_cleanup_incomplete")

@@ -329,7 +329,7 @@ def _scope_absent(scope, token, *, stop=False):
                 check=False,
             )
         return state().get("ActiveState") in ("inactive", "failed")
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return False
 
 
@@ -338,7 +338,7 @@ def _group_absent(identity):
         os.killpg(identity["pgid"], 0)
     except ProcessLookupError:
         return True
-    except (PermissionError, KeyError, TypeError):
+    except PermissionError, KeyError, TypeError:
         pass
     return False
 
@@ -436,7 +436,7 @@ def _bootstrap(path, control_fd, ack_fd):
                             signal.pidfd_send_signal(descriptor, signal.SIGKILL)
                     finally:
                         os.close(descriptor)
-                except (ProcessLookupError, PermissionError):
+                except ProcessLookupError, PermissionError:
                     pass
         return child.returncode
 
@@ -582,7 +582,7 @@ def _spawn(
                 )
                 if released:
                     path.unlink(missing_ok=True)
-            except (OSError, ValueError, KeyError, AdmissionError, StopIteration):
+            except OSError, ValueError, KeyError, AdmissionError, StopIteration:
                 pass
         for descriptor in descriptors:
             try:
@@ -717,7 +717,7 @@ def verify_registered_docker_absent(record, *, stop=False):
         directory = _operation_directory(record)
         with _operation_lock(directory):
             return _verify_operation(record, directory, stop=stop)
-    except (OSError, ValueError, KeyError, AdmissionError):
+    except OSError, ValueError, KeyError, AdmissionError:
         return False
 
 
@@ -791,7 +791,7 @@ def cleanup_unstarted_registered_docker(record, *, owner_may_be_live=False):
                 path.unlink()
             directory.rmdir()
         return True
-    except (OSError, ValueError, KeyError, AdmissionError):
+    except OSError, ValueError, KeyError, AdmissionError:
         return False
 
 
@@ -817,7 +817,7 @@ def cleanup_registered_docker(record):
                 path.unlink()
             directory.rmdir()
         return True
-    except (OSError, ValueError, KeyError, AdmissionError):
+    except OSError, ValueError, KeyError, AdmissionError:
         return False
 
 

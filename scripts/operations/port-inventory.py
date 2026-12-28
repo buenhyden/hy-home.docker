@@ -89,7 +89,7 @@ def main(argv=None):
             ).read_bytes()
         )
         validate_contract(result, schema)
-    except (ValueError, TypeError, KeyError, OSError, AttributeError, RecursionError):
+    except ValueError, TypeError, KeyError, OSError, AttributeError, RecursionError:
         print(
             "Port inventory failed; raw configuration and values are not printed.",
             file=sys.stderr,

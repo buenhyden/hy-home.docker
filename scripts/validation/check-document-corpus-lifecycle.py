@@ -170,7 +170,7 @@ def main(argv: collections.abc.Sequence[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 3
-    except (OSError, UnicodeError, yaml.YAMLError):
+    except OSError, UnicodeError, yaml.YAMLError:
         print("internal-error: lifecycle operation failed safely", file=sys.stderr)
         return 3
     except Exception:

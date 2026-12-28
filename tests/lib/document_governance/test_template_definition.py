@@ -506,7 +506,7 @@ def _reference_failures(definition: dict) -> list[str]:
                 loaded = importlib.import_module(module)
                 for part in filter(None, attribute.split(".")):
                     loaded = getattr(loaded, part)
-            except (ImportError, AttributeError):
+            except ImportError, AttributeError:
                 failures.append(name)
     return failures
 

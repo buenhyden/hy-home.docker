@@ -119,7 +119,7 @@ class Record:
                 schema_version=version,
                 old_created=raw.get("old_created"),
             ).validate()
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             raise Blocked() from None
 
     def document(self):
@@ -176,7 +176,7 @@ class Record:
             when = datetime.fromisoformat(self.started_at)
             if when.tzinfo is None:
                 raise ValueError()
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             raise Blocked() from None
         if self.old_created is not None and (
             self.schema_version != 3
@@ -191,7 +191,7 @@ class Record:
                 )
                 if self.state in {"prepared", "issuing"} or generation.tzinfo is None:
                     raise ValueError()
-            except (AttributeError, ValueError, TypeError):
+            except AttributeError, ValueError, TypeError:
                 raise Blocked() from None
         return self
 
@@ -250,7 +250,7 @@ class Journal:
             raise Blocked()
         try:
             return json.loads(raw, object_pairs_hook=unique_fields)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             raise Blocked() from None
 
     def load(self):
@@ -397,7 +397,7 @@ def matching_accessors(api, record):
             )
             if created.tzinfo is None or not start <= created.timestamp() <= start + 60:
                 raise ValueError()
-        except (KeyError, ValueError, TypeError, AttributeError):
+        except KeyError, ValueError, TypeError, AttributeError:
             raise Blocked() from None
         matches.append(accessor)
     if len(matches) > 1:
@@ -638,7 +638,7 @@ class DockerAPI:
             done = subprocess.run(
                 argv, input=payload, capture_output=True, timeout=seconds, check=False
             )
-        except (OSError, subprocess.TimeoutExpired):
+        except OSError, subprocess.TimeoutExpired:
             raise Blocked() from None
         if done.returncode:
             # Only self-token requests map a server 403 to Denied.
@@ -709,13 +709,13 @@ class DockerAPI:
             )
         except Denied:
             raise
-        except (Blocked, InterruptedError):
+        except Blocked, InterruptedError:
             raise Uncertain() from None
         if silent:
             return {}
         try:
             return json.loads(raw, object_pairs_hook=unique_fields)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             raise Uncertain() from None
 
     def validate_tokens(self):
@@ -748,7 +748,7 @@ class DockerAPI:
             if not isinstance(token, str) or not SAFE.fullmatch(token):
                 raise ValueError()
             return token
-        except (KeyError, TypeError, ValueError):
+        except KeyError, TypeError, ValueError:
             raise Blocked() from None
 
     def accessors(self):
@@ -900,7 +900,7 @@ class DockerAPI:
             issued = datetime.fromisoformat(issued_at)
             if started.tzinfo is None or started < issued:
                 raise ValueError()
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             raise Blocked() from None
         return generation
 
@@ -1023,7 +1023,7 @@ def validate_binding(server, volume, agent, journal_path):
             or entrypoint + command != ["/bin/sh", "/openbao/scripts/start-agent.sh"]
         ):
             raise Blocked()
-    except (KeyError, ValueError, TypeError):
+    except KeyError, ValueError, TypeError:
         raise Blocked() from None
     device = (
         call(
@@ -1108,7 +1108,7 @@ def validate_receipt(revision):
             ):
                 raise Blocked()
         return blobs["renderer-request.sh"].decode()
-    except (OSError, KeyError, ValueError, TypeError):
+    except OSError, KeyError, ValueError, TypeError:
         raise Blocked() from None
 
 

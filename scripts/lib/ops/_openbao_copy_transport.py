@@ -57,7 +57,7 @@ def validate_endpoint(origin, connect_ip, budget):
             or not 1 <= port <= 65535
         ):
             raise ValueError
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         raise MigrationError("copy_endpoint_invalid") from None
     if (
         type(budget) is not CopyBudget
@@ -235,7 +235,7 @@ class CopyTransport:
             except MigrationError:
                 raise MigrationError("copy_response_invalid") from None
             return status, document
-        except (OSError, ssl.SSLError, ValueError, UnicodeError):
+        except OSError, ssl.SSLError, ValueError, UnicodeError:
             raise MigrationError("copy_transport_failed") from None
         finally:
             timer.cancel()

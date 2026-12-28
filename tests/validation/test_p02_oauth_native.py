@@ -301,7 +301,7 @@ class OAuth2ProxyOidcNativeTests(unittest.TestCase):
                 ) as response:
                     response.read()
                 break
-            except (OSError, urllib.error.URLError):
+            except OSError, urllib.error.URLError:
                 if cls.proxy.poll() is not None:
                     _, stderr = cls.proxy.communicate(timeout=2)
                     raise RuntimeError(

@@ -864,7 +864,7 @@ def _markdown_marker_candidate(payload: bytes) -> bytes:
 def _is_codex_agent_projection(payload: bytes) -> bool:
     try:
         document = tomllib.loads(payload.decode("utf-8"))
-    except (UnicodeDecodeError, tomllib.TOMLDecodeError):
+    except UnicodeDecodeError, tomllib.TOMLDecodeError:
         return False
     required = {
         "name",
@@ -1089,7 +1089,7 @@ def _current_static_generated_files(
                     continue
                 try:
                     _owned_projection_identity_at(descriptor, relative)
-                except (OSError, ValueError):
+                except OSError, ValueError:
                     continue
                 result.append(relative)
         finally:
@@ -1102,7 +1102,7 @@ def _current_folder_shims(root: pathlib.Path) -> tuple[pathlib.PurePosixPath, ..
     for relative in _folder_shim_candidates(root):
         try:
             _owned_projection_identity(root, relative)
-        except (OSError, ValueError):
+        except OSError, ValueError:
             continue  # Absent or hand-written; the renderer does not own it.
         result.append(relative)
     return tuple(result)
@@ -1420,7 +1420,7 @@ def find_native_projection_drift(root: pathlib.Path) -> list[Finding]:
             actual = _read_projection_bytes(root, relative)
         except FileNotFoundError:
             findings.append(Finding(relative, "missing"))
-        except (OSError, ValueError):
+        except OSError, ValueError:
             findings.append(Finding(relative, "unsafe"))
         else:
             if actual != content:
@@ -1433,7 +1433,7 @@ def find_native_projection_drift(root: pathlib.Path) -> list[Finding]:
         if path not in expected_paths:
             try:
                 payload = _read_projection_bytes(root, path)
-            except (OSError, ValueError):
+            except OSError, ValueError:
                 kind = "unsafe"
             else:
                 kind = "stale-generated" if _is_generated(payload) else "unowned"

@@ -45,7 +45,7 @@ class RestoreError(Exception):
 def _run(argv, *, timeout):
     try:
         done = subprocess.run(argv, capture_output=True, timeout=timeout, check=False)
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return 1, b""
     return done.returncode, done.stdout + done.stderr
 
@@ -79,7 +79,7 @@ def _query_count(run, name: str, at: int) -> int | None:
     try:
         result = json.loads(body)["data"]["result"]
         return int(float(result[0]["value"][1])) if result else 0
-    except (ValueError, KeyError, IndexError, TypeError):
+    except ValueError, KeyError, IndexError, TypeError:
         return None
 
 

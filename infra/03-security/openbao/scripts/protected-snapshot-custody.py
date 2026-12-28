@@ -75,7 +75,7 @@ def _write_all(descriptor, raw):
 def rename_noreplace(directory, source, target):
     try:
         rename = ctypes.CDLL(None, use_errno=True).renameat2
-    except (AttributeError, OSError):
+    except AttributeError, OSError:
         raise OSError(errno.ENOSYS, os.strerror(errno.ENOSYS)) from None
     rename.argtypes = (
         ctypes.c_int,
@@ -242,7 +242,7 @@ class ArtifactDirectory:
             os.fsync(descriptor)
             os.fsync(self.fd)
             self.recheck_attempt()
-        except (self.Blocked, OSError, KeyboardInterrupt):
+        except self.Blocked, OSError, KeyboardInterrupt:
             raise self.Indeterminate() from None
         final = os.fstat(descriptor)
         return {
@@ -288,7 +288,7 @@ class ArtifactDirectory:
             self.state = "COMPLETE"
             self.recheck_attempt()
             os.fsync(self.fd)
-        except (self.Blocked, OSError, KeyboardInterrupt):
+        except self.Blocked, OSError, KeyboardInterrupt:
             raise self.Indeterminate() from None
 
     def _receipt_bound(self, descriptor, raw, snapshot):

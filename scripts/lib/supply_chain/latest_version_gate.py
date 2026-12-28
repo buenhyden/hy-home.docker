@@ -34,7 +34,7 @@ def _fresh(value, now, window):
         return (
             timestamp.tzinfo is not None and timedelta(0) <= now - timestamp <= window
         )
-    except (TypeError, AttributeError, ValueError):
+    except TypeError, AttributeError, ValueError:
         return False
 
 
@@ -197,7 +197,7 @@ def main(argv=None):
             **evaluate(document["entries"], expected),
             "expected_source": inventory,
         }
-    except (ValueError, TypeError, OSError, KeyError, AttributeError):
+    except ValueError, TypeError, OSError, KeyError, AttributeError:
         print("Invalid update ledger; input contents are not printed.", file=sys.stderr)
         return 2
     print(json.dumps(result, indent=2))

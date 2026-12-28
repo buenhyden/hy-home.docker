@@ -391,7 +391,7 @@ def main(argv=None):
         code, result = (
             compare(args.root) if args.command == "check" else smtp_equality(args.root)
         )
-    except (UnsafeInput, OSError, UnicodeError, ValueError, OverflowError):
+    except UnsafeInput, OSError, UnicodeError, ValueError, OverflowError:
         code, result = 2, {"result": "BLOCKED"}
     print(json.dumps(result, sort_keys=True))
     return code

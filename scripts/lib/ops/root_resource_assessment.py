@@ -225,7 +225,7 @@ def _parse_document(body: bytes) -> dict[str, object]:
         )
     except PublicInputError:
         raise
-    except (UnicodeError, ValueError, RecursionError, OverflowError):
+    except UnicodeError, ValueError, RecursionError, OverflowError:
         raise PublicInputError("INVALID_JSON") from None
     _bounded_value(value)
     if type(value) is not dict:
@@ -283,7 +283,7 @@ def _read_document(
             else "INPUT_UNAVAILABLE"
         )
         raise PublicInputError(code) from None
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         raise PublicInputError("UNSAFE_INPUT_PATH") from None
     finally:
         if parent is not None:
@@ -417,7 +417,7 @@ def _contradictory(document: dict[str, object], today: dt.date) -> bool:
     try:
         started = dt.datetime.fromisoformat(window["started_at"].replace("Z", "+00:00"))
         ended = dt.datetime.fromisoformat(window["ended_at"].replace("Z", "+00:00"))
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return True
     elapsed = (ended - started).total_seconds()
     if ended.astimezone(dt.UTC).date() > today:

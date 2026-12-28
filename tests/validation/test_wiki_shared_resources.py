@@ -543,7 +543,7 @@ class IsolatedQdrantTests(unittest.TestCase):
             try:
                 if cls.admin.call("GET", "/collections")[0] == 200:
                     break
-            except (urllib.error.URLError, ConnectionError):
+            except urllib.error.URLError, ConnectionError:
                 pass
             time.sleep(0.5)
 

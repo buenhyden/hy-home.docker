@@ -201,7 +201,7 @@ def export_workflows() -> dict[str, dict[str, object]]:
                     raise BackupError("export: a file is not a workflow")
                 flow["nodes"] = [_without_sheet_id(node) for node in flow["nodes"]]
                 flows[flow["id"]] = flow
-    except (tarfile.TarError, ValueError):
+    except tarfile.TarError, ValueError:
         raise BackupError("export: a file cannot be read") from None
     if not flows:
         raise BackupError("export: no workflow")
@@ -471,7 +471,7 @@ def _differs(live: object, source: object) -> bool:
             for key in live.keys() | source.keys()
         )
     if isinstance(live, list) and isinstance(source, list):
-        return len(live) != len(source) or any(map(_differs, live, source))
+        return len(live) != len(source) or any(map(_differs, live, source, strict=True))
     return live != source
 
 
