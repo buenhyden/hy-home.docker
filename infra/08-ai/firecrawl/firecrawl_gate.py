@@ -910,7 +910,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def _handle(self):
         diagnostic_id = uuid.uuid4().hex
         consumer_id = operation = "-"
-        charged = False
         self._started = time.monotonic()
         try:
             consumer = authenticate(self.headers.get("Authorization"), load_consumers())
@@ -923,10 +922,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             )
             operation, upstream_path, job_id = route(self.command, target)
             raw = read_body(self.headers, self.rfile) if self.command == "POST" else b""
-            charge(consumer_id)
-            charged = True
             key = self.headers.get("Idempotency-Key")
-            result = serve(operation, consumer, upstream_path, job_id, raw, key)
+            charge(consumer_id)
+            # Free the slot before the answer leaves: the caller may call again at once.
+            try:
+                result = serve(operation, consumer, upstream_path, job_id, raw, key)
+            finally:
+                release(consumer_id)
             self._send(200, result, diagnostic_id)
             print(
                 f"{diagnostic_id} consumer={consumer_id} op={operation} status=200",
@@ -951,9 +953,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 file=sys.stderr,
                 flush=True,
             )
-        finally:
-            if charged:
-                release(consumer_id)
 
     do_GET = do_POST = do_PUT = do_DELETE = do_PATCH = do_HEAD = do_OPTIONS = _handle
 
