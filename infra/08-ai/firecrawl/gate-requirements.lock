@@ -1,5 +1,5 @@
 # firecrawl-gate runtime dependencies: pg8000 for the
-# receipt ledger. Generated with uv pip compile (pg8000==1.31.6) for CPython 3.15
+# receipt ledger. Generated with uv pip compile (pg8000==1.31.6) for CPython 3.14
 # on x86_64 musl with --generate-hashes --exclude-newer 2026-11-27 (seven-day wait).
 asn1crypto==1.5.1 \
     --hash=sha256:13ae38502be632115abf8a24cbe5f4da52e3b5231990aff31123c805306ccb9c \

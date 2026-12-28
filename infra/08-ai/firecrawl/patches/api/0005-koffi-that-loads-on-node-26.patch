@@ -1,0 +1,34 @@
+hy-home: the binary in koffi 2.9.0 does not load on Node.js 26, and the build has no CMake.
+The range in package.json already allows this version.
+
+--- a/apps/api/pnpm-lock.yaml
++++ b/apps/api/pnpm-lock.yaml
+@@ -191,7 +191,7 @@
+         version: 3.14.0
+       koffi:
+         specifier: ^2.9.0
+-        version: 2.9.0
++        version: 2.16.4
+       langsmith:
+         specifier: ^0.6.0
+         version: 0.6.3(@opentelemetry/api@1.9.1)(@opentelemetry/sdk-trace-base@2.9.0(@opentelemetry/api@1.9.1))(ws@8.21.0)
+@@ -3231,8 +3231,8 @@
+       '@types/node': '>=18'
+       typescript: '>=5.0.4 <7'
+ 
+-  koffi@2.9.0:
+-    resolution: {integrity: sha512-KCsuJ2gM58n6bNdR2Z7gqsh/3TchxxQFbVgax2/UvAjRTgwNSYAJDx9E3jrkBP4jEDHWRCfE47Y2OG+/fiSvEw==}
++  koffi@2.16.4:
++    resolution: {integrity: sha512-EE31wJCADvsUntlzrbWvSh9Eii6hRJRWYSREWqWnKT+f3j0PWt7cFp7Gzb6FKtEk/yBIJu/HxfzfDl+FcDp1Sg==}
+ 
+   kuler@2.0.0:
+     resolution: {integrity: sha512-Xq9nH7KlWZmXAtodXDDRE7vs6DU1gTU8zYDHDiWLSip45Egwq3plLHzPn27NgvzL2r1LMPC1vdqh98sQxtqj4A==}
+@@ -7122,7 +7122,7 @@
+       yaml: 2.9.0
+       zod: 4.1.12
+ 
+-  koffi@2.9.0: {}
++  koffi@2.16.4: {}
+ 
+   kuler@2.0.0: {}
+ 

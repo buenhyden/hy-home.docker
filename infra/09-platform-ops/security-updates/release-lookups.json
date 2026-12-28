@@ -80645,5 +80645,152 @@
         }
       }
     }
+  },
+  "sec01_fresh_review_20261228_one_python": {
+    "task": "owner's direct decision (@buenhyden); ledger owner infra/09-platform-ops/security-updates/README.md",
+    "reviewed_at": "2026-12-28T12:50:00+00:00",
+    "collected_at": "2026-12-28T12:50:00+00:00",
+    "meaning": "One Python line for the workspace. Release and advisory lookups only; registry digests are the pinned index digests; signatures, SBOMs and scans are not covered.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "backup-sqlite-export": {
+        "component": "cpython",
+        "current_version": "3.14.11",
+        "latest_version": "3.15.3",
+        "latest_published_at": "2026-12-08",
+        "release_url": "https://www.python.org/downloads/release/python-31411/",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true",
+          "https://api.osv.dev/v1/query (Bitnami python 3.14.11 and 3.15.3)"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "The owner set one Python line for the workspace (2026-12-28), so the target moves from 3.15.3 to 3.14.11, the latest 3.14 release (python.org, 2026-12-08). python/cpython publishes no repository advisory. OSV lists eleven Bitnami records for 3.14.11, eight of them for 3.15.3 as well. Read against the mounted scripts, none is reachable: base64 altchars, imaplib (two), poplib, tarfile on Windows, the gzip/tarfile/zipfile command lines, http.cookies and ssl.get_server_certificate are not used; the two http.client response parsing records need a hostile server, and the scripts open one connection for each request to a fixed internal service; a null byte in a host name reaches getaddrinfo only in the egress gateway, which checks and dials the resolved addresses. Alpine packages are not covered.",
+        "previous_row_fields": {
+          "target_version": "3.15.3",
+          "latest_version": "3.15.3",
+          "checked_at": "2026-12-16T09:30:00+00:00",
+          "release_url": "https://www.python.org/api/v2/downloads/release/1175/",
+          "current_declared": "python:3.14.11-alpine@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193",
+          "decision": "not-affected"
+        }
+      },
+      "crawl4ai-egress": {
+        "component": "cpython",
+        "current_version": "3.14.11",
+        "latest_version": "3.15.3",
+        "latest_published_at": "2026-12-08",
+        "release_url": "https://www.python.org/downloads/release/python-31411/",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true",
+          "https://api.osv.dev/v1/query (Bitnami python 3.14.11 and 3.15.3)"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "The owner set one Python line for the workspace (2026-12-28), so the target moves from 3.15.3 to 3.14.11, the latest 3.14 release (python.org, 2026-12-08). python/cpython publishes no repository advisory. OSV lists eleven Bitnami records for 3.14.11, eight of them for 3.15.3 as well. Read against the mounted scripts, none is reachable: base64 altchars, imaplib (two), poplib, tarfile on Windows, the gzip/tarfile/zipfile command lines, http.cookies and ssl.get_server_certificate are not used; the two http.client response parsing records need a hostile server, and the scripts open one connection for each request to a fixed internal service; a null byte in a host name reaches getaddrinfo only in the egress gateway, which checks and dials the resolved addresses. Alpine packages are not covered.",
+        "previous_row_fields": {
+          "target_version": "3.15.3",
+          "latest_version": "3.15.3",
+          "checked_at": "2026-12-16T09:30:00+00:00",
+          "release_url": "https://www.python.org/api/v2/downloads/release/1175/",
+          "current_declared": "python:3.14.11-alpine@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193",
+          "decision": "not-affected"
+        }
+      },
+      "crawl4ai-gate": {
+        "component": "cpython",
+        "current_version": "3.14.11",
+        "latest_version": "3.15.3",
+        "latest_published_at": "2026-12-08",
+        "release_url": "https://www.python.org/downloads/release/python-31411/",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true",
+          "https://api.osv.dev/v1/query (Bitnami python 3.14.11 and 3.15.3)"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "The owner set one Python line for the workspace (2026-12-28), so the target moves from 3.15.3 to 3.14.11, the latest 3.14 release (python.org, 2026-12-08). python/cpython publishes no repository advisory. OSV lists eleven Bitnami records for 3.14.11, eight of them for 3.15.3 as well. Read against the mounted scripts, none is reachable: base64 altchars, imaplib (two), poplib, tarfile on Windows, the gzip/tarfile/zipfile command lines, http.cookies and ssl.get_server_certificate are not used; the two http.client response parsing records need a hostile server, and the scripts open one connection for each request to a fixed internal service; a null byte in a host name reaches getaddrinfo only in the egress gateway, which checks and dials the resolved addresses. Alpine packages are not covered.",
+        "previous_row_fields": {
+          "target_version": "3.15.3",
+          "latest_version": "3.15.3",
+          "checked_at": "2026-12-16T09:30:00+00:00",
+          "release_url": "https://www.python.org/api/v2/downloads/release/1175/",
+          "current_declared": "python:3.14.11-alpine@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193",
+          "decision": "not-affected"
+        }
+      },
+      "firecrawl-egress": {
+        "component": "cpython",
+        "current_version": "3.14.11",
+        "latest_version": "3.15.3",
+        "latest_published_at": "2026-12-08",
+        "release_url": "https://www.python.org/downloads/release/python-31411/",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true",
+          "https://api.osv.dev/v1/query (Bitnami python 3.14.11 and 3.15.3)"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "The owner set one Python line for the workspace (2026-12-28), so the target moves from 3.15.3 to 3.14.11, the latest 3.14 release (python.org, 2026-12-08). python/cpython publishes no repository advisory. OSV lists eleven Bitnami records for 3.14.11, eight of them for 3.15.3 as well. Read against the mounted scripts, none is reachable: base64 altchars, imaplib (two), poplib, tarfile on Windows, the gzip/tarfile/zipfile command lines, http.cookies and ssl.get_server_certificate are not used; the two http.client response parsing records need a hostile server, and the scripts open one connection for each request to a fixed internal service; a null byte in a host name reaches getaddrinfo only in the egress gateway, which checks and dials the resolved addresses. Alpine packages are not covered.",
+        "previous_row_fields": {
+          "target_version": "3.15.3",
+          "latest_version": "3.15.3",
+          "checked_at": "2026-12-16T09:30:00+00:00",
+          "release_url": "https://www.python.org/api/v2/downloads/release/1175/",
+          "current_declared": "python:3.14.11-alpine@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193",
+          "decision": "not-affected"
+        }
+      },
+      "firecrawl-metrics-proxy": {
+        "component": "cpython",
+        "current_version": "3.14.11",
+        "latest_version": "3.15.3",
+        "latest_published_at": "2026-12-08",
+        "release_url": "https://www.python.org/downloads/release/python-31411/",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true",
+          "https://api.osv.dev/v1/query (Bitnami python 3.14.11 and 3.15.3)"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "The owner set one Python line for the workspace (2026-12-28), so the target moves from 3.15.3 to 3.14.11, the latest 3.14 release (python.org, 2026-12-08). python/cpython publishes no repository advisory. OSV lists eleven Bitnami records for 3.14.11, eight of them for 3.15.3 as well. Read against the mounted scripts, none is reachable: base64 altchars, imaplib (two), poplib, tarfile on Windows, the gzip/tarfile/zipfile command lines, http.cookies and ssl.get_server_certificate are not used; the two http.client response parsing records need a hostile server, and the scripts open one connection for each request to a fixed internal service; a null byte in a host name reaches getaddrinfo only in the egress gateway, which checks and dials the resolved addresses. Alpine packages are not covered.",
+        "previous_row_fields": {
+          "target_version": "3.15.3",
+          "latest_version": "3.15.3",
+          "checked_at": "2026-12-16T09:30:00+00:00",
+          "release_url": "https://www.python.org/api/v2/downloads/release/1175/",
+          "current_declared": "python:3.14.11-alpine@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193",
+          "decision": "not-affected"
+        }
+      },
+      "searxng-gate": {
+        "component": "cpython",
+        "current_version": "3.14.11",
+        "latest_version": "3.15.3",
+        "latest_published_at": "2026-12-08",
+        "release_url": "https://www.python.org/downloads/release/python-31411/",
+        "advisory_sources": [
+          "https://api.github.com/repos/python/cpython/security-advisories?per_page=100&state=published",
+          "https://www.python.org/api/v2/downloads/release/?is_published=true",
+          "https://api.osv.dev/v1/query (Bitnami python 3.14.11 and 3.15.3)"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "The owner set one Python line for the workspace (2026-12-28), so the target moves from 3.15.3 to 3.14.11, the latest 3.14 release (python.org, 2026-12-08). python/cpython publishes no repository advisory. OSV lists eleven Bitnami records for 3.14.11, eight of them for 3.15.3 as well. Read against the mounted scripts, none is reachable: base64 altchars, imaplib (two), poplib, tarfile on Windows, the gzip/tarfile/zipfile command lines, http.cookies and ssl.get_server_certificate are not used; the two http.client response parsing records need a hostile server, and the scripts open one connection for each request to a fixed internal service; a null byte in a host name reaches getaddrinfo only in the egress gateway, which checks and dials the resolved addresses. Alpine packages are not covered.",
+        "previous_row_fields": {
+          "target_version": "3.15.3",
+          "latest_version": "3.15.3",
+          "checked_at": "2026-12-16T09:30:00+00:00",
+          "release_url": "https://www.python.org/api/v2/downloads/release/1175/",
+          "current_declared": "python:3.14.11-alpine@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193",
+          "decision": "not-affected"
+        }
+      }
+    }
   }
 }

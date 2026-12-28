@@ -81,7 +81,7 @@ class WorkflowVersionBundleTests(unittest.TestCase):
         )
         self.assertIn("assert sys.version_info[:2]", source)
         self.assertIn('assert version("apache-airflow")', source)
-        upstream = AIRFLOW / "constraints-upstream-3.4.0-python3.13.txt"
+        upstream = AIRFLOW / "constraints-upstream-3.4.0-python3.14.txt"
         self.assertTrue(upstream.is_file())
         self.assertIn("apache-airflow-providers-keycloak==0.11.2", upstream.read_text())
         self.assertIn(hashlib.sha256(upstream.read_bytes()).hexdigest(), source)
