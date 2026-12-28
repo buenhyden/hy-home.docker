@@ -1,0 +1,791 @@
+{
+  "id": "StudyNoteRelay01",
+  "name": "Vault Export: Study Notes",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "25 6-23 * * *"
+            }
+          ]
+        }
+      },
+      "name": "In The Windows",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1000,
+        0
+      ],
+      "id": "in-the-windows"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM study_note.sources();",
+        "options": {}
+      },
+      "name": "Trackers",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        -800,
+        0
+      ],
+      "id": "trackers",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $json.document_id }}/values:batchGet?ranges=%ED%9A%8C%EC%B0%A8%20%EB%A1%9C%EA%B7%B8&ranges=%EB%85%B8%ED%8A%B8%20%EB%AA%A9%EB%A1%9D&majorDimension=ROWS&valueRenderOption=FORMATTED_VALUE",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "name": "Read Tabs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -600,
+        0
+      ],
+      "id": "read-tabs",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const FROM = \"2026-12-26\";\n// The keys that the Gateway takes (openapi-drive-notes-v1.json, tag ingestion-gateway-c67ef7102c).\nconst RUN = /^(civil|english|ai|cs)-(20\\d{6})-(?:[01]\\d|2[0-3])[0-5]\\d-(?!r\\d)[A-Za-z0-9]{1,20}(?:-r(?:[2-9]|[1-9]\\d{1,3}))?$/;\nconst NOTE = /^(civil|english|ai|cs)-(20\\d{6})-E?W\\d{2}-(?:D\\d{2}|00)(?:-(LAW|ADM|KOR|ENG))?(?:-(?:gate|experiment|adr|weekly|review|mock|exam|interview))?$/;\nconst dayOf = (s) => {\n  const day = `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}`;\n  const at = Date.parse(`${day}T00:00:00Z`);\n  return Number.isFinite(at) && new Date(at).toISOString().startsWith(day) ? day : '';\n};\n// The rows of a tab by the headings of its first row, or null when one of them is missing.\nconst table = (range, names) => {\n  const [head = [], ...rows] = range?.values ?? [];\n  const at = names.map((n) => head.findIndex((h) => String(h).trim() === n));\n  return at.includes(-1) ? null : rows.map((r) => at.map((i) => String(r[i] ?? '').trim()));\n};\nconst trackers = $('Trackers').all();\nreturn $input.all().map((item, n) => {\n  const job = trackers[n].json.job_id;\n  const out = (problem, notes) => ({ json: { job_id: job, problem, notes: notes ? JSON.stringify(notes) : '' } });\n  const code = Number(item.json.statusCode) || 0;\n  const ranges = item.json.body?.valueRanges;\n  // 400 is the answer for a tab that does not exist.\n  if (code === 400) return out('no_tab');\n  if (code !== 200 || !Array.isArray(ranges)) return out(`read_${code || 'no_answer'}`);\n  const log = table(ranges[0], ['회차 키', '건수']);\n  const list = table(ranges[1], ['회차 키', '노트 키', '노트 URL']);\n  if (!log || !list) return out('columns_changed');\n  // The jobs write the round log last, so a round that is not in it is not finished.\n  const rounds = new Map(log.filter(([key]) => key).map(([key, count]) => [key, count]));\n  const notes = new Map();\n  const owners = new Map();\n  const found = new Map();\n  let bad = '';\n  for (const [run, key, url] of list) {\n    if (!run && !key && !url) continue;\n    const r = RUN.exec(run);\n    const day = r ? dayOf(r[2]) : '';\n    if (!day || r[1] !== job) { bad = 'bad_run_key'; continue; }\n    if (day < FROM || !rounds.has(run)) continue;\n    found.set(run, (found.get(run) ?? 0) + 1);\n    // The key becomes a file name in the vault and stands in our messages.\n    if (!/^[A-Za-z0-9-]{1,128}$/.test(key)) { bad = 'bad_note_key'; continue; }\n    const k = NOTE.exec(key);\n    const doc = /^https:\\/\\/docs\\.google\\.com\\/document\\/d\\/([A-Za-z0-9_-]{20,128})(?:[/?#]|$)/.exec(url)?.[1];\n    const id = `${run} ${key}`;\n    // One document is one note. Only its first row counts.\n    if (doc && !owners.has(doc)) owners.set(doc, id);\n    const invalid = !k || !dayOf(k[2]) || k[1] !== job || (job === 'civil') !== Boolean(k[3]) ? 'bad_note_key'\n      : !doc ? 'bad_url' : notes.has(id) ? 'key_twice' : owners.get(doc) !== id ? 'doc_twice' : null;\n    notes.set(id, { run_key: run, note_key: key, doc_id: doc ?? null, invalid });\n  }\n  // The number in the round log is the number of notes of the round.\n  for (const [run, count] of rounds) {\n    const r = RUN.exec(run);\n    if (r && r[1] === job && dayOf(r[2]) >= FROM && /^\\d+$/.test(count) && Number(count) !== (found.get(run) ?? 0)) bad ||= 'bad_count';\n  }\n  return out(bad, [...notes.values()]);\n});\n"
+      },
+      "name": "Find Notes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        0
+      ],
+      "id": "find-notes"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT added FROM study_note.register($1, $2, NULLIF($3, '')::jsonb);",
+        "options": {
+          "queryReplacement": "={{ $json.job_id }},{{ $json.problem }},{{ $json.notes }}"
+        }
+      },
+      "name": "Register Notes",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        -200,
+        0
+      ],
+      "id": "register-notes"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM study_note.due(40);",
+        "options": {}
+      },
+      "name": "Due Reports",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        200,
+        0
+      ],
+      "id": "due-reports",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://www.googleapis.com/drive/v3/files?q=mimeType%3D%27application%2Fvnd.google-apps.folder%27%20and%20trashed%3Dfalse&fields=nextPageToken,files(id,name,parents)&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "name": "List Folders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        0
+      ],
+      "id": "list-folders",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('Due Reports').all();\n"
+      },
+      "name": "Each Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        350,
+        0
+      ],
+      "id": "each-report"
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "name": "Loop Over Reports",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        400,
+        0
+      ],
+      "id": "loop-over-reports"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.doc_id }}?fields=name,mimeType,modifiedTime,trashed,parents&supportsAllDrives=true",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "name": "Get Info",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        600,
+        0
+      ],
+      "id": "get-info",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const denied = (code, body) => code === 404 || (code === 403 && /^(insufficientFilePermissions|cannotExportFile|exportSizeLimitExceeded|cannotDownloadFile)$/.test(body?.error?.errors?.[0]?.reason ?? ''));\n\nconst report = $('Due Reports').all()[$runIndex].json;\nconst r = $input.first().json;\nconst code = Number(r.statusCode) || 0;\nconst info = r.body && typeof r.body === 'object' ? r.body : {};\nconst out = (verdict, error = '') => [{ json: { report, modified: /^(archived|folder_unknown)$/.test(error) ? '' : String(info.modifiedTime ?? ''), fetch: verdict === '', verdict, error } }];\nif (denied(code, info)) return out('again', 'doc_unreadable');\nif (code !== 200) return out('down', `drive_${code || 'no_answer'}`);\nif (info.trashed || info.mimeType !== 'application/vnd.google-apps.document' || Number.isNaN(Date.parse(info.modifiedTime))) return out('again', 'doc_unusable');\nif (['done', 'failed'].includes(report.export_state) && report.doc_modified === info.modifiedTime) return out('same');\n// The receiver cannot see the folder, so an archived report has to stop here.\nconst list = $('List Folders').first().json;\nconst listed = Number(list.statusCode) || 0;\nif (listed !== 200 || !Array.isArray(list.body?.files) || list.body.nextPageToken) return out('down', listed === 200 ? 'drive_folders_incomplete' : `drive_folders_${listed || 'no_answer'}`);\nconst folders = new Map(list.body.files.map((f) => [f.id, f]));\nlet folder = folders.get(info.parents?.[0]);\nif (!folder) return out('refused', 'folder_unknown');\nfor (let n = 0; folder && n < 50; n += 1) {\n  if (folder.name === '_archive') return out('refused', 'archived');\n  folder = folders.get(folder.parents?.[0]);\n}\nreturn out('');\n"
+      },
+      "name": "Check Info",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "check-info"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "yes",
+              "leftValue": "={{ $json.fetch }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "name": "Changed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1000,
+        0
+      ],
+      "id": "changed"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.report.doc_id }}/export?mimeType=text%2Fmarkdown",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "name": "Get Text",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "get-text",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const denied = (code, body) => code === 404 || (code === 403 && /^(insufficientFilePermissions|cannotExportFile|exportSizeLimitExceeded|cannotDownloadFile)$/.test(body?.error?.errors?.[0]?.reason ?? ''));\n\nconst { report, modified } = $('Check Info').last().json;\nconst r = $input.first().json;\nconst code = Number(r.statusCode) || 0;\nconst text = typeof r.data === 'string' ? r.data : typeof r.body === 'string' ? r.body : '';\nlet answer = {};\ntry { if (code >= 400) answer = JSON.parse(text); } catch {}\nconst [verdict, error] = denied(code, answer) ? ['again', 'doc_unreadable'] : code !== 200 ? ['down', `drive_${code || 'no_answer'}`]\n  : text.trim() ? ['', ''] : ['again', 'doc_empty'];\nreturn [{ json: { report, modified, text, verdict, error } }];\n"
+      },
+      "name": "Read Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        0
+      ],
+      "id": "read-text"
+    },
+    {
+      "parameters": {
+        "action": "hash",
+        "type": "SHA256",
+        "value": "={{ $json.text || ' ' }}",
+        "dataPropertyName": "sha256",
+        "encoding": "hex"
+      },
+      "name": "Hash Text",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        0
+      ],
+      "id": "hash-text"
+    },
+    {
+      "parameters": {
+        "jsCode": "const { report, modified, text, sha256, verdict, error } = $input.first().json;\nconst title = String($('Get Info').last().json.body?.name ?? '').trim();\nconst payload = { run_id: report.run_key, note_key: report.note_key, title, doc_id: report.doc_id, doc_modified: modified,\n  sha256, source_url: `https://docs.google.com/document/d/${report.doc_id}/edit`, content: text };\nconst first = String(text ?? '').replace(/^\\uFEFF/, '').trimStart().split(/[\\r\\n]/, 1)[0].slice(0, 300).replace(/[\\\\*`]/g, '');\nconst stated = /^run_id:\\s*([\\w-]+)/.exec(first)?.[1] ?? '';\nconst [end, why] = verdict === 'down' ? [verdict, error] : title.startsWith('[예정]') ? ['wait', 'planned'] : verdict ? [verdict, error]\n  : !title || title.length > 200 || /\\p{Cc}/u.test(title) ? ['refused', 'bad_title']\n  : stated !== report.run_key ? ['refused', stated ? 'wrong_run_id' : 'no_run_id'] : sha256 === report.export_sha256 ? ['final', '']\n  : Buffer.byteLength(JSON.stringify(payload)) > 1048576 ? ['refused', 'too_large'] : ['', ''];\nreturn [{ json: { report, modified, sha256, send: end === '', payload: end ? null : payload, verdict: end, error: why } }];\n"
+      },
+      "name": "Check Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        0
+      ],
+      "id": "check-text"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "yes",
+              "leftValue": "={{ $json.send }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "name": "Send It?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2000,
+        0
+      ],
+      "id": "send-it"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://blog-ingestion:8787/v1/drive-notes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.payload.run_id }}:{{ $json.payload.note_key }}:{{ $json.payload.sha256 }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 25000
+        }
+      },
+      "name": "Submit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2200,
+        0
+      ],
+      "id": "submit",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const FINAL = ['accepted', 'duplicate', 'held'];\nconst info = $('Check Info').last().json;\nconst { report, modified, sha256 = '', verdict, error } = info.fetch ? $('Check Text').last().json : info;\nlet [result, why, answer] = [verdict, error, ''];\nif (!result) {\n  const r = $input.first().json;\n  const code = Number(r.statusCode) || 0;\n  if ([200, 201].includes(code) && FINAL.includes(r.body?.result)) [result, answer] = ['final', r.body.result];\n  // The Gateway keeps a newer document of this key, so the one that the tracker names is\n  // not in the vault. An edit of the document makes it the newer one.\n  else if ([200, 201].includes(code) && r.body?.result === 'superseded') [result, why] = ['refused', 'superseded'];\n  else if (code === 400 && r.body?.error === 'RUN_ID_MISMATCH') [result, why] = ['refused', 'wrong_run_id'];\n  else if ([400, 409, 413, 415, 422].includes(code)) [result, why] = ['refused', `refused_${code}`];\n  else if (code === 500) [result, why] = ['again', 'gateway_500'];\n  else [result, why] = ['down', `gateway_${code || 'no_answer'}`];\n}\nconst inTime = (Date.now() - Date.parse($('In The Windows').first().json.timestamp)) / 1000 < 300;\nreturn [{ json: { report_id: report.report_id, run_key: report.run_key, doc_id: report.doc_id, result, answer, sha256: result === 'final' ? sha256 : '',\n  modified, error: why, go: result !== 'down' && inTime } }];\n"
+      },
+      "name": "Read Answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        0
+      ],
+      "id": "read-answer"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT state FROM study_note.record($1::uuid, $2, $3, $4, $5, $6, $7, $8);",
+        "options": {
+          "queryReplacement": "={{ $json.report_id }},{{ $json.run_key }},{{ $json.doc_id }},{{ $json.result }},{{ $json.sha256 }},{{ $json.modified }},{{ $json.error }},{{ $json.answer }}"
+        }
+      },
+      "name": "Record Result",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        2600,
+        0
+      ],
+      "id": "record-result"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "yes",
+              "leftValue": "={{ $('Read Answer').last().json.go }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "name": "Go On?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2800,
+        0
+      ],
+      "id": "go-on"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT message FROM study_note.problems();",
+        "options": {}
+      },
+      "name": "Problems",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        200,
+        400
+      ],
+      "id": "problems",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "={{ $json.message }}"
+      },
+      "name": "Fail The Run",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        400,
+        400
+      ],
+      "id": "fail-the-run"
+    }
+  ],
+  "connections": {
+    "In The Windows": {
+      "main": [
+        [
+          {
+            "node": "Trackers",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Problems",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Due Reports": {
+      "main": [
+        [
+          {
+            "node": "List Folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Folders": {
+      "main": [
+        [
+          {
+            "node": "Each Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Each Report": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Reports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Reports": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Get Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Info": {
+      "main": [
+        [
+          {
+            "node": "Check Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Info": {
+      "main": [
+        [
+          {
+            "node": "Changed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Changed?": {
+      "main": [
+        [
+          {
+            "node": "Get Text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Text": {
+      "main": [
+        [
+          {
+            "node": "Read Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Text": {
+      "main": [
+        [
+          {
+            "node": "Hash Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash Text": {
+      "main": [
+        [
+          {
+            "node": "Check Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Text": {
+      "main": [
+        [
+          {
+            "node": "Send It?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send It?": {
+      "main": [
+        [
+          {
+            "node": "Submit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit": {
+      "main": [
+        [
+          {
+            "node": "Read Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Answer": {
+      "main": [
+        [
+          {
+            "node": "Record Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Result": {
+      "main": [
+        [
+          {
+            "node": "Go On?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Go On?": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Reports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Problems": {
+      "main": [
+        [
+          {
+            "node": "Fail The Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trackers": {
+      "main": [
+        [
+          {
+            "node": "Read Tabs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Tabs": {
+      "main": [
+        [
+          {
+            "node": "Find Notes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Notes": {
+      "main": [
+        [
+          {
+            "node": "Register Notes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register Notes": {
+      "main": [
+        [
+          {
+            "node": "Due Reports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 540,
+    "timezone": "Asia/Seoul",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorAlert001"
+  },
+  "pinData": {}
+}

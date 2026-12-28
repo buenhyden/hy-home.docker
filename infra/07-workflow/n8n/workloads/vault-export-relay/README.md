@@ -1,13 +1,13 @@
 ---
 title: "Vault 보고서 중계"
-version: "1.0.7"
+version: "1.0.8"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-29"
 ---
 
 # Vault 보고서 중계
@@ -20,12 +20,13 @@ updated: "2026-12-26"
 
 #### Scope
 
-소스만 있고 아직 켜지 않았습니다. 이 흐름은 vault에 직접 쓰지 않고 vault 폴더도 마운트하지 않습니다.
+보고서 중계는 2026-12-26부터 운영 중입니다. 학습 노트 중계는 소스만 있고 아직 켜지 않았습니다. 두 흐름은 vault에 직접 쓰지 않고 vault 폴더도 마운트하지 않습니다.
 
 #### Structure
 
 - [generate_flows.py](generate_flows.py): 흐름의 생성기입니다. JSON은 직접 고치지 않습니다.
 - [vault-export-relay.json](vault-export-relay.json): 중계 흐름입니다(비활성).
+- [study-note-relay.json](study-note-relay.json), [study.sql](study.sql): 학습 노트 중계 흐름(비활성)과 그 원장 `study_note`입니다. 아래 [학습 노트](#학습-노트)를 봅니다.
 - [Drive 회차 브리핑의 ledger.sql](../drive-briefing/ledger.sql): 회차 키마다 보고서와 전달 상태를 담는 원장 `drive_briefing.report`, 켜기 스위치 `drive_briefing.relay`입니다.
 
 ### Interfaces
@@ -50,6 +51,15 @@ updated: "2026-12-26"
 - **아직 기다리는 트래커**: 이메일 개발·IT. `회차 로그` 탭은 있으나 행이 없습니다(2026-12-25 17시 기준).
 - **`held`**: Gateway가 비밀값이나 개인정보로 의심해 본문을 버린 것입니다. Gateway 지표에서 봅니다. 30일 안에 문서를 고치면 다시 보냅니다.
 
+#### 학습 노트
+
+`Vault Export: Study Notes`는 학습 트래커 네 개(`civil`, `english`, `ai`, `cs`)의 `회차 로그`와 `노트 목록`을 직접 읽어 `POST /v1/drive-notes`로 넘깁니다. 문서를 보는 단계부터는 보고서 중계와 같은 노드를 쓰고, 원장과 스위치는 따로라 서로 멈추게 하지 않습니다. 계약은 [SPEC-0009](../../../../../docs/03.specs/README.md)가 소유합니다.
+
+- **실행 시각**: 매시 25분(06:25~23:25)입니다. 한 번에 40건까지입니다.
+- **보내는 조건**: 회차 키가 `회차 로그`에 있고, 노트 키가 정한 모양이고, 주소가 Google 문서이고, 문서 첫 줄의 `run_id`가 회차 키와 같고, `_archive` 아래가 아니어야 합니다. 회차 키의 날짜가 2026-12-26보다 이르면 보지 않습니다.
+- **기다림**: 제목이 `[예정]`으로 시작하면 실패로 치지 않고 다음에 다시 봅니다.
+- **제목만 바뀐 문서**는 다시 보내지 않습니다.
+
 #### Security Boundary
 
 - 문서 ID, 주소, 토큰은 저장소에 없습니다. 문서 ID는 운영 DB의 `drive_briefing.report`와 `drive_briefing.round`에 있습니다.
@@ -68,7 +78,7 @@ updated: "2026-12-26"
 
 ### Selected Start
 
-소스 검증: `python3 -m unittest tests.validation.test_n8n_vault_export_relay`.
+소스 검증: `python3 -m unittest tests.validation.test_n8n_vault_export_relay tests.validation.test_n8n_study_note_relay`.
 
 소유자 적용 순서(단계마다 승인):
 
@@ -85,6 +95,23 @@ UPDATE drive_briefing.round SET reason = 'replaced_by_adhoc', updated_at = now()
  WHERE round_date = '2026-12-24' AND state = 'backfill' AND run_key ~ '-am-r2$'
    AND job_id IN ('drive-business-ideas-briefing', 'drive-jobs-briefing', 'drive-money-briefing');
 ```
+
+#### 학습 노트 중계 켜기
+
+`노트 목록` 탭과 문서 첫 줄이 준비되고 blog-data가 수신 준비를 알린 뒤에 합니다. 단계마다 승인받습니다. 새 토큰은 필요 없습니다.
+
+1. 학습 트래커와 노트 폴더를 서비스 계정에 "뷰어"로 공유하고, 그 Google Cloud 프로젝트에 Sheets API가 켜져 있는지 확인합니다.
+2. `research_mail` DB에서 n8n Postgres 자격의 역할로 [study.sql](study.sql)을 실행합니다. 다시 실행해도 됩니다.
+3. `study-note-relay.json`을 비활성으로 import하고, 보고서 중계와 같은 자격 세 개(Postgres, 읽기 전용 Google, `drive_submit` Header Auth)를 연결한 뒤 활성화합니다.
+4. 트래커 하나를 넣고 켭니다. ID는 이 DB에만 둡니다.
+
+   ```sql
+   INSERT INTO study_note.source (job_id, document_id, enabled) VALUES ('<작업>', '<스프레드시트 ID>', true);
+   ```
+
+5. 다음 실행 뒤 `study_note.note`의 상태와 Gateway의 `blog_ingestion_drive_notes`를 확인하고, vault에 노트가 생긴 뒤 나머지를 켭니다.
+
+멈추려면 `study_note.source`의 `enabled`를 `false`로 바꿉니다. 대기열에 있는 노트는 남습니다.
 
 ## Checks
 
@@ -116,6 +143,18 @@ UPDATE drive_briefing.round SET reason = 'replaced_by_adhoc', updated_at = now()
 | `gateway_500` | 그 보고서에서 Gateway가 실패함. 위와 같이 셈 | Gateway 로그를 확인 |
 | `too_large`, `refused_<코드>` | 그 보고서만 보낼 수 없음. 바로 `failed` | 문서를 고치면 다시 봄. 문서가 아니라 Gateway 쪽 문제였다면 그것을 고친 뒤 그 회차의 `export_state`를 `new`, `doc_modified`를 NULL로 바꿈. 다른 회차는 계속 처리됨 |
 | `drive_<코드>`, `drive_folders_<이유>`, `gateway_<코드>`, `..._no_answer` | Google이나 Gateway가 받지 못함. 한 시간 넘으면 `late`로 알림 | 자격, Gateway 상태와 토큰을 확인 |
+
+학습 노트의 오류는 `VAULT_RELAY <회차 키>/<노트 키> <이유>`나 `VAULT_RELAY <작업> <이유>`입니다. 위 표에 더해 다음 이유가 있습니다. 상태는 `study_note.note`와 `study_note.source`에서 봅니다.
+
+| 이유 | 뜻 | 조치 |
+| --- | --- | --- |
+| `no_tab`, `columns_changed` | 두 탭 가운데 하나가 없거나 열 이름이 바뀜. 그 트래커의 노트는 그대로 둠 | 탭과 첫 줄을 고침 |
+| `read_<코드>`, `read_no_answer` | Google이 답하지 않음. 두 번째 실행부터 알림 | 공유, 자격, Sheets API를 확인 |
+| `bad_run_key`, `bad_note_key` | 회차 키나 노트 키가 정한 모양이 아님 | `노트 목록`의 그 행을 고침 |
+| `bad_count` | `회차 로그`의 건수와 `노트 목록`의 행 수가 다름. 노트는 보냄 | 빠진 행을 넣거나 건수를 고침 |
+| `key_twice`, `doc_twice` | 같은 두 키의 행이 둘이거나, 앞 행이 같은 문서를 가리킴 | 맞는 행만 남김 |
+| `bad_title` | 제목이 없거나 200자를 넘음 | 문서 제목을 고침 |
+| `held` | Gateway가 비밀값이나 개인정보로 의심해 본문을 버림 | 문서에서 그 글을 고치면 다시 보냄 |
 
 7일이 지난 회차의 문서를 고쳐 다시 보내려면 그 행의 `export_state`를 `new`로 바꿉니다. 같은 문서로 `-rN` 행을 새로 만들면 `doc_twice`가 됩니다.
 

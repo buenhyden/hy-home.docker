@@ -1,0 +1,116 @@
+---
+title: "Study Note Relay"
+version: 0.1.0
+type: sdlc/spec
+status: draft
+owner: "@buenhyden"
+document_scope:
+  subject: hy-home.docker
+  layer: workspace
+updated: "2026-12-29"
+layer: specs
+artifact_id: "SPEC-0009"
+parent_ids:
+- "REQ-0008"
+created: "2026-12-29"
+---
+
+# Study Note Relay
+
+## Overview
+
+### Goal
+
+Four study trackers in Google Drive name the finished study documents. The Blog-data
+Gateway has a queue for them, and a receiver app on the owner's Windows host writes them
+into the vault as notes. This Spec carries the documents from Drive to that queue, in
+support of [REQ-0008](../../01.requirements/0008-workflow.md) FR-0003.
+
+### Consumers
+
+- The receiver app, which reads the waiting notes from the Gateway.
+- @buenhyden, who is told when a note cannot be passed on.
+
+## Scope
+
+### In Scope
+
+1. An n8n flow that reads the round log and the list of notes of each study tracker and
+   submits new and changed documents to the Gateway.
+2. A ledger of its own for the notes, with one switch for each tracker.
+
+### Out of Scope
+
+- The tabs of the trackers, the prompts of the study jobs and the first line of the
+  documents. The Drive owner holds them.
+- The Gateway, the note format and the receiver app. The blog-data repository holds them
+  (blog-data SPEC-0187).
+- The reports of SPEC-0008. Their flow, ledger and alert stay as they are.
+- A briefing of study rounds by email or Telegram.
+
+## Behavior Contract
+
+### Inputs and Outputs
+
+Input: the tabs `회차 로그` and `노트 목록` of an enabled tracker, found by their names, and
+their columns by their headings. The list has one row for each note, with `회차 키`,
+`노트 키` and `노트 URL`. The study jobs write the documents first, then the list, then the
+round log. A note is therefore taken only when its round is in the round log.
+
+The round key is `<job>-<YYYYMMDD>-<HHMM>-<slot>` with `-rN` for a repeat, and the job is
+`civil`, `english`, `ai` or `cs`. The note key is `<job>-<YYYYMMDD>-<session>`, for `civil`
+with the subject, and with a kind when it has one. Both follow the pattern of the
+Gateway. Rounds before 2026-12-26 are left out, by the date of the round key. A round and a
+note key together name one note, so a repeat with the same note key is a note of its own.
+
+A note is sent only when it passes these checks. Its keys are valid and belong to the
+tracker, and its address is a Google document that no earlier row of the tracker names. The
+folder of the document is known, and no folder above it is called `_archive`. The title
+has 1 to 200 characters. The first line of the document is `run_id: <round key>`.
+
+The flow runs every hour from 06:25 to 23:25 KST and takes at most 40 notes in one run:
+first those that wait, then the failed and held ones of the last 30 days and all of the last
+seven days, counted from the day a note was first seen. The text is taken as Markdown only
+when the document has changed, and it is sent only when its SHA-256 differs from the last
+one with a final answer. A change of the title alone is not sent.
+
+It submits `run_id`, `note_key`, `title`, `doc_id`, `doc_modified`, `sha256`, `source_url` and
+`content` to `POST /v1/drive-notes` on the internal network. The answers mean the same as for
+the reports: `accepted`, `duplicate` and `held` are final, `superseded` is a failure. A held
+note is told, because its text is not in the vault and no other alert knows it.
+
+### Failure Behavior
+
+- A tracker that cannot be read says nothing about its notes: they stay as they are. It is
+  told after the second failed run. A missing tab or column is told at once.
+- A row that fails a check stops no other. It is told, and read again in every run.
+- A row that is gone or has other keys takes its undelivered note along.
+- A document whose title starts with `[예정]` waits without a failure and without a time limit.
+- A round whose number in the round log differs from its rows in the list is told, and
+  its notes are sent.
+- Drive or a Gateway that gives no answer or another error ends the run, and the note waits.
+  Waiting for more than 130 minutes is told.
+- The same problem fails one run a day. The message holds the keys and the reason only,
+  in the form that the shared error alert shows.
+
+## Acceptance Criteria
+
+### Criteria
+
+- **AC-0001**: Each new content of each note that passes the checks reaches the Gateway, also
+  after a failed run, and one with a final answer is not sent again.
+- **AC-0002**: Each note that needs a person or waits too long, and each tracker that cannot be
+  read, is told by Telegram once a day until it is solved or 30 days old.
+- **AC-0003**: A note without its round in the round log, with a wrong key, from an archive,
+  from an unknown folder or without its round key in the first line never reaches the Gateway.
+- **AC-0004**: No document ID, address, token or credential is in this repository or in the
+  workflow backup.
+- **AC-0005**: The relay of the reports sends and tells the same as before.
+
+### Verification Strategy
+
+| Check ID | Guarantee | Input | Trust Boundary | Required When | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| CHK-0001 | Flow contract, selection, checks and ledger | Unit tests with synthetic data, and the ledger in a throwaway PostgreSQL | No Google, Gateway or Telegram | The flow changes | Test result |
+| CHK-0002 | The request fits the Gateway | The submission code of the pinned Gateway tag, database in memory | No running service | The request or the tag changes | Test result |
+| CHK-0003 | Real notes | The running n8n and Gateway | One host | After the activation | Observation rows |
