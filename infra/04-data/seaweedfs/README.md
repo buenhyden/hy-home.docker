@@ -1,13 +1,13 @@
 ---
 title: "SeaweedFS"
-version: "2.1.5"
+version: "2.1.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-28"
 created: "2025-12-06"
 ---
 
@@ -40,7 +40,7 @@ filer에는 route가 없습니다.
 | Path | Role |
 | --- | --- |
 | `docker-compose.yml` | 4개 서비스, 데이터 디스크 bind volume, secret |
-| `config/hyhome-seaweedfs.sh` | 시작 스크립트: secret으로 JWT, gRPC mTLS, S3 identity 설정을 `read_only: true` 컨테이너의 RAM 전용 `/etc/seaweedfs` `tmpfs`(0700)에 구성함 |
+| `config/hyhome-seaweedfs.sh` | 시작 스크립트: secret으로 JWT, gRPC mTLS, S3 identity 설정을 `read_only: true` 컨테이너의 RAM 전용 `/etc/seaweedfs` `tmpfs`(0700)에 구성함. `tmpfs`가 이미지의 `filer.toml`을 가리므로 filer의 색인 위치(`/data/filerldb2`)도 여기서 적음. 빠지면 색인이 RAM에 생겨 재시작할 때마다 모든 객체 이름을 잃음 |
 | `config/s3-identities.conf` | bucket 범위의 소비자 identity(loki, tempo, mlflow, lakehouse, prefix 한정 `opsflow-worker`) |
 | `config/seaweedfs-buckets.sh` | `seaweedfs-buckets` job: admin identity로 수행하는 idempotent bucket 생성 |
 | `bin/gen-grpc-certs.sh` | 호스트 스크립트: SeaweedFS 전용 gRPC CA와 인증서를 발급함 |
