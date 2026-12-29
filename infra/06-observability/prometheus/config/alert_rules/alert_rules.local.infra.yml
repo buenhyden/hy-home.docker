@@ -606,3 +606,44 @@ groups:
           summary: '사흘 넘게 디스크 상태를 측정하지 못함'
           description: 'hyhome-smart.timer와 journalctl -u hyhome-smart를 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
+
+  # The Windows PC is off at times. Its series end then, so these rules speak only while
+  # it runs, and no rule reports the PC itself as down.
+  - name: windows_host_alerts
+    rules:
+      # [What] Less than 10% of a drive is free / 드라이브 여유 10% 미만
+      - alert: WindowsDiskSpaceLow
+        expr: windows_logical_disk_free_bytes{job="windows-exporter",volume=~"[A-Z]:"} / windows_logical_disk_size_bytes{job="windows-exporter",volume=~"[A-Z]:"} < 0.10
+        for: 30m
+        labels:
+          severity: warning
+          domain: host
+        annotations:
+          summary: 'Windows PC의 {{ $labels.volume }} 드라이브 여유 10% 미만'
+          description: '192.168.0.22의 {{ $labels.volume }} 드라이브가 {{ $value | humanizePercentage }} 남았습니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
+
+      # [What] Less than 5% of the memory is available / 쓸 수 있는 메모리 5% 미만
+      - alert: WindowsMemoryLow
+        expr: windows_memory_available_bytes{job="windows-exporter"} / windows_memory_physical_total_bytes{job="windows-exporter"} < 0.05
+        for: 15m
+        labels:
+          severity: warning
+          domain: host
+        annotations:
+          summary: 'Windows PC 메모리 여유 5% 미만'
+          description: '192.168.0.22에서 쓸 수 있는 메모리가 {{ $value | humanizePercentage }}입니다. Ollama와 큰 프로그램을 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
+
+      # [What] The GPU is at its throttling temperature / GPU 온도 한계
+      # Full GPU memory is no alert: a loaded Ollama model fills it by design.
+      - alert: WindowsGpuHot
+        expr: windows_gpu_temperature_celsius{job="windows-exporter"} >= (windows_gpu_temperature_warning_celsius{job="windows-exporter"} > 0)
+        for: 10m
+        labels:
+          severity: warning
+          domain: host
+        annotations:
+          summary: 'Windows PC GPU가 한계 온도에 닿음'
+          description: '192.168.0.22의 GPU가 {{ $value }}도이고 10분 넘게 스스로 속도를 낮추는 온도입니다. 팬과 부하를 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'

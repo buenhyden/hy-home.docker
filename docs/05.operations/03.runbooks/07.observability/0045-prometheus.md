@@ -1,6 +1,6 @@
 ---
 title: "Prometheus Readiness and Recovery Runbook"
-version: "2.0.9"
+version: "2.0.10"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -156,6 +156,66 @@ cat ~/backups/metrics/hyhome_smart.prom
 `level=warning` 이상인 Docker·containerd의 줄만 보낸다. dockerd의 crash 출력에는 level이 없어 Loki에 없으므로 `journalctl -u docker`로 본다.
 입력한 명령을 담을 수 있는 인증 로그(`sudo`·`su`·`pkexec`·PAM·sshd), `systemd-run`의 임시 unit, 사용자 세션의 journal은 보내지 않는다.
 
+#### Windows PC
+
+Windows PC(192.168.0.22)의 부하, 메모리, 디스크, GPU를 `windows_exporter`로 읽는다. 화면은 Grafana
+`Infrastructure/windows-host`이다. PC는 꺼져 있을 때가 있으므로 꺼진 것은 경보가 아니다.
+
+- `WindowsDiskSpaceLow`: 표시된 드라이브에서 지울 것을 찾는다. Ollama 모델이 큰 편이다.
+- `WindowsMemoryLow`: 작업 관리자에서 메모리를 많이 쓰는 프로그램을 확인한다.
+- `WindowsGpuHot`: 팬과 GPU 부하를 확인한다. GPU 메모리가 가득 찬 것은 모델을 올리면 정상이라 경보가 없다.
+  드라이버가 한계 온도(`windows_gpu_temperature_warning_celsius`)를 주지 않으면 이 경보는 울리지 않는다.
+
+설치는 owner가 PC의 관리자 PowerShell에서 한다. 인증이 없는 HTTP이므로 방화벽은 192.168.0.13만 허용하고, 서비스는
+관리자 권한이 없는 전용 계정으로 돈다.
+
+```powershell
+$v = '0.32.2'
+$f = "$env:TEMP\windows_exporter-$v-amd64.msi"
+Invoke-WebRequest "https://github.com/prometheus-community/windows_exporter/releases/download/v$v/windows_exporter-$v-amd64.msi" -OutFile $f
+(Get-FileHash $f -Algorithm SHA256).Hash -eq '03978be4ba62fcc3577e8c30e7dedc6f97fdae0dc2d65cd09aba5b1db8b26719'
+```
+
+`True`일 때만 이어서 실행한다.
+
+```powershell
+Start-Process msiexec -Wait -ArgumentList "/i `"$f`" /qn ENABLED_COLLECTORS=cpu,memory,logical_disk,physical_disk,gpu ADDLOCAL=FirewallException REMOTE_ADDR=192.168.0.13 SERVICE_ACCOUNT=`"NT SERVICE\windows_exporter`""
+Add-LocalGroupMember -SID 'S-1-5-32-558' -Member 'NT SERVICE\windows_exporter' -ErrorAction SilentlyContinue
+Restart-Service windows_exporter
+Get-CimInstance Win32_Service -Filter "Name='windows_exporter'" | Select-Object State, StartName
+Get-LocalGroupMember -SID 'S-1-5-32-558'
+Get-NetFirewallRule -DisplayName '*windows_exporter*' | Get-NetFirewallAddressFilter | Select-Object RemoteAddress
+Get-NetFirewallRule -DisplayName 'WSL Mirrored Mode Allow' -ErrorAction SilentlyContinue | Get-NetFirewallPortFilter | Select-Object Protocol, LocalPort
+((Invoke-WebRequest http://localhost:9182/metrics -UseBasicParsing).Content -split "`n") -match '^windows_(gpu_temperature(_warning)?_celsius|memory_available_bytes|logical_disk_free_bytes)'
+```
+
+예상 결과: `State`는 `Running`, `StartName`은 `NT SERVICE\windows_exporter`이고 그 계정이 그룹에 있다. `RemoteAddress`는
+`192.168.0.13`뿐이다. `WSL Mirrored Mode Allow` 규칙이 있으면 그 `LocalPort`에 9182, 이를 포함하는 범위나 `Any`가 없어야 한다.
+이 중 하나라도 다르면 `Stop-Service windows_exporter`로 멈추고 고친다.
+
+방화벽은 Linux 호스트에서 실제 요청으로 확인한다. 첫 명령은 값이 나오고, 둘째는 시간이 초과되어야 한다.
+
+```bash
+curl -s -m 5 --interface 192.168.0.13 http://192.168.0.22:9182/metrics | grep -c '^windows_'
+curl -s -m 5 --interface 192.168.0.14 http://192.168.0.22:9182/metrics | grep -c '^windows_'
+```
+
+GPU 값만 없으면 드라이버나 계정 권한 때문일 수 있으므로 결과를 기록하고, 권한을 임의로 올리지 않는다. 판올림은 새 버전과 그
+SHA-256으로 위 설치 전체를 다시 실행한다. 속성을 빼면 서비스가 `LocalSystem`으로 돌아갈 수 있다.
+
+되돌리기: 설치 파일이 없으면 위의 받기와 해시 확인부터 다시 한다. 마지막 두 명령은 아무것도 출력하지 않아야 한다.
+
+```powershell
+$f = "$env:TEMP\windows_exporter-0.32.2-amd64.msi"
+Test-Path $f
+Remove-LocalGroupMember -SID 'S-1-5-32-558' -Member 'NT SERVICE\windows_exporter'
+Start-Process msiexec -Wait -ArgumentList "/x `"$f`" /qn"
+Get-Service windows_exporter -ErrorAction SilentlyContinue
+Get-NetFirewallRule -DisplayName '*windows_exporter*' -ErrorAction SilentlyContinue
+```
+
+수집 설정은 그대로 두어도 `up`이 0일 뿐 경보가 없다. 완전히 없애려면 Git에서 되돌린다.
+
 #### Kubernetes delivery alerts
 
 `K3sWorkloadUnavailable`, `ArgocdAppUnhealthy`, `ArgocdAppStuckProgressing`, `ArgocdAppOutOfSync`, `K3sCertificateExpiring`, `K3sCertificateNotReady`,
@@ -263,6 +323,7 @@ MNG·DEV 고유 경보는 각 DB runbook이 다룬다.
 - lifecycle reload와 restart(4, 5단계): 실행 결과가 기록되어 있지 않다. `/-/healthy` 응답과 Targets page의 `UP` 상태로 확인한다.
 - 정적 파일 성공의 live reload 및 알림 수신: 문서가 보장하지 않는다고 명시한다. 실제 reload 결과와 알림 수신을 별도로 관찰해야 한다.
 - TSDB corruption 복구: 검증된 복구 절차를 제공하지 않으며 별도 incident/task approval과 backup evidence가 필요하다.
+- Windows PC의 `windows_exporter`: 설치, 방화벽, 전용 계정으로 읽는 GPU 값은 아직 관찰하지 않았다. 설치 절차의 확인 명령으로 관찰한다.
 - `dcgm-exporter` GPU 상태: Compose healthcheck는 `/metrics` HTTP 200만 확인한다. GPU, DCGM metric, scrape 상태를 따로 관찰해야 한다.
 
 ## Escalation

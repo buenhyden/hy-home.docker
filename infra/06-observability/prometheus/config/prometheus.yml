@@ -35,6 +35,27 @@ scrape_configs:
           namespace: "hy-home"
           domain: "host"
 
+  # The Windows PC of the owner (192.168.0.22), windows_exporter. It is off at times, so
+  # expected_state is "off" and no rule reports it as missing. The keep list holds only
+  # what the alerts and the dashboard read, without per-process series or serial numbers.
+  - job_name: "windows-exporter"
+    scrape_interval: 1m
+    scrape_timeout: 20s
+    static_configs:
+      - targets: ["192.168.0.22:9182"]
+        labels:
+          cluster: "hy-home"
+          namespace: "hy-home"
+          domain: "host"
+          expected_state: "off"
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: "windows_(cpu_time_seconds_total|memory_(available|physical_total|committed|commit_limit)_bytes|logical_disk_(free|size)_bytes|physical_disk_(read|write)_bytes_total|gpu_adapter_memory_dedicated_bytes|gpu_dedicated_video_memory_size_bytes|gpu_temperature(_warning)?_celsius|gpu_power_usage_ratio)"
+        action: keep
+      - source_labels: [__name__, mode]
+        regex: "windows_cpu_time_seconds_total;(dpc|interrupt|privileged|user)"
+        action: drop
+
   - job_name: "cadvisor"
     scrape_interval: 1m
     scrape_timeout: 50s
