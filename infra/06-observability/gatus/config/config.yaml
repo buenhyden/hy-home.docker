@@ -40,7 +40,8 @@ endpoints:
   - name: Gateway TLS certificate
     group: gateway
     url: https://keycloak.${DEFAULT_URL}/realms/hy-home.realm/.well-known/openid-configuration
-    interval: 10m
+    # Two minutes, so that one slow answer is no "failed for five minutes".
+    interval: 2m
     conditions:
       - '[STATUS] == 200'
       - '[CERTIFICATE_EXPIRATION] > 720h'
