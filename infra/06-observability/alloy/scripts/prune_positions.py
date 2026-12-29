@@ -12,9 +12,7 @@ import re
 import sys
 import tarfile
 
-BLOCK = re.compile(
-    r"  \? path: (?P<path>[^\n]+)\n    labels: [^\n]*\n  : [^\n]+\n", re.ASCII
-)
+BLOCK = re.compile(r"  \? path: (?P<path>[^\n]+)\n    labels: [^\n]*\n  : [^\n]+\n")
 CURSOR = re.compile(r"cursor-([0-9a-f]{64})\Z")
 ID = re.compile(r"[0-9a-f]{64}\Z")
 
