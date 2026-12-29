@@ -1,6 +1,6 @@
 ---
 title: "Prometheus Readiness and Recovery Runbook"
-version: "2.0.9"
+version: "2.0.10"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -156,6 +156,46 @@ cat ~/backups/metrics/hyhome_smart.prom
 `level=warning` 이상인 Docker·containerd의 줄만 보낸다. dockerd의 crash 출력에는 level이 없어 Loki에 없으므로 `journalctl -u docker`로 본다.
 입력한 명령을 담을 수 있는 인증 로그(`sudo`·`su`·`pkexec`·PAM·sshd), `systemd-run`의 임시 unit, 사용자 세션의 journal은 보내지 않는다.
 
+#### Windows PC
+
+Windows PC(192.168.0.22)의 부하, 메모리, 디스크, GPU를 `windows_exporter`로 읽는다. 화면은 Grafana
+`Infrastructure/windows-host`이다. PC는 꺼져 있을 때가 있으므로 꺼진 것은 경보가 아니다.
+
+- `WindowsDiskSpaceLow`: 표시된 드라이브에서 지울 것을 찾는다. Ollama 모델과 백업이 큰 편이다.
+- `WindowsMemoryLow`: 작업 관리자에서 메모리를 많이 쓰는 프로그램을 확인한다.
+- `WindowsGpuHot`: 팬과 GPU 부하를 확인한다. GPU 메모리가 가득 찬 것은 모델을 올리면 정상이라 경보가 없다.
+
+설치는 owner가 PC의 관리자 PowerShell에서 한다. 인증이 없는 HTTP이므로 방화벽은 192.168.0.13만 허용하고, 서비스는
+관리자 권한이 없는 전용 계정으로 돈다.
+
+```powershell
+$v = '0.32.2'
+$f = "$env:TEMP\windows_exporter-$v-amd64.msi"
+Invoke-WebRequest "https://github.com/prometheus-community/windows_exporter/releases/download/v$v/windows_exporter-$v-amd64.msi" -OutFile $f
+(Get-FileHash $f -Algorithm SHA256).Hash -eq '03978be4ba62fcc3577e8c30e7dedc6f97fdae0dc2d65cd09aba5b1db8b26719'
+```
+
+`True`일 때만 이어서 실행한다.
+
+```powershell
+Start-Process msiexec -Wait -ArgumentList "/i `"$f`" /qn ENABLED_COLLECTORS=cpu,memory,pagefile,logical_disk,physical_disk,gpu ADDLOCAL=FirewallException REMOTE_ADDR=192.168.0.13 SERVICE_ACCOUNT=`"NT SERVICE\windows_exporter`""
+Add-LocalGroupMember -SID 'S-1-5-32-558' -Member 'NT SERVICE\windows_exporter' -ErrorAction SilentlyContinue
+Restart-Service windows_exporter
+Get-Service windows_exporter
+Get-NetFirewallRule -DisplayName '*windows_exporter*' | Get-NetFirewallAddressFilter | Select-Object RemoteAddress
+((Invoke-WebRequest http://localhost:9182/metrics -UseBasicParsing).Content -split "`n") -match '^windows_(gpu_temperature_celsius|memory_available_bytes|logical_disk_free_bytes)'
+```
+
+예상 결과: 서비스는 `Running`, `RemoteAddress`는 `192.168.0.13`뿐이고 세 종류의 값이 나온다. 다른 주소나 `Any`가 보이면
+`Stop-Service windows_exporter`로 멈추고 방화벽 규칙을 고친다. GPU 값만 없으면 드라이버나 계정 권한 때문일 수 있으므로 결과를
+기록하고, 권한을 임의로 올리지 않는다.
+
+되돌리기:
+
+```powershell
+Start-Process msiexec -Wait -ArgumentList "/x `"$f`" /qn"
+```
+
 #### Kubernetes delivery alerts
 
 `K3sWorkloadUnavailable`, `ArgocdAppUnhealthy`, `ArgocdAppStuckProgressing`, `ArgocdAppOutOfSync`, `K3sCertificateExpiring`, `K3sCertificateNotReady`,
@@ -263,6 +303,7 @@ MNG·DEV 고유 경보는 각 DB runbook이 다룬다.
 - lifecycle reload와 restart(4, 5단계): 실행 결과가 기록되어 있지 않다. `/-/healthy` 응답과 Targets page의 `UP` 상태로 확인한다.
 - 정적 파일 성공의 live reload 및 알림 수신: 문서가 보장하지 않는다고 명시한다. 실제 reload 결과와 알림 수신을 별도로 관찰해야 한다.
 - TSDB corruption 복구: 검증된 복구 절차를 제공하지 않으며 별도 incident/task approval과 backup evidence가 필요하다.
+- Windows PC의 `windows_exporter`: 설치, 방화벽, 전용 계정으로 읽는 GPU 값은 아직 관찰하지 않았다. 설치 절차의 마지막 세 명령으로 확인한다.
 - `dcgm-exporter` GPU 상태: Compose healthcheck는 `/metrics` HTTP 200만 확인한다. GPU, DCGM metric, scrape 상태를 따로 관찰해야 한다.
 
 ## Escalation

@@ -1,13 +1,13 @@
 ---
 title: "Prometheus Operations Policy"
-version: "2.1.5"
+version: "2.1.6"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-29"
 layer: "operations"
 artifact_id: "POL-0045"
 parent_ids:
@@ -101,6 +101,8 @@ alert-rule surface에 적용된다.
 | POL-0045-R52 | 항상 | 필수: 보존 기간은 GDE-0045가 설명하는 기본값을 따름 | none | none |
 | POL-0045-R53 | 항상 | 금지: 무기한 보존 약속 | none | none |
 | POL-0045-R54 | 항상 | 필수: 일관된 정지 TSDB 백업은 RUN-0045와 백업 소유자 절차를 따름 | none | none |
+| POL-0045-R55 | Windows PC(192.168.0.22) 수집 | 필수: keep 목록의 metric만 저장하고 PC가 꺼진 것을 경보로 만들지 않음 | none | none |
+| POL-0045-R56 | Windows PC(192.168.0.22) 수집 | 필수: exporter 포트는 PC 방화벽에서 192.168.0.13만 허용 | none | none |
 
 - **Required**:
   - Prometheus service는 `template-stateful-high`, image
@@ -260,7 +262,7 @@ GO-2026-6608과 GO-2026-6609는 Traefik 인증 뒤에, 그리고 Docker network 
 - retention: `POL-0045-R35`, `POL-0045-R52`, `POL-0045-R53`는 이름 붙은 검사가 지정되지 않았다.
 - 수명주기/데이터: `POL-0045-R36`, `POL-0045-R39`, `POL-0045-R40`, `POL-0045-R41`, `POL-0045-R54`는 이름 붙은 검사가 지정되지 않았다.
 - 수명주기/데이터: `POL-0045-R37`, `POL-0045-R38`, `POL-0045-R42`는 승인/검토 등 수동 절차에 의존한다.
-- exporter 경계: `POL-0045-R43`, `POL-0045-R44`, `POL-0045-R45`, `POL-0045-R46`, `POL-0045-R47`, `POL-0045-R48`, `POL-0045-R49`, `POL-0045-R50`, `POL-0045-R51`는 이름 붙은 검사가 지정되지 않았다.
+- exporter 경계: `POL-0045-R43`, `POL-0045-R44`, `POL-0045-R45`, `POL-0045-R46`, `POL-0045-R47`, `POL-0045-R48`, `POL-0045-R49`, `POL-0045-R50`, `POL-0045-R51`, `POL-0045-R55`, `POL-0045-R56`는 이름 붙은 검사가 지정되지 않았다.
 - 2026-10-30에 채택한 image(index `fa330227`)의 검증 단계는 당시 `NOT_RUN`으로 기록되었고 그 고정은 이후 교체되었다. 현재 고정의 검증 상태는 `infra/09-platform-ops/security-updates/` 장부가 소유하며, 이전 image 수용(SEC01)은 대체되었으며 publisher 서명 확인은 열린 증거다.
 - dcgm-exporter의 Compose healthcheck는 `/metrics` HTTP 200만 확인한다.
 

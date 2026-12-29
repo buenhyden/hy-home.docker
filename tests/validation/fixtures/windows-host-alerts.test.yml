@@ -1,0 +1,95 @@
+rule_files:
+- /rules/alert_rules.local.infra.yml
+evaluation_interval: 1m
+tests:
+# 8% of C: is free: fire after 30 minutes. A small partition without a letter is quiet.
+- interval: 1m
+  input_series:
+  - series: windows_logical_disk_free_bytes{job="windows-exporter",volume="C:"}
+    values: 8x60
+  - series: windows_logical_disk_size_bytes{job="windows-exporter",volume="C:"}
+    values: 100x60
+  - series: windows_logical_disk_free_bytes{job="windows-exporter",volume="HarddiskVolume1"}
+    values: 1x60
+  - series: windows_logical_disk_size_bytes{job="windows-exporter",volume="HarddiskVolume1"}
+    values: 100x60
+  alert_rule_test:
+  - eval_time: 29m
+    alertname: WindowsDiskSpaceLow
+    exp_alerts: []
+  - eval_time: 31m
+    alertname: WindowsDiskSpaceLow
+    exp_alerts:
+    - exp_labels: {job: windows-exporter, volume: "C:", severity: warning, domain: host}
+      exp_annotations:
+        summary: 'Windows PC의 C: 드라이브 여유 10% 미만'
+        description: '192.168.0.22의 C: 드라이브가 8% 남았습니다.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md
+# The PC goes off before the time is over: quiet.
+- interval: 1m
+  input_series:
+  - series: windows_logical_disk_free_bytes{job="windows-exporter",volume="C:"}
+    values: 8x20 stale
+  - series: windows_logical_disk_size_bytes{job="windows-exporter",volume="C:"}
+    values: 100x20 stale
+  - series: up{job="windows-exporter",expected_state="off"}
+    values: 1x20 0x60
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: WindowsDiskSpaceLow
+    exp_alerts: []
+  - eval_time: 60m
+    alertname: WindowsDiskSpaceLow
+    exp_alerts: []
+# 4% of the memory is available for 15 minutes.
+- interval: 1m
+  input_series:
+  - series: windows_memory_available_bytes{job="windows-exporter"}
+    values: 4x30
+  - series: windows_memory_physical_total_bytes{job="windows-exporter"}
+    values: 100x30
+  alert_rule_test:
+  - eval_time: 14m
+    alertname: WindowsMemoryLow
+    exp_alerts: []
+  - eval_time: 16m
+    alertname: WindowsMemoryLow
+    exp_alerts:
+    - exp_labels: {job: windows-exporter, severity: warning, domain: host}
+      exp_annotations:
+        summary: 'Windows PC 메모리 여유 5% 미만'
+        description: '192.168.0.22에서 쓸 수 있는 메모리가 4%입니다. Ollama와 큰 프로그램을 확인하세요.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md
+# The GPU is at its limit.
+- interval: 1m
+  input_series:
+  - series: windows_gpu_temperature_celsius{job="windows-exporter",luid="1"}
+    values: 84x30
+  - series: windows_gpu_temperature_warning_celsius{job="windows-exporter",luid="1"}
+    values: 83x30
+  alert_rule_test:
+  - eval_time: 9m
+    alertname: WindowsGpuHot
+    exp_alerts: []
+  - eval_time: 11m
+    alertname: WindowsGpuHot
+    exp_alerts:
+    - exp_labels: {job: windows-exporter, luid: "1", severity: warning, domain: host}
+      exp_annotations:
+        summary: 'Windows PC GPU가 한계 온도에 닿음'
+        description: '192.168.0.22의 GPU가 84도이고 10분 넘게 스스로 속도를 낮추는 온도입니다. 팬과 부하를 확인하세요.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md
+# A driver without a limit reports 0: quiet.
+- interval: 1m
+  input_series:
+  - series: windows_gpu_temperature_celsius{job="windows-exporter",luid="1"}
+    values: 60x30
+  - series: windows_gpu_temperature_warning_celsius{job="windows-exporter",luid="1"}
+    values: 0x30
+  alert_rule_test:
+  - eval_time: 9m
+    alertname: WindowsGpuHot
+    exp_alerts: []
+  - eval_time: 20m
+    alertname: WindowsGpuHot
+    exp_alerts: []

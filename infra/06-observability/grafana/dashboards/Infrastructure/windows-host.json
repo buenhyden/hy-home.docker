@@ -1,0 +1,356 @@
+{
+  "uid": "hyhome-windows-host",
+  "title": "Windows PC",
+  "description": "Local dashboard: load, memory, disks and GPU of the Windows PC (192.168.0.22).",
+  "tags": [
+    "infrastructure",
+    "host"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "1m",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "editable": false,
+  "annotations": {
+    "list": []
+  },
+  "links": [],
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "PC",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "up{job=\"windows-exporter\"}",
+          "legendFormat": "1 = on"
+        }
+      ],
+      "description": "1 while the PC runs and answers. 0 is no fault: the PC is off at times and no alert reports it."
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Free space",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 18,
+        "x": 6,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "windows_logical_disk_free_bytes{job=\"windows-exporter\",volume=~\"[A-Z]:\"} / windows_logical_disk_size_bytes{job=\"windows-exporter\",volume=~\"[A-Z]:\"}",
+          "legendFormat": "{{volume}}"
+        }
+      ],
+      "description": "WindowsDiskSpaceLow fires below 10% for 30 minutes."
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "CPU used",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "1 - avg(rate(windows_cpu_time_seconds_total{job=\"windows-exporter\",mode=\"idle\"}[5m]))",
+          "legendFormat": "cpu"
+        }
+      ],
+      "description": "Share of all cores that is not idle."
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Memory",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "windows_memory_physical_total_bytes{job=\"windows-exporter\"} - windows_memory_available_bytes{job=\"windows-exporter\"}",
+          "legendFormat": "used"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "windows_memory_physical_total_bytes{job=\"windows-exporter\"}",
+          "legendFormat": "total"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "windows_memory_committed_bytes{job=\"windows-exporter\"}",
+          "legendFormat": "committed"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "windows_memory_commit_limit_bytes{job=\"windows-exporter\"}",
+          "legendFormat": "commit limit"
+        }
+      ],
+      "description": "WindowsMemoryLow fires when less than 5% is available for 15 minutes."
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "GPU memory",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 12
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "windows_gpu_adapter_memory_dedicated_bytes{job=\"windows-exporter\"}",
+          "legendFormat": "used"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "windows_gpu_dedicated_video_memory_size_bytes{job=\"windows-exporter\"}",
+          "legendFormat": "total"
+        }
+      ],
+      "description": "A loaded Ollama model fills it by design, so no alert watches it."
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "GPU temperature",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 12
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "windows_gpu_temperature_celsius{job=\"windows-exporter\"}",
+          "legendFormat": "now"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "windows_gpu_temperature_warning_celsius{job=\"windows-exporter\"}",
+          "legendFormat": "slows down at"
+        }
+      ],
+      "description": "WindowsGpuHot fires at the limit for 10 minutes. 0 means that the driver does not report it."
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "GPU power",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 20
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "windows_gpu_power_usage_ratio{job=\"windows-exporter\"}",
+          "legendFormat": "of the maximum"
+        }
+      ],
+      "description": "Power as a share of the maximum: the load of the GPU."
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Disk throughput",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 20
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "rate(windows_physical_disk_read_bytes_total{job=\"windows-exporter\"}[5m])",
+          "legendFormat": "{{disk}} read"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "-rate(windows_physical_disk_write_bytes_total{job=\"windows-exporter\"}[5m])",
+          "legendFormat": "{{disk}} write"
+        }
+      ],
+      "description": "Reads above zero, writes below."
+    }
+  ]
+}
