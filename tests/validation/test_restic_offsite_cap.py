@@ -8,6 +8,7 @@ reaches R2. Synthetic secrets only.
 import hashlib
 import json
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -15,7 +16,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "infra/09-platform-ops/restic/offsite.sh"
-IMAGE = "restic/restic:0.19.1"
+# The very image of the service, so that the rehearsal is about what runs.
+IMAGE = re.search(
+    r"image: (restic/restic:\S+)",
+    (ROOT / "infra/09-platform-ops/restic/docker-compose.yml").read_text("utf-8"),
+).group(1)
 SECRETS = (
     "restic_offsite_password",
     "restic_password",
@@ -48,6 +53,11 @@ class CapContractTests(unittest.TestCase):
         self.assertIn("delete-unused-remote-packs", prune)
         self.assertIn("restic prune --max-repack-size 0", prune)
         self.assertNotIn("forget", prune)
+        # repack writes only into the room that is left below the cap.
+        repack = branch(script, "repack")
+        self.assertIn("room=$((max_bytes - before))", repack)
+        self.assertIn('--max-repack-size "$step"', repack)
+        self.assertNotIn("forget", repack)
         self.assertIn("cmd runs read-only commands only", script)
 
     def test_orchestrator_records_the_size_on_failed_runs_too(self):
@@ -207,6 +217,52 @@ class CapRehearsalTests(unittest.TestCase):
         self.assertLess(after, before - 1_000_000)
         self.assertEqual(self.remote_snapshots(), 1)
         # The kept snapshot is still whole: every pack it needs reads back.
+        check = self.offsite("cmd", "check", "--read-data")
+        self.assertEqual(check.returncode, 0, check.stderr)
+
+    def test_repack_frees_mixed_packs_in_steps_below_the_cap(self):
+        self.assertEqual(self.offsite("copy", cap=90_000_000).returncode, 0)
+        # Two snapshots share every pack: dropping one leaves the packs half used.
+        # restic reads files in name order, so the names alternate.
+        half = (
+            "export RESTIC_PASSWORD_FILE=/run/secrets/restic_offsite_password RESTIC_REPOSITORY=/r2;"
+            " mkdir /tmp/w; cd /tmp/w; for i in $(seq 1 60); do"
+            " head -c 400000 /dev/urandom >$i-keep; head -c 400000 /dev/urandom >$i-drop; done;"
+            " /usr/bin/restic backup -q --tag all . && rm ./*-drop &&"
+            " /usr/bin/restic backup -q --tag kept . &&"
+            " /usr/bin/restic forget -q $(/usr/bin/restic snapshots --tag all --json | jq -r '.[0].id')"
+        )
+        made = self.run_in(["-c", half])
+        self.assertEqual(made.returncode, 0, made.stderr)
+        snapshots = self.remote_snapshots()
+        yes = ["HYHOME_REPACK_CONFIRM=repack-below-the-cap"]
+
+        def sizes(result):
+            words = result.stdout.split("R2 repository size: ")[1].split()
+            return int(words[0]), int(words[2])
+
+        # prune alone cannot free them.
+        pruned = self.offsite(
+            "prune", extra=["HYHOME_PRUNE_CONFIRM=delete-unused-remote-packs"]
+        )
+        self.assertEqual(pruned.returncode, 0, pruned.stderr)
+        before, after = sizes(pruned)
+        self.assertGreater(after, before - 1_000_000)
+        plan = self.offsite("repack", cap=80_000_000)
+        self.assertEqual(plan.returncode, 64, plan.stderr)
+        self.assertIn("total prune", plan.stdout)
+        # A small step takes one pack or two, a larger one more.
+        small = self.offsite("repack", cap=after + 40_000_000, extra=yes)
+        self.assertEqual(small.returncode, 0, small.stderr)
+        self.assertLess(sizes(small)[1], after - 3_000_000)
+        first = self.offsite("repack", cap=80_000_000, extra=yes)
+        self.assertEqual(first.returncode, 0, first.stderr)
+        before, after = sizes(first)
+        self.assertLess(after, before)
+        self.assertLess(after, 35_000_000, "about half is left")
+        full = self.offsite("repack", cap=after + 10_000_000, extra=yes)
+        self.assertEqual(full.returncode, 66, "less room than a pack")
+        self.assertEqual(self.remote_snapshots(), snapshots)
         check = self.offsite("cmd", "check", "--read-data")
         self.assertEqual(check.returncode, 0, check.stderr)
 

@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Policy"
-version: "2.6.10"
+version: "2.6.11"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-25"
+updated: "2026-12-29"
 layer: "operations"
 artifact_id: "POL-0021"
 parent_ids:
@@ -89,7 +89,7 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 | POL-0021-R7 | 로컬 backup과 check 성공 후 | 필수: `restic-offsite`가 두 Restic repository의 snapshot을 state set 안의 pgBackRest repository까지 포함해 bucket lock이 걸린 Cloudflare R2 repository 하나로 복사한다 | none | RUN-0021의 R2 설정과 첫 copy 성공 |
 | POL-0021-R8 | 항상 | 필수: R2 repository는 10 GB를 절대 넘지 않는다 | none | none |
 | POL-0021-R9 | 올린 뒤 저장 byte가 8.5 GB를 넘을 수 있을 때 | 필수: 업로드를 거부하고 run을 실패시킨다 | 업로드 거부와 run 실패 | none |
-| POL-0021-R10 | 원격 보존 | 필수: owner가 매달 `forget-prune`(최근 30일 전부와 월 1개씩 12개월)을 실행하고, 상한에 가까우면 snapshot을 지우지 않는 `prune`으로 쓰이지 않는 pack을 지우며, 그래도 넘으면 owner가 승인한 날짜보다 오래된 snapshot을 로컬과 원격에서 같은 날짜로 `trim`한다 | 수동 | none |
+| POL-0021-R10 | 원격 보존 | 필수: owner가 매달 `forget-prune`(최근 30일 전부와 월 1개씩 12개월)을 실행하고, 상한에 가까우면 snapshot을 지우지 않는 `prune`으로 쓰이지 않는 pack을, `repack`으로 일부만 쓰이는 pack의 빈 부분을 상한 아래의 남은 공간 안에서 비우며, 그래도 넘으면 owner가 승인한 날짜보다 오래된 snapshot을 로컬과 원격에서 같은 날짜로 `trim`한다 | 수동 | none |
 | POL-0021-R11 | 같은 계정의 다른 R2 사용 | 필수: 상한이 이 repository의 파일만 세므로 따로 확인한다(RUN-0021 8.2, 8.5, 8.6) | 수동 | none |
 | POL-0021-R12 | SSD repository 예산 | 필수: SSD repository 크기를 `BACKUP_STATE_MAX_GIB`(8 GiB) 예산 안에 둔다 | none | none |
 | POL-0021-R13 | pgBackRest와 export 이후 검사에서 예산 초과 | 필수: run을 실패시키고 해당 Restic 단계를 건너뛴다 | pgBackRest와 export 이후 크기 검사 | none |
@@ -131,11 +131,11 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 | POL-0021-R49 | OpenBao unseal에 cloud KMS 선택 | 필수: 그 KMS가 R2 provider 계정을 공유하는지 먼저 결정한다 | 수동 | none |
 | POL-0021-R50 | telemetry 제외 범위 | 필수: 제외는 SeaweedFS `loki-bucket`·`tempo-bucket` collection volume file뿐이며 다른 SeaweedFS state·운영 state는 계속 백업한다 | none | none |
 | POL-0021-R51 | offsite egress와 R2 자격 증명 | 필수: egress는 `restic_offsite_net`의 `restic-offsite`만 가지며, R2 자격 증명은 `secrets/backup/` 파일(Docker Secret)과 host 밖 offline 사본에만 두고 OpenBao 일반 consumer 이관 대상으로 삼지 않는다 | none | none |
-| POL-0021-R52 | 원격 정리 완료 판정 | 금지: 달력 도달, 계획 작성, 문서 인수를 실제 원격 `forget-prune`·`prune`·`trim` 실행과 정리 증거로 취급한다 | none | none |
+| POL-0021-R52 | 원격 정리 완료 판정 | 금지: 달력 도달, 계획 작성, 문서 인수를 실제 원격 `forget-prune`·`prune`·`repack`·`trim` 실행과 정리 증거로 취급한다 | none | none |
 
 전체 export·백업·검증 성공이 유효 복구 세트의 필수 조건이다. 현재 `restic_ok`는 Restic backup/check만 gate하므로 앞선 pgBackRest/globals/Valkey/SQLite/SeaweedFS 실패에도 partial snapshot/copy가 생길 수 있다. 종료1·성공 timestamp 부재를 실패로 유지하고 snapshot 존재로 승격하지 않는다. 자동 skip 강화는 별도 구현 사항이다. `archive_timeout`의 5분은 segment 전환 설정이며 성공 archive RPO 보장이 아니다.
 
-telemetry 제외는 SeaweedFS `loki-bucket`·`tempo-bucket` collection volume file에만 적용된다. 다른 bucket, master tree, filer metadata export와 Prometheus·Alertmanager·Grafana 등 나머지 운영 state는 위 matrix대로 백업하며, 이 제외는 telemetry 수집 흐름을 바꾸지 않는다. 원격 정리(`forget-prune`, `prune`, `trim`)는 owner가 실행하고 그 결과를 기록해야 완료다. 달력 날짜가 지났거나 계획·문서가 생겼다고 완료로 처리하지 않으며, 기존 lock·보존·backup·복구 조건을 그 이유로 완화하지 않는다.
+telemetry 제외는 SeaweedFS `loki-bucket`·`tempo-bucket` collection volume file에만 적용된다. 다른 bucket, master tree, filer metadata export와 Prometheus·Alertmanager·Grafana 등 나머지 운영 state는 위 matrix대로 백업하며, 이 제외는 telemetry 수집 흐름을 바꾸지 않는다. 원격 정리(`forget-prune`, `prune`, `repack`, `trim`)는 owner가 실행하고 그 결과를 기록해야 완료다. 달력 날짜가 지났거나 계획·문서가 생겼다고 완료로 처리하지 않으며, 기존 lock·보존·backup·복구 조건을 그 이유로 완화하지 않는다.
 
 1. destination은 source volume 밖에, 다른 physical disk에 있어야 한다.
    `BACKUP_STATE_REPO_DIR`(system SSD)는 data-disk state의 복사본을,
@@ -150,7 +150,7 @@ telemetry 제외는 SeaweedFS `loki-bucket`·`tempo-bucket` collection volume fi
    repository는 10 GB를 절대 넘지 않는다(owner 2026-10-20). 올린 뒤 저장 byte가
    8.5 GB(2026-12-24 owner가 7.5 GB에서 상향)를 넘을 수 있으면 업로드를 거부하고 run이 실패한다. 그동안 원격 RPO는 지켜지지
    않는다. bucket은 30일 lock을 유지하고 매일 실행은 아무것도 지우지 않으며, 올림 여부는 저장 byte에 5%를 더해 추정한다. 원격 보존은 owner가 매달 실행하는 `forget-prune`(최근 30일 전부와 월 1개씩
-   12개월)이고, 상한에 가까우면 snapshot을 지우지 않는 `prune`으로 쓰이지 않는 pack을 지운다. 상한은 이 repository의 파일만 세므로 같은 계정의 다른 R2 사용은 따로
+   12개월)이고, 상한에 가까우면 snapshot을 지우지 않는 `prune`으로 쓰이지 않는 pack을 지우고 `repack`으로 일부만 쓰이는 pack의 빈 부분을 비운다. 상한은 이 repository의 파일만 세므로 같은 계정의 다른 R2 사용은 따로
    확인한다(RUN-0021 8.2, 8.5, 8.6). 전체 host/state 복원
    리허설(RUN-0021 8.3)은 아직 기록이 없어 offsite recovery는 검증되지 않았다.
 2. SSD repository의 크기 예산은 `BACKUP_STATE_MAX_GIB`(8 GiB, owner 2026-10-10; 이전 5 GiB, 2026-09-22)
