@@ -1,6 +1,6 @@
 ---
 title: "Alloy Readiness and Pipeline Recovery Runbook"
-version: "2.3.8"
+version: "2.3.9"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -275,7 +275,8 @@ log를 보존하기 전에 payload, credential, header/cookie, private path를 �
 #### Position file of the Docker logs
 
 Alloy는 로그를 어디까지 읽었는지 적은 파일을 10초마다 통째로 다시 쓰고, 없어진 컨테이너의 기록을 지우지 않는다. 2026-12-29에는
-2.4 MB, 745개 기록으로 HDD에 분당 약 14 MB, 하루로 치면 약 20 GB를 썼다. 1 MB를 넘으면 정리한다. 크기를 본다:
+2.4 MB, 745개 기록으로 HDD에 분당 약 14 MB, 하루로 치면 약 20 GB를 썼다. 1 MB를 넘으면 정리한다.
+같은 날 16:52에 정리해 745개가 207개, 분당 쓰기가 3.8 MB가 되었고, 로그는 이어서 읽었다. 크기를 본다:
 
 ```bash
 docker exec alloy stat -c '%s %U %a' /var/lib/alloy/data/loki.source.docker.default/positions.yml
@@ -356,7 +357,6 @@ host port, bind-path, external-network와 route의 충돌을 제거하고 운영
 이 런북에서 아직 관찰되었다고 기록되지 않은 항목과, 이를 확인할 관찰은 다음과 같다.
 
 - Alloy 재시작과 `config.alloy` 복원 후 restart(7, 8단계): 이 문서에는 실행 결과가 기록되어 있지 않다. `docker logs --tail=100 alloy`와 Expected Results의 `alloy` running, pipeline graph에 failed component 없음으로 확인한다.
-- 위치 파일 정리: 2026-12-29에 운영 파일의 사본으로만 시험했다. 운영에서 바꾼 뒤의 크기, 소유자, 이어 읽기를 관찰해야 한다.
 - Planned isolated recovery rehearsal: 상태가 "계획됨, 미실행"이며 NOT_RUN이다. 격리 구성 승인 후 test downstream에서 retry/WAL 동작이 검증되어야 한다.
 - 전송 중이던 telemetry의 정확한 복구: 문서가 주장하지 않는다. 격리 rehearsal에서 손실 범위를 기록해야 확인된다.
 - k6 품질 metric과 Hermes OTLP 경로의 실제 수신: Prometheus의 `k6_*` series와 token 없는 요청의 401 응답을 수동으로 관찰해야 한다.

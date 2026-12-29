@@ -1,6 +1,6 @@
 ---
 title: "Prometheus Readiness and Recovery Runbook"
-version: "2.0.10"
+version: "2.0.11"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -103,6 +103,9 @@ docker inspect prometheus --format '{{index .Config.Labels "com.docker.compose.p
 (`/api/v1/rules`)를 비교한다. 2026-12-29 14:02 KST의 이미지 교체에서 이 때문에 274개가 152개로 줄었고, 14:06에 같은
 덧붙임 설정으로 다시 만들어 회복했다.
 
+`prometheus.yml`에 수집 작업을 더하거나 바꾸면 reload로는 반영되지 않는다. Prometheus는 덧붙임 폴더의 `prometheus.yml` 사본을
+읽기 때문이다. 새 계획으로 새 사본을 만들어 Prometheus를 다시 만든다. 규칙 파일은 저장소에서 바로 읽으므로 reload로 충분하다.
+
  대상이 사라진 경우 기대
 목록 자체, scrape, backend 및 표본의 나이를 별개로 진단한다.
 
@@ -202,6 +205,8 @@ curl -s -m 5 --interface 192.168.0.14 http://192.168.0.22:9182/metrics | grep -c
 
 GPU 값만 없으면 드라이버나 계정 권한 때문일 수 있으므로 결과를 기록하고, 권한을 임의로 올리지 않는다. 판올림은 새 버전과 그
 SHA-256으로 위 설치 전체를 다시 실행한다. 속성을 빼면 서비스가 `LocalSystem`으로 돌아갈 수 있다.
+
+2026-12-29에 설치했다. 192.168.0.13에서는 값이 나오고 192.168.0.14에서는 시간이 초과되었으며, 전용 계정으로도 GPU 값이 나왔다.
 
 되돌리기: 설치 파일이 없으면 위의 받기와 해시 확인부터 다시 한다. 마지막 두 명령은 아무것도 출력하지 않아야 한다.
 
@@ -323,7 +328,6 @@ MNG·DEV 고유 경보는 각 DB runbook이 다룬다.
 - lifecycle reload와 restart(4, 5단계): 실행 결과가 기록되어 있지 않다. `/-/healthy` 응답과 Targets page의 `UP` 상태로 확인한다.
 - 정적 파일 성공의 live reload 및 알림 수신: 문서가 보장하지 않는다고 명시한다. 실제 reload 결과와 알림 수신을 별도로 관찰해야 한다.
 - TSDB corruption 복구: 검증된 복구 절차를 제공하지 않으며 별도 incident/task approval과 backup evidence가 필요하다.
-- Windows PC의 `windows_exporter`: 설치, 방화벽, 전용 계정으로 읽는 GPU 값은 아직 관찰하지 않았다. 설치 절차의 확인 명령으로 관찰한다.
 - `dcgm-exporter` GPU 상태: Compose healthcheck는 `/metrics` HTTP 200만 확인한다. GPU, DCGM metric, scrape 상태를 따로 관찰해야 한다.
 
 ## Escalation

@@ -1,6 +1,6 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.6.16"
+version: "2.6.17"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -583,7 +583,8 @@ docker compose --profile backup run --rm --no-deps \
 - 끝나면 `restic-offsite check`로 `no errors were found`를 확인하고 타이머를 다시 켠다.
 
 2026-12-29 12:07 KST에 R2에서 한 단계를 실행했다. 작은 pack 137개(40.8 MiB)를 다시 싸 21.8 MiB를 비울 계획이었으나, 옛 pack
-삭제가 lock에 거부되기 시작해 다음 단계는 실행하지 않았다.
+삭제가 lock에 거부되기 시작해 다음 단계는 실행하지 않았다. 15:45에 끝났고 64개를 지우고 73개가 거부되어 14 MB만 비었다
+(8,453,041,690 → 8,438,977,140 bytes). `check`는 `no errors were found`였다.
 
 오래된 snapshot을 날짜 기준으로 지우려면 owner가 로컬과 R2에 **같은 날짜**로 `trim`을 실행한다
 (approval: 로컬과 원격 삭제). 날짜는 UTC 기준이다. 03:30 KST 백업은 전날 18:30Z쯤의 snapshot이므로

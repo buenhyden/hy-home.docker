@@ -1,6 +1,6 @@
 ---
 title: "Cold Start and Reboot Runbook"
-version: "1.3.2"
+version: "1.3.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -389,7 +389,7 @@ SecretID, token 값은 기록하지 않는다.
 - Overlay 렌더링과 서비스 재생성: 서비스 재생성은 별도 승인 작업이며 이 문서에는 실행 결과가 기록되어 있지 않다.
 - Owner unseal, OIDC 로그인, wrapped SecretID 전달: owner가 직접 수행하는 단계이며 현재 실행 결과는 문서에 기록되어 있지 않다. `Sealed false`와 `health-agent.sh` exit 0으로 검증한다.
 - k3d 컨테이너 시작과 External Secrets 동기화: 시작에는 별도 승인이 필요하며 소요 시간은 문서에 "owner 확인 필요"로 남아 있다. ESO pod `Running`과 hy-home.k8s 0096 runbook의 7단계 확인으로 검증한다.
-- 호스트의 메모리와 쓰기 설정: 설치 결과와 효과, 재부팅 뒤의 적용은 아직 관찰하지 않았다.
+- 호스트의 메모리와 쓰기 설정: 2026-12-29 15:28에 설치해 두 값과 zswap `Y`·`zstd`를 확인했다. 효과와 재부팅 뒤의 적용은 아직 관찰하지 않았다.
 - 데이터 integrity와 복원 가능성, pod Running 이상의 클러스터 전체 건강은 이 문서의 검사로 증명되지 않는다.
 
 ## Escalation
