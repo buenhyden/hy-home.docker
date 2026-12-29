@@ -275,6 +275,9 @@ services:
       service: template-infra-med
     image: grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74
     container_name: alloy
+    # Above the 512m of its template: it met that limit 811 times in one hour after a
+    # restart on 2026-12-29, when it reads the logs of all containers again.
+    mem_limit: 768m
     # Own reservation: peak 0.023 CPU / 217 MiB, above its template's other members;
     # peak x 1.5 with the 0.05 / 32M floor (owner decision, 2026-11-06).
     deploy:
