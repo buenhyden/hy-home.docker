@@ -78,6 +78,81 @@ loki.source.docker "default" {
   forward_to = [loki.process.search_gates.receiver]
 }
 
+// System journal of the host: warnings and worse, and all lines of the hyhome-* units and
+// logrotate. dockerd and containerd write 78000 lines a day, so only those that name a
+// problem stay. Loki has no login, so lines that can hold a typed command are left out:
+// the auth facilities (sudo, su, pkexec, PAM, sshd) and the transient units of
+// systemd-run, whose name is the command. The journals of user sessions are left out too.
+loki.relabel "journal" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal_syslog_facility"]
+    regex         = "4|10"
+    action        = "drop"
+  }
+
+  rule {
+    source_labels = ["__journal_syslog_identifier"]
+    regex         = "sudo.*|su|pkexec|polkitd|run0|systemd-run"
+    action        = "drop"
+  }
+
+  rule {
+    source_labels = ["__journal_unit"]
+    regex         = "run-.*"
+    action        = "drop"
+  }
+
+  rule {
+    source_labels = ["__journal__systemd_user_unit", "__journal__systemd_unit"]
+    separator     = ";"
+    regex         = ".+;.*|;(user@.*|run-.*|session-.*)"
+    action        = "drop"
+  }
+
+  rule {
+    source_labels = ["__journal_priority", "__journal__systemd_unit"]
+    separator     = ";"
+    regex         = "[0-4];.*|[56];(hyhome-.*|logrotate|docker|containerd)\\.service"
+    action        = "keep"
+  }
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    regex         = "((?:hyhome-.*|logrotate|docker|containerd|k3s)\\.service)"
+    target_label  = "unit"
+  }
+
+  rule {
+    source_labels = ["__journal_syslog_identifier"]
+    regex         = "(systemd|kernel|smartd|systemd-resolved)"
+    target_label  = "service_name"
+  }
+
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    target_label  = "level"
+  }
+}
+
+loki.source.journal "host" {
+  path          = "/var/log/journal"
+  max_age       = "12h"
+  relabel_rules = loki.relabel.journal.rules
+  forward_to    = [loki.process.journal.receiver]
+  labels        = { job = "journal", scope = "host" }
+}
+
+loki.process "journal" {
+  forward_to = [loki.write.local_loki.receiver]
+
+  stage.match {
+    selector = "{unit=~\"(docker|containerd).service\"} !~ \"level=(warning|error|fatal|panic)\""
+    action   = "drop"
+  }
+}
+
 // Search gate request lines (D-OBS). The SearXNG, Firecrawl
 // and Crawl4AI gates print one logfmt line per request after a diagnostic ID:
 // `<id> consumer=… status=… origin=… class=… limit=… waited_ms=…`. Only bounded

@@ -291,6 +291,8 @@ services:
     group_add:
       - '${DOCKER_GID:-989}'
       - '${SECRETS_GID:-1000}'
+      # systemd-journal of the host, for loki.source.journal.
+      - '${JOURNAL_GID:-999}'
     read_only: true
     tmpfs:
       - /tmp
@@ -309,6 +311,18 @@ services:
       - ./alloy/config/${ALLOY_CONFIG_FILE:-config.alloy}:/etc/alloy/config.alloy:ro
       - /var/lib/docker/containers:/var/lib/docker/containers:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      - type: bind
+        source: /var/log/journal
+        target: /var/log/journal
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /etc/machine-id
+        target: /etc/machine-id
+        read_only: true
+        bind:
+          create_host_path: false
       - alloy-data:/var/lib/alloy:rw
     # Authenticated quality metrics receiver (4319) stays unpublished; only
     # per-run k6 relays on quality_otlp_net reach it.

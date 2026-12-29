@@ -1,13 +1,13 @@
 ---
 title: "Alloy Operations Policy"
-version: "2.0.7"
+version: "2.0.8"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-29"
 layer: "operations"
 artifact_id: "POL-0040"
 parent_ids:
@@ -44,7 +44,7 @@ next_review_at: "2027-05-13"
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
 | POL-0040-R1 | 항상 | 필수: 설정은 `ALLOY_CONFIG_FILE`이 선택하는 tracked `config.alloy` 또는 `config.home.alloy`에서 관리하고 두 지원 파일을 각각 검증 | none | none |
-| POL-0040-R2 | 항상 | 필수: `template-infra-med`, tmpfs `/tmp`/`/run`, 읽기 전용 config mount, 읽기 전용 Docker container/socket mount, 영속 `alloy-data` volume 유지 | none | none |
+| POL-0040-R2 | 항상 | 필수: `template-infra-med`, tmpfs `/tmp`/`/run`, 읽기 전용 config mount, 읽기 전용 Docker container/socket mount, 읽기 전용 host journal·machine-id mount, 영속 `alloy-data` volume 유지 | none | none |
 | POL-0040-R3 | 항상 | 필수: OTLP 입력은 gRPC `4317`/HTTP `4318`이며 trace만 수신 | none | none |
 | POL-0040-R4 | `config.home.alloy` 품질 metric 수신기 사용 시 | 필수: HTTP `4319`와 bearer token secret `quality_otlp_token` 사용 | none | none |
 | POL-0040-R5 | `config.home.alloy` 품질 metric 수신기 사용 시 | 금지: 품질 metric 수신기를 host에 publish | none | none |
@@ -58,6 +58,7 @@ next_review_at: "2027-05-13"
 | POL-0040-R13 | 항상 | 금지: network 이름 matching으로 Docker discovery 경계 대체 | none | none |
 | POL-0040-R14 | 항상 | 필수: Docker log label은 `service_name`/`container_name`/`compose_project`/`env`/`scope` 기준이며 observability infrastructure 서비스는 `scope=infra`로 relabel | none | none |
 | POL-0040-R15 | 항상 | 필수: 로그는 `loki.source.docker`에서 `loki.write.local_loki`(`http://loki:3100/loki/api/v1/push`)로 전달 | none | none |
+| POL-0040-R36 | `config.home.alloy`가 host journal을 읽을 때 | 필수: 시스템 journal의 경고 이상과 `hyhome-*`·logrotate unit의 줄, 문제를 알리는 Docker·containerd의 줄만 Loki로 보낸다. 인증 facility, `systemd-run`의 임시 unit, 사용자 세션의 줄은 보내지 않는다(owner 2026-12-29) | `tests.validation.test_host_metrics` | none |
 | POL-0040-R16 | 항상 | 필수: Alloy 자체 metric은 Prometheus job `alloy` 한 곳에서 scrape | none | none |
 | POL-0040-R17 | 항상 | 금지: 중복 self remote-write로 같은 series 생성 | none | none |
 | POL-0040-R18 | 항상 | 필수: trace pipeline `otelcol.receiver.otlp` → `otelcol.processor.batch` → `otelcol.exporter.otlp.tempo`(`tempo:4317`) 유지 | none | none |

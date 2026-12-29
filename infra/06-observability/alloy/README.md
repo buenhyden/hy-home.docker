@@ -1,13 +1,13 @@
 ---
 title: "Grafana Alloy Unified Collector"
-version: "2.5.7"
+version: "2.5.8"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-27"
+updated: "2026-12-29"
 created: "2026-01-12"
 ---
 
@@ -18,6 +18,10 @@ created: "2026-01-12"
 ### Purpose
 
 Alloy는 `hy-home.docker` 플랫폼의 통합 수집 에이전트입니다. 프로그래밍 가능한 설정(Alloy HCL)으로 메트릭, 로그, 트레이스를 수집·처리·내보내며 레거시 에이전트를 대체합니다. 인프라 내 모든 애플리케이션의 기본 OTLP 게이트웨이 역할을 합니다.
+
+HOME 설정(`config.home.alloy`)은 호스트 journal도 읽습니다. 컨테이너는 호스트의 `systemd-journal` 그룹(`JOURNAL_GID`, 기본 999)과
+`/var/log/journal`, `/etc/machine-id`의 읽기 전용 마운트를 받습니다. 경고 이상과 `hyhome-*` unit의 줄만 Loki로 보내고, 인증 로그와 임시 unit, 사용자 세션의 줄은 보내지 않습니다.
+Loki에는 로그인이 없어 `obs_net` 등 같은 망의 컨테이너와 이 호스트의 프로세스, Grafana의 모든 사용자가 이 줄을 읽을 수 있습니다.
 
 #### Audience
 

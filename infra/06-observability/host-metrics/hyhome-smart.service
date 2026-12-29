@@ -1,0 +1,29 @@
+[Unit]
+Description=HOME disk health: SMART state for node-exporter
+Documentation=file:///home/hyunyoun/data/hy-home.docker/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md
+
+[Service]
+Type=oneshot
+# A root-owned copy, installed by the owner: root never runs the checkout.
+ExecStart=/usr/local/libexec/hyhome/smart_metrics.py
+TimeoutStartSec=300
+Nice=10
+IOSchedulingClass=idle
+# Raw disk commands need the first two; the metrics folder belongs to the user.
+CapabilityBoundingSet=CAP_SYS_RAWIO CAP_SYS_ADMIN CAP_DAC_OVERRIDE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/hyunyoun/backups/metrics
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallFilter=~@mount @swap @reboot @module @clock
+DevicePolicy=closed
+DeviceAllow=block-sd rw
+SyslogIdentifier=hyhome-smart

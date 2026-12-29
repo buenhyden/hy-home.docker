@@ -1,6 +1,6 @@
 ---
 title: "Prometheus Readiness and Recovery Runbook"
-version: "2.0.7"
+version: "2.0.8"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -127,6 +127,34 @@ selector로 Prometheus를 다시 만든다. 소유자·권한 오류나 변경�
 - Prometheus와 Alloy는 `extra_hosts`로 이 주소를 `node-exporter` 이름에 연결하므로 scrape target과 `instance` label은 바뀌지 않는다. `obs_net`을 다른 subnet으로 다시 만들면 listen 주소와 두 서비스의 `extra_hosts`를 함께 바꾼다.
 - Backup textfile 경로는 `create_host_path: false`여서 소유자가 미리 준비해야 한다. HTTP probe와 Prometheus target은 따로 확인한다.
 - `dcgm-exporter`는 `obs-gpu` 전용이며 Compose healthcheck는 `/metrics` HTTP 200만 확인한다. GPU, DCGM metric, scrape 상태를 구분하고, GPU 유지보수는 [RUN-0055](../09.ai-and-search/0055-gpu-recovery.md)가 맡는다.
+
+#### Host memory, disk health and journal
+
+경보 `HostMemoryLow`, `HostSwapThrashing`, `HostOomKill`, `HostDiskFailing`, `HostDiskSilent`, `HostSsdLifeLow`, `HostSmartStale`의 대응 절차다.
+화면은 Grafana `Infrastructure/host-health`이다. 디스크 부하가 높으면 이 화면의 Top readers·Top writers에서 컨테이너를 찾는다.
+
+- **메모리**: `docker stats --no-stream`으로 많이 쓰는 컨테이너를 찾고, 재시작은 owner 승인을 받는다. 스왑이 찬 것만으로는
+  경보가 아니다. 강제 종료된 프로세스는 Loki `{job="journal", service_name="kernel"}`에서 본다.
+- **디스크 고장 예고**: 마지막 백업과 `restic check`의 성공을 먼저 확인한다. 이어 `sudo smartctl -a /dev/<device>`로 원본 값을 보고
+  교체를 준비한다. 값이 나빠진 디스크에서 큰 읽기 작업을 새로 시작하지 않는다.
+- **측정 없음**: `systemctl list-timers hyhome-smart.timer`와 `journalctl -u hyhome-smart`를 본다.
+
+SMART를 읽으려면 root가 필요하므로 owner가 한 번 설치한다. root는 checkout을 직접 실행하지 않고 root 소유 사본만
+실행한다. 스크립트를 바꾸면 첫 두 줄을 다시 실행한다.
+
+```bash
+sudo install -d -m 0755 /usr/local/libexec/hyhome
+sudo install -o root -g root -m 0755 infra/06-observability/host-metrics/smart_metrics.py /usr/local/libexec/hyhome/
+sudo install -o root -g root -m 0644 infra/06-observability/host-metrics/hyhome-smart.service infra/06-observability/host-metrics/hyhome-smart.timer /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now hyhome-smart.timer && sudo systemctl start hyhome-smart.service
+cat ~/backups/metrics/hyhome_smart.prom
+```
+
+되돌릴 때는 `sudo systemctl disable --now hyhome-smart.timer` 뒤에 설치한 세 파일과 `hyhome_smart.prom`을 지운다.
+
+호스트의 시스템 journal은 Alloy가 읽어 Loki `job="journal"`로 보낸다. 경고 이상의 줄, `hyhome-*`와 logrotate의 줄,
+`level=warning` 이상인 Docker·containerd의 줄만 보낸다. dockerd의 crash 출력에는 level이 없어 Loki에 없으므로 `journalctl -u docker`로 본다.
+입력한 명령을 담을 수 있는 인증 로그(`sudo`·`su`·`pkexec`·PAM·sshd), `systemd-run`의 임시 unit, 사용자 세션의 journal은 보내지 않는다.
 
 #### Diagnosis and reload
 

@@ -1,13 +1,13 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.9.10"
+version: "2.9.11"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-27"
+updated: "2026-12-29"
 created: "2026-01-12"
 ---
 
@@ -151,7 +151,7 @@ grafana/
 | 06-observability | `grafana` | `grafana` | `Observability/grafana`, `Infrastructure/containers` |  |
 | 06-observability | `grafana-db-provision` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 06-observability | `loki` | `loki` | `Observability/loki-operational`, `Observability/loki-reads`, `Observability/loki-writes`, `Observability/loki-chunks`, `Infrastructure/containers`, `Kubernetes/k8s-logs`, `Infrastructure/service-logs` | `Kubernetes/k8s-logs` reads k8s logs and events from the Alloy `k8s` receiver (`cluster="hy-k8s"`) |
-| 06-observability | `node-exporter` | `node-exporter` | `Infrastructure/node-exporter`, `Infrastructure/containers` | host network namespace, listener on the `obs_net` gateway |
+| 06-observability | `node-exporter` | `node-exporter` | `Infrastructure/node-exporter`, `Infrastructure/host-health`, `Infrastructure/containers` | host network namespace, listener on the `obs_net` gateway |
 | 06-observability | `prometheus` | `prometheus` | `Observability/prometheus-overview`, `Infrastructure/containers`, `Kubernetes/k8s-global`, `Kubernetes/k8s-namespaces`, `Kubernetes/k8s-pods`, `Kubernetes/argocd`, `Kubernetes/istio-mesh`, `Kubernetes/istio-workload`, `Kubernetes/istio-control-plane` | `Kubernetes/*` read k8s metrics that hy-home.k8s sends by remote_write (`cluster="k3d-hyhome"`) |
 | 06-observability | `pushgateway` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | stopped 2026-11-09: no producer pushes to it; add the scrape job with the first producer (GDE-0046) |
 | 06-observability | `pyroscope` | `pyroscope` | `Observability/pyroscope`, `Infrastructure/containers` |  |
@@ -243,6 +243,7 @@ project/run/attempt는 SQL literal escaping을 사용하고 결과는 500행으�
 | `Kubernetes/k8s-logs` | `hyhome-k8s-logs` | Local dashboard: no external dashboard matches the `cluster="hy-k8s"` Loki labels the Alloy `k8s` receiver sets |
 | `Applications/searxng` | `hyhome-searxng` | Local dashboard: no external dashboard matches the SearXNG OpenMetrics engine statistics |
 | `Applications/search-gates` | `hyhome-search-gates` | Local dashboard: the Alloy-derived `hy_search_gate_*` series have no external dashboard |
+| `Infrastructure/host-health` | `hyhome-host-health` | Local dashboard: joins the host pressure with the containers behind it, the SMART state and the journal, which no single external dashboard does |
 | `Infrastructure/service-logs` | `hyhome-service-logs` | Local dashboard: Docker logs of the `hy-home-infra` services from Loki, for services without metrics |
 | `Applications/mailpit` | `hyhome-mailpit` | Local dashboard: no external dashboard matches the Mailpit Prometheus metrics |
 | `Applications/n8n-worker` | `hyhome-n8n-worker` | Local dashboard: no external dashboard covers the n8n queue-mode worker server |
