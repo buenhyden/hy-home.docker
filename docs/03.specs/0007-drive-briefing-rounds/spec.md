@@ -1,13 +1,13 @@
 ---
 title: "Drive Briefing Rounds"
-version: 0.1.10
+version: 0.1.11
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-25"
+updated: "2026-12-30"
 layer: specs
 artifact_id: "SPEC-0007"
 parent_ids:
@@ -49,7 +49,8 @@ for a missing one, in support of
 - Turning off the Hermes research delivery.
 - Judging every round from the common round log alone. Each tracker is read from the tabs
   it has. The common log adds a round of the jobs, the money and the business tracker on a
-  day whose morning round their own log lacks at 09:00, and names the report for SPEC-0008.
+  day whose morning round their own log lacks at 09:00, and names the report for the
+  report relay (`vault-export-relay`).
 - Import, credentials and activation in the running n8n. They are owner steps.
 - Any change to the spreadsheets.
 
