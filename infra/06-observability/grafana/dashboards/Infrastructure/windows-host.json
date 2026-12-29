@@ -259,7 +259,7 @@
             "uid": "Prometheus"
           },
           "expr": "windows_gpu_temperature_celsius{job=\"windows-exporter\"}",
-          "legendFormat": "now"
+          "legendFormat": "now {{luid}}"
         },
         {
           "refId": "B",
@@ -268,10 +268,10 @@
             "uid": "Prometheus"
           },
           "expr": "windows_gpu_temperature_warning_celsius{job=\"windows-exporter\"}",
-          "legendFormat": "slows down at"
+          "legendFormat": "slows down at {{luid}}"
         }
       ],
-      "description": "WindowsGpuHot fires at the limit for 10 minutes. 0 means that the driver does not report it."
+      "description": "WindowsGpuHot fires at the limit for 10 minutes. No line means that the driver does not report it, and then no alert watches it."
     },
     {
       "id": 7,

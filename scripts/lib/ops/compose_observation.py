@@ -84,6 +84,9 @@ TARGET_ALIASES = {
     "traefik-metrics": "traefik",
 }
 
+# Scrape targets that are no Compose service: the Windows PC of the owner.
+EXTERNAL_HOSTS = frozenset({"192.168.0.22"})
+
 
 def _target_service(target, job, service_names):
     if not isinstance(target, str) or target.count(":") != 1:
@@ -91,6 +94,8 @@ def _target_service(target, job, service_names):
     hostname, port = target.rsplit(":", 1)
     if not hostname or not port.isdecimal() or not 1 <= int(port) <= 65535:
         raise ObservationError("unsupported_scrape_target")
+    if hostname in EXTERNAL_HOSTS:
+        return hostname
     service = (
         "prometheus"
         if hostname == "localhost" and job == "prometheus"

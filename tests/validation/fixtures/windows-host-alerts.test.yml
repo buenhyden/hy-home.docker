@@ -79,13 +79,11 @@ tests:
         summary: 'Windows PC GPU가 한계 온도에 닿음'
         description: '192.168.0.22의 GPU가 84도이고 10분 넘게 스스로 속도를 낮추는 온도입니다. 팬과 부하를 확인하세요.'
         runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md
-# A driver without a limit reports 0: quiet.
+# A driver that reports no limit has no such series: quiet.
 - interval: 1m
   input_series:
   - series: windows_gpu_temperature_celsius{job="windows-exporter",luid="1"}
     values: 60x30
-  - series: windows_gpu_temperature_warning_celsius{job="windows-exporter",luid="1"}
-    values: 0x30
   alert_rule_test:
   - eval_time: 9m
     alertname: WindowsGpuHot

@@ -1999,6 +1999,16 @@
       ]
     },
     {
+      "id": "FL-24",
+      "source": "prometheus",
+      "destination": "windows_exporter on B 192.168.0.22:9182",
+      "protocol": "HTTP",
+      "purpose": "Scrape the Windows PC; its firewall admits only 192.168.0.13",
+      "interfaces": [
+        "prometheus/internal"
+      ]
+    },
+    {
       "id": "FL-23",
       "source": "Hermes on B (native Windows, 192.168.0.22)",
       "destination": "Alloy via Traefik",

@@ -22,6 +22,8 @@ class ObservationTests(unittest.TestCase):
         self.assertFalse(by_job["dev-pg-exporter"]["selected"])
         self.assertGreater(by_job["manage-postgres"]["target_count"], 0)
         self.assertEqual(by_job["prometheus"]["scrape_interval_seconds"], 15)
+        # The Windows PC is no Compose service: it is never selected or expected.
+        self.assertFalse(by_job["windows-exporter"]["selected"])
 
     def test_duplicate_target_is_rejected_and_distinct_ports_counted(self):
         cfg = {
