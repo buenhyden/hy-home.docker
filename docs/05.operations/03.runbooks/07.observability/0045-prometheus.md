@@ -1,6 +1,6 @@
 ---
 title: "Prometheus Readiness and Recovery Runbook"
-version: "2.0.8"
+version: "2.0.9"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -155,6 +155,13 @@ cat ~/backups/metrics/hyhome_smart.prom
 호스트의 시스템 journal은 Alloy가 읽어 Loki `job="journal"`로 보낸다. 경고 이상의 줄, `hyhome-*`와 logrotate의 줄,
 `level=warning` 이상인 Docker·containerd의 줄만 보낸다. dockerd의 crash 출력에는 level이 없어 Loki에 없으므로 `journalctl -u docker`로 본다.
 입력한 명령을 담을 수 있는 인증 로그(`sudo`·`su`·`pkexec`·PAM·sshd), `systemd-run`의 임시 unit, 사용자 세션의 journal은 보내지 않는다.
+
+#### Kubernetes delivery alerts
+
+`K3sWorkloadUnavailable`, `ArgocdAppUnhealthy`, `ArgocdAppOutOfSync`, `K3sCertificateExpiring`, `K3sCertificateNotReady`,
+`K3sNodePressure`는 클러스터가 보내는 지표만 본다. 클러스터를 다시 만들거나 재시작하는 동안에는 여러 개가 함께 울릴 수
+있으므로 `K3dControlPlaneRestarting`과 호스트의 디스크 부하를 먼저 본다. 고치는 절차와 권한은 `hy-home.k8s` 저장소의 런북이
+소유한다. External Secrets의 동기화 실패는 지표가 들어오지 않아 이 경보로 알 수 없다.
 
 #### Diagnosis and reload
 

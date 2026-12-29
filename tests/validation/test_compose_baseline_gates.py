@@ -6586,6 +6586,7 @@ class ContainerThrottleAlertNativeTests(unittest.TestCase):
             ("alert_rules.local.infra.yml", "host-health-alerts"),
             ("alert_rules.local.infra.yml", "blog-pipeline-alerts"),
             ("alert_rules.local.k3s.yml", "k3s-pod-alerts"),
+            ("alert_rules.local.k3s.yml", "k3s-delivery-alerts"),
             ("alert_rules.local.prometheus.yml", "prometheus-remote-write-alerts"),
         ):
             with self.subTest(cases=name):
