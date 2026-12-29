@@ -46,6 +46,11 @@ CREATE TABLE IF NOT EXISTS vault_note.note (
     CHECK (doc_id IS NOT NULL OR invalid IS NOT NULL)
 );
 
+-- The last look that Google and the Gateway answered; before the first one it says nothing.
+-- An outage does not count as a look, so
+-- a delivered document whose days end meanwhile is looked at once more.
+ALTER TABLE vault_note.note ADD COLUMN IF NOT EXISTS looked_at timestamptz;
+
 -- What the last failed run has told, so that the same problem fails one run a day.
 CREATE TABLE IF NOT EXISTS vault_note.told (
     kind text PRIMARY KEY CHECK (kind IN ('study', 'personal')),
@@ -106,7 +111,8 @@ $$;
 
 -- What the relay looks at: waiting notes first, then failed and held ones of the last 30
 -- days and all of the last seven days. The days count from the day the note was first
--- seen, because the first run takes notes that are weeks old.
+-- seen, because the first run takes notes that are weeks old. A note leaves after an
+-- answered look that came later than its seven days, or after 30 days.
 CREATE OR REPLACE FUNCTION vault_note.due(p_kind text, p_limit integer)
 RETURNS TABLE (report_id text, job_id text, run_key text, note_key text, doc_id text, export_state text,
   export_sha256 text, doc_modified text, answer text) LANGUAGE sql STABLE AS $$
@@ -115,7 +121,8 @@ RETURNS TABLE (report_id text, job_id text, run_key text, note_key text, doc_id 
    WHERE s.enabled AND vault_note.kind_of(x.job_id) = p_kind AND x.invalid IS NULL AND x.paused IS NULL
      AND (x.export_state IN ('new', 'retry') OR x.recheck
           OR ((x.export_state = 'failed' OR x.answer = 'held') AND x.created_at > now() - interval '30 days')
-          OR x.created_at > now() - interval '7 days')
+          OR (COALESCE(x.looked_at, x.checked_at) < x.created_at + interval '7 days'
+              AND x.created_at > now() - interval '30 days'))
    -- The first run of a round goes before its repeat, which adds to the same note.
    ORDER BY x.export_state NOT IN ('new', 'retry'), x.checked_at NULLS FIRST, x.export_since,
             length(x.run_key), x.run_key, x.note_key
@@ -138,7 +145,8 @@ RETURNS TABLE (state text) LANGUAGE sql AS $$
      WHERE x.report_id = p_report AND x.run_key = p_run_key AND x.doc_id = p_doc AND x.invalid IS NULL FOR UPDATE
   ), done AS (
     UPDATE vault_note.note x
-       SET checked_at = now(), export_state = n.state, recheck = x.recheck AND p_result = 'down',
+       SET checked_at = now(), looked_at = CASE WHEN p_result = 'down' THEN COALESCE(x.looked_at, x.checked_at) ELSE now() END,
+           export_state = n.state, recheck = x.recheck AND p_result = 'down',
            export_since = CASE WHEN p_result = 'wait' OR (p_result = 'again' AND x.export_state = 'done') THEN now()
                                ELSE x.export_since END,
            attempts = CASE p_result WHEN 'again' THEN x.attempts + 1 WHEN 'down' THEN x.attempts ELSE 0 END,

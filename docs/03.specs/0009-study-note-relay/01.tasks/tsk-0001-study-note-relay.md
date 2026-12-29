@@ -1,6 +1,6 @@
 ---
 title: "Study Note Relay Task"
-version: 0.1.4
+version: 0.1.5
 type: sdlc/task
 status: draft
 owner: "@buenhyden"
@@ -87,8 +87,11 @@ relay of the study notes off. The user shared the folders with the service accou
 ### Blockers and Decisions
 
 - W4 stays open until a real `daily-review` and a real `weekly-review` arrive.
-- Known gap of both relays: a correction that meets a Gateway outage around the seventh day
-  can be lost without an alert. It has a low priority and no fix yet.
+- Known gap of both relays, corrected in the source on 2026-12-29 by order of the user: a
+  correction that met a Gateway outage around the seventh day could be lost without an alert.
+  Both ledgers now keep such a document until a look is answered, for up to 30 days. They
+  are not on the host yet. An independent review of the first form, which set a delivered
+  document back to waiting, found that a later archived one would fail; so its state stays.
 
 - W2 waits for the shared folders, an independent review and the word of blog-data. blog-data
   reported on 2026-12-29 that all four trackers have the tab `노트 목록`, still without a row,
@@ -110,6 +113,7 @@ relay of the study notes off. The user shared the folders with the service accou
 | E06 | AC-0006 | W3 | automated | Requests for the three jobs, a repeat and a text with an address | The image of blog-data `351e6dde47` without a network, database in memory | A script outside the repository | 0 | PASS | This Task: four accepted, one held | true | - |
 | E07 | AC-0006 | W4 | observation | One real `daily-review` and one real `weekly-review` | The running n8n and Gateway | - | - | NOT_RUN | Waits for the first round of each | true | - |
 | E08 | AC-0006 | W4 | observation | One real `brief` | The running n8n and Gateway | - | - | PASS | This Task: work performed, W4 | true | - |
+| E09 | AC-0001 | W1 | automated | A correction of a delivered note whose seven days end during an outage | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_study_note_relay` | 0 | PASS | This Task: the new test failed before the change | true | - |
 
 ### Resolution Links
 

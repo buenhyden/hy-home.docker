@@ -1,13 +1,13 @@
 ---
 title: "Vault Export Relay"
-version: 0.1.6
+version: 0.1.7
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-29"
 layer: specs
 artifact_id: "SPEC-0008"
 parent_ids:
@@ -80,8 +80,9 @@ The relay runs in the windows of the briefing flow, three minutes after it, and 
 at most 40 rounds in one run: first those that wait, then those
 that failed or were held in the last 30 days and all of the last seven days, the one looked at longest ago
 first. A delivered report is among them, because its document can be corrected without a
-new row in the tracker. After that the owner sets the report back
-in the ledger. One list of the shared folders is read first. The relay reads the time of
+new row in the tracker. It leaves after a look that came later than its seven days. A
+look that Google or the Gateway did not answer does not count, for up to 30 days. Nobody is
+told when a delivered report ends that way. After that the owner sets the report back in the ledger. One list of the shared folders is read first. The relay reads the time of
 change of the document, and only when that is new it takes the text as
 Markdown and its SHA-256. The same hash as the last one with a final answer ends the
 way; only that last one counts, so a text that goes back to an earlier one is sent

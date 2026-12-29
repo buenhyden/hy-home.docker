@@ -1,6 +1,6 @@
 ---
 title: "Study Note Relay"
-version: 0.1.3
+version: 0.1.4
 type: sdlc/spec
 status: draft
 owner: "@buenhyden"
@@ -74,7 +74,9 @@ has 1 to 200 characters. The first line of the document is `run_id: <round key>`
 
 The flow runs every hour from 06:25 to 23:25 KST and takes at most 40 notes in one run:
 first those that wait, then the failed and held ones of the last 30 days and all of the last
-seven days, counted from the day a note was first seen. The text is taken as Markdown only
+seven days, counted from the day a note was first seen. A note leaves after a look that came
+later than its seven days. A look that Google or the Gateway did not answer does not count, for up
+to 30 days. Nobody is told when a delivered note ends that way. The text is taken as Markdown only
 when the document has changed, and it is sent only when its SHA-256 differs from the last
 one with a final answer. A change of the title alone is not sent, except for a held note:
 that one is read and sent in every run, because a new title can release it.
