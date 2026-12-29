@@ -123,6 +123,11 @@ CREATE TABLE IF NOT EXISTS drive_briefing.report (
     CHECK (doc_id IS NOT NULL OR invalid IS NOT NULL)
 );
 
+-- The last look that Google and the Gateway answered; before the first one it says nothing.
+-- An outage does not count as a look, so
+-- a delivered document whose days end meanwhile is looked at once more.
+ALTER TABLE drive_briefing.report ADD COLUMN IF NOT EXISTS looked_at timestamptz;
+
 -- The switch of the relay. No row or false: nothing is due.
 CREATE TABLE IF NOT EXISTS drive_briefing.relay (
     singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
@@ -355,6 +360,7 @@ $$;
 
 -- What the relay looks at: waiting reports first, then failed and held ones of the last 30
 -- days and all of the last seven days, because a document can be corrected without a new row.
+-- A report leaves after an answered look that came later than its seven days, or after 30 days.
 DROP FUNCTION IF EXISTS drive_briefing.due_exports(integer);
 CREATE FUNCTION drive_briefing.due_exports(p_limit integer)
 RETURNS TABLE (report_id text, job_id text, run_key text, doc_id text, export_state text, export_sha256 text, doc_modified text)
@@ -365,7 +371,8 @@ LANGUAGE sql STABLE AS $$
      AND r.invalid IS NULL
      AND (r.export_state IN ('new', 'retry')
           OR ((r.export_state = 'failed' OR r.answer = 'held') AND r.round_date >= (now() AT TIME ZONE 'Asia/Seoul')::date - 30)
-          OR r.round_date >= (now() AT TIME ZONE 'Asia/Seoul')::date - 7)
+          OR (COALESCE(r.looked_at, r.checked_at) < (r.round_date + 8)::timestamp AT TIME ZONE 'Asia/Seoul'
+              AND r.round_date >= (now() AT TIME ZONE 'Asia/Seoul')::date - 30))
    ORDER BY r.export_state NOT IN ('new', 'retry'), r.checked_at NULLS FIRST, r.export_since, r.run_key
    LIMIT p_limit
 $$;
@@ -386,7 +393,8 @@ RETURNS TABLE (state text) LANGUAGE sql AS $$
      WHERE x.report_id = p_report AND x.run_key = p_run_key AND x.doc_id = p_doc AND x.invalid IS NULL FOR UPDATE
   ), done AS (
     UPDATE drive_briefing.report x
-       SET checked_at = now(), export_state = n.state,
+       SET checked_at = now(), looked_at = CASE WHEN p_result = 'down' THEN COALESCE(x.looked_at, x.checked_at) ELSE now() END,
+           export_state = n.state,
            export_since = CASE WHEN p_result = 'again' AND x.export_state = 'done' THEN now() ELSE x.export_since END,
            attempts = CASE p_result WHEN 'again' THEN x.attempts + 1 WHEN 'down' THEN x.attempts ELSE 0 END,
            export_sha256 = CASE WHEN p_result = 'final' THEN p_sha ELSE x.export_sha256 END,

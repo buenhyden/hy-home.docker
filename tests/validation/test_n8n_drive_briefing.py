@@ -1801,6 +1801,57 @@ class LedgerSql(PgCase):
             "it stays failed until the document changes, and is looked at for longer",
         )
 
+    def test_a_late_correction_survives_an_outage_of_the_gateway(self):
+        """The seven days can end while the Gateway or Google does not answer.
+
+        It stays `done`: a delivered document may be archived later."""
+        today = datetime.datetime.now(KST).date()
+        old = today - datetime.timedelta(days=8)
+
+        def key(day):
+            return f"news-{day:%Y%m%d}-0700-am"
+
+        def result(kind, error=""):
+            return (
+                "SELECT r.state FROM drive_briefing.report x, drive_briefing.record_export("
+                f"x.report_id, x.run_key, x.doc_id, '{kind}', '', 'm', '{error}', '') r "
+                f"WHERE x.run_key = '{key(old)}';\n"
+            )
+
+        due = "SELECT run_key FROM drive_briefing.due_exports(40);\n"
+        rows = ", ".join(
+            f"('{WORLD}', '{day}', '{key(day)}', 'synthetic-document-00{n}', 'done', "
+            f"now() - interval '{age}')"
+            for n, day, age in (
+                (1, old, "2 days"),
+                (2, old - datetime.timedelta(1), "0"),
+            )
+        )
+        out = self.load(
+            "INSERT INTO drive_briefing.relay (enabled) VALUES (true);\n"
+            "INSERT INTO drive_briefing.report "
+            f"(job_id, round_date, run_key, doc_id, export_state, checked_at) VALUES {rows};\n"
+            + "\\echo @LAST\n"
+            + due
+            + "\\echo @DOWN\n"
+            + result("down", "gateway_503")
+            + result("down", "drive_no_answer")
+            + due
+            + "\\echo @OLD\n"
+            + "UPDATE drive_briefing.report SET round_date = round_date - 30;\n"
+            + due
+            + "UPDATE drive_briefing.report SET round_date = round_date + 30;\n"
+            + "\\echo @UP\n"
+            + result("same")
+            + due
+        )
+        self.assertEqual([key(old)], out["LAST"], "one last look after the days")
+        self.assertEqual(
+            ["done", "done", key(old)], out["DOWN"], "still delivered, and not given up"
+        )
+        self.assertEqual([], out["OLD"], "but not for ever")
+        self.assertEqual(["done"], out["UP"], "and then it is over")
+
     def test_the_next_email_tells_once_what_became_of_the_reports(self):
         today = str(datetime.datetime.now(KST).date())
         day = today.replace("-", "")

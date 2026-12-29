@@ -567,6 +567,34 @@ class LedgerSql(PgCase):
         )
         self.assertEqual([ROUND, held], out["LATER"], "only a held one is due and told")
 
+    def test_a_late_correction_survives_an_outage_of_the_gateway(self):
+        due = "SELECT run_key FROM vault_note.due('study', 40);\n"
+        out = self.load(
+            self.register((ROUND, NOTE, DOCS[2], None))
+            + self.record("final", sha("a"), answer="accepted")
+            + "UPDATE vault_note.note SET created_at = now() - interval '8 days', "
+            "checked_at = now() - interval '2 days', looked_at = now() - interval '2 days';\n"
+            + "\\echo @LAST\n"
+            + due
+            # A row from before the column has only the other time.
+            + "UPDATE vault_note.note SET looked_at = NULL;\n"
+            + due
+            + "\\echo @DOWN\n"
+            + self.record("down", error="gateway_503")
+            + due
+            + "\\echo @OLD\n"
+            + "UPDATE vault_note.note SET created_at = created_at - interval '30 days';\n"
+            + due
+            + "UPDATE vault_note.note SET created_at = created_at + interval '30 days';\n"
+            + "\\echo @UP\n"
+            + self.record("same")
+            + due
+        )
+        self.assertEqual([ROUND, ROUND], out["LAST"], "one last look after the days")
+        self.assertEqual(["done", ROUND], out["DOWN"], "not given up")
+        self.assertEqual([], out["OLD"], "but not for ever")
+        self.assertEqual(["done"], out["UP"], "and then it is over")
+
     def test_a_contradiction_also_stops_corrections_until_it_is_mended(self):
         due = "SELECT run_key FROM vault_note.due('study', 40);\n"
         problems = "SELECT message FROM vault_note.problems('study');\n"
