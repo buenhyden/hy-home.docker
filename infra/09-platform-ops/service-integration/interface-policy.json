@@ -2685,7 +2685,7 @@
         "unknown": "BlogReceiverRunStale fires on absence while a report waits, or while the Gateway has no such metric"
       },
       "operations": {
-        "health": "BlogReceiverRunStale/Failed/Incomplete",
+        "health": "BlogReceiverRunStale/Failed/Incomplete, BlogDriveExportNotTaken",
         "owner": "hy-home.docker D-OBS",
         "revision": "infra/06-observability/alloy/config/config.home.alloy at the merged main revision"
       }

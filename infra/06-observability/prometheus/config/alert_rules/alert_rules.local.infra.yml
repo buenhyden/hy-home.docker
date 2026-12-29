@@ -334,6 +334,24 @@ groups:
           description: 'blog_receiver_last_outcome이 1시간 넘게 0입니다. 실행은 끝나지만 충돌하거나 실패한 자료가 남아 있습니다. Windows PC에서 blog-data 수신기의 마지막 실행 기록에 있는 회차 번호와 코드를 확인하세요. 모두 처리한 실행이 1을 보내면 해소됩니다.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
 
+      # [What] Report waits although runs succeed / 성공이라는데 남은 보고서
+      # From 2026-12-26 to 12-29 reports waited for 58 hours while all runs
+      # but a few reported 1, and nothing fired. One success in the last hour is
+      # enough, so runs that alternate between 1 and 0 or come late count too.
+      # No signal and only 0 are the cases of the rules above.
+      - alert: BlogDriveExportNotTaken
+        expr: |
+          max(blog_ingestion_drive_export_oldest_age_seconds{state="waiting"}) > 3600
+          and on() max(max_over_time(blog_receiver_last_outcome[1h])) == 1
+        for: 30m
+        labels:
+          severity: warning
+          domain: apps
+        annotations:
+          summary: '보고서가 1시간 넘게 기다리는데 blog-data 수신기는 정상으로 보고함'
+          description: '수신기가 지난 1시간 안에 1(완료)을 보냈는데도, Gateway의 Drive 보고서가 1시간 넘게 처리되지 않았고 그 상태가 30분 더 이어졌습니다. vault에 쓰이지 않았거나 확인(ACK)이 오지 않은 것입니다. Windows PC에서 blog-data 수신기의 실행 기록에 그 회차가 있는지, 읽지 못한 형식인지 확인하세요. 보고서가 처리되면 해소됩니다. 수신기 신호가 끊기거나 1이 더 오지 않아도 해소되므로 보고서가 처리됐는지 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
+
       # [What] Drive report held / 보류된 Drive 보고서
       # The Gateway found something like a secret and dropped the text. For the
       # relay that answer is final, so nothing else tells it.

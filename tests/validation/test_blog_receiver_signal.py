@@ -179,6 +179,7 @@ class AlertTests(unittest.TestCase):
             "BlogReceiverRunStale",
             "BlogReceiverRunFailed",
             "BlogReceiverRunIncomplete",
+            "BlogDriveExportNotTaken",
             "BlogDriveExportHeld",
         ):
             self.assertEqual("warning", rules[name]["labels"]["severity"])
