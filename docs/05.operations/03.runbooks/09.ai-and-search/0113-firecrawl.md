@@ -1,13 +1,13 @@
 ---
 title: "Firecrawl Recovery Runbook"
-version: "1.3.11"
+version: "1.3.12"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-25"
+updated: "2026-12-29"
 layer: "operations"
 artifact_id: "RUN-0113"
 parent_ids:
@@ -92,8 +92,11 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
 4. PostgreSQL 설정을 확인한다. nuq.sql의 `ALTER SYSTEM`보다 명령줄 값이 우선이어야 한다.
 
    ```bash
-   docker exec firecrawl-nuq-postgres psql -U postgres -Atc 'show max_wal_size; show shared_buffers; show max_connections'
+   docker exec firecrawl-nuq-postgres psql -U postgres -Atc 'show max_wal_size; show shared_buffers; show max_connections; show cron.log_run'
    ```
+
+   `cron.log_run`은 `off`여야 한다. 쉬는 동안의 디스크 쓰기를 줄이려고 꺼 둔다. 그래서 `cron.job_run_details`에는 새 기록이 없고, 예약 작업의 오류는
+   `docker logs firecrawl-nuq-postgres`에서 본다.
 
 5. 상태 보존을 확인한다. 작은 crawl을 접수하고 저장소와 API를 재시작한 뒤 같은 job ID로 상태를 조회한다.
 6. gate를 적용한다. gate는 기본 builder로 빌드한다. 1단계의 SSD 상태 builder(`fcssd`)는 그 단계 끝에 지우므로 여기서는 없다. 쓰고 싶으면 1단계처럼 먼저 만든 뒤 `--builder fcssd`를 붙인다. 소유자가 gate 비밀(소비자 token·해시 목록·원장 비밀번호)을 값 출력 없이 만든 뒤,
