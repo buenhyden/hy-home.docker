@@ -1,6 +1,6 @@
 ---
 title: "Study Note Relay Task"
-version: 0.1.6
+version: 0.1.7
 type: sdlc/task
 status: draft
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-29"
+updated: "2026-12-30"
 layer: specs
 artifact_id: "SPEC-0009-TSK-0001"
 parent_ids:
@@ -81,12 +81,13 @@ relay of the study notes off. The user shared the folders with the service accou
 - W4: an independent review at `89f3165` had no blocking finding. The ledger `vault_note` and
   the flow `PersonalRelay001` went to the host on 2026-12-29 at 07:52 KST. The first run at
   07:58 accepted one report and held or failed none, and blog-data confirmed that
-  `brief-20261229-0710-am` was written at 08:00. The two reviews are switched on as well and
-  have not produced a report yet.
+  `brief-20261229-0710-am` was written at 08:00. The two reviews are switched on as well. The
+  first `daily-review` was accepted at 20:28:06 the same day, one run after its document was
+  made at 20:18:16, and blog-data confirmed the note and its ACK at 20:30.
 
 ### Blockers and Decisions
 
-- W4 stays open until a real `daily-review` and a real `weekly-review` arrive.
+- W4 stays open until a real `weekly-review` arrives.
 - Known gap of both relays, corrected in the source on 2026-12-29 by order of the user: a
   correction that met a Gateway outage around the seventh day could be lost without an alert.
   Both ledgers now keep such a document until a look is answered, for up to 30 days. They
@@ -111,9 +112,10 @@ relay of the study notes off. The user shared the folders with the service accou
 | E04 | AC-0001, AC-0002, AC-0003 | W2 | observation | Real notes in the running n8n and Gateway | Owner-run | - | - | NOT_RUN | Waits for the tabs and the word of blog-data | true | - |
 | E05 | AC-0004, AC-0005, AC-0006 | W3 | automated | Both flows and the ledger | Python 3.14.11 unittest, Node.js 26.15.1, PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_study_note_relay` | 0 | PASS | This Task: also the separation of the two kinds | true | - |
 | E06 | AC-0006 | W3 | automated | Requests for the three jobs, a repeat and a text with an address | The image of blog-data `351e6dde47` without a network, database in memory | A script outside the repository | 0 | PASS | This Task: four accepted, one held | true | - |
-| E07 | AC-0006 | W4 | observation | One real `daily-review` and one real `weekly-review` | The running n8n and Gateway | - | - | NOT_RUN | Waits for the first round of each | true | - |
+| E07 | AC-0006 | W4 | observation | One real `weekly-review` | The running n8n and Gateway | - | - | NOT_RUN | Waits for the first round | true | - |
 | E08 | AC-0006 | W4 | observation | One real `brief` | The running n8n and Gateway | - | - | PASS | This Task: work performed, W4 | true | - |
 | E09 | AC-0001 | W1 | automated | A correction of a delivered note whose seven days end during an outage | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_study_note_relay` | 0 | PASS | This Task: the new test failed before the change | true | - |
+| E10 | AC-0006 | W4 | observation | One real `daily-review` | The running n8n and Gateway | - | - | PASS | This Task: work performed, W4 | true | - |
 
 ### Resolution Links
 
@@ -134,7 +136,7 @@ None.
 
 ### Remaining Conditions
 
-The first `daily-review` and `weekly-review` for W4, an independent review before W2, and the
+The first `weekly-review` for W4, an independent review before W2, and the
 owner's acceptance.
 
 ## Handoff

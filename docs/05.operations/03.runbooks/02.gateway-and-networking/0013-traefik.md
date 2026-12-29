@@ -1,13 +1,13 @@
 ---
 title: "01-Gateway Traefik Runbook"
-version: "2.0.5"
+version: "2.0.6"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "RUN-0013"
 parent_ids:
@@ -137,7 +137,7 @@ Traefik healthcheck, dashboard BasicAuth 성공·거부, 대표 ForwardAuth와 n
 
 이 런북에서 아직 관측되지 않은 항목은 다음과 같다.
 
-- Traefik 시작·중지·재생성: 런타임 변경이며 승인된 경우에만 실행한다. 이 문서에는 실행 결과가 기록되어 있지 않다. `up -d` 이후 healthcheck와 80/443 점유로 검증한다.
+- Traefik 시작·중지: 런타임 변경이며 승인된 경우에만 실행한다. 재생성은 2026-12-29 18:01 KST에 승인을 받아 한 번 실행했고, healthcheck가 통과하고 점검한 주소 9개의 응답이 전과 같았다. 따로 중지하고 시작한 결과는 기록되어 있지 않다. `up -d` 이후 healthcheck와 80/443 점유로 검증한다.
 - 정적 설정 적용 뒤 hash 검사: `--force-recreate`와 post-apply hash 검사 결과가 이 문서에는 기록되어 있지 않다. hash 대조 결과로 검증한다.
 - Dashboard BasicAuth 성공·거부, 대표 ForwardAuth와 native OIDC route, 내부 metrics 수집: 별개로 확인해야 하며 이 문서에는 각 결과가 기록되어 있지 않다. 증거별 static/runtime/`NOT_RUN`을 구분해 Task/Incident에 남긴 결과로 검증한다.
 
