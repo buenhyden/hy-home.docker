@@ -1,13 +1,13 @@
 ---
 title: "Prometheus Readiness and Recovery Runbook"
-version: "2.0.6"
+version: "2.0.7"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-29"
 layer: "operations"
 artifact_id: "RUN-0045"
 parent_ids:
@@ -91,7 +91,19 @@ Log를 보존하기 전에 payload·credential·header/cookie·private path를 �
 생성된 계획은 운영 승인이나 실제 기동 결과가 아니다. 운영자가 별도 승인과 복구
 준비를 확인한 뒤에만 `up --plan`을 사용할 수 있으며, 명령은 대상 서비스를 재생성할
 수 있다. 변경된 입력이나 DEV 기대 상태 충돌은 실행하지 말고 계획부터 다시 만든다.
-단일 대상 시작은 전체 기대 목록의 대체 수단이 아니다. 대상이 사라진 경우 기대
+단일 대상 시작은 전체 기대 목록의 대체 수단이 아니다.
+
+이미지만 바꾸는 재생성에도 컨테이너가 쓰던 덧붙임 설정이 필요하다. 먼저 어떤 파일로 떴는지 보고 같은 `-f`를 모두 준다:
+
+```bash
+docker inspect prometheus --format '{{index .Config.Labels "com.docker.compose.project.config_files"}}'
+```
+
+`overlay.yml`을 빼면 Prometheus는 `healthy`이지만 `selection.yml`의 규칙이 빠진다. 재생성 전후에 규칙 수
+(`/api/v1/rules`)를 비교한다. 2026-12-29 14:02 KST의 이미지 교체에서 이 때문에 274개가 152개로 줄었고, 14:06에 같은
+덧붙임 설정으로 다시 만들어 회복했다.
+
+ 대상이 사라진 경우 기대
 목록 자체, scrape, backend 및 표본의 나이를 별개로 진단한다.
 
 설정 변경의 복구는 이전 계획과 이전 설정을 함께 보존하고 이 런북의 기존 검증·
