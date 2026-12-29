@@ -20,7 +20,7 @@
       },
       "images": [
         "traefik:v3.7.13@sha256:f86a2cab1b5c649070c49f883c743dd32d8485a56e3368c5f93b9e91f1e91259",
-        "traefik:v3.8.2@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968"
+        "traefik:v3.8.3@sha256:1b619d8d1a5b81c0669c88bb131d09e8fbf578f5105e6d4bc516121ef7db0a09"
       ],
       "compose_files": [
         "infra/01-gateway/traefik/compose.window-ca.override.yml",
@@ -36,7 +36,7 @@
         {
           "compose_file": "infra/01-gateway/traefik/docker-compose.yml",
           "images": [
-            "traefik:v3.8.2@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968"
+            "traefik:v3.8.3@sha256:1b619d8d1a5b81c0669c88bb131d09e8fbf578f5105e6d4bc516121ef7db0a09"
           ]
         }
       ]
@@ -278,7 +278,7 @@
         "grafana/grafana": "external"
       },
       "images": [
-        "grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2"
+        "grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7"
       ],
       "compose_files": [
         "infra/06-observability/docker-compose.yml"
@@ -287,7 +287,7 @@
         {
           "compose_file": "infra/06-observability/docker-compose.yml",
           "images": [
-            "grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2"
+            "grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7"
           ]
         }
       ]
@@ -572,7 +572,7 @@
         "axllent/mailpit": "external"
       },
       "images": [
-        "axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d"
+        "axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721"
       ],
       "compose_files": [
         "infra/11-quality/mailpit/docker-compose.yml"
@@ -581,7 +581,7 @@
         {
           "compose_file": "infra/11-quality/mailpit/docker-compose.yml",
           "images": [
-            "axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d"
+            "axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721"
           ]
         }
       ]

@@ -80878,5 +80878,81 @@
         }
       }
     }
+  },
+  "sec01_fresh_review_20261230": {
+    "task": "security refresh of 2026-12-30; ledger owner infra/09-platform-ops/security-updates/README.md",
+    "reviewed_at": "2026-12-29T15:37:34+00:00",
+    "collected_at": "2026-12-29T15:37:34+00:00",
+    "meaning": "Official release and advisory lookups for traefik 3.8.3, grafana 13.4.1 and mailpit 1.35.1. The index digests were read from the registry on 2026-12-30. Signatures, SBOMs and scans are not covered.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "grafana": {
+        "component": "grafana",
+        "current_version": "13.4.1",
+        "latest_version": "13.4.1",
+        "latest_published_at": "2026-12-22T14:37:00Z",
+        "release_url": "https://github.com/grafana/grafana/releases/tag/v13.4.1",
+        "advisory_sources": [
+          "https://github.com/grafana/grafana/releases/tag/v13.4.1",
+          "https://grafana.com/security/security-advisories/cve-2026-142621",
+          "https://grafana.com/security/security-advisories/cve-2026-130389",
+          "https://grafana.com/security/security-advisories/cve-2026-130388"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 13.4.1 (2026-12-22) is the latest release and past the 7-day wait. Its notes name seven fixed CVEs, among them CVE-2026-142621 (critical, memory corruption through SQL expressions, needs a Viewer; on by default since 13.1.0), CVE-2026-130389 (high, script in an Explore link) and CVE-2026-130388 (high, an Editor gains Admin on a dashboard). Anonymous access is off here, so each needs a signed-in user. No advisory after the release was found (queried 2026-12-30).",
+        "previous_row_fields": {
+          "target_version": "13.4.0",
+          "latest_version": "13.4.0",
+          "checked_at": "2026-12-11T15:05:00+00:00",
+          "current_declared": "grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2",
+          "decision": "not-affected"
+        }
+      },
+      "mailpit": {
+        "component": "mailpit",
+        "current_version": "1.35.1",
+        "latest_version": "1.35.1",
+        "latest_published_at": "2026-12-13T07:21:23Z",
+        "release_url": "https://github.com/axllent/mailpit/releases/tag/v1.35.1",
+        "advisory_sources": [
+          "https://api.github.com/repos/axllent/mailpit/security-advisories?per_page=100&state=published",
+          "https://github.com/axllent/mailpit/security/advisories/GHSA-9m8h-fcwh-x67p"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 1.35.1 (2026-12-13) is the latest release and past the 7-day wait. It fixes GHSA-9m8h-fcwh-x67p (medium, memory use of the style sheet proxy, 1.8.3 to 1.35.0). No listed advisory names 1.35.1 (re-queried 2026-12-30).",
+        "previous_row_fields": {
+          "target_version": "1.34.1",
+          "latest_version": "1.34.1",
+          "checked_at": "2026-12-06T05:30:00+00:00",
+          "current_declared": "axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d",
+          "decision": "not-affected"
+        }
+      },
+      "traefik": {
+        "component": "traefik",
+        "current_version": "3.8.3",
+        "latest_version": "3.8.3",
+        "latest_published_at": "2026-12-17T14:20:20Z",
+        "release_url": "https://github.com/traefik/traefik/releases/tag/v3.8.3",
+        "advisory_sources": [
+          "https://api.github.com/repos/traefik/traefik/security-advisories?per_page=100&state=published",
+          "https://github.com/traefik/traefik/security/advisories/GHSA-7vpc-68c2-vjw4",
+          "https://github.com/traefik/traefik/security/advisories/GHSA-h7j7-gm2j-mq6j",
+          "https://github.com/traefik/traefik/security/advisories/GHSA-jh7r-pf92-7jp8"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 3.8.3 (2026-12-17) is the latest release and past the 7-day wait. It fixes GHSA-7vpc-68c2-vjw4 (TCP routers that terminate TLS), GHSA-h7j7-gm2j-mq6j (Kubernetes Ingress NGINX provider) and GHSA-jh7r-pf92-7jp8 (Compress middleware), all high and all up to 3.8.2. The tracked configuration uses none of the three features. No listed advisory names 3.8.3 (re-queried 2026-12-30).",
+        "previous_row_fields": {
+          "target_version": "3.8.2",
+          "latest_version": "3.8.2",
+          "checked_at": "2026-12-16T09:30:00+00:00",
+          "current_declared": "traefik:v3.8.2@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968",
+          "decision": "not-affected"
+        }
+      }
+    }
   }
 }
