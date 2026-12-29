@@ -1845,6 +1845,9 @@ class GateCrosswalkTests(unittest.TestCase):
             "<custom-tag title='literal'>\n## HTML Example\n</custom-tag>\n",
             "<?instruction\n## HTML Example\n?>\n",
             "<!DECLARATION\n## HTML Example\n>\n",
+            "<!doctype html\n## HTML Example\n>\n",
+            "<script>\n</\u017fcript>\n## HTML Example\n</script>\n",
+            "##\u00a0HTML Example\n",
             "<![CDATA[\n## HTML Example\n]]>\n",
             "```markdown\n<!-- unclosed example comment\n```\n",
             "~~~\n<!-- unclosed example comment\n~~~\n",
@@ -1888,7 +1891,8 @@ from scripts.lib.gate import ci_gate_contract as contract
 from scripts.lib.document_governance.common_document import load_contract
 bad = '<A\\t:=' + '!\\u00a0\\u00a0:=' * 24 + '!'
 assert re.fullmatch(contract._OWNER_HTML_TAG, bad) is None
-assert re.fullmatch(contract._OWNER_HTML_TAG, bad + '>') is not None
+assert re.fullmatch(contract._OWNER_HTML_TAG, bad + '>') is None
+assert re.fullmatch(contract._OWNER_HTML_TAG, bad.replace('\\u00a0', ' ') + '>') is not None
 source = '# Policy\\n\\n' + bad + '\\n\\n## Actual Owner\\n\\nActual rule.\\n'
 headings = contract._rule_owner_headings(source, load_contract(root=pathlib.Path(sys.argv[1])))
 assert (2, 'Actual Owner') in headings
@@ -1916,13 +1920,22 @@ assert not {'yaml', 'markdown_it', 'jsonschema'} & sys.modules.keys()
             "</span>",
             "<input disabled checked/>",
             "<span a=value b='quoted > value' c=\"line\n<!--\">",
-            "<span a=foo\u00a0b=x>",
             "<span a=\u00a0>",
-            "<span a=foo\u00a0\u00a0:=!>",
         ):
             with self.subTest(text=text):
                 self.assertIsNotNone(HTML_OPEN_CLOSE_TAG_RE.fullmatch(text))
                 self.assertIsNotNone(re.fullmatch(contract._OWNER_HTML_TAG, text))
+        # A Unicode space does not end an unquoted value, so "=" is illegal here.
+        for text in (
+            "<span a=foo\u00a0b=x>",
+            "<span a=foo\u00a0\u00a0:=!>",
+            "<span\u00a0a>",
+            "<span a\u00a0>",
+            "</span\u00a0>",
+        ):
+            with self.subTest(text=text):
+                self.assertIsNone(HTML_OPEN_CLOSE_TAG_RE.fullmatch(text))
+                self.assertIsNone(re.fullmatch(contract._OWNER_HTML_TAG, text))
 
     def test_promotion_readiness_is_reported_by_the_lifecycle_leaf(self) -> None:
         """H-W04-2: SDLC-PROMOTION reuses the lifecycle check's --readiness
