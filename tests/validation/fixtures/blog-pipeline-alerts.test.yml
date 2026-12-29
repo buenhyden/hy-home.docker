@@ -165,7 +165,7 @@ tests:
         runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
 
 # A running receiver stays silent although a report waits. One that reports
-# success and does not take Drive reports is therefore not noticed here.
+# success and does not take Drive reports is the case of BlogDriveExportNotTaken.
 - interval: 15m
   input_series:
   - series: blog_receiver_last_success_timestamp_seconds{service_name="blog-data-receiver"}
@@ -216,6 +216,93 @@ tests:
     exp_alerts: []
   - eval_time: 4h
     alertname: BlogReceiverRunIncomplete
+    exp_alerts: []
+
+# Not taken: a report waits although each run reports success. It fires after
+# an hour and 30 more minutes and ends when the queue is empty.
+- interval: 5m
+  input_series:
+  - series: blog_ingestion_drive_export_oldest_age_seconds{job="blog-ingestion",state="waiting"}
+    values: 0+300x29 0x10
+  - series: blog_receiver_last_outcome{service_name="blog-data-receiver"}
+    values: 1 _ _ 1 _ _ 1 _ _ 1 _ _ 1 _ _ 1 _ _ 1 _ _ 1 _ _ 1 _ _ 1 _ _ 1 _ _ 1 _ _ 1 _ _ 1 _ _ 1 _ _ 1 _ _
+  alert_rule_test:
+  - eval_time: 90m
+    alertname: BlogDriveExportNotTaken
+    exp_alerts: []
+  - eval_time: 100m
+    alertname: BlogDriveExportNotTaken
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+      exp_annotations:
+        summary: '보고서가 1시간 넘게 기다리는데 blog-data 수신기는 정상으로 보고함'
+        description: '수신기가 지난 1시간 안에 1(완료)을 보냈는데도, Gateway의 Drive 보고서가 1시간 넘게 처리되지 않았고 그 상태가 30분 더 이어졌습니다. vault에 쓰이지 않았거나 확인(ACK)이 오지 않은 것입니다. Windows PC에서 blog-data 수신기의 실행 기록에 그 회차가 있는지, 읽지 못한 형식인지 확인하세요. 보고서가 처리되면 해소됩니다. 수신기 신호가 끊기거나 1이 더 오지 않아도 해소되므로 보고서가 처리됐는지 확인하세요.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
+  - eval_time: 160m
+    alertname: BlogDriveExportNotTaken
+    exp_alerts: []
+
+# Success and incomplete in turn: no other rule tells it.
+- interval: 5m
+  input_series:
+  - series: blog_ingestion_drive_export_oldest_age_seconds{job="blog-ingestion",state="waiting"}
+    values: 0+300x40
+  - series: blog_receiver_last_outcome{service_name="blog-data-receiver"}
+    values: 1 _ _ 0 _ _ 1 _ _ 0 _ _ 1 _ _ 0 _ _ 1 _ _ 0 _ _ 1 _ _ 0 _ _ 1 _ _ 0 _ _
+  alert_rule_test:
+  - eval_time: 100m
+    alertname: BlogDriveExportNotTaken
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        domain: apps
+      exp_annotations:
+        summary: '보고서가 1시간 넘게 기다리는데 blog-data 수신기는 정상으로 보고함'
+        description: '수신기가 지난 1시간 안에 1(완료)을 보냈는데도, Gateway의 Drive 보고서가 1시간 넘게 처리되지 않았고 그 상태가 30분 더 이어졌습니다. vault에 쓰이지 않았거나 확인(ACK)이 오지 않은 것입니다. Windows PC에서 blog-data 수신기의 실행 기록에 그 회차가 있는지, 읽지 못한 형식인지 확인하세요. 보고서가 처리되면 해소됩니다. 수신기 신호가 끊기거나 1이 더 오지 않아도 해소되므로 보고서가 처리됐는지 확인하세요.'
+        runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0040-alloy.md'
+
+# The PC wakes after a night and its first run takes what waited: no alert.
+- interval: 5m
+  input_series:
+  - series: blog_ingestion_drive_export_oldest_age_seconds{job="blog-ingestion",state="waiting"}
+    values: 36000+300x12 0x20
+  - series: blog_receiver_last_outcome{service_name="blog-data-receiver"}
+    values: _x11 1 _ _ 1 _ _ 1 _ _ 1 _ _ 1 _ _ 1
+  alert_rule_test:
+  - eval_time: 61m
+    alertname: BlogDriveExportNotTaken
+    exp_alerts: []
+  - eval_time: 105m
+    alertname: BlogDriveExportNotTaken
+    exp_alerts: []
+
+# The same wait with only incomplete runs, or with no run at all: this rule is
+# silent. BlogReceiverRunIncomplete and BlogReceiverRunStale have cases of their own.
+- interval: 5m
+  input_series:
+  - series: blog_ingestion_drive_export_oldest_age_seconds{job="blog-ingestion",state="waiting"}
+    values: 0+300x40
+  - series: blog_receiver_last_outcome{service_name="blog-data-receiver"}
+    values: 0x40
+  alert_rule_test:
+  - eval_time: 3h
+    alertname: BlogDriveExportNotTaken
+    exp_alerts: []
+
+- interval: 5m
+  input_series:
+  - series: blog_ingestion_drive_export_oldest_age_seconds{job="blog-ingestion",state="waiting"}
+    values: 0+300x40
+  - series: blog_receiver_last_outcome{service_name="blog-data-receiver"}
+    values: 1 _x40
+  alert_rule_test:
+  - eval_time: 100m
+    alertname: BlogDriveExportNotTaken
+    exp_alerts: []
+  - eval_time: 3h
+    alertname: BlogDriveExportNotTaken
     exp_alerts: []
 
 # The Gateway cannot be scraped: the rule falls back and fires although nothing
