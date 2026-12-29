@@ -156,6 +156,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_openbao_owner_scripts",
                 "tests.validation.test_restic_offsite_artifact",
                 "tests.validation.test_restic_offsite_cap",
+                "tests.validation.test_mng_pg_backup_without_archive",
                 "tests.validation.test_openbao_audit_rotation",
                 "tests.validation.test_openbao_owned_image_contract",
                 "tests.validation.test_prepare_openbao_materials",
@@ -204,8 +205,9 @@ class GithubWorkflowContractTests(unittest.TestCase):
         # SQL (46); A08 moved the workflow candidate rehearsal to the pin leaf;
         # n8n workflow backup its scan with the installed gitleaks (46 -> 47);
         # retiring Hermes research delivery flows removed 4 delivery SQL classes (43).
-        # The study note relay has a ledger of its own (44).
-        self.assertEqual(44, len(optional))
+        # The study note relay has a ledger of its own (44), and the backup of mng-pg
+        # restores without the WAL archive (45).
+        self.assertEqual(45, len(optional))
         self.assertEqual(len(optional), len(set(optional)))
         self.assertTrue(
             all(scope.rsplit(".", 1)[0] in required_modules for scope in optional)
@@ -440,7 +442,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
             boundary = split_args.index("--optional-runtime-skips")
             optional.extend(split_args[boundary + 1 : -1])
         self.assertNotIn(module, optional)
-        self.assertEqual(44, len(optional))  # counted above
+        self.assertEqual(45, len(optional))  # counted above
         # C07 (D-05): the wiki consumer tests left the Compose bundle for their
         # own leaf, required there with their native classes optional; C10 added
         # the isolated API-stub and runner classes (eight in all).

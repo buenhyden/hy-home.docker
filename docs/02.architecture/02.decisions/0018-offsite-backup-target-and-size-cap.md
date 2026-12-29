@@ -1,6 +1,6 @@
 ---
 title: "Offsite Backup Target with an Enforced Size Cap"
-version: "2.0.6"
+version: "2.0.7"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -112,7 +112,8 @@ Costs are order-of-magnitude list-price estimates from 2026-09-25.
 1. One remote Restic repository in a Cloudflare R2 bucket receives the state
    and host snapshots by `restic copy` after the local backup and `check`.
 2. pgBackRest reaches the remote copy through its repository directory in the
-   state set (day-level remote RPO). WAL-level remote RPO through
+   state set (day-level remote RPO). Since 2026-12-29 the set leaves the WAL segments
+   of `mng` out after a backup that carries the WAL it needs. WAL-level remote RPO through
    `repo2-type=s3` needs a new decision.
 3. The R2 repository never passes 10 GB. Every upload that could take the
    stored bytes past 8.5 GB is refused; the projection adds 5% for pack
@@ -176,6 +177,10 @@ On 2026-12-29 the owner kept the cap and directed a fourth in-place amendment: a
 owner-run `repack`. The trim of that day freed almost nothing, because
 2.1 GiB of unused data shares its packs with used data, which `prune` never rewrites, or
 is still under the lock.
+
+On the same day the owner directed a fifth in-place amendment: the state set leaves out the
+WAL segments of `mng`, after a good backup, and the change log of the SeaweedFS filer. They were most of the daily
+growth. A copy restores PostgreSQL to the end of a backup, not to a time between two.
 
 If a cloud KMS is later chosen for OpenBao unseal
 ([PROD-ADR-0025](0025-openbao-unseal-method.md)), decide whether it shares the R2

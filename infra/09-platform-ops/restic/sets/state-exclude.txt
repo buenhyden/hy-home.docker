@@ -3,5 +3,8 @@
 # brings back; their SeaweedFS collections are rewritten daily.
 /src/state/volumes/data/seaweedfs/volume/loki-bucket_*
 /src/state/volumes/data/seaweedfs/volume/tempo-bucket_*
+# The change log of the SeaweedFS filer. The filer export does not name it, so no
+# restore could read it. A bucket cannot have this collection name.
+/src/state/volumes/data/seaweedfs/volume/_meta_*
 # pgBackRest writes a temporary file and renames it when complete.
 *.pgbackrest.tmp

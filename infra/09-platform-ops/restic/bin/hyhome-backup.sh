@@ -95,10 +95,18 @@ cleanup() {
 trap cleanup EXIT
 
 status=0
+mng_wal_in_backup=0
 if running mng-pg; then
     type="incr"
     [[ "$(date +%u)" == 7 ]] && type="full"
-    docker exec -u postgres mng-pg pgbackrest --stanza=mng --type="$type" backup || status=1
+    # --archive-copy: the backup carries the WAL that it needs to become consistent.
+    # Only after such a backup may the state set leave the WAL archive out.
+    if docker exec -u postgres mng-pg pgbackrest --stanza=mng --type="$type" --archive-copy backup; then
+        mng_wal_in_backup=1
+    else
+        echo "mng-pg backup failed: the state set keeps its WAL archive, and R2 may refuse the larger copy" >&2
+        status=1
+    fi
     docker exec -u postgres mng-pg sh -c 'pg_dumpall --globals-only -U "$POSTGRES_USER"' \
         >"$staging/mng-pg-globals.sql" || status=1
 else
@@ -317,7 +325,7 @@ if (( state_kib >= max_gib * 1024 * 1024 )); then
     status=1
     restic_ok=false
 else
-    "${compose[@]}" run --rm --no-deps restic backup || { status=1; restic_ok=false; }
+    "${compose[@]}" run --rm --no-deps -e HYHOME_MNG_WAL_IN_BACKUP="$mng_wal_in_backup" restic backup || { status=1; restic_ok=false; }
 fi
 "${compose[@]}" run --rm --no-deps restic check || { status=1; restic_ok=false; }
 

@@ -2083,7 +2083,7 @@ class BackupContractTests(unittest.TestCase):
         exclude = (ROOT / RESTIC_DIR / "sets/state-exclude.txt").read_text(
             encoding="utf-8"
         )
-        for collection in ("loki-bucket", "tempo-bucket"):
+        for collection in ("loki-bucket", "tempo-bucket", "_meta"):
             self.assertIn(
                 f"/src/state/volumes/data/seaweedfs/volume/{collection}_*\n", exclude
             )
@@ -3816,9 +3816,9 @@ class BackupRestoreRehearsalTests(unittest.TestCase):
         for sub in (
             "repo-state",
             "repo-host",
-            "pgbackrest",
+            "pgbackrest/archive/mng/18-1/000000010000006A",
             "dev-pgbackrest",
-            "vol/ai/comfyui/input",
+            "vol/management/jupyterlab",
             "vol/management/pg",
             "staging",
             "secrets",
@@ -3826,7 +3826,16 @@ class BackupRestoreRehearsalTests(unittest.TestCase):
         ):
             (base / sub).mkdir(parents=True)
         (base / "out").chmod(0o777)
-        (base / "vol/ai/comfyui/input/a.txt").write_text("payload", encoding="utf-8")
+        archive = base / "pgbackrest/archive/mng"
+        for name in (
+            "archive.info",
+            "18-1/00000002.history",
+            "18-1/000000010000006A/segment.zst",
+        ):
+            (archive / name).write_text("synthetic", encoding="utf-8")
+        (base / "vol/management/jupyterlab/a.txt").write_text(
+            "payload", encoding="utf-8"
+        )
         (base / "vol/management/pg/PG_VERSION").write_text("18", encoding="utf-8")
         (base / "secrets/x.txt").write_text("synthetic-secret", encoding="utf-8")
         (base / "dev-pgbackrest/backup.info").write_text(
@@ -3837,7 +3846,9 @@ class BackupRestoreRehearsalTests(unittest.TestCase):
         (base / "pw").chmod(0o644)
         restic_dir = ROOT / RESTIC_DIR
 
-        def run(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+        def run(
+            *args: str, check: bool = True, env: tuple[str, ...] = ()
+        ) -> subprocess.CompletedProcess[str]:
             return self.docker(
                 "run",
                 "--rm",
@@ -3882,6 +3893,7 @@ class BackupRestoreRehearsalTests(unittest.TestCase):
                 f"{base}/env:/src/host/env/.env:ro",
                 "-v",
                 f"{base}/out:/out",
+                *(part for value in env for part in ("-e", value)),
                 "--entrypoint",
                 "/bin/sh",
                 self.RESTIC_IMAGE,
@@ -3896,9 +3908,16 @@ class BackupRestoreRehearsalTests(unittest.TestCase):
         run("backup")
         run("check")
         listing = run("cmd", "state", "ls", "latest").stdout
-        self.assertIn("/src/state/volumes/ai/comfyui/input/a.txt", listing)
+        self.assertIn("/src/state/volumes/management/jupyterlab/a.txt", listing)
         self.assertNotIn("PG_VERSION", listing)
         self.assertIn("/src/state/dev-pgbackrest/backup.info", listing)
+        # Without the word of the scheduler the WAL stays in the set.
+        self.assertIn("segment.zst", listing)
+        run("backup", env=("HYHOME_MNG_WAL_IN_BACKUP=1",))
+        listing = run("cmd", "state", "ls", "latest").stdout
+        self.assertNotIn("segment.zst", listing)
+        self.assertIn("/src/state/pgbackrest/archive/mng/archive.info", listing)
+        self.assertIn("18-1/00000002.history", listing)
         # Restore runs in a plain container (RUN-0021): the hardened job has no
         # CHOWN/FOWNER to reapply ownership and must never write a source.
         self.docker(
@@ -4139,7 +4158,7 @@ class SeaweedfsRehearsalTests(unittest.TestCase):
         )
         lab = render(
             ["--env-file", "labs/.env.example", "-f", "labs/lakehouse/docker-compose.yml",
-             "--profile", "lakehouse"],
+             "--profile", "lab-lakehouse"],
             {
                 "LAB_DATA_DIR": str(cls.dir / "lab"),
                 "LAB_SECRETS_GID": str(os.getgid()),
@@ -4855,6 +4874,12 @@ class SeaweedfsRehearsalTests(unittest.TestCase):
         data = self.dir / "data/seaweedfs"
         for sub in ("volume", "master"):
             shutil.copytree(data / sub, backup / sub)
+        # The state set leaves the change log of the filer out.
+        change_log = list((backup / "volume").glob("_meta_*.dat"))
+        self.assertTrue(change_log, "the rehearsal has no change log to leave out")
+        self.assertNotIn(b"/topics/.system/log", meta)
+        for path in (backup / "volume").glob("_meta_*"):
+            path.unlink()
         self.compose("down", "--timeout", "10", check=True)
         for sub in ("volume", "master", "filer"):
             shutil.rmtree(data / sub)

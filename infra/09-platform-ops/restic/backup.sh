@@ -96,9 +96,15 @@ case "$action" in
         echo /src/state/exports >>"$list"
         echo /src/state/pgbackrest >>"$list"
         echo /src/state/dev-pgbackrest >>"$list"
+        # WAL segments of mng-pg are 70 to 90 MB a day. hyhome-backup.sh sets this after
+        # a backup that carries its own WAL; any other run keeps them.
+        set --
+        if [ "${HYHOME_MNG_WAL_IN_BACKUP:-}" = 1 ]; then
+            set -- --exclude '/src/state/pgbackrest/archive/mng/*/[0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F]'
+        fi
         RESTIC_REPOSITORY="$(repo_for state)" restic backup \
             --host hy-home --tag hyhome-state \
-            --exclude-file "$SETS_DIR/state-exclude.txt" --exclude-caches \
+            --exclude-file "$SETS_DIR/state-exclude.txt" --exclude-caches "$@" \
             --files-from-verbatim "$list"
         RESTIC_REPOSITORY="$(repo_for host)" restic backup \
             --host hy-home --tag hyhome-host \
