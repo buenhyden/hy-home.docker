@@ -3643,10 +3643,10 @@
       "security_disposition": "approved-node24"
     },
     "github/codeql-action/upload-sarif": {
-      "sha": "915412ff23e8b7659517e607487dbeae018f2934",
+      "sha": "536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
       "runtime": "node24",
-      "manifest_url": "https://raw.githubusercontent.com/github/codeql-action/915412ff23e8b7659517e607487dbeae018f2934/upload-sarif/action.yml",
-      "retrieved_at": "2026-12-15",
+      "manifest_url": "https://raw.githubusercontent.com/github/codeql-action/536ab0cf61cdc964bbc218ac93b5274e7c297b2c/upload-sarif/action.yml",
+      "retrieved_at": "2026-12-29",
       "consumers": [
         ".github/workflows/ci-quality.yml"
       ],

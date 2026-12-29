@@ -2165,12 +2165,13 @@ def validate_rule_owners(
     return tuple(findings)
 
 
-# Commit only complete attributes: Unicode whitespace is also legal inside an
-# unquoted value, so check the boundary before making the repetition possessive.
+# Whitespace inside a tag is ASCII only, as in markdown-it-py 4.4 and CommonMark:
+# Unicode whitespace is part of an unquoted value.
 _OWNER_HTML_TAG = (
-    r"(?:<[A-Za-z][A-Za-z0-9-]*(?:\s+[a-zA-Z_:][a-zA-Z0-9:._-]*"
-    r"(?:\s*=\s*(?:[^\"'=<>`\x00-\x20]+|'[^']*'|\"[^\"]*\"))?(?=\s|/?>))*+\s*/?>"
-    r"|</[A-Za-z][A-Za-z0-9-]*\s*>)"
+    r"(?:<[A-Za-z][A-Za-z0-9-]*(?:[ \t\n\r]+[a-zA-Z_:][a-zA-Z0-9:._-]*"
+    r"(?:[ \t\n\r]*=[ \t\n\r]*(?:[^\"'=<>`\x00-\x20]+|'[^']*'|\"[^\"]*\"))?"
+    r"(?=[ \t\n\r]|/?>))*+[ \t\n\r]*/?>"
+    r"|</[A-Za-z][A-Za-z0-9-]*[ \t\n\r]*>)"
 )
 
 
@@ -2179,13 +2180,13 @@ def _owner_html_end(line: str, *, paragraph: bool) -> str | None:
     line = re.sub(r"^ {0,3}", "", line)
     for opening, closing, flags in (
         (
-            r"<(script|pre|style|textarea)(?=\s|>|$)",
-            r"</(?:script|pre|style|textarea)>",
+            r"<(?a:script|pre|style|textarea)(?=\s|>|$)",
+            r"</(?a:script|pre|style|textarea)>",
             re.I,
         ),
         (r"<\?", r"\?>", 0),
         (r"<!\[CDATA\[", r"\]\]>", 0),
-        (r"<![A-Z]", r">", 0),
+        (r"<![A-Za-z]", r">", 0),
     ):
         if re.match(opening, line, flags):
             return closing
@@ -2196,7 +2197,7 @@ def _owner_html_end(line: str, *, paragraph: bool) -> str | None:
         "nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|"
         "td|tfoot|th|thead|title|tr|track|ul"
     )
-    if re.match(rf"</?(?:{tags})(?=\s|/?>|$)", line, re.I):
+    if re.match(rf"</?(?a:{tags})(?=\s|/?>|$)", line, re.I):
         return r"^[ \t]*$"
     return (
         r"^[ \t]*$"
@@ -2293,7 +2294,7 @@ def _owner_visible_lines(lines: list[str], marker: str) -> tuple[list[str], bool
         )
         visible.append(masked)
         paragraph = bool(masked.strip()) and not re.match(
-            r"^ {0,3}#{1,6}(?:\s|$)", masked
+            r"^ {0,3}#{1,6}(?:[ \t]|$)", masked
         )
     return visible, marked
 
@@ -2313,7 +2314,7 @@ def _rule_owner_headings(text: str, core: Mapping) -> tuple[tuple[int, str], ...
     headings = tuple(
         (len(match[1]), match[2])
         for line in visible
-        if (match := re.fullmatch(r"(#{1,6})\s+(.+?)\s*", line))
+        if (match := re.fullmatch(r"(#{1,6})[ \t]+(.+?)\s*", line))
     )
     if marked or any(
         level == 2 and title in core["headings"] for level, title in headings
