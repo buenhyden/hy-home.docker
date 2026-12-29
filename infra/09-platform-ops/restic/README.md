@@ -1,13 +1,13 @@
 ---
 title: "Restic Backup Jobs"
-version: "2.1.4"
+version: "2.1.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-24"
+updated: "2026-12-29"
 ---
 
 # Restic Backup Jobs
@@ -96,7 +96,8 @@ restic/
   실패해도 이를 `hyhome_backup_offsite_repo_bytes`로 기록합니다. `cmd`는 읽기
   명령만 넘깁니다.
   원격 삭제는 owner가 확인 값과 함께 실행하는 `forget-prune`(매달)과,
-  snapshot을 지우지 않고 쓰이지 않는 pack만 지우는 `prune`, 승인한 날짜보다
+  snapshot을 지우지 않고 쓰이지 않는 pack만 지우는 `prune`, 일부만 쓰이는 pack을 상한 아래의 남은
+  공간만큼 다시 싸는 `repack`, 승인한 날짜보다
   오래된 snapshot을 로컬과 같은 날짜로 지우는 `trim`, 예전 memory export를
   담은 snapshot만 목록 SHA-256 확인 값으로 다시 쓰는 `memory-export-rewrite`뿐입니다
   (`memory-export-targets`는 읽기 전용 목록; RUN-0021 8.5, 무료 한도 관리는 8.6).

@@ -1,6 +1,6 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.6.13"
+version: "2.6.14"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -517,7 +517,7 @@ Evidence에는 실행 시각, 지운 snapshot 수, 전후 `R2 repository size`�
 8개만 지웠고 12개는 30일 lock에 거부됐다. R2 크기는 8,453,045,895에서 8,453,041,690 byte로 거의 그대로다. 쓰이지 않는
 2.107 GiB가 아직 쓰는 데이터와 같은 pack에 있거나 lock 아래에 있어서, `--max-repack-size 0`으로는 비워지지 않는다. 이어진
 `check`는 `no errors were found`였다. 같은 날 owner는 상한 8.5 GB를 유지하기로 했다. 남은 여유가 약 47 MB라 다음 백업부터
-업로드가 거부될 수 있고, 그동안 로컬 백업은 이어진다. lock이 풀린 pack을 조금씩 다시 싸는 방법은 별도 설계와 승인이 필요하다.
+업로드가 거부될 수 있고, 그동안 로컬 백업은 이어진다. lock이 풀린 pack을 조금씩 다시 싸는 방법은 아래 `repack`이다.
 
 snapshot은 그대로 두고 어떤 snapshot도 쓰지 않는 pack만 지우려면 owner가 `prune`을 실행한다(approval:
 원격 삭제). `forget-prune`이 lock에 거부된 snapshot 때문에 prune에 닿지 못할 때, 또는 상한에 가까울 때 쓴다:
@@ -537,6 +537,31 @@ bucket policy"로 멈췄다(pack은 지우지 않음, 이어진 check는 `no err
 8.1과 달리 `index/`가 lock 아래에 있다는 뜻이다. owner가 Cloudflare의 bucket lock 규칙에서
 `index/`를 덮는 규칙(빈 prefix나 bucket 전체 규칙 포함)을 지운 뒤에야 `prune`·`forget-prune`·`trim`이
 끝까지 간다. 그 전에는 다시 실행하지 않는다.
+
+쓰이지 않는 byte가 쓰는 데이터와 같은 pack에 있으면 `prune`으로는 비워지지 않는다. 이때 owner가 `repack`을 실행한다(approval: 원격 삭제). snapshot은 지우지 않는다. 새 pack을 먼저 올리고 옛 pack을 나중에 지우므로, 한 번에
+다시 싸는 양은 상한까지 남은 공간의 95%를 넘지 않는다. 확인 값 없이 실행하면 계획만 출력하고 exit 64로 끝난다:
+
+```bash
+docker compose --profile backup run --rm --no-deps restic-offsite repack
+# 계획의 "to repack"과 "total prune"을 승인한 뒤 실행한다
+docker compose --profile backup run --rm --no-deps \
+  -e HYHOME_REPACK_CONFIRM=repack-below-the-cap restic-offsite repack
+```
+
+- `index/`를 덮는 lock 규칙이 없어야 한다(위 2026-11-25 기록). 2026-12-29의 `trim`은 옛 index를 지우고 끝까지 갔다.
+- 실행 전에 `trim`과 같이 `hyhome-backup.timer`를 멈추고 `hyhome-backup.service`가 `inactive`인지 확인한다.
+- 마지막 줄 `R2 repository size: <전> -> <후> bytes`와 restic의 `unable to remove`, `unused size after prune`을 함께 본다. 크기는
+  약 1 MB 단위로만 보이므로 작은 단계는 그대로인 것처럼 보일 수 있다.
+- `unable to remove`가 나오면 멈춘다. 고른 pack이 30일 lock 아래에 있어, 쓰는 부분이 lock이 풀린 뒤의 `prune`까지 두 번 저장된다.
+- 며칠 치 업로드가 들어갈 공간이 생기면 멈춘다. 공간이 늘수록 한 단계도 커져서, lock 아래의 pack을 고르면 그 공간을
+  다시 다 쓸 수 있다. `-e BACKUP_OFFSITE_MAX_BYTES=<더 작은 byte>`를 더하면 단계가 작아진다.
+- restic은 쓰이지 않는 부분이 약 5% 남으면 더 다시 싸지 않는다. 2.1 GiB가 모두 비워지지는 않는다.
+- 중간에 멈춘 run은 배타 lock을 남긴다. 아래 `trim`의 `restic unlock` 절차를 따른다.
+- 남은 공간이 pack 하나(22 MB)보다 적으면 `refused`와 exit 66으로 끝나고 아무것도 바꾸지 않는다.
+- index를 새로 쓰는 동안 크기가 잠깐 상한을 조금 넘을 수 있다. 10 GB 한도에는 닿지 않는다.
+- 끝나면 `restic-offsite check`로 `no errors were found`를 확인하고 타이머를 다시 켠다.
+
+2026-12-29에 임시 저장소로만 시험했고 R2에서는 아직 실행하지 않았다.
 
 오래된 snapshot을 날짜 기준으로 지우려면 owner가 로컬과 R2에 **같은 날짜**로 `trim`을 실행한다
 (approval: 로컬과 원격 삭제). 날짜는 UTC 기준이다. 03:30 KST 백업은 전날 18:30Z쯤의 snapshot이므로

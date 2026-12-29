@@ -2378,8 +2378,8 @@ docker() {
         self.assertIn("copy --no-lock --from-repo", script)
         self.assertNotIn("set -x", script)
         self.assertIn("forget | prune | unlock | rewrite)", script)
-        # Remote deletion lives only in the two confirmed owner actions:
-        # forget-prune, and prune, which deletes unused packs and no snapshot.
+        # Remote deletion lives only in the confirmed owner actions. prune and
+        # repack remove no snapshot.
         prune = script.split("forget-prune)")[1].split(";;")[0]
         unused = script.split("\n    prune)")[1].split(";;")[0]
         self.assertIn(
@@ -2392,6 +2392,9 @@ docker() {
         self.assertIn("--keep-within 30d", prune)
         # A recovery artifact (RUN-0105 W3b) is never thinned by the policy.
         self.assertIn("--keep-tag hy-home-openbao-w3", prune)
+        repack = script.split("    repack)")[1].split(";;")[0]
+        self.assertIn('"${HYHOME_REPACK_CONFIRM:-}" != "repack-below-the-cap"', repack)
+        self.assertNotIn("forget", repack)
         trim = script.split("    trim)")[1].split(";;")[0]
         self.assertIn('!= "delete-snapshots-before-$1" ]', trim)
         self.assertIn("restic prune --max-repack-size 0", trim)
@@ -2407,6 +2410,7 @@ docker() {
         outside = (
             script.replace(prune, "")
             .replace(unused, "")
+            .replace(repack, "")
             .replace(trim, "")
             .replace(rewrite, "")
         )

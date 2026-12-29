@@ -1,10 +1,11 @@
 #!/bin/sh
 # Offsite Restic entrypoint (PROD-ADR-0018): one Cloudflare R2 repository that
 # receives the snapshots of both local repositories (state and host).
-# Usage: offsite.sh {snapshots|init|copy|check|forget-prune|prune|trim <YYYY-MM-DD>|memory-export-targets|memory-export-rewrite|restore <host-id> <state-id>|cmd <restic args...>}
+# Usage: offsite.sh {snapshots|init|copy|check|forget-prune|prune|repack|trim <YYYY-MM-DD>|memory-export-targets|memory-export-rewrite|restore <host-id> <state-id>|cmd <restic args...>}
 # The daily run never deletes. forget-prune is the owner-run, separately
 # confirmed monthly procedure that keeps the remote inside the R2 free tier
-# (RUN-0021); prune is the owner-run removal of unused packs alone, and trim the
+# (RUN-0021); prune is the owner-run removal of unused packs alone, repack the
+# owner-run rewriting of partly used packs in the room below the cap, and trim the
 # owner-run removal of snapshots older than a date, run on the local repositories too.
 set -eu
 
@@ -302,6 +303,35 @@ case "$action" in
         echo "R2 repository size: $before -> $after bytes"
         exit "$status"
         ;;
+    repack)
+        # One step that frees the unused part of packs that also hold used data;
+        # no snapshot is removed. Owner-run with its own confirmation (RUN-0021
+        # 8.5). The new packs come before the old ones go, and R2 refuses an old
+        # pack still under the 30-day bucket lock, so a step may be no larger
+        # than the room below the cap (-5% for packing). restic does not know the
+        # lock: a step on locked packs stores their used part twice until a later
+        # prune. BACKUP_OFFSITE_MAX_BYTES makes a step smaller.
+        require_initialized
+        before="$(stored_bytes)"
+        room=$((max_bytes - before))
+        # A pack is about 16 MiB, and can be a little larger.
+        if [ "$room" -lt 22000000 ]; then
+            echo "R2 repository size: $before bytes"
+            echo "refused: $room bytes below the cap are less than one pack" >&2
+            exit 66
+        fi
+        step=$((room * 95 / 100))
+        if [ "${HYHOME_REPACK_CONFIRM:-}" != "repack-below-the-cap" ]; then
+            restic prune --no-lock --dry-run --max-repack-size "$step"
+            echo "planned only; to run it set HYHOME_REPACK_CONFIRM=repack-below-the-cap" >&2
+            exit 64
+        fi
+        status=0
+        restic prune --max-repack-size "$step" || status=$?
+        after="$(stored_bytes)" || { after=unreadable; [ "$status" -ne 0 ] || status=65; }
+        echo "R2 repository size: $before -> $after bytes"
+        exit "$status"
+        ;;
     trim)
         # Deletes R2 snapshots older than the date, then unused packs. Owner-run,
         # with the date repeated in the confirmation (RUN-0021 8.5). Run the
@@ -444,7 +474,7 @@ case "$action" in
     cmd)
         case "${1:-}" in
             forget | prune | unlock | rewrite)
-                echo "'$1' is not run directly; use forget-prune, prune, trim or memory-export-rewrite (RUN-0021 8.5)" >&2
+                echo "'$1' is not run directly; use forget-prune, prune, repack, trim or memory-export-rewrite (RUN-0021 8.5)" >&2
                 exit 64
                 ;;
             snapshots | stats | ls | cat | find | check | diff | dump | list | version) ;;

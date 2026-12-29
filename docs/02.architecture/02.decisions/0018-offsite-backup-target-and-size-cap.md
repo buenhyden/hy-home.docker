@@ -1,13 +1,13 @@
 ---
 title: "Offsite Backup Target with an Enforced Size Cap"
-version: "2.0.5"
+version: "2.0.6"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-24"
+updated: "2026-12-29"
 artifact_id: "PROD-ADR-0018"
 parent_ids:
 - "PROD-AD-0004"
@@ -125,7 +125,8 @@ Costs are order-of-magnitude list-price estimates from 2026-09-25.
 4. The bucket keeps a 30-day lock, and the host token is scoped to that bucket.
    The daily run never deletes; remote `forget-prune` is a separate,
    owner-run monthly procedure, `prune` is the owner-run removal of packs
-   no snapshot uses, and `trim` the owner-run removal of snapshots older than
+   no snapshot uses, `repack` the owner-run rewriting of partly used packs within the
+   room below the cap, and `trim` the owner-run removal of snapshots older than
    an approved date, run on the local repositories with the same date so the
    next copy does not upload them again (RUN-0021 8.5). Snapshot times are not upload times, so
    either can meet objects still under the lock.
@@ -170,6 +171,11 @@ On 2026-12-24 the owner directed a third in-place amendment: the upload cap move
 from 7.5 GB to 8.5 GB. The 10 GB ceiling, the 5% projection and the 30-day lock
 stay. The step leaves 1.5 GB below the ceiling and frees no space, so the remote
 `forget-prune` of 2026-12-28 stays due.
+
+On 2026-12-29 the owner kept the cap and directed a fourth in-place amendment: an
+owner-run `repack`. The trim of that day freed almost nothing, because
+2.1 GiB of unused data shares its packs with used data, which `prune` never rewrites, or
+is still under the lock.
 
 If a cloud KMS is later chosen for OpenBao unseal
 ([PROD-ADR-0025](0025-openbao-unseal-method.md)), decide whether it shares the R2
