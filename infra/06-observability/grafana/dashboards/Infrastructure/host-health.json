@@ -302,6 +302,74 @@
       "description": "HostSwapThrashing fires above 1000 for 15 minutes."
     },
     {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Synchronous writes",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "rate(node_disk_flush_requests_total{job=\"node-exporter\",device=~\"sd[a-z]+\"}[5m])",
+          "legendFormat": "{{device}}"
+        }
+      ],
+      "description": "Flushes per second. All containers share the journal of the HDD, so one that waits for a flush holds the others back. About 15 a second with 30 ms each on 2026-12-29."
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Most write requests by container",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "iops"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "Prometheus"
+          },
+          "expr": "topk(8, sum by (name) (rate(container_fs_writes_total{name!=\"\",device=\"/dev/sdb\"}[5m])))",
+          "legendFormat": "{{name}}"
+        }
+      ],
+      "description": "Requests to the HDD, not bytes: small synchronous writes load it more than large ones."
+    },
+    {
       "id": 8,
       "type": "stat",
       "title": "Disk health",
@@ -313,7 +381,7 @@
         "h": 6,
         "w": 6,
         "x": 0,
-        "y": 24
+        "y": 32
       },
       "fieldConfig": {
         "defaults": {
@@ -360,7 +428,7 @@
         "h": 6,
         "w": 6,
         "x": 6,
-        "y": 24
+        "y": 32
       },
       "fieldConfig": {
         "defaults": {
@@ -424,7 +492,7 @@
         "h": 6,
         "w": 6,
         "x": 12,
-        "y": 24
+        "y": 32
       },
       "fieldConfig": {
         "defaults": {
@@ -457,7 +525,7 @@
         "h": 6,
         "w": 6,
         "x": 18,
-        "y": 24
+        "y": 32
       },
       "fieldConfig": {
         "defaults": {
@@ -490,7 +558,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 30
+        "y": 38
       },
       "fieldConfig": {
         "defaults": {
