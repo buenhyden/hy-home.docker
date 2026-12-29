@@ -1,0 +1,151 @@
+rule_files:
+- /rules/alert_rules.local.k3s.yml
+evaluation_interval: 1m
+tests:
+# One pod of three kinds of workload is missing; a rollout of ten minutes is quiet.
+- interval: 1m
+  input_series:
+  - series: kube_deployment_status_replicas_unavailable{cluster="k3d-hyhome",namespace="argocd",deployment="argocd-server",job="kubernetes-pods"}
+    values: 1x60
+  - series: kube_deployment_status_replicas_unavailable{cluster="k3d-hyhome",namespace="traefik",deployment="traefik",job="kubernetes-pods"}
+    values: 1x10 0x50
+  - series: kube_daemonset_status_number_unavailable{cluster="k3d-hyhome",namespace="metallb-system",daemonset="speaker",job="kubernetes-pods"}
+    values: 2x60
+  # Two exporters overlap.
+  - series: kube_statefulset_replicas{cluster="k3d-hyhome",namespace="argocd",statefulset="controller",job="kubernetes-pods",instance="a"}
+    values: 1x60
+  - series: kube_statefulset_status_replicas_ready{cluster="k3d-hyhome",namespace="argocd",statefulset="controller",job="kubernetes-pods",instance="a"}
+    values: 0x60
+  - series: kube_statefulset_replicas{cluster="k3d-hyhome",namespace="argocd",statefulset="controller",job="kubernetes-pods",instance="b"}
+    values: 1x60
+  - series: kube_statefulset_status_replicas_ready{cluster="k3d-hyhome",namespace="argocd",statefulset="controller",job="kubernetes-pods",instance="b"}
+    values: 0x60
+  - series: rollout_info_replicas_unavailable{cluster="k3d-hyhome",namespace="apps",name="adminer"}
+    values: 1x60
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: K3sWorkloadUnavailable
+    exp_alerts: []
+  - eval_time: 40m
+    alertname: K3sWorkloadUnavailable
+    exp_alerts:
+    - exp_labels: {namespace: argocd, kind: deployment, workload: argocd-server, severity: warning, domain: k8s}
+      exp_annotations:
+        summary: 'argocd/argocd-server 파드 부족'
+        description: 'deployment argocd/argocd-server의 파드 1개가 30분 넘게 준비되지 않았습니다. `kubectl describe`의 이벤트를 확인하세요.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md
+    - exp_labels: {namespace: metallb-system, kind: daemonset, workload: speaker, severity: warning, domain: k8s}
+      exp_annotations:
+        summary: 'metallb-system/speaker 파드 부족'
+        description: 'daemonset metallb-system/speaker의 파드 2개가 30분 넘게 준비되지 않았습니다. `kubectl describe`의 이벤트를 확인하세요.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md
+    - exp_labels: {namespace: argocd, kind: statefulset, workload: controller, severity: warning, domain: k8s}
+      exp_annotations:
+        summary: 'argocd/controller 파드 부족'
+        description: 'statefulset argocd/controller의 파드 1개가 30분 넘게 준비되지 않았습니다. `kubectl describe`의 이벤트를 확인하세요.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md
+    - exp_labels: {namespace: apps, kind: rollout, workload: adminer, severity: warning, domain: k8s}
+      exp_annotations:
+        summary: 'apps/adminer 파드 부족'
+        description: 'rollout apps/adminer의 파드 1개가 30분 넘게 준비되지 않았습니다. `kubectl describe`의 이벤트를 확인하세요.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md
+# An application that recovers is quiet; Progressing alone is told after
+# two hours, and a change from Degraded to Unknown does not start the wait again.
+- interval: 1m
+  input_series:
+  - series: argocd_app_info{cluster="k3d-hyhome",name="broken",health_status="Degraded",sync_status="OutOfSync"}
+    values: 1x15 _x115
+  - series: argocd_app_info{cluster="k3d-hyhome",name="broken",health_status="Unknown",sync_status="Unknown"}
+    values: _x16 1x114
+  - series: argocd_app_info{cluster="k3d-hyhome",name="mended",health_status="Degraded",sync_status="OutOfSync"}
+    values: 1x15 _x75
+  - series: argocd_app_info{cluster="k3d-hyhome",name="mended",health_status="Healthy",sync_status="Synced"}
+    values: _x16 1x75
+  - series: argocd_app_info{cluster="k3d-hyhome",name="busy",health_status="Progressing",sync_status="Synced"}
+    values: 1x130
+  alert_rule_test:
+  - eval_time: 14m
+    alertname: ArgocdAppUnhealthy
+    exp_alerts: []
+  - eval_time: 100m
+    alertname: ArgocdAppStuckProgressing
+    exp_alerts: []
+  - eval_time: 125m
+    alertname: ArgocdAppStuckProgressing
+    exp_alerts:
+    - exp_labels: {name: busy, severity: warning, domain: k8s}
+      exp_annotations:
+        summary: 'Argo CD 앱 busy 2시간 넘게 진행 중'
+        description: 'busy이 2시간 넘게 Progressing입니다. 파드가 준비되어도 LoadBalancer 주소처럼 끝나지 않은 리소스가 있을 수 있습니다.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md
+  - eval_time: 40m
+    alertname: ArgocdAppUnhealthy
+    exp_alerts:
+    - exp_labels: {name: broken, severity: warning, domain: k8s}
+      exp_annotations:
+        summary: 'Argo CD 앱 broken 상태 이상'
+        description: 'broken이 30분 넘게 정상이 아닙니다(Degraded, Missing 또는 Unknown). Argo CD에서 실패한 리소스를 확인하세요.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md
+  - eval_time: 50m
+    alertname: ArgocdAppOutOfSync
+    exp_alerts: []
+  - eval_time: 70m
+    alertname: ArgocdAppOutOfSync
+    exp_alerts:
+    - exp_labels: {name: broken, severity: warning, domain: k8s}
+      exp_annotations:
+        summary: 'Argo CD 앱 broken 동기화 안 됨'
+        description: 'broken이 1시간 넘게 Git과 다르거나 비교하지 못했습니다. 자동 동기화 실패와 저장소 접근을 확인하세요.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md
+# Ten days are left for one certificate, 200 for the other, which is not ready.
+- interval: 1m
+  input_series:
+  - series: certmanager_certificate_expiration_timestamp_seconds{cluster="k3d-hyhome",exported_namespace="apps",name="soon"}
+    values: 871200x90
+  - series: certmanager_certificate_expiration_timestamp_seconds{cluster="k3d-hyhome",exported_namespace="apps",name="late"}
+    values: 17280000x90
+  # Never issued: the exporter tells 0.
+  - series: certmanager_certificate_expiration_timestamp_seconds{cluster="k3d-hyhome",exported_namespace="apps",name="never"}
+    values: 0x90
+  - series: certmanager_certificate_ready_status{cluster="k3d-hyhome",exported_namespace="apps",name="soon",condition="True"}
+    values: 1x90
+  - series: certmanager_certificate_ready_status{cluster="k3d-hyhome",exported_namespace="apps",name="late",condition="True"}
+    values: 0x90
+  - series: kube_node_status_condition{cluster="k3d-hyhome",node="n1",condition="DiskPressure",status="true"}
+    values: 1x90
+  - series: kube_node_status_condition{cluster="k3d-hyhome",node="n1",condition="Ready",status="true"}
+    values: 1x90
+  alert_rule_test:
+  - eval_time: 50m
+    alertname: K3sCertificateExpiring
+    exp_alerts: []
+  - eval_time: 1h20m
+    alertname: K3sCertificateExpiring
+    exp_alerts:
+    - exp_labels: {exported_namespace: apps, name: soon, severity: warning, domain: k8s}
+      exp_annotations:
+        summary: '인증서 apps/soon 만료 임박'
+        description: 'apps/soon의 남은 기간이 10d 0h 40m 0s입니다. cert-manager의 갱신이 실패하고 있는지 확인하세요.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md
+  - eval_time: 20m
+    alertname: K3sCertificateNotReady
+    exp_alerts: []
+  - eval_time: 40m
+    alertname: K3sCertificateNotReady
+    exp_alerts:
+    - exp_labels: {exported_namespace: apps, name: late, severity: warning, domain: k8s}
+      exp_annotations:
+        summary: '인증서 apps/late 준비 안 됨'
+        description: 'apps/late이 30분 넘게 준비되지 않았습니다. `kubectl describe certificate`를 확인하세요.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md
+  - eval_time: 3m
+    alertname: K3sNodePressure
+    exp_alerts: []
+  - eval_time: 10m
+    alertname: K3sNodePressure
+    exp_alerts:
+    - exp_labels: {node: n1, condition: DiskPressure, severity: warning, domain: k8s}
+      exp_annotations:
+        summary: 'k3d 노드 n1 DiskPressure'
+        description: 'n1가 DiskPressure 상태라 파드를 내보낼 수 있습니다. 호스트의 메모리와 디스크 여유를 먼저 확인하세요.'
+        runbook_url: https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md
