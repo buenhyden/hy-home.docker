@@ -1,6 +1,6 @@
 ---
 title: "Grafana Alloy Unified Collector"
-version: "2.5.8"
+version: "2.5.9"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -58,6 +58,7 @@ Loki에는 로그인이 없어 `obs_net` 등 같은 망의 컨테이너와 이 �
 ```text
 alloy/
 ├── config/    # Telemetry pipeline definitions (HCL)
+├── scripts/   # prune_positions.py: drops the read positions of removed containers (RUN-0040)
 └── README.md  # This file
 ```
 

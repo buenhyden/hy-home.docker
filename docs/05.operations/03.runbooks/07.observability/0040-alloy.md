@@ -1,13 +1,13 @@
 ---
 title: "Alloy Readiness and Pipeline Recovery Runbook"
-version: "2.3.7"
+version: "2.3.8"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-25"
+updated: "2026-12-29"
 layer: "operations"
 artifact_id: "RUN-0040"
 parent_ids:
@@ -271,6 +271,35 @@ log를 보존하기 전에 payload, credential, header/cookie, private path를 �
    ```
 
    이 런북은 mount permission relaxation, Docker socket read-write access, exporter endpoint change, OTLP port change, or high-cardinality relabel expansion을 검증된 복구 절차로 제공하지 않는다. 해당 변경은 별도 approval과 rollback evidence가 필요하다.
+
+#### Position file of the Docker logs
+
+Alloy는 로그를 어디까지 읽었는지 적은 파일을 10초마다 통째로 다시 쓰고, 없어진 컨테이너의 기록을 지우지 않는다. 2026-12-29에는
+2.4 MB, 745개 기록으로 HDD에 하루 약 15 GB를 썼다. 1 MB를 넘으면 정리한다. 크기를 본다:
+
+```bash
+docker exec alloy stat -c '%s %U %a' /var/lib/alloy/data/loki.source.docker.default/positions.yml
+```
+
+정리는 Alloy를 멈추므로 승인을 받고 한다. 멈춘 동안의 로그는 Docker가 가지고 있어 다시 시작한 뒤 이어서 읽지만, 지표와 trace,
+서버 B 수신기의 신호는 그동안 받지 못한다. 기록이 없는 컨테이너는 로그를 처음부터 다시 읽으므로, 파일을 통째로 지우지 않는다.
+
+```bash
+cd ~/data/hy-home.docker
+D=/var/lib/alloy/data/loki.source.docker.default
+B=~/backups/alloy-positions-$(date +%Y%m%d-%H%M).tar
+N=$(mktemp)
+docker stop -t 60 alloy
+docker cp alloy:$D/positions.yml - > "$B" \
+  && python3 infra/06-observability/alloy/scripts/prune_positions.py $(docker ps -aq --no-trunc) < "$B" > "$N" \
+  && docker cp - alloy:$D < "$N"
+docker start alloy
+```
+
+예상 결과: `kept`와 `dropped` 수가 나오고, 위의 크기 명령은 더 작은 값과 같은 소유자 `alloy`, 권한 `600`을 보인다. `STOP:`이 나오면
+파일은 바뀌지 않은 것이다. 시작한 뒤 `docker logs --since 5m alloy`에 positions 오류가 없고 Loki에 새 로그가 들어오는지 본다.
+
+되돌리기: Alloy를 멈추고 `docker cp - alloy:$D < "$B"`를 실행한 뒤 시작한다. 정리한 뒤에 읽은 로그는 한 번 더 들어간다.
 
 #### Planned isolated recovery rehearsal
 
