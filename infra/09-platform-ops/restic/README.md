@@ -1,6 +1,6 @@
 ---
 title: "Restic Backup Jobs"
-version: "2.1.5"
+version: "2.1.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -32,8 +32,8 @@ HOME 상태를 서로 다른 물리 디스크에 있는 두 개의 암호화된 
 Valkey RDB, SQLite 데이터베이스 두 개(Grafana, Gatus)와 blog-ingestion Gateway의 online backup(정상 사본이면 정수 수량과 `integrity=ok`만 journal에 한 줄로 남김), Firecrawl NuQ의 `nuq`·`firecrawl_gate` schema dump, dev-pg globals·schema, dev-valkey RDB, OpenBao Raft snapshot, SeaweedFS filer metadata),
 `secrets/`와 `.env`.
 범위 외: allowlist에 없는 모든 것, 특히 POL-0021에 별도 방식이 정의된 live
-엔진 디렉터리. pgBackRest 저장소는 state Restic 저장소에 담겨 R2로 갑니다
-(원격 RPO 하루). pgBackRest가 S3로 직접 보내는 저장소는 없습니다.
+엔진 디렉터리. pgBackRest 저장소는 state Restic 저장소에 담겨 R2로 가며, `mng` backup이 성공한 날에는 그
+WAL segment를 뺍니다(원격 RPO 하루, backup 시점으로만 복구). pgBackRest가 S3로 직접 보내는 저장소는 없습니다.
 
 #### Structure
 
@@ -142,7 +142,7 @@ allowlist 한 줄을 추가하고, live 엔진은 `bin/hyhome-backup.sh`에 내�
 
 ```bash
 python3 -m unittest tests.validation.test_compose_baseline_gates.BackupContractTests
-HYHOME_BACKUP_REHEARSAL=1 python3 -m unittest tests.validation.test_compose_baseline_gates.BackupRestoreRehearsalTests
+HYHOME_BACKUP_REHEARSAL=1 python3 -m unittest tests.validation.test_compose_baseline_gates.BackupRestoreRehearsalTests tests.validation.test_mng_pg_backup_without_archive
 systemd-analyze verify infra/09-platform-ops/restic/systemd/hyhome-backup.service infra/09-platform-ops/restic/systemd/hyhome-backup.timer
 ```
 

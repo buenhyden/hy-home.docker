@@ -1,13 +1,13 @@
 ---
 title: "SeaweedFS Stack Health Runbook"
-version: "2.1.4"
+version: "2.1.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-29"
 layer: "operations"
 artifact_id: "RUN-0024"
 parent_ids:
@@ -135,7 +135,8 @@ SIGKILL로 종료된 run(예: unit의 stop timeout)은 vacuum이 꺼진 채로 �
 `volume.vacuum.enable`을 실행한다.
 
 [HOME 백업 정책](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md)에 따라
-`loki-bucket`과 `tempo-bucket` collection의 volume file은 state snapshot에서 제외된다.
+`loki-bucket`, `tempo-bucket`과 filer 변경 이력(`_meta`) collection의 volume file은 state snapshot에서 제외된다. 변경 이력은
+filer metadata export에 없으므로 `volume.fsck`의 빠진 chunk로 나오지 않는다.
 Filer metadata가 복원되더라도 제외된 object 이력은 돌아오지 않는다.
 
 #### Restore (isolated first)

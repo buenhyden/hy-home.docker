@@ -1,13 +1,13 @@
 ---
 title: "SeaweedFS Operations Policy"
-version: "2.2.7"
+version: "2.2.8"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-29"
 layer: "operations"
 artifact_id: "POL-0024"
 parent_ids:
@@ -107,7 +107,7 @@ S3 consumer를 선택하는 모든 profile(`storage`, `obs`, `logs`, `tracing`,
 | POL-0024-R56 | 소유 artifact·복구 지점·expiry가 불명확할 때 | 필수: 삭제/재생성을 중단한다 | none | none |
 | POL-0024-R57 | 항상 | 금지: 기존 Exceptions 외의 새 예외를 승인된 것으로 간주 | none | none |
 | POL-0024-R58 | Loki·Tempo object 저장 | 필수: 각자 `loki-bucket`·`tempo-bucket`과 그 bucket만 허용된 identity(`seaweedfs_s3_loki_secret_key`·`seaweedfs_s3_tempo_secret_key`, Docker Secret 주입)를 쓴다 | none | none |
-| POL-0024-R59 | telemetry collection backup | 필수: Restic state set에서는 `loki-bucket`·`tempo-bucket` collection volume file만 제외하고 나머지 volume·master tree와 filer metadata export는 계속 백업한다 | none | none |
+| POL-0024-R59 | telemetry collection backup | 필수: Restic state set에서는 `loki-bucket`·`tempo-bucket`과 filer 변경 이력인 `_meta` collection volume file만 제외하고 나머지 volume·master tree와 filer metadata export는 계속 백업한다 | none | none |
 | POL-0024-R60 | telemetry 제외 | 금지: 운영 state 전체의 backup 제외나 telemetry 수집 흐름 변경으로 확대 해석한다 | none | none |
 
 - **영속 세트.** Master(`-mdir=/data`), volume(`-dir=/data`)과 filer의 내장
@@ -173,7 +173,7 @@ cutover, 삭제, state 재사용은 별도 승인이 필요하다.
 
 Loki와 Tempo는 이 공유 S3에 각자의 bucket(`loki-bucket`, `tempo-bucket`)과 그 bucket만 허용된
 identity를 쓰며, credential은 Docker Secret으로 주입된다. 이 telemetry는 다시 수집할 수 있으므로
-Restic state set은 두 collection의 volume file(`loki-bucket_*`, `tempo-bucket_*`)만 제외한다. 다른
+Restic state set은 두 collection과 filer 변경 이력의 volume file(`loki-bucket_*`, `tempo-bucket_*`, `_meta_*`)만 제외한다. 다른
 bucket, master tree, filer metadata export는 그대로 백업한다. 이 제외는 운영 state 전체의 backup 제외가
 아니며 수집 흐름도 바꾸지 않는다. Alloy가 OTLP와 log를 모으지만 Prometheus의 직접 scrape도 그대로다.
 SeaweedFS가 멈추면 log·trace 수집이 멈춘다.

@@ -1,6 +1,6 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.6.14"
+version: "2.6.15"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -35,7 +35,7 @@ R2 오프사이트 사본을 설정하거나 그 사본에서 복원할 때 사�
 - Alerts: [host backup rules](../../../../infra/06-observability/prometheus/config/alert_rules/alert_rules.local.infra.yml)
 - Runtime pins: [Restic Compose](../../../../infra/09-platform-ops/restic/docker-compose.yml)
   and the [`mng-pg` image](../../../../infra/04-data/mng-db/pg/backup/Dockerfile)
-- Rehearsal: `HYHOME_BACKUP_REHEARSAL=1 python3 -m unittest tests.validation.test_compose_baseline_gates.BackupRestoreRehearsalTests`
+- Rehearsal: `HYHOME_BACKUP_REHEARSAL=1 python3 -m unittest tests.validation.test_compose_baseline_gates.BackupRestoreRehearsalTests tests.validation.test_mng_pg_backup_without_archive`
 
 - [pgBackRest user guide](https://pgbackrest.org/user-guide.html)
 - [Restic: preparing a repository](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html)
@@ -339,7 +339,7 @@ cleanup_status=removed
 
 Restic의 `restore <reviewed-snapshot-id> --target <owned-scratch>`로 승인된 include만 추출한다. state export는 `/src/state/exports`, host repository의 `.env`·secret은 `/src/host` 아래다. hash·mode·UID와 원래 application recovery point를 확인하고 검토된 파일만 별도 승인으로 복사한다. scratch도 secret artifact이며0600 파일과 제한된 디렉터리 권한을 유지한다.
 
-SeaweedFS는 같은 state snapshot의 `/src/state/volumes/data/seaweedfs`와 `/src/state/exports/seaweedfs-filer.meta`를 함께 복원한다. `loki-bucket`·`tempo-bucket` collection의 volume file은 snapshot에 없으므로 손실된 object 이력은 이 복원에서 돌아오지 않는다. Loki와 Tempo가 새 telemetry를 수집하는지 별도로 확인한다. [RUN-0024](../05.databases-and-storage/0024-seaweedfs.md)의 빈 filer store, volume/master tree, `fs.meta.load` 계약을 따른다. restore 실패·identity 충돌·include 부재는 중단하며 자동 cleanup하지 않는다.
+SeaweedFS는 같은 state snapshot의 `/src/state/volumes/data/seaweedfs`와 `/src/state/exports/seaweedfs-filer.meta`를 함께 복원한다. `loki-bucket`·`tempo-bucket`과 filer 변경 이력(`_meta`) collection의 volume file은 snapshot에 없으므로 손실된 object 이력은 이 복원에서 돌아오지 않는다. Loki와 Tempo가 새 telemetry를 수집하는지 별도로 확인한다. [RUN-0024](../05.databases-and-storage/0024-seaweedfs.md)의 빈 filer store, volume/master tree, `fs.meta.load` 계약을 따른다. restore 실패·identity 충돌·include 부재는 중단하며 자동 cleanup하지 않는다.
 
 #### 7. Delete old snapshots (approval: irreversible)
 
@@ -360,9 +360,12 @@ pgBackRest는 자체 backup을 `repo1-retention-full=2`로 만료시킨다.
 
 `restic-offsite`는 로컬 Restic repository 두 개의 snapshot을 Cloudflare R2의
 Restic repository 하나로 복사한다. state set에 `pgbackrest/`가
-들어 있으므로 PostgreSQL도 이 경로로 오프사이트에 가며 원격 RPO는 하루다.
-pgBackRest의 S3 repository는 따로 두지 않는다. state set은 이제
-`forget-prune` 전까지 본 모든 pgBackRest 파일을 담고 이 크기는
+들어 있으므로 PostgreSQL도 이 경로로 오프사이트에 가며 원격 RPO는 하루다. `mng` stanza의 WAL segment는
+빠지므로 이 사본에서는 마지막 성공한 backup이 끝난 시점으로만 복구한다. 그 사이의 시점은 SSD의 원래 저장소에서만
+고르며, full backup 두 개를 보존하므로 약 1~2주 전까지다. `mng` backup이 실패한 날의 state set은 WAL segment도
+담는다. 그 snapshot은 수백 MB에서 1 GB를 더하므로 R2 복사가 상한에 걸려 이후 snapshot까지 모두 거부될 수 있다.
+pgBackRest의 S3 repository는 따로 두지 않는다. state set은
+`forget-prune` 전까지 본 pgBackRest backup 파일을 모두 담고 이 크기는
 `BACKUP_STATE_MAX_GIB`에 포함되므로, 로그의 크기를 지켜본다.
 
 #### 8.1 Owner 1회 설정 (approval: 새 credential과 첫 업로드)
@@ -445,7 +448,22 @@ host를 잃은 뒤에는 Docker·보존 source revision과 image identity, 계�
 
 승인된 새 data-disk scratch에 먼저 원격 snapshot 목록의 metadata만 조사한다. 원격 snapshot ID는 local과 다르므로 host/tag/time과 전체 성공 실행 기록으로 host/state pair를 고정한다. 원격 접근에 필요한 전용 network와 R2 credential을 최소 범위로 제공하고, 기본 bridge·전체 secret 디렉터리 공유를 암묵적으로 사용하지 않는다.
 
-`restic restore <host-id> --tag hyhome-host --target <owned-host-scratch>`와 `restic restore <state-id> --tag hyhome-state --target <owned-state-scratch>`의 정확한 ID를 검토한 후 실행한다. `latest`와 기본 `/tmp`는 사용하지 않는다. host의 `/src/host`에서 설정/custody를 복원하고 state의 `/src/state/pgbackrest`는 별도 승인된 repository 경로에 owner70:70/mode0750로 준비한다. 실제 database 복원은 step5의 backup label/WAL target 계약을 따른다. 원격 copy가 담은 마지막 WAL 이후의 복구는 보장되지 않는다.
+`restic restore <host-id> --tag hyhome-host --target <owned-host-scratch>`와 `restic restore <state-id> --tag hyhome-state --target <owned-state-scratch>`의 정확한 ID를 검토한 후 실행한다. `latest`와 기본 `/tmp`는 사용하지 않는다. host의 `/src/host`에서 설정/custody를 복원하고 state의 `/src/state/pgbackrest`는 별도 승인된 repository 경로에 owner70:70/mode0750로 준비한다. 사본에는 `mng`의 WAL segment가 없으므로 step5의 연속 WAL 조건과 시점 target은 적용되지 않는다. 마지막 backup을 그 시점으로 복원한다:
+
+```bash
+pgbackrest --stanza=mng --set=<label> --type=immediate --target-action=promote --archive-mode=off restore
+```
+
+고른 label의 `backup/mng/<label>/pg_data/pg_wal/`에 segment 파일이 있어야 한다. 없으면 `--archive-copy` 없이 만든 backup이라 WAL이 빠진
+snapshot에서는 복원되지 않는다. snapshot의 `archive/mng/<id>/`에 segment 디렉터리가 있으면(변경 전이거나 backup이 실패한 날)
+`--type=immediate` 없이 그 WAL의 끝까지, 또는 step5의 조건으로 고른 시점까지 복원할 수 있다.
+
+WAL segment를 담은 snapshot을 지울 때는 다음을 지킨다.
+
+- R2에 있는 마지막 것: 위 조건을 갖춘 backup이 한 번 성공하고 R2에 올라간 뒤에만 `trim`한다.
+- backup이 실패한 날의 것으로 로컬에만 있고 R2 복사를 막는 것: 더 새로운 로컬 snapshot이 위 조건을 갖춘 backup을 담고
+  `restic check`가 통과했으면 owner 승인으로 그 snapshot 하나를 로컬에서 지울 수 있다.
+ 합성 데이터 시험은 `tests/validation/test_mng_pg_backup_without_archive.py`이고, 실제 R2 사본의 복원은 아직 하지 않았다.
 
 R2 scratch 복원 리허설은 wrapper의 `restore` action으로만 한다. 이 action은 R2에 lock을 포함해 아무것도 쓰지 않는다. host와 state snapshot ID 한 쌍(8~64자 소문자 hex)과 `/restore`에 연결한 빈 scratch를 요구하고, 각 ID가 `hyhome-host`·`hyhome-state` tag를 가졌는지 먼저 확인하며, uid 0으로는 실행을 거부한다. 결과로 set별 exit code, 초, 파일 수, byte만 출력한다. container는 root로 실행되지만 `DAC_READ_SEARCH` 외의 capability가 없어 소유자가 다른 0700 scratch에 쓸 수 없으므로, scratch 소유자로 실행한다.
 
