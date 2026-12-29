@@ -1,14 +1,14 @@
 ---
 title: "Vault Export Relay Task"
-version: 0.1.18
+version: 0.1.19
 type: sdlc/task
-status: in-progress
+status: completed
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-29"
+updated: "2026-12-30"
 layer: specs
 artifact_id: "SPEC-0008-TSK-0001"
 parent_ids:
@@ -187,6 +187,7 @@ Gateway token and n8n Relay rollout steps.
 | SPEC-0008-PLAN-0001 | draft | approved | #package-approval |
 | SPEC-0008-TSK-0001 | draft | ready | #package-approval |
 | SPEC-0008-TSK-0001 | ready | in-progress | #work-performed |
+| SPEC-0008-TSK-0001 | in-progress | completed | #acceptance-decision |
 
 ### Blockers and Decisions
 
@@ -276,12 +277,15 @@ Gateway token and n8n Relay rollout steps.
 | E15 | AC-0001, AC-0002, AC-0006 | W5 | observation | Live scheduled 2026-12-27 08:08 KST relay run after publishing `VaultExportRel01` (`activeVersionId == versionId`) and merging n8n UI-default drift hardening (`PR #1872`) | PostgreSQL (`research_mail`, `n8n`), Prometheus (`blog_ingestion_drive_exports`, `hyhome_n8n_workflow_backup_drifted_workflows`) | - | 0 | PASS | This Task: automatic 08:08 KST run delivered today's 3 morning reports (`dw`/`it`/`mail-20261227-0700-am`), bringing totals to 26/26 `done`, `waiting=26`, `held=0`, `written=0`, `drive_briefing.relay.told=NULL`, and `hyhome_n8n_workflow_backup_drifted_workflows=0` | true | - |
 | E16 | AC-0001 | W2 | observation | The 38 reports of 2026-12-24 to 2026-12-28 after the relay of 2026-12-29 07:08 KST, image of `351e6dde47` | `blog-ingestion`, PostgreSQL (`research_mail`), Prometheus (`blog_ingestion_drive_exports`, `blog_receiver_last_success_timestamp_seconds`) | - | 0 | PASS | This Task: `written=38`, `waiting=0`, `held=0`, ledger `done=38`, last receiver run completed at 07:13 KST | true | - |
 | E17 | AC-0001 | W5 | automated | A correction of a delivered report whose seven days end during an outage | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: the new test failed before the change. The ledger went to the host on 2026-12-29 at 12:06 KST; the relay runs at 13:08 succeeded and kept all 42 reports delivered | true | - |
+| E18 | AC-0007 | W6 | observation | The first real backup signal of the receiver, 2026-12-29 23:51 to 2026-12-30 07:45 KST | Receiver on the PC, Alloy, Prometheus, n8n, PostgreSQL (`research_mail`) | - | 0 | PASS | This Task: outcome 0 and no notes left out, dated 23:51:18; the ledger held them after the relay runs of the next morning; the two briefings of 07:45 carried the vault line without a backup warning, which is how a success reads. A real failed backup was not observed; those values rest on E13 | true | E12 |
 
 ### Resolution Links
 
 E14 resolves E03: W2 went live on 2026-12-26 and after correcting line-1 `run_id:` on the 10 legacy pre-`run_id` docs, all 23/23 Drive reports reached `blog-ingestion` (`waiting=23`, `held=0`, `failed=0`, `told=NULL`). E12 (live receiver backup signal) and W3 receiver handover (`drive_read`/`drive_ack`) remain open.
 
-E16 closes the handover to the receiver: it reads and acknowledges every report. E12 stays open, because the receiver sends no backup signal yet.
+E16 closes the handover to the receiver: it reads and acknowledges every report.
+
+E18 resolves E12: the first real backup signal came on 2026-12-29 at 23:51 KST and reached the briefing of the next morning.
 
 ## Acceptance Decision
 
@@ -289,25 +293,25 @@ E16 closes the handover to the receiver: it reads and acknowledges every report.
 
 | Criterion | Intent | Acceptance | Evidence | Decision | Accepted By | Current Owner | Reassigned To |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AC-0001 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0002 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0003 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0004 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0005 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0006 | undecided | pending | - | - | - | @buenhyden | - |
-| AC-0007 | undecided | pending | - | - | - | @buenhyden | - |
+| AC-0001 | accept | accepted | E01, E05, E06, E07, E08, E09, E10, E11, E14, E15, E16, E17 | Owner accepted, 2026-12-29 | @buenhyden | @buenhyden | - |
+| AC-0002 | accept | accepted | E01, E05, E06, E08, E09, E10, E14, E15 | Owner accepted, 2026-12-29 | @buenhyden | @buenhyden | - |
+| AC-0003 | accept | accepted | E02, E14 | Owner accepted, 2026-12-29 | @buenhyden | @buenhyden | - |
+| AC-0004 | accept | accepted | E04, E16 | Owner accepted, 2026-12-29 | @buenhyden | @buenhyden | - |
+| AC-0005 | accept | accepted | E01, E05 | Owner accepted, 2026-12-29 | @buenhyden | @buenhyden | - |
+| AC-0006 | accept | accepted | E09, E10, E11, E15 | Owner accepted, 2026-12-29 | @buenhyden | @buenhyden | - |
+| AC-0007 | accept | accepted | E13, E18 | Owner accepted, 2026-12-29; the condition, a real signal, was met on 2026-12-30 | @buenhyden | @buenhyden | - |
 
 ### Remaining Conditions
 
-The live backup signal of the receiver (E12), which blog-data has to send, and the owner's acceptance.
+None. On 2026-12-29 @buenhyden accepted all criteria on the condition that the backup
+signal of that night arrived; E18 shows that it did.
 
 ## Handoff
 
 ### Promotion Receipt
 
-Pending. The interface and the owner steps are already in the workload README, and
-the open conditions in RUN-0053.
+- AC-0001 to AC-0007: the [workload README](../../../../infra/07-workflow/n8n/workloads/vault-export-relay/README.md) holds the interface and the owner steps, and [RUN-0053](../../../05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md) the state on the host.
 
 ### Next Owner
 
-@buenhyden, for the live backup signal and final acceptance.
+@buenhyden, for the separately approved retirement of the package.

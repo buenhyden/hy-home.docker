@@ -1,13 +1,13 @@
 ---
 title: "Host Storage Placement Policy"
-version: "1.3.1"
+version: "1.3.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-29"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "POL-0102"
 created: "2026-10-27"
@@ -128,7 +128,7 @@ next_review_at: "2027-05-13"
   토큰, 컨테이너 이미지와 로그는 HDD의 Docker 볼륨에 있다.
 - **이전 방식의 정리**: 2026-12-26에는 서버 볼륨 전체를 `/etc/fstab`의 bind로 SSD에 연결했다. 재구축 뒤 그 줄은 쓰지 않는 볼륨을 가리켰고
   `nofail`이 없어, 볼륨이 지워지면 부팅이 멈출 수 있었다. 2026-12-29에 소유자가 연결을 풀고 줄을 지웠다. `findmnt --verify`는 오류 0이었다.
-- **백업**: HDD의 `/home/hyunyoun/storage/k3s-server-db-backup-20261226.tgz`는 재구축 전 클러스터의 것이라 지금 클러스터의 복구에 쓰지 않는다. 일일
+- **백업**: 재구축 전 클러스터의 DB 묶음(2026-12-26)은 지금 클러스터의 복구에 쓸 수 없어 2026-12-29에 소유자가 지웠다. 일일
   백업에는 이 폴더가 없다. 폴더를 잃으면 hy-home.k8s의 절차로 클러스터를 다시 만든다.
 - **재설치 경계**: 클러스터를 다시 만들기 전에 이 폴더의 존재와 소유권을 확인한다. `/etc/fstab`은 고치지 않는다.
 

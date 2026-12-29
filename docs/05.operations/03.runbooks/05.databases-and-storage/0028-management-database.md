@@ -1,13 +1,13 @@
 ---
 title: "Management Database Health and Init Runbook"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "RUN-0028"
 parent_ids:
@@ -200,6 +200,15 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 source revision/version, 범위, timestamp, manifest/checksum 요약, 명령과 종료
 상태, 검증 결과, 관측된 recovery point/시간, 미검증 gap을 모두 기록한다.
 secret, raw payload, private resolved path는 제외한다.
+
+2026-12-29 18:01~18:04 KST에 승인된 작업으로 `mng-pg`를 현재 Compose 정의로 다시 만들었다. 직전에 pgBackRest 증분
+백업과 네 DB(`n8n`, `airflow`, `keycloak`, `research_mail`)의 dump를 받았다. 다시 만든 뒤 `pgbackrest check`가 통과했고
+workflow, 자격, 사용자, DAG의 개수가 전과 같았다. Airflow는 한 번 재시작했다.
+
+같은 날 HDD의 동기 쓰기를 줄이려고 DB `airflow`에만 `synchronous_commit=off`를 시험했다. WAL `fsync`는 분당 약 144회에서
+약 154회로 줄지 않았다. Airflow의 87회가 0회가 된 대신 `walwriter`가 6회에서 91회로 늘었다. 커밋이 드문드문 있어
+`wal_writer_delay`(200ms)마다 따로 쓰기 때문이다. 이득 없이 비정상 종료 때 최근 커밋을 잃을 위험만 있어 21:27에
+`ALTER DATABASE airflow RESET synchronous_commit`으로 되돌렸다.
 
 ### Unverified Conditions
 

@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.6.17"
+version: "2.6.18"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-29"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "RUN-0021"
 parent_ids:
@@ -537,6 +537,9 @@ Evidence에는 실행 시각, 지운 snapshot 수, 전후 `R2 repository size`�
 2.107 GiB가 아직 쓰는 데이터와 같은 pack에 있거나 lock 아래에 있어서, `--max-repack-size 0`으로는 비워지지 않는다. 이어진
 `check`는 `no errors were found`였다. 같은 날 owner는 상한 8.5 GB를 유지하기로 했다. 남은 여유가 약 47 MB라 다음 백업부터
 업로드가 거부될 수 있고, 그동안 로컬 백업은 이어진다. lock이 풀린 pack을 조금씩 다시 싸는 방법은 아래 `repack`이다.
+
+2026-12-30 03:57~03:59 KST 백업은 성공했다. SeaweedFS의 `_meta` 변경 이력과 `pg_wal`은 백업에 없었고, 로컬에는 25 MB가 새로 저장됐다.
+R2 업로드도 끝나 저장소는 8,465,851,074 byte, 상한까지 약 34 MB가 남았다.
 
 snapshot은 그대로 두고 어떤 snapshot도 쓰지 않는 pack만 지우려면 owner가 `prune`을 실행한다(approval:
 원격 삭제). `forget-prune`이 lock에 거부된 snapshot 때문에 prune에 닿지 못할 때, 또는 상한에 가까울 때 쓴다:
