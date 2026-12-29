@@ -382,8 +382,9 @@ services:
     group_add:
       - '${SECRETS_GID:-1000}'
     # Raised from 384m after OOMKilled on 2026-12-25 during `airflow jobs check`
-    # CLI import; reservation stays at 384M.
-    mem_limit: 512m
+    # CLI import, and from 512m on 2026-12-29: it met the limit 389 times in four
+    # hours and kept 324 MB in swap. The reservation stays at 384M.
+    mem_limit: 768m
     # The minute `airflow jobs check` health probe imports the CLI inside this
     # cgroup; at the template's 0.50 CPU it was throttled 500 s in 110 min.
     # The limit is raised; the reservation stays.

@@ -1,6 +1,6 @@
 ---
 title: "Cold Start and Reboot Runbook"
-version: "1.3.1"
+version: "1.3.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -280,6 +280,30 @@ docker network inspect k3d-hyhome --format '{{range .Containers}}{{.Name}} {{end
 (fresh ESO 인증/동기화와 선택 consumer 검증)을 이어서 확인한다.
 Prometheus 시리즈 count나 pod Running만으로 클러스터 전체 건강을 선언하지 않는다. `k3d-hyhome` 네트워크에는 `k3d-hyhome-*` 컨테이너만 있어야
 한다.
+
+#### 호스트의 메모리와 쓰기 설정
+
+부팅할 때 컨테이너가 한꺼번에 뜨거나 이미지를 빌드하면 HDD 쓰기와 스왑이 몰린다. 다음 두 설정이 이를 줄이며, 부팅할 때마다
+적용된다. 소스는 `infra/09-platform-ops/host-tuning/`이고 설치는 owner가 한다.
+
+- `91-hyhome-writeback.conf`: 메모리에 쌓이는 쓰기를 512 MB로 제한하고 128 MB부터 쓰기 시작한다.
+- `zram-generator.conf`: 압축 메모리 스왑 8 GiB를 SSD의 스왑 파일보다 먼저 쓴다. 스왑 파일은 예비로 남는다.
+
+```bash
+sudo install -o root -g root -m 0644 infra/09-platform-ops/host-tuning/91-hyhome-writeback.conf /etc/sysctl.d/
+sudo install -o root -g root -m 0644 infra/09-platform-ops/host-tuning/zram-generator.conf /etc/systemd/zram-generator.conf
+sudo apt install systemd-zram-generator
+sudo sysctl -p /etc/sysctl.d/91-hyhome-writeback.conf
+sudo systemctl daemon-reload && sudo systemctl start systemd-zram-setup@zram0.service
+swapon --show
+```
+
+예상 결과: `/dev/zram0`이 PRIO 100이고 두 스왑 파일은 음수이다. 재시작은 필요 없다.
+
+되돌리기: `sudo swapoff /dev/zram0`은 zram의 내용이 메모리로 돌아올 여유가 있을 때만 실행한다. 이어 두 파일을 지우고
+`sudo sysctl -w vm.dirty_ratio=20 vm.dirty_background_ratio=10 vm.page-cluster=3`을 실행한다.
+
+적용 전후는 Grafana `Infrastructure/host-health`의 압력과 처리량으로 비교한다. 2026-12-27~29의 HDD 사용률은 평균 39%, p95 92%였다.
 
 #### k3d 서버의 주소 충돌
 

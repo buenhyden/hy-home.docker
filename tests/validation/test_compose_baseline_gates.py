@@ -6734,7 +6734,7 @@ class DTuneStageTwoTests(unittest.TestCase):
         triggerer = _compose_service(
             "infra/07-workflow/airflow/docker-compose.yml", "airflow-triggerer"
         )
-        self.assertEqual("512m", triggerer["mem_limit"])
+        self.assertEqual("768m", triggerer["mem_limit"])
 
     def test_dozzle_health_check_avoids_three_second_exec_churn(self) -> None:
         check = _compose_service(
