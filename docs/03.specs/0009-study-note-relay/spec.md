@@ -1,13 +1,13 @@
 ---
 title: "Study Note Relay"
-version: 0.1.4
+version: 0.1.5
 type: sdlc/spec
 status: draft
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-29"
+updated: "2026-12-30"
 layer: specs
 artifact_id: "SPEC-0009"
 parent_ids:
@@ -47,7 +47,7 @@ personal reports to the queue of the reports, in support of [REQ-0008](../../01.
   documents. The Drive owner holds them.
 - The Gateway, the note format and the receiver app. The blog-data repository holds them
   (blog-data SPEC-0187).
-- The reports of SPEC-0008. Their flow, ledger and alert stay as they are.
+- The reports of the report relay (`vault-export-relay`). Their flow, ledger and alert stay as they are.
 - A briefing of study rounds or personal reports by email or Telegram.
 
 ## Behavior Contract

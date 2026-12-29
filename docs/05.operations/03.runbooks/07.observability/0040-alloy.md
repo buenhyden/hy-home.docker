@@ -1,13 +1,13 @@
 ---
 title: "Alloy Readiness and Pipeline Recovery Runbook"
-version: "2.3.9"
+version: "2.3.10"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-29"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "RUN-0040"
 parent_ids:
@@ -170,7 +170,7 @@ log를 보존하기 전에 payload, credential, header/cookie, private path를 �
 
    되돌리려면 route 파일 `blog-receiver-otlp.yml`과 `config.home.alloy`의 `blog_receiver` 블록을 지우고
    `alloy`를 재생성한다. 401이면 bearer가 틀렸고, 403이면 출발지가 `HERMES_OTLP_SOURCE_IP`가 아니다.
-   첫 완료 신호 전에는 `BlogReceiverRunStale`이 5분 뒤 울릴 수 있으므로 계획된 첫 활성화는 silence로 처리한다. 운영 중에는 마지막 완료 신호 후 약 65분에 울린다. Gateway가 Drive 대기열 지표를 내면 1시간 넘게 기다리는 보고서가 있을 때만 울린다. `BlogReceiverRunIncomplete`은 마지막 결과가 1시간 넘게 0일 때 울리며, 수신기의 실행 기록에서 남은 회차와 코드를 확인한다. token 파일은 비어 있지 않은지만 확인하고
+   첫 완료 신호 전에는 `BlogReceiverRunStale`이 5분 뒤 울릴 수 있으므로 계획된 첫 활성화는 silence로 처리한다. 운영 중에는 마지막 완료 신호 후 약 65분에 울린다. Gateway가 Drive 대기열 지표를 내면 1시간 넘게 기다리는 보고서가 있을 때만 울린다. `BlogReceiverRunIncomplete`은 마지막 결과가 1시간 넘게 0일 때 울리며, 수신기의 실행 기록에서 남은 회차와 코드를 확인한다. 수신기가 성공(1)을 보내면서 보고서를 가져가지 않는 경우에는 울리는 경보가 없다. 이때는 `blog_ingestion_drive_export_oldest_age_seconds{state="waiting"}`을 직접 본다. 실행 신호는 수신기 하나만 보낸다. 둘이 보내면 같은 시계열에 섞인다. token 파일은 비어 있지 않은지만 확인하고
    값은 출력하지 않는다.
 
    ```bash

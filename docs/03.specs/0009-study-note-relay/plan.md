@@ -1,13 +1,13 @@
 ---
 title: "Study Note Relay Plan"
-version: 0.1.2
+version: 0.1.3
 type: sdlc/plan
 status: draft
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-29"
+updated: "2026-12-30"
 layer: specs
 artifact_id: "SPEC-0009-PLAN-0001"
 parent_ids:
@@ -48,7 +48,8 @@ so a fault of one does not stop the other.
 
 ### Shared Resources
 
-- The read-only Google credential, the `drive_submit` token and the error alert of SPEC-0008.
+- The read-only Google credential, the `drive_submit` token and the error alert of the report
+  relay (`vault-export-relay`).
 - The database `research_mail`, where the ledger is a schema of its own.
 
 ## Work Breakdown

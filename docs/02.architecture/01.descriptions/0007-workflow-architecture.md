@@ -1,13 +1,13 @@
 ---
 title: "Workflow Tier (07-workflow) Architecture Description"
-version: "3.0.3"
+version: "3.0.4"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "PROD-AD-0007"
 parent_ids:
 - "REQ-0008"
@@ -100,7 +100,11 @@ Airflow, n8n and OAuth2 Proxy share `mng-valkey`, so its outage stops queued wor
 `workflow` selects Airflow and n8n; `workflow-airflow` and `workflow-n8n`
 select one each; core services are HOME. The `blog-ingestion`
 capability profile selects the blog ingestion gateway, which shares isolated
-internal networks only with `n8n-worker` and Traefik.
+internal networks only with `n8n-worker` and Traefik. `n8n-worker` submits reports
+from Google Drive to it, and one receiver app on the Windows host reads and
+acknowledges them through Traefik. The reports are not signed (owner decision). The
+contract is in the
+[relay README](../../../infra/07-workflow/n8n/workloads/vault-export-relay/README.md).
 
 ## 지속 운영 문서 승격 계획
 

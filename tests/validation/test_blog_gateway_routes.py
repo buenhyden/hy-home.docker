@@ -133,7 +133,7 @@ class ProducerMapTests(unittest.TestCase):
             },
             allowed,
         )
-        # All Drive export scopes are promoted to gateway_route_producers (SPEC-0008 W2).
+        # All Drive export scopes are promoted to gateway_route_producers.
         planned = MAP["planned_route_producers"]
         self.assertEqual({}, planned)
         for route in MAP["routes"]:

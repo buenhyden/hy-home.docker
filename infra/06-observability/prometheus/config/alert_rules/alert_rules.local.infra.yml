@@ -283,7 +283,7 @@ groups:
       # it does not reset the window. BlogReceiverRunFailed below keeps its
       # own 26 h window and 5 m.
       # A stopped receiver matters only while a Drive report has waited for an
-      # hour (SPEC-0008 AC-0004). A Gateway without that metric, an older image
+      # hour. A Gateway without that metric, an older image
       # or a failed scrape, keeps the rule as it was: it fires either way.
       - alert: BlogReceiverRunStale
         expr: |
