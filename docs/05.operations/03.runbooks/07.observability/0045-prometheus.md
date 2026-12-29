@@ -158,10 +158,11 @@ cat ~/backups/metrics/hyhome_smart.prom
 
 #### Kubernetes delivery alerts
 
-`K3sWorkloadUnavailable`, `ArgocdAppUnhealthy`, `ArgocdAppOutOfSync`, `K3sCertificateExpiring`, `K3sCertificateNotReady`,
+`K3sWorkloadUnavailable`, `ArgocdAppUnhealthy`, `ArgocdAppStuckProgressing`, `ArgocdAppOutOfSync`, `K3sCertificateExpiring`, `K3sCertificateNotReady`,
 `K3sNodePressure`는 클러스터가 보내는 지표만 본다. 클러스터를 다시 만들거나 재시작하는 동안에는 여러 개가 함께 울릴 수
 있으므로 `K3dControlPlaneRestarting`과 호스트의 디스크 부하를 먼저 본다. 고치는 절차와 권한은 `hy-home.k8s` 저장소의 런북이
-소유한다. External Secrets의 동기화 실패는 지표가 들어오지 않아 이 경보로 알 수 없다.
+소유한다. External Secrets는 지표를 보내지 않지만, Git으로 관리하는 ExternalSecret의 실패는 그 앱의 `ArgocdAppUnhealthy`로 나타난다.
+클러스터의 지표가 모두 끊기면 이 경보들도 조용해지고 `K3sMetricsAbsent`만 울린다.
 
 #### Diagnosis and reload
 

@@ -91,7 +91,9 @@ groups:
 
   # What the cluster should run, and whether it does. From 2026-12-24 to 29 rebuilds and
   # restarts kept workloads and applications off their target for up to some hours, and
-  # single minutes were common, so every rule waits for half an hour or more.
+  # single minutes were common, so the rules wait for half an hour or more; a node
+  # under pressure is told after five minutes. Two instances of an exporter can overlap for
+  # some minutes, so every side is aggregated before it is joined.
   - name: k3s_delivery
     rules:
       # [What] A workload runs with fewer pods than it wants / 필요한 파드 수보다 적게 실행
@@ -100,7 +102,8 @@ groups:
           max by (namespace, kind, workload) (
             label_replace(label_replace(kube_deployment_status_replicas_unavailable{cluster="k3d-hyhome"}, "workload", "$1", "deployment", "(.+)"), "kind", "deployment", "", "")
               or label_replace(label_replace(kube_daemonset_status_number_unavailable{cluster="k3d-hyhome"}, "workload", "$1", "daemonset", "(.+)"), "kind", "daemonset", "", "")
-              or label_replace(label_replace(kube_statefulset_replicas{cluster="k3d-hyhome"} - on (namespace, statefulset) kube_statefulset_status_replicas_ready{cluster="k3d-hyhome"}, "workload", "$1", "statefulset", "(.+)"), "kind", "statefulset", "", "")
+              or label_replace(label_replace(max by (namespace, statefulset) (kube_statefulset_replicas{cluster="k3d-hyhome"}) - max by (namespace, statefulset) (kube_statefulset_status_replicas_ready{cluster="k3d-hyhome"}), "workload", "$1", "statefulset", "(.+)"), "kind", "statefulset", "", "")
+              or label_replace(label_replace(rollout_info_replicas_unavailable{cluster="k3d-hyhome"}, "workload", "$1", "name", "(.+)"), "kind", "rollout", "", "")
           ) > 0
         for: 30m
         labels:
@@ -114,14 +117,27 @@ groups:
       # [What] An Argo CD application is broken / Argo CD 앱 상태 이상
       - alert: ArgocdAppUnhealthy
         expr: |
-          max by (name, health_status) (argocd_app_info{cluster="k3d-hyhome",health_status=~"Degraded|Missing|Unknown"}) == 1
+          max by (name) (argocd_app_info{cluster="k3d-hyhome",health_status=~"Degraded|Missing|Unknown"}) == 1
         for: 30m
         labels:
           severity: warning
           domain: k8s
         annotations:
           summary: 'Argo CD 앱 {{ $labels.name }} 상태 이상'
-          description: '{{ $labels.name }}의 상태가 30분 넘게 {{ $labels.health_status }}입니다. Argo CD에서 실패한 리소스를 확인하세요.'
+          description: '{{ $labels.name }}이 30분 넘게 정상이 아닙니다(Degraded, Missing 또는 Unknown). Argo CD에서 실패한 리소스를 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
+
+      # [What] An Argo CD application never finishes / Argo CD 앱이 계속 진행 중
+      - alert: ArgocdAppStuckProgressing
+        expr: |
+          max by (name) (argocd_app_info{cluster="k3d-hyhome",health_status="Progressing"}) == 1
+        for: 2h
+        labels:
+          severity: warning
+          domain: k8s
+        annotations:
+          summary: 'Argo CD 앱 {{ $labels.name }} 2시간 넘게 진행 중'
+          description: '{{ $labels.name }}이 2시간 넘게 Progressing입니다. 파드가 준비되어도 LoadBalancer 주소처럼 끝나지 않은 리소스가 있을 수 있습니다.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
 
       # [What] The cluster differs from Git / 클러스터가 Git과 다름
@@ -141,14 +157,14 @@ groups:
       # cert-manager renews long before, so this means that a renewal fails.
       - alert: K3sCertificateExpiring
         expr: |
-          min by (exported_namespace, name) (certmanager_certificate_expiration_timestamp_seconds{cluster="k3d-hyhome"}) - time() < 14 * 86400
+          min by (exported_namespace, name) (certmanager_certificate_expiration_timestamp_seconds{cluster="k3d-hyhome"} > 0) - time() < 14 * 86400
         for: 1h
         labels:
           severity: warning
           domain: k8s
         annotations:
           summary: '인증서 {{ $labels.exported_namespace }}/{{ $labels.name }} 만료 임박'
-          description: '{{ $labels.exported_namespace }}/{{ $labels.name }}이 {{ $value | humanizeDuration }} 뒤에 만료됩니다. cert-manager의 갱신이 실패하고 있는지 확인하세요.'
+          description: '{{ $labels.exported_namespace }}/{{ $labels.name }}의 남은 기간이 {{ $value | humanizeDuration }}입니다. cert-manager의 갱신이 실패하고 있는지 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
 
       # [What] A certificate is not ready / 인증서 발급 실패
