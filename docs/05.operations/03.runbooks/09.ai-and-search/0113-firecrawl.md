@@ -92,10 +92,10 @@ Firecrawl 이미지를 빌드하거나 서비스를 기동·진단·복구할 �
 4. PostgreSQL 설정을 확인한다. nuq.sql의 `ALTER SYSTEM`보다 명령줄 값이 우선이어야 한다.
 
    ```bash
-   docker exec firecrawl-nuq-postgres psql -U postgres -Atc 'show max_wal_size; show shared_buffers; show max_connections'
+   docker exec firecrawl-nuq-postgres psql -U postgres -Atc 'show max_wal_size; show shared_buffers; show max_connections; show cron.log_run'
    ```
 
-   `cron.log_run`은 쉬는 동안의 디스크 쓰기를 줄이려고 꺼 둔다. 그래서 `cron.job_run_details`에는 새 기록이 없고, 예약 작업의 오류는
+   `cron.log_run`은 `off`여야 한다. 쉬는 동안의 디스크 쓰기를 줄이려고 꺼 둔다. 그래서 `cron.job_run_details`에는 새 기록이 없고, 예약 작업의 오류는
    `docker logs firecrawl-nuq-postgres`에서 본다.
 
 5. 상태 보존을 확인한다. 작은 crawl을 접수하고 저장소와 API를 재시작한 뒤 같은 job ID로 상태를 조회한다.

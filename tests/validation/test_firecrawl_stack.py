@@ -160,11 +160,13 @@ class FirecrawlStackTests(unittest.TestCase):
         self.assertEqual("1", playwright["environment"]["MAX_CONCURRENT_PAGES"])
         self.assertEqual(["node", "dist/api.js"], playwright["command"])
 
-    def test_secrets_only_through_files(self) -> None:
-        postgres = self.services["firecrawl-nuq-postgres"]["environment"]
+    def test_idle_database_does_not_log_each_job(self) -> None:
         # pg_cron must not log each run: that was nearly all its disk load.
         command = self.services["firecrawl-nuq-postgres"]["command"]
         self.assertIn("cron.log_run=off", command)
+
+    def test_secrets_only_through_files(self) -> None:
+        postgres = self.services["firecrawl-nuq-postgres"]["environment"]
         self.assertEqual(
             "/run/secrets/firecrawl_nuq_db_password", postgres["POSTGRES_PASSWORD_FILE"]
         )
