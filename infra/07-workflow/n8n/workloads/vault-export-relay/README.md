@@ -1,6 +1,6 @@
 ---
 title: "Vault 보고서 중계"
-version: "1.0.12"
+version: "1.0.13"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -20,7 +20,7 @@ updated: "2026-12-29"
 
 #### Scope
 
-보고서 중계는 2026-12-26부터 운영 중입니다. 학습 노트 중계는 소스만 있고 아직 켜지 않았습니다. 두 흐름은 vault에 직접 쓰지 않고 vault 폴더도 마운트하지 않습니다.
+보고서 중계는 2026-12-26부터, 개인 보고서 중계는 2026-12-29부터 운영 중입니다. 학습 노트 중계는 소스만 있고 아직 켜지 않았습니다. 세 흐름은 vault에 직접 쓰지 않고 vault 폴더도 마운트하지 않습니다.
 
 #### Structure
 
@@ -149,7 +149,7 @@ UPDATE vault_note.note SET export_state = 'new', doc_modified = NULL, export_sin
 
 ### Readiness
 
-위 시험은 생성기와 JSON의 일치, 비활성, ID·주소 없음, 문서 변경 판별, 폴더와 `run_id` 검사, 요청 내용, 답의 판별을 합성 자료로 검사합니다. 원장 함수는 Drive 회차 브리핑의 시험이 일회용 PostgreSQL에서 검사합니다. 실제 n8n, Google, Gateway로는 아직 실행하지 않았습니다.
+위 시험은 생성기와 JSON의 일치, 비활성, ID·주소 없음, 문서 변경 판별, 폴더와 `run_id` 검사, 요청 내용, 답의 판별을 합성 자료로 검사합니다. 원장 함수는 Drive 회차 브리핑의 시험이 일회용 PostgreSQL에서 검사합니다. 실제 n8n, Google, Gateway로 실행한 결과는 이 시험이 아니라 SPEC-0008과 SPEC-0009의 Task에 있습니다.
 
 ### Failure Handling
 
