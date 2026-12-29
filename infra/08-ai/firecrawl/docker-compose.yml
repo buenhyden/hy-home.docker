@@ -229,6 +229,11 @@ services:
       - random_page_cost=4
       - -c
       - effective_io_concurrency=16
+      # pg_cron runs about 13 jobs a minute, also when nobody crawls, and wrote each run
+      # into its own table: 1.2 million row changes against 20 of real work
+      # (2026-12-29). Errors still reach the server log.
+      - -c
+      - cron.log_run=off
     secrets:
       - firecrawl_nuq_db_password
       - firecrawl_gate_db_password
