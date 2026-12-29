@@ -1,6 +1,6 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.6.15"
+version: "2.6.16"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -464,6 +464,7 @@ WAL segment를 담은 snapshot을 지울 때는 다음을 지킨다.
 - backup이 실패한 날의 것으로 로컬에만 있고 R2 복사를 막는 것: 더 새로운 로컬 snapshot이 위 조건을 갖춘 backup을 담고
   `restic check`가 통과했으면 owner 승인으로 그 snapshot 하나를 로컬에서 지울 수 있다.
  합성 데이터 시험은 `tests/validation/test_mng_pg_backup_without_archive.py`이고, 실제 R2 사본의 복원은 아직 하지 않았다.
+같은 날 최신 로컬 snapshot에서 `_meta` 파일을 뺀 SeaweedFS 데이터는 격리 복원에서 네 bucket의 객체가 모두 일치했다.
 
 R2 scratch 복원 리허설은 wrapper의 `restore` action으로만 한다. 이 action은 R2에 lock을 포함해 아무것도 쓰지 않는다. host와 state snapshot ID 한 쌍(8~64자 소문자 hex)과 `/restore`에 연결한 빈 scratch를 요구하고, 각 ID가 `hyhome-host`·`hyhome-state` tag를 가졌는지 먼저 확인하며, uid 0으로는 실행을 거부한다. 결과로 set별 exit code, 초, 파일 수, byte만 출력한다. container는 root로 실행되지만 `DAC_READ_SEARCH` 외의 capability가 없어 소유자가 다른 0700 scratch에 쓸 수 없으므로, scratch 소유자로 실행한다.
 
@@ -567,6 +568,8 @@ docker compose --profile backup run --rm --no-deps \
 ```
 
 - `index/`를 덮는 lock 규칙이 없어야 한다(위 2026-11-25 기록). 2026-12-29의 `trim`은 옛 index를 지우고 끝까지 갔다.
+- restic은 낭비가 큰 pack이 아니라 작은 pack부터 고른다. 작은 pack은 최근에 올라간 것이 많아 아직 lock 아래일 수 있으므로,
+  남은 공간이 적을수록 거부될 가능성이 크다. 거부된 pack은 다섯 개씩 약 15분 동안 재시도하므로 수가 많으면 몇 시간이 걸린다.
 - 실행 전에 `trim`과 같이 `hyhome-backup.timer`를 멈추고 `hyhome-backup.service`가 `inactive`인지 확인한다.
 - 마지막 줄 `R2 repository size: <전> -> <후> bytes`와 restic의 `unable to remove`, `unused size after prune`을 함께 본다. 크기는
   약 1 MB 단위로만 보이므로 작은 단계는 그대로인 것처럼 보일 수 있다.
@@ -579,7 +582,8 @@ docker compose --profile backup run --rm --no-deps \
 - index를 새로 쓰는 동안 크기가 잠깐 상한을 조금 넘을 수 있다. 10 GB 한도에는 닿지 않는다.
 - 끝나면 `restic-offsite check`로 `no errors were found`를 확인하고 타이머를 다시 켠다.
 
-2026-12-29에 임시 저장소로만 시험했고 R2에서는 아직 실행하지 않았다.
+2026-12-29 12:07 KST에 R2에서 한 단계를 실행했다. 작은 pack 137개(40.8 MiB)를 다시 싸 21.8 MiB를 비울 계획이었으나, 옛 pack
+삭제가 lock에 거부되기 시작해 다음 단계는 실행하지 않았다.
 
 오래된 snapshot을 날짜 기준으로 지우려면 owner가 로컬과 R2에 **같은 날짜**로 `trim`을 실행한다
 (approval: 로컬과 원격 삭제). 날짜는 UTC 기준이다. 03:30 KST 백업은 전날 18:30Z쯤의 snapshot이므로

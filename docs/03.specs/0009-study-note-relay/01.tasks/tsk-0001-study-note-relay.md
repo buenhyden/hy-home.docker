@@ -1,6 +1,6 @@
 ---
 title: "Study Note Relay Task"
-version: 0.1.5
+version: 0.1.6
 type: sdlc/task
 status: draft
 owner: "@buenhyden"
@@ -90,7 +90,7 @@ relay of the study notes off. The user shared the folders with the service accou
 - Known gap of both relays, corrected in the source on 2026-12-29 by order of the user: a
   correction that met a Gateway outage around the seventh day could be lost without an alert.
   Both ledgers now keep such a document until a look is answered, for up to 30 days. They
-  are not on the host yet. An independent review of the first form, which set a delivered
+  went to the host on 2026-12-29 at 12:06 KST, and the runs at 13:08 succeeded. An independent review of the first form, which set a delivered
   document back to waiting, found that a later archived one would fail; so its state stays.
 
 - W2 waits for the shared folders, an independent review and the word of blog-data. blog-data
