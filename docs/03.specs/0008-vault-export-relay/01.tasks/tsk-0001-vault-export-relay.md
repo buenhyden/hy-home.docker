@@ -1,6 +1,6 @@
 ---
 title: "Vault Export Relay Task"
-version: 0.1.16
+version: 0.1.17
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -275,6 +275,7 @@ Gateway token and n8n Relay rollout steps.
 | E14 | AC-0001, AC-0002, AC-0003 | W2 | observation | Live W2 rollout on 2026-12-26 21:08–21:24 KST (`blog-ingestion` `a7be17e694`, `VaultExportRel01`, 23 reports in `drive_briefing.report`) | PostgreSQL (`research_mail`), Prometheus (`blog_ingestion_drive_exports`), `blog-ingestion`, n8n 3.5.6 | - | 0 | PASS | This Task: initial run accepted 13 and blocked 10 legacy pre-`run_id` docs (`no_run_id`); after adding line-1 `run_id:` to those 10 docs, the 21:23 KST rerun delivered all 23/23 `done` (`waiting=23`, `held=0`, `written=0`, `failed=0`, `drive_briefing.relay.told=NULL`, `research_mail.gmail_ingest` 0 `unknown`) | true | E03 |
 | E15 | AC-0001, AC-0002, AC-0006 | W5 | observation | Live scheduled 2026-12-27 08:08 KST relay run after publishing `VaultExportRel01` (`activeVersionId == versionId`) and merging n8n UI-default drift hardening (`PR #1872`) | PostgreSQL (`research_mail`, `n8n`), Prometheus (`blog_ingestion_drive_exports`, `hyhome_n8n_workflow_backup_drifted_workflows`) | - | 0 | PASS | This Task: automatic 08:08 KST run delivered today's 3 morning reports (`dw`/`it`/`mail-20261227-0700-am`), bringing totals to 26/26 `done`, `waiting=26`, `held=0`, `written=0`, `drive_briefing.relay.told=NULL`, and `hyhome_n8n_workflow_backup_drifted_workflows=0` | true | - |
 | E16 | AC-0001 | W2 | observation | The 38 reports of 2026-12-24 to 2026-12-28 after the relay of 2026-12-29 07:08 KST, image of `351e6dde47` | `blog-ingestion`, PostgreSQL (`research_mail`), Prometheus (`blog_ingestion_drive_exports`, `blog_receiver_last_success_timestamp_seconds`) | - | 0 | PASS | This Task: `written=38`, `waiting=0`, `held=0`, ledger `done=38`, last receiver run completed at 07:13 KST | true | - |
+| E17 | AC-0001 | W5 | automated | A correction of a delivered report whose seven days end during an outage | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_drive_briefing` | 0 | PASS | This Task: the new test failed before the change; the ledger is not on the host yet | true | - |
 
 ### Resolution Links
 
