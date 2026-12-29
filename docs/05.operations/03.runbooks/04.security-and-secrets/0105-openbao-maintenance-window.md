@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Maintenance Window"
-version: "1.5.6"
+version: "1.5.7"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-24"
+updated: "2026-12-29"
 layer: "operations"
 artifact_id: "RUN-0105"
 parent_ids:
@@ -564,13 +564,13 @@ Prometheus/Gatus의 HTTPS-only OpenBao target 전환은 server의 내부 TLS가 
 
 W0의 추가 선행 조건. 하나라도 없으면 window를 열지 않는다.
 
-- **host swap.** tmpfs의 custody·token page가 암호화되지 않은 `/swap.img`로 나가지 않도록 첫 credential을
+- **host swap.** tmpfs의 custody·token page가 암호화되지 않은 `/swap.img`와 `/swap2.img`로 나가지 않도록 첫 credential을
   만들기 전에 swap을 끈다([POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md#maintenance-window-residuals)).
   `free -m`에서 Mem의 `available`이 Swap의 `used`보다 4096 MiB 이상 크지 않으면 끄지 않고 window를 열지
   않는다. swap에 있던 page가 메모리로 돌아올 자리가 없으면 OOM으로 container가 죽을 수 있다. owner가 별도
-  터미널에서 `sudo swapoff /swap.img`를 실행하고, `swapon --show`가 아무것도 출력하지 않아야 진행한다. 재부팅하면
+  터미널에서 `sudo swapoff /swap.img /swap2.img`를 실행하고, `swapon --show`가 아무것도 출력하지 않아야 진행한다. 재부팅하면
   `/etc/fstab`이 swap을 다시 켜므로 재부팅 뒤에는 share나 token을 입력하기 전에 다시 끈다. window가 끝나거나
-  중단되면 `cleanup`이 끝난 뒤 `sudo swapon /swap.img`로 다시 켜고 `swapon --show`로 확인한다. `--keep-root`나
+  중단되면 `cleanup`이 끝난 뒤 `sudo swapon /swap.img /swap2.img`로 다시 켜고 `swapon --show`로 확인한다. `--keep-root`나
   `--keep-w2`로 custody를 남기면 켜지 않은 채 owner에게 알리고, 메모리 때문에 켜야 하면 owner가 정해 Task에 기록한다.
 - **백업 timer.** `hyhome-backup.timer`(매일 03:30 KST)가 W3 정지 범위와 W4 sealed 구간에
   돌지 않게 window 동안 멈추거나 window를 03:30부터 무작위 지연 최대 30분과 실행

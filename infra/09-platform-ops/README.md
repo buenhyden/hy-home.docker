@@ -1,13 +1,13 @@
 ---
 title: "09-platform-ops: Platform Operations Tier"
-version: "2.1.2"
+version: "2.1.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-29"
 created: "2025-11-12"
 ---
 
@@ -75,6 +75,7 @@ Registry를 선택하는 기존 Compose 프로필이므로 이름을 바꾸지 �
 
 ```text
 09-platform-ops/
+├── host-tuning/ # host sysctl and zswap files, installed by the owner (RUN-0098)
 ├── opentofu/    # IaC CLI job
 ├── project-registration/ # 외부 프로젝트 등록 계약과 Wiki 준비·소비 계약
 ├── registry/    # OCI Distribution storage
