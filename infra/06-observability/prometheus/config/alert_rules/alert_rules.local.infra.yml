@@ -473,9 +473,8 @@ groups:
   # ============================================================================
   # [6] Host storage pressure
   # ============================================================================
-  # node-exporter already exports PSI and inode counts. HDD temperature is not
-  # exported on HOME: only the CPU (k10temp) has an hwmon chip, the drivetemp
-  # module is not loaded and no SMART exporter runs (gap recorded in a retired Spec task).
+  # node-exporter already exports PSI and inode counts. The disks have no hwmon chip;
+  # their state and temperature come once a day from hyhome-smart.timer (group [7]).
   - name: host_storage_alerts
     rules:
       # [What] IO pressure: some task waited on IO more than half the time for
@@ -505,3 +504,105 @@ groups:
           summary: '{{ $labels.mountpoint }} inode 여유 10% 미만'
           description: '{{ $labels.mountpoint }} inode 여유가 {{ $value | humanizePercentage }}입니다. 작은 파일이 많은 cache·log 디렉터리를 확인하세요.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md'
+
+  # ============================================================================
+  # [7] Host memory and disk health
+  # ============================================================================
+  - name: host_health_alerts
+    rules:
+      # [What] Less than 10% of the memory is available / 쓸 수 있는 메모리 10% 미만
+      # The lowest value of 2026-12-27 to 29 was 11 GB of 32 GB. A full swap alone is
+      # no alert: idle pages may stay there.
+      - alert: HostMemoryLow
+        expr: node_memory_MemAvailable_bytes{job="node-exporter"} / node_memory_MemTotal_bytes{job="node-exporter"} < 0.10
+        for: 10m
+        labels:
+          severity: critical
+          domain: host
+        annotations:
+          summary: '호스트 메모리 여유 10% 미만'
+          description: '쓸 수 있는 메모리가 {{ $value | humanizePercentage }}입니다. 컨테이너가 강제 종료되기 전에 메모리를 많이 쓰는 컨테이너를 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
+
+      # [What] The host reads back swapped pages all the time / 스왑을 계속 다시 읽음
+      # 1000 pages/s is 4 MB/s. Restarts reach 1400 for some minutes.
+      - alert: HostSwapThrashing
+        expr: rate(node_vmstat_pswpin{job="node-exporter"}[5m]) > 1000
+        for: 15m
+        labels:
+          severity: warning
+          domain: host
+        annotations:
+          summary: '호스트가 15분 넘게 스왑을 계속 읽음'
+          description: '초당 {{ $value | humanize }} 페이지를 스왑에서 다시 읽습니다. 메모리가 모자라 서비스가 느려지고 있습니다.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
+
+      # [What] The kernel ended a process for lack of memory / 메모리 부족으로 강제 종료
+      - alert: HostOomKill
+        expr: increase(node_vmstat_oom_kill{job="node-exporter"}[10m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+          domain: host
+        annotations:
+          summary: '메모리 부족으로 프로세스가 강제 종료됨'
+          description: '지난 10분 동안 커널이 프로세스를 강제 종료했습니다. 컨테이너가 자기 한도를 넘은 경우도 포함합니다. Loki의 job="journal"에서 kernel 로그를 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
+
+      # [What] A disk fails its own check or has unreadable sectors / 디스크 고장 예고
+      # Newly replaced sectors keep it firing for seven days, then count as old.
+      - alert: HostDiskFailing
+        expr: |
+          hyhome_smart_healthy{job="node-exporter"} == 0
+            or hyhome_smart_pending_sectors{job="node-exporter"} > 0
+            or hyhome_smart_uncorrectable_sectors{job="node-exporter"} > 0
+            or delta(hyhome_smart_reallocated_sectors{job="node-exporter"}[7d]) > 0
+        for: 0m
+        labels:
+          severity: critical
+          domain: host
+        annotations:
+          summary: '{{ $labels.device }} 디스크 고장 예고'
+          description: '{{ $labels.device }}({{ $labels.model }})의 SMART 상태가 나쁩니다. 백업이 성공했는지 먼저 확인하고 디스크 교체를 준비하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
+
+      # [What] A disk that told its state no longer does / 디스크가 응답하지 않음
+      # By model, because the device letter may change at a boot. Quiet after a week, so a
+      # disk that was taken out does not fire for ever.
+      - alert: HostDiskSilent
+        expr: |
+          count by (job, model) (last_over_time(hyhome_smart_healthy{job="node-exporter"}[7d]))
+            unless count by (job, model) (hyhome_smart_healthy{job="node-exporter"})
+        for: 15m
+        labels:
+          severity: critical
+          domain: host
+        annotations:
+          summary: '{{ $labels.model }} 디스크가 상태를 답하지 않음'
+          description: '{{ $labels.model }}의 SMART 값이 사라졌습니다. 디스크가 응답을 멈췄을 수 있습니다. journalctl -u hyhome-smart와 kernel 로그, 백업 상태를 먼저 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
+
+      # [What] The rated life of an SSD is almost used / SSD 수명 90% 사용
+      - alert: HostSsdLifeLow
+        expr: hyhome_smart_life_used_percent{job="node-exporter"} >= 90
+        for: 0m
+        labels:
+          severity: warning
+          domain: host
+        annotations:
+          summary: '{{ $labels.device }} SSD 수명 90% 이상 사용'
+          description: '{{ $labels.device }}({{ $labels.model }})가 정격 수명의 {{ $value }}%를 썼습니다. 교체를 계획하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'
+
+      # [What] No SMART run for three days / 사흘 동안 SMART 측정 없음
+      # Silent until the owner has installed the timer: an absent series is no alert.
+      - alert: HostSmartStale
+        expr: time() - hyhome_smart_last_run_timestamp_seconds{job="node-exporter"} > 3 * 86400
+        for: 15m
+        labels:
+          severity: warning
+          domain: host
+        annotations:
+          summary: '사흘 넘게 디스크 상태를 측정하지 못함'
+          description: 'hyhome-smart.timer와 journalctl -u hyhome-smart를 확인하세요.'
+          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0045-prometheus.md'

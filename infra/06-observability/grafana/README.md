@@ -1,13 +1,13 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.9.10"
+version: "2.9.11"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-27"
+updated: "2026-12-29"
 created: "2026-01-12"
 ---
 
@@ -243,6 +243,7 @@ project/run/attempt는 SQL literal escaping을 사용하고 결과는 500행으�
 | `Kubernetes/k8s-logs` | `hyhome-k8s-logs` | Local dashboard: no external dashboard matches the `cluster="hy-k8s"` Loki labels the Alloy `k8s` receiver sets |
 | `Applications/searxng` | `hyhome-searxng` | Local dashboard: no external dashboard matches the SearXNG OpenMetrics engine statistics |
 | `Applications/search-gates` | `hyhome-search-gates` | Local dashboard: the Alloy-derived `hy_search_gate_*` series have no external dashboard |
+| `Infrastructure/host-health` | `hyhome-host-health` | Local dashboard: joins the host pressure with the containers behind it, the SMART state and the journal, which no single external dashboard does |
 | `Infrastructure/service-logs` | `hyhome-service-logs` | Local dashboard: Docker logs of the `hy-home-infra` services from Loki, for services without metrics |
 | `Applications/mailpit` | `hyhome-mailpit` | Local dashboard: no external dashboard matches the Mailpit Prometheus metrics |
 | `Applications/n8n-worker` | `hyhome-n8n-worker` | Local dashboard: no external dashboard covers the n8n queue-mode worker server |

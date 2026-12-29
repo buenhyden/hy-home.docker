@@ -6583,6 +6583,7 @@ class ContainerThrottleAlertNativeTests(unittest.TestCase):
             ("alert_rules.local.infra.yml", "container-memory-alerts"),
             ("alert_rules.local.infra.yml", "n8n-flow-alerts"),
             ("alert_rules.local.infra.yml", "logrotate-alerts"),
+            ("alert_rules.local.infra.yml", "host-health-alerts"),
             ("alert_rules.local.infra.yml", "blog-pipeline-alerts"),
             ("alert_rules.local.k3s.yml", "k3s-pod-alerts"),
             ("alert_rules.local.prometheus.yml", "prometheus-remote-write-alerts"),
