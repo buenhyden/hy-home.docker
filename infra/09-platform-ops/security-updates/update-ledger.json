@@ -137,7 +137,7 @@
     },
     {
       "path": "infra/06-observability/docker-compose.yml",
-      "sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0"
+      "sha256": "406b365d878f84c5f27161b9bdccf94f1ca46bc2c38af1babd4890c644e31e70"
     },
     {
       "path": "infra/06-observability/dozzle/docker-compose.yml",
@@ -2391,7 +2391,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo prometheus/alertmanager --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-30T20:13:18+09:00",
-      "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+      "source_input_sha256": "406b365d878f84c5f27161b9bdccf94f1ca46bc2c38af1babd4890c644e31e70",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -2671,7 +2671,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
       "source_refreshed_at": "2026-12-29T07:58:31+09:00",
-      "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+      "source_input_sha256": "406b365d878f84c5f27161b9bdccf94f1ca46bc2c38af1babd4890c644e31e70",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74",
@@ -3199,7 +3199,7 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+      "source_input_sha256": "406b365d878f84c5f27161b9bdccf94f1ca46bc2c38af1babd4890c644e31e70",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "ghcr.io/google/cadvisor:v0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916",
@@ -6666,7 +6666,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo NVIDIA/dcgm-exporter --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-10T07:19:46+09:00",
-      "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+      "source_input_sha256": "406b365d878f84c5f27161b9bdccf94f1ca46bc2c38af1babd4890c644e31e70",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -10079,7 +10079,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo TwiN/gatus --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T12:32:48.266573+00:00",
-      "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+      "source_input_sha256": "406b365d878f84c5f27161b9bdccf94f1ca46bc2c38af1babd4890c644e31e70",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -10711,7 +10711,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo grafana/grafana --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-12-11T14:35:04.308268+00:00",
-      "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+      "source_input_sha256": "406b365d878f84c5f27161b9bdccf94f1ca46bc2c38af1babd4890c644e31e70",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2",
@@ -11002,7 +11002,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-12-29T07:58:31+09:00",
-      "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+      "source_input_sha256": "406b365d878f84c5f27161b9bdccf94f1ca46bc2c38af1babd4890c644e31e70",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -13255,7 +13255,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo grafana/loki --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00",
-      "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+      "source_input_sha256": "406b365d878f84c5f27161b9bdccf94f1ca46bc2c38af1babd4890c644e31e70",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -18694,7 +18694,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo prometheus/node_exporter --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-24T16:21:46+09:00",
-      "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+      "source_input_sha256": "406b365d878f84c5f27161b9bdccf94f1ca46bc2c38af1babd4890c644e31e70",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -21234,7 +21234,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run the owner steps under POL-0086 in the current Task: approved pull, offline scan, promtool checks, HOME recreation.",
       "source_refreshed_at": "2026-12-29T07:58:31+09:00",
-      "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+      "source_input_sha256": "406b365d878f84c5f27161b9bdccf94f1ca46bc2c38af1babd4890c644e31e70",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c",
@@ -21529,7 +21529,7 @@
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
       "source_refreshed_at": "2026-11-10T11:20:38+00:00",
-      "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+      "source_input_sha256": "406b365d878f84c5f27161b9bdccf94f1ca46bc2c38af1babd4890c644e31e70",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "prom/pushgateway:v1.11.5@sha256:bf6442633f6129d3e3f9861fa14c77bc012d74b33a1dd213d7b458b89ce3cc5d",
@@ -21793,7 +21793,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
       "source_refreshed_at": "2026-12-06T10:17:33.271283+00:00",
-      "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+      "source_input_sha256": "406b365d878f84c5f27161b9bdccf94f1ca46bc2c38af1babd4890c644e31e70",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "target_source_image": "grafana/pyroscope:2.5.1@sha256:ffa320ec820b7d0b3c4f043d50c322172a7efad3c66a2eb3e2b3d18b9f58ecbd",
@@ -25802,7 +25802,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo grafana/tempo --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-12-16T02:03:25+09:00",
-      "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+      "source_input_sha256": "406b365d878f84c5f27161b9bdccf94f1ca46bc2c38af1babd4890c644e31e70",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: prior running observations retained; current SOURCE does not prove HOME rollout",
       "target_source_image": "hy/tempo:3.1.2-seaweedfs",
@@ -80080,6 +80080,193 @@
         }
       ],
       "meaning": "1 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 8 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance."
+    },
+    {
+      "source_revision": "9801dcf973c7473f17b1266c683e5fda8ff145b3",
+      "refreshed_at": "2026-12-29T07:41:12.601185+00:00",
+      "revision_scope": "Compose file hash re-binding only",
+      "input_manifest_sha256": "dcdbff0aab0ce58375f106bfede3357f7aa74d25ac118cec2bff742a64a09614",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "7e1a4167680415ad1fca3c3b15600ac79b7d5c76569c4981e224fca8f360bec4"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "7e9fb6a6848971dfe6d37893e778eae6a1fbf7c28cc2b24af71fff13ba2d1b11"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "af294dbddf7698cab6984a99e1bd16828908db214ba477eb63ffb52ad9ce0c67"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "96ecf480b97bfe9c30775f65f16ed0b60c5fb1b013e7870e0fdea809e2a78610"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "86ebc2757f1009c13e4abf0d96b92bc5b46dd5424f76894dcce3f0be5a0d8795"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "657dff4241f7b6ee5ba1488706a04062249b1f7bb7f08dfd255d15cf448e5225"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "dd9e309365b9388147d6b48f8bab5183111a4b0626b339f93ffec29c73926688"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "8c6756c20eb61c82b4e3cbf487be0c3da5b40bddf1f7f747c7fe456d489bfe82"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "537baf100152581b2673dfbbb12de97a874a5b702d6aa7080435b562bdd373d1"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "40ea9251fcd600ef387d5e0a3d6bd3e413961cc58f9bc75b040f20ed94cbfa74"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "b21a0590313e3889d1dd31a334361cae24daa8ff1bde7dbecec45e0b07cea7fe"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "8f0d7906b89bf7b376d077f65dbcbe138eed919175e0ba4cdc25b30323cb41eb"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "5dcbb080dd6c174d62eea5f41cce711b2f49b0c566d7d89d0565002fe2a52d3d"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "b9f5161140e0842eab415f1a2f26dbba86e1c16e9b07208d74d262523eff626e"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "d96f76a39e0557f6bd46888efb0f3ba61b8992a3893eec5df85ef4ddd9dc56b3"
+        },
+        {
+          "path": "infra/08-ai/firecrawl/docker-compose.yml",
+          "sha256": "e4afbd75fced5b9506d3061c25d0d52e2e378ca903b2640580dcdaa8980a31d3"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "a19ac566e7a77e273fe678ab0e5d3b2576e77fd1e5d32a2ed13cdb8bff5e9ade"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "62f6de423e085e43a70cb09922afd8445b05e8f472e4478bf82452d2215e657a"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "ad2dbb15f5510ed8a689b1ddcc6f3109aa07d5a4e7846a5e0ea4b8897513a118"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "bba4a90a230dddad7b726dbfc4adbed39f173803e9a5126006c48c414e2f1d13"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "7e4e1b9d586dce32342118e62389182246bfceaeb6716fd597cb4aa019a4667c"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "e74d36bcdad55f864354ce1e05a7968254e7f6ea65199a4223893ccb4512147d"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "a87408f58b8dcaa68f2862ae6f1dcbb0733e153263a31d50aba36069c0fae6fb"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "b7fb3c5dd61abe151fbbbf650f86ccf1e6e13ebb20b917153ad278608b77cbd0"
+        }
+      ],
+      "changed_inputs": [
+        "infra/06-observability/docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [
+        {
+          "service": "alertmanager",
+          "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+          "source_refreshed_at": "2026-11-30T20:13:18+09:00"
+        },
+        {
+          "service": "alloy",
+          "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+          "source_refreshed_at": "2026-12-29T07:58:31+09:00"
+        },
+        {
+          "service": "cadvisor",
+          "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "dcgm-exporter",
+          "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+          "source_refreshed_at": "2026-11-10T07:19:46+09:00"
+        },
+        {
+          "service": "gatus",
+          "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+          "source_refreshed_at": "2026-11-27T12:32:48.266573+00:00"
+        },
+        {
+          "service": "grafana",
+          "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+          "source_refreshed_at": "2026-12-11T14:35:04.308268+00:00"
+        },
+        {
+          "service": "grafana-db-provision",
+          "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+          "source_refreshed_at": "2026-12-29T07:58:31+09:00"
+        },
+        {
+          "service": "loki",
+          "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+          "source_refreshed_at": "2026-12-06T06:01:59.026480+00:00"
+        },
+        {
+          "service": "node-exporter",
+          "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+          "source_refreshed_at": "2026-11-24T16:21:46+09:00"
+        },
+        {
+          "service": "prometheus",
+          "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+          "source_refreshed_at": "2026-12-29T07:58:31+09:00"
+        },
+        {
+          "service": "pushgateway",
+          "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+          "source_refreshed_at": "2026-11-10T11:20:38+00:00"
+        },
+        {
+          "service": "pyroscope",
+          "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+          "source_refreshed_at": "2026-12-06T10:17:33.271283+00:00"
+        },
+        {
+          "service": "tempo",
+          "source_input_sha256": "049c19cc3da1226a88d9572b4ab17cb7317a524ae590cf11d8b8847da3ddf1e0",
+          "source_refreshed_at": "2026-12-16T02:03:25+09:00"
+        }
+      ],
+      "meaning": "1 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 13 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance."
     }
   ],
   "delivery_preconditions": {
