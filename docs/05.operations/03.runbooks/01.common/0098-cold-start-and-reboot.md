@@ -283,27 +283,33 @@ Prometheus 시리즈 count나 pod Running만으로 클러스터 전체 건강을
 
 #### 호스트의 메모리와 쓰기 설정
 
-부팅할 때 컨테이너가 한꺼번에 뜨거나 이미지를 빌드하면 HDD 쓰기와 스왑이 몰린다. 다음 두 설정이 이를 줄이며, 부팅할 때마다
-적용된다. 소스는 `infra/09-platform-ops/host-tuning/`이고 설치는 owner가 한다.
+부팅할 때 컨테이너가 한꺼번에 뜨거나 이미지를 빌드하면 HDD 쓰기와 스왑이 몰린다. 다음 두 설정은 이를 줄이려는 것이며,
+부팅할 때마다 적용된다. 소스는 `infra/09-platform-ops/host-tuning/`이고 설치는 owner가 한다. 재시작은 필요 없다.
 
-- `91-hyhome-writeback.conf`: 메모리에 쌓이는 쓰기를 512 MB로 제한하고 128 MB부터 쓰기 시작한다.
-- `zram-generator.conf`: 압축 메모리 스왑 8 GiB를 SSD의 스왑 파일보다 먼저 쓴다. 스왑 파일은 예비로 남는다.
+- `91-hyhome-writeback.conf`: 메모리에 쌓이는 쓰기를 512 MB로 제한하고 128 MB부터 쓰기 시작한다. 메모리 한도가 있는
+  컨테이너의 몫은 더 작으므로, 큰 복원이나 적재가 느려지는지 본다.
+- `hyhome-zswap.conf`: 스왑으로 나갈 page를 먼저 메모리에서 압축한다. 스왑 파일은 그대로 쓴다.
 
 ```bash
 sudo install -o root -g root -m 0644 infra/09-platform-ops/host-tuning/91-hyhome-writeback.conf /etc/sysctl.d/
-sudo install -o root -g root -m 0644 infra/09-platform-ops/host-tuning/zram-generator.conf /etc/systemd/zram-generator.conf
-sudo apt install systemd-zram-generator
+sudo install -o root -g root -m 0644 infra/09-platform-ops/host-tuning/hyhome-zswap.conf /etc/tmpfiles.d/
 sudo sysctl -p /etc/sysctl.d/91-hyhome-writeback.conf
-sudo systemctl daemon-reload && sudo systemctl start systemd-zram-setup@zram0.service
-swapon --show
+sudo systemd-tmpfiles --create /etc/tmpfiles.d/hyhome-zswap.conf
+grep . /sys/module/zswap/parameters/{enabled,compressor}
 ```
 
-예상 결과: `/dev/zram0`이 PRIO 100이고 두 스왑 파일은 음수이다. 재시작은 필요 없다.
+예상 결과: `enabled`는 `Y`, `compressor`는 `zstd`이다.
 
-되돌리기: `sudo swapoff /dev/zram0`은 zram의 내용이 메모리로 돌아올 여유가 있을 때만 실행한다. 이어 두 파일을 지우고
-`sudo sysctl -w vm.dirty_ratio=20 vm.dirty_background_ratio=10 vm.page-cluster=3`을 실행한다.
+되돌리기:
 
-적용 전후는 Grafana `Infrastructure/host-health`의 압력과 처리량으로 비교한다. 2026-12-27~29의 HDD 사용률은 평균 39%, p95 92%였다.
+```bash
+sudo rm /etc/sysctl.d/91-hyhome-writeback.conf /etc/tmpfiles.d/hyhome-zswap.conf
+sudo sysctl -w vm.dirty_ratio=20 vm.dirty_background_ratio=10
+echo N | sudo tee /sys/module/zswap/parameters/enabled
+```
+
+압력과 처리량은 Grafana `Infrastructure/host-health`, 디스크 사용률은 `Infrastructure/node-exporter`에서 비교한다. 2026-12-27~29의
+HDD 사용률은 평균 39%, p95 92%였다.
 
 #### k3d 서버의 주소 충돌
 
@@ -383,6 +389,7 @@ SecretID, token 값은 기록하지 않는다.
 - Overlay 렌더링과 서비스 재생성: 서비스 재생성은 별도 승인 작업이며 이 문서에는 실행 결과가 기록되어 있지 않다.
 - Owner unseal, OIDC 로그인, wrapped SecretID 전달: owner가 직접 수행하는 단계이며 현재 실행 결과는 문서에 기록되어 있지 않다. `Sealed false`와 `health-agent.sh` exit 0으로 검증한다.
 - k3d 컨테이너 시작과 External Secrets 동기화: 시작에는 별도 승인이 필요하며 소요 시간은 문서에 "owner 확인 필요"로 남아 있다. ESO pod `Running`과 hy-home.k8s 0096 runbook의 7단계 확인으로 검증한다.
+- 호스트의 메모리와 쓰기 설정: 설치 결과와 효과, 재부팅 뒤의 적용은 아직 관찰하지 않았다.
 - 데이터 integrity와 복원 가능성, pod Running 이상의 클러스터 전체 건강은 이 문서의 검사로 증명되지 않는다.
 
 ## Escalation
