@@ -1,6 +1,6 @@
 ---
 title: "Cold Start and Reboot Runbook"
-version: "1.3.0"
+version: "1.3.1"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -300,7 +300,7 @@ echo "$C $IP" && docker stop "$C" && docker network disconnect k3d-hyhome "$C" &
   docker network connect --ip "$IP" k3d-hyhome "$C" && docker start "$C"
 ```
 
-예상 결과: `docker inspect`의 `IPAMConfig`에 그 주소가 있고 `kubectl get nodes`가 모두 `Ready`이다. 2026-12-29에 임시 네트워크에서 같은 충돌을 재현해, 고정한 뒤에는 나쁜 순서로 켜도 충돌하지 않는 것을 확인했다. 실제 클러스터에는 아직 적용하지 않았다.
+예상 결과: `docker inspect`의 `IPAMConfig`에 그 주소가 있고 `kubectl get nodes`가 모두 `Ready`이다. 2026-12-29에 임시 네트워크에서 같은 충돌을 재현해, 고정한 뒤에는 나쁜 순서로 켜도 충돌하지 않는 것을 확인했다. 같은 날 10:30~10:34 KST에 실제 클러스터의 agent 셋과 `serverlb`에 하나씩 적용했고, 그때마다 노드 넷이 모두 `Ready`였다. 고정한 뒤의 Docker 재시작이나 재부팅은 아직 관찰하지 않았다. 클러스터를 다시 만들면 고정이 사라지므로 다시 적용한다.
 
 #### 타이밍 요약
 

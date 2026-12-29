@@ -1,6 +1,6 @@
 ---
 title: "Study Note Relay Task"
-version: 0.1.3
+version: 0.1.4
 type: sdlc/task
 status: draft
 owner: "@buenhyden"
@@ -55,6 +55,12 @@ reports by blog-data and its answers: no email and no Telegram message of a new 
 with the round key and the reason only, exactly three key forms, and 0 without an address as a
 normal round. The start on the host waits for the word of blog-data.
 
+#### W4 Order
+
+Source: user. On 2026-12-29 @buenhyden passed on the word of blog-data that its receiver and
+the PC are ready, with the request to start the relay of the personal reports and to keep the
+relay of the study notes off. The user shared the folders with the service account.
+
 ## Execution Log
 
 ### Work Performed
@@ -72,9 +78,17 @@ normal round. The start on the host waits for the word of blog-data.
   each with its own trackers and its own memory of what was told. The generated flow of the
   reports did not change.
 
+- W4: an independent review at `89f3165` had no blocking finding. The ledger `vault_note` and
+  the flow `PersonalRelay001` went to the host on 2026-12-29 at 07:52 KST. The first run at
+  07:58 accepted one report and held or failed none, and blog-data confirmed that
+  `brief-20261229-0710-am` was written at 08:00. The two reviews are switched on as well and
+  have not produced a report yet.
+
 ### Blockers and Decisions
 
-- W4 waits for the shared folders, an independent review and the word of blog-data.
+- W4 stays open until a real `daily-review` and a real `weekly-review` arrive.
+- Known gap of both relays: a correction that meets a Gateway outage around the seventh day
+  can be lost without an alert. It has a low priority and no fix yet.
 
 - W2 waits for the shared folders, an independent review and the word of blog-data. blog-data
   reported on 2026-12-29 that all four trackers have the tab `노트 목록`, still without a row,
@@ -94,7 +108,8 @@ normal round. The start on the host waits for the word of blog-data.
 | E04 | AC-0001, AC-0002, AC-0003 | W2 | observation | Real notes in the running n8n and Gateway | Owner-run | - | - | NOT_RUN | Waits for the tabs and the word of blog-data | true | - |
 | E05 | AC-0004, AC-0005, AC-0006 | W3 | automated | Both flows and the ledger | Python 3.14.11 unittest, Node.js 26.15.1, PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_study_note_relay` | 0 | PASS | This Task: also the separation of the two kinds | true | - |
 | E06 | AC-0006 | W3 | automated | Requests for the three jobs, a repeat and a text with an address | The image of blog-data `351e6dde47` without a network, database in memory | A script outside the repository | 0 | PASS | This Task: four accepted, one held | true | - |
-| E07 | AC-0006 | W4 | observation | One real report of each job | Owner-run | - | - | NOT_RUN | Waits for the word of blog-data | true | - |
+| E07 | AC-0006 | W4 | observation | One real `daily-review` and one real `weekly-review` | The running n8n and Gateway | - | - | NOT_RUN | Waits for the first round of each | true | - |
+| E08 | AC-0006 | W4 | observation | One real `brief` | The running n8n and Gateway | - | - | PASS | This Task: work performed, W4 | true | - |
 
 ### Resolution Links
 
@@ -115,7 +130,8 @@ None.
 
 ### Remaining Conditions
 
-An independent review before W2 and W4, both of them, and the owner's acceptance.
+The first `daily-review` and `weekly-review` for W4, an independent review before W2, and the
+owner's acceptance.
 
 ## Handoff
 

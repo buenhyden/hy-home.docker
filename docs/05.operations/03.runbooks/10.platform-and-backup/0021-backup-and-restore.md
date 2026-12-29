@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.6.12"
+version: "2.6.13"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-24"
+updated: "2026-12-29"
 layer: "operations"
 artifact_id: "RUN-0021"
 parent_ids:
@@ -512,6 +512,12 @@ Evidence에는 실행 시각, 지운 snapshot 수, 전후 `R2 repository size`�
 
 새 상한에서 첫 복사는 2026-12-24 12:05 KST에 성공했고 R2는 7,765,348,221 byte가 됐다. 이틀 치가 약 439 MB라, 같은 속도면
 12-27이나 12-28 백업부터 다시 거부될 수 있다.
+
+2026-12-29에 owner가 승인한 날짜 2026-11-29로 양쪽에서 `trim`을 실행했다. 로컬은 대상 18개를 모두 지웠다. R2는 대상 20개 중
+8개만 지웠고 12개는 30일 lock에 거부됐다. R2 크기는 8,453,045,895에서 8,453,041,690 byte로 거의 그대로다. 쓰이지 않는
+2.107 GiB가 아직 쓰는 데이터와 같은 pack에 있거나 lock 아래에 있어서, `--max-repack-size 0`으로는 비워지지 않는다. 이어진
+`check`는 `no errors were found`였다. 같은 날 owner는 상한 8.5 GB를 유지하기로 했다. 남은 여유가 약 47 MB라 다음 백업부터
+업로드가 거부될 수 있고, 그동안 로컬 백업은 이어진다. lock이 풀린 pack을 조금씩 다시 싸는 방법은 별도 설계와 승인이 필요하다.
 
 snapshot은 그대로 두고 어떤 snapshot도 쓰지 않는 pack만 지우려면 owner가 `prune`을 실행한다(approval:
 원격 삭제). `forget-prune`이 lock에 거부된 snapshot 때문에 prune에 닿지 못할 때, 또는 상한에 가까울 때 쓴다:
