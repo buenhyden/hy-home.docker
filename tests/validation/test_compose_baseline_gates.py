@@ -2544,8 +2544,6 @@ def _sso_owned_container_names(tag):
             "proxy",
             "traefik",
             "client",
-            "storybook",
-            "storybook-mcp",
         )
     )
 
@@ -2854,16 +2852,7 @@ def fetch(url, accept):
             "body": body if url.endswith("/revision.json") else ""}
 mode = sys.argv[1]
 out = {}
-if mode.startswith("storybook"):
-    # storybook[:user] path...: every path with a browser, an asset and a
-    # machine Accept header, signed in first when a user is named.
-    user = mode.partition(":")[2]
-    if user:
-        out["callback"] = login(user)[2]
-    for path in sys.argv[2:]:
-        for accept in ("text/html", "*/*", "application/json"):
-            out[f"{path} {accept}"] = fetch("https://storybook.hy.test" + path, accept)
-elif mode == "anonymous":
+if mode == "anonymous":
     for accept in ("text/html", "application/json"):
         status, loc, ctype, _ = req("https://app.hy.test/api/v1/data", accept=accept)
         out[accept] = {"status": status, "location": loc.split("?")[0], "type": ctype}
@@ -2890,17 +2879,6 @@ def _sso_scenario_summary(mode, result):
             "mode": mode,
             "browser_status": result["text/html"]["status"],
             "json_status": result["application/json"]["status"],
-        }
-    if "app" not in result:
-        # Storybook rehearsal modes return one result per requested path.
-        return {
-            "mode": mode,
-            "callback_status": result.get("callback"),
-            "paths": {
-                path: item.get("status")
-                for path, item in result.items()
-                if isinstance(item, dict)
-            },
         }
     return {
         "mode": mode,
@@ -3334,8 +3312,7 @@ class SsoStack:
         # Traefik first, so no dynamic address takes its fixed one.
         _sso_docker("run", "-d", "--name", f"{cls.tag}-traefik", *net, "--ip", SSO_TRAEFIK_IP,
                "--network-alias", "app.hy.test", "--network-alias", "auth.hy.test",
-               "--network-alias", "storybook.hy.test",
-               "--network-alias", "storybook-mcp.hy.test", "--network-alias", "keycloak.hy.test",
+               "--network-alias", "keycloak.hy.test",
                "-e", "OAUTH2_PROXY_PORT=4180",
                "-v", f"{cls.tmp}/dynamic:/dynamic:ro", "-v", f"{cls.tmp}/tls:/tls:ro", _sso_image("infra/01-gateway/traefik/docker-compose.yml", "traefik"),
                "--entrypoints.websecure.address=:443", "--providers.file.directory=/dynamic",
@@ -3545,44 +3522,6 @@ class SsoInterruptionCleanupNativeTests(unittest.TestCase):
         self.assertIn(exit_code, (143, -signal.SIGKILL, -signal.SIGTERM))
         self.assertNotEqual((), residue)
         self.assertEqual((), _sso_owned_residue(tag, images))
-
-
-# Runs inside the client container: password-grant tokens from a rehearsal-only
-# client, then MCP calls through Traefik. Prints statuses and headers only.
-STORYBOOK_MCP_CLIENT = r"""
-import json, ssl, sys, urllib.parse, urllib.request
-ctx = ssl.create_default_context(); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
-issuer, resource = sys.argv[1], sys.argv[2]
-def token(user, scope):
-    data = urllib.parse.urlencode({"grant_type": "password", "client_id": "mcp-test", "username": user,
-                                   "password": user + "-synthetic", "scope": scope}).encode()
-    reply = urllib.request.urlopen(urllib.request.Request(issuer + "/protocol/openid-connect/token", data),
-                                   context=ctx, timeout=20)
-    return json.load(reply)["access_token"]
-def call(url, authorization=None, body=None):
-    headers = {"content-type": "application/json", "accept": "application/json, text/event-stream"}
-    if authorization:
-        headers["authorization"] = "Bearer " + authorization
-    request = urllib.request.Request(url, data=body and json.dumps(body).encode(), headers=headers)
-    try:
-        resp = urllib.request.urlopen(request, context=ctx, timeout=20)
-    except urllib.error.HTTPError as e:
-        resp = e
-    text = resp.read().decode("utf-8", "replace")
-    data = next((line[6:] for line in text.splitlines() if line.startswith("data: ")), None)
-    return {"status": resp.status, "challenge": resp.headers.get("WWW-Authenticate"),
-            "result": json.loads(data).get("result") if data else (json.loads(text) if text.startswith("{") else None)}
-listing = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
-docs = {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "docs-list", "arguments": {}}}
-out = {"anonymous": call(resource, None, listing),
-       "reader": call(resource, token("alice", "openid storybook-mcp"), listing),
-       "reader_docs": call(resource, token("alice", "openid storybook-mcp"), docs),
-       "no_audience": call(resource, token("alice", "openid"), listing),
-       "non_reader": call(resource, token("bob", "openid storybook-mcp"), listing),
-       "metadata": call(resource.rsplit("/", 1)[0] + "/.well-known/oauth-protected-resource/mcp"),
-       "outside_route": call(resource.rsplit("/", 1)[0] + "/manifests/components.json")}
-print(json.dumps(out))
-"""
 
 
 @unittest.skipUnless(
@@ -5076,8 +5015,8 @@ class NetworkSegmentationContractTests(unittest.TestCase):
             name
             for name, service in self._services().items()
             if "traefik.enable=true" in _labels(service)
-            # A dedicated Traefik ingress network replaces edge_net (Storybook,
-            # RedisInsight, and the retired Spec SSO-only backends).
+            # A dedicated Traefik ingress network replaces edge_net (RedisInsight
+            # and the retired Spec SSO-only backends).
             and not any(
                 network.endswith("_ingress_net")
                 for network in (service.get("networks") or {})
@@ -5085,23 +5024,6 @@ class NetworkSegmentationContractTests(unittest.TestCase):
             and "edge_net" not in (service.get("networks") or {})
         ]
         self.assertEqual([], missing)
-
-    def test_storybook_is_not_in_home(self) -> None:
-        # Moved to labs/storybook on 2026-12-10: the HOME
-        # render has no Storybook service, route or ingress network.
-        import yaml
-
-        services = self._services()
-        self.assertFalse({"storybook", "storybook-mcp"} & set(services))
-        self.assertNotIn("experience_ingress_net", services["traefik"]["networks"])
-        root = yaml.load(
-            (ROOT / "docker-compose.yml").read_text(encoding="utf-8"),
-            Loader=_ComposeLoader,
-        )
-        self.assertNotIn("experience_ingress_net", root["networks"])
-        self.assertFalse(
-            [i for i in root["include"] if "storybook" in str(i)], root["include"]
-        )
 
     def test_redisinsight_listens_only_on_its_traefik_ingress(self) -> None:
         import yaml
@@ -5151,46 +5073,6 @@ class NetworkSegmentationContractTests(unittest.TestCase):
         )
         self.assertNotIn("RI_REDIS_PASSWORD1", insight["environment"])
         self.assertNotIn("RI_ENCRYPTION_KEY", insight["environment"])
-
-    def test_storybook_lab_is_pinned_never_pulled_and_off_home(self) -> None:
-        # The Storybook LAB: locally built images named by
-        # their source commit (POL-0101; history a retired Spec), no pull, its own network and profile,
-        # no gateway route; ports only on the LAB bind address.
-        compose = "labs/storybook/docker-compose.yml"
-        storybook = _compose_service(compose, "storybook")
-        mcp = _compose_service(compose, "storybook-mcp")
-        self.assertRegex(storybook["image"], r"^hy-home/storybook:[0-9a-f]{40}$")
-        self.assertRegex(mcp["image"], r"^hy-home/storybook-mcp:[0-9a-f]{40}$")
-        self.assertEqual(
-            storybook["image"].rsplit(":", 1)[1], mcp["image"].rsplit(":", 1)[1]
-        )
-        for service in (storybook, mcp):
-            self.assertEqual("never", service["pull_policy"])
-            self.assertEqual(["lab-storybook"], service["profiles"])
-            self.assertEqual({"lab_storybook_net"}, set(service["networks"]))
-            self.assertEqual("false", service["labels"]["traefik.enable"])
-            self.assertFalse(
-                [k for k in service["labels"] if k.startswith("traefik.http.")]
-            )
-            for port in service["ports"]:
-                self.assertTrue(port.startswith("${LAB_HOST_BIND_IP:-127.0.0.1}:"))
-        for absent in ("secrets", "volumes", "environment"):
-            self.assertNotIn(absent, storybook)
-
-    def test_storybook_lab_mcp_takes_only_keycloak_tokens_for_its_url(self) -> None:
-        env = _compose_service("labs/storybook/docker-compose.yml", "storybook-mcp")[
-            "environment"
-        ]
-        # The server refuses a non-https resource or issuer (mcp/server.ts).
-        self.assertEqual(
-            "https://${LAB_STORYBOOK_MCP_HOST:?set the MCP resource host}/mcp",
-            env["STORYBOOK_MCP_RESOURCE"],
-        )
-        self.assertTrue(
-            env["STORYBOOK_MCP_ISSUER"].startswith("${LAB_STORYBOOK_MCP_ISSUER:?")
-        )
-        self.assertEqual("storybook-mcp", env["STORYBOOK_MCP_SCOPE"])
-        self.assertEqual("/admins", env["STORYBOOK_MCP_READER_GROUP"])
 
     def test_prometheus_scrape_targets_are_services_on_obs_net(self) -> None:
         services = self._services()

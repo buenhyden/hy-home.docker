@@ -1,13 +1,13 @@
 ---
 title: "Projects Surface"
-version: "2.1.2"
+version: "2.1.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-30"
 created: "2026-01-12"
 ---
 
@@ -26,7 +26,7 @@ created: "2026-01-12"
 
 ### Outcome
 
-`projects/`는 `hy-home.docker` 인프라 위에서 함께 관리되는 보조 프로젝트를 둡니다. 현재 parent repo가 직접 관리하는 하위 프로젝트는 [`crawl4ai/`](crawl4ai/README.md)입니다. Storybook 디자인 시스템 작업공간은 2026-12-10 [Storybook LAB](../labs/storybook/README.md)으로 옮겼습니다.
+`projects/`는 `hy-home.docker` 인프라 위에서 함께 관리되는 보조 프로젝트를 둡니다. 현재 parent repo가 직접 관리하는 하위 프로젝트는 [`crawl4ai/`](crawl4ai/README.md)입니다.
 
 이 경로는 인프라 계층(`infra/`)이나 공식 stage 문서(`docs/`)가 아니라, 로컬 개발과 검증을 위한 프로젝트 작업면입니다. 하위 프로젝트가 별도 gitlink 또는 외부 소스인 경우 parent repo README 최신화 범위와 분리해서 다룹니다.
 
@@ -90,4 +90,3 @@ projects/
 - [Root README](../README.md)
 - [Docs hub](../docs/README.md)
 - README template (`docs/99.templates/02.templates/93.common/readme-repository.template.md`)
-- [Storybook LAB](../labs/storybook/README.md)

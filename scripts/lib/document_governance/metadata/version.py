@@ -146,8 +146,6 @@ def version_change_findings(
 PRODUCT_VERSION_FILES = (
     "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/"
     "OpsflowSmtp/package.json",
-    "labs/storybook/nextjs/package.json",
-    "labs/storybook/nextjs/packages/ui/package.json",
 )
 
 

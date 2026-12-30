@@ -486,7 +486,7 @@ class UpdateEvidencePackageTests(unittest.TestCase):
             # The supabase LAB rows lost their current file on 2026-11-06;
             # the original root row stays as history.
             if row["current_scope"] == "removed":
-                # Only the retired supabase, nginx, ollama and comfyui root rows may lose their file.
+                # Only these retired root rows may lose their file.
                 self.assertIn(
                     row["original_root_row"]["compose_file"],
                     {
@@ -499,6 +499,8 @@ class UpdateEvidencePackageTests(unittest.TestCase):
                         # The HOME single-node OpenSearch
                         # retired; the cluster LAB stays.
                         "infra/04-data/opensearch/docker-compose.yml",
+                        # The Storybook LAB was removed on 2026-12-30.
+                        "infra/13-experience/storybook/docker-compose.yml",
                     },
                 )
                 self.assertIsNone(row["current_compose_file"])

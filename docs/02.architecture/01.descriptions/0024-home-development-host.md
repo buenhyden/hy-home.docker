@@ -1,13 +1,13 @@
 ---
 title: "Home and Development Host Architecture"
-version: "2.0.4"
+version: "2.0.5"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "PROD-AD-0024"
 parent_ids:
 - "REQ-0018"
@@ -139,7 +139,7 @@ is a derived Compose image projection; source inventory separately inspects
 Dockerfile build sources. Documents route to the applicable source or projection
 instead of repeating patch pins without context.
 Renovate is the sole dependency updater: it owns the enabled infrastructure managers and
-npm for the OpsflowSmtp node only; the Storybook LAB is updated by hand. Dependabot version updates are retired.
+npm for the OpsflowSmtp node only. Dependabot version updates are retired.
 
 ## 지속 운영 문서 승격 계획
 

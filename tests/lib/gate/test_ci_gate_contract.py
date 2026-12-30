@@ -18,24 +18,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 
 class RetiredNpmAuditAcceptanceTests(unittest.TestCase):
     def test_withdrawn_advisory_acceptance_stays_retired(self) -> None:
-        # GHSA-vfj7-8cjw-p6xm was withdrawn; the leaf is a strict audit again.
+        # GHSA-vfj7-8cjw-p6xm was withdrawn; no audit accepts a finding again.
         document = contract.load_contract_document(ROOT)
         self.assertNotIn("npm_audit_acceptance", document)
-        leaf = next(
-            node
-            for node in document["gate_nodes"]
-            if node["gate_id"] == "leaf.dependency-vulnerability-audit"
-        )
-        self.assertEqual(
-            [
-                "run-npm",
-                "audit",
-                "--audit-level=high",
-                "--prefix",
-                "labs/storybook/nextjs",
-            ],
-            leaf["argv"],
-        )
         amended = dict(document, npm_audit_acceptance={"id": "GHSA-vfj7-8cjw-p6xm"})
         with self.assertRaises(contract.GateContractError):
             contract.parse_gate_registry(amended, "contract")
@@ -347,7 +332,6 @@ class PublicSuiteRegistryTests(unittest.TestCase):
             contract.load_contract_document(ROOT)
         )
         optional = set(contract._OPTIONAL_CHANGED_ROOT_GATE_IDS)
-        frontend = {"ci.frontend-quality", "ci.storybook-coverage"}
         document = {
             "leaf.local-document-corpus-lifecycle-tests",
             "leaf.local-document-metadata-tests",
@@ -356,7 +340,6 @@ class PublicSuiteRegistryTests(unittest.TestCase):
         release = {"leaf.release-regressions"}
         harness = {"local.workflow-harness"}
         workflow = {"ci.zizmor"} | harness
-        dependency = {"ci.dependency-vulnerability-audit"}
         opsflow_smtp = {"ci.opsflow-smtp-node-package"}
         self.assertEqual(
             optional,
@@ -389,7 +372,6 @@ class PublicSuiteRegistryTests(unittest.TestCase):
                         public, selected, changed_paths=(path,)
                     )
                 )
-                self.assertFalse(frontend & roots)
                 self.assertEqual(expected_optional, optional & roots)
                 repository_route = next(
                     route
@@ -401,12 +383,6 @@ class PublicSuiteRegistryTests(unittest.TestCase):
                 )
 
         cases = {
-            # Under labs/ the LAB regressions also run.
-            "labs/storybook/nextjs/package-lock.json": frontend
-            | dependency
-            | {"leaf.storybook-contract", "leaf.execution-environment-regressions"},
-            "labs/storybook/nextjs/src/app/page.tsx": frontend
-            | {"leaf.storybook-contract", "leaf.execution-environment-regressions"},
             "scripts/lib/document_governance/spec_packages.py": document,
             "docs/05.operations/01.guides/0001-example.md": set(),
             "scripts/lib/document_governance/operations_catalog.py": document,
@@ -428,10 +404,6 @@ class PublicSuiteRegistryTests(unittest.TestCase):
             "tests/validation/test_tech_stack_version_contract.py": {
                 "leaf.image-pin-regressions",
                 "leaf.local-tech-stack-version-drift",
-            },
-            "scripts/validation/check-storybook-contract.sh": {
-                "leaf.local-shell-syntax",
-                "leaf.storybook-contract",
             },
             "scripts/operations/sync-tech-stack-versions.sh": {
                 "leaf.image-pin-regressions",
@@ -505,7 +477,7 @@ class PublicSuiteRegistryTests(unittest.TestCase):
                 "prefixes": [
                     duplicate["public_gate"]["changed_root_rules"][0]["prefixes"][0]
                 ],
-                "root_gate_ids": ["ci.frontend-quality"],
+                "root_gate_ids": ["ci.zizmor"],
             }
         )
         with self.assertRaises(contract.GateContractError) as raised:
@@ -1136,48 +1108,29 @@ class CiGateContractTests(unittest.TestCase):
         )
         self.assert_codes(findings, "ci-gate-suite-duplicate")
 
-    def test_public_routes_require_setup_before_frontend_consumers(self) -> None:
+    def test_public_routes_require_setup_before_node_consumers(self) -> None:
         candidate = complete_registry()
+        setup = "setup.opsflow-smtp-node-dependencies"
         cases = (
             (
-                "frontend-reversed",
-                "ci.frontend-quality",
+                "node-reversed",
+                "ci.opsflow-smtp-node-package",
                 lambda children: tuple(reversed(children)),
                 "ci-gate-setup-prerequisite",
             ),
             (
-                "frontend-missing",
-                "ci.frontend-quality",
-                lambda children: tuple(
-                    child
-                    for child in children
-                    if child != "setup.frontend-node-dependencies"
-                ),
+                "node-missing",
+                "ci.opsflow-smtp-node-package",
+                lambda children: tuple(c for c in children if c != setup),
                 "ci-gate-active-aggregate-child",
             ),
-            (
-                "storybook-playwright-before-npm-ci",
-                "ci.storybook-coverage",
-                lambda children: (
-                    "setup.storybook-playwright",
-                    "setup.frontend-node-dependencies",
-                    "leaf.storybook-coverage",
-                ),
-                "ci-gate-setup-prerequisite",
-            ),
-            (
-                "storybook-late-playwright",
-                "ci.storybook-coverage",
-                lambda children: (
-                    "setup.frontend-node-dependencies",
-                    "leaf.storybook-coverage",
-                    "setup.storybook-playwright",
-                ),
-                "ci-gate-setup-prerequisite",
-            ),
+        )
+        # The one Node aggregate also has an exact order, which reports first.
+        unordered = mock.patch.object(
+            contract, "_EXACT_ORDER_ACTIVE_AGGREGATES", frozenset()
         )
         for label, root_gate_id, mutate, expected_code in cases:
-            with self.subTest(case=label):
+            with self.subTest(case=label), unordered:
                 nodes = tuple(
                     dataclasses.replace(node, children=mutate(node.children))
                     if node.gate_id == root_gate_id

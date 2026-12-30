@@ -126,7 +126,6 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_quality_observability",
                 "tests.validation.test_quality_object_store",
                 "tests.validation.test_quality_raw_points",
-                "tests.validation.test_storybook_image",
                 "tests.validation.test_crawl4ai_egress",
                 "tests.validation.test_crawl4ai_adapter",
                 "tests.validation.test_crawl4ai_gate",
@@ -754,17 +753,11 @@ class GithubWorkflowContractTests(unittest.TestCase):
         self.assertIn("leaf.changed-style", changed)
         self.assertIn("leaf.commit-message-contract", changed)
         self.assertIn("leaf.zizmor", changed)
-        self.assertNotIn("leaf.dependency-vulnerability-audit", changed)
-        self.assertNotIn("leaf.frontend-build", changed)
+        self.assertNotIn("leaf.opsflow-smtp-node-coverage", changed)
 
         full = gate_contract.expand_public_gate_ids(registry, registry.public_roots)
         positions = {gate_id: index for index, gate_id in enumerate(full)}
-        for gate_id in (
-            "leaf.dependency-vulnerability-audit",
-            "leaf.frontend-build",
-            "leaf.storybook-coverage",
-            "leaf.zizmor",
-        ):
+        for gate_id in ("leaf.zizmor",):
             self.assertLess(positions["leaf.changed-style"], positions[gate_id])
 
     def test_controller_lock_routes_to_the_existing_workflow_harness(self) -> None:
@@ -784,99 +777,6 @@ class GithubWorkflowContractTests(unittest.TestCase):
             changed_paths=changed_paths,
         )
         self.assertIn("local.workflow-harness", roots)
-
-    def test_storybook_shell_accepts_typed_full_route_when_held(self) -> None:
-        # `leaf.storybook-contract` runs the script by path; this test covers
-        # only the descriptor-held route that the gate never takes.
-        script = ROOT / "scripts/validation/check-storybook-contract.sh"
-        env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
-        env["PYTHONSAFEPATH"] = "1"
-        with script.open("rb") as held:
-            result = subprocess.run(
-                ["bash", f"/proc/self/fd/{held.fileno()}"],
-                cwd=ROOT,
-                env=env,
-                pass_fds=(held.fileno(),),
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-        self.assertEqual(0, result.returncode, result.stderr)
-
-    def test_storybook_shell_rejects_lost_routes_and_changed_quality_contracts(
-        self,
-    ) -> None:
-        for case in (
-            "public-route",
-            "full-child",
-            "npm-argv",
-            "threshold",
-        ):
-            with self.subTest(case=case), self.workflow_fixture() as root:
-                subprocess.run(["git", "init", "-q", str(root)], check=True)
-                (root / "tests/validation").mkdir(parents=True)
-                shutil.copy2(
-                    ROOT / "tests/validation/test_run_ci_precommit.sh",
-                    root / "tests/validation/test_run_ci_precommit.sh",
-                )
-                subprocess.run(
-                    ["git", "-C", str(root), "add", "scripts", ".github", "tests"],
-                    check=True,
-                )
-                project = root / "labs/storybook/nextjs"
-                project.mkdir(parents=True)
-                for name in (
-                    "package.json",
-                    "vitest.config.ts",
-                    ".storybook/main.ts",
-                    "packages/ui/package.json",
-                ):
-                    target = project / name
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(ROOT / "labs/storybook/nextjs" / name, target)
-                command = [
-                    "bash",
-                    str(root / "scripts/validation/check-storybook-contract.sh"),
-                ]
-                baseline = subprocess.run(
-                    command, cwd=root, capture_output=True, text=True, check=False
-                )
-                self.assertEqual(0, baseline.returncode, baseline.stderr)
-                if case == "threshold":
-                    path = project / "vitest.config.ts"
-                    text = path.read_text(encoding="utf-8")
-                    self.assertIn("statements: 90", text)
-                    path.write_text(
-                        text.replace("statements: 90", "statements: 80", 1),
-                        encoding="utf-8",
-                    )
-                else:
-                    data = self.load_contract_document(root)
-                    if case == "public-route":
-                        data["public_gate"]["suite_roots"][
-                            "repository-integrity"
-                        ].remove("ci.storybook-coverage")
-                    else:
-                        node = next(
-                            node
-                            for node in data["gate_nodes"]
-                            if node["gate_id"]
-                            == (
-                                "ci.storybook-coverage"
-                                if case == "full-child"
-                                else "leaf.storybook-coverage"
-                            )
-                        )
-                        if case == "full-child":
-                            node["children"].remove("leaf.storybook-coverage")
-                        else:
-                            node["argv"][2] = "test"
-                    self.write_contract_document(root, data)
-                result = subprocess.run(
-                    command, cwd=root, capture_output=True, text=True, check=False
-                )
-                self.assertEqual(1, result.returncode, result.stderr)
-                self.assertIn("FAIL:", result.stderr)
 
     def test_public_gate_surfaces_do_not_copy_atomic_commands(self) -> None:
         workflow = self.module.load_workflows(ROOT)
@@ -1009,7 +909,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
         self.assertEqual(on_disk, {document.path for document in workflows})
         self.assertEqual((), self.module.validate_workflows(ROOT, contract))
 
-    def test_ci_installs_each_frontend_dependency_tree_once(self) -> None:
+    def test_ci_installs_the_node_dependency_tree_once(self) -> None:
         contract = self.module.load_workflow_contract(ROOT)
         nodes = {node.gate_id: node for node in contract.gate_registry.nodes}
         selected = gate_contract.expand_public_gate_ids(
@@ -1019,7 +919,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
         installers = [
             nodes[key]
             for key in selected
-            if nodes[key].argv == ("run-npm", "ci", "--prefix", "labs/storybook/nextjs")
+            if nodes[key].argv == ("run-opsflow-smtp-npm", "install")
         ]
         self.assertEqual(1, len(installers))
 
@@ -1342,7 +1242,8 @@ class GithubWorkflowContractTests(unittest.TestCase):
             {
                 "node-version": "26.15.1",
                 "cache": "npm",
-                "cache-dependency-path": "labs/storybook/nextjs/package-lock.json",
+                "cache-dependency-path": "infra/07-workflow/n8n/workloads/"
+                "manifest-outbox-notifier/nodes/OpsflowSmtp/package-lock.json",
             },
             candidate_node["with"],
         )
@@ -2171,34 +2072,6 @@ class GithubWorkflowContractTests(unittest.TestCase):
             with self.assertRaises(self.module.WorkflowContractError) as caught:
                 self.module.load_workflow_contract(root)
         self.assertEqual("ci-gate-document-fields", caught.exception.code)
-
-    def test_local_full_public_profile_owns_storybook_setup_and_coverage(
-        self,
-    ) -> None:
-        contract = self.module.load_workflow_contract(ROOT)
-        document = self.load_contract_document(ROOT)
-        public = self.module.parse_public_gate_contract(document)
-        self.assertEqual(("changed", "full"), public.profile_names)
-        self.assertEqual(
-            public.suite_names,
-            self.module.select_public_suites(public, "full", ()),
-        )
-        self.assertIn(
-            "ci.storybook-coverage",
-            document["public_gate"]["suite_roots"]["repository-integrity"],
-        )
-        expanded = gate_contract.expand_public_gate_ids(
-            contract.gate_registry,
-            ("ci.storybook-coverage",),
-        )
-        self.assertEqual(
-            (
-                "setup.frontend-node-dependencies",
-                "setup.storybook-playwright",
-                "leaf.storybook-coverage",
-            ),
-            expanded,
-        )
 
     @contextlib.contextmanager
     def workflow_fixture(self):

@@ -98,17 +98,11 @@ _MAX_PREPARED_PLAN_BYTES = 120_000
 _FULL_SHA = re.compile(r"[0-9a-f]{40}\Z")
 _LOCAL_EXCLUDED_GATE_IDS = frozenset(
     {
-        "leaf.dependency-vulnerability-audit",
-        "leaf.frontend-build",
-        "leaf.frontend-lint",
-        "leaf.frontend-quality",
-        "leaf.frontend-typecheck",
         "leaf.opsflow-smtp-node-coverage",
         "leaf.opsflow-smtp-npm-production-audit",
         "leaf.opsflow-smtp-package",
         "leaf.changed-style",
         "leaf.commit-message-contract",
-        "leaf.storybook-coverage",
         "leaf.zizmor",
     }
 )
@@ -156,7 +150,6 @@ class SelectedPrerequisites:
     node: bool
     docker: bool
     compose: bool = False
-    playwright: bool = False
     precommit: bool = False
 
 
@@ -233,7 +226,6 @@ _INTERNAL_CHECK_INVOCATIONS = frozenset(
         ("scripts/validation/check-github-workflow-contract.py", ()),
         ("scripts/validation/check-operations-catalog.py", ()),
         ("scripts/validation/check-script-manifest.py", ()),
-        ("scripts/validation/check-storybook-contract.sh", ()),
         ("scripts/validation/validate-docker-compose.sh", ()),
         ("scripts/validation/run-ci-precommit.sh", ("--mode", "pr-merge")),
         ("tests/validation/test_run_ci_precommit.sh", ()),
@@ -785,13 +777,6 @@ def selected_prerequisites(
     gate_ids = {invocation.gate_id for invocation in plan}
     node = bool(
         {
-            "setup.frontend-node-dependencies",
-            "setup.storybook-playwright",
-            "leaf.frontend-build",
-            "leaf.frontend-lint",
-            "leaf.frontend-quality",
-            "leaf.frontend-typecheck",
-            "leaf.storybook-coverage",
             "setup.opsflow-smtp-node-dependencies",
             "leaf.opsflow-smtp-node-coverage",
             "leaf.opsflow-smtp-npm-production-audit",
@@ -826,19 +811,11 @@ def selected_prerequisites(
         }
         & gate_ids
     )
-    playwright = bool(
-        {
-            "setup.storybook-playwright",
-            "leaf.storybook-coverage",
-        }
-        & gate_ids
-    )
     precommit = "leaf.changed-style" in gate_ids
     return SelectedPrerequisites(
         node=node,
         docker=docker,
         compose=compose,
-        playwright=playwright,
         precommit=precommit,
     )
 
@@ -1626,7 +1603,6 @@ _PARALLEL_READONLY_GATE_IDS = frozenset(
         "leaf.changed-style",
         "leaf.commit-message-contract",
         "leaf.zizmor",
-        "leaf.storybook-contract",
     }
 )
 _MAX_PARALLEL_READONLY_WORKERS = 4
@@ -2288,7 +2264,7 @@ def main(argv: list[str] | None = None) -> int:
                 # A job with no selected gate seeds no evidence and runs nothing.
                 print(
                     "node=false\ndocker=false\ncompose=false\n"
-                    "playwright=false\nprecommit=false\nselected=false"
+                    "precommit=false\nselected=false"
                 )
                 return 0
             prerequisites = selected_prerequisites(plan, changed_paths)
@@ -2312,7 +2288,6 @@ def main(argv: list[str] | None = None) -> int:
             print(f"node={'true' if prerequisites.node else 'false'}")
             print(f"docker={'true' if prerequisites.docker else 'false'}")
             print(f"compose={'true' if prerequisites.compose else 'false'}")
-            print(f"playwright={'true' if prerequisites.playwright else 'false'}")
             print(f"precommit={'true' if prerequisites.precommit else 'false'}")
             print("selected=true")
             return 0

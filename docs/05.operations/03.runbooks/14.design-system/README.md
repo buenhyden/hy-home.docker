@@ -1,13 +1,13 @@
 ---
 title: "디자인 시스템 런북"
-version: "1.1.2"
+version: "1.1.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-30"
 layer: "operations"
 ---
 
@@ -29,7 +29,7 @@ layer: "operations"
 
 | Path | Purpose |
 | --- | --- |
-| 없음 | Storybook 문서(0101)는 2026-12-10 LAB 이전과 함께 [15-labs](../15.labs/README.md)로 옮겼다 |
+| 없음 | 현재 문서가 없다 |
 
 ### Owners
 

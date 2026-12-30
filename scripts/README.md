@@ -1,13 +1,13 @@
 ---
 title: "Utilities and Automation Scripts"
-version: "2.0.11"
+version: "2.0.12"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-28"
+updated: "2026-12-30"
 created: "2026-02-21"
 ---
 
@@ -494,7 +494,6 @@ wrapper를 다시 만들지 않습니다.
 | Communication | `10-communication`, `communication`, `comm` |
 | Quality       | `11-quality`, `quality`                   |
 | Analytics     | `12-analytics`, `analytics`               |
-| Experience    | `13-experience`, `experience`             |
 
 #### Canonical Entry Points
 

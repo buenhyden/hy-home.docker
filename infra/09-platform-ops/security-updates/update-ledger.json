@@ -89683,9 +89683,9 @@
     },
     {
       "service": "storybook",
-      "current_scope": "lab",
-      "current_compose_file": "labs/storybook/docker-compose.yml",
-      "disposition": "OUT_OF_SCOPE",
+      "current_scope": "removed",
+      "current_compose_file": null,
+      "disposition": "RETIRED",
       "original_root_row": {
         "service": "storybook",
         "scope": "root",
@@ -89965,9 +89965,9 @@
     },
     {
       "service": "storybook-mcp",
-      "current_scope": "lab",
-      "current_compose_file": "labs/storybook/docker-compose.yml",
-      "disposition": "OUT_OF_SCOPE",
+      "current_scope": "removed",
+      "current_compose_file": null,
+      "disposition": "RETIRED",
       "original_root_row": {
         "service": "storybook-mcp",
         "scope": "root",

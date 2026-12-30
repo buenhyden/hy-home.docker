@@ -197,9 +197,7 @@ class InterfacePolicyTests(unittest.TestCase):
             row["id"]
             for row in ledger["interfaces"]
             if row["id"].startswith("file/")
-            or row["id"].endswith(
-                ("-api", "/storybook-mcp", "/dashboard", "/oauth2-proxy", "/keycloak")
-            )
+            or row["id"].endswith(("-api", "/dashboard", "/oauth2-proxy", "/keycloak"))
         }
         missing = sorted(i for i in required if f"'{i}'" not in script)
         self.assertEqual(missing, [])

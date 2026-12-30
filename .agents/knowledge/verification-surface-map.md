@@ -1,13 +1,13 @@
 ---
 title: "Verification Surface Map"
-version: "1.0.5"
+version: "1.0.6"
 type: "governance/control"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: Verification Surface Map
   layer: agent
-updated: "2026-12-23"
+updated: "2026-12-30"
 created: "2026-09-06"
 observed_at: "2026-10-07"
 review_cycle: "on-gate-change"
@@ -54,8 +54,8 @@ remote protection and runtime observations require their own receipts.
 - The [quality policy](../../docs/00.workspace/04.quality/0004-validation-routing.md#canonical-delivery-phase-matrix)
   owns authoring/commit/push/PR/main/release responsibility and check admissibility.
 - Ordinary authored documents select content/form checks. Their implementation
-  suites are selected only for relevant validator/contract changes. Frontend QA
-  follows the frontend project. Unknown inputs fail closed.
+  suites are selected only for relevant validator/contract changes. Node QA
+  follows the Node package. Unknown inputs fail closed.
 - Identical invocation execution is unique within a declared input/tool/mode/trust
   context. Raw immutable Git input sharing is not reuse of PASS or acceptance.
 - One-time event-specific counts/hashes and agent answer scores are retired QA;

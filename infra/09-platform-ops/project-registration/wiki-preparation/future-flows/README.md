@@ -1,13 +1,13 @@
 ---
 title: "미래 사용자 흐름과 E2E 인수 시나리오"
-version: "1.1.3"
+version: "1.1.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-30"
 ---
 
 # 미래 사용자 흐름과 E2E 인수 시나리오
@@ -47,7 +47,7 @@ updated: "2026-12-22"
   대량 색인은 사용이 적은 시간에 돌립니다.
 - 권한: Qdrant 쓰기 key는 색인 작업만, 검색은 read-only key를 씁니다. key는 파일로만 읽고 출력하지 않습니다.
 
-지연·부분 실패·취소·권한 거부·복원 중 UI는 진척과 미확인 상태를 분리해야 합니다. 미래 Wiki 앱의 owning exact Task가 이 조건을 executable E2E로 구현하고, P10은 전체 인프라 수용을 조정합니다. Storybook 앱 코드나 가짜 PASS는 작성하지 않습니다.
+지연·부분 실패·취소·권한 거부·복원 중 UI는 진척과 미확인 상태를 분리해야 합니다. 미래 Wiki 앱의 owning exact Task가 이 조건을 executable E2E로 구현하고, P10은 전체 인프라 수용을 조정합니다. 앱 코드나 가짜 PASS는 작성하지 않습니다.
 
 #### Audience
 

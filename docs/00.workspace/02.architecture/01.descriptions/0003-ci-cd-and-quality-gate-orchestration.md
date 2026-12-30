@@ -1,6 +1,6 @@
 ---
 title: "CI/CD and Quality Gate Orchestration Architecture"
-version: "0.1.0"
+version: "0.1.1"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -28,7 +28,7 @@ overstating local runs as hosted acceptance.
   selected leaves, and prerequisites) and transparent separation between local
   feedback, hosted `candidate-quality`, and post-merge `main-security`.
 - **AI Agent**: requires change-impact selection (`--profile changed --explain`)
-  so documentation edits do not trigger heavy infrastructure or frontend suites,
+  so documentation edits do not trigger heavy infrastructure or Node suites,
   while unknown paths fail closed.
 
 ## 제어 평면 및 시스템 경계
@@ -60,7 +60,7 @@ flowchart LR
   Contract["workflow-contract.yml (Typed Gate DAG & Pins)"]
   Local["Local Runner (run-ci-gate.py / pre-commit / pre-push)"]
   Routing["PR: candidate-routing (Plan & Prerequisite Digest)"]
-  Core["PR: candidate-core (Style, Code, Infra, Frontend)"]
+  Core["PR: candidate-core (Style, Code, Infra, Node)"]
   Docs["PR: candidate-documents (Doc Metadata, Links, Lifecycle)"]
   Agg["PR: candidate-quality (Required Aggregate Gate)"]
   MainSec["Main Push: main-security (SARIF Audit)"]
@@ -113,7 +113,7 @@ flowchart LR
    merge SHA, two-parent merge topology, system Git, and Python interpreter
    before selecting suites and prerequisites.
 3. **Sharded execution**: `candidate-core` runs `run-ci-precommit.sh --mode
-   pr-merge` and selected code/infra/frontend leaves; `candidate-documents`
+   pr-merge` and selected code/infra/Node leaves; `candidate-documents`
    starts only when routing selects document leaves. Independent read-only
    leaves execute in bounded concurrent batches with serialized evidence writes.
 4. **Aggregate verdict**: `candidate-quality` requires successful routing and

@@ -36,7 +36,6 @@ LABS = (
     "postgresql-ha",
     "sonarqube",
     "stalwart",
-    "storybook",
     "superset",
     "terrakube",
     "valkey-cluster",
@@ -64,9 +63,6 @@ OPERATOR_INPUTS = {
     "LAB_OPEN_WEBUI_CA_FILE": "/nonexistent/lab-ca/rootCA.pem",
     "LAB_TERRAKUBE_DEFAULT_URL": "lab.invalid",
     "LAB_TERRAKUBE_CA_FILE": "/nonexistent/lab-ca/rootCA.pem",
-    "LAB_STORYBOOK_MCP_HOST": "storybook-mcp.lab.invalid",
-    "LAB_STORYBOOK_MCP_ISSUER": "https://lab.invalid/realms/lab",
-    "LAB_STORYBOOK_CA_FILE": "/nonexistent/lab-ca/rootCA.pem",
 }
 DATA_DIR = tempfile.mkdtemp(prefix="lab-layout-data-")
 

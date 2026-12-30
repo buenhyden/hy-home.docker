@@ -28,7 +28,7 @@
   },
 
   "npm": {
-    "description": "Only the OpsflowSmtp n8n node belongs to Renovate npm; labs/** stays ignored, so the Storybook LAB (labs/storybook/nextjs, moved 2026-12-10) gets no automatic updates",
+    "description": "Only the OpsflowSmtp n8n node belongs to Renovate npm; labs/** stays ignored",
     "managerFilePatterns": [
       "/^infra\\/07-workflow\\/n8n\\/workloads\\/manifest-outbox-notifier\\/nodes\\/OpsflowSmtp\\/package\\.json$/"
     ]

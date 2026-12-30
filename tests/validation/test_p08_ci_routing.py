@@ -25,7 +25,6 @@ INFRA_SURFACES = (
 COMPOSE_REGRESSIONS = (
     "tests.validation.test_dev_valkey_acl",
     "tests.validation.test_mng_valkey_acl",
-    "tests.validation.test_storybook_image",
 )
 
 
@@ -51,22 +50,6 @@ class P08RoutingTests(unittest.TestCase):
                 self.assertIn("local.compose-validation", roots)
                 self.assertIn("leaf.local-tech-stack-version-drift", roots)
                 self.assertIn("leaf.repository-integrity-regressions", roots)
-
-    def test_storybook_lock_selects_clean_install_and_frontend_contracts(self):
-        changed = ("labs/storybook/nextjs/package-lock.json",)
-        suites = select_public_suites(self.public, "changed", changed)
-        roots = public_root_gate_ids(self.public, suites, changed_paths=changed)
-        # Under labs/ the LAB and document suites run too.
-        self.assertIn("repository-integrity", suites)
-        self.assertIn("operations", suites)
-        for gate_id in (
-            "ci.dependency-vulnerability-audit",
-            "ci.frontend-quality",
-            "leaf.storybook-contract",
-            "ci.storybook-coverage",
-        ):
-            with self.subTest(gate_id=gate_id):
-                self.assertIn(gate_id, roots)
 
     def test_supply_chain_aggregate_keeps_both_verification_layers(self):
         self.assertEqual(

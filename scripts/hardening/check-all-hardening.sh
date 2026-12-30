@@ -317,7 +317,7 @@ requested tiers are checked.
 Supported tiers:
   01-gateway, 02-auth, 03-security, 04-data, 05-messaging,
   06-observability, 07-workflow, 08-ai, 09-platform-ops,
-  10-communication, 11-quality, 12-analytics, 13-experience
+  10-communication, 11-quality, 12-analytics
 EOF
 }
 
@@ -804,25 +804,6 @@ check_12_analytics() {
   check_contains "$dbt_compose" "./profiles:/config:ro" "dbt profiles must remain read-only"
 }
 
-# --- Tier 13: Experience ---
-check_13_experience() {
-  local tier="13-experience"
-  start_tier "$tier"
-
-  # Storybook is a standalone LAB since 2026-12-10,
-  # checked here from its labs/ folder: no gateway route, no HOME network,
-  # ports on the LAB bind address only.
-  local compose_file="labs/storybook/docker-compose.yml"
-  check_file "$compose_file"
-  check_contains "$compose_file" "traefik.enable: 'false'" "storybook LAB must not join the gateway"
-  check_not_contains "$compose_file" "traefik.http.routers" "storybook LAB must not declare a gateway route"
-  check_contains "$compose_file" "'\${LAB_HOST_BIND_IP:-127.0.0.1}:\${LAB_STORYBOOK_HOST_PORT:-18100}:8080'" "storybook port must bind the LAB address"
-  check_service_network "$compose_file" "storybook" "lab_storybook_net"
-  check_service_network "$compose_file" "storybook-mcp" "lab_storybook_net"
-  check_service_healthcheck "$compose_file" "storybook"
-  check_service_healthcheck "$compose_file" "storybook-mcp"
-}
-
 run_tier() {
   local tier="$1"
 
@@ -839,7 +820,6 @@ run_tier() {
   10-communication | communication | comm) check_10_communication ;;
   11-quality | quality) check_11_quality ;;
   12-analytics | analytics) check_12_analytics ;;
-  13-experience | experience) check_13_experience ;;
   -h | --help)
     usage
     exit 0
@@ -874,7 +854,6 @@ main() {
     run_tier 10-communication
     run_tier 11-quality
     run_tier 12-analytics
-    run_tier 13-experience
   else
     local tier
     for tier in "$@"; do

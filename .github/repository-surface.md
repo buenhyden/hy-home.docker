@@ -1,13 +1,13 @@
 ---
 title: "GitHub Control Surface"
-version: "2.0.7"
+version: "2.0.8"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 created: "2026-02-14"
 ---
 
@@ -103,7 +103,7 @@ python3 scripts/validation/run-ci-gate.py --profile changed --explain
 
 #### Canonical Entry Points
 
-- [CI 품질 워크플로](./workflows/ci-quality.yml): PR 변경 영향 검사(`candidate-routing` 단일 플랜 공유, `uv`/`npm`·`pre-commit`·`playwright` 세분화 캐시, PR 전용 동시성 취소)와 중단 없는 별도 `main` 보안 관측(`main-security`)
+- [CI 품질 워크플로](./workflows/ci-quality.yml): PR 변경 영향 검사(`candidate-routing` 단일 플랜 공유, `uv`/`npm`·`pre-commit` 세분화 캐시, PR 전용 동시성 취소)와 중단 없는 별도 `main` 보안 관측(`main-security`)
 - [타입 지정 워크플로 및 게이트 레지스트리](./workflow-contract.yml): 단일 공개 entrypoint의 변경 영향 검사와 명시적인 전체 감사 구성. 일반 문서 변경은 본문 검증을 유지하고 문서 검사기 회귀 테스트만 생략하며, `leaf.local-hook-rule-tests`·`leaf.conftest-policy-tests`는 호스티드 검증으로 승격되고 `leaf.local-diff-hygiene` 등 로컬 전용 리프만 호스티드 실행에서 제외한다. 검사기·게이트·레지스트리 변경과 미등록 경로는 필요한 회귀 테스트를 포함한다.
 - [기여자 환영 워크플로](./workflows/greetings.yml): 최초 기여자(`FIRST_TIME_CONTRIBUTOR`) PR/이슈에만 실행
 - [풀 리퀘스트 라벨러 워크플로](./workflows/pr-labeler.yml): PR 단위 동시성 취소(`cancel-in-progress: true`) 적용, 경로·위험 트리아지 라벨 및 `size/xs`..`size/xl` PR 크기 라벨 자동 부착

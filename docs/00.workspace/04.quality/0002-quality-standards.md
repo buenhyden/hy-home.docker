@@ -1,6 +1,6 @@
 ---
 title: "Agent Quality and Security Standards"
-version: "4.2.1"
+version: "4.2.2"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -40,7 +40,7 @@ Change-specific verification, security, reliability, generated freshness, and lo
 | QUALITY-STANDARDS-R7 | Secrets handling | Required: prefer secret managers or mounted secret files | none | none |
 | QUALITY-STANDARDS-R12 | Source-controlled configs | Forbidden: plaintext credentials in source-controlled configs | none | none |
 | QUALITY-STANDARDS-R17 | npm vulnerability audit | Forbidden: an active npm risk acceptance | CI contract rejects an `npm_audit_acceptance` record | none |
-| QUALITY-STANDARDS-R18 | npm vulnerability audit | Required: `leaf.dependency-vulnerability-audit` is the strict `npm audit --audit-level=high` run | none | none |
+| QUALITY-STANDARDS-R18 | npm vulnerability audit | Required: `leaf.opsflow-smtp-npm-production-audit` runs `npm audit --omit=dev` on the only tracked npm lock, that of the n8n mail node | none | none |
 | QUALITY-STANDARDS-R19 | A new npm acceptance | Required: a reviewed policy amendment naming the advisory, locked chain, owner approval and an expiry no more than 30 days after approval, with negative fixtures | none | none |
 | QUALITY-STANDARDS-R20 | Always | Forbidden: treating an acceptance as a vulnerability fix or a branch protection bypass | none | none |
 | QUALITY-STANDARDS-R21 | Always | Forbidden: a skipped audit, lower threshold, continue-on-error, blanket package exception or omitted development audit | none | none |
@@ -193,8 +193,8 @@ retired rule IDs are not reused.
 
 No npm risk acceptance is active. The single bounded acceptance for
 GHSA-vfj7-8cjw-p6xm was retired after GitHub withdrew the advisory on
-2026-10-23; `leaf.dependency-vulnerability-audit` is again the strict
-`npm audit --audit-level=high` run, and the CI contract rejects an
+2026-10-23; the audit of the only tracked npm lock is
+`leaf.opsflow-smtp-npm-production-audit`, and the CI contract rejects an
 `npm_audit_acceptance` record. A new acceptance needs a reviewed policy
 amendment that names the advisory, locked chain, owner approval and an expiry
 no more than 30 days after approval, with negative fixtures. An acceptance is

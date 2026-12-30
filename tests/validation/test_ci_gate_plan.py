@@ -786,9 +786,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
         )
         public = contract.parse_public_gate_contract(document)
         optional = {
-            "ci.dependency-vulnerability-audit",
-            "ci.frontend-quality",
-            "ci.storybook-coverage",
+            "ci.opsflow-smtp-node-package",
             "ci.zizmor",
             *contract.DOCUMENT_REGRESSION_GATE_IDS,
             "leaf.local-document-corpus-lifecycle-tests",
@@ -809,17 +807,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
         gate_ids = {invocation.gate_id for invocation in plan}
         self.assertIn("leaf.changed-style", gate_ids)
         self.assertIn("leaf.commit-message-contract", gate_ids)
-        self.assertNotIn("leaf.dependency-vulnerability-audit", gate_ids)
-        self.assertFalse(
-            {
-                "leaf.frontend-lint",
-                "leaf.frontend-typecheck",
-                "leaf.frontend-build",
-                "leaf.frontend-quality",
-                "leaf.storybook-coverage",
-            }
-            & gate_ids
-        )
+        self.assertNotIn("leaf.opsflow-smtp-node-coverage", gate_ids)
 
     def test_document_only_plan_keeps_content_and_common_checks_only(
         self,
@@ -1674,7 +1662,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
                 self.assertIn("leaf.ci-precommit-regressions", ids)
                 self.assertIn("leaf.repo-contracts-control-plane-regressions", ids)
                 if path.startswith("scripts/requirements"):
-                    self.assertNotIn("leaf.dependency-vulnerability-audit", ids)
+                    self.assertNotIn("leaf.opsflow-smtp-node-coverage", ids)
 
     def test_registered_test_sources_select_their_own_leaf(self) -> None:
         document = contract.load_contract_document(ROOT)
@@ -1744,9 +1732,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
         shell = "leaf.local-shell-syntax"
         supply = "leaf.supply-chain-fixture-policy"
         for path, expected in (
-            ("scripts/operations/storybook_image.py", {baseline}),
-            ("scripts/operations/storybook_design_export.py", {baseline}),
-            ("tests/validation/test_storybook_image.py", {baseline}),
+            ("scripts/operations/seaweedfs-isolated-restore.py", {baseline}),
             ("scripts/validation/check-text-style.py", {control}),
             ("scripts/validation/check-agent-governance-contract.py", {integrity}),
             ("scripts/knowledge/report-graphify-health.sh", {shell, integrity}),
@@ -1793,15 +1779,8 @@ class CiGateRunnerContractTests(unittest.TestCase):
             requirements(("README.md",)),
         )
         self.assertEqual(
-            # A LAB path also renders its Compose (labs/ prefix).
             runner.SelectedPrerequisites(
-                node=True, docker=True, compose=True, playwright=True, precommit=True
-            ),
-            requirements(("labs/storybook/nextjs/package.json",)),
-        )
-        self.assertEqual(
-            runner.SelectedPrerequisites(
-                node=True, docker=True, compose=True, playwright=False, precommit=True
+                node=True, docker=True, compose=True, precommit=True
             ),
             requirements(("infra/01-gateway/docker-compose.yml",)),
         )
@@ -1863,13 +1842,16 @@ class CiGateRunnerContractTests(unittest.TestCase):
         for gate_id in contract.DOCUMENT_REGRESSION_GATE_IDS:
             self.assertEqual(1, ids.count(gate_id))
 
-    def test_relevant_frontend_failure_propagates(self) -> None:
+    def test_relevant_node_failure_propagates(self) -> None:
         document = contract.load_contract_document(ROOT)
         registry = contract.parse_gate_registry(
             document, ".github/workflow-contract.yml"
         )
         public = contract.parse_public_gate_contract(document)
-        paths = ("labs/storybook/nextjs/package-lock.json",)
+        paths = (
+            "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/"
+            "OpsflowSmtp/package-lock.json",
+        )
         selected = contract.select_public_suites(public, "changed", paths)
         plan = runner.build_public_validation_plan(
             registry,
@@ -1878,7 +1860,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
             selected,
             runner.ExecutionContext.PULL_REQUEST,
         )
-        self.assertIn("leaf.frontend-quality", {item.gate_id for item in plan})
+        self.assertIn("leaf.opsflow-smtp-package", {item.gate_id for item in plan})
         self.assertEqual(
             23,
             runner.execute_execution_plan(
@@ -1886,7 +1868,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
                 plan,
                 {"PATH": os.defpath},
                 executor=lambda invocation: (
-                    23 if invocation.gate_id == "leaf.frontend-quality" else 0
+                    23 if invocation.gate_id == "leaf.opsflow-smtp-package" else 0
                 ),
             ),
         )
@@ -2017,7 +1999,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
             mock.patch.object(
                 runner,
                 "collect_changed_paths",
-                return_value=("scripts/validation/check-storybook-contract.sh",),
+                return_value=("scripts/validation/check-script-manifest.py",),
             ),
             mock.patch("sys.stdout", new_callable=io.StringIO) as stdout,
             mock.patch("sys.stderr", new_callable=io.StringIO) as stderr,
@@ -2027,8 +2009,8 @@ class CiGateRunnerContractTests(unittest.TestCase):
         ):
             self.assertEqual(0, runner.main(["--profile", "changed", "--explain"]))
         execute.assert_not_called()
-        self.assertNotIn("leaf.storybook-contract", stdout.getvalue())
-        self.assertIn("leaf.storybook-contract", stderr.getvalue())
+        self.assertNotIn("leaf.local-script-manifest", stdout.getvalue())
+        self.assertIn("leaf.local-script-manifest", stderr.getvalue())
         self.assertIn("not listed above", stderr.getvalue())
 
     def test_crosswalk_reports_every_leaf_without_executing(self) -> None:
@@ -2189,7 +2171,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
             self.assertEqual((0, ""), (status, err))
             self.assertEqual(
                 "node=false\ndocker=false\ncompose=false\n"
-                "playwright=false\nprecommit=false\nselected=false\n",
+                "precommit=false\nselected=false\n",
                 out,
             )
             status, out, err = self._hosted_job_main(
@@ -2427,8 +2409,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
             )
         execute.assert_not_called()
         self.assertEqual(
-            "node=false\ndocker=false\ncompose=false\n"
-            "playwright=false\nprecommit=true\nselected=true\n",
+            "node=false\ndocker=false\ncompose=false\nprecommit=true\nselected=true\n",
             stdout.getvalue(),
         )
 
@@ -2732,7 +2713,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
                 )
             self.assertEqual(
                 "node=false\ndocker=false\ncompose=false\n"
-                "playwright=false\nprecommit=false\nselected=true\n",
+                "precommit=false\nselected=true\n",
                 stdout.getvalue(),
             )
 
@@ -3171,10 +3152,6 @@ class CiGateRunnerContractTests(unittest.TestCase):
                 (),
             ),
             (
-                pathlib.PurePosixPath("scripts/validation/check-storybook-contract.sh"),
-                (),
-            ),
-            (
                 pathlib.PurePosixPath("scripts/validation/run-ci-precommit.sh"),
                 ("--mode", "pr-merge"),
             ),
@@ -3229,7 +3206,6 @@ class CiGateRunnerContractTests(unittest.TestCase):
             (runner.ExecutionContext.LOCAL, ("run-unittest", "tests.lib.ops", "-v")),
             (runner.ExecutionContext.LOCAL, ("run-unittest", "-v")),
             (runner.ExecutionContext.LOCAL, ("run-zizmor-sarif",)),
-            (runner.ExecutionContext.LOCAL, ("install-playwright",)),
             (runner.ExecutionContext.PUSH, ("check-commit-range",)),
             (runner.ExecutionContext.WORKFLOW_DISPATCH, ("verify-metadata-base",)),
             (runner.ExecutionContext.PULL_REQUEST, ("publish-qa-recommendations",)),
@@ -3249,7 +3225,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
         duplicate_invocations = (
             (runner.ExecutionContext.PULL_REQUEST, ("check-commit-range",)),
             (runner.ExecutionContext.PUSH, ("run-zizmor-sarif",)),
-            (runner.ExecutionContext.WORKFLOW_DISPATCH, ("install-playwright",)),
+            (runner.ExecutionContext.WORKFLOW_DISPATCH, ("run-zizmor-sarif",)),
         )
         for context, argv in duplicate_invocations:
             with self.subTest(context=context, argv=argv):
