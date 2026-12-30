@@ -1,13 +1,13 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.8.0"
+version: "2.8.1"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-27"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "POL-0078"
 created: "2026-09-04"
@@ -502,7 +502,7 @@ LAB `lab-terrakube`로, Open Notebook과 SurrealDB는 2026-12-05에 LAB `lab-ope
 | Terrakube | IaC server | 운영자 | 5 / 3584 | LAB `terrakube-pg`와 `${LAB_DATA_DIR}/terrakube/state`(이전 전 HOME DB는 빈 상태) | 2026-11-26 LAB `labs/terrakube/docker-compose.yml`로 이전; HOME role·DB·bucket 런타임 정리는 별도 승인 단계 | IaC 협업 실험 수요가 없을 때 | 미실행 |
 | JupyterLab, MLflow | data science·실험 추적 | MLflow는 JupyterLab | 3.5 / 3328 | MNG PostgreSQL DB, object store artifact | MLflow OPTIONAL; 2026-12-26 실측(7일 요청 0, 누적 run 7건, 주 소비자 JupyterLab 이미 LAB 이전)으로 소유자 승인 아래 라이브 중단(데이터 유지) 및 독립 LAB 이전 검토 대상; JupyterLab은 2026-11-04 LAB `labs/jupyterlab/docker-compose.yml`로 이전 | 실험 추적 수요가 없을 때 | 미실행 |
 | Open Notebook, SurrealDB | notebook | 이름 있는 소비자 없음 | 1.5 / 768 | `open-notebook-data`, `surrealdb-data` | 2026-12-05 LAB `labs/open-notebook`으로 이전 | 완료. HOME 데이터는 소유자가 정할 때까지 지우지 않음 | 미실행 |
-| Crawl4AI | crawling API | 서버 B의 Hermes·OpenClaw와 n8n(`crawl4ai-api`) | 2 / 4096 | 없음 | OPTIONAL; 등록된 소비자가 쓰는 동안 유지 | 등록된 소비자가 모두 해제될 때 | 미실행 |
+| Crawl4AI | crawling API | 서버 B의 Hermes와 n8n(`crawl4ai-api`) | 2 / 4096 | 없음 | OPTIONAL; 등록된 소비자가 쓰는 동안 유지 | 등록된 소비자가 모두 해제될 때 | 미실행 |
 | Pact Broker, SonarQube | contract·SAST | 이름 있는 소비자 없음 | 3.5 / 2816 | `sonarqube-*` volume, LAB `${LAB_DATA_DIR}/pact-broker/pg` | Pact Broker는 2026-12-26 자체 PostgreSQL 포함 LAB `labs/pact-broker/docker-compose.yml`로 이전(`lab-pact-broker`); SonarQube는 2026-11-04 LAB `labs/sonarqube/docker-compose.yml`로 이전 | 완료(HOME 잔존 데이터·secret은 소유자 처분 결정 전 보존) | 미실행 |
 | n8n-sandbox(`n8n-sandbox-api`, `n8n-sandbox-certs`, `n8n-sandbox-runner-1`) | n8n Assistant code sandbox; runner는 privileged Docker-in-Docker | n8n main만 `n8n_sandbox_net`으로 접근; host port·route 없음 | UNKNOWN | 없음(stateless) | HOME: 2026-11-25 소유자 결정으로 `n8n-sandbox`를 HOME 선택에 포함([HOME activation](#home-activation)). m0021: privileged runner는 소유자가 Docker-in-Docker 결정(2026-11-09)을 유지하는 동안만 두고 2027-05-09까지 검토 | sandbox를 없앨 때 API·certificate job과 함께 제거 | UNKNOWN |
 | Firecrawl(8개 서비스: `firecrawl-api`, `firecrawl-gate`, `firecrawl-egress`, `firecrawl-metrics-proxy`, `firecrawl-playwright`, `firecrawl-rabbitmq`, `firecrawl-redis`, `firecrawl-nuq-postgres`) | Q04/Q10 2단계 검색과 웹 수집 | `firecrawl-gate`를 거친 consumer별 접근(Q07) | UNKNOWN | 전용 NuQ PostgreSQL과 전용 Redis(`mng-db`·`mng-valkey`가 아님) | keep, OPTIONAL `firecrawl`; 공용 web egress는 `firecrawl-egress`뿐이고 consumer 앞에는 gate가 있다 | UNKNOWN | UNKNOWN |

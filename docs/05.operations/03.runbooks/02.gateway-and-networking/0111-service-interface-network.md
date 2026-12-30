@@ -1,13 +1,13 @@
 ---
 title: 'Service Interface Network Runbook'
-version: "0.6.3"
+version: "0.6.4"
 type: operation/runbook
-status: draft
+status: "active"
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-30"
 layer: operations
 artifact_id: RUN-0111
 created: '2026-11-29'
@@ -67,7 +67,7 @@ nftables backend이면 이 runbook을 멈춘다. iptables 규칙을 그대로 �
 | 8 | B에서 거부, A 안의 소비자 정상 확인 | B: 3100·3200·4317·4318·4322·26379 실패, 443 성공. `hy-home.k8s` 수집 정상 | `rollback` 후 소유자에게 알림 |
 | 9 | B 관리자 PowerShell에서 NRPT 규칙 추가 | `Get-DnsClientNrptRule`에 `.hy.home.arpa` → `192.168.0.13` | `Remove-DnsClientNrptRule`로 되돌린다 |
 | 10 | B에서 HOME root CA 신뢰(지문 대조) | 지문이 원장 NET-W03-H03 값과 같고 브라우저·Node가 검증 | 인증서를 저장소에서 지운다 |
-| 11 | B 프로그램별 이름·TLS·기능 확인 | OpenClaw OTLP·blog-data·MCP가 기존처럼 동작 | 이름별 hosts 줄을 되살린다 |
+| 11 | B 프로그램별 이름·TLS·기능 확인 | Hermes OTLP·blog-data·MCP가 기존처럼 동작 | 이름별 hosts 줄을 되살린다 |
 | 12 | B의 `hy.home.arpa` 이름별 hosts 줄 정리 | hosts 없이 11단계가 그대로 통과 | 지운 줄을 되살린다 |
 
 1·3단계 명령:
@@ -134,9 +134,9 @@ certutil -decode rootCA.pem hy-home-root.cer
 Import-Certificate -FilePath hy-home-root.cer -CertStoreLocation Cert:\CurrentUser\Root
 ```
 
-Node 프로그램(OpenClaw, MCP client)은 시작 환경에 `NODE_EXTRA_CA_CERTS=<rootCA.pem 경로>`를 두거나 `NODE_USE_SYSTEM_CA=1`로 Windows 저장소를 쓴다. 두 값은 프로세스 시작 때만 읽히므로 설정 뒤 프로그램을 다시 시작한다. WSL은 `/usr/local/share/ca-certificates/hy-home-root.crt`와 `sudo update-ca-certificates`를 쓴다. TLS 검증을 끄지 않는다.
+Node 프로그램(MCP client 등)은 시작 환경에 `NODE_EXTRA_CA_CERTS=<rootCA.pem 경로>`를 두거나 `NODE_USE_SYSTEM_CA=1`로 Windows 저장소를 쓴다. 두 값은 프로세스 시작 때만 읽히므로 설정 뒤 프로그램을 다시 시작한다. WSL은 `/usr/local/share/ca-certificates/hy-home-root.crt`와 `sudo update-ca-certificates`를 쓴다. TLS 검증을 끄지 않는다.
 
-12단계 전에는 hosts 파일이 NRPT보다 먼저 답한다. `Resolve-DnsName`이 한 hosts 줄의 이름들을 CNAME으로 보여 주면 아직 hosts에서 온 답이다. 11단계: OpenClaw OTLP는 Alloy `otlp.openclaw` 수신 지표, blog-data는 export 조회 200과 qdrant-api 결과, MCP client는 `/mcp` 초기화로 본다. 서버 A의 Traefik 접근 로그에서 출발지 `192.168.0.22`의 해당 router 응답 코드로 함께 확인한다.
+12단계 전에는 hosts 파일이 NRPT보다 먼저 답한다. `Resolve-DnsName`이 한 hosts 줄의 이름들을 CNAME으로 보여 주면 아직 hosts에서 온 답이다. 11단계: Hermes OTLP는 Loki의 `{service_name=~"hermes-(agent|gateway)"}`, blog-data는 export 조회 200과 qdrant-api 결과, MCP client는 `/mcp` 초기화로 본다. 서버 A의 Traefik 접근 로그에서 출발지 `192.168.0.22`의 해당 router 응답 코드로 함께 확인한다.
 
 13단계(수용 확인): 서버 B의 PowerShell 7에서 `infra/09-platform-ops/service-integration/b-acceptance.ps1`을 실행한다. 실제 자격 없이 routed FQDN마다 LAN DNS 응답·TLS 검증·기대 상태를, 그리고 틀린 자격·A 전용 경로·위조 전달 헤더·AAAA·재귀·포트 17개(열려야 할 80·443 포함)를 확인하고 `N PASS, M FAIL`과 `hy-home-b-acceptance.csv`를 남긴다. 서버 A의 Traefik 접근 로그에서 같은 시각의 출발지 `192.168.0.22` 응답 코드로 대조한다.
 
@@ -181,7 +181,7 @@ router 인증이다.
 ### Unverified Conditions
 
 - root 단계와 B 설정은 적용됐다(원장 NET-W02-H01·H02, NET-W03-H03). 다시 설치할 때 각 단계를 다시 확인한다. 적용 전 2026-11-29에 저장소에서 확인한 것은 dnsmasq 설정의 문법과 loopback 시험 포트에서의 응답(A 192.168.0.13, AAAA 없음, 외부 이름 REFUSED), 그리고 `lan-port-guard.sh plan`의 규칙이다.
-- Docker 재시작 시 `DOCKER-USER`의 jump 유지는 관찰하지 않았다. unit의 `PartOf=docker.service`가 다시 적용하는지 재시작 뒤 확인한다.
+- 2026-12-28의 호스트 재부팅과 Docker 재시작(22:18:20) 뒤에 unit이 같은 시각 다시 적용돼 여섯 포트의 규칙을 출력했다. LAN DNS도 재부팅 뒤 자동으로 시작했고, 2026-12-30에 4단계의 세 응답이 기대와 같았다. 재시작 뒤 B에서의 거부(8단계)는 다시 확인하지 않았다.
 
 ## Escalation
 

@@ -226,7 +226,7 @@ class WikiConsumerContractTests(unittest.TestCase):
 
     def test_planned_output_is_not_an_existing_resource(self):
         self.assertRefused(
-            lambda d: _resource(d, "wiki-db")["allocation"].update(value="wiki_db"),
+            lambda d: _resource(d, "wiki-object")["allocation"].update(value="wiki"),
             "PLANNED_OUTPUT value presented as existing",
         )
 
@@ -423,9 +423,7 @@ class WikiConsumerContractTests(unittest.TestCase):
             "PRODUCER_READY with open blockers",
         )
         self.assertRefused(
-            lambda d: next(h for h in d["handoffs"] if h["state"] == "BLOCKED").update(
-                blocked_by=[]
-            ),
+            lambda d: d["handoffs"][1].update(state="BLOCKED", blocked_by=[]),
             "BLOCKED needs blocked_by",
         )
         self.assertRefused(

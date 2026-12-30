@@ -250,10 +250,10 @@
       "kind": "database",
       "service": "dev-pg/internal",
       "allocation": {
-        "value": null,
-        "status": "PLANNED_OUTPUT",
+        "value": "dev-pg database hy_home_llm_wiki_db, schema llm_wiki",
+        "status": "CONFIRMED",
         "owner": "WIKI-02",
-        "need": "infra/04-data/dev-db/pg/provision/hy-home-llm-wiki.json: database hy_home_llm_wiki_db, schema llm_wiki, owner, migrator, runtime and reader roles without BYPASSRLS; isolated run passed; creation on dev-pg held by the owner"
+        "need": "infra/04-data/dev-db/pg/provision/hy-home-llm-wiki.json: database hy_home_llm_wiki_db, schema llm_wiki, owner, migrator, runtime and reader roles without BYPASSRLS; created on dev-pg on 2026-12-30"
       },
       "access": [
         "read",
@@ -267,10 +267,10 @@
       "kind": "vector",
       "service": "qdrant/internal",
       "allocation": {
-        "value": null,
-        "status": "PLANNED_OUTPUT",
+        "value": "qdrant collection hy-home-llm-wiki-g0001 behind alias hy-home-llm-wiki",
+        "status": "CONFIRMED",
         "owner": "WIKI-02",
-        "need": "infra/04-data/qdrant/provision/hy-home-llm-wiki.json: collection hy-home-llm-wiki-g0001 behind alias hy-home-llm-wiki, 768 Cosine, graph and compressed vectors held in memory, indexes source, from, to and document as the Wiki makes them; reader r on the alias, collector rw on the generation collection, management key on server A only; isolated run passed; creation held by the owner"
+        "need": "infra/04-data/qdrant/provision/hy-home-llm-wiki.json: collection hy-home-llm-wiki-g0001 behind alias hy-home-llm-wiki, 768 Cosine, graph and compressed vectors held in memory, indexes source, from, to and document as the Wiki makes them; reader r on the alias, collector rw on the generation collection, management key on server A only; created on 2026-12-30; both tokens checked in the running containers"
       },
       "access": [
         "read",
@@ -315,8 +315,8 @@
       "kind": "model",
       "service": "external:server-b-ollama",
       "allocation": {
-        "value": null,
-        "status": "PLANNED_OUTPUT",
+        "value": "embeddinggemma-2:740m-q8_0 on server B Ollama",
+        "status": "CONFIRMED",
         "owner": "WIKI-02",
         "need": "embeddinggemma-2:740m-q8_0 (digest f4981a15b998) on server B Ollama 0.40.19 through /api/embed with task prompts and truncate:false; 768 dimensions; inputs over about 2,048 tokens get 413, so chunks stay under it; on GPU, about 50 chunks/s saturated from batch 8, so batch 8, connect timeout 2 s and request timeout 120 s; an unreachable server B fails the run as PARTIAL; model digest is recorded per generation and a new digest means a new generation"
       },
@@ -407,10 +407,10 @@
       "kind": "telemetry",
       "service": "alloy/internal",
       "allocation": {
-        "value": null,
-        "status": "PLANNED_OUTPUT",
+        "value": "http://alloy:4324 on wiki_otlp_net",
+        "status": "CONFIRMED",
         "owner": "WIKI-05",
-        "need": "service.name, bounded metric labels, alerts and dashboards"
+        "need": "service.name, bounded metric labels and alerts; metrics, logs and traces of both containers arrive since 2026-12-30; no dashboard yet"
       },
       "access": [
         "emit"
@@ -539,10 +539,8 @@
       ],
       "direct_acceptance": "collector tests show PARTIAL on a truncated tree, a missing page and a read error",
       "integrated_acceptance": "WIKI-07",
-      "state": "BLOCKED_DEPENDENCY",
-      "blocked_by": [
-        "wiki-db.allocation"
-      ],
+      "state": "READY",
+      "blocked_by": [],
       "recovery": "discard the partial run; the last verified generation stays published"
     },
     {
@@ -555,10 +553,8 @@
       ],
       "direct_acceptance": "blog-data applies one operator-approved create against its exact base revision and returns a replace as patch-only",
       "integrated_acceptance": "WIKI-07",
-      "state": "BLOCKED_DEPENDENCY",
-      "blocked_by": [
-        "wiki-db.allocation"
-      ],
+      "state": "READY",
+      "blocked_by": [],
       "recovery": "blog-data rejects the candidate; nothing is written"
     },
     {
@@ -572,11 +568,8 @@
       ],
       "direct_acceptance": "WIKI-02, WIKI-04 and WIKI-05 direct tests",
       "integrated_acceptance": "WIKI-07",
-      "state": "BLOCKED",
-      "blocked_by": [
-        "wiki-db.allocation",
-        "wiki-vector.allocation"
-      ],
+      "state": "PRODUCER_READY",
+      "blocked_by": [],
       "recovery": "drop the allocation; shared services keep running"
     }
   ],

@@ -1,6 +1,6 @@
 ---
 title: "Alloy Operations Policy"
-version: "2.0.9"
+version: "2.0.10"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"

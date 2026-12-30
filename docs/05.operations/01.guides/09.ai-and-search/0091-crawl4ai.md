@@ -1,13 +1,13 @@
 ---
 title: "Crawl4AI Usage Guide"
-version: "2.4.3"
+version: "2.4.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "GDE-0091"
 parent_ids:
@@ -32,7 +32,7 @@ next_review_at: "2027-05-13"
 ### Outcome
 
 Crawl4AI는 `crawl4ai`로만 선택되는 OPTIONAL 크롤러다. 소비자는
-`crawl4ai-api`로 호출하는 서버 B의 Hermes·OpenClaw와 n8n이다. 선택하지 않으면 실행 자원을 소비하지 않지만 image/source 관리 비용은 남는다.
+`crawl4ai-api`로 호출하는 서버 B의 Hermes와 n8n이다. 선택하지 않으면 실행 자원을 소비하지 않지만 image/source 관리 비용은 남는다.
 
 `crawl4ai`를 consumer에 연결하려는 운영자와 `@buenhyden`이 대상이다. 목표는 SSRF 방어와 인증 경계를 이해한 상태에서 승인된 consumer만 연결하는 것이다.
 
@@ -90,7 +90,7 @@ server의 untrusted 본문은 `CosineStrategy.model_name`, caller regex, JavaScr
 `wait_for`를 거부하며 delay 상한을 적용한다. 이 필드의 HTTP 400을 없애려고
 인증·TLS·egress 검증을 완화하지 않는다.
 
-소비자는 `crawl4ai-api`로 호출하는 서버 B의 Hermes·OpenClaw와 n8n이다. 참조 adapter의 `POST /crawl`은
+소비자는 `crawl4ai-api`로 호출하는 서버 B의 Hermes와 n8n이다. 참조 adapter의 `POST /crawl`은
 `urls`와 typed `CrawlerRunConfig`의 `cache_mode`·`page_timeout`만 전송하므로
 위의 새 거부 필드와 정적 충돌이 없다. 이는 새 이미지의 실제 API 호환 성공이
 아니다. 기존 격리 영수증은 이전 이미지에만 적용하며 새 후보의 인증·허용 수집·

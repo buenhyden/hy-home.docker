@@ -1,6 +1,6 @@
 ---
 title: "Data Tier (04-data) Architecture Description"
-version: "3.1.0"
+version: "3.1.1"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -35,7 +35,7 @@ runs as LAB entrypoints.
 
 ### Context
 
-Auth, Workflow, Tooling, Observability (Grafana), AI consumers, the analytics LABs and development workloads consume Data packages as described under Normal Flow. Secrets, ingress and backup orchestration stay with their owners.
+Auth, Workflow, Observability (Grafana), AI consumers, the analytics LABs and development workloads consume Data packages as described under Normal Flow. Secrets, ingress and backup orchestration stay with their owners.
 
 ### Constraints
 
@@ -92,7 +92,7 @@ in management databases. No automatic ingestion pipeline exists.
 
 #### Failure and Recovery
 
-`mng-pg` backs most HOME metadata and its loss affects Auth, Workflow, Tooling and Grafana together (see Risks below). Recovery follows each engine's supported backup and restore process and POL-0021; same-host replicas do not give host HA.
+`mng-pg` backs most HOME metadata and its loss affects Auth, Workflow, AI (MLflow) and Grafana together (see Risks below). Recovery follows each engine's supported backup and restore process and POL-0021; same-host replicas do not give host HA.
 
 ## 배포·운영 토폴로지
 
@@ -148,14 +148,14 @@ LAB promotion contract.
 
 ### Risks
 
-`mng-pg` backs most HOME metadata; its loss affects Auth, Workflow, Tooling and
+`mng-pg` backs most HOME metadata; its loss affects Auth, Workflow, AI (MLflow) and
 Grafana together.
 
 ### Trade-offs
 
 - HOME `mng-pg` and `mng-valkey` are shared single-instance dependencies,
   separate from the LAB clusters; the accepted cost is that `mng-pg` loss
-  affects Auth, Workflow, Tooling and Grafana together, and same-host replicas
+  affects Auth, Workflow, AI (MLflow) and Grafana together, and same-host replicas
   do not give host HA (Quality Attributes, Risks).
 - The description makes no tier-wide latency or availability guarantee;
   performance and failover need measured workload and recovery evidence

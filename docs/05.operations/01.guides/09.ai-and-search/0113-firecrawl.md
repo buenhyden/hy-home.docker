@@ -1,13 +1,13 @@
 ---
 title: "Firecrawl Usage Guide"
-version: "1.2.4"
+version: "1.2.5"
 type: "operation/guide"
-status: "draft"
+status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "GDE-0113"
 parent_ids:
@@ -108,7 +108,7 @@ docker exec firecrawl-api curl -s -H 'content-type: application/json' \
 
 #### 소비자
 
-Hermes·OpenClaw·n8n은 `https://firecrawl.hy.home.arpa`에 각자의 Bearer(`secrets/tools/firecrawl/consumers/<id>.token`,
+Hermes·n8n은 `https://firecrawl.hy.home.arpa`에 각자의 Bearer(`secrets/tools/firecrawl/consumers/<id>.token`,
 90일 만료)로 연결한다(D-CLIENT·D-N8N). 허용 경로는 v2 search·scrape·map·crawl과 자기 crawl의 상태·취소뿐이다.
 crawl 접수에는 `Idempotency-Key`를 붙이며, 409나 `UNKNOWN_OUTCOME`은 다시 보내지 말고 상태 조회로 대사한다.
 오류는 `web-access-error/1`이고, 검색의 다음 단계로 넘어가는 것은 `upstream_engine` 실패와 `TRANSIENT_NETWORK`뿐이다.
