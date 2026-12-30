@@ -1,13 +1,13 @@
 ---
 title: "Cold Start and Reboot Runbook"
-version: "1.3.3"
+version: "1.3.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-29"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "RUN-0098"
 created: "2026-09-25"
@@ -310,6 +310,35 @@ echo N | sudo tee /sys/module/zswap/parameters/enabled
 
 압력과 처리량은 Grafana `Infrastructure/host-health`, 디스크 사용률은 `Infrastructure/node-exporter`에서 비교한다. 2026-12-27~29의
 HDD 사용률은 평균 39%, p95 92%였다.
+
+#### 빌드와 시험의 상한
+
+2026-12-30에 상한 없는 Android 빌드와 컨테이너 시험이 겹쳐 스왑이 차고 HDD가 약 15분 막혔다. k3s의 DB 조회 하나가 76초 걸렸고 파드 21개가 준비되지 않았다.
+이 호스트에서 하는 빌드와 무거운 시험은 저장소와 상관없이 `hyhome-build`로 실행한다. 설치는 owner가 하며 sudo와 재시작은 필요 없다.
+
+- `hyhome-build.slice`: 안에서 도는 것을 모두 합쳐 메모리 6 GB, 스왑 0, CPU 6개로 제한한다. 메모리를 넘기면 그 빌드만 종료된다.
+- `hyhome-build`: 상한이 적용되지 않았거나, 쓸 수 있는 메모리가 9 GB보다 적거나, 디스크 대기(1분 평균)가 10% 이상이거나, Gradle·Kotlin
+  상주 프로세스나 다른 빌드가 있으면 시작하지 않고 75로 끝난다. 끝나면 빌드가 남긴 상주 프로세스도 종료한다.
+
+```bash
+install -D -m 0644 infra/09-platform-ops/host-tuning/hyhome-build.slice ~/.config/systemd/user/hyhome-build.slice
+install -D -m 0755 infra/09-platform-ops/host-tuning/hyhome-build ~/.local/bin/hyhome-build
+systemctl --user daemon-reload
+systemctl --user show hyhome-build.slice -p MemoryMax -p MemorySwapMax
+hyhome-build true && echo ok
+```
+
+예상 결과: `MemoryMax=6442450944`, `MemorySwapMax=0`, `ok`. 쓰는 방법은 원래 명령 앞에 붙이는 것이다: `hyhome-build ./gradlew assembleDebug`.
+
+막지 못하는 것:
+
+- 컨테이너와 이미지 빌드는 Docker가 실행하므로 이 상한 밖이다. 시험 컨테이너는 `--memory`, `--memory-swap`(같은 값), `--cpus`를 주고, 이미지 빌드는 한가할 때 하나씩 한다.
+- 시작할 때만 여유를 본다. HDD 읽기와 쓰기에는 양의 상한이 없고 가장 낮은 우선순위만 준다.
+- `hyhome-build`를 붙이지 않고 실행한 명령은 막지 않는다.
+
+6 GB로 Android 빌드가 끝나는지는 확인하지 않았다. 종료되면 Gradle의 JVM 메모리와 동시 작업 수를 먼저 줄인다.
+
+되돌리기: `rm ~/.config/systemd/user/hyhome-build.slice ~/.local/bin/hyhome-build && systemctl --user daemon-reload`.
 
 #### k3d 서버의 주소 충돌
 

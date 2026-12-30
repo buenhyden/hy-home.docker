@@ -1,0 +1,13 @@
+# Installed by the owner as ~/.config/systemd/user/hyhome-build.slice (RUN-0098).
+# Everything that hyhome-build starts shares these bounds. On 2026-12-30 builds without
+# bounds filled the swap and stopped the disk for 15 minutes; one k3s query took 76 s.
+# Without swap a build that needs more is killed, and the services keep their memory.
+[Unit]
+Description=Bounded builds and tests beside the HOME services
+
+[Slice]
+MemoryMax=6G
+MemorySwapMax=0
+CPUQuota=600%
+CPUWeight=20
+TasksMax=2048
