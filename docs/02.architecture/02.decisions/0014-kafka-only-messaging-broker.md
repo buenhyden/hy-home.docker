@@ -1,17 +1,16 @@
 ---
 title: "Kafka as the Only Messaging Broker"
-version: "2.0.4"
+version: "2.0.5"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "PROD-ADR-0014"
 parent_ids:
 - "PROD-AD-0005"
-- "PROD-AD-0016"
 created: "2026-11-06"
 ---
 
@@ -41,7 +40,6 @@ state is claimed.
 
 - [REQ-0006 Messaging](../../01.requirements/0006-messaging.md)
 - [PROD-AD-0005 Messaging architecture](../01.descriptions/0005-messaging-architecture.md)
-- [PROD-AD-0016 Messaging hardening](../01.descriptions/0016-messaging-optimization-hardening-architecture.md)
 - [PROD-ADR-0009 Selective native OIDC](0009-selective-native-oidc-for-native-auth-apps.md)
 - [POL-0107 LAB promotion](../../05.operations/02.policies/15.labs/0107-lab-promotion.md)
 

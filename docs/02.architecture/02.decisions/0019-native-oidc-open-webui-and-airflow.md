@@ -1,18 +1,18 @@
 ---
 title: "Native OIDC for Open WebUI and the Airflow UI"
-version: "2.0.5"
+version: "2.0.6"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "PROD-ADR-0019"
 parent_ids:
+- "PROD-AD-0007"
+- "PROD-AD-0008"
 - "PROD-AD-0013"
-- "PROD-AD-0018"
-- "PROD-AD-0019"
 created: "2026-11-06"
 ---
 
@@ -44,9 +44,9 @@ Evidence is the current repository configuration; no runtime state is
 claimed.
 
 - [REQ-0013 Open WebUI](../../01.requirements/0013-ai-open-webui.md)
+- [PROD-AD-0007 Workflow architecture](../01.descriptions/0007-workflow-architecture.md)
+- [PROD-AD-0008 AI architecture](../01.descriptions/0008-ai-architecture.md)
 - [PROD-AD-0013 Open WebUI architecture](../01.descriptions/0013-open-webui-architecture.md)
-- [PROD-AD-0018 Workflow hardening](../01.descriptions/0018-workflow-optimization-hardening-architecture.md)
-- [PROD-AD-0019 AI hardening](../01.descriptions/0019-ai-optimization-hardening-architecture.md)
 - [PROD-ADR-0004 Airflow and n8n hybrid workflow](0004-airflow-n8n-hybrid-workflow.md)
 - [PROD-ADR-0005 Ollama and Open WebUI local AI](0005-ollama-openwebui-local-ai.md)
 - [PROD-ADR-0009 Selective native OIDC](0009-selective-native-oidc-for-native-auth-apps.md)

@@ -10262,7 +10262,16 @@
       "width": 4,
       "high_water": 25,
       "next_number": 26,
-      "reserved_history": [],
+      "reserved_history": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
       "child_spaces": {}
     },
     "product-adr": {

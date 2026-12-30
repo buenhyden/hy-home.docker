@@ -1,13 +1,13 @@
 ---
 title: "Administration and Experimentation Architecture Description"
-version: "3.0.3"
+version: "3.1.0"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "PROD-AD-0011"
 parent_ids:
 - "REQ-0012"
@@ -59,6 +59,18 @@ flowchart LR
   Notebook --> Providers[approved model/provider APIs]
 ```
 
+| Tool | Package | Ingress chain | Authentication |
+| --- | --- | --- | --- |
+| Dozzle | `infra/06-observability/dozzle` (`admin`) | `gateway-standard-chain`, `dozzle-admin-ip` | native Keycloak OIDC; Docker socket read-only |
+| RedisInsight | `infra/04-data/redisinsight` (`admin`) | `gateway-standard-chain`, `redisinsight-admin-ip`, `sso-errors`, `sso-auth` | ForwardAuth |
+| Open Notebook and SurrealDB LAB | `labs/open-notebook` (`lab-open-notebook`) | none (no gateway route) | password file; UI and API on LAB bind address only |
+| MLflow | `infra/08-ai/mlflow` (`mlops`) | `gateway-standard-chain`, `sso-errors`, `sso-auth` | ForwardAuth |
+
+Each standalone LAB lives in `labs/<name>/` with `docker-compose.yml`,
+`README.md`, and `promotion.yaml` (governed by `POL-0107`) using secrets under
+`secrets/labs/<name>/`; `labs/README.md` lists current LABs and no LAB is
+promoted without owner approval.
+
 ### Interfaces
 
 | Interface | Producer | Consumer | Contract | Failure |
@@ -92,11 +104,15 @@ Runtime flows are independent: selecting one narrow profile must not grant anoth
 
 `admin` selects Dozzle and RedisInsight; `admin-logs`/`admin-data` select each
 separately. Dozzle has its own Observability Compose leaf, included by the
-root. Open Notebook and SurrealDB are the standalone `labs/open-notebook` LAB,
+root (`infra/common-optimizations.yml` supplies the shared template). Open
+Notebook and SurrealDB are the standalone `labs/open-notebook` LAB,
 moved from HOME on 2026-12-05 as PROD-ADR-0022 planned; its promotion record has
 `kind: add`. `mlops` and `data-science` select MLflow and its
 provisioner. JupyterLab is the standalone `labs/jupyterlab` LAB; its promotion
-record has `kind: undecided`.
+record has `kind: undecided`. Static source-drift hardening runs via
+`scripts/hardening/check-all-hardening.sh 04-data 06-observability 08-ai` and
+the CI `infrastructure-hardening` job; live access acceptance requires separate
+runtime evidence.
 
 ## 지속 운영 문서 승격 계획
 
@@ -105,6 +121,10 @@ The description reflects the current tree at its `updated` date and history live
 - [Dozzle operations](../../05.operations/01.guides/07.observability/0072-dozzle.md)
 - [Open Notebook operations](../../05.operations/01.guides/15.labs/0073-open-notebook.md)
 - [RedisInsight operations](../../05.operations/01.guides/05.databases-and-storage/0076-redisinsight.md)
+- [Laboratory optimization hardening guide](../../05.operations/01.guides/10.platform-and-backup/0074-laboratory-optimization-hardening.md)
+- [Laboratory optimization hardening policy](../../05.operations/02.policies/10.platform-and-backup/0074-laboratory-optimization-hardening.md)
+- [Laboratory optimization hardening runbook](../../05.operations/03.runbooks/10.platform-and-backup/0074-laboratory-optimization-hardening.md)
+- Consolidated and retired the former Admin and Experiment Tools Hardening Architecture Description (`PROD-AD-0021`) into this description on 2026-12-30.
 - An ADR retired before the P17 cutover
   selected Homer, Portainer, RedisInsight, Dozzle and Open Notebook with SurrealDB
   for the former `11-laboratory` tier, and recorded that the Docker socket

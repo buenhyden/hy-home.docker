@@ -1,13 +1,13 @@
 ---
 title: "AI Infrastructure Architecture Description"
-version: "3.0.3"
+version: "3.1.0"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "PROD-AD-0008"
 parent_ids:
 - "REQ-0009"
@@ -93,8 +93,14 @@ Ollama serves an OpenAI-compatible API that consumers use instead of touching mo
 Authorized caller -> approved Ollama endpoint (inference or embedding) -> response
 ```
 
-- The Ollama model store lives on server B; HOME declares no model-store mount and does not back it up.
-- The isolated LAB owns Open WebUI state and its access and deployment conditions.
+- The Ollama model store lives on server B (`OLLAMA_NUM_PARALLEL=2`,
+  `OLLAMA_MAX_LOADED_MODELS=2` per `RUN-0056`); HOME declares no model-store
+  mount and does not back it up.
+- The isolated Open WebUI LAB owns its state and embedded vector store under
+  `${LAB_DATA_DIR}/open-webui/data`, reaching Ollama via
+  `LAB_OPEN_WEBUI_OLLAMA_BASE_URL` with native Keycloak OIDC (login form and
+  OAuth sign-up disabled); losing its data bind loses the embedded RAG index
+  along with application state.
 - MLflow coordinates `mng-pg` metadata with SeaweedFS artifacts.
 
 #### Failure and Recovery
@@ -107,13 +113,22 @@ MLflow's SDK path is not authenticated like its browser route (see Risks below).
 only the `ollama-exporter`. The `ai-image` profile has no service because ComfyUI is retired.
 `mlops` and
 `data-science` (MLflow) and `crawl4ai` are optional capability profiles; `ai`
-does not select them. Compose resource declarations are source limits, not
+does not select them. Static hardening verification runs via
+`scripts/validation/validate-docker-compose.sh`,
+`scripts/hardening/check-all-hardening.sh 08-ai`, and the CI
+`infrastructure-hardening` job; these prove configuration only, not live
+service health or login. Compose resource declarations are source limits, not
 measured shared-GPU headroom.
 
 ## 지속 운영 문서 승격 계획
 
+- [Open WebUI Architecture Description](0013-open-webui-architecture.md)
+- [AI optimization hardening guide](../../05.operations/01.guides/09.ai-and-search/0058-ai-optimization-hardening.md)
+- [AI optimization hardening policy](../../05.operations/02.policies/09.ai-and-search/0058-ai-optimization-hardening.md)
+- [AI optimization hardening runbook](../../05.operations/03.runbooks/09.ai-and-search/0058-ai-optimization-hardening.md)
 - [Derived Compose image projection](../../../infra/tech-stack.versions.json)
 - This document carries the retired Spec secondary-listener hardening outcome; that package was retired before the P17 cutover.
+- Consolidated and retired the former 08-AI Optimization Hardening Architecture Description (`PROD-AD-0019`) into this description on 2026-12-30.
 
 Switching Open WebUI to Qdrant or enabling a cloud model path each needs a
 Stage 03 change and egress approval.
@@ -157,6 +172,7 @@ Stage 03 change and egress approval.
 ### Decisions
 
 - [PROD-ADR-0005 original local AI decision](../02.decisions/0005-ollama-openwebui-local-ai.md)
+- [PROD-ADR-0019 Native OIDC for Open WebUI and the Airflow UI](../02.decisions/0019-native-oidc-open-webui-and-airflow.md)
 - [PROD-ADR-0022 current HOME and LAB membership](../02.decisions/0022-home-lab-membership.md)
 
 ### Requirement Mapping

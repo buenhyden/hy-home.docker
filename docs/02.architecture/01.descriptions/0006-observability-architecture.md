@@ -1,13 +1,13 @@
 ---
 title: "Observability Architecture Description"
-version: "3.0.3"
+version: "3.1.0"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "PROD-AD-0006"
 parent_ids:
 - "REQ-0007"
@@ -102,7 +102,10 @@ owns the recovery boundary.
 
 ## 배포·운영 토폴로지
 
-`obs` selects the full set; `obs-core` (Prometheus, Grafana), `obs-host`
+`obs` selects the full set, combining `infra/common-optimizations.yml` with
+`service_healthy` dependency ordering and verified statically by the registered
+`infrastructure-hardening` gate in `.github/workflow-contract.yml`; `obs-core`
+(Prometheus, Grafana), `obs-host`
 (node-exporter, cAdvisor), `logs`, `tracing`, `profiling`, `alerting`,
 `availability` (Gatus) and `batch-metrics` (Pushgateway) select narrower sets.
 `dev` selects Prometheus, Grafana, node-exporter, cAdvisor and Gatus.
@@ -114,9 +117,12 @@ running optional container.
 
 ## 지속 운영 문서 승격 계획
 
+- [Observability optimization hardening guide](../../05.operations/01.guides/07.observability/0044-observability-optimization-hardening.md)
+- [Observability optimization hardening policy](../../05.operations/02.policies/07.observability/0044-observability-optimization-hardening.md)
+- [Observability optimization hardening runbook](../../05.operations/03.runbooks/07.observability/0044-observability-optimization-hardening.md)
 - [Derived Compose image projection](../../../infra/tech-stack.versions.json)
-
-A long-term metrics store needs a Stage 03 change.
+- Planned catalog-based expansion tracks Prometheus scrape budget/remote_write tiering, Loki label cardinality/compactor retention, Tempo per-service sampling, and modular Alloy collection pipelines; a long-term metrics store needs a Stage 03 change.
+- Consolidated and retired the former 06-Observability Optimization Hardening Architecture Description (`PROD-AD-0017`) into this description on 2026-12-30.
 
 ## Quality Attributes
 
@@ -152,6 +158,7 @@ matching the policy.
 
 ### Decisions
 
+- [PROD-ADR-0007 Observability hardening and HA expansion](../02.decisions/0007-observability-hardening-and-ha-expansion-strategy.md)
 - [PROD-ADR-0015 Observability object storage on SeaweedFS](../02.decisions/0015-observability-storage-on-seaweedfs.md)
 
 ### Requirement Mapping

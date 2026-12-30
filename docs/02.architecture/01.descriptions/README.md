@@ -1,13 +1,13 @@
 ---
 title: "Architecture Descriptions"
-version: "2.2.4"
+version: "2.2.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-30"
 layer: "architecture"
 ---
 
@@ -58,14 +58,6 @@ Description은 구현 계획이나 운영 절차를 소유하지 않고, 실제�
 | [0011-laboratory-architecture.md](0011-laboratory-architecture.md) | Administration and Experimentation Architecture Description |
 | [0012-data-analytics-architecture.md](0012-data-analytics-architecture.md) | Analytics Tier Architecture Description |
 | [0013-open-webui-architecture.md](0013-open-webui-architecture.md) | Open WebUI Architecture Description |
-| [0014-security-optimization-hardening-architecture.md](0014-security-optimization-hardening-architecture.md) | Security Optimization and Hardening Architecture |
-| [0015-data-optimization-hardening-architecture.md](0015-data-optimization-hardening-architecture.md) | Data Optimization and Hardening Architecture |
-| [0016-messaging-optimization-hardening-architecture.md](0016-messaging-optimization-hardening-architecture.md) | 05-Messaging Optimization Hardening Architecture Description |
-| [0017-observability-optimization-hardening-architecture.md](0017-observability-optimization-hardening-architecture.md) | 06-Observability Optimization Hardening Architecture Description |
-| [0018-workflow-optimization-hardening-architecture.md](0018-workflow-optimization-hardening-architecture.md) | 07-Workflow Optimization Hardening Architecture Description |
-| [0019-ai-optimization-hardening-architecture.md](0019-ai-optimization-hardening-architecture.md) | 08-AI Optimization Hardening Architecture Description |
-| [0020-tooling-optimization-hardening-architecture.md](0020-tooling-optimization-hardening-architecture.md) | Platform Operations and Quality Optimization Hardening Architecture Description |
-| [0021-laboratory-optimization-hardening-architecture.md](0021-laboratory-optimization-hardening-architecture.md) | Admin and Experiment Tools Hardening Architecture Description |
 | [0022-standardize-infra-net.md](0022-standardize-infra-net.md) | Compose Network Segmentation Architecture Description |
 | [0023-operational-readiness-closure.md](0023-operational-readiness-closure.md) | Operational Readiness Closure Architecture |
 | [0024-home-development-host.md](0024-home-development-host.md) | Home and Development Host Architecture |
@@ -86,8 +78,7 @@ docs/02.architecture/01.descriptions/
 
 #### Current Inventory
 
-`PROD-AD-0001`부터 `PROD-AD-0013`은 기본 tier와 서비스, `PROD-AD-0014`부터 `PROD-AD-0021`는
-각 tier의 hardening, `PROD-AD-0022` 이후는 network와 cross-cutting 아키텍처이다.
+`PROD-AD-0001`부터 `PROD-AD-0013`은 기본 tier와 서비스(최적화·하드닝 통합 포함), `PROD-AD-0022` 이후는 network와 cross-cutting 아키텍처이다. 기존 `PROD-AD-0014`부터 `PROD-AD-0021`는 각 기본 도메인 AD(`0003`~`0009`, `0011`)에 통합되어 삭제되었으며 번호는 Registry `reserved_history`에 보존된다.
 
 | ID | 제목 | 상태 |
 | --- | --- | --- |
@@ -104,14 +95,6 @@ docs/02.architecture/01.descriptions/
 | [`PROD-AD-0011`](0011-laboratory-architecture.md) | Administration and Experimentation Architecture Description | `approved` |
 | [`PROD-AD-0012`](0012-data-analytics-architecture.md) | Analytics Tier Architecture Description | `approved` |
 | [`PROD-AD-0013`](0013-open-webui-architecture.md) | Open WebUI Architecture Description | `approved` |
-| [`PROD-AD-0014`](0014-security-optimization-hardening-architecture.md) | Security Optimization and Hardening Architecture | `approved` |
-| [`PROD-AD-0015`](0015-data-optimization-hardening-architecture.md) | Data Optimization and Hardening Architecture | `approved` |
-| [`PROD-AD-0016`](0016-messaging-optimization-hardening-architecture.md) | 05-Messaging Optimization Hardening Architecture Description | `approved` |
-| [`PROD-AD-0017`](0017-observability-optimization-hardening-architecture.md) | 06-Observability Optimization Hardening Architecture Description | `approved` |
-| [`PROD-AD-0018`](0018-workflow-optimization-hardening-architecture.md) | 07-Workflow Optimization Hardening Architecture Description | `approved` |
-| [`PROD-AD-0019`](0019-ai-optimization-hardening-architecture.md) | 08-AI Optimization Hardening Architecture Description | `approved` |
-| [`PROD-AD-0020`](0020-tooling-optimization-hardening-architecture.md) | Platform Operations and Quality Optimization Hardening Architecture Description | `approved` |
-| [`PROD-AD-0021`](0021-laboratory-optimization-hardening-architecture.md) | Admin and Experiment Tools Hardening Architecture Description | `approved` |
 | [`PROD-AD-0022`](0022-standardize-infra-net.md) | Compose Network Segmentation Architecture Description | `approved` |
 | [`PROD-AD-0023`](0023-operational-readiness-closure.md) | Operational Readiness Closure Architecture | `approved` |
 | [`PROD-AD-0024`](0024-home-development-host.md) | Home and Development Host Architecture | `approved` |
