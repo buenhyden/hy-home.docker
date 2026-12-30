@@ -1,13 +1,13 @@
 ---
 title: "02-Auth Keycloak Runbook"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "RUN-0014"
 parent_ids:
@@ -101,7 +101,8 @@ token, code, cookie, session ID, 사용자·비공개 주소를 증거에서 제
 | 8 | Diagnosis and recovery steps: 노출된 token/session 폐기(session 종료, realm logout-all, revoke, client secret 재생성) | 증거는 HTTP 상태 코드, 시각, 남은 session 수만 남긴다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 9 | Diagnosis and recovery steps: 사후 검증(readiness 재확인, OAuth2 Proxy login/logout과 native OIDC client login) | 각 로그인 플로우를 별도 증거로 기록한다 | 중단하고 Stop Conditions에 따라 @buenhyden에게 escalation |
 | 10 | Lifecycle and configuration changes: 승인된 `keycloak` 대상 기동/중지와 설정·Secret 교체 시 `--force-recreate` | 문서에 기록 없음 | startup/readiness 실패이면 추가 migration/재시작을 반복하지 말고 DB/host/config 문제를 먼저 분류한다 |
-| 11 | Application authorization provisioning: Airflow `keycloak-auth-manager create-all` / `create-permissions` 실행 | HTTP method/menu/list scope, Dag/Asset/Pool/View resource, role policy와 permission이 생성된다 | `invalid_scope` 또는 realm-role 404이면 중단하고 선행 입력을 확인한다. realm 전체 초기화는 금지하고 owner가 복원 범위를 정한다 |
+| 11 | 이미지 교체와 원복: `keycloak` DB 논리 백업 뒤 새 핀으로 기동 | healthy이고 OIDC 로그인과 Airflow 권한 확인이 통과한다 | 재시작을 반복하지 않고 5단계로 되돌린다 |
+| 12 | Application authorization provisioning: Airflow `keycloak-auth-manager create-all` / `create-permissions` 실행 | HTTP method/menu/list scope, Dag/Asset/Pool/View resource, role policy와 permission이 생성된다 | `invalid_scope` 또는 realm-role 404이면 중단하고 선행 입력을 확인한다. realm 전체 초기화는 금지하고 owner가 복원 범위를 정한다 |
 
 #### Diagnosis and recovery steps
 
@@ -187,11 +188,56 @@ docker compose stop keycloak
 일상적인 process restart와 DB restore는 다르다. startup/readiness 실패이면 추가
 migration/재시작을 반복하지 말고 DB/host/config 문제를 먼저 분류한다.
 
-이미지 upgrade는 [RUN-0086](../10.platform-and-backup/0086-dependency-version-management.md)에서 시작하며
-[POL-0021](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md)의 DB와 private theme/provider/conf
-backup 쌍을 요구한다. 지원되는 격리 DB 복구 입력·custody·검증 계획이 없으면
-stateful recovery는 BLOCKED다. 여기에는 검증된 자동 realm provisioning이나 DB
-restore 명령이 없으며 @buenhyden과 DB owner가 별도 복구 계약을 준비한다.
+#### 이미지 교체와 원복
+
+[RUN-0086](../10.platform-and-backup/0086-dependency-version-management.md)에서 시작하고 단계마다 승인받는다. main에 병합된 핀을 쓴다.
+교체 전에 운영 DB의 격리 복제본에서 migration, 대표 OIDC 로그인, Airflow 권한의 허용과 거부를 확인한다
+([POL-0014](../../02.policies/03.identity-and-access/0014-keycloak.md) R25). Keycloak이 멈춘 동안 새 로그인이 모두 막힌다. 영향받는
+화면은 [RUN-0015](0015-oauth2-proxy.md)에 있다.
+
+1. 되돌릴 이미지를 적고, 멈추기 전에 새 이미지를 받는다.
+
+   ```bash
+   docker inspect keycloak --format '{{.Config.Image}}'
+   docker compose --profile auth pull keycloak
+   ```
+
+2. Keycloak을 멈추고 `keycloak` DB만 논리 백업한다. `mng-pg`에는 다른 DB도 있으므로 원복에 pgBackRest 클러스터
+   복원을 쓰지 않는다. 백업에는 client secret과 password hash가 있으므로 owner 전용(0700) 폴더에 두고, 원복이 필요 없다고
+   판단하면 owner가 지운다.
+
+   ```bash
+   install -d -m 0700 "$HOME/.local/state/hy-home/keycloak-upgrade"
+   DUMP="$HOME/.local/state/hy-home/keycloak-upgrade/keycloak-$(date -u +%Y%m%dT%H%M%SZ).dump"
+   docker compose stop keycloak
+   (umask 077; docker exec mng-pg pg_dump -U postgres -d keycloak -Fc > "$DUMP" && sha256sum "$DUMP" > "$DUMP.sha256")
+   docker exec -i mng-pg pg_restore -l < "$DUMP" | wc -l   # 0보다 커야 한다
+   ```
+
+3. 새 이미지로 띄운다. 첫 기동에서 DB를 올리고 server image를 다시 build하므로 몇 분에서 12분쯤 걸린다. 그동안 다시
+   재시작하지 않는다.
+
+   ```bash
+   docker compose --profile auth up -d --no-deps --no-build --pull never keycloak
+   docker inspect keycloak --format '{{.State.Health.Status}} {{.Config.Image}}'
+   ```
+
+4. issuer와 discovery, OAuth2 Proxy 로그인, native OIDC 로그인 하나, Airflow 권한의 허용과 거부를 확인한다. `oauth2-proxy`와
+   `gatus`가 멈춰 있으면 Keycloak이 healthy가 된 뒤에 띄운다.
+5. 원복: Keycloak을 멈추고 `keycloak` DB만 다시 만들어 2단계 백업을 넣은 뒤, 이전 핀으로 되돌린 Compose로 띄운다. 백업 뒤의
+   로그인, session, realm 변경은 잃는다. `pg_restore --clean`은 쓰지 않는다. `<owner>`는 `\l keycloak`으로 확인한 소유 role이다.
+
+   ```bash
+   docker compose stop keycloak
+   sha256sum -c "$DUMP.sha256"
+   docker exec mng-pg psql -X -U postgres -c "DROP DATABASE keycloak WITH (FORCE);" -c "CREATE DATABASE keycloak OWNER <owner>;"
+   docker exec -i mng-pg pg_restore -U postgres -d keycloak --no-owner --role=<owner> < "$DUMP"
+   ```
+
+theme, provider, conf 폴더도 바꿨다면 [POL-0021](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md)에 따라 DB와 함께 백업하고 함께 되돌린다.
+자동 realm provisioning은 없다. 호스트를 잃은 뒤의 복구는 아래 격리 복구 절차를 따른다.
+
+#### Management host와 build
 
 `KC_HTTP_MANAGEMENT_HOST`는 build에 영향을 주는 옵션이다. 값을 바꾸면 Keycloak이 기동 시 server image를 다시 build한다(2026-11-08에는 SSO가 약 12분 중단되었고, 그동안 oauth2-proxy와 Gatus가 OIDC discovery에 실패했다). 재생성·upgrade 시 같은 시간을 예상하고, oauth2-proxy와 Gatus는 Keycloak이 healthy가 된 뒤에 시작한다.
 
@@ -266,7 +312,8 @@ runtime을 변경하는 단계는 중단 조건이 확인된 별도 승인 뒤�
 - `KC_HTTP_MANAGEMENT_HOST` 변경에 따른 build: 문서는 2026-11-08에 SSO가 약 12분 중단된 사례를 언급할 뿐 현재 재현 결과는 기록하지 않는다.
 - Airflow Keycloak Auth Manager provisioning: 문서는 현재 source 조합의 설치 성공을 관찰하지 않았다고 기록한다. 생성된 permission과 Pool/DAG/Asset별 허용·거부 확인으로 검증한다.
 - 노출된 token/session 폐기: 이 문서에는 실행 결과가 기록되어 있지 않다. HTTP 상태 코드와 남은 session 수로 검증한다.
-- stateful DB 복구: 격리 DB 복구 입력·custody·검증 계획이 없어 BLOCKED이며 검증된 DB restore 명령이 없다.
+- stateful DB 복구: 호스트를 잃은 뒤의 복구는 입력·custody·검증 계획이 없어 BLOCKED이다.
+- 이미지 교체: 2026-12-30에 운영 DB의 격리 복제본에서 이전 핀, 새 핀, 다시 이전 핀의 순서로 띄웠다. 새 핀은 changeset 하나(237 → 238)를 더했다. 세 번 모두 discovery, OIDC 로그인, token 갱신이 됐고 Airflow 권한은 관리자에게 허용, 역할 없는 사용자에게 거부로 나왔다. 이전 이미지가 새 schema에서도 떴지만 공식으로 보장된 동작이 아니므로 원복에는 DB 백업을 함께 쓴다. 운영 교체와 `pg_restore` 원복 명령은 아직 실행하지 않았다.
 - Acceptance checks(`check-all-hardening.sh 02-auth`, `/health/ready`): 체크리스트 항목이며 이 문서에는 통과 기록이 없다. 해당 명령의 실행 결과로 검증한다.
 
 ## Escalation

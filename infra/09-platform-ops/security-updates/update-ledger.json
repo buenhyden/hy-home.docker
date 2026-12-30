@@ -101,7 +101,7 @@
     },
     {
       "path": "infra/02-auth/keycloak/docker-compose.yml",
-      "sha256": "af294dbddf7698cab6984a99e1bd16828908db214ba477eb63ffb52ad9ce0c67"
+      "sha256": "f9f63d27d2f7a11c813d72ba72eaf5ac22997bf384ca974134e6fd1fbee33794"
     },
     {
       "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
@@ -12548,7 +12548,7 @@
       "service": "keycloak",
       "scope": "root",
       "compose_file": "infra/02-auth/keycloak/docker-compose.yml",
-      "current_declared": "quay.io/keycloak/keycloak:26.8.2-0@sha256:3879c623248408de29a5303178b5816c77e8dfef3890c361f8c0bbeaa979ba3b",
+      "current_declared": "quay.io/keycloak/keycloak:26.8.4-0@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504",
       "profiles_declared": [
         "core",
         "auth",
@@ -12572,104 +12572,107 @@
         }
       ],
       "runtime_presence": "OBSERVED",
-      "latest_version": "26.8.2",
-      "target_version": "26.8.2",
+      "latest_version": "26.8.4",
+      "target_version": "26.8.4",
       "channel": "stable",
-      "checked_at": "2026-11-30T11:35:33+00:00",
-      "release_url": "https://github.com/keycloak/keycloak/releases/tag/26.8.2",
+      "checked_at": "2026-12-30T00:26:45+00:00",
+      "release_url": "https://github.com/keycloak/keycloak/releases/tag/26.8.4",
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
       "target_config_digest": "UNKNOWN",
       "platform": "UNKNOWN",
-      "source_release_date": "2026-11-05",
+      "source_release_date": "2026-12-21",
       "advisory_urls": [
+        "https://api.github.com/advisories?ecosystem=maven&affects=org.keycloak:keycloak-services&per_page=100",
         "https://api.github.com/repos/keycloak/keycloak/security-advisories?per_page=100",
+        "https://api.github.com/repos/keycloak/keycloak/security-advisories?per_page=100&state=published",
+        "https://github.com/keycloak/keycloak/releases/tag/26.8.3",
+        "https://github.com/keycloak/keycloak/releases/tag/26.8.4",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-27gc-wj6x-9w55",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-27gp-8389-hm4w",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-2888-g6qc-w4mj",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-2cww-fgmg-4jqc",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-2p82-5wwr-43cw",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-2qxf-v3g6-73v9",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-32h4-44jj-c5vx",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-3692-rrj9-24qw",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-3p62-6fjh-3p5h",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-3qh5-qqj2-c78f",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-46c8-635v-68r2",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-4f53-xh3v-g8x4",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-4hx9-48xh-5mxr",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-4pc7-vqv5-5r3v",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-4vc8-pg5c-vg4x",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-5545-r4hg-rj4m",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-5cc8-pgp5-7mpm",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-5jfq-x6xp-7rw2",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-5q66-v53q-pm35",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-5rxp-2rhr-qwqv",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-69fp-7c8p-crjr",
         "https://github.com/keycloak/keycloak/security/advisories/GHSA-6qm4-x97f-55fh",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-xpwp-2pcm-8xq3",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-72vp-xfrc-42xm",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-755v-r4x4-qf7m",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-75p6-52g3-rqc8",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-794g-x443-36f7",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-7fpj-9hr8-28vh",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-83x4-9cwr-5487",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-8hc5-rmgf-qx6p",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-8hxp-qmph-w5gq",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-8rmm-gm28-pj8q",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-93ww-43rr-79v3",
         "https://github.com/keycloak/keycloak/security/advisories/GHSA-95cx-vmr5-3cmr",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-hmr6-pxx9-552p",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-95rm-h7g9-rhcf",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-97g8-xfvw-q4hg",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-9g98-5mj6-f9mv",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-9hhc-pj4w-w5rv",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-9jrw-8xf7-xqhq",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-9vm7-v8wj-3fqw",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-c25h-c27q-5qpv",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-c7xw-p58w-h6fj",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-c9h6-v78w-52wj",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-cq42-vhv7-xr7p",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-cvg2-7c3j-g36j",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-f4v7-3mww-9gc2",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-f5h4-wmp5-xhg6",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-f5p5-6xmx-p252",
         "https://github.com/keycloak/keycloak/security/advisories/GHSA-f8m4-v488-rmrm",
         "https://github.com/keycloak/keycloak/security/advisories/GHSA-fgq2-hxm5-8xg2",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-3692-rrj9-24qw",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-95rm-h7g9-rhcf",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-2888-g6qc-w4mj",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-j97h-3f8r-mrjr",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-f5p5-6xmx-p252",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-w3p3-7cjg-vgfw",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-32h4-44jj-c5vx",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-r7rc-c989-86g6",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-v3f7-2p4r-mwfw",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-9jrw-8xf7-xqhq",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-2qxf-v3g6-73v9",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-794g-x443-36f7",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-4hx9-48xh-5mxr",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-j4vq-q93m-4683",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-vjr8-56p3-fmqq",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-q8hq-4h99-fj7x",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-8hxp-qmph-w5gq",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-27gc-wj6x-9w55",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-m4j5-5x4r-2xp9",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-27gp-8389-hm4w",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-xhpr-465j-7p9q",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-5jfq-x6xp-7rw2",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-hw58-3793-42gg",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-gvgg-2r3r-53x7",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-2p82-5wwr-43cw",
         "https://github.com/keycloak/keycloak/security/advisories/GHSA-g6qq-c9f9-2772",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-f4v7-3mww-9gc2",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-w3g8-r9gw-qrh8",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-93ww-43rr-79v3",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-jgwc-jh89-rpgq",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-5545-r4hg-rj4m",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-wq8x-cg39-8mrr",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-v7gv-xpgf-6395",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-xmmm-jw76-q7vg",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-xgfv-xpx8-qhcr",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-w8gr-xwp4-r9f7",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-5rxp-2rhr-qwqv",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-c25h-c27q-5qpv",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-4vc8-pg5c-vg4x",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-cq42-vhv7-xr7p",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-gc7q-jgjv-vjr2",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-2cww-fgmg-4jqc",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-69fp-7c8p-crjr",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-m6q9-p373-g5q8",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-72vp-xfrc-42xm",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-c9h6-v78w-52wj",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-7fpj-9hr8-28vh",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-8rmm-gm28-pj8q",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-mrv8-pqfj-7gp5",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-46c8-635v-68r2",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-j628-q885-8gr5",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-9vm7-v8wj-3fqw",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-mpwq-j3xf-7m5w",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-cvg2-7c3j-g36j",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-5q66-v53q-pm35",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-4f53-xh3v-g8x4",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-c7xw-p58w-h6fj",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-f5h4-wmp5-xhg6",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-5cc8-pgp5-7mpm",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-3qh5-qqj2-c78f",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-9g98-5mj6-f9mv",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-w354-2f3c-qvg9",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-v436-q368-hvgg",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-97g8-xfvw-q4hg",
         "https://github.com/keycloak/keycloak/security/advisories/GHSA-g8q8-fggx-9r3q",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-9hhc-pj4w-w5rv",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-3p62-6fjh-3p5h",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-8hc5-rmgf-qx6p",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-wf7g-7h6h-678v",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-w9mf-83w3-fv49",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-gc7q-jgjv-vjr2",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-gvgg-2r3r-53x7",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-hmr6-pxx9-552p",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-hw58-3793-42gg",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-j4vq-q93m-4683",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-j628-q885-8gr5",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-j97h-3f8r-mrjr",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-jgwc-jh89-rpgq",
         "https://github.com/keycloak/keycloak/security/advisories/GHSA-m4fv-gm5m-4725",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-75p6-52g3-rqc8",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-mwm4-5qwr-g9pf",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-4pc7-vqv5-5r3v",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-755v-r4x4-qf7m",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-83x4-9cwr-5487",
-        "https://github.com/keycloak/keycloak/security/advisories/GHSA-rvjg-gxwx-j5gf",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-m4j5-5x4r-2xp9",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-m6q9-p373-g5q8",
         "https://github.com/keycloak/keycloak/security/advisories/GHSA-m98g-63qj-fp8j",
-        "https://api.github.com/repos/keycloak/keycloak/security-advisories?per_page=100&state=published",
-        "https://api.github.com/advisories?ecosystem=maven&affects=org.keycloak:keycloak-services&per_page=100"
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-mpwq-j3xf-7m5w",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-mrv8-pqfj-7gp5",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-mwm4-5qwr-g9pf",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-q8hq-4h99-fj7x",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-r7rc-c989-86g6",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-rvjg-gxwx-j5gf",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-v3f7-2p4r-mwfw",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-v436-q368-hvgg",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-v7gv-xpgf-6395",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-vjr8-56p3-fmqq",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-w354-2f3c-qvg9",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-w3g8-r9gw-qrh8",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-w3p3-7cjg-vgfw",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-w8gr-xwp4-r9f7",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-w9mf-83w3-fv49",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-wf7g-7h6h-678v",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-wq8x-cg39-8mrr",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-xgfv-xpx8-qhcr",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-xhpr-465j-7p9q",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-xmmm-jw76-q7vg",
+        "https://github.com/keycloak/keycloak/security/advisories/GHSA-xpwp-2pcm-8xq3",
+        "https://www.keycloak.org/docs/latest/upgrading/#migration-changes"
       ],
       "applicability": "UNKNOWN",
       "support_end": "UNKNOWN",
@@ -12683,8 +12686,8 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-11-26T18:16:52+09:00",
-        "next_validation_due": "2026-12-03T18:16:52+09:00",
+        "discovered_at": "2026-12-30T00:26:41.576901+00:00",
+        "next_validation_due": "2027-01-06T00:26:41.576901+00:00",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
@@ -12707,8 +12710,8 @@
         "quay.io/keycloak/keycloak:26.8.0",
         "--raw"
       ],
-      "source_refreshed_at": "2026-11-26T18:16:52+09:00",
-      "source_input_sha256": "af294dbddf7698cab6984a99e1bd16828908db214ba477eb63ffb52ad9ce0c67",
+      "source_refreshed_at": "2026-12-30T00:26:41.576901+00:00",
+      "source_input_sha256": "f9f63d27d2f7a11c813d72ba72eaf5ac22997bf384ca974134e6fd1fbee33794",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "vendor_channel_evidence": {
@@ -12778,14 +12781,14 @@
         },
         "meaning": "Previous candidate metadata preserved. It does not bind the current target version/source; associated historical Native/build receipts are not promoted."
       },
-      "target_source_image": "quay.io/keycloak/keycloak:26.8.2-0@sha256:3879c623248408de29a5303178b5816c77e8dfef3890c361f8c0bbeaa979ba3b",
+      "target_source_image": "quay.io/keycloak/keycloak:26.8.4-0@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504",
       "target_build_materials": [],
       "target_declared_digest": "UNKNOWN",
       "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
-        "source_version": "26.8.2",
-        "source_image": "quay.io/keycloak/keycloak:26.8.2-0@sha256:3879c623248408de29a5303178b5816c77e8dfef3890c361f8c0bbeaa979ba3b",
+        "source_version": "26.8.4",
+        "source_image": "quay.io/keycloak/keycloak:26.8.4-0@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504",
         "status": "UNBOUND_CURRENT_TARGET",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
@@ -12847,10 +12850,10 @@
         ],
         "next_evidence_owner": "RUN-0009 per-artifact promotion step"
       },
-      "reviewed_at": "2026-11-30T11:35:33+00:00",
+      "reviewed_at": "2026-12-30T00:26:45+00:00",
       "decision": "not-affected",
       "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261130; full-image, base and transitive status remains unverified. No advisory was published after the 2026-11-27 round in the sources it used (re-queried 2026-11-30); the target is unchanged and that round's decision holds: 26.8.2 is the latest 26.x release and above every fixed version of the Keycloak advisories (GHSA-f8m4-v488-rmrm fixed in 26.7.1).",
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261230_keycloak; full-image, base and transitive status remains unverified. Target 26.8.4 (2026-12-21) is the latest release and past the 7-day wait. 26.8.3 and 26.8.4 fix a long list of CVEs, among them CVE-2026-127227 (account takeover in 26.8.2 through the post-broker login flag) and several ways around OTP and required actions. The realms here have no identity provider, client policy, user federation or custom provider, so the listed breaking changes on those do not apply; the limits on request parameters do. Both releases also change UMA permission tokens (among others CVE-2026-118947 and CVE-2026-133537), which Airflow uses through Authorization Services.",
       "current_version": "26.7.4",
       "candidate_version": "26.8.2",
       "master_20261111_advisory_review": {
@@ -13183,6 +13186,9 @@
       },
       "sec01_fresh_review_20261130": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261130/services/keycloak"
+      },
+      "sec01_fresh_review_20261230_keycloak": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261230_keycloak/services/keycloak"
       }
     },
     {
@@ -80763,6 +80769,174 @@
               "service_owner_role": "Existing service owner named by current_public_assessment"
             },
             "source_refreshed_at": "2026-12-29T07:58:31+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        }
+      ]
+    },
+    {
+      "source_revision": "47daeb8d89941672fd7a929e05bcf7a9d7c488d8",
+      "refreshed_at": "2026-12-30T00:26:41.576901+00:00",
+      "revision_scope": "Renovate-proposed image pins and Compose file hash re-binding",
+      "input_manifest_sha256": "51111c46079ac3743196eb8b045dbc2ab39f4bd0580ee9a958a43c57ad1ea2ec",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "7e1a4167680415ad1fca3c3b15600ac79b7d5c76569c4981e224fca8f360bec4"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "b1f2098d86409c8460bafcc5a22f5f451308cf6b2c678f342d99b994d288a532"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "af294dbddf7698cab6984a99e1bd16828908db214ba477eb63ffb52ad9ce0c67"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "96ecf480b97bfe9c30775f65f16ed0b60c5fb1b013e7870e0fdea809e2a78610"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "86ebc2757f1009c13e4abf0d96b92bc5b46dd5424f76894dcce3f0be5a0d8795"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "657dff4241f7b6ee5ba1488706a04062249b1f7bb7f08dfd255d15cf448e5225"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "dd9e309365b9388147d6b48f8bab5183111a4b0626b339f93ffec29c73926688"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "8c6756c20eb61c82b4e3cbf487be0c3da5b40bddf1f7f747c7fe456d489bfe82"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "537baf100152581b2673dfbbb12de97a874a5b702d6aa7080435b562bdd373d1"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "40ea9251fcd600ef387d5e0a3d6bd3e413961cc58f9bc75b040f20ed94cbfa74"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "b21a0590313e3889d1dd31a334361cae24daa8ff1bde7dbecec45e0b07cea7fe"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "73d8963751406aaadd0a797e5a4c9e6e64618f73c2eed7df5d570574b5a55030"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "8f0d7906b89bf7b376d077f65dbcbe138eed919175e0ba4cdc25b30323cb41eb"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "5dcbb080dd6c174d62eea5f41cce711b2f49b0c566d7d89d0565002fe2a52d3d"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "b9f5161140e0842eab415f1a2f26dbba86e1c16e9b07208d74d262523eff626e"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "d96f76a39e0557f6bd46888efb0f3ba61b8992a3893eec5df85ef4ddd9dc56b3"
+        },
+        {
+          "path": "infra/08-ai/firecrawl/docker-compose.yml",
+          "sha256": "e4afbd75fced5b9506d3061c25d0d52e2e378ca903b2640580dcdaa8980a31d3"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "a19ac566e7a77e273fe678ab0e5d3b2576e77fd1e5d32a2ed13cdb8bff5e9ade"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "62f6de423e085e43a70cb09922afd8445b05e8f472e4478bf82452d2215e657a"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "ad2dbb15f5510ed8a689b1ddcc6f3109aa07d5a4e7846a5e0ea4b8897513a118"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "9c31230591d1f31248430b4b2b40b4badd05d3cee6ed5aaf5770226cb29c6a15"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "7e4e1b9d586dce32342118e62389182246bfceaeb6716fd597cb4aa019a4667c"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "e74d36bcdad55f864354ce1e05a7968254e7f6ea65199a4223893ccb4512147d"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "a87408f58b8dcaa68f2862ae6f1dcbb0733e153263a31d50aba36069c0fae6fb"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "1f16329e96e44ac5a6d46d7f214a22cbe040fb9fe488dd5333928f1c5a674705"
+        }
+      ],
+      "changed_inputs": [
+        "infra/02-auth/keycloak/docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [
+        {
+          "service": "keycloak",
+          "source_input_sha256": "af294dbddf7698cab6984a99e1bd16828908db214ba477eb63ffb52ad9ce0c67",
+          "source_refreshed_at": "2026-11-26T18:16:52+09:00"
+        }
+      ],
+      "meaning": "1 rows now declare a Renovate-proposed image (a full name:tag@sha256 reference of the same repository, or a locally built tag renamed to its Dockerfile base version). The digest was not verified against a registry and the signature and provenance were not verified: their target digests are UNKNOWN, review, scan and acceptance fields are NOT_RUN and the previous values are kept in previous_service_images. Include hashes and the source_input_sha256 of 1 rows were re-bound. No vendor lookup, SBOM, scan, native, deployment or recovery acceptance.",
+      "updated_services": [
+        "keycloak"
+      ],
+      "previous_service_images": [
+        {
+          "service": "keycloak",
+          "current_declared": "quay.io/keycloak/keycloak:26.8.2-0@sha256:3879c623248408de29a5303178b5816c77e8dfef3890c361f8c0bbeaa979ba3b",
+          "proposed_declared": "quay.io/keycloak/keycloak:26.8.4-0@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504",
+          "previous_fields": {
+            "target_version": "26.8.2",
+            "target_source_image": "quay.io/keycloak/keycloak:26.8.2-0@sha256:3879c623248408de29a5303178b5816c77e8dfef3890c361f8c0bbeaa979ba3b",
+            "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-11-26T18:16:52+09:00",
+              "next_validation_due": "2026-12-03T18:16:52+09:00",
+              "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-11-26T18:16:52+09:00",
             "target_index_digest": "UNKNOWN",
             "target_manifest_digest": "UNKNOWN",
             "target_config_digest": "UNKNOWN",

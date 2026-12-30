@@ -31,7 +31,7 @@ services:
     extends:
       file: ../../common-optimizations.yml
       service: template-infra-high
-    image: quay.io/keycloak/keycloak:26.8.2-0@sha256:3879c623248408de29a5303178b5816c77e8dfef3890c361f8c0bbeaa979ba3b
+    image: quay.io/keycloak/keycloak:26.8.4-0@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504
     container_name: keycloak
     hostname: keycloak
     group_add:
