@@ -41,6 +41,7 @@
         "additionalProperties": false,
         "required": ["source_repository", "source_revision", "path", "span", "effective_at", "recorded_at", "indexed_at", "generation", "acl_checked_at", "conflict", "tombstoned"],
         "properties": {
+          "project": {"description": "The Wiki project of the source; optional here because answers before the project field lack it.", "type": "string", "minLength": 1},
           "source_repository": {"type": "string", "pattern": "^buenhyden/"},
           "source_revision": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
           "path": {"type": "string", "minLength": 1},

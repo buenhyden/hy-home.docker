@@ -581,6 +581,84 @@
      "completed": true
     }
    }
+  },
+  {
+   "name": "evidence names its project",
+   "expect": "valid",
+   "reason": "",
+   "response": {
+    "status": "ANSWERED",
+    "answer": "Synthetic answer.",
+    "generation_called": true,
+    "evidence": [
+     {
+      "source_repository": "buenhyden/hy-home.docker",
+      "source_revision": "c4f880855457ea8d7e19de7ba16fbed97bd699b3",
+      "path": "docs/README.md",
+      "span": {
+       "start": 0,
+       "end": 120
+      },
+      "effective_at": null,
+      "recorded_at": "2026-11-29T12:00:00Z",
+      "indexed_at": "2026-11-30T03:05:00Z",
+      "generation": 1,
+      "acl_checked_at": "2026-11-30T05:00:00Z",
+      "conflict": false,
+      "tombstoned": false,
+      "project": "hy-home"
+     }
+    ],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": null,
+     "resolved": null
+    },
+    "generation": {
+     "attempted": true,
+     "completed": true,
+     "succeeded": true
+    }
+   }
+  },
+  {
+   "name": "evidence with an empty project",
+   "expect": "invalid",
+   "reason": "should be non-empty",
+   "response": {
+    "status": "ANSWERED",
+    "answer": "Synthetic answer.",
+    "generation_called": true,
+    "evidence": [
+     {
+      "source_repository": "buenhyden/hy-home.docker",
+      "source_revision": "c4f880855457ea8d7e19de7ba16fbed97bd699b3",
+      "path": "docs/README.md",
+      "span": {
+       "start": 0,
+       "end": 120
+      },
+      "effective_at": null,
+      "recorded_at": "2026-11-29T12:00:00Z",
+      "indexed_at": "2026-11-30T03:05:00Z",
+      "generation": 1,
+      "acl_checked_at": "2026-11-30T05:00:00Z",
+      "conflict": false,
+      "tombstoned": false,
+      "project": ""
+     }
+    ],
+    "served_from_cache": false,
+    "time_scope": {
+     "requested": null,
+     "resolved": null
+    },
+    "generation": {
+     "attempted": true,
+     "completed": true,
+     "succeeded": true
+    }
+   }
   }
  ]
 }
