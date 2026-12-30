@@ -1889,12 +1889,15 @@
       {
         "prefixes": [
           "scripts/knowledge/report-graphify-health.sh",
+          "scripts/operations/storybook_design_export.py",
+          "scripts/operations/storybook_image.py",
           "scripts/validation/check-project-registration.py",
           "scripts/validation/check-text-style.py",
           "tests/__init__.py",
           "tests/lib/__init__.py",
           "tests/validation/__init__.py",
           "tests/validation/test_project_registration.py",
+          "tests/validation/test_storybook_image.py",
           "tests/validation/test_validator_entrypoints.py"
         ],
         "suites": [
@@ -2107,6 +2110,7 @@
           "scripts/requirements.txt",
           "scripts/validation/check-github-workflow-contract.py",
           "scripts/validation/check-script-manifest.py",
+          "scripts/validation/check-storybook-contract.sh",
           "scripts/validation/ci_gate_runner.py",
           "scripts/validation/run-agent-precommit-all-files.sh",
           "scripts/validation/run-ci-gate.py",
