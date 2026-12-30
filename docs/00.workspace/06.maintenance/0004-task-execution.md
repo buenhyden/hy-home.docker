@@ -1,13 +1,13 @@
 ---
 title: "Task Execution Maintenance"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-MNT-0004"
 created: "2026-12-01"
 ---
@@ -16,7 +16,7 @@ created: "2026-12-01"
 
 ## Purpose and Scope
 
-How a person plans and runs task work: completion forecasts, the work breakdown and dependency graph of a dispatch plan, native subagent dispatch (claim, settle, release, integrate), shell dispatch, leases, integration, cancellation and managed-execution recovery. Each tool's command line and output contract stays in its script; how an agent dispatches work is agent procedure in `.agents/governance/`.
+How a person plans and runs task work: completion forecasts, the work breakdown and dependency graph of a dispatch plan, native subagent dispatch (claim, settle, release, integrate), shell dispatch, leases, integration, cancellation and managed-execution recovery. Each tool's command line and output contract stays in its script; how an agent dispatches work is agent procedure in `.agents/governance/`, and [WS-AD-0005](../02.architecture/01.descriptions/0005-managed-execution-and-parallel-dispatch.md) describes the control-plane architecture.
 
 ## 대상 자산과 보존 기간(TTL)
 
@@ -319,6 +319,7 @@ then delete completed owned probes. Persistent state and tests remain.
 ## Related Documents
 
 - [Harness maintenance](0001-harness-maintenance.md)
+- [Managed execution and parallel dispatch architecture](../02.architecture/01.descriptions/0005-managed-execution-and-parallel-dispatch.md)
 - [Environment onboarding](../05.environment/0001-onboarding.md)
 - [Session observability maintenance](0002-session-observability.md)
 - [Environment constraints](../../../.agents/governance/environment-constraints.md)

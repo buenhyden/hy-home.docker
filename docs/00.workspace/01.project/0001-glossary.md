@@ -1,13 +1,13 @@
 ---
 title: "Docker Workspace Vocabulary"
-version: "2.0.7"
+version: "2.0.8"
 type: "governance/workspace-glossary"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-PRJ-0001"
 created: "2026-09-06"
 ---
@@ -39,31 +39,31 @@ or grants permission to operate a service.
 | Spec Package | A directory holding one bounded change's `spec.md`, optional `plan.md`, and numbered Tasks | Distinct from: A long-lived requirement or design | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
 | Identity space | The monotonic allocator for an artifact prefix; an issued number is never reused | Distinct from: A display order | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
 | Reserved history | The Registry list of retired numbers per identity space in the current numbering namespace; it only grows within that namespace and is never a pointer for recovering a removed body | Distinct from: A removal record or a Git recovery source | [Documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement) |
-| Numbering baseline | The current files and Registry from which numbers are read; the P17 cutover of 2026-12-16 renumbered documents gaplessly and reset the commit and tag history of managed heads and tags to a new lineage, so no current meaning depends on past Git history | Distinct from: A version event or a recovery point | [Documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement), [Document versioning](../03.process/0002-document-versioning.md) |
+| Numbering baseline | The current files and Registry from which numbers are read; after the 2026-12-16 P17 cutover, no current meaning depends on past Git history | Distinct from: A version event or a recovery point | [Documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement), [Document versioning](../03.process/0002-document-versioning.md) |
 | Common provider | Claude, Codex and Antigravity (provider id `antigravity`); Codex stays configured but its native observations are deferred while its subscription is ended (owner decision of 2026-12-13) | Distinct from: A Gemini CLI or Gemini model name | [Stage authoring matrix](0002-stage-authoring-matrix.md), [Provider Registry](../../../.agents/governance/providers/registry.yaml) |
 | Question budget | The limit on questions to the user per Task, whose number the interaction policy holds, summed over the parent, its children, resumes and provider changes; an answered question is not asked again | Distinct from: A per-agent or per-session allowance | [Approval boundaries](../04.quality/0001-approval-boundaries.md) |
 | Work branch or worktree | Repository-modifying work runs on a work branch, or in its linked worktree under `.worktrees/<branch>`; temporary request files live in the ignored `.workspace/<request-id>/` | Distinct from: `main`, the legacy `_workspace/` or `.workspace-memory/` | [Git workflow](../03.process/0004-git-workflow.md), [Documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement) |
 | Unobserved or unsupported, here | A provider or remote capability that was not observed is reported as unverified or `unconfirmed`, and a deferred or not-selected obligation as `DEFERRED` or `NOT_SELECTED` with its owner and date; none of these is a gap closed or a PASS | Distinct from: Completion or non-applicability | [Repository Vocabulary](../../../.agents/knowledge/glossary.md), [GitHub governance](../03.process/0005-github-governance.md) |
-| Promotion receipt | The Task section connecting each acceptance criterion to its durable Stage 01, 02 or 05 or governance owner, with the target commit, consumer check, acceptance row and residual owner | Distinct from: Promotion itself | [SDLC](../03.process/0006-sdlc.md#sequence) |
+| Promotion receipt | The Task section connecting each acceptance criterion to its durable Stage 00, 01 or 05, or governance owner, with the target commit, consumer check, acceptance row and residual owner | Distinct from: Promotion itself | [SDLC](../03.process/0006-sdlc.md#sequence) |
 | Tracked configuration | What a configured hook, provider surface or renderer parity proves: the setting is tracked | Distinct from: Adoption or a live event | [Approval boundaries](../04.quality/0001-approval-boundaries.md) |
 | Fail closed | An unknown or unsafe input is preserved and reported, never auto-deleted or auto-approved | Distinct from: Silent skip | [Agentic policy](../../../.agents/governance/agentic.md) |
 | QA | Applicable verification and review of the changed contract | Distinct from: Acceptance | [Quality standards](../04.quality/0002-quality-standards.md) |
 | CI | Hosted validation of a named event and revision | Distinct from: Deployment | [GitHub governance](../03.process/0005-github-governance.md) |
 | CD | Authorized artifact promotion and deployment; a changelog check or rehearsal alone is not deployment | Distinct from: Release Operation readiness | [Documentation protocol](../03.process/0003-documentation-protocol.md#release-evidence-boundary) |
-| Workflow | GitHub event-triggered automation composed of jobs | Distinct from: A Spec Package workflow | `.github/workflow-contract.yml` |
-| Job | One execution unit in a workflow; not necessarily a required status check | Distinct from: Required status check | `.github/workflow-contract.yml` |
-| Required status check | A named source-bound context required by remote protection for the relevant revision | Distinct from: Any passing job | `.github/rulesets/main-protection.md` |
+| Workflow | GitHub event-triggered automation composed of jobs | Distinct from: A Spec Package workflow | [Workflow contract](../../../.github/workflow-contract.yml) |
+| Job | One execution unit in a workflow; not necessarily a required status check | Distinct from: Required status check | [Workflow contract](../../../.github/workflow-contract.yml) |
+| Required status check | A named source-bound context required by remote protection for the relevant revision | Distinct from: Any passing job | [Main protection](../../../.github/rulesets/main-protection.md) |
 | Check | Validation that reports a result without rewriting source | Distinct from: Fix | [Quality standards](../04.quality/0002-quality-standards.md) |
 | Fix | An explicitly requested source transformation followed by diff review and verification | Distinct from: Check | [Quality standards](../04.quality/0002-quality-standards.md) |
 | Fixture | Deterministic input with a focused behavior or independent serialized consumer | Distinct from: Production data | [Quality standards](../04.quality/0002-quality-standards.md) |
 | Local completion | Reviewed local changes and applicable checks and commits with explicit limits | Distinct from: Completion of integration or deployment | [Task checklists](../04.quality/0003-task-checklists.md) |
 | Merge readiness | Actual required checks and reviews for the relevant PR revision and verified protection | Distinct from: Acceptance | [GitHub governance](../03.process/0005-github-governance.md) |
-| Suite | One of the six named public groupings of gate nodes | Distinct from: A test module | `.github/workflow-contract.yml` |
-| Gate node | One addressable entry in the executable graph | Distinct from: A workflow job | `.github/workflow-contract.yml` |
-| Leaf | A gate node that executes an entrypoint rather than expanding to children | Distinct from: A suite | `.github/workflow-contract.yml` |
-| Profile, gate sense | `changed` or `full`; the two public validation profiles | Distinct from: Document Profile | `.github/workflow-contract.yml` |
-| Canonical invocation identity | Resolved path, normalized argv, profile and execution context; unique per plan | Distinct from: A command string | `scripts/validation/ci_gate_runner.py` |
-| Changed-path rule | The prefix-to-suite mapping that selects suites for a changed file | Distinct from: A required status check | `.github/workflow-contract.yml` |
+| Suite | One of the six named public groupings of gate nodes | Distinct from: A test module | [Workflow contract](../../../.github/workflow-contract.yml) |
+| Gate node | One addressable entry in the executable graph | Distinct from: A workflow job | [Workflow contract](../../../.github/workflow-contract.yml) |
+| Leaf | A gate node that executes an entrypoint rather than expanding to children | Distinct from: A suite | [Workflow contract](../../../.github/workflow-contract.yml) |
+| Profile, gate sense | `changed` or `full`; the two public validation profiles | Distinct from: Document Profile | [Workflow contract](../../../.github/workflow-contract.yml) |
+| Canonical invocation identity | Resolved path, normalized argv, profile and execution context; unique per plan | Distinct from: A command string | [`ci_gate_runner.py`](../../../scripts/validation/ci_gate_runner.py) |
+| Changed-path rule | The prefix-to-suite mapping that selects suites for a changed file | Distinct from: A required status check | [Workflow contract](../../../.github/workflow-contract.yml) |
 | Controlled wrapper | The single approved all-files pre-commit route; direct `pre-commit run` is prohibited | Distinct from: A direct hook run | [Validation routing](../04.quality/0004-validation-routing.md#execution-boundary) |
 | Generated-artifact freshness | A generated output must be reproduced by its generator, never hand-edited to pass | Distinct from: Projection | [Quality standards](../04.quality/0002-quality-standards.md) |
 | Evidence class | The weakest observation that supports a claim: configured, repository-enforced, local-executed, local-parser, official-source, or an unverified runtime, entitlement or remote state | Distinct from: Evidence itself; one class does not prove another | [Output style](../../../.agents/governance/output-style.md) |

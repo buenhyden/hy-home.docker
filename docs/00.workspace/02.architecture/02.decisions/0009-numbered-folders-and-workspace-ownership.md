@@ -1,13 +1,13 @@
 ---
 title: "Numbered Classification Folders and Workspace Ownership"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0009"
 created: "2026-11-19"
 ---
@@ -142,10 +142,15 @@ renumbering; no file was renamed before the P17 cutover.
 `tests/lib/document_governance/test_numbered_folders.py`.
 
 On 2026-12-22 noted: workspace Descriptions and decisions now have their own
-`ws-architecture-description` and `ws-architecture-decision` profiles and
-`WS-AD-` and `WS-ADR-` identity spaces, which replaces the shared profile and
-namespace of item 3. The maintenance guides are active and own the harness
-scripts; onboarding is `05.environment/0001-onboarding.md`.
+`ws-architecture-description` and `ws-architecture-decision` profiles with
+`document_scope.layer: workspace` (no `layer: architecture`) and `WS-AD-` and
+`WS-ADR-` identity spaces, replacing the shared profile, `layer: architecture`
+trade-off note and shared namespace of item 3. The P17 gapless renumbering of
+item 8 completed on 2026-12-16. The maintenance guides
+([WS-MNT-0001](../../06.maintenance/0001-harness-maintenance.md) through
+[WS-MNT-0004](../../06.maintenance/0004-task-execution.md)) are active and own
+the harness scripts; onboarding is
+[`05.environment/0001-onboarding.md`](../../05.environment/0001-onboarding.md).
 
 ## Related Documents
 

@@ -1,13 +1,13 @@
 ---
 title: "Git Workflow Governance"
-version: "3.0.5"
+version: "3.0.6"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-PRC-0004"
 ---
 
@@ -69,16 +69,16 @@ Local Git authoring, branch integration, commits, review, and remote delivery bo
 | GIT-WORKFLOW-R36 | Uncommitted user work is in the way | Required: stop and ask | none | none |
 | GIT-WORKFLOW-R37 | Opening or updating a PR | Required: self-review the changes first | none | none |
 | GIT-WORKFLOW-R46 | Governance work | Required: ensure linked stage docs remain accurate | none | none |
-| GIT-WORKFLOW-R47 | Before declaring a PR done | Required: apply the Completion Gate from `docs/00.workspace/03.process/0005-github-governance.md` | none | none |
+| GIT-WORKFLOW-R47 | Before declaring a PR done | Required: apply the [Completion Gate](0005-github-governance.md#7-completion-gate-github-specific) | none | none |
 | GIT-WORKFLOW-R48 | Work is incomplete | Required: mark the PR Draft/WIP | none | none |
 | GIT-WORKFLOW-R49 | The PR is not ready | Forbidden: requesting final review | none | none |
-| GIT-WORKFLOW-R50 | Merge readiness and branch lifecycle | Required: follow `docs/00.workspace/03.process/0005-github-governance.md` section 3 | none | none |
+| GIT-WORKFLOW-R50 | Merge readiness and branch lifecycle | Required: follow [GitHub governance section 3](0005-github-governance.md#3-merge-and-branch-discipline) | none | none |
 | GIT-WORKFLOW-R51 | A pull request | Required: carry the work of one Spec Package | none | none |
 | GIT-WORKFLOW-R52 | A pull request | Allowed: hold several of that Spec's Tasks as separate logical commits | none | none |
 | GIT-WORKFLOW-R53 | A pull request | Forbidden: mixing Specs | none | none |
 | GIT-WORKFLOW-R54 | Always | Required: keep commits atomic and reviewable | none | none |
 | GIT-WORKFLOW-R55 | A cleanup proposal | Required: document it in the PR | none | none |
-| GIT-WORKFLOW-R56 | A cleanup proposal | Required: satisfy the recovery-commit and history-rewrite rules of `docs/00.workspace/03.process/0005-github-governance.md` section 3 | none | none |
+| GIT-WORKFLOW-R56 | A cleanup proposal | Required: satisfy the recovery-commit and history-rewrite rules of [GitHub governance section 3](0005-github-governance.md#3-merge-and-branch-discipline) | none | none |
 | GIT-WORKFLOW-R57 | Requesting review | Required: request it only after self-review and programmatic checks pass | none | none |
 | GIT-WORKFLOW-R58 | Requesting review | Required: summarize scope, risk and how to verify | none | none |
 | GIT-WORKFLOW-R59 | Review feedback before re-requesting review | Required: resolve or reply to each finding, re-run affected checks and record what changed | none | none |
@@ -93,7 +93,7 @@ Local Git authoring, branch integration, commits, review, and remote delivery bo
 | GIT-WORKFLOW-R68 | A development push | Forbidden: generating or publishing a changelog | none | none |
 | GIT-WORKFLOW-R69 | A future release tag | Required: `v` plus strict SemVer (`.cz.toml` `tag_format`) | none | none |
 | GIT-WORKFLOW-R70 | Always | Forbidden: pushing a tag independently | none | none |
-| GIT-WORKFLOW-R71 | Releasing | Required: the release producer is the one defined in `docs/00.workspace/03.process/0005-github-governance.md` section 8 | none | none |
+| GIT-WORKFLOW-R71 | Releasing | Required: the release producer is the one defined in [GitHub governance section 8](0005-github-governance.md#8-cicd-job-taxonomy) | none | none |
 | GIT-WORKFLOW-R72 | A non-SemVer historical ref | Required: none remains in managed heads and tags, whose commit and tag history the P17 cutover reset to a new lineage after the preceding obligations completed; such a ref is never a current knowledge or recovery source | none | none |
 | GIT-WORKFLOW-R73 | Deleting or rewriting an existing non-SemVer historical ref | Required: the owner's approval for that ref | manual | none |
 | GIT-WORKFLOW-R74 | A specific release publication | Required: its exact version, commit, approved target and recovery path | none | none |
@@ -173,7 +173,7 @@ the installed normal commit or remote candidate checks.
   same PR, validation and explicit runtime authorization boundaries.
 - Automation branch exceptions: `renovate/**` and `codex/**` are allowed for
   tool-generated PR branches only (Renovate is the sole dependency updater;
-  see `docs/05.operations/02.policies/10.platform-and-backup/0086-dependency-version-management.md`). They must still merge through the PR
+  see [POL-0086](../../05.operations/02.policies/10.platform-and-backup/0086-dependency-version-management.md)). They must still merge through the PR
   protocol and required checks.
 - Create a branch's linked worktree under the ignored `.worktrees/<branch>`
   directory. Remove a worktree and its merged branch when the work ends. A
@@ -199,14 +199,14 @@ the installed normal commit or remote candidate checks.
 2. Which checks run before push, on the pull request and after merge, and how often, is owned by [Validation routing](../04.quality/0004-validation-routing.md).
 3. Link validation and result-only Task evidence checks are owned by [Validation routing](../04.quality/0004-validation-routing.md).
 4. For governance work, ensure linked stage docs remain accurate.
-5. Apply the Completion Gate from `docs/00.workspace/03.process/0005-github-governance.md` before declaring the PR done.
-6. Mark incomplete work as Draft/WIP and do not request final review until the PR is ready. Merge readiness and branch lifecycle belong to `docs/00.workspace/03.process/0005-github-governance.md` section 3.
+5. Apply the [Completion Gate](0005-github-governance.md#7-completion-gate-github-specific) before declaring the PR done.
+6. Mark incomplete work as Draft/WIP and do not request final review until the PR is ready. Merge readiness and branch lifecycle belong to [GitHub governance section 3](0005-github-governance.md#3-merge-and-branch-discipline).
 7. A pull request carries the work of one Spec Package. It may hold several
    of that Spec's Tasks as separate logical commits, and it never mixes
    Specs.
 8. Keep commits atomic and reviewable. Document any cleanup proposal in the PR;
    the recovery-commit and history-rewrite rules it must satisfy are owned by
-   `docs/00.workspace/03.process/0005-github-governance.md` section 3.
+   [GitHub governance section 3](0005-github-governance.md#3-merge-and-branch-discipline).
 9. Request review only after self-review and programmatic checks pass. Summarize scope, risk, and how to verify so reviewers can act efficiently.
 10. Incorporate review feedback explicitly: resolve or reply to each finding, re-run affected checks, and record what changed before re-requesting review.
 
@@ -226,12 +226,11 @@ the installed normal commit or remote candidate checks.
   Changelog form. No development push generates or publishes a changelog.
 - Future release tags are `v` plus strict SemVer (`.cz.toml` `tag_format`). Do
   not push a tag independently; the release producer is defined in
-  `docs/00.workspace/03.process/0005-github-governance.md` section 8. Earlier non-SemVer
-  refs ended with the P17 cutover, which reset the commit and tag history of
-  managed heads and tags to a new lineage after the preceding obligations
-  completed; GitHub pull request refs, server caches and other clones are not guaranteed
-  to be erased. No ref is a current knowledge or recovery source, and deleting
-  or rewriting one needs the owner's approval for that ref.
+  [GitHub governance section 8](0005-github-governance.md#8-cicd-job-taxonomy). Earlier non-SemVer
+  refs ended with the P17 cutover
+  ([Document Retention and Retirement](0003-documentation-protocol.md#document-retention-and-retirement));
+  no ref is a current knowledge or recovery source, and deleting or rewriting
+  one needs the owner's approval for that ref.
 - A specific release publication still requires its exact version, commit,
   approved target and recovery path. Select `RUN-0009` through the
   [platform and backup runbook index](../../05.operations/03.runbooks/10.platform-and-backup/README.md).
@@ -256,7 +255,7 @@ the installed normal commit or remote candidate checks.
 #### 6. Enforcement
 
 Changes that bypass checks or violate secret safety must not be merged.
-GitHub-specific enforcement rules (branch protection, required checks, CODEOWNERS, Actions security) are governed by `docs/00.workspace/03.process/0005-github-governance.md`.
+GitHub-specific enforcement rules (branch protection, required checks, CODEOWNERS, Actions security) are governed by [GitHub governance](0005-github-governance.md).
 
 #### 7. Git action stages
 

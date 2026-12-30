@@ -1,13 +1,13 @@
 ---
 title: "Document Lifecycle Governance Architecture"
-version: "5.0.6"
+version: "5.0.7"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-AD-0002"
 created: "2026-09-01"
 ---
@@ -134,10 +134,11 @@ trusted approval is resolved through
 [Approval Boundaries](../../04.quality/0001-approval-boundaries.md#authorization-source-and-records).
 
 Retirement summarizes the removed record's still-current substance into its
-Stage 01 or Stage 02 owner's lineage section and deletes the original in the same
-change. The Registry `reserved_history` gains its number and never loses one.
-Current documents do not link into Stage 98 or name a retired identity in a
-typed reference.
+durable owner's lineage section (Stage 00, Stage 01, Stage 05 or agent
+governance; Stage 02 only for active temporary design lineage before promotion)
+and deletes the original in the same change. The Registry `reserved_history`
+gains its number and never loses one. Current documents do not link into Stage
+98 or name a retired identity in a typed reference.
 
 Stage 02 product designs and Stage 03 Spec packages are temporary. When their
 work ends, still-current substance is promoted into a durable owner
@@ -193,7 +194,7 @@ Runtime systems, secret access and remote integration remain separately authoriz
   distinct; a changed-only pass does not prove corpus-wide cleanup.
 - `TARGET_TEMPLATE_LITERALS` retains the residual `<!-- Target:` marker rule.
   Current templates and metadata reports no longer generate the marker.
-  a retired Spec task recorded the historical cleanup evidence; its observed count is
+  A retired Spec task recorded the historical cleanup evidence; its observed count is
   not a permanent contract.
 - Eight domains have both a tier and an optimization-hardening Description.
   REQ-0017-FR-0005 requires clear ownership; the hardening Descriptions link
@@ -228,10 +229,13 @@ Parent trace (formerly the `parent_ids` frontmatter): [REQ-0017 Document Retenti
 
 ### Decisions
 
-- [WS-ADR-0003 Package waiting and Task cancellation](../02.decisions/0003-package-disposition-wait-and-task-cancellation.md)
-- [WS-ADR-0007 Summarize-and-delete retirement](../02.decisions/0007-summarize-and-delete-retirement.md)
 - [WS-ADR-0001 Canonical agent governance home](../02.decisions/0001-canonical-agent-governance-home.md)
+- [WS-ADR-0003 Package waiting and Task cancellation](../02.decisions/0003-package-disposition-wait-and-task-cancellation.md)
+- [WS-ADR-0004 README navigation and document language](../02.decisions/0004-readme-navigation-and-document-language.md)
 - [WS-ADR-0005 Authority parents and criterion acceptance](../02.decisions/0005-authority-parents-and-criterion-acceptance.md)
+- [WS-ADR-0007 Summarize-and-delete retirement](../02.decisions/0007-summarize-and-delete-retirement.md)
+- [WS-ADR-0008 Operations documents in role and domain folders](../02.decisions/0008-operations-role-and-domain-folders.md)
+- [WS-ADR-0009 Numbered classification folders and workspace ownership](../02.decisions/0009-numbered-folders-and-workspace-ownership.md)
 
 ### Requirement Mapping
 

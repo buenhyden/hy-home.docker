@@ -1,13 +1,13 @@
 ---
 title: "Approval Boundaries"
-version: "3.0.4"
+version: "3.0.5"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-QUA-0001"
 ---
 
@@ -43,7 +43,7 @@ Actors, owned surfaces, protected operations, and their current trusted authoriz
 | APPROVAL-BOUNDARIES-R9 | Approved local authoring | Allowed: edit documentation, redacted examples, synthetic inputs and metadata without executing the depicted commands | none | none |
 | APPROVAL-BOUNDARIES-R10 | Reading a secret value | Required: apply its own approval rule | none | none |
 | APPROVAL-BOUNDARIES-R11 | Sensitive target, live mutation, remote write outside the request's branch and pull request, credential operation or destructive recovery | Required: wait for its exact target under this policy | none | none |
-| APPROVAL-BOUNDARIES-R12 | Secret-specific execution evidence and redaction boundary | Required: take them from `environment-constraints.md#22-approved-secrets-work-protocol` | none | none |
+| APPROVAL-BOUNDARIES-R12 | Secret-specific execution evidence and redaction boundary | Required: take them from [Environment constraints](../../../.agents/governance/environment-constraints.md#22-approved-secrets-work-protocol) | none | none |
 | APPROVAL-BOUNDARIES-R13 | Always | Forbidden: printing, recording, summarizing, quoting or committing secret values, credentials, private keys, tokens, raw auth/log payloads or shell history | none | none |
 | APPROVAL-BOUNDARIES-R14 | Sanitized operational evidence | Allowed: recording value-free identifiers, paths, counts, status and command outcome | none | none |
 | APPROVAL-BOUNDARIES-R15 | Reading or processing a secret value | Required: separate explicit approval for a concrete target, operation, redaction boundary, validation and recovery | manual | none |
@@ -61,15 +61,15 @@ Actors, owned surfaces, protected operations, and their current trusted authoriz
 | APPROVAL-BOUNDARIES-R27 | Partial adoption | Required: call it partial | none | none |
 | APPROVAL-BOUNDARIES-R28 | Adoption record | Required: name contract id and version, single authoring owner, approver and date, scope, exceptions, effective date, migration, rollback and the revision each consumer reads | none | adoption record |
 | APPROVAL-BOUNDARIES-R29 | Role permissions | Required: take them from canonical role frontmatter | none | none |
-| APPROVAL-BOUNDARIES-R30 | Provider/model and permission translations | Required: take them from `.agents/governance/providers/registry.yaml` | none | none |
-| APPROVAL-BOUNDARIES-R31 | Lifecycle, retry and stop behavior | Required: take it from `workflows.md` | none | none |
+| APPROVAL-BOUNDARIES-R30 | Provider/model and permission translations | Required: take them from the [Provider registry](../../../.agents/governance/providers/registry.yaml) | none | none |
+| APPROVAL-BOUNDARIES-R31 | Lifecycle, retry and stop behavior | Required: take it from [Workflows](../../../.agents/governance/workflows.md) | none | none |
 | APPROVAL-BOUNDARIES-R32 | Always | Forbidden: provider facts overriding agent governance policy | none | none |
 | APPROVAL-BOUNDARIES-R33 | Untracked or ignored scratch state | Forbidden: treating it as evidence | none | none |
 | APPROVAL-BOUNDARIES-R34 | Always | Required: preserve other workers' dirty state | none | none |
 | APPROVAL-BOUNDARIES-R35 | Ownership cannot be proven | Required: stop | none | none |
 | APPROVAL-BOUNDARIES-R36 | Configured hook or provider surface | Forbidden: treating it as proof of adoption; it proves tracked configuration only | none | none |
 | APPROVAL-BOUNDARIES-R37 | Cost, token and time limits | Forbidden: treating them as safety authorization | none | none |
-| APPROVAL-BOUNDARIES-R38 | Cost, token and time limit preflight | Required: follow `agentic.md`, its owner | none | none |
+| APPROVAL-BOUNDARIES-R38 | Cost, token and time limit preflight | Required: follow [Agentic policy](../../../.agents/governance/agentic.md), its owner | none | none |
 | APPROVAL-BOUNDARIES-R39 | Explicit policy-maintenance request | Allowed: matching reversible policy text edits within the writer's permission profile | none | none |
 | APPROVAL-BOUNDARIES-R40 | Explicit policy-maintenance request | Forbidden: treating it as authorizing a protected operation the edited policy describes | none | none |
 | APPROVAL-BOUNDARIES-R41 | Scratch deletion | Forbidden: inferring deletion safety from parent ignore probes | none | none |
@@ -177,7 +177,7 @@ redaction boundary are defined by
   when, the scope, exceptions, the effective date, migration, rollback and the
   revision each consumer reads.
 - Role permissions come from canonical role frontmatter; provider/model and
-  permission translations come from `.agents/governance/providers/registry.yaml`; lifecycle,
+  permission translations come from the [Provider registry](../../../.agents/governance/providers/registry.yaml); lifecycle,
   retry, and stop behavior comes from [workflows.md](../../../.agents/governance/workflows.md). Provider
   facts cannot override agent governance policy.
 - Untracked or ignored scratch state is not evidence. Preserve other workers'
