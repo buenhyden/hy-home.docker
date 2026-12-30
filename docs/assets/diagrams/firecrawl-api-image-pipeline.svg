@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="960" height="408" viewBox="0 56 960 408" data-mermaid-sha256="13f14502664ec34da91940a147458e0f22019ec95a2e4e6a07ea66323c5cb8e9" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="firecrawl-api-image-pipeline-title firecrawl-api-image-pipeline-desc" id="firecrawl-api-image-pipeline-root">
+        <title id="firecrawl-api-image-pipeline-title">Firecrawl API image pipeline</title>
+        <desc id="firecrawl-api-image-pipeline-desc">Two build stages compile the Go library and the Node application, and only their results are copied into the slim runtime image.</desc>
+        <defs>
+      <style>#firecrawl-api-image-pipeline-root { --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace; }
+      #firecrawl-api-image-pipeline-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #firecrawl-api-image-pipeline-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#firecrawl-api-image-pipeline-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="firecrawl-api-image-pipeline-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="firecrawl-api-image-pipeline-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="firecrawl-api-image-pipeline-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+
+
+        </defs>
+
+        <rect x="0" y="56" width="960" height="408" fill="#f5f5f5"/>
+
+
+        <path d="M 128,232 H 160" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#firecrawl-api-image-pipeline-arrow-link)"/>
+<path d="M 280,216 H 304 Q 312,216 312,208 V 128 Q 312,120 320,120 H 344" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#firecrawl-api-image-pipeline-arrow)"/>
+<path d="M 280,240 H 344" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#firecrawl-api-image-pipeline-arrow)"/>
+<path d="M 424,312 V 264" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#firecrawl-api-image-pipeline-arrow)"/>
+<path d="M 504,344 H 676 Q 684,344 684,336 V 264" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#firecrawl-api-image-pipeline-arrow)"/>
+<path d="M 504,120 H 676 Q 684,120 684,128 V 200" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#firecrawl-api-image-pipeline-arrow)"/>
+<path d="M 504,232 H 608" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#firecrawl-api-image-pipeline-arrow-accent)"/>
+<path d="M 760,232 H 800" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#firecrawl-api-image-pipeline-arrow)"/>
+<rect x="132" y="212" width="24" height="12" rx="2" fill="#f5f5f5"/>
+<text x="144" y="221" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">ADD</text>
+<rect x="272" y="160" width="32" height="12" rx="2" fill="#f5f5f5"/>
+<text x="288" y="169" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">COPY</text>
+<rect x="768" y="212" width="24" height="12" rx="2" fill="#f5f5f5"/>
+<text x="780" y="221" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">RUN</text>
+<rect x="296" y="248" width="32" height="12" rx="2" fill="#f5f5f5"/>
+<text x="312" y="257" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">COPY</text>
+<rect x="566" y="100" width="52" height="12" rx="2" fill="#f5f5f5"/>
+<text x="592" y="109" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">COPY .so</text>
+<rect x="526" y="212" width="60" height="12" rx="2" fill="#f5f5f5"/>
+<text x="556" y="221" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">COPY dist</text>
+<rect x="576" y="352" width="32" height="12" rx="2" fill="#f5f5f5"/>
+<text x="592" y="361" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">FROM</text>
+<rect x="436" y="282" width="32" height="12" rx="2" fill="#f5f5f5"/>
+<text x="452" y="291" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">FROM</text>
+<rect x="24" y="200" width="104" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="24" y="200" width="104" height="64" rx="6" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.10"/>
+<rect x="32" y="208" width="24" height="12" rx="2" fill="none" stroke="#5a6580" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="44" y="217" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">GIT</text>
+<text x="76" y="236" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Firecrawl</text>
+<text x="76" y="252" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">pinned commit</text>
+<rect x="160" y="200" width="120" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="160" y="200" width="120" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="168" y="208" width="32" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="184" y="217" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STAGE</text>
+<text x="220" y="236" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">source</text>
+<text x="220" y="252" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">patched tree</text>
+<rect x="344" y="88" width="160" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="344" y="88" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="352" y="96" width="32" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="368" y="105" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STAGE</text>
+<text x="424" y="124" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">go-build</text>
+<text x="424" y="140" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Go toolchain</text>
+<rect x="344" y="200" width="160" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="344" y="200" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="352" y="208" width="32" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="368" y="217" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STAGE</text>
+<text x="424" y="236" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">build</text>
+<text x="424" y="252" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Rust · compilers · pnpm</text>
+<rect x="344" y="312" width="160" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="344" y="312" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="352" y="320" width="32" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="368" y="329" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STAGE</text>
+<text x="424" y="348" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">base</text>
+<text x="424" y="364" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">node slim · pnpm</text>
+<rect x="608" y="200" width="152" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="608" y="200" width="152" height="64" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+<rect x="616" y="208" width="32" height="12" rx="2" fill="none" stroke="#bf4520" stroke-width="0.8" stroke-opacity="0.50"/>
+<text x="632" y="217" fill="#bf4520" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STAGE</text>
+<text x="684" y="236" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">runtime</text>
+<text x="684" y="252" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">node slim · USER node</text>
+<rect x="800" y="200" width="136" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="800" y="200" width="136" height="64" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+<rect x="808" y="208" width="28" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8" stroke-opacity="0.50"/>
+<text x="822" y="217" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">RUNS</text>
+<text x="868" y="236" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">firecrawl-api</text>
+<text x="868" y="252" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">container</text>
+<line x1="24" y1="408" x2="936" y2="408" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<text x="24" y="428" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="24" y="440" width="16" height="12" rx="2" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+<text x="48" y="449" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Shipped image</text>
+<rect x="152" y="440" width="16" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="176" y="449" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Build stage</text>
+<rect x="272" y="440" width="16" height="12" rx="2" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.10"/>
+<text x="296" y="449" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Outside source</text>
+<rect x="408" y="440" width="16" height="12" rx="2" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+<text x="432" y="449" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Running container</text>
+<line x1="552" y1="446" x2="568" y2="446" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="576" y="449" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Files copied between stages</text>
+<line x1="744" y1="446" x2="760" y2="446" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4"/>
+<text x="768" y="449" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Base image reused (FROM)</text>
+
+
+      </svg>

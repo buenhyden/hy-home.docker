@@ -1,6 +1,6 @@
 ---
 title: "Implemented Docker Platform Architecture"
-version: "0.2.0"
+version: "0.2.1"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -184,7 +184,81 @@ implementations and declare zero root services.
    `restic` storage and mirror encrypted snapshots to Cloudflare R2 within the
    configured size cap.
 
+**Diagram — Two Login Paths Behind Traefik**
+
+- **Scope**: how a LAN request to an SSO-only application and to an application
+  with native OIDC is authenticated. Applications with their own accounts, such
+  as `n8n`, and machine routes are left out. The OIDC arrows show who talks to
+  Keycloak; its public name leads that traffic through Traefik as well.
+- **Audience**: operators and security reviewers.
+- **Legend**: in the figure. The highlighted box decides whether a request
+  reaches an SSO-only application.
+
+<!-- DIAGRAM:START id="ingress-login-paths" type="architecture"
+mermaid:
+flowchart LR
+  browser["Browser<br/>LAN client"]
+  traefik["traefik<br/>edge_net"]
+  proxy["oauth2-proxy<br/>forward-auth"]
+  ssoapp["SSO-only app"]
+  oidcapp["Native OIDC app"]
+  keycloak["keycloak<br/>identity provider"]
+  valkey["mng-valkey<br/>SSO sessions"]
+  pg["mng-pg<br/>accounts"]
+  browser ==>|"HTTPS"| traefik
+  traefik ==>|"check"| proxy
+  traefik ==>|"after a 200"| ssoapp
+  traefik ==>|"direct"| oidcapp
+  proxy ==>|"OIDC"| keycloak
+  proxy ==>|"session"| valkey
+  oidcapp ==>|"OIDC"| keycloak
+  keycloak ==>|"SQL"| pg
+-->
+![Two login paths behind Traefik: oauth2-proxy checks requests to SSO-only applications, native OIDC applications use Keycloak themselves](../../../assets/diagrams/ingress-login-paths.svg)
+<!-- DIAGRAM:END -->
+
 ### Deployment View
+
+**Diagram — n8n Container Topology**
+
+- **Scope**: one representative application of the HOME host with its reverse
+  proxy, containers, data stores, networks, published ports and named volumes.
+  Other connections of `n8n` and its worker, such as the sandbox, metrics,
+  traces, search, mail and report delivery, are left out.
+- **Audience**: operators and maintainers.
+- **Legend**: in the figure. `n8n` adds jobs to the queue, the worker takes
+  them, and both use the database. A label names the network or the use of a
+  connection; the frame is the `mng_data_net` network of the data stores.
+- **Sources**: [n8n Compose](../../../../infra/07-workflow/n8n/docker-compose.yml),
+  [mng-db Compose](../../../../infra/04-data/mng-db/docker-compose.yml) and
+  [Traefik Compose](../../../../infra/01-gateway/traefik/docker-compose.yml).
+
+<!-- DIAGRAM:START id="n8n-container-topology" type="architecture"
+mermaid:
+flowchart LR
+  client["LAN client"]
+  traefik["traefik<br/>LAN :80 :443"]
+  n8n["n8n<br/>:5678"]
+  worker["n8n-worker<br/>queue mode"]
+  runner["n8n-task-runner-worker<br/>Code nodes"]
+  valkey["mng-valkey<br/>:6379, LAN :26379"]
+  pg["mng-pg<br/>:5432, localhost:25432"]
+  n8ndata[("volume n8n-data")]
+  dbdata[("volumes mng-valkey-data, mng-pg-data")]
+  client ==>|"HTTPS"| traefik
+  traefik ==>|"edge_net"| n8n
+  n8n ==>|"enqueue, mng_data_net"| valkey
+  worker ==>|"dequeue, mng_data_net"| valkey
+  n8n ==>|"SQL, mng_data_net"| pg
+  worker ==>|"SQL, mng_data_net"| pg
+  runner ==>|"broker :5679, n8n_worker_runner_net"| worker
+  n8n ==> n8ndata
+  worker ==> n8ndata
+  valkey ==> dbdata
+  pg ==> dbdata
+-->
+![n8n container topology: Traefik, n8n, its worker and task runner, mng-valkey, mng-pg and their named volumes](../../../assets/diagrams/n8n-container-topology.svg)
+<!-- DIAGRAM:END -->
 
 - **Primary HOME Host**: Linux host running Docker Engine with Compose v2,
   root `docker-compose.yml` (`hy-home-infra`), persistent host directories

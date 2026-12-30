@@ -6,6 +6,7 @@ import bisect
 import collections
 import dataclasses
 import functools
+import hashlib
 import html
 import json
 import pathlib
@@ -156,6 +157,60 @@ class LinkFinding:
     code: str
     message: str
     severity: str = "error"
+
+
+def managed_diagram_findings(
+    documents: Mapping[str, str], images: Mapping[str, str]
+) -> list[LinkFinding]:
+    """Report what breaks R269 and R270 of the documentation protocol."""
+
+    findings: list[LinkFinding] = []
+    seen: set[str] = set()
+
+    def report(path: str, message: str) -> None:
+        findings.append(LinkFinding(path, "managed-diagram", message))
+
+    for path, text in documents.items():
+        if "DIAGRAM:START" not in text:
+            continue
+        text = re.sub(
+            r"^ *(`{3,}|~{3,}).*?^ *\1 *$", "", text, flags=re.MULTILINE | re.DOTALL
+        )
+        blocks = re.findall(
+            r'^<!-- DIAGRAM:START id="([a-z0-9-]+)" type="[a-z-]+"\nmermaid:\n(.*?)\n-->\n'
+            r"!\[[^\]\n]+\]\(([^)\n]+)\)\n<!-- DIAGRAM:END -->$",
+            text,
+            re.MULTILINE | re.DOTALL,
+        )
+        if len(blocks) != len(re.findall(r"^<!-- DIAGRAM:START", text, re.MULTILINE)):
+            report(path, "malformed block")
+        for name, source, link in blocks:
+            image = f"docs/assets/diagrams/{name}.svg"
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(path), link))
+            digest = hashlib.sha256(source.strip().encode()).hexdigest()
+            if "-->" in source:
+                report(path, f"{name} ends its comment with an arrow")
+            if name in seen:
+                report(path, f"repeated id {name}")
+            seen.add(name)
+            if target != image or image not in images:
+                report(path, f"{name} does not show {image}")
+            elif f'data-mermaid-sha256="{digest}"' not in images[image]:
+                report(path, f"{name} was not redrawn from its source")
+            elif re.search(
+                r"""@import|<script|(?:href|src)=["'](?!#)|url\((?!["']?#|&quot;#)""",
+                images[image],
+            ):
+                report(path, f"{name} loads another resource")
+            shapes = re.sub(r'"[^"]*"', "", source)
+            if len(set(re.findall(r"([\w-]+)[\[({]", shapes))) > 9:
+                report(path, f"{name} has more than nine nodes")
+    for image in images:
+        if image != f"docs/assets/diagrams/{pathlib.PurePath(image).stem}.svg" or (
+            pathlib.PurePath(image).stem not in seen
+        ):
+            report(image, "no document shows it as a managed block")
+    return findings
 
 
 def _without_html_comments(line: str, active: bool) -> tuple[str, bool]:

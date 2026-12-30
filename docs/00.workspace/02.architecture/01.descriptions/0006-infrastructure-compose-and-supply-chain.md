@@ -1,6 +1,6 @@
 ---
 title: "Workspace Infrastructure, Compose Overlay and Supply-Chain Architecture"
-version: "0.1.0"
+version: "0.1.1"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -99,6 +99,37 @@ flowchart LR
 | [`scripts/hardening/check-all-hardening.sh`](../../../../scripts/hardening/check-all-hardening.sh) | Static security and hardening gate across every tier (`leaf.infrastructure-hardening`) |
 | `labs/*` and [`scripts/operations/lab.py`](../../../../scripts/operations/lab.py) | Independent experiment topologies outside the root HOME stack with per-LAB entrypoints, secrets, and promotion contracts (`RUN-0107`) |
 | [`scripts/operations/check-compose-core-readiness.sh`](../../../../scripts/operations/check-compose-core-readiness.sh), [`scripts/security/verify-sample-service-supply-chain.sh`](../../../../scripts/security/verify-sample-service-supply-chain.sh), [`scripts/operations/rehearse-sample-service-delivery.sh`](../../../../scripts/operations/rehearse-sample-service-delivery.sh) | Explicitly invoked local-isolated readiness, digest-bound supply-chain, and canary/rollback rehearsal lanes using synthetic inputs and task-owned Compose projects |
+
+**Diagram — Firecrawl API Image Pipeline**
+
+- **Scope**: how a representative multi-stage build moves only its results into
+  the runtime image. Package installation inside a stage is left out.
+- **Audience**: maintainers of the locally built images.
+- **Legend**: in the figure. The Go toolchain, Rust and the compilers stay in
+  the build stages.
+- **Source**: [api.Dockerfile](../../../../infra/08-ai/firecrawl/api.Dockerfile).
+
+<!-- DIAGRAM:START id="firecrawl-api-image-pipeline" type="architecture"
+mermaid:
+flowchart LR
+  repo["Firecrawl repository<br/>pinned commit"]
+  source["source stage<br/>patched tree"]
+  gobuild["go-build stage<br/>Go toolchain"]
+  build["build stage<br/>Rust, compilers, pnpm"]
+  base["base stage<br/>node slim, pnpm"]
+  runtime["runtime stage<br/>node slim, USER node"]
+  api["firecrawl-api container"]
+  repo ==>|"ADD"| source
+  source ==>|"COPY go-html-to-md"| gobuild
+  source ==>|"COPY apps/api"| build
+  base -.->|"FROM"| build
+  base -.->|"FROM"| runtime
+  gobuild ==>|"COPY shared library"| runtime
+  build ==>|"COPY dist, node_modules, native, BUILD_SHA"| runtime
+  runtime ==>|"run"| api
+-->
+![Firecrawl API image pipeline: the source, go-build and build stages hand their results to the slim runtime stage](../../../assets/diagrams/firecrawl-api-image-pipeline.svg)
+<!-- DIAGRAM:END -->
 
 ### Interfaces
 
