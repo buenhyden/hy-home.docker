@@ -1,5 +1,6 @@
 rule_files:
   - /rules/alert_rules.local.wiki.yml
+  - /rules/alert_rules.local.observability.yml
 
 evaluation_interval: 1m
 
@@ -9,12 +10,9 @@ tests:
     input_series:
       - series: 'ollama_up{job="ollama-exporter",expected_state="on",instance="ollama-exporter:8000"}'
         values: '1x40'
-      - series: 'ollama_model_info{job="ollama-exporter",instance="ollama-exporter:8000",model_name="embeddinggemma-2:740m"}'
+      - series: 'ollama_model_info{job="ollama-exporter",instance="ollama-exporter:8000",model_name="embeddinggemma-2:740m-q8_0"}'
         values: '1x40'
     alert_rule_test:
-      - eval_time: 30m
-        alertname: ServerBOllamaDown
-        exp_alerts: []
       - eval_time: 30m
         alertname: WikiEmbeddingModelMissing
         exp_alerts: []
@@ -22,40 +20,32 @@ tests:
         alertname: WikiTelemetryLost
         exp_alerts: []
 
-  - name: server B outage fires after ten minutes and clears on recovery
+  # The owner's desktop computer, which is often off (owner, 2026-12-30). Neither
+  # rule may speak then: the search goes on by words alone.
+  - name: a computer B that is off raises nothing
     interval: 1m
     input_series:
       - series: 'ollama_up{job="ollama-exporter",expected_state="on",instance="ollama-exporter:8000"}'
-        values: '1x5 0x15 1x20'
+        values: '1x5 0x40'
+      - series: 'gatus_results_endpoint_success{job="gatus",group="ai",name="Ollama (server B)"}'
+        values: '1x5 0x40'
+      - series: 'gatus_results_endpoint_success{job="gatus",group="ai",name="Another"}'
+        values: '1x5 0x40'
     alert_rule_test:
-      - eval_time: 12m
-        alertname: ServerBOllamaDown
-        exp_alerts: []
-      - eval_time: 18m
-        alertname: ServerBOllamaDown
+      - eval_time: 40m
+        alertname: GatusEndpointFailing
         exp_alerts:
           - exp_labels:
               severity: warning
-              domain: ai
-              job: ollama-exporter
-              expected_state: "on"
-              instance: ollama-exporter:8000
+              domain: observability
+              group: ai
+              name: Another
             exp_annotations:
-              summary: '서버 B Ollama 응답 없음'
-              description: 'ollama-exporter가 10분 넘게 서버 B Ollama에 닿지 못했습니다. Wiki 임베딩과 Hermes의 B 모델 호출이 실패합니다.'
-              runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md'
-      - eval_time: 30m
-        alertname: ServerBOllamaDown
-        exp_alerts: []
-
-  - name: an intentionally stopped server B does not alert
-    interval: 1m
-    input_series:
-      - series: 'ollama_up{job="ollama-exporter",expected_state="off",instance="ollama-exporter:8000"}'
-        values: '0x30'
-    alert_rule_test:
-      - eval_time: 25m
-        alertname: ServerBOllamaDown
+              summary: 'Gatus 점검 실패: ai/Another'
+              description: 'Gatus의 ai/Another 점검이 5분 동안 실패했습니다.'
+              runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/07.observability/0087-gatus.md'
+      - eval_time: 40m
+        alertname: WikiEmbeddingModelMissing
         exp_alerts: []
 
   - name: a removed embedding model fires while Ollama answers
@@ -77,7 +67,7 @@ tests:
               instance: ollama-exporter:8000
             exp_annotations:
               summary: 'Wiki 임베딩 모델 없음'
-              description: '서버 B Ollama는 응답하지만 embeddinggemma-2:740m이 목록에 없습니다. 새 세대를 만들 수 없습니다.'
+              description: '서버 B Ollama는 응답하지만 embeddinggemma-2:740m-q8_0이 목록에 없습니다. 새 세대를 만들 수 없습니다.'
               runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md'
 
   - name: lost telemetry fires only after the app reported

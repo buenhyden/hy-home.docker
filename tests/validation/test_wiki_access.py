@@ -69,11 +69,82 @@ class AccessPolicyTests(unittest.TestCase):
         def open_jobs(policy):
             next(r for r in policy["routes"] if r["id"] == "jobs")["from"].append("B")
 
-        self.assertRefused(open_jobs, "jobs and admin stay A-only")
+        self.assertRefused(open_jobs, "server B gets only evidence:read")
+        # The owner chose reading only for Hermes (2026-12-30). A proposal is a write.
+        for scope in ("page:propose", "page:review", "job:read"):
+            with self.subTest(scope=scope):
+                self.assertRefused(
+                    lambda p, s=scope: next(r for r in p["routes"] if r["id"] == "mcp")[
+                        "scopes"
+                    ].append(s),
+                    "server B gets only evidence:read",
+                )
+
+    def test_no_other_way_gives_server_b_more_than_reading(self):
+        def hermes(policy):
+            return _principal(policy, "client-hermes-a")
+
+        def handoff(policy):
+            return policy["handoffs"]["NET-W03"][0]
+
+        def route(policy, ident):
+            return next(r for r in policy["routes"] if r["id"] == ident)
+
+        cases = {
+            "handoff scope": (
+                lambda p: handoff(p)["scopes"].append("page:propose"),
+                "handoff CL-HERMES-B: scopes differ",
+            ),
+            "handoff tool": (
+                lambda p: handoff(p)["tools"].append("wiki_propose"),
+                "handoff CL-HERMES-B: tools beyond reading ['wiki_propose']",
+            ),
+            "handoff route": (
+                lambda p: p["handoffs"]["NET-W02"]["from_B"].append("jobs"),
+                "handoff NET-W02: from_B differs",
+            ),
+            "no host": (lambda p: hermes(p).update(hosts=[]), "hosts must be A or B"),
+            "other spelling": (
+                lambda p: route(p, "jobs")["from"].append("b"),
+                "from must be A or B",
+            ),
+            "other host than the ledger's": (
+                lambda p: hermes(p).update(hosts=["A"]),
+                "client CL-HERMES-B is on B",
+            ),
+            "a store on B": (
+                lambda p: _principal(p, "wiki-worker").update(
+                    hosts=["B"], grants={"documents": ["read"]}
+                ),
+                "a server B principal holds no store",
+            ),
+            "a path beyond the route": (
+                lambda p: route(p, "retrieval")["paths"].append("/v1/jobs"),
+                "server B gets only the paths",
+            ),
+        }
+        for label, (mutate, fragment) in cases.items():
+            with self.subTest(label):
+                self.assertRefused(mutate, fragment)
+
+    def test_a_right_the_wiki_does_not_know_is_refused(self):
+        def old_name(policy):
+            next(r for r in policy["routes"] if r["id"] == "jobs")["scopes"].append(
+                "wiki:jobs"
+            )
+
+        self.assertRefused(old_name, "unknown rights ['wiki:jobs']")
+
+    def test_the_api_reads_no_token_hashes_from_openbao(self):
+        # The Wiki keeps them in its own database.
+        policy = (checker.POLICIES / "wiki-api.hcl").read_text(encoding="utf-8")
+        self.assertNotIn("client-token-hashes", policy)
 
     def test_scope_and_manage_widening(self):
         self.assertRefused(
-            lambda p: _principal(p, "client-hermes-a")["scopes"].append("wiki:admin"),
+            lambda p: _principal(p, "client-hermes-a")["scopes"].append(
+                "source:approve"
+            ),
             "exceed its routes",
         )
         self.assertRefused(
@@ -267,7 +338,7 @@ for i in $(seq 1 60); do bao status >/dev/null 2>&1 && break; sleep 0.5; done
 bao auth enable approle >/dev/null
 for p in wiki-api wiki-worker renderer; do bao policy write $p /policies/$p.hcl >/dev/null; done
 P=secret/projects/hy-home-llm-wiki
-for k in db-runtime qdrant-reader client-token-hashes db-migrator qdrant-collector; do
+for k in db-runtime qdrant-reader db-migrator qdrant-collector; do
   bao kv put $P/$k value=synthetic >/dev/null
 done
 bao kv put secret/hy-home/02-auth/keycloak value=synthetic >/dev/null
