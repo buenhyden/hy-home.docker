@@ -1182,7 +1182,7 @@
         "registry": "external"
       },
       "images": [
-        "registry:3.1.4@sha256:5899cc96578f6bebce9d7cf8a910ced5f15b42ca5914544d2552ba8e89cfb92a"
+        "registry:3.1.5@sha256:b16f50434f3fc0f545c4b340b166b0d80f229c027859729bff1407396d006586"
       ],
       "compose_files": [
         "infra/09-platform-ops/registry/docker-compose.yml"
@@ -1191,7 +1191,7 @@
         {
           "compose_file": "infra/09-platform-ops/registry/docker-compose.yml",
           "images": [
-            "registry:3.1.4@sha256:5899cc96578f6bebce9d7cf8a910ced5f15b42ca5914544d2552ba8e89cfb92a"
+            "registry:3.1.5@sha256:b16f50434f3fc0f545c4b340b166b0d80f229c027859729bff1407396d006586"
           ]
         }
       ]

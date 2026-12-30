@@ -1,13 +1,13 @@
 ---
 title: "Docker Registry Runbook"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "RUN-0065"
 parent_ids:
@@ -108,6 +108,37 @@ backup/restore, upgrade, 또는 별도로 승인된 garbage collection에 사용
   push/pull과 digest 동등성을 확인하며, format이나 동작이 호환되지 않으면 image와
   storage snapshot을 함께 되돌린다.
 
+이미지 교체는 단계마다 승인받아 다음 순서로 한다. 멈춘 동안 push와 pull이 실패하고 지표 수집이 끊긴다.
+실행 중인 다른 컨테이너에는 영향이 없다. main에 병합된 핀을 쓴다.
+
+1. 되돌릴 digest를 적고 새 이미지를 먼저 받는다.
+
+   ```bash
+   docker inspect registry --format '{{.Config.Image}}'
+   docker compose --profile registry pull registry
+   docker exec registry wget -qO- 'http://localhost:5000/v2/_catalog?n=1000'
+   ```
+
+2. `registry`를 멈추고 데이터 폴더 전체를 보호된 저장소의 새 폴더 `SNAP`에 복사한다. 두 폴더가 같아야
+   다음으로 간다(2026-12-30 기준 4.0 GB).
+
+   ```bash
+   SNAP=<새 폴더>
+   REG=$(docker volume inspect "$(docker inspect registry \
+     --format '{{range .Mounts}}{{if eq .Destination "/var/lib/registry"}}{{.Name}}{{end}}{{end}}')" --format '{{.Options.device}}')
+   docker compose stop registry
+   cp -a "$REG/." "$SNAP/" && diff -r "$REG" "$SNAP" && echo same
+   ```
+
+3. 새 이미지로 띄우고 `healthy`, 1단계와 같은 catalog, canary push/pull의 digest를 확인한다.
+
+   ```bash
+   docker compose --profile registry up -d --no-deps --no-build registry
+   ```
+
+4. 되돌리려면 `registry`를 멈추고 이전 핀으로 되돌린 Compose로 다시 띄운다. 데이터를 읽지 못할 때만 owner
+   승인으로 `SNAP`을 데이터 폴더로 쓴다. 원래 폴더는 지우지 않는다.
+
 #### 로컬 이미지 이관과 제거
 
 실행 중이 아닌 로컬 빌드 이미지는 Registry에 보관해 두고 로컬 Docker 이미지 저장소에서는
@@ -145,6 +176,7 @@ digest, 최종 service state를 기록한다. credential이나 layer는 캡처�
 
 - Consistent backup and restore(push/pull 차단과 `registry` 중지 포함): snapshot ID/checksum, catalog/tag count, 격리 복원 뒤 대표 digest pull 결과가 필요하다.
 - 복원된 store의 promote(명시적 data replacement 승인 필요): 승인 기록과 digest 검증 결과가 필요하다.
+- 이미지 교체: 2026-12-30에 새 핀의 이미지가 네트워크 없는 컨테이너에서 운영 데이터를 읽기 전용으로 열어 저장소 19개를 모두 보였다. 쓰기(canary push)와 운영 교체는 아직 하지 않았다.
 - Garbage collection과 upgrade(destructive, 승인 필요): 백업 확보, dry-run, mark set 검토, 격리 복사본에서의 canary push/pull과 digest 동등성 관찰이 필요하다.
 - 로컬 이미지 이관과 제거: push된 digest와 pull한 digest의 비교 결과, 로컬 태그 제거 기록이 필요하다.
 - 재시작 후 `/v2/`와 canary push/pull digest 비교: 실행 결과가 필요하다.
