@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Operations Runbook'
-version: 0.6.8
+version: 0.6.9
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
@@ -122,7 +122,26 @@ Wiki의 추적, 로그, 지표는 Alloy의 전용 수신기가 받습니다. 처
 4. LLM Wiki 저장소에서 `compose.shared.telemetry.yaml`을 더해 켭니다. 환경 파일에 `WIKI_OTLP_URL=http://alloy:4324`와 `WIKI_OTLP_NETWORK=wiki_otlp_net`을 적습니다.
 5. Prometheus에서 `wiki_build_info`가 `instance` `api`와 `worker`로 하나씩 보이는지 확인합니다.
 
-지표가 들어온 뒤 이틀 넘게 새 수집이 없으면 `WikiIndexStale`이 울립니다. 매일 수집하기 전에는 이 경보가 장애를 뜻하지 않습니다. 되돌리려면 Wiki를 `compose.shared.yaml`만으로 다시 켭니다. 그러면 `WikiTelemetryLost`가 하루 동안 울립니다.
+지표가 들어온 뒤 이틀 넘게 새 수집이 없으면 `WikiIndexStale`이 울립니다. 매일 수집하기 전에는 이 경보가 장애를 뜻하지 않습니다. 되돌리려면 `compose.shared.telemetry.yaml`만 빼고 다시 켭니다. `compose.shared.revocations.yaml`을 빼면 철회가 파일에 적히지 않습니다. 그러면 `WikiTelemetryLost`가 하루 동안 울립니다.
+
+#### 철회 기록
+
+Wiki는 철회할 때마다 DB와 `/home/hyunyoun/.local/share/hy-home/wiki-revocations/revocations.jsonl`에 함께 적습니다. 파일이 없거나 둘이 다르면 `503 RECOVERY_UNCERTAIN`으로 닫힙니다. 폴더는 2770, 파일은 0660, 그룹 1000이며 매일 밤 백업의 host set에 들어갑니다([RUN-0021](../10.platform-and-backup/0021-backup-and-restore.md)). 아래 명령은 배포한 커밋의 Compose 파일 세 개로 실행합니다. `callers`도 같은 세 파일로 실행해야 철회가 파일에 적힙니다.
+
+```bash
+W=/home/hyunyoun/data/hy-home.llm-wiki
+wiki() { docker compose --env-file "$HOME/.local/share/hy-home/wiki-compose.conf" \
+  -f "$W/compose.shared.yaml" -f "$W/compose.shared.telemetry.yaml" -f "$W/compose.shared.revocations.yaml" "$@"; }
+wiki run --rm --no-deps wiki-migrate python -m hy_home_llm_wiki.revocations status
+```
+
+| 명령 | 쓰는 때 |
+| --- | --- |
+| `status` | 양쪽, 파일에만, DB에만 있는 수를 봄. 다르면 종료 코드 1 |
+| `apply` | DB를 복원한 뒤 항상. 파일에만 있는 철회를 다시 적용하고 모든 브라우저 로그인을 끝냄 |
+| `record` | DB를 복원하지 않았고 파일만 잃었을 때. DB에만 있는 철회를 파일에 적음. 복원한 DB에 쓰면 되살아난 철회를 놓침 |
+
+파일은 DB와 같은 날의 것이 아니라 남아 있는 가장 새 것을 씁니다. 서버의 원본이 살아 있으면 백업본으로 덮지 않습니다.
 
 #### 복원 순서
 
@@ -130,7 +149,7 @@ Wiki의 추적, 로그, 지표는 Alloy의 전용 수신기가 받습니다. 처
 
 1. Wiki DB를 독립 대상에 복원합니다. pgBackRest는 cluster 전체를, 논리 백업은 관리자 `pg_dump --clean --if-exists -n llm_wiki`를 씁니다. `-n` 없이 뜨면 `timescaledb` 확장이 함께 들어가, 그 확장이 없는 서버에서는 복원 오류가 납니다. reader 역할은 표를 읽을 권한이 없어 dump에 쓰지 않습니다. 발급 job은 Wiki 표의 권한을 주지 않으므로, 역할을 다시 만든 뒤에는 Wiki의 마이그레이션을 다시 실행합니다.
 2. 행 수와 digest를 원본 시점 기록과 비교합니다.
-3. tombstone을 먼저 적용하고, 제거된 원천을 다시 거둡니다. 복원 시점 뒤에 끝낸 토큰과 권한도 되살아나므로, API를 열기 전에 모든 호출자의 토큰을 `callers end <호출자>`로 끝내고, 권한을 접근 정책대로 다시 준 뒤(`deny --all`, `allow`) 새 토큰을 발급합니다. 복원본에 남은 옛 권한이나 철회된 본문이 되살아나면 멈춥니다.
+3. 스키마를 최신으로 올린 뒤(`python -m hy_home_llm_wiki.migrate`) tombstone을 먼저 적용합니다. 복원 시점 뒤에 철회한 원천, 끝낸 토큰과 권한이 되살아나므로, API를 열기 전에 아래 "철회 기록"의 `apply`로 다시 철회합니다. 철회 기록 파일도 백업본뿐이면 그 뒤의 철회는 알 수 없습니다. 이때는 `apply` 뒤에 모든 호출자의 토큰을 `callers end <호출자>`로 끝내고, 권한을 접근 정책대로 다시 준 뒤(`deny --all`, `allow`) 새 토큰을 발급하며, 그 사이에 철회한 원천이 있었는지 소유자가 확인합니다. 복원본에 남은 옛 권한이나 철회된 본문이 되살아나면 멈춥니다.
 4. 살아 있는 chunk만 새 세대 collection으로 재생성합니다(`collection.py --generation-only`).
 5. alias 원장(`~/.hy-home-qdrant-alias.fence.json`)은 백업하지 않으며 복원본으로 덮지 않습니다. 원장을 잃었다면 그 전에 발급된 게시자 lease가 모두 만료된 뒤에만 `--init-fence`로 다시 만듭니다. 새 원장은 토큰 0에서 시작하므로, 그 전에 만들면 이미 쓴 토큰보다 낮은 늦은 게시자를 막지 못합니다.
 6. alias를 연결합니다. 독립 복원 대상처럼 alias가 없으면 spec의 `collection`을 복원한 세대로 두고 `collection.py <spec>`으로 alias를 만듭니다. alias가 이미 있으면 검증한 세대로 전환합니다(`collection.py --switch-from <이전> --switch-to <새> --fence <토큰>`). 게시자 lease의 fencing 토큰이 원장의 가장 큰 값 이하이면 늦은 게시자로 보고 쓰기 전에 거부합니다. 원장은 처음 한 번 `--init-fence`로 만들고, 원장이 없으면 전환하지 않습니다. 결과가 "sent but not confirmed"이면 alias를 읽어 실제 세대에서 새 토큰으로 이어 갑니다. 전환은 단일 게시자 잠금(`--lock-file`) 안에서 직전에 alias를 다시 읽고, 다른 세대로 바뀌었거나 index 자료형이 다르면 아무것도 바꾸지 않고 멈춥니다. 출력 receipt의 `observed`가 새 세대인지 기록합니다. 기존 collection이나 alias를 지우고 다시 만드는 복구는 하지 않습니다.
@@ -149,7 +168,7 @@ digest가 다르거나, 삭제된 본문이 조회되거나, 독립 대상이 �
 
 ### Unverified Conditions
 
-Wiki는 2026-12-30 14:00 무렵에 켜졌습니다. 앱 지표 경보와 실제 장애에서 알림이 가는 경로는 관찰하지 않았고, 규칙은 promtool로만 확인했습니다. 복원은 같은 날 Wiki 담당이 DB 사본과 빈 임시 Qdrant로 한 번 연습했습니다. 내용이 해시까지 같았고, 세대 전환과 되돌리기가 됐으며, 이미 쓴 fence는 거부됐다고 보고했습니다. 실제 경보 한 번이 관찰되면 확인됩니다.
+Wiki는 2026-12-30 14:00 무렵에 켜졌고, 같은 날 17:54~17:56에 커밋 `a6ae9fc`의 이미지로 바뀌었습니다(DB 0014). DB를 바꾸는 배포라서 멈춘 뒤 `pg_dump -Fc -n llm_wiki`로 Wiki DB만 백업하고 표마다 행 수를 비교한 다음 진행했습니다. 되돌릴 때는 이미지와 DB를 함께 되돌리고 철회 기록 파일은 되돌리지 않습니다. `apply`와 이 dump의 복원은 운영에서 해 보지 않았습니다. 앱 지표 경보와 실제 장애에서 알림이 가는 경로는 관찰하지 않았고, 규칙은 promtool로만 확인했습니다. 복원은 같은 날 Wiki 담당이 DB 사본과 빈 임시 Qdrant로 한 번 연습했습니다. 내용이 해시까지 같았고, 세대 전환과 되돌리기가 됐으며, 이미 쓴 fence는 거부됐다고 보고했습니다. 실제 경보 한 번이 관찰되면 확인됩니다.
 
 통합 준비 상태와 담당(2026-12-03 관측). 공개 checker(`check-wiki-consumer.py`) PASS는 비공개 준비나 실제 서비스 실행을 뜻하지 않습니다.
 
@@ -159,7 +178,7 @@ Wiki는 2026-12-30 14:00 무렵에 켜졌습니다. 앱 지표 경보와 실제 
 | 승인 source registry(`source_registry.binding`) | `PLANNED_OUTPUT`; 네 기본 source만 허용 | Wiki 담당이 승인 set의 version과 sha256 digest를 생산한 뒤 Docker 담당이 binding |
 | 공유 자원 할당(`wiki-db`, `wiki-vector`) | 2026-12-30에 소유자 승인으로 운영에 만듦. `dev-pg`의 `hy_home_llm_wiki_db`와 역할 네 개(다른 역할에 주는 기본 권한 0개), Qdrant의 `hy-home-llm-wiki-g0001`과 별칭. 켜진 컨테이너에서 API 토큰은 별칭만, Worker 토큰은 collection 이름만 열고 `vault-notes`는 둘 다 403. 첫 수집은 14:30에 끝남(`hy-home.docker` 문서 1,040개, `hy-home.k8s` 257개) | 자원 한도를 며칠 사용한 뒤 대조 |
 | 토큰 자동 갱신 | 2026-12-30에 타이머를 설치함. 14:40에 바뀐 토큰을 두 컨테이너가 재시작 없이 읽음 | 첫 부팅 뒤 갱신과 `WikiQdrantTokenEnding`의 실제 경보는 관찰하지 않음 |
-| Hermes 경로와 `wiki_ingress_net` | 2026-12-30 13:47에 운영에 생김. 허용하지 않은 출발지는 403, 열지 않은 경로는 404. Hermes 호출자는 `evidence:read` 하나만 가짐. 16:33에 소유자가 서버 B에서 그 토큰으로 `POST /v1/search`를 불러 `FOUND`를 받았고, `b-acceptance.ps1`의 Wiki 경로 네 개도 기대와 같음. 첫 검색은 15.8초(임베딩 6.7초, PostgreSQL 조회 하나 8.6초)였고 한 번만 쟀음 | Hermes 프로그램이 `/mcp`로 연결하는 것과 두 번째 이후 검색 시간을 확인 |
+| Hermes 경로와 `wiki_ingress_net` | 2026-12-30 13:47에 운영에 생김. 허용하지 않은 출발지는 403, 열지 않은 경로는 404. Hermes 호출자는 `evidence:read` 하나만 가짐. 16:33에 소유자가 서버 B에서 그 토큰으로 `POST /v1/search`를 불러 `FOUND`를 받았고, `b-acceptance.ps1`의 Wiki 경로 네 개도 기대와 같음. 검색은 15.8초와 18.4초였고 그중 8초대가 PostgreSQL 조회 하나였음. `a6ae9fc`에서 고친 뒤 Wiki 담당이 잰 값은 첫 검색 13.3초(서버 B가 모델을 올리는 시간 포함), 이어서 0.2초. `hermes mcp test`는 17:32에 성공했고 읽기 도구 여섯 개만 보임 | Hermes 대화 안에서 MCP 도구로 검색하는 것을 확인 |
 | 진단 신호 수신기 | 2026-12-30 15:19에 Alloy를 다시 만들어 적용함. 토큰 없음과 틀린 토큰은 401, 맞는 토큰은 200 | 15:28에 두 컨테이너의 `wiki_build_info`와 추적, 로그가 들어온 것을 확인함. 대시보드는 없음 |
 | OpenBao의 `wiki-*` 정책과 AppRole | 적용하지 않음. Wiki는 비밀값을 `WIKI_SECRETS`의 파일로 읽으므로 배포에 필요하지 않음 | 정책 파일을 지울지, Wiki가 OpenBao를 읽게 할지는 배포 뒤 소유자가 정함 |
 | Qdrant alias 전환 | 단일 게시자 lock 안에서 게시자 lease의 fencing 토큰을 원장과 대조해 늦은 게시자를 쓰기 전에 거부. 관리 키는 서버 A에만 있음 | lease 발급·만료와 `--init-fence`의 하한은 Wiki lease 계약(P05-T03)과 `collection.py` 담당(P12-T02)이 맡음 |
