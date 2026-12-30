@@ -51,7 +51,7 @@ WIKI_RIGHTS = {
     "page:review",
 }
 SERVER_B_RIGHTS = {"evidence:read"}
-SERVER_B_PATHS = {"/", "/mcp", "/v1/search", "/v1/evidence"}
+SERVER_B_PATHS = {"/", "/mcp", "/v1/search", "/v1/related", "/v1/evidence"}
 READ_TOOLS = {
     "wiki_search",
     "wiki_evidence",

@@ -5986,6 +5986,7 @@ ROUTES_WITHOUT_SSO = {
     # LLM Wiki for Hermes (traefik/dynamic/wiki.yml): the API checks the bearer
     "wiki-mcp": "gateway-bearer-and-ip-allowlist",
     "wiki-search": "gateway-bearer-and-ip-allowlist",
+    "wiki-related": "gateway-bearer-and-ip-allowlist",
     "wiki-evidence": "gateway-bearer-and-ip-allowlist",
 }
 

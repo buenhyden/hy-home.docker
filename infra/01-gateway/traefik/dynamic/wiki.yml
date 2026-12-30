@@ -2,7 +2,9 @@
 # once; until the Wiki runs these routes answer 502, and deleting the file is the
 # rollback. Traefik reaches the API on wiki_ingress_net.
 #
-# Three shapes pass: the tools for agents (MCP), the search and one piece of evidence.
+# Four shapes pass: the tools for agents (MCP), the search, one piece of evidence and
+# the related notes. The Obsidian plugin on the same PC uses the search and the related
+# notes with its own bearer; the Wiki tells the two callers apart by bearer, not address.
 # /mcp also holds a tool that proposes a page, which no route can tell apart. So the
 # caller of Hermes has the right evidence:read only, never page:propose: that grant in
 # the Wiki, not this file, keeps Hermes reading (owner, 2026-12-30).
@@ -24,6 +26,17 @@ http:
       service: wiki-api
     wiki-search:
       rule: Host(`wiki.{{ env "DEFAULT_URL" }}`) && Path(`/v1/search`) && Method(`POST`)
+      entryPoints:
+        - websecure
+      tls: {}
+      middlewares:
+        - wiki-hermes
+        - gateway-machine-chain@file
+        - wiki-rate
+        - wiki-small-body
+      service: wiki-api
+    wiki-related:
+      rule: Host(`wiki.{{ env "DEFAULT_URL" }}`) && Path(`/v1/related`) && Method(`POST`)
       entryPoints:
         - websecure
       tls: {}

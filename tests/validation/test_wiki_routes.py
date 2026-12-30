@@ -1,4 +1,4 @@
-"""The routes from server B to the LLM Wiki: three shapes for agents, nothing else.
+"""The routes from server B to the LLM Wiki: three shapes for agents and one for Obsidian.
 
 That Hermes only reads is held by its grant in the Wiki, not by a route.
 """
@@ -20,6 +20,7 @@ RULES = {
     "wiki-mcp": f"{HOST} && Path(`/mcp`) && "
     "(Method(`GET`) || Method(`POST`) || Method(`DELETE`))",
     "wiki-search": f"{HOST} && Path(`/v1/search`) && Method(`POST`)",
+    "wiki-related": f"{HOST} && Path(`/v1/related`) && Method(`POST`)",
     "wiki-evidence": f"{HOST} && "
     "PathRegexp(`^/v1/evidence/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/[0-9]{1,10}$`) && Method(`GET`)",
 }
@@ -34,7 +35,7 @@ class WikiRouteTests(unittest.TestCase):
         assert "{{" not in rendered
         cls.http = yaml.safe_load(rendered)["http"]
 
-    def test_only_three_shapes_for_agents_have_a_route(self) -> None:
+    def test_only_the_four_reading_shapes_have_a_route(self) -> None:
         # No website (it has no login), no jobs, sources, pages or proposals.
         rules = {name: router["rule"] for name, router in self.http["routers"].items()}
         self.assertEqual(RULES, rules)
