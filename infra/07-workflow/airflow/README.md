@@ -1,13 +1,13 @@
 ---
 title: "Airflow (07-workflow)"
-version: "2.1.10"
+version: "2.1.11"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-29"
+updated: "2026-12-30"
 created: "2025-11-12"
 ---
 
@@ -217,6 +217,7 @@ base의 OCI index digest는 Dockerfile이 소유하며 실제 배포 digest와 �
 [보존된 upstream constraints](constraints-upstream-3.4.0-python3.14.txt)는 <!-- runtime-version-exception: compatibility — immutable source evidence reference; Compose/Dockerfile owns the deployment pin -->
 [공식 Python constraints](https://raw.githubusercontent.com/apache/airflow/constraints-3.4.0/constraints-3.14.txt)의 <!-- runtime-version-exception: compatibility — immutable source evidence reference; Compose/Dockerfile owns the deployment pin -->
 원문입니다. upstream Keycloak·common-compat·Celery pin과 최신 직접 provider의 차이는 Dockerfile에 명시한 overlay로 해결합니다.
+`pyarrow`도 보안 결함(GHSA-9v8h-qqgm-4m35)이 고쳐진 버전으로 같은 overlay에서 올립니다.
 다른 pin은 보존하며 의존성을 정상 해석합니다. resolver나 `pip check` 실패는 업데이트 장애입니다.
 런타임 `_PIP_ADDITIONAL_REQUIREMENTS`를 Compose에서 전달하지 않습니다. 추가 의존성은 이미지에서 검증해야 합니다.
 
