@@ -1,13 +1,13 @@
 ---
 title: "Qdrant"
-version: "2.6.5"
+version: "2.6.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-30"
 created: "2025-11-12"
 ---
 
@@ -56,9 +56,9 @@ qdrant/
 └── README.md            # 이 파일
 ```
 
-`provision/collection.py`는 관리 키 파일로 collection, payload index, alias를 만듭니다. 이미 있는 collection의 차원이나 거리가 다르면 다시 만들지 않고 거부하며, alias가 다른 collection을 가리키면 옮기지 않고 거부합니다. 같은 이름의 payload index가 이미 있어도 자료형이 정의와 다르면 아무것도 바꾸지 않고 거부합니다. 세대 전환은 검토를 거친 alias 변경으로 처리하고, 이 스크립트를 다시 실행하는 방식으로 하지 않습니다. 읽기 토큰은 alias에, 수집 토큰은 세대 collection에 발급합니다. Qdrant JWT는 이름 그대로 대조되므로 alias에 준 읽기 권한으로는 실제 collection을 직접 조회할 수 없습니다. `vault-notes`는 blog-data 소유이며 이 정의의 대상이 아닙니다.
+`provision/collection.py`는 관리 키 파일로 collection, payload index, alias를 만듭니다. 이미 있는 collection의 차원이나 거리, 메모리 설정(`storage`)이 다르면 다시 만들지 않고 거부하며, alias가 다른 collection을 가리키면 옮기지 않고 거부합니다. 같은 이름의 payload index가 이미 있어도 자료형이 정의와 다르면 아무것도 바꾸지 않고 거부합니다. 세대 전환은 검토를 거친 alias 변경으로 처리하고, 이 스크립트를 다시 실행하는 방식으로 하지 않습니다. 읽기 토큰은 alias에, 수집 토큰은 세대 collection에 발급합니다. Qdrant JWT는 이름 그대로 대조되므로 alias에 준 읽기 권한으로는 실제 collection을 직접 조회할 수 없습니다. `vault-notes`는 blog-data 소유이며 이 정의의 대상이 아닙니다.
 
-모델이나 전처리를 바꿀 때는 새 세대로 재색인합니다. 같은 모델 이름이라도 digest가 다르면 다른 세대로 봅니다. 정의 파일의 `generations`는 세대별로 embedding 모델·digest·차원·prefix·입력 한도와 payload index의 SHA-256 fingerprint를 기록하며, 기록과 다른 값으로 같은 세대를 쓰면 `validate`가 거부합니다. chunker 판본은 점마다 `chunker_version`으로 남고, 바뀌면 Wiki 앱이 새 세대를 요청합니다.
+모델이나 전처리를 바꿀 때는 새 세대로 재색인합니다. 같은 모델 이름이라도 digest가 다르면 다른 세대로 봅니다. 정의 파일의 `generations`는 세대별로 embedding 모델·digest·차원·prefix·입력 한도·조각 길이와 payload index의 SHA-256 fingerprint를 기록하며, 기록과 다른 값으로 같은 세대를 쓰면 `validate`가 거부합니다. LLM Wiki의 색인과 메모리 설정은 Wiki의 명령(`python -m hy_home_llm_wiki.vectors`)이 만드는 것과 같으므로 어느 쪽으로 만들어도 됩니다. 한쪽을 바꾸면 다른 쪽도 바꿉니다.
 
 1. 정의 파일의 `collection`을 다음 세대(예: `-g0002`)로, `embedding`을 새 값으로 바꾸고 `generations`에 그 세대의 fingerprint를 더합니다.
 2. `collection.py --generation-only`로 새 세대와 index만 만듭니다. alias는 이전 세대를 계속 가리킵니다.

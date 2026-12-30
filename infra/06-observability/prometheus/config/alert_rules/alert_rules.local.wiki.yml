@@ -7,28 +7,19 @@
 groups:
   - name: Wiki_dependencies
     rules:
-      - alert: ServerBOllamaDown
-        expr: ollama_up{job="ollama-exporter",expected_state!="off"} == 0
-        for: 10m
-        labels:
-          severity: warning
-          domain: ai
-        annotations:
-          summary: '서버 B Ollama 응답 없음'
-          description: 'ollama-exporter가 10분 넘게 서버 B Ollama에 닿지 못했습니다. Wiki 임베딩과 Hermes의 B 모델 호출이 실패합니다.'
-          runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md'
-
+      # Server B is the owner's desktop computer and is often off, so its Ollama being
+      # away is no alert (owner, 2026-12-30). ollama_up stays to be read.
       - alert: WikiEmbeddingModelMissing
         expr: |
           ollama_up{job="ollama-exporter",expected_state!="off"} == 1
-          unless on (instance) ollama_model_info{model_name="embeddinggemma-2:740m"}
+          unless on (instance) ollama_model_info{model_name="embeddinggemma-2:740m-q8_0"}
         for: 10m
         labels:
           severity: warning
           domain: ai
         annotations:
           summary: 'Wiki 임베딩 모델 없음'
-          description: '서버 B Ollama는 응답하지만 embeddinggemma-2:740m이 목록에 없습니다. 새 세대를 만들 수 없습니다.'
+          description: '서버 B Ollama는 응답하지만 embeddinggemma-2:740m-q8_0이 목록에 없습니다. 새 세대를 만들 수 없습니다.'
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md'
 
   - name: Wiki_app

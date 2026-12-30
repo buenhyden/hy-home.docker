@@ -96,10 +96,11 @@ class OperationsContractTests(unittest.TestCase):
             order.index("apply tombstones"),
             order.index("regenerate vectors for live chunks only"),
         )
-        # The current access policy and revocation ledger
-        # are re-applied before any vector returns, and a target without an
+        # Tokens and rights that a restore brings back end before any vector
+        # returns and before the API is opened, and a target without an
         # alias gets it created instead of a switch that would refuse.
-        revocation = next(i for i, s in enumerate(order) if "revocation ledger" in s)
+        revocation = next(i for i, s in enumerate(order) if "`callers end" in s)
+        self.assertIn("before the API is opened", order[revocation])
         self.assertLess(order.index("apply tombstones"), revocation)
         self.assertLess(
             revocation, order.index("regenerate vectors for live chunks only")
@@ -168,7 +169,7 @@ class WikiAlertRuleNativeTests(unittest.TestCase):
                 [
                     "docker", "run", "--rm", "--network", "none", "--read-only",
                     "--tmpfs", "/tmp:size=32m", "--entrypoint", "/bin/promtool",
-                    "--mount", f"type=bind,src={RULES},dst=/rules/{RULES.name},readonly",
+                    "--mount", f"type=bind,src={RULES.parent},dst=/rules,readonly",
                     "--mount", f"type=bind,src={CASES},dst=/p/cases.yml,readonly",
                     "--workdir", "/p", PROM_IMAGE, "test", "rules", "/p/cases.yml",
                 ],
@@ -195,6 +196,7 @@ INSERT INTO llm_wiki.chunks VALUES (1,'docs/a.md','alpha',1,false),(2,'docs/b.md
   (3,'docs/c.md','gamma',1,true);
 INSERT INTO llm_wiki.jobs VALUES ('j1','source-refresh:2026-11-30','succeeded');
 INSERT INTO llm_wiki.receipts VALUES ('j1',1,true);
+GRANT INSERT ON llm_wiki.jobs TO hy_home_llm_wiki_runtime;
 """
 DIGEST_SQL = (
     "SELECT md5(string_agg(id || ':' || path || ':' || body || ':' || tombstoned, ','"
@@ -282,6 +284,7 @@ class IsolatedRestoreDrillTests(unittest.TestCase):
         self.assertNotEqual(
             again.returncode, 0, "the same idempotency key applied twice"
         )
+        self.assertIn("duplicate key", again.stderr)
         live = target.sql(
             "postgres", db,
             "SELECT id || '|' || body FROM llm_wiki.chunks WHERE NOT tombstoned ORDER BY id;",
