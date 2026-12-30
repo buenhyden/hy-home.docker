@@ -73,6 +73,8 @@ class HyhomeBuildTests(unittest.TestCase):
         self.assertEqual((7, "built\n"), (done.returncode, done.stdout), done.stderr)
         run, stop = self.log.read_text().splitlines()
         self.assertIn("--slice=hyhome-build.slice", run)
+        # Without it systemd-run changes a command that holds a $.
+        self.assertIn("--expand-environment=no", run)
         self.assertRegex(stop, r"^--user stop hyhome-build-\d+\.scope$")
 
     def test_nothing_starts_without_a_bound_or_on_a_busy_host(self):
