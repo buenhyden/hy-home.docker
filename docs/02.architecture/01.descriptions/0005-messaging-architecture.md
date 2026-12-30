@@ -1,13 +1,13 @@
 ---
 title: "Messaging Architecture Description"
-version: "3.0.2"
+version: "3.1.0"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "PROD-AD-0005"
 parent_ids:
 - "REQ-0006"
@@ -94,8 +94,13 @@ Replication factor 1 on one broker gives no broker redundancy (see Risks below).
 
 ## 배포·운영 토폴로지
 
-`messaging` selects the full HOME messaging stack. `messaging-broker` and
-`messaging-admin` select narrower sets. The standalone LAB uses `lab-kafka`.
+`messaging` selects the full HOME messaging stack, combined with
+`infra/common-optimizations.yml` and verified statically by the registered
+`infrastructure-hardening` gate in `.github/workflow-contract.yml`.
+`messaging-broker` and `messaging-admin` select narrower sets; the HOME broker
+stores state under `${DEFAULT_MESSAGE_BROKER_DIR}` and publishes its PLAINTEXT
+EXTERNAL listener and JMX exporter on loopback only. The standalone LAB uses
+`lab-kafka` with state under `${LAB_DATA_DIR}`.
 The HOME broker volume is a separate bind-backed named volume.
 Recovery must coordinate topic records and configs, consumer offsets and KRaft
 metadata (plus Schema Registry subjects and Connect state when the LAB uses
@@ -106,8 +111,13 @@ and live cluster-ID reuse are outside the architecture.
 ## 지속 운영 문서 승격 계획
 
 - [Kafka guide](../../05.operations/01.guides/06.messaging-and-cdc/0036-kafka.md)
+- [Messaging optimization hardening guide](../../05.operations/01.guides/06.messaging-and-cdc/0037-messaging-optimization-hardening.md)
+- [Messaging optimization hardening policy](../../05.operations/02.policies/06.messaging-and-cdc/0037-messaging-optimization-hardening.md)
+- [Messaging optimization hardening runbook](../../05.operations/03.runbooks/06.messaging-and-cdc/0037-messaging-optimization-hardening.md)
 - [Kafka Compose](../../../infra/05-messaging/kafka/docker-compose.yml)
 - [Kafka LAB Compose](../../../labs/kafka-cluster/docker-compose.yml)
+- [Derived Compose image projection](../../../infra/tech-stack.versions.json)
+- Consolidated and retired the former 05-Messaging Optimization Hardening Architecture Description (`PROD-AD-0016`) into this description on 2026-12-30.
 
 Kafka stays OPTIONAL until a durable producer and consumer are named, with
 workload, retention, capacity and recovery targets. Image, protocol, topology
@@ -151,6 +161,7 @@ availability. Confluent edition-specific capabilities are not assumed.
 ### Decisions
 
 - [PROD-ADR-0009 Selective Native OIDC](../02.decisions/0009-selective-native-oidc-for-native-auth-apps.md)
+- [PROD-ADR-0014 Kafka as the only messaging broker](../02.decisions/0014-kafka-only-messaging-broker.md)
 - [PROD-ADR-0022 HOME Membership and Planned LABs](../02.decisions/0022-home-lab-membership.md)
 
 ### Requirement Mapping

@@ -1,13 +1,13 @@
 ---
 title: "Antigravity Provider Adapter"
-version: "1.3.7"
+version: "1.3.8"
 type: "governance/provider"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: antigravity provider adapter
   layer: provider
-updated: "2026-12-23"
+updated: "2026-12-30"
 runtime: "antigravity"
 ---
 
@@ -128,8 +128,9 @@ projection.
 ## Limitations
 
 Installed on this host on 2026-12-13: Antigravity CLI 1.5.30 (1.6.1 on
-2026-12-22) at `~/.local/bin/agy`, and a remote Antigravity IDE server 2.10.0 used from a
-client machine. On 2026-12-22 `agy agents` listed all 14 projected roles.
+2026-12-22; 1.6.2 observed on 2026-12-30) at `~/.local/bin/agy`, and a remote
+Antigravity IDE server 2.10.0 used from a client machine. On 2026-12-22 and
+2026-12-30 `agy agents` listed all 14 projected repository roles.
 The private session store holds hook events of 2026-12-18 to 2026-12-19, so
 hook execution and capture were observed.
 Discovery of the other generated files, role invocation, the deny effect, hook timeout, crash and malformed-output behaviour, and the

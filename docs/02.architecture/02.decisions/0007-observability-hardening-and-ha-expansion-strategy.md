@@ -1,16 +1,16 @@
 ---
 title: "Observability Hardening and HA Expansion Strategy"
-version: "3.0.3"
+version: "3.0.4"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "PROD-ADR-0007"
 parent_ids:
-- "PROD-AD-0017"
+- "PROD-AD-0006"
 created: "2026-03-28"
 ---
 
@@ -27,7 +27,6 @@ The observability layer provides many management paths, and failures can spread 
 The verification basis for this decision is limited to the Architecture Description, Spec, and Operations documents linked below, and the current repository configuration. It does not claim any runtime state without separate execution evidence.
 
 - **PRD**: [../01.requirements/0007-observability.md](../../01.requirements/0007-observability.md)
-- **Architecture Description**: [PROD-AD-0017 06-Observability Optimization Hardening Architecture Description](../01.descriptions/0017-observability-optimization-hardening-architecture.md)
 - **Tier Architecture Description**: [PROD-AD-0006 Observability Architecture Description](../01.descriptions/0006-observability-architecture.md)
 - **Related ADR**: [PROD-ADR-0015](0015-observability-storage-on-seaweedfs.md)
 

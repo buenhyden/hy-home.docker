@@ -1,13 +1,13 @@
 ---
 title: "Data Tier (04-data) Architecture Description"
-version: "3.0.6"
+version: "3.1.0"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-26"
+updated: "2026-12-30"
 artifact_id: "PROD-AD-0004"
 parent_ids:
 - "REQ-0004"
@@ -66,7 +66,7 @@ target engine backups stay with the engine's Data package. Restic stays in
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| `mng-db` identities | `mng-db` (`mng-pg`, `mng-valkey`) | Auth, Workflow, Tooling and Observability (Grafana); MLflow and Pact Broker for their own databases | The description links no contract for this interface. | `mng-pg` loss affects Auth, Workflow, Tooling and Grafana together; recovery follows each engine's supported backup and restore process and POL-0021. |
+| `mng-db` identities | `mng-db` (`mng-pg`, `mng-valkey`) | Auth, Workflow, and Observability (Grafana); MLflow for its own database | The description links no contract for this interface. | `mng-pg` loss affects Auth, Workflow, and Grafana together; recovery follows each engine's supported backup and restore process and POL-0021. |
 | Qdrant vector persistence | `qdrant` | AI consumers configured for it | The description links no contract for this interface. | Recovery follows each engine's supported backup and restore process and POL-0021. |
 | SeaweedFS S3 storage | `seaweedfs` | Observability, AI and the analytics LABs, each with its own storage identity | The description links no contract for this interface. | Recovery follows each engine's supported backup and restore process and POL-0021. |
 | SeaweedFS Iceberg REST catalog | `seaweedfs` | `labs/lakehouse` Flink, Spark and Trino entrypoints | Iceberg REST catalog (off since 2026-11-28, `-port.iceberg=0`) | The description records no failure handling for this interface. |
@@ -78,8 +78,9 @@ Consumers use declared `mng-db` identities, Qdrant, SeaweedFS storage identities
 
 #### Normal Flow
 
-Auth, Workflow, Tooling and Observability (Grafana) use declared `mng-db`
-identities; MLflow and Pact Broker provision their own `mng-pg` databases. AI
+Auth, Workflow and Observability (Grafana) use declared `mng-db`
+identities; MLflow provisions its own `mng-pg` database (Pact Broker moved to
+standalone `labs/pact-broker` on 2026-12-26). AI
 consumers that are configured for it use Qdrant. Observability, AI and the
 analytics LABs share SeaweedFS with their own storage identities. The
 `labs/lakehouse` Flink, Spark and Trino entrypoints consume the SeaweedFS
@@ -95,7 +96,13 @@ in management databases. No automatic ingestion pipeline exists.
 
 ## 배포·운영 토폴로지
 
-The root Compose includes every `infra/04-data` package; profiles select them:
+The root Compose includes every `infra/04-data` package, combining
+`infra/common-optimizations.yml` with each engine's Compose file (`mng-db`
+state under `${DEFAULT_MANAGEMENT_DIR}`; `dev-db` state under
+`${DEFAULT_DATA_DIR}`), and the hardening and Compose validators check secret,
+label, expose, and healthcheck consistency. Additional HA, lifecycle automation,
+and failover drills are not implemented for every engine and require a
+separately approved Requirement and ADR. Profiles select packages:
 `mng-db` by `mng`, `core`, `dev` and `local` (`mng-pg` also by `mlops`,
 `data-science` and `bi`); `dev-db` by `dev-data`,
 `analytics-engineering` and `quality-results`; `seaweedfs` by
@@ -119,6 +126,11 @@ search experiments use the OpenSearch cluster LAB.
 - [Backup policy](../../05.operations/02.policies/10.platform-and-backup/0021-backup-and-restore.md)
 - [Profile vocabulary](../../05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md)
 - [Development database policy](../../05.operations/02.policies/05.databases-and-storage/0100-development-database.md)
+- [Data hardening guide](../../05.operations/01.guides/05.databases-and-storage/0030-data-optimization-hardening.md)
+- [Data hardening policy](../../05.operations/02.policies/05.databases-and-storage/0030-data-optimization-hardening.md)
+- [Data hardening runbook](../../05.operations/03.runbooks/05.databases-and-storage/0030-data-optimization-hardening.md)
+- [Derived Compose image projection](../../../infra/tech-stack.versions.json)
+- Consolidated and retired the former Data Optimization and Hardening Architecture (`PROD-AD-0015`) into this description on 2026-12-30.
 
 Promoting a LAB topology into `infra/04-data` is an owner decision under the
 LAB promotion contract.

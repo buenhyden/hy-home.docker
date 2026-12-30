@@ -1,6 +1,6 @@
 ---
 title: "Workflow Tier (07-workflow) Architecture Description"
-version: "3.0.4"
+version: "3.1.0"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -97,8 +97,13 @@ Airflow, n8n and OAuth2 Proxy share `mng-valkey`, so its outage stops queued wor
 
 ## 배포·운영 토폴로지
 
-`workflow` selects Airflow and n8n; `workflow-airflow` and `workflow-n8n`
-select one each; core services are HOME. The `blog-ingestion`
+`workflow` selects Airflow and n8n (excluding Flower, which is selected
+separately by `airflow-flower`); `workflow-airflow` and `workflow-n8n`
+select one each; core services are HOME and resolve `${AIRFLOW_VALKEY_HOST:-mng-valkey}`
+and `${N8N_VALKEY_HOST:-mng-valkey}` to shared `mng-valkey`. Health-based boot
+order, worker/task-runner healthcheck gating, and n8n non-root plus secret
+guards are checked statically by the registered `infrastructure-hardening` gate
+in `.github/workflow-contract.yml`. The `blog-ingestion`
 capability profile selects the blog ingestion gateway, which shares isolated
 internal networks only with `n8n-worker` and Traefik. `n8n-worker` submits reports
 from Google Drive to it, and one receiver app on the Windows host reads and
@@ -111,8 +116,13 @@ contract is in the
 The description reflects the current tree at its `updated` date and history lives in Git.
 
 - [Airflow guide](../../05.operations/01.guides/08.workflows-and-automation/0050-airflow.md)
+- [Workflow optimization hardening guide](../../05.operations/01.guides/08.workflows-and-automation/0054-workflow-optimization-hardening.md)
+- [Workflow optimization hardening policy](../../05.operations/02.policies/08.workflows-and-automation/0054-workflow-optimization-hardening.md)
+- [Workflow optimization hardening runbook](../../05.operations/03.runbooks/08.workflows-and-automation/0054-workflow-optimization-hardening.md)
 - [Application authentication integration](../../05.operations/01.guides/03.identity-and-access/0079-application-auth-integration.md)
 - [Derived Compose image projection](../../../infra/tech-stack.versions.json)
+- Future hardening tracks Airflow DAG parse/schedule CI gates and worker autoscale criteria plus n8n workflow Git backup standardization and OpenBao credential integration; workflow services without tracked infra artifacts remain outside active scope.
+- Consolidated and retired the former 07-Workflow Optimization Hardening Architecture Description (`PROD-AD-0018`) into this description on 2026-12-30.
 
 ## Quality Attributes
 
@@ -145,6 +155,8 @@ its outage stops queued work in both engines.
 
 - [PROD-ADR-0004 Airflow and n8n hybrid](../02.decisions/0004-airflow-n8n-hybrid-workflow.md)
 - [PROD-ADR-0009 Selective Native OIDC](../02.decisions/0009-selective-native-oidc-for-native-auth-apps.md)
+- [PROD-ADR-0019 Native OIDC for Open WebUI and the Airflow UI](../02.decisions/0019-native-oidc-open-webui-and-airflow.md)
+- [PROD-ADR-0022 HOME Membership and Planned LABs](../02.decisions/0022-home-lab-membership.md)
 
 ### Requirement Mapping
 

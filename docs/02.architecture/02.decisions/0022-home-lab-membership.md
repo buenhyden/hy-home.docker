@@ -1,22 +1,19 @@
 ---
 title: "HOME Membership and Planned LABs"
-version: "2.0.10"
+version: "2.0.11"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-26"
+updated: "2026-12-30"
 artifact_id: "PROD-ADR-0022"
 parent_ids:
 - "PROD-AD-0004"
 - "PROD-AD-0009"
 - "PROD-AD-0011"
 - "PROD-AD-0012"
-- "PROD-AD-0015"
-- "PROD-AD-0020"
-- "PROD-AD-0021"
 created: "2026-11-09"
 ---
 
@@ -86,9 +83,6 @@ Evidence is the owner decisions of 2026-11-09 and 2026-11-10, the root Compose i
 - [PROD-AD-0009 Platform operations and verification](../01.descriptions/0009-tooling-architecture.md)
 - [PROD-AD-0011 Administration and experimentation](../01.descriptions/0011-laboratory-architecture.md)
 - [PROD-AD-0012 Data analytics](../01.descriptions/0012-data-analytics-architecture.md)
-- [PROD-AD-0015 Data hardening](../01.descriptions/0015-data-optimization-hardening-architecture.md)
-- [PROD-AD-0020 Platform operations and quality hardening](../01.descriptions/0020-tooling-optimization-hardening-architecture.md)
-- [PROD-AD-0021 Admin and experiment tools hardening](../01.descriptions/0021-laboratory-optimization-hardening-architecture.md)
 - [REQ-0005 Data analytics](../../01.requirements/0005-data-analytics.md)
 - [PROD-ADR-0012 DEV TimescaleDB and load tools](0012-dev-timescale-influx-retirement-and-load-tools.md)
 - [POL-0094 Lakehouse](../../05.operations/02.policies/15.labs/0094-lakehouse.md)

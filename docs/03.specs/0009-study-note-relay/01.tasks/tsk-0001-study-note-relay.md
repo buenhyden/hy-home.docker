@@ -1,8 +1,8 @@
 ---
 title: "Study Note Relay Task"
-version: 0.1.7
+version: 0.1.8
 type: sdlc/task
-status: draft
+status: in-progress
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -55,6 +55,14 @@ reports by blog-data and its answers: no email and no Telegram message of a new 
 with the round key and the reason only, exactly three key forms, and 0 without an address as a
 normal round. The start on the host waits for the word of blog-data.
 
+#### Package Approval
+
+Source: user. On 2026-12-30 @buenhyden approved the package follow-up ("1,2,3"),
+promoting SPEC-0009 and SPEC-0009-PLAN-0001 from `draft` to `approved` and
+advancing this Task to `in-progress` for ongoing W4 observation tracking. W2
+study-note relay activation remains held until an independent review and
+blog-data's go-ahead.
+
 #### W4 Order
 
 Source: user. On 2026-12-29 @buenhyden passed on the word of blog-data that its receiver and
@@ -84,6 +92,20 @@ relay of the study notes off. The user shared the folders with the service accou
   `brief-20261229-0710-am` was written at 08:00. The two reviews are switched on as well. The
   first `daily-review` was accepted at 20:28:06 the same day, one run after its document was
   made at 20:18:16, and blog-data confirmed the note and its ACK at 20:30.
+- W4 (2026-12-30 observation): read-only ledger check (`research_mail`: `vault_note.source`
+  and `vault_note.note`, value-free metadata only) confirmed all three personal sources
+  (`brief`, `daily-review`, `weekly-review`) remain enabled with no problem flag, and a second
+  morning brief (`brief-20261230-0710-am`) was delivered (`export_state=done`,
+  `answer=accepted` at 07:48 KST). No `weekly-review` row exists yet, so E07 remains `NOT_RUN`.
+
+#### Lifecycle Events
+
+| Artifact | From | To | Evidence |
+| --- | --- | --- | --- |
+| SPEC-0009 | draft | approved | #package-approval |
+| SPEC-0009-PLAN-0001 | draft | approved | #package-approval |
+| SPEC-0009-TSK-0001 | draft | ready | #package-approval |
+| SPEC-0009-TSK-0001 | ready | in-progress | #work-performed |
 
 ### Blockers and Decisions
 
@@ -116,6 +138,7 @@ relay of the study notes off. The user shared the folders with the service accou
 | E08 | AC-0006 | W4 | observation | One real `brief` | The running n8n and Gateway | - | - | PASS | This Task: work performed, W4 | true | - |
 | E09 | AC-0001 | W1 | automated | A correction of a delivered note whose seven days end during an outage | PostgreSQL container without a network | `HYHOME_INTEGRATION=1 python3 -m unittest tests.validation.test_n8n_study_note_relay` | 0 | PASS | This Task: the new test failed before the change | true | - |
 | E10 | AC-0006 | W4 | observation | One real `daily-review` | The running n8n and Gateway | - | - | PASS | This Task: work performed, W4 | true | - |
+| E11 | AC-0006 | W4 | observation | 2026-12-30 ledger check (`brief-20261230-0710-am` `done`/`accepted` at 07:48 KST; 0 `weekly-review` rows) | PostgreSQL (`research_mail`: `vault_note.source`, `vault_note.note`) | - | 0 | PASS | This Task, agent-read (value-free metadata): confirms ongoing `brief` delivery; E07 stays `NOT_RUN` for first `weekly-review` | false | - |
 
 ### Resolution Links
 
@@ -148,4 +171,4 @@ the open conditions in RUN-0053.
 
 ### Next Owner
 
-@buenhyden, for the approval of the package and the prerequisites of W2.
+@buenhyden, for the first `weekly-review` observation (W4), the prerequisites and independent review before W2 (after blog-data go-ahead), and criterion acceptance.

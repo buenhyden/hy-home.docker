@@ -2,7 +2,7 @@
 title: "Study Note Relay Plan"
 version: 0.1.3
 type: sdlc/plan
-status: draft
+status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker

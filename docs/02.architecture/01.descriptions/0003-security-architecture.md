@@ -1,13 +1,13 @@
 ---
 title: "Security Tier Architecture Description"
-version: "4.0.2"
+version: "4.1.0"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "PROD-AD-0003"
 parent_ids:
 - "REQ-0003"
@@ -65,9 +65,11 @@ flowchart LR
 ```
 
 `openbao-agent` (`infra/03-security/openbao/config/agent.hcl`) reads AppRole
-material from mounted secret files, obtains a renewable token and writes the
-approved templates to the declared output volume. Its own listener serves only
-`/agent/v1/metrics`. Human OIDC group claims map to narrow policies under
+material from mounted secret files, keeps its restricted renewable token sink at
+`/openbao/agent/token`, and writes approved least-privilege templates under
+`/openbao/out/<service>/` (bind-mounted from `${DEFAULT_SECURITY_DIR}/openbao/out`),
+separating source secret custody from rendered output. Its own listener serves
+only `/agent/v1/metrics`. Human OIDC group claims map to narrow policies under
 `config/policies/`; root is break-glass. The initial and temporary recovery
 roots are revoked only after a working non-root administrative path, Agent
 rendering, a protected snapshot and denial tests exist.
@@ -110,7 +112,10 @@ Single-node Raft is not HA: an OpenBao outage stops new renders until it is unse
 are selected by `core`, `dev`, `local`, `security` or `secrets` and join
 `secrets_net` and `obs_net`; `openbao` also joins `edge_net`. The root Compose
 project owns shared networks, secrets and selection, so leaf-only Compose
-execution is not root-stack readiness evidence. The former Vault data tree
+execution is not root-stack readiness evidence. The registered hardening and
+Compose validators check the tracked configuration; Raft 3-node, auto-unseal,
+and a remote audit sink are not current implementation and require a separately
+approved Requirement and ADR. The former Vault data tree
 was disposed of on 2026-09-25 (POL-0021), and the isolated readiness rig no
 longer runs Vault, so no Vault component remains. Prometheus declares
 an `openbao` scrape job (`infra/06-observability/prometheus/config/prometheus.dev.yml`);
@@ -120,7 +125,9 @@ scrape success is not asserted here.
 
 - [OpenBao custody policy](../../05.operations/02.policies/04.security-and-secrets/0085-openbao.md)
 - [OpenBao operations](../../05.operations/01.guides/04.security-and-secrets/0085-openbao.md)
+- [OpenBao runbook](../../05.operations/03.runbooks/04.security-and-secrets/0085-openbao.md)
 - [Derived Compose image projection](../../../infra/tech-stack.versions.json)
+- Consolidated and retired the former Security Optimization and Hardening Architecture (`PROD-AD-0014`) into this description on 2026-12-30.
 
 Cluster expansion needs a separate design with failure-domain evidence.
 
