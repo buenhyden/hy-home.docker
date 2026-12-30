@@ -265,7 +265,7 @@
         "value": null,
         "status": "PLANNED_OUTPUT",
         "owner": "WIKI-02",
-        "need": "infra/04-data/qdrant/provision/hy-home-llm-wiki.json: collection hy-home-llm-wiki-g0001 behind alias hy-home-llm-wiki, 768 Cosine; reader r on the alias, collector rw on the generation collection, management key on server A only; isolated run passed; creation held by the owner"
+        "need": "infra/04-data/qdrant/provision/hy-home-llm-wiki.json: collection hy-home-llm-wiki-g0001 behind alias hy-home-llm-wiki, 768 Cosine, graph and compressed vectors held in memory, indexes source, from, to and document as the Wiki makes them; reader r on the alias, collector rw on the generation collection, management key on server A only; isolated run passed; creation held by the owner"
       },
       "access": [
         "read",
@@ -313,7 +313,7 @@
         "value": null,
         "status": "PLANNED_OUTPUT",
         "owner": "WIKI-02",
-        "need": "embeddinggemma-2:740m (digest f4981a15b998) on server B Ollama 0.40.19 through /api/embed with task prompts and truncate:false; 768 dimensions; inputs over about 2,048 tokens get 413, so chunks stay under it; on GPU, about 50 chunks/s saturated from batch 8, so concurrency 2, batch 32, connect timeout 5 s and request timeout 60 s; an unreachable server B fails the run as PARTIAL; model digest is recorded per generation and a new digest means a new generation"
+        "need": "embeddinggemma-2:740m-q8_0 (digest f4981a15b998) on server B Ollama 0.40.19 through /api/embed with task prompts and truncate:false; 768 dimensions; inputs over about 2,048 tokens get 413, so chunks stay under it; on GPU, about 50 chunks/s saturated from batch 8, so batch 8, connect timeout 2 s and request timeout 120 s; an unreachable server B fails the run as PARTIAL; model digest is recorded per generation and a new digest means a new generation"
       },
       "access": [
         "embed"
@@ -359,7 +359,7 @@
         "value": null,
         "status": "PLANNED_OUTPUT",
         "owner": "WIKI-04",
-        "need": "access-policy.json: Keycloak SSO for the UI and operator only; per-client bearer tokens for Hermes A and the n8n dispatch with wiki:search, wiki:evidence or wiki:jobs, 90-day lifetime, hash verification in the app; no browser session as a machine credential"
+        "need": "access-policy.json: Keycloak SSO for the UI and operator only; per-client bearer tokens for Hermes A and the n8n dispatch with evidence:read for Hermes, and job:submit and job:read for the dispatch, 90-day lifetime, hash verification in the app; no browser session as a machine credential"
       },
       "access": [
         "login"
@@ -488,7 +488,7 @@
       "value": null,
       "status": "PLANNED_OUTPUT",
       "owner": "WIKI-04",
-      "need": "client token hash deletion, AppRole secret ID destroy and token revoke, Qdrant tokens with exp of at most 24 h; retrieval-response.schema.json fixes NO_EVIDENCE, TIME_SCOPE_UNRESOLVED, AUTH_DENIED, AUTH_UNAVAILABLE and SEARCH_ERROR; the app enforces them on every request"
+      "need": "client tokens ended with the Wiki's `callers end`, AppRole secret ID destroy and token revoke, Qdrant tokens with exp of at most 24 h; retrieval-response.schema.json fixes NO_EVIDENCE, TIME_SCOPE_UNRESOLVED, AUTH_DENIED, AUTH_UNAVAILABLE and SEARCH_ERROR; the app enforces them on every request"
     }
   },
   "handoffs": [

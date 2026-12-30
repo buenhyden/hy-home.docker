@@ -3,7 +3,7 @@
 
 The access policy is refused when a machine route accepts a browser SSO
 session, when a server B (Windows .22) principal can reach an A-only route or
-write, when anyone but the provisioner on server A (Linux .13) can manage a
+write, when a route names a right the Wiki does not have, when anyone but the provisioner on server A (Linux .13) can manage a
 store, when a machine
 credential lacks its lifetime, rotation or revocation, when a Qdrant grant
 names a wildcard, vault-notes or an over-long lifetime, when a database grant
@@ -35,6 +35,32 @@ QDRANT_SPEC = ROOT / "infra/04-data/qdrant/provision/hy-home-llm-wiki.json"
 LEDGER = ROOT / "infra/09-platform-ops/service-integration/interface-policy.json"
 MAX_CLIENT_DAYS = 90
 READ_ONLY = {"read"}
+# The rights of the Wiki (its access.py) that may be planned here. An unknown name would
+# grant nothing there, and a check that looks for a renamed one would pass in silence.
+# answer:external is left out on purpose: it spends money at other companies.
+WIKI_RIGHTS = {
+    "source:read",
+    "source:register",
+    "source:approve",
+    "source:revoke",
+    "job:submit",
+    "job:read",
+    "job:cancel",
+    "evidence:read",
+    "page:propose",
+    "page:review",
+}
+SERVER_B_RIGHTS = {"evidence:read"}
+SERVER_B_PATHS = {"/", "/mcp", "/v1/search", "/v1/evidence"}
+READ_TOOLS = {
+    "wiki_search",
+    "wiki_evidence",
+    "wiki_pages",
+    "wiki_page",
+    "wiki_relations",
+    "wiki_source_changes",
+}
+HOSTS = {"A", "B"}
 
 
 def check_access(
@@ -42,18 +68,30 @@ def check_access(
 ) -> list[str]:
     errors = []
     routes = {r["id"]: r for r in policy["routes"]}
-    clients = {c["id"] for c in ledger.get("clients", [])}
+    clients = {c["id"]: c.get("host") for c in ledger.get("clients", [])}
     max_hours = policy["token_rules"]["qdrant"]["max_ttl_hours"]
     for route in policy["routes"]:
+        if not route["from"] or not set(route["from"]) <= HOSTS:
+            errors.append(f"route {route['id']}: from must be A or B")
+        if "B" in route["from"] and set(route["paths"]) - SERVER_B_PATHS:
+            errors.append(
+                f"route {route['id']}: server B gets only the paths {sorted(SERVER_B_PATHS)}"
+            )
         if route["kind"] == "machine" and route["auth"] != "bearer":
             errors.append(
                 f"route {route['id']}: a machine route needs a bearer, not a browser session"
             )
-        if "B" in route["from"] and set(route["scopes"]) & {"wiki:jobs", "wiki:admin"}:
-            errors.append(f"route {route['id']}: jobs and admin stay A-only")
+        if unknown := set(route["scopes"]) - WIKI_RIGHTS:
+            errors.append(f"route {route['id']}: unknown rights {sorted(unknown)}")
+        if "B" in route["from"] and set(route["scopes"]) - SERVER_B_RIGHTS:
+            errors.append(f"route {route['id']}: server B gets only evidence:read")
     for p in policy["principals"]:
         name = f"principal {p['id']}"
         grants = p["grants"]
+        if not p["hosts"] or not set(p["hosts"]) <= HOSTS:
+            errors.append(f"{name}: hosts must be A or B")
+        if "B" in p["hosts"] and p.get("stores"):
+            errors.append(f"{name}: a server B principal holds no store")
         for route_id in p["routes"]:
             route = routes.get(route_id)
             if route is None:
@@ -83,6 +121,10 @@ def check_access(
         if p["kind"] == "machine":
             if p.get("client") and p["client"] not in clients:
                 errors.append(f"{name}: client {p['client']} is not in the ledger")
+            elif p.get("client") and clients[p["client"]] not in p["hosts"]:
+                errors.append(
+                    f"{name}: client {p['client']} is on {clients[p['client']]}"
+                )
             cred = p.get("credential") or {}
             for key in ("ref", "rotation", "revocation"):
                 if not cred.get(key):
@@ -158,6 +200,7 @@ def check_access(
                 errors.append(
                     f"{name}: Qdrant token lifetime must be 1 to {max_hours} hours"
                 )
+    errors += _check_handoffs(policy)
     if not policy["token_rules"]["qdrant"]["exp_required"]:
         errors.append("token rules: Qdrant tokens must carry exp")
     rules = policy["token_rules"]["qdrant"]
@@ -169,6 +212,25 @@ def check_access(
         errors.append(
             "token rules: the app never gets manage, create-collection or alias"
         )
+    return errors
+
+
+def _check_handoffs(policy: dict) -> list[str]:
+    """What is handed to server B must be what the routes and principals allow."""
+    errors = []
+    open_to_b = {r["id"] for r in policy["routes"] if "B" in r["from"]}
+    if set(policy["handoffs"]["NET-W02"]["from_B"]) != open_to_b:
+        errors.append(
+            f"handoff NET-W02: from_B differs from the routes {sorted(open_to_b)}"
+        )
+    holders = {p["client"]: p for p in policy["principals"] if p.get("client")}
+    for item in policy["handoffs"]["NET-W03"]:
+        name = f"handoff {item['client']}"
+        holder = holders.get(item["client"], {})
+        if set(item["scopes"]) != set(holder.get("scopes", [])):
+            errors.append(f"{name}: scopes differ from its principal")
+        if beyond := set(item["tools"]) - READ_TOOLS:
+            errors.append(f"{name}: tools beyond reading {sorted(beyond)}")
     return errors
 
 
@@ -216,8 +278,6 @@ def _expected_items(principal: dict) -> set[str]:
     items = {f"db-{stores['pg_role']}"} if stores.get("pg_role") else set()
     access = (stores.get("qdrant") or {}).get("access")
     items |= {"r": {"qdrant-reader"}, "rw": {"qdrant-collector"}}.get(access, set())
-    if principal.get("verifies_clients"):
-        items.add("client-token-hashes")
     return items
 
 

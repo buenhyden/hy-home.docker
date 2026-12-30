@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Operations Runbook'
-version: 0.6.2
+version: 0.6.3
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
@@ -43,28 +43,27 @@ next_review_at: '2027-05-28'
 | Step | Action | Expected Result | On Failure |
 | --- | --- | --- | --- |
 | 1 | 경보별 첫 확인(아래 표) | 원인이 의존 서비스인지 Wiki 앱인지 나뉨 | 둘 다 아니면 Wiki 앱 소유자에게 넘김 |
-| 2 | 서버 B 장애면 B를 복구 | `ollama_up`이 1로 돌아오고 경보 해제 | [Ollama 런북](0056-ollama.md)으로 넘김. A에 대체 모델을 띄우지 않음 |
-| 3 | 모델 누락이면 같은 digest로 다시 받음 | `ollama_model_info{model_name="embeddinggemma-2:740m"}` 복귀 | digest가 다르면 새 세대 재색인으로 전환 |
+| 2 | 서버 B가 꺼져 있으면 켤지 소유자에게 확인. 꺼져 있어도 단어 검색은 되며 경보는 없음 | `ollama_up`이 1로 돌아옴 | [Ollama 런북](0056-ollama.md)으로 넘김. A에 대체 모델을 띄우지 않음 |
+| 3 | 모델 누락이면 같은 digest로 다시 받음 | `ollama_model_info{model_name="embeddinggemma-2:740m-q8_0"}` 복귀 | digest가 다르면 새 세대 재색인으로 전환 |
 | 4 | 색인 지연·오류면 마지막 수집의 PARTIAL 사유 확인 | 원인 제거 뒤 새 세대가 검증되고 alias 전환 | 공개 세대를 유지하고 Wiki 앱 소유자에게 넘김 |
 | 5 | dead letter는 사유를 확인하고 승인 뒤 같은 멱등키로 재처리 | 작업이 succeeded와 검증된 receipt로 끝남 | 재처리하지 않고 사유를 기록 |
 | 6 | 데이터 복원이 필요하면 아래 복원 순서를 따름 | 독립 대상에서 digest와 조회가 맞음 | 원본을 건드리지 않고 중단 |
 
 | 경보 | 먼저 확인할 것 |
 | --- | --- |
-| `ServerBOllamaDown` | 서버 B 전원과 Ollama 서비스, A에서 `curl -s http://192.168.0.22:11434/api/version` |
-| `WikiEmbeddingModelMissing` | `curl -s http://192.168.0.22:11434/api/tags`에 `embeddinggemma-2:740m`과 기록된 digest가 있는지 |
+| `WikiEmbeddingModelMissing` | `curl -s http://192.168.0.22:11434/api/tags`에 `embeddinggemma-2:740m-q8_0`과 기록된 digest가 있는지 |
 | `WikiTelemetryLost` | Wiki 앱 container 상태와 Alloy의 Wiki OTLP 수신기 |
-| `WikiJobBacklogStale` | n8n dispatch 실행 기록, 앱 worker, 서버 B 경보 |
+| `WikiJobBacklogStale` | n8n dispatch 실행 기록, 앱 worker, 서버 B의 `ollama_up` |
 | `WikiDeadLetterJobs` | dead letter 사유. 자동 재처리하지 않습니다 |
 | `WikiIndexStale` | 마지막 검증 세대와 수집 PARTIAL 사유 |
 | `WikiRetrievalErrorRate` | Qdrant·dev-pg 경보와 앱 로그의 SEARCH_ERROR 원인 |
-| `WikiAuthUnavailable` | Keycloak·OpenBao 상태와 앱의 token hash 조회. 이전 허용 cache로 응답하지 않습니다 |
+| `WikiAuthUnavailable` | dev-pg 상태. 호출자와 token hash는 Wiki DB에 있으며, 이전 허용 cache로 응답하지 않습니다 |
 
 복원 순서는 다음과 같습니다.
 
 1. Wiki DB를 독립 대상에 복원합니다. pgBackRest는 cluster 전체를, 논리 백업은 관리자 `pg_dump --clean --if-exists`를 씁니다. reader 역할은 표를 읽을 권한이 없어 dump에 쓰지 않습니다. 발급 job은 Wiki 표의 권한을 주지 않으므로, 역할을 다시 만든 뒤에는 Wiki의 마이그레이션을 다시 실행합니다.
 2. 행 수와 digest를 원본 시점 기록과 비교합니다.
-3. tombstone을 먼저 적용하고, 이어서 현재 접근 정책과 철회 장부(철회된 client token hash, 제거된 원천)를 다시 적용합니다. 복원본에 남은 옛 권한이나 철회된 본문이 되살아나면 멈춥니다.
+3. tombstone을 먼저 적용하고, 제거된 원천을 다시 거둡니다. 복원 시점 뒤에 끝낸 토큰과 권한도 되살아나므로, API를 열기 전에 모든 호출자의 토큰을 `callers end <호출자>`로 끝내고, 권한을 접근 정책대로 다시 준 뒤(`deny --all`, `allow`) 새 토큰을 발급합니다. 복원본에 남은 옛 권한이나 철회된 본문이 되살아나면 멈춥니다.
 4. 살아 있는 chunk만 새 세대 collection으로 재생성합니다(`collection.py --generation-only`).
 5. alias 원장(`~/.hy-home-qdrant-alias.fence.json`)은 백업하지 않으며 복원본으로 덮지 않습니다. 원장을 잃었다면 그 전에 발급된 게시자 lease가 모두 만료된 뒤에만 `--init-fence`로 다시 만듭니다. 새 원장은 토큰 0에서 시작하므로, 그 전에 만들면 이미 쓴 토큰보다 낮은 늦은 게시자를 막지 못합니다.
 6. alias를 연결합니다. 독립 복원 대상처럼 alias가 없으면 spec의 `collection`을 복원한 세대로 두고 `collection.py <spec>`으로 alias를 만듭니다. alias가 이미 있으면 검증한 세대로 전환합니다(`collection.py --switch-from <이전> --switch-to <새> --fence <토큰>`). 게시자 lease의 fencing 토큰이 원장의 가장 큰 값 이하이면 늦은 게시자로 보고 쓰기 전에 거부합니다. 원장은 처음 한 번 `--init-fence`로 만들고, 원장이 없으면 전환하지 않습니다. 결과가 "sent but not confirmed"이면 alias를 읽어 실제 세대에서 새 토큰으로 이어 갑니다. 전환은 단일 게시자 잠금(`--lock-file`) 안에서 직전에 alias를 다시 읽고, 다른 세대로 바뀌었거나 index 자료형이 다르면 아무것도 바꾸지 않고 멈춥니다. 출력 receipt의 `observed`가 새 세대인지 기록합니다. 기존 collection이나 alias를 지우고 다시 만드는 복구는 하지 않습니다.

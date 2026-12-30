@@ -92,7 +92,10 @@ class _MockQdrant:
     inject another publisher's alias change between the helper's reads.
     """
 
-    def __init__(self, alias_target, payload_type=None, on_target_read=None):
+    def __init__(
+        self, alias_target, payload_type=None, on_target_read=None, storage=None
+    ):
+        self.storage = storage
         self.alias = alias_target
         self.payload_type = payload_type
         self.on_target_read = on_target_read
@@ -116,7 +119,10 @@ class _MockQdrant:
             }
             return 200, {
                 "result": {
-                    "config": {"params": {"vectors": Q_SPEC["vectors"]}},
+                    "config": {
+                        "params": {"vectors": Q_SPEC["vectors"]},
+                        **(self.storage or Q_SPEC["storage"]),
+                    },
                     "payload_schema": schema,
                 }
             }
@@ -149,6 +155,54 @@ class ProvisionHelperTests(unittest.TestCase):
             collection.provision(self.spec(), mock)
         self.assertEqual(mock.mutations(), [])
 
+    def test_a_collection_kept_on_disk_is_refused_without_change(self):
+        # Without these settings a first search read the slow disk for 10 to 20 s.
+        for storage in (
+            {"hnsw_config": {"m": 16}, "quantization_config": None},
+            {**Q_SPEC["storage"], "quantization_config": {"scalar": {"type": "int8"}}},
+        ):
+            mock = _MockQdrant(self.G1, storage=storage)
+            with (
+                self.subTest(storage=storage),
+                self.assertRaisesRegex(RuntimeError, "storage settings"),
+            ):
+                collection.provision(self.spec(), mock)
+            self.assertEqual(mock.mutations(), [])
+
+    def test_the_definition_is_the_collection_the_wiki_makes(self):
+        # Wiki: vectors.py, create. Literal, because the mock reads the definition.
+        self.assertEqual({"size": 768, "distance": "Cosine"}, Q_SPEC["vectors"])
+        self.assertEqual(
+            {
+                "hnsw_config": {"memory": "pinned"},
+                "quantization_config": {
+                    "scalar": {"type": "int8", "quantile": 0.99, "memory": "pinned"}
+                },
+            },
+            Q_SPEC["storage"],
+        )
+        self.assertEqual(
+            {
+                "source": "integer",
+                "from": "integer",
+                "to": "integer",
+                "document": "keyword",
+            },
+            Q_SPEC["payload_indexes"],
+        )
+
+    def test_a_switch_refuses_a_generation_kept_on_disk(self):
+        mock = _MockQdrant(self.G1, storage={"hnsw_config": {}})
+        with self.assertRaisesRegex(RuntimeError, "storage settings"):
+            collection.switch(self.spec(self.G2), mock, self.G1, self.G2)
+        self.assertEqual(mock.mutations(), [])
+
+    def test_storage_names_only_known_settings(self):
+        spec = self.spec()
+        spec["storage"]["optimizers_config"] = {}
+        with self.assertRaisesRegex(ValueError, "storage"):
+            collection.validate(spec)
+
     def test_matching_indexes_are_left_alone(self):
         mock = _MockQdrant(self.G1)
         self.assertEqual(collection.provision(self.spec(), mock), [])
@@ -161,6 +215,7 @@ class ProvisionHelperTests(unittest.TestCase):
             "query_prefix": "q: ",
             "document_prefix": "d: ",
             "max_input_tokens": 512,
+            "piece_characters": 100,
         }.items():
             spec = self.spec()
             spec["embedding"][field] = value
@@ -597,6 +652,17 @@ class IsolatedQdrantTests(unittest.TestCase):
         self.assertIn("collection", first)
         self.assertIn("alias", first)
         self.assertEqual(collection.provision(copy.deepcopy(Q_SPEC), self.admin), [])
+        # What the server kept is what the Wiki's own command makes.
+        made = self.admin.call("GET", f"/collections/{Q_SPEC['collection']}")[1]
+        config = made["result"]["config"]
+        self.assertEqual("pinned", config["hnsw_config"]["memory"])
+        self.assertEqual(
+            {"type": "int8", "quantile": 0.99, "memory": "pinned"},
+            config["quantization_config"]["scalar"],
+        )
+        self.assertEqual(
+            {"source", "from", "to", "document"}, set(made["result"]["payload_schema"])
+        )
         other_size = copy.deepcopy(Q_SPEC)
         other_size["vectors"]["size"] = other_size["embedding"]["dimension"] = 512
         # Recorded, so the live size conflict is what refuses it.

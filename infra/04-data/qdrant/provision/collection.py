@@ -30,6 +30,7 @@ from pathlib import Path
 NAME = re.compile(r"[a-z][a-z0-9-]{1,62}\Z")
 INDEX_TYPES = {"keyword", "integer", "bool", "float", "datetime"}
 RESERVED = {"vault-notes"}
+STORAGE = {"hnsw_config", "quantization_config"}
 # The fields whose change makes stored vectors incomparable.
 FINGERPRINTED = (
     "model",
@@ -39,6 +40,7 @@ FINGERPRINTED = (
     "document_prefix",
     "truncate",
     "max_input_tokens",
+    "piece_characters",
 )
 
 
@@ -58,6 +60,7 @@ def validate(spec: dict) -> dict:
         "alias",
         "collection",
         "vectors",
+        "storage",
         "payload_indexes",
         "embedding",
         "access",
@@ -86,6 +89,8 @@ def validate(spec: dict) -> dict:
         "dimension"
     ):
         raise ValueError("vector size must equal the embedding dimension")
+    if not isinstance(spec["storage"], dict) or not set(spec["storage"]) <= STORAGE:
+        raise ValueError("storage names an unknown setting")
     if not all(t in INDEX_TYPES for t in spec["payload_indexes"].values()):
         raise ValueError("unknown payload index type")
     recorded = spec["generations"].get(collection.rsplit("-", 1)[1])
@@ -128,7 +133,9 @@ def provision(spec: dict, client: Qdrant, link_alias: bool = True) -> list[str]:
     status, body = client.call("GET", f"/collections/{name}")
     if status == 404:
         status, _ = client.call(
-            "PUT", f"/collections/{name}", {"vectors": spec["vectors"]}
+            "PUT",
+            f"/collections/{name}",
+            {"vectors": spec["vectors"], **spec["storage"]},
         )
         if status != 200:
             raise RuntimeError(f"collection create failed ({status})")
@@ -141,6 +148,10 @@ def provision(spec: dict, client: Qdrant, link_alias: bool = True) -> list[str]:
         ):
             raise RuntimeError(
                 "existing collection has other vector parameters; refused"
+            )
+        if not _holds(spec["storage"], body["result"]["config"]):
+            raise RuntimeError(
+                "existing collection has other storage settings; refused"
             )
     else:
         raise RuntimeError(f"collection read failed ({status})")
@@ -172,6 +183,15 @@ def provision(spec: dict, client: Qdrant, link_alias: bool = True) -> list[str]:
     elif target != name:
         raise RuntimeError("alias points to another collection; switch it by review")
     return changes
+
+
+def _holds(stated, actual) -> bool:
+    """Whether every stated setting has its value; the server adds defaults."""
+    if isinstance(stated, dict):
+        return isinstance(actual, dict) and all(
+            _holds(value, actual.get(key)) for key, value in stated.items()
+        )
+    return stated == actual
 
 
 def _index_types(body: dict) -> dict:
@@ -330,6 +350,8 @@ def switch(
         spec["vectors"]["distance"],
     ):
         raise RuntimeError("target generation has other vector parameters")
+    if not _holds(spec["storage"], body["result"]["config"]):
+        raise RuntimeError("target generation has other storage settings")
     _refuse_drift(spec, _index_types(body))
     if _alias_target(client, spec["alias"]) != expected:
         raise RuntimeError("alias does not point at the expected generation")

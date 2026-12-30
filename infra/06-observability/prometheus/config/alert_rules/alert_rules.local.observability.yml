@@ -82,7 +82,9 @@ groups:
   - name: gatus_alerts
     rules:
       - alert: GatusEndpointFailing
-        expr: min by (group, name) (gatus_results_endpoint_success{job="gatus"}) == 0
+        # Server B is the owner's desktop computer and often off (owner, 2026-12-30).
+        # The Gatus page still shows it.
+        expr: min by (group, name) (gatus_results_endpoint_success{job="gatus",name!="Ollama (server B)"}) == 0
         for: 5m
         labels:
           severity: warning

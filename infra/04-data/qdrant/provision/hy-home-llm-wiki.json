@@ -4,38 +4,39 @@
   "alias": "hy-home-llm-wiki",
   "collection": "hy-home-llm-wiki-g0001",
   "vectors": {"size": 768, "distance": "Cosine"},
+  "storage": {
+    "hnsw_config": {"memory": "pinned"},
+    "quantization_config": {"scalar": {"type": "int8", "quantile": 0.99, "memory": "pinned"}}
+  },
   "payload_indexes": {
-    "source_repository": "keyword",
-    "source_revision": "keyword",
-    "path": "keyword",
-    "generation": "integer",
-    "acl": "keyword",
-    "language": "keyword",
-    "chunker_version": "keyword",
-    "tombstoned": "bool"
+    "source": "integer",
+    "from": "integer",
+    "to": "integer",
+    "document": "keyword"
   },
   "embedding": {
     "host": "server B native Ollama",
-    "model": "embeddinggemma-2:740m",
+    "model": "embeddinggemma-2:740m-q8_0",
     "digest": "f4981a15b99858ad1f2e0729416e526be7b4f428291b40082b9e4f7b27b5f62f",
     "ollama_version": "0.40.19",
     "endpoint": "/api/embed",
     "dimension": 768,
     "query_prefix": "task: search result | query: ",
-    "document_prefix": "title: none | text: ",
+    "document_prefix": "title: {path} {heading} | text: ",
     "truncate": false,
     "max_input_tokens": 2048,
+    "piece_characters": 1500,
     "placement": "GPU on server B, 531 MB in VRAM, llama.cpp runner, 5 minute keep-alive",
     "client": {
-      "connect_timeout_seconds": 5,
-      "request_timeout_seconds": 60,
+      "connect_timeout_seconds": 2,
+      "request_timeout_seconds": 120,
       "max_concurrency": 2,
-      "batch_size": 32,
+      "batch_size": 8,
       "measured_chunks_per_second": 50,
       "on_unavailable": "fail the run as PARTIAL; never publish a generation with missing vectors"
     }
   },
-  "generations": {"g0001": "sha256:06a001b8adf5af4d002f247d9a58f2dd70ba2aa752ed16c2e063170c0a9f96a6"},
+  "generations": {"g0001": "sha256:340b329ad2c804d6284572a2160458a2d328b3b0487da54f8d00407468880e56"},
   "access": {
     "reader": {"name": "alias", "access": "r"},
     "collector": {"name": "collection", "access": "rw"},
