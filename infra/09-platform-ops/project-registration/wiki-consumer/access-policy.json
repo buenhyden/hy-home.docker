@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "hy-home-llm-wiki",
   "audience": "hy-home-llm-wiki-api",
-  "status": "PLANNED_OUTPUT: the Qdrant tokens are renewed on the host since 2026-12-30; no client token is issued and the Wiki does not run yet; the routes for server B are live in traefik/dynamic/wiki.yml",
+  "status": "PLANNED_OUTPUT: the Qdrant tokens are renewed on the host since 2026-12-30; the Wiki runs since that day, and its caller for Hermes holds evidence:read only; the check from server B and the caller of the n8n dispatch are open; the routes for server B are live in traefik/dynamic/wiki.yml",
   "routes": [
     {
       "id": "ui",

@@ -1,13 +1,13 @@
 ---
 title: "Firecrawl Recovery Runbook"
-version: "1.3.12"
+version: "1.3.13"
 type: "operation/runbook"
-status: "draft"
+status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-29"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "RUN-0113"
 parent_ids:
@@ -242,7 +242,7 @@ host 포트 게시, internal 망 밖의 연결, 공유 저장소 사용, 비밀 
 
 ### Unverified Conditions
 
-- 소비자 연결: Hermes·OpenClaw(D-CLIENT), n8n worker(D-N8N).
+- 소비자 연결: Hermes(D-CLIENT), n8n worker(D-N8N).
 - metrics 수집: harness가 포트를 `NUQ_WORKER_START_PORT`부터 차례로 배정해 NuQ worker는 3006, prefetch는 3007, reconciler는 3008에서 `/health`·`/metrics`에 응답한다(코드 기본값 3011·3012는 단독 실행용). 수집은 `firecrawl-metrics-proxy`를 거쳐 Prometheus가 한다.
 - 운영 복원의 한계: 2026-12-22에 일일 snapshot의 dump로 실행해 통과했다(복원 2초, 접수 중단 124초). 작업이 없던
   때라 `nuq` 표 4개는 0행이었고 `firecrawl_gate`의 두 표는 2행씩이었다. 데이터가 있을 때의 복원은 같은 날 격리

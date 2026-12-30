@@ -1,13 +1,13 @@
 ---
 title: 'Service Interface Network Policy'
-version: "0.8.7"
+version: "0.8.8"
 type: operation/policy
-status: draft
+status: "active"
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-29"
+updated: "2026-12-30"
 layer: operations
 artifact_id: POL-0111
 parent_ids:
@@ -29,7 +29,7 @@ next_review_at: '2027-05-27'
 
 ### Applies To
 
-- 대상: root include closure의 모든 서비스·router·host publication. 현재 수는 `check-interface-policy.py` 출력이 정본이다(2026-12-11: 서비스 89개, Docker label router 34개, file provider router 9개, host publication 18개, interface 150행; 2026-12-07에는 91·36·7·18·152였다). 2026-12-05 OpenSearch 퇴역과 Open Notebook·SurrealDB의 LAB 이동을 반영했고, 2026-12-07 기준으로 내부 전용 `firecrawl-metrics-proxy`(#1522·#1531), `dev-pg-windows-reader-provision`, `mng-pg-windows-reader-provision`(D-WDB)이 늘고 `crawl4ai-loopback` 서비스와 `127.0.0.1:11235`, Alloy `127.0.0.1:4320`, SearXNG `127.0.0.1:8890` 게시가 빠졌다(HERMES-MOVE-H01 종료). 서버 A(Linux, `enp4s0` `192.168.0.13/24`·`192.168.0.14/24`)와 서버 B(Windows `192.168.0.22`)의 LAN 사용이다.
+- 대상: root include closure의 모든 서비스·router·host publication. 현재 수는 `check-interface-policy.py` 출력이 정본이다(2026-12-30: 서비스 85개, Docker label router 33개, file provider router 13개, host publication 16개, interface 147행). 2026-12-05 OpenSearch 퇴역과 Open Notebook·SurrealDB의 LAB 이동을 반영했고, 2026-12-07 기준으로 내부 전용 `firecrawl-metrics-proxy`(#1522·#1531), `dev-pg-windows-reader-provision`, `mng-pg-windows-reader-provision`(D-WDB)이 늘고 `crawl4ai-loopback` 서비스와 `127.0.0.1:11235`, Alloy `127.0.0.1:4320`, SearXNG `127.0.0.1:8890` 게시가 빠졌다(HERMES-MOVE-H01 종료). 서버 A(Linux, `enp4s0` `192.168.0.13/24`·`192.168.0.14/24`)와 서버 B(Windows `192.168.0.22`)의 LAN 사용이다.
 - 제외: 독립 LAB, `extends` 전용 템플릿, 예제와 합성 fixture는 원장 `scopes`에서 `excluded-docs-only`로만 기록한다. 인터넷 공개, WAN 인바운드, 포트 포워딩, 공용 DNS는 이 정책의 범위가 아니다.
 - `hy-home.k8s`가 소유한 A의 `*:6443`, `*:10250`, UDP `8472`와 호스트 SSH는 원장 `outside_owner`에 소유자와 함께 적는다.
 
@@ -72,7 +72,7 @@ next_review_at: '2027-05-27'
 
 #### 서버 B 접근
 
-서버 B의 "사용 가능"은 각 router 행의 `b_access`에 적은 기능만을 뜻한다. SSO 경로는 브라우저 로그인 뒤 UI를, 자체 인증 경로는 그 서비스의 로그인이나 자격 증명으로 쓰는 기능을 쓴다. blog-export 조회·ACK, OpenClaw OTLP, qdrant vault-notes API는 B 전용 source allowlist를 유지하고, attestation은 A 전용으로 남고, Hermes webhook과 `hermes-otlp`는 B의 Hermes만 쓴다. `ADMIN_UI_ALLOWED_CIDRS`를 쓰는 dozzle·redisinsight는 실제 값이 B를 포함하는지는 NET-W02-H01의 확인 항목이며, 완료 상태에 그 결과는 적혀 있지 않으므로 값이 바뀌면 다시 확인한다.
+서버 B의 "사용 가능"은 각 router 행의 `b_access`에 적은 기능만을 뜻한다. SSO 경로는 브라우저 로그인 뒤 UI를, 자체 인증 경로는 그 서비스의 로그인이나 자격 증명으로 쓰는 기능을 쓴다. blog-export 조회·ACK, Wiki 조회, qdrant vault-notes API는 B 전용 source allowlist를 유지하고, attestation은 A 전용으로 남고, Hermes webhook과 `hermes-otlp`는 B의 Hermes만 쓴다. `ADMIN_UI_ALLOWED_CIDRS`를 쓰는 dozzle·redisinsight는 실제 값이 B를 포함하는지는 NET-W02-H01의 확인 항목이며, 완료 상태에 그 결과는 적혀 있지 않으므로 값이 바뀌면 다시 확인한다.
 
 #### 최소 연결과 egress
 

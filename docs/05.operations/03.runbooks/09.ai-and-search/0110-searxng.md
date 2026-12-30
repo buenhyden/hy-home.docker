@@ -1,13 +1,13 @@
 ---
 title: "SearXNG Recovery Runbook"
-version: "2.8.8"
+version: "2.8.9"
 type: "operation/runbook"
-status: "draft"
+status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "RUN-0110"
 parent_ids:
@@ -77,7 +77,7 @@ n8n 재생성이 함께 필요하다.
 
 2. `64` 종료는 `searxng_metrics_password`가 없거나 비었거나 따옴표·`|`·`&`·역슬래시를 포함함을 뜻한다. secret 소유자 절차로 값을 고친 뒤 재생성한다. Prometheus에서 `up{job="searxng"}`가 0이면 `obs_net` 합류와 비밀번호 일치를 확인한다.
 
-   Traefik route는 소비자 사용자 이름(`hermes` 또는 `openclaw`)과 그 비밀번호 파일(`AI-023`·`AI-024`) 값을 담은 권한 0600의 netrc 파일로 확인한다. 비밀번호를 명령 인자에 넣지 않는다: `curl -fsS --netrc-file <netrc> "https://searxng.${DEFAULT_URL}/search?q=test&format=json"`. 자격 증명 없는 `/search`는 SSO로 넘어가고, 틀린 자격 증명은 401이다.
+   Traefik route는 소비자 사용자 이름(`hermes`)과 그 비밀번호 파일(`AI-023`) 값을 담은 권한 0600의 netrc 파일로 확인한다. 비밀번호를 명령 인자에 넣지 않는다: `curl -fsS --netrc-file <netrc> "https://searxng.${DEFAULT_URL}/search?q=test&format=json"`. 자격 증명 없는 `/search`는 SSO로 넘어가고, 틀린 자격 증명은 401이다.
 
    컨테이너 안에서 JSON API를 확인한다(호스트 포트는 게시하지 않는다). 검색어는 무해한 고정 값만 쓴다.
 
@@ -102,16 +102,16 @@ n8n 재생성이 함께 필요하다.
    `tests.validation.test_p02_service_contracts.SharedSearchContractTests.ADMITTED`를 함께 고친다.
 5. 제거 승인을 받으면 다른 host 소비자 설정(Hermes `web.search_backend`)과 컨테이너
    소비자(`search_net` 합류)를 먼저 해제한 뒤 include와 문서를 정리한다.
-6. `/search` API 자격은 소비자별 사용자 `hermes`(`AI-023`)와 `openclaw`(`AI-024`)이고, Traefik hash
-   (`INFRA-008`)에는 소비자마다 한 줄이 있다(`hermes`, `openclaw`, `claude-a`, `claude-b`, `codex-a`, `codex-b`, `n8n`; live 파일에 `n8n` 줄이 있는지는 아래 `cut -d: -f1`로 확인한다)(소유자 결정 2026-12-06; gate는 사용자 이름으로 예산을 나눈다:
-   `hermes` 분당 7회, `openclaw` 4회, 에이전트 풀 4회, `n8n` 4회, 전체 상한 15회; 2026-12-03 owner 결정, 퇴역한 Spec Task). 모든 값은 owner가 만들며 `gen-secrets.sh`는 만들거나
+6. `/search` API 자격은 소비자별 사용자의 것이고(`hermes`는 `AI-023`), Traefik hash
+   (`INFRA-008`)에는 소비자마다 한 줄이 있다(`hermes`, `claude-a`, `claude-b`, `codex-a`, `codex-b`, `n8n`; `openclaw`는 2026-12-27에 퇴역했다. live 파일에 `n8n` 줄이 있고 `openclaw` 줄이 없는지는 아래 `cut -d: -f1`로 확인한다)(소유자 결정 2026-12-06; gate는 사용자 이름으로 예산을 나눈다:
+   `hermes` 분당 7회, 에이전트 풀 4회, `n8n` 4회, 전체 상한 15회; 2026-12-03 owner 결정, 퇴역한 Spec Task). 모든 값은 owner가 만들며 `gen-secrets.sh`는 만들거나
    다시 계산하지 않는다. 기존 공용 사용자(`AI-010`·`AI-011`)는 2026-12-06 02:39 UTC에 htpasswd에서
    지웠고 catalog와 registry에서도 퇴역했다. 사용자를 추가하거나 회전할 때는 새 값을 파일에 쓰고
    bcrypt hash를 표준입력으로 다시 만든 뒤 Traefik만 재생성한다(모든 route가 몇 초 끊긴다). 값은
    화면·인자·로그에 내지 않는다.
 
    한 번에 한 사용자만 회전한다. 아래 블록은 `u` 사용자의 htpasswd 줄만 바꾸고 다른 소비자의 줄은 그대로
-   남긴다. `hermes`·`openclaw`가 아닌 사용자는 서버 A에 비밀번호 사본이 없을 수 있으므로 `f`를 저장소 밖의
+   남긴다. `hermes`가 아닌 사용자는 서버 A에 비밀번호 사본이 없을 수 있으므로 `f`를 저장소 밖의
    0600 임시 파일로 두고, 소비자에게 값을 전달한 뒤 지운다.
 
    ```bash
@@ -131,7 +131,7 @@ n8n 재생성이 함께 필요하다.
    클라이언트는 새 값으로 바꾼 뒤 다시 확인한다.
 
    각 사용자로 0600 netrc 요청이 200이고 gate 로그의 `consumer=`가 그 이름인지 확인한다. 서버 B는
-   Hermes 프록시(`127.0.0.1:8889`)의 Basic 사용자를 `hermes`로, OpenClaw를 `openclaw`로 바꾼다.
+   Hermes 프록시(`127.0.0.1:8889`)의 Basic 사용자를 `hermes`로 바꾼다.
    B가 전환을 확인하고 7일 동안 gate 로그에 옛 사용자 요청이 없으면 그 htpasswd 줄을 지운다.
 7. 다른 host의 프로그램(예: 서버 B)을 `/search` API에 연결한다. 그 host에서 프로그램을 실행하는
    계정과 런타임(Windows native, WSL, Node, Python 등) 기준으로 한다.
@@ -141,7 +141,7 @@ n8n 재생성이 함께 필요하다.
       신뢰 저장소가 다르다. Windows native는 현재 사용자 신뢰 루트, WSL·Linux는
       `/usr/local/share/ca-certificates/`와 `update-ca-certificates`, Node는 `NODE_EXTRA_CA_CERTS`,
       Python `requests`는 `REQUESTS_CA_BUNDLE`을 쓴다. TLS 검증을 끄지 않는다.
-   3. 자격 전달: 사용자 이름은 `hermes` 또는 `openclaw`, 비밀번호는 그 사용자의 파일(`AI-023`·`AI-024`) 값이다.
+   3. 자격 전달: 사용자 이름은 `hermes`처럼 소비자별 이름, 비밀번호는 그 사용자의 파일(`hermes`는 `AI-023`) 값이다.
       화면·채팅·명령 인자를 거치지 않게 그 host에서 SSH로 받아 바로 권한 0600 파일에 쓴다.
       Windows에서는 사용자 전용 폴더에 두고 `icacls`로 그 사용자만 읽게 한다.
    4. 프로그램 설정: base URL은 `https://searxng.${DEFAULT_URL}`, 요청은
@@ -152,15 +152,15 @@ n8n 재생성이 함께 필요하다.
    5. 확인: 그 host·그 계정에서 자격 없이 302, 틀린 자격 401, 올바른 자격 200과 JSON `results`를
       받는다. 302 HTML이나 잘린 JSON은 성공이 아니다.
    6. 회전 뒤: 6단계로 값을 바꾸면 이 host의 파일도 3번 방법으로 다시 받고 5번으로 확인한다.
-   7. Basic header를 설정할 수 없는 client(예: OpenClaw SearXNG plugin은 `baseUrl`만 받는다):
+   7. Basic header를 설정할 수 없는 client(base URL만 받는 plugin 등):
       그 host의 `127.0.0.1`에만 listen하는 작은 프록시가 비밀번호 파일에서 header를 붙여
       `GET /search`만 HOME으로 전달하고, 다른 경로는 404로 거부한다. 프록시는 요청마다 파일을
       읽어 회전 뒤 재시작이 필요 없고, 응답 코드만 기록한다. client의 base URL은
       `http://127.0.0.1:<port>`이다. HOME·Traefik route는 바꾸지 않는다.
       서버 B의 프록시 port는 `8889`다(`%USERPROFILE%\.searxng\searxng-basic-proxy.cjs`, log의
-      `searxng proxy on 127.0.0.1:8889`). OpenClaw SearXNG plugin의 `baseUrl`은
+      `searxng proxy on 127.0.0.1:8889`). client의 base URL은
       `http://127.0.0.1:8889`이다. `8890`은 HOME이 자기 loopback에 게시했던 SearXNG port(2026-12-06 게시 제거)라 서버 B에서는
-      아무것도 듣지 않는다(2026-11-29 OpenClaw `provider_error`의 원인). 확인은 서버 B에서
+      아무것도 듣지 않는다. 확인은 서버 B에서
       `curl.exe -s -o NUL -w "%{http_code}" "http://127.0.0.1:8889/search?q=test&format=json"`이
       200이고, 같은 시각 HOME Traefik log에 `192.168.0.22`의 `searxng-api` 200이 남는 것이다.
    8. Windows에서 loopback 프록시를 배경으로 운영한다. 작업 스케줄러 작업은 부팅 시 시작(`BootTrigger`),
@@ -258,7 +258,7 @@ JSON 호출이 결과를 반환한다. n8n Assistant 검색은 n8n 쪽에서 별
 이 런북이 아직 관찰하지 못한 항목은 다음과 같다.
 
 - 실제 엔진의 CAPTCHA를 SSH SOCKS로 푼 기록은 아직 없다.
-- 이름을 바꾼 `search_net`에 n8n main이 합류한 상태의 Assistant 검색: n8n 재생성 뒤 확인이 필요하다.
+- n8n Assistant 화면에서의 검색. n8n main 컨테이너가 `search_net`에서 JSON 응답을 받는 것은 2026-12-30에 확인했다.
 
 ## Escalation
 

@@ -1,13 +1,13 @@
 ---
 title: "SearXNG Usage Guide"
-version: "2.5.3"
+version: "2.5.4"
 type: "operation/guide"
-status: "draft"
+status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "GDE-0110"
 parent_ids:
@@ -34,7 +34,7 @@ SearXNG는 HOME의 공유 메타검색 서비스다. 컨테이너는 internal `s
 다른 host의 프로그램은 Traefik `searxng-api`의 `searxng-gate`로 같은 JSON 검색 API를 쓴다.
 호스트 포트는 게시하지 않는다. 서버 A의 Hermes용 `127.0.0.1:8890` 게시는 Hermes가 서버 B로
 옮긴 뒤 없앴다. 현재 소비자는 n8n Assistant와 서버 B의 Hermes(Basic 사용자
-`hermes`)·OpenClaw(`openclaw`), 에이전트 풀(`claude-a`·`claude-b`·`codex-a`·`codex-b`), n8n workflow(`n8n`)이며, 새 소비자는 정책의 소비자 표에 먼저 등록한다.
+`hermes`), 에이전트 풀(`claude-a`·`claude-b`·`codex-a`·`codex-b`), n8n workflow(`n8n`)이며, 새 소비자는 정책의 소비자 표에 먼저 등록한다.
 
 #### Boundaries
 
@@ -79,7 +79,7 @@ SearXNG는 HOME의 공유 메타검색 서비스다. 컨테이너는 internal `s
   htpasswd(`traefik_searxng_api_htpasswd`, `INFRA-008`)가 사용자 이름을 `X-Searxng-Consumer`로
   넘기고 자격은 지운다. Traefik은 gate에 `searxng_api_ingress_net`(gate 고정 주소 `10.250.55.2`)으로
   닿고, gate는 `search_net` 소비자로 SearXNG를 부른다.
-- `searxng-gate`: 전체 분당 15회·burst 6·동시 3을 모든 소비자가 나누고, 그 안에서 `hermes` 분당 7회·burst 3·동시 1, `openclaw`(그 밖의 사용자 포함) 분당 4회·burst 2·동시 1, 에이전트 풀(`claude-a`·`claude-b`·`codex-a`·`codex-b` 네 사용자가 한 버킷을 나눔) 분당 4회·burst 2·동시 1(소유자 결정 2026-12-06, 7:4:4), `n8n` 분당 4회·burst 2·동시 1(소유자 결정 2026-12-11), 한 번 호출·15초 기한·재시도 없음. 예산을 넘는 검색은 소비자 예산과 전체 예산 양쪽의 token과 동시 자리를 최대 6초(소비자당 4건) 기다린 뒤에도 안 되면 429 `DEFERRED`를 받는다. 거부 본문 `detail`이 한도 종류(`consumer_rate`·`consumer_concurrency`·`global_rate`·`global_concurrency`·`admission_queue_full`)를 밝히고, 로그에는 `limit=`·`retry_after=`와 거부를 포함한 모든 행에 `waited_ms=`가 남는다. 모든 응답의 `X-Diagnostic-Id`로 호출 쪽 프록시 로그와 gate 로그를 맞춘다.
+- `searxng-gate`: 전체 분당 15회·burst 6·동시 3을 모든 소비자가 나누고, 그 안에서 `hermes` 분당 7회·burst 3·동시 1, 그 밖의 사용자 분당 4회·burst 2·동시 1, 에이전트 풀(`claude-a`·`claude-b`·`codex-a`·`codex-b` 네 사용자가 한 버킷을 나눔) 분당 4회·burst 2·동시 1(소유자 결정 2026-12-06, 7:4:4), `n8n` 분당 4회·burst 2·동시 1(소유자 결정 2026-12-11), 한 번 호출·15초 기한·재시도 없음. 예산을 넘는 검색은 소비자 예산과 전체 예산 양쪽의 token과 동시 자리를 최대 6초(소비자당 4건) 기다린 뒤에도 안 되면 429 `DEFERRED`를 받는다. 거부 본문 `detail`이 한도 종류(`consumer_rate`·`consumer_concurrency`·`global_rate`·`global_concurrency`·`admission_queue_full`)를 밝히고, 로그에는 `limit=`·`retry_after=`와 거부를 포함한 모든 행에 `waited_ms=`가 남는다. 모든 응답의 `X-Diagnostic-Id`로 호출 쪽 프록시 로그와 gate 로그를 맞춘다.
   응답은 SearXNG JSON에 `search_status`, `engine_failures`, `error_contract`, `diagnostic_id`를 더한 것이다.
 - 자체 `searxng` profile로 선택하며 HOME 선택에 포함된다.
 
@@ -98,7 +98,7 @@ SearXNG는 HOME의 공유 메타검색 서비스다. 컨테이너는 internal `s
   호출한다. 정책의 소비자 표와 `SharedSearchContractTests.ADMITTED`를 같은 변경에서
   갱신한다.
 - **다른 host의 프로그램**: `https://searxng.${DEFAULT_URL}/search?q=<query>&format=json`을 Basic 자격 증명으로
-  호출한다. 사용자 이름은 소비자별 사용자(`hermes`, `openclaw`, 에이전트 풀 네 사용자, `n8n`), `hermes`·`openclaw`의 비밀번호는 `secrets/tools/searxng/searxng_api_<사용자>_password.txt`(`AI-023`·`AI-024`)이며
+  호출한다. 사용자 이름은 소비자별 사용자(`hermes`, 에이전트 풀 네 사용자, `n8n`), `hermes`의 비밀번호는 `secrets/tools/searxng/searxng_api_hermes_password.txt`(`AI-023`)이며
   그 파일과 htpasswd(`INFRA-008`)는 owner가 만들며 `gen-secrets.sh`는 다루지 않는다(회전은 RUN-0110 6단계).
   그 host는 `searxng.${DEFAULT_URL}` 이름 해석, 실행 런타임의 HOME 인증서 신뢰, 첫 요청부터 보내는
   Basic header가 필요하다(설정은 RUN-0110 7단계).
