@@ -516,7 +516,7 @@ def _core_table_rows(
         raise SpecPackageError(str(error)) from error
     placement = registry.common.get("package_generations")
     sources = (
-        placement.get("core_columns", {}).get(key)  # type: ignore[union-attr]
+        placement.get("core_columns", {}).get(key)
         if isinstance(placement, Mapping)
         else None
     )
@@ -525,7 +525,7 @@ def _core_table_rows(
             f"generation 8 requires {template_id} bound to its core role"
         )
     table = next(
-        (item for item in core["tables"] if item["table_id"] == table_id),  # type: ignore[union-attr]
+        (item for item in core["tables"] if item["table_id"] == table_id),
         None,
     )
     if table is None:
@@ -1036,7 +1036,7 @@ def _common_form_paths() -> Mapping[str, tuple[str, str]]:
     return MappingProxyType(
         {
             heading: (str(form["section"]), str(form["subsection"]))
-            for heading, form in forms.items()  # type: ignore[union-attr]
+            for heading, form in forms.items()
             if "subsection" in form
         }
     )
@@ -4861,10 +4861,7 @@ def _task_common_form() -> Mapping[str, tuple[str, ...]]:
     task = registry_module.load_registry().profiles["task"]
     subsections = task["required_subsections"]
     return MappingProxyType(
-        {
-            str(name): tuple(subsections[name])  # type: ignore[index]
-            for name in task["required_sections"]  # type: ignore[union-attr]
-        }
+        {str(name): tuple(subsections[name]) for name in task["required_sections"]}
     )
 
 

@@ -1620,25 +1620,22 @@ def _registered_table_findings(
             continue
         core = core_role_definition(registry, role)
         if core is not None:
-            core_tables.update(
-                str(table["table_id"])
-                for table in core["tables"]  # type: ignore[union-attr]
-            )
+            core_tables.update(str(table["table_id"]) for table in core["tables"])
             required_tables.update(
                 str(table["table_id"])
-                for table in core["tables"]  # type: ignore[union-attr]
+                for table in core["tables"]
                 if table.get("required_when") == "always"
             )
         spec = template_definition(registry, role)
         titles: dict[str, tuple[str, str | None]] = {}
-        for heading in spec.get("payload", {}).get("headings", spec["headings"]):  # type: ignore[union-attr]
+        for heading in spec.get("payload", {}).get("headings", spec["headings"]):
             titles[str(heading["section_id"])] = (str(heading["title"]), None)
             for child in heading["children"]:
                 titles[str(child["section_id"])] = (
                     str(heading["title"]),
                     str(child["title"]),
                 )
-        for table in spec["tables"]:  # type: ignore[union-attr]
+        for table in spec["tables"]:
             if table["name"] not in _TABLES_CHECKED_ELSEWHERE:
                 declared.setdefault(titles[str(table["section"])], []).append(table)
     if not declared:
@@ -1973,8 +1970,7 @@ def validate_body_contract(
             role = {
                 **role,
                 "required_headings": [
-                    f"## {section}"
-                    for section in recorded_form["required_sections"]  # type: ignore[union-attr]
+                    f"## {section}" for section in recorded_form["required_sections"]
                 ],
             }
     else:

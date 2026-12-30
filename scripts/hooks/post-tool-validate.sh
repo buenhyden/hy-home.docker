@@ -195,6 +195,23 @@ if [[ "${#EXISTING_CHANGED_FILES[@]}" -gt 0 && -f .gitleaks.toml ]]; then
     printf '%s\n' 'NOT_RUN gitleaks (tool not installed; the commit and CI gates still run it)' >&2
   fi
 fi
+# Repository checks that answer within two seconds. The slower ones (document
+# links and metadata, catalog, manifest) and the governance contract stay with the commit and CI gates.
+changed_match() {
+  printf '%s\n' "${CHANGED_PATHS[@]}" | grep -qE "$1"
+}
+if changed_match '^\.github/(workflows/|workflow-contract\.yml$)' &&
+  [[ -f scripts/validation/check-github-workflow-contract.py ]]; then
+  python3 scripts/validation/check-github-workflow-contract.py
+fi
+if changed_match '^\.(agents|claude|codex)/|(^|/)AGENTS\.md$' &&
+  [[ -f scripts/operations/provider_surface_renderer.py ]]; then
+  python3 scripts/operations/provider_surface_renderer.py --check
+fi
+if changed_match '^infra/.*(docker-compose[^/]*\.ya?ml|Dockerfile[^/]*|\.Dockerfile)$' &&
+  [[ -f scripts/operations/sync-tech-stack-versions.sh ]]; then
+  bash scripts/operations/sync-tech-stack-versions.sh --check
+fi
 if [[ "${#EXISTING_CHANGED_FILES[@]}" -gt 0 ]]; then
   git diff --check -- "${EXISTING_CHANGED_FILES[@]}"
 fi

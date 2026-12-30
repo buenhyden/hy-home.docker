@@ -2876,9 +2876,9 @@ class DocumentRegistryTests(unittest.TestCase):
         registry = load_registry()
 
         with self.assertRaises(TypeError):
-            registry.profiles["spec"] = {}  # type: ignore[index]
+            registry.profiles["spec"] = {}
         with self.assertRaises(TypeError):
-            registry.profiles["spec"]["statuses"] = ()  # type: ignore[index]
+            registry.profiles["spec"]["statuses"] = ()
 
     def test_prefixless_profiles_and_full_requirement_ids(self) -> None:
         registry = load_registry()
@@ -3192,7 +3192,7 @@ class DocumentRegistryTests(unittest.TestCase):
 
         for name, mutate in mutations.items():
             candidate = json.loads(json.dumps(raw))
-            mutate(candidate)  # type: ignore[operator]
+            mutate(candidate)
             with self.subTest(name=name):
                 self.assertTrue(validate_registry(candidate))
 
@@ -3382,7 +3382,7 @@ class DocumentRegistryTests(unittest.TestCase):
             calls: list[tuple[str, ...]] = []
             moved = False
 
-            def moving_ref(args, *, root):  # type: ignore[no-untyped-def]
+            def moving_ref(args, *, root):
                 nonlocal moved
                 calls.append(tuple(args))
                 result = original(args, root=root)
@@ -3418,7 +3418,7 @@ class DocumentRegistryTests(unittest.TestCase):
             original = registry_module._git_read
             index_changed = False
 
-            def moving_index(args, *, root):  # type: ignore[no-untyped-def]
+            def moving_index(args, *, root):
                 nonlocal index_changed
                 result = original(args, root=root)
                 if args[:2] == ["ls-files", "--stage"]:
@@ -3445,7 +3445,7 @@ class DocumentRegistryTests(unittest.TestCase):
         for channel, source in cases.items():
             with self.subTest(channel=channel):
                 with self.assertRaisesRegex(RegistryError, f"{channel}.*byte limit"):
-                    registry_module._run_bounded_process(  # type: ignore[attr-defined]
+                    registry_module._run_bounded_process(
                         [sys.executable, "-c", source],
                         stdout_limit=64,
                         stderr_limit=64,

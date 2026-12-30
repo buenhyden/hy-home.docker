@@ -669,14 +669,14 @@ class CiGateAdapterTests(unittest.TestCase):
             argv: tuple[str, ...],
             **kwargs: object,
         ) -> subprocess.CompletedProcess[bytes]:
-            child_root = pathlib.Path(kwargs["root"])  # type: ignore[arg-type]
+            child_root = pathlib.Path(kwargs["root"])
             match = adapters._PROC_FD_ROOT.fullmatch(child_root.as_posix())
             self.assertIsNotNone(match)
-            observed_fds.append(int(match.group(1)))  # type: ignore[union-attr]
+            observed_fds.append(int(match.group(1)))
             observed_argv.append(argv)
             self.assertTrue(child_root.samefile(package))
             self.assertEqual((observed_fds[-1],), adapters._root_pass_fds(child_root))
-            self.assertNotIn("HYHOME_CI_GATE_ROOT", kwargs["environ"])  # type: ignore[operator]
+            self.assertNotIn("HYHOME_CI_GATE_ROOT", kwargs["environ"])
             self.assertNotIn("inherited_fds", kwargs)
             return subprocess.CompletedProcess(argv, 0, b"", b"")
 
@@ -871,7 +871,7 @@ class CiGateAdapterTests(unittest.TestCase):
             if argv[:2] == ("cz", "check"):
                 commitizen_calls.append(argv)
                 return subprocess.CompletedProcess(argv, 0, b"", b"")
-            return actual_child(argv, **kwargs)  # type: ignore[arg-type]
+            return actual_child(argv, **kwargs)
 
         with mock.patch.object(adapters, "_run_child", side_effect=execute):
             self.assertEqual(
@@ -924,7 +924,7 @@ class CiGateAdapterTests(unittest.TestCase):
         def execute(argv: tuple[str, ...], **kwargs: object):
             if argv[:2] == ("cz", "check"):  # commitizen exempts both by prefix
                 return subprocess.CompletedProcess(argv, 0, b"", b"")
-            return actual_child(argv, **kwargs)  # type: ignore[arg-type]
+            return actual_child(argv, **kwargs)
 
         with (
             mock.patch.object(adapters, "_run_child", side_effect=execute),
@@ -1207,7 +1207,7 @@ class CiGateAdapterTests(unittest.TestCase):
         ) -> subprocess.CompletedProcess[bytes]:
             recorder.calls.append((argv, kwargs))
             descriptor = kwargs["stdout"]
-            os.write(descriptor, b'{"runs":[]}\n')  # type: ignore[arg-type]
+            os.write(descriptor, b'{"runs":[]}\n')
             return subprocess.CompletedProcess(argv, 0, b"", b"")
 
         with mock.patch.object(
@@ -1424,7 +1424,7 @@ class CiGateAdapterTests(unittest.TestCase):
             argv: tuple[str, ...],
             **kwargs: object,
         ) -> subprocess.CompletedProcess[bytes]:
-            os.write(kwargs["stdout"], b'{"runs":[]}\n')  # type: ignore[arg-type]
+            os.write(kwargs["stdout"], b'{"runs":[]}\n')
             return subprocess.CompletedProcess(argv, 0, b"", b"")
 
         environment = {
@@ -1502,7 +1502,7 @@ class CiGateAdapterTests(unittest.TestCase):
             argv: tuple[str, ...],
             **kwargs: object,
         ) -> subprocess.CompletedProcess[bytes]:
-            os.write(kwargs["stdout"], b'{"runs":[]}\n')  # type: ignore[arg-type]
+            os.write(kwargs["stdout"], b'{"runs":[]}\n')
             return subprocess.CompletedProcess(argv, 0, b"", b"")
 
         environment = {
@@ -1646,10 +1646,10 @@ class CiGateAdapterTests(unittest.TestCase):
             argv: tuple[str, ...],
             **kwargs: object,
         ) -> subprocess.CompletedProcess[bytes]:
-            child_root = pathlib.Path(kwargs["root"])  # type: ignore[arg-type]
+            child_root = pathlib.Path(kwargs["root"])
             match = adapters._PROC_FD_ROOT.fullmatch(child_root.as_posix())
             self.assertIsNotNone(match)
-            adopted_fd = int(match.group(1))  # type: ignore[union-attr]
+            adopted_fd = int(match.group(1))
             adopted.append(adopted_fd)
             self.assertNotEqual(root_fd, adopted_fd)
             self.assertTrue(os.path.isdir(child_root))
@@ -1658,7 +1658,7 @@ class CiGateAdapterTests(unittest.TestCase):
             self.assertEqual((adopted_fd,), adapters._root_pass_fds(child_root))
             self.assertEqual(
                 child_root.as_posix(),
-                kwargs["environ"]["HYHOME_CI_GATE_ROOT"],  # type: ignore[index]
+                kwargs["environ"]["HYHOME_CI_GATE_ROOT"],
             )
             with self.assertRaises(OSError):
                 os.fstat(root_fd)
@@ -1700,10 +1700,10 @@ class CiGateAdapterTests(unittest.TestCase):
             **kwargs: object,
         ) -> subprocess.CompletedProcess[bytes]:
             match = adapters._PROC_FD_ROOT.fullmatch(
-                pathlib.Path(kwargs["root"]).as_posix()  # type: ignore[arg-type]
+                pathlib.Path(kwargs["root"]).as_posix()
             )
             self.assertIsNotNone(match)
-            failed_adopted.append(int(match.group(1)))  # type: ignore[union-attr]
+            failed_adopted.append(int(match.group(1)))
             raise adapters.AdapterError(
                 "ci-gate-adapter-child-exec",
                 "the child process is unavailable",
@@ -2055,7 +2055,7 @@ class CiGateAdapterTests(unittest.TestCase):
             nonlocal attempts
             attempts += 1
             descriptor = kwargs["stdout"]
-            os.write(descriptor, b'{"partial":true}')  # type: ignore[arg-type]
+            os.write(descriptor, b'{"partial":true}')
             if attempts == 1:
                 raise adapters.AdapterError(
                     "ci-gate-adapter-child-exec",

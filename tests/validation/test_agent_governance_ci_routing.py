@@ -2340,6 +2340,44 @@ class PostToolFormattingOwnershipTests(unittest.TestCase):
                 if tool == "gitleaks":
                     self.assertIn("--redact", recorded)
 
+    def test_post_tool_runs_the_fast_repository_check_of_a_changed_input(self) -> None:
+        contract = "scripts/validation/check-github-workflow-contract.py"
+        renderer = "scripts/operations/provider_surface_renderer.py"
+        stack = "scripts/operations/sync-tech-stack-versions.sh"
+        for changed, expected in (
+            (".github/workflow-contract.yml", {contract}),
+            (".agents/governance/a.md", {renderer}),
+            ("infra/a/docker-compose.yml", {stack}),
+            ("infra/a/api.Dockerfile", {stack}),
+            ("docs/a.md", set()),
+        ):
+            with (
+                self.subTest(changed=changed),
+                tempfile.TemporaryDirectory() as directory,
+            ):
+                repo = self._repo(directory)
+                for script in (contract, renderer, stack):
+                    target = repo / script
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_text(
+                        f"echo {script} >> ran\n"
+                        if script.endswith(".sh")
+                        else f'open("ran", "a").write("{script}\\n")\n',
+                        encoding="utf-8",
+                    )
+                target = repo / changed
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text("a: 1\n", encoding="utf-8")
+                result = self._run(repo, changed)
+                self.assertEqual(0, result.returncode, result.stderr)
+                ran = repo / "ran"
+                self.assertEqual(
+                    expected,
+                    set(ran.read_text(encoding="utf-8").split())
+                    if ran.exists()
+                    else set(),
+                )
+
     def test_post_tool_refuses_a_broken_toml_file(self) -> None:
         for body, expected in (("a = 1\n", 0), ("a = \n", 1)):
             with self.subTest(body=body), tempfile.TemporaryDirectory() as directory:

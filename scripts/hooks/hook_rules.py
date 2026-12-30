@@ -644,7 +644,7 @@ def _scan(
             # longer be tied to the repository a later push runs in.
             head_branch = head_branch and "?"
             continue
-        words = list(item)  # type: ignore[call-overload]
+        words = list(item)
         location: list[str] = []
         while words and (words[0] in _KEYWORDS or _ASSIGNMENT.fullmatch(words[0])):
             _locate(words.pop(0), location)

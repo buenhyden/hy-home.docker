@@ -1044,7 +1044,7 @@ class RequirementPackageTests(unittest.TestCase):
         self.assertEqual([], sorted(referenced - declared))
         for path in consumers:
             self.assertFalse(
-                requirements._contains_retired_requirement_reference(  # type: ignore[attr-defined]
+                requirements._contains_retired_requirement_reference(
                     path.read_text(encoding="utf-8")
                 ),
                 path,
@@ -1063,7 +1063,7 @@ class RequirementPackageTests(unittest.TestCase):
         for injected in retired_injections:
             with self.subTest(injected=injected):
                 self.assertTrue(
-                    requirements._contains_retired_requirement_reference(  # type: ignore[attr-defined]
+                    requirements._contains_retired_requirement_reference(
                         f"Current consumer accidentally references {injected}."
                     )
                 )
