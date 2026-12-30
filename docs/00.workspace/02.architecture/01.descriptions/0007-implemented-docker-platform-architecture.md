@@ -2,7 +2,7 @@
 title: "Implemented Docker Platform Architecture"
 version: "0.1.0"
 type: "governance/workspace-architecture-description"
-status: "draft"
+status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
