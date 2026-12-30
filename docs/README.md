@@ -1,13 +1,13 @@
 ---
 title: "Documentation Space"
-version: "2.0.7"
+version: "2.0.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-22"
 ---
 
 # docs
@@ -56,7 +56,6 @@ updated: "2026-12-30"
 | [90.references/](90.references/README.md) | 외부 조사·감사·참고 데이터의 보조 증거 |
 | `98.archive/` | 처분 체계 설명만 담음(기록 없음) |
 | [99.templates/](99.templates/README.md) | stage 문서 작성을 위한 표준 템플릿 |
-| `assets/diagrams/` | 문서에 싣는 다이어그램 이미지. 원본은 문서 안의 Mermaid이고 [문서 규약](00.workspace/03.process/0003-documentation-protocol.md#role-specific-authoring)이 관리 기준을 소유 |
 
 #### Current Items
 
@@ -70,7 +69,6 @@ docs/
 ├── 90.references/              # 외부 조사·감사·참고 데이터의 보조 증거
 ├── 98.archive/                 # 처분 체계 설명만 담음(기록 없음)
 ├── 99.templates/               # stage 문서 작성을 위한 표준 템플릿
-├── assets/diagrams/            # 문서에 싣는 다이어그램 이미지(원본은 문서 안의 Mermaid)
 └── README.md                   # 이 파일
 ```
 

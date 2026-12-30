@@ -1,13 +1,13 @@
 ---
 title: "Architecture Agent Guide"
-version: "1.2.7"
+version: "1.2.8"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Architecture Agent Guide
   layer: agent
-updated: "2026-12-23"
+updated: "2026-12-30"
 ---
 
 # Architecture Agent Guide
@@ -99,8 +99,9 @@ canonical governance or a Stage contract.
 - Current agent working rules come from this guide and canonical governance,
   not from an `AI Agent Guidance` subsection inside a decision.
 - Keep the root to `README.md`, `AGENTS.md`, `01.descriptions/`, `02.decisions/`
-  and the generated `CLAUDE.md` import shim; the Stage 02 loader rejects any
-  other root entry.
+  and the generated `CLAUDE.md` import shim, plus `assets/diagrams/` when a
+  document here publishes a diagram; the Stage 02 loader rejects any other root
+  entry.
 - Do not link a retired identity.
 - Write prose in English, per the profile `language`.
 

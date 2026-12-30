@@ -214,7 +214,7 @@ flowchart LR
   oidcapp ==>|"OIDC"| keycloak
   keycloak ==>|"SQL"| pg
 -->
-![Two login paths behind Traefik: oauth2-proxy checks requests to SSO-only applications, native OIDC applications use Keycloak themselves](../../../assets/diagrams/ingress-login-paths.svg)
+![Two login paths behind Traefik: oauth2-proxy checks requests to SSO-only applications, native OIDC applications use Keycloak themselves](../../assets/diagrams/ingress-login-paths.svg)
 <!-- DIAGRAM:END -->
 
 ### Deployment View
@@ -257,7 +257,7 @@ flowchart LR
   valkey ==> dbdata
   pg ==> dbdata
 -->
-![n8n container topology: Traefik, n8n, its worker and task runner, mng-valkey, mng-pg and their named volumes](../../../assets/diagrams/n8n-container-topology.svg)
+![n8n container topology: Traefik, n8n, its worker and task runner, mng-valkey, mng-pg and their named volumes](../../assets/diagrams/n8n-container-topology.svg)
 <!-- DIAGRAM:END -->
 
 - **Primary HOME Host**: Linux host running Docker Engine with Compose v2,

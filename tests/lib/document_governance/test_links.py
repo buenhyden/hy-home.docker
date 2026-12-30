@@ -3474,7 +3474,9 @@ class ManagedDiagramTests(unittest.TestCase):
 
         source = 'flowchart LR\n  a["A"] ==> b["B"]'
         digest = hashlib.sha256(source.encode()).hexdigest()
-        image = {"docs/assets/diagrams/x.svg": f'<svg data-mermaid-sha256="{digest}"/>'}
+        image = {
+            "docs/00.workspace/assets/diagrams/x.svg": f'<svg data-mermaid-sha256="{digest}"/>'
+        }
 
         def block(body=source, name="x"):
             return (
@@ -3482,8 +3484,8 @@ class ManagedDiagramTests(unittest.TestCase):
                 f"![X](assets/diagrams/{name}.svg)\n<!-- DIAGRAM:END -->\n"
             )
 
-        def check(text, images=image):
-            found = managed_diagram_findings({"docs/a.md": text}, images)
+        def check(text, images=image, path="docs/00.workspace/a.md"):
+            found = managed_diagram_findings({path: text}, images)
             return " ".join(item.message for item in found)
 
         self.assertEqual(check(block()), "")
@@ -3493,6 +3495,8 @@ class ManagedDiagramTests(unittest.TestCase):
         self.assertIn("repeated", check(block() + block()))
         self.assertIn("does not show", check(block(name="y"), {}))
         self.assertIn("no document shows it", check("text"))
+        self.assertIn("does not show", check(block(), path="docs/02.architecture/a.md"))
+        self.assertIn("outside the stages", check(block(), path="docs/03.specs/a.md"))
         nodes = "\n".join(f'  n{i}["N"] ==> m{i}["M"]' for i in range(5))
         nodes += '\n  n5["N"]'
         self.assertIn("more than nine", check(block(nodes)))

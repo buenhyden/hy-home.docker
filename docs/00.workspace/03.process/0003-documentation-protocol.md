@@ -136,7 +136,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R139 | Component detail | Allowed: only when useful | none | none |
 | DOCUMENTATION-PROTOCOL-R140 | A diagram | Required: identify title, scope, audience, legend, element responsibilities and labeled relationships, and keep editable source | none | none |
 | DOCUMENTATION-PROTOCOL-R141 | A diagram | Forbidden: treating a generated image alone as the authority | none | none |
-| DOCUMENTATION-PROTOCOL-R269 | A diagram image under `docs/` | Required: a managed block: `DIAGRAM:START` comment with a unique `id`, the `type` and the Mermaid source, the image link, then `DIAGRAM:END`; the image is `docs/assets/diagrams/<id>.svg` and carries the SHA-256 of that source | `check-document-links.py --mode all` | none |
+| DOCUMENTATION-PROTOCOL-R269 | A diagram image under `docs/` | Required: a managed block: `DIAGRAM:START` comment with a unique `id`, the `type` and the Mermaid source, the image link, then `DIAGRAM:END`; the image is `assets/diagrams/<id>.svg` in the stage folder of its document (`docs/00.workspace/` or `docs/02.architecture/`) and carries the SHA-256 of that source | `check-document-links.py --mode all` | none |
 | DOCUMENTATION-PROTOCOL-R270 | The Mermaid source of a managed block | Required: at most nine nodes; `==>` or `-.->` for arrows, because `-->` ends the HTML comment | `check-document-links.py --mode all` | none |
 | DOCUMENTATION-PROTOCOL-R271 | A change to a service, network, port, volume, build stage or process that a diagram shows | Required: correct the source and redraw the image in the same change, or remove the diagram | none | none |
 | DOCUMENTATION-PROTOCOL-R142 | Guide | Required: state its primary reader need and include prerequisites, intended outcome, checks and relevant troubleshooting within its registered sections | none | none |
@@ -521,7 +521,7 @@ links or external HTTP checks at commit.
   flowchart LR
     a["Service"] ==>|"network"| b["Store"]
   -->
-  ![<what the figure shows>](<relative path>/docs/assets/diagrams/<id>.svg)
+  ![<what the figure shows>](<relative path>/assets/diagrams/<id>.svg)
   <!-- DIAGRAM:END -->
   ```
 

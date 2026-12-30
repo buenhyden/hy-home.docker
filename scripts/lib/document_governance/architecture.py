@@ -389,7 +389,8 @@ def load_architecture_documents(
             "Stage 02 CLAUDE.md requires AGENTS.md beside it"
         )
     actual_root_entries = root_names - {"AGENTS.md", "CLAUDE.md"}
-    unexpected = sorted(actual_root_entries - allowed_root_entries)
+    # Published diagrams (documentation protocol R269); the link check reads them.
+    unexpected = sorted(actual_root_entries - allowed_root_entries - {"assets"})
     missing = sorted(allowed_root_entries - actual_root_entries)
     if unexpected or missing:
         detail = ", ".join(unexpected or missing)

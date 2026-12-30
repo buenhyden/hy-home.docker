@@ -128,7 +128,7 @@ flowchart LR
   build ==>|"COPY dist, node_modules, native, BUILD_SHA"| runtime
   runtime ==>|"run"| api
 -->
-![Firecrawl API image pipeline: the source, go-build and build stages hand their results to the slim runtime stage](../../../assets/diagrams/firecrawl-api-image-pipeline.svg)
+![Firecrawl API image pipeline: the source, go-build and build stages hand their results to the slim runtime stage](../../assets/diagrams/firecrawl-api-image-pipeline.svg)
 <!-- DIAGRAM:END -->
 
 ### Interfaces

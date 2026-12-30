@@ -166,6 +166,7 @@ def managed_diagram_findings(
 
     findings: list[LinkFinding] = []
     seen: set[str] = set()
+    shown: set[str] = set()
 
     def report(path: str, message: str) -> None:
         findings.append(LinkFinding(path, "managed-diagram", message))
@@ -185,7 +186,10 @@ def managed_diagram_findings(
         if len(blocks) != len(re.findall(r"^<!-- DIAGRAM:START", text, re.MULTILINE)):
             report(path, "malformed block")
         for name, source, link in blocks:
-            image = f"docs/assets/diagrams/{name}.svg"
+            stage = "/".join(path.split("/")[:2])
+            image = f"{stage}/assets/diagrams/{name}.svg"
+            if stage not in {"docs/00.workspace", "docs/02.architecture"}:
+                report(path, f"{name} is outside the stages that publish diagrams")
             target = posixpath.normpath(posixpath.join(posixpath.dirname(path), link))
             digest = hashlib.sha256(source.strip().encode()).hexdigest()
             if "-->" in source:
@@ -193,6 +197,7 @@ def managed_diagram_findings(
             if name in seen:
                 report(path, f"repeated id {name}")
             seen.add(name)
+            shown.add(image)
             if target != image or image not in images:
                 report(path, f"{name} does not show {image}")
             elif f'data-mermaid-sha256="{digest}"' not in images[image]:
@@ -205,11 +210,8 @@ def managed_diagram_findings(
             shapes = re.sub(r'"[^"]*"', "", source)
             if len(set(re.findall(r"([\w-]+)[\[({]", shapes))) > 9:
                 report(path, f"{name} has more than nine nodes")
-    for image in images:
-        if image != f"docs/assets/diagrams/{pathlib.PurePath(image).stem}.svg" or (
-            pathlib.PurePath(image).stem not in seen
-        ):
-            report(image, "no document shows it as a managed block")
+    for image in sorted(set(images) - shown):
+        report(image, "no document shows it as a managed block")
     return findings
 
 
