@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.5.13
+version: 0.5.14
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -354,8 +354,10 @@ obligation and POL-0085.
   the daily R2 copy can be refused.
 - W4: open the cold boot window at the next planned host restart. On 2026-12-30
   the owner put it off until hy-home.k8s closes its inc-0002: a restart begins its
-  72 hours without slow SQL anew, and they end on 2027-01-02 at 14:36 KST at the
-  earliest, after one more slow statement on 2026-12-30 at 14:36. The host reports no pending restart. To settle before the window: the
+  72 hours without slow SQL anew, and they end on 2027-01-02 at 16:02:54 KST at
+  the earliest: slow statements came again on 2026-12-30 at 14:36, from 15:46 to
+  15:48 and at 16:02, while memory and swap were nearly full and several builds and
+  checks ran. The host reports no pending restart. To settle before the window: the
   steps point to Finish of RUN-0105, whose check of the external secrets needs a
   state that only `k8s-writers.sh stop` makes, and W4 does not stop the writers.
   Before the window, choose the approved commit again and
