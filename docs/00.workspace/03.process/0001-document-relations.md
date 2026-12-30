@@ -1,13 +1,13 @@
 ---
 title: "Document Relations"
-version: "2.0.9"
+version: "2.0.10"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-PRC-0001"
 created: "2026-12-01"
 ---
@@ -149,12 +149,10 @@ names, or a relation followed by a type, and no other title is used.
 A required link must resolve. An evidence link whose target may later be
 deleted uses a revision-addressed form, such as a commit-pinned repository URL
 or a commit and path in plain text, because a relative link to a deleted file
-cannot stay resolved. Such a revision is a pointer, not a recovery source:
-the commit and tag history of managed heads and tags was reset to a new lineage
-on 2026-12-16 (P17), while GitHub pull request refs, server caches and other clones are not
-guaranteed to be erased. A durable document therefore states the current
-content it relies on instead of sending the reader to past Git state (R47,
-R48). A link titled `evidence` is a commit-pinned `https://`
+cannot stay resolved. Such a revision is a pointer, not a recovery source
+([Document Retention and Retirement](0003-documentation-protocol.md#document-retention-and-retirement)):
+a durable document states the current content it relies on instead of sending
+the reader to past Git state (R47, R48). A link titled `evidence` is a commit-pinned `https://`
 URL, whose path holds a 40-character commit. Before a document is deleted or moved, the author sorts
 its inbound consumers by link type and handles each as the last column says,
 and the reviewer confirms that sorting. Vault wiki links are a separate
@@ -257,7 +255,7 @@ Changes land in place with Task evidence; related documents:
 - [Documentation protocol](0003-documentation-protocol.md)
 - [SDLC](0006-sdlc.md)
 - [Stage authoring matrix](../01.project/0002-stage-authoring-matrix.md)
-- Stage 99 registry (`docs/99.templates/registry.json`)
+- [Stage 99 registry](../../99.templates/registry.json)
 
 ## 예외 처리 및 만료 규칙
 

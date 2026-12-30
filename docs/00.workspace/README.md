@@ -1,13 +1,13 @@
 ---
 title: "00.workspace"
-version: "2.3.5"
+version: "2.3.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-30"
 created: "2026-11-18"
 layer: "workspace"
 ---
@@ -45,7 +45,7 @@ agent만의 실행 규칙(진입, 역할 선택, 위임, 컨텍스트, 중단)�
 | --- | --- |
 | [`01.project/0002-stage-authoring-matrix.md`](01.project/0002-stage-authoring-matrix.md) | 책임 계층과 Stage별 소유자 |
 | [`01.project/0001-glossary.md`](01.project/0001-glossary.md) | Docker workspace 로컬 용어와 정책 바인딩 |
-| `02.architecture/01.descriptions/` | workspace 구조 설명(WS-AD-0001 agent governance, WS-AD-0002 문서 생명주기) |
+| `02.architecture/01.descriptions/` | workspace 구조 설명(WS-AD-0001 agent governance, WS-AD-0002 문서 생명주기, WS-AD-0003 CI/CD·품질 게이트, WS-AD-0004 공유 메모리·세션 관측성, WS-AD-0005 작업 실행·병렬 디스패치·Admission, WS-AD-0006 인프라·Compose·공급망, WS-AD-0007 구현된 Docker 플랫폼) |
 | `02.architecture/02.decisions/` | workspace 구조 결정(WS-ADR-0001~0009) |
 | [`03.process/0006-sdlc.md`](03.process/0006-sdlc.md) | 요구에서 인수까지의 공통 수명주기 |
 | [`03.process/0003-documentation-protocol.md`](03.process/0003-documentation-protocol.md) | 문서 권위, 언어, 링크, 은퇴 |

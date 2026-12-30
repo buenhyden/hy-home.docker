@@ -10212,8 +10212,8 @@
     "ws-architecture-description": {
       "prefix": "WS-AD-",
       "width": 4,
-      "high_water": 2,
-      "next_number": 3,
+      "high_water": 7,
+      "next_number": 8,
       "reserved_history": [],
       "child_spaces": {}
     },

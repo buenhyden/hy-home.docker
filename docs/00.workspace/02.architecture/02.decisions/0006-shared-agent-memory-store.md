@@ -1,13 +1,13 @@
 ---
 title: "Shared Agent Memory Store"
-version: "3.0.5"
+version: "3.0.6"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0006"
 created: "2026-10-13"
 ---
@@ -34,6 +34,7 @@ a second owner of Task state or governance rules.
 - [WS-AD-0001](../01.descriptions/0001-agent-governance-canonical-adapter.md)
 - [WS-ADR-0001](0001-canonical-agent-governance-home.md)
 - [REQ-0015](../../../01.requirements/0015-agent-governance-standardization.md)
+- [Environment constraints (section 5)](../../../../.agents/governance/environment-constraints.md#5-shared-agent-memory)
 
 ### Decision Scope
 
@@ -135,9 +136,9 @@ place for the adopted Antigravity adapter.
 
 #### Compliance
 
-The `environment-constraints.md` section 5 policy owns the rules. The memory
-CLI tests and the edit hook tests check the store contract; live two-provider
-acceptance is separate evidence.
+The [environment constraints](../../../../.agents/governance/environment-constraints.md#5-shared-agent-memory)
+section 5 policy owns the rules. The memory CLI tests and the edit hook tests
+check the store contract; live two-provider acceptance is separate evidence.
 
 ## Related Documents
 
