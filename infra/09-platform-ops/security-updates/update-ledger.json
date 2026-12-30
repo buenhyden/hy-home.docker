@@ -177,7 +177,7 @@
     },
     {
       "path": "infra/09-platform-ops/registry/docker-compose.yml",
-      "sha256": "bba4a90a230dddad7b726dbfc4adbed39f173803e9a5126006c48c414e2f1d13"
+      "sha256": "9c31230591d1f31248430b4b2b40b4badd05d3cee6ed5aaf5770226cb29c6a15"
     },
     {
       "path": "infra/09-platform-ops/renovate/docker-compose.yml",
@@ -22575,7 +22575,7 @@
       "service": "registry",
       "scope": "root",
       "compose_file": "infra/09-platform-ops/registry/docker-compose.yml",
-      "current_declared": "registry:3.1.4@sha256:5899cc96578f6bebce9d7cf8a910ced5f15b42ca5914544d2552ba8e89cfb92a",
+      "current_declared": "registry:3.1.5@sha256:b16f50434f3fc0f545c4b340b166b0d80f229c027859729bff1407396d006586",
       "profiles_declared": [
         "tooling",
         "registry"
@@ -22597,32 +22597,43 @@
         }
       ],
       "runtime_presence": "OBSERVED",
-      "latest_version": "3.1.4",
-      "target_version": "3.1.4",
+      "latest_version": "3.1.5",
+      "target_version": "3.1.5",
       "channel": "stable",
-      "checked_at": "2026-12-11T15:05:00+00:00",
-      "release_url": "https://github.com/distribution/distribution/releases/tag/v3.1.4",
+      "checked_at": "2026-12-29T23:59:52+00:00",
+      "release_url": "https://github.com/distribution/distribution/releases/tag/v3.1.5",
       "target_index_digest": "UNKNOWN",
       "target_manifest_digest": "UNKNOWN",
       "target_config_digest": "UNKNOWN",
       "platform": "UNKNOWN",
-      "source_release_date": "2026-09-24",
+      "source_release_date": "2026-12-21",
       "advisory_urls": [
         "https://api.github.com/advisories?ecosystem=go&affects=github.com/distribution/distribution/v3&per_page=100",
         "https://api.github.com/repos/distribution/distribution/security-advisories?per_page=100&page=1",
         "https://api.github.com/repos/distribution/distribution/security-advisories?per_page=100&state=published",
         "https://api.github.com/repos/distribution/distribution/security-advisories?state=published&per_page=100",
-        "https://github.com/distribution/distribution/security/advisories/GHSA-3p65-76g6-3w7r",
-        "https://github.com/distribution/distribution/security/advisories/GHSA-685w-q87j-wqw3",
-        "https://github.com/distribution/distribution/security/advisories/GHSA-6pjf-3r9x-m592",
-        "https://github.com/distribution/distribution/security/advisories/GHSA-f2g3-hh2r-cwgc",
-        "https://github.com/distribution/distribution/security/advisories/GHSA-hqxw-f8mx-cpmw",
-        "https://github.com/distribution/distribution/security/advisories/GHSA-phw4-mc57-4hwc",
-        "https://github.com/distribution/distribution/security/advisories/GHSA-qq97-vm5h-rrhg",
-        "https://github.com/distribution/distribution/security/advisories/GHSA-pww6-g7jw-m9xp",
+        "https://github.com/distribution/distribution/releases/tag/v3.1.5",
         "https://github.com/distribution/distribution/security/advisories/GHSA-25cg-9hf8-v4m6",
+        "https://github.com/distribution/distribution/security/advisories/GHSA-2g43-c3h8-wmj4",
+        "https://github.com/distribution/distribution/security/advisories/GHSA-3p65-76g6-3w7r",
+        "https://github.com/distribution/distribution/security/advisories/GHSA-49jg-287h-h94f",
+        "https://github.com/distribution/distribution/security/advisories/GHSA-4w35-5628-h8rf",
+        "https://github.com/distribution/distribution/security/advisories/GHSA-685w-q87j-wqw3",
+        "https://github.com/distribution/distribution/security/advisories/GHSA-6cx5-23wg-g9j9",
+        "https://github.com/distribution/distribution/security/advisories/GHSA-6pjf-3r9x-m592",
+        "https://github.com/distribution/distribution/security/advisories/GHSA-9c5r-qj4c-4q98",
+        "https://github.com/distribution/distribution/security/advisories/GHSA-f2g3-hh2r-cwgc",
         "https://github.com/distribution/distribution/security/advisories/GHSA-gc9g-7q8j-mr8f",
-        "https://github.com/distribution/distribution/security/advisories/GHSA-4w35-5628-h8rf"
+        "https://github.com/distribution/distribution/security/advisories/GHSA-gx29-7wvp-cq73",
+        "https://github.com/distribution/distribution/security/advisories/GHSA-hqxw-f8mx-cpmw",
+        "https://github.com/distribution/distribution/security/advisories/GHSA-jrf7-4m2j-9v7v",
+        "https://github.com/distribution/distribution/security/advisories/GHSA-phw4-mc57-4hwc",
+        "https://github.com/distribution/distribution/security/advisories/GHSA-prx2-w65q-px96",
+        "https://github.com/distribution/distribution/security/advisories/GHSA-pww6-g7jw-m9xp",
+        "https://github.com/distribution/distribution/security/advisories/GHSA-qq97-vm5h-rrhg",
+        "https://github.com/distribution/distribution/security/advisories/GHSA-w93h-r2pv-959p",
+        "https://github.com/distribution/distribution/security/advisories/GHSA-wmr7-6h5v-294g",
+        "https://github.com/distribution/distribution/security/advisories/GHSA-xg3h-gv6q-4qgx"
       ],
       "applicability": "UNKNOWN",
       "support_end": "UNKNOWN",
@@ -22636,8 +22647,8 @@
       "disposition": "BLOCKED",
       "blocker": {
         "owner": "SEC01",
-        "discovered_at": "2026-12-29T07:58:31+09:00",
-        "next_validation_due": "2027-01-05T07:58:31+09:00",
+        "discovered_at": "2026-12-29T23:59:48.079332+00:00",
+        "next_validation_due": "2027-01-05T23:59:48.079332+00:00",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
         "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
         "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
@@ -22652,11 +22663,11 @@
       ],
       "effective_current_digest_type": "RepoDigest/config image ID metadata only; index vs platform target unresolved unless separately recorded.",
       "next_fact_command": "Run independent supply-chain, compatibility, recovery and bounded deployment gates under POL-0086 in the current Task.",
-      "source_refreshed_at": "2026-12-29T07:58:31+09:00",
-      "source_input_sha256": "bba4a90a230dddad7b726dbfc4adbed39f173803e9a5126006c48c414e2f1d13",
+      "source_refreshed_at": "2026-12-29T23:59:48.079332+00:00",
+      "source_input_sha256": "9c31230591d1f31248430b4b2b40b4badd05d3cee6ed5aaf5770226cb29c6a15",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
-      "target_source_image": "registry:3.1.4@sha256:5899cc96578f6bebce9d7cf8a910ced5f15b42ca5914544d2552ba8e89cfb92a",
+      "target_source_image": "registry:3.1.5@sha256:b16f50434f3fc0f545c4b340b166b0d80f229c027859729bff1407396d006586",
       "target_declared_digest": "UNKNOWN",
       "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "official_supplier_lookup_refs": [
@@ -22760,10 +22771,10 @@
         "remaining_latest_actions": [],
         "next_evidence_owner": "RUN-0009 per-artifact promotion step"
       },
-      "reviewed_at": "2026-12-11T15:05:00+00:00",
+      "reviewed_at": "2026-12-29T23:59:52+00:00",
       "decision": "not-affected",
       "affected_confirmed": false,
-      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261206_w1b; full-image, base and transitive status remains unverified. Target 3.1.3 (v3.1.3, 2026-12-03T19:17:43Z) for the W1b wave; none of 9 published repository advisories covers 3.1.3 (re-queried 2026-12-06). The source pin is held until its 168 h age passes. No garbage collection runs in the same wave. Owner exception to the 168-hour wait (2026-12-11, not a security exception): target 3.1.4 (release 2026-12-08T23:32:37Z, library image push 2026-12-09T20:38:39Z). The four high advisories published 2026-12-03 and 2026-12-08 (GHSA-pww6-g7jw-m9xp, GHSA-25cg-9hf8-v4m6, GHSA-gc9g-7q8j-mr8f, GHSA-4w35-5628-h8rf) affect 3.1.2 and earlier, so neither the current 3.1.3 nor the target is affected.",
+      "reason": "Scope: the official release and advisory sources named in sec01_fresh_review_20261230_registry; full-image, base and transitive status remains unverified. Target 3.1.5 (2026-12-21) is the latest release and past the 7-day wait. It addresses ten advisories and a garbage collection error that could delete blobs still in use. The registry here uses no Redis cache, webhook, CloudFront or pull-through cache, so the steps before upgrading do not apply.",
       "master_20261111_advisory_review": {
         "task": "SEC01 round Task retired before the P17 cutover (round master_20261111_advisory_review)",
         "reviewed_at": "2026-11-10T21:47:20.284064+00:00",
@@ -22837,8 +22848,8 @@
       "upstream_reported_tag": "UNKNOWN",
       "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
       "current_target_artifact_binding": {
-        "source_version": "3.1.4",
-        "source_image": "registry:3.1.4@sha256:5899cc96578f6bebce9d7cf8a910ced5f15b42ca5914544d2552ba8e89cfb92a",
+        "source_version": "3.1.5",
+        "source_image": "registry:3.1.5@sha256:b16f50434f3fc0f545c4b340b166b0d80f229c027859729bff1407396d006586",
         "status": "UNBOUND_CURRENT_TARGET",
         "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it; do not reuse historical artifact, build or native results."
       },
@@ -22853,6 +22864,9 @@
       },
       "sec01_fresh_review_20261211_owner_exception": {
         "review_ref": "release-lookups.json#/sec01_fresh_review_20261211_owner_exception/services/registry"
+      },
+      "sec01_fresh_review_20261230_registry": {
+        "review_ref": "release-lookups.json#/sec01_fresh_review_20261230_registry/services/registry"
       }
     },
     {
@@ -80568,6 +80582,174 @@
           "previous_fields": {
             "target_version": "3.8.2",
             "target_source_image": "traefik:v3.8.2@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968",
+            "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+            "disposition": "BLOCKED",
+            "blocker": {
+              "owner": "SEC01",
+              "discovered_at": "2026-12-29T07:58:31+09:00",
+              "next_validation_due": "2027-01-05T07:58:31+09:00",
+              "reason": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
+              "exit_condition": "Verify the registry index, platform and config digests, the publisher signature and provenance, a scan, compatibility and recovery for this exact pin, or revert it.",
+              "rollback_boundary": "Source rollback is a logical revert of the reviewed unit. Runtime state/schema rollback needs the exact service owner backup/restore contract; never delete shared state or assume a tag downgrade reverses migration.",
+              "service_owner_role": "Existing service owner named by current_public_assessment"
+            },
+            "source_refreshed_at": "2026-12-29T07:58:31+09:00",
+            "target_index_digest": "UNKNOWN",
+            "target_manifest_digest": "UNKNOWN",
+            "target_config_digest": "UNKNOWN",
+            "target_declared_digest": "UNKNOWN",
+            "platform": "UNKNOWN",
+            "applicability": "UNKNOWN",
+            "upstream_reported_tag": "UNKNOWN",
+            "signature": "NOT_RUN",
+            "sbom_scan": "NOT_RUN",
+            "compatibility": "NOT_RUN",
+            "backup": "NOT_RUN",
+            "rollback": "NOT_RUN",
+            "native_test": "NOT_RUN",
+            "deployment": "NOT_RUN"
+          }
+        }
+      ]
+    },
+    {
+      "source_revision": "7b4fb6fd8559d81dc10372df4aeba2c757a0f6ff",
+      "refreshed_at": "2026-12-29T23:59:48.079332+00:00",
+      "revision_scope": "Renovate-proposed image pins and Compose file hash re-binding",
+      "input_manifest_sha256": "75f7c1a7c7cf6b5a30ad21aa3c50feec062dc10915889ebb4140104f4862ec5d",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "7e1a4167680415ad1fca3c3b15600ac79b7d5c76569c4981e224fca8f360bec4"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "b1f2098d86409c8460bafcc5a22f5f451308cf6b2c678f342d99b994d288a532"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "af294dbddf7698cab6984a99e1bd16828908db214ba477eb63ffb52ad9ce0c67"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "96ecf480b97bfe9c30775f65f16ed0b60c5fb1b013e7870e0fdea809e2a78610"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "86ebc2757f1009c13e4abf0d96b92bc5b46dd5424f76894dcce3f0be5a0d8795"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "657dff4241f7b6ee5ba1488706a04062249b1f7bb7f08dfd255d15cf448e5225"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "dd9e309365b9388147d6b48f8bab5183111a4b0626b339f93ffec29c73926688"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "8c6756c20eb61c82b4e3cbf487be0c3da5b40bddf1f7f747c7fe456d489bfe82"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "537baf100152581b2673dfbbb12de97a874a5b702d6aa7080435b562bdd373d1"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "40ea9251fcd600ef387d5e0a3d6bd3e413961cc58f9bc75b040f20ed94cbfa74"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "b21a0590313e3889d1dd31a334361cae24daa8ff1bde7dbecec45e0b07cea7fe"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "73d8963751406aaadd0a797e5a4c9e6e64618f73c2eed7df5d570574b5a55030"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "8f0d7906b89bf7b376d077f65dbcbe138eed919175e0ba4cdc25b30323cb41eb"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "5dcbb080dd6c174d62eea5f41cce711b2f49b0c566d7d89d0565002fe2a52d3d"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "b9f5161140e0842eab415f1a2f26dbba86e1c16e9b07208d74d262523eff626e"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "d96f76a39e0557f6bd46888efb0f3ba61b8992a3893eec5df85ef4ddd9dc56b3"
+        },
+        {
+          "path": "infra/08-ai/firecrawl/docker-compose.yml",
+          "sha256": "e4afbd75fced5b9506d3061c25d0d52e2e378ca903b2640580dcdaa8980a31d3"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "a19ac566e7a77e273fe678ab0e5d3b2576e77fd1e5d32a2ed13cdb8bff5e9ade"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "62f6de423e085e43a70cb09922afd8445b05e8f472e4478bf82452d2215e657a"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "ad2dbb15f5510ed8a689b1ddcc6f3109aa07d5a4e7846a5e0ea4b8897513a118"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "bba4a90a230dddad7b726dbfc4adbed39f173803e9a5126006c48c414e2f1d13"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "7e4e1b9d586dce32342118e62389182246bfceaeb6716fd597cb4aa019a4667c"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "e74d36bcdad55f864354ce1e05a7968254e7f6ea65199a4223893ccb4512147d"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "a87408f58b8dcaa68f2862ae6f1dcbb0733e153263a31d50aba36069c0fae6fb"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "1f16329e96e44ac5a6d46d7f214a22cbe040fb9fe488dd5333928f1c5a674705"
+        }
+      ],
+      "changed_inputs": [
+        "infra/09-platform-ops/registry/docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [
+        {
+          "service": "registry",
+          "source_input_sha256": "bba4a90a230dddad7b726dbfc4adbed39f173803e9a5126006c48c414e2f1d13",
+          "source_refreshed_at": "2026-12-29T07:58:31+09:00"
+        }
+      ],
+      "meaning": "1 rows now declare a Renovate-proposed image (a full name:tag@sha256 reference of the same repository, or a locally built tag renamed to its Dockerfile base version). The digest was not verified against a registry and the signature and provenance were not verified: their target digests are UNKNOWN, review, scan and acceptance fields are NOT_RUN and the previous values are kept in previous_service_images. Include hashes and the source_input_sha256 of 1 rows were re-bound. No vendor lookup, SBOM, scan, native, deployment or recovery acceptance.",
+      "updated_services": [
+        "registry"
+      ],
+      "previous_service_images": [
+        {
+          "service": "registry",
+          "current_declared": "registry:3.1.4@sha256:5899cc96578f6bebce9d7cf8a910ced5f15b42ca5914544d2552ba8e89cfb92a",
+          "proposed_declared": "registry:3.1.5@sha256:b16f50434f3fc0f545c4b340b166b0d80f229c027859729bff1407396d006586",
+          "previous_fields": {
+            "target_version": "3.1.4",
+            "target_source_image": "registry:3.1.4@sha256:5899cc96578f6bebce9d7cf8a910ced5f15b42ca5914544d2552ba8e89cfb92a",
             "target_digest_evidence": "UNKNOWN: Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
             "candidate_evidence_scope": "Renovate-proposed pin: the digest was not verified against a registry and no publisher signature, provenance, SBOM, scan, compatibility, native, deployment or recovery result exists for it.",
             "disposition": "BLOCKED",

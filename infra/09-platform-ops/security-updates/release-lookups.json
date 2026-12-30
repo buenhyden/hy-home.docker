@@ -80954,5 +80954,45 @@
         }
       }
     }
+  },
+  "sec01_fresh_review_20261230_registry": {
+    "task": "security refresh of 2026-12-30; ledger owner infra/09-platform-ops/security-updates/README.md",
+    "reviewed_at": "2026-12-29T23:59:52+00:00",
+    "collected_at": "2026-12-29T23:59:52+00:00",
+    "meaning": "Official release and advisory lookups for registry 3.1.5. The index digest was read from the registry on 2026-12-30. Signatures, SBOMs and scans are not covered.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "registry": {
+        "component": "registry",
+        "current_version": "3.1.5",
+        "latest_version": "3.1.5",
+        "latest_published_at": "2026-12-21T19:34:00Z",
+        "release_url": "https://github.com/distribution/distribution/releases/tag/v3.1.5",
+        "advisory_sources": [
+          "https://github.com/distribution/distribution/releases/tag/v3.1.5",
+          "https://api.github.com/repos/distribution/distribution/security-advisories?per_page=100&state=published",
+          "https://github.com/distribution/distribution/security/advisories/GHSA-9c5r-qj4c-4q98",
+          "https://github.com/distribution/distribution/security/advisories/GHSA-6cx5-23wg-g9j9",
+          "https://github.com/distribution/distribution/security/advisories/GHSA-jrf7-4m2j-9v7v",
+          "https://github.com/distribution/distribution/security/advisories/GHSA-prx2-w65q-px96",
+          "https://github.com/distribution/distribution/security/advisories/GHSA-gx29-7wvp-cq73",
+          "https://github.com/distribution/distribution/security/advisories/GHSA-49jg-287h-h94f",
+          "https://github.com/distribution/distribution/security/advisories/GHSA-2g43-c3h8-wmj4",
+          "https://github.com/distribution/distribution/security/advisories/GHSA-wmr7-6h5v-294g",
+          "https://github.com/distribution/distribution/security/advisories/GHSA-xg3h-gv6q-4qgx",
+          "https://github.com/distribution/distribution/security/advisories/GHSA-w93h-r2pv-959p"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 3.1.5 (2026-12-21) is the latest release and past the 7-day wait. It addresses ten advisories and a garbage collection error that could delete blobs still in use. The registry here uses no Redis cache, webhook, CloudFront or pull-through cache, so the steps before upgrading do not apply.",
+        "previous_row_fields": {
+          "target_version": "3.1.4",
+          "latest_version": "3.1.4",
+          "checked_at": "2026-12-11T15:05:00+00:00",
+          "current_declared": "registry:3.1.4@sha256:5899cc96578f6bebce9d7cf8a910ced5f15b42ca5914544d2552ba8e89cfb92a",
+          "decision": "not-affected"
+        }
+      }
+    }
   }
 }
