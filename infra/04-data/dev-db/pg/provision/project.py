@@ -61,6 +61,9 @@ FIELDS = {
     "roles",
     "password_secrets",
 }
+# Optional in v1: the project's own migrations give every table right, and this
+# job gives none. A rerun then cannot widen what the migrations have narrowed.
+TABLE_GRANTS = "table_grants"
 
 
 def _keys(value, required, label):
@@ -79,7 +82,10 @@ def _name(value, pattern, label):
 
 
 def _validate_v1(value):
-    _keys(value, FIELDS, "manifest")
+    chosen = {TABLE_GRANTS} & set(value)
+    _keys(value, FIELDS | chosen, "manifest")
+    if chosen and value[TABLE_GRANTS] != "migrations":
+        raise ValueError("table_grants accepts only migrations")
     if type(value["schema_version"]) is not int or value["schema_version"] != 1:
         raise ValueError("unsupported manifest schema")
     if value["environment"] != "development":
@@ -115,6 +121,7 @@ def _validate_v1(value):
         "schema": schema,
         "roles": roles,
         "password_secrets": secrets,
+        **({TABLE_GRANTS: "migrations"} if chosen else {}),
     }
 
 
@@ -210,6 +217,27 @@ def _sql_v1(project):
                 f"ALTER ROLE {role} CONNECTION LIMIT {CONNECTION_LIMITS[kind]};",
             ]
     owner = roles["owner"]
+    by_migrations = p.get(TABLE_GRANTS) == "migrations"
+    # A run without the field leaves default privileges that no later run or
+    # migration takes from the reader, so such a database needs its owner first.
+    unwidened = [
+        "DO $check$ BEGIN",
+        "  IF EXISTS (SELECT 1 FROM pg_default_acl d, LATERAL aclexplode(d.defaclacl) a",
+        f"      WHERE d.defaclrole=(SELECT oid FROM pg_roles WHERE rolname='{owner}') AND a.grantee<>d.defaclrole) THEN",
+        "    RAISE EXCEPTION 'default ACL mismatch';",
+        "  END IF;",
+        "END $check$;",
+    ]
+    existing = [
+        f"GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA {schema} TO {roles['runtime']};",
+        f"GRANT SELECT ON ALL TABLES IN SCHEMA {schema} TO {roles['reader']};",
+        f"GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA {schema} TO {roles['runtime']};",
+    ]
+    future = [
+        f"ALTER DEFAULT PRIVILEGES FOR ROLE {owner} IN SCHEMA {schema} GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO {roles['runtime']};",
+        f"ALTER DEFAULT PRIVILEGES FOR ROLE {owner} IN SCHEMA {schema} GRANT SELECT ON TABLES TO {roles['reader']};",
+        f"ALTER DEFAULT PRIVILEGES FOR ROLE {owner} IN SCHEMA {schema} GRANT USAGE, SELECT ON SEQUENCES TO {roles['runtime']};",
+    ]
     lines += [
         f"SELECT CASE WHEN EXISTS (SELECT 1 FROM pg_database WHERE datname = '{db}') THEN 'false' ELSE 'true' END AS create_db \\gset",
         "\\if :create_db",
@@ -242,6 +270,7 @@ def _sql_v1(project):
         "    RAISE EXCEPTION 'database ownership mismatch';",
         "  END IF;",
         "END $check$;",
+        *(unwidened if by_migrations else []),
         f"REVOKE ALL ON DATABASE {db} FROM PUBLIC;",
         f"GRANT CONNECT ON DATABASE {db} TO {roles['migrator']}, {roles['runtime']}, {roles['reader']};",
         f"GRANT {owner} TO {roles['migrator']} WITH INHERIT FALSE, SET TRUE;",
@@ -258,13 +287,9 @@ def _sql_v1(project):
         f"REVOKE ALL ON ALL TABLES IN SCHEMA {schema} FROM PUBLIC;",
         f"REVOKE ALL ON ALL SEQUENCES IN SCHEMA {schema} FROM PUBLIC;",
         f"REVOKE ALL ON ALL FUNCTIONS IN SCHEMA {schema} FROM PUBLIC;",
-        f"GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA {schema} TO {roles['runtime']};",
-        f"GRANT SELECT ON ALL TABLES IN SCHEMA {schema} TO {roles['reader']};",
-        f"GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA {schema} TO {roles['runtime']};",
+        *([] if by_migrations else existing),
         f"ALTER DEFAULT PRIVILEGES FOR ROLE {owner} REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;",
-        f"ALTER DEFAULT PRIVILEGES FOR ROLE {owner} IN SCHEMA {schema} GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO {roles['runtime']};",
-        f"ALTER DEFAULT PRIVILEGES FOR ROLE {owner} IN SCHEMA {schema} GRANT SELECT ON TABLES TO {roles['reader']};",
-        f"ALTER DEFAULT PRIVILEGES FOR ROLE {owner} IN SCHEMA {schema} GRANT USAGE, SELECT ON SEQUENCES TO {roles['runtime']};",
+        *([] if by_migrations else future),
         f"ALTER ROLE {roles['migrator']} IN DATABASE {db} SET search_path = {schema}, pg_catalog;",
         f"ALTER ROLE {roles['runtime']} IN DATABASE {db} SET search_path = {schema}, pg_catalog;",
         f"ALTER ROLE {roles['reader']} IN DATABASE {db} SET search_path = {schema}, pg_catalog;",
