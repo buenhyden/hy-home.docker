@@ -1,6 +1,6 @@
 ---
 title: "Docker Workspace Vocabulary"
-version: "2.0.8"
+version: "2.0.9"
 type: "governance/workspace-glossary"
 status: "active"
 owner: "@buenhyden"
@@ -32,7 +32,7 @@ or grants permission to operate a service.
 | Acceptance record | Acceptance is recorded only in a Task's Criterion Acceptance table; a runtime accepting a value or a risk acceptance is not Acceptance | Distinct from: Runtime acceptance | [SDLC](../03.process/0006-sdlc.md#sequence) |
 | Retirement and archive, here | Defined by TERM-RETIREMENT and TERM-ARCHIVE in the Repository Vocabulary; the current owner holds what is kept and Stage 98 holds only its README today | Distinct from: A tracked archive copy | [Documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement) |
 | Historical Audit ID | A key such as OPEN-01 to OPEN-14 that names an item of an earlier audit. It is not a current state, file name or issue number | Distinct from: A currently open work item | This vocabulary; current verdicts live in the owning Task |
-| Registry file | The Registry is `docs/99.templates/registry.json` | Distinct from: A template | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
+| Registry file | The Registry is [`docs/99.templates/registry.json`](../../99.templates/registry.json) | Distinct from: A template | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
 | Document Profile entry | A Registry entry binding a path pattern to a role's required frontmatter, sections, identity, lifecycle and template | Distinct from: Profile, gate sense | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
 | Supersession lineage | Outside Stages 01 to 03, the newer document lists predecessors in `supersedes` and the older names its one successor in `superseded_by`; Stage 01 to 03 successors record the replaced substance in their lineage section instead: `Traceability` in a Requirement Package, `Related Documents` / `Currentness and Lineage` in a workspace Architecture Description, `지속 운영 문서 승격 계획` in a product Architecture Description, and a `Supersession` heading in an ADR's `Authority and Effect` | Distinct from: A one-way mention | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
 | Resolves row | In a Task Evidence table, a later required PASS row for a shared criterion, on the same Work Unit, with the same Check (Method and Command from lifecycle generation 8), a declared equivalent one, or, when the earlier procedure was removed or replaced, a declared replacement with the same method that cites the changing commit, names the earlier non-PASS row in its `Resolves` column | Distinct from: Any newer PASS, or a newer review of other content | [SDLC](../03.process/0006-sdlc.md#sequence) |

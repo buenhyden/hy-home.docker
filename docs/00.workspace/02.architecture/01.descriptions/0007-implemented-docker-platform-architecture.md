@@ -1,6 +1,6 @@
 ---
 title: "Implemented Docker Platform Architecture"
-version: "0.1.0"
+version: "0.2.0"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -41,15 +41,21 @@ services, and LABs connect.
 Inside the implemented Docker platform boundary are the root project
 [`docker-compose.yml`](../../../../docker-compose.yml) (`name: hy-home-infra`,
 `x-hyhome-data-root: ${DEFAULT_DATA_DIR}`), its 26 included Compose files under
-`infra/`, 48 declared segmented Docker networks, 84 file-backed Docker secrets
+`infra/`, 49 declared segmented Docker networks, 84 file-backed Docker secrets
 sourced from local `secrets/`, and the 21 standalone LAB directories under
 `labs/`.
 
 Outside the boundary are host OS networking (`dnsmasq`, `DOCKER-USER` rules),
 remote Cloudflare R2 offsite backup storage, external GitHub/Google/Telegram/
-Slack APIs, the Windows development host and Vault receiver, and Server B's GPU
-Ollama inference engine consumed by HOME `08-ai`. Exact container image pins
-remain owned by Compose/Dockerfile declarations and projected in
+Slack APIs, the Windows development host and Vault receiver, Server B's GPU
+Ollama inference engine consumed by HOME `08-ai`, and the independent external
+LLM Wiki workspace (`hy-home-llm-wiki`), whose own Compose stack lives outside
+this repository while attaching to `wiki_ingress_net` and targeting shared HOME
+`dev-pg`, `qdrant`, `openbao` (`wiki-api.hcl`, `wiki-worker.hcl`,
+`wiki-migrator.hcl`), Prometheus wiki alerts, and Server B Ollama embeddings
+(tracked integration contracts pending external Wiki runtime deployment and
+OpenBao policy application). Exact container image pins remain owned by
+Compose/Dockerfile declarations and projected in
 [`infra/tech-stack.versions.json`](../../../../infra/tech-stack.versions.json).
 
 **Diagram — Implemented Docker Platform Topology (`hy-home-infra` & `labs/`)**
@@ -76,6 +82,7 @@ flowchart LR
   Ops["09-platform-ops (Registry, Renovate, Restic, OpenTofu)"]
   Qual["11-quality (Mailpit, k6, Conftest)"]
   ServerB["External Peer: Server B GPU (Ollama)"]
+  Wiki["External Peer: LLM Wiki (hy-home-llm-wiki)"]
   Offsite["External Storage: Cloudflare R2"]
   Labs["labs/* (21 Standalone LAB Topologies)"]
 
@@ -87,16 +94,21 @@ flowchart LR
   Gateway -->|"per-service *_ingress_net"| Data
   Gateway -->|"per-service *_ingress_net"| Msg
   Gateway -->|"mail UI / registry"| Qual
+  Gateway -.->|"scoped Hermes reading routes (wiki_ingress_net)"| Wiki
   Sec -->|"file-rendered secrets (secrets_net)"| Data
   Wf -->|"metadata & queues (mng_data_net / dev_data_net)"| Data
   Wf -->|"mail capture (mail_net / opsflow_capture_net)"| Qual
   AI -->|"vectors, artifacts & DBs (ai_net / object_net / mng_data_net)"| Data
   AI -.->|"GPU inference & metrics"| ServerB
+  Wiki -.->|"dev-pg & Qdrant"| Data
+  Wiki -.->|"OpenBao AppRole (configured)"| Sec
   Obs -->|"long-term blocks (object_net)"| Data
   Obs -.->|"isolated *_metrics_net scrape & OTLP"| Gateway
   Obs -.->|"isolated *_metrics_net scrape"| Data
   Obs -.->|"isolated *_metrics_net scrape"| Wf
   Obs -.->|"isolated *_metrics_net scrape"| AI
+  Wiki -.->|"OTLP telemetry via Alloy (planned)"| Obs
+  Obs -.->|"Prometheus wiki alerts"| Wiki
   Ops -.->|"local snapshots & SQLite export"| Data
   Ops -.->|"encrypted offsite sync"| Offsite
   Labs -.->|"independent Compose projects (no root net)"| Client
@@ -132,7 +144,8 @@ implementations and declare zero root services.
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | Edge HTTPS & SSO routing | `01-gateway/traefik` & `02-auth` (`keycloak`, `oauth2-proxy`) | Internal clients and SSO-protected/native-OIDC backends | [Gateway Policy](../../../05.operations/02.policies/02.gateway-and-networking/0013-traefik.md), [Keycloak Policy](../../../05.operations/02.policies/03.identity-and-access/0014-keycloak.md), [OAuth2-Proxy Policy](../../../05.operations/02.policies/03.identity-and-access/0015-oauth2-proxy.md) | Fail-closed auth middleware refuses unauthenticated requests; dedicated `*_ingress_net` bridges prevent lateral traffic between unrelated backends |
-| Segmented per-flow networks | Root [`docker-compose.yml`](../../../../docker-compose.yml) (48 networks: 46 with explicit `10.250.x.0/24` IPAM plus external `project_net` and `hyhome-external-net`) | Every root service | [IPAM Guide](../../../05.operations/01.guides/02.gateway-and-networking/0077-ip-address-management.md) and [Service Interface Network Policy](../../../05.operations/02.policies/02.gateway-and-networking/0111-service-interface-network.md) | Services attach only to peer-specific bridges; internal bridges (`seaweed_internal`, `n8n_worker_runner_net`, `opsflow_*`) block direct external egress |
+| Segmented per-flow networks | Root [`docker-compose.yml`](../../../../docker-compose.yml) (49 networks: 47 with explicit `10.250.x.0/24` IPAM plus external `project_net` and `hyhome-external-net`) | Every root service | [IPAM Guide](../../../05.operations/01.guides/02.gateway-and-networking/0077-ip-address-management.md) and [Service Interface Network Policy](../../../05.operations/02.policies/02.gateway-and-networking/0111-service-interface-network.md) | Services attach only to peer-specific bridges; internal bridges (`seaweed_internal`, `n8n_worker_runner_net`, `opsflow_*`, `wiki_ingress_net`) block direct external egress |
+| External LLM Wiki integration | `01-gateway/traefik`, `03-security/openbao`, `04-data` (`dev-pg`, `qdrant`), and `06-observability` | External `hy-home-llm-wiki` stack and Server B Hermes client | [RUN-0112 LLM Wiki Operations Runbook](../../../05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md), `infra/01-gateway/traefik/dynamic/wiki.yml`, and `infra/09-platform-ops/project-registration/wiki-consumer/` | Traefik returns `502` until the external Wiki runs; Server B IP allowlist and bearer-token pass-through gate `/mcp`, `/v1/search`, and `/v1/evidence/...` reads without SSO; failed indexing preserves the published Qdrant alias |
 | Secret material & OpenBao delivery | Local `secrets/` (84 Compose secrets) & `03-security/openbao` + `openbao-agent` | Root service containers | [OpenBao Policy](../../../05.operations/02.policies/04.security-and-secrets/0085-openbao.md) and [POL-0006 Infrastructure Optimization Governance](../../../05.operations/02.policies/01.common/0006-infrastructure-optimization-governance.md) | Sealed OpenBao halts new rendered-secret delivery until owner manual unseal; missing secret files fail Compose startup |
 | Telemetry & alerting pipeline | `06-observability` (`prometheus`, `alloy`, `loki`, `tempo`, `pyroscope`, `alertmanager`, `grafana`) | Exporters on `*_metrics_net`, OTLP emitters, and operators | [Observability Policies](../../../05.operations/02.policies/07.observability/README.md) | Scrape failures or stale backup/workflow heartbeats raise Prometheus/Alertmanager alerts; storage writes persist to SeaweedFS on `object_net` |
 | Scheduled backup & offsite sync | `09-platform-ops` (`restic`, `restic-offsite`, `backup-sqlite-export`) | Host `${DEFAULT_DATA_DIR}`, PostgreSQL/OpenBao/SQLite snapshots, and Cloudflare R2 | [RUN-0021 Backup and Restore](../../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md) | Cap-exceeded R2 uploads refuse copy and raise `HyhomeBackupStale`; `.workspace-memory/` is explicitly excluded from backup |
@@ -146,7 +159,11 @@ implementations and declare zero root services.
    `traefik` on `edge_net`. Services with native OIDC (`grafana`, `keycloak`,
    `airflow`, `openbao` UI) authenticate directly with `keycloak`; SSO-only
    backends route through `oauth2-proxy` forward-auth and reach their target
-   only over a dedicated `*_ingress_net` bridge.
+   only over a dedicated `*_ingress_net` bridge. For the external LLM Wiki
+   (`hy-home-llm-wiki`), `infra/01-gateway/traefik/dynamic/wiki.yml` exposes
+   only scoped Hermes reading routes (`/mcp`, `/v1/search`, `/v1/evidence/...`)
+   over the isolated `wiki_ingress_net` bridge using Server B IP allowlisting,
+   rate/body limits, and bearer-token pass-through without SSO.
 2. **Data and Object Persistence Flow**: operational control-plane services
    (Keycloak, Airflow, n8n, Grafana, MLflow) store relational and queue state
    in `mng-pg` and `mng-valkey` over `mng_data_net`, isolated from development
@@ -216,9 +233,11 @@ implementations and declare zero root services.
 
 ### Quality Attributes
 
-- **Network Least Privilege**: 48 explicit IPAM-allocated networks separate
-  ingress, SSO forward-auth, management data, development data, object storage,
-  secret delivery, code runners, and Prometheus scrape paths.
+- **Network Least Privilege**: 49 segmented networks (47 explicit
+  `10.250.x.0/24` IPAM-allocated bridges plus external `project_net` and
+  `hyhome-external-net`) separate ingress, SSO forward-auth, management data,
+  development data, object storage, secret delivery, code runners, external
+  LLM Wiki ingress, and Prometheus scrape paths.
 - **Separation of Concerns**: management persistence (`mng-db`), development
   persistence (`dev-db`), and experimental `labs/` topologies share no data
   volumes or credentials.
@@ -239,7 +258,7 @@ implementations and declare zero root services.
 
 ### Trade-offs
 
-- Declaring 48 per-flow segmented networks in root `docker-compose.yml`
+- Declaring 49 per-flow segmented networks in root `docker-compose.yml`
   increases YAML verbosity and IPAM maintenance compared to a flat bridge,
   trading configuration simplicity for strict lateral-movement containment.
 - Running 21 experimental/cluster stacks under standalone `labs/` instead of
@@ -268,6 +287,7 @@ implementations and declare zero root services.
 - [Infrastructure README](../../../../infra/README.md)
 - [Labs README](../../../../labs/README.md)
 - [System Operations Guide](../../../05.operations/01.guides/01.common/0099-system-operations.md)
+- [RUN-0112 LLM Wiki Operations Runbook](../../../05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md)
 - [Operations Index](../../../05.operations/README.md)
 
 ### Evolution
