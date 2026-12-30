@@ -1,13 +1,13 @@
 ---
 title: "Agent Governance Canonical Adapter Architecture"
-version: "3.0.3"
+version: "3.0.4"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-AD-0001"
 created: "2026-06-01"
 ---
@@ -20,7 +20,9 @@ Policy, provider translation, document shape and execution evidence have
 separate canonical owners. Every supported provider discovers the same
 repository-owned instructions through its native adapter, within the capability
 the capability matrix records, and consumes one shared memory store through
-`scripts/operations/agent_memory.py`; native Claude memory is off.
+`scripts/operations/agent_memory.py`; native provider memory is off where
+supported (Claude and Codex; Antigravity has no repository off switch, per
+[WS-ADR-0006](../02.decisions/0006-shared-agent-memory-store.md)).
 Even when several AI providers modify the same repository, policy, roles,
 skills, SDLC, and approval boundaries must stay single. The maintainer
 reviews the norm in `.agents/`, the agent consumes the same norm through the
@@ -42,8 +44,8 @@ verifies projection drift.
   `.agents/prompts/` owns the input/output contract for reusable prompts. Neither category duplicates mandatory rules or procedure
   bodies, and neither owns execution progress state.
 - The supported providers are Claude, Codex and Antigravity (`antigravity`).
-  Each has an authored provider document (`.claude/provider.md`,
-  `.codex/provider.md`, `.agents/providers/antigravity/provider.md`)
+  Each has an authored provider document ([`.claude/provider.md`](../../../../.claude/provider.md),
+  [`.codex/provider.md`](../../../../.codex/provider.md), [`.agents/providers/antigravity/provider.md`](../../../../.agents/providers/antigravity/provider.md))
   that owns its loading and syntax differences and connects its native
   directory to the features and settings it actually supports
   ([capability matrix](../../../../.agents/governance/provider-capability-matrix.md)). Generated README, role, and Claude skill adapters,
@@ -90,10 +92,10 @@ meaning without creating another language or policy authority.
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | Bootstrap entry (root shim to shared policy and provider adapter) | Root `AGENTS.md`/`CLAUDE.md`, `.agents/governance/` and the matching authored provider document | Claude, Codex and Antigravity | [canonical agent governance bootstrap](../../../../.agents/governance/bootstrap.md) | The description records no failure handling for this interface. |
-| Provider Registry translation facts | Provider Registry | Generated native adapters | The description links no contract for this interface. | The description records no failure handling for this interface. |
-| Stage 99 Registry document contract | Stage 99 Registry | The description names no consumer for this interface. | [Stage 99 Registry](../../../99.templates/registry.json) | The description records no failure handling for this interface. |
-| Canonical `SKILL.md` and native skill adapters | `.agents/skills/` | Claude (`disable-model-invocation: true`) and Codex (`allow_implicit_invocation: false`) | The canonical `SKILL.md` with `name`, `description` and `metadata` | The description records no failure handling for this interface. |
-| Shared memory store | `scripts/operations/agent_memory.py` | Claude, Codex and Antigravity | The description links no contract for this interface. | The description records no failure handling for this interface. |
+| Provider Registry translation facts | Provider Registry | Generated native adapters | [Provider Registry](../../../../.agents/governance/providers/registry.yaml) | The description records no failure handling for this interface. |
+| Stage 99 Registry document contract | Stage 99 Registry | Document validators (`check-document-metadata.py`, `check-document-links.py`, `check-document-corpus-lifecycle.py`) | [Stage 99 Registry](../../../99.templates/registry.json) | The description records no failure handling for this interface. |
+| Canonical `SKILL.md` and native skill adapters | `.agents/skills/` | Claude (`disable-model-invocation: true`), Codex (`allow_implicit_invocation: false`), and Antigravity (in-place discovery with policy-level explicit invocation) | The canonical `SKILL.md` with `name`, `description` and `metadata` | The description records no failure handling for this interface. |
+| Shared memory store | [`scripts/operations/agent_memory.py`](../../../../scripts/operations/agent_memory.py) | Claude, Codex and Antigravity | [Shared Memory Maintenance](../../06.maintenance/0003-shared-memory.md) and [Environment Constraints](../../../../.agents/governance/environment-constraints.md#5-shared-agent-memory) | The description records no failure handling for this interface. |
 | Task handoff and resumption | Current Task and reviewed Git diff | Controller resuming work | [Approval Boundaries](../../04.quality/0001-approval-boundaries.md#authorization-source-and-records) | A material mismatch stops dependent work until it is reconciled. |
 
 - Bootstrap moves from the root shim to the shared policy and the matching provider adapter, per the Runtime View.
@@ -109,8 +111,10 @@ the matching provider adapter. It selectively loads only the canonical
 role/skill and the active Spec/Task the request needs. The canonical
 `SKILL.md` uses `name`, `description`, and `metadata` that carries the
 existing contract. Codex's skill-local `allow_implicit_invocation: false` and
-Claude's `disable-model-invocation: true` require explicit invocation, and
-discovery itself is neither an approval nor observed runtime acceptance.
+Claude's `disable-model-invocation: true` require explicit invocation natively,
+while Antigravity discovers canonical `.agents/skills/<skill_id>/SKILL.md` in
+place and enforces explicit invocation through repository policy; discovery
+itself is neither an approval nor observed runtime acceptance.
 The Provider Registry's translation facts generate and verify the native
 surface, and the Stage 99 Registry verifies the profile and lifecycle of
 repository documents. The execution result returns to the current Task and
@@ -133,7 +137,7 @@ This description records no failure boundary beyond its Risks: static renderer p
 
 ### Constraints
 
-Policy, roles, skills, SDLC and approval boundaries must stay single even when several AI providers modify the same repository. The canonical `.agents/` sources are never generated output, native Claude memory is off, and user-global configuration, credentials and deployment state are outside this architecture.
+Policy, roles, skills, SDLC and approval boundaries must stay single even when several AI providers modify the same repository. The canonical `.agents/` sources are never generated output, native provider memory is off where supported (Claude and Codex; Antigravity has no repository off switch, per [WS-ADR-0006](../02.decisions/0006-shared-agent-memory-store.md)), and user-global configuration, credentials and deployment state are outside this architecture.
 
 ### Quality Attributes
 
@@ -177,6 +181,7 @@ Parent trace (formerly the `parent_ids` frontmatter): [REQ-0015 Agent Governance
 
 - [WS-ADR-0001 Canonical Agent Governance Home](../02.decisions/0001-canonical-agent-governance-home.md)
 - [WS-ADR-0002 Canonical Knowledge and Prompt Surfaces](../02.decisions/0002-canonical-knowledge-and-prompt-surfaces.md)
+- [WS-ADR-0006 Shared Agent Memory Store](../02.decisions/0006-shared-agent-memory-store.md)
 
 ### Requirement Mapping
 
@@ -188,7 +193,7 @@ Parent trace (formerly the `parent_ids` frontmatter): [REQ-0015 Agent Governance
 - [Stage 99 Registry](../../../99.templates/registry.json)
 - A retired Spec delivered folder guides through the provider adapters and the shared hook dispatcher.
 - A retired Spec removed the frozen archive payload boundary and the deleted-Task CI gate evidence owner from the QA and CI surfaces.
-- A retired Spec delivered the 1 GiB shared memory capacity ledger, bounded read-only search and memory backup source.
+- A retired Spec delivered the 1 GiB shared memory capacity ledger and bounded read-only search; the earlier memory backup export was subsequently removed and shared memory is excluded from backups ([WS-ADR-0006](../02.decisions/0006-shared-agent-memory-store.md), [WS-MNT-0003](../../06.maintenance/0003-shared-memory.md)).
 - A retired Spec delivered the plain-text stage identities in infra READMEs, the agent-governance suite selection for folder guide edits, the `common/agent-guide` type and the active folder guides.
 - A retired Spec split folder README (people) from folder AGENTS.md (agents), added the placement rule and the nine first folder guides.
 

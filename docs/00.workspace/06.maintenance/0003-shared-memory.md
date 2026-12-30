@@ -1,13 +1,13 @@
 ---
 title: "Shared Memory Maintenance"
-version: "2.0.4"
+version: "2.0.5"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-MNT-0003"
 created: "2026-12-01"
 ---
@@ -16,7 +16,7 @@ created: "2026-12-01"
 
 ## Purpose and Scope
 
-How a person adopts, looks up and maintains the shared agent memory store: the capacity ledger, selective lookup, record meaning, baselines and selective deletion. The command line and output contract stay in `scripts/operations/agent_memory.py`; limits and agent rules stay in [environment constraints](../../../.agents/governance/environment-constraints.md#5-shared-agent-memory). The decision to keep one store is [WS-ADR-0006](../02.architecture/02.decisions/0006-shared-agent-memory-store.md).
+How a person adopts, looks up and maintains the shared agent memory store: the capacity ledger, selective lookup, record meaning, baselines and selective deletion. The command line and output contract stay in `scripts/operations/agent_memory.py`; limits and agent rules stay in [environment constraints](../../../.agents/governance/environment-constraints.md#5-shared-agent-memory). The decision to keep one store is [WS-ADR-0006](../02.architecture/02.decisions/0006-shared-agent-memory-store.md), and [WS-AD-0004](../02.architecture/01.descriptions/0004-shared-memory-and-session-observability.md) describes the overall memory and observability architecture.
 
 ## 대상 자산과 보존 기간(TTL)
 
@@ -388,6 +388,7 @@ or late event admitted in the old generation, are refused with
 ## Related Documents
 
 - [Harness maintenance](0001-harness-maintenance.md)
+- [Shared memory and session observability architecture](../02.architecture/01.descriptions/0004-shared-memory-and-session-observability.md)
 - [Environment onboarding](../05.environment/0001-onboarding.md)
 - [RUN-0021 Backup and Restore](../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md)
 - [Environment constraints](../../../.agents/governance/environment-constraints.md)

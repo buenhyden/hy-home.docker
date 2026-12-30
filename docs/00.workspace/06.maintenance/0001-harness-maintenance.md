@@ -1,13 +1,13 @@
 ---
 title: "Harness Maintenance"
-version: "3.0.4"
+version: "3.0.6"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-MNT-0001"
 created: "2026-11-19"
 ---
@@ -31,9 +31,11 @@ This active `ws-maintenance-guide` document and its three area guides are the re
 ### End-of-work cleanup
 
 When a Task or run ends, list what it made outside its durable owners: probes,
-one-off tests and scripts, dumps, traces, copied fixtures and
-`_workspace/repo-support/<task>/` output. For each, record the owner, the
-consumer that still reads it and the condition that ends it
+one-off tests and scripts, dumps, traces, copied fixtures, temporary request
+work under `.workspace/<request-id>/`
+([DOCUMENTATION-PROTOCOL-R266](../03.process/0003-documentation-protocol.md#document-retention-and-retirement))
+and any legacy `_workspace/repo-support/<task>/` output. For each, record the
+owner, the consumer that still reads it and the condition that ends it
 (ENVIRONMENT-CONSTRAINTS R169-R172). Move any lasting conclusion into its
 canonical owner first, then remove only what the Task owns and nothing reads.
 Keep the shared memory, capture, analysis, forecast and dispatch stores, the
@@ -87,6 +89,8 @@ None: this entry point names no stop condition of its own; each area guide holds
 - [Shared memory maintenance](0003-shared-memory.md)
 - [Session observability maintenance](0002-session-observability.md)
 - [Task execution maintenance](0004-task-execution.md)
+- [Shared memory and session observability architecture](../02.architecture/01.descriptions/0004-shared-memory-and-session-observability.md)
+- [Managed execution and parallel dispatch architecture](../02.architecture/01.descriptions/0005-managed-execution-and-parallel-dispatch.md)
 - [Environment onboarding](../05.environment/0001-onboarding.md)
 - [RUN-0021 Backup and Restore](../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md)
 - [Environment constraints](../../../.agents/governance/environment-constraints.md)

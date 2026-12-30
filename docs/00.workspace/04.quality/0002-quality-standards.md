@@ -1,13 +1,13 @@
 ---
 title: "Agent Quality and Security Standards"
-version: "4.2.0"
+version: "4.2.1"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-QUA-0002"
 ---
 
@@ -92,13 +92,13 @@ Change-specific verification, security, reliability, generated freshness, and lo
 | QUALITY-STANDARDS-R67 | Implementation contradicts its canonical rule | Forbidden: making the check pass by editing only its test expectation or by only relaxing the rule | none | none |
 | QUALITY-STANDARDS-R68 | Always | Forbidden: adopting an unapproved test constant as policy | none | none |
 | QUALITY-STANDARDS-R69 | Changing the canonical rule itself | Required: its owner's approval under approval boundaries | none | none |
-| QUALITY-STANDARDS-R159 | Workflow routing | Required: follow the sole load order in `bootstrap.md#canonical-load-order` | none | none |
-| QUALITY-STANDARDS-R160 | Workflow routing | Required: follow repeatable orchestration in `workflows.md` | none | none |
-| QUALITY-STANDARDS-R161 | Document language and README navigation | Required: apply the priority in `0003-documentation-protocol.md#document-language` and the `#readme-navigation` rule | none | none |
-| QUALITY-STANDARDS-R162 | Write permission | Required: resolve it through `0001-approval-boundaries.md` | none | none |
-| QUALITY-STANDARDS-R163 | Completion | Required: use only `0003-task-checklists.md#before-completion` | none | none |
+| QUALITY-STANDARDS-R159 | Workflow routing | Required: follow the sole load order in [bootstrap](../../../.agents/governance/bootstrap.md#canonical-load-order) | none | none |
+| QUALITY-STANDARDS-R160 | Workflow routing | Required: follow repeatable orchestration in [workflows](../../../.agents/governance/workflows.md) | none | none |
+| QUALITY-STANDARDS-R161 | Document language and README navigation | Required: apply the priority in [document language](../03.process/0003-documentation-protocol.md#document-language) and the [README navigation](../03.process/0003-documentation-protocol.md#readme-navigation) rule | none | none |
+| QUALITY-STANDARDS-R162 | Write permission | Required: resolve it through [approval boundaries](0001-approval-boundaries.md) | none | none |
+| QUALITY-STANDARDS-R163 | Completion | Required: use only [before completion](0003-task-checklists.md#before-completion) | none | none |
 | QUALITY-STANDARDS-R164 | Completion | Required: its conditional harness, evidence, documentation and controlled-gate clauses determine which quality checks apply | none | none |
-| QUALITY-STANDARDS-R165 | PR-specific completion | Required: remains owned by the Completion Gate in `0005-github-governance.md` | none | none |
+| QUALITY-STANDARDS-R165 | PR-specific completion | Required: remains owned by the [Completion Gate](../03.process/0005-github-governance.md#7-completion-gate-github-specific) | none | none |
 | QUALITY-STANDARDS-R166 | Generated artifacts | Required: regenerate them as part of QA before completion, as a verification step and not an optional cleanup | none | none |
 | QUALITY-STANDARDS-R167 | Knowledge graph | Required: keep `graphify-out/` untracked under `.gitignore` | none | none |
 | QUALITY-STANDARDS-R168 | Knowledge graph | Required: refresh with one-shot `graphify update .` when the CLI is available and report when it is skipped | none | none |
@@ -106,7 +106,7 @@ Change-specific verification, security, reliability, generated freshness, and lo
 | QUALITY-STANDARDS-R170 | `pre-commit` file hooks | Required: carry `exclude: '^graphify-out/'` | none | none |
 | QUALITY-STANDARDS-R171 | Generated artifact | Forbidden: hand-editing it to pass a check | none | none |
 | QUALITY-STANDARDS-R172 | Generated artifact changed | Required: re-run its generator and commit the generated result as a separate logical unit | none | none |
-| QUALITY-STANDARDS-R205 | Final review and evidence-update reuse | Required: follow `workflows.md#review-scope-and-evidence-updates`, including affected-slice revalidation and mandatory protected-surface expertise | none | none |
+| QUALITY-STANDARDS-R205 | Final review and evidence-update reuse | Required: follow [review scope and evidence updates](../../../.agents/governance/workflows.md#review-scope-and-evidence-updates), including affected-slice revalidation and mandatory protected-surface expertise | none | none |
 | QUALITY-STANDARDS-R206 | Evidence-only Task update | Forbidden: creating another independent source-review gate | none | none |
 | QUALITY-STANDARDS-R213 | A current lifecycle, parser or gate contract changes | Allowed: focused fixtures | none | none |
 | QUALITY-STANDARDS-R214 | Fixtures for a changed invariant | Required: reuse focused valid/invalid cases | none | none |
@@ -298,20 +298,20 @@ The delivery phase matrix and the Git-event check stages are owned by [Validatio
 
 ### 8. Workflow and Language Routing
 
-- Follow the sole load order in `.agents/governance/bootstrap.md#canonical-load-order`.
-- Follow repeatable orchestration in `.agents/governance/workflows.md`.
+- Follow the sole load order in [bootstrap](../../../.agents/governance/bootstrap.md#canonical-load-order).
+- Follow repeatable orchestration in [workflows](../../../.agents/governance/workflows.md).
 - Apply the document language priority in
-  `docs/00.workspace/03.process/0003-documentation-protocol.md#document-language` and the
+  [document language](../03.process/0003-documentation-protocol.md#document-language) and the
   README navigation rule in
-  `docs/00.workspace/03.process/0003-documentation-protocol.md#readme-navigation`.
-- Resolve write permission through `docs/00.workspace/04.quality/0001-approval-boundaries.md`.
+  [README navigation](../03.process/0003-documentation-protocol.md#readme-navigation).
+- Resolve write permission through [approval boundaries](0001-approval-boundaries.md).
 
 ### 9. Completion Routing
 
-Use only `docs/00.workspace/04.quality/0003-task-checklists.md#before-completion`. Its conditional
+Use only [before completion](0003-task-checklists.md#before-completion). Its conditional
 harness, evidence, documentation, and controlled-gate clauses determine which
 quality checks apply. PR-specific completion remains owned by the Completion
-Gate in `docs/00.workspace/03.process/0005-github-governance.md`.
+Gate in [GitHub governance](../03.process/0005-github-governance.md#7-completion-gate-github-specific).
 
 ### 6. Generated-Artifact Freshness
 
@@ -484,6 +484,6 @@ No exception is granted here; a separately authorized operation follows [Approva
 Changes land in place with Task evidence; related documents:
 
 - [Validation routing](0004-validation-routing.md)
-- `docs/00.workspace/03.process/0005-github-governance.md`
-- `.agents/governance/agentic.md`
-- `docs/00.workspace/03.process/0004-git-workflow.md`
+- [GitHub governance](../03.process/0005-github-governance.md)
+- [Agentic policy](../../../.agents/governance/agentic.md)
+- [Git workflow](../03.process/0004-git-workflow.md)

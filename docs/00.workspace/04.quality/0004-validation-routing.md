@@ -1,13 +1,13 @@
 ---
 title: "Validation Routing"
-version: "2.3.8"
+version: "2.3.9"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-QUA-0004"
 created: "2026-12-01"
 ---
@@ -570,4 +570,6 @@ Changes land in place with Task evidence; related documents:
 - [Git workflow](../03.process/0004-git-workflow.md)
 - [GitHub governance](../03.process/0005-github-governance.md)
 - [Task checklists](0003-task-checklists.md)
+- [CI/CD and quality gate architecture](../02.architecture/01.descriptions/0003-ci-cd-and-quality-gate-orchestration.md)
+- [Infrastructure, Compose and supply-chain architecture](../02.architecture/01.descriptions/0006-infrastructure-compose-and-supply-chain.md)
 - [Bootstrap policy](../../../.agents/governance/bootstrap.md)

@@ -1,13 +1,13 @@
 ---
 title: "Stage Authoring Matrix"
-version: "3.0.6"
+version: "3.1.0"
 type: "governance/workspace-project"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-PRJ-0002"
 ---
 
@@ -36,8 +36,8 @@ Shared README profiles, native envelopes, and scoped registry/schema/template re
 | STAGE-AUTHORING-MATRIX-R3 | Always | Required: the Stage 99 profile determines whether `layer` is required or omitted | none | none |
 | STAGE-AUTHORING-MATRIX-R4 | Canonical governance paths | Required: agent governance states its authority outside the numbered stages; Stage 00 holds the workspace policy | none | none |
 | STAGE-AUTHORING-MATRIX-R5 | Shared README profiles and native envelopes | Required: follow their registered exceptions | none | none |
-| STAGE-AUTHORING-MATRIX-R6 | Always | Required: document language follows the `0003-documentation-protocol.md#document-language` rule | none | none |
-| STAGE-AUTHORING-MATRIX-R7 | Always | Required: README navigation follows the `0003-documentation-protocol.md#readme-navigation` rule | none | none |
+| STAGE-AUTHORING-MATRIX-R6 | Always | Required: document language follows the [document language](../03.process/0003-documentation-protocol.md#document-language) rule | none | none |
+| STAGE-AUTHORING-MATRIX-R7 | Always | Required: README navigation follows the [README navigation](../03.process/0003-documentation-protocol.md#readme-navigation) rule | none | none |
 | STAGE-AUTHORING-MATRIX-R8 | A template source | Required: declare the layer of its destination where the profile requires it | none | none |
 | STAGE-AUTHORING-MATRIX-R9 | Files outside docs | Forbidden: treating stage ownership as making an individual stage document a current instruction source | none | none |
 | STAGE-AUTHORING-MATRIX-R10 | Files outside docs | Required: use README navigation and canonical agent rules | none | none |
@@ -48,8 +48,8 @@ Shared README profiles, native envelopes, and scoped registry/schema/template re
 | STAGE-AUTHORING-MATRIX-R15 | Stage 98 README | Required: use `common/readme` | none | none |
 | STAGE-AUTHORING-MATRIX-R16 | Stage 90 kinds | Required: a `*-pack` kind is the container index and the bare kind is one `m####` member inside it | none | none |
 | STAGE-AUTHORING-MATRIX-R17 | Skill discovery | Required: Claude discovers thin generated `.claude/skills/` adapters, Codex discovers the canonical `.agents/skills/<skill_id>/SKILL.md` packages, and Antigravity (provider id `antigravity`) discovers through the route its Provider Registry entry declares; every route only references the canonical `.agents/` policy and skill procedure bodies | none | none |
-| STAGE-AUTHORING-MATRIX-R18 | Claude and Codex skills | Required: explicit invocation | none | none |
-| STAGE-AUTHORING-MATRIX-R19 | Claude and Codex skills | Required: keep canonical role-selected reads available | none | none |
+| STAGE-AUTHORING-MATRIX-R18 | Supported provider skills | Required: explicit invocation (natively for Claude and Codex, and by repository policy for Antigravity per its authored adapter) | none | none |
+| STAGE-AUTHORING-MATRIX-R19 | Supported provider skills | Required: keep canonical role-selected reads available across all supported providers | none | none |
 | STAGE-AUTHORING-MATRIX-R20 | Native skill entry | Required: entry fields are `name` and `description` | none | none |
 | STAGE-AUTHORING-MATRIX-R21 | Native skill entry | Required: existing governance fields nest in `metadata` | none | none |
 | STAGE-AUTHORING-MATRIX-R22 | Always | Required: keep discovery, instruction loading, invocation and runtime acceptance separate | none | none |
@@ -127,7 +127,9 @@ decision of 2026-12-13); Antigravity (provider id `antigravity`) discovers
 through the route its Provider Registry entry declares. Each route only
 references the canonical `.agents/` policy and skill procedure bodies and
 copies none. Claude and Codex require explicit
-invocation and keep canonical role-selected reads available. Native entry fields
+invocation natively, while Antigravity enforces explicit invocation through
+repository policy ([Antigravity adapter](../../../.agents/providers/antigravity/provider.md));
+all supported providers keep canonical role-selected reads available. Native entry fields
 are `name` and `description`; existing governance fields are nested in `metadata`.
 Discovery, instruction loading, invocation, and runtime acceptance are separate.
 No generated provider surface becomes a shared authority.
@@ -149,8 +151,8 @@ directory to create.
 | Layer | Owns | Current owner |
 | --- | --- | --- |
 | W, workspace | purpose, responsibilities, change process, documentation, Git, approval scope, quality and done criteria | `docs/00.workspace/` |
-| P, product | durable requirements, structure, quality scenarios and operating procedures | Stages 01, 02 and 05 |
-| R, request | change scope, normal and failure behavior, acceptance, work and evidence | the Spec, Plan and Task of Stage 03 |
+| P, product | durable requirements, structure, quality scenarios and operating procedures | Stages 01 and 05, and the product's own files |
+| R, request | change scope, temporary architecture designs, normal and failure behavior, acceptance, work and evidence | Stage 02 (Description and ADR) and Stage 03 (Spec, Plan and Task) |
 | C, event | facts of deployments, incidents, reviews and observations | Runbooks, Incidents, Postmortems, Tasks and the Git and deployment record |
 | A, agent | role selection, delegation, approval-source confirmation, context and stop | `.agents/`, root and folder guides, native adapters |
 | I, enforcement | checks, hooks, CI, tests and permission enforcement | `scripts/`, `tests/`, `.github/` and native settings |
@@ -193,5 +195,5 @@ Changes land in place with Task evidence; related documents:
 - [Documentation protocol](../03.process/0003-documentation-protocol.md)
 - [Document relations](../03.process/0001-document-relations.md)
 - [SDLC](../03.process/0006-sdlc.md)
-- Stage 99 registry (`docs/99.templates/registry.json`)
+- [Stage 99 registry](../../99.templates/registry.json)
 - [Documentation index](../../README.md)

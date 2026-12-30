@@ -1,6 +1,6 @@
 ---
 title: "Workflow Tier (07-workflow) Requirements"
-version: "2.1.2"
+version: "2.1.3"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
@@ -115,7 +115,7 @@ document governs it.
 
 Rendered-configuration conditions (REQ-0008-FR-0001, REQ-0008-FR-0002, the task-runner rendering in REQ-0008-FR-0003 and the storage and metrics parts of REQ-0008-FR-0004) are judged by reviewing the rendered workflow configuration. Reachability through the gateway (REQ-0008-FR-0003) and the authenticated API (REQ-0008-FR-0005) are judged by runtime observations: a request through the gateway route and an unauthenticated and an authenticated API request. SPEC-0007 and SPEC-0009 cite REQ-0008; a Spec that implements it records the review result and the runtime observations in its Task evidence rows. The owner named in the frontmatter, @buenhyden, judges each condition from that evidence. The same owner accepts the requirement once every condition is judged met.
 
-Open obligation, carried forward on 2026-12-16: the daily infrastructure status report that n8n submits to the general-mail ledger has passed its source, isolated-ledger and hosted checks but has not run on HOME. Two observations remain with the owner, @buenhyden: after the owner's apply steps, one manual run leaves an accepted mail request and the mail arrives with the expected subject; and the next scheduled 07:10 KST run sends without a manual step. The [n8n runbook](../05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md#unverified-conditions) tracks both.
+Obligation carried forward on 2026-12-16 and closed by runtime observations recorded on 2026-12-26: the daily infrastructure status report that n8n submits to the general-mail ledger ran on HOME and was recorded as `sent` in `general_mail.request` without manual intervention at 07:10 KST on 2026-12-22, 2026-12-23, 2026-12-24 and 2026-12-26. Remaining unverified conditions for active workflow workloads (Drive briefing non-empty rounds, Slack fallback alert delivery, weekly personal-report relay and study-note relay activation) stay tracked in the [n8n runbook](../05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md#unverified-conditions) and their active Stage 03 Tasks.
 
 #### Downstream Links
 

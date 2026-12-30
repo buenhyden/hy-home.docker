@@ -1,13 +1,13 @@
 ---
 title: "Documentation Protocol"
-version: "9.0.9"
+version: "9.1.0"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-PRC-0003"
 ---
 
@@ -67,7 +67,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R74 | Registry-required root | Required: record `parent_ids: []` as root identity, not optional placeholder metadata | none | none |
 | DOCUMENTATION-PROTOCOL-R75 | Titling a Stage 03 Spec | Required: title it `<Subject> Specification` naming what the change contracts | none | none |
 | DOCUMENTATION-PROTOCOL-R76 | Titling a Stage 03 Spec | Forbidden: class words such as `Technical` or `Capability` in the subject | none | none |
-| DOCUMENTATION-PROTOCOL-R77 | Stage 03 package | Required: keep it to a bounded change; a package describing a steady state belongs to and is retired to the owning Stage 02 Description and Stage 05 subjects | none | none |
+| DOCUMENTATION-PROTOCOL-R77 | Stage 03 package | Required: keep it to a bounded change; a package describing a steady state belongs to and is retired to the owning durable Stage 00, Stage 01, or Stage 05 subjects (and agent governance where applicable) | none | none |
 | DOCUMENTATION-PROTOCOL-R78 | Stage 01 requirement | Required: keep it solution-independent; an implementation contract (specific middleware chain, container flag, volume path or script) belongs to the Stage 03 Spec or Stage 05 policy | none | none |
 | DOCUMENTATION-PROTOCOL-R79 | Always | Required: update cross-links in the same logical change | none | none |
 | DOCUMENTATION-PROTOCOL-R80 | Recording execution evidence | Required: record it in the co-located Stage 03 Task | none | Task record |
@@ -97,7 +97,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R104 | Root `AGENTS.md` and `CLAUDE.md` | Required: stay the bootstrap entry shims, not folder guides | none | none |
 | DOCUMENTATION-PROTOCOL-R105 | Folder whose only agent rule is never handling a secret value | Required: keep `README.md` only | none | none |
 | DOCUMENTATION-PROTOCOL-R106 | Folder `AGENTS.md` | Required: follow the `common/agent-guide` template (Scope, Workflow, Boundaries and Verification) with the Registry H3 sections | none | none |
-| DOCUMENTATION-PROTOCOL-R107 | Folder `AGENTS.md` Intake | Required: name the applicable `.agents/` policies, roles, skills, prompts and hook rules and the `.claude/` and `.codex/` adapters and hooks | none | none |
+| DOCUMENTATION-PROTOCOL-R107 | Folder `AGENTS.md` Intake | Required: name the applicable `.agents/` policies, roles, skills, prompts and hook rules and the supported provider adapters and hooks (`.claude/`, `.codex/`, and `.agents/providers/antigravity/provider.md` / `.agents/hooks.json`) | none | none |
 | DOCUMENTATION-PROTOCOL-R108 | Folder `AGENTS.md` Checks | Required: name only registered commands that exist | none | none |
 | DOCUMENTATION-PROTOCOL-R109 | Folder `AGENTS.md` | Forbidden: copying a policy body | none | none |
 | DOCUMENTATION-PROTOCOL-R110 | Folder guide summary disagrees with its owner | Required: the owner wins and the guide is corrected | none | none |
@@ -206,7 +206,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R242 | No Stage 03 package remains | Allowed: Stage 03 is empty | none | none |
 | DOCUMENTATION-PROTOCOL-R243 | Retiring a package or standalone document | Required: its profile/status pair is eligible in `archive_retention.disposition_entry_statuses`, or it is an ADR or Description whose replacement carrying its summary lands in the same change | none | none |
 | DOCUMENTATION-PROTOCOL-R244 | Lifecycle terminality or disposition eligibility | Forbidden: treating either as granting an automatic removal | none | none |
-| DOCUMENTATION-PROTOCOL-R245 | Retiring a package or standalone document | Required: write every still-current obligation, decision, structure or procedure to its canonical owner and summarize lineage in that owner's lineage section (Traceability, Related Documents / Currentness and Lineage in a workspace Architecture Description, 지속 운영 문서 승격 계획 in a product Architecture Description, or Authority and Effect) | none | none |
+| DOCUMENTATION-PROTOCOL-R245 | Retiring a package or standalone document | Required: write every still-current obligation, decision, structure or procedure to its durable canonical owner (agent governance, Stage 00, Stage 01, or Stage 05; Stage 02 only for active temporary design lineage before promotion) and summarize lineage in that owner's lineage section (Traceability, Related Documents / Currentness and Lineage in a workspace Architecture Description, 지속 운영 문서 승격 계획 in a product Architecture Description, or Authority and Effect) | none | none |
 | DOCUMENTATION-PROTOCOL-R246 | Retiring a package or standalone document | Required: update every inbound consumer in the same logical change | none | none |
 | DOCUMENTATION-PROTOCOL-R247 | Retiring a package or standalone document | Required: add its artifact number to the identity space `reserved_history` in the same change | none | none |
 | DOCUMENTATION-PROTOCOL-R262 | Numbering cutover to the next identity namespace | Required: record the closed namespace's last commit as the Registry `identity_namespaces.predecessor_commit`; history up to that commit is no longer an input of allocation or of the history check, so each space of the new namespace starts at 1 without knowing the earlier numbers | `tests/lib/document_governance/test_identity_history.py` | none |
@@ -216,8 +216,8 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R253 | Missing inbound links | Required: investigate them as a defect, not as permission to delete | none | none |
 | DOCUMENTATION-PROTOCOL-R254 | Retiring a package or standalone document | Required: record the summary map and consumer cutover in the current Task | none | Task record |
 | DOCUMENTATION-PROTOCOL-R255 | Age | Allowed: trigger a disposition review, never a deletion | none | none |
-| DOCUMENTATION-PROTOCOL-R256 | Capability implemented in this workspace | Required: keep one Stage 01 Requirement owner for its obligation and one Stage 02 Description or ADR owner for its structure and durable decision | none | none |
-| DOCUMENTATION-PROTOCOL-R257 | Retiring a Stage 03 package | Required: move the implemented outcome to those owners before retirement, never removing that coverage | none | none |
+| DOCUMENTATION-PROTOCOL-R256 | Capability implemented in this workspace | Required: keep durable ownership in Stage 01 (Requirement obligation) and Stage 05 (Operations) or Stage 00 / agent governance as applicable; Stage 02 holds temporary development designs and decisions until promoted | none | none |
+| DOCUMENTATION-PROTOCOL-R257 | Retiring a Stage 02 or Stage 03 package | Required: move the implemented durable outcome to those durable owners before retirement, never removing that coverage | none | none |
 | DOCUMENTATION-PROTOCOL-R264 | Durable document | Forbidden: adding a new historical quotation or historical evidence table, or treating the `source: Git history` label as a recovery pointer; the commit and tag history of managed heads and tags was reset on 2026-12-16 (P17) | none | none |
 | DOCUMENTATION-PROTOCOL-R265 | A document under a numbered subfolder of `docs/00.workspace/` (`01.project` to `06.maintenance`, including `02.architecture/01.descriptions` and `02.architecture/02.decisions`) | Required: name it `NNNN-kebab-case.md` (four-digit number, lowercase kebab-case); `README.md`, `AGENTS.md` and `CLAUDE.md` keep their reserved names; number without gaps, and apply a rename together with every reference to the file | none | none |
 | DOCUMENTATION-PROTOCOL-R266 | Temporary request work | Required: keep it in the ignored `.workspace/<request-id>/` and remove it after its last use; the legacy `_workspace/` moves out per request; `.workspace-memory/` and `.worktrees/` keep their separate roles | none | none |
@@ -299,8 +299,9 @@ lifecycle procedure, including readiness and cancellation, is owned by the
     the change contracts, not the document class, so `Technical`, `Capability`,
     and other class words do not appear in it.
 11. Keep a Stage 03 package to a bounded change. A package that describes a
-    steady state belongs to the Stage 02 Description and Stage 05 subjects that
-    own that state, and is retired to them.
+    steady state belongs to the durable Stage 00, Stage 01, or Stage 05
+    subjects (and agent governance where applicable) that own that state, and
+    is retired to them.
 12. Keep Stage 01 solution-independent. A requirement that names a specific
     middleware chain, container flag, volume path, or script is an
     implementation contract; it belongs to the Stage 03 Spec or Stage 05 policy
@@ -350,8 +351,8 @@ its prose. The profiles follow one priority order:
 3. Every other document under `docs/05.operations/` is Korean.
 4. Every other document under `docs/` that declares a language is English.
 5. Every non-README governance, hook, role, skill, knowledge, and prompt
-   document under `.agents/`, and the authored `.claude/provider.md` and
-   `.codex/provider.md`, is English.
+   document under `.agents/`, and the authored `.claude/provider.md`,
+   `.codex/provider.md`, and `.agents/providers/antigravity/provider.md`, is English.
 
 A template's author prompt names its profile's language. Native keys,
 required headings, commands, code, quotations, and external originals keep
@@ -415,8 +416,9 @@ value", such as `secrets/`, keeps `README.md` only, because
 A folder `AGENTS.md` follows the Stage 99 `common/agent-guide` template, the
 core `agent-instructions` form: Scope, Workflow, Boundaries and Verification,
 each with the H3 sections the Registry declares. Intake names the `.agents/`
-policies, roles, skills, prompts and hook rules, and the `.claude/` and
-`.codex/` adapters and hooks that apply to the folder. Checks name only
+policies, roles, skills, prompts and hook rules, and the supported provider
+adapters and hooks (`.claude/`, `.codex/`, and `.agents/providers/antigravity/provider.md`
+/ `.agents/hooks.json`) that apply to the folder. Checks name only
 registered commands that exist. The guide routes and summarizes; it never
 copies a policy body, and when a summary and its owner disagree, the owner
 wins and the guide is corrected. Its rank and when an agent reads it are set by
@@ -434,10 +436,9 @@ A README does not carry an
 its folder `AGENTS.md` instead.
 
 No durable document adds a new historical quotation or historical evidence
-table (R264): it states the current content instead, because the commit and
-tag history of managed heads and tags was reset to a new lineage on 2026-12-16
-(P17) and GitHub pull request refs, server caches and other clones are not guaranteed
-to be erased, so Git history is never a recovery source. To retire one, move
+table (R264): it states the current content instead, because Git history is
+never a recovery source after the P17 cutover
+([Document Retention and Retirement](#document-retention-and-retirement)). To retire one, move
 the still-current fact into its owner as plain current text (a dated observation
 may stay as a dated sentence), then delete the quotation or table and its
 marker; no durable document outside Stage 90 carries one. The P17 cutover
@@ -606,7 +607,7 @@ of external templates.
 | Reusable routing knowledge | `.agents/knowledge/` | Record verified surface-to-owner routing with its provenance and refresh trigger. |
 | Reusable prompt contract | `.agents/prompts/` | Record required inputs, output contract, prohibitions, and failure handling. |
 | Long-lived need | `docs/01.requirements/` | Record solution-independent requirements and acceptance. |
-| Structure or durable decision | `docs/02.architecture/` | Update a description or ADR. |
+| Temporary structure or design decision | `docs/02.architecture/` | Record a temporary product description or ADR; promote durable facts to Stage 00, Stage 01, Stage 05, or product files before retirement. |
 | Change contract | `docs/03.specs/` | Update the bounded Spec Package. |
 | Implementation sequencing | `docs/03.specs/####-<slug>/plan.md` | Record the approved implementation order. |
 | Implementation evidence | `docs/03.specs/####-<slug>/01.tasks/tsk-####-<slug>.md` | Record result, deviation, and validation evidence. |
@@ -635,10 +636,16 @@ under this section. Temporary request work lives in the ignored
 keep their separate roles (R266).
 
 A retired document is summarized and deleted, not preserved. Its still-current
-meaning goes to its canonical agent governance, Stage 01, 02 or 05 owner, as
-the [retirement preconditions](#retirement-preconditions) require, and the
-original file is removed. The current owner holds what is kept. Stage 98
-(`docs/98.archive/`) keeps only a formally deprecated durable document that an
+meaning goes to its durable canonical owner (agent governance, Stage 00, Stage
+01, or Stage 05; Stage 02 only for active temporary design lineage before
+promotion), as the [retirement preconditions](#retirement-preconditions)
+require, and the original file is removed. The current owner holds what is kept.
+The P17 cutover of 2026-12-16 renumbered documents gaplessly and reset the Git
+commit and tag history of managed heads and tags to a new lineage, so Git
+history is never a current knowledge or recovery source; GitHub pull request
+refs, server caches, and other clones are not guaranteed to be erased
+([WS-ADR-0007](../02.architecture/02.decisions/0007-summarize-and-delete-retirement.md)).
+Stage 98 (`docs/98.archive/`) keeps only a formally deprecated durable document that an
 audit or security reason requires, read-only and carrying `archived_at`,
 `archive_reason` and `superseded_by` (R213); temporary Stage 02 and Stage 03
 artifacts and `.workspace/` material are never archived. The P17 cutover reset
@@ -713,18 +720,18 @@ Retire a package or a standalone document only when all of these hold.
    disposition eligibility are separate: neither one grants an automatic
    removal.
 2. Every still-current obligation, decision, structure, or procedure it owns is
-   written to its canonical agent governance, 01, 02, or 05 owner, and its
-   lineage is summarized in that owner's lineage section: Traceability in a
-   Requirement Package, Related Documents / Currentness and Lineage in a
-   workspace Architecture Description, 지속 운영 문서 승격 계획 in a product
-   Architecture Description, and Authority and Effect in an ADR.
+   written to its durable canonical owner (agent governance, Stage 00, Stage 01,
+   or Stage 05; Stage 02 only for active temporary design lineage before
+   promotion), and its lineage is summarized in that owner's lineage section:
+   Traceability in a Requirement Package, Related Documents / Currentness and
+   Lineage in a workspace Architecture Description, 지속 운영 문서 승격 계획 in
+   a product Architecture Description, and Authority and Effect in an ADR.
 3. Every inbound consumer is updated in the same logical change.
 4. Its artifact number is added to the Registry `reserved_history` of its
    identity space in the same change.
-5. Everything a reader will still need is already in its current owner. The
-   removal does not rely on Git history to recover the body: the commit and
-   tag history of managed heads and tags was reset to a new lineage on
-   2026-12-16 (P17).
+5. Everything a reader will still need is already in its current owner; the
+   removal never relies on Git history to recover the body
+   ([Document Retention and Retirement](#document-retention-and-retirement)).
 
 A package is never retired because it is old, because a count was exceeded, or
 because nothing currently links to it. Missing inbound links are a defect to
@@ -734,11 +741,12 @@ triggers a deletion.
 
 ### Implementation coverage
 
-Every capability implemented in this workspace has one Stage 01 Requirement
-owner for its obligation and one Stage 02 Description or ADR owner for its
-structure and durable decision. Retiring a Stage 03 package never removes that
-coverage: the package's implemented outcome moves to those owners before the
-package is retired.
+Every capability implemented in this workspace keeps durable ownership in Stage
+01 (Requirement obligation) and Stage 05 (Operations) or Stage 00 / agent
+governance as applicable; Stage 02 holds temporary development descriptions and
+decisions until promoted. Retiring a Stage 02 or Stage 03 document never removes
+that coverage: the implemented durable outcome moves to those durable owners
+before retirement.
 
 ### Enforcement
 
@@ -785,7 +793,7 @@ Changes land in place with Task evidence; related documents:
 - [Task checklists](../04.quality/0003-task-checklists.md)
 - [Documentation index](../../README.md)
 - [Stage authoring matrix](../01.project/0002-stage-authoring-matrix.md)
-- Stage 99 registry (`docs/99.templates/registry.json`)
+- [Stage 99 registry](../../99.templates/registry.json)
 
 ## 예외 처리 및 만료 규칙
 

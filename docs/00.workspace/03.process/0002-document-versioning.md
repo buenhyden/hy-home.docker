@@ -1,13 +1,13 @@
 ---
 title: "Document Versioning"
-version: "2.0.6"
+version: "2.0.7"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-24"
+updated: "2026-12-30"
 artifact_id: "WS-PRC-0002"
 created: "2026-12-01"
 ---
@@ -180,7 +180,7 @@ Changes land in place with Task evidence; related documents:
 - [Documentation protocol](0003-documentation-protocol.md)
 - [SDLC](0006-sdlc.md)
 - [Stage authoring matrix](../01.project/0002-stage-authoring-matrix.md)
-- Stage 99 registry (`docs/99.templates/registry.json`)
+- [Stage 99 registry](../../99.templates/registry.json)
 
 ## 예외 처리 및 만료 규칙
 

@@ -1,13 +1,13 @@
 ---
 title: "Canonical Agent Governance Home"
-version: "3.0.4"
+version: "3.0.5"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-ADR-0001"
 created: "2026-09-06"
 ---
@@ -125,6 +125,11 @@ current location model rather than as steps to run again.
 
 On 2026-12-22, with the owner's approval, the record names the adopted
 Antigravity adapter instead of describing its adoption as a future step.
+
+Note (2026-12-30): For the current Stage 98 scope (admitting only formally
+deprecated durable records under DOCUMENTATION-PROTOCOL-R213, with none held
+today), see [WS-ADR-0007](0007-summarize-and-delete-retirement.md) and the
+[documentation protocol](../../03.process/0003-documentation-protocol.md#document-retention-and-retirement).
 
 #### Compliance
 

@@ -1,13 +1,13 @@
 ---
 title: "Session Observability Maintenance"
-version: "2.1.4"
+version: "2.1.6"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-MNT-0002"
 created: "2026-12-01"
 ---
@@ -16,7 +16,7 @@ created: "2026-12-01"
 
 ## Purpose and Scope
 
-How a person keeps session capture, scheduled session analysis, candidate expiry, run logs and improvement candidates healthy, and reads the observe report. Each tool's command line and output contract stays in its script; capture retains its agent-policy owner. Captures and candidates are evidence only, never memory, policy, approval or Task acceptance.
+How a person keeps session capture, scheduled session analysis, candidate expiry, run logs and improvement candidates healthy, and reads the observe report. Each tool's command line and output contract stays in its script; capture retains its agent-policy owner, and [WS-AD-0004](../02.architecture/01.descriptions/0004-shared-memory-and-session-observability.md) describes the control-plane architecture. Captures and candidates are evidence only, never memory, policy, approval or Task acceptance.
 
 ## 대상 자산과 보존 기간(TTL)
 
@@ -37,7 +37,8 @@ and backup. Text and its fingerprint are cleared 30 days after the event
 reconciliation and at each analysis run. Past a 256 MiB store only metadata is
 kept (`content_state` `quota`). A failed tool call keeps its tool name and its
 failure text, masked and cut to 4 KiB: Claude sends it through
-`PostToolUseFailure`, Codex through `PostToolUse` when the shell exit is not 0.
+`PostToolUseFailure`, Codex through `PostToolUse` when the shell exit is not 0,
+and Antigravity through `PostToolUse` when `error` is present.
 Hidden reasoning, intermediate replies, tool input and successful tool output
 are not copied, and no other personal session file is read. An event ID binds
 the workspace, provider, session, event kind and the real occurrence: a native
@@ -114,7 +115,7 @@ renderer writes `.agents/hooks.json` from it.
 | Provider | Event | Matcher | Handler in the dispatcher | Output (stdout) | Exit | Timeout |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude, Codex | `SessionStart` | `*` | intake context; `resume`/`compact` invalidates the request binding; capture | `additionalContext` | 0 | 15 |
-| Claude | `PreToolUse` | `Bash\|Read\|Glob\|Grep\|Edit\|Write\|NotebookEdit\|AskUserQuestion` | payload decode, request brief guard, hook rules, folder guides, question ledger | `permissionDecision` `deny` or `additionalContext` | 0; 2 when the handler itself fails; Claude `onFailure: block` | 30 |
+| Claude | `PreToolUse` | `Bash\|Monitor\|Read\|Glob\|Grep\|Edit\|Write\|NotebookEdit\|AskUserQuestion` | payload decode, request brief guard, hook rules, folder guides, question ledger | `permissionDecision` `deny` or `additionalContext` | 0; 2 when the handler itself fails; Claude `onFailure: block` | 30 |
 | Codex | `PreToolUse` | `Bash\|apply_patch\|exec` | the same | `permissionDecision` `deny` or `additionalContext` | as Claude | 30 |
 | Claude | `PostToolUse` | `Write\|Edit\|NotebookEdit\|AskUserQuestion` | question ledger; changed-file checks (`post-tool-validate.sh --check` including `.py`/`.pyi` Ruff and optional `.md` markdownlint-cli2) | `additionalContext` | 0 | 30 |
 | Codex | `PostToolUse` | `Bash\|apply_patch\|exec` | the same, plus capture of a failed shell call | `additionalContext` | 0 | 30 |
@@ -314,5 +315,6 @@ Run `python3 -m scripts.lib.hooks.session_capture status` and `python3 scripts/o
 - [Harness maintenance](0001-harness-maintenance.md)
 - [Shared memory maintenance](0003-shared-memory.md)
 - [Task execution maintenance](0004-task-execution.md)
+- [Shared memory and session observability architecture](../02.architecture/01.descriptions/0004-shared-memory-and-session-observability.md)
 - [RUN-0021 Backup and Restore](../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md)
 - [Environment constraints](../../../.agents/governance/environment-constraints.md)
