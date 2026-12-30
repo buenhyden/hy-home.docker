@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Operations Runbook'
-version: 0.6.6
+version: 0.6.7
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
@@ -128,7 +128,7 @@ Wiki의 추적, 로그, 지표는 Alloy의 전용 수신기가 받습니다. 처
 
 복원 순서는 다음과 같습니다.
 
-1. Wiki DB를 독립 대상에 복원합니다. pgBackRest는 cluster 전체를, 논리 백업은 관리자 `pg_dump --clean --if-exists`를 씁니다. reader 역할은 표를 읽을 권한이 없어 dump에 쓰지 않습니다. 발급 job은 Wiki 표의 권한을 주지 않으므로, 역할을 다시 만든 뒤에는 Wiki의 마이그레이션을 다시 실행합니다.
+1. Wiki DB를 독립 대상에 복원합니다. pgBackRest는 cluster 전체를, 논리 백업은 관리자 `pg_dump --clean --if-exists -n llm_wiki`를 씁니다. `-n` 없이 뜨면 `timescaledb` 확장이 함께 들어가, 그 확장이 없는 서버에서는 복원 오류가 납니다. reader 역할은 표를 읽을 권한이 없어 dump에 쓰지 않습니다. 발급 job은 Wiki 표의 권한을 주지 않으므로, 역할을 다시 만든 뒤에는 Wiki의 마이그레이션을 다시 실행합니다.
 2. 행 수와 digest를 원본 시점 기록과 비교합니다.
 3. tombstone을 먼저 적용하고, 제거된 원천을 다시 거둡니다. 복원 시점 뒤에 끝낸 토큰과 권한도 되살아나므로, API를 열기 전에 모든 호출자의 토큰을 `callers end <호출자>`로 끝내고, 권한을 접근 정책대로 다시 준 뒤(`deny --all`, `allow`) 새 토큰을 발급합니다. 복원본에 남은 옛 권한이나 철회된 본문이 되살아나면 멈춥니다.
 4. 살아 있는 chunk만 새 세대 collection으로 재생성합니다(`collection.py --generation-only`).
@@ -149,7 +149,7 @@ digest가 다르거나, 삭제된 본문이 조회되거나, 독립 대상이 �
 
 ### Unverified Conditions
 
-Wiki 앱이 아직 켜지지 않아 앱 지표 경보, 실제 Wiki 데이터 복원, 실제 장애에서 알림이 가는 경로는 관찰하지 않았습니다. 규칙은 promtool, 복원 순서는 합성 자료의 격리 drill로만 확인했습니다. 앱 배포 뒤 실제 경보 한 번과 독립 복원 한 번이 관찰되면 확인됩니다.
+Wiki는 2026-12-30 14:00 무렵에 켜졌습니다. 앱 지표 경보와 실제 장애에서 알림이 가는 경로는 관찰하지 않았고, 규칙은 promtool로만 확인했습니다. 복원은 같은 날 Wiki 담당이 DB 사본과 빈 임시 Qdrant로 한 번 연습했습니다. 내용이 해시까지 같았고, 세대 전환과 되돌리기가 됐으며, 이미 쓴 fence는 거부됐다고 보고했습니다. 실제 경보 한 번이 관찰되면 확인됩니다.
 
 통합 준비 상태와 담당(2026-12-03 관측). 공개 checker(`check-wiki-consumer.py`) PASS는 비공개 준비나 실제 서비스 실행을 뜻하지 않습니다.
 
@@ -157,9 +157,10 @@ Wiki 앱이 아직 켜지지 않아 앱 지표 경보, 실제 Wiki 데이터 복
 | --- | --- | --- |
 | blog-data 비공개 준비(`--private-readiness`) | `READY`(2026-12-02, blog-data가 비공개 경로로 준 현재 listing으로 digest를 다시 계산) | listing이나 제공 규칙이 바뀌면 Blog 제공자가 새 listing과 digest를 비공개 경로로 주고, Docker 담당이 비공개 설정을 다시 결속한 뒤 공개 digest를 바꿉니다. 수집기는 이전 수집 목록과 현재 전체 listing을 대조해 빠진 항목을 색인·캐시·인용에서 지운 다음에만 checkpoint를 진행합니다(빈 증분은 이 철회를 보여 주지 않음) |
 | 승인 source registry(`source_registry.binding`) | `PLANNED_OUTPUT`; 네 기본 source만 허용 | Wiki 담당이 승인 set의 version과 sha256 digest를 생산한 뒤 Docker 담당이 binding |
-| 공유 자원 할당(`wiki-db`, `wiki-vector`) | 2026-12-30에 소유자 승인으로 운영에 만듦. `dev-pg`의 `hy_home_llm_wiki_db`와 역할 네 개(다른 역할에 주는 기본 권한 0개), Qdrant의 빈 `hy-home-llm-wiki-g0001`과 별칭. 두 토큰은 자기 이름만 열고 `vault-notes`는 403 | Wiki가 켜진 뒤 위 토큰 확인 명령을 컨테이너에서 실행하고 자원 한도를 대조 |
-| 토큰 자동 갱신 | 2026-12-30에 타이머를 설치함. 12:42, 13:10에 성공 | 첫 부팅 뒤 갱신과 `WikiQdrantTokenEnding`의 실제 경보는 관찰하지 않음 |
-| Hermes 경로와 `wiki_ingress_net` | 2026-12-30 13:47에 운영에 생김. 허용하지 않은 출발지는 403, 열지 않은 경로는 404 | Wiki가 켜진 뒤 서버 B에서 `b-acceptance.ps1`을 실행 |
+| 공유 자원 할당(`wiki-db`, `wiki-vector`) | 2026-12-30에 소유자 승인으로 운영에 만듦. `dev-pg`의 `hy_home_llm_wiki_db`와 역할 네 개(다른 역할에 주는 기본 권한 0개), Qdrant의 `hy-home-llm-wiki-g0001`과 별칭. 켜진 컨테이너에서 API 토큰은 별칭만, Worker 토큰은 collection 이름만 열고 `vault-notes`는 둘 다 403. 첫 수집은 14:30에 끝남(`hy-home.docker` 문서 1,040개, `hy-home.k8s` 257개) | 자원 한도를 며칠 사용한 뒤 대조 |
+| 토큰 자동 갱신 | 2026-12-30에 타이머를 설치함. 14:40에 바뀐 토큰을 두 컨테이너가 재시작 없이 읽음 | 첫 부팅 뒤 갱신과 `WikiQdrantTokenEnding`의 실제 경보는 관찰하지 않음 |
+| Hermes 경로와 `wiki_ingress_net` | 2026-12-30 13:47에 운영에 생김. 허용하지 않은 출발지는 403, 열지 않은 경로는 404. Hermes 호출자는 `evidence:read` 하나만 가짐 | 소유자가 Hermes 토큰을 서버 B로 옮긴 뒤 그곳에서 `b-acceptance.ps1`을 실행 |
+| 진단 신호 수신기 | 2026-12-30 15:19에 Alloy를 다시 만들어 적용함. 토큰 없음과 틀린 토큰은 401, 맞는 토큰은 200 | Wiki가 `compose.shared.telemetry.yaml`을 켠 뒤 `wiki_build_info`를 확인 |
 | OpenBao의 `wiki-*` 정책과 AppRole | 적용하지 않음. Wiki는 비밀값을 `WIKI_SECRETS`의 파일로 읽으므로 배포에 필요하지 않음 | 정책 파일을 지울지, Wiki가 OpenBao를 읽게 할지는 배포 뒤 소유자가 정함 |
 | Qdrant alias 전환 | 단일 게시자 lock 안에서 게시자 lease의 fencing 토큰을 원장과 대조해 늦은 게시자를 쓰기 전에 거부. 관리 키는 서버 A에만 있음 | lease 발급·만료와 `--init-fence`의 하한은 Wiki lease 계약(P05-T03)과 `collection.py` 담당(P12-T02)이 맡음 |
 | dispatch 송신 의도 | n8n Data Table `wiki_dispatch_intent`에 첫 전송 전 저장, 응답 유실·재시작·다음날에도 같은 키·본문, authoritative 404일 때만 재전송. 격리 n8n에서만 확인 | Data Table 생성·등록·활성화와 실제 API 호출은 Wiki API와 자격이 생긴 뒤 owner 승인으로 진행. not-found 응답 형식은 P05-T03·P06-T02가 구현 |
@@ -175,4 +176,4 @@ Wiki 앱 문제는 Wiki workspace 소유자, 서버 B 모델은 [Ollama 런북](
 
 ### Recovery or Forward Repair
 
-복원은 독립 대상에서만 하며 원본을 덮지 않습니다. alias 전환은 `--rollback`으로 이전 세대로 되돌릴 수 있고, 이전 세대는 확인이 끝날 때까지 지우지 않습니다.
+복원은 독립 대상에서만 하며 원본을 덮지 않습니다. alias 전환은 `--rollback`과 새 fence 번호로 이전 세대로 되돌릴 수 있고, 이전 세대는 확인이 끝날 때까지 지우지 않습니다.
