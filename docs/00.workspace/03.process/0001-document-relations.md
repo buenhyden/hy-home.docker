@@ -1,6 +1,6 @@
 ---
 title: "Document Relations"
-version: "2.0.10"
+version: "2.0.11"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -75,7 +75,7 @@ A provider-owned runtime projection is exempt. Operator-created files under `sec
 | DOCUMENT-RELATIONS-R37 | Registry `template_roles[*].consumer_paths` entry | Required: each entry is a tracked file that still reads the role | a `test_registry` test for the tracked file; review for still reading the role | none |
 | DOCUMENT-RELATIONS-R38 | Registry `common` section | Required: bind `link_types`, `link_profiles` and `document_relations`, each relation `owner` naming its check or the policy that owns the rule | Profile schema pins relation IDs, directions, link types and link profiles; the Registry validator rejects a missing contract, an undeclared writer key, link type or relation, an unregistered profile H3, a self-derived relation, a nonexistent owner path and an invalid retained reverse field | none |
 | DOCUMENT-RELATIONS-R39 | Existing links | Allowed: remain untyped; this rule does not retype them | none | none |
-| DOCUMENT-RELATIONS-R40 | Reference contract | Required: adopt `docs/99.templates/01.contracts/reference-contract.json` (WORKSPACE-REFERENCE-POLICY 1.0.0) unchanged; `reference-adoption.json` holds only this workspace's phase, local classes and pending-disposition list | `test_reference_direction` pins the contract ID and version | none |
+| DOCUMENT-RELATIONS-R40 | Reference contract | Required: adopt [`docs/99.templates/01.contracts/reference-contract.json`](../../99.templates/01.contracts/reference-contract.json) (WORKSPACE-REFERENCE-POLICY 1.0.0) unchanged; [`reference-adoption.json`](../../99.templates/01.contracts/reference-adoption.json) holds only this workspace's phase, local classes and pending-disposition list | `test_reference_direction` pins the contract ID and version | none |
 | DOCUMENT-RELATIONS-R41 | Durable document (any tracked Markdown outside `docs/02.architecture`, `docs/03.specs`, `docs/90.references`, `docs/98.*` and `_workspace`) | Forbidden: a link, image, autolink, HTML `href`/`src`, a URL to this repository's files, a frontmatter path or a frontmatter relation (`parent_ids`, `supersedes`, `superseded_by`) into `docs/02.architecture` or `docs/03.specs` (REF-001) or into `_workspace` (REF-003) | `check-document-links.py --mode direction` | none |
 | DOCUMENT-RELATIONS-R42 | Stage-root navigation | Allowed: a README links `docs/02.architecture`, `docs/03.specs` or their `README.md` without an anchor; any other source fails REF-005 | `check-document-links.py --mode direction` | none |
 | DOCUMENT-RELATIONS-R43 | Spec, Plan or Task | Allowed: relations inside its own package and to durable owners; forbidden: a reference into another package from any source outside it (REF-008) | `check-document-links.py --mode direction` | none |

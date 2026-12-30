@@ -1,6 +1,6 @@
 ---
 title: "Numbered Classification Folders and Workspace Ownership"
-version: "2.0.4"
+version: "2.0.5"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -125,7 +125,7 @@ WS-ADR-0008's role-and-domain layout carries forward; only its folder names
 ### Follow-up
 
 A retired Spec task moved the workspace sections of RUN-0021 to
-`docs/00.workspace/06.maintenance/0001-harness-maintenance.md` and added
+[`docs/00.workspace/06.maintenance/0001-harness-maintenance.md`](../../06.maintenance/0001-harness-maintenance.md) and added
 `05.environment/onboarding.md`; RUN-0021 stays the registered runtime
 authority of those scripts until the maintenance guide is active. The harness
 subject 0004 stays in Stage 05.
@@ -151,6 +151,12 @@ item 8 completed on 2026-12-16. The maintenance guides
 [WS-MNT-0004](../../06.maintenance/0004-task-execution.md)) are active and own
 the harness scripts; onboarding is
 [`05.environment/0001-onboarding.md`](../../05.environment/0001-onboarding.md).
+On 2026-12-30 noted: workspace control-plane and implemented Docker platform
+Architecture Descriptions
+([WS-AD-0003](../01.descriptions/0003-ci-cd-and-quality-gate-orchestration.md)
+through
+[WS-AD-0007](../01.descriptions/0007-implemented-docker-platform-architecture.md))
+were added and approved under `docs/00.workspace/02.architecture/01.descriptions/`.
 
 ## Related Documents
 
