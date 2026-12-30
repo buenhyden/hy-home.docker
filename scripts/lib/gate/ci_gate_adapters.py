@@ -34,14 +34,10 @@ SUBCOMMANDS = (
     "check-diff-hygiene",
     "check-shell-syntax",
     "run-unittest",
-    "run-npm",
     "run-opsflow-smtp-npm",
     "check-commit-range",
-    "install-playwright",
     "run-zizmor-sarif",
 )
-_NPM_PREFIX = ("--prefix", "labs/storybook/nextjs")
-_NPM_SCRIPTS = {"lint", "typecheck", "build", "build-storybook", "coverage"}
 _OPSFLOW_SMTP_COMPONENTS = (
     "infra",
     "07-workflow",
@@ -188,15 +184,9 @@ ADAPTER_CONTEXTS = MappingProxyType(
         "run-unittest": frozenset({"local"}),
         "verify-metadata-base": frozenset({"pull_request", "push"}),
         "check-commit-range": frozenset({"pull_request"}),
-        "install-playwright": _CI_CONTEXTS,
-        "run-npm": _CI_CONTEXTS,
         "run-opsflow-smtp-npm": _CI_CONTEXTS,
         "run-zizmor-sarif": _CI_CONTEXTS,
     }
-)
-_NPM_ARGUMENT_SHAPES = frozenset(
-    {("audit", "--audit-level=high"), ("ci",)}
-    | {("run", script) for script in _NPM_SCRIPTS}
 )
 
 
@@ -210,12 +200,6 @@ def validate_adapter_argv(argv: tuple[str, ...]) -> None:
     command, arguments = argv[0], argv[1:]
     if command == "run-unittest":
         _unittest_arguments(arguments)
-        return
-    if command == "run-npm":
-        if arguments[-len(_NPM_PREFIX) :] != _NPM_PREFIX:
-            _argument_error()
-        if arguments[: -len(_NPM_PREFIX)] not in _NPM_ARGUMENT_SHAPES:
-            _argument_error()
         return
     if command == "run-opsflow-smtp-npm":
         if len(arguments) != 1 or arguments[0] not in _OPSFLOW_SMTP_NPM_OPERATIONS:
@@ -459,15 +443,6 @@ def _dispatch_adapter(
         return _run_unittest_selectors(
             canonical_root, modules, optional_scopes, environ
         )
-    if command == "run-npm":
-        npm_arguments = _npm_arguments(arguments)
-        return _returncode(
-            _run_child(
-                ("npm", *npm_arguments),
-                root=canonical_root,
-                environ=environ,
-            )
-        )
     if command == "run-opsflow-smtp-npm":
         if len(arguments) != 1 or arguments[0] not in _OPSFLOW_SMTP_NPM_OPERATIONS:
             _argument_error()
@@ -475,24 +450,6 @@ def _dispatch_adapter(
     if command == "check-commit-range":
         _no_arguments(arguments)
         return _check_commit_range(canonical_root, environ)
-    if command == "install-playwright":
-        _no_arguments(arguments)
-        return _returncode(
-            _run_child(
-                (
-                    "npx",
-                    "--prefix",
-                    "labs/storybook/nextjs",
-                    "playwright",
-                    "install",
-                    "chromium",
-                    # Hosted runner images ship Chromium's system libraries,
-                    # so no apt step depends on Ubuntu mirror availability.
-                ),
-                root=canonical_root,
-                environ=environ,
-            )
-        )
     if command == "run-zizmor-sarif":
         _no_arguments(arguments)
         return _run_zizmor_sarif(canonical_root, environ)
@@ -869,17 +826,6 @@ def _check_shell_syntax(
         if result != 0:
             return result
     return 0
-
-
-def _npm_arguments(arguments: tuple[str, ...]) -> tuple[str, ...]:
-    admitted = {
-        ("audit", "--audit-level=high", *_NPM_PREFIX),
-        ("ci", *_NPM_PREFIX),
-        *{("run", script, *_NPM_PREFIX) for script in _NPM_SCRIPTS},
-    }
-    if arguments not in admitted:
-        _argument_error()
-    return arguments
 
 
 def _run_opsflow_smtp_npm(

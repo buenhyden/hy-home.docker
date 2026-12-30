@@ -130,7 +130,7 @@ jobs:
         with:
           node-version: '26.15.1'
           cache: 'npm'
-          cache-dependency-path: labs/storybook/nextjs/package-lock.json
+          cache-dependency-path: infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/package-lock.json
       - name: Capture selected Node context
         if: steps.prerequisites.outputs.node == 'true'
         id: node-context
@@ -160,12 +160,6 @@ jobs:
         with:
           path: ~/.cache/pre-commit
           key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml', 'scripts/requirements-pre-commit.txt') }}
-      - name: Cache Playwright browsers
-        if: steps.prerequisites.outputs.playwright == 'true'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('labs/storybook/nextjs/package-lock.json') }}
       - name: Run changed candidate validation
         id: validation
         if: steps.prerequisites.outputs.selected == 'true'

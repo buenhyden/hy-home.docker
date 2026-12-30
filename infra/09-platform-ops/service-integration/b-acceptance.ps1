@@ -34,7 +34,7 @@ $Cases = @(
   Case 'gatus/router/gatus' 'status' '/' @(200)
   Case 'airflow-apiserver/router/airflow' 'airflow' '/' @(200)
   Case 'n8n/router/n8n' 'n8n' '/' @(200)
-  # Storybook and its docs MCP moved to a LAB; HOME routes are gone.
+  # Storybook and its docs MCP were removed; their HOME routes are gone.
   Case 'storybook/retired' 'storybook' '/' @(404)
   Case 'storybook-mcp/retired' 'storybook-mcp' '/mcp' @(404)
   # The Hermes dashboard and its route are retired.

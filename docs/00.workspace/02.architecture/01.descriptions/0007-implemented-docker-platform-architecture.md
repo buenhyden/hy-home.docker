@@ -1,6 +1,6 @@
 ---
 title: "Implemented Docker Platform Architecture"
-version: "0.2.3"
+version: "0.2.4"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -136,8 +136,8 @@ implementations and declare zero root services.
 | `08-ai` | `crawl4ai` (+ gate/egress), `firecrawl` (api, playwright, nuq-postgres, redis, rabbitmq, egress, metrics-proxy, gate), `mlflow` (+ db provisioner), `ollama-exporter`, `searxng` (+ gate) (16) | Controlled web crawling/search with explicit egress proxies and auth gates, experiment tracking (`mlflow`), and metrics proxy for Server B Ollama inference |
 | `09-platform-ops` | `opentofu`, `registry`, `renovate`, `restic`, `restic-offsite`, `backup-sqlite-export` (6) | Local container image registry, IaC CLI helper, self-hosted dependency update runner, and scheduled local + Cloudflare R2 encrypted backup services |
 | `11-quality` | `conftest`, `k6`, `mailpit` (3) | Policy-as-code checker (`conftest`), load testing runner (`k6`), and local SMTP capture/review server (`mailpit`) |
-| `10-communication`, `12-analytics`, `13-experience` | 0 root services | Navigation boundaries; mail server (`stalwart`), analytics/BI (`lakehouse`, `dbt`, `superset`, `jupyterlab`), and design-system UI (`storybook`) run as standalone LABs, while local dev mail capture lives in `11-quality/mailpit` |
-| `labs/*` | 21 standalone Compose projects (`cassandra`, `couchdb`, `dbt`, `jupyterlab`, `kafka-cluster`, `lakehouse`, `locust`, `mongodb`, `neo4j`, `open-notebook`, `open-webui`, `opensearch-cluster`, `pact-broker`, `postgresql-ha`, `sonarqube`, `stalwart`, `storybook`, `superset`, `terrakube`, `valkey-cluster`, `wiremock`) | Isolated experiment, multi-node cluster, notebook, quality, and UI topologies outside root `hy-home-infra` with independent secrets and lifecycle |
+| `10-communication`, `12-analytics`, `13-experience` | 0 root services | Navigation boundaries; mail server (`stalwart`), analytics/BI (`lakehouse`, `dbt`, `superset`, `jupyterlab`) run as standalone LABs, while local dev mail capture lives in `11-quality/mailpit` |
+| `labs/*` | 20 standalone Compose projects (`cassandra`, `couchdb`, `dbt`, `jupyterlab`, `kafka-cluster`, `lakehouse`, `locust`, `mongodb`, `neo4j`, `open-notebook`, `open-webui`, `opensearch-cluster`, `pact-broker`, `postgresql-ha`, `sonarqube`, `stalwart`, `superset`, `terrakube`, `valkey-cluster`, `wiremock`) | Isolated experiment, multi-node cluster, notebook, quality, and UI topologies outside root `hy-home-infra` with independent secrets and lifecycle |
 
 ### Interfaces
 

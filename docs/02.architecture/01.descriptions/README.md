@@ -1,6 +1,6 @@
 ---
 title: "Architecture Descriptions"
-version: "2.2.5"
+version: "2.2.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -61,7 +61,6 @@ Description은 구현 계획이나 운영 절차를 소유하지 않고, 실제�
 | [0022-standardize-infra-net.md](0022-standardize-infra-net.md) | Compose Network Segmentation Architecture Description |
 | [0023-operational-readiness-closure.md](0023-operational-readiness-closure.md) | Operational Readiness Closure Architecture |
 | [0024-home-development-host.md](0024-home-development-host.md) | Home and Development Host Architecture |
-| [0025-experience-architecture.md](0025-experience-architecture.md) | Experience Tier Architecture Description |
 
 #### Current Items
 
@@ -72,7 +71,6 @@ docs/02.architecture/01.descriptions/
 ├── ...
 ├── 0023-operational-readiness-closure.md
 ├── 0024-home-development-host.md
-├── 0025-experience-architecture.md
 └── README.md
 ```
 
@@ -98,7 +96,6 @@ docs/02.architecture/01.descriptions/
 | [`PROD-AD-0022`](0022-standardize-infra-net.md) | Compose Network Segmentation Architecture Description | `approved` |
 | [`PROD-AD-0023`](0023-operational-readiness-closure.md) | Operational Readiness Closure Architecture | `approved` |
 | [`PROD-AD-0024`](0024-home-development-host.md) | Home and Development Host Architecture | `approved` |
-| [`PROD-AD-0025`](0025-experience-architecture.md) | Experience Tier Architecture Description | `approved` |
 
 이 Stage의 Description과 ADR은 개발 중의 임시 산출물이며 영구 정본이나 역사 보존
 기록이 아니다. 현재 사실은 승격된 durable 소유자(`docs/00.workspace/`, Stage 05 운영

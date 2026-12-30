@@ -1,13 +1,13 @@
 ---
 title: "Dependency Version Management Policy"
-version: "1.5.8"
+version: "1.5.9"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "POL-0086"
 parent_ids:
@@ -47,9 +47,6 @@ Compose, Dockerfile 및 인라인 빌드 소스, derived registry, Renovate, 현
 | POL-0086-R2 | OpenTofu 인라인 Dockerfile 변경 시 | 필수: Renovate custom manager가 좁게 선언된 소스 패턴으로만 갱신한다 | none | none |
 | POL-0086-R3 | GitHub Actions `uses` 참조 변경 시 | 필수: Renovate patch/minor 그룹으로 갱신하고 SHA를 올리는 PR은 같은 PR에서 `.github/workflow-contract.yml`의 승인된 action 기록도 갱신한다 | none | none |
 | POL-0086-R4 | CI toolchain `uses-with` 입력 변경 시 | 필수: 수동으로 하나의 PR에서 uv lock과 함께 변경하고 workflow-contract 테스트와 gate 증거로 검토한다 | workflow-contract 테스트 | gate 증거 |
-| POL-0086-R5 | Storybook LAB npm 변경 시 | 필수: Renovate 밖의 수동 갱신으로 처리하고 TypeScript 7 미만을 유지한다(`labs/**`는 Renovate 제외, 2026-12-10 LAB 이전) | none | none |
-| POL-0086-R6 | Storybook LAB npm major 업데이트 | 필수: R59와 같은 소유자 승인을 받는다 | none | none |
-| POL-0086-R7 | Storybook LAB npm 업데이트 | 금지: 자동 병합이나 자동 적용 | none | none |
 | POL-0086-R8 | OpsflowSmtp npm 변경 시 | 필수: Renovate `npm`이 n8n 노드 `package.json` 하나만 갱신하고 `n8n-workflow`는 갱신에서 제외한 채 n8n과 함께 수동 변경한다 | none | none |
 | POL-0086-R9 | OpenTofu provider/module 의존성 변경 시 | 필수: operator가 검토하는 workspace owner가 관리한다 | 수동 | none |
 | POL-0086-R10 | tooling 패키지에 provider/module manifest가 처음 생길 때 | 필수: 범위가 제한된 manager를 활성화한다 | none | none |
@@ -69,7 +66,7 @@ Compose, Dockerfile 및 인라인 빌드 소스, derived registry, Renovate, 현
 | POL-0086-R24 | 항상 | 필수: 설정 구문이 저장소/전역 모드를 분리한 공식 strict validator를 통과한다 | 공식 strict validator(저장소/전역 모드) | none |
 | POL-0086-R25 | 항상 | 필수: Renovate를 유일한 의존성 버전 updater로 유지한다 | 수동 | none |
 | POL-0086-R26 | 항상 | 금지: Dependabot version updates와 `.github/dependabot.yml` 유지 | none | none |
-| POL-0086-R27 | 항상 | 필수: Renovate `npm` manager를 OpsflowSmtp 대상의 `managerFilePatterns`로만 제한하고 `labs/**`(Storybook LAB 포함)는 `ignorePaths`로 계속 제외한다 | `tests.validation.test_tech_stack_version_contract` | none |
+| POL-0086-R27 | 항상 | 필수: Renovate `npm` manager를 OpsflowSmtp 대상의 `managerFilePatterns`로만 제한하고 `labs/**`는 `ignorePaths`로 계속 제외한다 | `tests.validation.test_tech_stack_version_contract` | none |
 | POL-0086-R28 | 항상 | 금지: 새 updater나 manager 범위가 같은 파일을 겹쳐 소유하게 만들기 | 수동 | none |
 | POL-0086-R29 | 항상 | 금지: GitHub Actions에 updater 역할 부여 | none | none |
 | POL-0086-R30 | 항상 | 필수: GitHub 취약점 경고(Dependabot alerts)를 Renovate의 `vulnerabilityAlerts` 입력으로 켜 둔다 | none | none |
@@ -83,7 +80,6 @@ Compose, Dockerfile 및 인라인 빌드 소스, derived registry, Renovate, 현
 | POL-0086-R38 | 관측성 tier 업데이트 | 필수: patch/minor 그룹으로 처리한다 | none | none |
 | POL-0086-R39 | 항상 | 금지: `nvidia/cuda` 13 이상 갱신(12.x 유지) | none | `renovate.json5` 설명 |
 | POL-0086-R40 | 항상 | 금지: `surrealdb/surrealdb` 3.x 이상 갱신(v2.x 유지) | none | `renovate.json5` 설명 |
-| POL-0086-R41 | Storybook LAB(`labs/storybook/nextjs`) | 금지: TypeScript 7 이상 갱신(typescript-eslint가 거부) | none | none |
 | POL-0086-R42 | 항상 | 금지: Renovate가 n8n core/runners 이미지와 `n8n-workflow`를 갱신 | none | none |
 | POL-0086-R43 | n8n core/runners 이미지와 `n8n-workflow` 변경 시 | 필수: 하나의 수동 호환성 묶음으로 바꾼다 | none | none |
 | POL-0086-R44 | 항상 | 필수: `minimumReleaseAge` 7일(major는 14일 packageRule), `prConcurrentLimit` 5, `prHourlyLimit` 2를 유지하고, 대기 일수는 `infra/09-platform-ops/renovate/release-age-policy.json`과 같아야 한다 | `tests.lib.supply_chain.test_release_age_gate`(Renovate parity) | none |
@@ -118,7 +114,6 @@ Compose, Dockerfile 및 인라인 빌드 소스, derived registry, Renovate, 현
 | OpenTofu 인라인 Dockerfile | Renovate custom manager | 좁게 선언된 소스 패턴, 임의의 regex 범위 없음 |
 | GitHub Actions `uses` 참조 | Renovate | patch/minor 그룹; SHA를 올리는 PR은 같은 PR에서 `.github/workflow-contract.yml`의 승인된 action 기록도 갱신(선례 #898) |
 | CI toolchain `uses-with` 입력(`python-version`, setup-uv `version`/체크섬, `node-version`) | 수동 | Renovate 비활성; workflow-contract 테스트, gate 증거, uv lock과 함께 고정되므로 하나의 수동 PR로 변경 |
-| Storybook LAB npm | 수동(Renovate 제외) | `labs/storybook/nextjs`(workspace 포함); 2026-12-10 LAB 이전 뒤 자동 업데이트 없음, TypeScript 7 미만(typescript-eslint가 TypeScript 7을 거부), major는 소유자 승인 |
 | OpsflowSmtp npm | Renovate `npm` | n8n 노드 `package.json` 하나만; `n8n-workflow`는 n8n 이미지가 번들한 버전과 같아야 하므로 갱신 제외하고 n8n과 함께 수동 변경 |
 | OpenTofu provider/module 의존성 | operator가 검토하는 workspace owner | tooling 패키지에 현재 추적되는 provider/module manifest가 없음; 그런 manifest가 처음 생길 때 범위가 제한된 manager를 활성화 |
 | 이미지 내부 `infra/**/requirements.txt` | Renovate `pip_requirements` | 설정된 좁은 경로만; major Dashboard 승인, automerge 금지 |
@@ -165,10 +160,9 @@ updater나 manager 범위가 같은 파일을 겹쳐 소유하게 만들지 않�
   데이터(04)·메시징(05) tier 이미지, `apache/airflow`(constraints bundle),
   `quay.io/keycloak/keycloak`(시작 시 DB schema migration), `n8nio/**`는 이미지당 PR 하나를 유지한다
   (`n8nio/n8n-sandbox-service-*` 세 이미지는 한 PR).
-  관측성 tier는 patch/minor 그룹이다. Storybook LAB npm은 Renovate 대상이 아니다.
+  관측성 tier는 patch/minor 그룹이다.
 - **보류**: `nvidia/cuda`는 12.x(GTX 1060 Pascal은 CUDA 13 미지원), `surrealdb/surrealdb`는
-  v2.x(open-notebook이 v2만 지원하고 3.x는 2.x 데이터를 export 마이그레이션 없이 읽지 못함),
-  Storybook LAB의 TypeScript는 7 미만이다(수동 갱신). 해제 조건은 typescript-eslint가 TypeScript 7을 받아들일 때다.
+  v2.x(open-notebook이 v2만 지원하고 3.x는 2.x 데이터를 export 마이그레이션 없이 읽지 못함)이다.
   n8n core/runners 이미지와 `n8n-workflow`는 Renovate가 건드리지 않고 하나의 수동 호환성 묶음으로 바꾼다.
 - **속도 제한**: `minimumReleaseAge` 7일, major는 `matchUpdateTypes: ["major"]` packageRule로 14일,
   `prConcurrentLimit` 5, `prHourlyLimit` 2. 대기 일수의 정본은 `release-age-policy.json`(R63)이며
@@ -242,7 +236,7 @@ cadence·exit condition이 빠진 항목은 실패한다. local build 서비스�
 - 적용 분리: 수동 검토/승인에 의존: `POL-0086-R56`, `POL-0086-R57`, `POL-0086-R58`
 - synchronization `--check`는 registry·예외 drift만 거부하며 런타임 health나 backup/restore의 증거가 아니다.
 - fast path는 컨테이너 이미지 CVE 스캐닝이나 설치된 이미지의 취약점 범위를 확립하지 않는다.
-- POL-0086-R39, POL-0086-R40, POL-0086-R41, POL-0086-R45, POL-0086-R46, POL-0086-R49, POL-0086-R50: 정책이 이 규칙에 묶은 검사를 명시하지 않는다.
+- POL-0086-R39, POL-0086-R40, POL-0086-R45, POL-0086-R46, POL-0086-R49, POL-0086-R50: 정책이 이 규칙에 묶은 검사를 명시하지 않는다.
 
 ## Ownership
 

@@ -71,7 +71,6 @@ MUTATION_OVERRIDES = {
     "scripts/operations/secret-catalog.py": "check-write",
     "scripts/operations/workspace-inventory.py": "check-write",
     "scripts/operations/rehearse-sample-service-delivery.sh": "runtime",
-    "scripts/operations/storybook_image.py": "runtime",
     "scripts/lib/document_governance/metadata_validator.py": "check-write",
     "scripts/operations/sync-tech-stack-versions.sh": "check-write",
     "scripts/operations/sync-update-ledger.sh": "check-write",

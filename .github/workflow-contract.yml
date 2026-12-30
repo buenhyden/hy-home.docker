@@ -241,14 +241,6 @@
   },
   "gate_nodes": [
     {
-      "gate_id": "ci.dependency-vulnerability-audit",
-      "kind": "aggregate",
-      "opaque": false,
-      "children": [
-        "leaf.dependency-vulnerability-audit"
-      ]
-    },
-    {
       "gate_id": "ci.docs-traceability",
       "kind": "aggregate",
       "opaque": false,
@@ -257,33 +249,11 @@
       ]
     },
     {
-      "gate_id": "ci.frontend-quality",
-      "kind": "aggregate",
-      "opaque": false,
-      "children": [
-        "setup.frontend-node-dependencies",
-        "leaf.frontend-lint",
-        "leaf.frontend-typecheck",
-        "leaf.frontend-build",
-        "leaf.frontend-quality"
-      ]
-    },
-    {
       "gate_id": "ci.commit-message-contract",
       "kind": "aggregate",
       "opaque": false,
       "children": [
         "leaf.commit-message-contract"
-      ]
-    },
-    {
-      "gate_id": "ci.storybook-coverage",
-      "kind": "aggregate",
-      "opaque": false,
-      "children": [
-        "setup.frontend-node-dependencies",
-        "setup.storybook-playwright",
-        "leaf.storybook-coverage"
       ]
     },
     {
@@ -477,25 +447,6 @@
       "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
     },
     {
-      "gate_id": "leaf.dependency-vulnerability-audit",
-      "kind": "leaf",
-      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
-      "argv": [
-        "run-npm",
-        "audit",
-        "--audit-level=high",
-        "--prefix",
-        "labs/storybook/nextjs"
-      ],
-      "cwd": ".",
-      "allowed_env_keys": [],
-      "timeout_minutes": 10,
-      "opaque": true,
-      "suite_key": "dependency-vulnerability-audit",
-      "guarantee": "security",
-      "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#2-security-baseline"
-    },
-    {
       "gate_id": "leaf.operations-catalog",
       "kind": "leaf",
       "entrypoint": "scripts/validation/check-operations-catalog.py",
@@ -526,82 +477,6 @@
       "suite_key": "docs-traceability",
       "guarantee": "none",
       "rule_owner": "docs/00.workspace/03.process/0001-document-relations.md#link-types-and-document-relations"
-    },
-    {
-      "gate_id": "leaf.frontend-build",
-      "kind": "leaf",
-      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
-      "argv": [
-        "run-npm",
-        "run",
-        "build",
-        "--prefix",
-        "labs/storybook/nextjs"
-      ],
-      "cwd": ".",
-      "allowed_env_keys": [],
-      "timeout_minutes": 20,
-      "opaque": true,
-      "suite_key": "frontend-build",
-      "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
-    },
-    {
-      "gate_id": "leaf.frontend-lint",
-      "kind": "leaf",
-      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
-      "argv": [
-        "run-npm",
-        "run",
-        "lint",
-        "--prefix",
-        "labs/storybook/nextjs"
-      ],
-      "cwd": ".",
-      "allowed_env_keys": [],
-      "timeout_minutes": 20,
-      "opaque": true,
-      "suite_key": "frontend-lint",
-      "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#10-formatting-and-linting-ownership"
-    },
-    {
-      "gate_id": "leaf.frontend-quality",
-      "kind": "leaf",
-      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
-      "argv": [
-        "run-npm",
-        "run",
-        "build-storybook",
-        "--prefix",
-        "labs/storybook/nextjs"
-      ],
-      "cwd": ".",
-      "allowed_env_keys": [],
-      "timeout_minutes": 20,
-      "opaque": true,
-      "suite_key": "frontend-quality",
-      "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
-    },
-    {
-      "gate_id": "leaf.frontend-typecheck",
-      "kind": "leaf",
-      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
-      "argv": [
-        "run-npm",
-        "run",
-        "typecheck",
-        "--prefix",
-        "labs/storybook/nextjs"
-      ],
-      "cwd": ".",
-      "allowed_env_keys": [],
-      "timeout_minutes": 20,
-      "opaque": true,
-      "suite_key": "frontend-typecheck",
-      "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#10-formatting-and-linting-ownership"
     },
     {
       "gate_id": "leaf.commit-message-contract",
@@ -829,19 +704,6 @@
       "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#6-generated-artifact-freshness"
     },
     {
-      "gate_id": "leaf.storybook-contract",
-      "kind": "leaf",
-      "entrypoint": "scripts/validation/check-storybook-contract.sh",
-      "argv": [],
-      "cwd": ".",
-      "allowed_env_keys": [],
-      "timeout_minutes": 10,
-      "opaque": true,
-      "suite_key": "storybook-contract",
-      "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
-    },
-    {
       "gate_id": "leaf.changed-style",
       "kind": "leaf",
       "entrypoint": "scripts/validation/run-ci-precommit.sh",
@@ -889,7 +751,6 @@
         "tests.validation.test_quality_observability",
         "tests.validation.test_quality_object_store",
         "tests.validation.test_quality_raw_points",
-        "tests.validation.test_storybook_image",
         "tests.validation.test_mng_valkey_acl",
         "tests.validation.test_redisinsight_rehearsal",
         "tests.validation.test_datastore_observation_rehearsal",
@@ -1319,25 +1180,6 @@
       "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#git-action-stages"
     },
     {
-      "gate_id": "leaf.storybook-coverage",
-      "kind": "leaf",
-      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
-      "argv": [
-        "run-npm",
-        "run",
-        "coverage",
-        "--prefix",
-        "labs/storybook/nextjs"
-      ],
-      "cwd": ".",
-      "allowed_env_keys": [],
-      "timeout_minutes": 20,
-      "opaque": true,
-      "suite_key": "storybook-coverage",
-      "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
-    },
-    {
       "gate_id": "leaf.supply-chain-deterministic-policy",
       "kind": "leaf",
       "entrypoint": "scripts/validation/check-supply-chain-policy.py",
@@ -1536,33 +1378,6 @@
       ]
     },
     {
-      "gate_id": "setup.frontend-node-dependencies",
-      "kind": "setup",
-      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
-      "argv": [
-        "run-npm",
-        "ci",
-        "--prefix",
-        "labs/storybook/nextjs"
-      ],
-      "cwd": ".",
-      "allowed_env_keys": [],
-      "timeout_minutes": 20,
-      "opaque": false
-    },
-    {
-      "gate_id": "setup.storybook-playwright",
-      "kind": "setup",
-      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
-      "argv": [
-        "install-playwright"
-      ],
-      "cwd": ".",
-      "allowed_env_keys": [],
-      "timeout_minutes": 20,
-      "opaque": false
-    },
-    {
       "gate_id": "ci.opsflow-smtp-node-package",
       "kind": "aggregate",
       "opaque": false,
@@ -1707,11 +1522,7 @@
         "leaf.local-tech-stack-version-drift",
         "local.workflow-harness",
         "leaf.changed-style",
-        "ci.dependency-vulnerability-audit",
         "ci.commit-message-contract",
-        "ci.frontend-quality",
-        "leaf.storybook-contract",
-        "ci.storybook-coverage",
         "ci.zizmor",
         "leaf.release-regressions",
         "leaf.repo-contracts-control-plane-regressions",
@@ -2078,15 +1889,12 @@
       {
         "prefixes": [
           "scripts/knowledge/report-graphify-health.sh",
-          "scripts/operations/storybook_design_export.py",
-          "scripts/operations/storybook_image.py",
           "scripts/validation/check-project-registration.py",
           "scripts/validation/check-text-style.py",
           "tests/__init__.py",
           "tests/lib/__init__.py",
           "tests/validation/__init__.py",
           "tests/validation/test_project_registration.py",
-          "tests/validation/test_storybook_image.py",
           "tests/validation/test_validator_entrypoints.py"
         ],
         "suites": [
@@ -2299,7 +2107,6 @@
           "scripts/requirements.txt",
           "scripts/validation/check-github-workflow-contract.py",
           "scripts/validation/check-script-manifest.py",
-          "scripts/validation/check-storybook-contract.sh",
           "scripts/validation/ci_gate_runner.py",
           "scripts/validation/run-agent-precommit-all-files.sh",
           "scripts/validation/run-ci-gate.py",
@@ -2622,15 +2429,6 @@
         "suites": [
           "repository-integrity"
         ]
-      },
-      {
-        "prefixes": [
-          "labs/storybook/nextjs/package.json",
-          "labs/storybook/nextjs/packages/ui/package.json"
-        ],
-        "suites": [
-          "document-contract"
-        ]
       }
     ],
     "changed_root_rules": [
@@ -2661,25 +2459,6 @@
         ],
         "root_gate_ids": [
           "leaf.repo-contracts-control-plane-regressions"
-        ]
-      },
-      {
-        "prefixes": [
-          "package-lock.json",
-          "labs/storybook/nextjs/package-lock.json"
-        ],
-        "root_gate_ids": [
-          "ci.dependency-vulnerability-audit"
-        ]
-      },
-      {
-        "prefixes": [
-          "labs/storybook/nextjs/"
-        ],
-        "root_gate_ids": [
-          "ci.frontend-quality",
-          "ci.storybook-coverage",
-          "leaf.storybook-contract"
         ]
       },
       {
@@ -2746,16 +2525,6 @@
           "tests/lib/document_governance/test_operations_catalog.py",
           "tests/lib/document_governance/test_operations_moves.py",
           "tests/lib/document_governance/test_operations_taxonomy.py"
-        ]
-      },
-      {
-        "prefixes": [
-          "scripts/operations/storybook_design_export.py",
-          "scripts/operations/storybook_image.py",
-          "tests/validation/test_storybook_image.py"
-        ],
-        "root_gate_ids": [
-          "leaf.compose-baseline-regressions"
         ]
       },
       {
@@ -2912,15 +2681,6 @@
           "leaf.local-shell-syntax",
           "leaf.local-tech-stack-version-drift",
           "leaf.repository-integrity-regressions"
-        ]
-      },
-      {
-        "prefixes": [
-          "scripts/validation/check-storybook-contract.sh"
-        ],
-        "root_gate_ids": [
-          "leaf.local-shell-syntax",
-          "leaf.storybook-contract"
         ]
       },
       {
@@ -3522,6 +3282,16 @@
         ],
         "root_gate_ids": [
           "leaf.n8n-workflow-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "scripts/operations/mng-pg-immediate-restore-rehearsal.py",
+          "scripts/operations/prometheus-isolated-restore.py",
+          "scripts/operations/seaweedfs-isolated-restore.py"
+        ],
+        "root_gate_ids": [
+          "leaf.compose-baseline-regressions"
         ]
       }
     ],

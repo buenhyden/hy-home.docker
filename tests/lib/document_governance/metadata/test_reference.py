@@ -748,7 +748,7 @@ class RepositoryContractIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root, registry = self.fixture(directory)
             finding = reference_module.Finding(
-                "labs/storybook/nextjs/package.json",
+                "infra/example/package.json",
                 "version-downgrade",
                 "fixture",
             )

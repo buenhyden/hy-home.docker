@@ -30,10 +30,8 @@ EXPECTED_SUBCOMMANDS = (
     "check-diff-hygiene",
     "check-shell-syntax",
     "run-unittest",
-    "run-npm",
     "run-opsflow-smtp-npm",
     "check-commit-range",
-    "install-playwright",
     "run-zizmor-sarif",
 )
 
@@ -765,28 +763,6 @@ class CiGateAdapterTests(unittest.TestCase):
                     )
                 self.assertEqual("ci-gate-adapter-arguments", caught.exception.code)
 
-    def test_run_npm_accepts_only_three_closed_grammar_shapes(self) -> None:
-        commands = (
-            (
-                "audit",
-                "--audit-level=high",
-                "--prefix",
-                "labs/storybook/nextjs",
-            ),
-            ("ci", "--prefix", "labs/storybook/nextjs"),
-            (
-                "run",
-                "build-storybook",
-                "--prefix",
-                "labs/storybook/nextjs",
-            ),
-        )
-        for command in commands:
-            with self.subTest(command=command):
-                result, recorder = self.run_with_recorder(("run-npm", *command))
-                self.assertEqual(0, result)
-                self.assertEqual(("npm", *command), recorder.calls[0][0])
-
     def test_opsflow_smtp_npm_runs_only_fixed_operations_in_fixed_directory(
         self,
     ) -> None:
@@ -1331,21 +1307,6 @@ class CiGateAdapterTests(unittest.TestCase):
                     self.assertLessEqual(len(message.splitlines()[0]), limit)
                     self.assertIsNotNone(pattern.fullmatch(message))
 
-    def test_install_playwright_uses_the_fixed_child_vector(self) -> None:
-        result, recorder = self.run_with_recorder(("install-playwright",))
-        self.assertEqual(0, result)
-        self.assertEqual(
-            (
-                "npx",
-                "--prefix",
-                "labs/storybook/nextjs",
-                "playwright",
-                "install",
-                "chromium",
-            ),
-            recorder.calls[0][0],
-        )
-
     def test_run_zizmor_sarif_uses_nofollow_descriptor_and_rejects_symlink(
         self,
     ) -> None:
@@ -1744,12 +1705,7 @@ class CiGateAdapterTests(unittest.TestCase):
                 "ci-gate-adapter-command",
             ),
             (
-                (
-                    "run-npm",
-                    "publish",
-                    "--prefix",
-                    "labs/storybook/nextjs",
-                ),
+                ("run-opsflow-smtp-npm", "publish"),
                 {"PATH": "/usr/bin"},
                 "ci-gate-adapter-arguments",
             ),

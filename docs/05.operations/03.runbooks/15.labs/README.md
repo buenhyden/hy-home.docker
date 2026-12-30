@@ -1,13 +1,13 @@
 ---
 title: "독립 LAB 문서 런북"
-version: "1.3.5"
+version: "1.3.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-30"
 layer: "operations"
 ---
 
@@ -49,7 +49,6 @@ layer: "operations"
 | [0094-lakehouse.md](0094-lakehouse.md) | lakehouse LAB의 Spark·Trino·Flink·Great Expectations 실패, 카탈로그 오류, 접근 거부, 테이블 롤백을 다루는 런북이다. |
 | [0097-superset.md](0097-superset.md) | Superset LAB의 최초 설정, 로그인 실패, 웹 서버 비정상, 업그레이드를 다루는 런북이다. |
 | [0107-lab-promotion.md](0107-lab-promotion.md) | readiness 검사 실행과 `add`, `replace-same`, `replace-substitute` 승격 절차를 다룬다. |
-| [0101-storybook.md](0101-storybook.md) | 공유 Storybook 정적 origin과 문서 MCP의 빌드, 기동, 검증, 복구를 다루는 런북이다. |
 | [0108-kafka-cluster.md](0108-kafka-cluster.md) | Kafka LAB의 정적 점검, `lab.py` 기동·정지, broker 진단과 복구 계획이다. |
 | [0109-opensearch-cluster.md](0109-opensearch-cluster.md) | OpenSearch LAB의 정적 점검, `lab.py` 기동·정지, cluster 진단과 복구 계획이다. |
 

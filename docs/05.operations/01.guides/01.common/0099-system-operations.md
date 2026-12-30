@@ -1,13 +1,13 @@
 ---
 title: "System Operations Guide"
-version: "1.6.7"
+version: "1.6.8"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "GDE-0099"
 parent_ids:
@@ -199,7 +199,7 @@ object 저장 경로와 [lakehouse LAB](../15.labs/0094-lakehouse.md)의 기반�
 | 10 Communication | `infra/10-communication`에는 Compose 서비스가 없다. [Stalwart LAB](../15.labs/0070-mail.md)은 `labs/stalwart` | 독립 LAB 메일 서버와 설정 helper; HOME network 밖이며 외부 배달은 별도 범위 |
 | 11 Quality | [k6](../12.testing-and-quality/0061-k6.md), [성능 검사](../12.testing-and-quality/0064-performance-testing.md), [SonarQube LAB](../15.labs/0066-sonarqube.md), [WireMock LAB](../15.labs/0092-wiremock.md), [Pact LAB](../15.labs/0093-pact-broker.md), [Conftest](../12.testing-and-quality/0095-conftest.md), [Mailpit](../11.mail-and-notifications/0084-mailpit.md) | 승인된 대상·합성 데이터·계약·정책 검사; 개발 캡처와 운영 메일 구분 |
 | 12 Analytics | `infra/12-analytics`에는 Compose 서비스가 없다. [Lakehouse](../15.labs/0094-lakehouse.md), [Superset](../15.labs/0097-superset.md), [dbt](../15.labs/0090-dbt.md), [JupyterLab](../15.labs/0089-jupyterlab.md)(모두 `labs/`의 독립 LAB) | 공유 객체·catalog·관리 DB와 명시적 분석 작업; 선택이 전체 파이프라인 기동을 뜻하지 않음 |
-| 13 Experience | HOME 서비스 없음; [Storybook](../15.labs/0101-storybook.md)은 2026-12-10부터 LAB | 해당 없음 |
+| 13 Experience | 없음 | 해당 없음 |
 
 ### Expected Results
 

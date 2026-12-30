@@ -1,6 +1,6 @@
 ---
 title: "Backup and Restore Policy"
-version: "2.6.13"
+version: "2.6.14"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -209,7 +209,7 @@ Restic이 아니라 다시 pull하거나 다시 빌드하는 것이고, RPO는 "
 | Archive | Source evidence | 복구 |
 | --- | --- | --- |
 | upstream 이미지 11개 | `alpine:3.22`, `couchdb:3.5.2`, `curlimages/curl:8.22.0`, `ghcr.io/hadolint/hadolint:v2.14.0`, `ghcr.io/zalando/spilo-17:4.0-p3`, `haproxy:3.4.4`, `mongo-express:1-18-alpine3.19`, `openpolicyagent/conftest:v0.70.1`, `opensearchproject/opensearch-dashboards:3.8.0`, `quay.io/coreos/etcd:v3.7.1`, `sonarqube:26.9.0.129388-community` (2026-10 SSD 이전 때 multi-platform index가 single-platform manifest로 저장된 이미지) <!-- runtime-version-exception: history — tags archived and removed locally during the 2026-10 SSD move, not the current Compose pins --> | 같은 태그를 다시 pull한다. image ID는 원래와 다르다 |
-| `hy-home/storybook`, `hy-home/storybook-mcp` | 옛 태그 5개가 가리키는 commit은 2026-12-16 이력 초기화로 없다 | 옛 태그는 복구하지 않는다. 필요한 image는 현재 source에서 새 태그로 빌드한다(RUN-0101) |
+| `hy-home/storybook`, `hy-home/storybook-mcp` | 옛 태그 5개가 가리키는 commit은 2026-12-16 이력 초기화로 없다 | 복구하지 않는다. source는 2026-12-30에 삭제했다 |
 | `hy-home/dbt-postgres` | 추적되는 Dockerfile | 다시 빌드한다 |
 | `hy-home/stalwart-config` | 보관한 옛 태그의 Compose와 Dockerfile은 2026-12-16 이력 초기화로 없다 | 옛 태그는 복구하지 않는다. 현재 pin으로 빌드한다 |
 | `hy/gatus` 6개 태그, `hy-home-lab-opensearch-*` 3개 | 기록된 source commit이 없다 | 복구하지 않는다. 디스크를 잃으면 사라진다 |

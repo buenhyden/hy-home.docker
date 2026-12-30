@@ -867,7 +867,10 @@ class VersionChangeTests(unittest.TestCase):
 class ProductVersionTests(unittest.TestCase):
     """The inventoried product version fields against the merge base."""
 
-    NODE = "labs/storybook/nextjs/package.json"
+    NODE = (
+        "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/"
+        "OpsflowSmtp/package.json"
+    )
 
     @staticmethod
     def package(version: str | None, dependency: str = "1.0.0") -> str:
@@ -896,14 +899,9 @@ class ProductVersionTests(unittest.TestCase):
     def codes(self, path: str, base: str | None, head: str | None) -> list[str]:
         return [finding.code for finding in self.findings(path, base, head)]
 
-    def test_inventory_lists_the_three_product_version_files(self) -> None:
+    def test_inventory_lists_the_product_version_file(self) -> None:
         self.assertEqual(
-            {
-                "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/"
-                "OpsflowSmtp/package.json",
-                self.NODE,
-                "labs/storybook/nextjs/packages/ui/package.json",
-            },
+            {self.NODE},
             set(version_module.PRODUCT_VERSION_FILES),
         )
 

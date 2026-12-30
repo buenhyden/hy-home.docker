@@ -117,10 +117,6 @@ def updater_contract_findings(
         for rule in npm_rules
     ):
         findings.append("npm major updates need Dashboard approval")
-    # The Storybook LAB (labs/storybook) follows the LAB policy:
-    # Renovate never targets it.
-    if any("storybook" in str(rule.get("matchFileNames", "")) for rule in npm_rules):
-        findings.append("Storybook LAB must not be a Renovate npm target")
     if not any(
         rule.get("matchPackageNames") == ["n8n-workflow"]
         and rule.get("enabled") is False
@@ -329,19 +325,6 @@ class UpdaterOwnershipContractTests(unittest.TestCase):
             ]
 
         return self.mutated(mutate)
-
-    def test_storybook_lab_target_mutation_is_detected(self) -> None:
-        def mutate(renovate):
-            renovate["packageRules"].append(
-                {
-                    "matchManagers": ["npm"],
-                    "matchFileNames": ["labs/storybook/nextjs/**"],
-                }
-            )
-
-        self.assertIn(
-            "Storybook LAB must not be a Renovate npm target", self.mutated(mutate)
-        )
 
     def test_n8n_workflow_exclusion_mutation_is_detected(self) -> None:
         self.assertIn(

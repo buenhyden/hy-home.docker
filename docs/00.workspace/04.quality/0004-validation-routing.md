@@ -1,6 +1,6 @@
 ---
 title: "Validation Routing"
-version: "2.3.9"
+version: "2.3.10"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -55,7 +55,7 @@ Change-unit check selection, Git-event check stages, local, hosted and post-merg
 | VALIDATION-ROUTING-R21 | Candidate acceptance | Required: review and the actual hosted result remain acceptance inputs | none | none |
 | VALIDATION-ROUTING-R22 | Changes to the workflow contract, Compose baselines, Airflow SQL, n8n workflows and their registered owners | Required: select the applicable hosted regression leaf | none | none |
 | VALIDATION-ROUTING-R23 | A selected hosted regression leaf | Required: a nonzero leaf result fails the candidate | none | none |
-| VALIDATION-ROUTING-R24 | Remote QA | Required: retain actual document content and catalog, diff/style/commit, machine contracts, selected Docker/security, frontend build/HTTP/browser integration and actual release configuration checks | none | none |
+| VALIDATION-ROUTING-R24 | Remote QA | Required: retain actual document content and catalog, diff/style/commit, machine contracts, selected Docker/security, Node package build and tests and actual release configuration checks | none | none |
 | VALIDATION-ROUTING-R25 | Mocked release/service/supply-chain negative cases | Required: keep them intact; they run in selected local verification and in the PR candidate | none | none |
 | VALIDATION-ROUTING-R26 | Optional native Compose cases | Allowed: remain explicit skips or separately authorized observations | none | none |
 | VALIDATION-ROUTING-R27 | Hosted Compose-baseline unit leaf | Forbidden: starting HOME resources or turning a skipped native case into a pass | none | none |
@@ -112,7 +112,7 @@ Change-unit check selection, Git-event check stages, local, hosted and post-merg
 | VALIDATION-ROUTING-R78 | Link validation | Required: one gate, `leaf.docs-traceability`, owns every link mode in the local and hosted contexts | the gate contract and its plan tests | none |
 | VALIDATION-ROUTING-R79 | Wording changes | Forbidden: selecting Compose, service, hook, tool or implementation regression suites | none | none |
 | VALIDATION-ROUTING-R80 | Compose, service, hook, tool or implementation regression suites | Required: follow their actual changed owners | none | none |
-| VALIDATION-ROUTING-R81 | Frontend checks | Required: follow the frontend project, not every script or workflow edit | none | none |
+| VALIDATION-ROUTING-R81 | Node package checks | Required: follow the Node package, not every script or workflow edit | none | none |
 | VALIDATION-ROUTING-R82 | Unknown paths | Required: fail closed, including rename/delete evidence | none | none |
 | VALIDATION-ROUTING-R83 | Inspecting selection | Allowed: `--explain` without executing a leaf | none | none |
 | VALIDATION-ROUTING-R84 | Always | Forbidden: a wrapper creating a second orchestration inventory | none | none |
@@ -228,7 +228,7 @@ Change-unit check selection, Git-event check stages, local, hosted and post-merg
   workflows and their registered repository owners select the applicable
   hosted regression leaf; a nonzero leaf result fails the candidate. Remote QA retains actual document content and
   catalog, diff/style/commit, machine contracts, selected Docker/security,
-  frontend build/HTTP/browser integration and actual release configuration checks.
+  Node package build and tests and actual release configuration checks.
   Mocked release/service/supply-chain negative cases stay intact and run
   in selected local verification and in the PR candidate. Optional native
   Compose cases remain explicit skips or separately authorized observations;
@@ -272,10 +272,7 @@ Change-unit check selection, Git-event check stages, local, hosted and post-merg
   list, so its environment is never installed; a missing or different
   pre-commit module fails the run. Local
   staged PASS cannot replace that server result. Build steps in
-  the same candidate consume its result rather than calling style twice; in
-  `labs/storybook/nextjs`, `build-storybook` runs `build:ui:if-stale` so a fresh
-  `@hy-home/storybook-ui` build produced by `npm ci` (`prepare`) is not compiled
-  a second time unless UI sources or manifests changed.
+  the same candidate consume its result rather than calling style twice.
   A future deployment must require successful server lint/format evidence for
   its exact promoted revision and configuration before deployment; changed
   inputs require a new server check. The repository currently has no deployment
@@ -331,7 +328,7 @@ checks remotely. Every change also runs link validation in
 `leaf.docs-traceability` and the operating catalog check in
 `leaf.operations-catalog`, because a change anywhere can break either. Wording changes do not select Compose,
 service, hook, tool or implementation regression suites; these follow their
-actual changed owners. Frontend checks follow the frontend project, not every script or workflow
+actual changed owners. Node package checks follow the Node package, not every script or workflow
 edit. Unknown paths fail closed, including rename/delete evidence. `--explain`
 inspects selection without executing a leaf. No wrapper creates a second
 orchestration inventory.

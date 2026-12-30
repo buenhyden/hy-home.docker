@@ -1,6 +1,6 @@
 ---
 title: "HOME Membership and Planned LABs"
-version: "2.0.11"
+version: "2.0.12"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -49,7 +49,7 @@ Target HOME members by tier, after the follow-up moves:
 | `10-communication` | none |
 | `11-quality` | conftest, k6, mailpit |
 | `12-analytics` | none |
-| `13-experience` | none (storybook moved to a LAB on 2026-12-10) |
+| `13-experience` | none |
 
 Planned LABs: none (neo4j, wiremock and pact-broker all moved to `labs/` on 2026-12-26).
 
@@ -58,7 +58,7 @@ Registry and Kafka Connect), lakehouse (Flink,
 Spark, Trino, Great Expectations), locust, mongodb, neo4j (moved from HOME on
 2026-12-26), open-notebook (with its
 surrealdb), open-webui, opensearch-cluster,
-pact-broker (moved from HOME on 2026-12-26), postgresql-ha, sonarqube, stalwart, storybook (moved from HOME on 2026-12-10),
+pact-broker (moved from HOME on 2026-12-26), postgresql-ha, sonarqube, stalwart,
 superset, terrakube, valkey-cluster and wiremock (moved from HOME on 2026-12-26).
 
 Drivers:
@@ -397,6 +397,12 @@ files it had borrowed, and its promotion record changed from `replace-same` to
 loopback-by-default ports and no gateway route. Decision 7 no longer lists
 Open Notebook behind the gateway chain. HOME data from both services stays on
 disk until the owner decides its disposal.
+
+#### Amendment of 2026-12-30: storybook removed
+
+The owner removed the Storybook LAB, which had left HOME on 2026-12-10. Its static
+origin, UI package, docs MCP, operations documents and CI gates are deleted, and no
+service replaces it. The `13-experience` tier name stays without a member.
 
 #### Compliance
 

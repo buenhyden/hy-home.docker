@@ -83,10 +83,7 @@ DOCUMENT_REGRESSION_GATE_IDS = (
     "leaf.document-governance-operations-regressions",
 )
 _OPTIONAL_CHANGED_ROOT_GATE_IDS = (
-    "ci.dependency-vulnerability-audit",
-    "ci.frontend-quality",
     "ci.opsflow-smtp-node-package",
-    "ci.storybook-coverage",
     "ci.zizmor",
     "leaf.compose-baseline-regressions",
     "leaf.ai-web-gate-regressions",
@@ -103,7 +100,6 @@ _OPTIONAL_CHANGED_ROOT_GATE_IDS = (
     "leaf.repo-contracts-control-plane-regressions",
     "leaf.repository-integrity-regressions",
     "leaf.execution-environment-regressions",
-    "leaf.storybook-contract",
     "leaf.wiki-contract-regressions",
     "local.workflow-harness",
 )
@@ -175,21 +171,8 @@ _LOCAL_AGGREGATE_CHILDREN = {
     ),
 }
 _REQUIRED_ACTIVE_AGGREGATE_CHILDREN = {
-    "ci.dependency-vulnerability-audit": ("leaf.dependency-vulnerability-audit",),
     "ci.docs-traceability": ("leaf.docs-traceability",),
-    "ci.frontend-quality": (
-        "setup.frontend-node-dependencies",
-        "leaf.frontend-lint",
-        "leaf.frontend-typecheck",
-        "leaf.frontend-build",
-        "leaf.frontend-quality",
-    ),
     "ci.commit-message-contract": ("leaf.commit-message-contract",),
-    "ci.storybook-coverage": (
-        "setup.frontend-node-dependencies",
-        "setup.storybook-playwright",
-        "leaf.storybook-coverage",
-    ),
     "ci.opsflow-smtp-node-package": (
         "setup.opsflow-smtp-node-dependencies",
         "leaf.opsflow-smtp-npm-production-audit",
@@ -200,15 +183,6 @@ _REQUIRED_ACTIVE_AGGREGATE_CHILDREN = {
 }
 _EXACT_ORDER_ACTIVE_AGGREGATES = frozenset({"ci.opsflow-smtp-node-package"})
 _SETUP_PREREQUISITES = {
-    "setup.storybook-playwright": ("setup.frontend-node-dependencies",),
-    "leaf.frontend-lint": ("setup.frontend-node-dependencies",),
-    "leaf.frontend-typecheck": ("setup.frontend-node-dependencies",),
-    "leaf.frontend-build": ("setup.frontend-node-dependencies",),
-    "leaf.frontend-quality": ("setup.frontend-node-dependencies",),
-    "leaf.storybook-coverage": (
-        "setup.frontend-node-dependencies",
-        "setup.storybook-playwright",
-    ),
     "leaf.opsflow-smtp-node-coverage": ("setup.opsflow-smtp-node-dependencies",),
     "leaf.opsflow-smtp-npm-production-audit": ("setup.opsflow-smtp-node-dependencies",),
     "leaf.opsflow-smtp-package": (

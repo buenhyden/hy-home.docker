@@ -595,7 +595,6 @@ files:
   mutation: none
   consumers:
   - scripts/validation/check-github-workflow-contract.py
-  - scripts/validation/check-storybook-contract.sh
   - tests/lib/gate/test_github_workflow_contract.py
   - tests/validation/test_validator_entrypoints.py
   disposition: retain
@@ -1535,28 +1534,6 @@ files:
   successor: null
   tests:
   - tests/lib/ops/test_storage_write_rate.py
-- path: scripts/operations/storybook_design_export.py
-  kind: operations
-  authority: docs/05.operations/03.runbooks/15.labs/0101-storybook.md
-  lifecycle: active
-  mutation: none
-  consumers:
-  - docs/05.operations/03.runbooks/15.labs/0101-storybook.md
-  disposition: retain
-  successor: null
-  tests:
-  - tests/validation/test_storybook_image.py
-- path: scripts/operations/storybook_image.py
-  kind: operations
-  authority: docs/05.operations/03.runbooks/15.labs/0101-storybook.md
-  lifecycle: active
-  mutation: runtime
-  consumers:
-  - docs/05.operations/03.runbooks/15.labs/0101-storybook.md
-  disposition: retain
-  successor: null
-  tests:
-  - tests/validation/test_storybook_image.py
 - path: scripts/operations/sync-tech-stack-versions.sh
   kind: operations
   authority: .github/workflow-contract.yml
@@ -1814,17 +1791,6 @@ files:
   successor: null
   tests:
   - tests/validation/test_script_manifest.py
-- path: scripts/validation/check-storybook-contract.sh
-  kind: validator
-  authority: .github/workflow-contract.yml
-  lifecycle: active
-  mutation: none
-  consumers:
-  - .github/workflow-contract.yml
-  disposition: retain
-  successor: null
-  tests:
-  - tests/lib/gate/test_github_workflow_contract.py
 - path: scripts/validation/check-supply-chain-policy.py
   kind: validator
   authority: .github/workflow-contract.yml

@@ -1688,50 +1688,6 @@
       ]
     },
     {
-      "component": "Compose image: hy-home/storybook",
-      "tier": "13-experience",
-      "classification": "local-custom",
-      "repository_classifications": {
-        "hy-home/storybook": "local-custom"
-      },
-      "images": [
-        "hy-home/storybook:059a3fe2675df2d1b9e08be03e72f22ecc7f10b2"
-      ],
-      "compose_files": [
-        "labs/storybook/docker-compose.yml"
-      ],
-      "sources": [
-        {
-          "compose_file": "labs/storybook/docker-compose.yml",
-          "images": [
-            "hy-home/storybook:059a3fe2675df2d1b9e08be03e72f22ecc7f10b2"
-          ]
-        }
-      ]
-    },
-    {
-      "component": "Compose image: hy-home/storybook-mcp",
-      "tier": "13-experience",
-      "classification": "local-custom",
-      "repository_classifications": {
-        "hy-home/storybook-mcp": "local-custom"
-      },
-      "images": [
-        "hy-home/storybook-mcp:059a3fe2675df2d1b9e08be03e72f22ecc7f10b2"
-      ],
-      "compose_files": [
-        "labs/storybook/docker-compose.yml"
-      ],
-      "sources": [
-        {
-          "compose_file": "labs/storybook/docker-compose.yml",
-          "images": [
-            "hy-home/storybook-mcp:059a3fe2675df2d1b9e08be03e72f22ecc7f10b2"
-          ]
-        }
-      ]
-    },
-    {
       "component": "Compose image: ghcr.io/google/cadvisor",
       "tier": "06-observability",
       "classification": "external",

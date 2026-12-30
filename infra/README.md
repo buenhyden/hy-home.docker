@@ -1,6 +1,6 @@
 ---
 title: "Infrastructure Surface"
-version: "2.3.8"
+version: "2.3.9"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -154,7 +154,7 @@ AppRole provisioning, bind directory 권한, GPU 준비, 데이터 백업을 먼
 | **10** | **Communication** | 없음; Stalwart는 [LAB](../labs/README.md)으로 이동 | root 패키지 없음 |
 | **11** | **Quality** | [k6](./11-quality/k6), [Conftest](./11-quality/conftest), [Mailpit](./11-quality/mailpit) | DEV / 명시적 검증 (WireMock·Pact Broker는 [LAB](../labs/README.md)) |
 | **12** | **Analytics** | 없음; Lakehouse·dbt·Superset·JupyterLab은 [LAB](../labs/README.md)으로 이동 | root 패키지 없음 |
-| **13** | **Experience** | 없음; Storybook은 [LAB](../labs/storybook/README.md)(2026-12-10) | - |
+| **13** | **Experience** | 없음 | root 패키지 없음 |
 
 ```text
 infra/
@@ -170,7 +170,7 @@ infra/
 ├── 10-communication/  # 현재 root 패키지 없음(Stalwart는 LAB)
 ├── 11-quality/        # 소프트웨어·설정·성능·계약 검증과 테스트 메일
 ├── 12-analytics/      # 현재 root 패키지 없음(분석 엔진은 LAB)
-├── 13-experience/     # 현재 root 패키지 없음(Storybook은 LAB)
+├── 13-experience/     # 현재 root 패키지 없음
 ├── common-optimizations.yml # Shared Docker templates
 └── README.md          # This file
 ```

@@ -1,13 +1,13 @@
 ---
 title: "독립 LAB 문서 가이드"
-version: "1.3.6"
+version: "1.3.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-30"
 layer: "operations"
 ---
 
@@ -48,7 +48,6 @@ layer: "operations"
 | [0093-pact-broker.md](0093-pact-broker.md) | 독립 LAB `labs/pact-broker/docker-compose.yml`의 자체 PostgreSQL 포함 계약 저장소(`lab-pact-broker`) 게시·검증 흐름과 인증 경계를 설명한다(2026-12-26 HOME에서 이전). |
 | [0094-lakehouse.md](0094-lakehouse.md) | 독립 LAB `labs/lakehouse/docker-compose.yml`의 Iceberg 엔진(Spark·Trino·Flink·Great Expectations)과 table bucket 작업이다. HOME SeaweedFS S3·REST catalog는 필수 LAB 입력 endpoint로만 지정한다. |
 | [0097-superset.md](0097-superset.md) | 독립 LAB `labs/superset/docker-compose.yml`의 BI 웹 애플리케이션이다. gateway route 없이 loopback port로 게시하며 HOME mng-pg와 Keycloak은 LAB 입력으로만 찾는다. |
-| [0101-storybook.md](0101-storybook.md) | 공유 Storybook은 `labs/storybook/nextjs`의 UI story와 문서를 읽기 전용 정적 origin(`storybook`)과 문서 MCP(`storybook-mcp`)로 제공하는 독립 LAB이다(2026-12-10 HOME에서 이전). |
 | [0108-kafka-cluster.md](0108-kafka-cluster.md) | 독립 LAB의 세 broker KRaft cluster와 Schema Registry·Connect 사용 전제다. HOME 단일 broker는 유지한다. |
 | [0109-opensearch-cluster.md](0109-opensearch-cluster.md) | 독립 LAB의 세 node cluster와 Dashboards 사용 전제다. HOME 단일 node는 2026-12-05 퇴역했다. |
 
