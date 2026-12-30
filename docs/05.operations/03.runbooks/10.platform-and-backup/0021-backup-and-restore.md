@@ -1,6 +1,6 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.6.18"
+version: "2.6.19"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -337,7 +337,7 @@ cleanup_status=removed
 
 승인 전 정확한 Restic snapshot ID, host/tag/time/source revision, 암호 키 custody, include 경로와 대상 owner를 선택한다. `latest`를 자동 선택하지 않는다. state와 host는 같은 성공 실행에 속하는 snapshot pair인지 확인한다. 일반 restore container는 data-disk의 새 소유 scratch, local repository read-only, `--network none`을 사용한다. hardened backup job은 ownership 재적용 권한이 없으므로 restore 도구와 UID/mode 복원 계약을 별도로 검토한다.
 
-Restic의 `restore <reviewed-snapshot-id> --target <owned-scratch>`로 승인된 include만 추출한다. state export는 `/src/state/exports`, host repository의 `.env`·secret은 `/src/host` 아래다. hash·mode·UID와 원래 application recovery point를 확인하고 검토된 파일만 별도 승인으로 복사한다. scratch도 secret artifact이며0600 파일과 제한된 디렉터리 권한을 유지한다.
+Restic의 `restore <reviewed-snapshot-id> --target <owned-scratch>`로 승인된 include만 추출한다. state export는 `/src/state/exports`, host repository의 `.env`·secret과 LLM Wiki의 철회 기록(`wiki-revocations`)은 `/src/host` 아래다. 철회 기록은 DB와 같은 날의 것이 아니라 남아 있는 가장 새 것을 쓰고, 서버의 원본이 살아 있으면 백업본으로 덮지 않는다. hash·mode·UID와 원래 application recovery point를 확인하고 검토된 파일만 별도 승인으로 복사한다. scratch도 secret artifact이며0600 파일과 제한된 디렉터리 권한을 유지한다.
 
 SeaweedFS는 같은 state snapshot의 `/src/state/volumes/data/seaweedfs`와 `/src/state/exports/seaweedfs-filer.meta`를 함께 복원한다. `loki-bucket`·`tempo-bucket`과 filer 변경 이력(`_meta`) collection의 volume file은 snapshot에 없으므로 손실된 object 이력은 이 복원에서 돌아오지 않는다. Loki와 Tempo가 새 telemetry를 수집하는지 별도로 확인한다. [RUN-0024](../05.databases-and-storage/0024-seaweedfs.md)의 빈 filer store, volume/master tree, `fs.meta.load` 계약을 따른다. restore 실패·identity 충돌·include 부재는 중단하며 자동 cleanup하지 않는다.
 

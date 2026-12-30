@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Policy"
-version: "2.6.12"
+version: "2.6.13"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-29"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "POL-0021"
 parent_ids:
@@ -85,7 +85,7 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 | POL-0021-R3 | 항상 | 금지: snapshot 존재를 성공으로 승격 | none | none |
 | POL-0021-R4 | 항상 | 필수: destination은 source volume 밖에 둔다 | orchestrator가 자신의 source와 같은 filesystem에 있거나 그 안에 있는 repository를 거부 | none |
 | POL-0021-R5 | 항상 | 필수: destination은 다른 physical disk에 둔다(물리 매핑 검증은 별도 필수) | 수동 | none |
-| POL-0021-R6 | 항상 | 필수: `BACKUP_STATE_REPO_DIR`(system SSD)에는 data-disk state의 복사본을, `BACKUP_HOST_REPO_DIR`(data disk)에는 `secrets/`와 `.env`의 복사본을 둔다 | none | none |
+| POL-0021-R6 | 항상 | 필수: `BACKUP_STATE_REPO_DIR`(system SSD)에는 data-disk state의 복사본을, `BACKUP_HOST_REPO_DIR`(data disk)에는 `secrets/`와 `.env`, LLM Wiki 철회 기록의 복사본을 둔다 | none | none |
 | POL-0021-R7 | 로컬 backup과 check 성공 후 | 필수: `restic-offsite`가 두 Restic repository의 snapshot을 state set 안의 pgBackRest repository까지 포함해 bucket lock이 걸린 Cloudflare R2 repository 하나로 복사한다 | none | RUN-0021의 R2 설정과 첫 copy 성공 |
 | POL-0021-R8 | 항상 | 필수: R2 repository는 10 GB를 절대 넘지 않는다 | none | none |
 | POL-0021-R9 | 올린 뒤 저장 byte가 8.5 GB를 넘을 수 있을 때 | 필수: 업로드를 거부하고 run을 실패시킨다 | 업로드 거부와 run 실패 | none |
@@ -139,7 +139,7 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 
 1. destination은 source volume 밖에, 다른 physical disk에 있어야 한다.
    `BACKUP_STATE_REPO_DIR`(system SSD)는 data-disk state의 복사본을,
-   `BACKUP_HOST_REPO_DIR`(data disk)는 `secrets/`와 `.env`의 복사본을 담는다;
+   `BACKUP_HOST_REPO_DIR`(data disk)는 `secrets/`와 `.env`, LLM Wiki 철회 기록의 복사본을 담는다. 철회 기록은 dev-pg의 WAL을 담는 state set보다 나중에 저장해야 하므로 host set에만 둔다;
    orchestrator는 자신의 source와 같은 filesystem에 있거나 그 안에 있는
    repository를 거부한다. 서로 다른 filesystem이 같은 physical disk일 수 있으므로 물리 매핑 검증은 별도 필수다. 오프사이트(PROD-ADR-0018): 로컬 backup과 check가
    성공하면 `restic-offsite`가 두 Restic repository의 snapshot을, state

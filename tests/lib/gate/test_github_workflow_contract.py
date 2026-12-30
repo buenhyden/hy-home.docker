@@ -157,6 +157,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_restic_offsite_artifact",
                 "tests.validation.test_restic_offsite_cap",
                 "tests.validation.test_mng_pg_backup_without_archive",
+                "tests.validation.test_wiki_revocation_backup",
                 "tests.validation.test_host_metrics",
                 "tests.validation.test_alloy_positions",
                 "tests.validation.test_openbao_audit_rotation",
