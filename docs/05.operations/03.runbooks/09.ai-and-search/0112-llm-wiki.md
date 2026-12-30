@@ -1,13 +1,13 @@
 ---
 title: 'LLM Wiki Operations Runbook'
-version: 0.6.9
+version: 0.6.10
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: operations
 artifact_id: RUN-0112
 created: '2026-11-30'
@@ -126,12 +126,13 @@ Wiki의 추적, 로그, 지표는 Alloy의 전용 수신기가 받습니다. 처
 
 #### 철회 기록
 
-Wiki는 철회할 때마다 DB와 `/home/hyunyoun/.local/share/hy-home/wiki-revocations/revocations.jsonl`에 함께 적습니다. 파일이 없거나 둘이 다르면 `503 RECOVERY_UNCERTAIN`으로 닫힙니다. 폴더는 2770, 파일은 0660, 그룹 1000이며 매일 밤 백업의 host set에 들어갑니다([RUN-0021](../10.platform-and-backup/0021-backup-and-restore.md)). 아래 명령은 배포한 커밋의 Compose 파일 세 개로 실행합니다. `callers`도 같은 세 파일로 실행해야 철회가 파일에 적힙니다.
+Wiki는 철회할 때마다 DB와 `/home/hyunyoun/.local/share/hy-home/wiki-revocations/revocations.jsonl`에 함께 적습니다. 파일이 없거나 둘이 다르면 `503 RECOVERY_UNCERTAIN`으로 닫힙니다. 폴더는 2770, 파일은 0660, 그룹 1000이며 매일 밤 백업의 host set에 들어갑니다(2026-12-31 백업의 로컬 snapshot에서 파일을 확인함, 그날 R2 복사는 용량 상한으로 거부됨, [RUN-0021](../10.platform-and-backup/0021-backup-and-restore.md)). 아래 명령은 배포한 커밋의 Compose 파일 네 개로 실행합니다. `callers`도 같은 네 파일로 실행해야 철회가 파일에 적힙니다. `compose.shared.private.yaml`은 비공개 저장소를 읽는 GitHub 토큰을 수집기에만 붙입니다. 이 파일을 빼고 켜면 수집기가 비공개 저장소를 읽지 못합니다.
 
 ```bash
 W=/home/hyunyoun/data/hy-home.llm-wiki
 wiki() { docker compose --env-file "$HOME/.local/share/hy-home/wiki-compose.conf" \
-  -f "$W/compose.shared.yaml" -f "$W/compose.shared.telemetry.yaml" -f "$W/compose.shared.revocations.yaml" "$@"; }
+  -f "$W/compose.shared.yaml" -f "$W/compose.shared.telemetry.yaml" -f "$W/compose.shared.revocations.yaml" \
+  -f "$W/compose.shared.private.yaml" "$@"; }
 wiki run --rm --no-deps wiki-migrate python -m hy_home_llm_wiki.revocations status
 ```
 
@@ -168,7 +169,7 @@ digest가 다르거나, 삭제된 본문이 조회되거나, 독립 대상이 �
 
 ### Unverified Conditions
 
-Wiki는 2026-12-30 14:00 무렵에 켜졌고, 같은 날 17:54~17:56에 커밋 `a6ae9fc`의 이미지로 바뀌었습니다(DB 0014). DB를 바꾸는 배포라서 멈춘 뒤 `pg_dump -Fc -n llm_wiki`로 Wiki DB만 백업하고 표마다 행 수를 비교한 다음 진행했습니다. 되돌릴 때는 이미지와 DB를 함께 되돌리고 철회 기록 파일은 되돌리지 않습니다. `apply`와 이 dump의 복원은 운영에서 해 보지 않았습니다. 앱 지표 경보와 실제 장애에서 알림이 가는 경로는 관찰하지 않았고, 규칙은 promtool로만 확인했습니다. 복원은 같은 날 Wiki 담당이 DB 사본과 빈 임시 Qdrant로 한 번 연습했습니다. 내용이 해시까지 같았고, 세대 전환과 되돌리기가 됐으며, 이미 쓴 fence는 거부됐다고 보고했습니다. 실제 경보 한 번이 관찰되면 확인됩니다.
+Wiki는 2026-12-30 14:00 무렵에 켜졌고, 같은 날 두 번 바뀌었습니다. 17:54~17:56에 커밋 `a6ae9fc`의 이미지(DB 0014), 19:31~19:33에 `27fabad`의 이미지(DB 0015)입니다. 둘 다 DB를 바꾸는 배포라서 멈춘 뒤 `pg_dump -Fc -n llm_wiki`로 Wiki DB만 백업하고 표마다 행 수를 비교한 다음 진행했습니다. 되돌릴 때는 이미지와 DB를 함께 되돌리고 철회 기록 파일은 되돌리지 않습니다. `apply`와 이 dump의 복원은 운영에서 해 보지 않았습니다. 지금 도는 배포는 2026-12-31 00:32~00:33에 바꾼 `b24245e`이며, DB는 0015 그대로라 되돌릴 때 `27fabad` 이미지만 되돌립니다. 이 판부터 `wiki_jobs_dead_letter_total`은 `NotEmbedded`로 끝난 작업을 세지 않습니다. 앱 지표 경보와 실제 장애에서 알림이 가는 경로는 관찰하지 않았고, 규칙은 promtool로만 확인했습니다. 복원은 같은 날 Wiki 담당이 DB 사본과 빈 임시 Qdrant로 한 번 연습했습니다. 내용이 해시까지 같았고, 세대 전환과 되돌리기가 됐으며, 이미 쓴 fence는 거부됐다고 보고했습니다. 실제 경보 한 번이 관찰되면 확인됩니다.
 
 통합 준비 상태와 담당(2026-12-03 관측). 공개 checker(`check-wiki-consumer.py`) PASS는 비공개 준비나 실제 서비스 실행을 뜻하지 않습니다.
 
@@ -179,6 +180,7 @@ Wiki는 2026-12-30 14:00 무렵에 켜졌고, 같은 날 17:54~17:56에 커밋 `
 | 공유 자원 할당(`wiki-db`, `wiki-vector`) | 2026-12-30에 소유자 승인으로 운영에 만듦. `dev-pg`의 `hy_home_llm_wiki_db`와 역할 네 개(다른 역할에 주는 기본 권한 0개), Qdrant의 `hy-home-llm-wiki-g0001`과 별칭. 켜진 컨테이너에서 API 토큰은 별칭만, Worker 토큰은 collection 이름만 열고 `vault-notes`는 둘 다 403. 첫 수집은 14:30에 끝남(`hy-home.docker` 문서 1,040개, `hy-home.k8s` 257개) | 자원 한도를 며칠 사용한 뒤 대조 |
 | 토큰 자동 갱신 | 2026-12-30에 타이머를 설치함. 14:40에 바뀐 토큰을 두 컨테이너가 재시작 없이 읽음 | 첫 부팅 뒤 갱신과 `WikiQdrantTokenEnding`의 실제 경보는 관찰하지 않음 |
 | Hermes 경로와 `wiki_ingress_net` | 2026-12-30 13:47에 운영에 생김. 허용하지 않은 출발지는 403, 열지 않은 경로는 404. Hermes 호출자는 `evidence:read` 하나만 가짐. 16:33에 소유자가 서버 B에서 그 토큰으로 `POST /v1/search`를 불러 `FOUND`를 받았고, `b-acceptance.ps1`의 Wiki 경로 네 개도 기대와 같음. 검색은 15.8초와 18.4초였고 그중 8초대가 PostgreSQL 조회 하나였음. `a6ae9fc`에서 고친 뒤 Wiki 담당이 잰 값은 첫 검색 13.3초(서버 B가 모델을 올리는 시간 포함), 이어서 0.2초. `hermes mcp test`는 17:32에 성공했고 읽기 도구 여섯 개만 보임 | Hermes 대화 안에서 MCP 도구로 검색하는 것을 확인 |
+| 프로젝트와 비공개 원천 | 2026-12-30 21:47에 비공개 저장소를 새 프로젝트 `blog-data`로 등록하고 21:50에 문서 321개를 수집함. 권한은 프로젝트마다 나뉘며 Hermes는 `hy-home`만, 소유자는 둘 다 봄. Wiki 담당이 Hermes 토큰으로 시험해 새 원천이 검색에 나오지 않고, 직접 열면 404, 프로젝트를 지정하면 403이라고 보고함 | GitHub 토큰(`WIKI_SECRETS`의 `github/key`)은 백업에 없음. 잃으면 읽기 전용으로 새로 발급해 같은 파일에 넣음. 수집할 때마다 다시 읽음 |
 | 진단 신호 수신기 | 2026-12-30 15:19에 Alloy를 다시 만들어 적용함. 토큰 없음과 틀린 토큰은 401, 맞는 토큰은 200 | 15:28에 두 컨테이너의 `wiki_build_info`와 추적, 로그가 들어온 것을 확인함. 대시보드는 없음 |
 | OpenBao의 `wiki-*` 정책과 AppRole | 적용하지 않음. Wiki는 비밀값을 `WIKI_SECRETS`의 파일로 읽으므로 배포에 필요하지 않음 | 정책 파일을 지울지, Wiki가 OpenBao를 읽게 할지는 배포 뒤 소유자가 정함 |
 | Qdrant alias 전환 | 단일 게시자 lock 안에서 게시자 lease의 fencing 토큰을 원장과 대조해 늦은 게시자를 쓰기 전에 거부. 관리 키는 서버 A에만 있음 | lease 발급·만료와 `--init-fence`의 하한은 Wiki lease 계약(P05-T03)과 `collection.py` 담당(P12-T02)이 맡음 |
