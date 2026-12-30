@@ -1,13 +1,13 @@
 ---
 title: "Compose Network Segmentation Architecture Description"
-version: "3.1.0"
+version: "3.1.1"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-26"
+updated: "2026-12-30"
 artifact_id: "PROD-AD-0022"
 parent_ids:
 - "REQ-0014"
@@ -97,6 +97,7 @@ networks beside it, then it left the services and the root.
 | `crawl4ai_ingress_net` | 10.250.54.0/24, internal, isolated | Traefik and `crawl4ai-gate` | gateway → Crawl4AI gate |
 | `searxng_api_ingress_net` | 10.250.55.0/24, internal, isolated | Traefik and `searxng-gate` (fixed .2) | gateway → SearXNG API gate |
 | `firecrawl_api_ingress_net` | 10.250.56.0/24, internal, isolated | Traefik and `firecrawl-gate` | gateway → Firecrawl gate |
+| `wiki_ingress_net` | 10.250.60.0/24, internal, isolated | Traefik and, from the Compose file of the LLM Wiki repository, `wiki-api` | gateway → Wiki API: `/mcp`, `/v1/search` and `/v1/evidence` only |
 | `firecrawl_metrics_net` | 10.250.57.0/24, internal, isolated | `firecrawl-metrics-proxy` (fixed .2) and Prometheus | metrics scrape only |
 | `firecrawl_data_net` | leaf-owned, internal | `firecrawl-api`, its NuQ PostgreSQL, Redis and RabbitMQ, `firecrawl-gate`, `firecrawl-metrics-proxy` | Firecrawl internal |
 | `firecrawl_browser_net` | leaf-owned, internal | `firecrawl-api` and `firecrawl-playwright` | API → browser service |

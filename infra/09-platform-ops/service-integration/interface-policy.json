@@ -659,6 +659,57 @@
       "b_access": "OTLP traces, metrics and logs from Hermes on B"
     },
     {
+      "id": "file/wiki.yml/wiki-evidence",
+      "current": "lan-traefik-http",
+      "target": "lan-traefik-http",
+      "consumers": [
+        "Hermes on Windows server B (CL-HERMES-B)"
+      ],
+      "auth": "Source allowlist HERMES_OTLP_SOURCE_IP/32 plus a bearer that the Wiki API checks (evidence:read)",
+      "status": "NOT_RUN",
+      "handoff": [
+        "NET-W04-H01"
+      ],
+      "upstream": [
+        "http://wiki-api:8080"
+      ],
+      "b_access": "Wiki evidence read: server B only"
+    },
+    {
+      "id": "file/wiki.yml/wiki-mcp",
+      "current": "lan-traefik-http",
+      "target": "lan-traefik-http",
+      "consumers": [
+        "Hermes on Windows server B (CL-HERMES-B)"
+      ],
+      "auth": "Source allowlist HERMES_OTLP_SOURCE_IP/32 plus a bearer that the Wiki API checks (evidence:read)",
+      "status": "NOT_RUN",
+      "handoff": [
+        "NET-W04-H01"
+      ],
+      "upstream": [
+        "http://wiki-api:8080"
+      ],
+      "b_access": "Wiki tools for agents: server B only; reading only through the grant evidence:read, never page:propose"
+    },
+    {
+      "id": "file/wiki.yml/wiki-search",
+      "current": "lan-traefik-http",
+      "target": "lan-traefik-http",
+      "consumers": [
+        "Hermes on Windows server B (CL-HERMES-B)"
+      ],
+      "auth": "Source allowlist HERMES_OTLP_SOURCE_IP/32 plus a bearer that the Wiki API checks (evidence:read)",
+      "status": "NOT_RUN",
+      "handoff": [
+        "NET-W04-H01"
+      ],
+      "upstream": [
+        "http://wiki-api:8080"
+      ],
+      "b_access": "Wiki search: server B only"
+    },
+    {
       "id": "firecrawl-api/internal",
       "current": "internal-only",
       "target": "internal-only",
@@ -1863,7 +1914,7 @@
       "target": "internal-only",
       "status": "NO_CHANGE",
       "consumers": [
-        "declared peers on alertmanager_ingress_net, alloy_ingress_net, blog_export_net, cadvisor_ingress_net, crawl4ai_ingress_net, edge_net, flower_ingress_net, loki_ingress_net, mailpit_ingress_net, mlflow_ingress_net, obs_net, prometheus_ingress_net, pushgateway_ingress_net, pyroscope_ingress_net, redisinsight_ingress_net, searxng_ingress_net, tempo_ingress_net, traefik_metrics_net"
+        "declared peers on alertmanager_ingress_net, alloy_ingress_net, blog_export_net, cadvisor_ingress_net, crawl4ai_ingress_net, edge_net, flower_ingress_net, loki_ingress_net, mailpit_ingress_net, mlflow_ingress_net, obs_net, prometheus_ingress_net, pushgateway_ingress_net, pyroscope_ingress_net, redisinsight_ingress_net, searxng_ingress_net, tempo_ingress_net, traefik_metrics_net, wiki_ingress_net"
       ],
       "auth": "service-level",
       "b_access": "none"

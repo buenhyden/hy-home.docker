@@ -1,13 +1,13 @@
 ---
 title: "01-Gateway Traefik Operations Policy"
-version: "2.7.1"
+version: "2.7.2"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-28"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "POL-0013"
 parent_ids:
@@ -50,7 +50,7 @@ next_review_at: "2027-05-13"
 | POL-0013-R5 | `req-rate-limit` | 필수: `average=100`/`period=1s`/`burst=200`을 사용한다 | none | none |
 | POL-0013-R6 | `req-rate-limit` | 필수: 출발지를 TCP peer(`ipStrategy.depth=0`)로 구분한다 | none | none |
 | POL-0013-R7 | `req-rate-limit` | 금지: 클라이언트가 보낸 헤더를 출발지로 쓴다 | none | none |
-| POL-0013-R8 | middlewares가 있는 모든 라우터 | 필수: `gateway-standard-chain@file`을 거친다(SSO 라우터는 그 뒤에 `sso-errors@file`, `sso-auth@file`을 직접 나열한다). 비멱등 기계 POST·PUT·DELETE 또는 저빈도 기계 API 라우터(`crawl4ai-api`, `firecrawl-api`, `hermes-otlp`, `openclaw-otlp`, `blog-receiver-otlp`, `blog-export-read`, `blog-export-ack`, `blog-mail-triage-read`, `blog-mail-triage`, `drive-export-read`, `drive-export-ack`, `drive-note-read`, `drive-note-ack`, `qdrant-api`, `prometheus-api`, `s3`)와 분류된 503을 그대로 돌려줘야 하는 gate 라우터(`searxng-api`)는 같은 `req-rate-limit`과 `strip-forwarded`만 담고 `req-retry`·`req-circuit-breaker`가 없는 `gateway-machine-chain@file`을 거친다. 두 체인 모두 클라이언트가 보낸 RFC 7239 `Forwarded` 헤더를 지운다 | `test_every_router_chain_rate_limits_by_peer_address` | none |
+| POL-0013-R8 | middlewares가 있는 모든 라우터 | 필수: `gateway-standard-chain@file`을 거친다(SSO 라우터는 그 뒤에 `sso-errors@file`, `sso-auth@file`을 직접 나열한다). 비멱등 기계 POST·PUT·DELETE 또는 저빈도 기계 API 라우터(`crawl4ai-api`, `firecrawl-api`, `hermes-otlp`, `openclaw-otlp`, `blog-receiver-otlp`, `blog-export-read`, `blog-export-ack`, `blog-mail-triage-read`, `blog-mail-triage`, `drive-export-read`, `drive-export-ack`, `drive-note-read`, `drive-note-ack`, `wiki-mcp`, `wiki-search`, `wiki-evidence`, `qdrant-api`, `prometheus-api`, `s3`)와 분류된 503을 그대로 돌려줘야 하는 gate 라우터(`searxng-api`)는 같은 `req-rate-limit`과 `strip-forwarded`만 담고 `req-retry`·`req-circuit-breaker`가 없는 `gateway-machine-chain@file`을 거친다. 두 체인 모두 클라이언트가 보낸 RFC 7239 `Forwarded` 헤더를 지운다 | `test_every_router_chain_rate_limits_by_peer_address` | none |
 | POL-0013-R9 | `req-retry` | 필수: `attempts=2`/`initialInterval=100ms`를 사용한다 | none | none |
 | POL-0013-R10 | `req-circuit-breaker` | 필수: `NetworkErrorRatio() > 0.30`을 사용한다 | none | none |
 | POL-0013-R11 | Traefik 서비스 | 필수: readonly 템플릿(`template-infra-readonly-med`)을 사용한다 | none | none |
@@ -94,7 +94,7 @@ next_review_at: "2027-05-13"
     SSO 라우터는 그 뒤에 `sso-errors@file`과 `sso-auth@file`을 직접 나열한다. 다만 비멱등 기계 POST·PUT·DELETE 또는
     저빈도 기계 API 라우터(`crawl4ai-api`, `firecrawl-api`, `hermes-otlp`, `openclaw-otlp`, `blog-receiver-otlp`,
     `blog-export-read`, `blog-export-ack`, `blog-mail-triage-read`, `blog-mail-triage`, `drive-export-read`,
-    `drive-export-ack`, `drive-note-read`, `drive-note-ack`, `qdrant-api`, `prometheus-api`, `s3`)와 분류된 503을 그대로 돌려줘야 하는 `searxng-api`는
+    `drive-export-ack`, `drive-note-read`, `drive-note-ack`, `wiki-mcp`, `wiki-search`, `wiki-evidence`, `qdrant-api`, `prometheus-api`, `s3`)와 분류된 503을 그대로 돌려줘야 하는 `searxng-api`는
     Traefik이 접수된 요청을 다시 보내거나 단발 오류로 회로를 열지 않도록 `req-rate-limit`과 `strip-forwarded`만 담은
     `gateway-machine-chain@file`을 쓴다.
   - 두 체인의 `strip-forwarded`는 클라이언트가 보낸 RFC 7239 `Forwarded` 헤더를 지운다. Traefik은

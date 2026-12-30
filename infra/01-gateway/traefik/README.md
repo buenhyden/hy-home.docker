@@ -1,13 +1,13 @@
 ---
 title: "Traefik Edge Router"
-version: "2.2.5"
+version: "2.2.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-30"
 created: "2025-11-12"
 ---
 
@@ -165,7 +165,7 @@ Compose가 참조하는 secret은 `traefik_basicauth_password`, `traefik_prometh
 | Config files | `docker-compose.yml`, `config`, `config/README.md`, `config/traefik.yml` |
 | Config values | profiles: `core`, `dev`, `local` |
 | Compose linkage | [root docker-compose.yml](../../../docker-compose.yml)을 통해 root include가 활성화됨 -> `infra/01-gateway/traefik/docker-compose.yml` |
-| Networks | `edge_net`, `obs_net`, `redisinsight_ingress_net`, `blog_export_net`, 자체 인증이 없는 backend 15개의 `<service>_ingress_net`, `traefik_metrics_net` |
+| Networks | `edge_net`, `obs_net`, `redisinsight_ingress_net`, `blog_export_net`, 자체 인증이 없는 backend 15개의 `<service>_ingress_net`, LLM Wiki API의 `wiki_ingress_net`, `traefik_metrics_net` |
 | Volumes | `/var/run/docker.sock:/var/run/docker.sock:ro`, `${DEFAULT_CERT_DIR}/{cert.pem,key.pem,rootCA.pem}`을 각각 `/certs/{cert.pem,key.pem,rootCA.pem}`에 읽기 전용 mount, `${DEFAULT_SECURITY_DIR}/openbao/tls/ca.pem` → `/openbao-ca/ca.pem`(읽기 전용), `./dynamic:/dynamic:ro`, `./config/traefik.yml:/etc/traefik/traefik.yml:ro` |
 | Ports | `${HOST_LAN_BIND_IP:-192.168.0.13}:${HTTP_HOST_PORT:-80}:${HTTP_PORT:-80}`, `${HOST_LAN_BIND_IP:-192.168.0.13}:${HTTPS_HOST_PORT:-443}:${HTTPS_PORT:-443}` |
 | Labels | `hy-home.tier`, `traefik.enable`, `traefik.http.routers.dashboard.rule`, `traefik.http.routers.dashboard.entrypoints`, `traefik.http.routers.dashboard.tls`, `traefik.http.routers.dashboard.service`, `traefik.http.routers.dashboard.middlewares` |

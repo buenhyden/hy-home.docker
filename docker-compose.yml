@@ -231,6 +231,17 @@ networks:
       config:
         - subnet: 10.250.56.0/24
           ip_range: 10.250.56.128/25
+  # Traefik and the API of the LLM Wiki, whose own Compose file joins it from the
+  # Wiki's repository (its SPEC-0026 H1). Nothing else belongs here.
+  wiki_ingress_net:
+    name: wiki_ingress_net
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 10.250.60.0/24
+          ip_range: 10.250.60.128/25
   searxng_ingress_net:
     name: searxng_ingress_net
     internal: true

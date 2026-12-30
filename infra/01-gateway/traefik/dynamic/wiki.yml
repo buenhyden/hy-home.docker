@@ -1,0 +1,70 @@
+# The LLM Wiki for Hermes on server B (its SPEC-0026 H1). Traefik loads this file at
+# once; until the Wiki runs these routes answer 502, and deleting the file is the
+# rollback. Traefik reaches the API on wiki_ingress_net.
+#
+# Three shapes pass: the tools for agents (MCP), the search and one piece of evidence.
+# /mcp also holds a tool that proposes a page, which no route can tell apart. So the
+# caller of Hermes has the right evidence:read only, never page:propose: that grant in
+# the Wiki, not this file, keeps Hermes reading (owner, 2026-12-30).
+# The website has no login yet, and jobs and administration stay on this host, so
+# neither has a route. There is no SSO here: the API checks the bearer of each request,
+# and Traefik passes the Authorization header on as it came.
+http:
+  routers:
+    wiki-mcp:
+      rule: Host(`wiki.{{ env "DEFAULT_URL" }}`) && Path(`/mcp`) && (Method(`GET`) || Method(`POST`) || Method(`DELETE`))
+      entryPoints:
+        - websecure
+      tls: {}
+      middlewares:
+        - wiki-hermes
+        - gateway-machine-chain@file
+        - wiki-rate
+        - wiki-small-body
+      service: wiki-api
+    wiki-search:
+      rule: Host(`wiki.{{ env "DEFAULT_URL" }}`) && Path(`/v1/search`) && Method(`POST`)
+      entryPoints:
+        - websecure
+      tls: {}
+      middlewares:
+        - wiki-hermes
+        - gateway-machine-chain@file
+        - wiki-rate
+        - wiki-small-body
+      service: wiki-api
+    wiki-evidence:
+      rule: Host(`wiki.{{ env "DEFAULT_URL" }}`) && PathRegexp(`^/v1/evidence/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/[0-9]{1,10}$`) && Method(`GET`)
+      entryPoints:
+        - websecure
+      tls: {}
+      middlewares:
+        - wiki-hermes
+        - gateway-machine-chain@file
+        - wiki-rate
+      service: wiki-api
+
+  middlewares:
+    # Server B as its own LAN address; no forwarded header is trusted.
+    wiki-hermes:
+      ipAllowList:
+        sourceRange:
+          - '{{ env "HERMES_OTLP_SOURCE_IP" }}/32'
+        ipStrategy:
+          depth: 0
+    # One agent asks a few times for an answer.
+    wiki-rate:
+      rateLimit:
+        average: 120
+        period: 1m
+        burst: 60
+    # A question or a tool call. The answers are JSON, not a stream, so buffering is safe.
+    wiki-small-body:
+      buffering:
+        maxRequestBodyBytes: 65536
+
+  services:
+    wiki-api:
+      loadBalancer:
+        servers:
+          - url: http://wiki-api:8080
