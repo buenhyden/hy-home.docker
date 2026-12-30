@@ -44,6 +44,7 @@
       "id": "retrieval",
       "paths": [
         "/v1/search",
+        "/v1/related",
         "/v1/evidence"
       ],
       "methods": [
@@ -185,6 +186,31 @@
         "ttl_days": 90,
         "rotation": "issue a second token, give the Wiki its SHA-256 with `callers token --sha256`, switch the Hermes MCP header, then end only the old one with `callers end <caller> --token <start of its hash, from callers list>`; without --token both end",
         "revocation": "run `callers end <caller>` in the Wiki, which refuses each of its tokens on the next request; deleting one from OpenBao alone does not end it"
+      }
+    },
+    {
+      "id": "vault-related-notes",
+      "kind": "machine",
+      "auth": "bearer",
+      "hosts": [
+        "B"
+      ],
+      "routes": [
+        "retrieval"
+      ],
+      "scopes": [
+        "evidence:read"
+      ],
+      "grants": {
+        "documents": [
+          "read"
+        ]
+      },
+      "credential": {
+        "ref": "the settings of the Obsidian plugin on server B; the Wiki keeps the SHA-256 only, and the right holds for the project blog-data only",
+        "ttl_days": 90,
+        "rotation": "issue a second token, give the Wiki its SHA-256 with `callers token --sha256`, put it into the plugin, then end only the old one with `callers end <caller> --token <start of its hash, from callers list>`; without --token both end",
+        "revocation": "run `callers end <caller>` in the Wiki, which refuses each of its tokens on the next request"
       }
     },
     {

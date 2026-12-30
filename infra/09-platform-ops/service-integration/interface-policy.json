@@ -693,11 +693,29 @@
       "b_access": "Wiki tools for agents: server B only; reading only through the grant evidence:read, never page:propose"
     },
     {
+      "id": "file/wiki.yml/wiki-related",
+      "current": "lan-traefik-http",
+      "target": "lan-traefik-http",
+      "consumers": [
+        "Obsidian plugin on Windows server B (caller vault-related-notes)"
+      ],
+      "auth": "Source allowlist HERMES_OTLP_SOURCE_IP/32 plus a bearer that the Wiki API checks (evidence:read)",
+      "status": "NOT_RUN",
+      "handoff": [
+        "NET-W04-H01"
+      ],
+      "upstream": [
+        "http://wiki-api:8080"
+      ],
+      "b_access": "Related notes: server B only; the bearer holds evidence:read of one project"
+    },
+    {
       "id": "file/wiki.yml/wiki-search",
       "current": "lan-traefik-http",
       "target": "lan-traefik-http",
       "consumers": [
-        "Hermes on Windows server B (CL-HERMES-B)"
+        "Hermes on Windows server B (CL-HERMES-B)",
+        "Obsidian plugin on Windows server B (caller vault-related-notes)"
       ],
       "auth": "Source allowlist HERMES_OTLP_SOURCE_IP/32 plus a bearer that the Wiki API checks (evidence:read)",
       "status": "NOT_RUN",
