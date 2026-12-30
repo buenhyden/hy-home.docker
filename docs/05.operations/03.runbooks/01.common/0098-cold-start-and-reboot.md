@@ -1,6 +1,6 @@
 ---
 title: "Cold Start and Reboot Runbook"
-version: "1.3.4"
+version: "1.3.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -336,7 +336,7 @@ hyhome-build true && echo ok
 - 시작할 때만 여유를 본다. HDD 읽기와 쓰기에는 양의 상한이 없고 가장 낮은 우선순위만 준다.
 - `hyhome-build`를 붙이지 않고 실행한 명령은 막지 않는다.
 
-6 GB로 Android 빌드가 끝나는지는 확인하지 않았다. 종료되면 Gradle의 JVM 메모리와 동시 작업 수를 먼저 줄인다.
+2026-12-30 18:50에 설치했고, 상한이 적용된 것과 남은 프로세스가 종료되는 것을 작은 명령으로 확인했다. 6 GB로 Android 빌드가 끝나는지는 확인하지 않았다. 종료되면 Gradle의 JVM 메모리와 동시 작업 수를 먼저 줄인다.
 
 되돌리기: `rm ~/.config/systemd/user/hyhome-build.slice ~/.local/bin/hyhome-build && systemctl --user daemon-reload`.
 

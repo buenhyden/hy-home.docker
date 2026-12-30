@@ -26,6 +26,8 @@ unit=hyhome-build-$$.scope
 trap 'systemctl --user stop "$unit" 2>/dev/null || :' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-# The lock stays with this shell, so that no daemon can keep it.
+# The lock stays with this shell, so that no daemon can keep it. systemd-run would
+# otherwise replace each $ in the arguments itself.
 systemd-run --user --scope --quiet --collect --slice=hyhome-build.slice --unit="$unit" \
+    --expand-environment=no \
     -p OOMPolicy=kill nice -n 10 ionice -c 3 "$@" 9>&-
