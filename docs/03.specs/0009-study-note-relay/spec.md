@@ -2,7 +2,7 @@
 title: "Study Note Relay"
 version: 0.1.5
 type: sdlc/spec
-status: draft
+status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
