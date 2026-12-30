@@ -1,6 +1,6 @@
 ---
 title: 'Service Interface Network Runbook'
-version: "0.6.4"
+version: "0.6.5"
 type: operation/runbook
 status: "active"
 owner: '@buenhyden'
@@ -181,7 +181,7 @@ router 인증이다.
 ### Unverified Conditions
 
 - root 단계와 B 설정은 적용됐다(원장 NET-W02-H01·H02, NET-W03-H03). 다시 설치할 때 각 단계를 다시 확인한다. 적용 전 2026-11-29에 저장소에서 확인한 것은 dnsmasq 설정의 문법과 loopback 시험 포트에서의 응답(A 192.168.0.13, AAAA 없음, 외부 이름 REFUSED), 그리고 `lan-port-guard.sh plan`의 규칙이다.
-- 2026-12-28의 호스트 재부팅과 Docker 재시작(22:18:20) 뒤에 unit이 같은 시각 다시 적용돼 여섯 포트의 규칙을 출력했다. LAN DNS도 재부팅 뒤 자동으로 시작했고, 2026-12-30에 4단계의 세 응답이 기대와 같았다. 재시작 뒤 B에서의 거부(8단계)는 다시 확인하지 않았다.
+- 2026-12-28의 호스트 재부팅과 Docker 재시작(22:18:20) 뒤에 unit이 같은 시각 다시 적용돼 여섯 포트의 규칙을 출력했다. LAN DNS도 재부팅 뒤 자동으로 시작했고, 2026-12-30에 4단계의 세 응답이 기대와 같았다. 같은 날 16:34에 B에서 `b-acceptance.ps1`을 실행해 73 PASS, 3 FAIL을 얻었다. 포트 17개 가운데 80·443만 열려 있어 재시작 뒤의 거부(8단계)도 확인됐다. FAIL 세 개는 2026-12-26에 멈춘 MLflow·kafbat·Dozzle의 404였고, 스크립트가 이제 404를 기대한다. 고친 스크립트는 B에서 아직 실행하지 않았다.
 
 ## Escalation
 

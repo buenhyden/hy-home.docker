@@ -18,7 +18,7 @@ function Case($Id, $HostName, $Path, $Expect, $Method = 'GET', $Location = '', $
 
 $Cases = @(
   # SSO-only UIs: unauthenticated request is redirected to Keycloak.
-  foreach ($h in 'qdrant','redisinsight','prometheus','loki','tempo','alloy','cadvisor','pyroscope','alertmanager','mlflow','searxng','mailpit') {
+  foreach ($h in 'qdrant','redisinsight','prometheus','loki','tempo','alloy','cadvisor','pyroscope','alertmanager','searxng','mailpit') {
     Case "$h/sso" $h '/' @(302) 'GET' $Sso
   }
   Case 'redisinsight/router/redisinsight-static' 'redisinsight' '/favicon.ico' @(302) 'GET' $Sso
@@ -28,12 +28,10 @@ $Cases = @(
   Case 'oauth2-proxy/router/oauth2-proxy' 'auth' '/oauth2' @(302) 'GET' $Sso
   Case 'openbao/router/openbao' 'openbao' '/' @(307)
   Case 'seaweedfs-s3/router/s3' 's3' '/' @(403)
-  Case 'kafbat-ui/router/kafka-ui' 'kafbat-ui' '/' @(302)
   Case 'grafana/router/grafana' 'grafana' '/' @(302)
   Case 'grafana/router/grafana-static' 'grafana' '/favicon.ico' @(200, 302)
   Case 'grafana/router/grafana-static-deny' 'grafana' '/favicon.ico' @(404, 405, 418) 'POST'
   Case 'gatus/router/gatus' 'status' '/' @(200)
-  Case 'dozzle/router/dozzle' 'dozzle' '/' @(307)
   Case 'airflow-apiserver/router/airflow' 'airflow' '/' @(200)
   Case 'n8n/router/n8n' 'n8n' '/' @(200)
   # Storybook and its docs MCP moved to a LAB; HOME routes are gone.
@@ -41,8 +39,9 @@ $Cases = @(
   Case 'storybook-mcp/retired' 'storybook-mcp' '/mcp' @(404)
   # The Hermes dashboard and its route are retired.
   Case 'hermes/dashboard-retired' 'hermes' '/' @(404)
-  # Optional profiles that do not run on HOME today.
-  foreach ($h in 'pushgateway','flower') {
+  # Optional profiles that do not run on HOME today. The last three were stopped
+  # for lack of use on 2026-12-26; running, they answer 302, and Dozzle 307.
+  foreach ($h in 'pushgateway','flower','mlflow','kafbat-ui','dozzle') {
     Case "$h/inactive" $h '/' @(404)
   }
   # Retired from HOME (OpenSearch) or moved to a LAB (open-notebook, neo4j).
