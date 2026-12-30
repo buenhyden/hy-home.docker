@@ -1,0 +1,31 @@
+#!/bin/sh
+# Installed by the owner as ~/.local/bin/hyhome-build (RUN-0098). Runs one build or test
+# inside hyhome-build.slice, only while the host is calm, and ends what it leaves behind:
+#   hyhome-build ./gradlew assembleDebug
+# Exit 75: not started, try later. Containers belong to Docker and are not bounded here.
+set -eu
+proc=${HYHOME_BUILD_PROC:-/proc}
+refuse() { echo "hyhome-build: not started: $1" >&2; exit 75; }
+[ $# -gt 0 ] || { echo "usage: hyhome-build COMMAND [ARGUMENT...]" >&2; exit 64; }
+
+# A bound that is not in force is the failure this command exists for.
+max=$(systemctl --user show hyhome-build.slice -p MemoryMax --value)
+case $max in '' | infinity | *[!0-9]*) refuse "hyhome-build.slice has no memory bound; install it first" ;; esac
+
+# The client of a daemon that runs outside of the slice would build there.
+! pgrep -u "$(id -u)" -f 'GradleDaemon|KotlinCompileDaemon' >/dev/null || refuse "a Gradle or Kotlin daemon runs already; stop it first"
+
+free=$(awk '/^MemAvailable:/ {print int($2 / 1048576)}' "$proc/meminfo")
+[ "$free" -ge 9 ] || refuse "$free GiB of memory are available, 9 are needed"
+wait=$(awk '/^some/ {sub("avg60=", "", $3); print int($3)}' "$proc/pressure/io")
+[ "$wait" -lt 10 ] || refuse "work waits for the disk $wait% of the time, less than 10% is needed"
+
+exec 9>"${XDG_RUNTIME_DIR:?}/hyhome-build.lock"
+flock -n 9 || refuse "another build runs"
+unit=hyhome-build-$$.scope
+trap 'systemctl --user stop "$unit" 2>/dev/null || :' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+# The lock stays with this shell, so that no daemon can keep it.
+systemd-run --user --scope --quiet --collect --slice=hyhome-build.slice --unit="$unit" \
+    -p OOMPolicy=kill nice -n 10 ionice -c 3 "$@" 9>&-
