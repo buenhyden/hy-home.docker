@@ -3497,14 +3497,81 @@ class ManagedDiagramTests(unittest.TestCase):
         self.assertIn("no document shows it", check("text"))
         self.assertIn("does not show", check(block(), path="docs/02.architecture/a.md"))
         self.assertIn("outside the stages", check(block(), path="docs/03.specs/a.md"))
-        nodes = "\n".join(f'  n{i}["N"] ==> m{i}["M"]' for i in range(5))
-        nodes += '\n  n5["N"]'
-        self.assertIn("more than nine", check(block(nodes)))
-        for part in ("@import 'x'", "url(https://x)", '<a href="//x"/>'):
+        nodes = "\n".join(f'  n{i}["N"] ==> m{i}["M"]' for i in range(4))
+        framed = '\n  subgraph s["Frame"]\n  o["O"]\n  end'
+        self.assertNotIn("more than nine", check(block(source + framed)))
+        nodes = "flowchart LR\n" + nodes + '\n  o["O"]'
+        self.assertNotIn("more than nine", check(block(nodes + framed)))
+        self.assertIn("more than nine", check(block(nodes + "\n  o ==> bare")))
+        for loose in ("a[Old] ==> b", "a ==>|old_net| b", "a == old ==> b"):
+            text = check(block("flowchart LR\n  " + loose))
+            self.assertIn("without quotes", text)
+        for part in ("@import 'x'", "URL(https://x)", '<a href = "//x"/>'):
             loads = {k: v + part for k, v in image.items()}
             self.assertIn("loads another", check(block(), loads))
         stray = {**image, "docs/05.operations/y.png": ""}
         self.assertIn("no document shows it", check(block(), stray))
+
+    def test_names_and_ports_must_occur_in_the_sources(self):
+        from scripts.lib.document_governance.links import managed_diagram_findings
+
+        source = 'flowchart LR\n  a["my-app<br/>:8080"] ==>|"app_net"| b["Store"]'
+        digest = hashlib.sha256(source.encode()).hexdigest()
+        image = "docs/00.workspace/assets/diagrams/x.svg"
+
+        def check(compose, figure="my-app", sources=' sources="c.yml"'):
+            text = (
+                f'<!-- DIAGRAM:START id="x" type="architecture"{sources}\nmermaid:\n'
+                f"{source}\n-->\n![X](assets/diagrams/x.svg)\n<!-- DIAGRAM:END -->\n"
+            )
+            found = managed_diagram_findings(
+                {"docs/00.workspace/a.md": text},
+                {image: f'<svg data-mermaid-sha256="{digest}">{figure}</svg>'},
+                {"c.yml": compose}.get,
+            )
+            return " ".join(item.message for item in found)
+
+        good = "my-app:\n  ports: ['${P:-8080}']\n  networks: [app_net]\n"
+        self.assertEqual("", check(good))
+        self.assertEqual("", check(good.replace("my-app:", "h: ${H:-my-app}")))
+        self.assertIn("sources: app_net", check(good.replace("app_net", "app_net2")))
+        self.assertIn("sources: my-app", check("# my-app\n" + good[7:]))
+        self.assertIn("sources: 8080", check(good.replace("8080", "18080")))
+        self.assertIn("sources: 8080", check(good.replace("8080", "0") + "x: bd8080db"))
+        for figure in ("other", "my-app-image", "not-my-app"):
+            self.assertIn("not in its figure: my-app", check(good, figure=figure))
+        self.assertIn("missing source", check(None))
+        self.assertIn("not in its sources", check(good, sources=""))
+
+    def test_only_tracked_regular_files_serve_as_sources(self):
+        spec = importlib.util.spec_from_file_location(
+            "check_document_links",
+            pathlib.Path(__file__).resolve().parents[3]
+            / "scripts/validation/check-document-links.py",
+        )
+        cli = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cli)
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            for name in ("good.yml", "untracked.yml", "binary.yml"):
+                root.joinpath(name).write_bytes(b"\xff" * (name == "binary.yml"))
+            root.joinpath("link.yml").symlink_to("good.yml")
+            tracked = ("good.yml", "binary.yml", "link.yml")
+            with (
+                mock.patch.object(
+                    cli,
+                    "tracked_paths",
+                    return_value=map(pathlib.PurePosixPath, tracked),
+                ),
+                mock.patch.object(
+                    cli, "managed_diagram_findings", side_effect=lambda *args: args[2]
+                ),
+            ):
+                read = cli._diagram_findings(root, mock.Mock(nodes=()))
+            self.assertEqual("", read("good.yml"))
+            self.assertIsNotNone(read("binary.yml"))
+            for name in ("untracked.yml", "link.yml", "../good.yml", "/etc/hostname"):
+                self.assertIsNone(read(name))
 
 
 if __name__ == "__main__":

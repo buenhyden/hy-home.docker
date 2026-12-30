@@ -1,6 +1,6 @@
 ---
 title: "Workspace Infrastructure, Compose Overlay and Supply-Chain Architecture"
-version: "0.1.1"
+version: "0.1.2"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -109,7 +109,7 @@ flowchart LR
   the build stages.
 - **Source**: [api.Dockerfile](../../../../infra/08-ai/firecrawl/api.Dockerfile).
 
-<!-- DIAGRAM:START id="firecrawl-api-image-pipeline" type="architecture"
+<!-- DIAGRAM:START id="firecrawl-api-image-pipeline" type="architecture" sources="infra/08-ai/firecrawl/api.Dockerfile infra/08-ai/firecrawl/docker-compose.yml"
 mermaid:
 flowchart LR
   repo["Firecrawl repository<br/>pinned commit"]

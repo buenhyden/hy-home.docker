@@ -1,6 +1,6 @@
 ---
 title: "Implemented Docker Platform Architecture"
-version: "0.2.2"
+version: "0.2.3"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -194,12 +194,12 @@ implementations and declare zero root services.
 - **Legend**: in the figure. The highlighted box decides whether a request
   reaches an SSO-only application.
 
-<!-- DIAGRAM:START id="ingress-login-paths" type="architecture"
+<!-- DIAGRAM:START id="ingress-login-paths" type="architecture" sources="infra/01-gateway/traefik/dynamic/middleware.yml infra/02-auth/oauth2-proxy/docker-compose.yml infra/02-auth/keycloak/docker-compose.yml"
 mermaid:
 flowchart LR
   browser["Browser<br/>LAN client"]
   traefik["traefik<br/>edge_net"]
-  proxy["oauth2-proxy<br/>forward-auth"]
+  proxy["oauth2-proxy<br/>forwardAuth"]
   ssoapp["SSO-only app"]
   oidcapp["Native OIDC app"]
   keycloak["keycloak<br/>identity provider"]
@@ -233,7 +233,7 @@ flowchart LR
   [mng-db Compose](../../../../infra/04-data/mng-db/docker-compose.yml) and
   [Traefik Compose](../../../../infra/01-gateway/traefik/docker-compose.yml).
 
-<!-- DIAGRAM:START id="n8n-container-topology" type="architecture"
+<!-- DIAGRAM:START id="n8n-container-topology" type="architecture" sources="infra/01-gateway/traefik/docker-compose.yml infra/04-data/mng-db/docker-compose.yml infra/07-workflow/n8n/docker-compose.yml"
 mermaid:
 flowchart LR
   client["LAN client"]

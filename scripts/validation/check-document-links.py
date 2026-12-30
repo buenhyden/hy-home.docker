@@ -53,6 +53,7 @@ SUPPORT_DOCS = (
 # A document whose status records a past observation is not a current route.
 # Its links are evidence of what resolved when it was written.
 NON_ROUTING_STATUSES = frozenset({"superseded", "retired"})
+MAX_DIAGRAM_INPUT = 1_000_000
 IMAGE_SUFFIXES = frozenset({".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif"})
 
 
@@ -67,19 +68,26 @@ def _paths(root: pathlib.Path) -> list[pathlib.Path]:
     return [path for path in sorted(candidates) if path.is_file() or path.is_symlink()]
 
 
-def _diagram_findings(root: pathlib.Path):
+def _diagram_findings(root: pathlib.Path, graph: DocumentGraph):
     """Check published diagrams; every run reads them all, as they are few."""
-    documents, images = {}, {}
-    for relative in tracked_paths(root):
-        name = relative.as_posix()
-        path = root / relative
-        if path.is_symlink() or not path.is_file():
-            continue
-        if relative.suffix == ".md":
-            documents[name] = path.read_text(encoding="utf-8")
-        elif name.startswith("docs/") and relative.suffix in IMAGE_SUFFIXES:
-            images[name] = path.read_text(encoding="utf-8", errors="replace")
-    return managed_diagram_findings(documents, images)
+    tracked = {path.as_posix() for path in tracked_paths(root)}
+
+    def read(name: str) -> str | None:
+        path = root / name
+        if name not in tracked or path.is_symlink() or not path.is_file():
+            return None
+        if path.stat().st_size > MAX_DIAGRAM_INPUT:
+            return None
+        return path.read_text(encoding="utf-8", errors="replace")
+
+    images = {
+        name: read(name) or ""
+        for name in tracked
+        if name.startswith("docs/")
+        and pathlib.PurePath(name).suffix.lower() in IMAGE_SUFFIXES
+    }
+    documents = {str(node.path): node.text for node in graph.nodes}
+    return managed_diagram_findings(documents, images, read)
 
 
 def _current_graph(
@@ -227,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
             graph = select_changed_documents(graph, changes | set(args.changed_path))
         findings = tuple(finding for mode in modes for finding in run_mode(mode, graph))
         if args.mode == "all":
-            findings += tuple(_diagram_findings(root))
+            findings += tuple(_diagram_findings(root, graph))
     except (
         OSError,
         ValueError,

@@ -15,7 +15,7 @@ import re
 import subprocess
 import unicodedata
 import urllib.parse
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from html.parser import HTMLParser
 from types import MappingProxyType
 
@@ -159,10 +159,41 @@ class LinkFinding:
     severity: str = "error"
 
 
+def _missing_names(text: str, facts: str) -> set[str]:
+    """Return the compound names of a text, such as `mng_data_net`, not in facts."""
+
+    names = set(re.findall(r"\b[a-z0-9]+(?:[-_][a-z0-9]+)+\b", text))
+    return {
+        name
+        for name in names
+        if not re.search(rf"(?:(?<![\w-])|(?<=:-)){re.escape(name)}(?![\w-])", facts)
+    }
+
+
+def _diagram_nodes(source: str) -> set[str]:
+    """Return the node ids of a flowchart whose labels are all quoted."""
+
+    bare = re.sub(r'"[^"]*"', "", source)
+    lines = re.sub(r"[\[({][\[\](){}/\\]*[\])}]|\|\|", " ", bare).splitlines()[1:]
+    skipped = re.compile(r"\s*(?:%%|subgraph\b|end\b|direction\b)")
+    return {
+        word
+        for line in lines
+        if not skipped.match(line)
+        for word in re.findall(r"\w+(?:-\w+)*", line)
+    }
+
+
 def managed_diagram_findings(
-    documents: Mapping[str, str], images: Mapping[str, str]
+    documents: Mapping[str, str],
+    images: Mapping[str, str],
+    read: Callable[[str], str | None] = lambda path: None,
 ) -> list[LinkFinding]:
-    """Report what breaks R269 and R270 of the documentation protocol."""
+    """Report what breaks R269, R270 and R272 of the documentation protocol.
+
+    ponytail: names are looked up as words, so a service that a source gains is not
+    noticed; compare parsed Compose graphs if that is ever missed.
+    """
 
     findings: list[LinkFinding] = []
     seen: set[str] = set()
@@ -178,14 +209,15 @@ def managed_diagram_findings(
             r"^ *(`{3,}|~{3,}).*?^ *\1 *$", "", text, flags=re.MULTILINE | re.DOTALL
         )
         blocks = re.findall(
-            r'^<!-- DIAGRAM:START id="([a-z0-9-]+)" type="[a-z-]+"\nmermaid:\n(.*?)\n-->\n'
+            r'^<!-- DIAGRAM:START id="([a-z0-9-]+)" type="[a-z-]+"'
+            r'(?: sources="([^"\n]+)")?\nmermaid:\n(.*?)\n-->\n'
             r"!\[[^\]\n]+\]\(([^)\n]+)\)\n<!-- DIAGRAM:END -->$",
             text,
             re.MULTILINE | re.DOTALL,
         )
         if len(blocks) != len(re.findall(r"^<!-- DIAGRAM:START", text, re.MULTILINE)):
             report(path, "malformed block")
-        for name, source, link in blocks:
+        for name, origins, source, link in blocks:
             stage = "/".join(path.split("/")[:2])
             image = f"{stage}/assets/diagrams/{name}.svg"
             if stage not in {"docs/00.workspace", "docs/02.architecture"}:
@@ -203,13 +235,36 @@ def managed_diagram_findings(
             elif f'data-mermaid-sha256="{digest}"' not in images[image]:
                 report(path, f"{name} was not redrawn from its source")
             elif re.search(
-                r"""@import|<script|(?:href|src)=["'](?!#)|url\((?!["']?#|&quot;#)""",
+                r"""@import|<script|(?:href|src)\s*=\s*["'](?!#)|url\((?!["']?#|&quot;#)""",
                 images[image],
+                re.IGNORECASE,
             ):
                 report(path, f"{name} loads another resource")
-            shapes = re.sub(r'"[^"]*"', "", source)
-            if len(set(re.findall(r"([\w-]+)[\[({]", shapes))) > 9:
+            bare = re.sub(r'"[^"]*"', "", source).replace("||", "")
+            if re.search(r"[\[({|][ \t]*\w|(?:==|--|-\.)[ \t]+\w", bare):
+                report(path, f"{name} has a label without quotes")
+            if len(_diagram_nodes(source)) > 9:
                 report(path, f"{name} has more than nine nodes")
+            facts = ""
+            for origin in origins.split():
+                content = read(origin)
+                if content is None:
+                    report(path, f"{name} names a missing source {origin}")
+                facts += re.sub(r"^[ \t]*#.*$", "", content or "", flags=re.MULTILINE)
+            quoted = " ".join(re.findall(r'"([^"]*)"', source))
+            unknown = _missing_names(quoted, facts) | {
+                port
+                for port in re.findall(r":(\d{2,5})\b", quoted)
+                if not re.search(rf"(?<!\w){port}(?!\w)", facts)
+            }
+            if unknown:
+                report(
+                    path, f"{name}: not in its sources: {', '.join(sorted(unknown))}"
+                )
+            nodes = " ".join(re.findall(r'[\[({]"([^"]*)"', source))
+            absent = _missing_names(nodes, images.get(image, ""))
+            if absent:
+                report(path, f"{name}: not in its figure: {', '.join(sorted(absent))}")
     for image in sorted(set(images) - shown):
         report(image, "no document shows it as a managed block")
     return findings
