@@ -1,6 +1,6 @@
 ---
 title: "Compose Network Membership Usage Guide"
-version: "2.2.5"
+version: "2.2.6"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -107,6 +107,7 @@ hy-home.k8s k3d용으로 예약되어 어떤 Compose network도 쓰지 않는다
 | `mail_net` | `10.250.14.0/24` | Mailpit | SMTP capture |
 | `dev_data_net` | `10.250.15.0/24` | `dev-pg`, `dev-valkey`, 그 exporter·provision job, RedisInsight, `airflow-worker` | 개발 client → dev PostgreSQL/Valkey |
 | `quality_otlp_net` | `10.250.17.0/24`, internal | Alloy와 실행마다 붙는 k6 metrics relay | relay → 인증된 Alloy OTLP 수신기 |
+| `wiki_otlp_net` | `10.250.61.0/24`, internal, isolated | Alloy와 별도 Compose 프로젝트의 `wiki-api`, `wiki-worker` | Wiki → 인증된 Alloy OTLP 수신기(4324) |
 | `n8n_blog_ingest_net` | `10.250.20.0/24`, internal | `n8n-worker`, `blog-ingestion` | worker → Blog-data ingestion Gateway |
 | `blog_export_net` | `10.250.21.0/24`, internal | Traefik, `blog-ingestion` | 정확한 경로의 Traefik route → Gateway |
 | `n8n_worker_runner_net` | `10.250.23.0/24`, internal | `n8n-worker`(broker 고정 `.2`), `n8n-task-runner-worker` | broker ↔ 외부 Code runner |

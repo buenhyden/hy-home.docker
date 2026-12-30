@@ -334,12 +334,15 @@ services:
     # Blog-data receiver signal (4323) is unpublished: Traefik's
     # blog-receiver-otlp route reaches it for server B only
     # (blog_receiver_signal_token, separate from Hermes's).
+    # Authenticated receiver of the LLM Wiki (4324) is unpublished; its two
+    # containers reach Alloy on wiki_otlp_net (wiki_otlp_token).
     # Authenticated k8s receiver (4322) is published on the LAN address: the
     # hy-home.k8s in-cluster Alloy exports OTLP/HTTP with k8s_otlp_token.
     secrets:
       - quality_otlp_token
       - hermes_otlp_token
       - blog_receiver_signal_token
+      - wiki_otlp_token
       - k8s_otlp_token
     ports:
       - '${HOST_LAN_BIND_IP:-192.168.0.13}:${ALLOY_OTLP_GRPC_HOST_PORT:-4317}:${ALLOY_OTLP_GRPC_PORT:-4317}'
@@ -378,6 +381,8 @@ services:
       alloy_ingress_net: {}
       obs_net: {}
       quality_otlp_net: {}
+      # LLM Wiki OTLP; its containers join from their own Compose project.
+      wiki_otlp_net: {}
       # Grafana pprof scrape.
       grafana_pprof_net: {}
       # Docker Registry Go pprof scrape (10.250.59.2:5001).

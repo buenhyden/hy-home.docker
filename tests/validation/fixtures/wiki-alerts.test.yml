@@ -129,8 +129,13 @@ tests:
   - name: lost telemetry fires only after the app reported
     interval: 1m
     input_series:
-      - series: 'wiki_build_info{service_name="hy-home-llm-wiki"}'
+      - series: 'wiki_build_info{service_name="hy-home-llm-wiki",instance="api",version="1"}'
         values: '1x30 _x40'
+      # A release replaces the version of the worker and is no loss.
+      - series: 'wiki_build_info{service_name="hy-home-llm-wiki",instance="worker",version="1"}'
+        values: '1x30 _x40'
+      - series: 'wiki_build_info{service_name="hy-home-llm-wiki",instance="worker",version="2"}'
+        values: '_x30 1x40'
     alert_rule_test:
       - eval_time: 25m
         alertname: WikiTelemetryLost
@@ -141,6 +146,7 @@ tests:
           - exp_labels:
               severity: warning
               domain: apps
+              instance: api
               service_name: hy-home-llm-wiki
             exp_annotations:
               summary: 'Wiki telemetry 끊김'

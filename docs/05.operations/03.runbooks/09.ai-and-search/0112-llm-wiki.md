@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Operations Runbook'
-version: 0.6.5
+version: 0.6.6
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
@@ -100,6 +100,29 @@ docker run --rm --network dev_data_net --read-only --tmpfs /tmp --cap-drop ALL -
   -v "$P/hy_home_llm_wiki_reader_password.txt:/run/secrets/dev_pg_hy_home_llm_wiki_reader_password:ro" \
   "$(docker inspect dev-pg --format '{{.Config.Image}}')" -B /work/project.py /work/hy-home-llm-wiki.json
 ```
+
+#### 진단 신호 연결
+
+Wiki의 추적, 로그, 지표는 Alloy의 전용 수신기가 받습니다. 처음 한 번만 하며, 단계마다 승인합니다. 토큰 값은 출력하지 않습니다.
+
+**순서를 바꾸지 않습니다.** Alloy는 이 체크아웃의 설정 파일을 바로 읽습니다. 토큰 파일이 연결되지 않은 컨테이너가 새 설정으로 재시작되면 Alloy가 뜨지 못해 모든 수집이 멈춥니다. 2번과 3번 사이에는 Alloy와 호스트를 재시작하지 않습니다.
+
+1. 소유자가 같은 토큰을 두 곳에 만듭니다.
+
+   ```bash
+   T=secrets/observability/alloy/wiki_otlp_token.txt
+   (umask 027; set -C; openssl rand -hex 32 | tr -d '\n' > "$T") && test -s "$T" \
+     && install -m 0640 -g 1000 "$T" /home/hyunyoun/.local/share/hy-home/wiki-runtime/otlp_token
+   stat -c '%a %g %s %n' "$T" /home/hyunyoun/.local/share/hy-home/wiki-runtime/otlp_token
+   ```
+
+   두 줄 모두 `640 1000 64`여야 합니다. 0바이트 파일이 남았으면 지우고 다시 만듭니다.
+2. 이 저장소의 체크아웃을 수신기가 있는 `main`으로 갱신합니다.
+3. 바로 `alloy`를 다시 만듭니다. `wiki_otlp_net`이 함께 생기고, 그동안 로그와 추적 수집이 잠시 멈춥니다.
+4. LLM Wiki 저장소에서 `compose.shared.telemetry.yaml`을 더해 켭니다. 환경 파일에 `WIKI_OTLP_URL=http://alloy:4324`와 `WIKI_OTLP_NETWORK=wiki_otlp_net`을 적습니다.
+5. Prometheus에서 `wiki_build_info`가 `instance` `api`와 `worker`로 하나씩 보이는지 확인합니다.
+
+지표가 들어온 뒤 이틀 넘게 새 수집이 없으면 `WikiIndexStale`이 울립니다. 매일 수집하기 전에는 이 경보가 장애를 뜻하지 않습니다. 되돌리려면 Wiki를 `compose.shared.yaml`만으로 다시 켭니다. 그러면 `WikiTelemetryLost`가 하루 동안 울립니다.
 
 #### 복원 순서
 

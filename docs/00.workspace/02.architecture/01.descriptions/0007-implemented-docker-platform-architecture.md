@@ -1,6 +1,6 @@
 ---
 title: "Implemented Docker Platform Architecture"
-version: "0.2.2"
+version: "0.2.3"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -41,7 +41,7 @@ services, and LABs connect.
 Inside the implemented Docker platform boundary are the root project
 [`docker-compose.yml`](../../../../docker-compose.yml) (`name: hy-home-infra`,
 `x-hyhome-data-root: ${DEFAULT_DATA_DIR}`), its 26 included Compose files under
-`infra/`, 49 declared segmented Docker networks, 84 file-backed Docker secrets
+`infra/`, 50 declared segmented Docker networks, 85 file-backed Docker secrets
 sourced from local `secrets/`, and the 21 standalone LAB directories under
 `labs/`.
 
@@ -144,9 +144,9 @@ implementations and declare zero root services.
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | Edge HTTPS & SSO routing | `01-gateway/traefik` & `02-auth` (`keycloak`, `oauth2-proxy`) | Internal clients and SSO-protected/native-OIDC backends | [Gateway Policy](../../../05.operations/02.policies/02.gateway-and-networking/0013-traefik.md), [Keycloak Policy](../../../05.operations/02.policies/03.identity-and-access/0014-keycloak.md), [OAuth2-Proxy Policy](../../../05.operations/02.policies/03.identity-and-access/0015-oauth2-proxy.md) | Fail-closed auth middleware refuses unauthenticated requests; dedicated `*_ingress_net` bridges prevent lateral traffic between unrelated backends |
-| Segmented per-flow networks | Root [`docker-compose.yml`](../../../../docker-compose.yml) (49 networks: 47 with explicit `10.250.x.0/24` IPAM plus external `project_net` and `hyhome-external-net`) | Every root service | [IPAM Guide](../../../05.operations/01.guides/02.gateway-and-networking/0077-ip-address-management.md) and [Service Interface Network Policy](../../../05.operations/02.policies/02.gateway-and-networking/0111-service-interface-network.md) | Services attach only to peer-specific bridges; internal bridges (`seaweed_internal`, `n8n_worker_runner_net`, `opsflow_*`, `wiki_ingress_net`) block direct external egress |
+| Segmented per-flow networks | Root [`docker-compose.yml`](../../../../docker-compose.yml) (50 networks: 48 with explicit `10.250.x.0/24` IPAM plus external `project_net` and `hyhome-external-net`) | Every root service | [IPAM Guide](../../../05.operations/01.guides/02.gateway-and-networking/0077-ip-address-management.md) and [Service Interface Network Policy](../../../05.operations/02.policies/02.gateway-and-networking/0111-service-interface-network.md) | Services attach only to peer-specific bridges; internal bridges (`seaweed_internal`, `n8n_worker_runner_net`, `opsflow_*`, `wiki_ingress_net`) block direct external egress |
 | External LLM Wiki integration | `01-gateway/traefik`, `03-security/openbao`, `04-data` (`dev-pg`, `qdrant`), and `06-observability` | External `hy-home-llm-wiki` stack and Server B Hermes client | [RUN-0112 LLM Wiki Operations Runbook](../../../05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md), `infra/01-gateway/traefik/dynamic/wiki.yml`, and `infra/09-platform-ops/project-registration/wiki-consumer/` | Traefik returns `502` until the external Wiki runs; Server B IP allowlist and bearer-token pass-through gate `/mcp`, `/v1/search`, and `/v1/evidence/...` reads without SSO; failed indexing preserves the published Qdrant alias |
-| Secret material & OpenBao delivery | Local `secrets/` (84 Compose secrets) & `03-security/openbao` + `openbao-agent` | Root service containers | [OpenBao Policy](../../../05.operations/02.policies/04.security-and-secrets/0085-openbao.md) and [POL-0006 Infrastructure Optimization Governance](../../../05.operations/02.policies/01.common/0006-infrastructure-optimization-governance.md) | Sealed OpenBao halts new rendered-secret delivery until owner manual unseal; missing secret files fail Compose startup |
+| Secret material & OpenBao delivery | Local `secrets/` (85 Compose secrets) & `03-security/openbao` + `openbao-agent` | Root service containers | [OpenBao Policy](../../../05.operations/02.policies/04.security-and-secrets/0085-openbao.md) and [POL-0006 Infrastructure Optimization Governance](../../../05.operations/02.policies/01.common/0006-infrastructure-optimization-governance.md) | Sealed OpenBao halts new rendered-secret delivery until owner manual unseal; missing secret files fail Compose startup |
 | Telemetry & alerting pipeline | `06-observability` (`prometheus`, `alloy`, `loki`, `tempo`, `pyroscope`, `alertmanager`, `grafana`) | Exporters on `*_metrics_net`, OTLP emitters, and operators | [Observability Policies](../../../05.operations/02.policies/07.observability/README.md) | Scrape failures or stale backup/workflow heartbeats raise Prometheus/Alertmanager alerts; storage writes persist to SeaweedFS on `object_net` |
 | Scheduled backup & offsite sync | `09-platform-ops` (`restic`, `restic-offsite`, `backup-sqlite-export`) | Host `${DEFAULT_DATA_DIR}`, PostgreSQL/OpenBao/SQLite snapshots, and Cloudflare R2 | [RUN-0021 Backup and Restore](../../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md) | Cap-exceeded R2 uploads refuse copy and raise `HyhomeBackupStale`; `.workspace-memory/` is explicitly excluded from backup |
 | Profile selection contract | [POL-0078 Compose Profile Vocabulary](../../../05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md) | `compose-start.py`, `validate-docker-compose.sh`, and operators | [POL-0078](../../../05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md) | Services activate only by declared profile combinations (`core`, `mng`, `obs`, `workflow`, `ai`, `dev-data`, `backup`, etc.) |
@@ -307,7 +307,7 @@ flowchart LR
 
 ### Quality Attributes
 
-- **Network Least Privilege**: 49 segmented networks (47 explicit
+- **Network Least Privilege**: 50 segmented networks (48 explicit
   `10.250.x.0/24` IPAM-allocated bridges plus external `project_net` and
   `hyhome-external-net`) separate ingress, SSO forward-auth, management data,
   development data, object storage, secret delivery, code runners, external
@@ -332,7 +332,7 @@ flowchart LR
 
 ### Trade-offs
 
-- Declaring 49 per-flow segmented networks in root `docker-compose.yml`
+- Declaring 50 per-flow segmented networks in root `docker-compose.yml`
   increases YAML verbosity and IPAM maintenance compared to a flat bridge,
   trading configuration simplicity for strict lateral-movement containment.
 - Running 21 experimental/cluster stacks under standalone `labs/` instead of
