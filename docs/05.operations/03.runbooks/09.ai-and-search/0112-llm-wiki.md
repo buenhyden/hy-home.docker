@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Operations Runbook'
-version: 0.6.10
+version: 0.6.11
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
@@ -148,9 +148,9 @@ wiki run --rm --no-deps wiki-migrate python -m hy_home_llm_wiki.revocations stat
 
 복원 순서는 다음과 같습니다.
 
-1. Wiki DB를 독립 대상에 복원합니다. pgBackRest는 cluster 전체를, 논리 백업은 관리자 `pg_dump --clean --if-exists -n llm_wiki`를 씁니다. `-n` 없이 뜨면 `timescaledb` 확장이 함께 들어가, 그 확장이 없는 서버에서는 복원 오류가 납니다. reader 역할은 표를 읽을 권한이 없어 dump에 쓰지 않습니다. 발급 job은 Wiki 표의 권한을 주지 않으므로, 역할을 다시 만든 뒤에는 Wiki의 마이그레이션을 다시 실행합니다.
+1. Wiki DB를 독립 대상에 복원합니다. 새 서버라면 먼저 발급 job으로 역할 네 개(`hy_home_llm_wiki_owner`, `_migrator`, `_runtime`, `_reader`)를 만듭니다. 하나라도 없으면 `pg_restore`가 그 역할의 권한을 주다가 실패합니다. pgBackRest는 cluster 전체를, 논리 백업은 관리자 `pg_dump --clean --if-exists -n llm_wiki`를 씁니다. `-n` 없이 뜨면 `timescaledb` 확장이 함께 들어가, 그 확장이 없는 서버에서는 복원 오류가 납니다. reader 역할은 표를 읽을 권한이 없어 dump에 쓰지 않습니다. 발급 job은 Wiki 표의 권한을 주지 않으므로, 역할을 다시 만든 뒤에는 Wiki의 마이그레이션을 다시 실행합니다.
 2. 행 수와 digest를 원본 시점 기록과 비교합니다.
-3. 스키마를 최신으로 올린 뒤(`python -m hy_home_llm_wiki.migrate`) tombstone을 먼저 적용합니다. 복원 시점 뒤에 철회한 원천, 끝낸 토큰과 권한이 되살아나므로, API를 열기 전에 아래 "철회 기록"의 `apply`로 다시 철회합니다. 철회 기록 파일도 백업본뿐이면 그 뒤의 철회는 알 수 없습니다. 이때는 `apply` 뒤에 모든 호출자의 토큰을 `callers end <호출자>`로 끝내고, 권한을 접근 정책대로 다시 준 뒤(`deny --all`, `allow`) 새 토큰을 발급하며, 그 사이에 철회한 원천이 있었는지 소유자가 확인합니다. 복원본에 남은 옛 권한이나 철회된 본문이 되살아나면 멈춥니다.
+3. 스키마를 최신으로 올린 뒤(`python -m hy_home_llm_wiki.migrate`) tombstone을 먼저 적용합니다. 복원 시점 뒤에 철회한 원천, 끝낸 토큰과 권한이 되살아나므로, API를 열기 전에 위 "철회 기록"의 `apply`로 다시 철회합니다. `apply` 전에는 모든 요청이 `503 RECOVERY_UNCERTAIN`이며, 이것은 고장이 아니라 정상입니다. 철회 기록 파일도 백업본뿐이면 그 뒤의 철회는 알 수 없습니다. 이때는 `apply` 뒤에 모든 호출자의 토큰을 `callers end <호출자>`로 끝내고, 권한을 접근 정책대로 다시 준 뒤(`deny --all`, `allow`) 새 토큰을 발급하며, 그 사이에 철회한 원천이 있었는지 소유자가 확인합니다. 복원본에 남은 옛 권한이나 철회된 본문이 되살아나면 멈춥니다.
 4. 살아 있는 chunk만 새 세대 collection으로 재생성합니다(`collection.py --generation-only`).
 5. alias 원장(`~/.hy-home-qdrant-alias.fence.json`)은 백업하지 않으며 복원본으로 덮지 않습니다. 원장을 잃었다면 그 전에 발급된 게시자 lease가 모두 만료된 뒤에만 `--init-fence`로 다시 만듭니다. 새 원장은 토큰 0에서 시작하므로, 그 전에 만들면 이미 쓴 토큰보다 낮은 늦은 게시자를 막지 못합니다.
 6. alias를 연결합니다. 독립 복원 대상처럼 alias가 없으면 spec의 `collection`을 복원한 세대로 두고 `collection.py <spec>`으로 alias를 만듭니다. alias가 이미 있으면 검증한 세대로 전환합니다(`collection.py --switch-from <이전> --switch-to <새> --fence <토큰>`). 게시자 lease의 fencing 토큰이 원장의 가장 큰 값 이하이면 늦은 게시자로 보고 쓰기 전에 거부합니다. 원장은 처음 한 번 `--init-fence`로 만들고, 원장이 없으면 전환하지 않습니다. 결과가 "sent but not confirmed"이면 alias를 읽어 실제 세대에서 새 토큰으로 이어 갑니다. 전환은 단일 게시자 잠금(`--lock-file`) 안에서 직전에 alias를 다시 읽고, 다른 세대로 바뀌었거나 index 자료형이 다르면 아무것도 바꾸지 않고 멈춥니다. 출력 receipt의 `observed`가 새 세대인지 기록합니다. 기존 collection이나 alias를 지우고 다시 만드는 복구는 하지 않습니다.
@@ -169,7 +169,7 @@ digest가 다르거나, 삭제된 본문이 조회되거나, 독립 대상이 �
 
 ### Unverified Conditions
 
-Wiki는 2026-12-30 14:00 무렵에 켜졌고, 같은 날 두 번 바뀌었습니다. 17:54~17:56에 커밋 `a6ae9fc`의 이미지(DB 0014), 19:31~19:33에 `27fabad`의 이미지(DB 0015)입니다. 둘 다 DB를 바꾸는 배포라서 멈춘 뒤 `pg_dump -Fc -n llm_wiki`로 Wiki DB만 백업하고 표마다 행 수를 비교한 다음 진행했습니다. 되돌릴 때는 이미지와 DB를 함께 되돌리고 철회 기록 파일은 되돌리지 않습니다. `apply`와 이 dump의 복원은 운영에서 해 보지 않았습니다. 지금 도는 배포는 2026-12-31 00:32~00:33에 바꾼 `b24245e`이며, DB는 0015 그대로라 되돌릴 때 `27fabad` 이미지만 되돌립니다. 이 판부터 `wiki_jobs_dead_letter_total`은 `NotEmbedded`로 끝난 작업을 세지 않습니다. 앱 지표 경보와 실제 장애에서 알림이 가는 경로는 관찰하지 않았고, 규칙은 promtool로만 확인했습니다. 복원은 같은 날 Wiki 담당이 DB 사본과 빈 임시 Qdrant로 한 번 연습했습니다. 내용이 해시까지 같았고, 세대 전환과 되돌리기가 됐으며, 이미 쓴 fence는 거부됐다고 보고했습니다. 실제 경보 한 번이 관찰되면 확인됩니다.
+Wiki는 2026-12-30 14:00 무렵에 켜졌고, 같은 날 두 번 바뀌었습니다. 17:54~17:56에 커밋 `a6ae9fc`의 이미지(DB 0014), 19:31~19:33에 `27fabad`의 이미지(DB 0015)입니다. 둘 다 DB를 바꾸는 배포라서 멈춘 뒤 `pg_dump -Fc -n llm_wiki`로 Wiki DB만 백업하고 표마다 행 수를 비교한 다음 진행했습니다. 되돌릴 때는 이미지와 DB를 함께 되돌리고 철회 기록 파일은 되돌리지 않습니다. `apply`와 이 dump의 복원은 운영에서 해 보지 않았습니다. 지금 도는 배포는 2026-12-31 00:32~00:33에 바꾼 `b24245e`이며, DB는 0015 그대로라 되돌릴 때 `27fabad` 이미지만 되돌립니다. 이 판부터 `wiki_jobs_dead_letter_total`은 `NotEmbedded`로 끝난 작업을 세지 않습니다. 앱 지표 경보와 실제 장애에서 알림이 가는 경로는 관찰하지 않았고, 규칙은 promtool로만 확인했습니다. 복원은 같은 날 Wiki 담당이 DB 사본과 빈 임시 Qdrant로 한 번 연습했습니다. 내용이 해시까지 같았고, 세대 전환과 되돌리기가 됐으며, 이미 쓴 fence는 거부됐다고 보고했습니다. 2026-12-31에는 Wiki 담당이 `wiki-db-1230-1932.dump`(DB 0014)를 외부와 끊긴 임시 DB에 복원했습니다. 역할 만들기, `pg_restore`, `b24245e`의 이전(0015), `apply`, API 시작 순서였고, 백업 뒤에 끝낸 토큰은 `apply` 뒤에도 401이었다고 보고했습니다. Obsidian 플러그인은 2026-12-31부터 관련 노트를 Wiki에서만 받으므로, Wiki가 멈추면 관련 노트도 비게 된다고 합니다. 실제 경보 한 번이 관찰되면 확인됩니다.
 
 통합 준비 상태와 담당(2026-12-03 관측). 공개 checker(`check-wiki-consumer.py`) PASS는 비공개 준비나 실제 서비스 실행을 뜻하지 않습니다.
 
