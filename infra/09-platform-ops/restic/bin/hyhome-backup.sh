@@ -95,6 +95,14 @@ cleanup() {
 trap cleanup EXIT
 
 status=0
+# Wiki revocation record: a missing folder would keep Compose from starting the
+# whole Restic job, so an empty one takes its place and the run fails instead.
+wiki_revocations="$(mount_source /src/host/wiki-revocations)"
+if [[ ! -f "$wiki_revocations/revocations.jsonl" ]]; then
+    echo "Wiki revocation record is missing: $wiki_revocations/revocations.jsonl" >&2
+    mkdir -p "$wiki_revocations" || true
+    status=1
+fi
 mng_wal_in_backup=0
 if running mng-pg; then
     type="incr"

@@ -185,7 +185,7 @@
     },
     {
       "path": "infra/09-platform-ops/restic/docker-compose.yml",
-      "sha256": "e74d36bcdad55f864354ce1e05a7968254e7f6ea65199a4223893ccb4512147d"
+      "sha256": "19d4c1175b04d80745ba79f727cba2004e779e529f3067502447eff36036a0e6"
     },
     {
       "path": "infra/11-quality/conftest/docker-compose.yml",
@@ -2918,7 +2918,7 @@
         "{{json (index .Image \"linux/amd64\").Config.Labels}}"
       ],
       "source_refreshed_at": "2026-12-28T16:08:26.963616+00:00",
-      "source_input_sha256": "e74d36bcdad55f864354ce1e05a7968254e7f6ea65199a4223893ccb4512147d",
+      "source_input_sha256": "19d4c1175b04d80745ba79f727cba2004e779e529f3067502447eff36036a0e6",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -23260,7 +23260,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo restic/restic --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T08:27:55+09:00",
-      "source_input_sha256": "e74d36bcdad55f864354ce1e05a7968254e7f6ea65199a4223893ccb4512147d",
+      "source_input_sha256": "19d4c1175b04d80745ba79f727cba2004e779e529f3067502447eff36036a0e6",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -23507,7 +23507,7 @@
       "upstream_reported_tag": "UNKNOWN",
       "next_fact_command": "gh release view --repo restic/restic --json tagName,publishedAt,isPrerelease,url",
       "source_refreshed_at": "2026-11-27T08:27:55+09:00",
-      "source_input_sha256": "e74d36bcdad55f864354ce1e05a7968254e7f6ea65199a4223893ccb4512147d",
+      "source_input_sha256": "19d4c1175b04d80745ba79f727cba2004e779e529f3067502447eff36036a0e6",
       "runtime_observed_at": "2026-10-10T10:23:40.053333+00:00",
       "runtime_refresh": "NOT_RUN: initial observed running facts preserved, no new native/host success asserted",
       "official_supplier_lookup_refs": [
@@ -81457,6 +81457,143 @@
         }
       ],
       "meaning": "1 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 13 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance."
+    },
+    {
+      "source_revision": "a76e3318659c144bb4e66b491602ccfdc32e2a70",
+      "refreshed_at": "2026-12-30T07:10:47.630088+00:00",
+      "revision_scope": "Compose file hash re-binding only",
+      "input_manifest_sha256": "97ba38c1338aea1791aab0099882706fab6e5b3ef2d8e500262c14b3bbc74cce",
+      "previous_include_inputs": [
+        {
+          "path": "docker-compose.yml",
+          "sha256": "1fe2449cb68b0d6c8d7074badae1d05375cee773f754cce72177ff3549db5706"
+        },
+        {
+          "path": "infra/01-gateway/traefik/docker-compose.yml",
+          "sha256": "ea5f7791dbbfd4514c0a676e775888a83bd2ae1a08361f1b3d5de8f4258b45b7"
+        },
+        {
+          "path": "infra/02-auth/keycloak/docker-compose.yml",
+          "sha256": "f9f63d27d2f7a11c813d72ba72eaf5ac22997bf384ca974134e6fd1fbee33794"
+        },
+        {
+          "path": "infra/02-auth/oauth2-proxy/docker-compose.yml",
+          "sha256": "96ecf480b97bfe9c30775f65f16ed0b60c5fb1b013e7870e0fdea809e2a78610"
+        },
+        {
+          "path": "infra/03-security/openbao/docker-compose.yml",
+          "sha256": "86ebc2757f1009c13e4abf0d96b92bc5b46dd5424f76894dcce3f0be5a0d8795"
+        },
+        {
+          "path": "infra/04-data/dev-db/docker-compose.yml",
+          "sha256": "657dff4241f7b6ee5ba1488706a04062249b1f7bb7f08dfd255d15cf448e5225"
+        },
+        {
+          "path": "infra/04-data/mng-db/docker-compose.yml",
+          "sha256": "dd9e309365b9388147d6b48f8bab5183111a4b0626b339f93ffec29c73926688"
+        },
+        {
+          "path": "infra/04-data/qdrant/docker-compose.yml",
+          "sha256": "8c6756c20eb61c82b4e3cbf487be0c3da5b40bddf1f7f747c7fe456d489bfe82"
+        },
+        {
+          "path": "infra/04-data/redisinsight/docker-compose.yml",
+          "sha256": "537baf100152581b2673dfbbb12de97a874a5b702d6aa7080435b562bdd373d1"
+        },
+        {
+          "path": "infra/04-data/seaweedfs/docker-compose.yml",
+          "sha256": "40ea9251fcd600ef387d5e0a3d6bd3e413961cc58f9bc75b040f20ed94cbfa74"
+        },
+        {
+          "path": "infra/05-messaging/kafka/docker-compose.yml",
+          "sha256": "b21a0590313e3889d1dd31a334361cae24daa8ff1bde7dbecec45e0b07cea7fe"
+        },
+        {
+          "path": "infra/06-observability/docker-compose.yml",
+          "sha256": "7068dc113d9a248df6f35dd9661623e9ce60e138812423b18ab8eb793ae9ea2a"
+        },
+        {
+          "path": "infra/06-observability/dozzle/docker-compose.yml",
+          "sha256": "8f0d7906b89bf7b376d077f65dbcbe138eed919175e0ba4cdc25b30323cb41eb"
+        },
+        {
+          "path": "infra/07-workflow/airflow/docker-compose.yml",
+          "sha256": "5dcbb080dd6c174d62eea5f41cce711b2f49b0c566d7d89d0565002fe2a52d3d"
+        },
+        {
+          "path": "infra/07-workflow/n8n/docker-compose.yml",
+          "sha256": "b9f5161140e0842eab415f1a2f26dbba86e1c16e9b07208d74d262523eff626e"
+        },
+        {
+          "path": "infra/08-ai/crawl4ai/docker-compose.yml",
+          "sha256": "d96f76a39e0557f6bd46888efb0f3ba61b8992a3893eec5df85ef4ddd9dc56b3"
+        },
+        {
+          "path": "infra/08-ai/firecrawl/docker-compose.yml",
+          "sha256": "e4afbd75fced5b9506d3061c25d0d52e2e378ca903b2640580dcdaa8980a31d3"
+        },
+        {
+          "path": "infra/08-ai/mlflow/docker-compose.yml",
+          "sha256": "a19ac566e7a77e273fe678ab0e5d3b2576e77fd1e5d32a2ed13cdb8bff5e9ade"
+        },
+        {
+          "path": "infra/08-ai/ollama/docker-compose.yml",
+          "sha256": "62f6de423e085e43a70cb09922afd8445b05e8f472e4478bf82452d2215e657a"
+        },
+        {
+          "path": "infra/08-ai/searxng/docker-compose.yml",
+          "sha256": "ad2dbb15f5510ed8a689b1ddcc6f3109aa07d5a4e7846a5e0ea4b8897513a118"
+        },
+        {
+          "path": "infra/09-platform-ops/opentofu/docker-compose.yml",
+          "sha256": "1fad76afccf561d2092a7b88c5ac6465f2eb01a61d626fd3397e0de350d7b8a5"
+        },
+        {
+          "path": "infra/09-platform-ops/registry/docker-compose.yml",
+          "sha256": "9c31230591d1f31248430b4b2b40b4badd05d3cee6ed5aaf5770226cb29c6a15"
+        },
+        {
+          "path": "infra/09-platform-ops/renovate/docker-compose.yml",
+          "sha256": "7e4e1b9d586dce32342118e62389182246bfceaeb6716fd597cb4aa019a4667c"
+        },
+        {
+          "path": "infra/09-platform-ops/restic/docker-compose.yml",
+          "sha256": "e74d36bcdad55f864354ce1e05a7968254e7f6ea65199a4223893ccb4512147d"
+        },
+        {
+          "path": "infra/11-quality/conftest/docker-compose.yml",
+          "sha256": "e4f83ff4965bd09fe580bf0651b7e81ced7924e31336e59d19e4e65d2e0c7da7"
+        },
+        {
+          "path": "infra/11-quality/k6/docker-compose.yml",
+          "sha256": "a87408f58b8dcaa68f2862ae6f1dcbb0733e153263a31d50aba36069c0fae6fb"
+        },
+        {
+          "path": "infra/11-quality/mailpit/docker-compose.yml",
+          "sha256": "1f16329e96e44ac5a6d46d7f214a22cbe040fb9fe488dd5333928f1c5a674705"
+        }
+      ],
+      "changed_inputs": [
+        "infra/09-platform-ops/restic/docker-compose.yml"
+      ],
+      "previous_service_source_bindings": [
+        {
+          "service": "backup-sqlite-export",
+          "source_input_sha256": "e74d36bcdad55f864354ce1e05a7968254e7f6ea65199a4223893ccb4512147d",
+          "source_refreshed_at": "2026-12-28T16:08:26.963616+00:00"
+        },
+        {
+          "service": "restic",
+          "source_input_sha256": "e74d36bcdad55f864354ce1e05a7968254e7f6ea65199a4223893ccb4512147d",
+          "source_refreshed_at": "2026-11-27T08:27:55+09:00"
+        },
+        {
+          "service": "restic-offsite",
+          "source_input_sha256": "e74d36bcdad55f864354ce1e05a7968254e7f6ea65199a4223893ccb4512147d",
+          "source_refreshed_at": "2026-11-27T08:27:55+09:00"
+        }
+      ],
+      "meaning": "1 root Compose inputs changed after their rows were last bound. Declared image and build fields are unchanged, so only include hashes and the source_input_sha256 of 3 rows were re-bound; their source_refreshed_at is unchanged. No vendor lookup, signature, SBOM, scan, native, deployment or recovery acceptance."
     }
   ],
   "delivery_preconditions": {

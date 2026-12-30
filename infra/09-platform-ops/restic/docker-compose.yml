@@ -93,6 +93,14 @@ services:
         source: ../../../.env
         target: /src/host/env/.env
         read_only: true
+      # Revocations of the LLM Wiki, kept outside its database. Host set only:
+      # it runs after the state set, whose WAL can be newer than an early copy.
+      - type: bind
+        source: /home/hyunyoun/.local/share/hy-home/wiki-revocations
+        target: /src/host/wiki-revocations
+        read_only: true
+        bind:
+          create_host_path: false
     labels:
       <<: *tier-label
 

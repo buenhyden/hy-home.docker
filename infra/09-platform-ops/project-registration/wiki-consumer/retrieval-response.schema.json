@@ -9,6 +9,21 @@
     "status": {"enum": ["ANSWERED", "NO_EVIDENCE", "TIME_SCOPE_UNRESOLVED", "AUTH_DENIED", "AUTH_UNAVAILABLE", "SEARCH_ERROR"]},
     "answer": {"type": ["string", "null"]},
     "generation_called": {"type": "boolean"},
+    "generation": {
+      "description": "How far the model call of an answer got; absent from search. Not the integer generation of an evidence item, which names the index generation.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attempted", "completed", "succeeded"],
+      "properties": {
+        "attempted": {"type": "boolean"},
+        "completed": {"type": "boolean"},
+        "succeeded": {"type": "boolean"}
+      },
+      "allOf": [
+        {"if": {"properties": {"completed": {"const": true}}}, "then": {"properties": {"attempted": {"const": true}}}},
+        {"if": {"properties": {"succeeded": {"const": true}}}, "then": {"properties": {"completed": {"const": true}}}}
+      ]
+    },
     "served_from_cache": {"type": "boolean"},
     "time_scope": {
       "type": "object",

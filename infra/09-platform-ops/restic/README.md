@@ -1,13 +1,13 @@
 ---
 title: "Restic Backup Jobs"
-version: "2.1.6"
+version: "2.1.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-29"
+updated: "2026-12-30"
 ---
 
 # Restic Backup Jobs
@@ -30,7 +30,7 @@ HOME 상태를 서로 다른 물리 디스크에 있는 두 개의 암호화된 
 범위 내: [`sets/state-include.txt`](sets/state-include.txt)에 allowlist로
 등록된 파일 안전 data-disk 트리, 일관된 내보내기 결과(PostgreSQL globals,
 Valkey RDB, SQLite 데이터베이스 두 개(Grafana, Gatus)와 blog-ingestion Gateway의 online backup(정상 사본이면 정수 수량과 `integrity=ok`만 journal에 한 줄로 남김), Firecrawl NuQ의 `nuq`·`firecrawl_gate` schema dump, dev-pg globals·schema, dev-valkey RDB, OpenBao Raft snapshot, SeaweedFS filer metadata),
-`secrets/`와 `.env`.
+`secrets/`와 `.env`, LLM Wiki의 철회 기록 폴더.
 범위 외: allowlist에 없는 모든 것, 특히 POL-0021에 별도 방식이 정의된 live
 엔진 디렉터리. pgBackRest 저장소는 state Restic 저장소에 담겨 R2로 가며, `mng` backup이 성공한 날에는 그
 WAL segment를 뺍니다(원격 RPO 하루, backup 시점으로만 복구). pgBackRest가 S3로 직접 보내는 저장소는 없습니다.

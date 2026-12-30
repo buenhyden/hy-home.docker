@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Guide"
-version: "2.0.8"
+version: "2.0.9"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-29"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "GDE-0021"
 parent_ids:
@@ -51,7 +51,7 @@ HOME의 백업은 도구마다 소유 범위가 다르다. 이 문서는 pgBackR
 | 도구 | 소유 범위 | 소유하지 않는 범위 |
 | --- | --- | --- |
 | `mng-pg` 내부 pgBackRest | management PostgreSQL cluster의 physical backup, 연속적인 WAL archive, point-in-time recovery | 다른 모든 engine; database별 logical export |
-| Restic (`restic` job) | `sets/state-include.txt`에 allowlist된 file-safe tree의 encrypted, deduplicated snapshot, consistent export, `secrets/`와 `.env` | allowlist되지 않은 모든 것, 특히 live engine directory(PostgreSQL, Valkey, Kafka, OpenBao Raft, TSDB, log, search, LAB store). ComfyUI는 퇴역해 백업 트리가 없다 |
+| Restic (`restic` job) | `sets/state-include.txt`에 allowlist된 file-safe tree의 encrypted, deduplicated snapshot, consistent export, `secrets/`와 `.env`, LLM Wiki의 철회 기록 폴더 | allowlist되지 않은 모든 것, 특히 live engine directory(PostgreSQL, Valkey, Kafka, OpenBao Raft, TSDB, log, search, LAB store). ComfyUI는 퇴역해 백업 트리가 없다 |
 | `restic-offsite` job | 로컬 Restic repository 두 개(state set의 `pgbackrest/`(backup이 성공한 날에는 `mng` WAL segment 제외)와 `dev-pgbackrest/` 포함)를 Cloudflare R2 repository 하나로 `restic copy`, 원격 `check` | 로컬 쓰기, 자동 원격 snapshot 삭제(owner-run 승인 prune는 RUN-0021) |
 | `backup-sqlite-export` job | Online Backup API를 통한 Grafana, Gatus SQLite database의 consistent copy(Open WebUI는 2026-11-10 LAB 이전으로 제외) | 다른 SQLite 파일 |
 | Host orchestrator `hyhome-backup.sh` | 순서, single-run lock, cross-disk preflight, PostgreSQL globals와 Valkey RDB export, OpenBao Raft snapshot, dev-valkey RDB, Firecrawl NuQ dump, blog-ingestion Gateway 사본, SeaweedFS filer metadata export | retention delete (`forget-prune`) |
@@ -74,7 +74,7 @@ HOME의 백업은 도구마다 소유 범위가 다르다. 이 문서는 pgBackR
 - `BACKUP_STATE_REPO_DIR` (system SSD): 관리 pgBackRest repository `pgbackrest/`, 개발 repository `dev-pgbackrest/`,
   data-disk state용 Restic repository `restic/`, export staging `staging/`.
   `BACKUP_STATE_MAX_GIB`(8)는 pgBackRest/export 후, Restic 전 검사 기준이다. quota나 실행 중 크기 제한이 아니며 이후 Restic 쓰기로 초과할 수 있다.
-- `BACKUP_HOST_REPO_DIR` (data disk): SSD에 있는 `secrets/`와 `.env`용 Restic
+- `BACKUP_HOST_REPO_DIR` (data disk): SSD에 있는 `secrets/`와 `.env`, LLM Wiki 철회 기록용 Restic
   repository `restic/`.
 
 orchestrator는 자신이 보호하는 데이터와 같은 filesystem이나 그 내부에 있는
@@ -96,7 +96,7 @@ Restic은 낮은 block-I/O weight를 받는다. Spark는 LAB(`labs/lakehouse/`)�
 | --- | --- | --- |
 | pgBackRest (SSD) | 전체 database 96 MB; WAL 약 14 MB/h (압축 전 330 MB/day; `archive_timeout`마다 강제 전환되는 segment는 zstd가 제거하는 0으로 채워짐) | full backup 2개와 그 incremental 및 WAL(약 2주); 계획 추정치는 2 GB 미만이며 기록된 크기로 대체될 예정 |
 | Restic state (SSD) | allowlist된 tree (Airflow DAG/config/plugin 등; loopback registry는 다시 pull·build할 수 있는 archive라 2026-10-20부터 제외) 및 export 약 10 MB | deduplicated; `forget-prune`까지 일일 변경분만큼 증가하며 2026-09-22 당시 연간 5 GB 미만 추정; 09-30 관측으로 폐기된 예측 |
-| Restic host (data disk) | `secrets/`와 `.env`, 수 킬로바이트 | 무시할 수준 |
+| Restic host (data disk) | `secrets/`와 `.env`, LLM Wiki의 철회 기록(1년에 1MB 미만 예상) | 무시할 수준 |
 | Staging | 실행 중에만 export | 종료마다 비워짐 |
 
 증가율은 workload와 retention에 따라 달라진다. 동일 chunk는 deduplicate되지만 pgBackRest 변경 파일은 새 chunk가 될 수 있으며,
