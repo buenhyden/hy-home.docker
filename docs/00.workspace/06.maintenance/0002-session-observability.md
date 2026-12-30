@@ -1,6 +1,6 @@
 ---
 title: "Session Observability Maintenance"
-version: "2.1.5"
+version: "2.1.6"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
@@ -16,7 +16,7 @@ created: "2026-12-01"
 
 ## Purpose and Scope
 
-How a person keeps session capture, scheduled session analysis, candidate expiry, run logs and improvement candidates healthy, and reads the observe report. Each tool's command line and output contract stays in its script; capture retains its agent-policy owner. Captures and candidates are evidence only, never memory, policy, approval or Task acceptance.
+How a person keeps session capture, scheduled session analysis, candidate expiry, run logs and improvement candidates healthy, and reads the observe report. Each tool's command line and output contract stays in its script; capture retains its agent-policy owner, and [WS-AD-0004](../02.architecture/01.descriptions/0004-shared-memory-and-session-observability.md) describes the control-plane architecture. Captures and candidates are evidence only, never memory, policy, approval or Task acceptance.
 
 ## 대상 자산과 보존 기간(TTL)
 
@@ -315,5 +315,6 @@ Run `python3 -m scripts.lib.hooks.session_capture status` and `python3 scripts/o
 - [Harness maintenance](0001-harness-maintenance.md)
 - [Shared memory maintenance](0003-shared-memory.md)
 - [Task execution maintenance](0004-task-execution.md)
+- [Shared memory and session observability architecture](../02.architecture/01.descriptions/0004-shared-memory-and-session-observability.md)
 - [RUN-0021 Backup and Restore](../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md)
 - [Environment constraints](../../../.agents/governance/environment-constraints.md)

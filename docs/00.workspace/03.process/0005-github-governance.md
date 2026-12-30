@@ -1,6 +1,6 @@
 ---
 title: "GitHub Governance Policy"
-version: "3.2.2"
+version: "3.2.3"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -348,7 +348,8 @@ implicitly.
 ### 8. CI/CD Job Taxonomy
 
 The [canonical phase matrix](../04.quality/0004-validation-routing.md#canonical-delivery-phase-matrix)
-owns stage responsibility. `.github/workflow-contract.yml` owns exact job
+owns stage responsibility, and [WS-AD-0003](../02.architecture/01.descriptions/0003-ci-cd-and-quality-gate-orchestration.md)
+describes the overall CI/CD and quality gate control-plane architecture. `.github/workflow-contract.yml` owns exact job
 identities, event/permission boundaries, selected prerequisites, gate DAG,
 change impact and immutable Action provenance. The generic focused checker
 compares workflow definitions to that one typed source instead of maintaining
@@ -468,6 +469,7 @@ Changes land in place with Task evidence; related documents:
 - [Git workflow](0004-git-workflow.md)
 - [Quality standards](../04.quality/0002-quality-standards.md)
 - [Validation routing](../04.quality/0004-validation-routing.md)
+- [CI/CD and quality gate architecture](../02.architecture/01.descriptions/0003-ci-cd-and-quality-gate-orchestration.md)
 - [AI agent standards](../../../.agents/governance/standards.md)
 - [Bootstrap policy](../../../.agents/governance/bootstrap.md)
 

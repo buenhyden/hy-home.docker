@@ -1,6 +1,6 @@
 ---
 title: "Harness Maintenance"
-version: "3.0.5"
+version: "3.0.6"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
@@ -89,6 +89,8 @@ None: this entry point names no stop condition of its own; each area guide holds
 - [Shared memory maintenance](0003-shared-memory.md)
 - [Session observability maintenance](0002-session-observability.md)
 - [Task execution maintenance](0004-task-execution.md)
+- [Shared memory and session observability architecture](../02.architecture/01.descriptions/0004-shared-memory-and-session-observability.md)
+- [Managed execution and parallel dispatch architecture](../02.architecture/01.descriptions/0005-managed-execution-and-parallel-dispatch.md)
 - [Environment onboarding](../05.environment/0001-onboarding.md)
 - [RUN-0021 Backup and Restore](../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md)
 - [Environment constraints](../../../.agents/governance/environment-constraints.md)
