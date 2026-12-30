@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Operations Runbook'
-version: 0.6.7
+version: 0.6.8
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
@@ -159,8 +159,8 @@ Wiki는 2026-12-30 14:00 무렵에 켜졌습니다. 앱 지표 경보와 실제 
 | 승인 source registry(`source_registry.binding`) | `PLANNED_OUTPUT`; 네 기본 source만 허용 | Wiki 담당이 승인 set의 version과 sha256 digest를 생산한 뒤 Docker 담당이 binding |
 | 공유 자원 할당(`wiki-db`, `wiki-vector`) | 2026-12-30에 소유자 승인으로 운영에 만듦. `dev-pg`의 `hy_home_llm_wiki_db`와 역할 네 개(다른 역할에 주는 기본 권한 0개), Qdrant의 `hy-home-llm-wiki-g0001`과 별칭. 켜진 컨테이너에서 API 토큰은 별칭만, Worker 토큰은 collection 이름만 열고 `vault-notes`는 둘 다 403. 첫 수집은 14:30에 끝남(`hy-home.docker` 문서 1,040개, `hy-home.k8s` 257개) | 자원 한도를 며칠 사용한 뒤 대조 |
 | 토큰 자동 갱신 | 2026-12-30에 타이머를 설치함. 14:40에 바뀐 토큰을 두 컨테이너가 재시작 없이 읽음 | 첫 부팅 뒤 갱신과 `WikiQdrantTokenEnding`의 실제 경보는 관찰하지 않음 |
-| Hermes 경로와 `wiki_ingress_net` | 2026-12-30 13:47에 운영에 생김. 허용하지 않은 출발지는 403, 열지 않은 경로는 404. Hermes 호출자는 `evidence:read` 하나만 가짐 | 소유자가 Hermes 토큰을 서버 B로 옮긴 뒤 그곳에서 `b-acceptance.ps1`을 실행 |
-| 진단 신호 수신기 | 2026-12-30 15:19에 Alloy를 다시 만들어 적용함. 토큰 없음과 틀린 토큰은 401, 맞는 토큰은 200 | Wiki가 `compose.shared.telemetry.yaml`을 켠 뒤 `wiki_build_info`를 확인 |
+| Hermes 경로와 `wiki_ingress_net` | 2026-12-30 13:47에 운영에 생김. 허용하지 않은 출발지는 403, 열지 않은 경로는 404. Hermes 호출자는 `evidence:read` 하나만 가짐. 16:33에 소유자가 서버 B에서 그 토큰으로 `POST /v1/search`를 불러 `FOUND`를 받았고, `b-acceptance.ps1`의 Wiki 경로 네 개도 기대와 같음. 첫 검색은 15.8초(임베딩 6.7초, PostgreSQL 조회 하나 8.6초)였고 한 번만 쟀음 | Hermes 프로그램이 `/mcp`로 연결하는 것과 두 번째 이후 검색 시간을 확인 |
+| 진단 신호 수신기 | 2026-12-30 15:19에 Alloy를 다시 만들어 적용함. 토큰 없음과 틀린 토큰은 401, 맞는 토큰은 200 | 15:28에 두 컨테이너의 `wiki_build_info`와 추적, 로그가 들어온 것을 확인함. 대시보드는 없음 |
 | OpenBao의 `wiki-*` 정책과 AppRole | 적용하지 않음. Wiki는 비밀값을 `WIKI_SECRETS`의 파일로 읽으므로 배포에 필요하지 않음 | 정책 파일을 지울지, Wiki가 OpenBao를 읽게 할지는 배포 뒤 소유자가 정함 |
 | Qdrant alias 전환 | 단일 게시자 lock 안에서 게시자 lease의 fencing 토큰을 원장과 대조해 늦은 게시자를 쓰기 전에 거부. 관리 키는 서버 A에만 있음 | lease 발급·만료와 `--init-fence`의 하한은 Wiki lease 계약(P05-T03)과 `collection.py` 담당(P12-T02)이 맡음 |
 | dispatch 송신 의도 | n8n Data Table `wiki_dispatch_intent`에 첫 전송 전 저장, 응답 유실·재시작·다음날에도 같은 키·본문, authoritative 404일 때만 재전송. 격리 n8n에서만 확인 | Data Table 생성·등록·활성화와 실제 API 호출은 Wiki API와 자격이 생긴 뒤 owner 승인으로 진행. not-found 응답 형식은 P05-T03·P06-T02가 구현 |
