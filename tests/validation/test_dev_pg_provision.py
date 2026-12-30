@@ -318,6 +318,35 @@ class ProjectProvisionTests(unittest.TestCase):
             MODULE.validate(manifest()),
         )
 
+    def test_migrations_may_own_the_table_grants(self):
+        # The Wiki's migrations give its runtime role single columns. A grant on
+        # all tables would let that role approve its own sources, and the reader
+        # would see the token hashes.
+        wiki = json.loads((SOURCE.parent / "hy-home-llm-wiki.json").read_text())
+        self.assertEqual("migrations", wiki["table_grants"])
+        sql = MODULE.sql_for(MODULE.validate(wiki))
+        for grant in (
+            "ON ALL TABLES IN",
+            "ON ALL SEQUENCES IN",
+            "ON TABLES",
+            "ON SEQUENCES",
+        ):
+            with self.subTest(grant=grant):
+                self.assertEqual(
+                    [], [x for x in sql.splitlines() if grant in x and "GRANT" in x]
+                )
+        guard = sql.index("default ACL mismatch")
+        self.assertLess(sql.index("database ownership mismatch"), guard)
+        self.assertLess(guard, sql.index("GRANT CONNECT ON DATABASE"))
+        self.assertIn("GRANT USAGE ON SCHEMA llm_wiki TO", sql)
+        self.assertIn("REVOKE ALL ON ALL TABLES IN SCHEMA llm_wiki FROM PUBLIC", sql)
+        self.assertIn("REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC", sql)
+        for value in ("provisioner", True, None):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                MODULE.validate({**manifest(), "table_grants": value})
+        with self.assertRaises(ValueError):
+            MODULE.validate({**opsflow_manifest(), "table_grants": "migrations"})
+
     def test_other_environment_and_secret_reuse_fail(self):
         for changed in (
             {"environment": "production"},

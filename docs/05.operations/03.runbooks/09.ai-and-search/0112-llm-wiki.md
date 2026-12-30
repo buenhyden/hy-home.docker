@@ -1,13 +1,13 @@
 ---
 title: 'LLM Wiki Operations Runbook'
-version: 0.6.1
+version: 0.6.2
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: '2026-12-22'
+updated: "2026-12-30"
 layer: operations
 artifact_id: RUN-0112
 created: '2026-11-30'
@@ -62,7 +62,7 @@ next_review_at: '2027-05-28'
 
 복원 순서는 다음과 같습니다.
 
-1. Wiki DB를 독립 대상에 복원합니다. pgBackRest는 cluster 전체를, 논리 백업은 관리자 `pg_dump --clean --if-exists`를 씁니다. reader 역할의 dump는 RLS 때문에 실패하므로 쓰지 않습니다.
+1. Wiki DB를 독립 대상에 복원합니다. pgBackRest는 cluster 전체를, 논리 백업은 관리자 `pg_dump --clean --if-exists`를 씁니다. reader 역할은 표를 읽을 권한이 없어 dump에 쓰지 않습니다. 발급 job은 Wiki 표의 권한을 주지 않으므로, 역할을 다시 만든 뒤에는 Wiki의 마이그레이션을 다시 실행합니다.
 2. 행 수와 digest를 원본 시점 기록과 비교합니다.
 3. tombstone을 먼저 적용하고, 이어서 현재 접근 정책과 철회 장부(철회된 client token hash, 제거된 원천)를 다시 적용합니다. 복원본에 남은 옛 권한이나 철회된 본문이 되살아나면 멈춥니다.
 4. 살아 있는 chunk만 새 세대 collection으로 재생성합니다(`collection.py --generation-only`).

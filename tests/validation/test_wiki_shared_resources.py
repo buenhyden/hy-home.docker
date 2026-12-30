@@ -433,9 +433,18 @@ class IsolatedPostgresTests(unittest.TestCase):
             "CREATE POLICY by_acl ON llm_wiki.notes"
             " USING (acl = current_setting('app.acl', true));\n"
             "INSERT INTO llm_wiki.notes VALUES (1, 'a', 'x'), (2, 'b', 'y');\n"
+            # As the Wiki's migrations do: only what the role needs.
+            f"GRANT SELECT ON llm_wiki.notes TO {r['runtime']};\n"
+            "CREATE TABLE llm_wiki.permission (id int);\n"
         )
         self.assertEqual(self.sql(r["migrator"], db, setup).returncode, 0)
         self.assertEqual(self.provision(PG_MANIFEST).returncode, 0, "rerun failed")
+        # Neither may a table and a sequence made after the rerun be open.
+        later = (
+            f"SET ROLE {r['owner']};\n"
+            "CREATE TABLE llm_wiki.later (id int);\nCREATE SEQUENCE llm_wiki.later_seq;\n"
+        )
+        self.assertEqual(self.sql(r["migrator"], db, later).returncode, 0)
         count = self.sql("postgres", db, "SELECT count(*) FROM llm_wiki.notes;")
         self.assertEqual(count.stdout.strip(), "2", "rerun lost data")
         seen = self.sql(
@@ -450,11 +459,33 @@ class IsolatedPostgresTests(unittest.TestCase):
         self.assertEqual(none.stdout.strip(), "0", "no ACL must see nothing")
         refusals = {
             "runtime DDL": (r["runtime"], db, "CREATE TABLE llm_wiki.extra (id int);"),
-            "reader write": (
+            # After the rerun above, which must not widen the grants.
+            "runtime write beyond its grant": (
+                r["runtime"],
+                db,
+                "SET app.acl = 'a'; INSERT INTO llm_wiki.notes VALUES (3, 'a', 'z');",
+            ),
+            "runtime to an ungranted table": (
+                r["runtime"],
+                db,
+                "INSERT INTO llm_wiki.permission VALUES (1);",
+            ),
+            "runtime to a later table": (
+                r["runtime"],
+                db,
+                "SELECT count(*) FROM llm_wiki.later;",
+            ),
+            "runtime to a later sequence": (
+                r["runtime"],
+                db,
+                "SELECT nextval('llm_wiki.later_seq');",
+            ),
+            "reader to a later table": (
                 r["reader"],
                 db,
-                "INSERT INTO llm_wiki.notes VALUES (3, 'a', 'z');",
+                "SELECT count(*) FROM llm_wiki.later;",
             ),
+            "reader read": (r["reader"], db, "SELECT count(*) FROM llm_wiki.notes;"),
             "migrator without SET ROLE": (
                 r["migrator"],
                 db,
@@ -484,13 +515,13 @@ class IsolatedPostgresTests(unittest.TestCase):
         )
         self.assertEqual(flags.stdout.strip(), "0")
 
-        # A logical backup by a role under RLS must fail, never drop rows.
+        # A logical backup by the reader must fail, never come out short.
         reader_dump = _docker(
             "exec", self.pg.id, "pg_dump", "-U", r["reader"], "-d", db,
             "--data-only", "-t", "llm_wiki.notes", check=False,
         )  # fmt: skip
-        self.assertNotEqual(reader_dump.returncode, 0, "reader dump hid RLS rows")
-        self.assertIn("row-level security", reader_dump.stderr)
+        self.assertNotEqual(reader_dump.returncode, 0, "reader dump hid rows")
+        self.assertIn("permission denied", reader_dump.stderr)
         full = _docker("exec", self.pg.id, "pg_dump", "-U", "postgres", "-d", db)
         restore = (
             "CREATE DATABASE wiki_restore_check;\n\\connect wiki_restore_check\n"
@@ -500,6 +531,12 @@ class IsolatedPostgresTests(unittest.TestCase):
         restored = self.sql("postgres", "postgres", restore)
         self.assertEqual(restored.returncode, 0, restored.stderr[-300:])
         self.assertEqual(restored.stdout.strip().splitlines()[-1], "2")
+
+        # Last, because it leaves the broad grants behind: a database that was once
+        # provisioned without the field is refused, not taken for a narrow one.
+        broad = {k: v for k, v in PG_MANIFEST.items() if k != "table_grants"}
+        self.assertEqual(self.provision(broad).returncode, 0)
+        self.assertNotEqual(self.provision(PG_MANIFEST).returncode, 0)
 
 
 def _jwt(key, claims):

@@ -1,13 +1,13 @@
 ---
 title: "개발 PostgreSQL"
-version: "1.2.3"
+version: "1.2.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-30"
 created: "2026-10-02"
 ---
 
@@ -26,7 +26,7 @@ created: "2026-10-02"
 #### Scope
 
 - 입력: `DEFAULT_DATA_DIR`의 새로운 `dev-pg` 디렉터리, 별도의 `${BACKUP_STATE_REPO_DIR}/dev-pgbackrest`, `DEV_PG_HOST_PORT`(기본 25433, localhost), `DEV_PG_ADMIN_USER`(기본 postgres), root의 `dev_data_net`, `dev_pg_admin_password`, `dev_pgbackrest_cipher_pass`, 플랫폼 fixture의 세 역할 비밀번호 secret. 실제 값은 저장소 밖 Docker secret으로 공급합니다.
-- 출력: `dev-pg:5432` endpoint와 `platform_dev`의 `platform_owner`(NOLOGIN), `platform_migrator`, `platform_runtime`, `platform_reader` 역할. DB와 schema `app`의 소유자는 `platform_owner`이며 migrator는 migration 때 `SET ROLE platform_owner`를 실행해야 새 객체에 기본 권한이 적용됩니다. Runtime과 reader는 DDL 권한이 없습니다.
+- 출력: `dev-pg:5432` endpoint와 `platform_dev`의 `platform_owner`(NOLOGIN), `platform_migrator`, `platform_runtime`, `platform_reader` 역할. DB와 schema `app`의 소유자는 `platform_owner`이며 migrator는 migration 때 `SET ROLE platform_owner`를 실행해야 새 객체에 기본 권한이 적용됩니다. Runtime과 reader는 DDL 권한이 없습니다. manifest에 `"table_grants": "migrations"`를 적은 프로젝트는 이 기본 권한을 받지 않습니다.
 - 범위: 별도 `dev` pgBackRest stanza, 새 PGDATA `/var/lib/postgresql/18/docker`, 2 CPU/2 GiB RAM/256 MiB SHM, 100 연결(프로젝트 login role 예산: migrator 2, runtime 10, reader 5), 연속 WAL archive(`archive_mode=on`, 보존 full 2·differential 6, `archive-push-queue-max=2GiB`). 활성화 순서는 RUN-0021이 소유하며 `dev` stanza가 먼저 있어야 합니다. `max_wal_size=2GB`는 PostgreSQL WAL 디스크 사용의 강제 상한이 아닙니다. WAL/저장소 여유를 관측해야 합니다.
 - 검증: 2026-10-03 새 secret 경로 발급, 격리 이미지 빌드, Timescale 확장 로드, 플랫폼 역할의 읽기·쓰기·DDL 권한, pgBackRest 오프라인 전체 백업과 별도 볼륨 복원을 합성 상태에서 확인했습니다. retention(full 2·differential 6)은 소스에 선언되어 백업마다 만료가 적용됩니다. HOME stanza·WAL 활성화·최초 full·격리 restore canary는 2026-10-08 통과했고, HOME PITR·R2 복구는 미실행이며 그 검증은 POL-0021이 소유합니다. 5분 RPO는 archive 성공 시의 계획값이고 RTO 실측은 없습니다.
 
@@ -36,7 +36,7 @@ created: "2026-10-02"
 
 `provision/project.py`는 명시적 JSON schema v1과 `environment=development`만 받습니다. 이름·secret 참조를 검증한 뒤 실행 시에만 `/run/secrets/`의 값을 읽습니다. 프로젝트별 이름을 shell에서 조합하지 않습니다. 이미 존재하는 DB/role은 project comment가 일치해야 재사용되며, 기존 LOGIN 역할의 비밀번호는 반복 실행 때 바뀌지 않습니다. 최초 DB 생성과 comment 사이에 중단되어도 표식이 있는 프로젝트 owner가 소유하고 ACL이 기본값이며 사용자 schema·객체가 없는 새 DB일 때만 표식을 복구합니다. 이 조건에 맞지 않는 기존 DB는 소유자 검토가 필요하며 자동 인수하지 않습니다.
 
-`provision/hy-home-llm-wiki.json`은 독립 LLM Wiki(project ID `hy-home-llm-wiki`)의 v1 manifest입니다. DB `hy_home_llm_wiki_db`, schema `llm_wiki`, owner·migrator·runtime·reader 네 역할을 선언합니다. 이 파일을 실행하는 Compose job은 없으며, 비밀번호 secret 세 개는 자격 발급 업무(WIKI-04)가 만듭니다. 격리 시험은 `tests/validation/test_wiki_shared_resources.py`가 맡습니다. 재실행해도 자료가 보존되고, RLS가 runtime 역할에 적용되며, 다른 프로젝트 DB 접속이 거부되는지 확인합니다. RLS가 있는 표는 reader 역할로 논리 백업하면 `pg_dump`가 행을 빠뜨리지 않고 실패하므로, 백업은 cluster 전체를 담는 pgBackRest나 관리자 `pg_dump`로 합니다. 격리 시험에서 관리자 dump를 새 DB에 복원해 행 수가 같음을 확인했습니다. 이 project를 되돌리려면 표식(`dev-pg:development:hy-home-llm-wiki`)이 있는 DB를 지운 뒤 같은 표식이 있는 네 역할을 지웁니다. 다른 project의 DB와 역할은 표식이 달라 대상이 되지 않습니다.
+`provision/hy-home-llm-wiki.json`은 독립 LLM Wiki(project ID `hy-home-llm-wiki`)의 v1 manifest입니다. DB `hy_home_llm_wiki_db`, schema `llm_wiki`, owner·migrator·runtime·reader 네 역할을 선언합니다. 이 파일을 실행하는 Compose job은 없으며, 비밀번호 secret 세 개는 자격 발급 업무(WIKI-04)가 만듭니다. `"table_grants": "migrations"`이므로 이 job은 표와 sequence의 권한을 주지 않습니다. 권한은 Wiki의 마이그레이션만 주고, job을 다시 실행해도 넓어지지 않습니다. 이 항목 없이 발급된 적이 있는 DB는 넓은 기본 권한이 남아 있으므로 job이 실패합니다. 그때는 소유자가 기본 권한과 reader의 권한을 거둔 뒤 다시 실행합니다. reader는 어떤 표도 읽지 못합니다. 마이그레이션은 migrator로 접속해 `SET ROLE hy_home_llm_wiki_owner`로 실행합니다(접속 주소의 `options=-c role=…`도 됩니다). 격리 시험은 `tests/validation/test_wiki_shared_resources.py`가 맡습니다. 재실행해도 자료가 보존되고, RLS가 runtime 역할에 적용되며, 다른 프로젝트 DB 접속이 거부되는지 확인합니다. reader 역할의 논리 백업은 권한이 없어 실패하므로, 백업은 cluster 전체를 담는 pgBackRest나 관리자 `pg_dump`로 합니다. 격리 시험에서 관리자 dump를 새 DB에 복원해 행 수가 같음을 확인했습니다. 이 project를 되돌리려면 표식(`dev-pg:development:hy-home-llm-wiki`)이 있는 DB를 지운 뒤 같은 표식이 있는 네 역할을 지웁니다. 다른 project의 DB와 역할은 표식이 달라 대상이 되지 않습니다.
 
 `provision/monitor.py`는 `dev-pg-exporter` 전용 `dev_pg_monitor` role을 만듭니다. 이 role은 표식(comment)이 있고 `pg_read_all_stats`·`pg_read_all_settings`와 `pg_ls_waldir()` 실행 권한만 가지며(`pg_monitor`는 회수), 다른 권한·DB 소유가 없고 세션은 읽기 전용, 연결 예산은 3입니다. 프로젝트 DB는 PUBLIC의 CONNECT를 회수하므로 이 role은 `postgres` DB에만 접속합니다. 관리자와 같은 비밀과 base64 문자 집합(16자 이상)이 아닌 비밀은 role을 바꾸기 전에 거부합니다. postgres_exporter가 잘못된 DSN을 비밀번호째 로그에 남기기 때문입니다. 허용한 두 역할 밖의 멤버십이 있거나 다른 역할을 거쳐 `pg_monitor`를 가지면 job이 실패합니다. 실행할 때마다 비밀번호를 비밀 파일에 맞추므로 비밀 파일을 바꾸고 job을 다시 실행한 뒤 exporter를 재생성하면 회전됩니다.
 
