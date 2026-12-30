@@ -1,6 +1,6 @@
 ---
 title: "Environment Onboarding"
-version: "3.0.8"
+version: "3.0.9"
 type: "governance/workspace-environment-spec"
 status: "active"
 owner: "@buenhyden"
@@ -276,6 +276,7 @@ command and does not complete any outstanding runtime or owner acceptance.
 - [Task execution maintenance](../06.maintenance/0004-task-execution.md)
 - [Managed execution and parallel dispatch architecture](../02.architecture/01.descriptions/0005-managed-execution-and-parallel-dispatch.md)
 - [Infrastructure, Compose and supply-chain architecture](../02.architecture/01.descriptions/0006-infrastructure-compose-and-supply-chain.md)
+- [Implemented Docker platform architecture](../02.architecture/01.descriptions/0007-implemented-docker-platform-architecture.md)
 - [Repository README](../../../README.md)
 - [Scripts README](../../../scripts/README.md)
 - [Tests README](../../../tests/README.md)

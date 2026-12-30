@@ -216,6 +216,7 @@ flowchart LR
 
 - [WS-AD-0003 CI/CD and Quality Gate Orchestration](0003-ci-cd-and-quality-gate-orchestration.md)
 - [WS-AD-0005 Managed Task Execution, Dispatch and Host Admission](0005-managed-execution-and-parallel-dispatch.md)
+- [WS-AD-0007 Implemented Docker Platform Architecture](0007-implemented-docker-platform-architecture.md)
 - [Environment Onboarding](../../05.environment/0001-onboarding.md)
 - [Validation Routing](../../04.quality/0004-validation-routing.md)
 - [Infrastructure README](../../../../infra/README.md)
