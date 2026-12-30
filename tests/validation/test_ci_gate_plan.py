@@ -102,7 +102,11 @@ def _invocation_identity(
     return invocation.gate_id, invocation.entrypoint.as_posix(), invocation.argv
 
 
-def _rebind_diff_gate(
+# Every execution context runs this gate, so a forbidden rebind of it is always seen.
+_REBOUND_GATE = "leaf.operations-catalog"
+
+
+def _rebind_gate(
     gates: contract.GateRegistry,
     entrypoint: pathlib.PurePosixPath,
     argv: tuple[str, ...] = (),
@@ -111,7 +115,7 @@ def _rebind_diff_gate(
         gates,
         nodes=tuple(
             dataclasses.replace(node, entrypoint=entrypoint, argv=argv)
-            if node.gate_id == "leaf.local-shell-syntax"
+            if node.gate_id == _REBOUND_GATE
             else node
             for node in gates.nodes
         ),
@@ -1729,18 +1733,17 @@ class CiGateRunnerContractTests(unittest.TestCase):
         baseline = "leaf.compose-baseline-regressions"
         control = "leaf.repo-contracts-control-plane-regressions"
         integrity = "leaf.repository-integrity-regressions"
-        shell = "leaf.local-shell-syntax"
         supply = "leaf.supply-chain-fixture-policy"
         for path, expected in (
             ("scripts/operations/seaweedfs-isolated-restore.py", {baseline}),
             ("scripts/validation/check-text-style.py", {control}),
             ("scripts/validation/check-agent-governance-contract.py", {integrity}),
-            ("scripts/knowledge/report-graphify-health.sh", {shell, integrity}),
-            ("scripts/lib/ops/compose-core-readiness.sh", {shell, supply}),
-            ("scripts/operations/sync-update-ledger.sh", {shell, supply, integrity}),
-            ("scripts/security/seed-grype-db-cache.sh", {shell, supply}),
-            ("scripts/security/verify-sample-service-supply-chain.sh", {shell, supply}),
-            ("scripts/validation/check-candidate-preflight.sh", {shell, integrity}),
+            ("scripts/knowledge/report-graphify-health.sh", {integrity}),
+            ("scripts/lib/ops/compose-core-readiness.sh", {supply}),
+            ("scripts/operations/sync-update-ledger.sh", {supply, integrity}),
+            ("scripts/security/seed-grype-db-cache.sh", {supply}),
+            ("scripts/security/verify-sample-service-supply-chain.sh", {supply}),
+            ("scripts/validation/check-candidate-preflight.sh", {integrity}),
             ("tests/lib/ops/_support.py", {supply}),
         ):
             with self.subTest(path=path):
@@ -3183,7 +3186,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
                     with self.subTest(context=context, path=path, argv=argv):
                         with self.assertRaises(contract.GateContractError) as raised:
                             runner.build_public_validation_plan(
-                                _rebind_diff_gate(gates, path, argv),
+                                _rebind_gate(gates, path, argv),
                                 contract.public_root_gate_ids(
                                     public, public.suite_names
                                 ),
@@ -3213,7 +3216,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
             with self.subTest(context=context, argv=argv):
                 with self.assertRaises(contract.GateContractError) as raised:
                     runner.build_public_validation_plan(
-                        _rebind_diff_gate(gates, runner._INTERNAL_ADAPTER_PATH, argv),
+                        _rebind_gate(gates, runner._INTERNAL_ADAPTER_PATH, argv),
                         roots,
                         public,
                         public.suite_names,
@@ -3231,7 +3234,7 @@ class CiGateRunnerContractTests(unittest.TestCase):
             with self.subTest(context=context, argv=argv):
                 with self.assertRaises(contract.GateContractError) as raised:
                     runner.build_public_validation_plan(
-                        _rebind_diff_gate(gates, runner._INTERNAL_ADAPTER_PATH, argv),
+                        _rebind_gate(gates, runner._INTERNAL_ADAPTER_PATH, argv),
                         roots,
                         public,
                         public.suite_names,
@@ -3245,14 +3248,14 @@ class CiGateRunnerContractTests(unittest.TestCase):
             "-v",
         )
         plan = runner.build_public_validation_plan(
-            _rebind_diff_gate(gates, runner._INTERNAL_ADAPTER_PATH, unique_argv),
+            _rebind_gate(gates, runner._INTERNAL_ADAPTER_PATH, unique_argv),
             roots,
             public,
             public.suite_names,
             runner.ExecutionContext.LOCAL,
         )
         self.assertIn(
-            ("leaf.local-shell-syntax", runner._INTERNAL_ADAPTER_PATH, unique_argv),
+            (_REBOUND_GATE, runner._INTERNAL_ADAPTER_PATH, unique_argv),
             {(item.gate_id, item.entrypoint, item.argv) for item in plan},
         )
 

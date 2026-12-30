@@ -1822,9 +1822,10 @@ files:
   kind: validator
   authority: .pre-commit-config.yaml
   lifecycle: active
-  mutation: none
+  mutation: check-write
   consumers:
   - .pre-commit-config.yaml
+  - scripts/hooks/post-tool-validate.sh
   disposition: retain
   successor: null
   tests:

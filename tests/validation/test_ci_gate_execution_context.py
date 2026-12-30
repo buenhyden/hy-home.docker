@@ -1338,10 +1338,10 @@ class DescriptorExecutionTests(unittest.TestCase):
                         (
                             dataclasses.replace(
                                 _invocation(
-                                    "leaf.shell-syntax",
+                                    "leaf.diff-hygiene",
                                     "scripts/lib/gate/ci_gate_adapters.py",
                                 ),
-                                argv=("check-shell-syntax",),
+                                argv=("check-diff-hygiene",),
                             ),
                         ),
                         {"PATH": os.environ.get("PATH", os.defpath)},
@@ -1431,10 +1431,10 @@ class DescriptorExecutionTests(unittest.TestCase):
         plan = (
             dataclasses.replace(
                 _invocation(
-                    "leaf.shell-syntax",
+                    "leaf.diff-hygiene",
                     "scripts/lib/gate/ci_gate_adapters.py",
                 ),
-                argv=("check-shell-syntax",),
+                argv=("check-diff-hygiene",),
             ),
             dataclasses.replace(
                 _invocation(

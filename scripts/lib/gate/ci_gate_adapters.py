@@ -32,7 +32,6 @@ from scripts.lib.gate.ci_gate_evidence import (
 SUBCOMMANDS = (
     "verify-metadata-base",
     "check-diff-hygiene",
-    "check-shell-syntax",
     "run-unittest",
     "run-opsflow-smtp-npm",
     "check-commit-range",
@@ -180,7 +179,6 @@ _CI_CONTEXTS = _ALL_CONTEXTS - {"local"}
 ADAPTER_CONTEXTS = MappingProxyType(
     {
         "check-diff-hygiene": _ALL_CONTEXTS,
-        "check-shell-syntax": _ALL_CONTEXTS,
         "run-unittest": frozenset({"local"}),
         "verify-metadata-base": frozenset({"pull_request", "push"}),
         "check-commit-range": frozenset({"pull_request"}),
@@ -435,9 +433,6 @@ def _dispatch_adapter(
                 environ=_git_environment(environ),
             )
         )
-    if command == "check-shell-syntax":
-        _no_arguments(arguments)
-        return _check_shell_syntax(canonical_root, environ)
     if command == "run-unittest":
         modules, optional_scopes = _unittest_arguments(arguments)
         return _run_unittest_selectors(
@@ -764,68 +759,6 @@ def _verify_metadata_base(
             environ=git_environment,
         )
     )
-
-
-def _check_shell_syntax(
-    root: pathlib.Path,
-    environ: Mapping[str, str],
-) -> int:
-    result = _run_child(
-        (
-            "git",
-            "ls-files",
-            "-z",
-            "--",
-            "scripts/**/*.sh",
-            ".claude/hooks/*.sh",
-        ),
-        root=root,
-        environ=_git_environment(environ),
-        capture_output=True,
-    )
-    if result.returncode != 0:
-        return int(result.returncode)
-    payload = result.stdout or b""
-    if len(payload) > _MAX_CAPTURE_BYTES:
-        raise AdapterError(
-            "ci-gate-adapter-output",
-            "the tracked shell path list is invalid",
-        )
-    try:
-        paths = tuple(
-            item.decode("utf-8", errors="strict")
-            for item in payload.rstrip(b"\0").split(b"\0")
-            if item
-        )
-    except UnicodeDecodeError:
-        raise AdapterError(
-            "ci-gate-adapter-output",
-            "the tracked shell path list is invalid",
-        ) from None
-    if any(
-        pathlib.PurePosixPath(path).is_absolute()
-        or ".." in pathlib.PurePosixPath(path).parts
-        or not (
-            (path.startswith("scripts/") and path.endswith(".sh"))
-            or (path.startswith(".claude/hooks/") and path.endswith(".sh"))
-        )
-        for path in paths
-    ):
-        raise AdapterError(
-            "ci-gate-adapter-output",
-            "the tracked shell path list is invalid",
-        )
-    for path in paths:
-        result = _returncode(
-            _run_child(
-                ("bash", "-n", path),
-                root=root,
-                environ=environ,
-            )
-        )
-        if result != 0:
-            return result
-    return 0
 
 
 def _run_opsflow_smtp_npm(

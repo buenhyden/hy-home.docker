@@ -43,6 +43,7 @@ esac
 PROJECT_DIR="${CODEX_PROJECT_DIR:-${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}}"
 cd "$PROJECT_DIR"
 
+TEXT_STYLE_CHECKER="$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../validation/check-text-style.py"
 HOOK_PAYLOAD_MODULE="$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../lib/hooks/tool_payload.py"
 CHANGED_PATH_TEXT="$(
   python3 -c '
@@ -69,65 +70,17 @@ JSON_SYNTAX_FILES=()
 PYTHON_STYLE_FILES=()
 MARKDOWN_STYLE_FILES=()
 SCRIPT_STYLE_FILES=()
-
-format_text_file_basics() {
-  local file="$1"
-  local mode="$2"
-  python3 - "$file" "$mode" <<'PY'
-from __future__ import annotations
-
-import io
-import pathlib
-import sys
-
-path = pathlib.Path(sys.argv[1])
-if not path.is_file():
-    raise SystemExit(0)
-
-data = path.read_bytes()
-try:
-    text = data.decode("utf-8")
-except UnicodeDecodeError:
-    raise SystemExit(0)
-
-if "\x00" in text:
-    raise SystemExit(0)
-
-# Mirror pre-commit-hooks trailing-whitespace and end-of-file-fixer: lines
-# split on LF only, a CRLF ending is kept for mixed-line-ending, and every
-# trailing ASCII whitespace byte goes. A form feed or U+2028 inside a line
-# stays where it is. This hook never removes extra final blank lines.
-def strip_line(line: bytes) -> bytes:
-    if line.endswith(b"\r\n"):
-        return line[:-2].rstrip() + b"\r\n"
-    if line.endswith(b"\n"):
-        return line[:-1].rstrip() + b"\n"
-    return line.rstrip()
-
-
-new_data = b"".join(strip_line(line) for line in io.BytesIO(data).readlines())
-if new_data and not new_data.endswith((b"\n", b"\r")):
-    new_data += b"\n"
-if new_data != data:
-    if sys.argv[2] == "check":
-        raise SystemExit(
-            f"{path}: trailing whitespace or a missing final newline; "
-            "fix it, or run post-tool-validate.sh --write"
-        )
-    path.write_bytes(new_data)
-PY
-}
+TEXT_STYLE_FILES=()
+DOCKERFILES=()
+WORKFLOW_FILES=()
+TOML_FILES=()
 
 for rel in "${CHANGED_PATHS[@]}"; do
   if [[ -f "$rel" && "$rel" != graphify-out/* ]]; then
     EXISTING_CHANGED_FILES+=("$rel")
     case "$rel" in
     *.md | *.sh | *.yml | *.yaml | *.json)
-      if [[ "$check_only" -eq 0 ]]; then
-        format_text_file_basics "$rel" write
-      else
-        format_text_file_basics "$rel" check
-      fi
+      TEXT_STYLE_FILES+=("$rel")
       ;;
     esac
   fi
@@ -137,6 +90,15 @@ for rel in "${CHANGED_PATHS[@]}"; do
   fi
   if [[ "$rel" =~ \.ya?ml$ && -f "$rel" ]]; then
     YAML_STYLE_FILES+=("$rel")
+  fi
+  if [[ "$rel" =~ (^|/)(Dockerfile|Dockerfile\.[^/]+)$ && "$rel" != *.dockerignore && -f "$rel" ]]; then
+    DOCKERFILES+=("$rel")
+  fi
+  if [[ "$rel" =~ ^\.github/workflows/.*\.ya?ml$ && -f "$rel" ]]; then
+    WORKFLOW_FILES+=("$rel")
+  fi
+  if [[ "$rel" =~ \.toml$ && -f "$rel" ]]; then
+    TOML_FILES+=("$rel")
   fi
   if [[ "$rel" =~ \.json$ && -f "$rel" ]]; then
     JSON_SYNTAX_FILES+=("$rel")
@@ -151,6 +113,12 @@ for rel in "${CHANGED_PATHS[@]}"; do
     MARKDOWN_STYLE_FILES+=("$rel")
   fi
 done
+
+if [[ "${#TEXT_STYLE_FILES[@]}" -gt 0 ]]; then
+  text_style=(--check all)
+  [[ "$check_only" -eq 1 ]] || text_style=(--write)
+  python3 "$TEXT_STYLE_CHECKER" "${text_style[@]}" -- "${TEXT_STYLE_FILES[@]}"
+fi
 
 # `.pre-commit-config.yaml` registers no shfmt hook, so shell files have no
 # registered formatting owner and this hook runs none. See
@@ -203,16 +171,41 @@ if [[ "${#MARKDOWN_STYLE_FILES[@]}" -gt 0 && -f .markdownlint-cli2.yaml ]]; then
     printf '%s\n' 'NOT_RUN markdownlint-cli2 (tool not installed; the commit and CI gates still run it)' >&2
   fi
 fi
+if [[ "${#DOCKERFILES[@]}" -gt 0 ]]; then
+  if command -v hadolint >/dev/null 2>&1; then
+    hadolint "${DOCKERFILES[@]}"
+  else
+    printf '%s\n' 'NOT_RUN hadolint (tool not installed; the commit and CI gates still run it)' >&2
+  fi
+fi
+if [[ "${#WORKFLOW_FILES[@]}" -gt 0 ]]; then
+  if command -v actionlint >/dev/null 2>&1; then
+    actionlint "${WORKFLOW_FILES[@]}"
+  else
+    printf '%s\n' 'NOT_RUN actionlint (tool not installed; the commit and CI gates still run it)' >&2
+  fi
+fi
+if [[ "${#EXISTING_CHANGED_FILES[@]}" -gt 0 && -f .gitleaks.toml ]]; then
+  # The output names the file and the rule; --redact keeps the value out of it.
+  if command -v gitleaks >/dev/null 2>&1; then
+    for file in "${EXISTING_CHANGED_FILES[@]}"; do
+      gitleaks dir --no-banner --log-level=error --redact --verbose --config=.gitleaks.toml "$file"
+    done
+  else
+    printf '%s\n' 'NOT_RUN gitleaks (tool not installed; the commit and CI gates still run it)' >&2
+  fi
+fi
 if [[ "${#EXISTING_CHANGED_FILES[@]}" -gt 0 ]]; then
   git diff --check -- "${EXISTING_CHANGED_FILES[@]}"
+fi
+if [[ "${#TOML_FILES[@]}" -gt 0 ]]; then
+  python3 -c 'import sys, tomllib
+for name in sys.argv[1:]:
+    with open(name, "rb") as source:
+        tomllib.load(source)' "${TOML_FILES[@]}"
 fi
 if [[ "${#JSON_SYNTAX_FILES[@]}" -gt 0 ]]; then
   for file in "${JSON_SYNTAX_FILES[@]}"; do
     python3 -m json.tool "$file" >/dev/null
-  done
-fi
-if [[ "${#SHELL_STYLE_FILES[@]}" -gt 0 ]]; then
-  for file in "${SHELL_STYLE_FILES[@]}"; do
-    bash -n "$file"
   done
 fi

@@ -34,7 +34,7 @@ class AgentGovernanceCiRoutingTests(unittest.TestCase):
         config = yaml.safe_load((ROOT / ".pre-commit-config.yaml").read_text())
         hooks = [hook for repo in config["repos"] for hook in repo["hooks"]]
         for hook in hooks:
-            if hook["id"] in {"trailing-whitespace", "check-trailing-whitespace"}:
+            if hook["id"] == "check-trailing-whitespace":
                 self.assertIn("diff", hook.get("exclude_types", []))
             else:
                 self.assertNotIn("diff", hook.get("exclude_types", []))
@@ -831,93 +831,39 @@ class AgentGovernanceCiRoutingTests(unittest.TestCase):
                     self.assertNotIn(absent, result.stderr)
 
     def test_post_tool_checks_shell_files_outside_scripts(self) -> None:
+        """ShellCheck decides, and it also refuses a file that does not parse."""
+
         for relative in ("infra/example.sh", "tests/example.sh", "example.sh"):
-            for check in ("shellcheck", "syntax"):
-                with (
-                    self.subTest(path=relative, check=check),
-                    tempfile.TemporaryDirectory() as directory,
-                ):
-                    repo = pathlib.Path(directory)
-                    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
-                    target = repo / relative
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    target.write_text(
-                        "#!/bin/sh\nif then\n"
-                        if check == "syntax"
-                        else "#!/bin/sh\necho ok\n",
-                        encoding="utf-8",
-                    )
-                    before = target.read_bytes()
-                    fake_bin = repo / "fake-bin"
-                    fake_bin.mkdir()
-                    # shfmt stays on PATH and always fails: the hook must not
-                    # reach for an unregistered formatter, so only the tool
-                    # named by `check` can decide this subcase.
-                    self._write_executable(fake_bin / "shfmt", "#!/bin/sh\nexit 37\n")
-                    self._write_executable(
-                        fake_bin / "shellcheck",
-                        "#!/bin/sh\nexit "
-                        + ("37" if check == "shellcheck" else "0")
-                        + "\n",
-                    )
-                    result = subprocess.run(
-                        ["bash", str(POST_TOOL), "--check"],
-                        cwd=repo,
-                        input=json.dumps({"tool_input": {"file_path": relative}}),
-                        capture_output=True,
-                        text=True,
-                        env={
-                            "PATH": f"{fake_bin}:/usr/bin:/bin",
-                            "CODEX_PROJECT_DIR": str(repo),
-                        },
-                        check=False,
-                    )
-                    if check == "syntax":
-                        self.assertNotEqual(0, result.returncode)
-                        self.assertIn(relative, result.stderr)
-                    else:
-                        self.assertEqual(37, result.returncode, result.stderr)
-                    self.assertEqual(before, target.read_bytes())
-
-    def test_post_tool_checks_each_changed_shell_file_for_syntax(self) -> None:
-        """`bash -n` names the offending file, whatever the host has installed.
-
-        The syntax case has to reach `bash -n` to prove anything, and ShellCheck
-        rejects the same file first as a parse error on stdout. Whether that
-        happens depended on the host: a runner with /usr/bin/shellcheck failed
-        this case while a workstation whose shellcheck sits outside the
-        restricted PATH passed it. The lint step is stubbed out so the reporter
-        is always the one under test.
-        """
-
-        with tempfile.TemporaryDirectory() as directory:
-            repo = pathlib.Path(directory)
-            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
-            scripts = repo / "scripts"
-            scripts.mkdir()
-            (scripts / "first.sh").write_text(
-                "#!/bin/sh\necho valid\n", encoding="utf-8"
-            )
-            (scripts / "second.sh").write_text("#!/bin/sh\nif then\n", encoding="utf-8")
-            fake_bin = repo / "fake-bin"
-            fake_bin.mkdir()
-            self._write_executable(fake_bin / "shellcheck", "#!/bin/sh\nexit 0\n")
-            result = subprocess.run(
-                ["bash", str(POST_TOOL), "--check"],
-                cwd=repo,
-                input=json.dumps(
-                    {"tool_input": {"files": ["scripts/first.sh", "scripts/second.sh"]}}
-                ),
-                capture_output=True,
-                text=True,
-                env={
-                    "PATH": f"{fake_bin}:/usr/bin:/bin",
-                    "CODEX_PROJECT_DIR": str(repo),
-                },
-                check=False,
-            )
-            self.assertNotEqual(0, result.returncode)
-            self.assertIn("second.sh", result.stderr)
+            with (
+                self.subTest(path=relative),
+                tempfile.TemporaryDirectory() as directory,
+            ):
+                repo = pathlib.Path(directory)
+                subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+                target = repo / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text("#!/bin/sh\necho ok\n", encoding="utf-8")
+                before = target.read_bytes()
+                fake_bin = repo / "fake-bin"
+                fake_bin.mkdir()
+                # shfmt stays on PATH and always fails: the hook must not
+                # reach for an unregistered formatter.
+                self._write_executable(fake_bin / "shfmt", "#!/bin/sh\nexit 1\n")
+                self._write_executable(fake_bin / "shellcheck", "#!/bin/sh\nexit 37\n")
+                result = subprocess.run(
+                    ["bash", str(POST_TOOL), "--check"],
+                    cwd=repo,
+                    input=json.dumps({"tool_input": {"file_path": relative}}),
+                    capture_output=True,
+                    text=True,
+                    env={
+                        "PATH": f"{fake_bin}:/usr/bin:/bin",
+                        "CODEX_PROJECT_DIR": str(repo),
+                    },
+                    check=False,
+                )
+                self.assertEqual(37, result.returncode, result.stderr)
+                self.assertEqual(before, target.read_bytes())
 
 
 class InfraAndStyleSkillHelperTests(unittest.TestCase):
@@ -1555,7 +1501,7 @@ class InfraAndStyleSkillHelperTests(unittest.TestCase):
                 (tools / "shell.args").read_text(encoding="utf-8").splitlines(),
             )
             self.assertEqual(
-                ["-c", ".yamllint", "-s", "infra/config.yml"],
+                ["-c", ".yamllint", "infra/config.yml"],
                 (tools / "yaml.args").read_text(encoding="utf-8").splitlines(),
             )
             (tools / "shell.exit").write_text("37", encoding="utf-8")
@@ -2364,11 +2310,48 @@ class PostToolFormattingOwnershipTests(unittest.TestCase):
             recorded = (fake_bin / "argv").read_text(encoding="utf-8").split()
             self.assertIn(self._registered_shellcheck_severity(), recorded)
 
-    def test_post_tool_normalizer_agrees_with_the_registered_owner(self) -> None:
-        """Expected bytes are what pre-commit-hooks v6.0.0 leaves.
+    def test_post_tool_runs_each_registered_checker_on_its_files(self) -> None:
+        """What only ran at commit time also answers right after an edit."""
 
-        trailing-whitespace splits lines on LF only and keeps CRLF, so a form
-        feed or U+2028 inside a line and a CRLF ending must survive the hook.
+        for relative, body, tool in (
+            ("app/Dockerfile", "FROM scratch\n", "hadolint"),
+            (".github/workflows/a.yml", "name: a\n", "actionlint"),
+            ("note.md", "# Note\n", "gitleaks"),
+        ):
+            with (
+                self.subTest(tool=tool),
+                tempfile.TemporaryDirectory() as directory,
+            ):
+                repo = self._repo(directory)
+                target = repo / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(body, encoding="utf-8")
+                (repo / ".gitleaks.toml").write_text("", encoding="utf-8")
+                fake_bin = repo / "fake-bin"
+                fake_bin.mkdir()
+                self._write_executable(
+                    fake_bin / tool,
+                    '#!/bin/sh\nprintf "%s\\n" "$@" > "$(dirname "$0")/argv"\nexit 37\n',
+                )
+                result = self._run(repo, relative, path_prefix=f"{fake_bin}:")
+                self.assertEqual(37, result.returncode, result.stderr)
+                recorded = (fake_bin / "argv").read_text(encoding="utf-8").split()
+                self.assertIn(relative, recorded)
+                if tool == "gitleaks":
+                    self.assertIn("--redact", recorded)
+
+    def test_post_tool_refuses_a_broken_toml_file(self) -> None:
+        for body, expected in (("a = 1\n", 0), ("a = \n", 1)):
+            with self.subTest(body=body), tempfile.TemporaryDirectory() as directory:
+                repo = self._repo(directory)
+                (repo / "tool.toml").write_text(body, encoding="utf-8")
+                self.assertEqual(expected, self._run(repo, "tool.toml").returncode)
+
+    def test_post_tool_normalizer_agrees_with_the_registered_owner(self) -> None:
+        """The edit hook writes what the commit check accepts.
+
+        Lines split on LF only and CRLF stays, so a form feed or U+2028 inside a
+        line and a CRLF ending must survive the hook.
         """
 
         cases = {
@@ -2378,6 +2361,8 @@ class PostToolFormattingOwnershipTests(unittest.TestCase):
             "a  \r\nb\r\n": b"a\r\nb\r\n",
             "a \t": b"a\n",
             "a \nb\t\n": b"a\nb\n",
+            "a\n\n\n": b"a\n",
+            "\n": b"",
         }
         for original, expected in cases.items():
             with (
@@ -2391,6 +2376,17 @@ class PostToolFormattingOwnershipTests(unittest.TestCase):
 
                 self.assertEqual(0, result.returncode, result.stdout + result.stderr)
                 self.assertEqual(expected, (repo / "note.md").read_bytes())
+                checked = subprocess.run(
+                    [
+                        sys.executable,
+                        str(TEXT_STYLE_CHECKER),
+                        "--check",
+                        "all",
+                        str(repo / "note.md"),
+                    ],
+                    check=False,
+                )
+                self.assertEqual(0, checked.returncode)
 
 
 class RequestPrecedenceContractTests(unittest.TestCase):
@@ -2435,9 +2431,14 @@ class ReadOnlyCommitStyleTests(unittest.TestCase):
     def test_commit_formatter_invocations_are_read_only(self) -> None:
         config = yaml.safe_load((ROOT / ".pre-commit-config.yaml").read_text())
         hooks = {hook["id"]: hook for repo in config["repos"] for hook in repo["hooks"]}
-        for name in ("end-of-file-fixer", "trailing-whitespace"):
-            self.assertEqual(["manual"], hooks[name]["stages"])
-        self.assertEqual(["--fix=no"], hooks["mixed-line-ending"]["args"])
+        # One script owns the rule; no upstream fixer or line-ending hook repeats it.
+        self.assertFalse(
+            {"end-of-file-fixer", "trailing-whitespace", "mixed-line-ending"}
+            & set(hooks)
+        )
+        self.assertIn(
+            "* text=auto eol=lf", (ROOT / ".gitattributes").read_text().splitlines()
+        )
         self.assertEqual(["--check"], hooks["ruff-format"]["args"])
         self.assertEqual(["--check"], hooks["oxfmt"]["args"])
         self.assertEqual(["--deny-warnings"], hooks["oxlint"]["args"])
@@ -2446,14 +2447,9 @@ class ReadOnlyCommitStyleTests(unittest.TestCase):
         self.assertIs(
             False, yaml.safe_load((ROOT / ".markdownlint-cli2.yaml").read_text())["fix"]
         )
-        for checked, formatter in (
-            ("check-end-of-file", "end-of-file-fixer"),
-            ("check-trailing-whitespace", "trailing-whitespace"),
-        ):
+        for checked in ("check-end-of-file", "check-trailing-whitespace"):
             self.assertEqual(["text"], hooks[checked]["types"])
-            self.assertEqual(
-                hooks[formatter].get("exclude"), hooks[checked].get("exclude")
-            )
+            self.assertNotIn("--write", hooks[checked]["entry"])
         self.assertIn("diff", hooks["check-trailing-whitespace"]["exclude_types"])
         self.assertNotIn("diff", hooks["check-end-of-file"].get("exclude_types", []))
 
@@ -2467,9 +2463,6 @@ class ReadOnlyCommitStyleTests(unittest.TestCase):
             self.assertTrue(all(selector.search(path) for path in scripts))
             self.assertFalse(any(selector.search(path) for path in others))
         for name in (
-            "end-of-file-fixer",
-            "trailing-whitespace",
-            "mixed-line-ending",
             "check-end-of-file",
             "check-trailing-whitespace",
         ):
@@ -4216,24 +4209,13 @@ class HookOutputAndMainPushTests(unittest.TestCase):
         self.assertNotIn("pre-push", config["default_install_hook_types"])
         self.assertNotIn("pre-push", config["default_stages"])
         # Upstream manifests declare pre-push for some hooks; pin them back.
-        for hook_id in (
-            "check-added-large-files",
-            "end-of-file-fixer",
-            "trailing-whitespace",
-        ):
-            hook = next(
-                hook
-                for repo in config["repos"]
-                for hook in repo["hooks"]
-                if hook["id"] == hook_id
-            )
-            self.assertEqual(
-                ["pre-commit", "manual"]
-                if hook_id == "check-added-large-files"
-                else ["manual"],
-                hook["stages"],
-                hook_id,
-            )
+        hook = next(
+            hook
+            for repo in config["repos"]
+            for hook in repo["hooks"]
+            if hook["id"] == "check-added-large-files"
+        )
+        self.assertEqual(["pre-commit", "manual"], hook["stages"])
         hooks = [hook for repo in config["repos"] for hook in repo["hooks"]]
         self.assertFalse(any(hook["id"] == "block-main-push" for hook in hooks))
 

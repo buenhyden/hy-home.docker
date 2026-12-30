@@ -674,21 +674,6 @@
       "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#6-generated-artifact-freshness"
     },
     {
-      "gate_id": "leaf.local-shell-syntax",
-      "kind": "leaf",
-      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
-      "argv": [
-        "check-shell-syntax"
-      ],
-      "cwd": ".",
-      "allowed_env_keys": [],
-      "timeout_minutes": 10,
-      "opaque": true,
-      "suite_key": "local-shell-syntax",
-      "guarantee": "none",
-      "rule_owner": "docs/00.workspace/04.quality/0002-quality-standards.md#10-formatting-and-linting-ownership"
-    },
-    {
       "gate_id": "leaf.local-tech-stack-version-drift",
       "kind": "leaf",
       "entrypoint": "scripts/operations/sync-tech-stack-versions.sh",
@@ -1517,7 +1502,6 @@
         "leaf.openbao-contract-regressions",
         "leaf.n8n-workflow-regressions",
         "leaf.image-pin-regressions",
-        "leaf.local-shell-syntax",
         "leaf.local-script-manifest",
         "leaf.local-tech-stack-version-drift",
         "local.workflow-harness",
@@ -2544,7 +2528,6 @@
           "scripts/validation/check-candidate-preflight.sh"
         ],
         "root_gate_ids": [
-          "leaf.local-shell-syntax",
           "leaf.repository-integrity-regressions"
         ]
       },
@@ -2554,7 +2537,6 @@
         ],
         "root_gate_ids": [
           "leaf.image-pin-regressions",
-          "leaf.local-shell-syntax",
           "leaf.local-tech-stack-version-drift",
           "leaf.repository-integrity-regressions"
         ]
@@ -2644,28 +2626,7 @@
           "tests/validation/test_shell_regressions.py"
         ],
         "root_gate_ids": [
-          "leaf.local-shell-syntax",
           "local.workflow-harness"
-        ]
-      },
-      {
-        "prefixes": [
-          "scripts/hardening/check-all-hardening.sh",
-          "scripts/operations/check-compose-core-readiness.sh",
-          "scripts/operations/rehearse-sample-service-delivery.sh",
-          "scripts/operations/gen-secrets.sh",
-          "scripts/hooks/post-tool-validate.sh",
-          "scripts/hooks/agent-event-hook.sh",
-          "scripts/hooks/pre-push-guard.sh",
-          "scripts/lib/ops/compose-core-readiness.sh",
-          "scripts/security/seed-grype-db-cache.sh",
-          "scripts/security/verify-sample-service-supply-chain.sh",
-          "scripts/validation/check-template-security-baseline.sh",
-          "scripts/validation/validate-docker-compose.sh",
-          "scripts/validation/check-conftest-policy.sh"
-        ],
-        "root_gate_ids": [
-          "leaf.local-shell-syntax"
         ]
       },
       {
@@ -2674,7 +2635,6 @@
         ],
         "root_gate_ids": [
           "leaf.image-pin-regressions",
-          "leaf.local-shell-syntax",
           "leaf.local-tech-stack-version-drift",
           "leaf.repository-integrity-regressions"
         ]

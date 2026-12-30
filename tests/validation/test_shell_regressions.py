@@ -1,8 +1,7 @@
 """Run the shell regression suites that no gate reached on their own.
 
 `scripts/manifest.yaml` names both scripts as the tests of their libraries,
-but the shell-syntax gate only parses `scripts/**/*.sh`, so neither suite
-ever ran. Each test executes one suite and requires its own exit status.
+but no Python suite started them. Each test executes one suite and requires its own exit status.
 """
 
 from __future__ import annotations

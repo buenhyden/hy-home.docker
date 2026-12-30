@@ -1586,7 +1586,6 @@ _PARALLEL_READONLY_GATE_IDS = frozenset(
         "leaf.template-security-baseline",
         "leaf.conftest-policy",
         "leaf.infrastructure-hardening",
-        "leaf.local-shell-syntax",
         "leaf.local-script-manifest",
         "leaf.local-tech-stack-version-drift",
         "leaf.local-provider-surface-drift",

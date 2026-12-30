@@ -113,8 +113,8 @@ Change-specific verification, security, reliability, generated freshness, and lo
 | QUALITY-STANDARDS-R215 | Wording-only edits | Forbidden: requiring model execution or a second all-files sweep | none | none |
 | QUALITY-STANDARDS-R216 | Always | Required: retain negative cases for authorization, ownership, symlinks and fail-closed execution | none | none |
 | QUALITY-STANDARDS-R217 | A smaller suite | Forbidden: missing behavioral coverage | none | none |
-| QUALITY-STANDARDS-R218 | Commit time | Required: check end-of-file and trailing whitespace read-only, mixed-line-ending with `--fix=no`, Ruff format and Oxfmt with `--check` and markdownlint with `fix: false` | none | none |
-| QUALITY-STANDARDS-R219 | A fix is needed | Required: run the existing manual fix hooks, `ruff format`, `oxfmt` or `markdownlint-cli2 --fix` separately on named files, review the fix diff, restage only the needed files or hunks and commit normally | none | none |
+| QUALITY-STANDARDS-R218 | Commit time | Required: check end-of-file and trailing whitespace read-only, Ruff format and Oxfmt with `--check` and markdownlint with `fix: false` | none | none |
+| QUALITY-STANDARDS-R219 | A fix is needed | Required: run `check-text-style.py --write`, `ruff format`, `oxfmt` or `markdownlint-cli2 --fix` separately on named files, review the fix diff, restage only the needed files or hunks and commit normally | none | none |
 | QUALITY-STANDARDS-R220 | Always | Forbidden: a checker adding unstaged content to the index on its own | none | none |
 | QUALITY-STANDARDS-R221 | Always | Forbidden: adding a separate formatting tool | none | none |
 | QUALITY-STANDARDS-R222 | Shared formatter and linter invocations | Required: `.pre-commit-config.yaml` owns them and registered project-local package scripts own their package scope | none | none |
@@ -351,9 +351,8 @@ execution. A smaller suite must not mean missing behavioral coverage.
 ### 10. Formatting and Linting Ownership
 
 At commit time, end-of-file and trailing whitespace are checked by
-read-only checkers, mixed-line-ending runs with `--fix=no`, Ruff format and Oxfmt
-with `--check`, and markdownlint with `fix: false`. When a fix is needed, run the
-existing `end-of-file-fixer` and `trailing-whitespace` manual hooks,
+read-only checkers, Ruff format and Oxfmt run with `--check`, and markdownlint with `fix: false`. When a fix is needed, run the
+registered `scripts/validation/check-text-style.py --write`,
 `ruff format`, `oxfmt`, or `markdownlint-cli2 --fix` separately on named files.
 Review the fix diff, restage only the needed files or hunks, and commit
 normally. A checker must never add unstaged content to the index on its own,

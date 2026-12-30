@@ -14,7 +14,6 @@ trim_trailing_whitespace = true
 indent_size = 4
 
 # Docker secret files are read verbatim; a trailing newline becomes part of the
-# secret. `pre-commit`'s end-of-file-fixer never sees them because they are
-# untracked.
+# secret. They are untracked, so the commit check never sees them.
 [secrets/**/*.txt]
 insert_final_newline = false

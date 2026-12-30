@@ -1,33 +1,8 @@
-# Rules for every Dockerfile under infra/ (POL-0095).
+# Rules for every Dockerfile under infra/ (POL-0095). Hadolint refuses an untagged
+# or `latest` base (DL3006, DL3007), so no rule here repeats that.
 package dockerfile
 
 import rego.v1
-
-stage_names contains lower(name) if {
-	some instruction in input[_]
-	instruction.Cmd == "from"
-	count(instruction.Value) == 3
-	name := instruction.Value[2]
-}
-
-deny contains msg if {
-	some instruction in input[_]
-	instruction.Cmd == "from"
-	image := instruction.Value[0]
-	image != "scratch"
-	not lower(image) in stage_names
-	not startswith(image, "$")
-	not contains(image, ":")
-	not contains(image, "@")
-	msg := sprintf("FROM %s has no tag", [image])
-}
-
-deny contains msg if {
-	some instruction in input[_]
-	instruction.Cmd == "from"
-	endswith(instruction.Value[0], ":latest")
-	msg := sprintf("FROM %s uses latest", [instruction.Value[0]])
-}
 
 deny contains msg if {
 	some instruction in input[_]

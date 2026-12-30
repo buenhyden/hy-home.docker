@@ -24,19 +24,7 @@ repos:
       - id: check-merge-conflict
       - id: check-symlinks
       - id: check-toml
-      # Oxfmt owns the ends of JavaScript and TypeScript lines and files.
-      - id: end-of-file-fixer
-        stages: [manual]
-        exclude: '\.([cm]?[jt]s|[jt]sx)$'
       - id: check-json
-      - id: mixed-line-ending
-        args: [--fix=no]
-        exclude: '\.([cm]?[jt]s|[jt]sx)$'
-      - id: trailing-whitespace
-        stages: [manual]
-        exclude: '\.([cm]?[jt]s|[jt]sx)$'
-        # Unified diff context markers must remain byte-identical.
-        exclude_types: [diff]
 
   # --- 2. Linting (YAML, Markdown, Shell) ---
   - repo: https://github.com/adrienverge/yamllint.git
@@ -134,7 +122,9 @@ repos:
         stages: [commit-msg]
         args: [--allow-abort, --message-length-limit=75, --commit-msg-file]
 
-  # Read-only counterparts; upstream manual hooks remain the formatting owners.
+  # The one owner of trailing whitespace and the final newline; `--write` with the
+  # same script fixes named files. Oxfmt owns both for JavaScript and TypeScript,
+  # `.gitattributes` the line endings, and diff context markers stay as they are.
   - repo: local
     hooks:
       - id: check-end-of-file
