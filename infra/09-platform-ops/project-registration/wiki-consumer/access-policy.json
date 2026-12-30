@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "hy-home-llm-wiki",
   "audience": "hy-home-llm-wiki-api",
-  "status": "PLANNED_OUTPUT: routes and paths are this workspace's proposal to the Wiki app; nothing is issued or routed yet",
+  "status": "PLANNED_OUTPUT: no token is issued and the Wiki does not run yet; the routes for server B are declared in traefik/dynamic/wiki.yml",
   "routes": [
     {
       "id": "ui",
@@ -329,7 +329,7 @@
       ],
       "global_read_only_key": "qdrant_read_only_api_key reads every collection; it is the Prometheus scrape key and never a Wiki credential (v18 R17-W01)",
       "revocation": "short exp; rotating qdrant_api_key revokes every token at once and also affects blog-data",
-      "delivery": "two folders outside the repository, qdrant-reader/ and qdrant-collector/ (0750), each with the file key (0640, group of WIKI_SECRETS_GID); a new token is written beside it and renamed over it before the old one expires, without a restart"
+      "delivery": "two folders outside the repository, qdrant-reader/ and qdrant-collector/ (0750), each with the file key (0640, group of WIKI_SECRETS_GID); a new token is written beside it and renamed over it before the old one expires, without a restart; hyhome-wiki-tokens.timer does it every 30 minutes with a lifetime of two hours for both"
     },
     "historical": "the vault-notes tokens without exp are the retired Spec task acceptance for blog-data and are not a pattern for Wiki tokens",
     "client_tokens": "the Wiki stores only the SHA-256 and the lifetime of a client token, in its own database"

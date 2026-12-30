@@ -1,0 +1,11 @@
+[Unit]
+Description=Renew the Qdrant tokens of the LLM Wiki every 30 minutes
+
+[Timer]
+# Soon after a boot: with an expired token a waiting job is given up after 90 seconds.
+OnBootSec=20s
+OnCalendar=*:10/30
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

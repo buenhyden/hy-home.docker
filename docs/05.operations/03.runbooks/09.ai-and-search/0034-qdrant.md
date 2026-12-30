@@ -1,13 +1,13 @@
 ---
 title: "Qdrant Health and Recovery Triage Runbook"
-version: "2.2.1"
+version: "2.2.2"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "RUN-0034"
 parent_ids:
@@ -160,7 +160,7 @@ docker ps --filter name=^traefik$ --filter name=^qdrant$ --format '{{.Names}} {{
 snapshot·cluster API를 다루는 관리 key이고, 두 token의 서명 key이기도 하다. `rw` token은 collection을 만들거나 지우지 못하므로
 `vault-notes`와 payload index(`path`, `root`)는 미리 있어야 한다(2026-11-28 blog-data가 만들었다). token은 출력하지 않고
 0700 임시 디렉터리의 0600 파일로만 쓴다. 출력된 디렉터리 경로는 4·5단계에 쓴다. `exp`가 없으므로 `qdrant_api_key`를 회전할 때만
-무효가 된다. 회전하면 두 token을 다시 만들어 전달한다. Qdrant가 2단계로 JWT RBAC를 켠 뒤부터 token이 받아들여진다.
+무효가 된다. 회전하면 두 token을 다시 만들어 전달하고, LLM Wiki의 토큰은 Qdrant 재생성 뒤 `sudo systemctl start hyhome-wiki-tokens.service`로 바로 갱신한다(설치한 경우, RUN-0112). Qdrant가 2단계로 JWT RBAC를 켠 뒤부터 token이 받아들여진다.
 
 ```bash
 t=$(mktemp -d)
@@ -182,7 +182,7 @@ echo "$t"; ls -l "$t"
 기대: `vault-notes-read.jwt`와 `vault-notes-write.jwt`가 둘 다 `-rw-------`, 153·155 byte다.
 
 서버 B가 이미 `qdrant_api_key`를 받았다면 먼저 그 key를 회전한다(새 key는 32자 이상, Qdrant 재생성). 그다음 이 단계로 두 token을 새로 만들어
-4단계로 전달하고, 서버 B 쪽에서 관리 key를 지우게 한다. 회전으로 이전 key와 이전 token은 모두 무효가 된다.
+4단계로 전달하고, 서버 B 쪽에서 관리 key를 지우게 한다. 회전으로 이전 key와 이전 token은 모두 무효가 되므로 LLM Wiki의 토큰도 위와 같이 갱신한다.
 
 **4. 전달.** HOME OpenBao에는 서버 B로 보내는 경로가 아직 없으므로([SearXNG runbook](0110-searxng.md) 7단계 3번과 같이)
 서버 B가 SSH로 받아 바로 그 사용자만 읽는 파일에 쓴다. 화면·채팅·명령 인자를 거치지 않는다.

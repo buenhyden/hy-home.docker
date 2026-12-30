@@ -1,0 +1,30 @@
+[Unit]
+Description=Renew the Qdrant tokens of the LLM Wiki
+Documentation=file:///home/hyunyoun/data/hy-home.docker/docs/05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md
+
+[Service]
+Type=oneshot
+User=hyunyoun
+Group=hyunyoun
+ExecStart=/usr/bin/python3 -I /home/hyunyoun/data/hy-home.docker/infra/04-data/qdrant/provision/wiki_tokens.py /home/hyunyoun/data/hy-home.docker/secrets/data/qdrant/qdrant_api_key.txt /home/hyunyoun/.local/share/hy-home/wiki-runtime /home/hyunyoun/backups/metrics/hyhome_wiki_qdrant_token.prom
+# A failed run leaves the old tokens; the next one in 30 minutes tries again.
+Restart=no
+TimeoutStartSec=60
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ReadWritePaths=/home/hyunyoun/.local/share/hy-home/wiki-runtime /home/hyunyoun/backups/metrics
+SyslogIdentifier=hyhome-wiki-tokens
+
+# No [Install] section: only the timer is enabled.
