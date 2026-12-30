@@ -127,7 +127,7 @@ def _template_outline(
                 h3 = title
             else:
                 continue
-            bodies.setdefault((h2, h3), [])  # type: ignore[arg-type]
+            bodies.setdefault((h2, h3), [])
             previous = ""
             continue
         if not line:
@@ -177,7 +177,7 @@ def _frontmatter_properties(root: pathlib.Path) -> Mapping[str, Mapping[str, obj
         schema.get("properties"), Mapping
     ):
         raise RegistryError("frontmatter schema has no properties")
-    return schema["properties"]  # type: ignore[return-value]
+    return schema["properties"]
 
 
 def _schema_data_type(spec: Mapping[str, object]) -> str:
@@ -248,7 +248,7 @@ def _structural_headings(
     profile: Mapping[str, object],
     conditional: Mapping[str, object],
 ) -> list[dict[str, object]]:
-    required_keys = set(profile.get("required_frontmatter", ()))  # type: ignore[arg-type]
+    required_keys = set(profile.get("required_frontmatter", ()))
     grammar = (
         "{{UPPER_SNAKE_CASE}}" if source.endswith(".md") else "__UPPER_SNAKE_CASE__"
     )
@@ -438,7 +438,7 @@ def _metadata(
         ).items():
             for name in names:
                 by_status.setdefault(str(name), []).append(str(status))
-        required = set(profile.get("required_frontmatter", ()))  # type: ignore[arg-type]
+        required = set(profile.get("required_frontmatter", ()))
         fixed = profile.get("frontmatter_values") or {}
         fields = []
         for name in dict.fromkeys(
@@ -488,7 +488,7 @@ def _tables(
     ids: dict[tuple[str, str | None], str] = {}
     for heading in headings:
         ids[(str(heading["title"]), None)] = str(heading["section_id"])
-        for child in heading["children"]:  # type: ignore[union-attr]
+        for child in heading["children"]:
             ids[(str(heading["title"]), str(child["title"]))] = str(child["section_id"])
     dictionary = common.get("table_column_definitions")
     tables = []
@@ -522,13 +522,13 @@ def _tables(
             # A bound role's columns, types and requiredness are the core's.
             owners = {
                 str(item["section_id"]): str(h2_section["title_en"])
-                for h2_section in core["sections"]  # type: ignore[union-attr]
+                for h2_section in core["sections"]
                 for item in (h2_section, *h2_section.get("subsections", ()))
             }
             match = next(
                 (
                     table
-                    for table in core["tables"]  # type: ignore[union-attr]
+                    for table in core["tables"]
                     if [column["label"] for column in table["columns"]] == cells
                     and owners.get(str(table["section_id"])) == h2
                 ),
@@ -583,8 +583,7 @@ def _extensions(
 ) -> list[dict[str, object]]:
     definitions = common.get("profile_exception_definitions")
     declared = [
-        (str(item["kind"]), item.get("owner"))
-        for item in profile.get("exceptions", ())  # type: ignore[union-attr]
+        (str(item["kind"]), item.get("owner")) for item in profile.get("exceptions", ())
     ]
     if profile.get("free_form_sections"):
         declared.append(("free-form-sections", None))
@@ -614,7 +613,7 @@ def template_definition(
     missing = [field for field in TEMPLATE_DEFINITION_FIELDS if field not in role]
     if missing:
         raise RegistryError(f"{template_id} lacks authored fields: {missing}")
-    profile_id = str(role["profiles"][0])  # type: ignore[index]
+    profile_id = str(role["profiles"][0])
     profile = registry.profiles.get(profile_id)
     if profile is None:
         raise RegistryError(f"{template_id} names an unknown profile: {profile_id}")
@@ -778,7 +777,7 @@ def role_design_findings(
                     for h3 in h2["children"]
                 ],
             )
-            for h2 in headings  # type: ignore[union-attr]
+            for h2 in headings
         ]
         expected = [
             (
@@ -786,10 +785,10 @@ def role_design_findings(
                 _core_required(section),
                 [
                     (sub["title_en"], _core_required(sub))
-                    for sub in section["subsections"]  # type: ignore[union-attr]
+                    for sub in section["subsections"]
                 ],
             )
-            for section in core["sections"]  # type: ignore[union-attr]
+            for section in core["sections"]
         ]
         if actual != expected:
             findings.append(
@@ -800,20 +799,20 @@ def role_design_findings(
                 )
             )
         core_places: dict[str, tuple[str, str | None]] = {}
-        for section in core["sections"]:  # type: ignore[union-attr]
+        for section in core["sections"]:
             core_places[str(section["section_id"])] = (str(section["title_en"]), None)
-            for sub in section["subsections"]:  # type: ignore[union-attr]
+            for sub in section["subsections"]:
                 core_places[str(sub["section_id"])] = (
                     str(section["title_en"]),
                     str(sub["title_en"]),
                 )
         expected_places = [
             core_places.get(str(table["section_id"]), ("", None))
-            for table in core["tables"]  # type: ignore[union-attr]
+            for table in core["tables"]
         ]
         h2_owned = {h2 for h2, h3 in expected_places if h3 is None}
         places: dict[str, tuple[str, str | None]] = {}
-        for h2 in headings:  # type: ignore[union-attr]
+        for h2 in headings:
             places[str(h2["section_id"])] = (str(h2["title"]), None)
             for h3 in h2["children"]:
                 places[str(h3["section_id"])] = (str(h2["title"]), str(h3["title"]))
@@ -829,14 +828,14 @@ def role_design_findings(
                 place(places.get(str(table["section"]), ("", None))),
                 [(str(c["key"]), bool(c["required"])) for c in table["columns"]],
             )
-            for table in definition["tables"]  # type: ignore[union-attr]
+            for table in definition["tables"]
         )
         expected_tables = sorted(
             (
                 place(key),
                 [(str(c["label"]), bool(c["required"])) for c in table["columns"]],
             )
-            for key, table in zip(expected_places, core["tables"], strict=True)  # type: ignore[arg-type]
+            for key, table in zip(expected_places, core["tables"], strict=True)
         )
         if actual_tables != expected_tables:
             findings.append(
@@ -893,12 +892,12 @@ def role_design_contract_findings(
     if failure:
         return [failure]
     try:
-        Draft202012Validator.check_schema(schema)  # type: ignore[arg-type]
+        Draft202012Validator.check_schema(schema)
     except SchemaError as error:
         return [("role-design-source-invalid", schema_path, error.message)]
     findings = [
         ("role-design-source-invalid", source, error.message)
-        for error in Draft202012Validator(schema).iter_errors(core)  # type: ignore[arg-type]
+        for error in Draft202012Validator(schema).iter_errors(core)
     ]
     if findings or not isinstance(core, Mapping):
         return findings or [("role-design-source-invalid", source, "not an object")]
@@ -907,7 +906,7 @@ def role_design_contract_findings(
         contract["contract_version"],
     ):
         return [("role-design-identity", source, "id or version differs")]
-    core_roles = {str(role["role"]): role for role in core["roles"]}  # type: ignore[union-attr]
+    core_roles = {str(role["role"]): role for role in core["roles"]}
     bindings: dict[str, str] = {}
     named: set[str] = set()
     for template_id, role in registry.template_roles.items():
@@ -960,7 +959,7 @@ def core_role_definition(
     core = _pinned_core(
         root, str(contract["source_path"]), str(contract["source_sha256"])
     )
-    for role in core["roles"]:  # type: ignore[union-attr]
+    for role in core["roles"]:
         if role["role"] == name:
             return role
     raise RegistryError(f"{template_id} names an unknown core role: {name}")

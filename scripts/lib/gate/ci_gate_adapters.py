@@ -499,7 +499,7 @@ def _run_child(
         "pass_fds": pass_fds,
     }
     try:
-        process = subprocess.Popen(  # type: ignore[arg-type]
+        process = subprocess.Popen(
             list(argv),
             **keyword_arguments,
         )

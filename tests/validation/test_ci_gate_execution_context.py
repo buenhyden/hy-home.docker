@@ -734,13 +734,13 @@ class DescriptorExecutionTests(unittest.TestCase):
         self.assertEqual(2, len(captures))
         environments = [capture["env"] for capture in captures]
         self.assertEqual(
-            environments[0]["HOME"],  # type: ignore[index]
-            environments[1]["HOME"],  # type: ignore[index]
+            environments[0]["HOME"],
+            environments[1]["HOME"],
         )
         for environment in environments:
-            self.assertEqual("C.UTF-8", environment["LANG"])  # type: ignore[index]
+            self.assertEqual("C.UTF-8", environment["LANG"])
             self.assertRegex(
-                environment["HYHOME_CI_GATE_ROOT"],  # type: ignore[index]
+                environment["HYHOME_CI_GATE_ROOT"],
                 r"\A/proc/self/fd/[0-9]+\Z",
             )
             self.assertNotIn("GIT_DIR", environment)
@@ -748,16 +748,11 @@ class DescriptorExecutionTests(unittest.TestCase):
             self.assertNotIn("NODE_OPTIONS", environment)
             self.assertNotEqual(
                 "/tmp/hostile",
-                environment["PYTHONPATH"],  # type: ignore[index]
+                environment["PYTHONPATH"],
             )
-        self.assertFalse(pathlib.Path(environments[0]["HOME"]).exists())  # type: ignore[index]
+        self.assertFalse(pathlib.Path(environments[0]["HOME"]).exists())
         self.assertTrue(all(capture["shell"] is False for capture in captures))
-        self.assertTrue(
-            all(
-                capture["item"].entrypoint_fd >= 0  # type: ignore[union-attr]
-                for capture in captures
-            )
-        )
+        self.assertTrue(all(capture["item"].entrypoint_fd >= 0 for capture in captures))
         self._assert_runner_rejects_immutable_and_dangerous_allowed_env_keys()
 
     def test_timeout_returns_124_and_home_is_cleaned(self) -> None:
@@ -1117,7 +1112,7 @@ class DescriptorExecutionTests(unittest.TestCase):
                 verified,
                 {"PATH": path_value, "CI": "true"},
                 python_bootstrap=home / "py",
-                store=_SpyStore(),  # type: ignore[arg-type]
+                store=_SpyStore(),
             )
         finally:
             os.close(root_fd)
@@ -2951,7 +2946,7 @@ class DescriptorExecutionTests(unittest.TestCase):
             scan_interrupt = KeyboardInterrupt("private scandir interrupt")
 
             def open_proc_root(*args: object, **kwargs: object) -> int:
-                descriptor = real_open(*args, **kwargs)  # type: ignore[arg-type]
+                descriptor = real_open(*args, **kwargs)
                 proc_descriptors.append(descriptor)
                 return descriptor
 

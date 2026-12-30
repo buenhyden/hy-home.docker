@@ -1,13 +1,13 @@
 ---
 title: "Agentic Engineering Policy"
-version: "4.7.0"
+version: "4.8.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Agentic Engineering Policy
   layer: agent
-updated: "2026-12-30"
+updated: "2026-12-31"
 ---
 
 # Agentic Engineering Policy
@@ -61,7 +61,7 @@ Provider-neutral agent execution, delegation, capability intake, and Task eviden
 | AGENTIC-R25 | Always | Required: authored native `provider.md` files own loading and syntax differences only | none | none |
 | AGENTIC-R26 | Always | Required: treat `.agents/` as canonical input | none | none |
 | AGENTIC-R27 | Always | Forbidden: the shared PostToolUse hook rewriting files | none | none |
-| AGENTIC-R28 | Changed Markdown, shell, Python, JavaScript, TypeScript, Dockerfile, workflow, YAML, TOML and JSON | Required: the shared PostToolUse hook reports trailing whitespace or a missing final newline (Python through `ruff format --check`, JavaScript and TypeScript through `oxfmt --check`), runs `shellcheck`, `yamllint`, `ruff`, `ty`, `oxlint`, `hadolint`, `actionlint`, `markdownlint-cli2` and, on every changed file, `gitleaks` where available with the registered arguments, then `git diff --check` and a TOML and JSON syntax check | none | none |
+| AGENTIC-R28 | Changed Markdown, shell, Python, JavaScript, TypeScript, Dockerfile, workflow, YAML, TOML and JSON | Required: the shared PostToolUse hook reports trailing whitespace or a missing final newline (Python through `ruff format --check`, JavaScript and TypeScript through `oxfmt --check`), runs `shellcheck`, `yamllint`, `ruff`, `ty`, `oxlint`, `hadolint`, `actionlint`, `markdownlint-cli2` and, on every changed file, `gitleaks` where available with the registered arguments, then the workflow contract, provider projection and tech-stack checks for a changed input of theirs, `git diff --check` and a TOML and JSON syntax check | none | none |
 | AGENTIC-R29 | A PostToolUse validation failure on Claude or Codex | Required: it reaches the model as `additionalContext` with exit 0 | none | none |
 | AGENTIC-R30 | Fixing validation findings | Allowed: `scripts/hooks/post-tool-validate.sh --write` as the explicit fix under formatting ownership | none | none |
 | AGENTIC-R31 | Always | Forbidden: tracking `.vscode/` or `.idea/` in Git | none | none |
@@ -184,6 +184,9 @@ Provider-neutral agent execution, delegation, capability intake, and Task eviden
   on changed files where those tools are available with the lint arguments that
   `.pre-commit-config.yaml` registers, then runs `git diff --check` and a TOML and JSON syntax check. `hadolint` reads
   Dockerfiles, `actionlint` workflows, and `gitleaks` every changed file with its value redacted.
+  A changed workflow, agent surface, Compose file or Dockerfile also runs its
+  repository check when that answers within two seconds; the document, catalog,
+  manifest and governance contract checks stay with the commit and CI gates.
   A failure reaches the model as `additionalContext` with exit 0,
   because neither Claude nor Codex shows a hook's other non-zero exits to the
   model. On Antigravity the PostToolUse hook only captures and validates nothing.

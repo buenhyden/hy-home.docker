@@ -12,6 +12,10 @@
 [src]
 exclude = ["graphify-out"]
 
+# Only `ty: ignore[rule]` silences a finding; a mypy-style comment does nothing.
+[analysis]
+respect-type-ignore-comments = false
+
 [environment]
 python-version = "3.14"
 

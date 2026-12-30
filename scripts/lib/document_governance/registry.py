@@ -237,7 +237,7 @@ def package_generation(
         common.get("lifecycle_generation") == 8
         and isinstance(placement, Mapping)
         and match is not None
-        and int(match.group(1)) >= int(placement.get("first_package", 0))  # type: ignore[arg-type]
+        and int(match.group(1)) >= int(placement.get("first_package", 0))
     ):
         return 8
     return corpus_generation(common)
@@ -921,7 +921,7 @@ def _validate_section_forms(
     headings = {value for value in values if isinstance(value, str)}
     profiles = {
         profile.get("id"): profile
-        for profile in raw.get("profiles", ())  # type: ignore[union-attr]
+        for profile in raw.get("profiles", ())
         if isinstance(profile, Mapping)
     }
     for heading in sorted(headings ^ set(forms)):
@@ -3644,7 +3644,7 @@ def _registry_from_document(
         profiles=profiles,
         lifecycle_initial_statuses=lifecycle_initial_statuses,
         lifecycle_terminal_statuses=lifecycle_terminal_statuses,
-        template_roles=_freeze(roles_raw),  # type: ignore[arg-type]
+        template_roles=_freeze(roles_raw),
         lifecycles=lifecycles,
         identity_spaces=MappingProxyType(
             {
@@ -3657,7 +3657,7 @@ def _registry_from_document(
         indexes=MappingProxyType(
             {str(key): str(value) for key, value in indexes_raw.items()}
         ),
-        common=_freeze(raw.get("common", {})),  # type: ignore[arg-type]
+        common=_freeze(raw.get("common", {})),
     )
 
 

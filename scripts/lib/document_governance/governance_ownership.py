@@ -104,7 +104,7 @@ def check(root: pathlib.Path = ROOT) -> list[Finding]:
     except (OSError, OperationsAuthorityError, UnicodeError, ValueError) as error:
         return [("ownership-unreadable", where, str(error))]
     errors = sorted(
-        Draft202012Validator(schema).iter_errors(register),  # type: ignore[arg-type]
+        Draft202012Validator(schema).iter_errors(register),
         key=lambda error: list(map(str, error.absolute_path)),
     )
     if errors:
@@ -125,7 +125,7 @@ def check(root: pathlib.Path = ROOT) -> list[Finding]:
     findings: list[Finding] = []
     active_owners: dict[str, str] = {}
     seen: set[str] = set()
-    for entry in register["entries"]:  # type: ignore[index]
+    for entry in register["entries"]:
         rule = entry["rule_id"]
         active = entry["status"] == "active"
         if rule in seen:

@@ -684,7 +684,7 @@ def validate_record(
                         type_precedence[
                             _relation_record(
                                 typed_manifest, parent_id, record
-                            ).artifact_type  # type: ignore[union-attr]
+                            ).artifact_type
                         ],
                         parent_id,
                     ),
@@ -1621,7 +1621,7 @@ def _declares_execution_items(
     contract = common.get("execution_items")
     if (
         record.artifact_type != "task"
-        or (corpus_generation(common) or 0) < 6  # type: ignore[operator]
+        or (corpus_generation(common) or 0) < 6
         or not isinstance(contract, Mapping)
     ):
         return False
@@ -1640,7 +1640,7 @@ def _declares_execution_items(
         table = next(
             (
                 item
-                for item in (core or {}).get("tables", ())  # type: ignore[union-attr]
+                for item in (core or {}).get("tables", ())
                 if item["table_id"] == "task.work_items"
             ),
             None,

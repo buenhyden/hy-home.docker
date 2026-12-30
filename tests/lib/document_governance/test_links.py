@@ -1290,7 +1290,7 @@ assert parse_local_markdown_links(source, "<a " + " " * 100_000) == ()
         self.assertIn("\x00", links[-2].decoded_target)
         self.assertIn("\x1f", links[-1].decoded_target)
         with self.assertRaises(dataclasses.FrozenInstanceError):
-            links[0].line = 99  # type: ignore[misc]
+            links[0].line = 99
 
     def test_graph_ignores_fences_and_resolves_relative_links_and_anchors(self) -> None:
         from scripts.lib.document_governance.links import build_document_graph

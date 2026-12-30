@@ -1,13 +1,13 @@
 ---
 title: "DAG Deployment Operations Policy"
-version: "2.0.4"
+version: "2.1.0"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0052"
 parent_ids:
@@ -43,7 +43,7 @@ next_review_at: "2027-05-13"
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| POL-0052-R1 | 모든 DAG | 필수: `ruff` 또는 `flake8` linting을 통과한다 | none | none |
+| POL-0052-R1 | 모든 DAG | 필수: Ruff 린트·형식과 ty 타입 검사를 통과한다 | none | none |
 | POL-0052-R2 | 특별히 필요한 경우가 아닐 때 | 필수: `catchup=False`를 명시적으로 설정한다 | none | none |
 | POL-0052-R3 | DAG 작성 | 허용: TaskFlow API(`@dag`, `@task`) 사용 | none | none |
 | POL-0052-R4 | secret mounting | 허용: `AIRFLOW__CORE__FERNET_KEY_CMD`(`cat /run/secrets/airflow_fernet_key`)를 통한 mounting | none | none |
@@ -51,7 +51,7 @@ next_review_at: "2027-05-13"
 | POL-0052-R6 | 항상 | 금지: task 밖의 top-level database connection | none | none |
 
 - **Required**:
-  - 모든 DAG는 `ruff` 또는 `flake8` linting을 통과해야 한다.
+  - 모든 DAG는 Ruff 린트·형식과 ty 타입 검사를 통과해야 한다.
   - 특별히 필요한 경우가 아니면 `catchup=False`를 명시적으로 설정해야 한다.
 - **Allowed**:
   - TaskFlow API(`@dag`, `@task`) 사용.

@@ -1,13 +1,13 @@
 ---
 title: "Agent Quality and Security Standards"
-version: "4.4.0"
+version: "4.5.0"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-QUA-0002"
 ---
 
@@ -372,7 +372,8 @@ and no separate formatting tool is added.
   Both are registered hooks and both are pinned in `ruff.toml`, which owns the
   format settings and the selected lint rules with the measurement behind each
   selection and each exception. ty is the Python type checker; `ty.toml` names
-  each rule that stays off and why. No other Python linter, formatter or type
+  each rule that stays off and why. Only `ty: ignore[rule]` silences a finding;
+  a mypy-style `type: ignore` does nothing. No other Python linter, formatter or type
   checker is used.
   Oxfmt is the JavaScript and TypeScript formatter and Oxlint is their linter,
   pinned in `.oxfmtrc.json` and `.oxlintrc.json`. Oxfmt also owns the line
