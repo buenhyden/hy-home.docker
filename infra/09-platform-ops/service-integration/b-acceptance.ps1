@@ -71,6 +71,11 @@ $Cases = @(
   Case 'file/blog-export.yml/drive-note-ack' 'blog-export' "/v1/drive-notes/$Uuid/acks" @(401) 'POST'
   Case 'file/hermes-otlp.yml/hermes-otlp' 'hermes-otlp' '/v1/traces' @(401) 'POST'
   Case 'file/blog-receiver-otlp.yml/blog-receiver-otlp' 'blog-receiver-otlp' '/v1/metrics' @(401) 'POST'
+  # The LLM Wiki; 502 until it runs. The search reads its body before the bearer.
+  Case 'file/wiki.yml/wiki-mcp' 'wiki' '/mcp' @(401) 'POST'
+  Case 'file/wiki.yml/wiki-search' 'wiki' '/v1/search' @(422) 'POST'
+  Case 'file/wiki.yml/wiki-evidence' 'wiki' "/v1/evidence/$Uuid/0" @(401)
+  Case 'wiki/jobs-unrouted' 'wiki' '/v1/jobs' @(404)
 )
 
 # HttpClient with redirects off returns 3xx as a response; Invoke-WebRequest

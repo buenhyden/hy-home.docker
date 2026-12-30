@@ -5983,6 +5983,10 @@ ROUTES_WITHOUT_SSO = {
     # Q07 crawl API: per-consumer bearer checked by crawl4ai-gate
     "crawl4ai-api": "gate-consumer-bearer",
     "firecrawl-api": "gate-consumer-bearer",
+    # LLM Wiki for Hermes (traefik/dynamic/wiki.yml): the API checks the bearer
+    "wiki-mcp": "gateway-bearer-and-ip-allowlist",
+    "wiki-search": "gateway-bearer-and-ip-allowlist",
+    "wiki-evidence": "gateway-bearer-and-ip-allowlist",
 }
 
 
