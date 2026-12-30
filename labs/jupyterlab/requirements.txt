@@ -1,6 +1,6 @@
 mlflow==3.18.1
 polars==1.44.2
-pyarrow==23.0.1
+pyarrow==26.0.1
 duckdb==1.5.5
 psycopg[binary]==3.3.6
 boto3==1.43.75
