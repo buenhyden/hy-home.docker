@@ -130,7 +130,7 @@ class OperationsCatalogTopologyTests(unittest.TestCase):
             self.assertEqual(set(), finding_codes(root))
             self.assertEqual(7, len(self.role_paths))
 
-    def _fixture(self) -> tuple[tempfile.TemporaryDirectory[str], pathlib.Path]:
+    def _fixture(self) -> tuple[contextlib.ExitStack, pathlib.Path]:
         directory = tempfile.TemporaryDirectory()
         root = pathlib.Path(directory.name)
         shutil.copytree(self.small_tree, root, dirs_exist_ok=True)

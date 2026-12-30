@@ -1198,11 +1198,8 @@ def _previous_status(
     profiles: Mapping[str, object] | None = None,
 ) -> str | None:
     loaded = _metadata_at_ref(root, path, base_ref, profiles)
-    return (
-        loaded.get("status")
-        if isinstance(loaded, dict) and isinstance(loaded.get("status"), str)
-        else None
-    )
+    status = loaded.get("status") if isinstance(loaded, dict) else None
+    return status if isinstance(status, str) else None
 
 
 def _record_from_text(

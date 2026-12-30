@@ -613,7 +613,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
     server_version = "crawl4ai-gate"
     sys_version = ""
 
-    def log_message(self, *args):  # the default line would print the path and peer
+    def log_message(
+        self, format, *args
+    ):  # the default line would print the path and peer
         pass
 
     def _send(self, status, body, retry_after=None):

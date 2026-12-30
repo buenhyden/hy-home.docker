@@ -409,7 +409,7 @@ class ExecutionTimeoutFactsTests(unittest.TestCase):
         case.api = lambda *a, **k: {"id": "e1", "status": "new"}
         case.fixture.logs_contain = lambda role, text: False
 
-        def wait_until(probe, message, seconds, failure=None):
+        def wait_until(probe, message, seconds, failure):
             self.assertFalse(probe())
             failure()
             raise RehearsalFailure(message)

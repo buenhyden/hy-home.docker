@@ -230,12 +230,14 @@ class Jobs:
             self.registry.admit(url, source_id)
         except Blocked as exc:
             state, reason = "blocked", str(exc)
-        return self.db.execute(
+        job_id = self.db.execute(
             "INSERT INTO jobs (idempotency_key, source_id, url, state, max_attempts,"
             " next_attempt_at, deadline_at, reason, updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
             (key, source_id, url, state, max_attempts, now, now + deadline_seconds,
              reason, now),
         ).lastrowid  # fmt: skip
+        assert job_id is not None  # an INSERT that did not raise has a row
+        return job_id
 
     def cancel(self, job_id: int) -> None:
         self._set(

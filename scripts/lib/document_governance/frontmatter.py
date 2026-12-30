@@ -6,6 +6,7 @@ import dataclasses
 import pathlib
 from collections.abc import Mapping
 from types import MappingProxyType
+from typing import Any
 
 import yaml
 
@@ -116,7 +117,7 @@ def parse_frontmatter_text(text: str) -> dict[str, object]:
     return dict(loaded)
 
 
-def _freeze(value: object, active: set[int] | None = None) -> object:
+def _freeze(value: Any, active: set[int] | None = None) -> Any:
     """Return a deeply immutable value, rejecting recursive YAML aliases."""
 
     if not isinstance(value, (Mapping, list, tuple, set, frozenset)):

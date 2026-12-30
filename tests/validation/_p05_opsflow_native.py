@@ -331,7 +331,7 @@ class P05Fixture(legacy.NativeFixture):
     def _n8n_env(self):
         return (*super()._n8n_env(), "NODE_EXTRA_CA_CERTS=/run/secrets/p05-ca.pem")
 
-    def start_n8n(self, values):
+    def start_n8n(self, secrets_):
         # The historical raw-log custody schema admits exactly its old files.
         # This TLS fixture keeps only the existing closed readiness facts.
         def closed_diagnostic(_directory, _files, receipt, _result):
@@ -340,7 +340,7 @@ class P05Fixture(legacy.NativeFixture):
         with mock.patch.object(
             evidence, "retain_failure_output", side_effect=closed_diagnostic
         ):
-            return super().start_n8n(values)
+            return super().start_n8n(secrets_)
 
     @contextmanager
     def roles(self):

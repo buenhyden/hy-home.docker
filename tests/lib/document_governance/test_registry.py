@@ -10,6 +10,7 @@ import sys
 import tempfile
 import time
 import unittest
+from collections.abc import Callable
 from unittest import mock
 
 from jsonschema import Draft202012Validator
@@ -3086,7 +3087,7 @@ class DocumentRegistryTests(unittest.TestCase):
 
     def test_invalid_registry_mutations_fail_closed(self) -> None:
         raw = json.loads(DEFAULT_REGISTRY.read_text(encoding="utf-8"))
-        mutations: dict[str, object] = {
+        mutations: dict[str, Callable[[dict], object]] = {
             "duplicate-profile-id": lambda value: value["profiles"].append(
                 dict(value["profiles"][0])
             ),

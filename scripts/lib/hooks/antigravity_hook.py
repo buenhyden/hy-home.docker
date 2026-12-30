@@ -324,7 +324,7 @@ def to_envelope(
 
 def pre_tool_decision(
     status: int, output: str, envelope: dict[str, object] | None
-) -> dict[str, str]:
+) -> dict[str, object]:
     """Merge every guard result; any denial or failure wins over allow."""
     reasons: list[str] = []
     if envelope is None or status != 0:

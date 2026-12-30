@@ -24,6 +24,7 @@ import threading
 import time
 from collections.abc import Mapping
 from types import MappingProxyType
+from typing import NoReturn
 
 if __package__ in {None, ""}:
     _BOOTSTRAP_ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -515,7 +516,7 @@ class _ProcessLifecycle:
 
 
 class _GateArgumentParser(argparse.ArgumentParser):
-    def error(self, message: str) -> None:
+    def error(self, message: str) -> NoReturn:
         raise GateContractError(
             "ci-gate-cli-arguments",
             "arguments",

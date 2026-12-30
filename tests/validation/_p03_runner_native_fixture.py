@@ -523,7 +523,7 @@ def run_normal_javascript_diagnostic(case) -> None:
     case.fixture.receipt["native"] = "PARTIAL"
 
 
-RUNNER_SUBNET_POOL = ipaddress.ip_network("10.251.0.0/16")
+RUNNER_SUBNET_POOL = ipaddress.IPv4Network("10.251.0.0/16")
 
 
 def free_runner_subnet(client) -> ipaddress.IPv4Network:

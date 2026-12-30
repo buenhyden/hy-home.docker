@@ -6,6 +6,7 @@ import pathlib
 import re
 import subprocess
 from collections.abc import Sequence
+from typing import Literal, overload
 
 import yaml
 
@@ -32,6 +33,18 @@ from scripts.lib.document_governance.spec_packages import (
 )
 
 
+@overload
+def _run_git(
+    root: pathlib.Path, args: Sequence[str], *, operation: str, text: Literal[True]
+) -> subprocess.CompletedProcess[str]: ...
+@overload
+def _run_git(
+    root: pathlib.Path,
+    args: Sequence[str],
+    *,
+    operation: str,
+    text: Literal[False] = False,
+) -> subprocess.CompletedProcess[bytes]: ...
 def _run_git(
     root: pathlib.Path,
     args: Sequence[str],

@@ -149,7 +149,7 @@ class ReferencePackageTests(unittest.TestCase):
     def setUp(self) -> None:
         self.references = reference_api()
 
-    def _fixture(self) -> tuple[tempfile.TemporaryDirectory[str], pathlib.Path]:
+    def _fixture(self) -> tuple[contextlib.ExitStack, pathlib.Path]:
         directory = tempfile.TemporaryDirectory()
         root = pathlib.Path(directory.name)
         for source in (

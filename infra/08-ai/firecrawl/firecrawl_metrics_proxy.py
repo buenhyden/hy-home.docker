@@ -59,9 +59,9 @@ def make_handler(port, upstream=UPSTREAM):
 
         do_POST = do_PUT = do_DELETE = do_PATCH = do_OPTIONS = do_HEAD
 
-        def log_message(self, fmt, *args):
+        def log_message(self, format, *args):
             # Status lines only; the request carries no secret or query.
-            sys.stderr.write(f"{port} {fmt % args}\n")
+            sys.stderr.write(f"{port} {format % args}\n")
 
     return Handler
 

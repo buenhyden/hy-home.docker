@@ -380,7 +380,7 @@ class K6ResultContractTests(unittest.TestCase):
         self.assertEqual(final["verdict"], "failed_execution")
         self.assertEqual(final["exit_code"], 107)
 
-    def network_record(self, *, internal: bool = True, peers: int = 1) -> list[object]:
+    def network_record(self, *, internal: bool = True, peers: int = 1) -> list[dict]:
         containers = {
             f"peer-{index}": {
                 "Name": "wiremock" if index == 0 else f"unexpected-{index}",

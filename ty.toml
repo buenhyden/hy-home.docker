@@ -4,8 +4,7 @@
 # `import-not-found` says nothing. The other rules set to "ignore" were measured on
 # 2026-12-30: ty 1.5.0 reported 2458 findings, 2308 of them from the first seven.
 # Those read values of type `object` or an optional value without narrowing them.
-# The next five are mostly loose annotations and overrides of standard library
-# methods. Every rule not named here is an error.
+# Every rule not named here is an error.
 #
 # To take a rule in: remove its line, fix what `ty check` reports, commit both.
 
@@ -34,12 +33,15 @@ invalid-assignment = "ignore"
 unsupported-operator = "ignore"
 
 no-matching-overload = "ignore"
-invalid-explicit-return = "ignore"
-not-callable = "ignore"
-incompatible-method-override = "ignore"
-lost-keyword-for-regular-parameter = "ignore"
 # Its answer depends on whether PyYAML is installed beside ty.
 possibly-missing-submodule = "ignore"
+
+# These files are compared by hash with their installed copies, so the exceptions
+# stand here: `error` hides its message on purpose.
+[[overrides]]
+include = ["infra/03-security/openbao/scripts/protected-*.py"]
+[overrides.rules]
+lost-keyword-for-regular-parameter = "ignore"
 
 # `ArtifactDirectory.__new__` returns the class of the custody module. The file is
 # compared by hash with its installed copy, so the exception stands here.
