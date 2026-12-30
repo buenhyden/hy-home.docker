@@ -1,13 +1,13 @@
 ---
 title: "Operations"
-version: "3.0.2"
+version: "3.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-30"
 layer: "operations"
 ---
 
@@ -124,6 +124,7 @@ CI 링크는 관찰된 사실의 근거이며 로컬 검증만으로 배포 성�
 - [Template catalog](../99.templates/02.templates/README.md)
 - [Documentation protocol](../00.workspace/03.process/0003-documentation-protocol.md)
 - [Stage authoring matrix](../00.workspace/01.project/0002-stage-authoring-matrix.md)
+- [구현된 플랫폼 구성도](../00.workspace/02.architecture/01.descriptions/0007-implemented-docker-platform-architecture.md#deployment-view): 컨테이너, 네트워크, 포트, 볼륨과 로그인 경로
 - [README 템플릿](../99.templates/02.templates/93.common/readme-stage.template.md): 이 README의 양식 원본이며 형식은 Stage 99 Registry의 profile이 소유합니다
 
 ### Checks

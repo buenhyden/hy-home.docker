@@ -1,13 +1,13 @@
 ---
 title: "Infrastructure Surface"
-version: "2.3.7"
+version: "2.3.8"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-30"
 created: "2025-11-24"
 ---
 
@@ -231,6 +231,7 @@ projection이 그것들의 완전한 목록이라고 주장하지 않는다. REA
 
 - [에이전트 작업 규칙](AGENTS.md)
 - [독립 LAB 인덱스](../labs/README.md)
+- 구성 다이어그램: [n8n 컨테이너 구성과 로그인 경로](../docs/00.workspace/02.architecture/01.descriptions/0007-implemented-docker-platform-architecture.md#deployment-view), [이미지 빌드 파이프라인](../docs/00.workspace/02.architecture/01.descriptions/0006-infrastructure-compose-and-supply-chain.md#building-blocks)
 
 - Official Guides (`docs/05.operations/README.md`)
 - Operation Specs (`docs/05.operations/README.md`)

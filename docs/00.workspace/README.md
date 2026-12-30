@@ -1,6 +1,6 @@
 ---
 title: "00.workspace"
-version: "2.3.7"
+version: "2.3.8"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -61,6 +61,7 @@ agent만의 실행 규칙(진입, 역할 선택, 위임, 컨텍스트, 중단)�
 | [`06.maintenance/0003-shared-memory.md`](06.maintenance/0003-shared-memory.md) | 공유 메모리 저장소 운영과 수명 |
 | [`06.maintenance/0002-session-observability.md`](06.maintenance/0002-session-observability.md) | 세션 수집·비식별화·보존·분석 |
 | [`06.maintenance/0004-task-execution.md`](06.maintenance/0004-task-execution.md) | 작업시간 예측, WBS/DAG, subagent 배치와 취소 절차 |
+| `assets/diagrams/` | 이 폴더의 문서에 싣는 다이어그램 이미지. 원본은 문서 안의 Mermaid이고 [문서 규약](03.process/0003-documentation-protocol.md#role-specific-authoring)이 관리 기준을 소유 |
 | [`06.maintenance/0001-harness-maintenance.md`](06.maintenance/0001-harness-maintenance.md) | active `ws-maintenance-guide` Guide: agent 도구 유지보수와 등록된 harness script의 문서 소유자 |
 
 표에는 현재 실존하는 책임 문서만 링크합니다. 새 책임 문서가 생기면 해당 분류의 행으로

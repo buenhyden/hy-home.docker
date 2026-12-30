@@ -19,6 +19,7 @@ from scripts.lib.document_governance.links import (  # noqa: E402
     DocumentGraph,
     build_document_graph,
     inbound_link_lookup,
+    managed_diagram_findings,
     relation_lookup,
     removed_template_mention_total,
     run_mode,
@@ -52,6 +53,7 @@ SUPPORT_DOCS = (
 # A document whose status records a past observation is not a current route.
 # Its links are evidence of what resolved when it was written.
 NON_ROUTING_STATUSES = frozenset({"superseded", "retired"})
+IMAGE_SUFFIXES = frozenset({".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif"})
 
 
 def _paths(root: pathlib.Path) -> list[pathlib.Path]:
@@ -63,6 +65,21 @@ def _paths(root: pathlib.Path) -> list[pathlib.Path]:
     }
     candidates.update(root / relative for relative in SUPPORT_DOCS)
     return [path for path in sorted(candidates) if path.is_file() or path.is_symlink()]
+
+
+def _diagram_findings(root: pathlib.Path):
+    """Check published diagrams; every run reads them all, as they are few."""
+    documents, images = {}, {}
+    for relative in tracked_paths(root):
+        name = relative.as_posix()
+        path = root / relative
+        if path.is_symlink() or not path.is_file():
+            continue
+        if relative.suffix == ".md":
+            documents[name] = path.read_text(encoding="utf-8")
+        elif name.startswith("docs/") and relative.suffix in IMAGE_SUFFIXES:
+            images[name] = path.read_text(encoding="utf-8", errors="replace")
+    return managed_diagram_findings(documents, images)
 
 
 def _current_graph(
@@ -209,6 +226,8 @@ def main(argv: list[str] | None = None) -> int:
             changes = _changed_paths(root, args.base_ref)
             graph = select_changed_documents(graph, changes | set(args.changed_path))
         findings = tuple(finding for mode in modes for finding in run_mode(mode, graph))
+        if args.mode == "all":
+            findings += tuple(_diagram_findings(root))
     except (
         OSError,
         ValueError,

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ast
 import dataclasses
+import hashlib
 import importlib.util
 import io
 import os
@@ -3465,6 +3466,45 @@ class FencedCommandPathTests(unittest.TestCase):
                 }
             ),
         )
+
+
+class ManagedDiagramTests(unittest.TestCase):
+    def test_a_broken_block_is_reported(self):
+        from scripts.lib.document_governance.links import managed_diagram_findings
+
+        source = 'flowchart LR\n  a["A"] ==> b["B"]'
+        digest = hashlib.sha256(source.encode()).hexdigest()
+        image = {
+            "docs/00.workspace/assets/diagrams/x.svg": f'<svg data-mermaid-sha256="{digest}"/>'
+        }
+
+        def block(body=source, name="x"):
+            return (
+                f'<!-- DIAGRAM:START id="{name}" type="architecture"\nmermaid:\n{body}\n-->\n'
+                f"![X](assets/diagrams/{name}.svg)\n<!-- DIAGRAM:END -->\n"
+            )
+
+        def check(text, images=image, path="docs/00.workspace/a.md"):
+            found = managed_diagram_findings({path: text}, images)
+            return " ".join(item.message for item in found)
+
+        self.assertEqual(check(block()), "")
+        self.assertIn("not redrawn", check(block(source + "\n  b ==> a")))
+        self.assertIn("ends its comment", check(block('a["A"] --> b["B"]')))
+        self.assertIn("malformed", check(block().replace("DIAGRAM:END", "END")))
+        self.assertIn("repeated", check(block() + block()))
+        self.assertIn("does not show", check(block(name="y"), {}))
+        self.assertIn("no document shows it", check("text"))
+        self.assertIn("does not show", check(block(), path="docs/02.architecture/a.md"))
+        self.assertIn("outside the stages", check(block(), path="docs/03.specs/a.md"))
+        nodes = "\n".join(f'  n{i}["N"] ==> m{i}["M"]' for i in range(5))
+        nodes += '\n  n5["N"]'
+        self.assertIn("more than nine", check(block(nodes)))
+        for part in ("@import 'x'", "url(https://x)", '<a href="//x"/>'):
+            loads = {k: v + part for k, v in image.items()}
+            self.assertIn("loads another", check(block(), loads))
+        stray = {**image, "docs/05.operations/y.png": ""}
+        self.assertIn("no document shows it", check(block(), stray))
 
 
 if __name__ == "__main__":

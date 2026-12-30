@@ -1,13 +1,13 @@
 ---
 title: "Infrastructure Agent Guide"
-version: "1.0.7"
+version: "1.0.8"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Infrastructure Agent Guide
   layer: agent
-updated: "2026-12-23"
+updated: "2026-12-30"
 ---
 
 # Infrastructure Agent Guide
@@ -86,6 +86,10 @@ canonical governance or a Stage contract.
   stale hashes. It stops on a changed image or build, which needs the evidence
   that the [security updates README](09-platform-ops/security-updates/README.md)
   describes.
+- When a change alters a service, network, port, volume or build stage that a
+  diagram shows (`git grep -n "DIAGRAM:START" docs` lists the published ones),
+  correct the diagram in the same change, per the
+  [documentation protocol](../docs/00.workspace/03.process/0003-documentation-protocol.md#role-specific-authoring).
 - After an image change, here or in `labs/`, run
   `bash scripts/operations/sync-tech-stack-versions.sh --write`.
 

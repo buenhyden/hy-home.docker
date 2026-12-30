@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "9.1.0"
+version: "9.2.0"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -136,6 +136,9 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R139 | Component detail | Allowed: only when useful | none | none |
 | DOCUMENTATION-PROTOCOL-R140 | A diagram | Required: identify title, scope, audience, legend, element responsibilities and labeled relationships, and keep editable source | none | none |
 | DOCUMENTATION-PROTOCOL-R141 | A diagram | Forbidden: treating a generated image alone as the authority | none | none |
+| DOCUMENTATION-PROTOCOL-R269 | A diagram image under `docs/` | Required: a managed block: `DIAGRAM:START` comment with a unique `id`, the `type` and the Mermaid source, the image link, then `DIAGRAM:END`; the image is `assets/diagrams/<id>.svg` in the stage folder of its document (`docs/00.workspace/` or `docs/02.architecture/`) and carries the SHA-256 of that source | `check-document-links.py --mode all` | none |
+| DOCUMENTATION-PROTOCOL-R270 | The Mermaid source of a managed block | Required: at most nine nodes; `==>` or `-.->` for arrows, because `-->` ends the HTML comment | `check-document-links.py --mode all` | none |
+| DOCUMENTATION-PROTOCOL-R271 | A change to a service, network, port, volume, build stage or process that a diagram shows | Required: correct the source and redraw the image in the same change, or remove the diagram | none | none |
 | DOCUMENTATION-PROTOCOL-R142 | Guide | Required: state its primary reader need and include prerequisites, intended outcome, checks and relevant troubleshooting within its registered sections | none | none |
 | DOCUMENTATION-PROTOCOL-R143 | Stage 05 Operations Guide with repeatable operator procedures | Required: hand them off to an actual Runbook | none | none |
 | DOCUMENTATION-PROTOCOL-R144 | Diataxis technical reference | Forbidden: treating it as the Stage 90 evidence family | none | none |
@@ -509,6 +512,24 @@ links or external HTTP checks at commit.
   deployment diagrams for environment topology. A diagram identifies its title,
   scope, audience, legend, element responsibilities, and labeled relationships.
   Keep editable diagram source; a generated image alone is not the authority.
+- A fenced `mermaid` block is enough for most diagrams. Publish an image when the
+  layout matters to the reader, as a managed block (R269):
+
+  ```markdown
+  <!-- DIAGRAM:START id="<id>" type="<layout type>"
+  mermaid:
+  flowchart LR
+    a["Service"] ==>|"network"| b["Store"]
+  -->
+  ![<what the figure shows>](<relative path>/assets/diagrams/<id>.svg)
+  <!-- DIAGRAM:END -->
+  ```
+
+  Redraw the image from the corrected source and set `data-mermaid-sha256` on its
+  root element to the SHA-256 of the source, stripped of surrounding blank lines.
+  The check compares that value only: the author confirms that the figure shows
+  the source.
+  The image loads no font or other resource from the network.
 - A Stage 05 Operations Guide states its primary reader need: tutorial, how-to,
   technical reference, or explanation. Include prerequisites, intended outcome,
   checks and relevant troubleshooting within its registered sections. Hand off repeatable operator
@@ -764,7 +785,8 @@ Named checks cover the rules whose Enforcement names one; the other rules name n
 - Authoring: no named check (R46-R59, R65-R83, R85-R86, R265-R266).
 - Language: no named check (R88-R94).
 - Folder guides: no named check (R100-R102, R104-R111, R113-R122, R264).
-- Roles: no named check (R124-R162, R258-R260). R261 is consumed by the Registry,
+- Roles: no named check (R124-R162, R258-R260, R271); the document link
+  check covers R269 and R270. R261 is consumed by the Registry,
   TemplateDefinition and Script Manifest checks; these checks establish document
   eligibility, not runtime execution or acceptance.
 - Release: no named check (R187).
