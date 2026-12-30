@@ -80994,5 +80994,36 @@
         }
       }
     }
+  },
+  "sec01_fresh_review_20261230_keycloak": {
+    "task": "security refresh of 2026-12-30; ledger owner infra/09-platform-ops/security-updates/README.md",
+    "reviewed_at": "2026-12-30T00:26:45+00:00",
+    "collected_at": "2026-12-30T00:26:45+00:00",
+    "meaning": "Official release and advisory lookups for keycloak 26.8.4. The index digest was read from the registry on 2026-12-30. Signatures, SBOMs and scans are not covered.",
+    "artifact_evidence": "NOT_RUN",
+    "services": {
+      "keycloak": {
+        "component": "keycloak",
+        "current_version": "26.8.4",
+        "latest_version": "26.8.4",
+        "latest_published_at": "2026-12-21T08:32:23Z",
+        "release_url": "https://github.com/keycloak/keycloak/releases/tag/26.8.4",
+        "advisory_sources": [
+          "https://github.com/keycloak/keycloak/releases/tag/26.8.4",
+          "https://github.com/keycloak/keycloak/releases/tag/26.8.3",
+          "https://www.keycloak.org/docs/latest/upgrading/#migration-changes"
+        ],
+        "decision": "not-affected",
+        "affected_confirmed": false,
+        "reason": "Target 26.8.4 (2026-12-21) is the latest release and past the 7-day wait. 26.8.3 and 26.8.4 fix a long list of CVEs, among them CVE-2026-127227 (account takeover in 26.8.2 through the post-broker login flag) and several ways around OTP and required actions. The realms here have no identity provider, client policy, user federation or custom provider, so the listed breaking changes on those do not apply; the limits on request parameters do. Both releases also change UMA permission tokens (among others CVE-2026-118947 and CVE-2026-133537), which Airflow uses through Authorization Services.",
+        "previous_row_fields": {
+          "target_version": "26.8.2",
+          "latest_version": "26.8.2",
+          "checked_at": "2026-11-30T11:35:33+00:00",
+          "current_declared": "quay.io/keycloak/keycloak:26.8.2-0@sha256:3879c623248408de29a5303178b5816c77e8dfef3890c361f8c0bbeaa979ba3b",
+          "decision": "not-affected"
+        }
+      }
+    }
   }
 }
