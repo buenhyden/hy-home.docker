@@ -1676,9 +1676,7 @@
       {
         "prefixes": [
           "scripts/lib/ops/dispatch_process.py",
-          "scripts/lib/ops/dispatch_providers.py",
-          "tests/lib/ops/test_dispatch_process.py",
-          "tests/lib/ops/test_dispatch_providers.py"
+          "tests/lib/ops/test_dispatch_process.py"
         ],
         "suites": [
           "agent-governance",
@@ -1808,10 +1806,8 @@
           ".hadolint.yaml",
           ".markdownlint-cli2.yaml",
           ".nvmrc",
-          "package-lock.json",
           ".oxfmtrc.json",
           ".oxlintrc.json",
-          ".prettierignore",
           ".python-version",
           ".rtk/",
           ".shellcheckrc",
@@ -1891,15 +1887,12 @@
       {
         "prefixes": [
           "scripts/knowledge/report-graphify-health.sh",
-          "scripts/operations/storybook_design_export.py",
-          "scripts/operations/storybook_image.py",
           "scripts/validation/check-project-registration.py",
           "scripts/validation/check-text-style.py",
           "tests/__init__.py",
           "tests/lib/__init__.py",
           "tests/validation/__init__.py",
           "tests/validation/test_project_registration.py",
-          "tests/validation/test_storybook_image.py",
           "tests/validation/test_validator_entrypoints.py"
         ],
         "suites": [
@@ -1968,10 +1961,8 @@
           ".agents/governance/hooks/",
           "scripts/hooks/",
           "scripts/lib/hooks/",
-          "scripts/lib/ops/memory_backup.py",
           "scripts/lib/ops/memory_sources.py",
           "scripts/lib/ops/memory_capacity.py",
-          "scripts/lib/ops/memory_local.py",
           "scripts/lib/ops/memory_search.py",
           "scripts/lib/ops/memory_cli.py",
           "scripts/lib/ops/store_state.py",
@@ -1986,9 +1977,7 @@
           "scripts/operations/observe.py",
           "scripts/operations/provider_surface_renderer.py",
           "tests/lib/hooks/",
-          "tests/lib/ops/test_memory_backup.py",
           "tests/lib/ops/test_memory_capacity.py",
-          "tests/lib/ops/test_memory_local.py",
           "tests/lib/ops/test_memory_retrieval_eval.py",
           "scripts/lib/ops/store_identity.py",
           "tests/lib/ops/test_memory_search.py",
@@ -1997,7 +1986,6 @@
           "tests/lib/ops/test_store_identity.py",
           "tests/lib/ops/test_memory_layout.py",
           "tests/validation/test_memory_layout_migrate.py",
-          "tests/validation/test_memory_backup_contract.py",
           "tests/validation/test_agent_memory_capacity.py",
           "tests/validation/test_session_analysis.py",
           "tests/validation/test_task_forecast.py",
@@ -2112,7 +2100,6 @@
           "scripts/requirements.txt",
           "scripts/validation/check-github-workflow-contract.py",
           "scripts/validation/check-script-manifest.py",
-          "scripts/validation/check-storybook-contract.sh",
           "scripts/validation/ci_gate_runner.py",
           "scripts/validation/run-agent-precommit-all-files.sh",
           "scripts/validation/run-ci-gate.py",
@@ -2622,7 +2609,6 @@
           ".nvmrc",
           ".oxfmtrc.json",
           ".oxlintrc.json",
-          ".prettierignore",
           ".python-version",
           ".yamllint",
           "ruff.toml",

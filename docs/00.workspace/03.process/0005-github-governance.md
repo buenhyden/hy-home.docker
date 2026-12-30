@@ -1,6 +1,6 @@
 ---
 title: "GitHub Governance Policy"
-version: "3.2.3"
+version: "3.2.4"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -366,7 +366,7 @@ routing selects document leaves (covering document governance regressions,
 prerequisite steps. `candidate-core`, `candidate-documents` and `main-security`
 cache `uv` controller dependencies keyed by `scripts/requirements-controller.lock`;
 `candidate-core` additionally caches `pre-commit` environments and, when the
-Node prerequisite is selected, `npm` dependencies and Playwright browsers. The required `candidate-quality` aggregate
+Node prerequisite is selected, `npm` dependencies. The required `candidate-quality` aggregate
 needs routing and every shard, and it reflects only the leaves routing selects
 as needed. It accepts a skipped document shard only after successful routing
 explicitly selects no leaves and the shard supplies no execution output. A

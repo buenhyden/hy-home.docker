@@ -1,6 +1,6 @@
 ---
 title: "CI/CD and Quality Gate Orchestration Architecture"
-version: "0.1.1"
+version: "0.1.2"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -127,7 +127,7 @@ flowchart LR
 
 All hosted jobs execute on GitHub-hosted `ubuntu-latest` runners with
 least-privilege job-scoped `GITHUB_TOKEN` permissions and `uv` / `pre-commit` /
-`npm` / Playwright caches keyed by lockfiles and selected prerequisites. Local
+`npm` caches keyed by lockfiles and selected prerequisites. Local
 runs use the developer checkout and require the hosted-matching Python build
 (with memfd sealing) and `scripts/requirements-controller.lock`.
 

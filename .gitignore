@@ -1,37 +1,18 @@
 # Python
 __pycache__/
 *.py[cod]
-.pyre/
-.pyright/
-*.egg-info/
 .venv/
 venv/
-.mypy_cache/
-.pytype/
-.pyvenv
 .ruff_cache/
 
-# Node.js/TypeScript/JavaScript
+# Node.js; the one package ignores its own dist/
 node_modules/
-dist/
-build/
 *.log
 .env.local
 .env.production
-npm-debug.log
-yarn-debug.log
-yarn-error.log
 
 # Testing
-coverage/
-.nyc_output/
 .pytest_cache/
-.vitest/
-tests/.tmp_validate_docs/
-tests/.tmp*/
-tests/tmp*/
-tests/_tmp_*/
-tests/_tmp_*
 
 # IDE
 .vscode/
@@ -47,11 +28,7 @@ Thumbs.db
 sessions/
 
 # Project-specific
-uploads/
-examples/.generated/
 .history/
-
-# Example
 
 .env
 .env.bak*
@@ -63,29 +40,13 @@ examples/.generated/
 infra/**/.env
 infra/**/.env.*
 !infra/**/.env*.example
-# 01-gateway
-
-# 02-auth
-
-# 03-security
-
-# 04-data
+# OpenSearch cluster LAB
 labs/opensearch-cluster/opensearch/config/opensearch.yml
 labs/opensearch-cluster/opensearch/config/opensearch-security/*.yml
 
-# 05-messaging
+# Kafbat UI
 infra/05-messaging/kafka/kafbat-ui/dynamic_config.yaml
-# 06-observability
 
-# 07-workflow
-
-# 08-ai
-
-# 09-platform-ops
-
-# 10-communication
-
-# projects
 # Secrets are private by default. Track only the public contract and directory markers.
 /secrets/**
 !/secrets/
@@ -105,10 +66,6 @@ infra/05-messaging/kafka/kafbat-ui/dynamic_config.yaml
 labs/.env
 labs/.env.*
 !labs/.env.example
-# opencode Skills
-.opencode/skills/
-!.opencode/skills/.gitkeep
-
 .claude/settings.local.json
 .claude/agent-memory-local/
 CLAUDE.local.md

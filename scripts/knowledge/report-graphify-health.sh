@@ -35,7 +35,6 @@ GENERATED_HINTS = (
     "/node_modules/",
     "/dist/",
     "/build/",
-    "/.next/",
     "/coverage/",
     "/generated/",
     "/__generated__/",
