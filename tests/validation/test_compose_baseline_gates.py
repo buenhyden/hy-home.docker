@@ -23,6 +23,7 @@ import time
 import tomllib
 import unittest
 import uuid
+from collections.abc import Sequence
 from pathlib import Path
 from typing import ClassVar
 from unittest import mock
@@ -1450,7 +1451,9 @@ class FeatureProvisioningRehearsalTests(unittest.TestCase):
         assert result.returncode == 0, result.stderr
 
     @classmethod
-    def docker_run(cls, command: list[str], env: dict[str, str], extra: list[str] = ()):  # type: ignore[assignment]
+    def docker_run(
+        cls, command: list[str], env: dict[str, str], extra: Sequence[str] = ()
+    ):
         argv = [
             "docker",
             "run",

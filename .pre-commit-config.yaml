@@ -74,6 +74,19 @@ repos:
       - id: ruff-check
         files: \.pyi?$
 
+  # The upstream ty hook needs uv; this one installs the pinned ty itself. ty reads
+  # the whole project, because a change in one file can break another.
+  - repo: local
+    hooks:
+      - id: ty
+        name: ty
+        entry: ty check --output-format concise
+        language: python
+        additional_dependencies: [ty==1.5.0]
+        files: \.pyi?$
+        pass_filenames: false
+        require_serial: true
+
   # --- 3b. JavaScript and TypeScript Formatting and Linting ---
   # Oxfmt also reads Markdown, JSON, YAML and more; the selector and the
   # ignorePatterns of `.oxfmtrc.json` keep it off them.

@@ -90,6 +90,7 @@ class AgentGovernanceCiRoutingTests(unittest.TestCase):
             ".shellcheckrc",
             ".yamllint",
             "ruff.toml",
+            "ty.toml",
         }
         public = contract.parse_public_gate_contract(
             contract.load_contract_document(ROOT)
@@ -2440,6 +2441,8 @@ class ReadOnlyCommitStyleTests(unittest.TestCase):
         self.assertEqual(["--check"], hooks["ruff-format"]["args"])
         self.assertEqual(["--check"], hooks["oxfmt"]["args"])
         self.assertEqual(["--deny-warnings"], hooks["oxlint"]["args"])
+        self.assertEqual(hooks["ruff-check"]["files"], hooks["ty"]["files"])
+        self.assertFalse(hooks["ty"]["pass_filenames"])
         self.assertIs(
             False, yaml.safe_load((ROOT / ".markdownlint-cli2.yaml").read_text())["fix"]
         )

@@ -1812,7 +1812,8 @@
           ".rtk/",
           ".shellcheckrc",
           ".yamllint",
-          "ruff.toml"
+          "ruff.toml",
+          "ty.toml"
         ],
         "suites": [
           "repository-integrity"
@@ -2612,6 +2613,7 @@
           ".python-version",
           ".yamllint",
           "ruff.toml",
+          "ty.toml",
           "scripts/requirements-controller.lock",
           "scripts/requirements-pre-commit.txt",
           "scripts/requirements.txt",

@@ -179,7 +179,7 @@ class _ExecutionCancelled(BaseException):
 
 
 @contextlib.contextmanager
-def _cancellation_handlers() -> collections.abc.Iterator[None]:
+def _cancellation_handlers() -> collections.abc.Generator[None]:
     if threading.current_thread() is not threading.main_thread():
         yield
         return

@@ -33,7 +33,7 @@ def fake_journal(lines: dict[str, list[str]]):
 
 class ObserveTests(unittest.TestCase):
     def setUp(self) -> None:
-        global NOW, SINCE, UNTIL
+        global NOW, SINCE, UNTIL  # ty: ignore[unresolved-global]
         NOW = dt.datetime.now(dt.UTC).replace(microsecond=0)
         SINCE, UNTIL = at(hours=-30), at(hours=1)
         temporary = tempfile.TemporaryDirectory()

@@ -175,7 +175,8 @@ class GateTests(unittest.TestCase):
         headers=None,
         raw=None,
     ):
-        connection = http.client.HTTPConnection(*self.server.server_address, timeout=10)
+        host, port = self.server.server_address[:2]
+        connection = http.client.HTTPConnection(host, port, timeout=10)
         data = (
             raw
             if raw is not None

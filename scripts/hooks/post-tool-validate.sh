@@ -179,6 +179,11 @@ if [[ "${#PYTHON_STYLE_FILES[@]}" -gt 0 ]]; then
   else
     printf '%s\n' 'NOT_RUN ruff (tool not installed; the commit and CI gates still run it)' >&2
   fi
+  if command -v ty >/dev/null 2>&1; then
+    ty check --output-format concise "${PYTHON_STYLE_FILES[@]}"
+  else
+    printf '%s\n' 'NOT_RUN ty (tool not installed; the commit and CI gates still run it)' >&2
+  fi
 fi
 if [[ "${#SCRIPT_STYLE_FILES[@]}" -gt 0 ]]; then
   if command -v oxfmt >/dev/null 2>&1 && command -v oxlint >/dev/null 2>&1; then

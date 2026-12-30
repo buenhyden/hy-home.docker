@@ -18,6 +18,7 @@ from types import MappingProxyType
 
 from jsonschema import Draft202012Validator, FormatChecker
 from jsonschema.exceptions import SchemaError
+from jsonschema.protocols import Validator
 
 from scripts.lib.document_governance.taxonomy import (
     registered_path_patterns_overlap as _path_patterns_overlap,
@@ -2194,7 +2195,7 @@ class FrontmatterValidator:
         self._schema_path = schema_path
 
     @functools.cached_property
-    def _validator(self) -> Draft202012Validator | str:
+    def _validator(self) -> Validator | str:
         try:
             schema = _parse_json(self._schema_path, MAX_SCHEMA_BYTES)
         except RegistryError as error:
