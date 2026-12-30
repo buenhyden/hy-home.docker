@@ -1,13 +1,13 @@
 ---
 title: "Harness Maintenance"
-version: "3.0.4"
+version: "3.0.5"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-MNT-0001"
 created: "2026-11-19"
 ---
@@ -31,9 +31,11 @@ This active `ws-maintenance-guide` document and its three area guides are the re
 ### End-of-work cleanup
 
 When a Task or run ends, list what it made outside its durable owners: probes,
-one-off tests and scripts, dumps, traces, copied fixtures and
-`_workspace/repo-support/<task>/` output. For each, record the owner, the
-consumer that still reads it and the condition that ends it
+one-off tests and scripts, dumps, traces, copied fixtures, temporary request
+work under `.workspace/<request-id>/`
+([DOCUMENTATION-PROTOCOL-R266](../03.process/0003-documentation-protocol.md#document-retention-and-retirement))
+and any legacy `_workspace/repo-support/<task>/` output. For each, record the
+owner, the consumer that still reads it and the condition that ends it
 (ENVIRONMENT-CONSTRAINTS R169-R172). Move any lasting conclusion into its
 canonical owner first, then remove only what the Task owns and nothing reads.
 Keep the shared memory, capture, analysis, forecast and dispatch stores, the

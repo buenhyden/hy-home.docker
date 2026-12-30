@@ -1,13 +1,13 @@
 ---
 title: "Session Observability Maintenance"
-version: "2.1.4"
+version: "2.1.5"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-MNT-0002"
 created: "2026-12-01"
 ---
@@ -37,7 +37,8 @@ and backup. Text and its fingerprint are cleared 30 days after the event
 reconciliation and at each analysis run. Past a 256 MiB store only metadata is
 kept (`content_state` `quota`). A failed tool call keeps its tool name and its
 failure text, masked and cut to 4 KiB: Claude sends it through
-`PostToolUseFailure`, Codex through `PostToolUse` when the shell exit is not 0.
+`PostToolUseFailure`, Codex through `PostToolUse` when the shell exit is not 0,
+and Antigravity through `PostToolUse` when `error` is present.
 Hidden reasoning, intermediate replies, tool input and successful tool output
 are not copied, and no other personal session file is read. An event ID binds
 the workspace, provider, session, event kind and the real occurrence: a native
@@ -114,7 +115,7 @@ renderer writes `.agents/hooks.json` from it.
 | Provider | Event | Matcher | Handler in the dispatcher | Output (stdout) | Exit | Timeout |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude, Codex | `SessionStart` | `*` | intake context; `resume`/`compact` invalidates the request binding; capture | `additionalContext` | 0 | 15 |
-| Claude | `PreToolUse` | `Bash\|Read\|Glob\|Grep\|Edit\|Write\|NotebookEdit\|AskUserQuestion` | payload decode, request brief guard, hook rules, folder guides, question ledger | `permissionDecision` `deny` or `additionalContext` | 0; 2 when the handler itself fails; Claude `onFailure: block` | 30 |
+| Claude | `PreToolUse` | `Bash\|Monitor\|Read\|Glob\|Grep\|Edit\|Write\|NotebookEdit\|AskUserQuestion` | payload decode, request brief guard, hook rules, folder guides, question ledger | `permissionDecision` `deny` or `additionalContext` | 0; 2 when the handler itself fails; Claude `onFailure: block` | 30 |
 | Codex | `PreToolUse` | `Bash\|apply_patch\|exec` | the same | `permissionDecision` `deny` or `additionalContext` | as Claude | 30 |
 | Claude | `PostToolUse` | `Write\|Edit\|NotebookEdit\|AskUserQuestion` | question ledger; changed-file checks (`post-tool-validate.sh --check` including `.py`/`.pyi` Ruff and optional `.md` markdownlint-cli2) | `additionalContext` | 0 | 30 |
 | Codex | `PostToolUse` | `Bash\|apply_patch\|exec` | the same, plus capture of a failed shell call | `additionalContext` | 0 | 30 |

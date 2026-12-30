@@ -1,13 +1,13 @@
 ---
 title: "GitHub Governance Policy"
-version: "3.2.1"
+version: "3.2.2"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-30"
 artifact_id: "WS-PRC-0005"
 ---
 
@@ -89,7 +89,7 @@ Repository protection, pull requests, hosted workflows, and separately authorize
 | GITHUB-GOVERNANCE-R50 | Renovate PR | Forbidden: closing it by hand | none | none |
 | GITHUB-GOVERNANCE-R51 | Renovate PR to be closed | Required: let Renovate close it | none | none |
 | GITHUB-GOVERNANCE-R52 | Merged image change | Required: a separate approval for the HOME recreate | none | none |
-| GITHUB-GOVERNANCE-R53 | Dependency updates | Required: follow the update rules and procedure in `0086-dependency-version-management.md` | none | none |
+| GITHUB-GOVERNANCE-R53 | Dependency updates | Required: follow the update rules and procedure in [POL-0086](../../05.operations/02.policies/10.platform-and-backup/0086-dependency-version-management.md) | none | none |
 | GITHUB-GOVERNANCE-R54 | Draft or WIP PR | Forbidden: treating it as merge-ready | none | none |
 | GITHUB-GOVERNANCE-R55 | Draft or WIP PR | Required: list its remaining work in the PR template | none | none |
 | GITHUB-GOVERNANCE-R56 | Another agent's in-progress branch | Forbidden: modifying it without explicit coordination | none | none |
@@ -198,12 +198,11 @@ artifact it returns to (R128); it does not require past Git history. The review
   ADR decision requires a signed commit or tag; GitHub's signed-commit
   protection is a separate server setting.
 - When agents propose changes, they must list which protected surfaces are touched and which review gates apply.
-- Git history is not a durable recovery source: the commit and tag history of
-  managed heads and tags was reset to a new lineage on 2026-12-16 (P17), while
-  GitHub pull request refs, server caches and other clones are not guaranteed
-  to be erased. A current Task may name a temporary recovery commit while it
-  is open (R35), but must not turn a branch tip, expected SHA, checksum, or
-  commit census into a standing merge Gate.
+- Git history is not a durable recovery source
+  ([Document Retention and Retirement](0003-documentation-protocol.md#document-retention-and-retirement)).
+  A current Task may name a temporary recovery commit while it is open (R35),
+  but must not turn a branch tip, expected SHA, checksum, or commit census
+  into a standing merge Gate.
 
 ### 3. Merge and Branch Discipline
 
@@ -234,7 +233,7 @@ rule of its own.
   it. A merged image change does not apply itself: the HOME recreate needs its
   own approval, and CI does not build local images. The update rules and
   procedure are owned by
-  `docs/05.operations/02.policies/10.platform-and-backup/0086-dependency-version-management.md`.
+  [POL-0086](../../05.operations/02.policies/10.platform-and-backup/0086-dependency-version-management.md).
   Whatever route adopts a version, its cooldown from publication is 7 days for
   a minor or patch, 14 days or more for a major, 0 days for a security fix and
   2 days (1 to 3) for a trusted publisher, confirmed against the exact advisory
@@ -273,9 +272,7 @@ and the pull request history; a later change needs a fresh read-back.
 | `github-actions[bot]` | Active for labels, greetings, stale marking and manual release publication | `pull_request` (labeler, greetings), `issues`, `schedule` (stale), `workflow_dispatch` (release); no `pull_request_target` | - | Per-job least privilege; only release publication has `contents: write` | Opens no pull requests |
 | Owner | Active | Pull requests and the approved release dispatch | Feature branches against `main` | Personal account | Same required check; zero required approvals because the single collaborator cannot approve their own PR |
 
-Re-read on 2026-12-15: the open dependency PRs were #1683 and #1684
-(`renovate/**`) and #1685 (owner's security branch), all authored as the
-owner. Because self-hosted Renovate uses the owner's token, an actor or author
+Because self-hosted Renovate uses the owner's token, an actor or author
 name cannot tell Renovate from the owner; trust comes from the branch, the
 required check and review (R127), never from the name. No workflow uses
 `pull_request_target` or `workflow_run`, so a fork PR gets a read-only token
@@ -464,6 +461,7 @@ Changes land in place with Task evidence; related documents:
 - [Provider index](../../../.agents/governance/providers/README.md)
 - [Claude adapter](../../../.claude/provider.md)
 - [Codex adapter](../../../.codex/provider.md)
+- [Antigravity adapter](../../../.agents/providers/antigravity/provider.md)
 - [Repository surface](../../../.github/repository-surface.md)
 - [Main protection](../../../.github/rulesets/main-protection.md)
 - [Platform and backup runbooks](../../05.operations/03.runbooks/10.platform-and-backup/README.md)

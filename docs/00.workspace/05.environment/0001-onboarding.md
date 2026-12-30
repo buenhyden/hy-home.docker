@@ -1,13 +1,13 @@
 ---
 title: "Environment Onboarding"
-version: "3.0.6"
+version: "3.0.7"
 type: "governance/workspace-environment-spec"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-28"
+updated: "2026-12-30"
 artifact_id: "WS-ENV-0001"
 created: "2026-11-19"
 ---
@@ -119,8 +119,9 @@ evidence only; the pull request's hosted checks own candidate acceptance.
 Use the [review risk standard](../04.quality/0002-quality-standards.md#11-review-risk)
 and [review procedure](../../../.agents/governance/workflows.md#review-risk)
 for selection and result reuse. The native syntax is in the authored
-[Codex adapter](../../../.codex/provider.md) and
-[Claude adapter](../../../.claude/provider.md); a generated role name is not
+[Codex adapter](../../../.codex/provider.md),
+[Claude adapter](../../../.claude/provider.md) and
+[Antigravity adapter](../../../.agents/providers/antigravity/provider.md); a generated role name is not
 an effective execution boundary.
 
 Prepare only the selected tracked source, actual diff, governing requirements
@@ -144,7 +145,7 @@ control separate from a routine catalog that offers neither Write nor Agent,
 and do not transfer an attempted-call witness between those configurations.
 
 Use the current accounts, selected models and existing limits. A bounded
-representative case has at most600s and two actual workers, with providers
+representative case has at most 600s and two actual workers, with providers
 observed sequentially. Apply a supported stricter turn/cost limit when it is
 verified; a time limit is not a billing guarantee, and unavailable billing or
 usage is recorded as null with its reason. Reuse valid same-condition proof;
@@ -206,8 +207,8 @@ sockets and arbitrary network access. A gated child must record its stable
 PID/start-time/boot identity before controller release; a vanished controller
 cannot release it into real work. Missing required control support refuses the
 bounded execution rather than falling back to an unrestricted child. The
-representative profile is at most two actual workers,1CPU/512MiB memory and
-256MiB scratch reservation each, at most600s and any stricter plan timeout.
+representative profile is at most two actual workers, 1 CPU / 512 MiB memory and
+256 MiB scratch reservation each, at most 600s and any stricter plan timeout.
 This shell profile is not a provider model call or an authentication transport
 profile.
 
@@ -241,7 +242,7 @@ provider offer before relying on it, and record only what was observed.
 | --- | --- |
 | Claude | Authored [Claude adapter](../../../.claude/provider.md); its read-only review route is observed at its recorded scope |
 | Codex | Authored [Codex adapter](../../../.codex/provider.md) and configuration stay in place; new native observations are deferred while its subscription is ended (since 2026-12-13) |
-| Antigravity | Provider id `antigravity`, installed here as `agy` (1.6.1 on 2026-12-22) with user state under `~/.gemini/antigravity`; it is neither Gemini CLI nor a Gemini model. Hook execution, session capture and role discovery were observed (see the [capability matrix](../../../.agents/governance/provider-capability-matrix.md)); every other behaviour stays not observed until a bounded observation records it |
+| Antigravity | Authored [Antigravity adapter](../../../.agents/providers/antigravity/provider.md); provider id `antigravity`, installed here as `agy` (1.6.1 on 2026-12-22) with user state under `~/.gemini/antigravity`; it is neither Gemini CLI nor a Gemini model. Hook execution, session capture and role discovery were observed (see the [capability matrix](../../../.agents/governance/provider-capability-matrix.md)); every other behaviour stays not observed until a bounded observation records it |
 
 Reuse the Codex and Claude boundaries already observed at their recorded
 scopes instead of rebuilding them; observe only the environment a provider
