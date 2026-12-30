@@ -14,5 +14,6 @@
     "migrator": "dev_pg_hy_home_llm_wiki_migrator_password",
     "runtime": "dev_pg_hy_home_llm_wiki_runtime_password",
     "reader": "dev_pg_hy_home_llm_wiki_reader_password"
-  }
+  },
+  "table_grants": "migrations"
 }
