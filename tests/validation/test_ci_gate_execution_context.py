@@ -2763,11 +2763,7 @@ class DescriptorExecutionTests(unittest.TestCase):
             expected_code="ci-gate-runner-cleanup",
         )
 
-        scanner = getattr(runner, "_same_pgid_members", None)
-        self.assertTrue(
-            callable(scanner),
-            "strict bounded proc scanner must be implemented",
-        )
+        scanner = runner._same_pgid_members
         with tempfile.TemporaryDirectory(dir=self.root) as proc_temporary:
             proc_root = pathlib.Path(proc_temporary)
 

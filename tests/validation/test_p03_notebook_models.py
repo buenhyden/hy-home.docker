@@ -58,7 +58,7 @@ class _ApiState:
 class _Handler(BaseHTTPRequestHandler):
     server_version = "P03Fixture/1"
 
-    def log_message(self, _format, *_args):
+    def log_message(self, format, *args):
         return
 
     @property

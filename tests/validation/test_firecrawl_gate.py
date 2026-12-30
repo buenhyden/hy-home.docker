@@ -86,7 +86,7 @@ class FakeApi(http.server.BaseHTTPRequestHandler):
     hang = False
     reply = None  # callable() -> (status, payload) for scrape, map and search
 
-    def log_message(self, *args):
+    def log_message(self, format, *args):
         pass
 
     def _serve(self):

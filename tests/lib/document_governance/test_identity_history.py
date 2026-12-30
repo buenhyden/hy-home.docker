@@ -1139,7 +1139,7 @@ class IdentityHistoryTests(unittest.TestCase):
             repo: pathlib.Path,
             arguments: tuple[str, ...],
             **kwargs: object,
-        ) -> str:
+        ) -> identity_history._GitOutput:
             commands.append(arguments)
             return real_run_git(repo, arguments, **kwargs)
 

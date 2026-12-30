@@ -448,7 +448,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     server_version = "searxng-gate"
     sys_version = ""
 
-    def log_message(self, *args):  # the default line would print the query
+    def log_message(self, format, *args):  # the default line would print the query
         pass
 
     def _send(self, status, body, retry_after=None):

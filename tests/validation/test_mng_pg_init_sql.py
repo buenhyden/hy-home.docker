@@ -66,6 +66,7 @@ def init_job_image(root: Path) -> str:
 class MngPgInitSqlTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
+        assert PostgresContainer is not None  # skipped above otherwise
         cls.root = repository_root()
         cls.container = PostgresContainer(
             image=init_job_image(cls.root),

@@ -491,7 +491,7 @@ def _tables(
         for child in heading["children"]:
             ids[(str(heading["title"]), str(child["title"]))] = str(child["section_id"])
     dictionary = common.get("table_column_definitions")
-    tables = []
+    tables: list[dict[str, object]] = []
     for h2, h3, header in headers:
         cells = [cell.strip() for cell in header.strip("|").split("|")]
         name, required_columns, optional_columns, minimum = (
@@ -587,7 +587,7 @@ def _extensions(
     ]
     if profile.get("free_form_sections"):
         declared.append(("free-form-sections", None))
-    extensions = []
+    extensions: list[dict[str, object]] = []
     for kind, owner in declared:
         entry = _entry(definitions, kind, "profile exception")
         extensions.append(

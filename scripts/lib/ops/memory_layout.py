@@ -30,6 +30,7 @@ import json
 import os
 import sqlite3
 from pathlib import Path
+from typing import cast
 
 from scripts.lib.ops import store_identity, store_state
 
@@ -245,7 +246,9 @@ def admission(root: Path) -> int | None:
 
 def resolve(root: Path, generation: object) -> int | None:
     """A caller's admitted generation, taken now for `NOW`."""
-    return admission(root) if generation is NOW else generation
+    if generation is NOW:
+        return admission(root)
+    return cast("int | None", generation)
 
 
 def _authorize(root: Path, operation: str, generation: int | None) -> dict | None:

@@ -630,7 +630,7 @@ class TLSFixtureTests(unittest.TestCase):
         class Handler(http.server.BaseHTTPRequestHandler):
             protocol_version = "HTTP/1.1"
 
-            def log_message(self, *_):
+            def log_message(self, format, *args):
                 pass
 
             def _send(self, body, *, as_chunks=False):

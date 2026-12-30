@@ -8,6 +8,7 @@ import pathlib
 import re
 from collections.abc import Mapping
 from types import MappingProxyType
+from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 CORE_PATH = "docs/99.templates/01.contracts/common-document-contract.json"
@@ -29,7 +30,7 @@ def _unique(pairs: list[tuple[str, object]]) -> dict:
     return value
 
 
-def _immutable_json(value: object) -> object:
+def _immutable_json(value: Any) -> Any:
     """Freeze a JSON tree; JSON has neither YAML aliases nor custom values."""
     if isinstance(value, dict):
         return MappingProxyType(

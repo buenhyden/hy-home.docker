@@ -307,7 +307,7 @@ class _HrefAttributeParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.values: list[str] = []
 
-    def handle_starttag(self, _tag: str, attrs: list[tuple[str, str | None]]) -> None:
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         self.values.extend(
             value for name, value in attrs if name == "href" and value is not None
         )

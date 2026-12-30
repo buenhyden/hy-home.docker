@@ -204,7 +204,7 @@ class _Issuer:
                     }
                 )
 
-            def log_message(self, *args: object) -> None:
+            def log_message(self, format: str, *args: object) -> None:
                 pass
 
         return Handler
@@ -345,6 +345,7 @@ class OAuth2ProxyOidcNativeTests(unittest.TestCase):
         authorize.close()
         callback = request(callback_url)
         status = callback.status
+        assert status is not None
         callback.close()
         return status, [cookie.name for cookie in jar]
 

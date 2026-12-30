@@ -72,7 +72,7 @@ class Server:
         self.wire = None
 
         class Handler(http.server.BaseHTTPRequestHandler):
-            def log_message(self, *_):
+            def log_message(self, format, *args):
                 pass
 
             def do_GET(self):

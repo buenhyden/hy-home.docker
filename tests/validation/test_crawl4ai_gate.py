@@ -18,6 +18,7 @@ import tempfile
 import threading
 import time
 import unittest
+from collections.abc import Callable
 from typing import ClassVar
 
 import yaml
@@ -41,9 +42,10 @@ def _load_gate():
 
 class FakeCrawler(http.server.BaseHTTPRequestHandler):
     requests: ClassVar[list] = []
-    reply = None  # callable(body) -> (status, headers, payload) or None to hang
+    # Returns (status, headers, payload), or None to hang.
+    reply: ClassVar[Callable] = lambda body: None
 
-    def log_message(self, *args):
+    def log_message(self, format, *args):
         pass
 
     def do_POST(self):

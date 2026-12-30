@@ -18,6 +18,7 @@ import socket
 import threading
 import time
 import unittest
+from collections.abc import Callable
 from typing import ClassVar
 from urllib.parse import parse_qs, urlsplit
 
@@ -64,9 +65,10 @@ def answer(results=(), unresponsive=(), **extra):
 
 class FakeSearxng(http.server.BaseHTTPRequestHandler):
     searches: ClassVar[list] = []
-    reply = None  # callable() -> (status, headers, payload) or None to hang
+    # Returns (status, headers, payload), or None to hang.
+    reply: ClassVar[Callable] = lambda: None
 
-    def log_message(self, *args):
+    def log_message(self, format, *args):
         pass
 
     def do_GET(self):
