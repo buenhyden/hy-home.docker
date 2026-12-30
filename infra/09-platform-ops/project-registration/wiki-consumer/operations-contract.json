@@ -8,7 +8,7 @@
       "where": "span attributes and log fields only; never metric labels"
     },
     "transport": "OTLP to Alloy with service.name hy-home-llm-wiki through a dedicated authenticated receiver, as for the quality and Hermes receivers; Alloy keeps only hy-home-infra container logs, so the app must not rely on Docker log discovery",
-    "receiver": {"status": "PLANNED_OUTPUT", "owner": "WIKI-05", "need": "an otelcol.receiver.otlp with its own bearer secret and a bounded label filter, added only together with that secret so Alloy never loads a missing file"},
+    "receiver": {"status": "CONFIRMED", "owner": "WIKI-05", "need": "otelcol.receiver.otlp \"wiki\" in config.home.alloy: http://alloy:4324 on the external network wiki_otlp_net with the bearer wiki_otlp_token; it passes the metrics and labels of this file only and removes attributes named in forbidden_fields; it does not check span names, links, exemplars or log bodies, so the app keeps them fixed and free of these fields; live once the owner has created the token and Alloy is recreated"},
     "metrics": {
       "wiki_build_info": {"type": "gauge", "labels": ["version"]},
       "wiki_job_oldest_pending_age_seconds": {"type": "gauge", "labels": ["job_type"]},

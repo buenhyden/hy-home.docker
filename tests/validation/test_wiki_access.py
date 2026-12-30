@@ -10,11 +10,15 @@ from __future__ import annotations
 
 import copy
 import importlib.util
+import json
 import os
+import re
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 _SPEC = importlib.util.spec_from_file_location(
@@ -31,6 +35,69 @@ INTEGRATION = os.environ.get("HYHOME_INTEGRATION") == "1"
 
 def _principal(policy, ident):
     return next(p for p in policy["principals"] if p["id"] == ident)
+
+
+class TelemetryReceiverTests(unittest.TestCase):
+    """The Alloy receiver passes what the operations contract names, nothing else."""
+
+    @classmethod
+    def setUpClass(cls):
+        text = (
+            ROOT / "infra/06-observability/alloy/config/config.home.alloy"
+        ).read_text("utf-8")
+        cls.config = text[text.index('local.file "wiki_otlp_token"') :].split(
+            "// The hy-home.k8s cluster's", 1
+        )[0]
+        contract = json.loads(
+            (
+                ROOT / "infra/09-platform-ops/project-registration/wiki-consumer"
+                "/operations-contract.json"
+            ).read_text("utf-8")
+        )
+        cls.contract = contract["observability"]
+
+    def test_metrics_labels_and_forbidden_fields_match_the_contract(self):
+        metrics = self.contract["metrics"]
+        self.assertEqual(set(metrics), set(re.findall(r'name != "(\w+)"', self.config)))
+        labels = {label for item in metrics.values() for label in item["labels"]}
+        kept = re.search(
+            r'keep_keys\(attributes, \["service_name", (.*?)\]', self.config
+        )
+        self.assertEqual(labels, set(re.findall(r'"(\w+)"', kept[1])))
+        relabel = re.search(r'regex  = "__name__\|([^"]+)"', self.config)[1]
+        self.assertEqual(
+            labels | {"service_name", "instance", "le"}, set(relabel.split("|"))
+        )
+        fields = re.findall(
+            r'delete_matching_keys\(attributes, "\(\?i\)\(\^\|\[\.\]\)\((.*?)\)\$',
+            self.config,
+        )
+        self.assertEqual(3, len(fields))
+        for found in fields:
+            self.assertEqual(
+                set(self.contract["forbidden_fields"]), set(found.split("|"))
+            )
+        # Traces, logs and metrics each refuse another service.
+        self.assertEqual(3, self.config.count('["service.name"] != "hy-home-llm-wiki"'))
+        self.assertEqual(3, self.config.count('["service.instance.id"] != "worker"'))
+
+    def test_only_alloy_holds_the_token_and_the_port_is_unpublished(self):
+        text = (ROOT / "infra/06-observability/docker-compose.yml").read_text("utf-8")
+        services = yaml.safe_load(text)["services"]
+        holders = [
+            n for n, s in services.items() if "wiki_otlp_token" in s.get("secrets", [])
+        ]
+        self.assertEqual(["alloy"], holders)
+        self.assertNotIn("4324", str(services["alloy"]["ports"]))
+        self.assertIn("auth     = otelcol.auth.bearer.wiki.handler", self.config)
+        root = yaml.safe_load((ROOT / "docker-compose.yml").read_text("utf-8"))
+        self.assertTrue(root["networks"]["wiki_otlp_net"]["internal"])
+        members = [
+            n
+            for n, s in services.items()
+            if "wiki_otlp_net" in (s.get("networks") or {})
+        ]
+        self.assertEqual(["alloy"], members)
 
 
 class AccessPolicyTests(unittest.TestCase):

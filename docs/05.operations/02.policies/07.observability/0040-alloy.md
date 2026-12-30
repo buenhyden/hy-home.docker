@@ -1,13 +1,13 @@
 ---
 title: "Alloy Operations Policy"
-version: "2.0.8"
+version: "2.0.9"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-29"
+updated: "2026-12-30"
 layer: "operations"
 artifact_id: "POL-0040"
 parent_ids:
@@ -34,7 +34,7 @@ next_review_at: "2027-05-13"
 
 이 정책은 `infra/06-observability`의 Alloy Compose 서비스와 두 설정 파일에 선언된 운영 기준을 다룬다.
 
-- **Systems**: compose service `alloy`, container `alloy`, image [Compose image declaration](../../../../infra/06-observability/docker-compose.yml), 설정 `infra/06-observability/alloy/config/config.alloy`(기본 pipeline)와 `config.home.alloy`(기본 pipeline에 품질·Hermes·blog-data·OpenClaw·k8s 인증 수신기 추가), 각 수신기의 token secret, volume `alloy-data`, Docker socket/container log 읽기 전용 mount
+- **Systems**: compose service `alloy`, container `alloy`, image [Compose image declaration](../../../../infra/06-observability/docker-compose.yml), 설정 `infra/06-observability/alloy/config/config.alloy`(기본 pipeline)와 `config.home.alloy`(기본 pipeline에 품질·Hermes·blog-data·LLM Wiki·k8s 인증 수신기 추가), 각 수신기의 token secret, volume `alloy-data`, Docker socket/container log 읽기 전용 mount
 - **Environments**: 로컬, 개발, 홈랩 운영
 
 ## Rules
@@ -52,6 +52,7 @@ next_review_at: "2027-05-13"
 | POL-0040-R7 | 항상 | 필수: run별 relay는 internal network `quality_otlp_net`으로만 `alloy:4319`에 접근 | none | none |
 | POL-0040-R8 | 항상 | 금지: 품질 metric 수신기(`4319`)를 host나 다른 tier로 노출 | none | none |
 | POL-0040-R9 | 항상 | 필수: `quality_otlp_net`에는 Alloy와 relay controller가 붙인 relay만 배치 | none | none |
+| POL-0040-R37 | 항상 | 필수: `wiki_otlp_net`에는 Alloy와 LLM Wiki의 컨테이너만 두고, 수신기 `wiki`는 운영 계약의 metric 이름과 label만 통과시키고 금지 필드 이름의 attribute를 지운다. 이 네트워크에서는 Alloy의 다른 수신 port와 UI도 닿으며, 인증 없는 4317/4318과 12345를 포함한다. Wiki가 이를 쓰지 않는다는 전제로 받아들인 위험이다 | `tests.validation.test_wiki_access` | none |
 | POL-0040-R10 | 항상 | 필수: UI/health는 `${ALLOY_PORT:-12345}`와 `/-/healthy` healthcheck 기준 | none | none |
 | POL-0040-R11 | 항상 | 필수: route는 `gateway-standard-chain@file,sso-errors@file,sso-auth@file` middleware chain 유지 | none | none |
 | POL-0040-R12 | 항상 | 필수: Docker discovery는 Compose project `hy-home-infra` label의 target만 유지 | none | none |

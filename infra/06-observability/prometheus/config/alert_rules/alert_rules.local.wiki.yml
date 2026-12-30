@@ -42,7 +42,9 @@ groups:
   - name: Wiki_app
     rules:
       - alert: WikiTelemetryLost
-        expr: max_over_time(wiki_build_info[1d]) unless wiki_build_info
+        expr: |
+          max by (service_name, instance) (max_over_time(wiki_build_info[1d]))
+            unless on (service_name, instance) wiki_build_info
         for: 10m
         labels:
           severity: warning

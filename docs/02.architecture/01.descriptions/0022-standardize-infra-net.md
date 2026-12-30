@@ -1,6 +1,6 @@
 ---
 title: "Compose Network Segmentation Architecture Description"
-version: "3.1.1"
+version: "3.1.2"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -68,6 +68,7 @@ networks beside it, then it left the services and the root.
 | `airflow_net`, `n8n_net` | 10.250.10.0/24, 10.250.11.0/24 | the application's own services and private stores | application-internal |
 | `mail_net` | 10.250.14.0/24 | Mailpit; no other root service joins it | SMTP capture on Mailpit 1025 |
 | `quality_otlp_net` | 10.250.17.0/24, internal | Alloy and the per-run k6 metrics relays that `metrics_relay.py` attaches | relay → authenticated Alloy OTLP receiver 4319 |
+| `wiki_otlp_net` | 10.250.61.0/24, internal, isolated | Alloy and, from the Compose file of the LLM Wiki repository, `wiki-api` and `wiki-worker` | Wiki → authenticated Alloy OTLP receiver 4324 |
 | `dev_data_net` | 10.250.15.0/24 | `dev-pg`, `dev-valkey`, their exporters and provision jobs, RedisInsight, `airflow-worker` | development client → dev PostgreSQL/Valkey |
 | `redisinsight_ingress_net` | 10.250.18.0/24, internal, isolated, dynamic from .128/25 | Traefik and RedisInsight (fixed .3) | gateway → RedisInsight only; no host address |
 | `<service>_ingress_net` (12) | 10.250.24.0/24–10.250.39.0/24 and 10.250.50.0/24 (`searxng_ingress_net`), internal, isolated, dynamic from .128/25 | Traefik and one SSO-only backend each (PROD-ADR-0021) | gateway → that backend only |
@@ -126,6 +127,7 @@ network (WireMock moved to standalone LAB `labs/wiremock` on 2026-12-26). `resti
 | Gateway to backend over `edge_net` and per-backend ingress networks | Routed backends | Traefik | PROD-ADR-0017, and PROD-ADR-0021 for the per-backend `<service>_ingress_net` networks | The description records no failure handling for this interface. |
 | Metrics scrape over `obs_net` and consumer-only metrics networks | Scrape targets and fixed `.2` metrics listeners | Prometheus and Alloy | PROD-ADR-0017 for the consumer-only metrics networks | The description records no failure handling for this interface. |
 | Authenticated Alloy OTLP receiver 4319 on `quality_otlp_net` | Alloy | Per-run k6 metrics relays attached by `metrics_relay.py` | POL-0040-R7/R9 and POL-0061-R16 | The description records no failure handling for this interface. |
+| Authenticated Alloy OTLP receiver 4324 on `wiki_otlp_net` | Alloy | `wiki-api` and `wiki-worker` of the LLM Wiki | POL-0040-R37 | A missing or wrong token gets 401; the Wiki goes on without telemetry. |
 | Docker internal DNS discovery | Docker internal DNS | Services | The description links no contract for this interface. | The description records no failure handling for this interface. |
 | Restic offsite egress on `restic_offsite_net` | `restic-offsite` | Cloudflare R2 | PROD-ADR-0018 | The description records no failure handling for this interface. |
 | Crawl4AI public egress on `crawl4ai_outbound_net` | `crawl4ai-egress` | Public addresses on ports 80/443 | The description links no contract for this interface. | The description records no failure handling for this interface. |

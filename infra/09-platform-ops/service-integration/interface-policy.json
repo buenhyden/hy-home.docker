@@ -163,7 +163,7 @@
       "target": "internal-only",
       "status": "NO_CHANGE",
       "consumers": [
-        "declared peers on alloy_ingress_net, grafana_pprof_net, obs_net, quality_otlp_net, seaweedfs_s3_metrics_net"
+        "declared peers on alloy_ingress_net, grafana_pprof_net, obs_net, quality_otlp_net, seaweedfs_s3_metrics_net, wiki_otlp_net"
       ],
       "auth": "service-level",
       "b_access": "none"

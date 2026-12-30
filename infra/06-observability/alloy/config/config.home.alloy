@@ -571,6 +571,181 @@ prometheus.relabel "blog_receiver" {
   }
 }
 
+// The LLM Wiki (its own Compose project on this host) exports traces, logs and
+// metrics over OTLP/HTTP to this authenticated receiver, which is unpublished
+// and has its own token. Its containers reach Alloy on wiki_otlp_net; that
+// network opens Alloy's other listeners to them too (POL-0040-R37). Only
+// service.name=hy-home-llm-wiki passes, from the instances api and worker. The
+// metrics and labels are those of operations-contract.json. Its forbidden
+// fields are removed as attribute keys of spans, span events and logs, with
+// status and exception texts; a span name, a link or a log body is not checked.
+local.file "wiki_otlp_token" {
+  filename  = "/run/secrets/wiki_otlp_token"
+  is_secret = true
+}
+
+otelcol.auth.bearer "wiki" {
+  token = local.file.wiki_otlp_token.content
+}
+
+otelcol.receiver.otlp "wiki" {
+  http {
+    endpoint = "0.0.0.0:4324"
+    auth     = otelcol.auth.bearer.wiki.handler
+  }
+
+  output {
+    traces  = [otelcol.processor.filter.wiki.input]
+    logs    = [otelcol.processor.filter.wiki.input]
+    metrics = [otelcol.processor.filter.wiki.input]
+  }
+}
+
+otelcol.processor.filter "wiki" {
+  error_mode = "propagate"
+
+  traces {
+    span = [
+      `resource.attributes["service.name"] != "hy-home-llm-wiki"`,
+      `resource.attributes["service.instance.id"] != "api" and resource.attributes["service.instance.id"] != "worker"`,
+    ]
+  }
+
+  logs {
+    log_record = [
+      `resource.attributes["service.name"] != "hy-home-llm-wiki"`,
+      `resource.attributes["service.instance.id"] != "api" and resource.attributes["service.instance.id"] != "worker"`,
+    ]
+  }
+
+  metrics {
+    metric = [
+      `resource.attributes["service.name"] != "hy-home-llm-wiki"`,
+      `resource.attributes["service.instance.id"] != "api" and resource.attributes["service.instance.id"] != "worker"`,
+      `name != "wiki_build_info" and name != "wiki_job_oldest_pending_age_seconds" and name != "wiki_jobs_total" and name != "wiki_jobs_dead_letter_total" and name != "wiki_index_verified_generation_timestamp_seconds" and name != "wiki_index_chunks" and name != "wiki_retrieval_responses_total" and name != "wiki_retrieval_duration_seconds" and name != "wiki_embedding_requests_total"`,
+    ]
+  }
+
+  output {
+    traces  = [otelcol.processor.transform.wiki.input]
+    logs    = [otelcol.processor.transform.wiki.input]
+    metrics = [otelcol.processor.transform.wiki.input]
+  }
+}
+
+otelcol.processor.transform "wiki" {
+  error_mode = "propagate"
+
+  trace_statements {
+    context    = "resource"
+    statements = [
+      `keep_keys(attributes, ["service.namespace", "service.name", "service.instance.id", "service.version"])`,
+    ]
+  }
+
+  trace_statements {
+    context    = "scope"
+    statements = [
+      `keep_keys(attributes, [])`,
+    ]
+  }
+
+  trace_statements {
+    context    = "span"
+    statements = [
+      `set(status.message, "")`,
+      `delete_matching_keys(attributes, "(?i)(^|[.])(query|answer|document_body|path|user|client_token|authorization|api_key|secret_id|email)$|^exception[.]|^loki[.]")`,
+    ]
+  }
+
+  trace_statements {
+    context    = "spanevent"
+    statements = [
+      `delete_matching_keys(attributes, "(?i)(^|[.])(query|answer|document_body|path|user|client_token|authorization|api_key|secret_id|email)$|^exception[.]|^loki[.]")`,
+    ]
+  }
+
+  log_statements {
+    context    = "resource"
+    statements = [
+      `keep_keys(attributes, ["service.namespace", "service.name", "service.instance.id", "service.version"])`,
+      `set(attributes["loki.resource.labels"], "service.name")`,
+    ]
+  }
+
+  log_statements {
+    context    = "scope"
+    statements = [
+      `keep_keys(attributes, [])`,
+    ]
+  }
+
+  log_statements {
+    context    = "log"
+    statements = [
+      `delete_matching_keys(attributes, "(?i)(^|[.])(query|answer|document_body|path|user|client_token|authorization|api_key|secret_id|email)$|^exception[.]|^loki[.]")`,
+    ]
+  }
+
+  metric_statements {
+    context    = "resource"
+    statements = [
+      `keep_keys(attributes, ["service.name", "service.instance.id"])`,
+    ]
+  }
+
+  metric_statements {
+    context    = "datapoint"
+    statements = [
+      `set(attributes["service_name"], resource.attributes["service.name"])`,
+      `keep_keys(attributes, ["service_name", "job_type", "outcome", "state", "status", "version"])`,
+    ]
+  }
+
+  output {
+    traces  = [otelcol.processor.batch.default.input]
+    logs    = [otelcol.exporter.loki.wiki.input]
+    metrics = [otelcol.processor.batch.wiki_metrics.input]
+  }
+}
+
+otelcol.exporter.loki "wiki" {
+  forward_to = [loki.write.local_loki.receiver]
+}
+
+otelcol.processor.batch "wiki_metrics" {
+  timeout             = "1s"
+  send_batch_size     = 512
+  send_batch_max_size = 1024
+
+  output {
+    metrics = [otelcol.exporter.prometheus.wiki_metrics.input]
+  }
+}
+
+otelcol.exporter.prometheus "wiki_metrics" {
+  include_scope_info   = false
+  include_scope_labels = false
+  include_target_info  = false
+  forward_to           = [prometheus.relabel.wiki_metrics.receiver]
+}
+
+prometheus.relabel "wiki_metrics" {
+  max_cache_size = 2048
+  forward_to     = [prometheus.remote_write.local_prometheus.receiver]
+
+  rule {
+    action        = "keep"
+    source_labels = ["service_name", "instance"]
+    regex         = "hy-home-llm-wiki;(api|worker)"
+  }
+
+  rule {
+    action = "labelkeep"
+    regex  = "__name__|service_name|instance|job_type|outcome|state|status|version|le"
+  }
+}
+
 // The hy-home.k8s cluster's in-cluster Alloy exports traces and logs
 // over OTLP/HTTP to this authenticated receiver (operator decision
 // 2026-12-02). Compose publishes it on the LAN address (4322) because k8s pods

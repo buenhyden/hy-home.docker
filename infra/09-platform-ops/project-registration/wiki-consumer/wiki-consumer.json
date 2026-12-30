@@ -195,9 +195,14 @@
       },
       "collect": "allowed",
       "include": [
-        "docs/",
+        "docs/00.workspace/",
+        "docs/01.requirements/",
+        "docs/05.operations/",
+        "docs/90.references/",
+        "examples/",
         "gitops/",
-        "README.md"
+        "infrastructure/",
+        "policy/"
       ],
       "exclude": [
         {
