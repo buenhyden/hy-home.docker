@@ -68,6 +68,7 @@ YAML_STYLE_FILES=()
 JSON_SYNTAX_FILES=()
 PYTHON_STYLE_FILES=()
 MARKDOWN_STYLE_FILES=()
+SCRIPT_STYLE_FILES=()
 
 format_text_file_basics() {
   local file="$1"
@@ -143,6 +144,9 @@ for rel in "${CHANGED_PATHS[@]}"; do
   if [[ "$rel" =~ \.pyi?$ && -f "$rel" && "$rel" != graphify-out/* ]]; then
     PYTHON_STYLE_FILES+=("$rel")
   fi
+  if [[ "$rel" =~ \.([cm]?[jt]s|[jt]sx)$ && -f "$rel" && "$rel" != graphify-out/* ]]; then
+    SCRIPT_STYLE_FILES+=("$rel")
+  fi
   if [[ "$rel" =~ \.md$ && -f "$rel" && "$rel" != graphify-out/* && "$rel" != .claude/output-styles/* ]]; then
     MARKDOWN_STYLE_FILES+=("$rel")
   fi
@@ -174,6 +178,17 @@ if [[ "${#PYTHON_STYLE_FILES[@]}" -gt 0 ]]; then
     ruff format --check "${PYTHON_STYLE_FILES[@]}"
   else
     printf '%s\n' 'NOT_RUN ruff (tool not installed; the commit and CI gates still run it)' >&2
+  fi
+fi
+if [[ "${#SCRIPT_STYLE_FILES[@]}" -gt 0 ]]; then
+  if command -v oxfmt >/dev/null 2>&1 && command -v oxlint >/dev/null 2>&1; then
+    if [[ "$check_only" -eq 0 ]]; then
+      oxfmt "${SCRIPT_STYLE_FILES[@]}"
+    fi
+    oxfmt --check "${SCRIPT_STYLE_FILES[@]}"
+    oxlint --deny-warnings "${SCRIPT_STYLE_FILES[@]}"
+  else
+    printf '%s\n' 'NOT_RUN oxfmt and oxlint (tools not installed; the commit and CI gates still run them)' >&2
   fi
 fi
 if [[ "${#MARKDOWN_STYLE_FILES[@]}" -gt 0 && -f .markdownlint-cli2.yaml ]]; then

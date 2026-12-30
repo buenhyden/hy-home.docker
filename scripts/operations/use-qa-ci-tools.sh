@@ -54,7 +54,7 @@ fi
 
 if [ "$qa_ci_is_sourced" -eq 0 ]; then
   missing=0
-  for tool in git bash python3 ruff docker jq node npm uv pre-commit zizmor yamllint markdownlint-cli2 shellcheck shfmt actionlint hadolint gitleaks check-jsonschema cz; do
+  for tool in git bash python3 ruff docker jq node npm uv pre-commit zizmor yamllint markdownlint-cli2 oxfmt oxlint shellcheck shfmt actionlint hadolint gitleaks check-jsonschema cz; do
     if command -v "$tool" >/dev/null 2>&1; then
       printf '%s=%s\n' "$tool" "$(command -v "$tool")"
     else
@@ -83,6 +83,8 @@ if [ "$qa_ci_is_sourced" -eq 0 ]; then
     qa_ci_same uv "$(sed -n "/setup-uv@/,/version:/s/.*version: '\(.*\)'/\1/p" .github/workflows/ci-quality.yml | head -n 1)" "$(uv --version 2>&1)"
     qa_ci_same ruff "$(qa_ci_hook ruff-pre-commit)" "$(ruff --version 2>&1)"
     qa_ci_same markdownlint-cli2 "$(qa_ci_hook markdownlint-cli2)" "$(markdownlint-cli2 --version 2>&1)"
+    qa_ci_same oxfmt "$(qa_ci_hook mirrors-oxfmt)" "$(oxfmt --version 2>&1)"
+    qa_ci_same oxlint "$(qa_ci_hook mirrors-oxlint)" "$(oxlint --version 2>&1)"
     qa_ci_same yamllint "$(qa_ci_hook yamllint)" "$(yamllint --version 2>&1)"
     qa_ci_same actionlint "$(qa_ci_hook actionlint)" "$(actionlint -version 2>&1)"
     qa_ci_same hadolint "$(qa_ci_hook hadolint)" "$(hadolint --version 2>&1)"

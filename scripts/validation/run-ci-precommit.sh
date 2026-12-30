@@ -78,6 +78,7 @@ for repository in config["repos"]:
         arguments = {
             "mixed-line-ending": ["--fix=no"],
             "ruff-format": ["--check"],
+            "oxfmt": ["--check"],
             "markdownlint-cli2": ["--config", str(markdown_output)],
         }.get(hook_id)
         hooks.append({**hook, **({"args": arguments} if arguments else {})})

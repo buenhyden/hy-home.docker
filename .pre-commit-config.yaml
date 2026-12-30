@@ -24,13 +24,17 @@ repos:
       - id: check-merge-conflict
       - id: check-symlinks
       - id: check-toml
+      # Oxfmt owns the ends of JavaScript and TypeScript lines and files.
       - id: end-of-file-fixer
         stages: [manual]
+        exclude: '\.([cm]?[jt]s|[jt]sx)$'
       - id: check-json
       - id: mixed-line-ending
         args: [--fix=no]
+        exclude: '\.([cm]?[jt]s|[jt]sx)$'
       - id: trailing-whitespace
         stages: [manual]
+        exclude: '\.([cm]?[jt]s|[jt]sx)$'
         # Unified diff context markers must remain byte-identical.
         exclude_types: [diff]
 
@@ -69,6 +73,22 @@ repos:
         files: \.pyi?$
       - id: ruff-check
         files: \.pyi?$
+
+  # --- 3b. JavaScript and TypeScript Formatting and Linting ---
+  # Oxfmt also reads Markdown, JSON, YAML and more; the selector and the
+  # ignorePatterns of `.oxfmtrc.json` keep it off them.
+  - repo: https://github.com/oxc-project/mirrors-oxfmt
+    rev: v0.84.0
+    hooks:
+      - id: oxfmt
+        args: [--check]
+        files: '\.([cm]?[jt]s|[jt]sx)$'
+  - repo: https://github.com/oxc-project/mirrors-oxlint
+    rev: v1.99.0
+    hooks:
+      - id: oxlint
+        args: [--deny-warnings]
+        files: '\.([cm]?[jt]s|[jt]sx)$'
 
   # --- 4. Actions & CI Configuration ---
   - repo: https://github.com/rhysd/actionlint
@@ -109,9 +129,11 @@ repos:
         entry: python3 scripts/validation/check-text-style.py --check eof --
         language: system
         types: [text]
+        exclude: '\.([cm]?[jt]s|[jt]sx)$'
       - id: check-trailing-whitespace
         name: check trailing whitespace
         entry: python3 scripts/validation/check-text-style.py --check trailing --
         language: system
         types: [text]
+        exclude: '\.([cm]?[jt]s|[jt]sx)$'
         exclude_types: [diff]

@@ -17,7 +17,7 @@
   "overrides": { "n8n-workflow": { "axios": "1.22.0" } },
   "devDependencies": {
     "n8n-workflow": "3.5.3",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "@types/node": "26.6.6",
     "@types/nodemailer": "8.0.2"
   }
