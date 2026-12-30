@@ -1,6 +1,6 @@
 ---
 title: "Qdrant"
-version: "2.6.6"
+version: "2.6.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -52,19 +52,21 @@ qdrant/
 ├── docker-compose.yml    # 서비스 정의
 ├── provision/
 │   ├── collection.py          # project collection·payload index·alias 멱등 생성
-│   └── hy-home-llm-wiki.json  # LLM Wiki collection 정의
+│   ├── hy-home-llm-wiki.json  # LLM Wiki collection 정의
+│   ├── hyhome-wiki-tokens.service, hyhome-wiki-tokens.timer  # 30분마다 토큰 갱신
+│   └── wiki_tokens.py       # LLM Wiki의 Qdrant 토큰 두 개를 새로 만듦
 └── README.md            # 이 파일
 ```
 
-`provision/collection.py`는 관리 키 파일로 collection, payload index, alias를 만듭니다. 이미 있는 collection의 차원이나 거리, 메모리 설정(`storage`)이 다르면 다시 만들지 않고 거부하며, alias가 다른 collection을 가리키면 옮기지 않고 거부합니다. 같은 이름의 payload index가 이미 있어도 자료형이 정의와 다르면 아무것도 바꾸지 않고 거부합니다. 세대 전환은 검토를 거친 alias 변경으로 처리하고, 이 스크립트를 다시 실행하는 방식으로 하지 않습니다. 읽기 토큰은 alias에, 수집 토큰은 세대 collection에 발급합니다. Qdrant JWT는 이름 그대로 대조되므로 alias에 준 읽기 권한으로는 실제 collection을 직접 조회할 수 없습니다. `vault-notes`는 blog-data 소유이며 이 정의의 대상이 아닙니다.
+`provision/collection.py`는 관리 키 파일로 collection, payload index, alias를 만듭니다. 이미 있는 collection의 차원이나 거리, 메모리 설정(`storage`)이 다르면 다시 만들지 않고 거부하며, alias가 다른 collection을 가리키면 옮기지 않고 거부합니다. 같은 이름의 payload index가 이미 있어도 자료형이 정의와 다르면 아무것도 바꾸지 않고 거부합니다. 세대 전환은 검토를 거친 alias 변경으로 처리하고, 이 스크립트를 다시 실행하는 방식으로 하지 않습니다. 읽기 토큰은 alias에, 수집 토큰은 세대 collection에 발급합니다. Qdrant JWT는 이름 그대로 대조되므로 alias에 준 읽기 권한으로는 실제 collection을 직접 조회할 수 없습니다. `vault-notes`는 blog-data 소유이며 이 정의의 대상이 아닙니다. LLM Wiki의 두 토큰은 수명이 두 시간이고, `hyhome-wiki-tokens.timer`가 `wiki_tokens.py`로 30분마다 새로 만들어 파일을 바꿔 넣습니다. 설치와 회복은 RUN-0112(LLM Wiki 런북)에 있습니다.
 
 모델이나 전처리를 바꿀 때는 새 세대로 재색인합니다. 같은 모델 이름이라도 digest가 다르면 다른 세대로 봅니다. 정의 파일의 `generations`는 세대별로 embedding 모델·digest·차원·prefix·입력 한도·조각 길이와 payload index의 SHA-256 fingerprint를 기록하며, 기록과 다른 값으로 같은 세대를 쓰면 `validate`가 거부합니다. LLM Wiki의 색인과 메모리 설정은 Wiki의 명령(`python -m hy_home_llm_wiki.vectors`)이 만드는 것과 같으므로 어느 쪽으로 만들어도 됩니다. 한쪽을 바꾸면 다른 쪽도 바꿉니다.
 
-1. 정의 파일의 `collection`을 다음 세대(예: `-g0002`)로, `embedding`을 새 값으로 바꾸고 `generations`에 그 세대의 fingerprint를 더합니다.
+1. 정의 파일의 `collection`을 다음 세대(예: `-g0002`)로, `embedding`을 새 값으로 바꾸고 `generations`에 그 세대의 fingerprint를 더합니다. `collection`을 바꾸면 다음 갱신부터 Worker 토큰은 그 세대만 엽니다. Wiki의 `WIKI_QDRANT_COLLECTION`도 함께 바꾸고 `hyhome-wiki-tokens.service`를 바로 실행합니다.
 2. `collection.py --generation-only`로 새 세대와 index만 만듭니다. alias는 이전 세대를 계속 가리킵니다.
 3. 수집기가 새 세대를 채우고, 앱이 검색 결과를 이전 세대와 비교해 통과시킵니다. 차원이 다른 vector는 Qdrant가 거부합니다.
 4. `collection.py --switch-from <이전> --switch-to <새> --fence <토큰>`으로 alias를 한 번의 요청 안에서 옮깁니다. 전환은 단일 게시자 잠금(`--lock-file`) 안에서 하고, 요청 직전에 alias를 다시 읽습니다. alias가 예상한 세대를 가리키지 않거나, 대상 세대가 없거나, vector 설정이나 index 자료형이 다르거나, 대상이 이전 세대보다 오래되었으면 거부합니다. 전환 뒤 다시 읽은 alias를 receipt의 `observed`로 출력합니다. alias가 없는 독립 복원 대상은 전환이 아니라 `collection.py <spec>`로 alias를 만듭니다. 전환에는 게시자 lease가 준 단조 증가 fencing 토큰(`--fence`)이 필수입니다. 원장(`--fence-ledger`, 기본 `~/.hy-home-qdrant-alias.fence.json`, 0600)은 처음 한 번 `--init-fence`로 현재 alias 세대에 대해 만들며, 원장이 없으면 토큰 0으로 보지 않고 전환을 거부합니다. 같은 잠금 안에서 원장의 가장 큰 토큰 이하이거나 예상 세대가 원장의 게시 세대·보류 세대와 다르면 쓰기 전에 거부합니다. 요청 전에 토큰과 보류 대상을 원장에 먼저 기록하므로, 응답이 유실되어도 그 토큰은 다시 쓸 수 없고 결과는 "sent but not confirmed"로 보고됩니다. 이때는 alias를 읽어 실제 세대를 `--switch-from`으로 두고 새 토큰으로 진행합니다. 관리 키는 이 호스트에만 있으므로 alias를 바꾸는 경로는 이 하나뿐이며, lease 만료와 토큰 발급은 Wiki 앱의 lease 계약(P05-T03)이 맡습니다.
-5. 문제가 생기면 `--switch-from <새> --switch-to <이전> --rollback --fence <토큰>`으로 되돌립니다. 이전 세대는 되돌릴 필요가 없다고 확인될 때까지 지우지 않습니다.
+5. 문제가 생기면 `--switch-from <새> --switch-to <이전> --rollback --fence <토큰>`으로 되돌립니다. 정의 파일의 `collection`과 Wiki의 `WIKI_QDRANT_COLLECTION`도 이전 세대로 되돌리고 토큰을 바로 갱신합니다. 이전 세대는 되돌릴 필요가 없다고 확인될 때까지 지우지 않습니다.
 
 자원 자체를 되돌리려면 alias를 지운 뒤 세대 collection을 지웁니다. 둘 다 관리 키로만 할 수 있고, 다른 collection은 건드리지 않습니다.
 

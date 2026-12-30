@@ -48,6 +48,62 @@ tests:
         alertname: WikiEmbeddingModelMissing
         exp_alerts: []
 
+  - name: tokens renewed on time raise nothing
+    interval: 1m
+    input_series:
+      - series: 'hyhome_wiki_qdrant_token_expiry_timestamp_seconds{job="node-exporter",instance="host",token="qdrant-collector"}'
+        values: '7200x29 9000x29 10800x29 12600x29'
+    alert_rule_test:
+      - eval_time: 110m
+        alertname: WikiQdrantTokenEnding
+        exp_alerts: []
+
+  - name: tokens that are no longer renewed
+    interval: 1m
+    input_series:
+      - series: 'hyhome_wiki_qdrant_token_expiry_timestamp_seconds{job="node-exporter",instance="host",token="qdrant-collector"}'
+        values: '7200x90'
+    alert_rule_test:
+      - eval_time: 60m
+        alertname: WikiQdrantTokenEnding
+        exp_alerts: []
+      - eval_time: 70m
+        alertname: WikiQdrantTokenEnding
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              domain: ai
+              job: node-exporter
+              instance: host
+              token: qdrant-collector
+            exp_annotations:
+              summary: 'LLM Wiki의 Qdrant 토큰이 갱신되지 않음 (qdrant-collector)'
+              description: '30분마다 바뀌어야 하는 qdrant-collector 토큰이 두 번 넘게 갱신되지 않아 한 시간 안에 만료되거나, 갱신 지표가 사라졌습니다. 만료되면 단어로만 찾고 새 자료의 변환이 멈춥니다. hyhome-wiki-tokens.timer와 journalctl -u hyhome-wiki-tokens를 확인하세요.'
+              runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md'
+
+  - name: the expiry is no longer told
+    interval: 1m
+    input_series:
+      - series: 'hyhome_wiki_qdrant_token_expiry_timestamp_seconds{job="node-exporter",instance="host",token="qdrant-collector"}'
+        values: '90000x20 _x60'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: WikiQdrantTokenEnding
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: WikiQdrantTokenEnding
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              domain: ai
+              job: node-exporter
+              instance: host
+              token: qdrant-collector
+            exp_annotations:
+              summary: 'LLM Wiki의 Qdrant 토큰이 갱신되지 않음 (qdrant-collector)'
+              description: '30분마다 바뀌어야 하는 qdrant-collector 토큰이 두 번 넘게 갱신되지 않아 한 시간 안에 만료되거나, 갱신 지표가 사라졌습니다. 만료되면 단어로만 찾고 새 자료의 변환이 멈춥니다. hyhome-wiki-tokens.timer와 journalctl -u hyhome-wiki-tokens를 확인하세요.'
+              runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md'
+
   - name: a removed embedding model fires while Ollama answers
     interval: 1m
     input_series:

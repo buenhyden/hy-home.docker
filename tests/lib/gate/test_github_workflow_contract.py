@@ -458,6 +458,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "tests.validation.test_wiki_operations",
                 "tests.validation.test_wiki_routes",
                 "tests.validation.test_wiki_shared_resources",
+                "tests.validation.test_wiki_tokens",
             ],
             wiki_arguments[1:wiki_boundary],
         )

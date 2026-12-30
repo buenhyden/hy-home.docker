@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Operations Runbook'
-version: 0.6.3
+version: 0.6.4
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
@@ -52,12 +52,41 @@ next_review_at: '2027-05-28'
 | 경보 | 먼저 확인할 것 |
 | --- | --- |
 | `WikiEmbeddingModelMissing` | `curl -s http://192.168.0.22:11434/api/tags`에 `embeddinggemma-2:740m-q8_0`과 기록된 digest가 있는지 |
+| `WikiQdrantTokenEnding` | `systemctl list-timers hyhome-wiki-tokens.timer`, `journalctl -u hyhome-wiki-tokens`. 아래 "Qdrant 토큰 갱신" |
 | `WikiTelemetryLost` | Wiki 앱 container 상태와 Alloy의 Wiki OTLP 수신기 |
 | `WikiJobBacklogStale` | n8n dispatch 실행 기록, 앱 worker, 서버 B의 `ollama_up` |
 | `WikiDeadLetterJobs` | dead letter 사유. 자동 재처리하지 않습니다 |
 | `WikiIndexStale` | 마지막 검증 세대와 수집 PARTIAL 사유 |
 | `WikiRetrievalErrorRate` | Qdrant·dev-pg 경보와 앱 로그의 SEARCH_ERROR 원인 |
 | `WikiAuthUnavailable` | dev-pg 상태. 호출자와 token hash는 Wiki DB에 있으며, 이전 허용 cache로 응답하지 않습니다 |
+
+#### Qdrant 토큰 갱신
+
+Wiki API와 Worker의 Qdrant 토큰은 두 시간 뒤 만료됩니다. `hyhome-wiki-tokens.timer`가 30분마다 새 토큰을 만들어 바꿔 넣고, Wiki는 재시작 없이 새 파일을 읽습니다. 소유자가 한 번 설치하며 단계마다 승인합니다. 명령은 저장소 루트에서 실행하고, 유닛은 이 체크아웃의 스크립트를 부르므로 먼저 `main`이 병합된 상태여야 합니다. 폴더 `/home/hyunyoun/.local/share/hy-home/wiki-runtime`은 Wiki의 `WIKI_SECRETS`이고(Compose는 `~`를 풀지 않으므로 전체 경로로 적습니다), 그룹 번호 `WIKI_SECRETS_GID`는 이 폴더의 그룹(1000)입니다.
+
+```bash
+install -d -m 0750 ~/.local/share/hy-home/wiki-runtime/{,qdrant-reader,qdrant-collector}
+sudo install -o root -g root -m 0644 infra/04-data/qdrant/provision/hyhome-wiki-tokens.service infra/04-data/qdrant/provision/hyhome-wiki-tokens.timer /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now hyhome-wiki-tokens.timer && sudo systemctl start hyhome-wiki-tokens.service
+stat -c '%a %g %s' ~/.local/share/hy-home/wiki-runtime/qdrant-*/key   # 640 1000, 0보다 큰 크기
+```
+
+- 위 `stat`은 권한만 보여 줍니다. 토큰이 통하는지는 Wiki가 켜진 뒤와 키를 회전한 뒤에 각 컨테이너에서 확인합니다. 상태 번호만 출력하며 둘 다 200이어야 합니다. 경보는 토큰을 쓴 시각만 알고, 토큰이 거부되는 것은 모릅니다.
+
+  ```bash
+  for c in wiki-api:hy-home-llm-wiki wiki-worker:hy-home-llm-wiki-g0001; do
+    docker compose -p hy-home-llm-wiki exec -T "${c%%:*}" python -c 'import sys, urllib.request as u; r = u.Request("http://qdrant:6333/collections/" + sys.argv[1] + "/points/count", b"{}", {"Content-Type": "application/json", "Authorization": "Bearer " + open("/run/qdrant/key").read()}); print(u.urlopen(r).status)' "${c##*:}"
+  done
+  ```
+
+- 이 폴더는 백업하지 않습니다. 토큰은 다시 만들고, 같은 폴더의 DB 주소 파일 두 개는 `dev_pg_hy_home_llm_wiki_*` 비밀번호로 다시 씁니다(0640, 그룹 1000).
+- 토큰의 내용은 출력하지 않습니다. 만료 시각은 지표 `hyhome_wiki_qdrant_token_expiry_timestamp_seconds`로 봅니다.
+- 실패하면 옛 토큰이 남고 30분 뒤 다시 시도합니다. 고친 뒤 `sudo systemctl start hyhome-wiki-tokens.service`로 바로 갱신합니다.
+- Worker의 토큰이 만료된 동안 세 번 실패한 수집은 되살아나지 않으므로 Wiki에서 다시 맡깁니다.
+- `qdrant_api_key`를 회전했으면 Qdrant를 다시 만든 뒤 바로 갱신합니다.
+- 되돌리려면 `sudo systemctl disable --now hyhome-wiki-tokens.timer` 뒤에 설치한 두 유닛과 `hyhome_wiki_qdrant_token.prom`을 지우고 `sudo systemctl daemon-reload`를 실행합니다. Wiki의 토큰은 두 시간 안에 끝나고, 경보는 하루 동안 울립니다.
+
+#### 복원 순서
 
 복원 순서는 다음과 같습니다.
 

@@ -1113,6 +1113,7 @@
         "tests.validation.test_wiki_operations",
         "tests.validation.test_wiki_routes",
         "tests.validation.test_wiki_shared_resources",
+        "tests.validation.test_wiki_tokens",
         "--optional-runtime-skips",
         "tests.validation.test_wiki_shared_resources.IsolatedPostgresTests",
         "tests.validation.test_wiki_shared_resources.IsolatedQdrantTests",
