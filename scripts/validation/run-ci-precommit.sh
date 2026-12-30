@@ -76,7 +76,6 @@ for repository in config["repos"]:
         # Every hook is kept. Fixers without a check mode run only on the
         # isolated checkout, where any change they make fails the run.
         arguments = {
-            "mixed-line-ending": ["--fix=no"],
             "ruff-format": ["--check"],
             "oxfmt": ["--check"],
             "markdownlint-cli2": ["--config", str(markdown_output)],

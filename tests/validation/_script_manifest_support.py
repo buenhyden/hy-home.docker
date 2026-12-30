@@ -58,6 +58,7 @@ MUTATION_OVERRIDES = {
     "scripts/lib/ops/store_state.py": "runtime",
     "scripts/lib/ops/memory_cli.py": "runtime",
     "scripts/hooks/post-tool-validate.sh": "check-write",
+    "scripts/validation/check-text-style.py": "check-write",
     "scripts/hooks/install-pre-push-guard.sh": "runtime",
     "scripts/operations/gen-secrets.sh": "runtime",
     "scripts/operations/retire-materials.py": "runtime",

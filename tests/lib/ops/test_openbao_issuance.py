@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 from unittest.mock import patch
 
@@ -865,7 +866,7 @@ def v2_record(state="delivered", started_at=None):
     )
 
 
-class JournalV3Tests(IssuanceRecoveryTests.__base__):
+class JournalV3Tests(IssuanceRecoveryTests.__base__):  # ty: ignore[invalid-base]
     """Each v3 transition and its recovery, on a fake clock and fake bao."""
 
     def setUp(self):

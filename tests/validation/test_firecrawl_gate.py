@@ -188,7 +188,8 @@ class FirecrawlGateTests(unittest.TestCase):
             time.sleep(0.01)
 
     def call(self, method, path, body=None, consumer="hermes", headers=None, raw=None):
-        connection = http.client.HTTPConnection(*self.server.server_address, timeout=10)
+        host, port = self.server.server_address[:2]
+        connection = http.client.HTTPConnection(host, port, timeout=10)
         sent = {"Content-Type": "application/json"}
         if consumer:
             sent["Authorization"] = f"Bearer {TOKENS[consumer]}"

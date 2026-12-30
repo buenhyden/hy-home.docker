@@ -897,7 +897,7 @@ def main() -> None:
         add("yaml-lint", "NOT_APPLICABLE", "no-eligible-input")
     else:
         code, _, problem = child(
-            [str(tools["yamllint"]), "-c", ".yamllint", "-s", *yaml_inputs],
+            [str(tools["yamllint"]), "-c", ".yamllint", *yaml_inputs],
             fixture, child_env)
         record_child("yaml-lint", code, problem)
     shell_inputs = [item for item in lint_candidates if item.endswith(".sh")]

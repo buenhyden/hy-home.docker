@@ -179,7 +179,7 @@ class _ExecutionCancelled(BaseException):
 
 
 @contextlib.contextmanager
-def _cancellation_handlers() -> collections.abc.Iterator[None]:
+def _cancellation_handlers() -> collections.abc.Generator[None]:
     if threading.current_thread() is not threading.main_thread():
         yield
         return
@@ -1586,7 +1586,6 @@ _PARALLEL_READONLY_GATE_IDS = frozenset(
         "leaf.template-security-baseline",
         "leaf.conftest-policy",
         "leaf.infrastructure-hardening",
-        "leaf.local-shell-syntax",
         "leaf.local-script-manifest",
         "leaf.local-tech-stack-version-drift",
         "leaf.local-provider-surface-drift",

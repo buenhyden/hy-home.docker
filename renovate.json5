@@ -121,16 +121,6 @@
       "minimumReleaseAge": "14 days"
     },
     {
-      "description": "The HOME GPU is a GTX 1060 (Pascal, compute 6.1), which CUDA 13 no longer supports; hold the base image on 12.x.",
-      "matchPackageNames": ["nvidia/cuda"],
-      "allowedVersions": "/^12\\./"
-    },
-    {
-      "description": "open-notebook supports SurrealDB 2.x only (upstream pins surrealdb/surrealdb:v2; v3 support is open in lfnovo/open-notebook#378), and 3.x cannot read 2.x data without an export migration; hold the image on v2.x.",
-      "matchPackageNames": ["surrealdb/surrealdb"],
-      "allowedVersions": "/^v2\\./"
-    },
-    {
       "description": "인프라 주요 버전 변경은 Dashboard 승인 후 제안",
       "matchManagers": [
         "docker-compose",
@@ -259,17 +249,6 @@
       ],
       "groupName": "github actions",
       "semanticCommitType": "ci"
-    },
-
-    {
-      "description": "Pact Broker tags carry the image version then the broker version; order by the image version and let the broker suffix change",
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchPackageNames": [
-        "pactfoundation/pact-broker"
-      ],
-      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-pactbroker\\d+\\.\\d+\\.\\d+$"
     },
 
     {

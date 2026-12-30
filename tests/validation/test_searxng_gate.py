@@ -124,7 +124,8 @@ class GateTests(unittest.TestCase):
         self.addCleanup(self.wait_idle)
 
     def call(self, path="/search?q=test&format=json", consumer="hermes", method="GET"):
-        conn = http.client.HTTPConnection(*self.server.server_address, timeout=10)
+        host, port = self.server.server_address[:2]
+        conn = http.client.HTTPConnection(host, port, timeout=10)
         headers = {"X-Searxng-Consumer": consumer} if consumer else {}
         held = sum(self.gate._in_flight.values())
         conn.request(method, path, headers=headers)

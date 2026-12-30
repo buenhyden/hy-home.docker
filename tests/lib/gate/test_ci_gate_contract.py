@@ -395,7 +395,7 @@ class PublicSuiteRegistryTests(unittest.TestCase):
             "scripts/requirements-pre-commit.txt": harness,
             "scripts/requirements.txt": harness,
             ".github/workflow-contract.yml": workflow,
-            ".pre-commit-config.yaml": harness | {"leaf.local-shell-syntax"},
+            ".pre-commit-config.yaml": harness,
             "scripts/manifest.yaml": {
                 "leaf.local-script-manifest",
                 "leaf.repository-integrity-regressions",
@@ -407,7 +407,6 @@ class PublicSuiteRegistryTests(unittest.TestCase):
             },
             "scripts/operations/sync-tech-stack-versions.sh": {
                 "leaf.image-pin-regressions",
-                "leaf.local-shell-syntax",
                 "leaf.local-tech-stack-version-drift",
                 "leaf.repository-integrity-regressions",
             },

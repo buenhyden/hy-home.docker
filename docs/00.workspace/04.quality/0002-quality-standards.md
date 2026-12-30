@@ -1,6 +1,6 @@
 ---
 title: "Agent Quality and Security Standards"
-version: "4.3.0"
+version: "4.4.0"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -113,8 +113,8 @@ Change-specific verification, security, reliability, generated freshness, and lo
 | QUALITY-STANDARDS-R215 | Wording-only edits | Forbidden: requiring model execution or a second all-files sweep | none | none |
 | QUALITY-STANDARDS-R216 | Always | Required: retain negative cases for authorization, ownership, symlinks and fail-closed execution | none | none |
 | QUALITY-STANDARDS-R217 | A smaller suite | Forbidden: missing behavioral coverage | none | none |
-| QUALITY-STANDARDS-R218 | Commit time | Required: check end-of-file and trailing whitespace read-only, mixed-line-ending with `--fix=no`, Ruff format and Oxfmt with `--check` and markdownlint with `fix: false` | none | none |
-| QUALITY-STANDARDS-R219 | A fix is needed | Required: run the existing manual fix hooks, `ruff format`, `oxfmt` or `markdownlint-cli2 --fix` separately on named files, review the fix diff, restage only the needed files or hunks and commit normally | none | none |
+| QUALITY-STANDARDS-R218 | Commit time | Required: check end-of-file and trailing whitespace read-only, Ruff format and Oxfmt with `--check` and markdownlint with `fix: false` | none | none |
+| QUALITY-STANDARDS-R219 | A fix is needed | Required: run `check-text-style.py --write`, `ruff format`, `oxfmt` or `markdownlint-cli2 --fix` separately on named files, review the fix diff, restage only the needed files or hunks and commit normally | none | none |
 | QUALITY-STANDARDS-R220 | Always | Forbidden: a checker adding unstaged content to the index on its own | none | none |
 | QUALITY-STANDARDS-R221 | Always | Forbidden: adding a separate formatting tool | none | none |
 | QUALITY-STANDARDS-R222 | Shared formatter and linter invocations | Required: `.pre-commit-config.yaml` owns them and registered project-local package scripts own their package scope | none | none |
@@ -126,8 +126,8 @@ Change-specific verification, security, reliability, generated freshness, and lo
 | QUALITY-STANDARDS-R228 | Agent-invoked all-files pre-commit runs | Required: use the controlled isolated final-QA boundary and report any resulting diff | none | none |
 | QUALITY-STANDARDS-R229 | Normal automatic Git commit hooks | Forbidden: bypassing them | none | none |
 | QUALITY-STANDARDS-R230 | Explicit fixes | Required: review them separately; a second formatting pass must be unchanged | none | none |
-| QUALITY-STANDARDS-R231 | Python | Required: Ruff format is the formatter and `ruff check` the linter, both registered hooks pinned in `ruff.toml` | none | none |
-| QUALITY-STANDARDS-R232 | `ruff.toml` | Required: own the format settings and the selected lint rules with the measurement behind each selection and each exception | none | none |
+| QUALITY-STANDARDS-R231 | Python | Required: Ruff format is the formatter, `ruff check` the linter and ty the type checker, all registered hooks; `ruff.toml` and `ty.toml` pin their settings | none | none |
+| QUALITY-STANDARDS-R232 | `ruff.toml` and `ty.toml` | Required: own the format settings and the selected lint and type rules with the measurement behind each selection and each exception | none | none |
 | QUALITY-STANDARDS-R233 | Formatting settings | Required: pin them in the repository, not a tool default or machine version | none | none |
 | QUALITY-STANDARDS-R234 | Repository-registered agent editor hook | Required: report formatting defects | none | none |
 | QUALITY-STANDARDS-R235 | Repository-registered agent editor hook | Forbidden: rewriting files | none | none |
@@ -351,9 +351,8 @@ execution. A smaller suite must not mean missing behavioral coverage.
 ### 10. Formatting and Linting Ownership
 
 At commit time, end-of-file and trailing whitespace are checked by
-read-only checkers, mixed-line-ending runs with `--fix=no`, Ruff format and Oxfmt
-with `--check`, and markdownlint with `fix: false`. When a fix is needed, run the
-existing `end-of-file-fixer` and `trailing-whitespace` manual hooks,
+read-only checkers, Ruff format and Oxfmt run with `--check`, and markdownlint with `fix: false`. When a fix is needed, run the
+registered `scripts/validation/check-text-style.py --write`,
 `ruff format`, `oxfmt`, or `markdownlint-cli2 --fix` separately on named files.
 Review the fix diff, restage only the needed files or hunks, and commit
 normally. A checker must never add unstaged content to the index on its own,
@@ -372,7 +371,9 @@ and no separate formatting tool is added.
   Ruff format is the Python formatter and `ruff check` is the Python linter.
   Both are registered hooks and both are pinned in `ruff.toml`, which owns the
   format settings and the selected lint rules with the measurement behind each
-  selection and each exception.
+  selection and each exception. ty is the Python type checker; `ty.toml` names
+  each rule that stays off and why. No other Python linter, formatter or type
+  checker is used.
   Oxfmt is the JavaScript and TypeScript formatter and Oxlint is their linter,
   pinned in `.oxfmtrc.json` and `.oxlintrc.json`. Oxfmt also owns the line
   endings, trailing whitespace and final newline of those files, so the generic

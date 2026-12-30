@@ -212,7 +212,7 @@ class Call(unittest.TestCase):
             (urllib.error.URLError(TimeoutError()), "UNKNOWN_OUTCOME"),
             (urllib.error.URLError(ConnectionResetError()), "UNKNOWN_OUTCOME"),
             (urllib.error.URLError(ssl.SSLEOFError()), "UNKNOWN_OUTCOME"),
-            (RemoteDisconnected(), "UNKNOWN_OUTCOME"),
+            (RemoteDisconnected(), "UNKNOWN_OUTCOME"),  # ty: ignore[missing-argument]
             (IncompleteRead(b""), "UNKNOWN_OUTCOME"),
         ]
         for outcome, expected in cases:

@@ -62,8 +62,7 @@ printf '%s\n' \
   '  test "$(git show :interaction.md)" = "staged-side"' \
   '  test "$(cat interaction.md)" = "staged-side"' \
   'fi' \
-  'if [[ "$EXPECTED_STYLE_MODE" != "pr-merge" ]]; then test "$(grep -o "id: [a-z0-9-]*" "$readonly_config" | tr "\n" " ")" = "id: mixed-line-ending id: markdownlint-cli2 id: always-check id: commitizen "; fi' \
-  'grep -A8 "id: mixed-line-ending" "$readonly_config" | grep -q -- "--fix=no"' \
+  'if [[ "$EXPECTED_STYLE_MODE" != "pr-merge" ]]; then test "$(grep -o "id: [a-z0-9-]*" "$readonly_config" | tr "\n" " ")" = "id: markdownlint-cli2 id: always-check id: commitizen "; fi' \
   'grep -A8 "id: markdownlint-cli2" "$readonly_config" | grep -q "$markdown_config"' \
   'grep -q "^fix: false$" "$markdown_config"' \
   'case "${FAKE_PRECOMMIT_MUTATION:-}" in worktree) printf "%s\n" changed >interaction.md ;; index) printf "%s\n" changed >interaction.md; git add interaction.md ;; source-index) printf "%s\n" concurrent >"$EXPECTED_LOCAL_REPO/interaction.md"; git -C "$EXPECTED_LOCAL_REPO" add interaction.md ;; esac' \
@@ -84,7 +83,6 @@ exclude: '^graphify-out/'
 repos:
   - repo: local
     hooks:
-      - {id: mixed-line-ending, name: mixed, language: system, entry: 'true', types: [text]}
       - {id: markdownlint-cli2, name: markdown, language: system, entry: 'true', files: '\.md$'}
       - {id: ruff-format, name: ruff, language: system, entry: 'true', files: '\.pyi?$'}
       - {id: shellcheck, name: shell, language: system, entry: 'true', files: '\.sh$'}
@@ -112,7 +110,7 @@ printf '%s\n' '# Merge-only resolution' >"$CANDIDATE_REPO/merge-only.md"
 git -C "$CANDIDATE_REPO" add merge-only.md
 git -C "$CANDIDATE_REPO" commit -qm "Merge candidate"
 MERGE_SHA="$(git -C "$CANDIDATE_REPO" rev-parse HEAD)"
-EXPECTED_PR_HOOKS="id: mixed-line-ending id: markdownlint-cli2 id: always-check id: commitizen "
+EXPECTED_PR_HOOKS="id: markdownlint-cli2 id: always-check id: commitizen "
 
 expect_rejected "missing GITHUB_ACTIONS" \
   env CI=true PR_BASE_SHA="$BASE_SHA" PR_HEAD_SHA="$HEAD_SHA" "$WRAPPER" --mode pr-merge

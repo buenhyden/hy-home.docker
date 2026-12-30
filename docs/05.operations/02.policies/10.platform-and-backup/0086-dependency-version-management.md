@@ -1,6 +1,6 @@
 ---
 title: "Dependency Version Management Policy"
-version: "1.5.9"
+version: "1.5.10"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -78,8 +78,7 @@ Compose, Dockerfile 및 인라인 빌드 소스, derived registry, Renovate, 현
 | POL-0086-R36 | 상태 비저장 tier(01, 02, 03, 07, 08, 09, 11, 13)의 non-major 이미지 업데이트 | 필수: 한 PR로 묶는다 | none | none |
 | POL-0086-R37 | 데이터(04)·메시징(05) tier 이미지, `apache/airflow`, `quay.io/keycloak/keycloak`, `n8nio/**` 업데이트 | 필수: 이미지당 PR 하나를 유지한다. 단 `n8nio/n8n-sandbox-service-*` 세 이미지는 한 PR로 묶는다 | none | none |
 | POL-0086-R38 | 관측성 tier 업데이트 | 필수: patch/minor 그룹으로 처리한다 | none | none |
-| POL-0086-R39 | 항상 | 금지: `nvidia/cuda` 13 이상 갱신(12.x 유지) | none | `renovate.json5` 설명 |
-| POL-0086-R40 | 항상 | 금지: `surrealdb/surrealdb` 3.x 이상 갱신(v2.x 유지) | none | `renovate.json5` 설명 |
+| POL-0086-R40 | Open Notebook LAB의 수동 갱신 | 금지: `surrealdb/surrealdb` 3.x 이상 갱신(v2.x 유지) | none | none |
 | POL-0086-R42 | 항상 | 금지: Renovate가 n8n core/runners 이미지와 `n8n-workflow`를 갱신 | none | none |
 | POL-0086-R43 | n8n core/runners 이미지와 `n8n-workflow` 변경 시 | 필수: 하나의 수동 호환성 묶음으로 바꾼다 | none | none |
 | POL-0086-R44 | 항상 | 필수: `minimumReleaseAge` 7일(major는 14일 packageRule), `prConcurrentLimit` 5, `prHourlyLimit` 2를 유지하고, 대기 일수는 `infra/09-platform-ops/renovate/release-age-policy.json`과 같아야 한다 | `tests.lib.supply_chain.test_release_age_gate`(Renovate parity) | none |
@@ -161,8 +160,8 @@ updater나 manager 범위가 같은 파일을 겹쳐 소유하게 만들지 않�
   `quay.io/keycloak/keycloak`(시작 시 DB schema migration), `n8nio/**`는 이미지당 PR 하나를 유지한다
   (`n8nio/n8n-sandbox-service-*` 세 이미지는 한 PR).
   관측성 tier는 patch/minor 그룹이다.
-- **보류**: `nvidia/cuda`는 12.x(GTX 1060 Pascal은 CUDA 13 미지원), `surrealdb/surrealdb`는
-  v2.x(open-notebook이 v2만 지원하고 3.x는 2.x 데이터를 export 마이그레이션 없이 읽지 못함)이다.
+- **보류**: `surrealdb/surrealdb`는 v2.x(open-notebook이 v2만 지원하고 3.x는 2.x 데이터를 export
+  마이그레이션 없이 읽지 못함)이다. LAB이라 Renovate 대상이 아니며 손으로 갱신할 때 지킨다.
   n8n core/runners 이미지와 `n8n-workflow`는 Renovate가 건드리지 않고 하나의 수동 호환성 묶음으로 바꾼다.
 - **속도 제한**: `minimumReleaseAge` 7일, major는 `matchUpdateTypes: ["major"]` packageRule로 14일,
   `prConcurrentLimit` 5, `prHourlyLimit` 2. 대기 일수의 정본은 `release-age-policy.json`(R63)이며
@@ -236,7 +235,7 @@ cadence·exit condition이 빠진 항목은 실패한다. local build 서비스�
 - 적용 분리: 수동 검토/승인에 의존: `POL-0086-R56`, `POL-0086-R57`, `POL-0086-R58`
 - synchronization `--check`는 registry·예외 drift만 거부하며 런타임 health나 backup/restore의 증거가 아니다.
 - fast path는 컨테이너 이미지 CVE 스캐닝이나 설치된 이미지의 취약점 범위를 확립하지 않는다.
-- POL-0086-R39, POL-0086-R40, POL-0086-R45, POL-0086-R46, POL-0086-R49, POL-0086-R50: 정책이 이 규칙에 묶은 검사를 명시하지 않는다.
+- POL-0086-R40, POL-0086-R45, POL-0086-R46, POL-0086-R49, POL-0086-R50: 정책이 이 규칙에 묶은 검사를 명시하지 않는다.
 
 ## Ownership
 

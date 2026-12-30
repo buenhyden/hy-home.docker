@@ -849,6 +849,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
         )
         self.assertEqual(
             (
+                ("ty check --output-format concise", ()),
                 ("python3 scripts/validation/check-text-style.py --check eof --", ()),
                 (
                     "python3 scripts/validation/check-text-style.py --check trailing --",

@@ -28,7 +28,6 @@ REAL_SUBPROCESS_RUN = subprocess.run
 EXPECTED_SUBCOMMANDS = (
     "verify-metadata-base",
     "check-diff-hygiene",
-    "check-shell-syntax",
     "run-unittest",
     "run-opsflow-smtp-npm",
     "check-commit-range",
@@ -258,116 +257,6 @@ class CiGateAdapterTests(unittest.TestCase):
             self.assertEqual(
                 "ci-gate-adapter-pull-request-range", caught.exception.code
             )
-
-    def test_check_shell_syntax_checks_each_nul_tracked_path_once(
-        self,
-    ) -> None:
-        result, recorder = self.run_with_recorder(
-            ("check-shell-syntax",),
-            results=[
-                subprocess.CompletedProcess(
-                    ("git",),
-                    0,
-                    b"scripts/b.sh\0.claude/hooks/c.sh\0",
-                    b"",
-                ),
-                subprocess.CompletedProcess(("bash",), 0, b"", b""),
-                subprocess.CompletedProcess(("bash",), 0, b"", b""),
-            ],
-        )
-        self.assertEqual(0, result)
-        self.assertEqual(
-            [
-                (
-                    "git",
-                    "ls-files",
-                    "-z",
-                    "--",
-                    "scripts/**/*.sh",
-                    ".claude/hooks/*.sh",
-                ),
-                ("bash", "-n", "scripts/b.sh"),
-                ("bash", "-n", ".claude/hooks/c.sh"),
-            ],
-            [call[0] for call in recorder.calls],
-        )
-
-    def test_check_shell_syntax_preserves_empty_and_inventory_failure(self) -> None:
-        for label, inventory, expected in (
-            ("empty", subprocess.CompletedProcess(("git",), 0, b"", b""), 0),
-            ("git-failure", subprocess.CompletedProcess(("git",), 9, b"", b""), 9),
-        ):
-            with self.subTest(label=label):
-                result, recorder = self.run_with_recorder(
-                    ("check-shell-syntax",), results=[inventory]
-                )
-                self.assertEqual(expected, result)
-                self.assertEqual(1, len(recorder.calls))
-
-    def test_check_shell_syntax_fails_on_a_later_real_bash_input(self) -> None:
-        scripts = self.root / "scripts"
-        scripts.mkdir()
-        (scripts / "valid.sh").write_text("touch syntax-ran\n", encoding="utf-8")
-        (scripts / "invalid.sh").write_text("if true; then\n", encoding="utf-8")
-
-        def tracked_then_real_bash(
-            argv: tuple[str, ...], **_kwargs: object
-        ) -> subprocess.CompletedProcess[bytes]:
-            if argv[0] == "git":
-                return subprocess.CompletedProcess(
-                    argv,
-                    0,
-                    b"scripts/valid.sh\0scripts/invalid.sh\0",
-                    b"",
-                )
-            return REAL_SUBPROCESS_RUN(
-                argv,
-                cwd=self.root,
-                env={"PATH": "/usr/bin", "LANG": "C"},
-                capture_output=True,
-            )
-
-        with mock.patch.object(
-            adapters, "_run_child", side_effect=tracked_then_real_bash
-        ):
-            result = adapters.run_adapter(
-                self.root,
-                ("check-shell-syntax",),
-                {"PATH": "/usr/bin", "LANG": "C"},
-            )
-        self.assertNotEqual(0, result)
-        self.assertFalse((self.root / "syntax-ran").exists())
-
-    def test_check_shell_syntax_stops_after_the_first_failure(self) -> None:
-        result, recorder = self.run_with_recorder(
-            ("check-shell-syntax",),
-            results=[
-                subprocess.CompletedProcess(
-                    ("git",),
-                    0,
-                    b"scripts/a.sh\0scripts/b.sh\0scripts/c.sh\0",
-                    b"",
-                ),
-                subprocess.CompletedProcess(("bash",), 0, b"", b""),
-                subprocess.CompletedProcess(("bash",), 7, b"", b"invalid"),
-            ],
-        )
-        self.assertEqual(7, result)
-        self.assertEqual(
-            [
-                (
-                    "git",
-                    "ls-files",
-                    "-z",
-                    "--",
-                    "scripts/**/*.sh",
-                    ".claude/hooks/*.sh",
-                ),
-                ("bash", "-n", "scripts/a.sh"),
-                ("bash", "-n", "scripts/b.sh"),
-            ],
-            [call[0] for call in recorder.calls],
-        )
 
     def test_run_unittest_is_admitted_only_in_the_local_context(self) -> None:
         argv = ("run-unittest", "tests.validation.test_one", "-v")

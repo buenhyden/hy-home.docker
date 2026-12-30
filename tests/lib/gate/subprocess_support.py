@@ -8,14 +8,14 @@ import pathlib
 import re
 import shutil
 import stat
-from collections.abc import Iterator
+from collections.abc import Generator
 from unittest import mock
 
 _PROC_FD_ROOT = re.compile(r"/proc/self/fd/(0|[1-9][0-9]*)")
 
 
 @contextlib.contextmanager
-def root_owned_system_git_fixture() -> Iterator[None]:
+def root_owned_system_git_fixture() -> Generator[None]:
     """Model ownership only for the exact Git used by hosted-behavior fixtures."""
     system_git = pathlib.Path(shutil.which("git") or "/usr/bin/git")
     original_stat = pathlib.Path.stat

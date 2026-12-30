@@ -19,6 +19,7 @@ import unittest
 import urllib.error
 import urllib.parse
 import urllib.request
+import urllib.response
 from pathlib import Path
 
 OPENSSL = "/usr/bin/openssl"

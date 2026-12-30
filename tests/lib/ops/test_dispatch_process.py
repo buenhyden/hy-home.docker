@@ -42,7 +42,12 @@ class EgressBoundaryTests(unittest.TestCase):
             self.assertNotIn("/usr/bin/pasta", command)
             with self.assertRaises(TypeError):
                 execution._bounded_command(
-                    ["true"], "a" * 32, budget, cwd=folder, env={}, provider={}
+                    ["true"],
+                    "a" * 32,
+                    budget,
+                    cwd=folder,
+                    env={},
+                    provider={},  # ty: ignore[unknown-argument]
                 )
 
 

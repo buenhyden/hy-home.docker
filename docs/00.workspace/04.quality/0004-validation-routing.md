@@ -1,6 +1,6 @@
 ---
 title: "Validation Routing"
-version: "2.3.10"
+version: "2.3.11"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -422,8 +422,8 @@ domain consumer leaves `leaf.ai-web-gate-regressions`,
 `leaf.commit-message-contract` and `leaf.zizmor`) execute concurrently while
 recording worker-start timestamps and durations (excluding pool queue wait) and
 keeping setup/barrier ordering, signal cancellation and `EvidenceStore` updates
-serialized. Typed prerequisites (`node`, `docker`, `compose`, `playwright`,
-`precommit`) gate hosted setup and cache steps so Playwright and pre-commit
+serialized. Typed prerequisites (`node`, `docker`, `compose`,
+`precommit`) gate hosted setup and cache steps so the npm and pre-commit
 caches run only when their consumers are selected. `leaf.compose-validation`
 renders and checks declared Compose profiles in parallel within a single Python
 pass with deterministic output ordering. The required
