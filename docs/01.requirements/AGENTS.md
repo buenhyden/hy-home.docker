@@ -1,13 +1,13 @@
 ---
 title: "Requirements Agent Guide"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Requirements Agent Guide
   layer: agent
-updated: "2026-12-23"
+updated: "2026-12-30"
 ---
 
 # Requirements Agent Guide
@@ -55,7 +55,10 @@ canonical governance or a Stage contract.
 - Edit-time warnings: the
   [`warn-stage-doc-edit`](../../.agents/governance/hooks/hookify.warn-stage-doc-edit.md)
   and [`enforce-docs-templates`](../../.agents/governance/hooks/hookify.enforce-docs-templates.md)
-  hook rules, delivered by `.claude/hooks/` and `.codex/hooks.json`.
+  hook rules, delivered by `.claude/hooks/` and `.codex/hooks.json` (the
+  generated `.agents/hooks.json` runs the shared `PreToolUse` guard for
+  Antigravity, which returns denials only and does not surface `warn`
+  messages).
 - Provider loading: [Claude adapter](../../.claude/provider.md),
   [Codex adapter](../../.codex/provider.md),
   [Antigravity adapter](../../.agents/providers/antigravity/provider.md).
