@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Operations Runbook'
-version: 0.6.4
+version: 0.6.5
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
@@ -86,6 +86,21 @@ stat -c '%a %g %s' ~/.local/share/hy-home/wiki-runtime/qdrant-*/key   # 640 1000
 - `qdrant_api_key`를 회전했으면 Qdrant를 다시 만든 뒤 바로 갱신합니다.
 - 되돌리려면 `sudo systemctl disable --now hyhome-wiki-tokens.timer` 뒤에 설치한 두 유닛과 `hyhome_wiki_qdrant_token.prom`을 지우고 `sudo systemctl daemon-reload`를 실행합니다. Wiki의 토큰은 두 시간 안에 끝나고, 경보는 하루 동안 울립니다.
 
+#### DB 발급
+
+발급 job에는 Compose 서비스가 없어 아래처럼 한 번 실행합니다. 다시 실행해도 비밀번호와 자료는 바뀌지 않습니다. 비밀번호 파일 세 개(0640)와 `WIKI_SECRETS`의 주소 파일 두 개는 소유자가 만들고, 내용은 출력하지 않습니다.
+
+```bash
+P=$PWD/secrets/db/dev-pg
+docker run --rm --network dev_data_net --read-only --tmpfs /tmp --cap-drop ALL --user 1000:1000 --entrypoint python3 \
+  -v "$PWD/infra/04-data/dev-db/pg/provision:/work:ro" \
+  -v "$P/admin_password.txt:/run/secrets/dev_pg_admin_password:ro" \
+  -v "$P/hy_home_llm_wiki_migrator_password.txt:/run/secrets/dev_pg_hy_home_llm_wiki_migrator_password:ro" \
+  -v "$P/hy_home_llm_wiki_runtime_password.txt:/run/secrets/dev_pg_hy_home_llm_wiki_runtime_password:ro" \
+  -v "$P/hy_home_llm_wiki_reader_password.txt:/run/secrets/dev_pg_hy_home_llm_wiki_reader_password:ro" \
+  "$(docker inspect dev-pg --format '{{.Config.Image}}')" -B /work/project.py /work/hy-home-llm-wiki.json
+```
+
 #### 복원 순서
 
 복원 순서는 다음과 같습니다.
@@ -111,7 +126,7 @@ digest가 다르거나, 삭제된 본문이 조회되거나, 독립 대상이 �
 
 ### Unverified Conditions
 
-Wiki 앱이 아직 없어서 앱 지표 경보, 실제 Wiki 데이터 복원, 실제 장애에서 알림이 가는 경로는 관찰하지 않았습니다. 규칙은 promtool, 복원 순서는 합성 자료의 격리 drill로만 확인했습니다. 앱 배포 뒤 실제 경보 한 번과 독립 복원 한 번이 관찰되면 확인됩니다.
+Wiki 앱이 아직 켜지지 않아 앱 지표 경보, 실제 Wiki 데이터 복원, 실제 장애에서 알림이 가는 경로는 관찰하지 않았습니다. 규칙은 promtool, 복원 순서는 합성 자료의 격리 drill로만 확인했습니다. 앱 배포 뒤 실제 경보 한 번과 독립 복원 한 번이 관찰되면 확인됩니다.
 
 통합 준비 상태와 담당(2026-12-03 관측). 공개 checker(`check-wiki-consumer.py`) PASS는 비공개 준비나 실제 서비스 실행을 뜻하지 않습니다.
 
@@ -119,7 +134,10 @@ Wiki 앱이 아직 없어서 앱 지표 경보, 실제 Wiki 데이터 복원, �
 | --- | --- | --- |
 | blog-data 비공개 준비(`--private-readiness`) | `READY`(2026-12-02, blog-data가 비공개 경로로 준 현재 listing으로 digest를 다시 계산) | listing이나 제공 규칙이 바뀌면 Blog 제공자가 새 listing과 digest를 비공개 경로로 주고, Docker 담당이 비공개 설정을 다시 결속한 뒤 공개 digest를 바꿉니다. 수집기는 이전 수집 목록과 현재 전체 listing을 대조해 빠진 항목을 색인·캐시·인용에서 지운 다음에만 checkpoint를 진행합니다(빈 증분은 이 철회를 보여 주지 않음) |
 | 승인 source registry(`source_registry.binding`) | `PLANNED_OUTPUT`; 네 기본 source만 허용 | Wiki 담당이 승인 set의 version과 sha256 digest를 생산한 뒤 Docker 담당이 binding |
-| 공유 자원 할당(`wiki-db`, `wiki-vector`) | `PLANNED_OUTPUT`; 격리 실행만 통과 | Wiki 앱이 준비된 뒤 owner 승인으로 Docker 담당이 생성하고 권한·mount·자원 한도를 읽어 대조 |
+| 공유 자원 할당(`wiki-db`, `wiki-vector`) | 2026-12-30에 소유자 승인으로 운영에 만듦. `dev-pg`의 `hy_home_llm_wiki_db`와 역할 네 개(다른 역할에 주는 기본 권한 0개), Qdrant의 빈 `hy-home-llm-wiki-g0001`과 별칭. 두 토큰은 자기 이름만 열고 `vault-notes`는 403 | Wiki가 켜진 뒤 위 토큰 확인 명령을 컨테이너에서 실행하고 자원 한도를 대조 |
+| 토큰 자동 갱신 | 2026-12-30에 타이머를 설치함. 12:42, 13:10에 성공 | 첫 부팅 뒤 갱신과 `WikiQdrantTokenEnding`의 실제 경보는 관찰하지 않음 |
+| Hermes 경로와 `wiki_ingress_net` | 2026-12-30 13:47에 운영에 생김. 허용하지 않은 출발지는 403, 열지 않은 경로는 404 | Wiki가 켜진 뒤 서버 B에서 `b-acceptance.ps1`을 실행 |
+| OpenBao의 `wiki-*` 정책과 AppRole | 적용하지 않음. Wiki는 비밀값을 `WIKI_SECRETS`의 파일로 읽으므로 배포에 필요하지 않음 | 정책 파일을 지울지, Wiki가 OpenBao를 읽게 할지는 배포 뒤 소유자가 정함 |
 | Qdrant alias 전환 | 단일 게시자 lock 안에서 게시자 lease의 fencing 토큰을 원장과 대조해 늦은 게시자를 쓰기 전에 거부. 관리 키는 서버 A에만 있음 | lease 발급·만료와 `--init-fence`의 하한은 Wiki lease 계약(P05-T03)과 `collection.py` 담당(P12-T02)이 맡음 |
 | dispatch 송신 의도 | n8n Data Table `wiki_dispatch_intent`에 첫 전송 전 저장, 응답 유실·재시작·다음날에도 같은 키·본문, authoritative 404일 때만 재전송. 격리 n8n에서만 확인 | Data Table 생성·등록·활성화와 실제 API 호출은 Wiki API와 자격이 생긴 뒤 owner 승인으로 진행. not-found 응답 형식은 P05-T03·P06-T02가 구현 |
 | Kafka 이벤트 전달 | 미채택(LLM Wiki v6.7 D09: PostgreSQL outbox와 기존 n8n dispatch). Wiki용 topic·group·principal·ACL은 0건이며 `check-wiki-consumer.py`가 Kafka 위 Wiki 자원을 거부. broker가 정상이어도 Wiki 준비가 아님 | 측정된 소비자·재생 필요가 생기면 Wiki 담당이 event·소비자·보존·용량을 정하고, broker·Kafbat 접근을 검증한 뒤 기존 messaging 담당이 발급(P12-T02). 미채택 경로의 NOT_RUN은 P17이나 다른 업무를 막지 않음 |
