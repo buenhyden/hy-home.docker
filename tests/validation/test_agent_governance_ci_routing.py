@@ -85,7 +85,8 @@ class AgentGovernanceCiRoutingTests(unittest.TestCase):
             ".hadolint.yaml",
             ".markdownlint-cli2.yaml",
             ".nvmrc",
-            ".prettierignore",
+            ".oxfmtrc.json",
+            ".oxlintrc.json",
             ".python-version",
             ".rtk/",
             ".shellcheckrc",
@@ -2439,6 +2440,8 @@ class ReadOnlyCommitStyleTests(unittest.TestCase):
             self.assertEqual(["manual"], hooks[name]["stages"])
         self.assertEqual(["--fix=no"], hooks["mixed-line-ending"]["args"])
         self.assertEqual(["--check"], hooks["ruff-format"]["args"])
+        self.assertEqual(["--check"], hooks["oxfmt"]["args"])
+        self.assertEqual(["--deny-warnings"], hooks["oxlint"]["args"])
         self.assertIs(
             False, yaml.safe_load((ROOT / ".markdownlint-cli2.yaml").read_text())["fix"]
         )
@@ -2452,6 +2455,29 @@ class ReadOnlyCommitStyleTests(unittest.TestCase):
             )
         self.assertIn("diff", hooks["check-trailing-whitespace"]["exclude_types"])
         self.assertNotIn("diff", hooks["check-end-of-file"].get("exclude_types", []))
+
+    def test_oxfmt_is_the_only_style_owner_of_scripts(self) -> None:
+        config = yaml.safe_load((ROOT / ".pre-commit-config.yaml").read_text())
+        hooks = {hook["id"]: hook for repo in config["repos"] for hook in repo["hooks"]}
+        scripts = ("a.js", "a.cjs", "a.mjs", "a.ts", "a.mts", "a.jsx", "a.tsx")
+        others = ("a.json", "a.md", "a.py", "a.yml", "a.sh", "a.css")
+        for name in ("oxfmt", "oxlint"):
+            selector = re.compile(hooks[name]["files"])
+            self.assertTrue(all(selector.search(path) for path in scripts))
+            self.assertFalse(any(selector.search(path) for path in others))
+        for name in (
+            "end-of-file-fixer",
+            "trailing-whitespace",
+            "mixed-line-ending",
+            "check-end-of-file",
+            "check-trailing-whitespace",
+        ):
+            with self.subTest(name):
+                self.assertEqual(hooks["oxfmt"]["files"], hooks[name]["exclude"])
+        # Without its own ignore file Oxfmt would read this one and skip everything.
+        self.assertFalse((ROOT / ".prettierignore").exists())
+        ignored = json.loads((ROOT / ".oxfmtrc.json").read_text())["ignorePatterns"]
+        self.assertLessEqual({"**/*.md", "**/*.json", "**/*.yml"}, set(ignored))
 
     def test_checker_preserves_bytes_and_upstream_text_semantics(self) -> None:
         cases = (

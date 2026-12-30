@@ -1,0 +1,11 @@
+{
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "node"
+  ],
+  "categories": {
+    "correctness": "error"
+  }
+}

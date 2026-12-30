@@ -1,6 +1,6 @@
 ---
 title: "Agent Quality and Security Standards"
-version: "4.2.2"
+version: "4.3.0"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -113,8 +113,8 @@ Change-specific verification, security, reliability, generated freshness, and lo
 | QUALITY-STANDARDS-R215 | Wording-only edits | Forbidden: requiring model execution or a second all-files sweep | none | none |
 | QUALITY-STANDARDS-R216 | Always | Required: retain negative cases for authorization, ownership, symlinks and fail-closed execution | none | none |
 | QUALITY-STANDARDS-R217 | A smaller suite | Forbidden: missing behavioral coverage | none | none |
-| QUALITY-STANDARDS-R218 | Commit time | Required: check end-of-file and trailing whitespace read-only, mixed-line-ending with `--fix=no`, Ruff format with `--check` and markdownlint with `fix: false` | none | none |
-| QUALITY-STANDARDS-R219 | A fix is needed | Required: run the existing manual fix hooks, `ruff format` or `markdownlint-cli2 --fix` separately on named files, review the fix diff, restage only the needed files or hunks and commit normally | none | none |
+| QUALITY-STANDARDS-R218 | Commit time | Required: check end-of-file and trailing whitespace read-only, mixed-line-ending with `--fix=no`, Ruff format and Oxfmt with `--check` and markdownlint with `fix: false` | none | none |
+| QUALITY-STANDARDS-R219 | A fix is needed | Required: run the existing manual fix hooks, `ruff format`, `oxfmt` or `markdownlint-cli2 --fix` separately on named files, review the fix diff, restage only the needed files or hunks and commit normally | none | none |
 | QUALITY-STANDARDS-R220 | Always | Forbidden: a checker adding unstaged content to the index on its own | none | none |
 | QUALITY-STANDARDS-R221 | Always | Forbidden: adding a separate formatting tool | none | none |
 | QUALITY-STANDARDS-R222 | Shared formatter and linter invocations | Required: `.pre-commit-config.yaml` owns them and registered project-local package scripts own their package scope | none | none |
@@ -132,7 +132,7 @@ Change-specific verification, security, reliability, generated freshness, and lo
 | QUALITY-STANDARDS-R234 | Repository-registered agent editor hook | Required: report formatting defects | none | none |
 | QUALITY-STANDARDS-R235 | Repository-registered agent editor hook | Forbidden: rewriting files | none | none |
 | QUALITY-STANDARDS-R236 | Explicit fix command | Allowed: format a file only in agreement with the registered owner | none | none |
-| QUALITY-STANDARDS-R237 | A hook outside the repository that cannot be registered | Required: state the repository boundary in the tool's ignore file (`.prettierignore` for Prettier) | none | none |
+| QUALITY-STANDARDS-R237 | A hook outside the repository that cannot be registered | Required: state the repository boundary in the tool's ignore file | none | none |
 | QUALITY-STANDARDS-R238 | A file type that already has an owner | Forbidden: adding a second tool over it | none | none |
 | QUALITY-STANDARDS-R239 | Registered formatter or linter | Required: carry a `files` selector naming the scope it owns | none | none |
 | QUALITY-STANDARDS-R240 | Always | Forbidden: a tool reading more file types than its owner declares | none | none |
@@ -351,10 +351,10 @@ execution. A smaller suite must not mean missing behavioral coverage.
 ### 10. Formatting and Linting Ownership
 
 At commit time, end-of-file and trailing whitespace are checked by
-read-only checkers, mixed-line-ending runs with `--fix=no`, Ruff format with
-`--check`, and markdownlint with `fix: false`. When a fix is needed, run the
+read-only checkers, mixed-line-ending runs with `--fix=no`, Ruff format and Oxfmt
+with `--check`, and markdownlint with `fix: false`. When a fix is needed, run the
 existing `end-of-file-fixer` and `trailing-whitespace` manual hooks,
-`ruff format`, or `markdownlint-cli2 --fix` separately on named files.
+`ruff format`, `oxfmt`, or `markdownlint-cli2 --fix` separately on named files.
 Review the fix diff, restage only the needed files or hunks, and commit
 normally. A checker must never add unstaged content to the index on its own,
 and no separate formatting tool is added.
@@ -373,14 +373,20 @@ and no separate formatting tool is added.
   Both are registered hooks and both are pinned in `ruff.toml`, which owns the
   format settings and the selected lint rules with the measurement behind each
   selection and each exception.
+  Oxfmt is the JavaScript and TypeScript formatter and Oxlint is their linter,
+  pinned in `.oxfmtrc.json` and `.oxlintrc.json`. Oxfmt also owns the line
+  endings, trailing whitespace and final newline of those files, so the generic
+  text checks exclude them. ESLint and Prettier are not used. JavaScript inside
+  an n8n workflow JSON or a Python generator has no formatter.
 - Formatting settings are pinned in the repository, not left to a tool default
-  or to whichever version a machine has. `ruff.toml` pins Python.
+  or to whichever version a machine has. `ruff.toml` pins Python and
+  `.oxfmtrc.json` JavaScript and TypeScript.
 - A repository-registered agent editor hook reports formatting defects and
   does not rewrite files.
   An explicit fix command may format a file only in agreement with the
   registered owner. Where a hook lives outside the repository and cannot be registered,
-  the repository states its own boundary in the tool's ignore file;
-  `.prettierignore` does this for Prettier.
+  the repository states its own boundary in the tool's ignore file. Oxfmt reads a
+  `.prettierignore` too, so none may exist here.
 - Do not add a second tool over a file type that already has an owner. Two
   formatters on one file type is a conflict, not redundancy.
 - A registered formatter or linter carries a `files` selector that names the

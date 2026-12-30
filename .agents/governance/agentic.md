@@ -1,13 +1,13 @@
 ---
 title: "Agentic Engineering Policy"
-version: "4.5.7"
+version: "4.6.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Agentic Engineering Policy
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-30"
 ---
 
 # Agentic Engineering Policy
@@ -61,7 +61,7 @@ Provider-neutral agent execution, delegation, capability intake, and Task eviden
 | AGENTIC-R25 | Always | Required: authored native `provider.md` files own loading and syntax differences only | none | none |
 | AGENTIC-R26 | Always | Required: treat `.agents/` as canonical input | none | none |
 | AGENTIC-R27 | Always | Forbidden: the shared PostToolUse hook rewriting files | none | none |
-| AGENTIC-R28 | Changed Markdown, shell, Python, YAML and JSON | Required: the shared PostToolUse hook reports trailing whitespace or a missing final newline (Python through `ruff format --check`), runs `shellcheck`, `yamllint`, `ruff` and `markdownlint-cli2` where available with the registered arguments, then `git diff --check`, a JSON syntax check and `bash -n` | none | none |
+| AGENTIC-R28 | Changed Markdown, shell, Python, JavaScript, TypeScript, YAML and JSON | Required: the shared PostToolUse hook reports trailing whitespace or a missing final newline (Python through `ruff format --check`, JavaScript and TypeScript through `oxfmt --check`), runs `shellcheck`, `yamllint`, `ruff`, `oxlint` and `markdownlint-cli2` where available with the registered arguments, then `git diff --check`, a JSON syntax check and `bash -n` | none | none |
 | AGENTIC-R29 | A PostToolUse validation failure on Claude or Codex | Required: it reaches the model as `additionalContext` with exit 0 | none | none |
 | AGENTIC-R30 | Fixing validation findings | Allowed: `scripts/hooks/post-tool-validate.sh --write` as the explicit fix under formatting ownership | none | none |
 | AGENTIC-R31 | Always | Forbidden: tracking `.vscode/` or `.idea/` in Git | none | none |
@@ -179,7 +179,8 @@ Provider-neutral agent execution, delegation, capability intake, and Task eviden
   own loading and syntax differences only; `.agents/` is canonical input.
 - The shared PostToolUse hook validates and never rewrites. It reports changed
   Markdown, shell, YAML, and JSON text with trailing whitespace or a missing
-  final newline, checks Python through `ruff`, runs `shellcheck`, `yamllint`, `ruff` and `markdownlint-cli2`
+  final newline, checks Python through `ruff` and JavaScript and TypeScript through
+  `oxfmt` and `oxlint`, runs `shellcheck`, `yamllint`, `ruff` and `markdownlint-cli2`
   on changed files where those tools are available with the lint arguments that
   `.pre-commit-config.yaml` registers, then runs `git diff --check`, a JSON syntax check, and `bash -n`.
   A failure reaches the model as `additionalContext` with exit 0,
