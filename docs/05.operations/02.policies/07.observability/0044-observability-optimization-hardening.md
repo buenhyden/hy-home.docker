@@ -1,13 +1,13 @@
 ---
 title: "Observability Optimization Hardening Policy"
-version: "2.2.4"
+version: "2.2.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0044"
 parent_ids:
@@ -126,6 +126,26 @@ next_review_at: "2027-05-13"
 
 내부 scrape, OTLP, log·trace 전송은 Traefik을 거치지 않고 `obs_net` 같은 내부 network에서 흐른다. 장기 metrics 저장소, HA, 샘플링 재설계는 현재 기본 요구사항이 아니며 필요할 때 아래 확장 승인 조건을 따른다.
 
+#### 관측 스택을 고른 이유
+
+metrics, log, trace를 한 화면에서 이어 보고, log·OTLP·profile은 수집기 하나로 모으며,
+object storage는 이미 운영하는 공용 S3를 쓴다. 외부 cloud 관측 서비스에 의존하지
+않는다. 소유자 `@buenhyden`이 정했고, 스택과 저장소는 2026-11-06부터, 단계 확장은
+2026-03-28부터 적용한다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| Loki·Grafana·Tempo·Prometheus와 Alloy, Loki·Tempo는 공용 SeaweedFS S3 | 채택 | 화면은 Grafana 하나이고 log·OTLP·profile은 Alloy가 모으며 Loki·Tempo의 object는 공용 S3에 둔다. Prometheus scrape와 Traefik trace는 Alloy를 거치지 않는다. 대신 SeaweedFS가 멈추면 log와 trace의 보존이 끊긴다 |
+| ELK stack | 거절 | memory와 저장 공간을 많이 쓰고 trace 연동이 약하다. 특수한 검색 요구가 생기면 따로 평가한다 |
+| 기본 OpenTelemetry Collector | 거절 | Loki·Prometheus 연동과 대상 탐지가 Alloy보다 약하다 |
+| Loki·Tempo 전용 MinIO | 거절 | 공용 SeaweedFS S3와 중복된다 |
+| 먼저 hardening하고 카탈로그 확장은 승인을 거쳐 단계로 진행 | 채택 | 변경 범위를 작게 유지해 장애를 가려내고 되돌리기 쉽다 |
+| 카탈로그 확장을 한 번에 구현 | 거절 | 변경 범위가 커져 장애 격리와 되돌리기가 어렵다 |
+| 문서만 고치고 runtime과 CI는 유지 | 거절 | 회귀를 실제로 막지 못한다 |
+
+다시 볼 때: 전문 검색이나 장기 metrics 저장소가 요구사항이 되거나, SeaweedFS 중단으로
+생기는 관측 공백을 받아들일 수 없게 될 때.
+
 #### Catalog Expansion Approval Gates
 
 - **Prometheus 승인 조건**:
@@ -152,7 +172,7 @@ next_review_at: "2027-05-13"
 
 cAdvisor는 읽기 전용 filesystem/device mount와 `/dev/kmsg`를 사용하는 privileged 관측기다. 공통 template이 capability를 제거한다고 격리를 보장하지 않는다. Disk metric 등 제외 collector, container label/cardinality와 보호 route를 유지한다. Health는 process 응답만 확인하므로 Prometheus target과 예상 container series를 따로 검증한다. 자체 애플리케이션 데이터나 Docker Secret은 없고 복구 대상은 승인된 image/config와 telemetry 기준이다.
 
-관측 hardening 함수는 일부 문자열·파일만 검사하며 모든 Dockerfile, retention 시행, 인증 거부, 전달, host 호환성이나 용량을 증명하지 않는다. Loki/Tempo LAN 접근은 POL-0096의 기존 예외이고 retention 결함은 POL-0048에 남는다. Grafana/Gatus native 인증에 일괄 proxy SSO를 붙이지 않는다. 검사 통과만으로 통제를 완료하거나 privileged 권한 확대를 승인하지 않는다.
+관측 hardening 함수는 일부 문자열·파일만 검사하며 모든 Dockerfile, retention 시행, 인증 거부, 전달, host 호환성이나 용량을 증명하지 않는다. Loki/Tempo LAN 접근은 POL-0096의 기존 예외이고 retention에 따른 실제 삭제의 미관찰은 POL-0048에 남는다. Grafana/Gatus native 인증에 일괄 proxy SSO를 붙이지 않는다. 검사 통과만으로 통제를 완료하거나 privileged 권한 확대를 승인하지 않는다.
 
 ### Exceptions
 

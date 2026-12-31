@@ -1,6 +1,6 @@
 ---
 title: "Implemented Docker Platform Architecture"
-version: "0.2.5"
+version: "0.2.6"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -92,7 +92,7 @@ flowchart LR
   Gateway -->|"per-service *_ingress_net"| AI
   Gateway -->|"per-service *_ingress_net"| Obs
   Gateway -->|"per-service *_ingress_net"| Data
-  Gateway -->|"per-service *_ingress_net"| Msg
+  Gateway -->|"native-OIDC UI (edge_net)"| Msg
   Gateway -->|"mail UI / registry"| Qual
   Gateway -.->|"scoped Hermes reading routes (wiki_ingress_net)"| Wiki
   Sec -->|"file-rendered secrets (secrets_net)"| Data
@@ -130,8 +130,8 @@ implementations and declare zero root services.
 | `02-auth` | `keycloak`, `oauth2-proxy` (2) | Central OpenID Connect identity provider (`keycloak`) and forward-auth SSO proxy (`oauth2-proxy`) protecting backends without native OIDC |
 | `03-security` | `openbao`, `openbao-agent` (2) | Single-node integrated-storage secrets server with native TLS, manual threshold unseal, audit logging, and template-based file secret delivery |
 | `04-data` | `mng-pg` (+ init/provisioners/exporter), `mng-valkey` (+ exporter), `dev-pg` (+ provisioners/exporter), `dev-valkey` (+ exporter), `seaweedfs` (`master`, `volume`, `filer`, `s3`, `buckets`), `qdrant`, `redisinsight` (22) | Split management state (`mng-db`) and development/analytics state (`dev-db`), S3-compatible object storage (`seaweedfs`), vector store (`qdrant`), and admin UI (`redisinsight`) |
-| `05-messaging` | `kafka-1`, `kafka-init`, `kafka-exporter`, `kafbat-ui` (4) | Single-broker event streaming (`kafka-1`) with topic bootstrap, Prometheus exporter, and SSO-protected admin UI |
-| `06-observability` | `prometheus`, `loki`, `tempo`, `alloy`, `grafana` (+ db provisioner), `pyroscope`, `alertmanager`, `pushgateway`, `node-exporter`, `cadvisor`, `gatus`, `dcgm-exporter`, `dozzle` (14) | Unified metrics, logs, traces, continuous profiling, availability checks, alerting, host/container telemetry, and read-only container log viewer backed by SeaweedFS and `mng-pg` |
+| `05-messaging` | `kafka-1`, `kafka-init`, `kafka-exporter`, `kafbat-ui` (4) | Single-broker event streaming (`kafka-1`) with topic bootstrap, Prometheus exporter, and native-OIDC admin UI |
+| `06-observability` | `prometheus`, `loki`, `tempo`, `alloy`, `grafana` (+ db provisioner), `pyroscope`, `alertmanager`, `pushgateway`, `node-exporter`, `cadvisor`, `gatus`, `dcgm-exporter`, `dozzle` (14) | Unified metrics, logs, traces, continuous profiling, availability checks, alerting, host/container telemetry, and read-only container log viewer; Loki and Tempo objects are in SeaweedFS, other state is on local volumes, and `mng-pg` is a read-only Grafana datasource |
 | `07-workflow` | Airflow (`apiserver`, `scheduler`, `dag-processor`, `worker`, `triggerer`, `init`, `flower`, `statsd-exporter`), n8n (`n8n`, `n8n-worker`, `n8n-task-runner-worker`, `n8n-sandbox-*`), `blog-ingestion` (15) | Code-defined ETL orchestration (Airflow), queued low-code automation with isolated external task runners and sandbox (n8n), and SQLite-backed report/note ingestion gateway (`blog-ingestion`) |
 | `08-ai` | `crawl4ai` (+ gate/egress), `firecrawl` (api, playwright, nuq-postgres, redis, rabbitmq, egress, metrics-proxy, gate), `mlflow` (+ db provisioner), `ollama-exporter`, `searxng` (+ gate) (16) | Controlled web crawling/search with explicit egress proxies and auth gates, experiment tracking (`mlflow`), and metrics proxy for Server B Ollama inference |
 | `09-platform-ops` | `opentofu`, `registry`, `renovate`, `restic`, `restic-offsite`, `backup-sqlite-export` (6) | Local container image registry, IaC CLI helper, self-hosted dependency update runner, and scheduled local + Cloudflare R2 encrypted backup services |
@@ -147,7 +147,7 @@ implementations and declare zero root services.
 | Segmented per-flow networks | Root [`docker-compose.yml`](../../../../docker-compose.yml) (50 networks: 48 with explicit `10.250.x.0/24` IPAM plus external `project_net` and `hyhome-external-net`) | Every root service | [IPAM Guide](../../../05.operations/01.guides/02.gateway-and-networking/0077-ip-address-management.md) and [Service Interface Network Policy](../../../05.operations/02.policies/02.gateway-and-networking/0111-service-interface-network.md) | Services attach only to peer-specific bridges; internal bridges (`seaweed_internal`, `n8n_worker_runner_net`, `opsflow_*`, `wiki_ingress_net`) block direct external egress |
 | External LLM Wiki integration | `01-gateway/traefik`, `03-security/openbao`, `04-data` (`dev-pg`, `qdrant`), and `06-observability` | External `hy-home-llm-wiki` stack and Server B Hermes client | [RUN-0112 LLM Wiki Operations Runbook](../../../05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md), `infra/01-gateway/traefik/dynamic/wiki.yml`, and `infra/09-platform-ops/project-registration/wiki-consumer/` | Traefik returns `502` until the external Wiki runs; Server B IP allowlist and bearer-token pass-through gate `/mcp`, `/v1/search`, and `/v1/evidence/...` reads without SSO; failed indexing preserves the published Qdrant alias |
 | Secret material & OpenBao delivery | Local `secrets/` (85 Compose secrets) & `03-security/openbao` + `openbao-agent` | Root service containers | [OpenBao Policy](../../../05.operations/02.policies/04.security-and-secrets/0085-openbao.md) and [POL-0006 Infrastructure Optimization Governance](../../../05.operations/02.policies/01.common/0006-infrastructure-optimization-governance.md) | Sealed OpenBao halts new rendered-secret delivery until owner manual unseal; missing secret files fail Compose startup |
-| Telemetry & alerting pipeline | `06-observability` (`prometheus`, `alloy`, `loki`, `tempo`, `pyroscope`, `alertmanager`, `grafana`) | Exporters on `*_metrics_net`, OTLP emitters, and operators | [Observability Policies](../../../05.operations/02.policies/07.observability/README.md) | Scrape failures or stale backup/workflow heartbeats raise Prometheus/Alertmanager alerts; storage writes persist to SeaweedFS on `object_net` |
+| Telemetry & alerting pipeline | `06-observability` (`prometheus`, `alloy`, `loki`, `tempo`, `pyroscope`, `alertmanager`, `grafana`) | Exporters on `*_metrics_net`, OTLP emitters, and operators | [Observability Policies](../../../05.operations/02.policies/07.observability/README.md) | Scrape failures or stale backup/workflow heartbeats raise Prometheus/Alertmanager alerts; Loki and Tempo write to SeaweedFS on `object_net`, so its outage interrupts log and trace persistence, and their lost history is not restored but collected anew |
 | Scheduled backup & offsite sync | `09-platform-ops` (`restic`, `restic-offsite`, `backup-sqlite-export`) | Host `${DEFAULT_DATA_DIR}`, PostgreSQL/OpenBao/SQLite snapshots, and Cloudflare R2 | [RUN-0021 Backup and Restore](../../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md) | Cap-exceeded R2 uploads refuse copy and raise `HyhomeBackupStale`; `.workspace-memory/` is explicitly excluded from backup |
 | Development mail capture | Development applications, the Opsflow notifier and host clients | `11-quality/mailpit` | [POL-0084 Mailpit Policy](../../../05.operations/02.policies/11.mail-and-notifications/0084-mailpit.md) | Mailpit accepts any SMTP credential, so its trust boundary is the loopback host ports and the networks it joins, plus gateway SSO for the UI route; no relay is configured, so captured mail stays on the host. The Stalwart LAB joins no root network and refuses relaying ([POL-0070](../../../05.operations/02.policies/15.labs/0070-mail.md)) |
 | Profile selection contract | [POL-0078 Compose Profile Vocabulary](../../../05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md) | `compose-start.py`, `validate-docker-compose.sh`, and operators | [POL-0078](../../../05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md) | Services activate only by declared profile combinations (`core`, `mng`, `obs`, `workflow`, `ai`, `dev-data`, `backup`, etc.) |
@@ -166,11 +166,12 @@ implementations and declare zero root services.
    over the isolated `wiki_ingress_net` bridge using Server B IP allowlisting,
    rate/body limits, and bearer-token pass-through without SSO.
 2. **Data and Object Persistence Flow**: operational control-plane services
-   (Keycloak, Airflow, n8n, Grafana, MLflow) store relational and queue state
+   (Keycloak, Airflow, n8n, MLflow) store relational and queue state
    in `mng-pg` and `mng-valkey` over `mng_data_net`, isolated from development
    databases (`dev-pg`, `dev-valkey` on `dev_data_net`). Observability blocks
-   (Loki, Tempo, Pyroscope) and MLflow artifacts persist to `seaweedfs-s3` over
-   `object_net` while `seaweed_internal` isolates cluster metadata traffic.
+   (Loki, Tempo) and MLflow artifacts persist to `seaweedfs-s3` over
+   `object_net`; Prometheus, Pyroscope, Grafana and Gatus keep local stores, and
+   Grafana only reads `mng-pg`, while `seaweed_internal` isolates cluster metadata traffic.
 3. **Workflow and AI Integration Flow**: `n8n` dispatches queue jobs over
    `mng-valkey` to `n8n-worker`, which isolates JavaScript/Python Code nodes
    over the internal `n8n_worker_runner_net` to `n8n-task-runner-worker` and
@@ -328,6 +329,9 @@ flowchart LR
 - Because `hy-home-infra` shares one Linux host across 10 active tiers, starting
   all profiles simultaneously would exhaust CPU/memory; profile discipline and
   host admission (`WS-AD-0005`) are mandatory.
+- The single Kafka broker has replication factor 1 and PLAINTEXT listeners: it
+  has no redundancy and must not carry sensitive or untrusted traffic
+  ([POL-0036](../../../05.operations/02.policies/06.messaging-and-cdc/0036-kafka.md)).
 - Static image pin updates merged to `main` do not automatically recreate live
   HOME containers until an owner-approved recreate runs.
 

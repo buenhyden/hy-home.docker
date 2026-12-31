@@ -1,13 +1,13 @@
 ---
 title: "Kafka Operations Policy"
-version: "3.2.3"
+version: "3.2.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0036"
 parent_ids:
@@ -139,6 +139,20 @@ producer/consumer와 승인된 capacity, retention, security, recovery 계획이
   offset reset은 routine fix가 아니라 destructive resynchronization이며,
   승인, downstream duplicate/gap 계획, 새 snapshot이 필요하다. 원천 DB를 연결하면
   `max_slot_wal_keep_size` 대비 slot lag를 모니터링한다.
+
+#### 브로커를 Kafka 하나로 둔 이유
+
+공용 메시징 broker를 하나만 두면 image, 보안 검토, 운영 문서가 한 벌이면 된다.
+AMQP routing이 필요한 소비자는 없고, workflow의 작업 큐는 Airflow와 n8n이 Valkey로
+처리한다. 소유자 `@buenhyden`이 2026-11-06부터 적용한 결정이다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| Kafka(KRaft)만 사용 | 채택 | 순서, 보존, 재생이 필요한 이벤트 흐름을 한 runtime으로 처리한다 |
+| RabbitMQ를 선택 profile로 함께 유지 | 거절 | 쓰는 소비자가 없는 runtime이 다시 생긴다 |
+| RabbitMQ만 사용 | 거절 | 이벤트·로그 흐름에 필요한 재생과 partition 보존이 없다 |
+
+다시 볼 때: AMQP 방식의 routing이나 메시지별 확인 응답이 필요한 소비자가 생길 때.
 
 #### Data protection
 
