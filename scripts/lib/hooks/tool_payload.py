@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import stat
 from pathlib import Path, PurePosixPath
+from urllib.parse import unquote, urlsplit
 
 EDIT_TOOLS = frozenset(
     {"Write", "Edit", "MultiEdit", "NotebookEdit", "apply_patch", "ApplyPatch"}
@@ -14,6 +16,16 @@ MAX_PAYLOAD_BYTES = 1024 * 1024
 MAX_TARGETS = 256
 MAX_EXEC_PATCH_CALLS = 64
 MEMORY_STORE_DIRECTORY = ".workspace-memory"
+MAX_MCP_STRINGS = 10_000
+MAX_MCP_DEPTH = 32
+# A key ending like this holds a path, so a bare name there counts as one.
+_PATH_KEY = re.compile(
+    r"(?i)(?:path|file|filename|dir|director(?:y|ies)|folder|uri)s?$"
+)
+_URL = re.compile(r"[A-Za-z][A-Za-z0-9+.-]+://")
+_GLOB_KEYS = frozenset({"glob", "filePattern", "file_pattern", "include"})
+# `includePaths`, `exclude_paths` and the like hold selection patterns.
+_PATTERN_PATHS_KEY = re.compile(r"(?i)(?:include|exclude|select)_?paths$")
 _SESSION_SCRATCHPAD = re.compile(r"/tmp/claude-\d+/[^/]+/[^/]+/scratchpad/[^/].*")
 
 
@@ -320,3 +332,76 @@ def edit_targets(root: Path, data: dict[str, object]) -> tuple[tuple[str, str], 
             if _repository_edit(root, path)
         )
     )
+
+
+def _names_file(value: str, bases: list) -> bool:
+    """Whether a value outside a path key reads as a path. A relative one with a
+    `/` must look local, so `owner/secrets` or a branch name stays data."""
+    if value.split() != [value]:
+        return False
+    if "/" not in value:
+        return value.startswith(".env")
+    first = value.split("/", 1)[0]
+    return (
+        value.startswith(("/", ".", "~", "secrets"))
+        or ".env" in value
+        or any(os.path.lexists(os.path.join(base, first)) for base in bases)
+    )
+
+
+def mcp_targets(
+    root: Path, data: dict[str, object]
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """The strings of an MCP tool input that may name files, as written and
+    resolved, and its file globs.
+
+    A tool's schema is unknown, so keys and values are walked. Under a path-like
+    key every string counts; elsewhere `_names_file` decides, so search words
+    and prose stay data. A URL other than `file:` names no local file.
+    """
+    tool = data.get("tool_name")
+    if not isinstance(tool, str) or not tool.startswith("mcp__"):
+        return (), ()
+    cwd = data.get("cwd")
+    bases = [root, *([cwd] if isinstance(cwd, str) and os.path.isabs(cwd) else [])]
+    found: dict[str, None] = {}
+    globs: list[str] = []
+    pending = [(data.get("tool_input"), "", 0)]
+    count = 0
+    while pending:
+        value, key, depth = pending.pop()
+        if isinstance(value, (dict, list)):
+            if depth >= MAX_MCP_DEPTH:
+                raise PayloadError("MCP tool input is nested too deeply")
+            if isinstance(value, list):
+                pending.extend((item, key, depth + 1) for item in value)
+                continue
+            for name, item in value.items():
+                pending.append((name, "", depth + 1))
+                pending.append((item, name, depth + 1))
+            continue
+        if not isinstance(value, str):
+            continue
+        count += 1
+        if count > MAX_MCP_STRINGS:
+            raise PayloadError("MCP tool input holds too many strings")
+        if key in _GLOB_KEYS:
+            globs.append(value)
+            continue
+        if _PATTERN_PATHS_KEY.search(key):
+            continue
+        path_key = bool(_PATH_KEY.search(key))
+        if value[:5].lower() == "file:":
+            value, path_key = unquote(urlsplit(value).path), True
+        elif _URL.match(value):
+            continue
+        # No file system path is longer than PATH_MAX or holds NUL.
+        if not value or len(value) > 4096 or "\0" in value:
+            continue
+        if not path_key and not _names_file(value, bases):
+            continue
+        found[value] = None
+        for base in bases:
+            expanded = os.path.join(base, os.path.expanduser(value))
+            found[os.path.realpath(expanded)] = None
+    return tuple(found), tuple(globs)

@@ -165,13 +165,19 @@ def deny_policy_failure(reason):
 
 try:
     sys.path.insert(0, str(pathlib.Path(sys.argv[2]).resolve().parents[3]))
-    from scripts.lib.hooks.tool_payload import PayloadError, decode_payload, edit_targets
+    from scripts.lib.hooks.tool_payload import (
+        PayloadError,
+        decode_payload,
+        edit_targets,
+        mcp_targets,
+    )
 except Exception:
     deny_policy_failure("PreToolUse input is invalid; policy evaluation could not run.")
 
 try:
     data = decode_payload(raw)
     edits = edit_targets(project, data)
+    named_paths, named_globs = mcp_targets(project, data)
 except PayloadError as error:
     deny_policy_failure(str(error))
 except Exception:
@@ -323,27 +329,43 @@ try:
     sys.path.insert(0, str(rules_module.parent))
     import hook_rules
 
-    command = tool_input.get("command") if tool_name in {"", "Bash", "Monitor"} else ""
+    # An MCP tool that carries shell text is judged as a shell tool.
+    mcp = tool_name.startswith("mcp__")
+    shell = mcp or tool_name in {"", "Bash", "Monitor"}
+    command = tool_input.get("command") if shell else ""
     command = command if isinstance(command, str) else ""
+    if mcp:
+        command = hook_rules.tool_shell_text(tool_input)
+    directory = str(data.get("cwd") or project)
+    named = tool_input.get("cwd") or tool_input.get("workdir")
+    if mcp and command and isinstance(named, str) and named:
+        from scripts.lib.hooks.antigravity_hook import NativePayloadError, _command_cwd
+
+        try:
+            directory = _command_cwd({"Cwd": named}, directory)
+        except NativePayloadError:
+            deny_policy_failure("MCP tool cwd is malformed: it must not hold `..`.")
     # A file tool returns content as `cat` does; Antigravity has no read deny.
+    targets, globs = list(named_paths), named_globs
     if tool_name in {"Read", "Grep"}:
         targets = [tool_input.get(key) for key in ("file_path", "path")]
-        if hook_rules.glob_reads_secret(str(tool_input.get("glob") or "")):
-            targets.append("secrets")
-        command = "\n".join(
-            "cat " + re.sub(r"[^\w./-]", "_", target)
-            for target in targets
-            if isinstance(target, str)
-        )
+        globs = (str(tool_input.get("glob") or ""),)
+    if any(map(hook_rules.glob_reads_secret, globs)):
+        targets.append("secrets")
+    reads = [
+        "cat " + re.sub(r"[^\w./-]", "_", target)
+        for target in targets
+        if isinstance(target, str)
+    ]
+    # Reads go first, so nothing in the command can turn them into data.
+    command = "\n".join([*reads, command])
     warnings, blocks = hook_rules.evaluate(
         hook_rules.load_rules(project), command=command, edits=tuple(edits)
     )
     system_messages.extend(rule.message for rule in warnings)
     denials.extend(blocks)
-    if tool_name in {"", "Bash", "Monitor"}:
-        push_rule = hook_rules.implicit_main_push(
-            command, pathlib.Path(str(data.get("cwd") or project))
-        )
+    if shell:
+        push_rule = hook_rules.implicit_main_push(command, pathlib.Path(directory))
         if push_rule:
             denials.append(push_rule)
 except Exception:

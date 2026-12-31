@@ -24,7 +24,8 @@ RULES = {
     "wiki-related": f"{HOST} && Path(`/v1/related`) && Method(`POST`)",
     "wiki-evidence": f"{HOST} && "
     "PathRegexp(`^/v1/evidence/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/[0-9]{1,10}$`) && Method(`GET`)",
-    "wiki-library-files": f"{HOST} && Path(`/v1/library/files`) && Method(`POST`)",
+    "wiki-library-files": f"{HOST} && Path(`/v1/library/files`) && "
+    "(Method(`POST`) || Method(`PUT`) || Method(`DELETE`))",
     "wiki-library-links": f"{HOST} && Path(`/v1/library/links`) && Method(`POST`)",
     "wiki-library-list": f"{HOST} && Path(`/v1/library`) && Method(`GET`)",
 }

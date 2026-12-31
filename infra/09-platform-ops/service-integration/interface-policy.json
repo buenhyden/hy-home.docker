@@ -716,7 +716,7 @@
       "consumers": [
         "hy-home.receiver app on Windows server B (caller receiver-library)"
       ],
-      "auth": "Source allowlist HERMES_OTLP_SOURCE_IP/32 plus a bearer that the Wiki API checks (document:add)",
+      "auth": "Source allowlist HERMES_OTLP_SOURCE_IP/32 plus a bearer that the Wiki API checks (POST document:add; PUT and DELETE document:remove)",
       "status": "NOT_RUN",
       "handoff": [
         "NET-W04-H01"
@@ -724,7 +724,7 @@
       "upstream": [
         "http://wiki-api:8080"
       ],
-      "b_access": "Sends one PDF of up to 20,000,000 bytes: server B only; the bearer adds to one project and cannot search"
+      "b_access": "Sends one PDF of up to 20,000,000 bytes, or replaces or deletes a file: server B only; the bearer changes one project and cannot search. PUT and DELETE need document:remove, which the caller does not hold yet"
     },
     {
       "id": "file/wiki.yml/wiki-library-links",

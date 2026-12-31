@@ -1,6 +1,6 @@
 ---
 title: "Traefik Dynamic Configuration"
-version: "2.2.10"
+version: "2.2.11"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -20,7 +20,7 @@ Traefik은 이 디렉터리의 설정을 재시작 없이 hot-reload합니다.
   수신기(4320)로 보냅니다. 출발지 `<HERMES_OTLP_SOURCE_IP>/32`와 Alloy Bearer가 경계입니다.
   Hermes dashboard와 `hermes.yml` route는 2026-12-04에 퇴역했습니다.
 - **blog-receiver-otlp.yml**: 서버 B의 blog-data 수신기가 실행 뒤 한 번 보내는 OTLP metric(마지막 성공 시각과 결과)과 매일 vault 백업 뒤 보내는 metric(남긴 노트 수, 마지막 백업 시각과 결과)을 `blog-receiver-otlp.<DEFAULT_URL>`에서 Alloy `blog_receiver` 수신기(4323)로 보냅니다. `POST /v1/metrics` 하나만 받고, 같은 서버 B이므로 출발지는 기존 `<HERMES_OTLP_SOURCE_IP>/32`를 다시 쓰며, 분당 30회·본문 64 KiB입니다. Hermes와 다른 자체 Bearer(`blog_receiver_signal_token`)가 경계입니다. 이 파일을 지우면 되돌립니다.
-- **wiki.yml**: 서버 B의 Hermes와 Obsidian 플러그인이 LLM Wiki를 읽고, hy-home.receiver 앱이 PDF와 링크를 보내는 경로입니다. `wiki.<DEFAULT_URL>`의 `/mcp`, `POST /v1/search`, `POST /v1/related`, `GET /v1/evidence/…`와 `POST /v1/library/files`, `POST /v1/library/links`, `GET /v1/library`만 `wiki_ingress_net`의 `wiki-api`로 보냅니다. SSO가 없고 Wiki API가 Bearer를 확인합니다. `/mcp`에는 쓰는 도구도 있어 경로로는 막지 못하므로, Hermes의 호출자에는 `evidence:read`만 줍니다. 앱의 호출자에는 `document:add`만 줍니다. PDF 본문은 버퍼 없이 넘기며 크기(20,000,000바이트)는 Wiki가 셉니다. Wiki가 켜지기 전에는 502입니다.
+- **wiki.yml**: 서버 B의 Hermes와 Obsidian 플러그인이 LLM Wiki를 읽고, hy-home.receiver 앱이 PDF와 링크를 보내고, 바꾸고, 지우는 경로입니다. `wiki.<DEFAULT_URL>`의 `/mcp`, `POST /v1/search`, `POST /v1/related`, `GET /v1/evidence/…`와 `POST`·`PUT`·`DELETE /v1/library/files`, `POST /v1/library/links`, `GET /v1/library`만 `wiki_ingress_net`의 `wiki-api`로 보냅니다. SSO가 없고 Wiki API가 Bearer를 확인합니다. `/mcp`에는 쓰는 도구도 있어 경로로는 막지 못하므로, Hermes의 호출자에는 `evidence:read`만 줍니다. 앱의 호출자에는 `document:add`만 줍니다. 바꾸기와 지우기는 소유자가 `document:remove`를 함께 준 뒤에 됩니다. PDF 본문은 버퍼 없이 넘기며 크기(20,000,000바이트)는 Wiki가 셉니다. Wiki가 켜지기 전에는 502입니다.
 - **blog-export.yml**: `blog-export.<DEFAULT_URL>`에서 Windows B(`<BLOG_EXPORT_RECEIVER_IP>/32`)의 Export 조회·ACK, Drive 보고서 조회·ACK와 메일 후보 조회·triage만
   Blog-data Gateway로 보냅니다. 다른 경로는 404입니다.
   다섯 route 파일의 호스트와 출발지는 `{{ env "이름" }}`으로 Traefik 환경에서 읽습니다. 값은 `.env`의 `DEFAULT_URL`,
