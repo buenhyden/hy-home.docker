@@ -1,13 +1,13 @@
 ---
 title: "HOME Membership and Planned LABs"
-version: "2.0.12"
+version: "2.0.13"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "PROD-ADR-0022"
 parent_ids:
 - "PROD-AD-0004"
@@ -159,7 +159,7 @@ steps.
    and Mailpit. Pact Broker and WireMock become LABs, as do Locust and
    SonarQube.
    Communication owns no HOME member; Stalwart is a LAB
-   ([PROD-ADR-0016](0016-mailpit-home-stalwart-lab.md)).
+   ([POL-0084](../../05.operations/02.policies/11.mail-and-notifications/0084-mailpit.md)).
 7. Admin UIs are reached only through Traefik, never by direct host ports, and
    keep these boundaries: RedisInsight behind
    `gateway-standard-chain` with `sso-errors`, `sso-auth` and an admin

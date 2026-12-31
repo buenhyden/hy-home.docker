@@ -1,6 +1,6 @@
 ---
 title: "Architecture Descriptions"
-version: "2.3.0"
+version: "2.3.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -54,7 +54,6 @@ Description은 구현 계획이나 운영 절차를 소유하지 않고, 실제�
 | [0007-workflow-architecture.md](0007-workflow-architecture.md) | Workflow Tier (07-workflow) Architecture Description |
 | [0008-ai-architecture.md](0008-ai-architecture.md) | AI Infrastructure Architecture Description |
 | [0009-tooling-architecture.md](0009-tooling-architecture.md) | Platform Operations and Software Verification Architecture Description |
-| [0010-communication-architecture.md](0010-communication-architecture.md) | Communication Tier Architecture Description |
 | [0011-laboratory-architecture.md](0011-laboratory-architecture.md) | Administration and Experimentation Architecture Description |
 | [0012-data-analytics-architecture.md](0012-data-analytics-architecture.md) | Analytics Tier Architecture Description |
 | [0013-open-webui-architecture.md](0013-open-webui-architecture.md) | Open WebUI Architecture Description |
@@ -89,7 +88,6 @@ docs/02.architecture/01.descriptions/
 | [`PROD-AD-0007`](0007-workflow-architecture.md) | Workflow Tier (07-workflow) Architecture Description | `approved` |
 | [`PROD-AD-0008`](0008-ai-architecture.md) | AI Infrastructure Architecture Description | `approved` |
 | [`PROD-AD-0009`](0009-tooling-architecture.md) | Platform Operations and Software Verification Architecture Description | `approved` |
-| [`PROD-AD-0010`](0010-communication-architecture.md) | Communication Tier Architecture Description | `approved` |
 | [`PROD-AD-0011`](0011-laboratory-architecture.md) | Administration and Experimentation Architecture Description | `approved` |
 | [`PROD-AD-0012`](0012-data-analytics-architecture.md) | Analytics Tier Architecture Description | `approved` |
 | [`PROD-AD-0013`](0013-open-webui-architecture.md) | Open WebUI Architecture Description | `approved` |
