@@ -1,6 +1,6 @@
 ---
 title: "Restic Backup Jobs"
-version: "2.1.8"
+version: "2.1.9"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -18,7 +18,8 @@ updated: "2026-12-31"
 
 HOME 상태를 서로 다른 물리 디스크에 있는 두 개의 암호화된 Restic 저장소로
 스냅샷하고, 두 저장소를 오프사이트의 Cloudflare R2 저장소 하나로 복사하는
-1회성 작업입니다(POL-0021). `mng-pg`와 `dev-pg`의 pgBackRest도 함께 구동하는 호스트
+1회성 작업입니다(POL-0021). LLM Wiki 자료 폴더는 세 번째 저장소에 담아 이
+서버에만 둡니다. `mng-pg`와 `dev-pg`의 pgBackRest도 함께 구동하는 호스트
 오케스트레이터와 타이머를 포함합니다.
 
 #### Audience
@@ -53,6 +54,7 @@ restic/
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
 | 로컬 Restic 저장소 `/repo/state`, `/repo/host` (`BACKUP_STATE_REPO_DIR`, `BACKUP_HOST_REPO_DIR`) | `restic` | `restic-offsite` (읽기 전용 `DAC_READ_SEARCH`) | `restic_password`로 암호화된 두 저장소이며 `create_host_path: false`를 사용한다. | 같은 파일시스템이면 종료 코드 64, 잠금 사용 중이면 75, `BACKUP_STATE_MAX_GIB` 이상이면 Restic 단계를 실패 처리한다. |
+| 로컬 Restic 저장소 `/repo/library` (`BACKUP_STATE_REPO_DIR`의 `restic-library`) | `restic library` | 복원하는 운영자 | LLM Wiki 자료 폴더만 담고 `restic-offsite`에 연결하지 않는다(`POL-0021-R53`). | 폴더나 저장소가 없거나, 20 GiB를 넘거나 SSD에 25 GiB를 남길 수 없으면 이 단계만 건너뛰고 run을 실패 처리한다. |
 | R2 저장소 `s3:https://<BACKUP_OFFSITE_R2_ACCOUNT_ID>.r2.cloudflarestorage.com/<BACKUP_OFFSITE_R2_BUCKET>` | `restic-offsite` (`restic_offsite_net`) | Cloudflare R2 오프사이트 저장소 | `restic copy --no-lock --from-repo`로 복사하며 R2 키는 환경 변수로만 넘긴다. | 원격이 8.5 GB를 넘을 수 있으면 exit 66으로 끝나고 실패하면 unit도 실패한다. |
 | 지표 `hyhome_backup_offsite_repo_bytes` | 호스트 오케스트레이터 `bin/hyhome-backup.sh` | 이 README는 소비자를 기록하지 않는다. | `copy`가 남긴 원격 저장 byte 수를 기록한다. | run이 실패해도 기록하며 복구는 RUN-0021을 따른다. |
 
@@ -61,8 +63,8 @@ restic/
 - 프로필 `backup` (분류는 automation이며 HOME이 아님). `restic`은 기본값이
   `snapshots`이므로 `up`을 실행해도 아무것도 바뀌지 않습니다.
 - `restic`은 `DAC_OVERRIDE`만 가진 root로 실행되며 `network_mode: none`이고
-  모든 소스는 읽기 전용으로 마운트됩니다. `/repo/state`와 `/repo/host`만
-  쓰기 가능합니다. 저장소와 staging은 `create_host_path: false`를 사용합니다.
+  모든 소스는 읽기 전용으로 마운트됩니다. `/repo/state`, `/repo/host`,
+  `/repo/library`만 쓰기 가능합니다. 저장소와 staging은 `create_host_path: false`를 사용합니다.
 - `backup-sqlite-export`는 WAL 리더가 `-shm` 파일을 필요로 하기 때문에만
   Grafana와 Gatus 데이터 디렉터리를 쓰기 가능하게 마운트하며
   UID 1000이 소유하는 0600 복사본을 staging에 씁니다.
@@ -79,7 +81,7 @@ restic/
   소싱하지 않으며 `flock` 잠금을 사용합니다(사용 중이면 종료 코드 75).
   여유 공간이 20 GiB 미만이거나 저장소가 소스와 같은 파일시스템을
   공유(또는 그 안에 위치)하면 종료 코드 64를 반환하고 pgBackRest 만료 이후
-  `BACKUP_STATE_REPO_DIR`가 `BACKUP_STATE_MAX_GIB`(8) 이상이면 Restic 단계를
+  `restic-library/`를 뺀 `BACKUP_STATE_REPO_DIR`가 `BACKUP_STATE_MAX_GIB`(8) 이상이면 Restic 단계를
   건너뛰고 실패 처리하며 종료 시 항상 staging을 비웁니다.
 - `restic-offsite`만 외부로 나가는 네트워크(`restic_offsite_net`)를 가진
   백업 작업입니다. 로컬 저장소 두 개만 읽기 전용(`DAC_READ_SEARCH`)으로

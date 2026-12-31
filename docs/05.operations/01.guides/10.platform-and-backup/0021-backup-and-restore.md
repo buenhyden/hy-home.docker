@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Guide"
-version: "2.0.9"
+version: "2.0.10"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0021"
 parent_ids:
@@ -72,7 +72,7 @@ HOME의 백업은 도구마다 소유 범위가 다르다. 이 문서는 pgBackR
 두 repository는 서로 다른 physical disk에 두어야 한다. source의 `st_dev` 비교는 filesystem 구분만 확인하며 별도 partition/LVM이 같은 physical disk일 가능성을 배제하지 못한다. 실제 disk mapping은 owner 확인이 필요하다.
 
 - `BACKUP_STATE_REPO_DIR` (system SSD): 관리 pgBackRest repository `pgbackrest/`, 개발 repository `dev-pgbackrest/`,
-  data-disk state용 Restic repository `restic/`, export staging `staging/`.
+  data-disk state용 Restic repository `restic/`, LLM Wiki 자료 폴더용 `restic-library/`(예산 별도, R2 제외), export staging `staging/`.
   `BACKUP_STATE_MAX_GIB`(8)는 pgBackRest/export 후, Restic 전 검사 기준이다. quota나 실행 중 크기 제한이 아니며 이후 Restic 쓰기로 초과할 수 있다.
 - `BACKUP_HOST_REPO_DIR` (data disk): SSD에 있는 `secrets/`와 `.env`, LLM Wiki 철회 기록용 Restic
   repository `restic/`.
@@ -103,7 +103,7 @@ Restic은 낮은 block-I/O weight를 받는다. Spark는 LAB(`labs/lakehouse/`)�
 orchestrator는 backup 대상 소스 내부의 repository를 거부한다. Airflow
 log(175 MB, 약 64 MB/day)와 cache는 의도적으로 allowlist에서 제외한다. 각
 실행은 세 repository 크기를 journal에 기록한다. 예산 검사는 다음 Restic 실행만 막는다. pgBackRest가
-오래된 backup을 만료시킨 후 orchestrator가 `BACKUP_STATE_REPO_DIR`을 측정하고
+오래된 backup을 만료시킨 후 orchestrator가 `restic-library/`를 뺀 `BACKUP_STATE_REPO_DIR`을 측정하고
 `BACKUP_STATE_MAX_GIB` 이상이면 아무것도 삭제하지 않고 Restic 단계를
 건너뛰며 실행을 실패시킨다. 표의 2026-09-22 추정치는 현재 보장이 아니며 2026-09-23 429 MiB → 09-30 1679 MiB(약 180 MiB/day) state repository 기록으로 대체되었다. 20 GiB free-space floor는 state repository filesystem의 실행 전 검사이며 host repository·scratch·실행 중 여유를 보장하지 않는다.
 
@@ -135,7 +135,7 @@ repository→새 빈 볼륨 복구에서 row·extension·migration·role 비교�
 #### Keys
 
 `secrets/backup/mng-pg/pgbackrest_cipher_pass.txt`(BKP-001)는 pgBackRest repository를
-암호화하고, `secrets/backup/restic/restic_password.txt`(BKP-002)는 두 Restic
+암호화하고, `secrets/backup/restic/restic_password.txt`(BKP-002)는 세 로컬 Restic
 repository를 암호화한다. 이 값들은 host repository 내부에도 backup되는데, 그
 repository를 열려면 같은 Restic password가 필요하므로 두 값의 offline
 복사본을 이 host 밖에 보관한다. 이를 잃으면 모든 backup을 읽을 수 없게 된다.
@@ -146,7 +146,7 @@ restic/restic-offsite 는 기본 snapshots job 이고 backup/check/copy/prune �
 
 | 정확한 식별자 | 목적·상태·기동 차이 | 준비 상태 판단의 한계 | 구현 소유자 |
 | --- | --- | --- | --- |
-| `restic` | local snapshot/check job; 두 encrypted repository write | HTTP health 없음; 종료 코드와 읽기/검증 결과 확인 | [선택·의존·접속·입력·mount](../../../../infra/09-platform-ops/restic/docker-compose.yml) |
+| `restic` | local snapshot/check job; 세 encrypted repository write | HTTP health 없음; 종료 코드와 읽기/검증 결과 확인 | [선택·의존·접속·입력·mount](../../../../infra/09-platform-ops/restic/docker-compose.yml) |
 | `restic-offsite` | remote copy/check/prune job; local repository read-only | HTTP health 없음; 종료 코드와 읽기/검증 결과 확인 | [선택·의존·접속·입력·mount](../../../../infra/09-platform-ops/restic/docker-compose.yml) |
 | `backup-sqlite-export` | Grafana·Gatus SQLite online export job; source WAL/SHM rw 예외 | HTTP health 없음; 종료 코드와 변경된 대상의 실제 상태 확인 | [선택·의존·접속·입력·mount](../../../../infra/09-platform-ops/restic/docker-compose.yml) |
 
@@ -164,7 +164,7 @@ journalctl -u hyhome-backup.service -n 50 --no-pager
 ```
 
 정상이면 output에 최근 backup과 WAL archive range가 담긴 `status: ok`,
-최근 `hyhome-state`와 `hyhome-host` snapshot, 성공한 마지막 실행이 나온다.
+최근 `hyhome-state`, `hyhome-host`, `hyhome-library` snapshot, 성공한 마지막 실행이 나온다.
 
 ## Troubleshooting
 

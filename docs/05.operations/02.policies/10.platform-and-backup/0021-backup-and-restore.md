@@ -1,6 +1,6 @@
 ---
 title: "Backup and Restore Policy"
-version: "2.6.15"
+version: "2.6.16"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -73,6 +73,7 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 | Alertmanager silence/state | `alertmanager-data` → `${DEFAULT_OBSERVABILITY_DIR}/alertmanager` | Stopped 또는 application-consistent snapshot; tracked routing configuration은 source에서 restore | source-at-rest encryption 미검증; encrypted destination 필수; daily 7일 | RPO 24시간, RTO 4시간; planning target, 미검증 | No rehearsal. Alertmanager operations가 silence와 route validation을 소유한다. |
 | Open Notebook·SurrealDB application state | 2026-12-05 독립 LAB `labs/open-notebook` 이동으로 HOME 백업 대상 아님; `${LAB_DATA_DIR}/open-notebook/{data,surrealdb}` | HOME Restic state set에 넣지 않는다. LAB 복구는 앱 data, SurrealDB data, 맞는 encryption key를 한 복구 지점에서 함께 다룬다. HOME에 남은 이전 data의 export·삭제는 이 이동과 별개로 별도 승인한다 | 이전 snapshot은 BKP-002 Restic 보존 정책을 따름 | 해당 없음 | LAB runbook이 소유한다 |
 | Alloy ingestion cursor/WAL | `alloy-data` → `${DEFAULT_OBSERVABILITY_DIR}/alloy` | 중복 또는 누락된 ingestion이 허용되지 않을 때 stopped snapshot; 그렇지 않으면 loss window를 기록하고 tracked config로부터 rebuild | source-at-rest encryption 미검증; 보존 시 encrypted destination 필수; 7일 | RPO 24시간, RTO 4시간; planning target, 미검증 | No rehearsal. Rebuild는 telemetry gap을 수용할 때만 허용된다. |
+| LLM Wiki 자료 폴더(사용자가 넣는 PDF와 웹 페이지 파일) | `/home/hyunyoun/storage/wiki-library`(data disk) | Restic `library` set: 매일 R2 복사 다음에 `${BACKUP_STATE_REPO_DIR}/restic-library`(system SSD)로 backup과 check. R2로 복사하지 않는다(`POL-0021-R53`) | BKP-002 encrypted; `forget-prune`에서 daily 30, weekly 13, monthly 12 | RPO 24시간, RTO 8시간; planning target, 미검증. host를 통째로 잃으면 복구할 수 없다 | No rehearsal. 복원은 RUN-0021 6절이 소유한다. |
 
 ## Rules
 
@@ -132,6 +133,7 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 | POL-0021-R50 | 제외 범위 | 필수: 제외는 SeaweedFS `loki-bucket`·`tempo-bucket`·`_meta` collection volume file과 `mng` stanza의 WAL segment뿐이며 다른 SeaweedFS state·운영 state는 계속 백업한다. WAL은 같은 run의 backup이 `--archive-copy`로 성공했을 때만 뺀다 | `tests.validation.test_mng_pg_backup_without_archive` | none |
 | POL-0021-R51 | offsite egress와 R2 자격 증명 | 필수: egress는 `restic_offsite_net`의 `restic-offsite`만 가지며, R2 자격 증명은 `secrets/backup/` 파일(Docker Secret)과 host 밖 offline 사본에만 두고 OpenBao 일반 consumer 이관 대상으로 삼지 않는다 | none | none |
 | POL-0021-R52 | 원격 정리 완료 판정 | 금지: 달력 도달, 계획 작성, 문서 인수를 실제 원격 `forget-prune`·`prune`·`repack`·`trim` 실행과 정리 증거로 취급한다 | none | none |
+| POL-0021-R53 | LLM Wiki 자료 폴더(`library` set) | 필수: 이 host의 별도 repository에만 두고 `restic-offsite`에 연결하지 않는다. 크기 예산은 state와 따로 20 GiB이고 SSD에 25 GiB를 남길 수 있을 때만 쓴다. R2 복사 뒤에 실행하며, 이 단계의 실패는 run을 실패시키지만 다른 set과 원격 복사를 막지 않는다. 금지: owner 승인 없이 원본 파일을 host 밖으로 복사한다. Wiki가 뽑아 DB에 넣은 글은 이 규칙의 대상이 아니며 `dev-pg` backup과 함께 암호화되어 R2로 간다 | `tests.validation.test_wiki_library_backup` | none |
 
 전체 export·백업·검증 성공이 유효 복구 세트의 필수 조건이다. 현재 `restic_ok`는 Restic backup/check만 gate하므로 앞선 pgBackRest/globals/Valkey/SQLite/SeaweedFS 실패에도 partial snapshot/copy가 생길 수 있다. 종료1·성공 timestamp 부재를 실패로 유지하고 snapshot 존재로 승격하지 않는다. 자동 skip 강화는 별도 구현 사항이다. `archive_timeout`의 5분은 segment 전환 설정이며 성공 archive RPO 보장이 아니다.
 
@@ -155,7 +157,10 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
    리허설(RUN-0021 8.3)은 아직 기록이 없어 offsite recovery는 검증되지 않았다.
 2. SSD repository의 크기 예산은 `BACKUP_STATE_MAX_GIB`(8 GiB, owner 2026-10-10; 이전 5 GiB, 2026-09-22)
    이다. pgBackRest와 export 이후 검사에서 초과하면 run이 실패하고 해당 Restic 단계를 건너뛴다. 실행 중 quota는 아니며 후속 쓰기로 초과할 수 있다;
-   예산을 맞추려고 snapshot을 자동으로 삭제하지도 않는다.
+   예산을 맞추려고 snapshot을 자동으로 삭제하지도 않는다. 같은 disk의 `library` repository는 이 크기에서
+   빼고 20 GiB 예산을 따로 둔다. owner `@buenhyden`이 2026-12-31에 이 set을 host 안에만 두기로 했다:
+   저작권이 있는 책이나 개인 문서가 들어갈 수 있고 R2가 상한에 가깝다. 대신 host 손실은 막지 못한다. 파일에서 뽑은 글은 Wiki DB에 그대로 있어 암호화된 `dev-pg` backup과
+   함께 R2로 가며, owner가 같은 날 이를 받아들였다.
 3. Backup key BKP-001과 BKP-002, R2 secret BKP-003~005는 이 host 밖에
    offline 사본을 두고 OpenBao에는 절대 두지 않는다. Restic의 host
    repository는 key를 담지만 열려면 BKP-002가 필요하고, R2 repository는

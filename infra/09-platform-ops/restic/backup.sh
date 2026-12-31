@@ -1,17 +1,22 @@
 #!/bin/sh
-# Restic entrypoint for the two repositories.
+# Restic entrypoint for the local repositories.
 #   state: allowlisted data-disk trees, consistent exports and the pgBackRest
 #          repository                                        -> BACKUP_STATE_REPO_DIR
 #   host:  secrets/ and .env on the system disk              -> BACKUP_HOST_REPO_DIR
-# Usage: backup.sh {snapshots|init|backup|check|forget-prune|trim <YYYY-MM-DD>|cmd <state|host> <restic args...>}
+#   library: files the owner gives the LLM Wiki; never copied to R2 (POL-0021-R53)
+#                                                            -> BACKUP_STATE_REPO_DIR
+# Usage: backup.sh {snapshots|init|backup|library|check|forget-prune|trim <YYYY-MM-DD>|cmd <state|host|library> <restic args...>}
 set -eu
 
+# The daily backup and check, the trim that is paired with R2, and offsite.sh use
+# these two sets only.
 SETS="state host"
+LOCAL_SETS="$SETS library"
 SETS_DIR=/opt/hyhome/sets
 
 repo_for() {
     case "$1" in
-        state | host) printf '/repo/%s' "$1" ;;
+        state | host | library) printf '/repo/%s' "$1" ;;
         *) echo "unknown set: $1" >&2; exit 64 ;;
     esac
 }
@@ -56,7 +61,7 @@ action="${1:-snapshots}"
 
 case "$action" in
     snapshots)
-        for set in $SETS; do
+        for set in $LOCAL_SETS; do
             if initialized "$set"; then
                 RESTIC_REPOSITORY="$(repo_for "$set")" restic snapshots --compact
             else
@@ -66,7 +71,7 @@ case "$action" in
         ;;
     init)
         # Never re-initialize: an existing repository keeps its key and data.
-        for set in $SETS; do
+        for set in $LOCAL_SETS; do
             if initialized "$set"; then
                 echo "repository '$set' already initialized; skipped"
             else
@@ -110,6 +115,15 @@ case "$action" in
             --host hy-home --tag hyhome-host \
             --exclude-file "$SETS_DIR/host-exclude.txt" /src/host
         ;;
+    library)
+        # Its own step after the offsite copy. The limits run inside the container,
+        # so that restic ends there, removes its lock and leaves the unit time.
+        require_initialized library
+        RESTIC_REPOSITORY="$(repo_for library)"
+        export RESTIC_REPOSITORY
+        timeout 3600 restic backup --host hy-home --tag hyhome-library /src/library
+        timeout 1800 restic check
+        ;;
     check)
         for set in $SETS; do
             require_initialized "$set"
@@ -123,7 +137,7 @@ case "$action" in
             echo "forget-prune needs HYHOME_PRUNE_CONFIRM=delete-old-snapshots" >&2
             exit 64
         fi
-        for set in $SETS; do
+        for set in $LOCAL_SETS; do
             require_initialized "$set"
             RESTIC_REPOSITORY="$(repo_for "$set")" restic forget --prune --group-by host,tags \
                 --tag "hyhome-$set" --keep-daily 30 --keep-weekly 13 --keep-monthly 12
