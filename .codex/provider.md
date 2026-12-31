@@ -1,13 +1,13 @@
 ---
 title: "Codex Provider Adapter"
-version: "2.2.6"
+version: "2.2.7"
 type: "governance/provider"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: codex provider adapter
   layer: provider
-updated: "2026-12-23"
+updated: "2026-12-31"
 runtime: "codex"
 ---
 
@@ -36,7 +36,11 @@ accepts only `tools.apply_patch(<one literal>)`, the form Codex emits, and
 denies other `apply_patch` references, non-call uses of `tools`, escapes and a
 few rare code-building words. It is a best-effort lexical check, not a
 JavaScript parser or a sandbox: deliberately obfuscated code stays unseen, like
-a shell write. It also adds a one-line
+a shell write. The PreToolUse matcher also
+names MCP tools (`mcp__.*`), checked as the
+[secret read rule](../.agents/governance/hooks/hookify.block-secret-content-read.md)
+states. An MCP call made from inside `exec` is not read from its source, and
+Codex delivery of an MCP call to the hook is unobserved. The dispatcher also adds a one-line
 reminder naming that guide on each edit, and after a SessionStart `compact`
 or `resume` an instruction to re-read it. A shell read does not trigger it.
 The folder `CLAUDE.md` import shims are Claude's route; Codex does not read
