@@ -62,6 +62,24 @@
       ]
     },
     {
+      "id": "library",
+      "paths": [
+        "/v1/library"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "bearer",
+      "kind": "machine",
+      "from": [
+        "B"
+      ],
+      "scopes": [
+        "document:add"
+      ]
+    },
+    {
       "id": "jobs",
       "paths": [
         "/v1/jobs"
@@ -210,6 +228,31 @@
         "ref": "the settings of the Obsidian plugin on server B; the Wiki keeps the SHA-256 only, and the right holds for the project blog-data only",
         "ttl_days": 90,
         "rotation": "issue a second token, give the Wiki its SHA-256 with `callers token --sha256`, put it into the plugin, then end only the old one with `callers end <caller> --token <start of its hash, from callers list>`; without --token both end",
+        "revocation": "run `callers end <caller>` in the Wiki, which refuses each of its tokens on the next request"
+      }
+    },
+    {
+      "id": "receiver-library",
+      "kind": "machine",
+      "auth": "bearer",
+      "hosts": [
+        "B"
+      ],
+      "routes": [
+        "library"
+      ],
+      "scopes": [
+        "document:add"
+      ],
+      "grants": {
+        "library": [
+          "add"
+        ]
+      },
+      "credential": {
+        "ref": "the settings of the hy-home.receiver app on server B; the Wiki keeps the SHA-256 only, and the right holds for the project library only",
+        "ttl_days": 90,
+        "rotation": "issue a second token, give the Wiki its SHA-256 with `callers token --sha256`, put it into the app, then end only the old one with `callers end <caller> --token <start of its hash, from callers list>`; without --token both end",
         "revocation": "run `callers end <caller>` in the Wiki, which refuses each of its tokens on the next request"
       }
     },
@@ -373,7 +416,8 @@
       "from_B": [
         "ui",
         "mcp",
-        "retrieval"
+        "retrieval",
+        "library"
       ],
       "A_only": [
         "jobs",

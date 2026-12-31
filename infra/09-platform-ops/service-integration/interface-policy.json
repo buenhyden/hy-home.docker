@@ -710,6 +710,57 @@
       "b_access": "Related notes: server B only; the bearer holds evidence:read of one project"
     },
     {
+      "id": "file/wiki.yml/wiki-library-files",
+      "current": "lan-traefik-http",
+      "target": "lan-traefik-http",
+      "consumers": [
+        "hy-home.receiver app on Windows server B (caller receiver-library)"
+      ],
+      "auth": "Source allowlist HERMES_OTLP_SOURCE_IP/32 plus a bearer that the Wiki API checks (document:add)",
+      "status": "NOT_RUN",
+      "handoff": [
+        "NET-W04-H01"
+      ],
+      "upstream": [
+        "http://wiki-api:8080"
+      ],
+      "b_access": "Sends one PDF of up to 20,000,000 bytes: server B only; the bearer adds to one project and cannot search"
+    },
+    {
+      "id": "file/wiki.yml/wiki-library-links",
+      "current": "lan-traefik-http",
+      "target": "lan-traefik-http",
+      "consumers": [
+        "hy-home.receiver app on Windows server B (caller receiver-library)"
+      ],
+      "auth": "Source allowlist HERMES_OTLP_SOURCE_IP/32 plus a bearer that the Wiki API checks (document:add)",
+      "status": "NOT_RUN",
+      "handoff": [
+        "NET-W04-H01"
+      ],
+      "upstream": [
+        "http://wiki-api:8080"
+      ],
+      "b_access": "Sends the address of a public web page: server B only; the bearer adds to one project and cannot search"
+    },
+    {
+      "id": "file/wiki.yml/wiki-library-list",
+      "current": "lan-traefik-http",
+      "target": "lan-traefik-http",
+      "consumers": [
+        "hy-home.receiver app on Windows server B (caller receiver-library)"
+      ],
+      "auth": "Source allowlist HERMES_OTLP_SOURCE_IP/32 plus a bearer that the Wiki API checks (document:add)",
+      "status": "NOT_RUN",
+      "handoff": [
+        "NET-W04-H01"
+      ],
+      "upstream": [
+        "http://wiki-api:8080"
+      ],
+      "b_access": "Lists what was sent: server B only; the bearer adds to one project and cannot search"
+    },
+    {
       "id": "file/wiki.yml/wiki-search",
       "current": "lan-traefik-http",
       "target": "lan-traefik-http",
@@ -766,7 +817,8 @@
       "target": "lan-traefik-http",
       "consumers": [
         "Hermes on B (native Windows, CL-HERMES-B)",
-        "n8n worker (D-N8N)"
+        "n8n worker (D-N8N)",
+        "LLM Wiki API on A (llm-wiki, scrape only)"
       ],
       "auth": "Per-consumer expiring bearer checked by firecrawl-gate (SHA-256 list, revocable); POST /v2/search, /v2/scrape, /v2/map, /v2/crawl and the caller's own GET/DELETE /v2/crawl/{id} only; crawl receipts and job owners in the firecrawl_gate schema; gateway-machine-chain without retry",
       "status": "NO_CHANGE",

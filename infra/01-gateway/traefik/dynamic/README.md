@@ -1,13 +1,13 @@
 ---
 title: "Traefik Dynamic Configuration"
-version: "2.2.9"
+version: "2.2.10"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 ---
 
 # Traefik Dynamic Configuration
@@ -20,7 +20,7 @@ Traefik은 이 디렉터리의 설정을 재시작 없이 hot-reload합니다.
   수신기(4320)로 보냅니다. 출발지 `<HERMES_OTLP_SOURCE_IP>/32`와 Alloy Bearer가 경계입니다.
   Hermes dashboard와 `hermes.yml` route는 2026-12-04에 퇴역했습니다.
 - **blog-receiver-otlp.yml**: 서버 B의 blog-data 수신기가 실행 뒤 한 번 보내는 OTLP metric(마지막 성공 시각과 결과)과 매일 vault 백업 뒤 보내는 metric(남긴 노트 수, 마지막 백업 시각과 결과)을 `blog-receiver-otlp.<DEFAULT_URL>`에서 Alloy `blog_receiver` 수신기(4323)로 보냅니다. `POST /v1/metrics` 하나만 받고, 같은 서버 B이므로 출발지는 기존 `<HERMES_OTLP_SOURCE_IP>/32`를 다시 쓰며, 분당 30회·본문 64 KiB입니다. Hermes와 다른 자체 Bearer(`blog_receiver_signal_token`)가 경계입니다. 이 파일을 지우면 되돌립니다.
-- **wiki.yml**: 서버 B의 Hermes가 LLM Wiki를 읽는 경로입니다. `wiki.<DEFAULT_URL>`의 `/mcp`, `POST /v1/search`, `GET /v1/evidence/…`만 `wiki_ingress_net`의 `wiki-api`로 보냅니다. SSO가 없고 Wiki API가 Bearer를 확인합니다. `/mcp`에는 쓰는 도구도 있어 경로로는 막지 못하므로, Hermes의 호출자에는 `evidence:read`만 줍니다. Wiki가 켜지기 전에는 502입니다.
+- **wiki.yml**: 서버 B의 Hermes와 Obsidian 플러그인이 LLM Wiki를 읽고, hy-home.receiver 앱이 PDF와 링크를 보내는 경로입니다. `wiki.<DEFAULT_URL>`의 `/mcp`, `POST /v1/search`, `POST /v1/related`, `GET /v1/evidence/…`와 `POST /v1/library/files`, `POST /v1/library/links`, `GET /v1/library`만 `wiki_ingress_net`의 `wiki-api`로 보냅니다. SSO가 없고 Wiki API가 Bearer를 확인합니다. `/mcp`에는 쓰는 도구도 있어 경로로는 막지 못하므로, Hermes의 호출자에는 `evidence:read`만 줍니다. 앱의 호출자에는 `document:add`만 줍니다. PDF 본문은 버퍼 없이 넘기며 크기(20,000,000바이트)는 Wiki가 셉니다. Wiki가 켜지기 전에는 502입니다.
 - **blog-export.yml**: `blog-export.<DEFAULT_URL>`에서 Windows B(`<BLOG_EXPORT_RECEIVER_IP>/32`)의 Export 조회·ACK, Drive 보고서 조회·ACK와 메일 후보 조회·triage만
   Blog-data Gateway로 보냅니다. 다른 경로는 404입니다.
   다섯 route 파일의 호스트와 출발지는 `{{ env "이름" }}`으로 Traefik 환경에서 읽습니다. 값은 `.env`의 `DEFAULT_URL`,
@@ -68,7 +68,7 @@ infra/01-gateway/traefik/dynamic/
 ├── middleware.yml  # 구성 파일
 ├── README.md  # 이 파일
 ├── tls.yaml  # 구성 파일
-└── wiki.yml  # 서버 B Hermes의 LLM Wiki 읽기 route
+└── wiki.yml  # 서버 B의 LLM Wiki 읽기와 자료 보내기 route
 ```
 
 ### Interfaces
@@ -78,7 +78,7 @@ infra/01-gateway/traefik/dynamic/
 | `blog-receiver-otlp.<DEFAULT_URL>` (`blog-receiver-otlp.yml`) | 서버 B blog-data 수신기 | Alloy `blog_receiver` 수신기 | 출발지 `<HERMES_OTLP_SOURCE_IP>/32`의 `POST /v1/metrics`만, 분당 30회, 본문 64 KiB, 자체 Alloy Bearer 확인 | 다른 출발지는 403, Bearer가 없으면 401, 다른 경로·메서드는 404 |
 | `hermes-otlp.<DEFAULT_URL>` (`hermes-otlp.yml`) | 서버 B Hermes | Alloy `hermes` 수신기 | 출발지 `<HERMES_OTLP_SOURCE_IP>/32`의 세 OTLP 경로 `POST`만, Alloy Bearer 확인 | 다른 출발지는 403, Bearer가 없으면 401 |
 | `blog-export.<DEFAULT_URL>` (`blog-export.yml`) | Windows B(`<BLOG_EXPORT_RECEIVER_IP>/32`)의 Export·Drive 보고서 조회·ACK, 메일 후보 조회·triage | Blog-data Gateway | 허용 출발지의 해당 경로만 Blog-data Gateway로 보낸다. | 다른 경로는 404이며 변수가 비면 해당 router가 비활성화된다. |
-| `wiki.<DEFAULT_URL>` (`wiki.yml`) | 서버 B Hermes | LLM Wiki `wiki-api` | 출발지 `<HERMES_OTLP_SOURCE_IP>/32`의 세 경로만, 분당 120회, 본문 64 KiB, Wiki API가 Bearer 확인 | 다른 출발지는 403, Bearer가 없으면 401, 다른 경로는 404, Wiki가 꺼져 있으면 502 |
+| `wiki.<DEFAULT_URL>` (`wiki.yml`) | 서버 B의 Hermes, Obsidian 플러그인, hy-home.receiver 앱 | LLM Wiki `wiki-api` | 출발지 `<HERMES_OTLP_SOURCE_IP>/32`의 일곱 경로만. 읽기는 분당 120회, 자료 보내기는 분당 30회와 동시 4건. 본문은 64 KiB이고 PDF만 gateway 상한이 없다. Wiki API가 Bearer 확인 | 다른 출발지는 403, Bearer가 없으면 401, 다른 경로는 404, Wiki가 꺼져 있으면 502 |
 | `sso-auth`·`dashboard-auth` 미들웨어 (`middleware.yml`) | 이 폴더의 `middleware.yml` | 보호 대상 라우터 | `sso-auth`는 ForwardAuth, `dashboard-auth`는 BasicAuth이며 보호 라우터는 `oauth2-proxy-svc` 서비스를 거친다. | 이 README는 실패 처리를 기록하지 않는다. |
 | `/dynamic` 동적 설정 마운트 | 이 폴더의 동적 설정 파일 | Traefik 파일 공급자 | 상위 Compose가 이 폴더를 `/dynamic`에 읽기 전용으로 마운트하고 Traefik이 재시작 없이 hot-reload한다. | 파일 공급자가 로드 오류를 로그로 남기며 `traefik` 서비스 로그와 헬스체크로 확인한다. |
 
