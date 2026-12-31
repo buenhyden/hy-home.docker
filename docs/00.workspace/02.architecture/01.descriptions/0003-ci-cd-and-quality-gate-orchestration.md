@@ -1,13 +1,13 @@
 ---
 title: "CI/CD and Quality Gate Orchestration Architecture"
-version: "0.1.2"
+version: "0.1.3"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-AD-0003"
 created: "2026-12-30"
 ---
@@ -46,35 +46,6 @@ Outside the control plane are GitHub server-side rulesets and branch protection
 external security integrations (such as CodeQL/Dependabot alerts), self-hosted
 Renovate execution, and remote deployment environments (no deployment workflow
 is registered).
-
-**Diagram — CI/CD and Quality Gate Control Plane**
-
-- **Scope**: Local authoring checks, PR candidate sharded validation, post-merge
-  security observation, and manual release dispatch.
-- **Audience**: Maintainers, CI/CD engineers, and reviewers.
-- **Legend**: Boxes represent control-plane actors or jobs; arrows show typed
-  contract reads, plan handoff, or evidence outputs.
-
-```mermaid
-flowchart LR
-  Contract["workflow-contract.yml (Typed Gate DAG & Pins)"]
-  Local["Local Runner (run-ci-gate.py / pre-commit / pre-push)"]
-  Routing["PR: candidate-routing (Plan & Prerequisite Digest)"]
-  Core["PR: candidate-core (Style, Code, Infra, Node)"]
-  Docs["PR: candidate-documents (Doc Metadata, Links, Lifecycle)"]
-  Agg["PR: candidate-quality (Required Aggregate Gate)"]
-  MainSec["Main Push: main-security (SARIF Audit)"]
-  Release["Manual Dispatch: publish-release.yml (release.py)"]
-
-  Contract -->|"loads DAG, suites & action pins"| Local
-  Contract -->|"loads DAG & path rules"| Routing
-  Routing -->|"prepared plan"| Core
-  Routing -->|"selected doc leaves only"| Docs
-  Core -->|"shard verdict & evidence"| Agg
-  Docs -->|"shard verdict or explicit skip"| Agg
-  Contract -->|"security leaves"| MainSec
-  Contract -->|"manual SemVer release contract"| Release
-```
 
 ## 구성 요소와 인터페이스
 
@@ -122,6 +93,37 @@ flowchart LR
 5. **Post-merge and release**: a push to `main` runs `main-security` (SARIF
    observation only, no candidate rerun); manual `publish-release.yml` runs
    only on explicit owner dispatch.
+
+**Diagram — From a Pull Request to main**
+
+- **Scope**: the hosted jobs of one pull request and what follows its merge. The
+  local hooks and the coordination workflows are left out, and so is the direct
+  line by which `candidate-quality` also requires `candidate-routing`.
+- **Audience**: maintainers and reviewers.
+- **Legend**: in the figure. The highlighted job is the only required result.
+
+<!-- DIAGRAM:START id="candidate-gate-flow" type="process" sources=".github/workflows/ci-quality.yml .github/workflows/publish-release.yml scripts/manifest.yaml"
+mermaid:
+flowchart LR
+  pr["Pull request<br/>merge commit"]
+  routing["candidate-routing<br/>selects the checks"]
+  core["candidate-core<br/>style, code, infra"]
+  docs["candidate-documents<br/>document checks"]
+  quality["candidate-quality<br/>required result"]
+  main["main<br/>protected"]
+  security["main-security<br/>observation only"]
+  release["publish-release<br/>owner starts it"]
+  pr ==> routing
+  routing ==>|"plan"| core
+  routing -.->|"if selected"| docs
+  core ==>|"result"| quality
+  docs -.->|"or skipped"| quality
+  quality ==>|"merge"| main
+  main ==>|"push"| security
+  main -.->|"by hand"| release
+-->
+![Candidate gate flow: routing selects the checks, the candidate-quality judges the results of the core and document jobs, and a merge starts main-security](../03.diagrams/candidate-gate-flow.svg)
+<!-- DIAGRAM:END -->
 
 ### Deployment View
 

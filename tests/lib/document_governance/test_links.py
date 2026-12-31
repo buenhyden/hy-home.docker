@@ -3474,21 +3474,57 @@ class ManagedDiagramTests(unittest.TestCase):
 
         source = 'flowchart LR\n  a["A"] ==> b["B"]'
         digest = hashlib.sha256(source.encode()).hexdigest()
-        image = {
-            "docs/00.workspace/assets/diagrams/x.svg": f'<svg data-mermaid-sha256="{digest}"/>'
-        }
+        folder = "docs/00.workspace/02.architecture/03.diagrams"
+        row = "#### Diagrams\n\n| id | what | document | section |\n"
+        image = {f"{folder}/x.svg": f'<svg data-mermaid-sha256="{digest}"/>'}
 
-        def block(body=source, name="x"):
+        def block(body=source, name="x", kind="architecture", up=""):
             return (
-                f'<!-- DIAGRAM:START id="{name}" type="architecture"\nmermaid:\n{body}\n-->\n'
-                f"![X](assets/diagrams/{name}.svg)\n<!-- DIAGRAM:END -->\n"
+                f'<!-- DIAGRAM:START id="{name}" type="{kind}"\nmermaid:\n{body}\n-->\n'
+                f"![X]({up or '02.architecture/'}03.diagrams/{name}.svg)\n"
+                "<!-- DIAGRAM:END -->\n"
             )
 
-        def check(text, images=image, path="docs/00.workspace/a.md"):
-            found = managed_diagram_findings({path: text}, images)
+        def check(text, images=image, path="docs/00.workspace/a.md", rows=None):
+            readme = row + (rows if rows is not None else "| `x` | w | d | S |\n")
+            found = managed_diagram_findings(
+                {path: text, "docs/00.workspace/README.md": readme}, images
+            )
             return " ".join(item.message for item in found)
 
-        self.assertEqual(check(block()), "")
+        titled = "## S\n\n" + block()
+        self.assertEqual(check(titled), "")
+        self.assertIn("row of x", check(titled, rows=""))
+        self.assertIn("row of x", check(titled, rows="| `x` | w | d | T |\n"))
+        self.assertIn("row of y", check(titled, rows="| `y` | w | d | S |\n"))
+        self.assertIn("without a managed", check(titled + "```mermaid\na\n```\n"))
+        self.assertIn("unknown type", check(block(kind="other")))
+        area = "docs/00.workspace/02.architecture/"
+        for heading, kind, message in (
+            ("구성 요소와 인터페이스", "architecture", ""),
+            ("구성 요소와 인터페이스", "context", "type context is in the section"),
+        ):
+            found = check(
+                f"## {heading}\n\n" + block(kind=kind, up="../"),
+                path=area + "01.descriptions/0001-a.md",
+                rows=f"| `x` | w | d | {heading} |\n",
+            )
+            self.assertEqual(bool(message), bool(found), found)
+            self.assertIn(message, found)
+        decision = check(block(up="../"), path=area + "02.decisions/0001-a.md")
+        self.assertIn("in a decision", decision)
+        plain = "![X](../03.diagrams/x.svg)\n"
+        for shown in (plain, "- " + plain, "![X\nY](../03.diagrams/x.svg)\n"):
+            self.assertIn(
+                "an image without",
+                check(shown, path=area + "02.decisions/0001-a.md"),
+            )
+        self.assertNotIn("an image without", check(titled + "`![X](x.svg)`\n"))
+        for prefix in ("> ", "- "):
+            quoted = f"{prefix}```mermaid\n{prefix}a\n{prefix}```\n"
+            self.assertIn("without a managed", check(titled + quoted))
+        example = "````markdown\n```mermaid\na\n```\n````\n"
+        self.assertEqual("", check(titled + example))
         self.assertIn("not redrawn", check(block(source + "\n  b ==> a")))
         self.assertIn("ends its comment", check(block('a["A"] --> b["B"]')))
         self.assertIn("malformed", check(block().replace("DIAGRAM:END", "END")))
@@ -3517,15 +3553,19 @@ class ManagedDiagramTests(unittest.TestCase):
 
         source = 'flowchart LR\n  a["my-app<br/>:8080"] ==>|"app_net"| b["Store"]'
         digest = hashlib.sha256(source.encode()).hexdigest()
-        image = "docs/00.workspace/assets/diagrams/x.svg"
+        image = "docs/00.workspace/02.architecture/03.diagrams/x.svg"
 
         def check(compose, figure="my-app", sources=' sources="c.yml"'):
             text = (
                 f'<!-- DIAGRAM:START id="x" type="architecture"{sources}\nmermaid:\n'
-                f"{source}\n-->\n![X](assets/diagrams/x.svg)\n<!-- DIAGRAM:END -->\n"
+                f"{source}\n-->\n![X](02.architecture/03.diagrams/x.svg)\n"
+                "<!-- DIAGRAM:END -->\n"
             )
             found = managed_diagram_findings(
-                {"docs/00.workspace/a.md": text},
+                {
+                    "docs/00.workspace/a.md": "## S\n" + text,
+                    "docs/00.workspace/README.md": "#### Diagrams\n| `x` | w | d | S |\n",
+                },
                 {image: f'<svg data-mermaid-sha256="{digest}">{figure}</svg>'},
                 {"c.yml": compose}.get,
             )

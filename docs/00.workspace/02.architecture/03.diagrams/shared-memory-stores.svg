@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1096" height="384" viewBox="0 0 1096 384" data-mermaid-sha256="34a81e04b48ee57505f9e33a09bcdb1934fc4691ab6330812170cdc6d1a4341d" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="shared-memory-stores-title shared-memory-stores-desc" id="shared-memory-stores-root">
+<title id="shared-memory-stores-title">Who writes and reads the shared memory stores</title>
+<desc id="shared-memory-stores-desc">Hooks fill the session store, the daily analysis reads it and proposes records, agent_memory alone writes shared records, and observe only reads.</desc>
+<defs>
+<marker id="shared-memory-stores-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+<marker id="shared-memory-stores-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+<marker id="shared-memory-stores-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+</defs>
+<rect width="1096" height="384" fill="#f5f5f5"/>
+<path d="M 136,120 L 200,120" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#shared-memory-stores-arrow)"/>
+<path d="M 336,120 L 400,120" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#shared-memory-stores-arrow)"/>
+<path d="M 536,120 L 616,120" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#shared-memory-stores-arrow)"/>
+<path d="M 752,120 L 816,120" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#shared-memory-stores-arrow)"/>
+<path d="M 684,152 L 684,232" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#shared-memory-stores-arrow)"/>
+<path d="M 536,264 L 616,264" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#shared-memory-stores-arrow)"/>
+<path d="M 752,264 L 816,264" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#shared-memory-stores-arrow-accent)"/>
+<path d="M 468,88 L 468,56 Q 468,48 476,48 L 1040,48 Q 1048,48 1048,56 L 1048,160" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#shared-memory-stores-arrow)"/>
+<path d="M 944,120 L 1008,120 Q 1016,120 1016,128 L 1016,160" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#shared-memory-stores-arrow)"/>
+<rect x="144.5" y="99" width="47" height="12" rx="2" fill="#f5f5f5"/>
+<text x="168" y="108" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PAYLOAD</text>
+<rect x="347" y="99" width="42" height="12" rx="2" fill="#f5f5f5"/>
+<text x="368" y="108" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EVENTS</text>
+<rect x="544" y="99" width="64" height="12" rx="2" fill="#f5f5f5"/>
+<text x="576" y="108" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">NEW EVENTS</text>
+<rect x="757.5" y="99" width="53" height="12" rx="2" fill="#f5f5f5"/>
+<text x="784" y="108" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">FINDINGS</text>
+<rect x="693.5" y="187" width="53" height="12" rx="2" fill="#f5f5f5"/>
+<text x="720" y="196" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">ACCEPTED</text>
+<rect x="549.5" y="243" width="53" height="12" rx="2" fill="#f5f5f5"/>
+<text x="576" y="252" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">COMMANDS</text>
+<rect x="757.5" y="243" width="53" height="12" rx="2" fill="#f5f5f5"/>
+<text x="784" y="252" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">REVISION</text>
+<rect x="742" y="31" width="36" height="12" rx="2" fill="#f5f5f5"/>
+<text x="760" y="40" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">READS</text>
+<rect x="24" y="88" width="112" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="24" y="88" width="112" height="64" rx="6" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.1"/>
+<rect x="32" y="96" width="49" height="12" rx="2" fill="none" stroke="#5a6580" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="56.5" y="105" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PROVIDER</text>
+<text x="80" y="125" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Provider hooks</text>
+<text x="80" y="141" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">three providers</text>
+<rect x="200" y="88" width="136" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="200" y="88" width="136" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1" fill-opacity="1"/>
+<rect x="208" y="96" width="29" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="222.5" y="105" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">HOOK</text>
+<text x="268" y="125" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">agent-event-hook</text>
+<text x="268" y="141" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">guards, masking</text>
+<rect x="400" y="88" width="136" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="400" y="88" width="136" height="64" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+<rect x="408" y="96" width="34" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="425" y="105" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+<text x="468" y="125" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">sessions.sqlite3</text>
+<text x="468" y="141" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">masked events</text>
+<rect x="616" y="88" width="136" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="616" y="88" width="136" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1" fill-opacity="1"/>
+<rect x="624" y="96" width="34" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="641" y="105" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">TIMER</text>
+<text x="684" y="125" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">session_analysis</text>
+<text x="684" y="141" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">daily, no model</text>
+<rect x="816" y="88" width="128" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="816" y="88" width="128" height="64" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+<rect x="824" y="96" width="34" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="841" y="105" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+<text x="880" y="125" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">analysis.sqlite3</text>
+<text x="880" y="141" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">candidates</text>
+<rect x="400" y="232" width="136" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="400" y="232" width="136" height="64" rx="6" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.1"/>
+<rect x="408" y="240" width="39" height="12" rx="2" fill="none" stroke="#5a6580" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="427.5" y="249" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CLIENT</text>
+<text x="468" y="269" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Agents</text>
+<text x="468" y="285" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">search, add</text>
+<rect x="616" y="232" width="136" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="616" y="232" width="136" height="64" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+<rect x="624" y="240" width="24" height="12" rx="2" fill="none" stroke="#bf4520" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="636" y="249" fill="#bf4520" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CLI</text>
+<text x="684" y="269" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">agent_memory</text>
+<text x="684" y="285" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">only writer</text>
+<rect x="816" y="232" width="128" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="816" y="232" width="128" height="64" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+<rect x="824" y="240" width="34" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="841" y="249" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+<text x="880" y="269" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">memory.sqlite3</text>
+<text x="880" y="285" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">shared records</text>
+<rect x="984" y="160" width="96" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="984" y="160" width="96" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1" fill-opacity="1"/>
+<rect x="992" y="168" width="24" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="1004" y="177" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CLI</text>
+<text x="1032" y="197" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">observe</text>
+<text x="1032" y="213" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">health report</text>
+<line x1="24" y1="328" x2="1072" y2="328" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<text x="24" y="346" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="24" y="358" width="16" height="12" rx="2" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+<text x="48" y="367" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">The only writer of shared records</text>
+<rect x="226" y="358" width="16" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1" fill-opacity="1"/>
+<text x="250" y="367" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Component</text>
+<rect x="310" y="358" width="16" height="12" rx="2" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+<text x="334" y="367" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Local store</text>
+<rect x="404" y="358" width="16" height="12" rx="2" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.1"/>
+<text x="428" y="367" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Caller</text>
+<line x1="473" y1="364" x2="489" y2="364" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4,3"/>
+<text x="497" y="367" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Dashed: read-only</text>
+</svg>

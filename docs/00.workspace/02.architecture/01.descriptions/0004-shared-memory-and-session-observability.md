@@ -1,13 +1,13 @@
 ---
 title: "Shared Agent Memory and Session Observability Architecture"
-version: "0.1.0"
+version: "0.1.1"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-AD-0004"
 created: "2026-12-30"
 ---
@@ -48,40 +48,6 @@ Outside the control plane are provider-global native memory directories,
 product databases (including any Wiki database), product backups (`RUN-0021`),
 and Task/Spec execution authority (owned by Stage 03 Tasks).
 
-**Diagram — Shared Memory and Session Observability Pipeline**
-
-- **Scope**: Provider hooks, request-brief/question guards, canonical
-  `.workspace-memory/` stores, scheduled deterministic analysis, and observe
-  reporting.
-- **Audience**: Maintainers, harness engineers, and reviewers.
-- **Legend**: Boxes represent runtime components or SQLite/JSON stores; arrows
-  indicate admission-gated reads, writes, or scheduled batch flows.
-
-```mermaid
-flowchart LR
-  Hooks["Provider Hooks (Claude / Codex / Antigravity)"]
-  Disp["agent-event-hook.sh (Dispatcher + Guards)"]
-  Layout["memory_layout.py & store_state.py (Identity & Generation Gate)"]
-  MemCLI["agent_memory.py (Shared Memory CLI)"]
-  MemDB[".workspace-memory/memory.sqlite3 + runtime/capacity.sqlite3"]
-  SessDB[".workspace-memory/sessions.sqlite3 + logs/degraded.log"]
-  Analysis["session_analysis.py (Daily 03:00 KST Timer)"]
-  AnaDB[".workspace-memory/analysis.sqlite3 + runtime/analysis-status.json"]
-  Observe["observe.py report (Read-Only Health Summary)"]
-
-  Hooks -->|"native payload"| Disp
-  Disp -->|"bounded enqueue (masked)"| Layout
-  Layout -->|"generation-checked write"| SessDB
-  MemCLI -->|"optimistic revision + source pin"| Layout
-  Layout -->|"1 GiB ledger + DELETE journal"| MemDB
-  SessDB -->|"incremental cursor (<=5000)"| Analysis
-  Analysis -->|"candidates & outbox"| AnaDB
-  Analysis -->|"accepted promotion via CLI"| MemCLI
-  MemDB -->|"read-only health scan"| Observe
-  SessDB -->|"read-only health scan"| Observe
-  AnaDB -->|"read-only health scan"| Observe
-```
-
 ## 구성 요소와 인터페이스
 
 ### Building Blocks
@@ -94,6 +60,41 @@ flowchart LR
 | [`scripts/operations/session_analysis.py`](../../../../scripts/operations/session_analysis.py) | Deterministic, non-LLM daily analyzer (`hy-home-session-analysis-<workspace key>.timer` at 03:00 Asia/Seoul) detecting repeated prompts, corrections, tool failures, missing skills, and capture gaps; manages candidate expiry and idempotent promotion outbox |
 | [`scripts/operations/memory_layout_migrate.py`](../../../../scripts/operations/memory_layout_migrate.py) | Journaled migration, generation rotation, `--reset-empty` cutover, verification grant (`verify-only`), and byte-for-byte snapshot rollback controller |
 | [`scripts/operations/observe.py`](../../../../scripts/operations/observe.py) | Read-only 24-hour health aggregator over capture, analysis, forecast, dispatch reports, and systemd journals (`hyhome-backup.service`, `hy-home-session-analysis-<key>.service`) |
+
+**Diagram — Who Writes and Reads the Shared Memory Stores**
+
+- **Scope**: the three SQLite stores under `.workspace-memory/` and the programs
+  that touch them. The layout and generation checks before each access, the
+  runtime files and the migration are left out. `observe` also reads the
+  forecast store and the dispatch reports, but never the shared records.
+- **Audience**: maintainers and harness engineers.
+- **Legend**: in the figure. The highlighted program is the only writer of shared
+  records; `observe` only reads.
+
+<!-- DIAGRAM:START id="shared-memory-stores" type="architecture" sources="scripts/manifest.yaml"
+mermaid:
+flowchart LR
+  hooks["Provider hooks<br/>three providers"]
+  dispatcher["agent-event-hook<br/>guards, masking"]
+  sessions[("sessions.sqlite3<br/>masked events")]
+  analysis["session_analysis<br/>daily, no model"]
+  results[("analysis.sqlite3<br/>candidates")]
+  agents["Agents<br/>search, add"]
+  memory["agent_memory<br/>only writer"]
+  store[("memory.sqlite3<br/>shared records")]
+  observe["observe<br/>health report"]
+  hooks ==>|"payload"| dispatcher
+  dispatcher ==>|"events"| sessions
+  sessions ==>|"new events"| analysis
+  analysis ==>|"findings"| results
+  analysis ==>|"accepted"| memory
+  agents ==>|"commands"| memory
+  memory ==>|"revision"| store
+  sessions -.->|"reads"| observe
+  results -.-> observe
+-->
+![Shared memory stores: hooks fill the session store, the daily analysis proposes records, agent_memory alone writes shared records and observe only reads](../03.diagrams/shared-memory-stores.svg)
+<!-- DIAGRAM:END -->
 
 ### Interfaces
 

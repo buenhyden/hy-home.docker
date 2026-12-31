@@ -490,7 +490,7 @@ class ArchitectureDocumentTests(unittest.TestCase):
                 architecture.load_architecture_documents(stage_root)
             stage_root.joinpath("AGENTS.md").write_text("# Guide\n")
             self.assertTrue(architecture.load_architecture_documents(stage_root))
-            (stage_root / "assets/diagrams").mkdir(parents=True)
+            (stage_root / "03.diagrams").mkdir()
             self.assertTrue(architecture.load_architecture_documents(stage_root))
             (stage_root / "images").mkdir()
             with self.assertRaisesRegex(
