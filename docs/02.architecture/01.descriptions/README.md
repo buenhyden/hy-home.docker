@@ -1,6 +1,6 @@
 ---
 title: "Architecture Descriptions"
-version: "2.3.1"
+version: "2.3.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -49,8 +49,6 @@ Description은 구현 계획이나 운영 절차를 소유하지 않고, 실제�
 | [0002-auth-architecture.md](0002-auth-architecture.md) | 02-Auth Architecture Description |
 | [0003-security-architecture.md](0003-security-architecture.md) | Security Tier Architecture Description |
 | [0004-data-architecture.md](0004-data-architecture.md) | Data Tier (04-data) Architecture Description |
-| [0005-messaging-architecture.md](0005-messaging-architecture.md) | Messaging Architecture Description |
-| [0006-observability-architecture.md](0006-observability-architecture.md) | Observability Architecture Description |
 | [0007-workflow-architecture.md](0007-workflow-architecture.md) | Workflow Tier (07-workflow) Architecture Description |
 | [0008-ai-architecture.md](0008-ai-architecture.md) | AI Infrastructure Architecture Description |
 | [0009-tooling-architecture.md](0009-tooling-architecture.md) | Platform Operations and Software Verification Architecture Description |
@@ -83,8 +81,6 @@ docs/02.architecture/01.descriptions/
 | [`PROD-AD-0002`](0002-auth-architecture.md) | 02-Auth Architecture Description | `approved` |
 | [`PROD-AD-0003`](0003-security-architecture.md) | Security Tier Architecture Description | `approved` |
 | [`PROD-AD-0004`](0004-data-architecture.md) | Data Tier (04-data) Architecture Description | `approved` |
-| [`PROD-AD-0005`](0005-messaging-architecture.md) | Messaging Architecture Description | `approved` |
-| [`PROD-AD-0006`](0006-observability-architecture.md) | Observability Architecture Description | `approved` |
 | [`PROD-AD-0007`](0007-workflow-architecture.md) | Workflow Tier (07-workflow) Architecture Description | `approved` |
 | [`PROD-AD-0008`](0008-ai-architecture.md) | AI Infrastructure Architecture Description | `approved` |
 | [`PROD-AD-0009`](0009-tooling-architecture.md) | Platform Operations and Software Verification Architecture Description | `approved` |

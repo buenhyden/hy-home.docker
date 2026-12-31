@@ -1,6 +1,6 @@
 ---
 title: "HOME Membership and Planned LABs"
-version: "2.0.13"
+version: "2.0.14"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -192,7 +192,7 @@ steps.
     client secret and its hardening checks against the `labs/` source.
 14. schema-registry and kafka-connect (05-messaging) leave HOME and run in the LAB
     `labs/kafka-cluster/` (amendment of 2026-11-10). `debezium-db-provision` and its
-    Debezium assets are removed; the Kafka broker stays the only broker (PROD-ADR-0014).
+    Debezium assets are removed; the Kafka broker stays the only broker (POL-0036).
 15. terrakube (09-platform-ops) leaves HOME and is the LAB `labs/terrakube/`
     (amendment of 2026-11-26), with its own PostgreSQL, Valkey and local
     Terraform state, no Docker socket, no gateway route, a LAB-only OIDC client
@@ -338,7 +338,7 @@ and its volume are left for separately approved retirement steps.
 The owner amended this record on 2026-11-10 to move the Debezium change-data-capture
 path, `kafka-connect` and `schema-registry`, out of the HOME `05-messaging` tier into
 the existing LAB `labs/kafka-cluster/` (`lab-kafka-connect`, `lab-schema-registry`).
-The Kafka broker stays the only broker ([PROD-ADR-0014](0014-kafka-only-messaging-broker.md));
+The Kafka broker stays the only broker ([POL-0036](../../05.operations/02.policies/06.messaging-and-cdc/0036-kafka.md));
 kafka-1, kafka-init, kafka-exporter and kafbat-ui stay in HOME. The evidence, with no
 user content or secret recorded, read on 2026-11-10 (also recorded by a Spec Task retired before the P17
 cutover):

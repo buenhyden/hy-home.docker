@@ -1,6 +1,6 @@
 ---
 title: "Architecture Decision Records"
-version: "2.2.13"
+version: "2.2.14"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -50,14 +50,11 @@ ADR은 구현 명세나 운영 절차가 아니므로 이 디렉터리는 그것
 | [0004-airflow-n8n-hybrid-workflow.md](0004-airflow-n8n-hybrid-workflow.md) | Airflow와 n8n의 hybrid workflow 전략을 정한 accepted decision |
 | [0005-ollama-openwebui-local-ai.md](0005-ollama-openwebui-local-ai.md) | 로컬 AI 인프라에 Ollama와 Open WebUI를 택한 accepted decision |
 | [0006-auth-hardening-runtime-and-fail-closed.md](0006-auth-hardening-runtime-and-fail-closed.md) | 02-Auth runtime hardening과 fail-closed 정책을 정한 accepted decision |
-| [0007-observability-hardening-and-ha-expansion-strategy.md](0007-observability-hardening-and-ha-expansion-strategy.md) | 관측성 hardening과 HA 확장 전략을 정한 accepted decision |
 | [0008-local-isolated-readiness-evidence.md](0008-local-isolated-readiness-evidence.md) | local-isolated readiness evidence 전략을 채택한 accepted decision |
 | [0009-selective-native-oidc-for-native-auth-apps.md](0009-selective-native-oidc-for-native-auth-apps.md) | Keycloak을 중앙 IdP로 유지하면서 Gateway ForwardAuth와 application-native OIDC를 서비스별로 선택하고 Airflow/Kafbat UI의 이중 인증을 금지하는 accepted decision |
 | [0011-capability-tiers-and-quality-boundary.md](0011-capability-tiers-and-quality-boundary.md) | Quality 신설과 관리·연구 패키지의 기능별 tier 재배치를 정한 accepted decision |
 | [0012-dev-timescale-influx-retirement-and-load-tools.md](0012-dev-timescale-influx-retirement-and-load-tools.md) | DEV TimescaleDB 결과 저장, InfluxDB 퇴역, k6 기본·Locust LAB 선택을 정한 accepted decision |
 | [0013-openbao-as-secrets-manager.md](0013-openbao-as-secrets-manager.md) | OpenBao와 `openbao-agent`를 secrets manager로 채택하며 퇴역한 ADR을 supersede한 accepted decision |
-| [0014-kafka-only-messaging-broker.md](0014-kafka-only-messaging-broker.md) | KRaft 모드 Kafka를 유일한 messaging broker로 두고 RabbitMQ를 철회하는 accepted decision |
-| [0015-observability-storage-on-seaweedfs.md](0015-observability-storage-on-seaweedfs.md) | LGTM stack과 Alloy를 유지하고 Loki·Tempo object store를 SeaweedFS S3로 두는 accepted decision |
 | [0017-segmented-per-flow-networks.md](0017-segmented-per-flow-networks.md) | `10.250.0.0/16` 안의 흐름별 `/24` 분리 network와 필요한 곳에만 고정 IP를 두는 accepted decision |
 | [0018-offsite-backup-target-and-size-cap.md](0018-offsite-backup-target-and-size-cap.md) | Cloudflare R2 offsite 사본과 10 GB 상한 아래 8.5 GB upload 거부를 정한 accepted decision |
 | [0019-native-oidc-open-webui-and-airflow.md](0019-native-oidc-open-webui-and-airflow.md) | Open WebUI와 Airflow UI를 ForwardAuth 없이 native OIDC로 두고 workflow·AI 하드닝을 잇는 accepted decision |
@@ -79,14 +76,11 @@ docs/02.architecture/02.decisions/
 ├── 0004-airflow-n8n-hybrid-workflow.md
 ├── 0005-ollama-openwebui-local-ai.md
 ├── 0006-auth-hardening-runtime-and-fail-closed.md
-├── 0007-observability-hardening-and-ha-expansion-strategy.md
 ├── 0008-local-isolated-readiness-evidence.md
 ├── 0009-selective-native-oidc-for-native-auth-apps.md
 ├── 0011-capability-tiers-and-quality-boundary.md
 ├── 0012-dev-timescale-influx-retirement-and-load-tools.md
 ├── 0013-openbao-as-secrets-manager.md
-├── 0014-kafka-only-messaging-broker.md
-├── 0015-observability-storage-on-seaweedfs.md
 ├── 0017-segmented-per-flow-networks.md
 ├── 0018-offsite-backup-target-and-size-cap.md
 ├── 0019-native-oidc-open-webui-and-airflow.md
@@ -106,7 +100,7 @@ docs/02.architecture/02.decisions/
   readiness evidence decisions. 위 Current Items의 파일 목록이 현재 남은 번호이다.
 - 옛 번호 체계의 퇴역한 ADR은 P17 전환 뒤의 새 번호 체계에 남지 않는다. 전환 뒤 퇴역한 번호는
   Registry의 `product-adr` identity space `reserved_history`가 가진다. 대체된 결정에서 남길 내용은 대체 ADR의 `Supersession`이
-  요약해 소유한다(PROD-ADR-0013, PROD-ADR-0014~PROD-ADR-0019, PROD-ADR-0022, PROD-ADR-0025, WS-ADR-0001,
+  요약해 소유한다(PROD-ADR-0013, PROD-ADR-0017~PROD-ADR-0019, PROD-ADR-0022, PROD-ADR-0025, WS-ADR-0001,
   WS-ADR-0003, WS-ADR-0008). LAB 배치는 PROD-ADR-0022가 정한다.
 - [`PROD-ADR-0008`](0008-local-isolated-readiness-evidence.md):
   local-isolated readiness evidence 전략을 채택한 accepted decision.
@@ -120,10 +114,6 @@ docs/02.architecture/02.decisions/
   DEV TimescaleDB 결과 저장, InfluxDB 퇴역, k6 기본·Locust LAB 선택을 정한 accepted decision.
 - [`PROD-ADR-0013`](0013-openbao-as-secrets-manager.md):
   OpenBao와 `openbao-agent`를 secrets manager로 채택하며 퇴역한 ADR을 supersede한 accepted decision.
-- [`PROD-ADR-0014`](0014-kafka-only-messaging-broker.md):
-  KRaft 모드 Kafka를 유일한 messaging broker로 두고 RabbitMQ를 철회하는 accepted decision. 소유자가 2026-11-06에 채택했다.
-- [`PROD-ADR-0015`](0015-observability-storage-on-seaweedfs.md):
-  LGTM stack과 Alloy를 유지하고 Loki·Tempo object store를 SeaweedFS S3로 두는 accepted decision. 소유자가 2026-11-06에 채택했다.
 - [`PROD-ADR-0017`](0017-segmented-per-flow-networks.md):
   `10.250.0.0/16` 안의 흐름별 `/24` 분리 network와 필요한 곳에만 고정 IP를 두는 accepted decision. 소유자가 2026-11-06에 채택했다.
 - [`PROD-ADR-0018`](0018-offsite-backup-target-and-size-cap.md):

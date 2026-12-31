@@ -1,13 +1,13 @@
 ---
 title: "LGTM Stack Usage Guide"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0042"
 created: "2026-03-25"
@@ -120,7 +120,7 @@ next_review_at: "2027-05-13"
 #### 운영 시 주의점
 
 - **Single-pane assumption**: Grafana UI가 정상이어도 backend datasource가 unhealthy이면 일부 panels만 실패할 수 있다.
-- **Retention assumption**: Loki `168h` 요구에는 marker persistence gap이 있고 Tempo는 `block_retention: 24h`를 선언하지만 실제 삭제는 검증되지 않았다. [POL-0048](../../02.policies/07.observability/0048-telemetry-retention.md)의 미준수 구분과 Pyroscope capacity 경계를 따른다. 다른 항목의 regex match는 retention 검증이 아니다.
+- **Retention assumption**: Loki `168h`의 marker는 영속 위치(`/loki/compactor`)에 있고 Tempo는 `block_retention: 24h`를 선언하지만, 둘 다 실제 삭제는 관찰되지 않았다. [POL-0048](../../02.policies/07.observability/0048-telemetry-retention.md)의 미준수 구분과 Pyroscope capacity 경계를 따른다. 다른 항목의 regex match는 retention 검증이 아니다.
 - **Collector assumption**: Alloy pipeline이 실패하면 Loki/Tempo/Prometheus/Grafana가 정상이어도 telemetry가 비어 보일 수 있다.
 - **Recovery split**: Loki·Tempo의 SeaweedFS bucket(`loki-bucket`, `tempo-bucket`) 이력은 backup하지 않고 손실 시 새로 수집하는 데이터다. Prometheus local TSDB는 metric의 durable authority이며 remote-write receiver가 켜져 있어도 외부 장기 저장소를 뜻하지 않는다. tracked config·provisioning, Prometheus TSDB, Grafana SQLite state, Gatus SQLite history는 복구 대상 운영 상태이며 [POL-0048](../../02.policies/07.observability/0048-telemetry-retention.md)과 [POL-0021](../../02.policies/10.platform-and-backup/0021-backup-and-restore.md)의 범위를 따른다. observability SQLite는 workspace memory나 Wiki DB 같은 다른 SQLite 저장소와 합치지 않는다.
 - **Secret evidence**: SeaweedFS, Grafana, Alertmanager, Prometheus secret 값은 기록하지 않는다.
