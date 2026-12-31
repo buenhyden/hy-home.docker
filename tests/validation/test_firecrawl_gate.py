@@ -598,7 +598,11 @@ class FirecrawlGateTests(unittest.TestCase):
                 handler._handle()  # must not raise
         finally:
             gate.serve = original
-        return Gone.writes, err.getvalue().splitlines()
+        # A server thread of an earlier test may still log here: keep the lines of this
+        # request only, which was the only one whose client was gone.
+        lines = err.getvalue().splitlines()
+        own = {line.split()[0] for line in lines if "class=CLIENT_CLOSED" in line}
+        return Gone.writes, [line for line in lines if line.split()[0] in own]
 
     def test_client_gone_after_success_logs_one_outcome_line(self):
         writes, lines = self._gone_client(lambda *args: {"success": True})
