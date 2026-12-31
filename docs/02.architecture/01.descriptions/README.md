@@ -1,6 +1,6 @@
 ---
 title: "Architecture Descriptions"
-version: "2.3.4"
+version: "2.3.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -45,7 +45,6 @@ Description은 구현 계획이나 운영 절차를 소유하지 않고, 실제�
 
 | Path | Purpose |
 | --- | --- |
-| [0003-security-architecture.md](0003-security-architecture.md) | Security Tier Architecture Description |
 | [0004-data-architecture.md](0004-data-architecture.md) | Data Tier (04-data) Architecture Description |
 | [0009-tooling-architecture.md](0009-tooling-architecture.md) | Platform Operations and Software Verification Architecture Description |
 | [0011-laboratory-architecture.md](0011-laboratory-architecture.md) | Administration and Experimentation Architecture Description |
@@ -69,7 +68,6 @@ docs/02.architecture/01.descriptions/
 
 | ID | 제목 | 상태 |
 | --- | --- | --- |
-| [`PROD-AD-0003`](0003-security-architecture.md) | Security Tier Architecture Description | `approved` |
 | [`PROD-AD-0004`](0004-data-architecture.md) | Data Tier (04-data) Architecture Description | `approved` |
 | [`PROD-AD-0009`](0009-tooling-architecture.md) | Platform Operations and Software Verification Architecture Description | `approved` |
 | [`PROD-AD-0011`](0011-laboratory-architecture.md) | Administration and Experimentation Architecture Description | `approved` |

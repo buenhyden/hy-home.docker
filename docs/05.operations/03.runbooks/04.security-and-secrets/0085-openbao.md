@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Runbook"
-version: "1.1.5"
+version: "1.1.6"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "RUN-0085"
 parent_ids:
@@ -190,7 +190,7 @@ seal은 수동 Shamir이므로 host 재부팅이나 OpenBao 재시작 뒤에는 
    unseal 뒤 그 동기화는 클러스터 쪽에서 따로 확인한다.
 
 unseal과 SecretID 전달 단계에 든 owner 시간을 기록한다. sealed가 owner 부재로 오래 이어지면
-[POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md#existing-custody-decision-and-missing-closure)의
+[POL-0085](../../02.policies/04.security-and-secrets/0085-openbao.md#수동-shamir-unseal을-유지하는-이유)의
 seal 재검토 조건에 해당하는지 확인한다. auto-unseal을 이 runbook에서 임시로 켜지 않는다.
 
 #### Host Package Upgrade

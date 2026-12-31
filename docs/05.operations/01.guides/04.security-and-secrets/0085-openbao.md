@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Guide"
-version: "1.1.5"
+version: "1.1.6"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0085"
 parent_ids:
@@ -85,8 +85,10 @@ Raft data, AppRole bootstrap material, 렌더링된 출력은 별도의 bind vol
 단일 node Raft라 HA가 아니다. OpenBao가 멈추거나 sealed이면 새 render가 멈추고 이미 렌더된
 값만 남으며, sealed 재시작에는 독립 unseal custody가 필요하다. 인증·seal·CA 실패에는 fail-closed로
 멈추고 TLS 검증을 끄지 않는다. 다중 node HA, auto-unseal, 자동 credential 생성은 현재 구성이 아니다.
-원 secret·렌더 결과·운영 비밀의 경계와 seal 재검토 조건은
-[Policy](../../02.policies/04.security-and-secrets/0085-openbao.md#topology-and-secret-layers)가 소유한다.
+원 secret·렌더 결과·운영 비밀의 경계는
+[Policy](../../02.policies/04.security-and-secrets/0085-openbao.md#topology-and-secret-layers)가,
+seal 재검토 조건은
+[Policy의 unseal 결정](../../02.policies/04.security-and-secrets/0085-openbao.md#수동-shamir-unseal을-유지하는-이유)이 소유한다.
 
 #### Service behavior and persistent inputs
 
@@ -246,7 +248,7 @@ HOME 데이터 교체 복구는 미검증이다. custody 기록과 격리 restor
 journal version에서 유도한 전체 metadata가 정확할 때만 이전 발급을 정합화한다. completion
 witness는 중단된 정리 복구를 허용하는 별도 기록이다. v1/v2 혼합, 별칭 불일치, 중복 accessor는
 폐기 전에 중단하며, 이전 발급을 정합화한 같은 실행은 새 SecretID를 발급하지 않는다. 이 계약은
-source와 합성 검증의 범위이고, 이 계약은 source와 합성 검증의 범위이고, 그 자체로 HOME 실제 적용의 증거가 아니다.
+source와 합성 검증의 범위이고, 그 자체로 HOME 실제 적용의 증거가 아니다.
 
 #### P02 공개 catalog와 staging view
 

@@ -1,13 +1,13 @@
 ---
 title: "Security Tier (03-security) Requirements"
-version: "2.2.1"
+version: "2.2.2"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "requirements"
 artifact_id: "REQ-0003"
 created: "2026-03-26"
@@ -70,7 +70,7 @@ The owner, @buenhyden, writes, reviews and accepts this package.
 | Requirement ID | Statement | Rationale | Acceptance | Priority |
 | --- | --- | --- | --- | --- |
 | REQ-0003-FR-0001 | Secrets must be kept in durable integrated storage. The current deployment is a single node; expanding to a replicated quorum is a separate, planned transition. | Scattered secrets raise exposure risk and audit gaps, so eligible consumer secrets are stored centrally. | The declared deployment renders with zero failures and zero storage or port overlaps across its selected profiles, using synthetic inputs; a static render never proves live health. | must |
-| REQ-0003-FR-0002 | Operator user-interface and API access must pass through the gateway over TLS, and service-to-server paths must use validated TLS. No new public endpoint is granted. | This package records no rationale for this requirement. | Consumers start with secrets delivered as files and need no secret in their own configuration; operator access reaches the server only through the gateway over TLS. | must |
+| REQ-0003-FR-0002 | Operator user-interface and API access over the network must pass through the gateway over TLS, and service-to-server paths must use validated TLS. Maintenance and recovery may use the validated TLS loopback path inside the server container, which must work while the gateway or the identity provider is down. No new public endpoint is granted. | This package records no rationale for this requirement. | Consumers start with secrets delivered as files and need no secret in their own configuration; operator access over the network reaches the server only through the gateway over TLS, and the only other operator path is the TLS loopback inside the server container. | must |
 | REQ-0003-FR-0003 | Unsealing must be a manual, threshold-based operator procedure whose shares and recovery credentials stay in their approved separate custody. | Recovery must not depend on the service being recovered, and a lost or wrongly held unseal share or recovery credential can make stored secrets unrecoverable. | Bounded positive and negative checks without real credentials admit zero unauthorized token, issuer, custody or restore actions; no new rekey or credential issuance is inferred. | must |
 | REQ-0003-FR-0004 | Every request to the secrets server must be written to an audit log that does not contain secret values in plaintext. | Every access must be auditable, and the security administrator reviews audit logs. | Audit logging is enabled on the deployed server and required rotation and failure detections succeed; a rotation not yet observed stays pending in the service Task. | must |
 | REQ-0003-NFR-0005 | the impact of a single-node failure must be detectable, and the stored secrets must be restorable from a snapshot into empty storage; measure: successful isolated restoration and elapsed recovery time in seconds, on the exact image and snapshot identity, against a recovery-time target the operator sets before the authorized run. A synthetic pass does not accept recovery of the home deployment. | The server runs as a single node, so a failure or seal stops secret delivery, and recovery must not depend on the service being recovered. | A single-node failure is detected, and a snapshot restores into empty storage in an isolated run on the exact image and snapshot identity within the operator's recovery-time target; a synthetic pass does not accept the home deployment's recovery. | must |
@@ -88,9 +88,11 @@ The owner, @buenhyden, writes, reviews and accepts this package.
 - **REQ-0003-FR-0001**: Secrets must be kept in durable integrated storage. The
   current deployment is a single node; expanding to a replicated quorum is a
   separate, planned transition.
-- **REQ-0003-FR-0002**: Operator user-interface and API access must pass through
-  the gateway over TLS, and service-to-server paths must use validated TLS. No
-  new public endpoint is granted.
+- **REQ-0003-FR-0002**: Operator user-interface and API access over the network
+  must pass through the gateway over TLS, and service-to-server paths must use
+  validated TLS. Maintenance and recovery may use the validated TLS loopback
+  path inside the server container, which must work while the gateway or the
+  identity provider is down. No new public endpoint is granted.
 - **REQ-0003-FR-0003**: Unsealing must be a manual, threshold-based operator
   procedure whose shares and recovery credentials stay in their approved
   separate custody.
@@ -133,9 +135,10 @@ concepts; they are not a certification claim.
 - **REQ-0003-FR-0001**: The declared deployment renders with zero failures and
   zero storage or port overlaps across its selected profiles, using synthetic
   inputs. A static render never proves live health.
-- **REQ-0003-FR-0002**: Consumers start with secrets delivered as files and
-  need no secret in their own configuration; operator access reaches the server
-  only through the gateway over TLS.
+- **REQ-0003-FR-0002**: Consumers start with secrets delivered as files and need
+  no secret in their own configuration; operator access over the network reaches
+  the server only through the gateway over TLS, and the only other operator path
+  is the TLS loopback inside the server container.
 - **REQ-0003-FR-0003**: Bounded positive and negative checks without real
   credentials admit zero unauthorized token, issuer, custody or restore
   actions; no new rekey or credential issuance is inferred.
@@ -178,6 +181,6 @@ Open obligation, carried forward on 2026-12-16 and reduced on 2026-12-21: the se
   P17 cutover because every clause named an implementation artifact; its
   implementation contract lives in the security operations policies and its
   documentation traceability clause moved to REQ-0017-FR-0011.
-- Retired Spec (OpenBao native TLS): implemented PROD-ADR-0024 and was accepted
-  on 2026-12-21; its contract lives in the OpenBao policy and the maintenance
+- Retired Spec (OpenBao native TLS): implemented the native TLS trust decision of
+  2026-12-17 and was accepted on 2026-12-21; its contract lives in the OpenBao policy and the maintenance
   window runbook.

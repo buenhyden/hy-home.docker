@@ -1,13 +1,13 @@
 ---
 title: "Offsite Backup Target with an Enforced Size Cap"
-version: "2.0.7"
+version: "2.0.8"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-29"
+updated: "2026-12-31"
 artifact_id: "PROD-ADR-0018"
 parent_ids:
 - "PROD-AD-0004"
@@ -62,7 +62,7 @@ journal (429 to 777 MiB, 2026-09-23 to 25). No runtime state is claimed.
 - [POL-0021 Backup and restore](../../05.operations/02.policies/10.platform-and-backup/0021-backup-and-restore.md)
 - [RUN-0021 Backup and restore](../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md)
 - [Offsite entrypoint](../../../infra/09-platform-ops/restic/offsite.sh)
-- [PROD-ADR-0025 OpenBao unseal method](0025-openbao-unseal-method.md)
+- [POL-0085 OpenBao unseal method](../../05.operations/02.policies/04.security-and-secrets/0085-openbao.md#수동-shamir-unseal을-유지하는-이유)
 - [Restic repositories](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html)
 
 ### Decision Scope
@@ -183,7 +183,7 @@ WAL segments of `mng`, after a good backup, and the change log of the SeaweedFS 
 growth. A copy restores PostgreSQL to the end of a backup, not to a time between two.
 
 If a cloud KMS is later chosen for OpenBao unseal
-([PROD-ADR-0025](0025-openbao-unseal-method.md)), decide whether it shares the R2
+([POL-0085](../../05.operations/02.policies/04.security-and-secrets/0085-openbao.md#수동-shamir-unseal을-유지하는-이유)), decide whether it shares the R2
 provider account.
 
 #### Compliance

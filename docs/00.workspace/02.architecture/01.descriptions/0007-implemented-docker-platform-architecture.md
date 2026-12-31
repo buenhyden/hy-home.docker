@@ -1,6 +1,6 @@
 ---
 title: "Implemented Docker Platform Architecture"
-version: "0.2.8"
+version: "0.2.9"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -311,6 +311,13 @@ flowchart LR
 - All 85 root services must keep digest-pinned images (`@sha256:...`), non-root
   or explicitly justified exception hardening, and zero plaintext secrets in
   tracked YAML.
+- OpenBao trust and custody: the server, Agent, Traefik, Prometheus and Gatus
+  paths verify TLS against one shared internal root, so that root key can
+  impersonate every internal TLS endpoint (accepted risk). The unpublished
+  metrics listener of the Agent is a recorded plain-HTTP exception. Bootstrap
+  trust, the server key, unseal shares, backup repository keys and R2
+  credentials never depend on OpenBao, and access fails closed on authentication, seal or CA failure
+  ([POL-0085](../../../05.operations/02.policies/04.security-and-secrets/0085-openbao.md)).
 
 ### Quality Attributes
 

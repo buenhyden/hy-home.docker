@@ -301,7 +301,7 @@ class TLSMaterialTests(unittest.TestCase):
         )  # fmt: skip
 
     def test_look_ahead_thresholds(self):
-        # PROD-ADR-0024: server certificate 30 days, root 180 days.
+        # POL-0085-R118: server certificate 30 days, root 180 days.
         for root_days, server_days, expected in (
             (400, 10, b"FAIL check=server-expiry"),
             (400, 40, b"TLS_MATERIAL PASS"),
@@ -847,7 +847,7 @@ class NativeTlsContractTests(unittest.TestCase):
         return (self.REPO / relative).read_text()
 
     def test_start_check_stays_existence_only(self):
-        # PROD-ADR-0024 1.1.0: the owned image cannot read certificate dates, so
+        # POL-0085-R120: the owned image cannot read certificate dates, so
         # an unplanned restart must never depend on a date check.
         source = self.read("infra/03-security/openbao/scripts/start-server.sh")
         for tool in ("openssl", "checkend", "enddate"):

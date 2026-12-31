@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Policy"
-version: "1.6.5"
+version: "1.6.6"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0085"
 parent_ids:
@@ -199,6 +199,80 @@ R2·Cloudflare 계정 자격 증명은 OpenBao 밖의 운영 비밀이다. catal
 의존하지 않도록 독립 custody에 둔다. Gateway(Traefik)는 UI route의 외부 TLS와 라우팅만 맡고 내부
 secret lifecycle을 소유하지 않는다. 서버·Agent health와 실제 render 결과는 별개 증거다.
 
+#### OpenBao를 secret 관리 서비스로 둔 이유
+
+platform의 secret 관리 서비스는 OpenBao 하나이고, 소비자 secret을 파일로 렌더하는 HOME 구현은
+`openbao-agent`다. Vault와 `vault-agent`는 퇴역한 Spec에서 제거했다. Vault 대신 OpenBao를 고른
+이유는 기록되어 있지 않다. 소유자 `@buenhyden`이 2026-10-29부터 적용한 결정이다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| OpenBao와 `openbao-agent` | 채택 | Vault와 `vault-agent`를 제거한 뒤의 HOME 구현이다 |
+| 단일 node 통합 Raft | 채택 | 단일 node를 고른 이유는 기록되어 있지 않다. 대가는 server가 멈추거나 sealed이면 새 render가 멈추고, sealed 재시작에는 독립 unseal custody가 필요한 것이다 |
+| 다중 node Raft HA | 거절 | 비목표다. 이유는 기록되어 있지 않다 |
+
+다시 볼 때: cluster 확장을 검토할 때. failure domain 근거를 갖춘 별도 설계와 승인된
+요구사항 변경이 필요하다.
+
+#### 수동 Shamir unseal을 유지하는 이유
+
+unseal 방식은 수동 Shamir(share 3개, threshold 2)다. Compose의 `BAO_LOCAL_CONFIG`에는 `seal`
+stanza가 없어, 재부팅이나 재시작 뒤 OpenBao는 sealed로 올라오고 owner가 직접 unseal과 SecretID
+전달을 한다. auto-unseal만으로는 무인 재부팅이 되지 않는다. Agent는 SecretID 파일을 읽은 뒤
+지우고(`remove_secret_id_file_after_reading = true`) SecretID는 1회용이므로, Agent 재시작마다
+owner가 새 SecretID를 전달해야 한다. unseal 자료가 같은 host에 있으면 auto-unseal은 보안 경계가
+아니라 편의다. 새 외부 의존이 복구 경로를 막아서도 안 된다. Shamir에서 auto-unseal로 옮기면
+share가 unseal에 쓸 수 없는 recovery key가 되어 되돌리기 어렵다. 소유자 `@buenhyden`이
+2026-12-22부터 적용한 결정이며, 같은 선택을 했던 2026-09-25 결정을 대신한다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| 수동 Shamir | 채택 | 변경과 새 의존이 없고 seal key가 container에 없다. 대가는 재부팅마다 owner가 필요하고 share 3개가 한 파일에 있는 것이다 |
+| 다른 장치의 두 번째 OpenBao(Transit) | 거절 | 두 번째 server에도 unseal 문제가 있고 그 server가 멈추면 이 server가 시작하지 못한다. 이 규모에서는 새 가용성 의존의 비용이 이득보다 크다 |
+| Cloud KMS | 거절 | internet이나 KMS 없이는 시작하지 못하고 host에 자격 증명이 필요하다. 2.7부터는 외부 plugin을 고정하고 갱신해야 한다 |
+| 같은 host의 Static Key | 거절 | key가 container에 mount되고 snapshot과 key가 한 backup에 있으면 store가 열린다. 보안 이득 없이 노출만 늘며, OpenBao도 다른 신뢰 원천이 있을 때만 권한다 |
+| PKCS#11 또는 KMIP(HSM·key server) | 거절 | HOME에 그런 장치가 없고 software token은 Static Key보다 낫지 않다 |
+
+KMS·Transit·HSM 도입은 구현 지시가 아니다. version upgrade만으로는 이 결정을 다시 열지 않는다.
+2.7의 seal plugin 전환은 Shamir에 영향이 없다. seal 전환에는 새 결정, 보호된 Raft snapshot, 격리
+복구 리허설이 필요하고, [RUN-0085](../../03.runbooks/04.security-and-secrets/0085-openbao.md)의
+generate-root·break-glass 절차, SEC-003 설명, [POL-0021](../10.platform-and-backup/0021-backup-and-restore.md)의
+OpenBao 행을 함께 갱신해야 한다. auto-unseal은 수동 unseal을 요구하는
+REQ-0003-FR-0003의 변경도 먼저 승인받아야 한다.
+
+다시 볼 때: 다음 중 먼저 생기는 것이다. owner 부재 중 계획 밖 재부팅이나 정전으로 OpenBao가
+24시간 넘게 sealed로 남음, hy-home.k8s나 다른 서비스가 부팅 직후 OpenBao를 요구하게 됨,
+offsite 제공자가 KMS를 제공하는 곳으로 바뀜, OpenBao release가 Shamir unseal을 없애거나 폐기 예고함.
+
+#### Native TLS 신뢰 계약을 이렇게 정한 이유
+
+bootstrap trust와 server key는 그것이 보호하는 store에 의존하지 않고, 발급은 root key를 기록된
+custody에 둔 채 재현할 수 있어야 하며, 만료는 window를 계획할 만큼 일찍 알아야 한다. single-host
+HOME에 새 상시 서비스를 늘리지 않고, 동작하던 신뢰 경로는 빈틈이 있는 곳만 바꾼다. 소유자
+`@buenhyden`이 2026-12-17에 결정했고 2026-12-21에 구현을 검증했다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| host의 offline script가 공유 root로 1년 server 인증서 발급 | 채택 | 재현할 수 있고 custody 변경과 새 서비스가 없다. store를 호출하지 않는다 |
+| 수동 발급 | 거절 | 재현할 수 없다 |
+| OpenBao 전용 CA | 거절 | store 침해를 다른 endpoint와 분리하지만 custody 변경, 새 custody 기록, 소비자 5곳 전환이 필요하다 |
+| step-ca 같은 CA 서비스 | 거절 | 갱신은 자동이지만 자체 bootstrap trust가 있는 상태 저장 서비스가 하나 늘어난다 |
+| 공유 root 하나와 세 신뢰 경로 | 채택 | 동작하던 상태와 같고 port를 게시하지 않는다. 대가는 root key가 새면 모든 내부 endpoint를 사칭할 수 있는 것이며, custody에서 이미 받아들인 위험이다 |
+| native endpoint 하나로 통합 | 거절 | port를 게시하거나 FQDN SAN을 더해야 하고 고정 helper code를 바꿔야 한다 |
+| Agent metrics 평문 HTTP | 채택(예외) | 바꿀 것이 없다. 대가는 내부 network의 평문이며 종료 조건은 Exceptions가 소유한다 |
+| Agent HTTPS | 거절 | 발급하고 회전할 인증서가 하나 늘어난다 |
+| mTLS 없음 | 채택 | client 인증서를 관리하지 않는다. client 인증은 token과 policy에만 기댄다 |
+| mTLS | 보류 | 전송 신원은 강해지지만 모든 client에 인증서가 필요하다 |
+
+server 시작 점검이 파일 존재만 보는 것은 자체 image에 인증서 날짜를 offline으로 읽는 도구가 없기
+때문이다. 그래서 계획 밖 재시작은 날짜 검사에 걸리지 않고, 만료는 window preflight와 경보가
+알린다. 공유 root(2036-09-16 만료)를 바꾸려면 모든 소비자와 edge가 두 root를 함께 믿는 중첩 기간이
+필요하고, `owner-window.sh`에 고정한 root hash와
+`p01-bootstrap.sh` manifest의 `owner-window.sh` hash도 함께 바뀐다. `protected-*.py` helper는
+root hash를 인자로 받으므로 바꾸지 않는다.
+
+다시 볼 때: 공유 root 교체를 계획할 때(별도 결정). mTLS는 host 밖 소비자가 추가될 때.
+
 #### Prometheus Metrics Credential
 
 Prometheus는 전용 service token으로 `sys/metrics`에 인증해야 하며, 그 유일한 service
@@ -294,7 +368,7 @@ HOME 유지보수 window(절차는 RUN-0105; 퇴역한 Spec이 도입했고 삭�
 client(Agent·Prometheus·Gatus), Traefik backend이며 모두 공유 root 하나를 믿는다. gateway의 외부 인증서는 같은 root를 쓰지만
 Traefik이 소유한다. 단일 label 이름 `openbao`는 공개 CA가 발급할 수 없어 Gatus는 합친 신뢰 파일을 쓴다. TLS 자료
 디렉터리는 일일 backup에 들어가지 않으며, 잃으면 root로 다시 발급한다. 근거는
-PROD-ADR-0024이고 회전 절차는
+[위 결정](#native-tls-신뢰-계약을-이렇게-정한-이유)이고 회전 절차는
 [RUN-0105](../../03.runbooks/04.security-and-secrets/0105-openbao-maintenance-window.md#server-certificate-rotation)다.
 bootstrap key/CA trust는 해당
 OpenBao에만 의존하지 않는다. wrapping SecretID의 creation path·짧은 TTL·1회 사용과
@@ -366,7 +440,7 @@ owner @buenhyden은 모든 편차 전에 범위, 위험, 만료, 종료 조건�
 이 설정은 public이나 gateway listener에서는 금지되며 steady-state 설정에 남아 있을 수
 없다.
 
-Agent metrics 평문 HTTP는 PROD-ADR-0024(2026-12-17 owner 결정)에 따른 기록된 편차다.
+Agent metrics 평문 HTTP는 2026-12-17 owner 결정([근거](#native-tls-신뢰-계약을-이렇게-정한-이유))에 따른 기록된 편차다.
 범위: `openbao-agent`의 `metrics_only` listener(8100)만이며, 게시하지 않은 내부 network에서
 Prometheus만 수집하고 secret 값을 내보내지 않는다. 위험: 같은 내부 network의 다른 주체가
 metrics를 읽거나 위조할 수 있다. 2026-12-21 확인: listener는 여전히 `metrics_only` 8100이고 host에 게시되지 않는다. 만료: 매년 server 인증서
@@ -381,9 +455,8 @@ private registry는 SEC-003 placeholder만 보관한다. 이 파일은 유일한
 host Restic 저장소(BKP-002로 암호화)는 `secrets/` 전체를 담고, `restic-offsite`가 그
 저장소를 R2(BKP-003으로 암호화)로 복사한다. 그 사본은 owner가 `forget-prune`이나 별도
 승인된 삭제로 지울 때까지 남는다(R2 bucket lock 30일).
-unseal 방식은 수동 Shamir(share 3개, threshold 2)이며 auto-unseal(KMS/HSM 등)은 채택되지 않았다. Compose의 `BAO_LOCAL_CONFIG`에는 `seal` stanza가 없다. 재부팅이나 재시작 뒤 OpenBao는 sealed로 올라오고 owner가 직접 unseal과 SecretID 전달을 수행한다. seal 방식을 바꾸려면 별도 결정 검토가 필요하다. Shamir에서 auto-unseal로 옮기면 share가 unseal에 쓸 수 없는 recovery key가 되어 되돌리기 어렵고, unseal 자료가 host와 같은 곳에 있으면 auto-unseal은 보안 경계가 아니라 편의일 뿐이다. auto-unseal만으로는 무인 재부팅도 되지 않는다. Agent는 SecretID 파일을 읽은 뒤 지우고(`remove_secret_id_file_after_reading = true`) SecretID는 1회용이므로, Agent 재시작마다 owner가 새 SecretID를 전달해야 한다. 같은 host에 둔 seal key(Static Key, SoftHSM)는 key 노출면만 넓히고, 다른 장치의 Transit이나 cloud KMS는 새 가용성 의존을 만든다. KMS/Transit/HSM 도입은 구현 지시가 아니다.
-
-재검토 조건은 다음 중 먼저 생기는 것이다: owner 부재 중 계획 밖 재부팅이나 정전으로 OpenBao가 24시간 넘게 sealed로 남음, 다른 서비스가 부팅 직후 OpenBao를 요구하게 됨, offsite 제공자가 KMS를 제공하는 곳으로 바뀜, OpenBao가 Shamir unseal을 없애거나 폐기 예고함. 2.7의 seal plugin 전환은 2026-12-22 owner가 검토해 수동 Shamir를 유지하기로 했다. seal 전환 전에는 보호된 Raft snapshot과 격리 복구 리허설이 필요하고, RUN-0085의 generate-root·break-glass 절차, SEC-003 설명, POL-0021의 OpenBao 행을 함께 갱신해야 한다.
+unseal 방식과 그 재검토 조건은
+[수동 Shamir unseal을 유지하는 이유](#수동-shamir-unseal을-유지하는-이유)가 소유한다.
 
 이는 분리 custody의 기존 명시적 예외다. 파일을 읽는 한 주체, BKP-003과 R2 읽기 권한을
 함께 가진 한 주체, BKP-002와 local host 저장소를 가진 한 주체가 unseal threshold를 충족할
