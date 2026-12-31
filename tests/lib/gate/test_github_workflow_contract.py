@@ -73,6 +73,8 @@ class GithubWorkflowContractTests(unittest.TestCase):
         document = gate_contract.load_contract_document(ROOT)
         split_ids = (
             "leaf.compose-baseline-regressions",
+            "leaf.compose-opsflow-regressions",
+            "leaf.compose-platform-runner-regressions",
             "leaf.ai-web-gate-regressions",
             "leaf.openbao-contract-regressions",
             "leaf.n8n-workflow-regressions",
@@ -264,7 +266,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
     ) -> None:
         document = gate_contract.load_contract_document(ROOT)
         nodes = {node["gate_id"]: node for node in document["gate_nodes"]}
-        arguments = nodes["leaf.compose-baseline-regressions"]["argv"]
+        arguments = nodes["leaf.compose-opsflow-regressions"]["argv"]
         boundary = arguments.index("--optional-runtime-skips")
         required = arguments[1:boundary]
         optional = arguments[boundary + 1 : -1]
@@ -292,7 +294,7 @@ class GithubWorkflowContractTests(unittest.TestCase):
                     public, suites, changed_paths=(path,)
                 )
                 expanded = gate_contract.expand_public_gate_ids(registry, roots)
-                self.assertEqual(1, expanded.count("leaf.compose-baseline-regressions"))
+                self.assertEqual(1, expanded.count("leaf.compose-opsflow-regressions"))
                 self.assertEqual(
                     1, expanded.count("leaf.repository-integrity-regressions")
                 )
@@ -438,6 +440,8 @@ class GithubWorkflowContractTests(unittest.TestCase):
         optional: list[str] = []
         for split_id in (
             "leaf.compose-baseline-regressions",
+            "leaf.compose-opsflow-regressions",
+            "leaf.compose-platform-runner-regressions",
             "leaf.ai-web-gate-regressions",
             "leaf.openbao-contract-regressions",
             "leaf.n8n-workflow-regressions",
@@ -2686,6 +2690,8 @@ class GithubWorkflowContractTests(unittest.TestCase):
                 "candidate-documents",
                 "candidate-routing",
                 "main-security",
+                "nightly-security-audit",
+                "nightly-testcontainers-integration",
                 "release",
             },
             python_jobs,

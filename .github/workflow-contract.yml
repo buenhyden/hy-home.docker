@@ -143,6 +143,47 @@
         }
       }
     },
+    ".github/workflows/nightly-security-and-integration.yml": {
+      "name": "Nightly Security and Integration",
+      "classification": "non-gating",
+      "triggers": {
+        "schedule": [
+          {
+            "cron": "0 18 * * *"
+          }
+        ],
+        "workflow_dispatch": {}
+      },
+      "permissions": {
+        "contents": "read"
+      },
+      "concurrency": {
+        "group": "${{ github.workflow }}",
+        "cancel-in-progress": false
+      },
+      "jobs": {
+        "nightly-security-audit": {
+          "permissions": {
+            "contents": "read"
+          },
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": 15,
+          "condition": null,
+          "needs": [],
+          "environment": null
+        },
+        "nightly-testcontainers-integration": {
+          "permissions": {
+            "contents": "read"
+          },
+          "runs_on": "ubuntu-latest",
+          "timeout_minutes": 30,
+          "condition": null,
+          "needs": [],
+          "environment": null
+        }
+      }
+    },
     ".github/workflows/pr-labeler.yml": {
       "name": "Pull Request Labeler",
       "classification": "non-gating",
@@ -761,31 +802,7 @@
         "tests.validation.test_hyhome_build",
         "tests.validation.test_host_metrics",
         "tests.validation.test_alloy_positions",
-        "tests.lib.ops.test_opsflow_manifest",
-        "tests.lib.ops.test_opsflow_adapters",
-        "tests.lib.ops.test_opsflow_provision_contract",
-        "tests.validation.test_opsflow_airflow_contract",
         "tests.validation.test_compose_overlay_register",
-        "tests.validation.test_airflow_connection_uri",
-        "tests.validation.test_opsflow_database_rehearsal.OpsflowDatabaseRehearsalBoundaryTests",
-        "tests.validation.test_opsflow_native_boundaries",
-        "tests.validation.test_opsflow_native_criterion22",
-        "tests.validation.test_opsflow_native_evidence",
-        "tests.validation.test_opsflow_native_health_probe",
-        "tests.validation.test_opsflow_native_rehearsal",
-        "tests.validation.test_opsflow_airflow_native_evidence",
-        "tests.validation.test_opsflow_airflow_native_quiescence",
-        "tests.validation.test_opsflow_airflow_native_rehearsal",
-        "tests.validation.test_opsflow_airflow_native_data",
-        "tests.validation.test_opsflow_airflow_native_scenario",
-        "tests.validation.test_p05_notification_recovery",
-        "tests.validation.test_p05_opsflow_native",
-        "tests.validation.test_p05_opsflow_scenario",
-        "tests.validation.test_p02_native_contracts",
-        "tests.validation.test_p02_oauth_native",
-        "tests.validation.test_p03_runner_boundaries",
-        "tests.validation.test_p03_runner_consumers",
-        "tests.validation.test_p03_runner_isolation",
         "--optional-runtime-skips",
         "tests.validation.test_compose_baseline_gates.FeatureProvisioningRehearsalTests",
         "tests.validation.test_compose_baseline_gates.BackupRestoreRehearsalTests",
@@ -802,11 +819,69 @@
         "tests.validation.test_restic_offsite_cap.CapRehearsalTests",
         "tests.validation.test_mng_pg_backup_without_archive.RehearsalTests",
         "tests.validation.test_supabase_smtp_rehearsal.SupabaseSMTPRehearsalTests",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "compose-baseline-regressions",
+      "guarantee": "deploy",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
+    },
+    {
+      "gate_id": "leaf.compose-opsflow-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.lib.ops.test_opsflow_manifest",
+        "tests.lib.ops.test_opsflow_adapters",
+        "tests.lib.ops.test_opsflow_provision_contract",
+        "tests.validation.test_opsflow_airflow_contract",
+        "tests.validation.test_airflow_connection_uri",
+        "tests.validation.test_opsflow_database_rehearsal.OpsflowDatabaseRehearsalBoundaryTests",
+        "tests.validation.test_opsflow_native_boundaries",
+        "tests.validation.test_opsflow_native_criterion22",
+        "tests.validation.test_opsflow_native_evidence",
+        "tests.validation.test_opsflow_native_health_probe",
+        "tests.validation.test_opsflow_native_rehearsal",
+        "tests.validation.test_opsflow_airflow_native_evidence",
+        "tests.validation.test_opsflow_airflow_native_quiescence",
+        "tests.validation.test_opsflow_airflow_native_rehearsal",
+        "tests.validation.test_opsflow_airflow_native_data",
+        "tests.validation.test_opsflow_airflow_native_scenario",
+        "tests.validation.test_p05_notification_recovery",
+        "tests.validation.test_p05_opsflow_native",
+        "tests.validation.test_p05_opsflow_scenario",
+        "--optional-runtime-skips",
         "tests.validation.test_opsflow_native_rehearsal.OpsflowN8nNativeRehearsal",
         "tests.validation.test_opsflow_native_criterion22.Criterion22NodeRuntimeTests",
         "tests.validation.test_p05_opsflow_native.P05NativeRehearsal",
         "tests.validation.test_opsflow_airflow_native_rehearsal.AirflowNativeRehearsal",
         "tests.validation.test_opsflow_airflow_native_rehearsal.AirflowStoragePermissionRehearsal",
+        "-v"
+      ],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "compose-opsflow-regressions",
+      "guarantee": "deploy",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
+    },
+    {
+      "gate_id": "leaf.compose-platform-runner-regressions",
+      "kind": "leaf",
+      "entrypoint": "scripts/lib/gate/ci_gate_adapters.py",
+      "argv": [
+        "run-unittest",
+        "tests.validation.test_p02_native_contracts",
+        "tests.validation.test_p02_oauth_native",
+        "tests.validation.test_p03_runner_boundaries",
+        "tests.validation.test_p03_runner_consumers",
+        "tests.validation.test_p03_runner_isolation",
+        "--optional-runtime-skips",
         "tests.validation.test_p02_native_contracts.GrafanaStaticRouteNativeTests",
         "tests.validation.test_p02_oauth_native.OAuth2ProxyOidcNativeTests",
         "tests.validation.test_p03_runner_isolation.P03RunnerNativeRehearsal",
@@ -816,7 +891,7 @@
       "allowed_env_keys": [],
       "timeout_minutes": 10,
       "opaque": true,
-      "suite_key": "compose-baseline-regressions",
+      "suite_key": "compose-platform-runner-regressions",
       "guarantee": "deploy",
       "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#execution-boundary"
     },
@@ -1075,6 +1150,8 @@
         "tests.lib.ops.test_storage_write_rate",
         "tests.lib.ops.test_storage_inventory",
         "tests.lib.ops.test_agent_service_call",
+        "tests.validation.test_python_diff_coverage",
+        "tests.validation.test_expiry_windows",
         "--optional-runtime-skips",
         "tests.validation.test_p03_models_native.NotebookModelsNativeExecutionTests",
         "tests.validation.test_p03_models_native.WorkerModelQueueNativeTests",
@@ -1354,6 +1431,8 @@
         "leaf.conftest-policy",
         "leaf.conftest-policy-tests",
         "leaf.compose-baseline-regressions",
+        "leaf.compose-opsflow-regressions",
+        "leaf.compose-platform-runner-regressions",
         "leaf.ai-web-gate-regressions",
         "leaf.openbao-contract-regressions",
         "leaf.n8n-workflow-regressions",
@@ -1513,6 +1592,8 @@
       "repository-integrity": [
         "leaf.local-diff-hygiene",
         "leaf.compose-baseline-regressions",
+        "leaf.compose-opsflow-regressions",
+        "leaf.compose-platform-runner-regressions",
         "leaf.ai-web-gate-regressions",
         "leaf.openbao-contract-regressions",
         "leaf.n8n-workflow-regressions",
@@ -2436,6 +2517,16 @@
         "suites": [
           "repository-integrity"
         ]
+      },
+      {
+        "prefixes": [
+          "tests/validation/test_expiry_windows.py",
+          "tests/validation/test_python_diff_coverage.py"
+        ],
+        "suites": [
+          "document-graph",
+          "repository-integrity"
+        ]
       }
     ],
     "changed_root_rules": [
@@ -2738,6 +2829,7 @@
           "tests/validation/test_p03_runner_isolation.py"
         ],
         "root_gate_ids": [
+          "leaf.compose-platform-runner-regressions",
           "leaf.repository-integrity-regressions"
         ]
       },
@@ -2953,6 +3045,7 @@
           "tests/validation/test_p05_opsflow_scenario.py"
         ],
         "root_gate_ids": [
+          "leaf.compose-opsflow-regressions",
           "leaf.repository-integrity-regressions"
         ]
       },
@@ -2990,6 +3083,7 @@
           "tests/validation/test_opsflow_native_rehearsal.py"
         ],
         "root_gate_ids": [
+          "leaf.compose-opsflow-regressions",
           "leaf.repository-integrity-regressions"
         ]
       },
@@ -3280,6 +3374,32 @@
         "root_gate_ids": [
           "leaf.compose-baseline-regressions"
         ]
+      },
+      {
+        "prefixes": [
+          "tests/validation/test_opsflow_database_rehearsal.py"
+        ],
+        "root_gate_ids": [
+          "leaf.compose-opsflow-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/validation/test_p02_native_contracts.py",
+          "tests/validation/test_p02_oauth_native.py"
+        ],
+        "root_gate_ids": [
+          "leaf.compose-platform-runner-regressions"
+        ]
+      },
+      {
+        "prefixes": [
+          "tests/validation/test_expiry_windows.py",
+          "tests/validation/test_python_diff_coverage.py"
+        ],
+        "root_gate_ids": [
+          "leaf.repository-integrity-regressions"
+        ]
       }
     ],
     "changed_fallback_suites": [
@@ -3298,6 +3418,8 @@
       ],
       "omitted_gate_ids": [
         "leaf.compose-baseline-regressions",
+        "leaf.compose-opsflow-regressions",
+        "leaf.compose-platform-runner-regressions",
         "leaf.ai-web-gate-regressions",
         "leaf.openbao-contract-regressions",
         "leaf.n8n-workflow-regressions",
@@ -3335,6 +3457,7 @@
       "retrieved_at": "2026-09-02",
       "consumers": [
         ".github/workflows/ci-quality.yml",
+        ".github/workflows/nightly-security-and-integration.yml",
         ".github/workflows/publish-release.yml"
       ],
       "security_disposition": "approved-node24"
@@ -3376,6 +3499,7 @@
       "retrieved_at": "2026-09-02",
       "consumers": [
         ".github/workflows/ci-quality.yml",
+        ".github/workflows/nightly-security-and-integration.yml",
         ".github/workflows/publish-release.yml"
       ],
       "security_disposition": "approved-node24"
@@ -3406,7 +3530,8 @@
       "manifest_url": "https://raw.githubusercontent.com/astral-sh/setup-uv/bec219d24cd3e171d82865faccec33120bb574f4/action.yml",
       "retrieved_at": "2026-09-19",
       "consumers": [
-        ".github/workflows/ci-quality.yml"
+        ".github/workflows/ci-quality.yml",
+        ".github/workflows/nightly-security-and-integration.yml"
       ],
       "security_disposition": "approved-node24"
     },

@@ -1,0 +1,118 @@
+name: Nightly Security and Integration
+
+on:
+  schedule:
+    - cron: '0 18 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  nightly-security-audit:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.14.11'
+      - name: Install uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
+        with:
+          version: '0.14.0'
+          checksum: 5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9
+          enable-cache: true
+          cache-dependency-glob: scripts/requirements-controller.lock
+      - name: Resolve toolchain paths
+        id: toolchain
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: |
+          python_path="$(/usr/bin/readlink -f -- "$(type -P python3)")"
+          uv_path="$(/usr/bin/readlink -f -- "$(type -P uv)")"
+          test -n "$python_path" && test -x "$python_path"
+          test -n "$uv_path" && test -x "$uv_path"
+          {
+            printf 'python-path=%s\n' "$python_path"
+            printf 'uv-path=%s\n' "$uv_path"
+          } >> "$GITHUB_OUTPUT"
+      - name: Install validation controller dependencies
+        env:
+          TRUSTED_PYTHON_PATH: ${{ steps.toolchain.outputs.python-path }}
+          TRUSTED_UV_PATH: ${{ steps.toolchain.outputs.uv-path }}
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: '"$TRUSTED_UV_PATH" pip install --python "$TRUSTED_PYTHON_PATH" --require-hashes -r scripts/requirements-controller.lock'
+      - name: Check security exception expiry and Renovate parity
+        env:
+          TRUSTED_PYTHON_PATH: ${{ steps.toolchain.outputs.python-path }}
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: '"$TRUSTED_PYTHON_PATH" scripts/validation/check-expiry-windows.py --warn-days 30'
+      - name: Run supply-chain and release-age regression suites
+        env:
+          TRUSTED_PYTHON_PATH: ${{ steps.toolchain.outputs.python-path }}
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: '"$TRUSTED_PYTHON_PATH" -m unittest tests.lib.supply_chain.test_release_age_gate tests.lib.supply_chain.test_supply_chain_policy'
+      - name: Audit GitHub Actions workflows with zizmor
+        env:
+          TRUSTED_PYTHON_PATH: ${{ steps.toolchain.outputs.python-path }}
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: '"$TRUSTED_PYTHON_PATH" -m zizmor --offline .github/workflows'
+
+  nightly-testcontainers-integration:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.14.11'
+      - name: Install uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
+        with:
+          version: '0.14.0'
+          checksum: 5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9
+          enable-cache: true
+          cache-dependency-glob: scripts/requirements-controller.lock
+      - name: Resolve toolchain paths
+        id: toolchain
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: |
+          python_path="$(/usr/bin/readlink -f -- "$(type -P python3)")"
+          uv_path="$(/usr/bin/readlink -f -- "$(type -P uv)")"
+          test -n "$python_path" && test -x "$python_path"
+          test -n "$uv_path" && test -x "$uv_path"
+          {
+            printf 'python-path=%s\n' "$python_path"
+            printf 'uv-path=%s\n' "$uv_path"
+          } >> "$GITHUB_OUTPUT"
+      - name: Install controller and integration dependencies
+        env:
+          TRUSTED_PYTHON_PATH: ${{ steps.toolchain.outputs.python-path }}
+          TRUSTED_UV_PATH: ${{ steps.toolchain.outputs.uv-path }}
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: |
+          "$TRUSTED_UV_PATH" pip install --python "$TRUSTED_PYTHON_PATH" --require-hashes -r scripts/requirements-controller.lock
+          "$TRUSTED_UV_PATH" pip install --python "$TRUSTED_PYTHON_PATH" -r tests/requirements-integration.txt
+      - name: Run throwaway PostgreSQL testcontainers integration suite
+        env:
+          TRUSTED_PYTHON_PATH: ${{ steps.toolchain.outputs.python-path }}
+          HYHOME_INTEGRATION: '1'
+          PYTHONPATH: .
+        shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: '"$TRUSTED_PYTHON_PATH" -m unittest -v tests.validation.test_mng_pg_init_sql'
