@@ -1,6 +1,6 @@
 ---
 title: "Architecture Descriptions"
-version: "2.3.5"
+version: "2.3.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -45,12 +45,10 @@ Description은 구현 계획이나 운영 절차를 소유하지 않고, 실제�
 
 | Path | Purpose |
 | --- | --- |
-| [0004-data-architecture.md](0004-data-architecture.md) | Data Tier (04-data) Architecture Description |
 | [0009-tooling-architecture.md](0009-tooling-architecture.md) | Platform Operations and Software Verification Architecture Description |
 | [0011-laboratory-architecture.md](0011-laboratory-architecture.md) | Administration and Experimentation Architecture Description |
 | [0012-data-analytics-architecture.md](0012-data-analytics-architecture.md) | Analytics Tier Architecture Description |
 | [0023-operational-readiness-closure.md](0023-operational-readiness-closure.md) | Operational Readiness Closure Architecture |
-| [0024-home-development-host.md](0024-home-development-host.md) | Home and Development Host Architecture |
 
 #### Current Items
 
@@ -58,7 +56,6 @@ Description은 구현 계획이나 운영 절차를 소유하지 않고, 실제�
 docs/02.architecture/01.descriptions/
 ├── ...
 ├── 0023-operational-readiness-closure.md
-├── 0024-home-development-host.md
 └── README.md
 ```
 
@@ -68,12 +65,10 @@ docs/02.architecture/01.descriptions/
 
 | ID | 제목 | 상태 |
 | --- | --- | --- |
-| [`PROD-AD-0004`](0004-data-architecture.md) | Data Tier (04-data) Architecture Description | `approved` |
 | [`PROD-AD-0009`](0009-tooling-architecture.md) | Platform Operations and Software Verification Architecture Description | `approved` |
 | [`PROD-AD-0011`](0011-laboratory-architecture.md) | Administration and Experimentation Architecture Description | `approved` |
 | [`PROD-AD-0012`](0012-data-analytics-architecture.md) | Analytics Tier Architecture Description | `approved` |
 | [`PROD-AD-0023`](0023-operational-readiness-closure.md) | Operational Readiness Closure Architecture | `approved` |
-| [`PROD-AD-0024`](0024-home-development-host.md) | Home and Development Host Architecture | `approved` |
 
 이 Stage의 Description과 ADR은 개발 중의 임시 산출물이며 영구 정본이나 역사 보존
 기록이 아니다. 현재 사실은 승격된 durable 소유자(`docs/00.workspace/`, Stage 05 운영

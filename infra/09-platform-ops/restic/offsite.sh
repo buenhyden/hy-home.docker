@@ -1,5 +1,5 @@
 #!/bin/sh
-# Offsite Restic entrypoint (PROD-ADR-0018): one Cloudflare R2 repository that
+# Offsite Restic entrypoint (POL-0021): one Cloudflare R2 repository that
 # receives the snapshots of both local repositories (state and host).
 # Usage: offsite.sh {snapshots|init|copy|check|forget-prune|prune|repack|trim <YYYY-MM-DD>|memory-export-targets|memory-export-rewrite|restore <host-id> <state-id>|cmd <restic args...>}
 # The daily run never deletes. forget-prune is the owner-run, separately

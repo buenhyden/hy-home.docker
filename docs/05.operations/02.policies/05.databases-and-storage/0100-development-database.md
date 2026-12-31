@@ -1,13 +1,13 @@
 ---
 title: "Development Database Operations Policy"
-version: "1.2.4"
+version: "1.2.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0100"
 parent_ids:
@@ -22,14 +22,14 @@ next_review_at: "2027-05-13"
 
 ### Objective
 
-현재 source 인계 소유자는 [REQ-0018](../../../01.requirements/0018-home-development-host.md)과 PROD-AD-0024이며, 합성 격리 검증은 P17 전환 전에 삭제된 Spec의 역사적 근거이다.
+현재 source 인계 소유자는 [REQ-0018](../../../01.requirements/0018-home-development-host.md)이며, 합성 격리 검증은 P17 전환 전에 삭제된 Spec의 역사적 근거이다.
 
 이 정책은 `dev-pg`와 `dev-valkey`의 관리 데이터 분리, 최소 권한
 provision, 그리고 승인 전 실행 금지 경계를 정한다.
 
 #### Authority
 
-- Artifact: `POL-0100`; parents: `REQ-0018`, `PROD-AD-0024`.
+- Artifact: `POL-0100`; parent: `REQ-0018`.
 - Runtime declaration: `infra/04-data/dev-db/docker-compose.yml`.
 
 ### Applies To
@@ -117,6 +117,21 @@ source 제거와 별개이며 확정된 대상과 복구 경로, 별도 승인�
 외부 프로젝트는 [등록 계약](../../../../infra/09-platform-ops/project-registration/README.md)과 이
 정책의 DB·role·ACL로만 DEV 자원을 받는다. 이 권한은 `mng-db` 같은 HOME 운영 state에 미치지 않으며,
 Compose profile은 선택자일 뿐 sandbox나 host HA가 아니다.
+
+#### 시계열과 시험 결과를 DEV TimescaleDB에 둔 이유
+
+시계열 이력과 시험 결과를 저장소 하나에 두고, 이미 실행 중인 engine과 계약을 다시 쓰며,
+data 역할마다 소유자를 하나로 두려고 정했다. 소유자 `@buenhyden`이 정했으며 2026-10-07부터
+적용한다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| DEV TimescaleDB에 시계열과 `perf_db`를 두고 InfluxDB 폐기 | 채택 | 실행 중인 engine을 다시 쓴다. 대신 DEV engine 하나의 CPU와 I/O를 프로젝트가 나눠 쓴다 |
+| InfluxDB를 선택 서비스로 유지 | 거절 | 폐기 요청이 있었고 두 번째 시계열 소유자가 된다 |
+| QuestDB, ClickHouse, VictoriaMetrics | 보류 | 지금 소비자가 없다. 측정된 병목이 생기면 LAB에서 비교한다 |
+| `mng-pg`에 TimescaleDB 설치 | 거절 | 필요로 하는 소비자가 없고 `mng-pg`는 서비스 metadata용 일반 PostgreSQL로 남긴다 |
+
+다시 볼 때: 시계열 workload에서 병목이 측정되거나 프로젝트 사이의 간섭이 측정될 때.
 
 ### Exceptions
 

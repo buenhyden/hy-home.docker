@@ -1,13 +1,13 @@
 ---
 title: "SeaweedFS Operations Policy"
-version: "2.2.8"
+version: "2.2.9"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-29"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0024"
 parent_ids:
@@ -28,7 +28,7 @@ next_review_at: "2027-05-13"
 #### Authority
 
 - Runtime source: [SeaweedFS Compose](../../../../infra/04-data/seaweedfs/docker-compose.yml).
-- Artifact: `POL-0024`; parent: `PROD-AD-0004`.
+- Artifact: `POL-0024`; parent: `REQ-0004`.
 - Runtime 권한은 연결된 Compose/소스 파일에 남아 있으며, 정확한 pin도 그곳에 있다.
 
 ### Applies To

@@ -1,13 +1,13 @@
 ---
 title: "Development Database Usage Guide"
-version: "1.2.6"
+version: "1.2.7"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0100"
 parent_ids:
@@ -48,7 +48,7 @@ next_review_at: "2027-05-13"
 #### Boundaries
 
 - Artifact: `GDE-0100`; governing policy: `POL-0100`.
-- Source contract: POL-0100과 REQ-0018; architecture context: `PROD-AD-0024`.
+- Source contract: POL-0100과 REQ-0018.
 - Runtime authority: `infra/04-data/dev-db/docker-compose.yml`.
 
 - [Development database policy](../../02.policies/05.databases-and-storage/0100-development-database.md)

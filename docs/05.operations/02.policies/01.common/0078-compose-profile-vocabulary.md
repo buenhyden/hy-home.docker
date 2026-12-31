@@ -1,13 +1,13 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.8.2"
+version: "2.8.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0078"
 created: "2026-09-04"
@@ -436,6 +436,10 @@ Grafana query와 선택 profile의 예상 상태는 별도로 확인한다.
   지정하면 profile과 무관하게 그 서비스가 선택된다. LAB은 root에 없으므로 root의
   `--profile '*'`나 서비스 이름 지정으로 선택되지 않으며 `tests/validation/test_lab_isolation.py`가
   이를 검사한다. 같은 host의 LAB은 network와 data를 분리할 뿐 host 장애 내성은 없다.
+  HA·replica·multi-broker 구성을 root profile로 두는 안은 서비스 이름을 직접 지정하면
+  profile이 있는 서비스도 실행되어 LAB을 막지 못하므로 거절했고, 자기 project·network·data
+  root·secret·port를 가진 standalone LAB 파일에 둔다(owner `@buenhyden`, 2026-10-07부터).
+  다시 볼 때: profile만으로 서비스 이름 지정 실행까지 막을 수 있게 될 때.
 - LAB 기동·종료는 `python3 scripts/operations/lab.py`만 사용한다. `up`은 목적과
   `LAB_MAX_LEASE_MINUTES` 이하의 lease를 요구하고, 실행 전 rendered root, 함께 선택한
   LAB, 실행 중 container와의 container·network·host port·쓰기 data 경로 충돌을 거부한다.
@@ -518,12 +522,13 @@ exporter는 퇴역했다.
 n8n-sandbox부터 WireMock까지의 행은 2026-12-15 소유자 결정에 따라 퇴역하는 research member m0021(local Docker service consolidation)의 current-service inventory Disposition 칸을 요약하고 이 정책에 이미 있는 profile 사실을 더한 것이며 새 결정이 아니다. 비용과 2026-10-08 host 관찰은 그 문서에 없어 `UNKNOWN`이다.
 
 이 표는 서비스를 삭제하지 않는다. 퇴역은 소비자 부재를 다시 확인한 별도 변경에서
-source·문서·secret을 함께 제거한다.
+source·문서·secret을 함께 제거한다. 영속 서비스를 제거하거나 저장 engine을 바꾸기 전에는
+실제 사용량과 restore 근거를 먼저 확인하며, 확인하지 않은 data는 지우지 않는다.
 
 예정되었던 Neo4j·WireMock·Pact Broker의 LAB 이동은 2026-12-26 각각 `labs/neo4j/`, `labs/wiremock/`, `labs/pact-broker/`로 모두 완료되었다. 각 이동은 `labs/<name>/`에
 들어오는 자기 변경으로만 끝나고, 그 전까지는 root include와 위 profile이 정본이다. 이동 뒤에도 HOME에
 남은 데이터의 보존·삭제는 소유자 결정 전까지 지우지 않는다. quality 책임은 나눈다:
-`infra/11-quality`는 소프트웨어 검증(k6, WireMock, Pact Broker, Conftest, Mailpit)을, 데이터 품질 검사는
+`infra/11-quality`는 소프트웨어 검증(k6, Conftest, Mailpit)을, 데이터 품질 검사는
 LAB `lab-lakehouse`를 맡는다. Restic은 `infra/09-platform-ops/restic`의 backup orchestration이며, 추적된
 host unit source를 바꿔도 설치된 unit 갱신은 별도 승인된 운영 handoff다.
 

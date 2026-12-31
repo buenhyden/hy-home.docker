@@ -1,13 +1,13 @@
 ---
 title: "Performance Testing Operations Policy"
-version: "2.2.4"
+version: "2.2.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0064"
 parent_ids:
@@ -114,6 +114,18 @@ next_review_at: "2027-05-13"
 
 - **접근 제어**: k6에는 Traefik route와 게시 port가 없다. Locust LAB는 headless 기본 계약이며 UI를 공개하지 않는다. WireMock admin API는 인증이 없으므로 공용 경로로 노출하지 않고 내부 peer 접근도 통제한다. `perf_db`의 프로젝트별 reader/writer/verdict 권한은 SQL에서 검사한다.
 - **데이터 무결성**: 테스트 자료는 합성·비식별 fixture로 분리한다. 같은 artifact checksum의 재적재만 멱등적으로 허용하며 같은 run_id·attempt에 다른 내용이 오면 충돌로 거절한다. 성공 적재는 성능 시험 통과를 뜻하지 않는다.
+
+#### k6를 기본 부하 도구로 정한 이유
+
+부하 도구를 하나로 정해 달라는 요청에 따라 정했다. 소유자 `@buenhyden`이 정했으며
+2026-10-07부터 적용한다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| k6 | 채택 | 실행과 결과의 계약을 이미 갖고 있다 |
+| Locust를 기본으로 사용 | 거절 | k6가 이미 결과 계약을 갖고 있다. Python·protocol 비교용 standalone LAB으로 둔다 |
+
+다시 볼 때: Python protocol 요구가 지배적이 될 때.
 
 ### Exceptions
 

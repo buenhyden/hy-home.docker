@@ -1,6 +1,6 @@
 ---
 title: "HOME Membership and Planned LABs"
-version: "2.0.15"
+version: "2.0.16"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -10,7 +10,7 @@ document_scope:
 updated: "2026-12-31"
 artifact_id: "PROD-ADR-0022"
 parent_ids:
-- "PROD-AD-0004"
+- "REQ-0004"
 - "PROD-AD-0009"
 - "PROD-AD-0011"
 - "PROD-AD-0012"
@@ -79,12 +79,12 @@ Drivers:
 Evidence is the owner decisions of 2026-11-09 and 2026-11-10, the root Compose includes, `labs/`, and
 `scripts/hardening/check-all-hardening.sh`. No runtime state is claimed.
 
-- [PROD-AD-0004 Data architecture](../01.descriptions/0004-data-architecture.md)
+- [REQ-0004 Data requirements](../../01.requirements/0004-data.md)
 - [PROD-AD-0009 Platform operations and verification](../01.descriptions/0009-tooling-architecture.md)
 - [PROD-AD-0011 Administration and experimentation](../01.descriptions/0011-laboratory-architecture.md)
 - [PROD-AD-0012 Data analytics](../01.descriptions/0012-data-analytics-architecture.md)
 - [REQ-0005 Data analytics](../../01.requirements/0005-data-analytics.md)
-- [PROD-ADR-0012 DEV TimescaleDB and load tools](0012-dev-timescale-influx-retirement-and-load-tools.md)
+- [POL-0100 Development database](../../05.operations/02.policies/05.databases-and-storage/0100-development-database.md)
 - [POL-0094 Lakehouse](../../05.operations/02.policies/15.labs/0094-lakehouse.md)
 - [POL-0107 LAB promotion](../../05.operations/02.policies/15.labs/0107-lab-promotion.md)
 - [RUN-0057 Open WebUI LAB and HOME retirement](../../05.operations/03.runbooks/15.labs/0057-open-webui.md)
@@ -140,7 +140,7 @@ steps.
    guarantee.
 2. A LAB lives in `labs/<name>/`, is never root-included, uses LAB-only
    profiles and `${LAB_DATA_DIR}`, and joins HOME only through POL-0107.
-3. Data owns storage: dev-db (with DEV TimescaleDB for time series, PROD-ADR-0012),
+3. Data owns storage: dev-db (with DEV TimescaleDB for time series, POL-0100),
    mng-db, qdrant, redisinsight and the shared seaweedfs. neo4j becomes a LAB.
    The single-node HOME opensearch is retired, not moved, because
    `labs/opensearch-cluster` covers search experiments. Clustered and
@@ -226,7 +226,7 @@ forward below.
 
 - A retired ADR selected the tooling stack: OpenTofu with Terrakube for IaC,
   SonarQube for code quality, k6 as the default load tool with Locust as an
-  optional LAB (after PROD-ADR-0012), an OCI Distribution registry, and the
+  optional LAB (after POL-0064), an OCI Distribution registry, and the
   withdrawal of Syncthing; admin UIs behind gateway and SSO, not assumed for CLI
   or registry protocols; persistence not counted as backup. It named no
   rejected candidates. SonarQube is now a LAB.
@@ -251,7 +251,7 @@ forward below.
   acceptance of 2026-09-24: OpenSearch for log and search, Flink for SQL stream
   processing between Kafka and Iceberg, Trino for SQL over Iceberg on
   SeaweedFS, no ksqlDB or StarRocks, time series handed to DEV TimescaleDB by
-  PROD-ADR-0012. It rejected keeping ksqlDB and StarRocks beside Flink and Trino, and
+  POL-0100. It rejected keeping ksqlDB and StarRocks beside Flink and Trino, and
   Spark alone. The engines now run in the lakehouse LAB (`lab-lakehouse`
   profile, checkpoints under `${LAB_DATA_DIR}`), not in a `lakehouse` HOME
   profile.

@@ -1,13 +1,13 @@
 ---
 title: "Restic Backup Jobs"
-version: "2.1.7"
+version: "2.1.8"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 ---
 
 # Restic Backup Jobs
@@ -18,7 +18,7 @@ updated: "2026-12-30"
 
 HOME 상태를 서로 다른 물리 디스크에 있는 두 개의 암호화된 Restic 저장소로
 스냅샷하고, 두 저장소를 오프사이트의 Cloudflare R2 저장소 하나로 복사하는
-1회성 작업입니다(PROD-ADR-0018). `mng-pg`와 `dev-pg`의 pgBackRest도 함께 구동하는 호스트
+1회성 작업입니다(POL-0021). `mng-pg`와 `dev-pg`의 pgBackRest도 함께 구동하는 호스트
 오케스트레이터와 타이머를 포함합니다.
 
 #### Audience

@@ -1,13 +1,13 @@
 ---
 title: "PostgreSQL Cluster Operations Policy"
-version: "3.1.2"
+version: "3.1.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0031"
 parent_ids:
@@ -115,6 +115,22 @@ root include와 `core` surface는 이 정책의 대상이 아니다.
   mutation 단계.
 - **Disallowed**: 추적된 구현 evidence가 추가되지 않는 한 WAL archiving, 일일
   backup, DR drill이 활성 통제라고 주장하는 것.
+
+#### PostgreSQL HA를 Spilo/Patroni로 구성한 이유
+
+data tier의 단일 장애점을 막고, 자동 failover와 replication lag 감시를 갖추며, container
+환경에서 cluster를 유연하게 설정하려고 정했다. 지금 이 구성은 LAB에만 있고 세 node가 한
+host를 공유하므로 host 장애는 막지 못한다. 실행 위치를 LAB으로 좁힌 이유는
+[POL-0078](../01.common/0078-compose-profile-vocabulary.md#lab-lifecycle-and-budget)이 소유하고, 옮긴 날짜는
+기록되어 있지 않다. 소유자 `@buenhyden`이 정했으며 2026-03-26부터 적용한다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| Spilo(PostgreSQL과 Patroni), etcd, HAProxy | 채택 | etcd를 쓰는 Patroni가 leader election과 자동 failover를 맡고, Spilo는 Zalando가 유지하는 PostgreSQL HA image다. 대신 3 node만큼 자원을 더 쓰고 HAProxy routing이 복잡하다 |
+| replication만 쓰는 PostgreSQL | 거절 | 설정이 단순하고 자원이 적지만 failover가 수동이고 replication lag 감시가 어렵다 |
+| Kubernetes용 Postgres Operator | 거절 | Kubernetes에서는 자동화 수준이 높지만 Docker Compose 환경에는 부담이 크다 |
+
+다시 볼 때: HOME·DEV PostgreSQL에 failover가 필요해지거나 실행 환경이 Docker Compose를 벗어날 때.
 
 #### Accountable lifecycle boundary
 

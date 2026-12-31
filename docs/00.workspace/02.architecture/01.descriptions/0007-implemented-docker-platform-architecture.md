@@ -1,6 +1,6 @@
 ---
 title: "Implemented Docker Platform Architecture"
-version: "0.2.9"
+version: "0.2.10"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -305,6 +305,10 @@ flowchart LR
 
 - Compose profiles select services for convenience only; they are not security
   or resource-isolation boundaries (`POL-0078`, `WS-PRJ-0001`).
+- `04-data` owns its database and object-store configuration and state
+  contracts, not every persistent file: analytics checkpoints, application
+  metadata and package-local stores stay with their consumers, and secrets,
+  ingress and backup orchestration keep their owners.
 - Static Compose validation and hardening checks prove configuration validity
   only; live service health, authentication, persistence, backup, and restore
   require separately authorized runtime observations (`WS-QUA-0002` R39).

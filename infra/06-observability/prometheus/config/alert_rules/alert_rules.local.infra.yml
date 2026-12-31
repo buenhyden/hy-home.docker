@@ -218,7 +218,7 @@ groups:
           runbook_url: 'https://github.com/buenhyden/hy-home.docker/blob/main/docs/05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md'
 
       # [What] R2 offsite repository near the free tier / R2 무료 한도 근접
-      # Uploads stop at 8.5 GB (PROD-ADR-0018); 7 GB leaves room for the owner's
+      # Uploads stop at 8.5 GB (POL-0021); 7 GB leaves room for the owner's
       # remote forget-prune or prune (RUN-0021 8.5) before copies are refused.
       - alert: HyhomeOffsiteRepoNearFreeTier
         expr: hyhome_backup_offsite_repo_bytes > 7e9

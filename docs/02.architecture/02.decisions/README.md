@@ -1,6 +1,6 @@
 ---
 title: "Architecture Decision Records"
-version: "2.2.17"
+version: "2.2.18"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -44,29 +44,19 @@ ADR은 구현 명세나 운영 절차가 아니므로 이 디렉터리는 그것
 
 | Path | Purpose |
 | --- | --- |
-| [0003-postgresql-ha-patroni.md](0003-postgresql-ha-patroni.md) | PostgreSQL HA에 Spilo/Patroni를 택한 accepted decision |
 | [0008-local-isolated-readiness-evidence.md](0008-local-isolated-readiness-evidence.md) | local-isolated readiness evidence 전략을 채택한 accepted decision |
 | [0011-capability-tiers-and-quality-boundary.md](0011-capability-tiers-and-quality-boundary.md) | Quality 신설과 관리·연구 패키지의 기능별 tier 재배치를 정한 accepted decision |
-| [0012-dev-timescale-influx-retirement-and-load-tools.md](0012-dev-timescale-influx-retirement-and-load-tools.md) | DEV TimescaleDB 결과 저장, InfluxDB 퇴역, k6 기본·Locust LAB 선택을 정한 accepted decision |
-| [0018-offsite-backup-target-and-size-cap.md](0018-offsite-backup-target-and-size-cap.md) | Cloudflare R2 offsite 사본과 10 GB 상한 아래 8.5 GB upload 거부를 정한 accepted decision |
-| [0020-hermes-report-source-contract.md](0020-hermes-report-source-contract.md) | Hermes `source_text`를 확정된 전체 일일 보고서 원문으로 두고 receipt 집합은 비공개 감사 기록으로 보존하는 accepted decision |
 | [0022-home-lab-membership.md](0022-home-lab-membership.md) | HOME 구성원을 root include로, LAB을 `labs/`로 나누는 퇴역한 ADR 규칙을 유지하면서 neo4j·open-notebook·pact-broker·wiremock·terrakube를 LAB으로 옮기고 comfyui와 단일 노드 opensearch 등을 퇴역시키는 accepted decision |
 | [0023-ollama-on-server-b.md](0023-ollama-on-server-b.md) | Ollama를 서버 B(192.168.0.22)의 native 설치로 옮기고 Windows 방화벽으로 서버 A만 허용하며, HOME의 `ollama`·`comfyui`를 걷어내고 `ollama-exporter`는 남기는 accepted decision |
-| [0026-hermes-source-home.md](0026-hermes-source-home.md) | Hermes 수집 코드(plugin·공유 모듈·Attester)의 원본을 `hermes-producer-plugin` 저장소 하나로 옮기는 accepted decision |
 
 #### Current Items
 
 ```text
 docs/02.architecture/02.decisions/
-├── 0003-postgresql-ha-patroni.md
 ├── 0008-local-isolated-readiness-evidence.md
 ├── 0011-capability-tiers-and-quality-boundary.md
-├── 0012-dev-timescale-influx-retirement-and-load-tools.md
-├── 0018-offsite-backup-target-and-size-cap.md
-├── 0020-hermes-report-source-contract.md
 ├── 0022-home-lab-membership.md
 ├── 0023-ollama-on-server-b.md
-├── 0026-hermes-source-home.md
 └── README.md
 ```
 
@@ -76,24 +66,16 @@ docs/02.architecture/02.decisions/
   readiness evidence decisions. 위 Current Items의 파일 목록이 현재 남은 번호이다.
 - 옛 번호 체계의 퇴역한 ADR은 P17 전환 뒤의 새 번호 체계에 남지 않는다. 전환 뒤 퇴역한 번호는
   Registry의 `product-adr` identity space `reserved_history`가 가진다. 대체된 결정에서 남길 내용은 대체 ADR의 `Supersession`이
-  요약해 소유한다(PROD-ADR-0018, PROD-ADR-0022, WS-ADR-0001,
+  요약해 소유한다(PROD-ADR-0022, WS-ADR-0001,
   WS-ADR-0003, WS-ADR-0008). LAB 배치는 PROD-ADR-0022가 정한다.
 - [`PROD-ADR-0008`](0008-local-isolated-readiness-evidence.md):
   local-isolated readiness evidence 전략을 채택한 accepted decision.
 - [`PROD-ADR-0011`](0011-capability-tiers-and-quality-boundary.md):
   Quality 신설과 관리·연구 패키지의 기능별 tier 재배치를 정한 accepted decision. LAB 배치는 PROD-ADR-0022가 정한다.
-- [`PROD-ADR-0012`](0012-dev-timescale-influx-retirement-and-load-tools.md):
-  DEV TimescaleDB 결과 저장, InfluxDB 퇴역, k6 기본·Locust LAB 선택을 정한 accepted decision.
-- [`PROD-ADR-0018`](0018-offsite-backup-target-and-size-cap.md):
-  Cloudflare R2 offsite 사본과 10 GB 상한 아래 8.5 GB upload 거부를 정한 accepted decision. 소유자가 2026-11-06에 채택했고, 상한을 2026-11-25에 9 GB에서 7.5 GB로 낮췄다가 2026-12-24에 8.5 GB로 올렸다.
-- [`PROD-ADR-0020`](0020-hermes-report-source-contract.md):
-  Hermes `source_text`를 확정된 전체 일일 보고서 원문으로 두고 receipt 집합은 비공개 감사 기록으로 보존하는 accepted decision. 소유자가 2026-11-06에 채택했다.
 - [`PROD-ADR-0022`](0022-home-lab-membership.md):
   HOME 구성원을 root include로, LAB을 `labs/`로 나누는 퇴역한 ADR 규칙을 유지하면서 neo4j·open-notebook·pact-broker·wiremock·terrakube를 LAB으로 옮기고 comfyui와 단일 노드 opensearch 등을 퇴역시키는 accepted decision.
 - [`PROD-ADR-0023`](0023-ollama-on-server-b.md):
   Ollama를 서버 B의 native 설치로 옮기고 HOME에는 `ollama-exporter`만 남기는 accepted decision.
-- [`PROD-ADR-0026`](0026-hermes-source-home.md):
-  Hermes 수집 코드의 원본을 `hermes-producer-plugin` 저장소 하나로 옮기는 accepted decision. 코드 이관 PR이 그 저장소에 병합될 때까지 원본은 이 저장소이고, 그 뒤 여기 남는 파일은 지울 때까지 되돌리기용 사본이다.
 
 #### Classification
 
