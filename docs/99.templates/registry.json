@@ -9508,14 +9508,15 @@
         "REQ-0008.FR": {
           "prefix": "REQ-0008-FR-",
           "width": 4,
-          "high_water": 5,
-          "next_number": 6,
+          "high_water": 6,
+          "next_number": 7,
           "current_issued": [
             1,
             2,
             3,
             4,
-            5
+            5,
+            6
           ],
           "reserved_history": [],
           "child_spaces": {}

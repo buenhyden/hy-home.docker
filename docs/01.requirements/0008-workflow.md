@@ -1,13 +1,13 @@
 ---
 title: "Workflow Tier (07-workflow) Requirements"
-version: "2.1.3"
+version: "2.2.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "requirements"
 artifact_id: "REQ-0008"
 created: "2026-03-26"
@@ -42,7 +42,8 @@ The owner, @buenhyden, writes, reviews and accepts this package.
 
 - Code-defined batch and ETL orchestration with distributed
   workers, low-code integration automation with queued execution, execution
-  monitoring, and agent control through an API.
+  monitoring, delivery of scheduled research and study output, and agent
+  control through an API.
 
 ### Constraints and Exclusions
 
@@ -74,6 +75,7 @@ The core PostgreSQL in `04-data` and the observability tier are available.
 | REQ-0008-FR-0003 | Support GUI-based low-code automation with prebuilt integration nodes for external services (n8n). | There is no standard place to control integration work between systems; a backend developer quickly builds a system automation or third-party integration. | n8n renders with its task runners and is reachable through the gateway. | must |
 | REQ-0008-FR-0004 | Provide monitoring of workflow execution status and logs. | Scattered script-based tasks are hard to monitor. | Airflow exports execution metrics to the observability tier, and both engines keep execution history and logs on persistent storage. | must |
 | REQ-0008-FR-0005 | Provide an API through which agents control workflows. | An agent runs a predefined workflow, for example a recovery workflow when a failure is detected. | Both engines expose an authenticated HTTP API for triggering and querying workflows. | must |
+| REQ-0008-FR-0006 | Deliver the output of the owner's scheduled research and study jobs: tell the owner about each new and each missing research round, and pass each finished document and personal report on once to the queue of its receiver. | Nobody is told when a round is finished, a round that never ran looks like a quiet day, and finished documents do not reach the vault by themselves. | Each new research round is announced once and each missed one once; each new or changed listed document reaches the queue of its receiver once. | should |
 
 ### Functional Requirements
 
@@ -82,6 +84,9 @@ The core PostgreSQL in `04-data` and the observability tier are available.
 - **REQ-0008-FR-0003**: Support GUI-based low-code automation with prebuilt integration nodes for external services (n8n).
 - **REQ-0008-FR-0004**: Provide monitoring of workflow execution status and logs.
 - **REQ-0008-FR-0005**: Provide an API through which agents control workflows.
+- **REQ-0008-FR-0006**: Deliver the output of the owner's scheduled research and study
+  jobs: tell the owner about each new and each missing research round, and pass each finished
+  document and personal report on once to the queue of its receiver.
 
 ### Quality Requirements
 
@@ -110,10 +115,12 @@ document governs it.
   persistent storage.
 - **REQ-0008-FR-0005**: Both engines expose an authenticated HTTP API for
   triggering and querying workflows.
+- **REQ-0008-FR-0006**: Each new research round is announced once and each missed
+  one once; each new or changed listed document reaches the queue of its receiver once.
 
 #### Verification Method
 
-Rendered-configuration conditions (REQ-0008-FR-0001, REQ-0008-FR-0002, the task-runner rendering in REQ-0008-FR-0003 and the storage and metrics parts of REQ-0008-FR-0004) are judged by reviewing the rendered workflow configuration. Reachability through the gateway (REQ-0008-FR-0003) and the authenticated API (REQ-0008-FR-0005) are judged by runtime observations: a request through the gateway route and an unauthenticated and an authenticated API request. SPEC-0007 and SPEC-0009 cite REQ-0008; a Spec that implements it records the review result and the runtime observations in its Task evidence rows. The owner named in the frontmatter, @buenhyden, judges each condition from that evidence. The same owner accepts the requirement once every condition is judged met.
+Rendered-configuration conditions (REQ-0008-FR-0001, REQ-0008-FR-0002, the task-runner rendering in REQ-0008-FR-0003 and the storage and metrics parts of REQ-0008-FR-0004) are judged by reviewing the rendered workflow configuration. Reachability through the gateway (REQ-0008-FR-0003) and the authenticated API (REQ-0008-FR-0005) are judged by runtime observations: a request through the gateway route and an unauthenticated and an authenticated API request. The delivery of rounds and documents (REQ-0008-FR-0006) is judged from the ledger rows and the receipts that SPEC-0007 and SPEC-0009 record. A Spec that implements REQ-0008 records the review result and the runtime observations in its Task evidence rows. The owner named in the frontmatter, @buenhyden, judges each condition from that evidence. The same owner accepts the requirement once every condition is judged met.
 
 Obligation carried forward on 2026-12-16 and closed by runtime observations recorded on 2026-12-26: the daily infrastructure status report that n8n submits to the general-mail ledger ran on HOME and was recorded as `sent` in `general_mail.request` without manual intervention at 07:10 KST on 2026-12-22, 2026-12-23, 2026-12-24 and 2026-12-26. Remaining unverified conditions for active workflow workloads (Drive briefing non-empty rounds, Slack fallback alert delivery, weekly personal-report relay and study-note relay activation) stay tracked in the [n8n runbook](../05.operations/03.runbooks/08.workflows-and-automation/0053-n8n.md#unverified-conditions) and their active Stage 03 Tasks.
 
