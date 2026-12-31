@@ -1,13 +1,13 @@
 ---
 title: "AI Agent Governance"
-version: "2.2.4"
+version: "2.2.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "agent-governance"
 ---
 
@@ -37,12 +37,12 @@ authored adapter이며 Antigravity가 자동 탐색하지 않습니다.
 - `skills/<skill_id>/SKILL.md`는 호출 가능한 절차를 소유합니다. skill-local
   `agents/openai.yaml`은 명시적 invocation을 요구합니다. skill은 자신만 실행하는
   executable code를 위한 `scripts/`, 본문에 inline하기엔 긴 detail을 위한
-  `references/`, output이 사용하는 template을 위한 `assets/`도 소유할 수
-  있습니다. 이 세 이름이 허용의 전부입니다. 그 내용은 해당 skill 고유의 것이라
+  `references/`, output이 사용하는 template을 위한 `assets/`, output의 예시를
+  위한 `examples/`도 소유할 수 있습니다. 이 네 이름이 허용의 전부입니다. 그 내용은 해당 skill 고유의 것이라
   registry row가 필요 없고 skill 최상위에는 그 외 어떤 것도 존재할 수 없습니다.
   resource는 `SKILL.md` 절차 본문에서 직접 또는 전이적으로 도달해야 합니다.
   절차 본문과 도달한 `references/`의 Markdown link 및 명시적 local token만
-  graph edge가 됩니다. `scripts/`는 bounded UTF-8 terminal이고 `assets/`는
+  graph edge가 됩니다. `scripts/`와 `examples/`는 bounded UTF-8 terminal이고 `assets/`는
   읽지 않는 binary terminal이므로 그 내용을 dependency 문법으로 해석하지 않습니다.
   validator는 symlink와 비정규 node를 따르지 않으며 skill마다 4,096개 entry,
   64단계 directory, 16 MiB text로 순회를 제한합니다. Markdown graph output은
@@ -102,7 +102,7 @@ README 탐색과 디렉터리 목적 설명은 허용하지만, docs 밖의 현�
 └── skills/      # skill id별 호출 가능한 절차
 ```
 
-위에서 이름 붙인 세 개의 skill 소유 디렉터리를 제외하면 등록된 canonical
+위에서 이름 붙인 네 개의 skill 소유 디렉터리를 제외하면 등록된 canonical
 entry만 허용됩니다. 알 수 없는 entry는 보존되며 검토용으로 보고됩니다.
 `knowledge/`와 `prompts/`는 canonical owner로 route하며 contract를 선언합니다.
 둘 다 obligation을 명시하거나 절차 본문을 담거나 실행 상태를 소유하지

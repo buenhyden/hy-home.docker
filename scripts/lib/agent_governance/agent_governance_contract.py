@@ -44,6 +44,8 @@ PROVIDER_OWNED_ENTRIES = {
     GOVERNANCE / "providers": frozenset({"antigravity"}),
     GOVERNANCE / "providers/antigravity": frozenset({"provider.md"}),
     GOVERNANCE / "rules": frozenset({"antigravity-workspace.md"}),
+    # The local note of the template-feedback skill, which Git ignores.
+    GOVERNANCE / "config": frozenset({"template-feedback.json"}),
 }
 # The renderer scans and owns this generated root.
 PROVIDER_OWNED_UNSCANNED = frozenset({GOVERNANCE / "agents"})
@@ -118,11 +120,11 @@ IDENTIFIER_PATTERN = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
 SAFE_REPOSITORY_PATH_PART = re.compile(r"\.?[A-Za-z0-9][A-Za-z0-9._-]*")
 _RETIRED_PROVIDER = "ge" + "mini"
 _RESOURCE_CODE_TOKEN = re.compile(
-    r"`+((?:(?:[.][.]/|[.]/)*)(?:scripts|references|assets)/[^`\n]+)`+"
+    r"`+((?:(?:[.][.]/|[.]/)*)(?:scripts|references|assets|examples)/[^`\n]+)`+"
 )
 _RESOURCE_PLAIN_TOKEN = re.compile(
     r"(?m)(?:^|[ \t])"
-    r"((?:(?:[.][.]/|[.]/)*)(?:scripts|references|assets)/"
+    r"((?:(?:[.][.]/|[.]/)*)(?:scripts|references|assets|examples)/"
     r"[^\s`'\"<>()\[\]]+)"
 )
 RETIRED_PATHS = ("docs/00.agent-governance",)
@@ -1420,11 +1422,12 @@ def canonical_source_paths(root: pathlib.Path) -> tuple[pathlib.PurePosixPath, .
     return _canonical_source_paths(_load_yaml(root, REGISTRY))
 
 
-# A skill owns the code, reference material, and output templates only it uses.
+# A skill owns the code, reference material, output templates and examples only
+# it uses.
 # The canonical home is otherwise a closed set: these are the only resource
 # directories admitted inside a skill package, and every descendant must be
 # safely reachable from that skill's procedure.
-SKILL_OWNED_DIRECTORIES = frozenset({"scripts", "references", "assets"})
+SKILL_OWNED_DIRECTORIES = frozenset({"scripts", "references", "assets", "examples"})
 
 
 def _resource_targets(text: str) -> tuple[str, ...]:

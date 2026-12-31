@@ -122,6 +122,9 @@ graphify-out/
 .workspace-memory/
 .workspace-capture/
 
+# The local note of the Skill template-feedback; one computer reports.
+/.agents/config/template-feedback.json
+
 # Request brief drafts (scripts/lib/hooks/request_brief.py); never tracked.
 /.request-brief/
 
