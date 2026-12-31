@@ -1,13 +1,13 @@
 ---
 title: "Authority Parents and Criterion Acceptance"
-version: "3.0.4"
+version: "3.0.5"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-31"
 artifact_id: "WS-ADR-0005"
 created: "2026-10-13"
 ---
@@ -124,6 +124,11 @@ On 2026-12-13, at the owner's direction, decision 4 was restated without the
 archive wording and the retired `superseded` status, decision 5 took the live
 waiting and cancellation meaning of WS-ADR-0003, and decision 6 records
 risk-proportional acceptance.
+
+On 2026-12-31 noted: when a package has a `design.md`
+([documentation protocol](../../03.process/0003-documentation-protocol.md#design-of-a-spec-package)),
+decision 1 covers it too: a Task or item also needs that design approved, and a
+Plan is never ahead of it.
 
 Proposed on 2026-10-13 from the owner's choice of these options. Two Specs,
 retired before the P17 cutover, implemented and verified it and later corrected

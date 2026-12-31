@@ -1,13 +1,13 @@
 ---
 title: "Requirements Agent Guide"
-version: "1.0.5"
+version: "1.1.0"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Requirements Agent Guide
   layer: agent
-updated: "2026-12-30"
+updated: "2026-12-31"
 ---
 
 # Requirements Agent Guide
@@ -28,7 +28,7 @@ folder's README.
 #### Non-goals
 
 Architecture, implementation contracts and operating procedures are out of
-scope; they belong to Stage 02, Stage 03 and Stage 05.
+scope; they belong to Stage 00, Stage 03 and Stage 05.
 
 ### Instruction Precedence
 
@@ -67,6 +67,8 @@ canonical governance or a Stage contract.
 
 #### Inspect and Change
 
+- When no requirement asks for a new behavior, add the requirement first
+  ([SDLC](../00.workspace/03.process/0006-sdlc.md#sequence)).
 - Create a package from the Requirement template
   [`requirement-package.template.md`](../99.templates/02.templates/01.requirements/requirement-package.template.md)
   under the Registry `requirements-package` profile: `type:

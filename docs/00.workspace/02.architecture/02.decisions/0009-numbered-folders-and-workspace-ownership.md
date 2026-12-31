@@ -1,6 +1,6 @@
 ---
 title: "Numbered Classification Folders and Workspace Ownership"
-version: "2.0.6"
+version: "2.0.7"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -161,6 +161,9 @@ On 2026-12-31 noted: `docs/00.workspace/02.architecture/` also holds implemented
 product structure and its decisions, in documents of their own, as the
 [promotion rules](../../03.process/0003-documentation-protocol.md#promotion-of-a-temporary-architecture-document)
 say; `docs/02.architecture/` keeps design that is not implemented yet.
+Later on 2026-12-31 noted: a design that is not implemented yet lives in the
+`design.md` of its Spec Package ([documentation protocol](../../03.process/0003-documentation-protocol.md#design-of-a-spec-package)),
+and `docs/02.architecture/` takes no new document.
 
 ## Related Documents
 

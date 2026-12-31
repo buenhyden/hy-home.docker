@@ -1,13 +1,13 @@
 ---
 title: "Template Catalog"
-version: "4.2.3"
+version: "4.3.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-31"
 layer: "templates"
 ---
 
@@ -54,7 +54,7 @@ layer: "templates"
 | [90.references/](90.references/) | reference pack과 member source |
 | [01.requirements/](01.requirements/) | Requirement source |
 | [92.runtime/](92.runtime/) | native provider projection source |
-| [03.specs/](03.specs/) | Spec·Plan·Task와 interface source |
+| [03.specs/](03.specs/) | Spec·설계(`design.template.md`)·Plan·Task와 interface source |
 
 #### Classification
 

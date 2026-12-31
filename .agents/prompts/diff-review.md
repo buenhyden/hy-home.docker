@@ -1,13 +1,13 @@
 ---
 title: "Diff Review Prompt"
-version: "1.2.4"
+version: "1.3.0"
 type: "governance/prompt"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Diff Review Prompt
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-31"
 created: "2026-09-06"
 ---
 
@@ -68,6 +68,11 @@ Do not do any of the following:
 - Weakening a guard, threshold, fixture, or negative test to make the diff pass.
 - Manually re-checking formatting, lint style, Conventional Commits syntax, or
   secret-scan patterns already enforced by installed hooks and `candidate-quality`.
+
+When the diff adds or changes a Spec, ask one question of it: does the Spec
+answer Design with a reason that holds, and is a
+[needed design](../../docs/00.workspace/03.process/0003-documentation-protocol.md#design-of-a-spec-package)
+missing? The check reads only the form of the answer.
 
 Verify the actual automated check outcomes instead, and focus review effort on
 specification compliance, security/trust boundaries, logic/edge-case test

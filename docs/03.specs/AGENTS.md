@@ -1,6 +1,6 @@
 ---
 title: "Specifications Agent Guide"
-version: "1.0.5"
+version: "1.1.0"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -16,11 +16,12 @@ updated: "2026-12-31"
 
 ### Allowed Scope
 
-Stage 03 holds Spec Packages: a Spec contracts the change, a Plan sequences
-it, and Tasks record execution and evidence. This guide routes an agent that
+Stage 03 holds Spec Packages: a Spec contracts the change, a design describes
+structure that is not built yet when one is needed, a Plan sequences the work,
+and Tasks record execution and evidence. This guide routes an agent that
 creates or executes a package. The human guide is [README.md](README.md).
 
-`####-<slug>/spec.md`, `plan.md`, `01.tasks/tsk-####-<slug>.md`, `02.contracts/` and
+`####-<slug>/spec.md`, `design.md`, `plan.md`, `01.tasks/tsk-####-<slug>.md`, `02.contracts/` and
 this folder's README.
 
 #### Non-goals
@@ -61,14 +62,19 @@ canonical governance or a Stage contract.
 
 #### Inspect and Change
 
-- Load the governing Spec, Plan and current Task before a change this package governs,
+- Load the governing Spec, its design, the Plan and current Task before a change this package governs,
   and record progress, decisions and evidence in that Task.
 - Create documents from
   [`spec.template.md`](../99.templates/02.templates/03.specs/spec.template.md),
+  [`design.template.md`](../99.templates/02.templates/03.specs/design.template.md),
   [`plan.template.md`](../99.templates/02.templates/03.specs/plan.template.md) and
   [`task.template.md`](../99.templates/02.templates/03.specs/task.template.md).
   Allocate the next Spec number from the Registry `spec` space and advance its
   high-water mark in the same change.
+- Answer `#### Design` below Goal in every Spec, and add `design.md` only when
+  the change [needs a design](../00.workspace/03.process/0003-documentation-protocol.md#design-of-a-spec-package).
+  The [SDLC](../00.workspace/03.process/0006-sdlc.md#sequence) says who approves
+  it and what a change of it during the work requires.
 - Record each check as an Evidence row with an honest result from the
   Registry `result_domain` in [`registry.json`](../99.templates/registry.json)
   and the revision it examined. What a row may

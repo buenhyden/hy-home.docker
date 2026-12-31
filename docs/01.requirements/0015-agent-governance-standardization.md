@@ -1,13 +1,13 @@
 ---
 title: "Agent Governance Standardization Requirements"
-version: "2.1.0"
+version: "2.2.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "requirements"
 artifact_id: "REQ-0015"
 created: "2026-06-01"
@@ -66,11 +66,12 @@ This package covers the governance model, canonical ownership, provider adapters
 | REQ-0015-FR-0003 | Supported provider surfaces (`.claude/`, `.codex/`, and Antigravity's authored adapter and Registry-listed native outputs) must project the shared agent governance canonical source into provider or runtime format, and must not define separate policy, lifecycle, or completion criteria. `.agents/` is the actual repository-owned canonical source and holds only registered canonical categories plus the Registry-listed Antigravity adapter and generated native outputs (none of which is canonical). Native provider documents remain the authored originals for Claude, Codex, and Antigravity, and generated README files or adapters must not overwrite the canonical source. Codex and Antigravity discover canonical skills in place, while Claude uses thin generated adapters that link to the canonical source. Skills are invoked explicitly (natively where the provider supports a switch, and by repository policy otherwise), and discovery, loading, invocation, and runtime acceptance must not be claimed as the same evidence. Unknown or unsafe content is preserved fail closed and is not deleted automatically. | The goal is to keep provider surfaces from degrading into independent policy sources. | Tracked files under `.claude/`, `.codex/`, and the Registry-listed Antigravity surfaces are classified as authored provider adapters, generated projections, or native runtime mechanics that the Provider Registry allows. | must |
 | REQ-0015-FR-0004 | Canonical roles and skills must be defined exactly once in `.agents/`, and generated/tracked provider surfaces must preserve name, role, scope, and source relationships. | A reviewer must be able to reproduce the difference between provider projection and the canonical source. | There is no name, source or scope drift between shared agent governance and provider surfaces, and a canonical skill's native entry and nested governance metadata preserve the same ID, owner and scope. | must |
 | REQ-0015-FR-0005 | An agent performing repository changes must load the relevant Requirement, Architecture, active Spec, and current Task through the bootstrap policy and provider adapter. | An AI agent must load only the minimum policy, role, skill, Spec and Task needed for the request. | The bootstrap policy and every supported provider adapter route an agent that changes the repository to the relevant Requirement, Architecture, active Spec and current Task. | must |
-| REQ-0015-FR-0006 | The SDLC must use a single flow of Requirement -> Architecture/ADR -> Spec -> implementation -> Operations, and the current Spec Package's Task must own execution state and evidence. | Agents must follow one SDLC even when their execution format differs by provider. | Spec and Plan states express approval authority and Task and item states express execution; executing Tasks have approved parents, and a cancelled Spec requires a terminal Plan and terminal Tasks under the registered lifecycle. | must |
+| REQ-0015-FR-0006 | The SDLC must use a single flow of Requirement -> Spec with its design when needed -> implementation -> Operations, the structure that exists must be recorded in Stage 00, and the current Spec Package's Task must own execution state and evidence. | Agents must follow one SDLC even when their execution format differs by provider. | Spec and Plan states express approval authority and Task and item states express execution; executing Tasks have approved parents, and a cancelled Spec requires a terminal Plan and terminal Tasks under the registered lifecycle. | must |
 | REQ-0015-FR-0007 | General completion judgment must rely on reviewed diffs, registered verification results, and current Task evidence, and must not require branch SHA pinning, corpus snapshots, or a parallel handoff ledger as separate completion conditions. | The goal is to separate the owners of policy, provider translation, document format and execution evidence. | The current authority does not use deleted execution ledgers as input, and no completion check requires a branch SHA pin, a corpus snapshot or a parallel handoff ledger. | must |
 | REQ-0015-FR-0008 | Governance gates and fixtures must check only the current contract declared by the Stage 99 Registry, script manifest, and workflow contract, and must not reproduce retired paths, document bodies, or fixed file counts. | This package records no rationale for this requirement. | Registered governance and document suites pass without dependence on historical fixtures, and the current authority does not use Stage 98 documents as input. | must |
 | REQ-0015-FR-0014 | `.agents/`'s canonical categories are limited to governance, role, invocable skill, verified navigational knowledge, and reusable prompt contract, and paired Skill evaluation evidence; evaluation data is not loaded as execution instructions. Markdown instruction categories have a registered Stage 99 profile and canonical root inventory. Retired evaluator code, fixtures and event proofs must not remain recurring QA prerequisites. Knowledge and prompt content must not duplicate mandatory rules, detailed design, specifications, or runbook bodies, and must instead route to the canonical owner. No category owns execution progress state, and the current Spec Package Task remains the sole progress/handoff authority. Verified knowledge may preserve reusable durable domain facts with source, owner, validity, sensitivity, and invalidation; it remains navigation, not workflow authority. `.agents/evaluations/README.md` routes paired baseline/Skill task, raw output, scoring and aggregate evidence; representative results never imply all Skill membership or runtime acceptance. Current quality policy owns QA admission, agentic policy owns evaluation authority, and the active Task owns execution and acceptance. New evidence paths require bounded Stage 99 classification and canonical registration. | This package records no rationale for this requirement. | Every `.agents/` canonical category is one of the listed categories with a registered Stage 99 profile and root inventory for each Markdown instruction category; evaluation data is not loaded as execution instructions, and no category holds execution progress state. | must |
 | REQ-0015-FR-0015 | Supported providers (Claude, Codex, and Antigravity) must share one repository-local agent memory store that every worktree of a checkout reaches, in place of separate native provider memories. Updates must name the expected revision and never overwrite silently, and limits must be stated as what actually enforces them. What a record may hold is owned by the environment constraints policy, section 5. | This package records no rationale for this requirement. | Supported providers read and revise the same memory record from different worktrees through the shared memory CLI, and a stale revision changes nothing. | must |
+| REQ-0015-FR-0016 | A design that is not implemented yet must live in the Spec Package that implements it, and every Spec must answer whether it needs one. | One approval and one removal cover a change and its design, and a skipped design is visible. | A registered check refuses a current Spec without a Design answer and a running Task while the design of its package is not approved, and no document outside a Spec Package describes structure that is not implemented yet as a design. | must |
 | REQ-0015-NFR-0009 | Rule interpretation and provider projection verification must be deterministic and fail closed, with no conflicting fallback; measure: the same tree yields the same projection verdict on every run. | The maintainer must be able to tell which document is canonical in a conflict, and a reviewer must be able to reproduce the projection difference and verification result. | The same tree yields the same projection verdict on every run, and an unknown or conflicting input fails instead of falling back. | must |
 | REQ-0015-NFR-0010 | Governance, role, skill, knowledge and prompt documents and the authored provider guidance are English, and every `README.md` is Korean; native keys, required headings, commands, quotations and preserved evidence retain their original syntax. Profile languages follow the [document language rule](../00.workspace/03.process/0003-documentation-protocol.md#document-language). Provider adapters must not lose meaning; measure: registered metadata checks report no language-rule violation. | This package records no rationale for this requirement. | Registered metadata checks report no language-rule violation. | must |
 | REQ-0015-NFR-0011 | Agent permissions must be minimum scope and must not expose or change secrets, credentials, private keys, tokens, or unapproved external state; measure: no tracked permission grants a write outside the approved scope. | An operator needs an explicit approval boundary so agent work does not expand into secrets, runtime, deployment or remote state. | No tracked permission grants a write outside the approved scope, and explicit skill invocation configuration does not expand permissions. | must |
@@ -116,8 +117,9 @@ This package covers the governance model, canonical ownership, provider adapters
   relevant Requirement, Architecture, active Spec, and current Task through
   the bootstrap policy and provider adapter.
 - **REQ-0015-FR-0006**: The SDLC must use a single flow of
-  Requirement -> Architecture/ADR -> Spec -> implementation -> Operations,
-  and the current Spec Package's Task must own execution state and evidence.
+  Requirement -> Spec with its design when needed -> implementation ->
+  Operations, the structure that exists must be recorded in Stage 00, and the
+  current Spec Package's Task must own execution state and evidence.
 - **REQ-0015-FR-0007**: General completion judgment must rely on reviewed
   diffs, registered verification results, and current Task evidence, and
   must not require branch SHA pinning, corpus snapshots, or a parallel
@@ -150,6 +152,9 @@ This package covers the governance model, canonical ownership, provider adapters
   name the expected revision and never overwrite silently, and limits must be
   stated as what actually enforces them. What a record may hold is owned by the
   environment constraints policy, section 5.
+- **REQ-0015-FR-0016**: A design that is not implemented yet must live in the
+  Spec Package that implements it, and every Spec must answer whether it needs
+  one.
 
 ### Quality Requirements
 
@@ -223,6 +228,10 @@ This package covers the governance model, canonical ownership, provider adapters
 - **REQ-0015-FR-0015**: Supported providers read and revise the same memory
   record from different worktrees through the shared memory CLI, and a stale
   revision changes nothing.
+- **REQ-0015-FR-0016**: A registered check refuses a current Spec without a
+  Design answer and a running Task while the design of its package is not
+  approved, and no document outside a Spec Package describes structure that is
+  not implemented yet as a design.
 - **REQ-0015-NFR-0009**: The same tree yields the same projection verdict on
   every run, and an unknown or conflicting input fails instead of falling back.
 - **REQ-0015-NFR-0010**: Registered metadata checks report no language-rule

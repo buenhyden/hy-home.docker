@@ -1,13 +1,13 @@
 ---
 title: "AI Agent Standards"
-version: "3.0.2"
+version: "3.0.3"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: AI Agent Standards
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-31"
 ---
 
 # AI Agent Standards
@@ -41,8 +41,8 @@ Loading cost, language, stage gates, execution discipline, and GitHub delivery s
 | STANDARDS-R7 | Always | Required: prefer small, isolated changes with explicit verification evidence | none | none |
 | STANDARDS-R8 | Editable scope | Required: remove stale commands and dead links immediately | none | none |
 | STANDARDS-R9 | GitHub repository, PR and CI matters | Required: follow `docs/00.workspace/03.process/0005-github-governance.md` for branch protection, PR completion gate, GitHub Actions security baseline and the local instruction authority boundary | none | none |
-| STANDARDS-R10 | Always | Required: treat Stage 00, 01, 02, 03, 05 and 99 documents as project SSoT; Stage 90 is evidence only | none | none |
-| STANDARDS-R11 | Implementation work | Forbidden: bypassing `docs/01.requirements` and `docs/03.specs` | none | none |
+| STANDARDS-R10 | Always | Required: treat Stage 00, 01, 03, 05 and 99 documents as project SSoT; Stage 90 is evidence only | none | none |
+| STANDARDS-R11 | Implementation work | Forbidden: bypassing `docs/01.requirements`, or `docs/03.specs` when the [SDLC record table](../../docs/00.workspace/03.process/0006-sdlc.md#sequence) requires a Spec | none | none |
 | STANDARDS-R12 | Always | Required: keep purpose-bearing directional traceability and required structural relations under the documentation protocol; no universal reciprocal-link or artifact-set obligation is added | none | none |
 
 #### 1. Token Optimization and Lazy Loading
@@ -77,8 +77,10 @@ This section is intentionally thin to avoid duplication. Refer to that document 
 
 #### Stage-Gate Compliance
 
-- Treat Stage 00, 01, 02, 03, 05 and 99 documents as project SSoT; Stage 90 is evidence only.
-- Do not bypass `docs/01.requirements` and `docs/03.specs` for implementation work.
+- Treat Stage 00, 01, 03, 05 and 99 documents as project SSoT; Stage 90 is evidence only.
+- Do not bypass `docs/01.requirements` for implementation work, or `docs/03.specs`
+  when the [SDLC record table](../../docs/00.workspace/03.process/0006-sdlc.md#sequence)
+  requires a Spec.
 - Keep purpose-bearing directional traceability and required structural
   relations under the [documentation protocol](../../docs/00.workspace/03.process/0003-documentation-protocol.md).
   No universal reciprocal-link or artifact-set obligation is added.

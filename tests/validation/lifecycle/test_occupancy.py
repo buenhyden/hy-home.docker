@@ -155,10 +155,26 @@ class OccupancyTests(unittest.TestCase):
             ),
         )
 
+    def test_a_design_follows_the_plan_rule(self) -> None:
+        package = "docs/03.specs/0999-x"
+        spec = {f"{package}/spec.md": "approved", f"{package}/plan.md": "approved"}
+        for status in ("draft", "in-review", "approved"):
+            self.assertEqual(
+                (), self._tracked({**spec, f"{package}/design.md": status})
+            )
+        self.assertEqual(
+            (f"{package}/design.md: cancelled member violates package occupancy",),
+            self._tracked({**spec, f"{package}/design.md": "cancelled"}),
+        )
+
     def test_stage_03_membership_comes_from_the_registry(self) -> None:
         self.assertEqual(
             "docs/03.specs/0001-example",
             occupancy._stage_03_package("docs/03.specs/0001-example/spec.md"),
+        )
+        self.assertEqual(
+            "docs/03.specs/0001-example",
+            occupancy._stage_03_package("docs/03.specs/0001-example/design.md"),
         )
         self.assertIsNone(occupancy._stage_03_package("docs/03.specs/README.md"))
 

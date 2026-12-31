@@ -1,6 +1,6 @@
 ---
 name: "adr-writing"
-description: "Use when an approved material architecture choice needs one ADR with alternatives, consequences, and traceable decision status. Do NOT use it to map requirements to a whole design (requirements-to-design-agent), to accept a decision, or to record a routine or reversible choice."
+description: "Use when an approved material architecture choice needs one ADR with alternatives, consequences, and traceable decision status. Do NOT use it to map requirements to a whole design (requirements-to-design-agent), to accept a decision, to decide a design that is not built yet (a DEC decision in the design.md of its Spec Package), or to record a routine or reversible choice."
 disable-model-invocation: true
 ---
 

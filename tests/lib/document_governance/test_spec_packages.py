@@ -3302,9 +3302,9 @@ Narrative after the registered table.
             with self.assertRaisesRegex(spec_packages.SpecPackageError, "SPEC-0002"):
                 spec_packages.load_spec_packages(stage)
 
-    def test_forbidden_design_tests_and_singular_task_roles_fail_closed(self) -> None:
+    def test_forbidden_tests_and_singular_task_roles_fail_closed(self) -> None:
         spec_packages = _spec_packages_module()
-        for role in ("design.md", "tests.md", "task.md"):
+        for role in ("tests.md", "task.md"):
             with self.subTest(role=role), tempfile.TemporaryDirectory() as directory:
                 stage = pathlib.Path(directory) / "docs/03.specs"
                 package = _write_package(stage)
@@ -3895,10 +3895,12 @@ Narrative after the registered table.
         def package(number, task_status):
             base = pathlib.PurePosixPath(f"docs/03.specs/{number:04d}-x")
             member = types.SimpleNamespace
+            spec = member(path=base / "spec.md", profile_id="spec", status=done("spec"))
+            plan = member(path=base / "plan.md", profile_id="plan", status=done("plan"))
             return types.SimpleNamespace(
                 number=f"{number:04d}",
-                spec=member(path=base / "spec.md", profile_id="spec", status=done("spec")),
-                plan=member(path=base / "plan.md", profile_id="plan", status=done("plan")),
+                spec=spec,
+                authority=(spec, plan),
                 tasks=(
                     member(
                         path=base / "01.tasks/tsk-0001-x.md",
@@ -5646,6 +5648,7 @@ class AcceptanceDecisionTests(unittest.TestCase):
         plan=_TWO_UNIT_PLAN,
         before=(),
         before_plan=None,
+        design=None,
     ):
         spec_packages = _spec_packages_module()
         registry = load_current_registry()
@@ -5660,6 +5663,7 @@ class AcceptanceDecisionTests(unittest.TestCase):
                 tuple(members),
                 (),
                 evidence,
+                design,
             )
 
         evidence = spec_packages._v6_evidence_contract(
@@ -5688,6 +5692,14 @@ class AcceptanceDecisionTests(unittest.TestCase):
             {"acceptance-without-approved-parents"}, {f.code for f in findings}
         )
         self.assertEqual((), self.findings((task,), before=(task,), **draft))
+        # A draft design alone refuses it as well.
+        self.assertEqual((), self.findings((task,), design=_DESIGN))
+        findings = self.findings(
+            (task,), design=dataclasses.replace(_DESIGN, status="draft")
+        )
+        self.assertEqual(
+            {"acceptance-without-approved-parents"}, {f.code for f in findings}
+        )
         disposed = dataclasses.replace(
             task,
             body=task.body.replace(
@@ -6279,6 +6291,13 @@ class ParentAuthorityBranchTests(unittest.TestCase):
                     spec_packages.load_spec_packages(stage, **contracts)
 
 
+_DESIGN = _generation6.module.SpecDocument(
+    _generation6.ROOT / "design.md",
+    "design",
+    "SPEC-0001-DESIGN-0001",
+    "approved",
+    ("SPEC-0001",),
+)
 _PROMOTION_MAP = """
 ## Promotion Map
 
@@ -6547,6 +6566,351 @@ class SpecParentIdentityTests(unittest.TestCase):
                 module._validate_spec_parents(spec(parent))
 
 
+class PackageDesignTests(unittest.TestCase):
+    """A package may hold one design.md, and every current Spec answers Design."""
+
+    OWN = "[The design](design.md) decides DEC-0001."
+    OTHER = "Uses SPEC-0270-DESIGN-0001, DEC-0002."
+
+    def stage(
+        self,
+        root: str,
+        answer: str | None,
+        *,
+        design: str | None = None,
+        task: str = "draft",
+        design_id: str = "SPEC-0271-DESIGN-0001",
+        design_parent: str = "SPEC-0271",
+        spec_status: str = "approved",
+        plan_status: str | None = None,
+    ) -> pathlib.Path:
+        stage = pathlib.Path(root) / "docs/03.specs"
+        package = _write_package(
+            stage,
+            number="0271",
+            spec_status=spec_status,
+            plan=True,
+            # A Plan is never ahead of its design.
+            plan_status=plan_status
+            or (design if design in {"draft", "in-review"} else "approved"),
+            task=True,
+            task_status=task,
+        )
+        spec = package / "spec.md"
+        block = "" if answer is None else f"#### Design\n\n{answer}\n\n"
+        spec.write_text(
+            spec.read_text(encoding="utf-8").replace(
+                "## Objective\n",
+                f"## Overview\n\n### Goal\n\nA goal.\n\n{block}"
+                "### Consumers\n\nReaders.\n\n## Objective\n",
+            ),
+            encoding="utf-8",
+        )
+        if design is not None:
+            package.joinpath("design.md").write_text(
+                _document_text("design", design_id, (design_parent,), status=design)
+                + "\n## Decisions and Adoption\n\nDEC-0001: the fixture choice.\n"
+                "\n```text\nDEC-0003\n```\n",
+                encoding="utf-8",
+            )
+        return stage
+
+    def load(self, answer: str | None, *, registry=None, **options):
+        module = _spec_packages_module()
+        with tempfile.TemporaryDirectory() as root:
+            return module.load_spec_packages(
+                self.stage(root, answer, **options),
+                registry=registry or _load_registry(),
+                _completion_evidence=False,
+            )
+
+    def refused(self, message: str, answer: str | None, **options) -> None:
+        module = _spec_packages_module()
+        with self.assertRaisesRegex(module.SpecPackageError, message):
+            self.load(answer, **options)
+
+    def test_a_package_may_hold_one_design(self) -> None:
+        (package,) = self.load(self.OWN, design="approved", task="in-progress")
+        self.assertEqual("SPEC-0271-DESIGN-0001", package.design.artifact_id)
+        self.assertEqual(("SPEC-0271",), package.design.parent_ids)
+        self.assertIn(
+            package.design.path, _spec_packages_module()._documents((package,))
+        )
+        self.refused(
+            "must own SPEC-0271-DESIGN-0001",
+            self.OWN,
+            design="draft",
+            design_id="SPEC-0271-DESIGN-0002",
+        )
+        self.refused(
+            "design parent must be exactly its owning SPEC-0271",
+            self.OWN,
+            design="draft",
+            design_parent="SPEC-0271-PLAN-0001",
+        )
+        self.refused("design lifecycle", self.OWN, design="accepted")
+
+    def test_a_registry_without_the_design_profile_refuses_the_file(self) -> None:
+        current = _load_registry()
+        before = dataclasses.replace(
+            current,
+            profiles={
+                name: profile
+                for name, profile in current.profiles.items()
+                if name != "design"
+            },
+        )
+        self.refused(
+            "forbidden Stage 03 package role: design.md",
+            self.OWN,
+            design="draft",
+            registry=before,
+        )
+
+    def test_a_current_spec_answers_design(self) -> None:
+        for answer, design in (
+            ("None: one pinned image changes.", None),
+            (self.OTHER, None),
+            ("Uses SPEC-0270-DESIGN-0001.", None),
+            (self.OWN, "draft"),
+            ("[Design](./design.md#structure), DEC-0001 and DEC-0002.", "draft"),
+            (f"{self.OWN} It also {self.OTHER}", "draft"),
+        ):
+            with self.subTest(answer=answer):
+                self.assertEqual(1, len(self.load(answer, design=design)))
+        for answer, design in (
+            (None, None),
+            (None, "draft"),
+            ("", None),
+            ("None", None),
+            ("None:", None),
+            ("Not needed.", None),
+            ("<!-- None: hidden. -->", None),
+            # The answer and the file must agree.
+            (self.OWN, None),
+            ("None: no design.", "draft"),
+            (self.OTHER, "draft"),
+            # Its own design is linked with the decisions the Spec uses.
+            ("[The design](design.md)", "draft"),
+            # At least one named decision is a decision of that design.
+            ("[The design](design.md) decides DEC-0002.", "draft"),
+            ("[The design](design.md) decides DEC-0003.", "draft"),
+            # Its own design is a link, not an identifier.
+            ("SPEC-0271-DESIGN-0001, DEC-0001", "draft"),
+            ("SPEC-0271-DESIGN-0001, DEC-0001", None),
+            (f"{self.OWN}\n\n#### Design\n\nNone: twice.", "draft"),
+        ):
+            with self.subTest(refused=answer, design=design):
+                self.refused("Design", answer, design=design)
+
+    def test_the_answer_sits_below_goal(self) -> None:
+        module = _spec_packages_module()
+        with tempfile.TemporaryDirectory() as root:
+            stage = self.stage(root, "None: a reason.")
+            spec = stage / "0271-example/spec.md"
+            text = spec.read_text(encoding="utf-8")
+            answer = "#### Design\n\nNone: a reason.\n"
+            for label, changed in (
+                ("another section", text.replace("### Goal", "### Other", 1)),
+                ("a fence", text.replace(answer, f"```text\n{answer}```\n", 1)),
+            ):
+                with self.subTest(place=label):
+                    self.assertNotEqual(text, changed)
+                    spec.write_text(changed, encoding="utf-8")
+                    with self.assertRaisesRegex(module.SpecPackageError, "below Goal"):
+                        module.load_spec_packages(
+                            stage, registry=_load_registry(), _completion_evidence=False
+                        )
+
+    def test_a_cancelled_spec_needs_no_answer(self) -> None:
+        (package,) = self.load(
+            None, spec_status="cancelled", plan_status="cancelled", task="cancelled"
+        )
+        self.assertEqual("cancelled", package.spec.status)
+
+    def test_a_plan_is_never_ahead_of_its_design(self) -> None:
+        for design, plan in (
+            ("draft", "in-review"),
+            ("draft", "approved"),
+            ("in-review", "approved"),
+        ):
+            with self.subTest(design=design, plan=plan):
+                self.refused(
+                    "Plan cannot be ahead of its design",
+                    self.OWN,
+                    design=design,
+                    plan_status=plan,
+                )
+        self.load(self.OWN, design="approved", plan_status="draft")
+
+    def test_a_design_stays_as_long_as_its_package(self) -> None:
+        module = _spec_packages_module()
+        registry = _load_registry()
+        for status in ("draft", "in-review", "approved"):
+            (before,) = self.load(self.OWN, design=status)
+            after = dataclasses.replace(before, design=None)
+            with self.subTest(status=status):
+                self.assertEqual(
+                    [("design-removed-from-package", before.design.path.as_posix())],
+                    [
+                        (finding.code, finding.path)
+                        for finding in module.validate_spec_package_lifecycle(
+                            (before,), (after,), registry=registry
+                        )
+                    ],
+                )
+                # The whole package still leaves with its number reserved.
+                self.assertEqual(
+                    (),
+                    module.validate_spec_package_lifecycle(
+                        (before,),
+                        (),
+                        retired_paths=frozenset({before.spec.path}),
+                        registry=registry,
+                    ),
+                )
+
+    def test_a_task_runs_only_under_an_approved_design(self) -> None:
+        for design in ("draft", "in-review"):
+            for task in ("ready", "in-progress"):
+                with self.subTest(design=design, task=task):
+                    self.refused(
+                        "a Task may run only under an approved",
+                        self.OWN,
+                        design=design,
+                        task=task,
+                    )
+            for task in ("draft", "blocked"):
+                with self.subTest(design=design, task=task):
+                    self.assertEqual(
+                        1, len(self.load(self.OWN, design=design, task=task))
+                    )
+
+    def test_a_design_ends_with_its_spec(self) -> None:
+        self.refused("cannot end before its Spec", self.OWN, design="cancelled")
+        module = _spec_packages_module()
+        registry = _load_registry()
+        cancelled = {
+            kind: dataclasses.replace(document, status="cancelled")
+            for kind, document in (
+                ("spec", _generation6.SPEC),
+                ("plan", _generation6.PLAN),
+                ("design", _DESIGN),
+            )
+        }
+        module._validate_execution_states(
+            cancelled["spec"], cancelled["plan"], (), registry, cancelled["design"]
+        )
+        with self.assertRaisesRegex(module.SpecPackageError, "active design"):
+            module._validate_execution_states(
+                cancelled["spec"], cancelled["plan"], (), registry, _DESIGN
+            )
+
+    def test_readiness_needs_an_approved_design(self) -> None:
+        module = _spec_packages_module()
+        registry = _generation6.generation6_registry()
+        done = _generation6.task(
+            _generation6.PASS_BOTH, _generation6.ACCEPT_BOTH, "completed"
+        )
+        spec, plan = _generation6.SPEC, _generation6.PLAN
+        evidence = module._v6_evidence_contract(spec, plan, (done,), registry)
+
+        def readiness(status: str) -> tuple[str, ...]:
+            return module.archive_readiness_findings(
+                module.SpecPackage(
+                    pathlib.Path(_HANDOFF_ROOT),
+                    "0001",
+                    "example",
+                    spec,
+                    plan,
+                    (done,),
+                    (),
+                    design=dataclasses.replace(_DESIGN, status=status),
+                ),
+                evidence,
+            )
+
+        self.assertEqual((), readiness("approved"))
+        self.assertEqual(("Design is in-review",), readiness("in-review"))
+
+    def test_new_closure_needs_an_approved_design(self) -> None:
+        module = _spec_packages_module()
+        registry = load_current_registry()
+        events = "| {} | draft | {} | #execution |\n"
+        task = _handoff_task("", None, status="completed", items=())
+        rows = "".join(
+            f"| {task.artifact_id} | {before} | {after} | #execution |\n"
+            for before, after in (
+                ("draft", "ready"),
+                ("ready", "in-progress"),
+                ("in-progress", "completed"),
+            )
+        )
+
+        def findings(design_status: str, event: str):
+            carrier = dataclasses.replace(
+                task,
+                body=task.body + "\n## Work Log\n\n### Execution\n\nResult.\n\n"
+                "### Lifecycle Events\n\n| Artifact | From | To | Evidence |\n"
+                "| --- | --- | --- | --- |\n" + rows + event,
+            )
+            package = module.SpecPackage(
+                pathlib.Path(_HANDOFF_ROOT),
+                "0001",
+                "example",
+                _generation6.SPEC,
+                _TWO_UNIT_PLAN,
+                (carrier,),
+                (),
+                design=dataclasses.replace(_DESIGN, status=design_status),
+            )
+            base = dataclasses.replace(
+                package,
+                tasks=(),
+                design=dataclasses.replace(_DESIGN, status="draft"),
+            )
+            return module._validate_task_lifecycle_events((base,), (package,), registry)
+
+        found, _ = findings("draft", "")
+        self.assertEqual(
+            {"completion-without-approved-parents"}, {item.code for item in found}
+        )
+        # The design's own events run on the Plan's lifecycle.
+        found, actual = findings(
+            "approved", events.format(_DESIGN.artifact_id, "approved")
+        )
+        self.assertEqual((), found)
+        self.assertIn((_DESIGN.path.as_posix(), "draft", "approved"), actual)
+        found, _ = findings("approved", events.format(_DESIGN.artifact_id, "accepted"))
+        self.assertTrue(found)
+
+    def test_a_base_snapshot_reads_the_design(self) -> None:
+        module = _spec_packages_module()
+        path = pathlib.PurePosixPath("docs/03.specs/0271-example/design.md")
+        text = _document_text(
+            "design", "SPEC-0271-DESIGN-0001", ("SPEC-0271",), status="approved"
+        )
+        document = module._snapshot_document(path, text)
+        self.assertEqual(
+            ("design", "SPEC-0271-DESIGN-0001", "approved"),
+            (document.profile_id, document.artifact_id, document.status),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            self.stage(directory, self.OWN, design="approved")
+            for command in (
+                ("init", "-q"),
+                ("add", "."),
+                (
+                    *("-c", "user.name=Fixture", "-c", "user.email=x@example.invalid"),
+                    *("-c", "core.hooksPath=", "commit", "-qm", "fixture"),
+                ),
+            ):
+                subprocess.run(["git", *command], cwd=root, check=True)
+            (package,) = module._load_base_spec_packages(root, base_ref="HEAD")
+        self.assertEqual("SPEC-0271-DESIGN-0001", package.design.artifact_id)
+
+
 class ShallowNewRootTests(unittest.TestCase):
     """A Registry that records no package (first_package 1) needs no earlier
     generation, so even a depth-1 clone reads Stage 03; a Registry whose
@@ -6565,6 +6929,7 @@ class ShallowNewRootTests(unittest.TestCase):
             "CREATED": "2026-12-16",
             "TITLE": "Fixture",
             "ACCEPTANCE_CRITERIA": "- **AC-0001**: The fixture loads.",
+            "DESIGN_LINK_AND_DECISIONS_OR_NONE_WITH_REASON": "None: a fixture.",
         }
         return re.sub(
             r"\{\{([A-Z_]+)\}\}",

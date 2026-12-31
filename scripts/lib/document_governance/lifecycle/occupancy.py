@@ -29,7 +29,7 @@ _STAGE_98_PREFIX = "docs/98.archive/"
 # A02B: Stage 98 holds only deprecated durable records that carry the archive
 # fields; its README describes the scheme. The Registry archive_record_contract
 # owns the rule and archive_record_findings applies it.
-_STAGE_03_MEMBER_PROFILES = ("spec", "plan", "task")
+_STAGE_03_MEMBER_PROFILES = ("spec", "plan", "design", "task")
 
 
 @functools.lru_cache(maxsize=1)
@@ -153,11 +153,12 @@ def validate_active_stage_occupancy(
         }
         for relative, metadata in sorted(package_members.items()):
             status = metadata["status"]
-            kind = (
-                "spec"
-                if relative == f"{package}/spec.md"
-                else ("plan" if relative == f"{package}/plan.md" else "task")
-            )
+            kind = {
+                f"{package}/spec.md": "spec",
+                f"{package}/plan.md": "plan",
+                # A design follows the Plan's lifecycle and occupancy rule.
+                f"{package}/design.md": "plan",
+            }.get(relative, "task")
             if kind == "spec":
                 continue
             if kind == "plan":

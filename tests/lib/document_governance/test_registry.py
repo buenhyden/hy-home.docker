@@ -149,6 +149,7 @@ def _stage_01_to_03_sources() -> dict[str, str]:
         ),
         ("docs/03.specs/0001-fixture/spec.md", "03.specs/spec.template.md"),
         ("docs/03.specs/0001-fixture/plan.md", "03.specs/plan.template.md"),
+        ("docs/03.specs/0001-fixture/design.md", "03.specs/design.template.md"),
         (
             "docs/03.specs/0001-fixture/01.tasks/tsk-0001-fixture.md",
             "03.specs/task.template.md",
@@ -184,6 +185,34 @@ class DocumentRegistryTests(unittest.TestCase):
             self.assertNotRegex(
                 registry.profiles[profile]["path_pattern"], r"/(ws|prod)-[a-z]+-"
             )
+
+    def test_a_package_design_has_the_plan_lifecycle_and_no_counter(self) -> None:
+        registry = load_registry()
+        path = "docs/03.specs/0001-fixture/design.md"
+        self.assertEqual("design", classify_path(path, registry))
+        design, plan = registry.profiles["design"], registry.profiles["plan"]
+        for key in ("lifecycle_id", "identity_relation", "traceability"):
+            self.assertEqual(plan[key], design[key], key)
+        self.assertEqual(
+            "SPEC-{package_number:4}-DESIGN-{member_number:4}",
+            design["artifact_id_pattern"],
+        )
+        self.assertEqual(
+            (
+                "Context and Boundaries",
+                "Structure",
+                "Runtime Behavior",
+                "Quality Scenarios",
+                "Decisions and Adoption",
+            ),
+            tuple(design["required_sections"]),
+        )
+        self.assertFalse(
+            [name for name in registry.identity_spaces if "design" in name]
+        )
+        for owner in ("structural_ownership",):
+            writers = registry.common["document_relations"][owner]["writers"]
+            self.assertIn("design:parent_ids", {item["ref"] for item in writers})
 
     def test_section_forms_bind_each_common_heading_to_its_profile_form(
         self,
@@ -2086,6 +2115,7 @@ class DocumentRegistryTests(unittest.TestCase):
             "product-architecture-decision": "architecture-decision",
             "spec": "spec",
             "plan": "plan",
+            "design": "plan",
             "task": "task",
             "policy": "operational-policy",
             "incident": "incident",

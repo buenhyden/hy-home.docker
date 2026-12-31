@@ -135,6 +135,7 @@ EXPECTED_PROFILE_TYPES = {
     "archive",
     "architecture-description",
     "audit",
+    "design",
     "generated",
     "governance",
     "guide",
@@ -411,6 +412,8 @@ def infer_artifact_type(
     if normalized.startswith("docs/03.specs/"):
         if name == "plan.md":
             return "plan"
+        if name == "design.md":
+            return "design"
         if name.startswith("tsk-"):
             return "task"
         return "spec"

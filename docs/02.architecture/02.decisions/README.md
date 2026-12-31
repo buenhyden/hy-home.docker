@@ -1,6 +1,6 @@
 ---
 title: "Architecture Decision Records"
-version: "2.2.19"
+version: "2.3.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -30,7 +30,7 @@ ADR은 구현 명세나 운영 절차가 아니다.
 #### Inputs and Outputs
 
 이 디렉터리는 개발 중인 ADR을 보유한다. 각 ADR은 하나의 material
-choice를 소유하고 실제 Architecture Description을 parent로 연결한다.
+choice를 소유한다.
 개수는 유지 기준이 아니므로 아래 Current Inventory와 실제 파일 목록이
 권위이다.
 
@@ -68,8 +68,9 @@ docs/02.architecture/02.decisions/
 이 Stage의 Description과 ADR은 개발 중의 임시 산출물이며 영구 정본이나 역사 보존
 기록이 아니다. 현재 사실은 승격된 durable 소유자(`docs/00.workspace/`, Stage 05 운영
 문서와 실제 구현)가 소유한다. 승격이 끝난 member는 남길 내용을 현재 소유자에 요약한
-뒤 삭제하고 이 README에서 링크를 지운다. 새 작업은 최종 새 번호 체계의 1번부터
-시작한다. `accepted`·`approved` 같은 상태 표기만으로 살아 있는 의무가 완료되지 않는다.
+뒤 삭제하고 이 README에서 링크를 지운다. 이 폴더에는 새 문서를 만들지
+않는다. 아직 구현하지 않은 설계는 그것을 만드는 Spec Package의 `design.md`에 쓴다
+([설계 규칙](../../00.workspace/03.process/0003-documentation-protocol.md#design-of-a-spec-package)). 아래 작성 규칙에는 이제 적용할 문서가 없다. `accepted`·`approved` 같은 상태 표기만으로 살아 있는 의무가 완료되지 않는다.
 
 ### Owners
 
@@ -109,7 +110,6 @@ docs/02.architecture/02.decisions/
 
 - `<4-digit-id>-<slug>.md`, `artifact_id: PROD-ADR-<4-digit-id>`,
   `type: sdlc/product-architecture-decision`을 일치시킨다.
-- `parent_ids`는 실제 Architecture Description을 포함하고, 그 Description이 승격되어 없어졌으면 그 상위 Requirement Package(`REQ-####`)를 포함한다.
 - 구현 계약과 검증 기준은 관련 Spec, 운영 절차는 Stage 05에 둔다.
 - 결정 확인 근거가 없는 runtime 상태는 주장하지 않는다.
 

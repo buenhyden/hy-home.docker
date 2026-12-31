@@ -1,6 +1,6 @@
 ---
 title: "Documentation Space"
-version: "2.0.7"
+version: "2.1.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -18,7 +18,7 @@ updated: "2026-12-31"
 
 `docs/`는 shared harness-engineering and agent-first engineering 목적에 맞춰 프로젝트의 요구사항, 아키텍처, 결정 사항, 기술 명세, 실행 증거, 운영 지식을 통합 관리하는 표준 공간입니다. 활성 문서는 허용된 taxonomy 안에서만 관리하며, 검증 스크립트가 이 계약을 강제합니다.
 
-현재 문서 흐름은 `01.requirements -> 02.architecture -> 03.specs -> 05.operations`입니다. Plan과 Task는 별도 stage가 아니라 소유 패키지 안의 `03.specs/{number:4}-{slug}/plan.md`와 `03.specs/{number:4}-{slug}/01.tasks/`에 함께 놓입니다. 보조 문서 공간으로 `90.references`, `98.archive`, `99.templates`를 사용합니다. 공통 Agent 거버넌스는 문서 stage 밖의 [`.agents/`](../.agents/README.md)가 소유합니다.
+현재 문서 흐름은 `01.requirements -> 03.specs -> 05.operations`이고, 이미 있는 구조는 `00.workspace`가 기록합니다. 설계, Plan과 Task는 별도 stage가 아니라 소유 패키지 안의 `03.specs/{number:4}-{slug}/design.md`, `03.specs/{number:4}-{slug}/plan.md`와 `03.specs/{number:4}-{slug}/01.tasks/`에 함께 놓입니다. 보조 문서 공간으로 `90.references`, `98.archive`, `99.templates`를 사용합니다. 공통 Agent 거버넌스는 문서 stage 밖의 [`.agents/`](../.agents/README.md)가 소유합니다.
 
 #### Audience
 
@@ -50,7 +50,7 @@ updated: "2026-12-31"
 | --- | --- |
 | [00.workspace/](00.workspace/README.md) | 사람과 agent가 공유하는 작업공간 정책 |
 | [01.requirements/](01.requirements/README.md) | 제품/시스템 요구사항 |
-| [02.architecture/](02.architecture/README.md) | 아키텍처 설명과 결정 기록 |
+| [02.architecture/](02.architecture/README.md) | 새 문서를 받지 않는 빈 폴더 |
 | [03.specs/](03.specs/README.md) | Spec Package: spec, plan, tasks, contracts 동거 |
 | [05.operations/](05.operations/README.md) | 운영 가이드, 정책, 런북, 사고 기록 |
 | [90.references/](90.references/README.md) | 외부 조사·감사·참고 데이터의 보조 증거 |
@@ -63,7 +63,7 @@ updated: "2026-12-31"
 docs/
 ├── 00.workspace/               # 사람과 agent가 공유하는 작업공간 정책
 ├── 01.requirements/            # 제품/시스템 요구사항
-├── 02.architecture/            # 아키텍처 설명과 결정 기록
+├── 02.architecture/            # 새 문서를 받지 않는 빈 폴더
 ├── 03.specs/                   # Spec Package: spec, plan, tasks, contracts 동거
 ├── 05.operations/              # 운영 가이드, 정책, 런북, 사고 기록
 ├── 90.references/              # 외부 조사·감사·참고 데이터의 보조 증거
@@ -79,8 +79,8 @@ docs/
 | 하려는 작업 | 이동할 곳 |
 | --- | --- |
 | 사용자 가치나 요구사항을 정의 | `01.requirements/` |
-| 아키텍처를 설명 | `02.architecture/01.descriptions/` |
-| 아키텍처 결정을 기록 | `02.architecture/02.decisions/` |
+| 이미 있는 구조와 결정을 기록 | `00.workspace/02.architecture/` |
+| 아직 만들지 않은 구조를 설계 | `03.specs/####-<slug>/design.md` |
 | 기술 명세를 작성 | `03.specs/####-<slug>/spec.md` |
 | 실행 가능한 interface 계약을 선언 | `03.specs/####-<slug>/02.contracts/` |
 | 구현 작업을 계획 | `03.specs/####-<slug>/plan.md` |
