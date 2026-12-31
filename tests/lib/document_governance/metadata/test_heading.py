@@ -410,10 +410,18 @@ class RegisteredSectionContractTests(unittest.TestCase):
                 "free_form_sections"
             ):
                 found[profile_id] = pathlib.Path(candidate)
-        # The research, audit and data pack profiles own no current document; a
-        # path their Registry pattern classifies stands in so their form is
-        # still checked.
+        # Stage 02 and the research, audit and data pack profiles may own no
+        # current document; a path their Registry pattern classifies stands in
+        # so their form is still checked.
         for profile_id, path in (
+            (
+                "product-architecture-description",
+                "docs/02.architecture/01.descriptions/0901-fixture.md",
+            ),
+            (
+                "product-architecture-decision",
+                "docs/02.architecture/02.decisions/0901-fixture.md",
+            ),
             ("research", "docs/90.references/01.research/0001-fixture/README.md"),
             (
                 "research-member",
