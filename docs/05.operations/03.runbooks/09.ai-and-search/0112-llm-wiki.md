@@ -1,6 +1,6 @@
 ---
 title: 'LLM Wiki Operations Runbook'
-version: 0.6.12
+version: 0.6.13
 type: operation/runbook
 status: draft
 owner: '@buenhyden'
@@ -55,10 +55,16 @@ next_review_at: '2027-05-28'
 | `WikiQdrantTokenEnding` | `systemctl list-timers hyhome-wiki-tokens.timer`, `journalctl -u hyhome-wiki-tokens`. 아래 "Qdrant 토큰 갱신" |
 | `WikiTelemetryLost` | Wiki 앱 container 상태와 Alloy의 Wiki OTLP 수신기 |
 | `WikiJobBacklogStale` | n8n dispatch 실행 기록, 앱 worker, 서버 B의 `ollama_up` |
-| `WikiDeadLetterJobs` | dead letter 사유. 자동 재처리하지 않습니다 |
+| `WikiDeadLetterJobs` | dead letter 사유. 자동 재처리하지 않습니다. 사유가 `FOLDER_SHRANK`나 `FOLDER_WAS_MISSING`이면 수집이 자료를 잊지 않으려고 멈춘 것이니, 먼저 `/home/hyunyoun/storage/wiki-library`의 디스크와 연결을 봅니다. 아래 "자료 폴더와 앱의 토큰" |
 | `WikiIndexStale` | 마지막 검증 세대와 수집 PARTIAL 사유 |
 | `WikiRetrievalErrorRate` | Qdrant·dev-pg 경보와 앱 로그의 SEARCH_ERROR 원인 |
 | `WikiAuthUnavailable` | dev-pg 상태. 호출자와 token hash는 Wiki DB에 있으며, 이전 허용 cache로 응답하지 않습니다 |
+
+#### 자료 폴더와 앱의 토큰
+
+- 원본은 `/home/hyunyoun/storage/wiki-library`에 있습니다. 앱이 보낸 파일은 `documents`에 `wiki-api`만 쓰고 `wiki-worker`는 읽기만 합니다. 앱에서 지우거나 바꾼 옛 파일은 `trash`에 30일 남습니다. 앱에는 아직 지우기 권한(`document:remove`)이 없습니다. 휴지통이 없는 판(`ad9758a`보다 앞)으로 되돌리려면 그 권한을 먼저 거둡니다. 백업과 복원은 [RUN-0021](../10.platform-and-backup/0021-backup-and-restore.md)이 소유하며 R2에는 두지 않습니다.
+- 폴더에 `.hyhome-folder-was-missing`이 있으면 폴더가 사라졌다가 빈 채로 만들어진 것입니다. 수집은 멈춰 있습니다. 파일을 복원한 뒤 소유자가 이 표시를 지웁니다.
+- 두 토큰이 2027-03-31에 끝납니다. 앱의 `receiver-library`는 Wiki에서 새로 발급하고, `llm-wiki`의 `firecrawl-gate` 토큰은 소유자가 gate의 소비자 목록과 `wiki-runtime/capture/key`를 함께 바꿉니다. gate 토큰이 끝나면 링크 읽기만 401로 실패하고 PDF와 검색은 계속됩니다.
 
 #### Qdrant 토큰 갱신
 
@@ -169,7 +175,7 @@ digest가 다르거나, 삭제된 본문이 조회되거나, 독립 대상이 �
 
 ### Unverified Conditions
 
-Wiki는 2026-12-30 14:00 무렵에 켜졌고, 같은 날 두 번 바뀌었습니다. 17:54~17:56에 커밋 `a6ae9fc`의 이미지(DB 0014), 19:31~19:33에 `27fabad`의 이미지(DB 0015)입니다. 둘 다 DB를 바꾸는 배포라서 멈춘 뒤 `pg_dump -Fc -n llm_wiki`로 Wiki DB만 백업하고 표마다 행 수를 비교한 다음 진행했습니다. 되돌릴 때는 이미지와 DB를 함께 되돌리고 철회 기록 파일은 되돌리지 않습니다. `apply`와 이 dump의 복원은 운영에서 해 보지 않았습니다. 2026-12-31 00:32~00:33에는 DB를 바꾸지 않는 `b24245e`로 바꿨습니다. 이 판부터 `wiki_jobs_dead_letter_total`은 `NotEmbedded`로 끝난 작업을 세지 않습니다. 지금 도는 배포는 같은 날 10:25:05~10:26:39에 바꾼 `19a5bf2`(DB 0016)입니다. 멈춘 뒤 `wiki-db-1231-1025.dump`(sha256 `530895a9189b58a1ff9022776b6522c9f696e484e9d7315e7b0313ed47d409cd`)를 만들고 표 26개의 행 수 34,801개가 DB와 같은 것을 확인한 다음 진행했습니다. 되돌릴 때는 `b24245e` 이미지와 이 dump를 함께 쓰며, 이 dump의 복원은 해 보지 않았습니다. Qdrant의 벡터는 dump에 없습니다. 앱 지표 경보와 실제 장애에서 알림이 가는 경로는 관찰하지 않았고, 규칙은 promtool로만 확인했습니다. 복원은 같은 날 Wiki 담당이 DB 사본과 빈 임시 Qdrant로 한 번 연습했습니다. 내용이 해시까지 같았고, 세대 전환과 되돌리기가 됐으며, 이미 쓴 fence는 거부됐다고 보고했습니다. 2026-12-31에는 Wiki 담당이 `wiki-db-1230-1932.dump`(DB 0014)를 외부와 끊긴 임시 DB에 복원했습니다. 역할 만들기, `pg_restore`, `b24245e`의 이전(0015), `apply`, API 시작 순서였고, 백업 뒤에 끝낸 토큰은 `apply` 뒤에도 401이었다고 보고했습니다. Obsidian 플러그인은 2026-12-31부터 관련 노트를 Wiki에서만 받으므로, Wiki가 멈추면 관련 노트도 비게 된다고 합니다. 실제 경보 한 번이 관찰되면 확인됩니다.
+Wiki는 2026-12-30 14:00 무렵에 켜졌고, 같은 날 두 번 바뀌었습니다. 17:54~17:56에 커밋 `a6ae9fc`의 이미지(DB 0014), 19:31~19:33에 `27fabad`의 이미지(DB 0015)입니다. 둘 다 DB를 바꾸는 배포라서 멈춘 뒤 `pg_dump -Fc -n llm_wiki`로 Wiki DB만 백업하고 표마다 행 수를 비교한 다음 진행했습니다. 되돌릴 때는 이미지와 DB를 함께 되돌리고 철회 기록 파일은 되돌리지 않습니다. `apply`와 이 dump의 복원은 운영에서 해 보지 않았습니다. 2026-12-31 00:32~00:33에는 DB를 바꾸지 않는 `b24245e`로 바꿨습니다. 이 판부터 `wiki_jobs_dead_letter_total`은 `NotEmbedded`로 끝난 작업을 세지 않습니다. 같은 날 10:25:05~10:26:39에는 `19a5bf2`(DB 0016)로 바꿨습니다. 멈춘 뒤 `wiki-db-1231-1025.dump`(sha256 `530895a9189b58a1ff9022776b6522c9f696e484e9d7315e7b0313ed47d409cd`)를 만들고 표 26개의 행 수 34,801개가 DB와 같은 것을 확인한 다음 진행했습니다. Qdrant의 벡터는 dump에 없습니다. 앱 지표 경보와 실제 장애에서 알림이 가는 경로는 관찰하지 않았고, 규칙은 promtool로만 확인했습니다. 복원은 같은 날 Wiki 담당이 DB 사본과 빈 임시 Qdrant로 한 번 연습했습니다. 내용이 해시까지 같았고, 세대 전환과 되돌리기가 됐으며, 이미 쓴 fence는 거부됐다고 보고했습니다. 2026-12-31에는 Wiki 담당이 `wiki-db-1230-1932.dump`(DB 0014)를 외부와 끊긴 임시 DB에 복원했습니다. 역할 만들기, `pg_restore`, `b24245e`의 이전(0015), `apply`, API 시작 순서였고, 백업 뒤에 끝낸 토큰은 `apply` 뒤에도 401이었다고 보고했습니다. Obsidian 플러그인은 2026-12-31부터 관련 노트를 Wiki에서만 받으므로, Wiki가 멈추면 관련 노트도 비게 된다고 합니다. 실제 경보 한 번이 관찰되면 확인됩니다. 같은 날 14:09~14:10에 `3c6899f`(DB 0017), 15:18~15:19에 `2c2998f`(DB 0019)로 바꿨습니다. 16:21에는 `ed757da`(DB 0020), 16:45~16:46에는 휴지통이 든 `ad9758a`(DB 0020)로 바꿨고, 지금 도는 배포는 이것입니다. 되돌릴 때는 `ed757da` 이미지와 `wiki-db-1231-1645.dump`(sha256 `b583c95b5a41b20b3b401ace7dc99efd246a6d2fab62f4a99f910fc7e6d71eed`)를 쓰며, 이 dump의 복원은 해 보지 않았습니다. `2c2998f`부터 hy-home.receiver 앱이 PDF와 링크를 보낼 수 있습니다. `3c6899f`와 `2c2998f` 때는 멈춘 뒤 DB를 백업했고 문서 1,602건이 그대로였습니다(Wiki 담당의 확인). PC에서 gateway를 거친 실제 전송은 아직 해 보지 않았습니다.
 
 통합 준비 상태와 담당(2026-12-03 관측). 공개 checker(`check-wiki-consumer.py`) PASS는 비공개 준비나 실제 서비스 실행을 뜻하지 않습니다.
 
