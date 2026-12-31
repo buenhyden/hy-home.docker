@@ -1,6 +1,6 @@
 ---
 title: "Backup and Restore Runbook"
-version: "2.6.20"
+version: "2.6.21"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
@@ -62,7 +62,7 @@ rendered Compose model을 절대 출력하지 않는다.
 | 1 | 1. `.env` sync와 secret 생성, backup 디렉터리와 key를 준비한다 | `.env`에 `BACKUP_STATE_REPO_DIR`, `BACKUP_HOST_REPO_DIR`, `BACKUP_STATE_MAX_GIB`, `POSTGRES_ARCHIVE_TIMEOUT`가 추가되고 디렉터리가 나열된 owner로 존재하며 BKP-001/BKP-002 파일이 존재한다 | 경로에 만들지 않은 데이터가 있으면 중단한다 |
 | 2 | 2. `mng-pg`를 pgBackRest image로 전환하기 전에 logical dump를 만든다(공유 DB 중단 승인 필요) | dump의 성공 종료/hash/도구·server version만 보호된 evidence에 기록한다 | 실패/빈 결과는 복구 지점이 아니며 소유한 불완전 artifact를 보존하고 중단한다 |
 | 3 | 3. Restic을 초기화하고 systemd timer를 설치한다(1회) | `init`은 이미 있는 repository는 건너뛰고 re-key하지 않는다 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
-| 4 | 4. backup을 실행하거나 확인한다 | exit 0, 새 pgBackRest backup, 새 Restic snapshot 두 개, `restic check` no errors, 빈 `staging/` | exit 75는 다른 run의 lock, exit 64는 디렉터리 누락/여유 20 GiB 미만/repository 위치 문제로 판단하고 중단한다 |
+| 4 | 4. backup을 실행하거나 확인한다 | exit 0, 새 pgBackRest backup, 새 Restic snapshot 세 개(state, host, library), `restic check` no errors, 빈 `staging/` | exit 75는 다른 run의 lock, exit 64는 디렉터리 누락/여유 20 GiB 미만/repository 위치 문제로 판단하고 중단한다 |
 | 5 | 5. `mng-pg`를 격리 환경에서 시점 복원한다 | `pg_is_in_recovery()`가 false이고 timeline이 원본보다 크며 `recovery stopping` 로그가 있다 | `target_before_backup_stop`/`backup_info`/`target_not_reached`/`target_evidence_unreadable`/`clone_exited`로 FAIL하며 재시도·승격하지 않고 scratch를 보존한다 |
 | 6 | 5a. Selected-backup immediate consistency rehearsal을 수행한다 | 문서에 기록 없음 | 실패 시 Stop Conditions에 따라 중단하고 @buenhyden에게 escalation |
 | 7 | 6. Restic에서 파일을 복원한다 | hash/mode/UID와 원래 application recovery point를 확인한다 | `latest`를 자동 선택하지 않으며 복사는 별도 승인을 받고 불명확하면 중단한다 |
@@ -87,7 +87,8 @@ state=/home/hyunyoun/backups                 # the BACKUP_STATE_REPO_DIR value (
 host=/home/hyunyoun/storage/backups          # the BACKUP_HOST_REPO_DIR value (data disk)
 sudo install -d -o 70 -g 70 -m 0750 "$state/pgbackrest"
 sudo install -d -o 70 -g 70 -m 0750 "$state/dev-pgbackrest"
-install -d -m 0700 "$state/restic" "$state/staging" "$host/restic"
+install -d -m 0700 "$state/restic" "$state/restic-library" "$state/staging" "$host/restic"
+install -d -m 0750 /home/hyunyoun/storage/wiki-library   # Wiki library source
 install -d -m 0755 "$state/metrics"          # before node-exporter is (re)created
 ```
 
@@ -158,15 +159,17 @@ docker exec -u postgres mng-pg pgbackrest --stanza=mng info
 docker compose --profile backup run --rm --no-deps restic snapshots
 ```
 
-Expected: exit 0, 새 pgBackRest backup, 새 Restic snapshot 두 개, `restic
+Expected: exit 0, 새 pgBackRest backup, 새 Restic snapshot 세 개(state, host, library), `restic
 check` "no errors were found", 빈 `staging/`. exit 75는 다른 run이 lock을
 쥐고 있다는 뜻이고, exit 64는 디렉터리 누락, 20 GiB 미만의 여유 공간, 또는
 repository가 source와 같은 filesystem 위에 있거나 그 내부에 있다는 뜻이다.
 "over the 8 GiB budget; Restic backup skipped"를 로그에 남기는 run은 exit 1로
 끝난다. 이때 pgBackRest는 완료되고 Restic은 건드리지 않는다. 기록된 크기를 검토하고
-승인된 `forget-prune`(step 7) 또는 더 큰 budget을 요청한다. unit은 4시간 후
+승인된 `forget-prune`(step 7) 또는 더 큰 budget을 요청한다. "Wiki library ... backup skipped"는
+자료 폴더의 문제이고 나머지 backup과 R2 복사는 끝난 것이다. 폴더가 없었다면 파일을 복원한 뒤 표시 파일
+`.hyhome-folder-was-missing`을 지우고, 크기가 문제라면 자료를 줄이거나 owner에게 예산을 요청한다. unit은 4시간 후
 정지하는데 그래도 staging은 비워진다. 실행 중인 Restic 프로세스가 없을 때
-stale Restic lock을 해제한다. `cmd unlock`은 거부되므로 `docker compose --profile backup run --rm --no-deps --entrypoint restic -e RESTIC_REPOSITORY=/repo/state restic unlock`으로 실행한다(host set은 `/repo/host`).
+stale Restic lock을 해제한다. `cmd unlock`은 거부되므로 `docker compose --profile backup run --rm --no-deps --entrypoint restic -e RESTIC_REPOSITORY=/repo/state restic unlock`으로 실행한다(host set은 `/repo/host`, library set은 `/repo/library`).
 
 `mng-valkey` RDB 내보내기는 컨테이너 안에서 300초 제한으로 실행한다. 제한을
 넘기거나 실패하면 "mng-valkey RDB export failed or timed out; export dropped"를
@@ -337,7 +340,7 @@ cleanup_status=removed
 
 승인 전 정확한 Restic snapshot ID, host/tag/time/source revision, 암호 키 custody, include 경로와 대상 owner를 선택한다. `latest`를 자동 선택하지 않는다. state와 host는 같은 성공 실행에 속하는 snapshot pair인지 확인한다. 일반 restore container는 data-disk의 새 소유 scratch, local repository read-only, `--network none`을 사용한다. hardened backup job은 ownership 재적용 권한이 없으므로 restore 도구와 UID/mode 복원 계약을 별도로 검토한다.
 
-Restic의 `restore <reviewed-snapshot-id> --target <owned-scratch>`로 승인된 include만 추출한다. state export는 `/src/state/exports`, host repository의 `.env`·secret과 LLM Wiki의 철회 기록(`wiki-revocations`)은 `/src/host` 아래다. 철회 기록은 DB와 같은 날의 것이 아니라 남아 있는 가장 새 것을 쓰고, 서버의 원본이 살아 있으면 백업본으로 덮지 않는다. hash·mode·UID와 원래 application recovery point를 확인하고 검토된 파일만 별도 승인으로 복사한다. scratch도 secret artifact이며0600 파일과 제한된 디렉터리 권한을 유지한다.
+Restic의 `restore <reviewed-snapshot-id> --target <owned-scratch>`로 승인된 include만 추출한다. state export는 `/src/state/exports`, host repository의 `.env`·secret과 LLM Wiki의 철회 기록(`wiki-revocations`)은 `/src/host` 아래다. LLM Wiki 자료 폴더의 파일은 library repository(`cmd library snapshots`, tag `hyhome-library`)의 `/src/library` 아래이며 R2에는 없다. 파일 하나는 `docker compose --profile backup run --rm --no-deps restic cmd library dump <snapshot-id> /src/library/<file> > <owned-scratch>/<file>`로 꺼낸다. 철회 기록은 DB와 같은 날의 것이 아니라 남아 있는 가장 새 것을 쓰고, 서버의 원본이 살아 있으면 백업본으로 덮지 않는다. hash·mode·UID와 원래 application recovery point를 확인하고 검토된 파일만 별도 승인으로 복사한다. scratch도 secret artifact이며0600 파일과 제한된 디렉터리 권한을 유지한다.
 
 SeaweedFS는 같은 state snapshot의 `/src/state/volumes/data/seaweedfs`와 `/src/state/exports/seaweedfs-filer.meta`를 함께 복원한다. `loki-bucket`·`tempo-bucket`과 filer 변경 이력(`_meta`) collection의 volume file은 snapshot에 없으므로 손실된 object 이력은 이 복원에서 돌아오지 않는다. Loki와 Tempo가 새 telemetry를 수집하는지 별도로 확인한다. [RUN-0024](../05.databases-and-storage/0024-seaweedfs.md)의 빈 filer store, volume/master tree, `fs.meta.load` 계약을 따른다. restore 실패·identity 충돌·include 부재는 중단하며 자동 cleanup하지 않는다.
 
@@ -353,7 +356,7 @@ docker compose --profile backup run --rm --no-deps \
 세트가 경로 목록마다 작은 묶음으로 나뉘고, restic은 묶음마다 하루·주·월의 최신과 가장
 오래된 snapshot을 따로 남기므로 2026-11-19에는 아무것도 지우지 못했다. 지우기 전에
 set마다 `docker compose --profile backup run --rm --no-deps --entrypoint restic -e RESTIC_REPOSITORY=/repo/state restic forget --dry-run --group-by host,tags --tag hyhome-state --keep-daily 30 --keep-weekly 13 --keep-monthly 12`로
-지울 목록을 확인한다(host set은 `/repo/host`, `hyhome-host`).
+지울 목록을 확인한다(host set은 `/repo/host`, `hyhome-host`, library set은 `/repo/library`, `hyhome-library`).
 pgBackRest는 자체 backup을 `repo1-retention-full=2`로 만료시킨다.
 
 #### 8. Offsite copy (R2)
@@ -779,7 +782,7 @@ Upgrade/config 변경은 declared image/build/entrypoint와 mount를 비교하�
 
 ### Expected Results
 
-각 단계의 `Expected:` 결과와 일치해야 한다. 예를 들어 backup 실행 단계는 exit 0, 새 pgBackRest backup, 새 Restic snapshot 두 개를 기대한다.
+각 단계의 `Expected:` 결과와 일치해야 한다. 예를 들어 backup 실행 단계는 exit 0, 새 pgBackRest backup, 새 Restic snapshot 세 개(state, host, library)를 기대한다.
 
 #### Evidence
 
