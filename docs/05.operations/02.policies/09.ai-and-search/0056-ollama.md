@@ -1,13 +1,13 @@
 ---
 title: "Ollama Operations Policy"
-version: "4.2.2"
+version: "4.2.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0056"
 parent_ids:
@@ -90,6 +90,21 @@ Ollama 추론 엔진 운영 전반:
   - 승인 없는 대형 모델 상시 로드.
   - 출처 불명/무검증 모델 운영 반영.
   - 운영 시간대 무단 리소스 상향.
+
+#### 추론 engine을 Ollama로 둔 이유
+
+local 자원 사용, data privacy와 RAG 확장성을 가장 중요하게 보았고, 상용 cloud API는
+비용과 보안 때문에 제외했다. 소유자 `@buenhyden`이 2026-03-26부터 적용한 결정이다.
+실행 위치는 이 정책의 규칙이 정한다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| Ollama | 채택 | 모델 배포가 쉽고 GPU 가속과 OpenAI 호환 API를 지원하며 API token 비용이 없다. 대신 GPU driver에 의존하고, local 모델은 상용 모델보다 성능과 context 길이에 한계가 있다 |
+| vLLM | 거절 | 처리량은 뛰어나지만 구성이 복잡하고 VRAM을 계속 많이 쓰며 모델 관리가 Ollama보다 번거롭다 |
+| LocalAI | 거절 | 지원 모델 종류는 넓지만 성능 최적화가 Ollama보다 약하고 배포 구성이 상대적으로 무겁다 |
+| 상용 cloud API | 거절 | 비용과 data 유출 우려가 있다 |
+
+다시 볼 때: 처리량 요구를 Ollama로 감당할 수 없거나 cloud 모델 경로를 승인하려 할 때.
 
 #### Lifecycle and data controls
 

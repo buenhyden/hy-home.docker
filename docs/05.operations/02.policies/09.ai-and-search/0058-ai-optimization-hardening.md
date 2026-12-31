@@ -1,13 +1,13 @@
 ---
 title: "08-AI Optimization Hardening Operations Policy"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0058"
 parent_ids:
@@ -97,6 +97,12 @@ next_review_at: "2027-05-13"
   - 무승인 SSO/middleware 완화
   - 모델 승격 절차 생략 배포
   - 민감 대화 로그 무마스킹 저장
+
+#### AI 하드닝의 진행 방식
+
+모델 승격, 모델 접근 분리, 대화 로그 보존은 단계로 나누어 진행한다. 소유자
+`@buenhyden`이 2026-11-06부터 적용한 결정이다. 한 번에 구현하는 안과 문서만 고치는
+안은 거절했으며, 그 이유는 기록에 남아 있지 않다.
 
 #### Catalog Expansion Approval Gates
 

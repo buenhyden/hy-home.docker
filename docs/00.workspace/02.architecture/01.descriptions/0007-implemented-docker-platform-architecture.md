@@ -1,6 +1,6 @@
 ---
 title: "Implemented Docker Platform Architecture"
-version: "0.2.6"
+version: "0.2.7"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -157,8 +157,9 @@ implementations and declare zero root services.
 ### Runtime View
 
 1. **Ingress and Identity Flow**: external or LAN HTTPS requests enter
-   `traefik` on `edge_net`. Services with native OIDC (`grafana`, `keycloak`,
-   `airflow`, `openbao` UI) authenticate directly with `keycloak`; SSO-only
+   `traefik` on `edge_net`. Services with native OIDC (`airflow`, `dozzle`,
+   `gatus`, `grafana`, `kafbat-ui`, `openbao`) authenticate directly with
+   `keycloak`; SSO-only
    backends route through `oauth2-proxy` forward-auth and reach their target
    only over a dedicated `*_ingress_net` bridge. For the external LLM Wiki
    (`hy-home-llm-wiki`), `infra/01-gateway/traefik/dynamic/wiki.yml` exposes
@@ -329,6 +330,11 @@ flowchart LR
 - Because `hy-home-infra` shares one Linux host across 10 active tiers, starting
   all profiles simultaneously would exhaust CPU/memory; profile discipline and
   host admission (`WS-AD-0005`) are mandatory.
+- Keycloak and its database `mng-pg` are single instances: while either is
+  down, no new Keycloak-backed login succeeds. A forward-auth route that loses
+  its middleware label loses its gateway protection; `RouteAuthContractTests`
+  guards the declared routes
+  ([POL-0079](../../../05.operations/02.policies/03.identity-and-access/0079-application-auth-integration.md)).
 - The single Kafka broker has replication factor 1 and PLAINTEXT listeners: it
   has no redundancy and must not carry sensitive or untrusted traffic
   ([POL-0036](../../../05.operations/02.policies/06.messaging-and-cdc/0036-kafka.md)).
@@ -355,6 +361,7 @@ flowchart LR
 ### Requirement Mapping
 
 - [REQ-0001 Gateway](../../../01.requirements/0001-gateway.md), [REQ-0002 Auth](../../../01.requirements/0002-auth.md), [REQ-0003 Security](../../../01.requirements/0003-security.md), [REQ-0004 Data](../../../01.requirements/0004-data.md), [REQ-0005 Analytics](../../../01.requirements/0005-data-analytics.md), [REQ-0006 Messaging](../../../01.requirements/0006-messaging.md), [REQ-0007 Observability](../../../01.requirements/0007-observability.md), [REQ-0008 Workflow](../../../01.requirements/0008-workflow.md), [REQ-0009 AI](../../../01.requirements/0009-ai.md), [REQ-0010 Tooling](../../../01.requirements/0010-tooling.md), [REQ-0011 Communication](../../../01.requirements/0011-communication.md), [REQ-0012 Laboratory](../../../01.requirements/0012-laboratory.md)
+- [REQ-0013 Open WebUI](../../../01.requirements/0013-ai-open-webui.md)
 - [REQ-0014 Compose Network Segmentation](../../../01.requirements/0014-standardize-infra-net.md)
 - [REQ-0018 Home and Development Host Requirements](../../../01.requirements/0018-home-development-host.md)
 

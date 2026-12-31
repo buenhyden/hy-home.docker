@@ -1,16 +1,16 @@
 ---
 title: "Ollama on Server B"
-version: "2.0.2"
+version: "2.0.3"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-31"
 artifact_id: "PROD-ADR-0023"
 parent_ids:
-- "PROD-AD-0008"
+- "REQ-0009"
 created: "2026-11-28"
 ---
 
@@ -33,7 +33,6 @@ GPU user on server A, is no longer used.
 
 ### Sources
 
-- [PROD-AD-0008](../01.descriptions/0008-ai-architecture.md)
 - [REQ-0009](../../01.requirements/0009-ai.md)
 
 ### Decision Scope

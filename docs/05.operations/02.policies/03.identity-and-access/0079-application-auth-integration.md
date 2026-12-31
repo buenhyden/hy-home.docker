@@ -1,13 +1,13 @@
 ---
 title: "Application Authentication Integration Policy"
-version: "1.2.3"
+version: "1.2.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0079"
 parent_ids:
@@ -127,6 +127,27 @@ Keycloak과 OAuth2 Proxy 서비스 자체의 운영 통제는 [POL-0014](0014-ke
 - OIDC client는 issuer `https://keycloak.${DEFAULT_URL}/realms/hy-home.realm`과 등록된 정확한
   callback만 신뢰한다. 인증 변경은 설정 존재·정적 검사와 별개로 앱별 실제 로그인·거부 결과를
   기록한 뒤 수용한다.
+
+#### Keycloak과 두 인증 경로를 고른 이유
+
+인증을 한곳에서 관리하고, 표준 프로토콜(OIDC)을 쓰며, 자체 인증이 없는 서비스도
+코드를 고치지 않고 보호해야 한다. 그래서 identity provider는 Keycloak 하나로 두고
+Traefik 앞단 검사는 OAuth2 Proxy가 맡는다. 소유자 `@buenhyden`이 정했으며, 제품 선택은
+2026-03-26부터, 경로를 나누는 결정은 2026-09-18부터 적용한다. n8n은 OIDC가 유료 기능이라
+2026-11-09부터 자체 로그인만 쓴다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| Keycloak과 OAuth2 Proxy | 채택 | SSO, identity brokering, MFA를 제공하고 Traefik ForwardAuth와 바로 이어진다. 대신 자원을 더 쓰고 realm·client 관리가 복잡하다 |
+| Authelia | 거절 | identity provider 기능과 사용자층이 Keycloak보다 좁다 |
+| Casdoor | 거절 | 이 프로젝트의 평가에서 Keycloak보다 검증이 적었다 |
+| 앱마다 인증 구현 | 거절 | 유지보수가 많고 보안 정책이 통일되지 않는다 |
+| 서비스에 따라 ForwardAuth와 native OIDC를 나눔 | 채택 | 앱의 권한 체계를 그대로 쓰고 `Authorization` header 충돌을 막는다. 대신 gateway가 native OIDC 앱의 미인증 요청을 막지 않아 앱 로그인이 유일한 인증 경계이고, 서비스마다 경로를 골라야 하며 Keycloak client가 늘어난다 |
+| ForwardAuth만 사용 | 거절 | 자체 OIDC가 있는 앱에서 두 번 로그인하며, Airflow에서 실제 Bearer/JWT 충돌이 있었다 |
+| native OIDC만 사용 | 거절 | OIDC가 없는 서비스에는 쓸 수 없고 client 관리 비용이 커진다 |
+
+다시 볼 때: Keycloak의 자원 사용이나 단일 인스턴스 장애를 받아들일 수 없게 되거나,
+OAuth2 Proxy가 Traefik ForwardAuth를 더 지원하지 않을 때.
 
 #### Disallowed
 
