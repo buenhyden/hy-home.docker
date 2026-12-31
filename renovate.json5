@@ -61,6 +61,7 @@
   "commitMessageLowerCase": "never",
 
   "separateMajorMinor": true,
+  "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
     "groupName": null,
     "automerge": false
@@ -116,7 +117,7 @@
 
   "packageRules": [
     {
-      "description": "POL-0086 release-age policy (infra/09-platform-ops/renovate/release-age-policy.json): every major waits 14 days from its upstream release; vulnerability alerts keep Renovate's built-in bypass and are not matched here",
+      "description": "POL-0086 release-age policy (infra/09-platform-ops/renovate/release-age-policy.json): every major waits 14 days from its upstream release; R1 permits 0-day adoption only for severity high/critical (CVSS >= 7.0, KEV/EPSS prioritized) via release_age_gate.py while low/moderate stay on the 7d/14d cooldown",
       "matchUpdateTypes": ["major"],
       "minimumReleaseAge": "14 days"
     },

@@ -26,6 +26,9 @@ APPROVED = {
     "minor_days": 7,
     "digest_days": 7,
     "security_days": 0,
+    "security_bypass_severities": ["critical", "high"],
+    "security_bypass_min_cvss": 7.0,
+    "security_priority_signals": ["kev", "epss"],
     "trusted_default_days": 2,
     "trusted_allowed_days": [1, 2, 3],
 }
@@ -54,12 +57,15 @@ EXCEPTION_FIELDS = (
     "target",
     "digest",
     "advisory",
+    "severity",
     "approved_by",
     "approved_at",
     "not_before",
     "expires_at",
     "consumed",
 )
+OPTIONAL_EXCEPTION_FIELDS = frozenset({"cvss", "kev", "epss"})
+VALID_SEVERITIES = frozenset({"critical", "high", "moderate", "medium", "low"})
 
 
 def _time(value: object) -> datetime:
@@ -124,18 +130,64 @@ def _result(result: str, reason: str, **extra) -> dict:
     return {"result": result, "reason": reason, **extra}
 
 
-def _exception(candidate: dict, row: dict, now: datetime, eligible: str) -> dict:
+def _exception(
+    candidate: dict, row: dict, now: datetime, eligible: str, policy: dict
+) -> dict:
     try:
-        if not isinstance(row, dict) or set(row) != set(EXCEPTION_FIELDS):
+        if not isinstance(row, dict):
+            raise ValueError("fields")
+        keys = set(row)
+        required = set(EXCEPTION_FIELDS)
+        if not required.issubset(keys) or not (keys - required).issubset(
+            OPTIONAL_EXCEPTION_FIELDS
+        ):
             raise ValueError("fields")
         if not str(row["advisory"]).startswith("https://"):
             raise ValueError("advisory")
+        severity = row["severity"]
+        if not isinstance(severity, str):
+            raise ValueError("severity")
+        severity = severity.strip().lower()
+        if severity not in VALID_SEVERITIES:
+            raise ValueError("severity")
+        cvss = row.get("cvss")
+        if cvss is not None and (
+            isinstance(cvss, bool)
+            or not isinstance(cvss, (int, float))
+            or not (0.0 <= float(cvss) <= 10.0)
+        ):
+            raise ValueError("cvss")
+        kev = row.get("kev")
+        if kev is not None and not isinstance(kev, bool):
+            raise ValueError("kev")
+        epss = row.get("epss")
+        if epss is not None and (
+            isinstance(epss, bool)
+            or not isinstance(epss, (int, float))
+            or not (0.0 <= float(epss) <= 1.0)
+        ):
+            raise ValueError("epss")
         if not isinstance(row["consumed"], bool):
             raise ValueError("consumed")
         start, end = _time(row["not_before"]), _time(row["expires_at"])
         approved = row["approved_at"] and _time(row["approved_at"])
     except ValueError, TypeError:
         return _result("REFUSED", "invalid_exception", eligible_after=eligible)
+    if severity not in set(policy["security_bypass_severities"]):
+        return _result(
+            "REFUSED",
+            "severity_below_threshold",
+            severity=severity,
+            eligible_after=eligible,
+        )
+    if cvss is not None and float(cvss) < float(policy["security_bypass_min_cvss"]):
+        return _result(
+            "REFUSED",
+            "cvss_below_threshold",
+            severity=severity,
+            cvss=float(cvss),
+            eligible_after=eligible,
+        )
     if any(row[key] != candidate.get(key) for key in ("service", "target", "digest")):
         return _result("REFUSED", "target_mismatch", eligible_after=eligible)
     if not row["approved_by"] or not approved:
@@ -148,6 +200,13 @@ def _exception(candidate: dict, row: dict, now: datetime, eligible: str) -> dict
         return _result("REFUSED", "expired", eligible_after=eligible)
     if now < start:
         return _result("WAIT", "exception_not_before", eligible_after=eligible)
+    extra: dict[str, object] = {"severity": severity}
+    if cvss is not None:
+        extra["cvss"] = float(cvss)
+    if kev is not None:
+        extra["kev"] = kev
+    if epss is not None:
+        extra["epss"] = float(epss)
     return _result(
         "PASS",
         "security_exception",
@@ -157,6 +216,7 @@ def _exception(candidate: dict, row: dict, now: datetime, eligible: str) -> dict
         exception_id=row["exception_id"],
         eligible_after=eligible,
         still_required=STILL_REQUIRED,
+        **extra,
     )
 
 
@@ -256,7 +316,7 @@ def decide(
         return _result("PASS", "soak_elapsed", via="soak", **detail)
     if exception is None:
         return _result("WAIT", "soak_not_elapsed", **detail)
-    return _exception(candidate, exception, now, eligible)
+    return _exception(candidate, exception, now, eligible, policy)
 
 
 def _age(days: int) -> str:
@@ -291,6 +351,10 @@ def renovate_findings(policy: dict, renovate: dict, now: datetime) -> list[str]:
         findings.append("vulnerability alerts must keep automerge off")
     elif "minimumReleaseAge" in alerts or "minimumReleaseAgeBuffer" in alerts:
         findings.append("vulnerability alerts must keep Renovate's built-in bypass")
+    if renovate.get("osvVulnerabilityAlerts") is not True:
+        findings.append(
+            "osvVulnerabilityAlerts must be enabled for multi-ecosystem security coverage"
+        )
     rules = renovate.get("packageRules") or []
     if any(rule.get("automerge") is True for rule in rules):
         findings.append("a packageRule enables automerge")

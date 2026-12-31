@@ -1,13 +1,13 @@
 ---
 title: "Dependency Version Management Policy"
-version: "1.5.10"
+version: "1.5.11"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0086"
 parent_ids:
@@ -59,7 +59,7 @@ Compose, Dockerfile 및 인라인 빌드 소스, derived registry, Renovate, 현
 | POL-0086-R17 | datasource가 릴리스 timestamp를 제공하는 정기 patch/minor 업데이트 | 필수: 설정된 7일 soak window를 따른다 | none | none |
 | POL-0086-R18 | timestamp 없는 registry의 업데이트 | 필수: Monday 일정과 필수 수동 검토를 유지한다 | none | none |
 | POL-0086-R19 | timestamp 없는 registry의 업데이트 | 금지: 7일 age 주장 | none | none |
-| POL-0086-R20 | 보안 경고 | 필수: 일반 대기를 우회하되 명시적 검토를 받는다 | none | none |
+| POL-0086-R20 | 보안 경고(R1 심각도 기준) | 필수: `severity in {high, critical}`(CVSS >= 7.0, CISA KEV·EPSS 우선) 보안 수정판만 0일 즉시 우회와 명시적 검토를 허용하고, `low`/`moderate` 경고는 일반 쿨다운(7일, major 14일)을 유지한다 | `python3 -m scripts.lib.supply_chain.release_age_gate` | 게이트 출력 |
 | POL-0086-R21 | 보안 경고가 긴급할 때 | 금지: 마이그레이션이나 롤백 증거 생략 | none | none |
 | POL-0086-R22 | 항상 | 금지: infra automerge 활성화 | none | none |
 | POL-0086-R23 | 항상 | 금지: self-host `allowedCommands` 확대 | none | none |
@@ -98,9 +98,9 @@ Compose, Dockerfile 및 인라인 빌드 소스, derived registry, Renovate, 현
 | POL-0086-R58 | 항상 | 금지: 머지를 적용·검증 증거로 삼기 | 수동 | none |
 | POL-0086-R59 | 수동·에이전트 업데이트 라운드 | 필수: R63의 release age와 R45의 major Dashboard 승인을 Renovate 밖의 갱신에도 똑같이 적용한다 | `python3 -m scripts.lib.supply_chain.release_age_gate` | 라운드 Task의 출시일·경과일 기록과 게이트 출력 |
 | POL-0086-R60 | 로컬 빌드 이미지 태그가 버전을 담을 때 | 필수: 태그 버전은 Dockerfile에서 같은 이름의 `FROM` 기준 이미지 버전(없으면 소스 빌드의 `ARG <이름>_VERSION`)과 같아야 하며, 지난 버전을 가리키는 태그를 두지 않는다. Renovate post-upgrade의 `sync-tech-stack-versions.sh --write`가 태그를 바꾸고 ledger는 이를 미검증 행으로 받는다 | `sync-tech-stack-versions.sh --check`(`local_image_tags`) | none |
-| POL-0086-R61 | 긴급 또는 심각한 보안 수정판이 7일 전에 필요할 때 | 필수: 예외 한 건은 서비스·대상 버전·image digest를 정확히 하나로 정하고, HTTPS 공식 advisory, 승인자와 승인 시각, `not_before`·만료 시각, 1회 소비 상태를 기록한다. 예외는 대기만 줄이며 호환성·backup/restore·적용 승인을 면제하지 않는다 | `python3 -m scripts.lib.supply_chain.release_age_gate` | 라운드 Task의 예외 기록과 게이트 출력 |
-| POL-0086-R62 | 예외를 쓸 때 | 금지: 대상·digest가 다르거나, 승인이 없거나, 이미 소비됐거나, 만료됐거나, 기간이 잘못된 예외로 7일 대기를 통과시키는 것 | `python3 -m scripts.lib.supply_chain.release_age_gate`(거부 종료 코드 2) | 게이트 출력 |
-| POL-0086-R63 | 버전 채택 | 필수: upstream 실제 release timestamp부터 patch·minor·digest 7일, major 14일 이상, R61 예외에 묶인 검증된 보안 수정 0일, trusted 항목 1~3일(기본 2일)을 기다린다. 값은 `infra/09-platform-ops/renovate/release-age-policy.json` 한 곳이 소유하고 Renovate와 수동 게이트가 같은 값을 쓴다 | `python3 -m scripts.lib.supply_chain.release_age_gate`와 Renovate parity 테스트 | 게이트 출력 |
+| POL-0086-R61 | `high`/`critical` 보안 수정판(CVSS >= 7.0, KEV·EPSS 우선)이 7일 전에 필요할 때 | 필수: 예외 한 건은 서비스·대상 버전·image digest를 정확히 하나로 정하고, HTTPS 공식 advisory, `severity`(`high`/`critical`)와 선택 `cvss`(>= 7.0)·`kev`·`epss`, 승인자와 승인 시각, `not_before`·만료 시각, 1회 소비 상태를 기록한다. `low`/`moderate` 경고는 0일 우회 대상이 아니며, 예외는 대기만 줄이고 호환성·backup/restore·적용 승인을 면제하지 않는다 | `python3 -m scripts.lib.supply_chain.release_age_gate` | 라운드 Task의 예외 기록과 게이트 출력 |
+| POL-0086-R62 | 예외를 쓸 때 | 금지: `severity`가 `low`/`moderate`이거나 `cvss < 7.0`이거나 대상·digest가 다르거나 승인이 없거나 이미 소비·만료·기간 오류인 예외로 7일 대기를 통과시키는 것 | `python3 -m scripts.lib.supply_chain.release_age_gate`(거부 종료 코드 2) | 게이트 출력 |
+| POL-0086-R63 | 버전 채택 | 필수: upstream 실제 release timestamp부터 patch·minor·digest 7일, major 14일 이상, R61 예외에 묶인 `high`/`critical`(CVSS >= 7.0, KEV·EPSS 우선) 보안 수정 0일(`low`/`moderate`는 일반 쿨다운 유지), trusted 항목 1~3일(기본 2일)을 기다린다. 값은 `infra/09-platform-ops/renovate/release-age-policy.json` 한 곳이 소유하고 Renovate(`osvVulnerabilityAlerts: true` 포함)와 수동 게이트가 같은 값을 쓴다 | `python3 -m scripts.lib.supply_chain.release_age_gate`와 Renovate parity 테스트 | 게이트 출력 |
 | POL-0086-R64 | release 시각 | 금지: PR 생성·최초 발견·rebase·merge 시각이나 미래·누락·시간대 없는 timestamp로 age를 주장하는 것. 게이트는 `timestamp_status: unverified`로 거부한다 | `python3 -m scripts.lib.supply_chain.release_age_gate`(거부 종료 코드 2) | 게이트 출력 |
 | POL-0086-R65 | 같은 tag/version의 OCI digest 또는 Action commit SHA가 바뀔 때 | 필수: `update_type: digest`로 분류하고 새 artifact의 게시 시각을 쓴다. 이전 artifact의 시각을 다시 쓰면 거부한다 | `python3 -m scripts.lib.supply_chain.release_age_gate`(`reused_release_timestamp`) | 게이트 출력 |
 | POL-0086-R66 | trusted 예외 | 필수: 정확한 ecosystem·package·source, patch/minor 범위, 1~3일, 소유자, 근거, 만료 시각을 가진 항목만 인정하고(후보의 `source`가 다르거나 없으면 일반 대기) 같은 항목의 Renovate packageRule을 둔다. 만료된 항목은 그 packageRule과 함께 제거하며 parity 테스트가 남은 항목을 거부한다. 보안 label·bot 이름·요청자 문구만으로는 어떤 대기도 줄지 않는다 | `python3 -m scripts.lib.supply_chain.release_age_gate`와 Renovate parity 테스트 | 정책 파일 항목 |
@@ -166,8 +166,7 @@ updater나 manager 범위가 같은 파일을 겹쳐 소유하게 만들지 않�
 - **속도 제한**: `minimumReleaseAge` 7일, major는 `matchUpdateTypes: ["major"]` packageRule로 14일,
   `prConcurrentLimit` 5, `prHourlyLimit` 2. 대기 일수의 정본은 `release-age-policy.json`(R63)이며
   `tests.lib.supply_chain.test_release_age_gate`가 `renovate.json5`와의 차이를 거부한다.
-  보안 경고(`vulnerabilityAlerts`)는 Renovate 기본 동작으로 `minimumReleaseAge`를 건너뛰고, 그 경우
-  `minimumReleaseAgeBuffer`(기본 30분)도 적용되지 않으므로 별도 설정을 두지 않는다. 일정·hourly 상한도
+  보안 경고(`vulnerabilityAlerts` 및 다중 생태계 `osvVulnerabilityAlerts: true`)는 Renovate 기본 동작으로 `minimumReleaseAge`를 건너뛰고, 그 경우 `minimumReleaseAgeBuffer`(기본 30분)도 적용되지 않으므로 별도 설정을 두지 않는다. 단, Renovate는 자체 `minimumReleaseAge`에서 심각도별 차등 필터를 제공하지 않으므로(Renovate 공식 `minimumReleaseAge`/`vulnerabilityAlerts` 문서 및 OSV 연동 기준), 실제 채택 판정은 수동 게이트(`release_age_gate.py`)가 R1 기준(`severity in {high, critical}`, `CVSS >= 7.0`, KEV/EPSS 우선)으로 소유하여 `low`/`moderate` 경고는 일반 7일(major 14일) 쿨다운을 유지한다. 일정·hourly 상한도
   보안 경고에는 적용되지 않는다. npm lock 생성 때의 `--before` 동기화가 보안 PR에도 남는지는 공식 문서가
   밝히지 않으므로 제한으로 남기고, 채택 판정은 수동 게이트의 0일 경로가 소유한다. `timestamp-optional`은
   유지한다: timestamp 없는 업데이트는 PR이 열릴 수 있지만 수동 게이트가 `unverified`로 채택을 거부한다.

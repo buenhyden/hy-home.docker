@@ -10,6 +10,9 @@
   "digest_days": 7,
   "major_days": 14,
   "security_days": 0,
+  "security_bypass_severities": ["critical", "high"],
+  "security_bypass_min_cvss": 7.0,
+  "security_priority_signals": ["kev", "epss"],
   "trusted_default_days": 2,
   "trusted_allowed_days": [1, 2, 3],
   "trusted_entries": []

@@ -54,6 +54,7 @@ def exception(**changes):
         "target": "v1.20.3-unprivileged",
         "digest": DIGEST,
         "advisory": "https://github.com/qdrant/qdrant/security/advisories/GHSA-test",
+        "severity": "high",
         "approved_by": "@buenhyden",
         "approved_at": "2026-12-02T00:00:00Z",
         "not_before": "2026-12-02T00:00:00Z",
@@ -231,6 +232,14 @@ class ReleaseAgeGateTests(unittest.TestCase):
             ("expired", exception(expires_at="2026-12-02T12:00:00Z")),
             ("invalid_window", exception(not_before="2026-12-05T00:00:00Z")),
             ("invalid_exception", exception(advisory="http://example.invalid/x")),
+            ("severity_below_threshold", exception(severity="low")),
+            ("severity_below_threshold", exception(severity="moderate")),
+            ("severity_below_threshold", exception(severity="medium")),
+            ("cvss_below_threshold", exception(severity="high", cvss=6.9)),
+            ("invalid_exception", exception(severity="unknown")),
+            ("invalid_exception", exception(severity="high", cvss=11.0)),
+            ("invalid_exception", exception(severity="high", kev="yes")),
+            ("invalid_exception", exception(severity="high", epss=1.5)),
         ]
         for reason, row in cases:
             with self.subTest(reason=reason, row=row):
@@ -238,6 +247,19 @@ class ReleaseAgeGateTests(unittest.TestCase):
                 self.assertEqual(
                     (result["result"], result["reason"]), ("REFUSED", reason)
                 )
+
+    def test_critical_and_high_with_cvss_kev_epss_pass_early(self):
+        for row in (
+            exception(severity="critical", cvss=9.8, kev=True, epss=0.92),
+            exception(severity="high", cvss=7.0, kev=False, epss=0.15),
+        ):
+            with self.subTest(row=row):
+                result = decide(CANDIDATE, EARLY, row)
+                self.assertEqual(
+                    (result["result"], result["via"]), ("PASS", "exception")
+                )
+                self.assertEqual(result["severity"], row["severity"])
+                self.assertEqual(result["cvss"], row["cvss"])
 
     def test_exception_before_not_before_waits(self):
         row = exception(not_before="2026-12-04T00:00:00Z")
@@ -388,6 +410,7 @@ class RenovateParityTests(unittest.TestCase):
             "security delay": lambda c: c["vulnerabilityAlerts"].update(
                 minimumReleaseAge="1 day"
             ),
+            "osv alerts off": lambda c: c.update(osvVulnerabilityAlerts=False),
             "unlisted trusted": lambda c: c["packageRules"].append(
                 {"matchPackageNames": ["qdrant/qdrant"], "minimumReleaseAge": "2 days"}
             ),

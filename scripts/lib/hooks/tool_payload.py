@@ -27,21 +27,58 @@ _GLOB_KEYS = frozenset({"glob", "filePattern", "file_pattern", "include"})
 # `includePaths`, `exclude_paths` and the like hold selection patterns.
 _PATTERN_PATHS_KEY = re.compile(r"(?i)(?:include|exclude|select)_?paths$")
 _SESSION_SCRATCHPAD = re.compile(r"/tmp/claude-\d+/[^/]+/[^/]+/scratchpad/[^/].*")
+_ANTIGRAVITY_CONVERSATION_ID = re.compile(r"[A-Za-z0-9._-]{1,128}")
 
 
 class PayloadError(ValueError):
     """An edit cannot safely be mapped to repository targets."""
 
 
+def _is_antigravity_artifact(path: str) -> bool:
+    """Allow Antigravity's own conversation artifact directory when both env vars are set."""
+    app_data = os.environ.get("ANTIGRAVITY_APP_DATA_DIR", "")
+    conv_id = os.environ.get("ANTIGRAVITY_CONVERSATION_ID", "")
+    if not app_data or not conv_id:
+        return False
+    if not _ANTIGRAVITY_CONVERSATION_ID.fullmatch(conv_id) or conv_id in {".", ".."}:
+        return False
+    app_pure = PurePosixPath(app_data)
+    if (
+        not app_pure.is_absolute()
+        or app_pure.as_posix() != app_data
+        or ".." in app_pure.parts
+    ):
+        return False
+    brain_dir = app_pure / "brain" / conv_id
+    pure = PurePosixPath(path)
+    if not pure.is_relative_to(brain_dir) or pure == brain_dir:
+        return False
+    # Reject symlink components between brain_dir and the target so an artifact
+    # path cannot redirect outside the conversation brain directory.
+    current = Path(app_pure.as_posix())
+    for part in pure.relative_to(app_pure).parts:
+        current = current / part
+        try:
+            metadata = current.lstat()
+        except FileNotFoundError:
+            break
+        if stat.S_ISLNK(metadata.st_mode):
+            return False
+    return True
+
+
 def _repository_edit(root: Path, path: str) -> bool:
-    """A session scratchpad is outside edit policy, unless the repository
-    itself lives there: a path inside the project root is always guarded."""
+    """A session scratchpad or Antigravity conversation artifact directory is
+    outside edit policy, unless the repository itself lives there: a path
+    inside the project root is always guarded."""
     pure = PurePosixPath(path)
     if pure.as_posix() != path or ".." in pure.parts:
         return True
     if pure.is_relative_to(PurePosixPath(root.as_posix())):
         return True
-    return not _SESSION_SCRATCHPAD.fullmatch(path)
+    if _SESSION_SCRATCHPAD.fullmatch(path):
+        return False
+    return not _is_antigravity_artifact(path)
 
 
 def decode_payload(raw: str) -> dict[str, object]:

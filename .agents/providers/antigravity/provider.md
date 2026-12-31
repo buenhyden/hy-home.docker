@@ -1,13 +1,13 @@
 ---
 title: "Antigravity Provider Adapter"
-version: "1.3.8"
+version: "1.3.9"
 type: "governance/provider"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: antigravity provider adapter
   layer: provider
-updated: "2026-12-30"
+updated: "2026-12-31"
 runtime: "antigravity"
 ---
 
@@ -137,7 +137,7 @@ Discovery of the other generated files, role invocation, the deny effect, hook t
 `--sandbox` terminal restriction are NOT_RUN, and so are native skill
 discovery, one correct relevance selection and one near-miss non-selection.
 The owner observes them in an Antigravity session opened on this checkout:
-list the loaded skills and confirm each of the 24 names resolves to
+list the loaded skills and confirm each of the 25 names resolves to
 `.agents/skills/<skill_id>/SKILL.md` with the file's SHA-256 and no personal
 or plugin skill of the same name; ask a request that matches one description
 (for example "plan the approved Spec into exact files and checks") and

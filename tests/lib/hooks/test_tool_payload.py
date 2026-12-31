@@ -168,6 +168,66 @@ class NativeEditPayloadTests(unittest.TestCase):
                     self.root, {"tool_name": "Write", "tool_input": {"file_path": path}}
                 )
 
+    def test_antigravity_artifact_dir_is_not_a_repository_target(self) -> None:
+        app_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(app_dir.cleanup)
+        base = Path(app_dir.name).resolve().as_posix()
+        conv_id = "3d642c0d-3b13-4bf4-a715-7b37544965d4"
+        artifact = f"{base}/brain/{conv_id}/report.md"
+        nested = f"{base}/brain/{conv_id}/scratch/notes.md"
+        env = {
+            "ANTIGRAVITY_APP_DATA_DIR": base,
+            "ANTIGRAVITY_CONVERSATION_ID": conv_id,
+        }
+        with unittest.mock.patch.dict(os.environ, env, clear=False):
+            for allowed in (artifact, nested):
+                with self.subTest(allowed=allowed):
+                    self.assertEqual(
+                        (),
+                        edit_targets(
+                            self.root,
+                            {
+                                "tool_name": "Write",
+                                "tool_input": {"file_path": allowed},
+                            },
+                        ),
+                    )
+            for refused in (
+                f"{base}/brain/{conv_id}",
+                f"{base}/brain/{conv_id}/../other/report.md",
+                f"{base}/brain/other-conversation-id/report.md",
+                f"{base}/settings.json",
+            ):
+                with self.subTest(refused=refused), self.assertRaises(PayloadError):
+                    edit_targets(
+                        self.root,
+                        {"tool_name": "Write", "tool_input": {"file_path": refused}},
+                    )
+            # A symlink inside the brain dir cannot escape outside it.
+            brain = Path(base) / "brain" / conv_id
+            brain.mkdir(parents=True)
+            link = brain / "escape"
+            link.symlink_to("/tmp")
+            with self.assertRaises(PayloadError):
+                edit_targets(
+                    self.root,
+                    {
+                        "tool_name": "Write",
+                        "tool_input": {"file_path": f"{link.as_posix()}/pwn.md"},
+                    },
+                )
+        # Without the env vars, the same path is refused.
+        with unittest.mock.patch.dict(
+            os.environ,
+            {"ANTIGRAVITY_APP_DATA_DIR": "", "ANTIGRAVITY_CONVERSATION_ID": ""},
+            clear=False,
+        ):
+            with self.assertRaises(PayloadError):
+                edit_targets(
+                    self.root,
+                    {"tool_name": "Write", "tool_input": {"file_path": artifact}},
+                )
+
     def test_a_repository_inside_a_scratchpad_is_still_guarded(self) -> None:
         """Only scratch files outside the project root are exempt."""
         from scripts.lib.hooks import tool_payload

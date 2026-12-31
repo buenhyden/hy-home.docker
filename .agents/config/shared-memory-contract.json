@@ -22,7 +22,7 @@
       "fenced",
       "verify_only"
     ],
-    "workspace_id_policy": "동일 canonical workspace의 in-place 전환은 workspace_id를 유지하고 generation을 회전한다. 별도 fresh clone/파생 프로젝트는 새 ID와 빈 store로 시작한다. 구 정본을 비활성화하고 단일정본·소유경계·대상경로를 재결속한 명시적 대체 이전만 같은 ID 인계를 허용한다.",
+    "workspace_id_policy": "An in-place transition of the same canonical workspace preserves workspace_id and rotates generation. A separate fresh clone or derived project starts with a new ID and an empty store. Carrying over the same ID is allowed only for an explicit replacement transfer that deactivates the old canonical checkout and rebinds the sole authority, ownership boundary, and target path.",
     "prohibited": [
       "credentials",
       "source transcript",
@@ -387,7 +387,7 @@
     "qa_execution_code": "excluded"
   },
   "transaction_limit": "Separate SQLite files are not assumed atomic as a set; maintenance/generation protocol and idempotent outbox are mandatory.",
-  "schema_implementation": "공통 core 이름·필드의 정확한 SQL table/view mapping을 제공한다. 기존 API는 adapter로 보존하며 legacy writer는 전환 완료 후 제거한다.",
+  "schema_implementation": "Provide exact SQL table and view mappings for common core names and fields. Preserve existing APIs through adapters and remove legacy writers after cutover completes.",
   "verification_token": {
     "required_binding": [
       "workspace_id",
@@ -419,16 +419,16 @@
         "verification_token_fingerprint"
       ],
       "raw_token_persisted": false,
-      "targets": "실제 store를 검증할 때는 run 소유의 새 격리 key만 쓴다. 기존 정상 record/cursor/outbox/표본을 덮어쓰지 않는다. 그렇지 못한 검사는 disposable candidate store에서 수행한다.",
-      "tracking": "각 쓰기와 같은 transaction에서 nullable verification_run_id를 record에 저장하거나 exact table/primary-key/revision에 결속한 owner index에 기록한다. spool/runtime 파일에도 같은 run binding을 둔다. 로그만으로 정리 범위를 추측하지 않는다.",
+      "targets": "When verifying a live store, write only new isolated keys owned by the run. Never overwrite existing normal records, cursors, outbox rows, or samples. Run any check that cannot isolate keys against a disposable candidate store.",
+      "tracking": "Record a nullable verification_run_id on each row in the same transaction or in an owner index bound to the exact table, primary key, and revision. Apply the same run binding to spool and runtime files. Never infer cleanup scope from logs alone.",
       "cleanup_order": [
-        "대표 정상 기능과 거절 사례를 실제 관측하고 복구 자료를 보존한 채 인수한다.",
-        "run admission/retry를 차단하고 해당 검증 child/connection/queue를 drain한다.",
-        "같은 generation의 제한 owner로 run 소유 memory/revisions/conflicts/source/usage, sessions/events/relations/cursors, analysis/candidate/review/outbox, spool/forecast/capacity/lease/임시 로그와 파생물을 정확히 제거한다.",
-        "A04A는 비검증 정상 자료와 metadata를 보존하고, P17은 빈 현재 세대·queue0·forecast표본0과 최소 재수집 방지 표식만 남은지 확인한다.",
-        "그 뒤 복구 종료와 소유 .workspace/제한 복구자료 정리를 수행하고 모든 binding을 재확인한 후 token을 회수하고 active로 전이한다."
+        "Observe representative allowed and rejected cases and accept the verification run while preserving recovery material.",
+        "Block new run admission and retries, and drain verification children, connections, and queues.",
+        "Under the bounded owner for the same generation, remove only run-owned memory revisions, conflicts, sources, usage, sessions, events, relations, cursors, analysis candidates, reviews, outbox rows, spool, forecast, capacity, lease, temporary logs, and derived outputs.",
+        "Confirm A04A preserves non-verification normal data and metadata, and P17 leaves an empty current generation with zero queued items, zero forecast samples, and only the minimal anti-reingest marker.",
+        "Complete recovery closure and owned temporary workspace cleanup, recheck all bindings, revoke the verification token, and transition to active."
       ],
-      "failure": "run 소유를 입증하지 못하거나 잔여 검증 쓰기/queue가 있으면 active 금지. 일괄 DELETE/정상자료 삭제로 통과시키지 않는다. 복구자료 삭제 후 실패는 같은 새 generation의 verify_only에서 재개한다."
+      "failure": "Activation is forbidden if run ownership cannot be proven or if verification writes or queued entries remain. Never pass by running a bulk DELETE or removing normal data. If cleanup fails after recovery material is removed, resume in verify_only under the same new generation."
     }
   },
   "cutover_sequence": [
@@ -451,26 +451,26 @@
     "p17": "bind and observe the actual new root SHA where it was not available before"
   },
   "capture_metadata_contract": {
-    "scope": "sessions.sqlite3의 필수 공통 core. selected_content/summary 또는 workspace 확장에 감춰 대체하지 않는다.",
-    "field_presence": "정규화 envelope에는 선언한 필드가 모두 존재한다. 미관측 값은 null과 해당 field_observations를 함께 직렬화하며 0, 빈 문자열, success 또는 not_applicable로 채우지 않는다.",
+    "scope": "Required common core of sessions.sqlite3. Never hide or replace it inside selected_content, summary, or workspace extensions.",
+    "field_presence": "Every declared field is present in the normalized envelope. Serialize unobserved values as null with matching field_observations; never substitute 0, empty string, success, or not_applicable.",
     "identity": {
-      "session_key": "required nonempty string; 수집 owner의 안정된 로컬 키. provider의 native ID를 가장하지 않는다. 기존 검증된 session ID는 충돌 없는 로컬 mapping으로 재사용할 수 있다.",
-      "session_id": "string|null; 실제 관측한 native session ID만 저장한다. native ID가 없으면 session_key만 유지하고 session_id=null, observation=unobserved 또는 확인된 unsupported로 둔다.",
-      "agent_id": "string|null; 실제 native agent ID. WBS unit ID, 로컬 worker PID 또는 수집 receipt로 채우지 않는다.",
-      "scope": "events와 capture_cursors는 session_key로 sessions에 연결한다. session_id는 native 값이며 provider와 함께 해석한다. workspace_id/generation은 store_meta와 검증한 admission이 소유한다. provider_surface는 실제 원천의 실행 표면을 구분하며 알 수 없는 과거 값을 추정하여 채우지 않는다."
+      "session_key": "required nonempty string; stable local key owned by the collector. Never impersonate a provider native ID. Verified existing session IDs may be reused as collision-free local mappings.",
+      "session_id": "string|null; store only an actually observed native session ID. When no native ID is available, keep session_key only and set session_id=null with observation=unobserved or confirmed unsupported.",
+      "agent_id": "string|null; actual native agent ID. Never populate with a WBS unit ID, local worker PID, or collection receipt.",
+      "scope": "Link events and capture_cursors to sessions via session_key. session_id is a native value interpreted together with provider. workspace_id and generation are owned by store_meta and verified admission. provider_surface distinguishes the actual source execution surface and never guesses unknown historical values."
     },
     "ownership": {
-      "events.task_id": "string|null; 사건 발생 시 승인된 request/task owner에 결속한 ID. task의 상태/승인 정본을 복제하지 않는 참조다.",
-      "events.request_revision": "integer|string|null; 같은 사건 시점에 관측한 request owner의 실제 revision token. 원본 타입과 값을 손실 없이 유지하며 workspace generation, lease revision, parser version에서 생성하지 않는다.",
-      "task_context": "한 native session에는 여러 task와 request revision이 올 수 있으므로 sessions에 단일 task_id/request_revision을 덮어써 정본으로 만들지 않는다. 필요한 session별 목록은 events에서 계산한 projection이다.",
-      "session_relations": "실제 관측한 native parent/child 관계만 소유한다. WBS task dependency, 계획된 delegate, command subprocess 관계는 별도 owner에 남긴다.",
-      "events.outcome": "관측 대상별 정규화 결과. 실행 결과는 작업 승인/검토/수락 상태의 정본이 아니다.",
-      "events.exit_code": "정확한 대상의 실제 숫자 종료 코드. native session/agent 종료와 로컬 collector 또는 shell command의 코드를 혼용하지 않는다.",
-      "sessions.terminal_event_id": "nullable event_id projection. 같은 session_key에서 native_session 대상의 실제 terminal 관측 사건만 연결한다. 도구/자식/collector 결과를 세션 결과로 올리지 않으며 이벤트 TTL 이후 dangling 참조를 유지하지 않는다."
+      "events.task_id": "string|null; ID bound to the approved request or task owner at event time. A reference only; never duplicates task status or approval authority.",
+      "events.request_revision": "integer|string|null; actual revision token of the request owner observed at event time. Preserve original type and value losslessly; never derive from workspace generation, lease revision, or parser version.",
+      "task_context": "Because one native session can carry multiple tasks and request revisions, never overwrite a single task_id or request_revision on sessions as authority. Per-session task lists are projections computed from events.",
+      "session_relations": "Owns only actually observed native parent/child relationships. WBS task dependencies, planned delegates, and command subprocess relations belong to their own separate owners.",
+      "events.outcome": "Normalized outcome per observed subject. An execution outcome is never authority for task approval, review, or acceptance.",
+      "events.exit_code": "Actual numeric exit code of the exact subject. Never mix native session or agent exit status with local collector or shell command exit codes.",
+      "sessions.terminal_event_id": "nullable event_id projection. Links only an observed terminal event for native_session under the same session_key. Never promote tool, child, or collector outcomes into session outcomes, and never retain dangling references past event TTL."
     },
     "field_types": {
-      "provider_version": "string|null; 실제 관측한 공급자 판본. 추측한 최신판을 입력하지 않는다.",
-      "parser_version": "required nonempty string; 실제 정규화한 adapter 판본. events에도 저장하여 resume 중 공급자/파서 판본 변경을 보존한다.",
+      "provider_version": "string|null; actually observed provider release version. Never fill in a guessed latest version.",
+      "parser_version": "required nonempty string; actual normalizing adapter version. Stored on events as well so provider or parser version changes across resumes remain visible.",
       "outcome_subject_kind": [
         "native_session",
         "native_agent",
@@ -479,8 +479,8 @@
         "collector",
         null
       ],
-      "outcome_subject_id": "string|null; subject_kind에 맞는 실제 식별. 미제공이면 observation에 이유와 근거 범위를 표시한다.",
-      "native_status": "string|null; 실제 native 상태의 허용된 짧은 token. 오류 본문이나 전체 도구 출력을 저장하는 필드가 아니다.",
+      "outcome_subject_id": "string|null; actual identifier matching subject_kind. If not provided, record reason and evidence scope in observations.",
+      "native_status": "string|null; allowed short token for actual native status. Never store error bodies or full tool output here.",
       "outcome": [
         "running",
         "completed",
@@ -490,13 +490,13 @@
         "timed_out",
         null
       ],
-      "exit_code": "integer|null; 음수나 플랫폼별 값을 임의 0/1로 정규화하지 않는다.",
-      "provider_surface": "string|null; 실제 관측한 제품 실행 표면. App, standalone IDE, IDE extension, CLI를 구분하고 문서의 지원 표를 설치 관측으로 대체하지 않는다.",
-      "model_name": "string|null; 해당 사건에서 실제 관측한 모델 식별자. provider_version이나 runtime provider로 재사용하지 않는다.",
-      "model_provider": "string|null; source 또는 검증한 모델 계약이 실제 제공한 공급자. 모델 문자열의 이름만으로 추정하지 않는다."
+      "exit_code": "integer|null; never coerce negative or platform-specific values into arbitrary 0 or 1.",
+      "provider_surface": "string|null; actually observed product execution surface. Distinguish App, standalone IDE, IDE extension, and CLI; never substitute a documentation support table for an installation observation.",
+      "model_name": "string|null; model identifier actually observed for the event. Never reuse as provider_version or runtime provider.",
+      "model_provider": "string|null; provider actually reported by the source or verified model contract. Never infer from substrings of the model name alone."
     },
     "observations": {
-      "field_observations_type": "고정 필드명을 키로 하는 typed metadata map. 각 entry는 status, reason, evidence_refs를 갖는다. 임의 텍스트 blob이나 selected_content/summary의 대체 저장소가 아니다.",
+      "field_observations_type": "Typed metadata map keyed by fixed field names. Each entry has status, reason, and evidence_refs. Never use as a free-text blob or a substitute for selected_content or summary.",
       "sessions_required_keys": [
         "session_id",
         "provider_version",
@@ -527,14 +527,14 @@
         "not_applicable"
       ],
       "status_rules": {
-        "observed": "실제 non-null 값과 한 개 이상의 유효한 evidence_ref가 필요하다. 원본에서 직접 관측하거나 명시한 adapter mapping으로 의미를 변환한 값이다.",
-        "unobserved": "value=null; 해당 필드가 제공/확인되지 않은 이유를 안전한 reason code로 남긴다. UNKNOWN은 보고 표시이며 숫자 exit_code나 실제 ID에 넣지 않는다.",
-        "unsupported": "value=null; 관측한 provider/판본/형식의 capability 근거가 있는 경우에만 사용한다. parser 미구현이나 조회 실패를 native 미지원으로 바꾸지 않는다.",
-        "redacted": "value=null; 정책에 따라 숨긴 값이다. 원문을 reason이나 evidence_refs에 복제하지 않는다.",
-        "expired": "value=null; 수명에 따라 제거했다는 뜻이며 값을 복구하거나 metadata TTL을 연장하지 않는다.",
-        "not_applicable": "value=null; 해당 event kind/subject에 그 필드가 의미 없다는 명시 규칙과 근거가 필요하다. 값이 없다는 이유만으로 사용하지 않는다."
+        "observed": "Requires an actual non-null value and at least one valid evidence_ref, either directly observed from source or mapped through an explicit adapter mapping.",
+        "unobserved": "value=null; record a safe reason code explaining why the field was not supplied or verified. UNKNOWN is for reporting only and is never placed in numeric exit_code or real IDs.",
+        "unsupported": "value=null; use only when capability evidence for the observed provider, version, and format proves native non-support. Never relabel an unimplemented parser or lookup failure as native unsupported.",
+        "redacted": "value=null; hidden by policy. Never copy raw text into reason or evidence_refs.",
+        "expired": "value=null; removed due to retention expiry. Never recover expired values or extend metadata TTL.",
+        "not_applicable": "value=null; requires an explicit rule and basis showing the field has no meaning for that event kind or subject. Never use solely because a value is absent."
       },
-      "reason": "관측되지 않은 모든 scalar에는 비어 있지 않은 안전한 reason code가 필요하다. 관측 값은 reason=null을 허용한다.",
+      "reason": "Every non-observed scalar requires a non-empty safe reason code. Observed values may set reason=null.",
       "evidence_ref_fields": [
         "kind",
         "source_ref",
@@ -551,59 +551,59 @@
         "process_wait",
         "legacy_record"
       ],
-      "evidence_rules": "source_ref는 허용한 source ID/경로 또는 canonical event ID다. source_identity는 실제 파일/record identity이며 source_cursor는 확인한 format과 offset/item/revision을 나타낸다. ephemeral 원본은 허용된 metadata snapshot을 event에 남긴다. 명령 문자열, 원문 본문, 비밀, 전역 홈 탐색 또는 과거 Git 객체 의존을 증거로 추가하지 않는다. source가 없거나 대응을 검증할 수 없으면 observed로 채우지 않는다.",
-      "source_cursor_type": "정해진 typed object: source_identity, source_format, offset_or_revision, head_digest. 실제 source가 주지 않은 값은 null과 이유를 metadata mapping에 남긴다. 숫자 offset만으로 파일 identity를 대체하지 않는다.",
-      "retention": "관측 metadata와 관계는 metadata TTL 90일 이내이며 원래 더 짧은 source/withdrawal 경계를 존중한다. 선택 본문 30일 만료가 내용 없는 독립 metadata를 자동 삭제하지는 않지만 관계/결과를 입증할 metadata 자체가 철회/만료되면 더 이상 observed로 재사용하지 않는다."
+      "evidence_rules": "source_ref is an allowed source ID, path, or canonical event ID. source_identity is the real file or record identity, and source_cursor records the verified format and offset, item, or revision. Ephemeral sources record an allowed metadata snapshot on the event. Never attach command strings, raw body text, secrets, global home scans, or historical Git object dependencies as evidence. Never mark observed when source correspondence cannot be verified.",
+      "source_cursor_type": "Fixed typed object: source_identity, source_format, offset_or_revision, head_digest. Any value not provided by the real source stays null with its reason in metadata mapping. A numeric offset alone never replaces file identity.",
+      "retention": "Observed metadata and relations stay within the 90-day metadata TTL and honor any shorter source or withdrawal boundary. 30-day selected content expiry does not automatically delete standalone content-free metadata, but once metadata proving a relation or outcome is withdrawn or expired, it is no longer reused as observed."
     },
     "task_binding_rules": [
-      "workspace admission의 실제 task_id/request_revision 및 사건 시점에 캡처한 token을 연결한다. branch, 최신 HEAD, 시간 근접성, 현재 열린 task 또는 최신 request revision으로 과거 사건을 채우지 않는다.",
-      "한쪽만 관측한 legacy 사건은 확인한 값만 보존하고 다른 값은 null과 이유로 둔다. task-bound 권한/승격/분석에 필요한 두 값이 확인되기 전에는 승인된 task 사건으로 승격하지 않는다.",
-      "후크에 task context가 없는 수집 허용 사건은 유효한 workspace/generation 경계 안에서 미관측 상태로 보관할 수 있다. 수집 허용은 task 쓰기 권한이나 정상 완료를 뜻하지 않는다."
+      "Bind the actual task_id and request_revision from workspace admission and the token captured at event time. Never backfill historical events from branch, latest HEAD, time proximity, currently open task, or latest request revision.",
+      "For legacy events with only one side observed, preserve the verified value and leave the other null with its reason. Do not promote to an approved task event until both values required for task-bound authority, promotion, or analysis are verified.",
+      "Collectible events without task context in a hook may be stored as unobserved within valid workspace and generation boundaries. Capture admission never implies task write permission or normal completion."
     ],
     "relation_rules": {
       "kind": "native_parent_child",
-      "creation": "session_relations는 실제 관측한 edge만 생성한다. 각 끝점은 provider와 적어도 하나의 실제 native session ID 또는 native agent ID를 가져야 하며, 관계를 보여주는 evidence_refs가 필요하다.",
-      "nullable_endpoints": "parent/child_session_key는 해당 session을 이 store가 수집하지 않았으면 null. session_id 또는 agent_id가 미제공이면 해당 값만 null로 둔다. 같은 native session의 서로 다른 agent도 실제 관계 근거가 있으면 표현할 수 있다.",
-      "unknown_relationship": "관계가 미관측이면 endpoint를 만들어 edge를 추가하지 않는다. sessions.lineage_observations의 parent/children에 status와 reason, evidence_refs를 둔다.",
-      "lineage_observations": "parent 및 children의 두 coverage entry는 observed/partial/unobserved/unsupported/redacted/expired를 사용한다. observed는 해당 방향의 확인한 source 범위를 뜻한다. row 0개만으로 root 또는 자식 없음 또는 전체 수집 완료를 결론내리지 않는다.",
-      "deduplication": "relation_id는 안정된 native 관계 source identity와 endpoint 범위를 결속한다. 같은 관계 재전달은 한 edge로, 서로 다른 child는 별도 edge로 유지한다.",
-      "forbidden_inference": "WBS 부모, spawn 요청의 계획, 같은 timestamp/폴더, shell PID, 자식의 자칭 메시지만으로 실제 native parent/child를 확정하지 않는다. 실제 provider 실행 반환/상태/허용 transcript를 확인한다."
+      "creation": "session_relations creates edges only from actually observed relationships. Each endpoint must carry a provider and at least one real native session ID or native agent ID, backed by evidence_refs proving the relation.",
+      "nullable_endpoints": "Set parent_session_key or child_session_key to null when that session is not captured by this store. Leave session_id or agent_id null individually when not supplied. Distinct agents within the same native session may also be represented when backed by real evidence.",
+      "unknown_relationship": "When a relationship is unobserved, do not fabricate endpoints or edges. Record status, reason, and evidence_refs under sessions.lineage_observations for parent and children.",
+      "lineage_observations": "Both parent and children coverage entries use observed, partial, unobserved, unsupported, redacted, or expired. observed denotes the verified source scope in that direction. Zero rows alone never prove root status, absence of children, or complete capture.",
+      "deduplication": "relation_id binds the stable native relation source identity and endpoint scope. Redelivering the same relation updates one edge; distinct children remain separate edges.",
+      "forbidden_inference": "Never assert a native parent/child edge from WBS parent, planned spawn requests, shared timestamp or directory, shell PID, or a child self-report alone. Verify against actual provider execution return, status, or allowed transcript."
     },
     "outcome_rules": [
-      "실제 source가 제공한 native_status와 adapter mapping을 보존한다. completed는 terminal 관측이며 succeeded 또는 exit_code=0과 같은 뜻이 아니다.",
-      "SessionEnd/Stop 이벤트만 받았으면 native event 종류만 기록할 수 있다. 실제 terminal 상태가 관측되지 않았다면 outcome도 null이다. terminal 상태가 실제 관측됐어도 exit status를 제공하지 않으면 exit_code=null, status=unobserved 또는 근거 있는 unsupported다.",
-      "process_wait의 실제 exit 코드는 그 local_command/collector 대상에만 붙인다. collector exit0, 자식 반환 문구, 테스트 PASS를 native session/agent exit0으로 복제하지 않는다.",
-      "충돌하거나 늦은 상태 관측은 별도 event로 보존하고 정해진 source ordering으로 projection한다. 보고서의 UNKNOWN과 측정된 0을 구분한다."
+      "Preserve actual native_status supplied by the source and its adapter mapping. completed indicates a terminal observation and does not equal succeeded or exit_code=0.",
+      "When only a SessionEnd or Stop event is received, record only the native event kind. If no real terminal status is observed, keep outcome=null. Even when terminal status is observed, if exit status is not supplied, keep exit_code=null with status=unobserved or grounded unsupported.",
+      "Attach process_wait exit codes only to that local_command or collector subject. Never copy collector exit 0, child prose, or test PASS into a native session or agent exit 0.",
+      "Preserve conflicting or late status observations as separate events and project by defined source ordering. Always distinguish reported UNKNOWN from measured 0."
     ],
     "legacy_mapping": [
-      "기존 provider/session 로컬 key를 session_key로 mapping하고 native ID 확인 여부를 분리한다. event ID, occurrence ID, source identity/cursor와 멱등성은 보존한다.",
-      "실제 task/request, parent/child, outcome/exit의 기존 metadata 컬럼을 공통 필드에 손실 없이 대응한다. 기존 structured envelope에 있으면 허용 source의 정확한 parser 경로를 명시해 추출한다.",
-      "선택 본문이나 summary의 자연어에서 task 관계/성공/exit 코드를 추론하지 않는다. 기존 source에 없는 값은 null+unobserved이며, 과거 유실 사건을 새 receipt로 복원했다고 주장하지 않는다.",
-      "새 필드 추가는 TTL 재시작, event ID 재발급, 승인 revision 재선택 또는 generation 권한 승격의 근거가 아니다. nullable 필드와 관측 근거의 mapping을 canonical profile에 등록한다."
+      "Map existing local provider/session keys to session_key while keeping native ID verification separate. Preserve event ID, occurrence ID, source identity/cursor, and idempotency.",
+      "Map existing task/request, parent/child, and outcome/exit metadata columns losslessly into common fields. When extracted from a structured envelope, declare the exact parser path over the allowed source.",
+      "Never infer task relations, success, or exit codes from natural language in selected content or summary. Values absent from the existing source stay null plus unobserved; never claim a lost historical event was restored from a new receipt.",
+      "Adding new fields never restarts TTL, reissues event IDs, reselects approval revisions, or elevates generation authority. Register nullable fields and observation evidence mappings in the canonical profile."
     ],
     "acceptance": [
-      "동일 session에 task A revision1, task A revision2, task B 사건을 넣었을 때 각각의 binding이 보존되고 session 한 행의 최신 task로 덮어쓰지 않는다.",
-      "실제 native parent/child와 WBS/로컬 subprocess만 있는 사례를 구분한다. 같은 session의 child agent 및 native ID 미제공 사례도 fabricated edge 없이 표현한다.",
-      "실제 command exit0, 실제 failure code, terminal만 관측/exit 미제공, hook 전달만 관측, parser 미지원과 native 미지원 사례가 각각 다른 metadata를 갖는다.",
-      "selected_content와 summary가 없거나 만료돼도 허용 TTL 안의 task·관계·결과 metadata와 근거 범위는 독립 조회된다. 철회/만료를 지나 observed의 증거로 재사용하지 않는다.",
-      "세 provider 실제 관측과 합성 fixture 결과를 분리하며 필드가 없다는 이유로 성공/0/root/완료를 생성하지 않는다.",
-      "Antigravity App/독립 IDE/IDE 확장/CLI·실제 Gemini CLI·출처 불명 gemini를 원천 근거에 맞춰 구분하고 모델 이름을 provider/제품판본으로 오인하지 않는다.",
-      "native payload에 generation이 없어도 신뢰된 현재 binding으로 안전하게 수집하며 임의 payload generation이나 stale binding은 권한으로 받아들이지 않는다."
+      "Events for task A revision 1, task A revision 2, and task B within one session keep distinct bindings and never overwrite one latest task on the session row.",
+      "Distinguish actual native parent/child relations from WBS or local subprocesses, representing same-session child agents and missing native IDs without fabricated edges.",
+      "Command exit 0, actual failure exit code, terminal-only without exit code, hook-delivery-only, unimplemented parser, and native unsupported each produce distinct metadata.",
+      "Task, relation, and outcome metadata and evidence scopes remain independently queryable within metadata TTL even when selected_content and summary are absent or expired, and withdrawn or expired metadata is never reused as observed evidence.",
+      "Separate live observations across the three providers from synthetic fixture results, never fabricating success, 0, root, or completion from missing fields.",
+      "Distinguish Antigravity App, standalone IDE, IDE extension, CLI, legacy Gemini CLI, and ambiguous gemini by source evidence, and never mistake a model name for runtime provider or product version.",
+      "Safely capture under trusted current bindings even when native payloads omit generation, and never accept arbitrary payload generation or stale bindings as authority."
     ],
     "legacy_adapter_mappings": {
-      "evidence_status": "6.0.0의 고정 blob source 정적 근거를 계승하며 6.1.0 최신 delta·완료 제외와 대조한다. 실제 native 실행의 관측 완료를 주장하지 않는다.",
+      "evidence_status": "Inherits pinned static blob evidence from 6.0.0 reconciled against 6.1.0 deltas; does not claim live native runtime acceptance.",
       "blog": {
         "source_paths": [
           "scripts/lib/runtime/session-capture.mjs",
           "scripts/lib/runtime/session-store.mjs"
         ],
         "mapping": [
-          "record.request_revision/session_id/agent_id/parser_version과 source_refs/transcript identity를 대응한다.",
-          "kind=tool-result의 허용된 구조화 tool_result JSON에서 실제 정수 exit_code가 있으면 tool_call 대상의 exit_code로, 원래 outcome token은 native_status와 근거로 보존한다."
+          "Map record.request_revision, session_id, agent_id, parser_version, and source_refs or transcript identity.",
+          "When allowed structured tool_result JSON for kind=tool-result carries an integer exit_code, map it to tool_call exit_code and preserve the original outcome token as native_status and evidence."
         ],
         "limits": [
-          "request_revision만으로 task_id를 생성하지 않는다.",
-          "expected_failure는 session 성공이 아니다. 만료됐거나 code가 없는 tool_result에서 숫자를 생성하지 않는다. 새 collector는 허용된 결과 metadata를 본문과 분리한다."
+          "Never synthesize task_id from request_revision alone.",
+          "expected_failure is not session success. Never fabricate numbers from expired or code-less tool_result records. New collectors separate allowed outcome metadata from body text."
         ]
       },
       "docker": {
@@ -611,13 +611,13 @@
           "scripts/lib/hooks/session_capture.py"
         ],
         "mapping": [
-          "A04가 수리한 event identity/source/offset 의미를 유지한다.",
-          "새 adapter는 구조화 tool_response.exit_code/exitCode를 tool_call metadata로 보존한다."
+          "Preserve the event identity, source, and offset semantics fixed in A04.",
+          "New adapters preserve structured tool_response.exit_code or exitCode as tool_call metadata."
         ],
         "limits": [
-          "기존 provider_version은 payload.model 또는 payload.version이므로 검증된 CLI version만 공통 provider_version에 대응한다. 모델 token은 허용 확장/모델 owner에 보존하며 native 판본으로 오인하지 않는다.",
-          "기존 tool_result 오류 텍스트/failure event는 숫자 code가 아니다. 실제 원본이 없으면 exit_code=null이다. 성공 행이 없는 것은 성공의 증거가 아니다.",
-          "기존 capture core에 없는 task_id/request_revision/native 관계는 실제 source 없이 채우지 않는다."
+          "Because legacy provider_version held payload.model or payload.version, map only verified CLI versions to common provider_version; keep model tokens in the model field and never mistake them for native product versions.",
+          "Legacy tool_result error text or failure events are not numeric exit codes. Without real source evidence, keep exit_code=null. Absence of failure rows is not proof of success.",
+          "Never backfill task_id, request_revision, or native relations absent from the legacy capture core without real source evidence."
         ]
       },
       "k8s": {
@@ -626,12 +626,12 @@
           "scripts/work_observe.py"
         ],
         "mapping": [
-          "session.parent_id, SubagentStart event.detail의 agent ID, 실제 SubagentStop 관측을 대조해 native edge를 구성한다.",
-          "합성 <parent>/agent/<id>는 session_key로 보존한다. 실제 child agent ID만 native 필드로 분리하고 child session ID가 없으면 null로 둔다."
+          "Reconcile session.parent_id, SubagentStart event.detail agent IDs, and actual SubagentStop observations to construct native edges.",
+          "Preserve synthetic <parent>/agent/<id> as session_key; separate only actual child agent IDs into native fields and leave missing child session IDs null."
         ],
         "limits": [
-          "record.error는 정확한 종료 코드가 아니다. 허용된 Codex exec_command_end 원본에 실제 code가 남아 있을 때만 대응한다.",
-          "session.ended와 work_observe ended/open은 lifecycle 관측이지 성공/exit0이 아니다. 미스캔 child와 실제 스캔 child를 구분한다."
+          "record.error is not an exact exit code; map numeric exit codes only when preserved from allowed Codex exec_command_end raw sources.",
+          "session.ended and work_observe ended/open are lifecycle observations, not success or exit 0. Distinguish unscanned children from actually scanned children."
         ]
       },
       "template": {
@@ -640,12 +640,12 @@
           "scripts/lib/capture_events.py"
         ],
         "mapping": [
-          "session_id/agent_id/event와 허용된 spool의 agent_transcript_path를 대조해 실제 관측 관계만 옮긴다.",
-          "새 adapter는 구조화 tool_response의 실제 code를 outcome/exit metadata로 보존한다."
+          "Reconcile session_id, agent_id, events, and allowed spool agent_transcript_path to migrate only actually observed relations.",
+          "New adapters preserve actual numeric exit codes from structured tool_response as outcome/exit metadata."
         ],
         "limits": [
-          "기존 event에 task/revision/숫자 exit 컬럼이 없고 성공 도구 호출은 저장하지 않는 분기가 있다. event 부재는 성공의 근거가 아니다.",
-          "unclassified:*는 관측 제약이며 failure/exit1이 아니다. 필요한 관계 근거가 만료됐으면 lineage=unobserved/partial로 둔다."
+          "Legacy events lacked task, revision, and numeric exit columns and skipped successful tool calls; absence of events is not evidence of success.",
+          "unclassified:* marks an observation limit, not failure or exit 1. When required relation evidence has expired, record lineage as unobserved or partial."
         ]
       }
     },
@@ -653,36 +653,36 @@
       "antigravity": {
         "provider": "antigravity",
         "human_label": "Antigravity",
-        "surface_binding": "현재 입력한 App/standalone IDE/IDE extension/CLI surface·제품판본·인증종류를 관측한다. 원문 경로의 이름만으로 설치 surface를 확정하지 않는다.",
-        "source": "신뢰된 hook가 제공한 transcriptPath와 검증한 conversationId/workspacePaths/cwd. 전역 홈 탐색이나 다른 workspace 일괄 수집 금지.",
-        "source_format": "jsonl; 개별 record schema는 실제 설치판의 허용된 대표 표본으로 decoder를 검증한다. Claude/Codex parser 재사용이나 임의 record schema 가정 금지.",
+        "surface_binding": "Observe the active App, standalone IDE, IDE extension, or CLI surface, product version, and auth kind. Never determine installed surface from raw path names alone.",
+        "source": "Trusted hook-supplied transcriptPath plus verified conversationId, workspacePaths, and cwd. Global home directory scanning and cross-workspace bulk collection are forbidden.",
+        "source_format": "jsonl; verify decoder against representative allowed samples of the installed version. Never reuse Claude or Codex parsers or assume undocumented record schemas.",
         "field_mapping": {
-          "conversationId": "session_id; 실제 UUID 원천을 보존하며 내부 session_key와 구분",
-          "hookEventName": "native_kind; D03에서 공식 지원한 event만 허용",
-          "modelName": "events.model_name; 제품판본이나 runtime provider가 아님",
-          "toolCall.id": "tool_call 대상 식별/사건 결합. session ID 또는 task ID가 아님",
-          "toolCall.name/args": "허용한 최소 event metadata에만 대응. 전체 arguments를 자동 보관하지 않음",
-          "stepIdx/invocationNum/initialNumSteps": "해당 event의 실제 반복 위치. 새 사용자 요청·task·native turn ID로 자동 사용하지 않음",
-          "error": "실패 관측. 구조화 process exit_code가 아니므로 오류 문자열에서 숫자 추정 금지",
-          "Stop.terminationReason/fullyIdle/continuationActive": "종료 루프 관측. 실제 terminal·성공·전체 child drain·exit0과 구분"
+          "conversationId": "session_id; preserve the native UUID and keep it distinct from internal session_key",
+          "hookEventName": "native_kind; admit only events officially supported in D03",
+          "modelName": "events.model_name; neither product version nor runtime provider",
+          "toolCall.id": "tool_call subject identifier and event join key; neither session ID nor task ID",
+          "toolCall.name/args": "map only allowed minimal event metadata; never auto-store full arguments",
+          "stepIdx/invocationNum/initialNumSteps": "actual iteration position for the event; never auto-promote to a new user request, task, or native turn ID",
+          "error": "failure observation; not a structured process exit_code, so never infer integers from error strings",
+          "Stop.terminationReason/fullyIdle/continuationActive": "stop-loop observation; distinct from real terminal completion, success, full child drain, or exit 0"
         },
-        "request_binding": "새 사용자 occurrence는 허용 transcript의 검증한 위치와 task owner로 결속한다. 반복 PreInvocation이나 같은 lastUserInput의 hash만으로 새 요청/중복 요청을 단정하지 않는다.",
-        "generation_binding": "native payload가 보장하는 field가 아니다. 신뢰된 workspace adapter가 실제 identity/admission에서 결속하고 writer가 변경 직전 검증한다.",
-        "parent_child": "실제 invoke_subagent 반환/상태/허용 transcript에서 관측한 conversation edge만 등록한다. 미제공 parent field는 null+unobserved이며 계획된 WBS나 PID로 합성하지 않는다.",
-        "output_contract": "PostToolUse 관측은 빈 JSON, PreToolUse는 유효 native allow/deny와 이유, Stop 수집은 필수 decision=stop으로 종료를 허용한다(공식 계약은 continue 외 값이면 종료 허용). provider별 동작을 서로 복사하지 않는다.",
+        "request_binding": "Bind new user occurrences to verified positions in the allowed transcript and task owner. Never infer a new or duplicate request solely from repeated PreInvocation calls or identical lastUserInput hashes.",
+        "generation_binding": "Not a guaranteed field of native payloads. The trusted workspace adapter binds it from verified identity and admission, and the writer rechecks immediately before commit.",
+        "parent_child": "Register only conversation edges observed from actual invoke_subagent returns, status, or allowed transcripts. Missing parent fields stay null plus unobserved and are never synthesized from WBS plans or PIDs.",
+        "output_contract": "PostToolUse observation returns empty JSON, PreToolUse returns valid native allow/deny with reason, and Stop capture allows stopping without returning continue. Never copy behavior across providers.",
         "unknowns": [
-          "timeout/프로세스 오류/잘못된 JSON의 native fail-open/closed 처리",
-          "resume마다 SessionStart 재발화 여부",
-          "transcript 각 행의 안정 schema",
-          "모든 도구의 정형 exit code",
-          "hook 프로세스의 실제 terminal sandbox 포함 여부"
+          "native fail-open or fail-closed handling on hook timeout, process error, or malformed JSON",
+          "whether SessionStart refires on every resume",
+          "stable per-line transcript schema",
+          "structured exit codes across all tools",
+          "whether hook processes run inside the terminal sandbox"
         ],
         "acceptance": [
-          "실제 hook 로딩/허용/deny 관측과 단위 fixture 결과를 분리",
-          "동일 사용자 텍스트 재제출과 반복 invocation 구분",
-          "partial JSONL/rotation/재전달/Stop fullyIdle=false 처리",
-          "multi-workspace source 귀속 및 다른 workspace 수집 거절",
-          "late Stop/old source/old generation이 P17 이후 새 세대를 채우지 않음"
+          "separate live hook loading, allow, and deny observations from unit fixture results",
+          "distinguish identical repeated user input from repeated model invocations",
+          "handle partial JSONL, rotation, redelivery, and Stop fullyIdle=false",
+          "enforce multi-workspace source attribution and reject other workspaces",
+          "prevent late Stop, old source, or old generation events from polluting a new post-P17 generation"
         ],
         "sources": [
           "AGY002",
@@ -694,11 +694,11 @@
     }
   },
   "provider_identity_policy": {
-    "runtime_provider": "실행 제품을 뜻한다. modelName 또는 모델 공급자로 provider를 결정하지 않는다.",
-    "legacy_gemini_cli": "실제 기존 Gemini CLI 자료는 gemini-cli의 legacy 출처로 구별한다. 이는 신규 지원 provider를 추가하라는 요구가 아니다.",
-    "ambiguous_gemini": "출처를 확인하기 전 원래 표기와 evidence를 보존하여 unresolved로 처리한다. Antigravity로 일괄 재태깅하지 않는다.",
-    "migration": "2.0.0 reader/decoder 호환과 nullable mapping을 먼저 구현한다. 각 설치의 실제 schema/storage_revision 계약에 맞게 명시 migration하며 SQLite PRAGMA나 기존 DB 판본을 이 문자열로 임의 덮어쓰지 않는다."
+    "runtime_provider": "Identifies the executing product. Never determine runtime provider from modelName or model vendor.",
+    "legacy_gemini_cli": "Classify actual historical Gemini CLI data under the legacy gemini-cli provenance; this does not add a newly supported runtime provider.",
+    "ambiguous_gemini": "Preserve original labels and evidence as unresolved until provenance is verified; never bulk-retag as Antigravity.",
+    "migration": "Implement 2.0.0 reader and decoder compatibility with nullable mappings first. Perform explicit schema and storage_revision migrations per installation without arbitrarily overwriting SQLite PRAGMAs or existing DB versions."
   },
-  "providers_meaning": "신규 native 실행·쓰기의 허용목록이다. 실제 과거 gemini-cli 또는 미확인 source의 보존reader allowlist를 뜻하지 않는다.",
-  "legacy_read_policy": "권위있는 원천/형식/목적/identity를 확인한 legacy source만 provenance를보존하여읽는다. ambiguous gemini는 unresolved/null관측을유지하고신규writer admission으로우회하지않는다."
+  "providers_meaning": "Allowlist for new native execution and writes only; not a preservation-reader allowlist for historical gemini-cli or unverified sources.",
+  "legacy_read_policy": "Read only legacy sources whose authoritative origin, format, purpose, and identity are verified while preserving provenance. Keep ambiguous gemini records unresolved with null observations and never bypass new writer admission."
 }
