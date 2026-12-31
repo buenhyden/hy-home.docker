@@ -1,6 +1,6 @@
 ---
 title: "Application Authentication Integration Guide"
-version: "1.10.14"
+version: "1.10.15"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
@@ -416,7 +416,7 @@ TCP router는 두지 않는다.
 | `drive-export-read`, `drive-export-ack`, `drive-note-read`, `drive-note-ack` | Blog-data Gateway 단일 범위 Bearer(`drive_read`, `drive_ack`); 정확한 경로·메서드만, 출발지 `<BLOG_EXPORT_RECEIVER_IP>/32` |
 | `blog-mail-triage-read`, `blog-mail-triage` | Blog-data Gateway Bearer(운영자 `gmail` `read`·`triage` credential, blog-data SPEC-0175); `GET /v1/candidates`(쿼리 허용), `POST /v1/candidates/{uuid}/triage` 두 경로만, 출발지 `192.168.0.22/32` |
 | `wiki-mcp`, `wiki-search`, `wiki-related`, `wiki-evidence` | LLM Wiki API가 요청마다 확인하는 호출자별 만료 Bearer(DB의 SHA-256, `callers end`로 폐기); `/mcp`, `POST /v1/search`, `POST /v1/related`, `GET /v1/evidence/{uuid}/{n}`만, 출발지 `<HERMES_OTLP_SOURCE_IP>/32`(서버 B의 Hermes와 Obsidian 플러그인). `/mcp`의 쓰기 도구는 경로로 막지 못하므로 Hermes에는 `evidence:read`만 준다 |
-| `wiki-library-files`, `wiki-library-links`, `wiki-library-list` | 같은 방식의 호출자별 만료 Bearer; `POST /v1/library/files`(PDF, 20,000,000바이트), `POST /v1/library/links`, `GET /v1/library`만, 같은 출발지(서버 B의 hy-home.receiver 앱). 앱에는 `document:add`만 주므로 검색할 수 없고, Hermes와 플러그인의 Bearer는 403이다. 파일 본문은 Traefik이 버퍼 없이 넘기고 크기는 Wiki가 센다. 60초 안에 다 보내지 못하면 Traefik이 먼저 연결을 끊는다 |
+| `wiki-library-files`, `wiki-library-links`, `wiki-library-list` | 같은 방식의 호출자별 만료 Bearer; `POST`·`PUT`·`DELETE /v1/library/files`(PDF, 20,000,000바이트), `POST /v1/library/links`, `GET /v1/library`만, 같은 출발지(서버 B의 hy-home.receiver 앱). 앱에는 `document:add`만 주므로 검색할 수 없고, 바꾸기(`PUT`)와 지우기(`DELETE`)는 소유자가 `document:remove`를 함께 줄 때까지 403이다. Hermes와 플러그인의 Bearer는 403이다. 파일 본문은 Traefik이 버퍼 없이 넘기고 크기는 Wiki가 센다. 60초 안에 다 보내지 못하면 Traefik이 먼저 연결을 끊는다 |
 | `crawl4ai-api` | `crawl4ai-gate`가 확인하는 소비자별 Bearer(SHA-256 목록, 폐기 가능); `POST /crawl`만, retry 없는 `gateway-machine-chain@file`(POL-0091-R26~R28) |
 | `firecrawl-api` | `firecrawl-gate`가 확인하는 소비자별 만료 Bearer(SHA-256 목록, 폐기 가능); v2 search·scrape·map·crawl과 자기 crawl 상태·취소만, retry 없는 `gateway-machine-chain@file`(POL-0113) |
 | `grafana-static` | SSO 인증 예외: 정확히 `/favicon.ico`와 `/robots.txt`의 GET/HEAD만 해당하며 `gateway-standard-chain@file`은 유지한다. 범위와 승인은 아래 Scope and current limitations와 POL-0079가 소유한다. |

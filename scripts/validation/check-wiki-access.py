@@ -3,8 +3,9 @@
 
 The access policy is refused when a machine route accepts a browser SSO
 session, when a server B (Windows .22) principal can reach an A-only route or
-write anything but new files for the library, when a route names a right the Wiki does not have, when anyone but the provisioner on server A (Linux .13) can manage a
-store, when a machine
+change anything but the files of the library, when a caller of the library may do
+anything else or runs on server A, when a route names a right the Wiki does not have,
+when anyone but the provisioner on server A (Linux .13) can manage a store, when a machine
 credential lacks its lifetime, rotation or revocation, when a Qdrant grant
 names a wildcard, vault-notes or an over-long lifetime, when a database grant
 names the owner or an unknown role, and when an OpenBao policy is missing, can
@@ -48,14 +49,20 @@ WIKI_RIGHTS = {
     "job:cancel",
     "evidence:read",
     "document:add",
+    "document:remove",
     "page:propose",
     "page:review",
 }
-# Server B reads. One route takes files and links for the library; it holds that right
-# alone, so no bearer of server B can both read and add.
+# Server B reads. One route changes the library: it adds files and links, and replaces
+# or deletes a file. Its caller holds the library rights alone, so no bearer of server B
+# can both read and change. A caller that may remove may also add.
 SERVER_B_RIGHTS = {"evidence:read"}
-ADD_RIGHTS = {"document:add"}
-ADD_GRANTS = {"library": ["add"]}
+LIBRARY_RIGHTS = {"document:add", "document:remove"}
+LIBRARY_METHODS = {"GET", "POST", "PUT", "DELETE"}
+LIBRARY_CALLERS = (
+    ({"document:add"}, {"library": ["add"]}),
+    (LIBRARY_RIGHTS, {"library": ["add", "remove"]}),
+)
 SERVER_B_PATHS = {
     "/",
     "/mcp",
@@ -95,16 +102,17 @@ def check_access(
             )
         if unknown := set(route["scopes"]) - WIKI_RIGHTS:
             errors.append(f"route {route['id']}: unknown rights {sorted(unknown)}")
-        if "/v1/library" in route["paths"] or ADD_RIGHTS & set(route["scopes"]):
+        if "/v1/library" in route["paths"] or LIBRARY_RIGHTS & set(route["scopes"]):
             if (
                 route["paths"] != ["/v1/library"]
-                or set(route["scopes"]) != ADD_RIGHTS
+                or route["from"] != ["B"]
+                or set(route["scopes"]) != LIBRARY_RIGHTS
                 or (route["kind"], route["auth"]) != ("machine", "bearer")
-                or not set(route["methods"]) <= {"GET", "POST"}
+                or not set(route["methods"]) <= LIBRARY_METHODS
             ):
                 errors.append(
-                    f"route {route['id']}: document:add needs the library route, a bearer"
-                    " and GET or POST, and no other right"
+                    f"route {route['id']}: the library rights need the library route, server"
+                    " B, a bearer and GET, POST, PUT or DELETE, and no other right"
                 )
         elif "B" in route["from"] and set(route["scopes"]) - SERVER_B_RIGHTS:
             errors.append(f"route {route['id']}: server B gets only evidence:read")
@@ -135,9 +143,12 @@ def check_access(
             errors.append(
                 f"{name}: scopes {sorted(set(p['scopes']) - allowed_scopes)} exceed its routes"
             )
-        if set(p["scopes"]) & ADD_RIGHTS:
-            if set(p["scopes"]) != ADD_RIGHTS or grants != ADD_GRANTS:
-                errors.append(f"{name}: document:add stands alone and only adds files")
+        if set(p["scopes"]) & LIBRARY_RIGHTS or "library" in grants:
+            if (set(p["scopes"]), grants) not in LIBRARY_CALLERS:
+                errors.append(
+                    f"{name}: the library rights are add, or add and remove, and"
+                    " nothing else"
+                )
         elif "B" in p["hosts"] and any(set(a) - READ_ONLY for a in grants.values()):
             errors.append(f"{name}: a server B principal may only read")
         if any("manage" in a for a in grants.values()) and (

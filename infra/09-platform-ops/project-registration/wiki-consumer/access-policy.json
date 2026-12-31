@@ -68,7 +68,9 @@
       ],
       "methods": [
         "GET",
-        "POST"
+        "POST",
+        "PUT",
+        "DELETE"
       ],
       "auth": "bearer",
       "kind": "machine",
@@ -76,7 +78,8 @@
         "B"
       ],
       "scopes": [
-        "document:add"
+        "document:add",
+        "document:remove"
       ]
     },
     {
