@@ -1,13 +1,13 @@
 ---
 title: "Study Note Relay"
-version: 0.1.5
+version: 0.1.6
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: specs
 artifact_id: "SPEC-0009"
 parent_ids:
@@ -24,7 +24,7 @@ created: "2026-12-29"
 Four study trackers in Google Drive name the finished study documents. The Blog-data
 Gateway has a queue for them, and a receiver app on the owner's Windows host writes them
 into the vault as notes. This Spec carries the documents from Drive to that queue, and three
-personal reports to the queue of the reports, in support of [REQ-0008](../../01.requirements/0008-workflow.md) FR-0003.
+personal reports to the queue of the reports, in support of [REQ-0008](../../01.requirements/0008-workflow.md) FR-0006.
 
 ### Consumers
 
