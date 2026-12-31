@@ -745,6 +745,39 @@ def _runner_script(head: str, arguments: list[str]) -> str | None:
     return None
 
 
+_SESSION_KEY = re.compile(r"(?i)pid|session_?id")
+
+
+def tool_shell_text(tool_input: dict[str, object]) -> str:
+    """The shell text an MCP tool input carries, one command per line.
+
+    `input` is text typed into a running process only beside a process or
+    session id. A list is an argument vector, so the script that a runner such
+    as `bash -lc` receives gets its own line; `commands` may also list commands.
+    """
+    keys = ["command", "cmd", "commands"]
+    if any(_SESSION_KEY.fullmatch(key) for key in tool_input):
+        keys.append("input")
+    pending = [(key, tool_input.get(key)) for key in keys]
+    lines: list[str] = []
+    for key, value in pending:  # grows while it is read, for nested vectors
+        if isinstance(value, str):
+            lines.append(value)
+        if not isinstance(value, list):
+            continue
+        words = [word for word in value if isinstance(word, str)]
+        if key == "commands":
+            lines.extend(words)
+            pending.extend(("command", v) for v in value if isinstance(v, list))
+        lines.append(shlex.join(words))
+        for index, word in enumerate(words):
+            name = pathlib.PurePath(word).name
+            if name in _RUNNERS:
+                lines.append(_runner_script(name, words[index + 1 :]) or "")
+                break
+    return "\n".join(lines)
+
+
 def _subcommand_index(tokens: list[str]) -> int:
     index = 1
     while index < len(tokens) and tokens[index].startswith("-"):

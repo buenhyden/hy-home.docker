@@ -1,6 +1,6 @@
 ---
 title: "Agentic Engineering Policy"
-version: "4.8.0"
+version: "4.8.1"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
@@ -294,7 +294,7 @@ revisions. The command checks consistency only. The shared pre-tool hook
 checks every recognized exact file edit inside the workspace, including
 file-backed Task state changes, and refuses it when the event has no valid
 session id or its session has no observed request. Unrecognized writes (shell
-commands and other runtime file APIs), native dispatch and provider-internal
+commands, MCP tools and other runtime file APIs), native dispatch and provider-internal
 task transitions have no such interception and never count as a passed check.
 Report that coverage gap and use the actual controller and provider
 authorization boundary.

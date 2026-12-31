@@ -1,13 +1,13 @@
 ---
 title: "BLOCKED: secret content read"
-version: "2.1.4"
+version: "2.1.5"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'BLOCKED: secret content read'
   layer: agent
-updated: "2026-12-23"
+updated: "2026-12-31"
 action: "block"
 enabled: true
 event: "bash"
@@ -41,7 +41,26 @@ follow a newline or another command separator, an environment assignment,
 quoted arguments before the path may contain `;` or `|`.
 
 The dispatcher checks the target of a `Read` or `Grep` tool call the same
-way, and a `Grep` glob by whether it can select a protected name. This is a
+way, and a `Grep` glob by whether it can select a protected name.
+
+An MCP tool (`mcp__*`) is checked the same way:
+
+- Every string under a key ending in `path`, `file`, `filename`, `dir`,
+  `directory`, `folder` or `uri`, as written and with `..` and symlinks
+  resolved. A REST path such as `/repos/o/r/actions/secrets` under `path` is
+  therefore refused. Keys such as `includePaths`, `exclude_paths` and
+  `select_paths` hold selection patterns and are skipped.
+- Elsewhere a string without whitespace that starts with `.env`, or that holds
+  `/` and is absolute, starts with `.`, `~` or `secrets`, contains `.env`, or
+  begins with a name that exists in the repository or the session directory.
+  A `file:` URI counts; other URLs do not.
+- A `glob`, `filePattern`, `file_pattern` or `include` value, by whether it can
+  select a protected name.
+- The `command`, `cmd` and `commands` fields, and `input` beside a `pid` or
+  session id, are judged as `Bash` commands; a push is resolved against the
+  tool's `cwd` or `workdir`.
+
+Input nested too deeply or holding too many strings is refused. This is a
 guard against mistakes, not a complete glob or shell parser. A comment and the message of `git commit`, `git tag` or `gh` are data.
 
 Metadata stays allowed: listing, finding, `stat`, `test` and `wc -c`, a
@@ -72,7 +91,11 @@ path, a path built at run time or held in a variable, an interpreter or
 script that reads the file (`python3`, `perl`), `find -exec`, `xargs`,
 `git show` of a revision, a recursive read of a parent directory, a hook
 bypass, and `docker compose config` without `--services`, which prints
-interpolated values. On a provider with its own read deny, that deny still
+interpolated values. For MCP also: a read of an MCP resource, a bare name such
+as `secrets` or `prod.env` under another key, a relative path whose first name
+is found in neither directory, shell text in another field, and a search that
+reaches a protected file without a path or file glob naming it, such as one
+given only `pattern`. On a provider with its own read deny, that deny still
 applies.
 
 ## Exceptions
