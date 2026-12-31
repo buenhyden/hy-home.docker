@@ -1,13 +1,13 @@
 ---
 title: "Documentation Space"
-version: "2.0.6"
+version: "2.0.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 ---
 
 # docs
@@ -90,7 +90,7 @@ docs/
 | 복구나 반복 절차를 실행 | `05.operations/03.runbooks/` |
 | 사고나 사후 분석을 기록 | `05.operations/04.incidents/<year>/inc-####-<slug>/` |
 | LLM 대상 저장소 탐색을 제공 | root `llms.txt`와 각 surface README |
-| 삭제된 문서의 내용을 확인 | 후속 01·02 문서의 계보 절(Requirement Package의 `Traceability`, workspace Architecture Description의 `Related Documents` / `Currentness and Lineage`, product Architecture Description의 `지속 운영 문서 승격 계획`, ADR의 `Authority and Effect`) |
+| 삭제된 문서의 내용을 확인 | 현재 소유자 문서(`00.workspace`, 01, 05, `.agents/`). 계보 절이 있는 양식은 그 절(Requirement Package의 `Traceability`, workspace Architecture Description의 `Related Documents` / `Currentness and Lineage`, product Architecture Description의 `지속 운영 문서 승격 계획`, ADR의 `Authority and Effect`) |
 
 #### Migration Map
 
@@ -127,7 +127,7 @@ advisory graph는 advisory로 남고 `.agents/governance/environment-constraints
 | Retired indexes | Stage 90 data index 세 개, P17 전환 전 삭제됨 |
 | Retired operations package | `GDE-0007`, `POL-0007`, `RUN-0007`, 삭제됨 |
 
-Stage 98은 현재 보존 기록을 담지 않으며, 삭제된 문서와 은퇴한 historical evidence는 비권위 기록이므로 현재 소유자 문서의 계보 절에서 확인합니다.
+Stage 98은 현재 보존 기록을 담지 않으며, 삭제된 문서와 은퇴한 historical evidence는 비권위 기록이므로 현재 소유자 문서에서 확인합니다.
 
 ### Owners
 
@@ -209,6 +209,6 @@ python3 scripts/validation/check-document-links.py --mode traceability
 
 #### Transition and Exit
 
-- 문서를 없앨 때는 남아야 할 내용을 01·02 소유 문서의 계보 절에 요약하고,
+- 문서를 없앨 때는 남아야 할 내용을 현재 소유자 문서에 요약하고,
   원본을 삭제하며, 폐기 번호를 Registry `reserved_history`에 추가합니다. 현재 문서는
   `98.archive/`로 링크하지 않습니다.

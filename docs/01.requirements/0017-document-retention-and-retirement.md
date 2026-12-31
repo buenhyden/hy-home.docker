@@ -1,13 +1,13 @@
 ---
 title: "Document Retention and Retirement Requirements"
-version: "5.0.2"
+version: "6.0.0"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "requirements"
 artifact_id: "REQ-0017"
 created: "2026-09-01"
@@ -43,8 +43,9 @@ This package covers how documents are retained, retired and summarized into a cu
 ### Constraints and Exclusions
 
 - Retirement summarizes before it deletes: the lineage of a removed record lives
-  in the lineage section of its Stage 01 or Stage 02 owner, never in a Stage 98
-  copy.
+  in its durable owner (Stage 00, 01 or 05, or agent governance), or, when a
+  Stage 02 document is replaced before promotion, its successor, never in a
+  Stage 98 copy.
 - Retired numbers are recorded only in the Registry `reserved_history` of their
   identity space, and that list only grows.
 - Distinguish worktree, index, and target commit. Missing objects and
@@ -58,14 +59,14 @@ This package covers how documents are retained, retired and summarized into a cu
 | Requirement ID | Statement | Rationale | Acceptance | Priority |
 | --- | --- | --- | --- | --- |
 | REQ-0017-FR-0001 | Retention uses lifecycle and ownership. Age and corpus size may trigger review but never determine automatic removal. | Age, corpus size and absent incoming links cannot by themselves authorize deletion. | No document is removed automatically because of its age or the corpus size; those only trigger review. | must |
-| REQ-0017-FR-0002 | Retiring a package or standalone document summarizes its still-current substance into its Stage 01 or Stage 02 owner's lineage section, deletes the original in the same change, and, as an authoring rule, adds its number to its identity space's Registry `reserved_history`. Version history is the record of the removed body. | When a document leaves, readers must still find what it held, why it left and its current owner; version history is the record of the removed body. | A retired document's still-current substance appears in its Stage 01 or Stage 02 owner's lineage section, the original is deleted in the same change, and its number is in its identity space's `reserved_history`. | must |
+| REQ-0017-FR-0002 | Retiring a package or standalone document summarizes its still-current substance into its durable owner (Stage 00, 01 or 05, or agent governance), or, when a Stage 02 document is replaced before promotion, its successor, deletes the original in the same change, or, in a staged promotion, in the last change of that promotion, and, as an authoring rule, adds its number to its identity space's Registry `reserved_history`. Version history is the record of the removed body. | When a document leaves, readers must still find what it held, why it left and its current owner; version history is the record of the removed body. | A retired document's still-current substance appears in its durable owner (Stage 00, 01 or 05, or agent governance), or, when a Stage 02 document is replaced before promotion, its successor, the original is deleted in the same change, or, in a staged promotion, in the last change of that promotion, and its number is in its identity space's `reserved_history`. | must |
 | REQ-0017-FR-0003 | Registered checks reject a Stage 01 gap or a Stage 03 package removal whose number is not reserved, regardless of incoming links; a copy of the removed document anywhere, including Stage 98, never stands in for the reserved number. For every identity space, they reject dropping a number from `reserved_history`. Other standalone removals rely on the retirement authoring rule above. | A retired document's number stays retired, and absent incoming links cannot by themselves authorize deletion. | A Stage 03 removal or Stage 01 gap passes only when its number is reserved in the checked tree's Registry, an archive copy or branch receipt does not substitute, and dropping a number from any `reserved_history` fails against the trusted base. | must |
-| REQ-0017-FR-0004 | Still-current obligations, decisions, structure, and procedures move to their canonical governance, Stage 01, 02, or 05 owner before their source is retired. | Retention rules must outlive the change that introduced them, and maintainers need durable criteria independent of old Tasks. | Retirement rules can be read from governance without loading a Spec Package. | must |
-| REQ-0017-FR-0005 | Every implemented capability has a Stage 01 Requirement owner and a Stage 02 Description or ADR owner. Stage 03 retirement preserves that coverage. | This package records no rationale for this requirement. | Every implemented capability names a Stage 01 Requirement owner and a Stage 02 Description or ADR owner, and no Stage 03 retirement removes either. | must |
+| REQ-0017-FR-0004 | Still-current obligations, decisions, structure, and procedures move to their canonical governance, Stage 00, 01, or 05 owner, or, when a Stage 02 document is replaced before promotion, its successor, before their source is retired. | Retention rules must outlive the change that introduced them, and maintainers need durable criteria independent of old Tasks. | Retirement rules can be read from governance without loading a Spec Package. | must |
+| REQ-0017-FR-0005 | Every implemented capability has a Stage 01 Requirement owner and a Stage 00, Stage 05 or agent governance owner of its structure and operation; an implemented Stage 02 document counts until it is promoted. Stage 02 and Stage 03 retirement preserves that coverage. | This package records no rationale for this requirement. | Every implemented capability names a Stage 01 Requirement owner and a Stage 00, Stage 05 or agent governance owner, or a Stage 02 document not yet promoted, and no Stage 02 or Stage 03 retirement removes that coverage. | must |
 | REQ-0017-FR-0009 | Stage 03 occupancy is judged per package using registered Spec, Plan, and Task terminal sets. A package is ready for removal review when its Spec and Plan are approved (or validly cancelled), every Task or Execution Item is terminal, every numbered Spec criterion is accepted or `not-required`, and no required non-PASS observation is unresolved; an older Task format without the typed Criterion Acceptance table counts when it records every criterion as PASS or accepted and leaves no required non-PASS observation unresolved. Readiness is derived and never stored. A ready package with an approved Spec may wait in Stage 03 until its removal is approved, then is deleted with its number reserved. A terminal Task's link into a deleted package whose number is reserved is not a link failure. In an unfinished package, completed and validly cancelled Tasks may remain but a terminal Plan may not. A cancelled Spec keeps no member in the active stage. Other stages keep per-document disposition rules. Cancelling a Task requires a trusted approval and a record of its approving authority and date. The Task records the reason, an authorization reference and each criterion disposition. A disposition identifies a successor non-cancelled package Task or references an approved withdrawal. An empty disposition list means there were no assigned criteria. A criterion still numbered in the Spec keeps its completion obligations after withdrawal. A separate `not-required` decision may close it without PASS evidence. Waiting grants neither new work nor removal permission. | Agents need enforceable lifecycle, approval, retirement and citation boundaries. | A waiting package passes occupancy only with terminal members and valid cancellations, and withdrawal alone never satisfies a still-numbered criterion. | must |
-| REQ-0017-FR-0010 | Stage 03 packages contract bounded changes. Steady-state meaning belongs to Stage 02 Descriptions and Stage 05 subjects and transfers there before retirement. | This package records no rationale for this requirement. | Before a Stage 03 package retires, its steady-state meaning is present in a Stage 02 Description or Stage 05 subject. | must |
+| REQ-0017-FR-0010 | Stage 03 packages contract bounded changes. Steady-state meaning belongs to its Stage 00, 01 or 05 owner, or agent governance, and transfers there before retirement. | This package records no rationale for this requirement. | Before a Stage 03 package retires, its steady-state meaning is present in its Stage 00, 01 or 05 owner, or in agent governance. | must |
 | REQ-0017-FR-0011 | Stages 01 through 05 preserve discoverable lineage through purpose-bearing directional references and their required structural relations. Domain requirements need not duplicate this obligation; reciprocal links and a complete document set are not universal requirements. | Auditors need discoverable lineage and the original context of decisions. | Required references resolve with their declared meaning, and changed or removed targets identify affected inbound consumers without requiring a reciprocal link or an unrelated artifact. | must |
-| REQ-0017-FR-0013 | Stage 98 holds only a formally deprecated durable document that an audit or security reason requires, admitted by DOCUMENTATION-PROTOCOL-R213, besides the README that describes the disposition scheme. A registered check fails on any other tracked file under `docs/98.archive/`. | The lineage of a removed record lives in the lineage section of its Stage 01 or Stage 02 owner, never in a Stage 98 copy. | Any tracked file under `docs/98.archive/` other than its README and an admitted record fails the corpus lifecycle occupancy check. | must |
+| REQ-0017-FR-0013 | Stage 98 holds only a formally deprecated durable document that an audit or security reason requires, admitted by DOCUMENTATION-PROTOCOL-R213, besides the README that describes the disposition scheme. A registered check fails on any other tracked file under `docs/98.archive/`. | The lineage of a removed record lives in its durable owner (Stage 00, 01 or 05, or agent governance), or, when a Stage 02 document is replaced before promotion, its successor, never in a Stage 98 copy. | Any tracked file under `docs/98.archive/` other than its README and an admitted record fails the corpus lifecycle occupancy check. | must |
 | REQ-0017-FR-0014 | Current documents do not link into `docs/98.archive/` and do not name a retired identity in `parent_ids`, `supersedes`, or `superseded_by`. A retired identity may appear in prose where it explains lineage. | This package records no rationale for this requirement. | No current document links into Stage 98 or names a retired identity in a typed reference. | must |
 | REQ-0017-FR-0015 | No recovery ledger is introduced: version history is the record of removed bodies. Existing Task Commit Ledgers remain original execution evidence. | Version history is the record of the removed body. | No recovery ledger exists in the tree, and existing Task Commit Ledgers are left unchanged. | must |
 | REQ-0017-FR-0016 | A resolved Incident carries its actual nonempty `resolved_at` value. Its bundle and corrective-work owner preserve closure evidence without claiming all corrective work is complete. | This package records no rationale for this requirement. | Every resolved Incident has a nonempty `resolved_at`, and its bundle does not claim all corrective work complete. | must |
@@ -80,8 +81,10 @@ This package covers how documents are retained, retired and summarized into a cu
 - **REQ-0017-FR-0001**: Retention uses lifecycle and ownership. Age and corpus
   size may trigger review but never determine automatic removal.
 - **REQ-0017-FR-0002**: Retiring a package or standalone document summarizes its
-  still-current substance into its Stage 01 or Stage 02 owner's lineage section,
-  deletes the original in the same change, and, as an authoring rule, adds its
+  still-current substance into its durable owner (Stage 00, 01 or 05, or agent
+  governance), or, when a Stage 02 document is replaced before promotion, its
+  successor, deletes the original in the same change, or, in a staged promotion,
+  in the last change of that promotion, and, as an authoring rule, adds its
   number to its identity space's Registry `reserved_history`. Version history is
   the record of the removed body.
 - **REQ-0017-FR-0003**: Registered checks reject a Stage 01 gap or a Stage 03
@@ -91,11 +94,13 @@ This package covers how documents are retained, retired and summarized into a cu
   number from `reserved_history`. Other standalone removals rely on the
   retirement authoring rule above.
 - **REQ-0017-FR-0004**: Still-current obligations, decisions, structure, and
-  procedures move to their canonical governance, Stage 01, 02, or 05 owner before
+  procedures move to their canonical governance, Stage 00, 01, or 05 owner, or,
+  when a Stage 02 document is replaced before promotion, its successor, before
   their source is retired.
 - **REQ-0017-FR-0005**: Every implemented capability has a Stage 01 Requirement
-  owner and a Stage 02 Description or ADR owner. Stage 03 retirement preserves
-  that coverage.
+  owner and a Stage 00, Stage 05 or agent governance owner of its structure and
+  operation; an implemented Stage 02 document counts until it is promoted. Stage
+  02 and Stage 03 retirement preserves that coverage.
 - **REQ-0017-FR-0009**: Stage 03 occupancy is judged per package using registered
   Spec, Plan, and Task terminal sets. A package is ready for removal review
   when its Spec and Plan are approved (or validly cancelled),
@@ -120,8 +125,8 @@ This package covers how documents are retained, retired and summarized into a cu
   A separate `not-required` decision may close it without PASS evidence.
   Waiting grants neither new work nor removal permission.
 - **REQ-0017-FR-0010**: Stage 03 packages contract bounded changes. Steady-state
-  meaning belongs to Stage 02 Descriptions and Stage 05 subjects and transfers
-  there before retirement.
+  meaning belongs to its Stage 00, 01 or 05 owner, or agent governance, and
+  transfers there before retirement.
 - **REQ-0017-FR-0011**: Stages 01 through 05 preserve discoverable lineage through
   purpose-bearing directional references and required structural relations.
   Domain requirements need not duplicate this obligation. Reciprocal links and
@@ -165,10 +170,12 @@ This package covers how documents are retained, retired and summarized into a cu
 
 - **REQ-0017-FR-0001**: No document is removed automatically because of its age
   or the corpus size; those only trigger review.
-- **REQ-0017-FR-0002**: A retired package or standalone document's
-  still-current substance appears in its Stage 01 or Stage 02 owner's
-  lineage section, the original is deleted in the same change, and its number
-  is in its identity space's `reserved_history`.
+- **REQ-0017-FR-0002**: A retired package or standalone document's still-current
+  substance appears in its durable owner (Stage 00, 01 or 05, or agent
+  governance), or, when a Stage 02 document is replaced before promotion, its
+  successor, the original is deleted in the same change, or, in a staged
+  promotion, in the last change of that promotion, and its number is in its
+  identity space's `reserved_history`.
 - **REQ-0017-FR-0003**: A Stage 03 removal or Stage 01 gap passes only when its
   number is reserved in the checked tree's Registry; an archive copy or a
   branch receipt does not substitute. Dropping a number from any identity
@@ -176,13 +183,14 @@ This package covers how documents are retained, retired and summarized into a cu
 - **REQ-0017-FR-0004**: Retirement rules can be read from governance without
   loading a Spec Package.
 - **REQ-0017-FR-0005**: Every implemented capability names a Stage 01
-  Requirement owner and a Stage 02 Description or ADR owner, and no Stage 03
-  retirement removes either.
+  Requirement owner and a Stage 00, Stage 05 or agent governance owner, or a
+  Stage 02 document not yet promoted, and no Stage 02 or Stage 03 retirement
+  removes that coverage.
 - **REQ-0017-FR-0009**: A waiting package passes occupancy only with terminal
   members and valid cancellations. Withdrawal alone never satisfies a
   still-numbered criterion.
 - **REQ-0017-FR-0010**: Before a Stage 03 package retires, its steady-state
-  meaning is present in a Stage 02 Description or Stage 05 subject.
+  meaning is present in its Stage 00, 01 or 05 owner, or in agent governance.
 - **REQ-0017-FR-0011**: Purpose-bearing references between Stages 01 to 05
   and their required structural relations resolve under the registered link
   checks. Changes identify affected inbound consumers without requiring

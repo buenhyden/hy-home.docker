@@ -1,13 +1,13 @@
 ---
 title: "Architecture Agent Guide"
-version: "1.2.8"
+version: "1.3.0"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Architecture Agent Guide
   layer: agent
-updated: "2026-12-30"
+updated: "2026-12-31"
 ---
 
 # Architecture Agent Guide
@@ -89,10 +89,13 @@ canonical governance or a Stage contract.
   number goes into the Registry `reserved_history`. Stage 02 uses no
   `supersedes` or `superseded_by` metadata and no `deprecated` or
   `superseded` status.
-- When a member's current facts are promoted to their durable owner, delete
-  the member and its README link in the same change. A deleted body is not a
-  required input or a recovery source, and a status such as `accepted` does
-  not by itself complete a live obligation.
+- Promote what is implemented by the [promotion
+  rules](../00.workspace/03.process/0003-documentation-protocol.md#promotion-of-a-temporary-architecture-document),
+  which own the destination, the order and the review. Delete the member and its
+  README link in the change that promotes it, or in the last change of a staged
+  promotion, after the owner approves that removal. A deleted body is not a
+  required input or a recovery source, and a status such as `accepted` does not
+  by itself complete a live obligation.
 
 #### Local Obligations
 

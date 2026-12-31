@@ -1,13 +1,13 @@
 ---
 title: "Architecture"
-version: "2.2.4"
+version: "2.3.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "architecture"
 ---
 
@@ -19,7 +19,7 @@ layer: "architecture"
 
 `docs/02.architecture`는 Stage 01 요구사항을 시스템 경계, 이해관계자 관심사,
 뷰, 데이터·제어 흐름, 품질 시나리오와 중요한 선택으로 연결한다.
-Architecture Description은 현재 구조를 설명하고 ADR은 선택, 대안, 근거,
+Architecture Description은 아직 승격하지 않은 제품 설계를 설명하고 ADR은 선택, 대안, 근거,
 결과와 supersession을 기록한다.
 
 #### Audience
@@ -70,7 +70,8 @@ docs/02.architecture/
 
 이 Stage의 Description과 ADR은 개발 중의 임시 산출물이며 영구 정본이나 역사 보존
 기록이 아니다. 현재 사실은 승격된 durable 소유자(`docs/00.workspace/`, Stage 05 운영
-문서와 실제 구현)가 소유한다. 승격이 끝난 member는 남길 내용을 현재 소유자에 요약한
+문서와 실제 구현)가 소유한다. 무엇을 언제 어디로 옮기는지는
+[승격 규칙](../00.workspace/03.process/0003-documentation-protocol.md#promotion-of-a-temporary-architecture-document)이 정한다. 승격이 끝난 member는 남길 내용을 현재 소유자에 요약한
 뒤 삭제하고 이 README에서 링크를 지운다. 새 작업은 최종 새 번호 체계의 1번부터
 시작한다. `accepted`·`approved` 같은 상태 표기만으로 살아 있는 의무가 완료되지 않는다.
 
@@ -107,7 +108,8 @@ docs/02.architecture/
    `NNNN-<slug>.md` 경로와 `PROD-ADR-####` 식별자를 쓴다. 기존 문서도 같은 경로 규칙과
    식별자를 쓴다.
 4. Description은 실제 상위 요구사항, ADR은 실제 Description을
-   `parent_ids`로 연결한다.
+   `parent_ids`로 연결한다. Description이 승격되어 없어졌으면 ADR은 그 상위
+   요구사항을 연결한다.
 5. 구현과 운영 사실은 해당 Spec과 Operations 문서에서 확인하고 확인되지
    않은 아키텍처 사실을 만들지 않는다.
 

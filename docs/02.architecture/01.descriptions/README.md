@@ -1,13 +1,13 @@
 ---
 title: "Architecture Descriptions"
-version: "2.2.6"
+version: "2.3.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "architecture"
 ---
 
@@ -17,8 +17,8 @@ layer: "architecture"
 
 ### Purpose
 
-`docs/02.architecture/01.descriptions`는 시스템 또는 관심사별 현재 아키텍처를
-설명한다. 각 문서는 이해관계자와 경계, 구성 요소, runtime과 배포 view,
+`docs/02.architecture/01.descriptions`는 시스템 또는 관심사별 제품 설계를
+승격하기 전까지 설명한다. 각 문서는 이해관계자와 경계, 구성 요소, runtime과 배포 view,
 품질 속성·위험·발전 방향, 관련 Requirement·ADR·Spec·Operations 문서를
 기록한다.
 
@@ -143,8 +143,8 @@ C4와 arc42의 비례적 적용 원칙과 diagram 품질 기준은
 3. 새 문서는
    [`product-architecture-description.template.md`](../../99.templates/02.templates/02.architecture/product-architecture-description.template.md)를 사용하고
    `PROD-AD-####` 식별자를 쓴다.
-4. 현재 구현과 저장소 사실만 설명하고 확인되지 않은 runtime 구조를 만들지
-   않는다.
+4. 아직 구현하지 않은 설계임을 밝히고, 현재 구현을 말할 때는 확인한 사실만
+   적는다.
 5. material choice는 [ADR](../02.decisions/README.md)에 기록한다.
 
 #### Documentation Standards
@@ -157,4 +157,4 @@ C4와 arc42의 비례적 적용 원칙과 diagram 품질 기준은
 
 #### Transition and Exit
 
-Architecture Description은 draft → in-review → approved로 전이하며 approved에서 in-review로 돌아갈 수 있다. 승격이 끝났거나 더 이상 현재 구조를 설명하지 않는 문서는 내용을 현재 소유자에 요약하고 삭제하며 번호를 Registry `reserved_history`에 추가한다.
+Architecture Description은 draft → in-review → approved로 전이하며 approved에서 in-review로 돌아갈 수 있다. [승격](../../00.workspace/03.process/0003-documentation-protocol.md#promotion-of-a-temporary-architecture-document)이 끝났거나 철회된 설계 문서는 내용을 현재 소유자에 요약하고 삭제하며 번호를 Registry `reserved_history`에 추가한다.

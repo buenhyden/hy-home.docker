@@ -1,13 +1,13 @@
 ---
 title: "Architecture Decision Records"
-version: "2.2.11"
+version: "2.2.12"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-24"
+updated: "2026-12-31"
 layer: "architecture"
 ---
 
@@ -198,7 +198,7 @@ docs/02.architecture/02.decisions/
 
 - `<4-digit-id>-<slug>.md`, `artifact_id: PROD-ADR-<4-digit-id>`,
   `type: sdlc/product-architecture-decision`을 일치시킨다.
-- `parent_ids`는 실제 Architecture Description만 포함한다.
+- `parent_ids`는 실제 Architecture Description을 포함하고, 그 Description이 승격되어 없어졌으면 그 상위 Requirement Package(`REQ-####`)를 포함한다.
 - 구현 계약과 검증 기준은 관련 Spec, 운영 절차는 Stage 05에 둔다.
 - 결정 확인 근거가 없는 runtime 상태는 주장하지 않는다.
 

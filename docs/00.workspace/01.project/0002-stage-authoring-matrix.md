@@ -1,13 +1,13 @@
 ---
 title: "Stage Authoring Matrix"
-version: "3.1.0"
+version: "3.1.1"
 type: "governance/workspace-project"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-PRJ-0002"
 ---
 
@@ -151,7 +151,7 @@ directory to create.
 | Layer | Owns | Current owner |
 | --- | --- | --- |
 | W, workspace | purpose, responsibilities, change process, documentation, Git, approval scope, quality and done criteria | `docs/00.workspace/` |
-| P, product | durable requirements, structure, quality scenarios and operating procedures | Stages 01 and 05, and the product's own files |
+| P, product | durable requirements, structure, quality scenarios and operating procedures | Stages 01 and 05, the product's own files, and `docs/00.workspace/02.architecture/` for implemented structure and its decisions |
 | R, request | change scope, temporary architecture designs, normal and failure behavior, acceptance, work and evidence | Stage 02 (Description and ADR) and Stage 03 (Spec, Plan and Task) |
 | C, event | facts of deployments, incidents, reviews and observations | Runbooks, Incidents, Postmortems, Tasks and the Git and deployment record |
 | A, agent | role selection, delegation, approval-source confirmation, context and stop | `.agents/`, root and folder guides, native adapters |
