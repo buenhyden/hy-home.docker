@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate Task"
-version: 0.5.15
+version: 0.5.16
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: specs
 artifact_id: "SPEC-0001-TSK-0001"
 parent_ids:
@@ -66,8 +66,8 @@ State on 2026-12-30:
 - W3 snapshot and restore: done, AC-0002 accepted.
 - W4 cold boot: not started; needs an owner-approved window at the next planned
   restart.
-- W5 rotation and capacity: in progress; 8 of 14 daily sample days are done
-  (S1 to S9 across 8 KST dates, 6 left), and the rotation part is observed (E10).
+- W5 rotation and capacity: in progress; 9 of 14 daily sample days are done
+  (S1 to S10 across 9 KST dates, 5 left), and the rotation part is observed (E10).
 - W6 first backup after W4: not started; waits for W4.
 
 #### Lifecycle Events
@@ -153,8 +153,8 @@ sample a day with sudo and passes the value-free output on; samples are
 recorded here as owner-attested rows every few days.
 
 Sample days are counted by KST date, one per day: 2026-12-17 (S1 and S2), 12-21
-(S3), 12-22 (S4), 12-23 (S5), 12-24 (S6), 12-26 (S7), 12-27 (S8) and 12-30 (S9),
-so 8 of 14 daily sample days are done (6 left). Missed days extend the period
+(S3), 12-22 (S4), 12-23 (S5), 12-24 (S6), 12-26 (S7), 12-27 (S8), 12-30 (S9)
+and 12-31 (S10), so 9 of 14 daily sample days are done (5 left). Missed days extend the period
 one-for-one.
 
 A sample needs no sudo and prints no audit content:
@@ -288,8 +288,8 @@ ran on 2026-12-21. No live window is approved now; W4 needs its own.
 E01 is the required evidence for AC-0003, which the owner accepted, and E08 for
 AC-0002; AC-0001, AC-0004 and AC-0005 have no complete
 evidence yet. E02, E03 and E05 are W2 source checks. E04, E06, E07, E09, E11,
-E12, E13, E14 and E15 are the W5 samples S1 to S9 across 8 KST dates, and E10
-the rotation; they count toward AC-0004 only together with the remaining 6
+E12 to E16 are the W5 samples S1 to S10 across 9 KST dates, and E10
+the rotation; they count toward AC-0004 only together with the remaining 5
 daily sample days. The draft package passed the static document
 checks (`check-document-metadata.py --mode check-changed`,
 `check-document-corpus-lifecycle.py`, `check-document-links.py` in the
@@ -313,6 +313,7 @@ no runtime condition.
 | E13 | AC-0004 | W5 | observation | Sample S7, 2026-12-26T01:59:06Z (2026-12-26 10:59 KST): `audit.json` inode 115607686 at 112,760,551 bytes; `audit.json.1` inode 115607754 at 228,045,765 bytes, last written 2026-12-26 00:03 KST; 15 files, 445.5 MiB; `/dev/sdb` 17% | stat, ls, du in the `openbao` container; df on the host | - | 0 | PASS | This Task, agent-read; no secret content read | false | - |
 | E14 | AC-0004 | W5 | observation | Sample S8, 2026-12-26T23:05:55Z (2026-12-27 08:05 KST): `audit.json` inode 115607754 at 86,523,792 bytes; `audit.json.1` inode 115607686 at 213,909,960 bytes, last written 2026-12-27 00:00 KST; 15 files, 405.9 MiB; `/dev/sdb` 17% | stat in the `openbao` container; df on the host | - | 0 | PASS | This Task, agent-read; no secret content read | false | - |
 | E15 | AC-0004 | W5 | observation | Sample S9, 2026-12-30T03:54:07Z (2026-12-30 12:54 KST): `audit.json` inode 115607686 at 133,791,510 bytes; `audit.json.1` inode 115607754 at 255,111,586 bytes, last written 2026-12-30 00:19 KST; 15 files, 484.6 MiB; `/dev/sdb` 10% | stat in the `openbao` container; df on the host | - | 0 | PASS | This Task, agent-read; no secret content read | false | - |
+| E16 | AC-0004 | W5 | observation | Sample S10, 2026-12-31T02:44:27Z (2026-12-31 11:44 KST): `audit.json` inode 115607754 at 121,206,120 bytes; `audit.json.1` inode 115607686 at 252,705,069 bytes, last written 2026-12-31 00:21 KST; 15 files, 470.5 MiB; `/dev/sdb` 10% | stat in the `openbao` container; df on the host | - | 0 | PASS | This Task, agent-read; no secret content read | false | - |
 | E08 | AC-0002 | W3 | observation | Snapshot `9f8a536d…` of the HOME server and the empty target `p01-restore-20261217-08` | Owner-run `window-run.sh` at `cd5f6cf` | `window-run.sh cd5f6cf7…`: `SAVED`, `W3B_STORED`, `RESTORE_ACCEPTED`, `ROOT_REVOKED_OPERATOR_HEALTHY` | 0 | PASS | This Task, owner-attested and re-read by the agent; 195 s against the 1800 s target | true | - |
 
 ### Resolution Links
@@ -349,7 +350,7 @@ obligation and POL-0085.
 
 @buenhyden:
 
-- W5: 6 more daily sample days (8 of 14 KST days done through 2026-12-30; S1 and S2 share 2026-12-17 KST), then judge AC-0004.
+- W5: 5 more daily sample days (9 of 14 KST days done through 2026-12-31; S1 and S2 share 2026-12-17 KST), then judge AC-0004.
 - R2 space: free it through RUN-0021 and set the margin W4 needs. The copy of
   2026-12-31 was refused at the cap, so the newest R2 copy is that of 2026-12-30;
   the local backup succeeded.
