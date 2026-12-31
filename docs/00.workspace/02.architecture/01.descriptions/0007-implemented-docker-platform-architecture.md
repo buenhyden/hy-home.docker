@@ -1,6 +1,6 @@
 ---
 title: "Implemented Docker Platform Architecture"
-version: "0.2.10"
+version: "0.2.11"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -18,7 +18,7 @@ created: "2026-12-30"
 
 This workspace operates a self-hosted Docker Compose platform (`hy-home-infra`)
 composed of 10 active root infrastructure tiers (85 declared services across 26
-included Compose files) and 21 independent experiment topologies under `labs/`.
+included Compose files) and 20 independent experiment topologies under `labs/`.
 While [WS-AD-0006](0006-infrastructure-compose-and-supply-chain.md) describes
 the workspace overlay, validation, and supply-chain control plane, stakeholders
 need one durable workspace-level architecture map of the implemented Docker
@@ -42,7 +42,7 @@ Inside the implemented Docker platform boundary are the root project
 [`docker-compose.yml`](../../../../docker-compose.yml) (`name: hy-home-infra`,
 `x-hyhome-data-root: ${DEFAULT_DATA_DIR}`), its 26 included Compose files under
 `infra/`, 50 declared segmented Docker networks, 85 file-backed Docker secrets
-sourced from local `secrets/`, and the 21 standalone LAB directories under
+sourced from local `secrets/`, and the 20 standalone LAB directories under
 `labs/`.
 
 Outside the boundary are host OS networking (`dnsmasq`, `DOCKER-USER` rules),
@@ -84,7 +84,7 @@ flowchart LR
   ServerB["External Peer: Server B GPU (Ollama)"]
   Wiki["External Peer: LLM Wiki (hy-home-llm-wiki)"]
   Offsite["External Storage: Cloudflare R2"]
-  Labs["labs/* (21 Standalone LAB Topologies)"]
+  Labs["labs/* (20 Standalone LAB Topologies)"]
 
   Client -->|"HTTPS ingress"| Gateway
   Gateway -->|"SSO forward-auth / OIDC"| Auth
@@ -353,6 +353,14 @@ flowchart LR
 - The single Kafka broker has replication factor 1 and PLAINTEXT listeners: it
   has no redundancy and must not carry sensitive or untrusted traffic
   ([POL-0036](../../../05.operations/02.policies/06.messaging-and-cdc/0036-kafka.md)).
+- Ollama on Server B has no authentication: the Windows firewall rule that
+  admits only server A is the only access control, LAN traffic is unencrypted,
+  and HOME has no fallback engine
+  ([POL-0056](../../../05.operations/02.policies/09.ai-and-search/0056-ollama.md)).
+- SeaweedFS and PostgreSQL run on one host and are not independent failure
+  domains, so a host failure takes both; continuity needs separate backup and
+  isolated recovery evidence
+  ([POL-0021](../../../05.operations/02.policies/10.platform-and-backup/0021-backup-and-restore.md)).
 - The platform block `10.250.0.0/16` can still collide with another local
   network
   ([POL-0077](../../../05.operations/02.policies/02.gateway-and-networking/0077-ip-address-management.md)).
@@ -364,7 +372,7 @@ flowchart LR
 - Declaring 50 per-flow segmented networks in root `docker-compose.yml`
   increases YAML verbosity and IPAM maintenance compared to a flat bridge,
   trading configuration simplicity for strict lateral-movement containment.
-- Running 21 experimental/cluster stacks under standalone `labs/` instead of
+- Running 20 experimental/cluster stacks under standalone `labs/` instead of
   root Compose profiles keeps the HOME root stack lean and deterministic, at
   the cost of maintaining separate LAB Compose files and promotion runbooks.
 

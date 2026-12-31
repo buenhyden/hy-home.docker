@@ -1,6 +1,6 @@
 ---
 title: "02-Auth OAuth2 Proxy Operations Policy"
-version: "2.1.3"
+version: "2.1.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -61,7 +61,7 @@ Keycloak realm/client 운영은 [POL-0014](0014-keycloak.md)가 다룬다.
 | POL-0015-R9 | 신뢰 IP 설정 | 금지: `trusted_ips`를 둔다 | none | none |
 | POL-0015-R10 | `trusted_proxy_ips` | 필수: Traefik `edge_net` 주소로 한정한다 | none | none |
 | POL-0015-R11 | 세션 저장소 | 필수: 공유 `mng-valkey`를 쓴다 | none | none |
-| POL-0015-R12 | 세션 저장소 | 금지: 앱별 전용 Valkey와 exporter를 둔다(PROD-ADR-0022 결정 10) | none | none |
+| POL-0015-R12 | 세션 저장소 | 금지: 앱별 전용 Valkey와 exporter를 둔다(`POL-0078-R72`) | none | none |
 | POL-0015-R13 | `OAUTH2_PROXY_VALKEY_HOST` | 필수: `mng-valkey`를 가리킨다 | none | none |
 | POL-0015-R14 | 선택한 이미지의 entrypoint가 읽는 세션 시크릿 | 필수: 해당 저장소와 일치한다 | none | none |
 | POL-0015-R15 | 이미지 실행 계정 | 필수: non-root다(`dev.Dockerfile`은 `oauth2proxy`/`Dockerfile`은 UID 100·GID 101) | none | none |
@@ -103,7 +103,7 @@ Keycloak realm/client 운영은 [POL-0014](0014-keycloak.md)가 다룬다.
     지정할 수 있다. 값을 환경 변수 리터럴로 두지 않는다.
   - SSO route 통과는 Keycloak group `/admins`(`allowed_groups`)로 제한하고,
     `trusted_ips`는 두지 않으며 `trusted_proxy_ips`는 Traefik `edge_net` 주소로 한정한다.
-  - 세션 저장소는 공유 `mng-valkey`다. 앱별 전용 Valkey와 exporter는 PROD-ADR-0022 결정 10으로
+  - 세션 저장소는 공유 `mng-valkey`다. 앱별 전용 Valkey와 exporter는 `POL-0078-R72`에 따라
     제거되었고, `OAUTH2_PROXY_VALKEY_HOST`는 `mng-valkey`를 가리켜야 한다. 선택한
     이미지의 entrypoint가 읽는 세션 시크릿도 해당 저장소와 일치해야 한다.
   - 이미지 실행 계정은 non-root여야 한다(`dev.Dockerfile`은 `oauth2proxy`, `Dockerfile`은 UID 100/GID 101).

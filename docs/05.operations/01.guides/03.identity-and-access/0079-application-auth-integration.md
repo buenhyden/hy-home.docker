@@ -1,13 +1,13 @@
 ---
 title: "Application Authentication Integration Guide"
-version: "1.10.12"
+version: "1.10.13"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0079"
 parent_ids:
@@ -149,8 +149,8 @@ sequenceDiagram
     A->>A: Apply local roles or policies
 ```
 
-Airflow, Dozzle, Grafana, Kafbat UI, OpenBao, Gatus가 이 경로를 사용한다. Superset과 Open WebUI(PROD-ADR-0022
-개정 2026-11-10)도 native OIDC지만 독립 LAB이라 gateway router가 없다. 이 router들은
+Airflow, Dozzle, Grafana, Kafbat UI, OpenBao, Gatus가 이 경로를 사용한다. Superset과 Open WebUI(`POL-0057-R1`,
+2026-11-10 이전)도 native OIDC지만 독립 LAB이라 gateway router가 없다. 이 router들은
 `gateway-standard-chain@file`을 사용하며 `sso-auth@file`을 적용하지 않는다.
 Keycloak에 이미 로그인했다면 비밀번호 입력이 생략될 수 있지만, 애플리케이션별
 callback 처리와 세션·권한 생성은 여전히 필요하다. OpenBao의 OIDC 로그인은
@@ -269,7 +269,7 @@ OAuth2 Proxy 뒤에 있다는 사실만으로 애플리케이션 권한 모델�
 | --- | --- | --- |
 | Open WebUI | Native OIDC; 전용 `home-openwebui` confidential client 생성, 정확한 `https://chat.hy.home.arpa/oauth/oidc/callback`, S256, 서비스 healthy | 실제 관리자 로그인·동일 계정 검증 완료, 임시 병합·로컬 로그인 비활성화; 2026-11-10 LAB 이전 뒤 gateway router 없음 |
 | Gatus | Native OIDC; session cookie·PKCE·정확한 subject·데이터 경로 보완, 전용 client와 실제 로그인 확인 | 전환 완료; 표준 gateway chain만 유지, 외부 metrics 차단·내부 수집 유지 |
-| Terrakube | 독립 LAB(`labs/terrakube/`, PROD-ADR-0022 항목 9): Keycloak native OIDC, LAB 전용 public client `lab-terrakube` | Traefik route와 ForwardAuth 없이 loopback 18096(API)·18097(UI)만 게시; HOME 네트워크에 합류하지 않음 |
+| Terrakube | 독립 LAB(`labs/terrakube/`, `POL-0069-R2`): Keycloak native OIDC, LAB 전용 public client `lab-terrakube` | Traefik route와 ForwardAuth 없이 loopback 18096(API)·18097(UI)만 게시; HOME 네트워크에 합류하지 않음 |
 | n8n Community | [공식 SSO 안내](https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/configure-sso)는 self-hosted Business/Enterprise만 지원 | 유료 기능 도입 없이 n8n 자체 로그인만 사용; gateway ForwardAuth는 제거(owner 결정 2026-11-09, 이중 로그인 불가) |
 | Flower | [공식 인증 안내](https://flower.readthedocs.io/en/latest/auth.html)는 provider별 OAuth와 custom handler 제공; generic Keycloak OIDC 계약 없음 | custom 인증 코드 추가 없이 ForwardAuth 유지 |
 | Stalwart WebUI | [OIDC backend](https://stalw.art/docs/auth/backend/oidc/)는 클라이언트가 제시한 bearer token 검증; 서버가 browser OIDC를 시작하지 않음 | mail/JMAP OIDC 지원을 WebUI SSO로 오인하지 않음. 퇴역한 Spec 이후 독립 LAB `labs/stalwart/docker-compose.yml`이며 gateway·SSO route 없이 loopback에만 게시 |

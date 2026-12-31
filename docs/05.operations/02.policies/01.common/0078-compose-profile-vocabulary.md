@@ -1,6 +1,6 @@
 ---
 title: "Compose Profile Vocabulary Policy"
-version: "2.8.3"
+version: "2.8.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -47,11 +47,11 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 
 | Profile | Category | Purpose | Selected services | Default? | Additional side effect | Lifecycle |
 | --- | --- | --- | --- | --- | --- | --- |
-| `admin` | domain | 데이터·로그·노트북 관리 UI | `dozzle`, `redisinsight` | No | normal service startup | current |
+| `admin` | domain | 데이터·로그 관리 UI | `dozzle`, `redisinsight` | No | normal service startup | current |
 | `admin-data` | role | Valkey 데이터 탐색 UI | `redisinsight` | No | normal service startup | current |
 | `admin-logs` | role | 컨테이너 로그 UI | `dozzle` | No | normal service startup | current |
-| `ai` | domain | HOME 언어 AI와 vector 저장소; Open WebUI는 LAB `lab-open-webui`(PROD-ADR-0022 개정) | `qdrant`, `ollama-exporter` | No | normal service startup | current |
-| `airflow-flower` | capability | Airflow Celery 모니터링 UI Flower; 2026-11-10 owner 결정(PROD-ADR-0022 개정)으로 HOME 선택에서 제외한 opt-in. Airflow 코어와 broker가 먼저 필요 | `airflow-apiserver`, `airflow-init`, `flower` | No | initialization: airflow-init(Flower가 의존); Prometheus job `flower`의 `expected_state`를 `on`으로 바꿔야 경보 대상이 됨 | current |
+| `ai` | domain | HOME 언어 AI와 vector 저장소; Open WebUI는 LAB `lab-open-webui`(`POL-0057-R1`) | `qdrant`, `ollama-exporter` | No | normal service startup | current |
+| `airflow-flower` | capability | Airflow Celery 모니터링 UI Flower; 2026-11-10 owner 결정(7일간 요청 0건, 작업·worker 상태는 Airflow UI·healthcheck·statsd 지표가 보여 준다)으로 HOME 선택에서 제외한 opt-in. Airflow 코어와 broker가 먼저 필요 | `airflow-apiserver`, `airflow-init`, `flower` | No | initialization: airflow-init(Flower가 의존); Prometheus job `flower`의 `expected_state`를 `on`으로 바꿔야 경보 대상이 됨 | current |
 | `ai-llm` | capability | 언어 모델 추론 지표·검색 저장소 | `qdrant`, `ollama-exporter` | No | normal service startup | current |
 | `alerting` | capability | 메트릭 경보 전달 | `prometheus`, `grafana`, `alertmanager` | No | normal service startup | current |
 | `analytics-engineering` | capability | dbt 업무 원천 dev-pg 기반; dbt 작업은 LAB `lab-dbt` | `dev-pg`, `dev-platform-provision`, `dev-pg-monitor-provision`, `dev-pg-exporter` | No | monitoring initialization: dev-pg-monitor-provision | current |
@@ -71,25 +71,25 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | `dev` | baseline | 개발 접근·관측·메일 캡처; HOME 최소 선택과 다름 | `traefik`, `keycloak`, `oauth2-proxy`, `openbao`, `openbao-agent`, `mng-valkey`, `mng-valkey-exporter`, `mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`, `prometheus`, `grafana`, `grafana-db-provision`, `node-exporter`, `cadvisor`, `gatus`, `mailpit` | No | initialization: mng-pg-init, mng-pg-monitor-provision, grafana-db-provision | current |
 | `dev-data` | capability | 단일 개발 PG·Valkey와 그 지표 exporter를 명시적으로 선택 | `dev-pg`, `dev-pg-monitor-provision`, `dev-pg-exporter`, `dev-valkey`, `dev-valkey-exporter` | No | 새 개발 저장소 기동; 관리 DB·Valkey와 상태 분리; initialization: dev-pg-monitor-provision | current |
 | `firecrawl` | capability | 자체 호스팅 Firecrawl: API·Playwright·전용 NuQ PostgreSQL·valkey·RabbitMQ와 `firecrawl-egress`; host 포트 없음, 소비자는 `firecrawl-gate` 뒤(POL-0113) | `firecrawl-api`, `firecrawl-egress`, `firecrawl-gate`, `firecrawl-metrics-proxy`, `firecrawl-nuq-postgres`, `firecrawl-playwright`, `firecrawl-rabbitmq`, `firecrawl-redis` | No | normal service startup | current |
-| `iac` | automation | OpenTofu IaC 작업; apply는 별도 승인; Terrakube는 LAB `lab-terrakube`(PROD-ADR-0022 개정 2026-11-26) | `opentofu` | No | operator IaC execution | current |
+| `iac` | automation | OpenTofu IaC 작업; apply는 별도 승인; Terrakube는 LAB `lab-terrakube`(2026-11-26 이전) | `opentofu` | No | operator IaC execution | current |
 | `jupyterlab` | topology | 독립 LAB `labs/jupyterlab/docker-compose.yml`의 token 보호 단일 사용자 notebook | `jupyterlab` | No | `${LAB_DATA_DIR}/jupyterlab/work` bind; host port는 `LAB_HOST_BIND_IP`에만; MLflow endpoint는 선택 입력 | current |
 | `lab-dbt` | topology | 독립 LAB `labs/dbt/docker-compose.yml`의 dbt 변환 작업 | `dbt-db-provision`, `dbt` | No | initialization: dbt-db-provision (role·grant·target schema); `dbt run`/`build`는 target schema 쓰기; `LAB_DBT_DB_HOST` 승인 전 렌더링 전용 | current |
-| `lab-kafka` | topology | 독립 LAB Kafka 3-broker KRaft 구성·exporter·초기화와 Schema Registry·Debezium plugin Connect(PROD-ADR-0022 개정 2026-11-10) | `lab-kafka-1`, `lab-kafka-2`, `lab-kafka-3`, `lab-kafka-exporter`, `lab-kafka-init`, `lab-schema-registry`, `lab-kafka-connect` | No | initialization: lab-kafka-init; connector·원천 DB·credential은 선언하지 않으며 운영자 승인 대상 | current |
+| `lab-kafka` | topology | 독립 LAB Kafka 3-broker KRaft 구성·exporter·초기화와 Schema Registry·Debezium plugin Connect(2026-11-10 HOME에서 이전, `POL-0036-R14`) | `lab-kafka-1`, `lab-kafka-2`, `lab-kafka-3`, `lab-kafka-exporter`, `lab-kafka-init`, `lab-schema-registry`, `lab-kafka-connect` | No | initialization: lab-kafka-init; connector·원천 DB·credential은 선언하지 않으며 운영자 승인 대상 | current |
 | `lab-lakehouse` | topology | 독립 LAB `labs/lakehouse/docker-compose.yml`의 Iceberg batch·유지보수, SQL 조회, streaming 적재, 데이터 품질 검사 | `seaweedfs-table-bucket`, `spark`, `trino`, `flink-jobmanager`, `flink-taskmanager`, `great-expectations` | No | initialization: seaweedfs-table-bucket (table bucket·policy·namespace); 기본 `spark` 명령은 namespace 조회만; S3·catalog endpoint 승인 전 렌더링 전용 | current |
 | `lab-locust` | topology | root에서 분리된 Locust master/worker headless 부하 LAB | `lab-locust-master`, `lab-locust-worker` | No | `labs/locust/docker-compose.yml`의 별도 project/network/volume; target 승인 후에만 트래픽 생성 | current |
 | `lab-neo4j` | topology | 독립 LAB `labs/neo4j/docker-compose.yml`의 단일 Community 그래프 저장소; gateway route 없음(2026-12-26 HOME에서 이전) | `neo4j` | No | `${LAB_DATA_DIR}/neo4j/data` bind; host port(HTTP `18102`, Bolt `18103`)는 `LAB_HOST_BIND_IP`에만 | current |
 | `lab-open-notebook` | topology | 독립 LAB `labs/open-notebook/docker-compose.yml`의 노트북 워크스페이스와 전용 SurrealDB; gateway route 없음(2026-12-05 HOME에서 이전) | `open_notebook`, `surrealdb` | No | `${LAB_DATA_DIR}/open-notebook` bind; host port는 `LAB_HOST_BIND_IP`에만; `LAB_OPEN_NOTEBOOK_OLLAMA_BASE_URL` 필수 | current |
 | `lab-pact-broker` | topology | 독립 LAB `labs/pact-broker/docker-compose.yml`의 계약 저장소와 자체 PostgreSQL(2026-12-26 HOME에서 이전); gateway route 없음 | `pact-broker`, `pact-broker-pg` | No | `${LAB_DATA_DIR}/pact-broker/pg` bind; host port(`19292`)는 `LAB_HOST_BIND_IP`에만; Basic 인증 보호 | current |
-| `lab-open-webui` | topology | 독립 LAB `labs/open-webui/docker-compose.yml`의 채팅·RAG 웹; Keycloak native OIDC(PROD-ADR-0022 개정 2026-11-10) | `open-webui` | No | `${LAB_DATA_DIR}/open-webui/data` bind; host port는 `LAB_HOST_BIND_IP`에만; `LAB_OPEN_WEBUI_OLLAMA_BASE_URL` 승인 전 렌더링 전용 | current |
+| `lab-open-webui` | topology | 독립 LAB `labs/open-webui/docker-compose.yml`의 채팅·RAG 웹; Keycloak native OIDC(2026-11-10 HOME에서 이전) | `open-webui` | No | `${LAB_DATA_DIR}/open-webui/data` bind; host port는 `LAB_HOST_BIND_IP`에만; `LAB_OPEN_WEBUI_OLLAMA_BASE_URL` 승인 전 렌더링 전용 | current |
 | `lab-superset` | topology | 독립 LAB `labs/superset/docker-compose.yml`의 Superset BI 웹; Keycloak native OIDC | `superset-db-provision`, `superset-init`, `superset` | No | initialization: superset-db-provision (role·database), superset-init (migration·role 동기화·`lakehouse` DB 등록); `LAB_SUPERSET_DB_HOST` 승인 전 렌더링 전용 | current |
-| `lab-terrakube` | topology | 독립 LAB `labs/terrakube/docker-compose.yml`의 IaC 협업 플랫폼; 자체 PostgreSQL·Valkey·로컬 state, Keycloak native OIDC(PROD-ADR-0022 개정 2026-11-26) | `terrakube-api`, `terrakube-ui`, `terrakube-executor`, `terrakube-pg`, `terrakube-valkey` | No | `${LAB_DATA_DIR}/terrakube/{pg,valkey,state}` bind; host port는 `LAB_HOST_BIND_IP`에만; Docker socket 없음 | current |
+| `lab-terrakube` | topology | 독립 LAB `labs/terrakube/docker-compose.yml`의 IaC 협업 플랫폼; 자체 PostgreSQL·Valkey·로컬 state, Keycloak native OIDC(2026-11-26 HOME에서 이전) | `terrakube-api`, `terrakube-ui`, `terrakube-executor`, `terrakube-pg`, `terrakube-valkey` | No | `${LAB_DATA_DIR}/terrakube/{pg,valkey,state}` bind; host port는 `LAB_HOST_BIND_IP`에만; Docker socket 없음 | current |
 | `lab-wiremock` | topology | 독립 LAB `labs/wiremock/docker-compose.yml`의 합성 HTTP stub(2026-12-26 HOME에서 이전); 부하 모드는 `wiremock.load.yml` override | `wiremock` | No | 기능 모드 host port는 `LAB_HOST_BIND_IP`에만; 부하 모드는 host port와 request journal 없음 | current |
 | `lakehouse` | capability | SeaweedFS S3·Iceberg REST catalog 저장소; 엔진은 LAB `lab-lakehouse` | `seaweedfs-master`, `seaweedfs-volume`, `seaweedfs-filer`, `seaweedfs-s3`, `seaweedfs-buckets` | No | initialization: seaweedfs-buckets | current |
 | `local` | baseline | 로컬 접근·인증·관리 DB와 메일 캡처 | `traefik`, `keycloak`, `oauth2-proxy`, `openbao`, `openbao-agent`, `mng-valkey`, `mng-valkey-exporter`, `mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`, `mailpit` | No | initialization: mng-pg-init; monitoring initialization: mng-pg-monitor-provision | current |
 | `logs` | capability | 로그 수집·조회와 object 저장소 | `seaweedfs-master`, `seaweedfs-volume`, `seaweedfs-filer`, `seaweedfs-s3`, `seaweedfs-buckets`, `loki`, `alloy`, `grafana` | No | initialization: seaweedfs-buckets | current |
 | `mail-dev` | capability | 개발 SMTP 캡처 | `mailpit` | No | normal service startup | current |
 | `mail-server` | topology | 독립 LAB `labs/stalwart/docker-compose.yml`의 자체 완결 메일 서버; relay 없음, SMTP는 LAB network에만, 관리 UI는 `LAB_HOST_BIND_IP` loopback 게시 | `stalwart`, `stalwart-config` | No | initialization: stalwart-config (도메인·listener·relay 금지 plan 적용; listener 변경은 재시작 후) | current |
-| `messaging` | domain | Kafka broker·관리 UI(Schema Registry·Connect는 LAB `lab-kafka`, PROD-ADR-0022 개정 2026-11-10) | `kafka-1`, `kafbat-ui`, `kafka-exporter`, `kafka-init` | No | initialization: kafka-init | current |
+| `messaging` | domain | Kafka broker·관리 UI(Schema Registry·Connect는 LAB `lab-kafka`, `POL-0036-R14`) | `kafka-1`, `kafbat-ui`, `kafka-exporter`, `kafka-init` | No | initialization: kafka-init | current |
 | `messaging-admin` | role | Kafka 관리 UI와 직접 종속 서비스 | `kafka-1`, `kafbat-ui`, `kafka-exporter` | No | normal service startup | current |
 | `messaging-broker` | role | Kafka 단일 broker·초기화·exporter | `kafka-1`, `kafka-exporter`, `kafka-init` | No | initialization: kafka-init | current |
 | `mlops` | capability | MLflow 추적 서버와 feature 소유 DB·bucket 준비 | `mng-pg`, `mng-pg-init`, `mng-pg-monitor-provision`, `mng-pg-exporter`, `seaweedfs-master`, `seaweedfs-volume`, `seaweedfs-filer`, `seaweedfs-s3`, `seaweedfs-buckets`, `mlflow-db-provision`, `mlflow` | No | initialization: mlflow-db-provision, seaweedfs-buckets; monitoring initialization: mng-pg-monitor-provision | current |
@@ -262,7 +262,7 @@ profile은 서비스를 선택한다. 여러 profile 선택은 합집합이며 �
 | POL-0078-R130 | LAB 안의 exporter | 금지: HOME Prometheus가 수집한다 | `tests/validation/test_lab_isolation.py` | none |
 | POL-0078-R131 | Optional service disposition 표 | 금지: 삭제 권한이나 현재 운영 성공의 정본으로 사용한다 | none | none |
 | POL-0078-R132 | 소비자/소유자/보존 또는 복구 근거가 없는 행 | 필수: `UNKNOWN`으로 남긴다 | none | none |
-| POL-0078-R133 | 역사 ADR 본문 | 필수: 보존한다 | none | none |
+| POL-0078-R133 | 퇴역한 ADR의 선택 | 금지: 현재 source의 선택이나 설치 근거로 쓴다. 본문은 보존하지 않고 남길 내용을 현재 소유자가 가진다(`WS-ADR-0007`) | none | none |
 | POL-0078-R134 | 현재 선언과 목표를 읽을 때 | 필수: 2026-10-08 관찰과 구분한다 | none | none |
 | POL-0078-R135 | 서비스 퇴역 | 필수: 소비자 부재를 다시 확인한 별도 변경에서 source/문서/secret을 함께 제거한다 | 수동 | none |
 | POL-0078-R136 | Optional service disposition 표 | 금지: 이 표로 서비스를 삭제한다 | none | none |
@@ -408,7 +408,7 @@ Exporter로 역방향 `depends_on`을 추가하지 않는다. 이 조건은 `dep
 | `airflow-dag-processor` | `airflow-dag-processor airflow-statsd-exporter` |
 
 Airflow, n8n, OAuth2 Proxy는 공유 `mng-valkey`를 쓰며 앱별 전용 Valkey와 Exporter는
-없다(PROD-ADR-0022 결정 10). n8n 내장 metrics와 Kafka JMX Agent는 별도 Exporter를 중복
+없다(`POL-0078-R72`). n8n 내장 metrics와 Kafka JMX Agent는 별도 Exporter를 중복
 생성할 이유가 아니다. `up=1`은 scrape 성공만 뜻하고 `redis_up`/`pg_up`·업무 실행·
 Grafana query와 선택 profile의 예상 상태는 별도로 확인한다.
 
@@ -467,7 +467,7 @@ Grafana query와 선택 profile의 예상 상태는 별도로 확인한다.
 이 표는 현재 공개 Compose와 당시 host 관찰을 함께 읽는 운영 안내이며, 삭제 권한이나
 현재 운영 성공의 정본이 아니다. P09는 15개 역할 비교에서 현재 source와 named consumer를
 확인할 수 있는 행만 채택 근거로 사용하고, 소비자·소유자·보존 또는 복구 근거가 없는 행은
-`UNKNOWN`으로 남긴다. 역사 ADR 본문은 보존한다. 특히 퇴역한 ADR의 RabbitMQ, 퇴역한 ADR의
+`UNKNOWN`으로 남긴다. 퇴역한 ADR의 본문은 보존하지 않는다. 퇴역한 ADR의 RabbitMQ, 퇴역한 ADR의
 MinIO 및 퇴역한 ADR의 MailHog 표기는 당시 결정 문맥이며, 현행 source의 Kafka/SeaweedFS/Mailpit
 선택을 대체하거나 현재 설치·전이 의존성 부재를 증명하지 않는다.
 
@@ -477,7 +477,7 @@ MinIO 및 퇴역한 ADR의 MailHog 표기는 당시 결정 문맥이며, 현행 
 named volume 또는 bind 경로이고, 퇴역 시 함께 다룰 상태다.
 
 [POL-0107](../15.labs/0107-lab-promotion.md)이 소유하는 HOME·LAB 구분에 따른
-독립 LAB 이동은 서비스마다 따로 한다. ComfyUI는 PROD-ADR-0023로 HOME에서 퇴역했다. Terrakube는 2026-11-26에
+독립 LAB 이동은 서비스마다 따로 한다. ComfyUI는 HOME에서 퇴역했다(`POL-0058-R28`). Terrakube는 2026-11-26에
 LAB `lab-terrakube`로, Open Notebook과 SurrealDB는 2026-12-05에 LAB `lab-open-notebook`으로 이전했고
 단일 OpenSearch는 같은 날 퇴역했다. Neo4j, WireMock, Pact Broker는 2026-12-26에 각각 LAB `lab-neo4j`, `lab-wiremock`, `lab-pact-broker`로 이전해 예정 LAB 이전을 모두 완료했다.
 현재 선언과 목표를 읽을 때 2026-10-08 관찰과 구분한다.

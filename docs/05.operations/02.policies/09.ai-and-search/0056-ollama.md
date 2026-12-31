@@ -1,6 +1,6 @@
 ---
 title: "Ollama Operations Policy"
-version: "4.2.3"
+version: "4.2.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -105,6 +105,27 @@ local 자원 사용, data privacy와 RAG 확장성을 가장 중요하게 보았
 | 상용 cloud API | 거절 | 비용과 data 유출 우려가 있다 |
 
 다시 볼 때: 처리량 요구를 Ollama로 감당할 수 없거나 cloud 모델 경로를 승인하려 할 때.
+
+#### Ollama를 서버 B에 둔 이유
+
+서버 A의 GTX 1060(6 GB, compute 6.1)은 CUDA 12 경로에 library 고정과 warm-up entrypoint가 필요했고
+8B 모델을 올리면 여유가 거의 없었다. 서버 B의 RTX 4060(8 GB)은 이미 Ollama를 돌리고 있었고, 가장
+무거운 호출자 두 개(OpenClaw, blog-data)가 있어 서버 A의 Basic 인증 route와 loopback proxy를 거치고
+있었다. 서버 A의 다른 GPU 사용자였던 ComfyUI는 더 쓰지 않았다. LAN에 GPU 추론 engine 하나를 두고,
+HOME 서비스는 endpoint만 바꾸며, Qdrant에 저장한 embedding을 유지하는 것이 조건이었다. 소유자
+`@buenhyden`이 2026-11-28에 승인했고 2026-11-29부터 적용한다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| 서버 B native Ollama, `0.0.0.0:11434`에서 듣고 방화벽이 서버 A만 허용 | 채택 | 더 강한 GPU의 engine 하나를 쓰고 서버 B의 호출은 local이며 HOME은 endpoint만 바꾼다 |
+| 서버 A에 Ollama 유지 | 거절 | GTX 1060이 모델을 제한하고 서버 B 호출자는 Basic route와 loopback proxy를 계속 거친다 |
+| 서버 B에 Basic 인증 proxy를 두기 | 거절(당시 기준) | 모든 HOME client에 credential과 header 지원이 필요하고 Windows에서 proxy를 운영해야 한다. 이 LAN에서는 방화벽 제한으로 충분하다고 보았다 |
+
+받아들인 비용은 다음과 같다. Ollama에는 인증이 없어 방화벽 규칙이 유일한 접근 통제이고 LAN
+구간은 암호화되지 않는다. HOME은 Ollama runtime, 버전, 모델 저장소를 더는 관리하지 않는다. 서버
+B가 멈추면 모든 모델 호출자가 멈춘다(`POL-0056-R25`).
+
+다시 볼 때: 서버 A 두 주소 밖의 호출자가 늘거나 LAN 구간의 인증·암호화가 필요해질 때.
 
 #### Lifecycle and data controls
 

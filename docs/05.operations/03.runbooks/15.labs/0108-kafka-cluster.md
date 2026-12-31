@@ -1,13 +1,13 @@
 ---
 title: "Kafka Cluster LAB Runbook"
-version: "1.0.3"
+version: "1.0.4"
 type: "operation/runbook"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "RUN-0108"
 parent_ids:
@@ -118,7 +118,7 @@ python3 scripts/operations/lab.py down kafka-cluster
 
 #### HOME retirement of Schema Registry and Connect (owner approval required)
 
-PROD-ADR-0022 개정(2026-11-10)은 HOME에서 LAB으로 소스만 옮겼다. 당시 HOME의 `kafka-connect`,
+2026-11-10 owner 결정(`POL-0036-R14`)은 HOME에서 LAB으로 소스만 옮겼다. 당시 HOME의 `kafka-connect`,
 `schema-registry` 컨테이너와 `kafka-connect-data` volume은 퇴역 대기였다.
 같은 날 PG-025와 Debezium 비밀번호 파일은 소비자 제거 후 별도로 퇴역했다.
 현재 컨테이너·volume·router의 존재는 확인되지 않았다. 별도 승인으로 Docker context와 HOME project

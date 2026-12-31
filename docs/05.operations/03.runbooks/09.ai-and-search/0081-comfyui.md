@@ -1,13 +1,13 @@
 ---
 title: "ComfyUI Runbook (reinstall and restore)"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "RUN-0081"
 parent_ids:
@@ -22,7 +22,7 @@ next_review_at: "2027-05-13"
 
 ### Trigger
 
-ComfyUI는 HOME에서 퇴역했다(PROD-ADR-0023). 이 런북은 실행 중인 서비스의 복구가 아니라, 나중에 ComfyUI를 다시 도입하거나 퇴역 후 남은 자원을 확인할 때의 순서를 다룬다.
+ComfyUI는 HOME에서 퇴역했다(`POL-0058-R28`). 이 런북은 실행 중인 서비스의 복구가 아니라, 나중에 ComfyUI를 다시 도입하거나 퇴역 후 남은 자원을 확인할 때의 순서를 다룬다.
 
 ### Targets
 

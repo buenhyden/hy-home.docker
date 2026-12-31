@@ -1,4 +1,4 @@
-# Independent Neo4j LAB entrypoint (PROD-ADR-0022); never included by the root.
+# Independent Neo4j LAB entrypoint (POL-0107-R74); never included by the root.
 # Moved out of HOME on 2026-12-26 (owner decision). It joins no HOME network
 # and has no gateway route; Browser HTTP and Bolt bind on the LAB address only.
 name: hy-home-lab-neo4j

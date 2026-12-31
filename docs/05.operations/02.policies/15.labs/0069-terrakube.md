@@ -1,13 +1,13 @@
 ---
 title: "Terrakube Operations Policy"
-version: "3.0.6"
+version: "3.0.7"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0069"
 parent_ids:
@@ -22,7 +22,9 @@ next_review_at: "2027-05-13"
 
 ### Objective
 
-Terrakube는 독립 LAB(`labs/terrakube`, `lab-terrakube` profile)인 IaC 협업 플랫폼이다(PROD-ADR-0022 item 9).
+Terrakube는 독립 LAB(`labs/terrakube`, `lab-terrakube` profile)인 IaC 협업 플랫폼이다(`POL-0107-R74`).
+2026-11-26 owner 결정으로 HOME에서 옮겼다. HOME에서 Terrakube 컨테이너가 실행된 적이 없었고 HOME
+database에 데이터가 없었으며 `mng-valkey` ACL 사용자도 없었다.
 Apache-2.0 프로젝트 라이선스가 이 단일 호스트 배포의 지원, SLA, 엔터프라이즈
 기능, HA를 보장하지는 않는다.
 

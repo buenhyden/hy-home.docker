@@ -1,13 +1,13 @@
 ---
 title: "Open WebUI"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 created: "2025-11-12"
 ---
 
@@ -20,7 +20,7 @@ created: "2025-11-12"
 ### Purpose
 
 Open WebUI는 독립 Compose project인 [Open WebUI LAB](docker-compose.yml)(`lab-open-webui` profile)입니다.
-2026-11-10 owner 결정(PROD-ADR-0022 개정)으로 HOME `08-ai`에서 옮겼습니다. root Compose에 포함되지 않고
+2026-11-10 owner 결정(`POL-0057-R1`)으로 HOME `08-ai`에서 옮겼습니다. root Compose에 포함되지 않고
 HOME network에 연결되지 않으며 Traefik route도 없습니다. UI는
 `${LAB_HOST_BIND_IP}:${LAB_OPEN_WEBUI_HOST_PORT:-18095}`에만 게시됩니다.
 

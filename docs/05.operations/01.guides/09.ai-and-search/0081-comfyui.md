@@ -1,13 +1,13 @@
 ---
 title: "ComfyUI Guide (retired service record)"
-version: "2.0.3"
+version: "2.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0081"
 parent_ids:
@@ -26,7 +26,7 @@ ComfyUI를 나중에 다시 도입할지 검토하는 `@buenhyden`과 운영자.
 
 ### Outcome
 
-> **ComfyUI는 HOME에서 퇴역했다** (PROD-ADR-0023). 이 Guide는 실행 중인
+> **ComfyUI는 HOME에서 퇴역했다** (`POL-0058-R28`). 이 Guide는 실행 중인
 > 서비스를 운영하는 문서가 아니라, 나중에 다시 설치할 때 쓸 설정 기록이다.
 
 퇴역한 Spec Task가 `infra/08-ai/comfyui/`(Dockerfile, `docker-compose.yml`,

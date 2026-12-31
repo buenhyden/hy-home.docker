@@ -1143,7 +1143,7 @@ files:
   - tests/lib/ops/test_workspace_inventory.py
 - path: scripts/lib/supply_chain/grype_db_seed.py
   kind: validator
-  authority: docs/02.architecture/02.decisions/0008-local-isolated-readiness-evidence.md
+  authority: docs/00.workspace/04.quality/0004-validation-routing.md
   lifecycle: active
   mutation: none
   consumers:

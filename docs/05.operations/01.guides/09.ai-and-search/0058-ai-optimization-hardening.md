@@ -1,13 +1,13 @@
 ---
 title: "08-AI Optimization Hardening Usage Guide"
-version: "2.2.4"
+version: "2.2.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0058"
 parent_ids:
@@ -92,7 +92,7 @@ next_review_at: "2027-05-13"
    - `HYHOME_COMPOSE_PROFILES="core ai" bash scripts/validation/validate-docker-compose.sh`
    - `infra/08-ai/*/docker-compose.yml` 파일은 선언된 network과 root include context에 의존하므로 service-local 단독 `docker compose config` 대상으로 사용하지 않는다.
 2. Gateway/SSO 경계 정렬
-   - HOME에는 Ollama route가 없다. Ollama는 Windows 호스트의 native 서비스이며 방화벽이 서버 A만 허용한다(PROD-ADR-0023).
+   - HOME에는 Ollama route가 없다. Ollama는 Windows 호스트의 native 서비스이며 방화벽이 서버 A만 허용한다(`POL-0058-R1`).
      Open WebUI는 2026-11-10부터 독립 LAB이며 gateway route가 없다. `08-ai` 검사는
      `labs/open-webui/docker-compose.yml`에서 route 부재, `LAB_HOST_BIND_IP` 게시와
      `home-openwebui` native OIDC 설정을 확인한다.

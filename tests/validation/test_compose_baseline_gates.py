@@ -992,7 +992,7 @@ class OpenWebuiLocalModelContractTests(unittest.TestCase):
 
 class OllamaPortContractTests(unittest.TestCase):
     def test_ollama_runs_on_server_b_and_home_keeps_only_its_exporter(self):
-        # PROD-ADR-0023 / a retired Spec task: HOME has no Ollama container, route, network
+        # POL-0056-R14 / a retired Spec task: HOME has no Ollama container, route, network
         # or credential; the exporter reads server B for Prometheus.
         with tempfile.TemporaryDirectory() as home:
             result = subprocess.run(

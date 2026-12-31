@@ -1,13 +1,13 @@
 ---
 title: "Operational Readiness Closure Requirements"
-version: "2.0.4"
+version: "2.0.5"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "requirements"
 artifact_id: "REQ-0016"
 created: "2026-07-19"
@@ -69,7 +69,7 @@ The owner, @buenhyden, writes, reviews and accepts this package.
 | REQ-0016-NFR-0012 | Secrets, private keys, tokens, raw auth logs, and production data must not be stored in tracked evidence; measure: tracked evidence contains no secret value. | This package records no rationale for this requirement. | Tracked evidence contains no secret value. | must |
 | REQ-0016-NFR-0013 | A blocking gate must reproduce the same pass/fail result without network access, using versioned inputs and fixtures; measure: repeated offline runs give identical verdicts. | This package records no rationale for this requirement. | Repeated offline runs of a blocking gate give identical verdicts. | must |
 | REQ-0016-NFR-0014 | Target ambiguity, digest or integrity mismatch, and cleanup failure must not be treated as success or skip; measure: each listed condition yields a failure exit. | This package records no rationale for this requirement. | Target ambiguity, digest or integrity mismatch, and cleanup failure each yield a failure exit. | must |
-| REQ-0016-NFR-0015 | Traceability must be maintained between this Requirement, PROD-AD-0023, PROD-ADR-0008, the implementation scripts, the Operations procedure, and current Task results; measure: every link in the chain resolves. | This package records no rationale for this requirement. | Every link from this Requirement through PROD-AD-0023, PROD-ADR-0008, the implementation scripts, the Operations procedure and the current Task results resolves. | must |
+| REQ-0016-NFR-0015 | Traceability must be maintained between this Requirement, the readiness-lane rules of VALIDATION-ROUTING-R149 and R150, the implementation scripts, the Operations procedure, and current Task results; measure: every link in the chain resolves. | This package records no rationale for this requirement. | Every link from this Requirement through the readiness-lane rules of VALIDATION-ROUTING-R149 and R150, the implementation scripts, the Operations procedure and the current Task results resolves. | must |
 | REQ-0016-NFR-0016 | Local rehearsal success must not be overstated as production readiness, full-profile coverage, live recovery, or remote release completion; measure: Task evidence names the verified scope only. | The maintainer must distinguish implemented readiness behavior from unapproved remote operations, and the requirement records the verified scope without overstatement. | Task evidence names only the scope actually verified, and claims no production readiness, full-profile coverage, live recovery or remote release completion beyond it. | must |
 
 | Requirement ID | Attribute | Measure | Unit | Environment | Criterion |
@@ -78,7 +78,7 @@ The owner, @buenhyden, writes, reviews and accepts this package.
 | REQ-0016-NFR-0012 | Security | Tracked evidence contains no secret value. | The package records no unit for this measure. | The package records no measurement environment. | Tracked evidence contains no secret value. |
 | REQ-0016-NFR-0013 | Determinism | Repeated offline runs give identical verdicts. | The package records no unit for this measure. | Offline runs without network access, using versioned inputs and fixtures. | Repeated offline runs of a blocking gate give identical verdicts. |
 | REQ-0016-NFR-0014 | Fail closed | Each listed condition yields a failure exit. | The package records no unit for this measure. | The package records no measurement environment. | Target ambiguity, digest or integrity mismatch, and cleanup failure each yield a failure exit. |
-| REQ-0016-NFR-0015 | Traceability | Every link in the chain resolves. | The package records no unit for this measure. | The package records no measurement environment. | Every link from this Requirement through PROD-AD-0023, PROD-ADR-0008, the implementation scripts, the Operations procedure and the current Task results resolves. |
+| REQ-0016-NFR-0015 | Traceability | Every link in the chain resolves. | The package records no unit for this measure. | The package records no measurement environment. | Every link from this Requirement through the readiness-lane rules of VALIDATION-ROUTING-R149 and R150, the implementation scripts, the Operations procedure and the current Task results resolves. |
 | REQ-0016-NFR-0016 | Honest scope | Task evidence names the verified scope only. | The package records no unit for this measure. | The package records no measurement environment. | Task evidence names only the scope actually verified, with no claim beyond it. |
 
 ### Functional Requirements
@@ -120,7 +120,7 @@ The owner, @buenhyden, writes, reviews and accepts this package.
 - **REQ-0016-NFR-0014 — Fail closed**: Target ambiguity, digest or integrity
   mismatch, and cleanup failure must not be treated as success or skip; measure: each listed condition yields a failure exit.
 - **REQ-0016-NFR-0015 — Traceability**: Traceability must be maintained
-  between this Requirement, PROD-AD-0023, PROD-ADR-0008, the implementation scripts,
+  between this Requirement, the readiness-lane rules of VALIDATION-ROUTING-R149 and R150, the implementation scripts,
   the Operations procedure, and current Task results; measure: every link in the chain resolves.
 - **REQ-0016-NFR-0016 — Honest scope**: Local rehearsal success must not be
   overstated as production readiness, full-profile coverage, live recovery,
@@ -166,8 +166,8 @@ document governs it.
   identical verdicts.
 - **REQ-0016-NFR-0014**: Target ambiguity, digest or integrity mismatch, and
   cleanup failure each yield a failure exit.
-- **REQ-0016-NFR-0015**: Every link from this Requirement through PROD-AD-0023,
-  PROD-ADR-0008, the implementation scripts, the Operations procedure and the
+- **REQ-0016-NFR-0015**: Every link from this Requirement through the readiness-lane rules of
+  VALIDATION-ROUTING-R149 and R150, the implementation scripts, the Operations procedure and the
   current Task results resolves.
 - **REQ-0016-NFR-0016**: Task evidence names only the scope actually verified,
   and claims no production readiness, full-profile coverage, live recovery or

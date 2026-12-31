@@ -1,13 +1,13 @@
 ---
 title: "Airflow Usage Guide"
-version: "2.1.7"
+version: "2.1.8"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-29"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0050"
 parent_ids:
@@ -62,7 +62,7 @@ Airflow(CeleryExecutor) 구조와 UI/모니터링 접근을 이해하려는 개�
 
 ### Environment
 
-Airflow의 Celery broker는 공유 `mng-valkey`다. 앱별 전용 Valkey와 exporter는 PROD-ADR-0022 결정 10으로 제거되었고, `mng-valkey-exporter` health로 broker readiness를 대신하지 않는다.
+Airflow의 Celery broker는 공유 `mng-valkey`다. 앱별 전용 Valkey와 exporter는 `POL-0078-R72`에 따라 제거되었고, `mng-valkey-exporter` health로 broker readiness를 대신하지 않는다.
 
 - **Docker/Compose**: 로컬 실행 환경
 - **Network**: `airflow_net`과 `mng_data_net`; `airflow-apiserver`는 `edge_net`, `flower`는 `flower_ingress_net`과 `obs_net`에도 연결된다

@@ -1,13 +1,13 @@
 ---
 title: "Kafka Cluster LAB"
-version: "1.0.1"
+version: "1.0.2"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 created: "2026-10-03"
 ---
 
@@ -21,7 +21,7 @@ created: "2026-10-03"
 `hy-home-lab-kafka`입니다. 정상 root는 이 파일을 include하지 않습니다.
 `lab-kafka-1/2/3` KRaft broker/controller, `lab-kafka-exporter`,
 `lab-kafka-init`, `lab-schema-registry`, `lab-kafka-connect`가 전체 closure이며 모두 `lab-kafka`
-프로파일에 속합니다. Schema Registry와 Debezium plugin Connect는 2026-11-10 owner 결정(PROD-ADR-0022 개정)으로
+프로파일에 속합니다. Schema Registry와 Debezium plugin Connect는 2026-11-10 owner 결정(`POL-0036-R14`)으로
 HOME `05-messaging`에서 옮겼습니다(HOME에서 connector 0개, subject 0개). 세 broker가 한 호스트를
 공유하므로 호스트 장애 가용성 실험은 아닙니다.
 

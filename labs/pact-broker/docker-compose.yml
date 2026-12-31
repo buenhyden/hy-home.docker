@@ -1,4 +1,4 @@
-# Independent Pact Broker LAB entrypoint (PROD-ADR-0022); never included by the root.
+# Independent Pact Broker LAB entrypoint (POL-0107-R74); never included by the root.
 # Moved out of HOME on 2026-12-26 (owner decision). Uses a self-contained LAB
 # PostgreSQL instance; joins no HOME network and has no gateway route.
 name: hy-home-lab-pact-broker

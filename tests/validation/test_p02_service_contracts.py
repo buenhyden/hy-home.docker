@@ -272,7 +272,7 @@ class SsoOnlyIngressContractTests(unittest.TestCase):
         self.assertNotIn("alloy", self.members["seaweedfs_metrics_net"])
 
     def test_comfyui_is_retired_from_home(self) -> None:
-        # PROD-ADR-0023 / a retired Spec task: no ComfyUI service, network or overlay;
+        # POL-0058-R28 / a retired Spec task: no ComfyUI service, network or overlay;
         # GDE-0081 keeps its setup.
         self.assertNotIn("comfyui", self.services)
         for network in ("comfyui_ingress_net", "comfyui_egress_net"):
@@ -731,7 +731,7 @@ class ListenerPortContractTests(unittest.TestCase):
         )
 
     def test_open_webui_lab_listener_health_and_port_use_one_port(self) -> None:
-        # PROD-ADR-0022 amendment: a LAB with no gateway route; the listener is fixed.
+        # 2026-11-10 owner decision: a LAB with no gateway route; the listener is fixed.
         service = _service("labs/open-webui/docker-compose.yml", "open-webui")
         environment = _environment(service)
         self.assertEqual("8080", environment.get("PORT"))

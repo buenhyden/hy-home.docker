@@ -1,13 +1,13 @@
 ---
 title: "Ollama Runbook"
-version: "2.7.5"
+version: "2.7.6"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "RUN-0056"
 parent_ids:
@@ -38,7 +38,7 @@ next_review_at: "2027-05-13"
 - Subject peers: [Guide](../../01.guides/09.ai-and-search/0056-ollama.md) (`GDE-0056`), [Policy](../../02.policies/09.ai-and-search/0056-ollama.md) (`POL-0056`)
 
 - [ollama-exporter Compose](../../../../infra/08-ai/ollama/docker-compose.yml)
-- 서버 B 배치는 [Ollama 정책](../../02.policies/09.ai-and-search/0056-ollama.md)이, 계획은 P17 전환 전에 퇴역한 Spec이 기록했고 그 결과는 PROD-ADR-0023이 담는다. HOME Compose는 `ollama-exporter`만 선언한다.
+- 서버 B 배치는 [Ollama 정책](../../02.policies/09.ai-and-search/0056-ollama.md)이, 계획은 P17 전환 전에 퇴역한 Spec이 기록했고 결정과 이유는 그 정책의 "Ollama를 서버 B에 둔 이유"에 있다. HOME Compose는 `ollama-exporter`만 선언한다.
 
 - [Operations index](../../README.md)
 - [Usage guide](../../01.guides/09.ai-and-search/0056-ollama.md)

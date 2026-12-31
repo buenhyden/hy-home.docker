@@ -12,7 +12,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-# PROD-ADR-0022 amendment (2026-11-10): Open WebUI is a standalone LAB.
+# 2026-11-10 owner decision (POL-0107-R74): Open WebUI is a standalone LAB.
 COMPOSE = ROOT / "labs/open-webui/docker-compose.yml"
 ENTRYPOINT = ROOT / "labs/open-webui/docker-entrypoint.sh"
 

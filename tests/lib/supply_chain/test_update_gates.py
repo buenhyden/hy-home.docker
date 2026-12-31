@@ -492,9 +492,9 @@ class UpdateEvidencePackageTests(unittest.TestCase):
                     {
                         "infra/04-data/supabase/docker-compose.yml",
                         "infra/01-gateway/nginx/docker-compose.yml",
-                        # Ollama moved to server B (PROD-ADR-0023).
+                        # Ollama moved to server B (POL-0056-R14).
                         "infra/08-ai/ollama/docker-compose.yml",
-                        # ComfyUI retired (PROD-ADR-0023).
+                        # ComfyUI retired (POL-0058-R28).
                         "infra/08-ai/comfyui/docker-compose.yml",
                         # The HOME single-node OpenSearch
                         # retired; the cluster LAB stays.

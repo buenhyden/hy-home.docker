@@ -17,7 +17,7 @@ services:
     tmpfs:
       - /tmp
     environment:
-      # Ollama runs natively on server B (PROD-ADR-0023); this exporter is HOME's
+      # Ollama runs natively on server B (POL-0056-R14); this exporter is HOME's
       # metrics view of it and the only Ollama component left in HOME.
       - OLLAMA_HOST=192.168.0.22:11434
     expose:

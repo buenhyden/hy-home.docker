@@ -1,6 +1,6 @@
 ---
 title: "Kafka Operations Policy"
-version: "3.2.4"
+version: "3.2.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -131,6 +131,9 @@ producer/consumer와 승인된 capacity, retention, security, recovery 계획이
   `lab-schema-registry`, `lab-kafka-connect`로만 선언되어 있다.
   HOME에는 CDC 서비스, `cdc` profile, Debezium credential과 provisioning job이 없다.
   Kafbat은 schema registry와 Connect cluster를 설정하지 않는다.
+- 2026-11-10 owner 결정으로 LAB에 옮겼다. 당시 Connect connector 0개, Schema Registry subject
+  0개, consumer group 0개였고 원천 DB `platform_dev`가 HOME에 없어 추적된 connector는 실행할 수
+  없었다.
 - LAB에서 connector를 등록, 재구성, 새 snapshot mode로 재시작, 삭제하려면
   connector와 source database를 명시한 승인이 필요하다. LAB은 원천 DB와 credential을 선언하지 않는다.
 - HOME에서 CDC를 다시 쓰려면 POL-0107 승격 또는 새 결정이 필요하며, 새 원천의 slot·publication·topic을
@@ -144,7 +147,8 @@ producer/consumer와 승인된 capacity, retention, security, recovery 계획이
 
 공용 메시징 broker를 하나만 두면 image, 보안 검토, 운영 문서가 한 벌이면 된다.
 AMQP routing이 필요한 소비자는 없고, workflow의 작업 큐는 Airflow와 n8n이 Valkey로
-처리한다. 소유자 `@buenhyden`이 2026-11-06부터 적용한 결정이다.
+처리한다. 소유자 `@buenhyden`이 2026-11-06부터 적용한 결정이다. Kafka REST Proxy는 소비자가
+없고 자체 인증이 없어 제거했다.
 
 | 선택 | 결과 | 이유 |
 | --- | --- | --- |

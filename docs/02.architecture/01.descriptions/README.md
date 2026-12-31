@@ -1,6 +1,6 @@
 ---
 title: "Architecture Descriptions"
-version: "2.3.6"
+version: "2.3.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -45,30 +45,18 @@ Description은 구현 계획이나 운영 절차를 소유하지 않고, 실제�
 
 | Path | Purpose |
 | --- | --- |
-| [0009-tooling-architecture.md](0009-tooling-architecture.md) | Platform Operations and Software Verification Architecture Description |
-| [0011-laboratory-architecture.md](0011-laboratory-architecture.md) | Administration and Experimentation Architecture Description |
-| [0012-data-analytics-architecture.md](0012-data-analytics-architecture.md) | Analytics Tier Architecture Description |
-| [0023-operational-readiness-closure.md](0023-operational-readiness-closure.md) | Operational Readiness Closure Architecture |
+| `NNNN-<slug>.md` | 아직 구현하지 않은 설계 설명(`PROD-AD-####`). 지금은 문서가 없다 |
 
 #### Current Items
 
 ```text
 docs/02.architecture/01.descriptions/
-├── ...
-├── 0023-operational-readiness-closure.md
 └── README.md
 ```
 
 #### Current Inventory
 
-`PROD-AD-0001`부터 `PROD-AD-0013`은 기본 tier와 서비스(최적화·하드닝 통합 포함), `PROD-AD-0023` 이후는 cross-cutting 아키텍처이다. 기존 `PROD-AD-0014`부터 `PROD-AD-0021`는 각 기본 도메인 AD(`0003`~`0009`, `0011`)에 통합되어 삭제되었으며 번호는 Registry `reserved_history`에 보존된다. 표에 없는 앞 번호는 현재 소유자로 승격한 뒤 삭제했으며 번호는 같은 곳에 보존된다.
-
-| ID | 제목 | 상태 |
-| --- | --- | --- |
-| [`PROD-AD-0009`](0009-tooling-architecture.md) | Platform Operations and Software Verification Architecture Description | `approved` |
-| [`PROD-AD-0011`](0011-laboratory-architecture.md) | Administration and Experimentation Architecture Description | `approved` |
-| [`PROD-AD-0012`](0012-data-analytics-architecture.md) | Analytics Tier Architecture Description | `approved` |
-| [`PROD-AD-0023`](0023-operational-readiness-closure.md) | Operational Readiness Closure Architecture | `approved` |
+`PROD-AD-####` 번호 가운데 이 Stage에 남은 Description은 없다. 승격하거나 통합해 삭제한 번호는 Registry `reserved_history`에 보존된다.
 
 이 Stage의 Description과 ADR은 개발 중의 임시 산출물이며 영구 정본이나 역사 보존
 기록이 아니다. 현재 사실은 승격된 durable 소유자(`docs/00.workspace/`, Stage 05 운영

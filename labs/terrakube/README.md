@@ -1,13 +1,13 @@
 ---
 title: "Terrakube"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 created: "2026-11-26"
 ---
 
@@ -20,7 +20,7 @@ created: "2026-11-26"
 ### Purpose
 
 Terrakube는 독립 Compose project인 [Terrakube LAB](docker-compose.yml)(`lab-terrakube` profile)입니다.
-PROD-ADR-0022 item 9와 2026-11-26 owner 결정으로 HOME `09-platform-ops`에서 옮겼습니다.
+`POL-0107-R74`와 2026-11-26 owner 결정으로 HOME `09-platform-ops`에서 옮겼습니다.
 root Compose에 포함되지 않고 HOME network에 연결되지 않으며 Traefik route도 없습니다. API와 UI는
 `${LAB_HOST_BIND_IP}`의 `${LAB_TERRAKUBE_API_HOST_PORT:-18096}`, `${LAB_TERRAKUBE_UI_HOST_PORT:-18097}`에만
 게시됩니다. HOME의 IaC 실행은 [OpenTofu](../../infra/09-platform-ops/opentofu/README.md)가 맡습니다.

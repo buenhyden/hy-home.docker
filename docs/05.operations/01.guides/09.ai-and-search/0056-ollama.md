@@ -1,13 +1,13 @@
 ---
 title: "Ollama Usage Guide"
-version: "4.2.4"
+version: "4.2.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0056"
 parent_ids:
@@ -29,7 +29,7 @@ next_review_at: "2027-05-13"
 
 ### Outcome
 
-이 문서는 `hy-home.docker` AI 계층의 추론 엔진인 서버 B(192.168.0.22)의 Ollama 사용 방법을 설명한다. 엔진은 서버 B의 native 설치(PROD-ADR-0023)이며 HOME에는 `infra/08-ai/ollama/docker-compose.yml`의 `ollama-exporter`만 남는다. exporter는 `ai`, `ai-llm` 또는 `ollama` profile을 선택할 때 기동된다. 모델 라이프사이클, GPU 적재 확인, 소비자 연동, exporter 관측 흐름은 서버 A에서 서버 B API를 호출하는 방식으로 수행한다.
+이 문서는 `hy-home.docker` AI 계층의 추론 엔진인 서버 B(192.168.0.22)의 Ollama 사용 방법을 설명한다. 엔진은 서버 B의 native 설치(`POL-0056-R14`)이며 HOME에는 `infra/08-ai/ollama/docker-compose.yml`의 `ollama-exporter`만 남는다. exporter는 `ai`, `ai-llm` 또는 `ollama` profile을 선택할 때 기동된다. 모델 라이프사이클, GPU 적재 확인, 소비자 연동, exporter 관측 흐름은 서버 A에서 서버 B API를 호출하는 방식으로 수행한다.
 
 **대상**
 

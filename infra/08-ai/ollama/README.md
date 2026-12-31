@@ -1,13 +1,13 @@
 ---
 title: "Ollama Inference Engine"
-version: "3.0.2"
+version: "3.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 created: "2025-11-12"
 ---
 
@@ -17,7 +17,7 @@ created: "2025-11-12"
 
 ### Purpose
 
-이 경로는 서버 B(192.168.0.22)의 native Ollama(PROD-ADR-0023)를 HOME에서 관측하는 `ollama-exporter` 하나만 담당한다. Ollama engine·모델·GPU는 서버 B에 있으며 이 경로에 없다. 서버 B가 내려가면 모든 소비자가 실패하고 HOME에는 fallback engine이 없다.
+이 경로는 서버 B(192.168.0.22)의 native Ollama(`POL-0056-R2`)를 HOME에서 관측하는 `ollama-exporter` 하나만 담당한다. Ollama engine·모델·GPU는 서버 B에 있으며 이 경로에 없다. 서버 B가 내려가면 모든 소비자가 실패하고 HOME에는 fallback engine이 없다.
 
 #### Audience
 

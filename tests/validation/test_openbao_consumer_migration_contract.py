@@ -959,7 +959,7 @@ class OidcClientSecretVerifierTests(unittest.TestCase):
             "dozzle": "infra/06-observability/dozzle/docker-compose.yml",
             "gatus": "infra/06-observability/docker-compose.yml",
             "airflow-apiserver": "infra/07-workflow/airflow/docker-compose.yml",
-            # PROD-ADR-0022 amendment (2026-11-10) and a retired Spec: Open WebUI and
+            # 2026-11-10 owner decision (POL-0107-R74) and a retired Spec: Open WebUI and
             # Superset are LABs that read their own LAB-only secrets; they
             # bind no OpenBao Agent output, so neither is a root consumer.
         }

@@ -1,13 +1,13 @@
 ---
 title: "Airflow (07-workflow)"
-version: "2.1.11"
+version: "2.1.12"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 created: "2025-11-12"
 ---
 
@@ -205,7 +205,7 @@ Broker 계정은 `mng-valkey`의 `airflow` ACL 역할입니다. Kombu
 `global_keyprefix`(`AIRFLOW__CELERY_BROKER_TRANSPORT_OPTIONS__GLOBAL_KEYPREFIX=airflow:`)가
 모든 key와 channel에 `airflow:`를 붙이고, 역할은 그 접두사와 DB 0, Celery가 쓰는 명령만
 허용합니다. 접두사를 바꾸면 대기 중인 메시지가 남으므로 queue를 비운 뒤 바꿉니다. 전용
-broker는 PROD-ADR-0022로 제거되어 지원하지 않습니다.
+broker는 `POL-0078-R72`에 따라 제거되어 지원하지 않습니다.
 
 ##### SEC01 업데이트 검증 경계
 
@@ -291,7 +291,7 @@ Seaweed 내부 원인은 UNKNOWN이며 게시 수용·복원 성공 증거는 �
 
 ##### Convergence contract
 
-- Airflow core/StatsD 서비스는 `workflow`/`workflow-airflow`에서 **HOME**입니다. Flower는 2026-11-10 owner 결정(7일간 요청 0건)으로 opt-in `airflow-flower` profile로 옮겼고 HOME이 시작하지 않습니다. Prometheus job `flower`는 `expected_state: "off"`이며 Flower를 시작하면 `on`으로 바꿉니다. 앱별 전용 Valkey는 PROD-ADR-0022 결정 10으로 제거되었습니다.
+- Airflow core/StatsD 서비스는 `workflow`/`workflow-airflow`에서 **HOME**입니다. Flower는 2026-11-10 owner 결정(7일간 요청 0건)으로 opt-in `airflow-flower` profile로 옮겼고 HOME이 시작하지 않습니다. Prometheus job `flower`는 `expected_state: "off"`이며 Flower를 시작하면 `on`으로 바꿉니다. 앱별 전용 Valkey는 `POL-0078-R72`에 따라 제거되었습니다.
 - Root preflight: `docker compose --profile workflow config --quiet`. Root start: `docker compose --profile workflow up -d airflow-apiserver airflow-scheduler airflow-dag-processor airflow-worker airflow-triggerer airflow-statsd-exporter`.
 - Broker는 `mng-valkey`의 `airflow` 이름 계정(`mng_valkey_airflow_password`)이 기본이고 `mng_valkey_password`는 rollback 전용이며, `connection_uri.py`가 다른 조합을 거부합니다.
 - 운영 문서는 Runbook Links의 탐색점의 `GDE-0050`, `POL-0050`, `RUN-0050`을 사용합니다. HOME 격리 복구는 미실행입니다.

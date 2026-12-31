@@ -1,4 +1,4 @@
-# Independent Terrakube LAB entrypoint (PROD-ADR-0022 item 9);
+# Independent Terrakube LAB entrypoint (POL-0107-R74);
 # never included by the root. It joins no HOME network and has no gateway
 # route. PostgreSQL, Valkey and the Terraform state directory are LAB-local;
 # Keycloak is reached through its public gateway name with the HOME root CA.

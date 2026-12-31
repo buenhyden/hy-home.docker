@@ -1,4 +1,4 @@
-# Independent WireMock LAB entrypoint (PROD-ADR-0022); never included by the root.
+# Independent WireMock LAB entrypoint (POL-0107-R74); never included by the root.
 # Moved out of HOME on 2026-12-26 (owner decision). It joins no HOME network
 # and has no gateway route; function mode binds on LAB_HOST_BIND_IP only.
 name: hy-home-lab-wiremock

@@ -1,13 +1,13 @@
 ---
 title: "Admin and Experiment Tools Hardening Operations Policy"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0074"
 parent_ids:
@@ -48,7 +48,7 @@ next_review_at: "2027-05-13"
 | POL-0074-R1 | 항상 | 필수: 라우터는 해당 서비스 정책의 gateway·IP allowlist·인증 통제를 적용한다 | none | none |
 | POL-0074-R2 | 항상 | 필수: Dozzle의 native OIDC와 Open Notebook LAB의 gateway route 없음·앱 비밀번호 경계를 유지한다 | none | none |
 | POL-0074-R3 | 항상 | 필수: 모든 compose는 root 선언된 network context에 합류하는 service network block을 유지한다 | none | none |
-| POL-0074-R4 | 항상 | 금지: dashboard direct host `ports` 노출 | none | none |
+| POL-0074-R4 | HOME dashboard | 금지: direct host `ports` 노출. loopback에만 게시하는 Mailpit(`POL-0084-R3`)과 Pyroscope(`POL-0047-R5`)는 예외이며, LAB UI의 게시는 R6과 각 LAB 정책을 따른다 | none | none |
 | POL-0074-R5 | 항상 | 필수: dozzle docker socket은 read-only로 유지한다 | none | none |
 | POL-0074-R6 | 항상 | 필수: Open Notebook LAB은 gateway route 없이 UI·API를 `LAB_HOST_BIND_IP`에만 게시하고 앱 비밀번호 경계를 유지한다 | none | none |
 | POL-0074-R7 | 항상 | 필수: Open Notebook LAB credential은 `secrets/labs/open-notebook/`의 LAB secret 사본 file로만 주입한다 | none | none |
@@ -72,7 +72,7 @@ next_review_at: "2027-05-13"
 - **Required**:
   - 라우터는 해당 서비스 정책의 gateway·IP allowlist·인증 통제를 적용한다. Dozzle의 native OIDC와 Open Notebook LAB의 gateway route 없음·앱 비밀번호 경계를 유지한다.
   - 모든 compose는 root 선언된 network context에 합류하는 service network block을 유지한다.
-  - dashboard direct host `ports` 노출을 금지한다.
+  - HOME dashboard의 direct host `ports` 노출을 금지한다. 예외는 `POL-0074-R4`가 정한다.
   - dozzle docker socket은 read-only로 유지한다.
   - Open Notebook LAB은 gateway route 없이 UI·API를 `LAB_HOST_BIND_IP`에만 게시하고 앱 비밀번호 경계를 유지하며, credential은 LAB secret 사본 file로만 주입한다.
   - Open Notebook LAB UI·API의 LAB bind 주소 게시와 SurrealDB의 호스트 게시 없음은 현재 경계로 기록하되, production-like promotion 전 direct exposure review를 수행해야 한다.

@@ -1,13 +1,13 @@
 ---
 title: "독립 LAB source"
-version: "1.4.7"
+version: "1.4.8"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 created: "2026-10-12"
 ---
 
@@ -84,7 +84,7 @@ build source·설정·helper·Grafana 대시보드가 함께 있습니다. `labs
 | [Open Notebook](open-notebook/README.md) | 노트북 워크스페이스와 전용 SurrealDB | `lab-open-notebook` | 2026-12-05 HOME에서 이전 |
 | [Locust](locust/README.md) | 독립 부하 검증 image source | `labs/locust/docker-compose.yml` | root include와 HOME 상태를 공유하지 않음 |
 
-퇴역한 Spec과 PROD-ADR-0022 개정으로 root에서 옮긴 LAB은 다음과 같습니다. LAB은 HOME network에
+퇴역한 Spec과 owner 결정(`POL-0107-R74`)으로 root에서 옮긴 LAB은 다음과 같습니다. LAB은 HOME network에
 연결되지 않으므로 HOME SeaweedFS·mng-pg·dev-pg·MLflow가 필요한 LAB은
 [.env.example](.env.example)의 `LAB_*` endpoint 입력으로만 대상을 지정합니다.
 HOME은 이 서비스들을 LAB network에 기본으로 게시하지 않으므로 도달 가능한
@@ -100,8 +100,8 @@ Secret은 다른 데이터 LAB처럼 `LAB_SECRET_DIR` 아래 LAB 전용 파일�
 | JupyterLab | 단일 사용자 notebook | `jupyterlab` / `labs/jupyterlab/docker-compose.yml` | 선택 `LAB_JUPYTERLAB_MLFLOW_TRACKING_URI` |
 | SonarQube | 정적 분석 서버 | `sast` / `labs/sonarqube/docker-compose.yml` | `LAB_SONARQUBE_DB_HOST` |
 | Stalwart | 메일 서버 실험 | `mail-server` / `labs/stalwart/docker-compose.yml` | 없음(자체 완결) |
-| Open WebUI | 로컬 LLM 채팅·RAG, native Keycloak OIDC(PROD-ADR-0022 개정 2026-11-10) | `lab-open-webui` / `labs/open-webui/docker-compose.yml` | `LAB_OPEN_WEBUI_OLLAMA_BASE_URL`, `LAB_OPEN_WEBUI_DEFAULT_URL`, `LAB_OPEN_WEBUI_CA_FILE` |
-| Terrakube | IaC 협업 플랫폼, 자체 PostgreSQL·Valkey·로컬 state, native Keycloak OIDC(PROD-ADR-0022 개정 2026-11-26) | `lab-terrakube` / `labs/terrakube/docker-compose.yml` | `LAB_TERRAKUBE_DEFAULT_URL`, `LAB_TERRAKUBE_CA_FILE` |
+| Open WebUI | 로컬 LLM 채팅·RAG, native Keycloak OIDC(2026-11-10 HOME에서 이전) | `lab-open-webui` / `labs/open-webui/docker-compose.yml` | `LAB_OPEN_WEBUI_OLLAMA_BASE_URL`, `LAB_OPEN_WEBUI_DEFAULT_URL`, `LAB_OPEN_WEBUI_CA_FILE` |
+| Terrakube | IaC 협업 플랫폼, 자체 PostgreSQL·Valkey·로컬 state, native Keycloak OIDC(2026-11-26 HOME에서 이전) | `lab-terrakube` / `labs/terrakube/docker-compose.yml` | `LAB_TERRAKUBE_DEFAULT_URL`, `LAB_TERRAKUBE_CA_FILE` |
 
 Locust 전용 공개 입력은 [.env.example](.env.example)의 `LAB_LOCUST_*`를
 사용합니다. Locust source는 이 독립 entrypoint용이며 root profile에 추가하지

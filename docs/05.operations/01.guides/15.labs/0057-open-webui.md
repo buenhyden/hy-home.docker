@@ -1,13 +1,13 @@
 ---
 title: "Open WebUI Usage Guide"
-version: "2.2.4"
+version: "2.2.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0057"
 parent_ids:
@@ -30,7 +30,7 @@ Open WebUI LAB을 준비하거나 실험하는 AI engineer와 운영자가 LAB �
 ### Outcome
 
 Open WebUI는 root Compose에서 분리된 독립 LAB `labs/open-webui/docker-compose.yml`의 채팅·RAG 웹
-애플리케이션이며 LAB profile `lab-open-webui`로 선택된다(PROD-ADR-0022, 2026-11-10 owner 개정). HOME의 로컬
+애플리케이션이며 LAB profile `lab-open-webui`로 선택된다(`POL-0057-R1`, 2026-11-10 owner 결정). HOME의 로컬
 LLM 채팅은 서버 B의 Hermes(Telegram)와 n8n Assistant/Agents가, 웹 검색은 n8n Assistant의
 SearXNG가, RAG는 Qdrant와 n8n이 맡는다. 이 LAB은 Open WebUI 자체를 다시 써 보려는 실험에만 쓴다.
 

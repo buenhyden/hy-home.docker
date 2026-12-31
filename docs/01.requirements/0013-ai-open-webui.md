@@ -1,13 +1,13 @@
 ---
 title: "Open WebUI Requirements"
-version: "2.0.2"
+version: "2.0.3"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "requirements"
 artifact_id: "REQ-0013"
 created: "2026-03-27"
@@ -24,7 +24,7 @@ one visual, secure interface for chat with local models and for querying their
 own documents through retrieval-augmented generation (RAG). This package states
 the needs for Open WebUI: local model selection, document indexing and
 retrieval, persistent history, and authenticated access through the shared
-identity provider. The current placement is a standalone LAB under PROD-ADR-0022.
+identity provider. The current placement is a standalone LAB under POL-0057-R1.
 
 ### Stakeholders
 

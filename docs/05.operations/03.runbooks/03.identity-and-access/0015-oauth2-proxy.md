@@ -1,13 +1,13 @@
 ---
 title: "02-Auth OAuth2 Proxy Runbook"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "RUN-0015"
 parent_ids:
@@ -117,7 +117,7 @@ token, code, cookie, session ID, 사용자·비공개 주소를 증거에서 제
    - state/CSRF 오류가 있으면 `cookie_domains=.${DEFAULT_URL}`, `cookie_secure=true`, HTTPS 진입, browser stale cookie를 함께 확인한다.
 4. session store 대응
    - tracked default는 `OAUTH2_PROXY_SESSION_STORE_TYPE=redis`, `OAUTH2_PROXY_REDIS_CONNECTION_URL=redis://${OAUTH2_PROXY_VALKEY_HOST:-mng-valkey}:${VALKEY_PORT:-6379}`이다.
-   - 세션 저장소는 공유 `mng-valkey`뿐이다(앱별 전용 Valkey는 PROD-ADR-0022 결정 10으로 제거됨). `OAUTH2_PROXY_VALKEY_HOST`, selected image, entrypoint secret path가 함께 맞아야 한다.
+   - 세션 저장소는 공유 `mng-valkey`뿐이다(앱별 전용 Valkey는 `POL-0078-R72`에 따라 제거됨). `OAUTH2_PROXY_VALKEY_HOST`, selected image, entrypoint secret path가 함께 맞아야 한다.
    - `/ping`은 process health이고 `/ready`는 Redis/Valkey 연결까지 확인한다.
    - Valkey credential rotation 후 기존 sessions는 무효화될 수 있으며 secret 값은 출력하지 않는다.
 5. logout 진단

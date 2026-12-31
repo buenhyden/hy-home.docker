@@ -44,7 +44,7 @@ REGISTRY_PATH_EXCEPTIONS = {
     "OBS-013": "secrets/observability/prometheus/prometheus_api_password.txt",
     "SEC-003": "secrets/security/openbao/openbao_unseal_keys.txt",
 }
-# A retired Spec and the PROD-ADR-0022 amendment: a root file whose only consumer moved
+# A retired Spec and the 2026-11-10 owner decision: a root file whose only consumer moved
 # to a LAB-only copy. IAM-011 and IAM-013 stay because they feed the OpenBao
 # import (consumer-migration/oidc-client-secrets.sh). A retired Spec retired the other
 # relocated rows into aliases of their LAB-* copies.
@@ -1840,7 +1840,7 @@ class PublicSecretSchemaTests(unittest.TestCase):
                 self.assertNotIn("surreal_db", Path(row["path"]).parts)
         # A retired Spec retired PG-023 into an alias of its LAB-029 copy.
         self.assertNotIn("PG-023", rows)
-        # PROD-ADR-0022 amendment (2026-11-10): the Debezium CDC path left HOME and the
+        # 2026-11-10 owner decision (POL-0036-R14): the Debezium CDC path left HOME and the
         # LAB declares no credential, so PG-025 was retired.
         self.assertNotIn("PG-025", rows)
         self.assertEqual(

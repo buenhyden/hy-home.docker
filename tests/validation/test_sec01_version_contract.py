@@ -47,7 +47,7 @@ LAB_PATCH_IMAGES = {
     ): "ghcr.io/open-webui/open-webui:v0.12.0-cuda@sha256:3a4f953b604bf8b4df9eaa765278f75180911f180cbdf984b2e7b593891e1c25",
 }
 
-# The CUDA variant and the digest pin stay (a LAB since the PROD-ADR-0022 amendment).
+# The CUDA variant and the digest pin stay (a LAB since the 2026-11-10 move).
 OPEN_WEBUI = re.compile(
     r"^ghcr\.io/open-webui/open-webui:v\d+\.\d+\.\d+-cuda@sha256:[0-9a-f]{64}$"
 )
@@ -397,7 +397,7 @@ class CandidateContract(unittest.TestCase):
         )
         # The grafana pin itself is checked by the Renovate-owned pin test above;
         # here it must still be the ledger's declared image. Ollama runs on
-        # server B (PROD-ADR-0023), outside this ledger.
+        # server B (POL-0056-R14), outside this ledger.
         self.assertEqual(compose["services"]["grafana"]["image"], ledger_pin("grafana"))
 
     def test_home_image_managers_exclude_lab(self):

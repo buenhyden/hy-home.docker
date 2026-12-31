@@ -1,13 +1,13 @@
 ---
 title: "Kafka Cluster LAB Usage Guide"
-version: "1.1.2"
+version: "1.1.3"
 type: "operation/guide"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0108"
 parent_ids:
@@ -82,7 +82,7 @@ include하지 않는다. 세 broker가 한 host를 공유하므로 host 장애 �
   `${DEFAULT_MESSAGE_BROKER_DIR}`와 분리된다.
 - `lab_kafka_net`은 internal network다. host port, HOME `kafka_net`, secret은 연결하지 않는다.
   Schema Registry와 Connect는 이 LAB network 안에서만 도달한다. PLAINTEXT 접근은 LAB network 안에 한정한다.
-- Schema Registry와 Connect는 2026-11-10 owner 결정(PROD-ADR-0022 개정)으로 HOME `05-messaging`에서 옮겼다.
+- Schema Registry와 Connect는 2026-11-10 owner 결정(`POL-0036-R14`)으로 HOME `05-messaging`에서 옮겼다.
   HOME에서는 connector 0개, subject 0개였고 CDC 원천 DB `platform_dev`도 없었다. 이 LAB에는 connector,
   원천 DB, credential, gateway route가 없어 connector 등록은 운영자 승인 단계다. 현재 소스에는
   Debezium PostgreSQL plugin을 담은 Connect image build(`labs/kafka-cluster/connect/Dockerfile`)만

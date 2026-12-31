@@ -1,13 +1,13 @@
 ---
 title: "n8n 워크플로 자동화"
-version: "2.4.6"
+version: "2.4.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-24"
+updated: "2026-12-31"
 created: "2025-11-12"
 ---
 
@@ -75,7 +75,7 @@ n8n 환경은 고성능과 확장성을 위해 분산 모드로 구성된다:
 `N8N_VALKEY_SECRET=mng_valkey_n8n_password`, DB0)입니다. rollback은 빈 username과
 `mng_valkey_password`(default 계정)이며 host·DB0는 같습니다.
 두 entrypoint는 Host/User/Secret/DB와 실제 Queue 변수가 같은지 검사하고 혼합 입력을
-거부합니다. 앱별 전용 Valkey pair는 PROD-ADR-0022 결정 10으로 제거되어 지원하지 않습니다. 설정이 준비됐다는
+거부합니다. 앱별 전용 Valkey pair는 `POL-0078-R72`에 따라 제거되어 지원하지 않습니다. 설정이 준비됐다는
 사실은 실제 Bull queue의 인증·Retry·복원 인수가 아닙니다.
 
 Ollama는 서버 B(`http://192.168.0.22:11434`)에서 실행되며 `n8n-worker`는 `n8n_net`으로 LAN에 닿습니다. 전용 `n8n_ollama_net`은 없고 Main/Code Runner에는 추가 망을 주지 않습니다.
@@ -256,7 +256,7 @@ Build source authority: [Dockerfile](Dockerfile), [dev.Dockerfile](dev.Dockerfil
 
 ##### Convergence contract
 
-- n8n core/worker/task runner는 `workflow`/`workflow-n8n`에서 **HOME**입니다. 앱별 전용 Valkey는 PROD-ADR-0022 결정 10으로 제거되었습니다.
+- n8n core/worker/task runner는 `workflow`/`workflow-n8n`에서 **HOME**입니다. 앱별 전용 Valkey는 `POL-0078-R72`에 따라 제거되었습니다.
 - Root preflight: `docker compose --profile workflow config --quiet`. Root start: `docker compose --profile workflow up -d n8n n8n-worker n8n-task-runner-worker`.
 - Broker는 `N8N_VALKEY_HOST`와 `N8N_VALKEY_SECRET`의 지원 쌍(기본 이름 계정과 rollback 공유 default 계정)뿐입니다. 두 entrypoint는 선택된 파일의 존재를 확인하고, runner는 마운트된 `n8n_runner_auth_token`을 launcher에 전달합니다. 선언 버전은 모두 일치하지만 Code 노드와 DB upgrade의 격리 실행은 별도로 검증해야 합니다.
 - 운영 문서는 Runbook Links의 탐색점의 `GDE-0053`, `POL-0053`, `RUN-0053`을 사용합니다. HOME 격리 복구는 미실행입니다.

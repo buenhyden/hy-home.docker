@@ -39,7 +39,7 @@ ANALYTICS_LABS = {
     "sonarqube": ("sonarqube",),
     "stalwart": ("stalwart",),
 }
-# PROD-ADR-0022 capability tiers; a renamed or retired tier fails here.
+# POL-0107-R74 capability tiers; a renamed or retired tier fails here.
 TIERS = (
     "01-gateway",
     "02-auth",
@@ -172,7 +172,7 @@ class TierLayoutTests(unittest.TestCase):
                     ROOT / "infra/09-platform-ops" / package / "docker-compose.yml"
                 ).is_file()
             )
-        # Terrakube is a standalone LAB (PROD-ADR-0022 decision 15).
+        # Terrakube is a standalone LAB (POL-0107-R74).
         self.assertFalse((ROOT / "infra/09-platform-ops/terrakube").exists())
         self.assertTrue((ROOT / "labs/terrakube/docker-compose.yml").is_file())
         self.assertTrue((ROOT / "labs/stalwart/docker-compose.yml").is_file())

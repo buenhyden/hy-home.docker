@@ -155,7 +155,7 @@ services:
       lab_kafka_net: {}
 
   lab-schema-registry:
-    # Moved from HOME (PROD-ADR-0022 amendment 2026-11-10; HOME had no subjects).
+    # Moved from HOME (moved 2026-11-10; HOME had no subjects).
     # Reservation: unmeasured: reservation = limit until measured in an approved LAB lease run (lab.py run).
     deploy:
       resources:
@@ -209,7 +209,7 @@ services:
       lab_kafka_net: {}
 
   lab-kafka-connect:
-    # Moved from HOME (PROD-ADR-0022 amendment 2026-11-10; HOME had no connectors).
+    # Moved from HOME (moved 2026-11-10; HOME had no connectors).
     # The image carries the Debezium PostgreSQL plugin; no connector, source
     # database or credential is declared here, so a connector is an operator step.
     # Reservation: unmeasured: reservation = limit until measured in an approved LAB lease run (lab.py run).

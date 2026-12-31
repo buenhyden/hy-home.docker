@@ -1,13 +1,13 @@
 ---
 title: "Open WebUI Runbook"
-version: "2.1.3"
+version: "2.1.4"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "RUN-0057"
 parent_ids:
@@ -23,7 +23,7 @@ next_review_at: "2027-05-13"
 ### Trigger
 
 이 런북은 독립 LAB `labs/open-webui/docker-compose.yml`(profile `lab-open-webui`)의 준비·기동·장애 대응과,
-2026-11-10 PROD-ADR-0022 개정으로 HOME에 남은 Open WebUI 컨테이너·volume의 퇴역 절차를 다룬다.
+2026-11-10 owner 결정(`POL-0057-R1`)으로 HOME에 남은 Open WebUI 컨테이너·volume의 퇴역 절차를 다룬다.
 
 - LAB을 lease 안에서만 기동하고 정리한다.
 - HOME 잔여 상태를 승인 단계별로 퇴역한다.

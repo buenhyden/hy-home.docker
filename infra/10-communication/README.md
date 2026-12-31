@@ -1,13 +1,13 @@
 ---
 title: "Communication Tier (10-communication)"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 created: "2025-11-12"
 ---
 
@@ -28,7 +28,7 @@ Stalwart와 설정 helper는 퇴역한 Spec에서 독립 [Stalwart LAB](../../la
 
 #### Scope
 
-PROD-ADR-0022 capability tier 이름과 메일 경계 안내만 유지한다. 메일 내용, 비밀 원문,
+`POL-0107-R74` capability tier 이름과 메일 경계 안내만 유지한다. 메일 내용, 비밀 원문,
 도메인 공급자 설정 변경은 범위 밖이다.
 
 #### Structure

@@ -601,7 +601,7 @@ check_08_ai() {
   local tier="08-ai"
   start_tier "$tier"
 
-  # Open WebUI is a standalone LAB (PROD-ADR-0022 amendment 2026-11-10), checked
+  # Open WebUI is a standalone LAB (POL-0057-R1), checked
   # here from its labs/ folder.
   local webui_compose="labs/open-webui/docker-compose.yml"
 
@@ -647,7 +647,7 @@ check_09_platform_ops() {
     check_file "infra/09-platform-ops/$package/docker-compose.yml"
   done
 
-  # Terrakube is a standalone LAB (PROD-ADR-0022 item 9),
+  # Terrakube is a standalone LAB (POL-0069-R2),
   # checked here from its labs/ folder.
   local terrakube_compose="labs/terrakube/docker-compose.yml"
   check_file "$terrakube_compose"
