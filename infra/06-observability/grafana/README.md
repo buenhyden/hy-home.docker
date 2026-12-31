@@ -1,13 +1,13 @@
 ---
 title: "Grafana 시각화와 대시보드"
-version: "2.9.12"
+version: "2.9.13"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-29"
+updated: "2026-12-31"
 created: "2026-01-12"
 ---
 
@@ -182,7 +182,7 @@ grafana/
 | 08-ai | `firecrawl-egress` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only; one line per refused or allowed destination |
 | 08-ai | `firecrawl-metrics-proxy` | `firecrawl-nuq-worker`, `firecrawl-nuq-prefetch`, `firecrawl-reconciler` | `Infrastructure/containers`, `Infrastructure/service-logs` | forwards only GET /metrics on 3006-3008 to firecrawl-api over firecrawl_metrics_net; pool and reconciler rules in `firecrawl_worker_alerts` |
 | 08-ai | `firecrawl-gate` | log-derived `hy_search_gate_requests_total` on job `alloy` | `Infrastructure/containers`, `Infrastructure/service-logs`, `Applications/search-gates` | one line per request with diagnostic ID, consumer, operation and class; Alloy counts it by bounded labels |
-| 08-ai | `ollama-exporter` | `ollama-exporter` | `Applications/ollama`, `Infrastructure/containers` | 서버 B의 Ollama(`192.168.0.22:11434`)를 읽는다(PROD-ADR-0023) |
+| 08-ai | `ollama-exporter` | `ollama-exporter` | `Applications/ollama`, `Infrastructure/containers` | 서버 B의 Ollama(`192.168.0.22:11434`)를 읽는다(POL-0056-R2) |
 | 09-platform-ops | `backup-sqlite-export` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 11-quality | `conftest` | none | `Infrastructure/containers`, `Infrastructure/service-logs` | container metrics and logs only |
 | 11-quality | `k6` | k6 remote write | `Infrastructure/k6`, `Infrastructure/containers` |  |

@@ -1,13 +1,13 @@
 ---
 title: "OpenSearch Usage Guide (retired service)"
-version: "4.1.3"
+version: "4.1.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0019"
 parent_ids:
@@ -39,7 +39,7 @@ HOME의 선택형 단일 노드 `opensearch`와 `opensearch-dashboards`(`infra/0
 #### Boundaries
 
 - Declared parent: [OpenSearch Operations Policy](../../02.policies/05.databases-and-storage/0019-opensearch.md) (`POL-0019`)
-- Governing authority: [OpenSearch Operations Policy](../../02.policies/05.databases-and-storage/0019-opensearch.md) (`PROD-AD-0012`)
+- Governing authority: [OpenSearch Operations Policy](../../02.policies/05.databases-and-storage/0019-opensearch.md)
 - Subject peers: [Policy](../../02.policies/05.databases-and-storage/0019-opensearch.md) (`POL-0019`), [Runbook](../../03.runbooks/05.databases-and-storage/0019-opensearch.md) (`RUN-0019`)
 
 - [OpenSearch snapshot and restore](https://docs.opensearch.org/latest/tuning-your-cluster/availability-and-recovery/snapshots/snapshot-restore/)

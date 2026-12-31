@@ -1,13 +1,13 @@
 ---
 title: "RAG Workflow Usage Guide"
-version: "2.0.4"
+version: "2.0.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0059"
 created: "2026-03-25"
@@ -24,7 +24,7 @@ next_review_at: "2027-05-13"
 
 ### Outcome
 
-HOME의 RAG는 Qdrant와 n8n이 맡는다. 이 가이드는 독립 LAB Open WebUI 안에서만 적용되는, Ollama 임베딩 모델로 문서를 벡터화하고 검색 컨텍스트를 생성하는 RAG 흐름을 설명한다(PROD-ADR-0022 개정 2026-11-10). 구현은 `labs/open-webui/docker-compose.yml`의 `OLLAMA_BASE_URL`, `RAG_EMBEDDING_ENGINE`, `RAG_EMBEDDING_MODEL` 환경변수로 정의된다. `VECTOR_DB`를 설정하지 않으므로 벡터는 Open WebUI 기본 로컬 저장소(`${LAB_DATA_DIR}/open-webui/data`)에 저장되며 Qdrant는 쓰지 않는다(퇴역한 Spec에서 쓰이지 않던 `VECTOR_DB_URL`을 제거했다).
+HOME의 RAG는 Qdrant와 n8n이 맡는다. 이 가이드는 독립 LAB Open WebUI 안에서만 적용되는, Ollama 임베딩 모델로 문서를 벡터화하고 검색 컨텍스트를 생성하는 RAG 흐름을 설명한다(`POL-0057-R1`). 구현은 `labs/open-webui/docker-compose.yml`의 `OLLAMA_BASE_URL`, `RAG_EMBEDDING_ENGINE`, `RAG_EMBEDDING_MODEL` 환경변수로 정의된다. `VECTOR_DB`를 설정하지 않으므로 벡터는 Open WebUI 기본 로컬 저장소(`${LAB_DATA_DIR}/open-webui/data`)에 저장되며 Qdrant는 쓰지 않는다(퇴역한 Spec에서 쓰이지 않던 `VECTOR_DB_URL`을 제거했다).
 
 **대상**
 

@@ -29,7 +29,7 @@ class DevDataBoundaryTests(unittest.TestCase):
         self.assertNotIn("service_postgres_db", sql)
 
     def test_dbt_targets_named_dev_fixture(self):
-        # PROD-ADR-0022 amendment (2026-11-10): the Debezium CDC path left HOME.
+        # 2026-11-10 owner decision (POL-0036-R14): the Debezium CDC path left HOME.
         dbt = compose("labs/dbt/docker-compose.yml")
         # Dbt is a LAB; the dev-pg endpoint is a required LAB input.
         dev_pg_input = "${LAB_DBT_DB_HOST:?set an approved dev-pg endpoint host}"

@@ -1,13 +1,13 @@
 ---
 title: "AI GPU Recovery Runbook"
-version: "2.2.5"
+version: "2.2.6"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "RUN-0055"
 created: "2026-03-25"
@@ -20,7 +20,7 @@ next_review_at: "2027-05-13"
 
 ### Trigger
 
-> Scope: 서버 A HOME의 NVIDIA GPU 컨테이너 가속 복구. ComfyUI(PROD-ADR-0023)와 Ollama가 HOME에서 빠져 GPU 워크로드 컨테이너는 없고, 선언된 GPU 요청은 `dcgm-exporter`(06-observability)뿐이다. Ollama는 서버 B에서 실행되므로 서버 B GPU는 [Ollama 런북](0056-ollama.md)이 다룬다.
+> Scope: 서버 A HOME의 NVIDIA GPU 컨테이너 가속 복구. ComfyUI(`POL-0058-R28`)와 Ollama가 HOME에서 빠져 GPU 워크로드 컨테이너는 없고, 선언된 GPU 요청은 `dcgm-exporter`(06-observability)뿐이다. Ollama는 서버 B에서 실행되므로 서버 B GPU는 [Ollama 런북](0056-ollama.md)이 다룬다.
 
 이 런북은 HOME의 GPU 컨테이너(현재 `dcgm-exporter`, 또는 나중에 재도입한 GPU 워크로드)가 NVIDIA GPU를 인식하지 못하거나 CPU fallback으로 동작할 때 실행한다. 호스트 드라이버, NVIDIA Container Toolkit, compose device reservation을 순서대로 확인하고 복구한다.
 

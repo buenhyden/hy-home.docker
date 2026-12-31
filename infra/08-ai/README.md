@@ -1,13 +1,13 @@
 ---
 title: "AI Infrastructure Tier (08-ai)"
-version: "2.2.3"
+version: "2.2.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 created: "2025-11-12"
 ---
 
@@ -19,7 +19,7 @@ created: "2025-11-12"
 
 ### Purpose
 
-`08-ai` 티어는 플랫폼의 인공지능 역량을 제공하며 프라이버시를 보존하는 로컬 추론과 RAG(Retrieval-Augmented Generation)에 초점을 맞춥니다. LLM 추론은 서버 B(192.168.0.22)의 native Ollama(PROD-ADR-0023)가 맡고 HOME에는 그 지표를 읽는 `ollama-exporter`만 있습니다. Open WebUI는 2026-11-10 PROD-ADR-0022 개정으로 독립 LAB [`labs/open-webui/`](../../labs/open-webui/README.md)로 옮겼습니다.
+`08-ai` 티어는 플랫폼의 인공지능 역량을 제공하며 프라이버시를 보존하는 로컬 추론과 RAG(Retrieval-Augmented Generation)에 초점을 맞춥니다. LLM 추론은 서버 B(192.168.0.22)의 native Ollama(`POL-0056-R2`)가 맡고 HOME에는 그 지표를 읽는 `ollama-exporter`만 있습니다. Open WebUI는 2026-11-10 owner 결정(`POL-0057-R1`)으로 독립 LAB [`labs/open-webui/`](../../labs/open-webui/README.md)로 옮겼습니다.
 
 #### Audience
 
@@ -84,7 +84,7 @@ created: "2025-11-12"
 
 ### Prerequisites
 
-ComfyUI는 HOME에서 퇴역했고(PROD-ADR-0023) 설정은 GDE-0081에 기록만 남았으며, Ollama engine은 서버 B에 있습니다. 런타임 이미지 고정 값은 각 서비스([Ollama](ollama/README.md))의 Compose 파일에 선언되어 있습니다. [파생된 Compose 이미지 프로젝션](../tech-stack.versions.json)은 드리프트 확인용 뷰입니다.
+ComfyUI는 HOME에서 퇴역했고(`POL-0058-R28`) 설정은 GDE-0081에 기록만 남았으며, Ollama engine은 서버 B에 있습니다. 런타임 이미지 고정 값은 각 서비스([Ollama](ollama/README.md))의 Compose 파일에 선언되어 있습니다. [파생된 Compose 이미지 프로젝션](../tech-stack.versions.json)은 드리프트 확인용 뷰입니다.
 
 | Category | Technology | Notes |
 | :--- | :--- | :--- |

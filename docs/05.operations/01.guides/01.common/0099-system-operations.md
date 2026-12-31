@@ -1,13 +1,13 @@
 ---
 title: "System Operations Guide"
-version: "1.6.8"
+version: "1.6.9"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0099"
 parent_ids:
@@ -163,7 +163,7 @@ Airflow, n8n, OAuth2 Proxy는 공유 `mng-valkey`를 쓰며 앱별 전용 Valkey
 Open WebUI는 HOME network에 합류하지 않는 독립 LAB이며 승인된 Ollama endpoint만 LAB 입력으로 받는다.
 Qdrant는 별도 vector 저장소이며 `ai` 선택에 포함된다는 사실만으로 모든 앱의
 검색 요청이 Qdrant를 거친다고 해석하지 않는다. [Ollama](../../../../infra/08-ai/ollama/docker-compose.yml) 엔진은 서버 B에서 실행되고
-ComfyUI는 HOME에서 퇴역했다(PROD-ADR-0023). HOME에는 GPU 워크로드가 없고 Ollama의 병렬·적재·queue
+ComfyUI는 HOME에서 퇴역했다(`POL-0058-R28`). HOME에는 GPU 워크로드가 없고 Ollama의 병렬·적재·queue
 설정은 서버 B의 동시 처리 안전성을 증명하지 않는다. model·cache와 재생성 불가능한 입력·출력도 구분한다.
 
 [SeaweedFS](../../../../infra/04-data/seaweedfs/docker-compose.yml)의 master → volume·filer →

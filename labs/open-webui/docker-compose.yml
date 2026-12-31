@@ -1,4 +1,4 @@
-# Independent Open WebUI LAB entrypoint (PROD-ADR-0022); never included by the root.
+# Independent Open WebUI LAB entrypoint (POL-0107-R74); never included by the root.
 # It joins no HOME network and has no gateway route. The Ollama endpoint is a
 # required LAB input; Keycloak is reached through its public gateway name.
 name: hy-home-lab-open-webui

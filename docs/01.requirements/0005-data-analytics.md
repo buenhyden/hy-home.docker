@@ -1,6 +1,6 @@
 ---
 title: "Analytics Services Requirements"
-version: "2.1.2"
+version: "2.1.3"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
@@ -51,7 +51,7 @@ The owner, @buenhyden, writes, reviews and accepts this package.
 ### Constraints and Exclusions
 
 - **Owned elsewhere**: POL-0094 owns the Iceberg catalog, table bucket and
-  object storage operations. PROD-ADR-0022 decision 2 and the per-LAB policies own the LAB entrypoints; POL-0107 owns the promotion contract.
+  object storage operations. POL-0107-R74 and the per-LAB policies own the LAB entrypoints; POL-0107 owns the promotion contract.
 - **Out of Scope**: Dashboard design for individual visualization tools.
 - **Non-goals**: Transactional SQL processing, which the core PostgreSQL owns,
   and promoting a LAB, which is an owner decision.
@@ -129,7 +129,7 @@ Each condition is judged by reviewing the documented engine boundaries and the a
 #### Downstream Links
 
 - **Current owner**: [Lakehouse Operations Policy](../05.operations/02.policies/15.labs/0094-lakehouse.md)
-- **Spec**: the analytics LAB migration Spec and the earlier lakehouse adoption Spec (which removed ksqlDB and StarRocks) were retired before the P17 cutover; this requirement and PROD-AD-0012 hold what remains current.
+- **Spec**: the analytics LAB migration Spec and the earlier lakehouse adoption Spec (which removed ksqlDB and StarRocks) were retired before the P17 cutover; this requirement, the [platform map](../00.workspace/02.architecture/01.descriptions/0007-implemented-docker-platform-architecture.md) and POL-0094 hold what remains current.
 - **Guide**: [Operations guides](../05.operations/01.guides/README.md)
 - **Current owner**: [LAB Promotion Policy](../05.operations/02.policies/15.labs/0107-lab-promotion.md)
 - **A retired Spec** captured the Hermes report source; the research ended on

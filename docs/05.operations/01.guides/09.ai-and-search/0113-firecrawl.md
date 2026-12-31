@@ -1,13 +1,13 @@
 ---
 title: "Firecrawl Usage Guide"
-version: "1.2.5"
+version: "1.2.6"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0113"
 parent_ids:
@@ -70,8 +70,8 @@ Firecrawl은 HOME의 자체 호스팅 웹 수집·검색 서비스다. Crawl4AI�
   3008(reconciler)의 `GET /metrics`만 받아 `firecrawl_metrics_net`(10.250.57.2)에서 Prometheus에 넘기고,
   다른 메서드·경로·포트는 거부한다.
 - 저장소는 공유 `mng-db`·`mng-valkey`를 쓰지 않는다. NuQ는 고정 PostgreSQL 주 판본과 pg_cron(15초 lock reaper)이
-  필요하고 큰 `ALTER SYSTEM`을 실행하며, Firecrawl의 Redis 키는 공통 접두사가 없어 PROD-ADR-0022의 접두사
-  ACL로 격리할 수 없기 때문이다.
+  필요하고 큰 `ALTER SYSTEM`을 실행하며, Firecrawl의 Redis 키는 공통 접두사가 없어 `mng-valkey`의 [접두사
+  ACL](../../../../infra/04-data/mng-db/valkey/scripts/render-acl.sh)로 격리할 수 없기 때문이다.
 - RedisInsight는 `firecrawl_inspect_net`으로 `firecrawl-redis`에만 닿고 읽기 전용 사용자 `fcinspector`로
   연결한다.
 - `SEARXNG_ENDPOINT`·`FIRE_ENGINE_BETA_URL`·`TEST_SUITE_SELF_HOSTED`·`BULL_AUTH_KEY`·LLM 키는

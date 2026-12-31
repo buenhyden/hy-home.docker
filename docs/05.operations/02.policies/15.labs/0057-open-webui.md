@@ -1,6 +1,6 @@
 ---
 title: "Open WebUI Operations Policy"
-version: "2.2.3"
+version: "2.2.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -24,7 +24,7 @@ next_review_at: "2027-05-13"
 ### Objective
 
 이 문서는 독립 LAB `labs/open-webui/docker-compose.yml`로 옮긴 Open WebUI의 운영 정책을 정의한다
-(PROD-ADR-0022, 2026-11-10 owner 개정). 인증, LAB 경계, data와 secret 취급, 구성 변경 승인을 통제한다.
+(2026-11-10 owner 결정, `POL-0107-R74`). 인증, LAB 경계, data와 secret 취급, 구성 변경 승인을 통제한다.
 
 #### Authority
 
@@ -94,6 +94,7 @@ local 모델을 browser에서 쓰면서 문서를 올려 RAG로 질의할 화면
 | Open WebUI, data는 앱 내장 기본 저장소 | 채택 | UI가 편하고 RAG를 내장하며 OpenAI 호환 API를 지원한다 |
 | LibreChat | 거절 | local RAG 구성이 더 복잡하다 |
 | Ollama CLI | 거절 | RAG와 다중 사용자 대화 이력이 없다 |
+| Open WebUI를 HOME에 상주 | 거절(2026-11-10) | 사용자 1명, 마지막 활동 2026-10-26, 파일·knowledge 없음, 의존 서비스 없음. local 채팅·검색·RAG·음성은 Hermes, n8n, Qdrant가 이미 맡았고, 쓰지 않는 서비스는 image 16.5 GB, 약 840 MiB RSS, OIDC client secret, route, update를 계속 차지한다. 번들 PyTorch는 HOME GPU를 쓰지 못한다 |
 
 다시 볼 때: HOME 채팅 UI를 다시 승격하려 하거나 Open WebUI가 필요한 RAG 기능을
 제공하지 못할 때.

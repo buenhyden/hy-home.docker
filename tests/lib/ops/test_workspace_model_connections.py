@@ -61,7 +61,7 @@ services:
             """
 services:
   # The main runner was removed on 2026-11-08 and n8n_ollama_net with the
-  # HOME Ollama service on 2026-11-29 (PROD-ADR-0023); the worker reaches the
+  # HOME Ollama service on 2026-11-29 (POL-0056-R14); the worker reaches the
   # native Ollama host over n8n_net, which is not a model registration.
   n8n-task-runner-worker:
     environment:

@@ -1,13 +1,13 @@
 ---
 title: "OpenBao Consumer Migration Contracts"
-version: "1.1.5"
+version: "1.1.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 created: "2026-10-11"
 ---
 
@@ -325,7 +325,7 @@ bind합니다(`create_host_path: false`). 각 `<stem>.txt`는 `0640`, `<stem>.ve
 | `gatus` | `06-observability/gatus` | `gatus/gatus_oidc_client_secret.txt` | `GATUS_CLIENT_SECRET_FILE` |
 | `airflow-apiserver` | `07-workflow/airflow` | `airflow/airflow_client_secret.txt` | `AIRFLOW_CLIENT_SECRET_FILE` |
 
-퇴역한 Spec 이후 Superset은 `labs/superset/docker-compose.yml` LAB이고, PROD-ADR-0022 개정(2026-11-10)
+퇴역한 Spec 이후 Superset은 `labs/superset/docker-compose.yml` LAB이고, 2026-11-10 owner 결정(`POL-0057-R1`)
 이후 Open WebUI도 `labs/open-webui/docker-compose.yml` LAB이며 둘 다 LAB 전용 secret을 읽습니다.
 root 소비자가 없으므로 2026-11-25 D07에서 renderer 정책의 `08-ai/open-webui`·`12-analytics/superset`
 읽기 권한과 Agent template, 이 스크립트와 verifier의 두 행을 소스에서 제거했습니다.

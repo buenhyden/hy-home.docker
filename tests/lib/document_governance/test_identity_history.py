@@ -37,8 +37,10 @@ LEGACY_REQUIREMENT = pathlib.PurePosixPath("docs/01.requirements/prd-0042-preser
 
 
 # The spec space issues no number and the research space reserves every
-# issued one, so the fixtures re-issue the Spec number they cite and RES-0085.
+# issued one, as the product ADR space does since the last promotion, so the
+# fixtures re-issue the Spec number they cite, RES-0085 and PROD-ADR-0026.
 _FIXTURE_RESEARCH = 85
+_FIXTURE_ADR = 26
 
 
 def _registry_bytes_with_live_spec(number: int) -> bytes:
@@ -57,6 +59,8 @@ def _registry_bytes_with_live_spec(number: int) -> bytes:
     research["reserved_history"] = [
         n for n in research["reserved_history"] if n != _FIXTURE_RESEARCH
     ]
+    adr = raw["identity_spaces"]["product-adr"]
+    adr["reserved_history"] = [n for n in adr["reserved_history"] if n != _FIXTURE_ADR]
     return (json.dumps(raw, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
 
@@ -83,6 +87,11 @@ def _registry_with_live_spec(number: int):
         reserved_history=tuple(
             n for n in research.reserved_history if n != _FIXTURE_RESEARCH
         ),
+    )
+    adr = spaces["product-adr"]
+    spaces["product-adr"] = dataclasses.replace(
+        adr,
+        reserved_history=tuple(n for n in adr.reserved_history if n != _FIXTURE_ADR),
     )
     return dataclasses.replace(registry, identity_spaces=MappingProxyType(spaces))
 
@@ -276,13 +285,9 @@ class IdentityHistoryTests(unittest.TestCase):
         self.assertEqual(len(blobs), len(set(blobs)))
 
     def test_removed_identity_must_be_reserved_in_the_same_change(self) -> None:
-        from scripts.lib.document_governance import registry as registry_module
-
-        registry = load_registry()
+        registry = _registry_with_live_spec(104)
         adr = registry.identity_spaces["product-adr"]
-        number = next(
-            n for n in range(1, adr.high_water + 1) if n not in adr.reserved_history
-        )
+        number = _FIXTURE_ADR
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
             self._git(root, "init", "-q")
@@ -290,7 +295,7 @@ class IdentityHistoryTests(unittest.TestCase):
             self._git(root, "config", "user.email", "identity@example.invalid")
             source = root / "docs/99.templates/registry.json"
             source.parent.mkdir(parents=True)
-            source.write_bytes(registry_module.DEFAULT_REGISTRY.read_bytes())
+            source.write_bytes(_registry_bytes_with_live_spec(104))
             document = root / f"docs/02.architecture/02.decisions/{number:04d}-x.md"
             document.parent.mkdir(parents=True)
             document.write_text(f'---\nartifact_id: "PROD-ADR-{number:04d}"\n---\n')

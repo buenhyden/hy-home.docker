@@ -1,13 +1,13 @@
 ---
 title: "ComfyUI Policy (retired service)"
-version: "3.0.4"
+version: "3.0.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0081"
 parent_ids:
@@ -22,7 +22,7 @@ next_review_at: "2027-05-13"
 
 ### Objective
 
-ComfyUI는 HOME에서 퇴역했다(PROD-ADR-0023). 이 정책은 퇴역 상태와 재도입 조건을 정한다.
+ComfyUI는 HOME에서 퇴역했다(`POL-0058-R28`). 이 정책은 퇴역 상태와 재도입 조건을 정한다.
 
 #### Authority
 

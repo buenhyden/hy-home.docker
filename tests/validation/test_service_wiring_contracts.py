@@ -252,7 +252,7 @@ class OpenWebUiVectorStoreTests(unittest.TestCase):
 
 
 class AiRuntimeContractTests(unittest.TestCase):
-    """Open WebUI LAB limits; Ollama itself runs on server B (PROD-ADR-0023)."""
+    """Open WebUI LAB limits; Ollama itself runs on server B (POL-0056-R14)."""
 
     def setUp(self) -> None:
         self.webui = _service("labs/open-webui/docker-compose.yml", "open-webui")
@@ -290,7 +290,7 @@ class AiRuntimeContractTests(unittest.TestCase):
         patterns = renovate["docker-compose"]["managerFilePatterns"]
         path = "infra/08-ai/ollama/docker-compose.yml"
         self.assertTrue(any(re.search(pattern[1:-1], path) for pattern in patterns))
-        # PROD-ADR-0022 amendment: Open WebUI is a LAB, outside Renovate's scope.
+        # 2026-11-10 owner decision: Open WebUI is a LAB, outside Renovate's scope.
         self.assertIn("labs/**", renovate["ignorePaths"])
 
 

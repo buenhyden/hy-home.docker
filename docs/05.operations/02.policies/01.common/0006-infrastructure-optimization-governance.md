@@ -1,13 +1,13 @@
 ---
 title: "Infrastructure Optimization Governance Policy"
-version: "3.2.5"
+version: "3.2.6"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0006"
 created: "2026-06-04"
@@ -86,6 +86,7 @@ next_review_at: "2027-05-13"
 | POL-0006-R43 | 인프라 변경 | 필수: 최소 권한 runtime 기본값을 사용한다 | none | none |
 | POL-0006-R44 | 호환되는 container | 필수: non-root runtime, `no-new-privileges`, 최소 capability, 정적 config의 read-only mount, image layer나 평문 환경값이 아닌 파일 기반 secret 주입을 적용한다 | 수동(이 필드를 강제하는 기존 validator나 hook이 있으면 그 검사) | none |
 | POL-0006-R45 | 서비스의 API와 데이터 계층 접근 | 필수: 최소 권한 RBAC/ABAC를 적용한다 | none | none |
+| POL-0006-R46 | HOME 서비스 선언 | 필수: `infra/common-optimizations.yml`의 template을 `extends`한다. 상시 서비스는 `template-infra-*`나 `template-stateful-*`, job은 `template-job-*`, host 관측기는 `template-host-observer-*`를 쓴다. 현재 예외는 `k6`(job이지만 `template-infra-med`)와 `node-exporter`(host 관측기이지만 `template-infra-readonly-low`)다 | none | none |
 
 - **Required**:
   - 모든 장기 실행 서비스에 `healthcheck`, `restart`, `no-new-privileges`, 자원 제한(`cpus`/`memory`)을 기본 적용
@@ -322,6 +323,7 @@ Compose 정적 검증도 임시 파일 생성과 기존 입력 읽기가 있을 
 - config 적용: 명명된 검사 없음 R22, R23, R27, R28; 수동 검토 R21 (`POL-0006-` 접두)
 - AI Agent Policy: 명명된 검사 없음 R29~R32 (`POL-0006-` 접두)
 - 로드맵/백로그: 명명된 검사 없음 R33~R39, R41; 수동 검토 R40, R42 (`POL-0006-` 접두)
+- template 상속: 명명된 검사 없음 R46 (`POL-0006-` 접두)
 - 런타임 권한과 container hardening: 명명된 검사 없음 R43, R45; 수동 검토 R44 (`POL-0006-` 접두). R43~R45는 2026-11-19 퇴역한 Spec Task가 workspace QUALITY-STANDARDS-R9·R14·R11에서 같은 의미로 옮긴 제품 규칙이다.
 - check PASS는 필수 통제의 전체 runtime 증명이 아니다.
 - Mechanisms가 명명한 `bash scripts/validation/validate-docker-compose.sh`와 `bash scripts/validation/check-template-security-baseline.sh`는 정적 점검이며 위 규칙 중 어느 것을 검증하는지 본문이 연결하지 않는다.

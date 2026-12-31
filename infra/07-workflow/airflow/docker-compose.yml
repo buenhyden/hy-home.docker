@@ -529,7 +529,7 @@ services:
   #     - airflow
   #   networks:
   #     airflow_net: {}
-  # Opt-in since the 2026-11-10 owner decision (PROD-ADR-0022 amendment): 0 requests in
+  # Opt-in since the 2026-11-10 owner decision (POL-0078 airflow-flower): 0 requests in
   # 7 days; the Airflow UI, the worker healthcheck and the statsd metrics cover
   # task and worker state. Start it with the `airflow-flower` profile; HOME
   # (`workflow`) no longer selects it.

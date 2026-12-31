@@ -1,4 +1,4 @@
-# Independent Open Notebook LAB entrypoint (PROD-ADR-0022); never included by the root.
+# Independent Open Notebook LAB entrypoint (POL-0107-R74); never included by the root.
 # Moved out of HOME on 2026-12-05 (owner decision) with its
 # own SurrealDB. It joins no HOME network and has no gateway route; the UI and
 # API are published on the LAB bind address only. The Ollama endpoint is a

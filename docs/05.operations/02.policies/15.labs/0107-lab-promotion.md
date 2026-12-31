@@ -1,8 +1,8 @@
 ---
 title: "LAB Promotion Policy"
-version: "1.4.8"
+version: "1.4.9"
 type: "operation/policy"
-status: "draft"
+status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
@@ -36,8 +36,8 @@ next_review_at: "2027-05-13"
 
 ### Applies To
 
-추적된 `labs/*/promotion.yaml`이 등록하는 각 LAB에 적용한다. 이 초안은 증거를 준비할 때
-참고한다. 실제 승격은 별도 Task가 소유하며 해당 대상에 대한 owner 승인과 운영 window가 필요하다.
+HOME과 LAB의 구분, tier의 구성(`POL-0107-R74`~`R77`)은 root Compose와 `labs/` 전체에, 승격 규칙은
+추적된 `labs/*/promotion.yaml`이 등록하는 각 LAB에 적용한다. 실제 승격은 별도 Task가 소유하며 해당 대상에 대한 owner 승인과 운영 window가 필요하다.
 
 #### Exclusions
 
@@ -122,6 +122,10 @@ next_review_at: "2027-05-13"
 | POL-0107-R71 | 항상 | 필수: LAB은 상시 구동 대상이 아니며 필요할 때 lease로만 띄우고 끝나면 내린다 | `python3 scripts/operations/lab.py reap` | none |
 | POL-0107-R72 | LAB 테스트·QA 시 | 필수: LAB의 테스트와 QA는 그 LAB의 목적(실험·검증 대상) 범위로 한정하며 HOME 수준의 완비를 요구하지 않는다 | none | none |
 | POL-0107-R73 | 승격 시 | 필수: HOME 수준의 테스트·QA 완비는 `infra/`로 옮겨 HOME이 될 때 승격 Task가 갖춘다; 상시 구동 준비는 `infra/`의 HOME에만 요구한다 | none | 승격 Task 기록 |
+| POL-0107-R74 | 항상 | 필수: HOME은 루트 `docker-compose.yml`의 `include`가 가리키는 서비스뿐이며 tier는 서비스를 기능에 따라 소유한다. tier 번호는 시작 순서나 격리 보장이 아니다 | none | none |
+| POL-0107-R75 | LAB profile 이름을 정할 때 | 허용: LAB 전용 profile이면 `lab-` 접두사를 붙이지 않아도 된다 | none | none |
+| POL-0107-R76 | HOME 서비스 추가 또는 HOME·LAB 이동 시 | 필수: 새 HOME 서비스의 hardening 검사를 그 tier에 추가하고, LAB 검사는 `labs/` source를 대상으로 하며, 서비스를 옮기면 검사를 같은 변경에서 옮긴다 | none | none |
+| POL-0107-R77 | package의 tier 이동 시 | 금지: tier 이동을 새 runtime, profile, 인증 예외, 배포 권한의 근거로 삼는다 | none | none |
 
 #### Standard layout
 
@@ -180,6 +184,37 @@ next_review_at: "2027-05-13"
   [RUN-0069](../../03.runbooks/15.labs/0069-terrakube.md),
   [RUN-0033](../../03.runbooks/15.labs/0033-neo4j.md))이 소유한다.
 - 서비스를 HOME과 LAB 사이에서 옮기면 그 hardening 검사도 같은 변경에서 함께 옮긴다.
+
+#### HOME과 LAB을 root include로 나눈 이유
+
+HOME에는 매일 도는 서비스만 두어 보안과 운영의 면을 작게 유지한다. 실험적이거나 cluster이거나
+무거운 서비스는 HOME을 우연히 바꾸지 못하는 자리가 필요하다. root include에 남은 정지·미생성
+서비스는 쓰이지 않으면서 공격면, hardening 검사, secret catalog, update ledger를 넓힌다. 소유자
+`@buenhyden`이 2026-11-09부터 적용한 결정이다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| HOME은 root include, LAB은 `labs/<name>/`, 승격은 이 정책 | 채택 | HOME의 면이 root include 목록 하나이고 실험이 HOME data와 profile에 우연히 닿지 않는다. 대신 analytics·cluster workload는 LAB 기동이나 승격이 먼저 필요하고, 이동 하나가 여러 표면을 고친다 |
+| 무겁거나 대안인 서비스를 HOME tier 안의 opt-in profile로 유지 | 거절 | profile은 root project, data root, network를 공유해 실험이 HOME을 바꿀 수 있다 |
+| 쓰지 않는 standalone 서비스를 바로 삭제 | 거절 | 소유자는 LAB으로 남겨 두기를 원했다 |
+| job 도구를 포함해 정지한 서비스를 모두 이동 | 거절 | `opentofu`, `renovate`, `conftest`, `k6`, `restic`은 유휴 서비스가 아니라 job이고, provisioner는 HOME 서비스의 sidecar다 |
+
+다시 볼 때: profile만으로 project, data root, network까지 분리할 수 있게 될 때.
+
+#### tier를 기능 기준으로 둔 이유
+
+이전 구성은 Tooling에 플랫폼 운영과 소프트웨어 검증을, Communication에 실제 메일과 시험용 캡처를
+섞었고, Laboratory는 서로 무관한 관리·연구 기능을 켜는 방식으로 묶었다. 소유자 `@buenhyden`이
+2026-10-01에 승인한 결정이다. 지금의 tier 구성원은 루트 include가 정한다(`POL-0107-R74`).
+tier 이름을 바꾸거나 없애면 `tests/validation/test_infra_tier_layout.py`가 실패한다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| Quality tier를 두고 package를 기능 tier로 이동 | 채택 | 소유자가 승인했다. 다른 안과 비교한 이유는 기록에 없다 |
+| 디렉터리를 유지하고 navigation만 정리 | 거절 | 섞인 소유가 그대로 남는다 |
+| 일부 package만 기존 tier로 이동 | 거절 | 이유는 기록에 없다 |
+
+다시 볼 때: 한 tier의 기능에 맞지 않는 package가 생길 때.
 
 #### Promotion manifest
 
@@ -332,9 +367,6 @@ anchor 하나의 reservation이 가장 높은 구성원 peak를 모두에게 적
 측정은 유휴 표본이므로 승격 전 부하 측정이 필요하다. 이 값은 render에서 오므로 HOME
 container를 재생성하지 않아도 같다. resource `FAIL`은 승격 거부다. 예외 owner는 @buenhyden이다.
 
-`ollama`는 측정 최대 47 MiB와 달리 model loading을 위한 4G memory reservation을 유지한다.
-2026-11-06 owner가 sizing 규칙의 예외로 승인했다.
-
 render가 없는 Compose project(따로 띄운 HOME stack, 외부 Compose stack)의 container는
 allowance로 세지 않고 `NOT_RUN`이다. Compose label이 없는 container(k3d 등)만 allowance로
 센다(2026-11-06 owner 결정).
@@ -366,6 +398,7 @@ Task를 열기 전마다 검토한다.
 - readiness: 강제 수단 없음 `POL-0107-R41`
 - reservation: 강제 수단 없음 `POL-0107-R58`~`R62`, `POL-0107-R64`~`R67`
 - owner 확인 항목: 수동 검토 `POL-0107-R68`
+- HOME 구성원과 tier: 강제 수단 없음 `POL-0107-R74`~`R77`
 - 운영 범위와 QA: 강제 수단 없음 `POL-0107-R72`; 승격 Task 기록 `POL-0107-R73`
 - Owner check items(Tier/Linux/Composition)는 `OWNER_JUDGMENT`로 보고되며 측정값도 차단도 아니고 승격 Task의 owner checklist에 의존한다.
 - 측정하지 못한 readiness 값은 `NOT_RUN`이며 통과가 아니다.

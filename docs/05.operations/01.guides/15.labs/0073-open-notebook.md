@@ -1,13 +1,13 @@
 ---
 title: "Open Notebook LAB Usage Guide"
-version: "3.0.4"
+version: "3.0.5"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0073"
 parent_ids:
@@ -95,7 +95,7 @@ SurrealDB v2 binary를 [로컬 Dockerfile](../../../../labs/open-notebook/surrea
 #### P03 모델 등록 경계
 
 P03의 현재 로컬 source 계약은 `gemma4:e2b` chat과
-`embeddinggemma-2:740m-q8_0` 768차원 embedding 후보를 지정하며, 둘 다 서버 B의 Ollama(`http://192.168.0.22:11434`, PROD-ADR-0023)에서 제공한다. 이는 모델 다운로드,
+`embeddinggemma-2:740m-q8_0` 768차원 embedding 후보를 지정하며, 둘 다 서버 B의 Ollama(`http://192.168.0.22:11434`, `POL-0056-R2`)에서 제공한다. 이는 모델 다운로드,
 Ollama 추론, provider credential, Notebook 저장 등록 또는 사용자 기능 수용 결과가
 아니다. `OLLAMA_API_BASE` 같은 환경 fallback은 저장된 Provider/Credential/Model
 등록 증거로 쓰지 않는다.

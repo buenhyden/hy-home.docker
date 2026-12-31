@@ -1,13 +1,13 @@
 ---
 title: "RedisInsight Usage Guide"
-version: "2.0.5"
+version: "2.0.6"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0076"
 parent_ids:
@@ -59,7 +59,7 @@ DEV/MNG Valkey의 키와 상태를 읽기 전용으로 조회하는 관리자를
   프로세스도 닿지 않는다. `edge_net`에 없으므로 n8n 같은 edge peer도 닿지 않고,
   `mng_data_net`, `dev_data_net` peer가 UI 포트에 직접 붙으면 연결이 거부된다.
   Traefik은 `traefik.docker.network: redisinsight_ingress_net`으로 이 주소를 쓴다.
-- n8n·Airflow는 공유 `mng-valkey`를 쓰며 앱별 전용 Valkey는 없다(PROD-ADR-0022 결정 10).
+- n8n·Airflow는 공유 `mng-valkey`를 쓰며 앱별 전용 Valkey는 없다(`POL-0078-R72`).
   기본 선언에는 `n8n_net`, `airflow_net`이 없다.
 - `RI_ENCRYPTION_KEY`(`secrets/data/redisinsight/encryption_key.txt`)로 저장된 연결
   비밀번호를 암호화한다. 이 키는 설정의 `encryption` 동의가 켜져 있을 때만 쓰인다.

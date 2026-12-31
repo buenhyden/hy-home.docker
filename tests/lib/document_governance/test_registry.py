@@ -132,22 +132,27 @@ def _reclassify_fixture_allocation(root: pathlib.Path) -> None:
 
 
 def _stage_01_to_03_sources() -> dict[str, str]:
-    """Current Stage 01-02 documents and, as Stage 03 holds no package, the
-    registered Spec, Plan and Task templates at package paths."""
+    """A current Stage 01 document and, as Stages 02 and 03 may hold none, the
+    registered Stage 02-03 templates at document paths."""
 
-    sources = {
-        relative: (ROOT / relative).read_text(encoding="utf-8")
-        for relative in (
-            "docs/01.requirements/0012-laboratory.md",
-            "docs/02.architecture/01.descriptions/0011-laboratory-architecture.md",
-            "docs/02.architecture/02.decisions/0022-home-lab-membership.md",
-        )
-    }
-    templates = ROOT / "docs/99.templates/02.templates/03.specs"
+    requirement = "docs/01.requirements/0012-laboratory.md"
+    sources = {requirement: (ROOT / requirement).read_text(encoding="utf-8")}
+    templates = ROOT / "docs/99.templates/02.templates"
     for relative, template in (
-        ("docs/03.specs/0001-fixture/spec.md", "spec.template.md"),
-        ("docs/03.specs/0001-fixture/plan.md", "plan.template.md"),
-        ("docs/03.specs/0001-fixture/01.tasks/tsk-0001-fixture.md", "task.template.md"),
+        (
+            "docs/02.architecture/01.descriptions/0901-fixture.md",
+            "02.architecture/product-architecture-description.template.md",
+        ),
+        (
+            "docs/02.architecture/02.decisions/0901-fixture.md",
+            "02.architecture/product-architecture-decision.template.md",
+        ),
+        ("docs/03.specs/0001-fixture/spec.md", "03.specs/spec.template.md"),
+        ("docs/03.specs/0001-fixture/plan.md", "03.specs/plan.template.md"),
+        (
+            "docs/03.specs/0001-fixture/01.tasks/tsk-0001-fixture.md",
+            "03.specs/task.template.md",
+        ),
     ):
         sources[relative] = (templates / template).read_text(encoding="utf-8")
     return sources
@@ -161,11 +166,6 @@ class DocumentRegistryTests(unittest.TestCase):
         registry = load_registry()
         frozen = registry.common["folder_identity_contract"]["pre_p17_exceptions"]
         self.assertEqual([], list(frozen))
-        listed = min((ROOT / "docs/02.architecture/02.decisions").glob("[0-9]*.md"))
-        self.assertEqual(
-            "product-architecture-decision",
-            classify_path(listed.relative_to(ROOT).as_posix(), registry),
-        )
         cases = {
             "docs/02.architecture/02.decisions/0901-new-choice.md": (
                 "product-architecture-decision"

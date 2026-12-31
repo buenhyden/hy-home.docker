@@ -1,6 +1,6 @@
 ---
 title: "Architecture Decision Records"
-version: "2.2.18"
+version: "2.2.19"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -44,38 +44,22 @@ ADR은 구현 명세나 운영 절차가 아니므로 이 디렉터리는 그것
 
 | Path | Purpose |
 | --- | --- |
-| [0008-local-isolated-readiness-evidence.md](0008-local-isolated-readiness-evidence.md) | local-isolated readiness evidence 전략을 채택한 accepted decision |
-| [0011-capability-tiers-and-quality-boundary.md](0011-capability-tiers-and-quality-boundary.md) | Quality 신설과 관리·연구 패키지의 기능별 tier 재배치를 정한 accepted decision |
-| [0022-home-lab-membership.md](0022-home-lab-membership.md) | HOME 구성원을 root include로, LAB을 `labs/`로 나누는 퇴역한 ADR 규칙을 유지하면서 neo4j·open-notebook·pact-broker·wiremock·terrakube를 LAB으로 옮기고 comfyui와 단일 노드 opensearch 등을 퇴역시키는 accepted decision |
-| [0023-ollama-on-server-b.md](0023-ollama-on-server-b.md) | Ollama를 서버 B(192.168.0.22)의 native 설치로 옮기고 Windows 방화벽으로 서버 A만 허용하며, HOME의 `ollama`·`comfyui`를 걷어내고 `ollama-exporter`는 남기는 accepted decision |
+| `NNNN-<slug>.md` | 아직 구현하지 않은 설계 결정(`PROD-ADR-####`). 지금은 문서가 없다 |
 
 #### Current Items
 
 ```text
 docs/02.architecture/02.decisions/
-├── 0008-local-isolated-readiness-evidence.md
-├── 0011-capability-tiers-and-quality-boundary.md
-├── 0022-home-lab-membership.md
-├── 0023-ollama-on-server-b.md
 └── README.md
 ```
 
 #### Current Inventory
 
-- `PROD-ADR-0001`부터 `PROD-ADR-0008`: 기본 tier와 service selection, hardening, HA, network,
-  readiness evidence decisions. 위 Current Items의 파일 목록이 현재 남은 번호이다.
-- 옛 번호 체계의 퇴역한 ADR은 P17 전환 뒤의 새 번호 체계에 남지 않는다. 전환 뒤 퇴역한 번호는
-  Registry의 `product-adr` identity space `reserved_history`가 가진다. 대체된 결정에서 남길 내용은 대체 ADR의 `Supersession`이
-  요약해 소유한다(PROD-ADR-0022, WS-ADR-0001,
-  WS-ADR-0003, WS-ADR-0008). LAB 배치는 PROD-ADR-0022가 정한다.
-- [`PROD-ADR-0008`](0008-local-isolated-readiness-evidence.md):
-  local-isolated readiness evidence 전략을 채택한 accepted decision.
-- [`PROD-ADR-0011`](0011-capability-tiers-and-quality-boundary.md):
-  Quality 신설과 관리·연구 패키지의 기능별 tier 재배치를 정한 accepted decision. LAB 배치는 PROD-ADR-0022가 정한다.
-- [`PROD-ADR-0022`](0022-home-lab-membership.md):
-  HOME 구성원을 root include로, LAB을 `labs/`로 나누는 퇴역한 ADR 규칙을 유지하면서 neo4j·open-notebook·pact-broker·wiremock·terrakube를 LAB으로 옮기고 comfyui와 단일 노드 opensearch 등을 퇴역시키는 accepted decision.
-- [`PROD-ADR-0023`](0023-ollama-on-server-b.md):
-  Ollama를 서버 B의 native 설치로 옮기고 HOME에는 `ollama-exporter`만 남기는 accepted decision.
+- 이 Stage에 남은 `PROD-ADR-####` 결정은 없다. 구현한 결정은
+  [승격 규칙](../../00.workspace/03.process/0003-documentation-protocol.md#promotion-of-a-temporary-architecture-document)에 따라
+  현재 소유자로 옮긴 뒤 삭제했다. HOME과 LAB의 배치는 `POL-0107-R74`가 정한다.
+- 퇴역한 번호는 Registry의 `product-adr` identity space `reserved_history`가 가지며 다시 쓰지
+  않는다. 대체된 결정에서 남길 내용은 대체 ADR의 `Supersession`이나 그 내용을 받은 소유자가 가진다.
 
 #### Classification
 

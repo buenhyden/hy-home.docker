@@ -1,13 +1,13 @@
 ---
 title: "Workflow Tier (07-workflow)"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 created: "2025-11-12"
 ---
 
@@ -20,7 +20,7 @@ created: "2025-11-12"
 ### Purpose
 
 `07-workflow`는 Airflow와 n8n을 운영합니다. 브로커는 공유 `mng-valkey`입니다.
-앱별 전용 Valkey는 PROD-ADR-0022 결정 10으로 제거되었습니다.
+앱별 전용 Valkey는 `POL-0078-R72`에 따라 제거되었습니다.
 
 인증은 서비스별로 다릅니다.
 

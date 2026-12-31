@@ -1,13 +1,13 @@
 ---
 title: "Host Storage Placement Policy"
-version: "1.3.2"
+version: "1.3.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0102"
 created: "2026-10-27"
@@ -51,7 +51,7 @@ next_review_at: "2027-05-13"
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| POL-0102-R1 | 항상 | 필수: 표의 계층별 배치(containerd·Docker root·named volume·Registry·Loki·Pyroscope·Alloy는 HDD, Prometheus·Tempo·루트 FS 여유는 SSD, `POL-0102-R21`로 옮긴 Qdrant도 SSD; Ollama 모델은 서버 B가 소유한다(PROD-ADR-0023))를 따른다 | `docker info` Docker Root Dir/containerd `root` / `docker volume inspect` device / `df -h /`와 `HostSystemDiskLow` | none |
+| POL-0102-R1 | 항상 | 필수: 표의 계층별 배치(containerd·Docker root·named volume·Registry·Loki·Pyroscope·Alloy는 HDD, Prometheus·Tempo·루트 FS 여유는 SSD, `POL-0102-R21`로 옮긴 Qdrant도 SSD; Ollama 모델은 서버 B가 소유한다(`POL-0056-R16`))를 따른다 | `docker info` Docker Root Dir/containerd `root` / `docker volume inspect` device / `df -h /`와 `HostSystemDiskLow` | none |
 | POL-0102-R2 | 항상 | 필수: 저장소별 증가 통제(이미지는 registry 보관 후 로컬 삭제, 로그 `max-size` 10m × `max-file` 3, 서비스·저장소별 보존 설정, push 이미지별 ledger 행)를 적용한다 | none | none |
 | POL-0102-R3 | 서비스를 SSD로 옮길 때 | 필수: 측정된 지연 문제가 그 서비스를 지목하고 이전 후에도 SSD 여유가 기존 경보 임계값보다 클 때만 옮긴다 | 수동 | Task 기록(측정값과 소유자 결정) |
 | POL-0102-R4 | 쓰기가 많은 저장소를 SSD로 옮길 때 | 필수: 24시간 쓰기율과 SMART 사용률 추이로 예측한 SSD 잔여 수명이 5년 이상일 때만 옮긴다 | `scripts/operations/storage-write-rate.py` collect/compare | Task 기록(측정값과 소유자 결정) |
@@ -82,7 +82,7 @@ next_review_at: "2027-05-13"
 | Build cache | HDD(containerd root 안) | BuildKit | `builder.gc`의 `defaultKeepStorage` 10 GB는 상한이 아니라 10 GiB 예약 하한으로 동작한다 |
 | 컨테이너 metadata와 json-file 로그 | HDD | Docker `data-root` = `/home/hyunyoun/storage/docker-root/docker` | 공통 logging 기본값 `max-size` 10m × `max-file` 3 |
 | 서비스 named volume | HDD | `${DEFAULT_MOUNT_VOLUME_PATH}` 하위 경로 | 각 서비스 소유 |
-| Ollama 모델 | 서버 B | 서버 B 로컬 저장소 | HOME 배치 대상이 아니며 서버 B가 모델 집합을 소유(PROD-ADR-0023) |
+| Ollama 모델 | 서버 B | 서버 B 로컬 저장소 | HOME 배치 대상이 아니며 서버 B가 모델 집합을 소유(`POL-0056-R16`) |
 | Registry blob | HDD | `${DEFAULT_REGISTRY_DIR}` | push한 이미지마다 보관 ledger 행 |
 | Prometheus, Tempo | SSD | `${PROMETHEUS_DATA_DIR}`, `${TEMPO_DATA_DIR}`(로컬 `.env`) | 각 저장소 보존 설정 |
 | Qdrant | SSD (2026-12-26 이전 완료, `POL-0102-R21`) | `${QDRANT_DATA_DIR}`(로컬 `.env`, `/home/hyunyoun/data/docker-ssd/qdrant/data`), 수동 snapshot은 HDD `/home/hyunyoun/storage/volumes/data/qdrant/backup` | 각 서비스 소유 |

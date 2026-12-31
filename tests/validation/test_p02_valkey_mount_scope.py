@@ -1,4 +1,4 @@
-"""PROD-ADR-0022 decision 10: no per-app dedicated Valkey broker or exporter remains."""
+"""POL-0078-R72: no per-app dedicated Valkey broker or exporter remains."""
 
 from __future__ import annotations
 

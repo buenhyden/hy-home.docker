@@ -32,7 +32,7 @@ endpoints:
       - '[STATUS] == 200'
       - '[RESPONSE_TIME] < 1000'
 
-  # Ollama runs on server B (PROD-ADR-0023); this is HOME's only check of it.
+  # Ollama runs on server B (POL-0056-R14); this is HOME's only check of it.
   - name: Ollama (server B)
     group: ai
     url: http://192.168.0.22:11434/api/version

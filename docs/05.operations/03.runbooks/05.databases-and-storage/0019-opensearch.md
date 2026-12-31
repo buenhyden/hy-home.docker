@@ -1,13 +1,13 @@
 ---
 title: "OpenSearch Recovery Runbook (retired service)"
-version: "4.1.5"
+version: "4.1.6"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "RUN-0019"
 parent_ids:
@@ -39,7 +39,7 @@ next_review_at: "2027-05-13"
 대상: 퇴역한 HOME `opensearch`, `opensearch-dashboards`(기록, 실행 대상 아님); LAB `opensearch-node1..3`, `lab-opensearch-dashboards`.
 
 - Declared parent: [OpenSearch Usage Guide](../../01.guides/05.databases-and-storage/0019-opensearch.md) (`GDE-0019`)
-- Governing authority: [OpenSearch Operations Policy](../../02.policies/05.databases-and-storage/0019-opensearch.md) (`PROD-AD-0012`)
+- Governing authority: [OpenSearch Operations Policy](../../02.policies/05.databases-and-storage/0019-opensearch.md)
 - Subject peers: [Guide](../../01.guides/05.databases-and-storage/0019-opensearch.md) (`GDE-0019`), [Policy](../../02.policies/05.databases-and-storage/0019-opensearch.md) (`POL-0019`)
 
 - [LAB Compose: labs/opensearch-cluster/docker-compose.yml](../../../../labs/opensearch-cluster/docker-compose.yml)

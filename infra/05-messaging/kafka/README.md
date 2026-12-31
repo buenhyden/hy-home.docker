@@ -1,13 +1,13 @@
 ---
 title: "Kafka 메시징"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 created: "2025-11-12"
 ---
 
@@ -29,7 +29,7 @@ Kafka와 그 companion 서비스들의 operator 및 maintainer를 대상으로 �
 `kafbat-ui`, `kafka-exporter`, `kafka-init`을 정의합니다. 정상 selector는
 `messaging`, `messaging-broker`, `messaging-admin`입니다.
 
-Schema Registry와 Debezium Connect는 2026-11-10 owner 결정(PROD-ADR-0022 개정)으로 HOME에서
+Schema Registry와 Debezium Connect는 2026-11-10 owner 결정(`POL-0036-R14`)으로 HOME에서
 [`labs/kafka-cluster`](../../../labs/kafka-cluster/README.md) LAB으로 옮겼습니다(HOME에서 connector 0개,
 subject 0개, CDC 원천 DB `platform_dev` 없음). `debezium-db-provision`, 커넥터 샘플, 기능 SQL과 secret
 renderer는 제거했고 Git 이력이 보존합니다. Kafbat은 schema registry와 Connect cluster를 설정하지 않습니다.

@@ -1,13 +1,13 @@
 ---
 title: "Administration and Experimentation Requirements"
-version: "2.1.2"
+version: "2.1.3"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "requirements"
 artifact_id: "REQ-0012"
 created: "2026-03-26"
@@ -140,7 +140,7 @@ requirement once they are met.
   the P17 cutover; POL-0107 owns the promotion contract.
 - **Policy**: [LAB promotion](../05.operations/02.policies/15.labs/0107-lab-promotion.md)
 - **Retired ADR** (laboratory services): deleted on 2026-11-04; its
-  surviving tool selection is summarized in PROD-AD-0011 Traceability.
+  surviving tools are governed by POL-0074.
 - **Retired domain Spec** (laboratory): replaced by the laboratory
   guides, policies and runbooks in the operations catalog under
   `docs/05.operations/`.

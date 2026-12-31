@@ -1,6 +1,6 @@
 ---
 title: "08-AI Optimization Hardening Operations Policy"
-version: "2.2.3"
+version: "2.2.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
@@ -45,7 +45,7 @@ next_review_at: "2027-05-13"
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| POL-0058-R1 | 항상 | 금지: HOME에 `ollama` 서비스·gateway route·`ollama-api` 자격을 다시 두는 것. Ollama는 Windows 호스트의 native 서비스이며 접근은 서버 A만 허용한 방화벽 규칙을 따른다(PROD-ADR-0023) | none | none |
+| POL-0058-R1 | 항상 | 금지: HOME에 `ollama` 서비스·gateway route·`ollama-api` 자격을 다시 두는 것. Ollama는 Windows 호스트의 native 서비스이며 접근은 서버 A만 허용한 방화벽 규칙을 따른다(`POL-0056-R1`) | none | none |
 | POL-0058-R2 | 항상 | 필수: Open WebUI는 gateway route 없는 독립 LAB이며 `LAB_HOST_BIND_IP`에만 게시한다 | none | none |
 | POL-0058-R3 | 항상 | 필수: Open WebUI는 native Keycloak OIDC를 유지한다 | none | none |
 | POL-0058-R4 | 항상 | 필수: Ollama 동시성·적재·큐 상한(`OLLAMA_NUM_PARALLEL`, `OLLAMA_MAX_LOADED_MODELS`, `OLLAMA_MAX_QUEUE`)은 Windows 호스트의 native 설정이 소유하며 HOME Compose에 두지 않는다 | none | none |

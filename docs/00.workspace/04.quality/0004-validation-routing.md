@@ -1,13 +1,13 @@
 ---
 title: "Validation Routing"
-version: "2.3.11"
+version: "2.3.12"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-QUA-0004"
 created: "2026-12-01"
 ---
@@ -466,6 +466,22 @@ these lanes, and they never start the full stack; a changed lane selects its
 deterministic regression tests instead. Their static checks are not runtime
 proof ([quality standards](0002-quality-standards.md#3-reliability-baseline)), and
 the current Task keeps only a redacted summary of an actual run.
+
+##### Why the readiness lanes are local-isolated
+
+Compose rendering and static validation do not prove observed readiness,
+artifact trust, or promotion and rollback, and a rehearsal must not encroach on
+other workloads or remote state. The owner, @buenhyden, has applied this
+decision since 2026-07-19.
+
+| Choice | Result | Reason |
+| --- | --- | --- |
+| Local-isolated rehearsal on synthetic input with its own project identity | Adopted | Clear blast radius and reproducibility; production realism is limited, so it proves no production topology, full profile, live data recovery or remote release control |
+| Static validation only | Rejected | Safe and fast, but proves no runtime, recovery, tamper or rollback behavior |
+| Remote-first validation | Rejected | A real registry and control plane need credential and external state changes beyond the approval scope |
+
+Look again when a lane has to prove the behavior of a real registry or control
+plane and the credential and external state changes it needs are approved.
 
 Tier hardening, including the observability security chain and health-gated
 dependencies, is checked by `scripts/hardening/check-all-hardening.sh` through

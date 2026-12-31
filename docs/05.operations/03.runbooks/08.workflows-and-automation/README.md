@@ -1,13 +1,13 @@
 ---
 title: "워크플로와 자동화 런북"
-version: "1.0.3"
+version: "1.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 ---
 
@@ -29,7 +29,7 @@ layer: "operations"
 
 | Path | Purpose |
 | --- | --- |
-| [0050-airflow.md](0050-airflow.md) | 이 런북은 Apache Airflow 서비스 장애 발생 시 운영자가 즉시 수행할 수 있는 복구 절차를 정의한다. 현재 서비스명은 Airflow 3의 `airflow-apiserver`를 기준으로 한다. broker는 공유 `mng-valkey`다(앱별 전용 Valkey는 PROD-ADR-0022 결정 10으로 제거됨). |
+| [0050-airflow.md](0050-airflow.md) | 이 런북은 Apache Airflow 서비스 장애 발생 시 운영자가 즉시 수행할 수 있는 복구 절차를 정의한다. 현재 서비스명은 Airflow 3의 `airflow-apiserver`를 기준으로 한다. broker는 공유 `mng-valkey`다(앱별 전용 Valkey는 `POL-0078-R72`에 따라 제거됨). |
 | [0053-n8n.md](0053-n8n.md) | 이 런북은 n8n 서비스 장애 발생 시 운영자가 신속하게 서비스를 복구하기 위한 단계별 절차를 제공한다. 현재 구현은 `n8n`, `n8n-worker`, `n8n-task-runner-worker`와 `blog-ingestion` Gateway를 기준으로 한다. |
 | [0054-workflow-optimization-hardening.md](0054-workflow-optimization-hardening.md) | 이 런북은 `07-workflow` 하드닝 항목에서 발생하는 회귀를 즉시 복구하기 위한 실행 절차를 제공한다. gateway/SSO 체인 누락, health dependency 회귀, n8n image/entrypoint drift, CI 게이트 실패를 중심으로 점검/복구한다. |
 

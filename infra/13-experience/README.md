@@ -1,13 +1,13 @@
 ---
 title: "13 경험 자산"
-version: "4.0.0"
+version: "4.0.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 created: "2026-10-03"
 ---
 
@@ -17,7 +17,7 @@ created: "2026-10-03"
 
 ### Purpose
 
-이 tier에는 패키지가 없다. PROD-ADR-0022의 capability tier 이름만 유지한다. Storybook은
+이 tier에는 패키지가 없다. `POL-0107-R74`의 capability tier 이름만 유지한다. Storybook은
 2026-12-10에 LAB으로 옮겼고 2026-12-30에 소유자 결정으로 삭제했다.
 
 #### Audience

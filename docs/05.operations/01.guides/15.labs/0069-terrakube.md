@@ -1,13 +1,13 @@
 ---
 title: "Terrakube Usage Guide"
-version: "3.0.3"
+version: "3.0.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0069"
 parent_ids:
@@ -34,7 +34,7 @@ Terrakube LAB을 실험하고 HOME 퇴역을 확인하는 담당자.
 ### Outcome
 
 Terrakube는 독립 LAB인 [Terrakube LAB](../../../../labs/terrakube/README.md)(`lab-terrakube` profile)이다.
-PROD-ADR-0022 item 9와 2026-11-26 owner 결정으로 HOME `09-platform-ops`에서 옮겼다.
+`POL-0107-R74`와 2026-11-26 owner 결정으로 HOME `09-platform-ops`에서 옮겼다.
 root Compose에 포함되지 않고 HOME network에 연결되지 않으며 Traefik route가 없다. HOME의 IaC 실행은
 OpenTofu가 맡는다. 장애 진단과 백업·복원은 [Terrakube Runbook](../../03.runbooks/15.labs/0069-terrakube.md)이 맡는다.
 

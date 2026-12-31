@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-# PROD-ADR-0023: Ollama runs on server B, reached from HOME over the LAN.
+# POL-0056-R2: Ollama runs on server B, reached from HOME over the LAN.
 OLLAMA_HOST = "192.168.0.22"
 
 

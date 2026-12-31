@@ -1,13 +1,13 @@
 ---
 title: "Airflow Operations Policy"
-version: "2.0.5"
+version: "2.0.6"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0050"
 parent_ids:
@@ -73,7 +73,7 @@ next_review_at: "2027-05-13"
 - **Required**:
   - 모든 DAG은 `Idempotent`(멱등성)를 유지해야 함.
   - 민감 정보는 반드시 Secret Backend(Docker Secrets/OpenBao) 및 Airflow Connections를 통해 관리함.
-  - broker는 공유 `mng-valkey`뿐이며 앱별 전용 Valkey는 PROD-ADR-0022 결정 10으로 제거되었다.
+  - broker는 공유 `mng-valkey`뿐이며 앱별 전용 Valkey는 `POL-0078-R72`에 따라 제거되었다.
   - 인증 manager는 Keycloak auth manager를 사용하고, client secret은
     `airflow_keycloak_client_secret` Docker Secret 또는 `/run/openbao/airflow` 아래의
     OpenBao Agent 출력 파일(`AIRFLOW_CLIENT_SECRET_FILE`)로만 주입함. 환경 변수 값으로 넣지 않음.

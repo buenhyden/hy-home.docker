@@ -1,13 +1,13 @@
 ---
 title: "Airflow Runbook"
-version: "2.0.9"
+version: "2.0.10"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "RUN-0050"
 parent_ids:
@@ -22,7 +22,7 @@ next_review_at: "2027-05-13"
 
 ### Trigger
 
-이 런북은 Apache Airflow 서비스 장애 발생 시 운영자가 즉시 수행할 수 있는 복구 절차를 정의한다. 현재 서비스명은 Airflow 3의 `airflow-apiserver`를 기준으로 한다. broker는 공유 `mng-valkey`다(앱별 전용 Valkey는 PROD-ADR-0022 결정 10으로 제거됨).
+이 런북은 Apache Airflow 서비스 장애 발생 시 운영자가 즉시 수행할 수 있는 복구 절차를 정의한다. 현재 서비스명은 Airflow 3의 `airflow-apiserver`를 기준으로 한다. broker는 공유 `mng-valkey`다(앱별 전용 Valkey는 `POL-0078-R72`에 따라 제거됨).
 
 - Airflow 서비스 가용성 즉각 복구
 - 파이프라인 중단 시간 최소화
