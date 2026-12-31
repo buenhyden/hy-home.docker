@@ -1,4 +1,5 @@
-"""The routes from server B to the LLM Wiki: three shapes for agents and one for Obsidian.
+"""The routes from server B to the LLM Wiki: three shapes for agents, one for
+Obsidian and three for the app that sends files and links.
 
 That Hermes only reads is held by its grant in the Wiki, not by a route.
 """
@@ -23,6 +24,9 @@ RULES = {
     "wiki-related": f"{HOST} && Path(`/v1/related`) && Method(`POST`)",
     "wiki-evidence": f"{HOST} && "
     "PathRegexp(`^/v1/evidence/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/[0-9]{1,10}$`) && Method(`GET`)",
+    "wiki-library-files": f"{HOST} && Path(`/v1/library/files`) && Method(`POST`)",
+    "wiki-library-links": f"{HOST} && Path(`/v1/library/links`) && Method(`POST`)",
+    "wiki-library-list": f"{HOST} && Path(`/v1/library`) && Method(`GET`)",
 }
 NETWORK = "wiki_ingress_net"
 
@@ -35,7 +39,7 @@ class WikiRouteTests(unittest.TestCase):
         assert "{{" not in rendered
         cls.http = yaml.safe_load(rendered)["http"]
 
-    def test_only_the_four_reading_shapes_have_a_route(self) -> None:
+    def test_only_the_seven_shapes_have_a_route(self) -> None:
         # No website (it has no login), no jobs, sources, pages or proposals.
         rules = {name: router["rule"] for name, router in self.http["routers"].items()}
         self.assertEqual(RULES, rules)
@@ -64,12 +68,32 @@ class WikiRouteTests(unittest.TestCase):
             {"buffering": {"maxRequestBodyBytes": 65536}},
             middlewares["wiki-small-body"],
         )
+        self.assertEqual(
+            {"rateLimit": {"average": 30, "period": "1m", "burst": 10}},
+            middlewares["wiki-library-rate"],
+        )
+        self.assertEqual(
+            {
+                "inFlightReq": {
+                    "amount": 4,
+                    "sourceCriterion": {"ipStrategy": {"depth": 0}},
+                }
+            },
+            middlewares["wiki-library-flight"],
+        )
         for name, router in self.http["routers"].items():
             with self.subTest(router=name):
                 self.assertEqual(["websecure"], router["entryPoints"])
                 self.assertEqual({}, router["tls"])
-                chain = ["wiki-hermes", "gateway-machine-chain@file", "wiki-rate"]
-                if "POST" in router["rule"]:
+                library = name.startswith("wiki-library-")
+                chain = ["wiki-hermes", "gateway-machine-chain@file"]
+                chain += (
+                    ["wiki-library-rate", "wiki-library-flight"]
+                    if library
+                    else ["wiki-rate"]
+                )
+                # A PDF streams: the buffering middleware would write it to disk.
+                if "POST" in router["rule"] and name != "wiki-library-files":
                     chain.append("wiki-small-body")
                 self.assertEqual(chain, router["middlewares"])
 

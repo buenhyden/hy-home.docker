@@ -2,12 +2,18 @@
 # once; until the Wiki runs these routes answer 502, and deleting the file is the
 # rollback. Traefik reaches the API on wiki_ingress_net.
 #
-# Four shapes pass: the tools for agents (MCP), the search, one piece of evidence and
+# Four shapes read: the tools for agents (MCP), the search, one piece of evidence and
 # the related notes. The Obsidian plugin on the same PC uses the search and the related
 # notes with its own bearer; the Wiki tells the two callers apart by bearer, not address.
 # /mcp also holds a tool that proposes a page, which no route can tell apart. So the
 # caller of Hermes has the right evidence:read only, never page:propose: that grant in
 # the Wiki, not this file, keeps Hermes reading (owner, 2026-12-30).
+# Three more serve the hy-home.receiver app on the same PC, which sends PDF files and
+# links for the library and lists them (SPEC-0050 of the Wiki). Only its bearer has the
+# right document:add; the Wiki refuses the other two callers with 403. The body of a file
+# streams through: the buffering middleware would write it to disk, so the Wiki counts
+# the bytes (20,000,000). The read limit of the entrypoint, 60 seconds from the headers,
+# ends a slow upload before the Wiki does.
 # The website has no login yet, and jobs and administration stay on this host, so
 # neither has a route. There is no SSO here: the API checks the bearer of each request,
 # and Traefik passes the Authorization header on as it came.
@@ -56,6 +62,40 @@ http:
         - gateway-machine-chain@file
         - wiki-rate
       service: wiki-api
+    wiki-library-files:
+      rule: Host(`wiki.{{ env "DEFAULT_URL" }}`) && Path(`/v1/library/files`) && Method(`POST`)
+      entryPoints:
+        - websecure
+      tls: {}
+      middlewares:
+        - wiki-hermes
+        - gateway-machine-chain@file
+        - wiki-library-rate
+        - wiki-library-flight
+      service: wiki-api
+    wiki-library-links:
+      rule: Host(`wiki.{{ env "DEFAULT_URL" }}`) && Path(`/v1/library/links`) && Method(`POST`)
+      entryPoints:
+        - websecure
+      tls: {}
+      middlewares:
+        - wiki-hermes
+        - gateway-machine-chain@file
+        - wiki-library-rate
+        - wiki-library-flight
+        - wiki-small-body
+      service: wiki-api
+    wiki-library-list:
+      rule: Host(`wiki.{{ env "DEFAULT_URL" }}`) && Path(`/v1/library`) && Method(`GET`)
+      entryPoints:
+        - websecure
+      tls: {}
+      middlewares:
+        - wiki-hermes
+        - gateway-machine-chain@file
+        - wiki-library-rate
+        - wiki-library-flight
+      service: wiki-api
 
   middlewares:
     # Server B as its own LAN address; no forwarded header is trusted.
@@ -75,6 +115,17 @@ http:
     wiki-small-body:
       buffering:
         maxRequestBodyBytes: 65536
+    wiki-library-rate:
+      rateLimit:
+        average: 30
+        period: 1m
+        burst: 10
+    wiki-library-flight:
+      inFlightReq:
+        amount: 4
+        sourceCriterion:
+          ipStrategy:
+            depth: 0
 
   services:
     wiki-api:

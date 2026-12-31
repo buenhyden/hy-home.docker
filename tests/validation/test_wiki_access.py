@@ -194,6 +194,61 @@ class AccessPolicyTests(unittest.TestCase):
             with self.subTest(label):
                 self.assertRefused(mutate, fragment)
 
+    def test_the_right_to_add_files_stands_alone(self):
+        def app(policy):
+            return _principal(policy, "receiver-library")
+
+        def library(policy):
+            return next(r for r in policy["routes"] if r["id"] == "library")
+
+        def also_reads(policy):
+            library(policy)["scopes"].append("evidence:read")
+            app(policy)["scopes"].append("evidence:read")
+
+        only = "document:add needs the library route"
+        alone = "document:add stands alone and only adds files"
+        cases = {
+            "the app reads too": (also_reads, alone),
+            "the route reads too": (also_reads, only),
+            "a browser session adds files": (
+                lambda p: library(p).update(kind="browser", auth="keycloak-sso"),
+                only,
+            ),
+            "the route deletes": (
+                lambda p: library(p)["methods"].append("DELETE"),
+                only,
+            ),
+            "a route of this host adds files": (
+                lambda p: next(r for r in p["routes"] if r["id"] == "admin")[
+                    "scopes"
+                ].append("document:add"),
+                only,
+            ),
+            "the app changes documents": (
+                lambda p: app(p)["grants"].update(documents=["write"]),
+                alone,
+            ),
+            "the route takes another path": (
+                lambda p: library(p)["paths"].append("/v1/search"),
+                only,
+            ),
+            "Hermes adds files": (
+                lambda p: _principal(p, "client-hermes-a")["scopes"].append(
+                    "document:add"
+                ),
+                alone,
+            ),
+            "another route adds files": (
+                lambda p: next(r for r in p["routes"] if r["id"] == "mcp")[
+                    "scopes"
+                ].append("document:add"),
+                only,
+            ),
+        }
+        for label, (mutate, fragment) in cases.items():
+            with self.subTest(label):
+                self.assertRefused(mutate, fragment)
+
     def test_a_right_the_wiki_does_not_know_is_refused(self):
         def old_name(policy):
             next(r for r in policy["routes"] if r["id"] == "jobs")["scopes"].append(

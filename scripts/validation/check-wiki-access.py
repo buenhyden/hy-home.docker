@@ -3,7 +3,7 @@
 
 The access policy is refused when a machine route accepts a browser SSO
 session, when a server B (Windows .22) principal can reach an A-only route or
-write, when a route names a right the Wiki does not have, when anyone but the provisioner on server A (Linux .13) can manage a
+write anything but new files for the library, when a route names a right the Wiki does not have, when anyone but the provisioner on server A (Linux .13) can manage a
 store, when a machine
 credential lacks its lifetime, rotation or revocation, when a Qdrant grant
 names a wildcard, vault-notes or an over-long lifetime, when a database grant
@@ -47,11 +47,23 @@ WIKI_RIGHTS = {
     "job:read",
     "job:cancel",
     "evidence:read",
+    "document:add",
     "page:propose",
     "page:review",
 }
+# Server B reads. One route takes files and links for the library; it holds that right
+# alone, so no bearer of server B can both read and add.
 SERVER_B_RIGHTS = {"evidence:read"}
-SERVER_B_PATHS = {"/", "/mcp", "/v1/search", "/v1/related", "/v1/evidence"}
+ADD_RIGHTS = {"document:add"}
+ADD_GRANTS = {"library": ["add"]}
+SERVER_B_PATHS = {
+    "/",
+    "/mcp",
+    "/v1/search",
+    "/v1/related",
+    "/v1/evidence",
+    "/v1/library",
+}
 READ_TOOLS = {
     "wiki_search",
     "wiki_evidence",
@@ -83,7 +95,18 @@ def check_access(
             )
         if unknown := set(route["scopes"]) - WIKI_RIGHTS:
             errors.append(f"route {route['id']}: unknown rights {sorted(unknown)}")
-        if "B" in route["from"] and set(route["scopes"]) - SERVER_B_RIGHTS:
+        if "/v1/library" in route["paths"] or ADD_RIGHTS & set(route["scopes"]):
+            if (
+                route["paths"] != ["/v1/library"]
+                or set(route["scopes"]) != ADD_RIGHTS
+                or (route["kind"], route["auth"]) != ("machine", "bearer")
+                or not set(route["methods"]) <= {"GET", "POST"}
+            ):
+                errors.append(
+                    f"route {route['id']}: document:add needs the library route, a bearer"
+                    " and GET or POST, and no other right"
+                )
+        elif "B" in route["from"] and set(route["scopes"]) - SERVER_B_RIGHTS:
             errors.append(f"route {route['id']}: server B gets only evidence:read")
     for p in policy["principals"]:
         name = f"principal {p['id']}"
@@ -112,7 +135,10 @@ def check_access(
             errors.append(
                 f"{name}: scopes {sorted(set(p['scopes']) - allowed_scopes)} exceed its routes"
             )
-        if "B" in p["hosts"] and any(set(a) - READ_ONLY for a in grants.values()):
+        if set(p["scopes"]) & ADD_RIGHTS:
+            if set(p["scopes"]) != ADD_RIGHTS or grants != ADD_GRANTS:
+                errors.append(f"{name}: document:add stands alone and only adds files")
+        elif "B" in p["hosts"] and any(set(a) - READ_ONLY for a in grants.values()):
             errors.append(f"{name}: a server B principal may only read")
         if any("manage" in a for a in grants.values()) and (
             p["id"] != "provisioner" or p["hosts"] != ["A"]
