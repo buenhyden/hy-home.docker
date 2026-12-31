@@ -140,7 +140,7 @@ def _stage_01_to_03_sources() -> dict[str, str]:
         for relative in (
             "docs/01.requirements/0012-laboratory.md",
             "docs/02.architecture/01.descriptions/0011-laboratory-architecture.md",
-            "docs/02.architecture/02.decisions/0013-openbao-as-secrets-manager.md",
+            "docs/02.architecture/02.decisions/0022-home-lab-membership.md",
         )
     }
     templates = ROOT / "docs/99.templates/02.templates/03.specs"

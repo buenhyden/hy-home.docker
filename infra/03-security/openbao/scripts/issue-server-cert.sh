@@ -1,5 +1,5 @@
 #!/bin/sh
-# Offline OpenBao server certificate issuance (RUN-0105 Server Certificate Rotation, PROD-ADR-0024).
+# Offline OpenBao server certificate issuance (RUN-0105 Server Certificate Rotation, POL-0085).
 #
 #   issue-server-cert.sh issue [--owner UID:GID] ROOT_CERT ROOT_KEY MATERIAL_DIR STAGING_DIR
 #     Issue a new server key and a one-year certificate from the shared root
@@ -54,7 +54,7 @@ private_dir() {
 }
 
 # Checks shared by both modes: chain and SANs against the given root, exact SAN
-# and EKU, key match, a one-year lifetime and the ADR look-ahead thresholds.
+# and EKU, key match, a one-year lifetime and the POL-0085-R118 look-ahead thresholds.
 verify_set() {
   ca=$1/ca.pem
   cert=$1/server.pem

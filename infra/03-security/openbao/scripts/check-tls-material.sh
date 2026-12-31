@@ -17,7 +17,7 @@ for name in ca.pem server.pem server-key.pem; do
 done
 command -v openssl >/dev/null 2>&1 || fail openssl
 command -v timeout >/dev/null 2>&1 || fail timeout
-# Look-ahead (PROD-ADR-0024): the root must outlive 180 days and the server
+# Look-ahead (POL-0085-R118): the root must outlive 180 days and the server
 # certificate 30 days, so a window is planned before either expires.
 timeout 10 openssl x509 -in "$material/ca.pem" -checkend 15552000 -noout >/dev/null 2>&1 || fail ca-expiry
 timeout 10 openssl x509 -in "$material/server.pem" -checkend 2592000 -noout >/dev/null 2>&1 || fail server-expiry

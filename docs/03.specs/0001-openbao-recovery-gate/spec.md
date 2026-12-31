@@ -1,20 +1,17 @@
 ---
 title: "OpenBao Recovery Gate"
-version: 0.2.4
+version: 0.2.5
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: specs
 artifact_id: "SPEC-0001"
 parent_ids:
 - "REQ-0003"
-- "PROD-AD-0003"
-- "PROD-ADR-0013"
-- "PROD-ADR-0025"
 created: "2026-12-17"
 ---
 
@@ -34,13 +31,13 @@ under the existing design. It makes concrete these constraints:
 
 - REQ-0003-FR-0003: unsealing stays a manual, threshold-based operator
   procedure, and shares and recovery credentials stay in their approved
-  custody (PROD-ADR-0025).
+  custody (POL-0085).
 - REQ-0003-FR-0004: every request is audited without plaintext secret values,
   and the audit file's rotation and capacity are observed on the deployed
   server.
 - REQ-0003-NFR-0005: a real restore is measured in elapsed seconds against a
   recovery-time target the operator sets before the authorized run.
-- PROD-ADR-0013 and PROD-AD-0003: OpenBao is the secrets manager and recovery
+- POL-0085: OpenBao is the secrets manager and recovery
   does not depend on the service being recovered.
 
 The value is a recovery claim backed by observations on the real host instead
@@ -79,7 +76,7 @@ change is the restore client update that W2 of the Plan prepares: its pinned ima
 - The second half of the obligation: one native TLS endpoint and CA trust
   contract for the store, its agent, metrics, operational clients and the
   gateway backend, with bootstrap trust and the server key provisioned
-  independently of the store. A separate package implemented PROD-ADR-0024 and
+  independently of the store. A separate package implemented that contract and
   was completed on 2026-12-21; POL-0085 and RUN-0105 hold the contract.
 - The tampered-HMAC audit verification. By owner decision of 2026-12-17 it
   runs once, in the native TLS battery, and not here.
