@@ -1,13 +1,13 @@
 ---
 title: "Implemented Docker Platform Architecture"
-version: "0.2.4"
+version: "0.2.5"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-AD-0007"
 created: "2026-12-30"
 ---
@@ -149,6 +149,7 @@ implementations and declare zero root services.
 | Secret material & OpenBao delivery | Local `secrets/` (85 Compose secrets) & `03-security/openbao` + `openbao-agent` | Root service containers | [OpenBao Policy](../../../05.operations/02.policies/04.security-and-secrets/0085-openbao.md) and [POL-0006 Infrastructure Optimization Governance](../../../05.operations/02.policies/01.common/0006-infrastructure-optimization-governance.md) | Sealed OpenBao halts new rendered-secret delivery until owner manual unseal; missing secret files fail Compose startup |
 | Telemetry & alerting pipeline | `06-observability` (`prometheus`, `alloy`, `loki`, `tempo`, `pyroscope`, `alertmanager`, `grafana`) | Exporters on `*_metrics_net`, OTLP emitters, and operators | [Observability Policies](../../../05.operations/02.policies/07.observability/README.md) | Scrape failures or stale backup/workflow heartbeats raise Prometheus/Alertmanager alerts; storage writes persist to SeaweedFS on `object_net` |
 | Scheduled backup & offsite sync | `09-platform-ops` (`restic`, `restic-offsite`, `backup-sqlite-export`) | Host `${DEFAULT_DATA_DIR}`, PostgreSQL/OpenBao/SQLite snapshots, and Cloudflare R2 | [RUN-0021 Backup and Restore](../../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md) | Cap-exceeded R2 uploads refuse copy and raise `HyhomeBackupStale`; `.workspace-memory/` is explicitly excluded from backup |
+| Development mail capture | Development applications, the Opsflow notifier and host clients | `11-quality/mailpit` | [POL-0084 Mailpit Policy](../../../05.operations/02.policies/11.mail-and-notifications/0084-mailpit.md) | Mailpit accepts any SMTP credential, so its trust boundary is the loopback host ports and the networks it joins, plus gateway SSO for the UI route; no relay is configured, so captured mail stays on the host. The Stalwart LAB joins no root network and refuses relaying ([POL-0070](../../../05.operations/02.policies/15.labs/0070-mail.md)) |
 | Profile selection contract | [POL-0078 Compose Profile Vocabulary](../../../05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md) | `compose-start.py`, `validate-docker-compose.sh`, and operators | [POL-0078](../../../05.operations/02.policies/01.common/0078-compose-profile-vocabulary.md) | Services activate only by declared profile combinations (`core`, `mng`, `obs`, `workflow`, `ai`, `dev-data`, `backup`, etc.) |
 
 ## 실행·수명주기 관점

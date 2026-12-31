@@ -1,13 +1,13 @@
 ---
 title: "Mailpit Policy"
-version: "1.3.3"
+version: "1.3.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0084"
 parent_ids:
@@ -43,7 +43,7 @@ Mailpit은 개발용 이메일을 캡처한다. 일부러 느슨하게 둔 SMTP 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
 | POL-0084-R1 | 항상 | 필수: `mail-dev`, `dev`, `local` profile을 사용한다 | none | none |
-| POL-0084-R2 | 항상 | 금지: Mailpit을 HOME에 추가하거나 운영 메일함/전송 서비스로 표시 | none | none |
+| POL-0084-R2 | 항상 | 금지: Mailpit을 운영 메일함/전송 서비스로 표시 | none | none |
 | POL-0084-R3 | 항상 | 필수: loopback host bind와 인증된 gateway 접근을 유지한다 | `scripts/hardening/check-all-hardening.sh 11-quality`(`check_11_quality`)가 Mailpit SSO 체인, loopback SMTP/UI 게시와 readyz healthcheck를 정적으로 확인 | 검사 결과 |
 | POL-0084-R4 | 항상 | 금지: `ACCEPT_ANY`와 안전하지 않은 SMTP 인증 상태의 외부 공개 | none | none |
 | POL-0084-R5 | 메시지 캡처 시 | 필수: 캡처된 본문·헤더·주소·첨부파일을 민감 정보로 다룬다 | none | none |
@@ -65,10 +65,12 @@ Mailpit은 개발용 이메일을 캡처한다. 일부러 느슨하게 둔 SMTP 
 | POL-0084-R21 | 항상 | 필수: `@buenhyden`이 접근 경계와 테스트 데이터 소유자를 확인한다 | 수동 | none |
 | POL-0084-R22 | 항상 | 금지: 신뢰하지 않는 consumer의 연결 허용 | none | none |
 | POL-0084-R23 | 항상 | 금지: 운영 메일 서버가 선정된 것으로 취급하거나 `10-communication`에 서비스를 두는 것. 이 tier는 README만 가진다 | none | none |
-| POL-0084-R24 | Stalwart를 승격하려 할 때 | 필수: [LAB 승격 정책](../15.labs/0107-lab-promotion.md)을 따르고 TLS, DNS(SPF, DKIM)와 전달성 증거를 먼저 갖춘다. Stalwart는 `labs/stalwart/`의 LAB이며 relay를 거부한다 | none | none |
+| POL-0084-R24 | Stalwart를 승격하려 할 때 | 필수: [LAB 승격 정책](../15.labs/0107-lab-promotion.md)을 따르고 TLS, DNS(SPF, DKIM, DMARC)와 전달성 증거를 먼저 갖춘다. Stalwart는 `labs/stalwart/`의 LAB이며 relay를 거부한다 | none | none |
 
-- **Activation:** `mail-dev`, `dev`, `local`을 사용한다. Mailpit을 HOME에 추가하거나
-  운영 메일함/전송 서비스로 표시하지 않는다.
+- **Activation:** `mail-dev`, `dev`, `local`을 사용한다. HOME 선택에는 `mail-dev`로
+  들어간다([POL-0078](../01.common/0078-compose-profile-vocabulary.md)). 운영
+  메일함/전송 서비스로 표시하지 않는다. 다른 profile을 렌더링하거나 시작해도
+  실행 중인 Mailpit은 멈추지 않는다.
 - **Access:** loopback host bind와 인증된 gateway 접근을 유지한다. UI route
   `mailpit-ui`는 `gateway-standard-chain@file,sso-errors@file,sso-auth@file`을
   쓰며, Mailpit Compose에는 SMTP relay·forwarding 설정이 없어 캡처한 메일을
@@ -86,7 +88,7 @@ Mailpit은 개발용 이메일을 캡처한다. 일부러 느슨하게 둔 SMTP 
 - **Upgrade:** 먼저 export하고, 릴리스/저장소 변경사항을 검토하고, Mailpit만 재생성한
   뒤 readyz, UI 접근, SMTP 캡처, 보존된 개수를 검증한다.
 - **Production mail:** 운영 메일 서버는 선정되지 않았다. 개발 메일은 호스트 밖으로 나가지 않으며,
-  Stalwart 승격은 LAB 승격 정책의 TLS·DNS(SPF, DKIM)·전달성 증거를 요구한다.
+  Stalwart 승격은 LAB 승격 정책의 TLS·DNS(SPF, DKIM, DMARC)·전달성 증거를 요구한다.
 - **Removal:** bind 디렉터리를 삭제하기 전에 export하거나 보존된 메시지의 폐기를 명시적으로
   승인받는다. 컨테이너를 중지/제거해도 데이터는 제거되지 않는다.
 
@@ -96,6 +98,22 @@ gateway 경로만 SSO를 거친다. 직접 loopback UI와 연결된 네트워크
 동등한 네이티브 UI 인증이 선언되지 않았다. 테스트용 SMTP의 임의 인증 수락을
 실제 인증으로 해석하지 않는다. 책임자 `@buenhyden`은 이 경계와 테스트 데이터
 소유자를 확인해야 하며 신뢰하지 않는 consumer의 연결을 허용해서는 안 된다.
+
+#### 메일 서비스 배치의 이유
+
+개발 메일은 실제 수신자에게 가면 안 된다. 그래서 HOME의 root Compose에는 캡처만 하는
+Mailpit(`infra/11-quality/mailpit/`)을 두고 `dev`, `local`, `mail-dev`에서만 선택한다.
+실제 메일 서버 Stalwart는 승격 전까지 LAB(`labs/stalwart/`)에 둔다. 소유자
+`@buenhyden`이 2026-11-06부터 적용한 결정이다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| Mailpit은 root, Stalwart는 LAB | 채택 | 캡처한 메일이 호스트에 남고, 보호하고 감시할 메일 서버가 HOME에 생기지 않는다. 대신 승격 전에는 실제 메일을 주고받을 수 없다 |
+| MailHog 유지 | 거절 | Mailpit이 같은 캡처 방식을 쓰는 유지보수되는 후속이다 |
+| Stalwart를 바로 HOME으로 승격 | 거절 | 실제 메일 서버에 필요한 DNS, 고정 주소, 전달성 증거가 없고 외부 발송이 필요한 소비자도 없다 |
+
+다시 볼 때: HOME 소비자에게 실제 메일 발송이 필요하고 `POL-0084-R24`의 승격 조건을
+갖출 수 있을 때.
 
 ### Exceptions
 

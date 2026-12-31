@@ -1,13 +1,13 @@
 ---
 title: "Mailpit Guide"
-version: "1.1.3"
+version: "1.1.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0084"
 parent_ids:
@@ -52,7 +52,7 @@ next_review_at: "2027-05-13"
 
 Mailpit은 application과 integration test를 위한 DEV mail-capture
 service이다. delivery MTA가 아니며 독립 LAB `labs/stalwart/docker-compose.yml`의 Stalwart를 대체하지 않는다. Stalwart는 HOME network에 없으므로 HOME 앱 메일 캡처는 Mailpit만 받는다.
-`dev`, `local`, `mail-dev`에 속하며 HOME에서는 제외된다. UI와 SMTP host
+`dev`, `local`, `mail-dev`에 속하며, HOME 선택에는 `mail-dev`로 들어간다([POL-0078](../../02.policies/01.common/0078-compose-profile-vocabulary.md)). UI와 SMTP host
 port는 `127.0.0.1`에 바인딩되고, UI는 Traefik을 통해서도 라우팅된다.
 
 Stalwart는 독립 LAB entrypoint의 `mail-server` profile에서만 `stalwart`와
