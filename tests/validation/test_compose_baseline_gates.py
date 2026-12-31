@@ -5882,6 +5882,9 @@ ROUTES_WITHOUT_SSO = {
     "wiki-mcp": "gateway-bearer-and-ip-allowlist",
     "wiki-search": "gateway-bearer-and-ip-allowlist",
     "wiki-related": "gateway-bearer-and-ip-allowlist",
+    "wiki-library-files": "gateway-bearer-and-ip-allowlist",
+    "wiki-library-links": "gateway-bearer-and-ip-allowlist",
+    "wiki-library-list": "gateway-bearer-and-ip-allowlist",
     "wiki-evidence": "gateway-bearer-and-ip-allowlist",
 }
 

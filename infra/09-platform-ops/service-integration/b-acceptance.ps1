@@ -70,11 +70,14 @@ $Cases = @(
   Case 'file/blog-export.yml/drive-note-ack' 'blog-export' "/v1/drive-notes/$Uuid/acks" @(401) 'POST'
   Case 'file/hermes-otlp.yml/hermes-otlp' 'hermes-otlp' '/v1/traces' @(401) 'POST'
   Case 'file/blog-receiver-otlp.yml/blog-receiver-otlp' 'blog-receiver-otlp' '/v1/metrics' @(401) 'POST'
-  # The LLM Wiki; 502 until it runs. The search and the related notes read their body before the bearer.
+  # The LLM Wiki; 502 until it runs. The search, the related notes and the links read their body before the bearer.
   Case 'file/wiki.yml/wiki-mcp' 'wiki' '/mcp' @(401) 'POST'
   Case 'file/wiki.yml/wiki-search' 'wiki' '/v1/search' @(422) 'POST'
   Case 'file/wiki.yml/wiki-related' 'wiki' '/v1/related' @(422) 'POST'
   Case 'file/wiki.yml/wiki-evidence' 'wiki' "/v1/evidence/$Uuid/0" @(401)
+  Case 'file/wiki.yml/wiki-library-files' 'wiki' '/v1/library/files?name=probe.pdf' @(401) 'POST'
+  Case 'file/wiki.yml/wiki-library-links' 'wiki' '/v1/library/links' @(422) 'POST'
+  Case 'file/wiki.yml/wiki-library-list' 'wiki' '/v1/library' @(401)
   Case 'wiki/jobs-unrouted' 'wiki' '/v1/jobs' @(404)
 )
 

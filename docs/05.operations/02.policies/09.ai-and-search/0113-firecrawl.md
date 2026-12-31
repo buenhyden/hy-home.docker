@@ -1,13 +1,13 @@
 ---
 title: "Firecrawl Operations Policy"
-version: "1.2.7"
+version: "1.2.8"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0113"
 parent_ids:
@@ -67,7 +67,9 @@ Firecrawl은 임의 공개 URL을 가져오는 SSRF 가능 서비스다. 고정 
 - 공유 저장소를 쓰지 않는 이유: NuQ는 고정 PostgreSQL 주 판본과 pg_cron, 큰 `ALTER SYSTEM`이 필요하고, Firecrawl의
   Redis 키에는 공통 접두사가 없어 공유 valkey의 접두사 ACL로 격리할 수 없다.
 - 소비자는 Hermes·n8n(사용자 결정, 2026-12-04)과 에이전트 풀 `claude-a`·`claude-b`·`codex-a`·`codex-b`
-  (소유자 결정 Q-02, 2026-12-09)이며 각자의 `firecrawl-gate` Bearer로 연결한다(D-CLIENT·D-N8N 인계).
+  (소유자 결정 Q-02, 2026-12-09), LLM Wiki의 `llm-wiki`이며 각자의 `firecrawl-gate` Bearer로 연결한다(D-CLIENT·D-N8N 인계).
+- `llm-wiki`는 `scrape`만 허용한다. 사용자가 앱에서 보낸 공개 웹 페이지의 링크를 Markdown으로 받아 자료 폴더에
+  두는 데만 쓰며, `wiki-api`가 Traefik을 거쳐 부른다. 실패한 링크를 crawl4ai로 다시 보내지 않는다.
 
 ### Exceptions
 
