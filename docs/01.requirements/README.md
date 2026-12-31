@@ -1,13 +1,13 @@
 ---
 title: "Requirement Packages"
-version: "2.0.4"
+version: "2.0.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "requirements"
 ---
 
@@ -18,8 +18,8 @@ layer: "requirements"
 ### Purpose
 
 `docs/01.requirements`는 제품의 문제, 이해관계자 가치, 범위, 요구사항과
-수용 기준을 하나의 Requirement Package로 관리한다. 구현 구조는 Stage 02와
-Stage 03, 실행 증거는 Stage 03 Spec Package의 현재 Task, 운영 절차는 Stage 05가 소유한다.
+수용 기준을 하나의 Requirement Package로 관리한다. 아직 구현하지 않은 설계는 Stage 02와
+Stage 03, 구현된 구조는 Stage 05와 `docs/00.workspace/02.architecture/`, 실행 증거는 Stage 03 Spec Package의 현재 Task, 운영 절차는 Stage 05가 소유한다.
 
 #### Audience
 
