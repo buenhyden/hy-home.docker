@@ -1,6 +1,6 @@
 ---
 title: "05.operations/incidents"
-version: "2.0.3"
+version: "2.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -113,7 +113,8 @@ Incident Record(`incident.md`)는 사고 사실과 대응 상태의 정본이고
 7. [공통 Agent 거버넌스 작성 정책](../../00.workspace/03.process/0003-documentation-protocol.md#role-specific-authoring)에
    따라 UTC offset을 포함한 ISO 8601 timestamp를 사용하고 사실과 가설을
    구분합니다. Postmortem은 blameless 서술을 사용하며 각 corrective action에
-   owner, tracking ID/link, verification 조건을 기록하고 완료 기한은 두지 않습니다.
+   owner, 실행 Task의 식별자(링크가 아닌 글자), 현재 소유자인 지속 문서, verification
+   조건을 기록하고 완료 기한은 두지 않습니다. Spec Package는 링크하지 않습니다.
 
 #### Transition and Exit
 

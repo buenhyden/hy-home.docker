@@ -1,6 +1,6 @@
 ---
 title: "Document Lifecycle Governance Architecture"
-version: "5.0.8"
+version: "5.1.0"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -48,7 +48,8 @@ Maintainers and agents read the Stage 99 Registry, current stage trees and regis
   values.
 - `scripts/lib/document_governance/spec_packages.py` loads bounded current and
   historical package snapshots, judges Evidence, criterion acceptance and
-  removal readiness, accepts a Stage 03 removal only when its number is
+  removal readiness, reads the one `design.md` a package may hold and the Design
+  answer of every current Spec, accepts a Stage 03 removal only when its number is
   reserved in the checked tree's Registry, and supplies the shared cancellation
   judgment and acceptance-criterion parser.
 - `scripts/lib/document_governance/requirements.py` accepts a Stage 01 gap only
@@ -105,6 +106,14 @@ does not authorize a command, a service operation or criterion acceptance;
 the applicable trusted request still owns that permission. Product backup and
 restore stay in RUN-0021, including the shared-memory backup exclusion.
 
+A design that is not built yet is a member of the Spec Package that builds it. It
+takes the Plan's lifecycle in the Registry and no identity space. The package
+reader refuses a current Spec whose Design answer is missing or does not match
+its package, and a running Task or a new completion while the design is not
+approved; readiness names an unapproved design. A Plan ahead of its design and
+the removal of a design from a package that stays are refused as well. It does not read the design of
+another package, whose use a Spec states as text.
+
 Traceability uses declared directional relations and derived inbound impact,
 with reference direction and relation writers owned by
 [Document Relations](../../03.process/0001-document-relations.md).
@@ -113,11 +122,11 @@ Current stage readiness keeps unfinished duties and actual acceptance with
 their owners, without a stored completion census or a second progress ledger.
 
 Completion and disposition are separate. Write permanent outcomes into current
-owners and final evidence into the Task. A package with an approved Spec and
-Plan may wait once it is ready for removal review as WS-ADR-0005 defines it, and
+owners and final evidence into the Task. A package with an approved Spec, design
+when it has one, and Plan may wait once it is ready for removal review as WS-ADR-0005 defines it, and
 is deleted once its removal is approved. In an
 unfinished package, completed and validly cancelled Tasks may remain, but a
-terminal Plan may not. Cancelled Specs keep no members in active Stage 03.
+terminal design or Plan may not. Cancelled Specs keep no members in active Stage 03.
 Stage 01 to 03 documents use no deprecated, superseded, retired, or archived
 status; a replaced document is summarized into its owner and deleted. The occupancy branch reads per-profile terminal sets from Registry;
 standalone documents retain their existing per-document rule.
@@ -134,17 +143,17 @@ trusted approval is resolved through
 [Approval Boundaries](../../04.quality/0001-approval-boundaries.md#authorization-source-and-records).
 
 Retirement summarizes the removed record's still-current substance into its
-durable owner (Stage 00, Stage 01, Stage 05 or agent governance; Stage 02 only
-for active temporary design lineage before promotion), in its lineage section
+durable owner (Stage 00, Stage 01, Stage 05 or agent governance; the design of a
+new Spec Package only for a part that is not built), in its lineage section
 where its form has one, and deletes the original in the same change, or, in a
 staged promotion, in the last change of that promotion. The Registry
 `reserved_history` gains its number and never loses one. Current documents do
 not link into Stage 98 or name a retired identity in a typed reference.
 
-Stage 02 product designs and Stage 03 Spec packages are temporary. When their
-work ends, still-current substance is promoted into a durable owner
+Stage 03 Spec Packages, with their designs, are temporary; Stage 02 is empty and
+takes no new document. When their work ends, still-current substance is promoted into a durable owner
 (`docs/00.workspace/`, Stage 05 operations or the product's own files) and the
-temporary document is deleted; a durable owner does not cite it. The P17
+package is deleted; a durable owner does not cite it. The P17
 cutover, completed on 2026-12-16, applied the gapless renumbering atomically
 with references and the actual stage and profile consumers, and reset the
 managed Git commit and tag history

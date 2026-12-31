@@ -1,6 +1,6 @@
 ---
 title: "Summarize-and-Delete Retirement"
-version: "2.1.0"
+version: "2.1.1"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -175,6 +175,11 @@ content
 Decision items 1 and 7, the scope sentence, the selected option and the lineage
 impact were amended in place to name every durable owner; the choice to
 summarize and delete is unchanged.
+
+Later on 2026-12-31 noted: where decision items 1 and 7 name a Stage 02 document
+or design, read the `design.md` of a Spec Package
+([documentation protocol](../../03.process/0003-documentation-protocol.md#design-of-a-spec-package)).
+The choice to summarize and delete is unchanged.
 
 #### Compliance
 

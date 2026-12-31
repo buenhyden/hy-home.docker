@@ -29,6 +29,12 @@ created: '{{CREATED}}'
 
 {{GOAL_PARENT_REQUIREMENTS_AND_VALUE}}
 
+#### Design
+
+<!-- Author prompt: Every Spec answers here. Link `design.md` of this package and name the DEC numbers the Spec uses, or name the design of another package as text, or write `None:` and the reason. The documentation protocol says when a design is needed. -->
+
+{{DESIGN_LINK_AND_DECISIONS_OR_NONE_WITH_REASON}}
+
 ### Consumers
 
 <!-- Author prompt: Name the people, documents, scripts and services that read or act on this contract. -->

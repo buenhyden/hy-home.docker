@@ -1,6 +1,6 @@
 ---
 title: "OpenBao Recovery Gate"
-version: 0.2.5
+version: 0.2.6
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
@@ -43,6 +43,11 @@ under the existing design. It makes concrete these constraints:
 The value is a recovery claim backed by observations on the real host instead
 of isolated synthetic trials, which RUN-0105 states are not evidence of HOME
 custody, cold boot or recovery.
+
+#### Design
+
+None: this Spec runs the existing design; only a pinned image pair and the attempt
+identifier change.
 
 ### Consumers
 

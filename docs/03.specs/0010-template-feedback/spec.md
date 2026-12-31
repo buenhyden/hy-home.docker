@@ -1,6 +1,6 @@
 ---
 title: "Template Feedback"
-version: 0.1.0
+version: 0.1.1
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
@@ -30,6 +30,11 @@ The skill is one canonical skill under `.agents/`, in support of
 [REQ-0015](../../01.requirements/0015-agent-governance-standardization.md) FR-0004, and its
 permissions stay within NFR-0011. No requirement asks for the weekly report itself. The
 owner's request of 2026-12-31 is its source.
+
+#### Design
+
+None: this was built before the Design answer existed; it adds one skill of an
+existing kind.
 
 ### Consumers
 

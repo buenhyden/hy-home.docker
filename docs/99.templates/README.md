@@ -1,6 +1,6 @@
 ---
 title: "Stage 99 Document Contracts and Templates"
-version: "3.3.6"
+version: "3.4.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -33,6 +33,7 @@ registry와 문서 frontmatter를 검증합니다. 사람과 AI agent를 위한 
 Stage 99가 소유하는 것:
 
 - the Requirement Package and Architecture Description profiles;
+- the Spec Package profiles: Spec, design, Plan and Task;
 - the Guide, Policy, Runbook, Incident, and Postmortem profiles;
 - the numbered ws-environment-spec and ws-maintenance-guide workspace Guide profiles;
 - the Research, Audit, Data publication roles;

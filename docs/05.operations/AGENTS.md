@@ -1,6 +1,6 @@
 ---
 title: "Operations Agent Guide"
-version: "1.0.6"
+version: "1.0.7"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -25,8 +25,9 @@ and their READMEs.
 
 #### Non-goals
 
-Product requirements belong to Stage 01, and designs that are not promoted yet
-to Stage 02; change execution belongs to the Stage 03 Task.
+Product requirements belong to Stage 01, and designs that are not built yet to
+the `design.md` of their Stage 03 Spec Package; change execution belongs to the
+Stage 03 Task.
 
 ### Instruction Precedence
 

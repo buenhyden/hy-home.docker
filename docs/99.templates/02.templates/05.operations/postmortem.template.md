@@ -53,7 +53,7 @@ created: '{{CREATED}}'
 
 ### Owners and Checks
 
-<!-- Author prompt: Each action needs an owner, the condition that completes it and the evidence that checks it; Evidence names the tracking record or link and the check; `none` only for a lesson row with no corrective action. Do not set a completion deadline. -->
+<!-- Author prompt: Each action needs an owner, the condition that completes it and the evidence that checks it; Evidence names the execution Task by identifier as text, the durable target document as the current owner by identifier or by path in backticks, and the check; link no Spec Package; `none` only for a lesson row with no corrective action. Do not set a completion deadline. -->
 
 | Action | Owner | Condition | Evidence |
 | --- | --- | --- | --- |

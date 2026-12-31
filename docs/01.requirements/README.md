@@ -1,6 +1,6 @@
 ---
 title: "Requirement Packages"
-version: "2.0.5"
+version: "2.0.6"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -18,8 +18,8 @@ layer: "requirements"
 ### Purpose
 
 `docs/01.requirements`는 제품의 문제, 이해관계자 가치, 범위, 요구사항과
-수용 기준을 하나의 Requirement Package로 관리한다. 아직 구현하지 않은 설계는 Stage 02와
-Stage 03, 구현된 구조는 Stage 05와 `docs/00.workspace/02.architecture/`, 실행 증거는 Stage 03 Spec Package의 현재 Task, 운영 절차는 Stage 05가 소유한다.
+수용 기준을 하나의 Requirement Package로 관리한다. 아직 구현하지 않은 설계는
+Stage 03 Spec Package의 `design.md`, 구현된 구조는 Stage 05와 `docs/00.workspace/02.architecture/`, 실행 증거는 Stage 03 Spec Package의 현재 Task, 운영 절차는 Stage 05가 소유한다.
 
 #### Audience
 
@@ -142,7 +142,7 @@ Stage 03 Spec의 contract가 소유한다.
 
 1. [`requirement-package.template.md`](../99.templates/02.templates/01.requirements/requirement-package.template.md)를 사용한다.
 2. 동일한 문제와 범위를 소유하는 Requirement Package가 있는지 먼저 확인한다.
-3. 패키지의 요구사항을 설명하는 Architecture Description과 중요한 선택을
+3. 이미 구현된 구조를 설명하는 Stage 00 Architecture Description과 중요한 선택을
    기록하는 ADR을 연결한다.
 4. 구현 계약은 Stage 03 Spec, 운영 절차는 Stage 05에 둔다.
 5. 변경 후 metadata와 repository-local link 검증을 실행한다.

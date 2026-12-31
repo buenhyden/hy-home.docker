@@ -1,6 +1,6 @@
 ---
 title: "Architecture Descriptions"
-version: "2.3.7"
+version: "2.4.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -61,8 +61,9 @@ docs/02.architecture/01.descriptions/
 이 Stage의 Description과 ADR은 개발 중의 임시 산출물이며 영구 정본이나 역사 보존
 기록이 아니다. 현재 사실은 승격된 durable 소유자(`docs/00.workspace/`, Stage 05 운영
 문서와 실제 구현)가 소유한다. 승격이 끝난 member는 남길 내용을 현재 소유자에 요약한
-뒤 삭제하고 이 README에서 링크를 지운다. 새 작업은 최종 새 번호 체계의 1번부터
-시작한다. `accepted`·`approved` 같은 상태 표기만으로 살아 있는 의무가 완료되지 않는다.
+뒤 삭제하고 이 README에서 링크를 지운다. 이 폴더에는 새 문서를 만들지
+않는다. 아직 구현하지 않은 설계는 그것을 만드는 Spec Package의 `design.md`에 쓴다
+([설계 규칙](../../00.workspace/03.process/0003-documentation-protocol.md#design-of-a-spec-package)). 아래 작성 규칙에는 이제 적용할 문서가 없다. `accepted`·`approved` 같은 상태 표기만으로 살아 있는 의무가 완료되지 않는다.
 
 #### C4 and arc42 Placement
 

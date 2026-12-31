@@ -1011,9 +1011,13 @@ created: "2026-10-06"
 
 ## Overview
 
-### Intent
+### Goal
 
 Exercise the current Evidence contract.
+
+#### Design
+
+None: a fixture.
 
 ### Owning Requirements
 

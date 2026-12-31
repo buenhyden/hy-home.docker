@@ -1,6 +1,6 @@
 ---
 title: "Architecture"
-version: "2.3.0"
+version: "2.4.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -72,8 +72,9 @@ docs/02.architecture/
 기록이 아니다. 현재 사실은 승격된 durable 소유자(`docs/00.workspace/`, Stage 05 운영
 문서와 실제 구현)가 소유한다. 무엇을 언제 어디로 옮기는지는
 [승격 규칙](../00.workspace/03.process/0003-documentation-protocol.md#promotion-of-a-temporary-architecture-document)이 정한다. 승격이 끝난 member는 남길 내용을 현재 소유자에 요약한
-뒤 삭제하고 이 README에서 링크를 지운다. 새 작업은 최종 새 번호 체계의 1번부터
-시작한다. `accepted`·`approved` 같은 상태 표기만으로 살아 있는 의무가 완료되지 않는다.
+뒤 삭제하고 이 README에서 링크를 지운다. 이 폴더에는 새 문서를 만들지
+않는다. 아직 구현하지 않은 설계는 그것을 만드는 Spec Package의 `design.md`에 쓴다
+([설계 규칙](../00.workspace/03.process/0003-documentation-protocol.md#design-of-a-spec-package)). 아래 작성 규칙에는 이제 적용할 문서가 없다. `accepted`·`approved` 같은 상태 표기만으로 살아 있는 의무가 완료되지 않는다.
 
 ### Owners
 
@@ -107,10 +108,7 @@ docs/02.architecture/
 3. 새 결정은 [`product-architecture-decision.template.md`](../99.templates/02.templates/02.architecture/product-architecture-decision.template.md)를 사용하고
    `NNNN-<slug>.md` 경로와 `PROD-ADR-####` 식별자를 쓴다. 기존 문서도 같은 경로 규칙과
    식별자를 쓴다.
-4. Description은 실제 상위 요구사항, ADR은 실제 Description을
-   `parent_ids`로 연결한다. Description이 승격되어 없어졌으면 ADR은 그 상위
-   요구사항을 연결한다.
-5. 구현과 운영 사실은 해당 Spec과 Operations 문서에서 확인하고 확인되지
+4. 구현과 운영 사실은 해당 Spec과 Operations 문서에서 확인하고 확인되지
    않은 아키텍처 사실을 만들지 않는다.
 
 #### Documentation Standards

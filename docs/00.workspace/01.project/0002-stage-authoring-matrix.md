@@ -1,6 +1,6 @@
 ---
 title: "Stage Authoring Matrix"
-version: "3.1.1"
+version: "3.2.0"
 type: "governance/workspace-project"
 status: "active"
 owner: "@buenhyden"
@@ -67,7 +67,7 @@ Shared README profiles, native envelopes, and scoped registry/schema/template re
 | STAGE-AUTHORING-MATRIX-R34 | Assigning a common rule | Required: exactly one owner among the layers in the Responsibility Layers table | none | none |
 | STAGE-AUTHORING-MATRIX-R35 | Approval meaning | Required: the approval scope people and agents share lives only in Stage 00 approval boundaries; the agent layer keeps only how an agent confirms the source, withdrawal and stop, and links there | none | none |
 | STAGE-AUTHORING-MATRIX-R36 | Machine-read hook rules and native bindings | Forbidden: moving them out of the agent layer as policy text | none | none |
-| STAGE-AUTHORING-MATRIX-R37 | Stage 02 and Stage 03 documents | Required: treat them as temporary development records; durable operating facts live in Stage 00 or Stage 05 (and Stage 01 or governance where they own the meaning) | none | none |
+| STAGE-AUTHORING-MATRIX-R37 | Stage 03 documents, the design of a Spec Package included | Required: treat them as temporary development records; durable operating facts live in Stage 00 or Stage 05 (and Stage 01 or governance where they own the meaning) | none | none |
 | STAGE-AUTHORING-MATRIX-R38 | A product release procedure | Forbidden: making a release procedure a required stage or document lifecycle step; release is a product operation its Stage 05 runbook owns | none | none |
 
 | Stage | `layer` | Purpose | Canonical owner | Completion evidence |
@@ -75,8 +75,8 @@ Shared README profiles, native envelopes, and scoped registry/schema/template re
 | 00 | — | workspace policy that people and agents share | `docs/00.workspace/` policies | contract, link checks, Task |
 | Agent governance | — | agent execution policies, roles, skills, and provider translations | `.agents/` plus authored native adapters | contract, renderer parity, Task |
 | 01 | `requirements` | solution-independent requirements | Requirement Package | acceptance and traceability |
-| 02 | `architecture` | temporary development record of structure and decisions for a change; durable facts move to Stage 00 or 05 | Description or ADR | architecture traceability, then promotion to the durable owner |
-| 03 | `specs` | temporary implementable change contract and execution | Spec Package: Spec contracts behavior, Plan sequences work, Task records execution and item evidence | focused tests, Task, review, then promotion to the durable owner |
+| 02 | `architecture` | takes no new document and holds none; a design lives in its Spec Package | its README | no document in the folder |
+| 03 | `specs` | temporary implementable change contract and execution | Spec Package: Spec contracts behavior, the design, when needed, describes structure that is not built yet, Plan sequences work, Task records execution and item evidence | focused tests, Task, review, then promotion to the durable owner |
 | 05 | `operations` | operational knowledge and incidents | Operations Guide, Policy, Runbook, or Incident | safe procedure and observed result |
 | 90 | `references` | non-normative evidence | Research, Audit, or Data | provenance and observation date |
 | 98 | `archive` | the disposition scheme and any record DOCUMENTATION-PROTOCOL-R213 admits (none today) | its README | retired numbers live in the Registry |
@@ -105,7 +105,7 @@ document; the kind names its role inside that family.
 | Family | Owning stage | Kinds |
 | --- | --- | --- |
 | `governance` | Stage 00 and canonical agent governance | `workflow`, `policy`, `rule`, `control`, `role`, `skill`, `prompt`, `provider`, `vocabulary`, `workspace-project`, `workspace-glossary`, `workspace-architecture-description`, `workspace-architecture-decision`, `workspace-process-policy`, `workspace-quality-standard`, `workspace-environment-spec`, `workspace-maintenance-guide`; native `claude-agent`, `codex-agent` |
-| `sdlc` | 01, 02, 03 | `requirement`, `product-architecture-description`, `product-architecture-decision`, `spec`, `plan`, `task`, `data-model`, `openapi`, `graphql`, `proto` |
+| `sdlc` | 01, 02, 03 | `requirement`, `product-architecture-description`, `product-architecture-decision`, `spec`, `design`, `plan`, `task`, `data-model`, `openapi`, `graphql`, `proto` |
 | `operation` | 05 | `guide`, `policy`, `runbook`, `incident`, `postmortem` |
 | `reference` | 90 | `research-pack`, `research`, `audit-pack`, `audit`, `data-pack`, `data` |
 | `common` | any | `readme`, `agent-guide` (folder `AGENTS.md`); supporting `template-source`, `unsupported` |
@@ -114,8 +114,8 @@ Stage 98 registers no `archive` type; its README uses `common/readme`.
 A Stage 90 `*-pack` kind is the container index; the bare kind is one `m####`
 member inside it.
 
-Stage 02 and Stage 03 documents are temporary development records; durable
-operating facts live in Stage 00 or Stage 05, or in Stage 01 or governance
+Stage 03 documents, the design of a Spec Package included, are temporary
+development records; durable operating facts live in Stage 00 or Stage 05, or in Stage 01 or governance
 where those own the meaning (R37). Release is a product operation owned by its
 Stage 05 runbook, never a required stage or document lifecycle step (R38).
 
@@ -152,7 +152,7 @@ directory to create.
 | --- | --- | --- |
 | W, workspace | purpose, responsibilities, change process, documentation, Git, approval scope, quality and done criteria | `docs/00.workspace/` |
 | P, product | durable requirements, structure, quality scenarios and operating procedures | Stages 01 and 05, the product's own files, and `docs/00.workspace/02.architecture/` for implemented structure and its decisions |
-| R, request | change scope, temporary architecture designs, normal and failure behavior, acceptance, work and evidence | Stage 02 (Description and ADR) and Stage 03 (Spec, Plan and Task) |
+| R, request | change scope, a design that is not built yet, normal and failure behavior, acceptance, work and evidence | Stage 03 (Spec, design, Plan and Task) |
 | C, event | facts of deployments, incidents, reviews and observations | Runbooks, Incidents, Postmortems, Tasks and the Git and deployment record |
 | A, agent | role selection, delegation, approval-source confirmation, context and stop | `.agents/`, root and folder guides, native adapters |
 | I, enforcement | checks, hooks, CI, tests and permission enforcement | `scripts/`, `tests/`, `.github/` and native settings |

@@ -457,7 +457,7 @@ _RETIRED_ROUTE_RECORD_MARKER = "retired-route-record"
 def _active_reference_scan_excluded(path: pathlib.PurePosixPath) -> bool:
     value = path.as_posix()
     spec_execution_body = value.startswith("docs/03.specs/") and (
-        path.name == "plan.md" or "01.tasks" in path.parts
+        path.name in {"plan.md", "design.md"} or "01.tasks" in path.parts
     )
     return (
         _excluded(path)

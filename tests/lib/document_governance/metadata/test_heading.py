@@ -45,6 +45,7 @@ from tests.lib.gate.subprocess_support import gate_root_pass_fds
 GENERATION_8_PATHS = {
     "spec": "docs/03.specs/0271-fixture/spec.md",
     "plan": "docs/03.specs/0271-fixture/plan.md",
+    "design": "docs/03.specs/0271-fixture/design.md",
     "task": "docs/03.specs/0271-fixture/01.tasks/tsk-0001-fixture.md",
 }
 
@@ -61,6 +62,7 @@ class CurrentBodyContractTests(unittest.TestCase):
             "product-architecture-decision": "개발 맥락과 제약|검토한 기술 대안|선택과 근거|운영 영향 및 이관 대상",
             "spec": "Overview|Scope|Behavior Contract|Acceptance Criteria",
             "plan": "Overview|Dependencies|Work Breakdown|Verification Plan|Promotion Map",
+            "design": "Context and Boundaries|Structure|Runtime Behavior|Quality Scenarios|Decisions and Adoption",
             "task": "Scope|Execution Log|Verification Evidence|Acceptance Decision|Handoff",
             "guide": "Purpose|Prerequisites|Procedure|Troubleshooting",
             "policy": "Purpose and Scope|Rules|Enforcement|Ownership",

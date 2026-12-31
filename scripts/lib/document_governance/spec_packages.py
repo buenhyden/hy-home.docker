@@ -64,11 +64,14 @@ _TASK_PATH = re.compile(r"tsk-(?P<number>[0-9]{4})-(?P<slug>[a-z0-9][a-z0-9-]*)\
 _SPEC_ID = re.compile(r"SPEC-[0-9]{4}")
 _PLAN_ID = re.compile(r"SPEC-[0-9]{4}-PLAN-[0-9]{4}")
 _TASK_ID = re.compile(r"SPEC-[0-9]{4}-TSK-[0-9]{4}")
+_DESIGN_ID = re.compile(r"(?<![\w-])SPEC-[0-9]{4}-DESIGN-0001(?![\w-])")
+_DESIGN_LINK = re.compile(r"\]\((?:\./)?design\.md(?:#[^)\s]*)?\)")
+_DESIGN_DECISION = re.compile(r"(?<![\w-])DEC-[0-9]{4}(?![\w-])")
 # A Spec cites Requirements, product or workspace architecture and other Specs,
 # as the Registry spec profile's allowed parent profiles declare.
 _EXTERNAL_PARENT_ID = re.compile(r"(?:REQ|PROD-AD|PROD-ADR|WS-AD|WS-ADR|SPEC)-[0-9]{4}")
 _RECOVERY_COMMIT = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
-_FORBIDDEN_PACKAGE_ROLES = frozenset({"design.md", "tests.md", "task.md"})
+_FORBIDDEN_PACKAGE_ROLES = frozenset({"tests.md", "task.md"})
 _CONTRACT_PROFILES = {
     "openapi.yaml": "openapi-contract",
     "schema.graphql": "graphql-contract",
@@ -84,6 +87,13 @@ _EXPECTED_PROFILES = {
     "plan": (
         "docs/03.specs/{package_number:4}-{slug}/plan.md",
         "SPEC-{package_number:4}-PLAN-{member_number:4}",
+        "package-member",
+        "plan",
+    ),
+    # The design follows the Plan's lifecycle; it has no lifecycle of its own.
+    "design": (
+        "docs/03.specs/{package_number:4}-{slug}/design.md",
+        "SPEC-{package_number:4}-DESIGN-{member_number:4}",
         "package-member",
         "plan",
     ),
@@ -180,6 +190,18 @@ class SpecPackage:
     tasks: tuple[SpecDocument, ...]
     contracts: tuple[pathlib.PurePosixPath, ...]
     evidence: PackageEvidence | None = None
+    design: SpecDocument | None = None
+
+    @property
+    def authority(self) -> tuple[SpecDocument, ...]:
+        """The members whose approval a running or closing Task needs."""
+
+        members = (self.spec, self.plan, self.design)
+        return tuple(member for member in members if member is not None)
+
+    @property
+    def approved(self) -> bool:
+        return all(member.status == "approved" for member in self.authority)
 
 
 @dataclasses.dataclass(frozen=True, order=True)
@@ -592,6 +614,10 @@ def _snapshot_folder_pattern(path_pattern: str) -> str:
 def _validate_registry_contract(registry: DocumentRegistry) -> None:
     for profile_id, expected in _EXPECTED_PROFILES.items():
         profile = registry.profiles.get(profile_id)
+        if profile is None and profile_id == "design":
+            # A Registry before this profile has none; _load_package then
+            # refuses the file itself.
+            continue
         if not isinstance(profile, Mapping):
             raise SpecPackageError(f"Stage 99 profile is missing: {profile_id}")
         path_pattern, artifact_pattern, identity_relation, lifecycle_id = expected
@@ -740,10 +766,48 @@ def _validate_spec_parents(document: SpecDocument) -> None:
         raise SpecPackageError(f"{document.path} may not parent itself")
 
 
-def _validate_plan_parents(document: SpecDocument, spec_id: str) -> None:
+def _validate_package_parent(document: SpecDocument, spec_id: str) -> None:
     if document.parent_ids != (spec_id,):
         raise SpecPackageError(
-            f"{document.path} plan parent must be exactly its owning {spec_id}"
+            f"{document.path} {document.profile_id} parent must be exactly "
+            f"its owning {spec_id}"
+        )
+
+
+def _validate_design_answer(spec: SpecDocument, design: SpecDocument | None) -> None:
+    """Every current Spec answers `#### Design` below Goal, as its package shows.
+
+    The answer links the package's own design.md with the decisions it uses, or
+    names another package's design as text, or says `None:` and why. Whether a
+    reason is right, and the state of another package's design, stay a review.
+    """
+
+    _, goals = _child_blocks(_contract_section(spec.body, "Overview"), 2, "Goal")
+    answers = [block for goal in goals for block in _child_blocks(goal, 3, "Design")[1]]
+    if len(answers) != 1:
+        raise SpecPackageError(f"{spec.path} needs one `#### Design` answer below Goal")
+    answer = "\n".join(answers[0]).strip()
+    linked = _DESIGN_LINK.search(answer) is not None
+    if not linked and design is None:
+        valid = re.match(r"None: *\S", answer) is not None or any(
+            name != f"{spec.artifact_id}-DESIGN-0001"
+            for name in _DESIGN_ID.findall(answer)
+        )
+    elif linked and design is not None:
+        # One is enough: the answer may also name another package's decisions.
+        decided = "\n".join(_completion_visible_lines(design.body))
+        valid = not set(_DESIGN_DECISION.findall(answer)).isdisjoint(
+            _DESIGN_DECISION.findall(decided)
+        )
+    else:
+        raise SpecPackageError(
+            f"{spec.path} Design answer must link design.md exactly when the "
+            "package holds it"
+        )
+    if not valid:
+        raise SpecPackageError(
+            f"{spec.path} Design answer must link design.md with a DEC number of it, "
+            "name another package's design, or say `None:` and the reason"
         )
 
 
@@ -776,14 +840,22 @@ def _validate_parent_authority(
     spec: SpecDocument,
     plan: SpecDocument | None,
     tasks: tuple[SpecDocument, ...],
+    design: SpecDocument | None = None,
 ) -> None:
     """Generation 6: parents record authority; Tasks own execution."""
     authority = {"draft", "in-review", "approved", "cancelled"}
-    for parent in (spec, plan):
+    for parent in (spec, plan, design):
         if parent is not None and parent.status not in authority:
             raise SpecPackageError(
                 f"{parent.path} status is outside the {parent.profile_id} lifecycle: "
                 f"{parent.status!r}"
+            )
+    if design is not None:
+        if design.status == "cancelled" and spec.status != "cancelled":
+            raise SpecPackageError(f"{design.path} design cannot end before its Spec")
+        if spec.status == "cancelled" and design.status != "cancelled":
+            raise SpecPackageError(
+                f"{design.path} terminal package contains an active design"
             )
     if plan is None:
         return
@@ -802,6 +874,9 @@ def _validate_parent_authority(
     rank = {"draft": 0, "in-review": 1, "approved": 2}
     if rank[plan.status] > rank[spec.status]:
         raise SpecPackageError(f"{plan.path} Plan cannot be ahead of its Spec")
+    if design is not None and rank[plan.status] > rank[design.status]:
+        raise SpecPackageError(f"{plan.path} Plan cannot be ahead of its design")
+    # An approved Plan is never ahead, so its design is approved as well.
     if spec.status == plan.status == "approved":
         return
     # An item's own status counts: a blocked summary must not hide a running item.
@@ -821,9 +896,10 @@ def _validate_execution_states(
     plan: SpecDocument | None,
     tasks: tuple[SpecDocument, ...],
     registry: DocumentRegistry | None = None,
+    design: SpecDocument | None = None,
 ) -> None:
     if registry is not None and _corpus(registry.common, 0) >= 6:
-        _validate_parent_authority(spec, plan, tasks)
+        _validate_parent_authority(spec, plan, tasks, design)
         return
     if plan is None:
         return
@@ -2530,6 +2606,8 @@ def archive_readiness_findings(
             if package.plan is None
             else f"Plan is {package.plan.status}"
         )
+    if package.design is not None and package.design.status not in authority:
+        findings.append(f"Design is {package.design.status}")
     if package.spec.status in {"cancelled"}:
         return tuple(findings)
     for task in package.tasks:
@@ -3128,11 +3206,14 @@ def _load_package(
             "README.md",
             "spec.md",
             "plan.md",
+            "design.md",
             _TASKS_DIRECTORY,
             _CONTRACTS_DIRECTORY,
         }
         for name in entries:
-            if name in _FORBIDDEN_PACKAGE_ROLES:
+            if name in _FORBIDDEN_PACKAGE_ROLES or (
+                name == "design.md" and "design" not in registry.profiles
+            ):
                 raise SpecPackageError(f"forbidden Stage 03 package role: {name}")
             if name not in allowed:
                 raise SpecPackageError(f"unregistered Stage 03 package entry: {name}")
@@ -3168,7 +3249,20 @@ def _load_package(
                 registry=registry,
                 budget=current,
             )
-            _validate_plan_parents(plan, spec.artifact_id)
+            _validate_package_parent(plan, spec.artifact_id)
+        design: SpecDocument | None = None
+        if "design.md" in entries:
+            design, current = _parse_document(
+                descriptor,
+                "design.md",
+                package / "design.md",
+                relative_package / "design.md",
+                profile_id="design",
+                expected_artifact_id=f"SPEC-{number}-DESIGN-0001",
+                registry=registry,
+                budget=current,
+            )
+            _validate_package_parent(design, spec.artifact_id)
         tasks: tuple[SpecDocument, ...] = ()
         if _TASKS_DIRECTORY in entries:
             tasks, current = _load_tasks(
@@ -3191,7 +3285,9 @@ def _load_package(
                 task_ids=task_ids,
             )
         if current_contracts:
-            _validate_execution_states(spec, plan, tasks, registry)
+            _validate_execution_states(spec, plan, tasks, registry, design)
+            if spec.status != "cancelled" and _is_generation_8(registry, spec.path):
+                _validate_design_answer(spec, design)
         evidence: PackageEvidence | None = None
         if completion_evidence:
             task_statuses = {task.artifact_id: task.status for task in tasks}
@@ -3250,6 +3346,7 @@ def _load_package(
                 tasks,
                 contracts,
                 evidence,
+                design,
             ),
             current,
         )
@@ -4036,9 +4133,7 @@ def _documents(
 ) -> dict[pathlib.PurePosixPath, SpecDocument]:
     result: dict[pathlib.PurePosixPath, SpecDocument] = {}
     for package in packages:
-        members = [package.spec, *package.tasks]
-        if package.plan is not None:
-            members.append(package.plan)
+        members = [*package.authority, *package.tasks]
         for member in members:
             if member.path in result:
                 raise SpecPackageError(
@@ -4071,7 +4166,8 @@ def validate_spec_package_lifecycle(
 ) -> tuple[SpecPackageFinding, ...]:
     """Enforce the canonical retention contract on Spec Package removals.
 
-    A retained package keeps its non-terminal members. A package that leaves
+    A retained package keeps its non-terminal members, and its design whatever
+    the status. A package that leaves
     Stage 03 is legitimate only when its Spec number is in the Registry
     `reserved_history` (`retired_paths`); Stage 98 holds no records, so no
     archive copy can stand in for that.
@@ -4090,7 +4186,15 @@ def validate_spec_package_lifecycle(
     for path, document in sorted(previous_documents.items()):
         if path in current_documents or path.parts[2] not in retained_packages:
             continue
-        if document.status not in disposition_entry_statuses(
+        if document.profile_id == "design":
+            findings.append(
+                SpecPackageFinding(
+                    "design-removed-from-package",
+                    path.as_posix(),
+                    "design.md stays until its package leaves Stage 03",
+                )
+            )
+        elif document.status not in disposition_entry_statuses(
             document.profile_id, active_registry
         ):
             findings.append(
@@ -4249,6 +4353,9 @@ def _snapshot_document(
     elif len(path.parts) == 4 and path.name == "plan.md":
         profile_id = "plan"
         artifact_id = f"SPEC-{number}-PLAN-0001"
+    elif len(path.parts) == 4 and path.name == "design.md":
+        profile_id = "design"
+        artifact_id = f"SPEC-{number}-DESIGN-0001"
     elif len(path.parts) == 5 and path.parts[3] in _SNAPSHOT_TASK_DIRECTORIES:
         match = _TASK_PATH.fullmatch(path.name)
         if match is None:
@@ -4362,7 +4469,7 @@ def _load_base_spec_packages(
             and path.parts[:2] == ("docs", "03.specs")
             and _PACKAGE_PATH.fullmatch(path.parts[2]) is not None
             and (
-                path.name in {"spec.md", "plan.md"}
+                path.name in {"spec.md", "plan.md", "design.md"}
                 or (
                     len(path.parts) == 5 and path.parts[3] in _SNAPSHOT_TASK_DIRECTORIES
                 )
@@ -4420,6 +4527,7 @@ def _load_base_spec_packages(
         assert match is not None
         specs = [member for member in members if member.profile_id == "spec"]
         plans = [member for member in members if member.profile_id == "plan"]
+        designs = [member for member in members if member.profile_id == "design"]
         tasks = tuple(
             sorted(
                 (member for member in members if member.profile_id == "task"),
@@ -4439,6 +4547,7 @@ def _load_base_spec_packages(
                 plans[0] if plans else None,
                 tasks,
                 (),
+                design=designs[0] if designs else None,
             )
         )
     if context is not None and snapshot is None:
@@ -5303,7 +5412,7 @@ def _validate_task_lifecycle_events(
         closure_needs_authority = (
             _corpus(registry.common, 0) >= 7
             and package.plan is not None
-            and (package.spec.status, package.plan.status) != ("approved", "approved")
+            and not package.approved
         )
         historical_suffix: list[_LifecycleEvent] = []
         current_suffix: list[_LifecycleEvent] = []
@@ -5315,7 +5424,7 @@ def _validate_task_lifecycle_events(
                     SpecPackageFinding(
                         "completion-without-approved-parents",
                         task.path.as_posix(),
-                        "new Task or item completion requires an approved Spec and Plan",
+                        "new Task or item completion requires an approved Spec, Plan and design",
                     )
                 )
             try:
@@ -5356,9 +5465,7 @@ def _validate_task_lifecycle_events(
                 appended = current_rows[len(base_rows) :]
             current_suffix.extend(appended)
 
-        members = [package.spec, *package.tasks]
-        if package.plan is not None:
-            members.append(package.plan)
+        members = [*package.authority, *package.tasks]
         by_artifact = {member.artifact_id: member for member in members}
         previous_members = _documents((prior,)) if prior is not None else {}
         historical_grouped: dict[str, list[_LifecycleEvent]] = {}
@@ -5394,6 +5501,7 @@ def _validate_task_lifecycle_events(
             target.setdefault(event.artifact_id, []).append(event)
 
         for document in members:
+            lifecycle_id = _EXPECTED_PROFILES[document.profile_id][3]
             previous_document = previous_members.get(document.path)
             prefix_document = (
                 _documents((prefix,)).get(document.path) if prefix is not None else None
@@ -5408,7 +5516,7 @@ def _validate_task_lifecycle_events(
                     if isinstance(
                         historical_transitions.get(document.profile_id), Mapping
                     )
-                    else registry.lifecycle_initial_statuses[document.profile_id]
+                    else registry.lifecycle_initial_statuses[lifecycle_id]
                 )
             )
             historical_events = historical_grouped.get(document.artifact_id, [])
@@ -5458,7 +5566,7 @@ def _validate_task_lifecycle_events(
                     else (
                         previous_document.status
                         if previous_document is not None
-                        else registry.lifecycle_initial_statuses[document.profile_id]
+                        else registry.lifecycle_initial_statuses[lifecycle_id]
                     )
                 )
             )
@@ -5673,7 +5781,7 @@ def _acceptance_findings(
             _corpus(registry.common, 0) >= 7
             and package.evidence is not None
             and package.plan is not None
-            and (package.spec.status, package.plan.status) != ("approved", "approved")
+            and not package.approved
         ):
             for criterion, state in package.evidence.acceptance.items():
                 if state not in {"accepted", "not-required"}:
@@ -5693,7 +5801,7 @@ def _acceptance_findings(
                             SpecPackageFinding(
                                 "acceptance-without-approved-parents",
                                 task.path.as_posix(),
-                                f"new {state} disposition for criterion {criterion} requires an approved Spec and Plan",
+                                f"new {state} disposition for criterion {criterion} requires an approved Spec, Plan and design",
                             )
                         )
         for criterion, path, _, reason in (
@@ -5916,10 +6024,9 @@ def _recorded_retirements(
     closed = identity_history.namespace_predecessor_commit(root)
     if closed is not None:
         for package in previous:
-            members = (package.spec, package.plan, *package.tasks)
+            members = (*package.authority, *package.tasks)
             if all(
-                member is None
-                or member.status in disposition_entry_statuses(member.profile_id)
+                member.status in disposition_entry_statuses(member.profile_id)
                 for member in members
             ) and _in_commit(root, closed, package.spec.path):
                 recorded.add(package.spec.path)

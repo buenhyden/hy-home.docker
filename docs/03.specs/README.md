@@ -1,6 +1,6 @@
 ---
 title: "명세 패키지"
-version: "2.6.1"
+version: "2.7.0"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -18,8 +18,8 @@ layer: "specs"
 ### Purpose
 
 `docs/03.specs`는 범위가 정해진 변경의 명세와 실행 package를 관리합니다.
-package마다 Spec이 관찰 가능한 동작과 acceptance를, Plan이 구현 순서와
-위험을, Task가 실제 실행·검증·검토 증거를 소유합니다. 오래 유지할 구조와
+package마다 Spec이 관찰 가능한 동작과 acceptance를, 필요할 때만 두는 `design.md`가
+아직 만들지 않은 구조와 그 이유를, Plan이 구현 순서와 위험을, Task가 실제 실행·검증·검토 증거를 소유합니다. 오래 유지할 구조와
 운영 의미는 Stage 00·01·05나 governance의 현재 문서로 승격합니다.
 
 이 README는 현재 package로 가는 길만 안내합니다. package 안의 Spec, Plan,
@@ -38,14 +38,14 @@ Task와 그 상태는 각 package가 소유하므로 여기에 옮겨 적지 않
 
 - 제외: 운영 절차, 감사·조사 데이터, 이미 삭제된 package의 본문, 이전 경로의
   복제본과 redirect. 운영·참조 자료는 각 Stage의 현재 owner가 소유합니다.
-  Registry의 `spec` identity space는 `high_water` 10, `next_number` 11이고
+  Registry의 `spec` identity space는 `high_water` 11, `next_number` 12이고
   `reserved_history`에 2, 3, 4, 5, 6, 8이 있습니다. 여섯 package는 완료되어 삭제됐고(2·3: 2026-12-21, 4·5·6: 2026-12-26, 8: 2026-12-30) 번호는 다시 쓰지 않습니다.
 
 ## Current Contents
 
 ### Paths
 
-현재 Stage 03에는 package 디렉터리가 네 개 있습니다.
+현재 Stage 03에는 package 디렉터리가 다섯 개 있습니다.
 
 | Path | Purpose |
 | --- | --- |
@@ -53,13 +53,14 @@ Task와 그 상태는 각 package가 소유하므로 여기에 옮겨 적지 않
 | [0007-drive-briefing-rounds](./0007-drive-briefing-rounds/) | Drive 회차 브리핑의 Spec·Plan·Task |
 | [0009-study-note-relay](./0009-study-note-relay/) | 학습 노트 중계의 Spec·Plan·Task |
 | [0010-template-feedback](./0010-template-feedback/) | 템플릿 개선 보고의 Spec·Plan·Task |
+| [0011-process-standards](./0011-process-standards/) | 설계 위치와 SDLC 점검 답의 Spec·설계·Plan·Task |
 
 #### Current Items
 
 package 하나가 직접 하위 디렉터리 하나입니다. 디렉터리 이름은
 `<4자리 번호>-<slug>`이며 package 안의 파일 경로와 역할은
 [Stage 99 Registry](../99.templates/registry.json)가 소유합니다.
-`design.md`, `tests.md`, 단수형 `task.md`는 package 역할이 아닙니다.
+`tests.md`와 단수형 `task.md`는 package 역할이 아닙니다.
 
 #### 현재 package
 
@@ -73,6 +74,7 @@ lifecycle generation 8의 Spec·Plan·Task 양식으로 씁니다. package를 �
 | SPEC-0007 | [Drive 회차 브리핑](./0007-drive-briefing-rounds/) | Google 스프레드시트 트래커의 새 수집 회차를 메일과 Telegram으로 알리고, 빠진 정시 회차를 경고 |
 | SPEC-0009 | [학습 노트 중계](./0009-study-note-relay/) | 학습 트래커 네 개의 노트 목록이 가리키는 문서를 Blog-data Gateway의 학습 노트 대기열로 넘김 |
 | SPEC-0010 | [템플릿 개선 보고](./0010-template-feedback/) | 소유자가 켠 동안 매주 템플릿과 공유하는 구조의 개선을 찾아, 승인받은 글만 템플릿 저장소의 issue로 등록 |
+| SPEC-0011 | [설계 위치와 SDLC 점검 답](./0011-process-standards/) | 설계를 Spec Package로 옮기고 `docs/02.architecture`를 없애며, 점검에서 남은 여섯 항목에 답을 정함 |
 
 package가 removal review 준비 상태인지는 [SDLC](../00.workspace/03.process/0006-sdlc.md#sequence)
 규칙대로 읽을 때 계산하며 표나 frontmatter에 적지 않습니다. 새 lifecycle
@@ -83,6 +85,7 @@ package가 removal review 준비 상태인지는 [SDLC](../00.workspace/03.proce
 | 역할 | 책임 |
 | --- | --- |
 | Spec | 범위가 정해진 관찰 가능한 동작, 범위, 실패 모드, acceptance 계약 |
+| Design | 필요할 때만 두는 `design.md`: 아직 만들지 않은 구조, 품질 시나리오와 `DEC` 결정 |
 | Plan | 승인된 실행 순서, 위험, rollback, 완료 기준 |
 | Task | 실제 작업 기록, 명령 결과, 검토, commit, 이연 증거 |
 | Contract | Spec이 소유하는 등록된 실행 가능 인터페이스 |
@@ -96,7 +99,7 @@ package가 removal review 준비 상태인지는 [SDLC](../00.workspace/03.proce
 ### Entry Points
 
 - [Requirements](../01.requirements/README.md)
-- [Architecture](../02.architecture/README.md)
+- [작업 공간 구조와 결정](../00.workspace/README.md)
 - [Operations](../05.operations/README.md)
 
 #### Policy and Templates
@@ -111,8 +114,10 @@ package가 removal review 준비 상태인지는 [SDLC](../00.workspace/03.proce
 
 #### Authoring Flow
 
-1. 관련 Requirement, Architecture Description, ADR을 먼저 읽습니다.
-2. 등록된 Spec template으로 `spec.md`를 만들거나 고칩니다.
+1. 관련 Requirement와 Stage 00의 Architecture Description, ADR을 먼저 읽습니다.
+2. 등록된 Spec template으로 `spec.md`를 만들거나 고치고, Goal 아래 `#### Design`에 답합니다.
+   설계가 [필요하면](../00.workspace/03.process/0003-documentation-protocol.md#design-of-a-spec-package)
+   Design template으로 `design.md`를 추가합니다.
 3. 승인된 변경에만 Plan과 번호가 붙은 Task를 추가합니다.
 4. 실제 작업은 현재 Task에만 기록합니다.
 5. acceptance 대응과 승격 기록은 현재 Task에 남기고 Stage 00·01·05나 governance의 오래
@@ -126,13 +131,13 @@ package가 removal review 준비 상태인지는 [SDLC](../00.workspace/03.proce
 
 #### Package 수명주기
 
-- 현재 Requirement와 Architecture가 변경 범위를 이미 다루면 그대로
+- 현재 Requirement와 Stage 00의 구조가 변경 범위를 이미 다루면 그대로
   재사용합니다.
 - Spec·Plan·Task의 정확한 상태와 전이는 Registry가 소유합니다.
 - 완료 전에 acceptance와 실제 검증 결과를 연결하고 오래 유지할 의미를 현재
   Stage 00·01·05나 governance owner로 승격합니다. 승격 계획은 Plan의 `Promotion Map`,
   승격 영수증은 현재 Task `Handoff`의 `Promotion Receipt`에 기록합니다.
-- Spec·Plan 상태는 승인 권한만 기록합니다. 실행 상태는 Task가, 수용 판정은
+- Spec·설계·Plan 상태는 승인 권한만 기록합니다. 실행 상태는 Task가, 수용 판정은
   Task의 `Criterion Acceptance` 표가 소유합니다.
 - removal review 준비가 되고 삭제가 승인된 package는 삭제합니다. 준비 상태는
   모든 criterion이 accepted 또는 `not-required`이고 Promotion Map이 지정한 각

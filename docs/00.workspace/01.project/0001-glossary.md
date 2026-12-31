@@ -1,13 +1,13 @@
 ---
 title: "Docker Workspace Vocabulary"
-version: "2.0.9"
+version: "2.0.10"
 type: "governance/workspace-glossary"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-PRJ-0001"
 created: "2026-09-06"
 ---
@@ -36,7 +36,7 @@ or grants permission to operate a service.
 | Document Profile entry | A Registry entry binding a path pattern to a role's required frontmatter, sections, identity, lifecycle and template | Distinct from: Profile, gate sense | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
 | Supersession lineage | Outside Stages 01 to 03, the newer document lists predecessors in `supersedes` and the older names its one successor in `superseded_by`; Stage 01 to 03 successors record the replaced substance in their lineage section instead: `Traceability` in a Requirement Package, `Related Documents` / `Currentness and Lineage` in a workspace Architecture Description, `지속 운영 문서 승격 계획` in a product Architecture Description, and a `Supersession` heading in an ADR's `Authority and Effect` | Distinct from: A one-way mention | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
 | Resolves row | In a Task Evidence table, a later required PASS row for a shared criterion, on the same Work Unit, with the same Check (Method and Command from lifecycle generation 8), a declared equivalent one, or, when the earlier procedure was removed or replaced, a declared replacement with the same method that cites the changing commit, names the earlier non-PASS row in its `Resolves` column | Distinct from: Any newer PASS, or a newer review of other content | [SDLC](../03.process/0006-sdlc.md#sequence) |
-| Spec Package | A directory holding one bounded change's `spec.md`, optional `plan.md`, and numbered Tasks | Distinct from: A long-lived requirement or design | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
+| Spec Package | A directory holding one bounded change's `spec.md`, its `design.md` when one is needed, optional `plan.md`, and numbered Tasks | Distinct from: A long-lived requirement or the structure that exists | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
 | Identity space | The monotonic allocator for an artifact prefix; an issued number is never reused | Distinct from: A display order | [Documentation protocol](../03.process/0003-documentation-protocol.md) |
 | Reserved history | The Registry list of retired numbers per identity space in the current numbering namespace; it only grows within that namespace and is never a pointer for recovering a removed body | Distinct from: A removal record or a Git recovery source | [Documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement) |
 | Numbering baseline | The current files and Registry from which numbers are read; after the 2026-12-16 P17 cutover, no current meaning depends on past Git history | Distinct from: A version event or a recovery point | [Documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement), [Document versioning](../03.process/0002-document-versioning.md) |
@@ -67,8 +67,8 @@ or grants permission to operate a service.
 | Controlled wrapper | The single approved all-files pre-commit route; direct `pre-commit run` is prohibited | Distinct from: A direct hook run | [Validation routing](../04.quality/0004-validation-routing.md#execution-boundary) |
 | Generated-artifact freshness | A generated output must be reproduced by its generator, never hand-edited to pass | Distinct from: Projection | [Quality standards](../04.quality/0002-quality-standards.md) |
 | Evidence class | The weakest observation that supports a claim: configured, repository-enforced, local-executed, local-parser, official-source, or an unverified runtime, entitlement or remote state | Distinct from: Evidence itself; one class does not prove another | [Output style](../../../.agents/governance/output-style.md) |
-| Structural Ownership | The `rel.structural-ownership` relation: a Plan, Task, data model contract, research or audit member, or postmortem names in `parent_ids` the document that structurally contains it | Distinct from: The frontmatter `owner`, which names a person | [Document relations](../03.process/0001-document-relations.md#link-types-and-document-relations) |
-| Constraint | The `rel.constraint` relation: a Requirements package, Architecture description, ADR or Spec names in `parent_ids` the document that constrains it | Distinct from: Structural Ownership | [Document relations](../03.process/0001-document-relations.md#link-types-and-document-relations) |
+| Structural Ownership | The `rel.structural-ownership` relation: a design, Plan, Task, data model contract, research or audit member, or postmortem names in `parent_ids` the document that structurally contains it | Distinct from: The frontmatter `owner`, which names a person | [Document relations](../03.process/0001-document-relations.md#link-types-and-document-relations) |
+| Constraint | The `rel.constraint` relation: a Requirements package, product Architecture description, product ADR or Spec names in `parent_ids` the document that constrains it | Distinct from: Structural Ownership | [Document relations](../03.process/0001-document-relations.md#link-types-and-document-relations) |
 | Change Impact | The `rel.change-impact` relation from an owner to its consumers, derived from Authority, Constraint and Structural Ownership when a document is removed or moved; no document records it | Distinct from: A hand-kept reverse-state table | [Document relations](../03.process/0001-document-relations.md#link-types-and-document-relations) |
 | Traceability heading | The Requirement Package lineage section that holds its basis and supersession records; a workspace Architecture Description holds them in `Related Documents` / `Currentness and Lineage`, a product Architecture Description in `지속 운영 문서 승격 계획`, and an ADR in `Authority and Effect` | Distinct from: The `rel.traceability` relation, which a Task's evidence rows and links write | [Document relations](../03.process/0001-document-relations.md#link-types-and-document-relations) |
 | Promote (older Specs and labs) | In retired Specs, moving a draft operations document to `active` after it matched the source; in a retired Spec, moving a lab workload into the managed stack under its `promotion.yaml` and the lab promotion policy | Distinct from: The common Promotion term, which hands lasting meaning to its owner through a Plan | [SDLC](../03.process/0006-sdlc.md#sequence) |

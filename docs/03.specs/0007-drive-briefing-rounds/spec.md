@@ -1,6 +1,6 @@
 ---
 title: "Drive Briefing Rounds"
-version: 0.1.12
+version: 0.1.13
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
@@ -26,6 +26,11 @@ of the owner. Nobody is told when a round is finished, and a round that never ra
 looks like a quiet day. This Spec sends a briefing for each new round and an alert
 for a missing one, in support of
 [REQ-0008](../../01.requirements/0008-workflow.md) FR-0006.
+
+#### Design
+
+None: this was built before the Design answer existed; its flows and its ledger are
+contracted in this Spec.
 
 ### Consumers
 

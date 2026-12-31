@@ -1229,6 +1229,26 @@ class BoundedGitAndTrackedInputTests(unittest.TestCase):
                     rejected, "active-operations-reference-invalid" in codes
                 )
 
+    def test_active_scan_reads_a_spec_and_skips_plan_design_and_tasks(self) -> None:
+        package = "docs/03.specs/0001-example"
+        for name, scanned in (
+            ("spec.md", True),
+            ("plan.md", False),
+            ("design.md", False),
+            ("01.tasks/tsk-0001-work.md", False),
+        ):
+            with self.subTest(name=name), self._repo() as directory:
+                root = pathlib.Path(directory)
+                path = root / package / name
+                path.parent.mkdir(parents=True)
+                path.write_text(
+                    "See docs/05.operations/catalog/README.md.\n", encoding="utf-8"
+                )
+                subprocess.run(["git", "add", "."], cwd=root, check=True)
+                self.assertEqual(
+                    scanned, bool(validate_active_operations_references(root))
+                )
+
     def test_active_scan_allows_deletion_but_rejects_nonregular_tracked_paths(
         self,
     ) -> None:

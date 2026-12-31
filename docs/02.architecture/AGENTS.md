@@ -1,6 +1,6 @@
 ---
 title: "Architecture Agent Guide"
-version: "1.3.1"
+version: "1.4.0"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
@@ -64,6 +64,10 @@ canonical governance or a Stage contract.
 
 #### Inspect and Change
 
+- Add no new document to this folder. A design that is not built yet lives in
+  `design.md` of the Spec Package that builds it
+  ([documentation protocol](../00.workspace/03.process/0003-documentation-protocol.md#design-of-a-spec-package)).
+  The rules below have no document left to apply to.
 - Create a Description from
   [`product-architecture-description.template.md`](../99.templates/02.templates/02.architecture/product-architecture-description.template.md)
   and an ADR from

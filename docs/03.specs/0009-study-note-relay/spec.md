@@ -1,6 +1,6 @@
 ---
 title: "Study Note Relay"
-version: 0.1.6
+version: 0.1.7
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
@@ -25,6 +25,11 @@ Four study trackers in Google Drive name the finished study documents. The Blog-
 Gateway has a queue for them, and a receiver app on the owner's Windows host writes them
 into the vault as notes. This Spec carries the documents from Drive to that queue, and three
 personal reports to the queue of the reports, in support of [REQ-0008](../../01.requirements/0008-workflow.md) FR-0006.
+
+#### Design
+
+None: this was built before the Design answer existed; its flows and its ledger are
+contracted in this Spec.
 
 ### Consumers
 

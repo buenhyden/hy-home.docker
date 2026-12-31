@@ -3,11 +3,11 @@ name: "requirements-to-design-agent"
 description: "Use when approved requirements need traceable architecture inputs, coverage analysis, alternatives, and explicit unresolved decision gaps. Do NOT use it to write one decision record (adr-writing), to plan execution (execution-plan-agent), or to settle an open product choice."
 metadata:
   title: "requirements-to-design-agent"
-  version: "1.3.5"
+  version: "1.4.0"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-22"
+  updated: "2026-12-31"
   function_id: "requirements-to-design-agent"
   scope: "architecture"
   owner_agent: "rules-engineer"
@@ -37,7 +37,7 @@ Unresolved product choices and ambiguous or conflicting requirements are outside
 
 1. Map every requirement and acceptance criterion to architecture responsibilities, interfaces, data, and quality attributes.
 2. Identify design alternatives and decision points while preserving product intent and explicit non-goals.
-3. Produce traceable design inputs for Architecture Description, ADR and Spec authors and record uncovered or contradictory requirements.
+3. Say whether the change [needs a design](../../../docs/00.workspace/03.process/0003-documentation-protocol.md#design-of-a-spec-package). When it does, produce traceable input for the `design.md` of its Spec Package; when it does not, give the reason for the Design answer of the Spec. Record uncovered or contradictory requirements.
 
 #### Gates
 
@@ -57,7 +57,7 @@ Return ambiguous or conflicting requirements to Stage 01 with concrete questions
 
 ### Artifacts
 
-- Traceable design input with requirement coverage, boundaries, and decision needs.
+- Traceable input for `design.md` or the reason that none is needed, with requirement coverage, boundaries, and decision needs.
 
 ### Handoff
 

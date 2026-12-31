@@ -484,6 +484,10 @@
           "approved",
           "cancelled"
         ],
+        "design": [
+          "approved",
+          "cancelled"
+        ],
         "task": [
           "completed",
           "cancelled"
@@ -1337,6 +1341,7 @@
       "reference/research-pack": "Execution state or approval copied from another document, or an unobserved behavior described as complete.",
       "sdlc/plan": "A manual copy of actual work status or check results instead of a reference to the Task.",
       "sdlc/requirement": "Implementation detail or Task status, which the Requirement does not own.",
+      "sdlc/design": "Work order, work status or check results, which the Plan and the Task own, or an unbuilt structure described as current.",
       "sdlc/spec": "A second copy of the Plan's execution order or the Task's progress.",
       "sdlc/task": "A new acceptance criterion or policy invented here, or an overwritten original failure output.",
       "reference/research": "Another document's execution state or approval copied here, or an unobserved behavior described as complete.",
@@ -1413,6 +1418,10 @@
           {
             "kind": "frontmatter",
             "ref": "plan:parent_ids"
+          },
+          {
+            "kind": "frontmatter",
+            "ref": "design:parent_ids"
           },
           {
             "kind": "frontmatter",
@@ -1865,6 +1874,20 @@
         },
         "plan": {
           "kind": "plan",
+          "scope_layers": [
+            "workspace",
+            "product"
+          ],
+          "lifecycle_field": "status",
+          "lifecycle_values": {
+            "draft": "draft",
+            "in-review": "draft",
+            "approved": "active",
+            "cancelled": "deprecated"
+          }
+        },
+        "design": {
+          "kind": "architecture-description",
           "scope_layers": [
             "workspace",
             "product"
@@ -2855,6 +2878,59 @@
           "Consumer Updates"
         ]
       }
+    },
+    {
+      "id": "design",
+      "type": "sdlc/design",
+      "language": "en",
+      "frontmatter_policy": "required",
+      "path_pattern": "docs/03.specs/{package_number:4}-{slug}/design.md",
+      "artifact_id_pattern": "SPEC-{package_number:4}-DESIGN-{member_number:4}",
+      "identity_relation": "package-member",
+      "template_id": "sdlc/design",
+      "required_frontmatter": [
+        "title",
+        "version",
+        "type",
+        "status",
+        "owner",
+        "updated",
+        "artifact_id",
+        "parent_ids",
+        "document_scope"
+      ],
+      "optional_frontmatter": [
+        "layer",
+        "created",
+        "cancellation",
+        "completed_at"
+      ],
+      "required_sections": [
+        "Context and Boundaries",
+        "Structure",
+        "Runtime Behavior",
+        "Quality Scenarios",
+        "Decisions and Adoption"
+      ],
+      "optional_sections": [],
+      "lifecycle_id": "plan",
+      "traceability": {
+        "allowed_parent_profiles": [
+          "spec"
+        ],
+        "parent_count": 1
+      },
+      "exceptions": [],
+      "frontmatter_values": {
+        "layer": "specs"
+      },
+      "required_frontmatter_by_status": {
+        "cancelled": [
+          "cancellation"
+        ]
+      },
+      "ordered_sections": true,
+      "nonempty_sections": true
     },
     {
       "id": "task",
@@ -7909,6 +7985,73 @@
       },
       "core_role": "plan"
     },
+    "sdlc/design": {
+      "source": "docs/99.templates/02.templates/03.specs/design.template.md",
+      "profiles": [
+        "design"
+      ],
+      "purpose": "English design (design.md) of a Spec Package, written only when its Spec needs one.",
+      "responsibility": "Describe a structure that is not built yet, its runtime behavior and quality scenarios, and the DEC-numbered decisions with their reasons.",
+      "non_goals": [
+        "Describing the structure that exists; Stage 00 records it.",
+        "Holding work order, execution state or check results; the Plan and the Task hold them."
+      ],
+      "policy_refs": [
+        "docs/00.workspace/03.process/0003-documentation-protocol.md#design-of-a-spec-package",
+        "docs/00.workspace/03.process/0006-sdlc.md#sequence"
+      ],
+      "vocabulary_refs": [
+        "TERM-TEMPLATE",
+        "TERM-PROFILE",
+        "TERM-REGISTRY",
+        "TERM-PROMOTION",
+        "local:Spec Package"
+      ],
+      "applicability": "Applies to every file the design profile owns: docs/03.specs/{package_number:4}-{slug}/design.md.",
+      "relationships": [
+        "parent_ids names exactly one Spec, whose Design answer links this file; another package names its identifier as text."
+      ],
+      "consumer_paths": [
+        "scripts/lib/document_governance/registry.py",
+        "scripts/lib/document_governance/metadata/profile.py",
+        "scripts/lib/document_governance/metadata/heading.py",
+        "scripts/lib/document_governance/template_definition.py",
+        "tests/lib/document_governance/test_template_definition.py",
+        "scripts/lib/document_governance/spec_packages.py",
+        "tests/lib/document_governance/test_spec_packages.py",
+        "scripts/lib/document_governance/common_document.py",
+        "scripts/lib/document_governance/lifecycle/occupancy.py",
+        "tests/validation/lifecycle/test_occupancy.py"
+      ],
+      "validation": {
+        "positive": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_every_definition_validates_against_the_schema",
+          "tests.lib.document_governance.test_registry:DocumentRegistryTests.test_a_package_design_has_the_plan_lifecycle_and_no_counter",
+          "tests.lib.document_governance.test_spec_packages:PackageDesignTests.test_a_package_may_hold_one_design"
+        ],
+        "negative": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_a_missing_required_field_is_rejected",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_empty_headings_are_rejected",
+          "tests.lib.document_governance.test_spec_packages:PackageDesignTests.test_a_current_spec_answers_design",
+          "tests.lib.document_governance.test_spec_packages:PackageDesignTests.test_a_task_runs_only_under_an_approved_design"
+        ],
+        "regression": [
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_authored_references_resolve",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_equal_the_profile_sections",
+          "tests.lib.document_governance.test_template_definition:TemplateDefinitionTests.test_headings_match_the_template_file"
+        ]
+      },
+      "migration": {
+        "meaning_map": "New role: a design that is not built yet moves from a temporary Stage 02 document into the Spec Package that builds it. It takes the H2 sections of the core role architecture; no recorded package held a design.md, so none migrates.",
+        "retained_history": "Git history keeps each revision of docs/99.templates/02.templates/03.specs/design.template.md and of this Registry entry; no Stage 98 copy is kept.",
+        "rollback": "Revert the commit that added this entry and docs/99.templates/02.templates/03.specs/design.template.md; load_registry and test_template_definition re-check the reverted Registry."
+      },
+      "core_exception": {
+        "kind": "pending-migration",
+        "reason": "The form takes the H2 sections of the core role and leaves its H3 sections to the author; it is bound by core_role when every H3 is adopted.",
+        "core_role": "architecture"
+      }
+    },
     "sdlc/proto": {
       "source": "docs/99.templates/02.templates/03.specs/02.contracts/service-definition.template.md",
       "profiles": [
@@ -9770,8 +9913,8 @@
         "REQ-0015.FR": {
           "prefix": "REQ-0015-FR-",
           "width": 4,
-          "high_water": 15,
-          "next_number": 16,
+          "high_water": 16,
+          "next_number": 17,
           "current_issued": [
             1,
             2,
@@ -9782,7 +9925,8 @@
             7,
             8,
             14,
-            15
+            15,
+            16
           ],
           "reserved_history": [
             9,
@@ -10016,8 +10160,8 @@
     "spec": {
       "prefix": "SPEC-",
       "width": 4,
-      "high_water": 10,
-      "next_number": 11,
+      "high_water": 11,
+      "next_number": 12,
       "reserved_history": [
         2,
         3,
@@ -10523,6 +10667,7 @@
     "incident-year-readme": "navigation",
     "package-readme": "navigation",
     "plan": "plan",
+    "design": "plan",
     "policy": "operational-policy",
     "postmortem": "postmortem",
     "readme": "navigation",

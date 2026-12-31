@@ -1305,6 +1305,8 @@ class RoleDesignConformanceTests(unittest.TestCase):
         for template_id, core_role in (
             ("sdlc/product-architecture-description", "architecture"),
             ("sdlc/product-architecture-decision", "decision"),
+            # The design of a Spec Package holds the core H2 sections only.
+            ("sdlc/design", "architecture"),
         ):
             exception = self.registry.template_roles[template_id]["core_exception"]
             self.assertEqual(
