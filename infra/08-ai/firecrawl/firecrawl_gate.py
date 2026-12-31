@@ -260,6 +260,14 @@ def check_url(value):
         or "[" in parts.netloc
     ):
         return False
+    # A browser reads a backslash as "/" and maps other characters, so it could go to
+    # another host than the one checked here: only a plain ASCII name goes on.
+    try:
+        host = host.encode("idna").decode("ascii").lower()
+    except UnicodeError:
+        return False
+    if re.fullmatch(r"[a-z0-9._-]+", host) is None:
+        return False
     try:
         address = ipaddress.ip_address(host)
     except ValueError:

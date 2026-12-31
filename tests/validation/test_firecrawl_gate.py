@@ -273,6 +273,8 @@ class FirecrawlGateTests(unittest.TestCase):
                 {"url": "https://example.com", "proxy": "stealth"},
             ),
             ("private", "/v2/scrape", {"url": "http://10.0.0.1/"}),
+            ("backslash", "/v2/scrape", {"url": "http://192.168.0.1\\.example.com/"}),
+            ("encoded", "/v2/scrape", {"url": "http://192.168.0.1%2f.example.com/"}),
             ("home", "/v2/scrape", {"url": "https://grafana.hy.home.arpa/"}),
             (
                 "format",

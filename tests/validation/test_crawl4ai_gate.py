@@ -283,6 +283,8 @@ class GateTests(unittest.TestCase):
                 "file:///etc/passwd",
                 "https://user:pw@example.com/",
                 "https://exa mple.com/",
+                "http://192.168.0.1\\.example.com/",
+                "http://192.168.0.1%2f.example.com/",
                 "http://0x7f000001/",
                 "http://127.1/",
                 "http://0x7f.0.0.1/",
