@@ -1,17 +1,18 @@
 ---
 title: "Open WebUI Operations Policy"
-version: "2.2.2"
+version: "2.2.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0057"
 parent_ids:
 - "REQ-0009"
+- "REQ-0013"
 created: "2026-05-17"
 next_review_at: "2027-05-13"
 ---
@@ -82,6 +83,20 @@ next_review_at: "2027-05-13"
   - LAB을 root include하거나 HOME profile로 선택하는 것.
   - 승인 없는 SSO 우회, password/signup 경로 활성화.
   - HOME volume을 LAB data root로 지정하거나 승인 없이 HOME data를 복사·삭제하는 것.
+
+#### 채팅·RAG UI를 Open WebUI로 고른 이유
+
+local 모델을 browser에서 쓰면서 문서를 올려 RAG로 질의할 화면이 필요했다. 소유자
+`@buenhyden`이 2026-03-26부터 적용한 결정이며, 2026-11-10부터는 LAB에서만 쓴다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| Open WebUI, data는 앱 내장 기본 저장소 | 채택 | UI가 편하고 RAG를 내장하며 OpenAI 호환 API를 지원한다 |
+| LibreChat | 거절 | local RAG 구성이 더 복잡하다 |
+| Ollama CLI | 거절 | RAG와 다중 사용자 대화 이력이 없다 |
+
+다시 볼 때: HOME 채팅 UI를 다시 승격하려 하거나 Open WebUI가 필요한 RAG 기능을
+제공하지 못할 때.
 
 #### Lifecycle and data controls
 

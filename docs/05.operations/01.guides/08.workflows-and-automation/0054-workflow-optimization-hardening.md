@@ -1,13 +1,13 @@
 ---
 title: "07-Workflow Optimization Hardening Usage Guide"
-version: "2.1.3"
+version: "2.1.4"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0054"
 parent_ids:
@@ -36,7 +36,7 @@ next_review_at: "2027-05-13"
 
 **목적**
 
-- Airflow/n8n 관리 경로를 gateway+SSO 정책에 정렬한다.
+- Airflow/n8n 관리 경로를 gateway 경계와 앱별 인증 정책에 정렬한다.
 - startup 안정성을 높이고 장애 전파를 줄인다.
 - workflow 하드닝 회귀를 script/CI로 조기 차단한다.
 - 카탈로그 확장 항목의 운영 기준(Airflow/n8n)을 문서화한다.
@@ -123,7 +123,7 @@ next_review_at: "2027-05-13"
 
 ### Symptoms
 
-- 일부 라우터에만 SSO 체인을 적용하는 실수
+- Flower에서 SSO 체인을 빠뜨리거나 Airflow·n8n에 SSO 체인을 덧붙이는 실수
 - worker/task-runner healthcheck 없이 startup 불안정을 방치하는 실수
 - n8n custom image를 compose에서 사용하지 않아 hardening drift가 생기는 실수
 - 카탈로그 확장 항목을 문서만 기록하고 task로 분해하지 않는 실수

@@ -10262,9 +10262,13 @@
       "high_water": 25,
       "next_number": 26,
       "reserved_history": [
+        2,
         5,
         6,
+        7,
+        8,
         10,
+        13,
         14,
         15,
         16,
@@ -10283,11 +10287,17 @@
       "high_water": 26,
       "next_number": 27,
       "reserved_history": [
+        2,
+        4,
+        5,
+        6,
         7,
+        9,
         10,
         14,
         15,
-        16
+        16,
+        19
       ],
       "child_spaces": {}
     }

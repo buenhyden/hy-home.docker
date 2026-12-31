@@ -1,13 +1,13 @@
 ---
 title: "02-Auth OAuth2 Proxy Operations Policy"
-version: "2.1.2"
+version: "2.1.3"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0015"
 parent_ids:
@@ -90,7 +90,7 @@ Keycloak realm/client 운영은 [POL-0014](0014-keycloak.md)가 다룬다.
 | POL-0015-R38 | upgrade | 필수: 격리된 OIDC/PKCE/ForwardAuth/logout test 후에만 수행한다 | none | none |
 | POL-0015-R39 | upgrade | 필수: 이전 image 선언을 보존한다 | none | none |
 | POL-0015-R40 | upgrade | 필수: session 무효화 계획을 기록한다 | none | none |
-| POL-0015-R41 | secret 주입 경로 | 필수: 선택한 image의 entrypoint 스크립트 한 경로로만 주입하고 Compose inline shell을 두지 않는다. 필요한 session-store secret이 없으면 기동하지 않는다 | none | none |
+| POL-0015-R41 | session-store password 주입 경로 | 필수: 선택한 image의 entrypoint 스크립트 한 경로로만 주입하고 Compose inline shell을 두지 않는다. 필요한 session-store secret이 없으면 기동하지 않는다 | none | none |
 | POL-0015-R42 | degraded-mode 종료 | 필수: 승인된 종료 조건에 도달하면 fail-closed 이전 상태로 원복하고 기록한다 | 수동 | none |
 
 - **필수**:
@@ -109,7 +109,7 @@ Keycloak realm/client 운영은 [POL-0014](0014-keycloak.md)가 다룬다.
   - 이미지 실행 계정은 non-root여야 한다(`dev.Dockerfile`은 `oauth2proxy`, `Dockerfile`은 UID 100/GID 101).
   - 세션 정책은 `cookie_secure=true`, `cookie_httponly=true`, `cookie_samesite=lax`, `cookie_refresh=1h`, `cookie_expire=12h`를 유지한다.
   - 기본 운영 모드는 fail-closed다.
-  - secret 주입은 선택한 image의 entrypoint(`docker-entrypoint.sh`, 기본 `dev.Dockerfile`은 `docker-entrypoint.dev.sh`) 한 경로로만 한다. Compose에 inline shell로 secret을
+  - session-store password 주입은 선택한 image의 entrypoint(`docker-entrypoint.sh`, 기본 `dev.Dockerfile`은 `docker-entrypoint.dev.sh`) 한 경로로만 한다. Compose에 inline shell로 secret을
     읽는 로직을 두지 않으며, entrypoint는 필요한 session-store secret 파일이 없거나 비어 있으면
     기동하지 않는다.
   - degraded-mode는 승인된 범위·종료 조건 안에서만 쓰고 끝나면 fail-closed 이전 상태로 원복한다.
@@ -119,6 +119,20 @@ Keycloak realm/client 운영은 [POL-0014](0014-keycloak.md)가 다룬다.
 - **금지**:
   - fail-open 상시 운영
   - 시크릿을 Compose/문서에 평문으로 저장
+
+#### fail-closed와 entrypoint 주입을 고른 이유
+
+소유자 `@buenhyden`이 2026-03-28부터 적용한 결정이다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| 인증 장애 때 막는 것이 기본(fail-closed) | 채택 | 장애 대응이 일관되고 보안 경계가 유지된다. 대신 identity provider가 멈추면 사용자가 바로 영향을 받는다 |
+| 인증 장애 때 통과시키는 것이 기본(fail-open) | 거절 | 잠시 가용성은 오르지만 인증 우회 위험이 커지고 보안 경계가 무너진다 |
+| session-store password는 entrypoint 스크립트가, client·cookie secret은 Proxy가 파일에서 직접 읽고, non-root로 실행 | 채택 | 감사와 검증이 쉽고 runtime 권한이 작다. 대신 스크립트를 유지해야 한다 |
+| Compose inline shell 유지 | 거절 | secret 처리가 선언 파일에 섞여 추적과 시험이 어렵다 |
+
+다시 볼 때: 관리 경로의 가용성 요구가 fail-closed와 승인된 degraded-mode로 채워지지
+않을 때.
 
 #### Session boundaries
 

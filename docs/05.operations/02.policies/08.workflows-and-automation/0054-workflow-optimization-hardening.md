@@ -1,13 +1,13 @@
 ---
 title: "07-Workflow Optimization Hardening Operations Policy"
-version: "2.2.4"
+version: "2.2.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-24"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0054"
 parent_ids:
@@ -104,6 +104,25 @@ next_review_at: "2027-05-13"
   - 무승인 middleware 완화
   - root runtime 복귀
   - 검증 게이트 우회 배포
+
+#### Airflow와 n8n을 함께 두는 이유
+
+필요한 workflow가 두 종류다. 일정, 재시도, 실패 처리와 Python 생태계가 필요한
+data 작업이 있고, code 없이 외부 서비스를 빠르게 잇는 간단한 연계가 있다. 한
+도구로 둘을 처리하면 간단한 연계에는 Airflow가 무겁고 복잡한 pipeline에는 n8n이
+부족하다. 소유자 `@buenhyden`이 정했고, 엔진 선택은 2026-03-26부터, 하드닝 진행
+방식은 2026-11-06부터 적용한다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| Airflow는 핵심 오케스트레이터, n8n은 통합 자동화 도구 | 채택 | 목적마다 맞는 도구를 쓴다. 비개발자와 AI agent는 n8n으로 자동화에 참여하고 data 작업의 추적성은 Airflow가 맡는다. 대신 엔진 두 개를 운영하며 memory와 CPU를 더 쓴다 |
+| Airflow만 사용 | 거절 | 간단한 API 연계에도 code가 많이 필요하고 UI에서 바로 고칠 수 없다 |
+| n8n만 사용 | 거절 | 복잡한 의존성 관리와 Python logic 적용이 어렵고 대규모 batch 작업의 가시성이 낮다 |
+| 하드닝을 단계로 진행 | 채택 | DAG 품질 게이트, worker autoscale, n8n Git backup과 credential 연계를 나누어 진행한다 |
+| 하드닝을 한 번에 구현하거나 문서만 수정 | 거절 | 이유는 기록에 남아 있지 않다 |
+
+다시 볼 때: 한 엔진만으로 두 종류의 작업을 감당할 수 있거나 두 엔진의 운영 부담이
+이점보다 커질 때.
 
 #### Catalog Expansion Approval Gates
 
