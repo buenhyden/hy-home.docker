@@ -2,7 +2,7 @@ name: hy-home-infra
 x-hyhome-data-root: ${DEFAULT_DATA_DIR}
 # Hy-Home Docker Infrastructure Root
 networks:
-  # Segmented networks (PROD-AD-0022). Each carries only the flows
+  # Segmented networks (POL-0077). Each carries only the flows
   # named in GDE-0077; a service joins a network only for a peer it uses.
   # Subnets are explicit so Docker's automatic pool never takes one first.
   edge_net:
@@ -107,7 +107,7 @@ networks:
       config:
         - subnet: 10.250.18.0/24
           ip_range: 10.250.18.128/25
-  # SSO-only Traefik backends (PROD-ADR-0021): each has no login of its
+  # SSO-only Traefik backends (POL-0111-R7): each has no login of its
   # own, so only Traefik shares its network and every request passes sso-auth.
   # 10.250.9 and 10.250.12 held retired networks and are not reused.
   alertmanager_ingress_net:

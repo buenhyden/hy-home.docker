@@ -1,6 +1,6 @@
 ---
 title: "Architecture Descriptions"
-version: "2.3.3"
+version: "2.3.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -45,13 +45,11 @@ Description은 구현 계획이나 운영 절차를 소유하지 않고, 실제�
 
 | Path | Purpose |
 | --- | --- |
-| [0001-gateway-architecture.md](0001-gateway-architecture.md) | Gateway Tier Architecture Description |
 | [0003-security-architecture.md](0003-security-architecture.md) | Security Tier Architecture Description |
 | [0004-data-architecture.md](0004-data-architecture.md) | Data Tier (04-data) Architecture Description |
 | [0009-tooling-architecture.md](0009-tooling-architecture.md) | Platform Operations and Software Verification Architecture Description |
 | [0011-laboratory-architecture.md](0011-laboratory-architecture.md) | Administration and Experimentation Architecture Description |
 | [0012-data-analytics-architecture.md](0012-data-analytics-architecture.md) | Analytics Tier Architecture Description |
-| [0022-standardize-infra-net.md](0022-standardize-infra-net.md) | Compose Network Segmentation Architecture Description |
 | [0023-operational-readiness-closure.md](0023-operational-readiness-closure.md) | Operational Readiness Closure Architecture |
 | [0024-home-development-host.md](0024-home-development-host.md) | Home and Development Host Architecture |
 
@@ -59,7 +57,6 @@ Description은 구현 계획이나 운영 절차를 소유하지 않고, 실제�
 
 ```text
 docs/02.architecture/01.descriptions/
-├── 0001-gateway-architecture.md
 ├── ...
 ├── 0023-operational-readiness-closure.md
 ├── 0024-home-development-host.md
@@ -68,17 +65,15 @@ docs/02.architecture/01.descriptions/
 
 #### Current Inventory
 
-`PROD-AD-0001`부터 `PROD-AD-0013`은 기본 tier와 서비스(최적화·하드닝 통합 포함), `PROD-AD-0022` 이후는 network와 cross-cutting 아키텍처이다. 기존 `PROD-AD-0014`부터 `PROD-AD-0021`는 각 기본 도메인 AD(`0003`~`0009`, `0011`)에 통합되어 삭제되었으며 번호는 Registry `reserved_history`에 보존된다. 표에 없는 앞 번호는 현재 소유자로 승격한 뒤 삭제했으며 번호는 같은 곳에 보존된다.
+`PROD-AD-0001`부터 `PROD-AD-0013`은 기본 tier와 서비스(최적화·하드닝 통합 포함), `PROD-AD-0023` 이후는 cross-cutting 아키텍처이다. 기존 `PROD-AD-0014`부터 `PROD-AD-0021`는 각 기본 도메인 AD(`0003`~`0009`, `0011`)에 통합되어 삭제되었으며 번호는 Registry `reserved_history`에 보존된다. 표에 없는 앞 번호는 현재 소유자로 승격한 뒤 삭제했으며 번호는 같은 곳에 보존된다.
 
 | ID | 제목 | 상태 |
 | --- | --- | --- |
-| [`PROD-AD-0001`](0001-gateway-architecture.md) | Gateway Tier Architecture Description | `approved` |
 | [`PROD-AD-0003`](0003-security-architecture.md) | Security Tier Architecture Description | `approved` |
 | [`PROD-AD-0004`](0004-data-architecture.md) | Data Tier (04-data) Architecture Description | `approved` |
 | [`PROD-AD-0009`](0009-tooling-architecture.md) | Platform Operations and Software Verification Architecture Description | `approved` |
 | [`PROD-AD-0011`](0011-laboratory-architecture.md) | Administration and Experimentation Architecture Description | `approved` |
 | [`PROD-AD-0012`](0012-data-analytics-architecture.md) | Analytics Tier Architecture Description | `approved` |
-| [`PROD-AD-0022`](0022-standardize-infra-net.md) | Compose Network Segmentation Architecture Description | `approved` |
 | [`PROD-AD-0023`](0023-operational-readiness-closure.md) | Operational Readiness Closure Architecture | `approved` |
 | [`PROD-AD-0024`](0024-home-development-host.md) | Home and Development Host Architecture | `approved` |
 

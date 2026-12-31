@@ -1,6 +1,6 @@
 ---
 title: "Implemented Docker Platform Architecture"
-version: "0.2.7"
+version: "0.2.8"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -126,7 +126,7 @@ implementations and declare zero root services.
 
 | Tier / Surface | Included Files & Services (Count) | Architectural Responsibility |
 | --- | --- | --- |
-| `01-gateway` | `traefik` (1) | Single HTTPS edge reverse proxy on fixed `edge_net` IP, TLS termination, host-based routing, security headers, and isolated backend ingress bridging |
+| `01-gateway` | `traefik` (1) | Single HTTPS edge reverse proxy on fixed `edge_net` IP, TLS termination, host-based routing, `Forwarded` header stripping, and isolated backend ingress bridging |
 | `02-auth` | `keycloak`, `oauth2-proxy` (2) | Central OpenID Connect identity provider (`keycloak`) and forward-auth SSO proxy (`oauth2-proxy`) protecting backends without native OIDC |
 | `03-security` | `openbao`, `openbao-agent` (2) | Single-node integrated-storage secrets server with native TLS, manual threshold unseal, audit logging, and template-based file secret delivery |
 | `04-data` | `mng-pg` (+ init/provisioners/exporter), `mng-valkey` (+ exporter), `dev-pg` (+ provisioners/exporter), `dev-valkey` (+ exporter), `seaweedfs` (`master`, `volume`, `filer`, `s3`, `buckets`), `qdrant`, `redisinsight` (22) | Split management state (`mng-db`) and development/analytics state (`dev-db`), S3-compatible object storage (`seaweedfs`), vector store (`qdrant`), and admin UI (`redisinsight`) |
@@ -180,8 +180,9 @@ implementations and declare zero root services.
    `08-ai` crawl/search services force external web egress through dedicated
    egress proxies (`crawl4ai-egress`, `firecrawl-egress`) and auth gates, while
    LLM inference routes to Server B's GPU Ollama host.
-4. **Observability and Backup Flow**: `prometheus` scrapes targets via
-   dedicated per-service `*_metrics_net` bridges; `alloy` collects logs,
+4. **Observability and Backup Flow**: `prometheus` scrapes most targets over
+   `obs_net`, and listeners bound to a consumer-only network over dedicated
+   `*_metrics_net` bridges and `keycloak_management_net`; `alloy` collects logs,
    traces, and profiles into `loki`, `tempo`, and `pyroscope`. Daily host
    backup jobs export consistent database/SQLite/OpenBao snapshots to local
    `restic` storage and mirror encrypted snapshots to Cloudflare R2 within the
@@ -277,6 +278,9 @@ flowchart LR
 
 ### Failure and Recovery
 
+- **Gateway outage**: Traefik is the single ingress and keeps no state of its
+  own, so its outage affects every routed UI. The Docker provider adds and
+  removes routes as containers change health and state.
 - **Host reboot / cold start**: OpenBao starts sealed and halts new secret
   rendering until the owner completes manual threshold unseal; ordered startup
   and verification follow
@@ -338,6 +342,9 @@ flowchart LR
 - The single Kafka broker has replication factor 1 and PLAINTEXT listeners: it
   has no redundancy and must not carry sensitive or untrusted traffic
   ([POL-0036](../../../05.operations/02.policies/06.messaging-and-cdc/0036-kafka.md)).
+- The platform block `10.250.0.0/16` can still collide with another local
+  network
+  ([POL-0077](../../../05.operations/02.policies/02.gateway-and-networking/0077-ip-address-management.md)).
 - Static image pin updates merged to `main` do not automatically recreate live
   HOME containers until an owner-approved recreate runs.
 

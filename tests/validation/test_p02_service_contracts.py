@@ -230,7 +230,7 @@ def _render_all_profiles(*overlays: str) -> dict:
 
 
 class SsoOnlyIngressContractTests(unittest.TestCase):
-    """Only Traefik reaches an SSO-only backend (PROD-ADR-0021)."""
+    """Only Traefik reaches an SSO-only backend (POL-0111-R7)."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -295,7 +295,7 @@ class SsoOnlyIngressContractTests(unittest.TestCase):
                 self.assertFalse(subnet.overlaps(second), f"{name} and {other}")
 
     def test_every_root_network_declares_an_explicit_subnet(self) -> None:
-        # PROD-AD-0022: the root owns its networks' explicit subnets so Docker's
+        # POL-0077-R12: the root owns its networks' explicit subnets so Docker's
         # pool never assigns one first; leaf-owned networks are exempt.
         root = yaml.safe_load((ROOT / "docker-compose.yml").read_text())
         for name, network in root["networks"].items():

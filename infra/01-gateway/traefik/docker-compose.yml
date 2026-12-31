@@ -77,7 +77,7 @@ services:
       # Blog-data Gateway export and mail triage routes.
       blog_export_net: {}
       redisinsight_ingress_net: {}
-      # SSO-only backends, one internal ingress network each (PROD-ADR-0021).
+      # SSO-only backends, one internal ingress network each (POL-0111-R7).
       alertmanager_ingress_net: {}
       alloy_ingress_net: {}
       cadvisor_ingress_net: {}

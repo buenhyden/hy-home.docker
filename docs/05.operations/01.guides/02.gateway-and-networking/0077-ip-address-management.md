@@ -1,13 +1,13 @@
 ---
 title: "Compose Network Membership Usage Guide"
-version: "2.2.6"
+version: "2.2.7"
 type: "operation/guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "GDE-0077"
 parent_ids:
@@ -58,7 +58,7 @@ next_review_at: "2027-05-13"
 
 #### Flow and membership
 
-Traefik이 route하는 backend 중 자체 인증이 있는 것은 `edge_net`, `sso-auth`만으로 보호되는 것은
+Traefik이 route하는 backend 중 자체 인증이 있는 것은 `edge_net`(gate처럼 전용 ingress를 둔 backend는 그 network), `sso-auth`만으로 보호되는 것은
 Traefik만 함께 붙는 `<service>_ingress_net`(아래 현재 network map의 ingress 행)을 쓰고
 `traefik.docker.network`로 그 망을 지정한다. `seaweedfs-s3` 메트릭은 `seaweedfs_s3_metrics_net`
 (`10.250.41.0/24`)에서 scrape한다. 자체 인증이 없는 보조 listener는 소비자만 붙는 내부 망의 고정 주소 `.2`에만 bind한다: `oauth2_proxy_metrics_net`(`10.250.43.0/24`), `keycloak_management_net`(`10.250.44.0/24`), `grafana_pprof_net`(`10.250.45.0/24`), `traefik_metrics_net`(`10.250.46.0/24`), Gateway 지표용 `blog_ingestion_metrics_net`(`10.250.58.0/24`, `blog-ingestion` `.2`), Registry 지표·pprof용 `registry_metrics_net`(`10.250.59.0/24`, `registry` `.2`), SeaweedFS 내부 지표용 `seaweedfs_metrics_net`(`10.250.19.0/24`, master `.2`·filer `.3`·volume `.4`), 그리고 기존 `seaweedfs_s3_metrics_net`의 `10.250.41.2`와 `n8n_worker_runner_net`의 `10.250.23.2`. 이 망들은 동적 범위를 `.128/25`로 둔다. 퇴역한 망이 쓰던 `10.250.9.0/24`·`10.250.12.0/24`와 퇴역한 Spec에서 없앤 `n8n_main_runner_net`의 `10.250.22.0/24`는 재사용하지 않는다. Ollama를 서버 B로 옮기며 없앤 `ollama_ingress_net`의 `10.250.34.0/24`와 `n8n_ollama_net`의 `10.250.47.0/24`, ComfyUI 퇴역으로 없앤 `comfyui_ingress_net`의 `10.250.27.0/24`와 `comfyui_egress_net`의 `10.250.42.0/24`는 해제되어 재사용 가능하다. n8n-worker 전용 내부 망 `opsflow_capture_net`(`10.250.48.0/24`), `opsflow_notifier_db_net`(`10.250.49.0/24`)도 명시 subnet을 쓴다. `10.250.0.0/24`는 hy-home.k8s가 k3d로 만드는 외부 망 `k3d-hyhome`에 예약되어 있다(소유: hy-home.k8s `infrastructure/k3d/k3d-cluster.yaml`의 `subnet`, node는 동적 `.2`–`.6`, MetalLB pool `.240`–`.250`, k8s Traefik LB `10.250.0.240`). Compose network가 아니므로 새 Compose `/24`를 할당할 때 `10.250.0.0/24`는 쓸 수 없고, 어떤 Compose 서비스도 이 망에 붙지 않는다([POL-0077](../../02.policies/02.gateway-and-networking/0077-ip-address-management.md)).
@@ -73,7 +73,7 @@ networks:
   obs_net: {}
 ```
 
-고정 주소는 다른 곳이 해당 주소를 신뢰하는 경우에만 부여하고 Compose 주석으로
+고정 주소는 다른 곳이 해당 주소를 신뢰하거나 listener가 그 주소에 bind해야 하는 경우, 또는 dynamic range가 없는 작은 egress network에서 gateway 주소를 뺏지 않게 하는 경우에만 부여하고 Compose 주석으로
 이유를 남긴다. 현재 예는 Traefik trusted-proxy 주소(`edge_net` `10.250.1.2`),
 RedisInsight의 `RI_APP_HOST`·healthcheck 주소(`redisinsight_ingress_net` `10.250.18.3`),
 Crawl4AI egress gateway·crawler 주소(`crawl4ai_egress_net` `10.250.200.2`/`.3`)와, 자체 인증이 없는 보조 listener가 바인딩하는 소비자 전용 internal network의 `.2` 주소(`seaweedfs_s3_metrics_net` `10.250.41.2`, `n8n_worker_runner_net` `10.250.23.2`(n8n broker), `oauth2_proxy_metrics_net` `10.250.43.2`, `keycloak_management_net` `10.250.44.2`, `grafana_pprof_net` `10.250.45.2`, `traefik_metrics_net` `10.250.46.2`, `kafbat_ui_metrics_net` `10.250.51.2`, `mailpit_metrics_net` `10.250.52.2`, `n8n_worker_metrics_net` `10.250.53.2`, `firecrawl_metrics_net` `10.250.57.2`, `blog_ingestion_metrics_net` `10.250.58.2`, `registry_metrics_net` `10.250.59.2`, `seaweedfs_metrics_net` `10.250.19.2`/`.3`/`.4`), SearXNG API gate 주소(`searxng_api_ingress_net` `10.250.55.2`), Firecrawl egress gateway·API·browser 주소(`firecrawl_egress_net` `10.250.201.2`/`.3`/`.4`)다. 대부분의 서비스는 dynamic 주소를 받는다. 고정 주소는 같은 network의
@@ -95,7 +95,7 @@ hy-home.k8s k3d용으로 예약되어 어떤 Compose network도 쓰지 않는다
 
 | Network | Subnet | 현재 member | 허용 flow |
 | --- | --- | --- | --- |
-| `edge_net` | `10.250.1.0/24`(dynamic `.128/25`) | Traefik(고정 `.2`, alias `keycloak.`/`auth.${DEFAULT_URL}`), OAuth2 Proxy, Keycloak, 자체 인증이 있는 routed backend(Airflow, Dozzle, Gatus, Grafana, Kafbat UI, n8n, Neo4j, OpenBao, Qdrant, `seaweedfs-s3`) | gateway → backend, backend → Traefik alias로 OIDC discovery |
+| `edge_net` | `10.250.1.0/24`(dynamic `.128/25`) | Traefik(고정 `.2`, alias `keycloak.`/`auth.${DEFAULT_URL}`), OAuth2 Proxy, Keycloak, 자체 인증이 있는 routed backend(Airflow, Dozzle, Gatus, Grafana, Kafbat UI, n8n, OpenBao, Qdrant, `seaweedfs-s3`) | gateway → backend, backend → Traefik alias로 OIDC discovery |
 | `mng_data_net` | `10.250.2.0/24` | `mng-pg`, `mng-valkey`, 그 exporter·provision job과 client | client → 관리 PostgreSQL/Valkey |
 | `object_net` | `10.250.3.0/24` | `seaweedfs-s3`, `seaweedfs-buckets`, Loki, Tempo, MLflow, `airflow-worker` | S3 client → object store |
 | `seaweed_internal` | `10.250.4.0/24`, internal | SeaweedFS master·volume·filer·S3 | storage 내부 |
@@ -103,7 +103,7 @@ hy-home.k8s k3d용으로 예약되어 어떤 Compose network도 쓰지 않는다
 | `kafka_net` | `10.250.6.0/24` | `kafka-1`, `kafka-init`, `kafka-exporter`, `kafbat-ui` | broker client |
 | `secrets_net` | `10.250.7.0/24` | OpenBao, `openbao-agent` | agent → secret store |
 | `ai_net` | `10.250.8.0/24` | Qdrant, MLflow | AI client → vector·tracking backend |
-| `airflow_net`, `n8n_net` | `10.250.10.0/24`, `10.250.11.0/24` | 각 앱의 service | 앱 내부 |
+| `airflow_net`, `n8n_net` | `10.250.10.0/24`, `10.250.11.0/24` | 각 앱의 service | 앱 내부. `n8n_net`은 Worker가 서버 B의 Ollama에 닿는 통로이기도 하다 |
 | `mail_net` | `10.250.14.0/24` | Mailpit | SMTP capture |
 | `dev_data_net` | `10.250.15.0/24` | `dev-pg`, `dev-valkey`, 그 exporter·provision job, RedisInsight, `airflow-worker` | 개발 client → dev PostgreSQL/Valkey |
 | `quality_otlp_net` | `10.250.17.0/24`, internal | Alloy와 실행마다 붙는 k6 metrics relay | relay → 인증된 Alloy OTLP 수신기 |
@@ -113,10 +113,10 @@ hy-home.k8s k3d용으로 예약되어 어떤 Compose network도 쓰지 않는다
 | `n8n_worker_runner_net` | `10.250.23.0/24`, internal | `n8n-worker`(broker 고정 `.2`), `n8n-task-runner-worker` | broker ↔ 외부 Code runner |
 | `opsflow_capture_net` | `10.250.48.0/24`, internal | `n8n-worker`, Mailpit | notifier SMTP → Mailpit |
 | `opsflow_notifier_db_net` | `10.250.49.0/24`, internal | `n8n-worker`, `dev-pg` | notifier → 자기 개발 DB |
-| `*_ingress_net` | internal; `redisinsight` `.18`, `alertmanager` `.24`, `alloy` `.25`, `cadvisor` `.26`, `flower` `.28`, `loki` `.31`, `mailpit` `.32`, `mlflow` `.33`, `prometheus` `.35`, `pushgateway` `.36`, `pyroscope` `.37`, `tempo` `.39`, `searxng` `.50`, `crawl4ai` `.54`, `searxng_api` `.55`, `firecrawl_api` `.56`, `wiki` `.60`(모두 `10.250.<n>.0/24`) | Traefik과 backend 하나(RedisInsight 고정 `.3`, `crawl4ai-gate`, `searxng-gate` 고정 `.2`, `firecrawl-gate`, LLM Wiki 저장소의 `wiki-api` 포함) | gateway → 그 backend만 |
-| 소비자 전용 metrics·관리 network | internal; `seaweedfs_metrics` `.19`, `seaweedfs_s3_metrics` `.41`, `oauth2_proxy_metrics` `.43`, `keycloak_management` `.44`, `grafana_pprof` `.45`, `traefik_metrics` `.46`, `kafbat_ui_metrics` `.51`, `mailpit_metrics` `.52`, `n8n_worker_metrics` `.53`, `firecrawl_metrics` `.57`, `blog_ingestion_metrics` `.58` | 대상 listener(고정 `.2`; `seaweedfs_metrics`는 dynamic)와 소비자(Prometheus; `keycloak_management_net`은 Gatus, `grafana_pprof_net`·`seaweedfs_s3_metrics_net`은 Alloy 포함) | 해당 metrics·health·pprof port만 |
+| `*_ingress_net` | internal, isolated; `redisinsight` `.18`, `alertmanager` `.24`, `alloy` `.25`, `cadvisor` `.26`, `flower` `.28`, `loki` `.31`, `mailpit` `.32`, `mlflow` `.33`, `prometheus` `.35`, `pushgateway` `.36`, `pyroscope` `.37`, `tempo` `.39`, `searxng` `.50`, `crawl4ai` `.54`, `searxng_api` `.55`, `firecrawl_api` `.56`, `wiki` `.60`(모두 `10.250.<n>.0/24`) | Traefik과 backend 하나(RedisInsight 고정 `.3`, `crawl4ai-gate`, `searxng-gate` 고정 `.2`, `firecrawl-gate`, LLM Wiki 저장소의 `wiki-api` 포함) | gateway → 그 backend만 |
+| 소비자 전용 metrics·관리 network | internal, isolated; `seaweedfs_metrics` `.19`, `seaweedfs_s3_metrics` `.41`, `oauth2_proxy_metrics` `.43`, `keycloak_management` `.44`, `grafana_pprof` `.45`, `traefik_metrics` `.46`, `kafbat_ui_metrics` `.51`, `mailpit_metrics` `.52`, `n8n_worker_metrics` `.53`, `firecrawl_metrics` `.57`, `blog_ingestion_metrics` `.58`, `registry_metrics` `.59` | 대상 listener(고정 `.2`; `seaweedfs_metrics_net`은 master `.2`·filer `.3`·volume `.4`)와 소비자(Prometheus; `keycloak_management_net`은 Gatus, `seaweedfs_s3_metrics_net`·`registry_metrics_net`은 Alloy 포함, `grafana_pprof_net`은 Alloy만) | 해당 metrics·health·pprof port만 |
 | `search_net`(leaf) | internal | `searxng`, `searxng-gate`, n8n | 소비자 → SearXNG 검색만 |
-| `searxng_outbound_net`(leaf) | 자동 | `searxng` | SearXNG → 공개 검색 엔진 |
+| `searxng_outbound_net`(leaf) | 자동 | `searxng` | SearXNG → 공개 검색 엔진(목적지·port 제한 없음) |
 | `crawl4ai_net`(leaf) | internal | Crawl4AI, `crawl4ai-gate` | gate → Crawl4AI API |
 | `crawl4ai_egress_net`(leaf) | `10.250.200.0/29`, internal | `crawl4ai-egress`(고정 `.2`), Crawl4AI(고정 `.3`) | crawler → egress gateway |
 | `crawl4ai_outbound_net`(leaf) | 자동 | `crawl4ai-egress` | gateway → 공개 주소 |

@@ -1,13 +1,13 @@
 ---
 title: "01-Gateway Traefik Operations Policy"
-version: "2.7.4"
+version: "2.7.5"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0013"
 parent_ids:
@@ -122,6 +122,35 @@ next_review_at: "2027-05-13"
 - **금지**:
   - 비게이트웨이 소유 라우터에 전역 강제 적용
   - BasicAuth 제거 또는 평문 인증정보 사용
+
+#### Traefik 하나를 gateway로 둔 이유
+
+서비스는 Docker container 단위로 수시로 늘고 줄어, Docker label로 route를 찾는 Traefik이
+edge를 맡는다. Nginx leaf는 `nginx` profile로만 선택하는 대체 gateway였고, HOME에 Nginx
+container가 없고 7일간의 Traefik router metric에서 살아 있는 route가 모두 Traefik에 있어
+폐기했다. 소유자 `@buenhyden`이 2026-03-26부터 Traefik v3를 edge로 두었고, 2026-11-10부터
+유일한 gateway로 둔다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| Traefik v3만 사용 | 채택(2026-11-10) | 새 서비스를 label만으로 라우팅하고, 두 번째 proxy 구문과 추가 hop이 없다 |
+| Traefik 뒤에 Nginx Alpine path proxy를 함께 둠 | 2026-03-26 채택, 2026-11-10 폐기 | Keycloak·MinIO의 path·header 처리를 Traefik middleware만으로 하기가 비교적 복잡해 택했으나, 쓰는 route가 없었다 |
+| Nginx만 사용(Nginx Proxy Manager 등) | 거절 | 동적으로 바뀌는 Docker container를 찾으려면 추가 도구나 수동 관리가 필요하다 |
+
+다시 볼 때: Traefik middleware로 처리할 수 없는 경로가 생길 때.
+
+#### TLS 1.2 하한과 HSTS 미설정
+
+`websecure`는 TLS 1.2 이상을 받고 HSTS header를 설정하지 않는다. 소유자는 `@buenhyden`이며
+적용 시작일은 기록되어 있지 않다.
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| TLS 1.2 하한과 PFS AEAD 암호군 | 채택 | LAN client 호환성을 유지한다 |
+| TLS 1.3 전용 | 거절 | LAN client 호환성을 잃는다 |
+| HSTS header | 설정하지 않음 | 인증서 경계가 private `.arpa` CA다 |
+
+다시 볼 때: 모든 LAN client가 TLS 1.3을 지원하거나, 공인 인증서와 domain을 쓰게 될 때.
 
 #### Rate-limit basis
 
