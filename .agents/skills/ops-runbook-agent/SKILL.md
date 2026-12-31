@@ -1,13 +1,13 @@
 ---
 name: "ops-runbook-agent"
-description: "Use when implemented and verified operational behavior needs an executable runbook with expected signals, recovery, and escalation. Also use it to state the resource, external-contract and operator-acceptance boundary of an external product integration. Do NOT use it to build a Wiki or record a mock acceptance."
+description: "Use when implemented and verified operational behavior needs an executable runbook with expected signals, recovery, and escalation. Also use it to state the resource, external-contract and operator-acceptance boundary of an external product integration. Do NOT use it to build an external product or record a mock acceptance."
 metadata:
   title: "ops-runbook-agent"
-  version: "1.5.3"
+  version: "1.5.4"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-23"
+  updated: "2026-12-31"
   function_id: "ops-runbook-agent"
   scope: "ops"
   owner_agent: "doc-writer"
@@ -27,10 +27,10 @@ Operational behavior must be implemented and verified; commands, expected outcom
 ### When Not to Use
 
 Commands that are unimplemented, destructive without approval or unverifiable are outside this skill, and design gaps route back to the Spec or Plan.
-Building or allocating an external product such as the Wiki is outside this
-skill. In this repository the Docker Wiki integration branch is
-`NOT_SELECTED` by the owner (owner decision, 2026-12-13), so no Wiki runbook,
-resource allocation or acceptance is written here.
+Building or allocating an external product integration that the owner has not
+selected is outside this skill; report any unselected integration as
+`NOT_SELECTED` rather than writing a runbook, resource allocation, or mock
+acceptance for it.
 
 ## Procedure
 

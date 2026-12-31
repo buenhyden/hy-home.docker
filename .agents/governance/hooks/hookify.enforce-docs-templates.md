@@ -1,18 +1,18 @@
 ---
 title: "WARNING: template use required"
-version: "2.0.3"
+version: "2.0.4"
 type: "governance/rule"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: 'WARNING: template use required'
   layer: agent
-updated: "2026-12-22"
+updated: "2026-12-31"
 action: "warn"
 conditions:
 - "field": "file_path"
   operator: "regex_match"
-  pattern: "(^|/)docs/(0[1-5]|90)\\."
+  pattern: "(^|/)docs/(0[0135]|90)\\."
 enabled: true
 event: "file"
 name: "enforce-docs-templates"
@@ -35,8 +35,9 @@ The `enforce-docs-templates` rule applies on the `file` event and matches file e
 
 **Template use required (project rule)**
 
-When creating or editing documents under `docs/01` through `docs/05` or
-`docs/90`, follow the mapped template under `docs/99.templates/02.templates/`.
+When creating or editing documents under `docs/00`, `docs/01`, `docs/03`,
+`docs/05`, or `docs/90`, follow the mapped template under
+`docs/99.templates/02.templates/`.
 
 The canonical `docs/00.workspace/03.process/0003-documentation-protocol.md` authoring rules
 require selecting the Stage 99 profile and preserving its metadata, links, and

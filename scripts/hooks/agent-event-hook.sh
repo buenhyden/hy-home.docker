@@ -830,6 +830,10 @@ ROUTES = {
         "effort estimation", "execution task", "task template",
         "작업 분해",
     ],
+    "template-feedback": [
+        "template feedback", "template-feedback", "report improvements to the template",
+        "template improvements", "템플릿 피드백", "템플릿 개선",
+    ],
     "test-authoring": [
         "red test", "failing test", "regression test", "write a test",
         "test first", "tdd", "witnessed test",

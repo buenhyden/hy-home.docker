@@ -1,13 +1,13 @@
 ---
 name: "knowledge-map-agent"
-description: "Use when tracked documentation navigation needs canonical ownership, safe source coverage, and corroboration of advisory graph output against tracked source, or when session-analysis memory candidates need review and promotion in this workspace's own store. Do NOT use it for the LLM Wiki product, another workspace's database, or regenerating an index no tracked generator owns."
+description: "Use when tracked documentation navigation needs canonical ownership, safe source coverage, and corroboration of advisory graph output against tracked source, or when session-analysis memory candidates need review and promotion in this workspace's own store. Do NOT use it for an external product application, another workspace's database, or regenerating an index no tracked generator owns."
 metadata:
   title: "knowledge-map-agent"
-  version: "2.3.1"
+  version: "2.3.2"
   type: "governance/skill"
   status: "active"
   owner: "@buenhyden"
-  updated: "2026-12-23"
+  updated: "2026-12-31"
   function_id: "knowledge-map-agent"
   scope: "docs"
   owner_agent: "doc-writer"
@@ -29,12 +29,12 @@ confidential/generated surfaces must be known.
 
 No tracked generator writes a knowledge map, so a request to "regenerate the
 index" has no subject. Navigation is curated by hand, and `.agents/knowledge/`
-owns the routing from a repository surface to its canonical owner. The
-independent LLM Wiki application is a product with its own consumer contract,
-not a knowledge-map request, and a Wiki or other product database is never
-reassigned as a memory store. Reading another workspace's store, extending a
-candidate's expiry by leaving it pending, and promoting an old Spec into a
-permanent source are refused, not reviewed.
+owns the routing from a repository surface to its canonical owner. Independent
+external product applications have their own consumer contracts and are not
+knowledge-map requests; a product database is never reassigned as a workspace
+memory store. Reading another workspace's store, extending a candidate's expiry
+by leaving it pending, and promoting an old Spec into a permanent source are
+refused, not reviewed.
 
 ## Procedure
 

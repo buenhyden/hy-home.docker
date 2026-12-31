@@ -66,6 +66,32 @@ class RuleEnvelopeTests(unittest.TestCase):
             )
             self.assertFalse(hook_rules.stop_rule_enabled(copy))
 
+    def test_enforce_docs_templates_covers_workspace_not_stage04(self) -> None:
+        self.assertIn(
+            "enforce-docs-templates",
+            fired(path="docs/00.workspace/03.process/0006-sdlc.md", text="x"),
+        )
+        self.assertIn(
+            "enforce-docs-templates",
+            fired(path="docs/03.specs/0011-process-standards/spec.md", text="x"),
+        )
+        self.assertNotIn(
+            "enforce-docs-templates",
+            fired(path="docs/04.nonexistent/foo.md", text="x"),
+        )
+
+    def test_event_hook_routes_cover_all_canonical_skills(self) -> None:
+        hook_text = (ROOT / "scripts/hooks/agent-event-hook.sh").read_text(
+            encoding="utf-8"
+        )
+        match = re.search(r"ROUTES = \{(.*?)\n\}", hook_text, re.S)
+        self.assertIsNotNone(match)
+        routed = set(re.findall(r'^\s*"([a-z0-9-]+)":\s*\[', match.group(1), re.M))
+        canonical = {
+            p.parent.name for p in (ROOT / ".agents/skills").glob("*/SKILL.md")
+        }
+        self.assertEqual(sorted(canonical), sorted(routed))
+
 
 class ExecutedTextTests(unittest.TestCase):
     """Only text that no shell can run is left out of the command rules."""
