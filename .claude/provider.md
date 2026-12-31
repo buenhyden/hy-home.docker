@@ -1,13 +1,13 @@
 ---
 title: "Claude Provider Adapter"
-version: "2.1.10"
+version: "2.1.11"
 type: "governance/provider"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: claude provider adapter
   layer: provider
-updated: "2026-12-23"
+updated: "2026-12-31"
 runtime: "claude"
 ---
 
@@ -80,6 +80,10 @@ projection of either, and their absence under `.claude/` is not a defect.
   [approval boundaries](../docs/00.workspace/04.quality/0001-approval-boundaries.md#authorization-source-and-records),
   the [runtime mutation protocol](../.agents/governance/environment-constraints.md#21-approved-runtime-mutation-protocol)
   and the [pruning constraint](../.agents/governance/environment-constraints.md#2-infrastructure-constraints).
+- The PreToolUse matcher also covers MCP tools (`mcp__.*`). It is one anchored
+  regular expression, so a built-in tool name cannot match as a substring. The
+  [secret read rule](../.agents/governance/hooks/hookify.block-secret-content-read.md)
+  states what is checked for them.
 - This `provider.md` is an authored input. `.claude/README.md` and
   `.claude/CLAUDE.md` are generated pointers and never renderer inputs. Each
   folder `CLAUDE.md` beside a folder `AGENTS.md` is a generated import shim
@@ -171,9 +175,13 @@ controller's bounded time and worker limits and record unobservable usage.
   the same scope; a wider scope needs a new user message, so list every path in
   the first brief.
 - Commit only when no subagent is writing: `pre-commit` stashes unstaged files.
-- The document governance tests take minutes in one process. Run the modules
-  under `tests/lib/document_governance/` as separate parallel
-  `python3 -m unittest MODULE` processes.
+- The document governance tests take minutes in one process. Run each module
+  under `tests/lib/document_governance/` as its own
+  `python3 -m unittest MODULE` process. Where `hyhome-build` exists, run the
+  test modules through it, one call at a time; elsewhere one or two at most.
+  The cold start and reboot runbook, listed in the
+  [runbook index](../docs/05.operations/03.runbooks/README.md), owns heavy
+  builds and tests on this host.
 - Run `check-document-metadata.py --mode check-changed` with
   `--base-ref origin/main`; without it a tracking branch is compared with
   `@{upstream}`, which hides what the pull request check will report.
