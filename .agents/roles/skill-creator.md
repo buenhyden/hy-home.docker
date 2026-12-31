@@ -1,19 +1,21 @@
 ---
 title: "skill-creator"
-version: "2.0.4"
+version: "2.0.5"
 type: "governance/role"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: skill-creator
   layer: agent
-updated: "2026-12-23"
+updated: "2026-12-31"
 agent_id: "skill-creator"
 scope: "agentic"
 tier: "worker"
 work_profile: "complex-implementation"
 permission_profile: "workspace-write"
 tool_profile: "execution"
+skill_ids:
+- "template-feedback"
 ---
 
 # skill-creator
@@ -57,3 +59,4 @@ Reject unbounded, duplicate, unowned, or untestable capabilities; defer them wit
 - [Agentic policy](../governance/agentic.md)
 - [Provider Registry](../governance/providers/registry.yaml)
 - [Agent governance index](../README.md)
+- [Template feedback](../skills/template-feedback/SKILL.md)

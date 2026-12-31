@@ -123,6 +123,12 @@ if source != "startup":
             "`python3 -m scripts.lib.hooks.request_brief status SESSION`.\n"
         )
 
+# One line when a report to the template is due; a failure or a missing script
+# leaves the fallback, so it never stops a session.
+feedback = project / ".agents/skills/template-feedback/scripts/template-feedback.py"
+if due := run([sys.executable, "-IB", str(feedback), "notice"], fallback="", timeout=5):
+    message += "\n" + due + "\n"
+
 try:
     if source in folder_guides.RESTART_SOURCES:
         message += "\n" + folder_guides.restart_message(project) + "\n"

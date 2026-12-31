@@ -1,13 +1,13 @@
 ---
 title: "Harness Maintenance"
-version: "3.0.6"
+version: "3.0.7"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-MNT-0001"
 created: "2026-11-19"
 ---
@@ -63,6 +63,10 @@ Each script's procedure and manifest authority is the guide named here.
 | `scripts/operations/agent_memory.py`, `scripts/lib/ops/memory_cli.py`, `scripts/lib/ops/memory_capacity.py` | [shared memory maintenance](0003-shared-memory.md) |
 | `scripts/operations/session_analysis.py`, `scripts/operations/observe.py` | [session observability maintenance](0002-session-observability.md) |
 | `scripts/operations/task_forecast.py`, `scripts/operations/work_dispatch.py`, `scripts/lib/ops/dispatch_process.py`, `scripts/lib/ops/environment_admission.py` | [task execution maintenance](0004-task-execution.md) |
+
+The weekly report of improvements to the workspace template is not a maintenance
+area: the [template-feedback skill](../../../.agents/skills/template-feedback/SKILL.md)
+holds its procedure, and the session start names it when a report is due.
 
 ### Verification
 

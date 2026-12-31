@@ -589,6 +589,19 @@
       "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#gate-ownership"
     },
     {
+      "gate_id": "leaf.template-feedback-skill-tests",
+      "kind": "leaf",
+      "entrypoint": ".agents/skills/template-feedback/scripts/test_template_feedback.py",
+      "argv": [],
+      "cwd": ".",
+      "allowed_env_keys": [],
+      "timeout_minutes": 10,
+      "opaque": true,
+      "suite_key": "template-feedback-skill-tests",
+      "guarantee": "none",
+      "rule_owner": "docs/00.workspace/04.quality/0004-validation-routing.md#gate-ownership"
+    },
+    {
       "gate_id": "leaf.local-document-corpus-lifecycle",
       "kind": "leaf",
       "entrypoint": "scripts/validation/check-document-corpus-lifecycle.py",
@@ -1469,7 +1482,8 @@
       "agent-governance": [
         "leaf.local-provider-surface-drift",
         "leaf.local-agent-governance-contract",
-        "leaf.local-hook-rule-tests"
+        "leaf.local-hook-rule-tests",
+        "leaf.template-feedback-skill-tests"
       ],
       "document-contract": [
         "leaf.repo-metadata-base",
@@ -1539,6 +1553,18 @@
           "--section",
           "all"
         ],
+        "contexts": [
+          "local",
+          "pull_request",
+          "push",
+          "workflow_dispatch"
+        ]
+      },
+      {
+        "suite": "agent-governance",
+        "gate_id": "leaf.template-feedback-skill-tests",
+        "entrypoint": ".agents/skills/template-feedback/scripts/test_template_feedback.py",
+        "argv": [],
         "contexts": [
           "local",
           "pull_request",
@@ -1944,6 +1970,7 @@
       {
         "prefixes": [
           "scripts/lib/agent_governance/",
+          ".agents/config/template-feedback.json",
           ".agents/governance/hooks/",
           "scripts/hooks/",
           "scripts/lib/hooks/",
@@ -2435,7 +2462,9 @@
           "scripts/lib/agent_governance/",
           "scripts/hooks/",
           "scripts/lib/hooks/",
-          ".agents/governance/hooks/"
+          ".agents/config/template-feedback.json",
+          ".agents/governance/hooks/",
+          ".gitignore"
         ],
         "root_gate_ids": [
           "leaf.repo-contracts-control-plane-regressions"

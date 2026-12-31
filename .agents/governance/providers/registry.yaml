@@ -138,6 +138,8 @@ canonical_sources:
   - .agents/skills/style-validation/agents/openai.yaml
   - .agents/skills/task-breakdown-agent/SKILL.md
   - .agents/skills/task-breakdown-agent/agents/openai.yaml
+  - .agents/skills/template-feedback/SKILL.md
+  - .agents/skills/template-feedback/agents/openai.yaml
   - .agents/skills/test-authoring/SKILL.md
   - .agents/skills/test-authoring/agents/openai.yaml
   - .agents/skills/workspace-audit-revalidation/SKILL.md

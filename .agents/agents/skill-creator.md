@@ -52,3 +52,10 @@ Reject unbounded, duplicate, unowned, or untestable capabilities; defer them wit
 - [Agentic policy](../governance/agentic.md)
 - [Provider Registry](../governance/providers/registry.yaml)
 - [Agent governance index](../README.md)
+- [Template feedback](../skills/template-feedback/SKILL.md)
+
+## Required Procedures
+
+Read the following canonical skill files, relative to the repository root, before applying the role.
+
+- `.agents/skills/template-feedback/SKILL.md`
