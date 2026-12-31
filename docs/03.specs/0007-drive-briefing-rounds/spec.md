@@ -1,13 +1,13 @@
 ---
 title: "Drive Briefing Rounds"
-version: 0.1.11
+version: 0.1.12
 type: sdlc/spec
 status: approved
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: specs
 artifact_id: "SPEC-0007"
 parent_ids:
@@ -25,7 +25,7 @@ Scheduled agents write their collected news and business ideas into spreadsheets
 of the owner. Nobody is told when a round is finished, and a round that never ran
 looks like a quiet day. This Spec sends a briefing for each new round and an alert
 for a missing one, in support of
-[REQ-0008](../../01.requirements/0008-workflow.md) FR-0003.
+[REQ-0008](../../01.requirements/0008-workflow.md) FR-0006.
 
 ### Consumers
 
