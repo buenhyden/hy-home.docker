@@ -1,13 +1,13 @@
 ---
 title: "Summarize-and-Delete Retirement"
-version: "2.0.5"
+version: "2.1.0"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2026-12-31"
 artifact_id: "WS-ADR-0007"
 created: "2026-11-03"
 ---
@@ -46,7 +46,12 @@ preservation model has no records left to govern.
 
 ### Decision Scope
 
-This decision covers how a document that leaves an active stage is retired: Stage 98 (`docs/98.archive/`) holds only a record that DOCUMENTATION-PROTOCOL-R213 admits, retired numbers are kept in the Registry, and durable meaning lives in current owners. It affects the lineage sections of Stage 01 and Stage 02 owners, Stage 03 removals, the checks that read Stage 98 and the final cutover (P17).
+This decision covers how a document that leaves an active stage is retired:
+Stage 98 (`docs/98.archive/`) holds only a record that
+DOCUMENTATION-PROTOCOL-R213 admits, retired numbers are kept in the Registry,
+and durable meaning lives in current owners. It affects the owners that receive
+durable meaning, Stage 03 removals, the checks that read Stage 98 and the final
+cutover (P17).
 
 ## 검토한 대안
 
@@ -67,14 +72,16 @@ This decision covers how a document that leaves an active stage is retired: Stag
 | Keep the Stage 98 preservation model with its catalog and Tombstones | The ADR records no benefit for this option. | It duplicates version history, and its checks failed unrelated changes. | Rejected; it duplicates version history, and its checks failed unrelated changes. |
 | Delete the archive and read retired lineage from pinned version history at check time | The ADR records no benefit for this option. | It makes every gate depend on history depth and recovery pins. | Rejected; it makes every gate depend on history depth and recovery pins. |
 | Move the full archive metadata into the Registry | The ADR records no benefit for this option. | It keeps the preservation bookkeeping under a different name. | Rejected; it keeps the preservation bookkeeping under a different name. |
-| Summarize, delete, and keep only retired numbers in the Registry | Keeps retirement traceable without a second copy of every removed body, and lineage is read in the owner's lineage section where the current rule lives. | Retirement needs one extra edit, the `reserved_history` entry, and checks fail without it; a removed body is not a required input. | Selected; the preservation model has no records left to govern after a retired Spec stopped every gate from validating Stage 98 and the user directed the archive files be deleted. |
+| Summarize, delete, and keep only retired numbers in the Registry | Keeps retirement traceable without a second copy of every removed body, and lineage is read in the owner, where the current rule lives. | Retirement needs one extra edit, the `reserved_history` entry, and checks fail without it; a removed body is not a required input. | Selected; the preservation model has no records left to govern after a retired Spec stopped every gate from validating Stage 98 and the user directed the archive files be deleted. |
 
 Each rejected alternative is rejected for the reason stated in its entry above: duplication of version history, dependence on history depth and recovery pins, or preservation bookkeeping under a different name. The selected option keeps retirement traceable without a second copy of every removed body.
 
 ## 선택된 결정과 이유
 
-1. A document that leaves an active stage is summarized into the lineage section
-   of its Stage 01 or Stage 02 owner and deleted in the same change.
+1. A document that leaves an active stage is summarized into its durable owner
+   (item 7), or, when a Stage 02 document is replaced before promotion, its
+   successor, and deleted in the same change, or, in a staged promotion, in the
+   last change of that promotion.
 2. The current owner holds what is kept; no recovery of the removed body is
    required. No recovery ledger, catalog, Tombstone, or Migration record is kept.
    A finished or cancelled package is removed once its removal is approved, as
@@ -93,10 +100,12 @@ Each rejected alternative is rejected for the reason stated in its entry above: 
 6. Current documents do not link into Stage 98 or name a retired identity in a
    typed reference; prose may name it to explain lineage.
 7. Durable meaning lives in current owners: `docs/00.workspace/` for the
-   workspace, Stage 05 for operations, and the product's own files for product
-   behavior. Stage 02 and Stage 03 product designs and Spec packages are
-   temporary; their still-current substance is promoted into those owners
-   before they are deleted.
+   workspace and, in its `02.architecture`, for implemented product structure
+   and decisions; Stage 01 for needs; Stage 05 for operations and for a decision
+   that sets an operating control; agent governance for agent rules; and the
+   product's own files for product behavior. Stage 02 and Stage 03 product
+   designs and Spec packages are temporary; their still-current substance is
+   promoted into those owners before they are deleted.
 8. P17 is the last step and runs only after every earlier obligation ends:
    existing work is finished, actual consumers are switched to current owners,
    current documents, memory, session and temporary material are cleaned up,
@@ -128,8 +137,8 @@ stay.
 - Checks no longer read removed bodies; the current owner holds what is kept.
 - Retirement needs one extra edit, the `reserved_history` entry, and checks fail
   without it.
-- Lineage moves into the owner's lineage section, so it is read where the
-  current rule lives.
+- Lineage moves into the owner, in its lineage section where its form has one,
+  so it is read where the current rule lives.
 - Reversal would re-create the archive files and readers as new content;
   after the P17 history reset no earlier history is available to restore from,
   and none is required.
@@ -159,6 +168,13 @@ unchanged. Decision items 7 to 9, the scope sentence, the drivers and the
 On 2026-12-22 the owner, @buenhyden, approved aligning the Decision
 Scope, decision item 5 and the Compliance text with DOCUMENTATION-PROTOCOL-R213, the Registry and the occupancy
 check, which already admit a deprecated durable record.
+
+On 2026-12-31 the owner, @buenhyden, approved rules for promoting Stage 02
+content
+([documentation protocol](../../03.process/0003-documentation-protocol.md#promotion-of-a-temporary-architecture-document)).
+Decision items 1 and 7, the scope sentence, the selected option and the lineage
+impact were amended in place to name every durable owner; the choice to
+summarize and delete is unchanged.
 
 #### Compliance
 

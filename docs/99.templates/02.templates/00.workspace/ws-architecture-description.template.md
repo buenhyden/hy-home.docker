@@ -16,7 +16,7 @@ created: '{{CREATED}}'
 
 <!-- Author prompt: Replace every {{UPPER_SNAKE_CASE}} value and remove this comment before publishing. -->
 <!-- Author prompt: Write body prose in English; keep headings, paths, identifiers, and commands unchanged. -->
-<!-- Author prompt: Describe the current control-plane structure only; link WS-ADR records for the reasons instead of restating them. -->
+<!-- Author prompt: Describe the current structure of the workspace or the product only; link WS-ADR records for the reasons, and record a decision without one as a row under `### Decisions`. -->
 
 ## 이해관계자와 관심사
 
@@ -50,7 +50,7 @@ created: '{{CREATED}}'
 
 ## Related Documents
 
-<!-- 작성 가이드: 연관 WS-ADR, WS-PRC 등 지속 문서 링크만 둔다. 지속 문서에서 docs/02.architecture, docs/03.specs, docs/98.archive 문서로 링크하지 않는다. ISO/IEC/IEEE 42010, arc42 등 참조한 외부 자료와 적용 이유를 적는다. `### Decisions`, `### Requirement Mapping`, `### Currentness and Lineage`, `### Evolution`으로 나눈다. -->
+<!-- 작성 가이드: 연관 WS-ADR, WS-PRC 등 지속 문서 링크를 두고, WS-ADR이 없는 결정은 `### Decisions`에 고른 것·이유·거절한 선택·다시 볼 조건을 한 줄로 적는다. 지속 문서에서 docs/02.architecture, docs/03.specs, docs/98.archive 문서로 링크하지 않는다. ISO/IEC/IEEE 42010, arc42 등 참조한 외부 자료와 적용 이유를 적는다. `### Decisions`, `### Requirement Mapping`, `### Currentness and Lineage`, `### Evolution`으로 나눈다. -->
 <!-- Author prompt: Optional. Remove this section when the role sections already carry every link. -->
 
 {{RELATED_DOCUMENTS_AND_SOURCES}}

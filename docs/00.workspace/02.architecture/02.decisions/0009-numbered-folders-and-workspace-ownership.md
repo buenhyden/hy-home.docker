@@ -1,13 +1,13 @@
 ---
 title: "Numbered Classification Folders and Workspace Ownership"
-version: "2.0.5"
+version: "2.0.6"
 type: "governance/workspace-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-ADR-0009"
 created: "2026-11-19"
 ---
@@ -157,6 +157,10 @@ Architecture Descriptions
 through
 [WS-AD-0007](../01.descriptions/0007-implemented-docker-platform-architecture.md))
 were added and approved under `docs/00.workspace/02.architecture/01.descriptions/`.
+On 2026-12-31 noted: `docs/00.workspace/02.architecture/` also holds implemented
+product structure and its decisions, in documents of their own, as the
+[promotion rules](../../03.process/0003-documentation-protocol.md#promotion-of-a-temporary-architecture-document)
+say; `docs/02.architecture/` keeps design that is not implemented yet.
 
 ## Related Documents
 

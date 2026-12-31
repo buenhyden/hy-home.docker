@@ -1,13 +1,13 @@
 ---
 title: "Documentation Protocol"
-version: "9.3.0"
+version: "9.4.0"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-PRC-0003"
 ---
 
@@ -127,7 +127,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R259 | Declaration in an approved Requirement Package without a modal verb | Required: bind it as `must` | none | none |
 | DOCUMENTATION-PROTOCOL-R260 | Declaration written with `should` or `could` | Required: give it that priority | none | none |
 | DOCUMENTATION-PROTOCOL-R261 | Workspace setup or harness maintenance guidance | Required: use the registered workspace guide role; runtime documentation ownership requires the active maintenance profile, its declared type and workspace scope, and actual script use | Registry and TemplateDefinition contract checks; `check-script-manifest.py` (maintenance admission) | none |
-| DOCUMENTATION-PROTOCOL-R133 | Architecture authority | Required: a Description owns current structure and an ADR owns one consequential choice | none | none |
+| DOCUMENTATION-PROTOCOL-R133 | Architecture authority | Required: a workspace Description owns current structure, a product Description a design until it is promoted, and an ADR one consequential choice | none | none |
 | DOCUMENTATION-PROTOCOL-R134 | Decision changes | Required: preserve accepted decisions and use explicit supersession | none | none |
 | DOCUMENTATION-PROTOCOL-R135 | Architecture views | Required: place context, building blocks, runtime, deployment and quality content in the registered sections of the Description profile | none | none |
 | DOCUMENTATION-PROTOCOL-R136 | Architecture views | Allowed: add registered optional content only when it helps the reader | none | none |
@@ -176,9 +176,9 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R204 | A documentation gap is found | Required: route it to its owner by gap type per the Gap-to-Stage Routing table | none | none |
 | DOCUMENTATION-PROTOCOL-R205 | Meaning a current document still needs from a removed body | Required: restore it in its current owner from current knowledge; Git history is not a recovery source | none | none |
 | DOCUMENTATION-PROTOCOL-R206 | Protected or ambiguous change | Required: stop mutation and bind approval, scope and recovery in a Task first | none | none |
-| DOCUMENTATION-PROTOCOL-R207 | Retiring a document | Required: treat retirement as a disposition inside the current approved Task | none | none |
+| DOCUMENTATION-PROTOCOL-R207 | Retiring a document | Required: treat retirement as a disposition inside the current approved Task, or inside the approved change when no Spec applies | none | none |
 | DOCUMENTATION-PROTOCOL-R208 | Retiring a document | Forbidden: a new Spec project for retirement or a new standing verification pipeline for a closed Spec | none | none |
-| DOCUMENTATION-PROTOCOL-R209 | Deciding retention | Required: retain while it owns current behavior, structure, decision or procedure; retire when terminal or replaced as the preconditions allow, with still-current meaning moved to a canonical owner | none | none |
+| DOCUMENTATION-PROTOCOL-R209 | Deciding retention | Required: retain while it owns current behavior, structure, decision or procedure; retire when terminal, replaced, or promoted or abandoned under R277, as the preconditions allow, with still-current meaning moved to a canonical owner | none | none |
 | DOCUMENTATION-PROTOCOL-R210 | Deciding retention | Forbidden: age or document count as a retention criterion | none | none |
 | DOCUMENTATION-PROTOCOL-R211 | Operational data, backups, shared agent memory | Forbidden: deleting them under this section; they keep their owners' retention | none | none |
 | DOCUMENTATION-PROTOCOL-R212 | Retired document | Required: summarize its still-current meaning into its canonical owner and remove the original file | none | none |
@@ -208,20 +208,26 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R240 | Empty Registry disposition entry | Required: admit no status | none | none |
 | DOCUMENTATION-PROTOCOL-R241 | Always | Forbidden: renaming lifecycle statuses or applying a union of terminal sets to other stages under this section | none | none |
 | DOCUMENTATION-PROTOCOL-R242 | No Stage 03 package remains | Allowed: Stage 03 is empty | none | none |
-| DOCUMENTATION-PROTOCOL-R243 | Retiring a package or standalone document | Required: its profile/status pair is eligible in `archive_retention.disposition_entry_statuses`, or it is an ADR or Description whose replacement carrying its summary lands in the same change | none | none |
+| DOCUMENTATION-PROTOCOL-R243 | Retiring a package or standalone document | Required: its profile/status pair is eligible in `archive_retention.disposition_entry_statuses`, or it is an ADR or Description whose replacement carrying its summary lands in the same change, or a product ADR or Description whose promotion or abandonment is confirmed under R277 | none | none |
 | DOCUMENTATION-PROTOCOL-R244 | Lifecycle terminality or disposition eligibility | Forbidden: treating either as granting an automatic removal | none | none |
-| DOCUMENTATION-PROTOCOL-R245 | Retiring a package or standalone document | Required: write every still-current obligation, decision, structure or procedure to its durable canonical owner (agent governance, Stage 00, Stage 01, or Stage 05; Stage 02 only for active temporary design lineage before promotion) and summarize lineage in that owner's lineage section (Traceability, Related Documents / Currentness and Lineage in a workspace Architecture Description, 지속 운영 문서 승격 계획 in a product Architecture Description, or Authority and Effect) | none | none |
-| DOCUMENTATION-PROTOCOL-R246 | Retiring a package or standalone document | Required: update every inbound consumer in the same logical change | none | none |
+| DOCUMENTATION-PROTOCOL-R245 | Retiring a package or standalone document | Required: write every still-current obligation, decision, structure or procedure to its durable canonical owner (agent governance, Stage 00, Stage 01, or Stage 05; Stage 02 only for active temporary design lineage before promotion) and summarize lineage in that owner's lineage section (Traceability, Related Documents / Currentness and Lineage in a workspace Architecture Description, 지속 운영 문서 승격 계획 in a product Architecture Description, or Authority and Effect); a Stage 05 owner needs no lineage section, because the record of R254 holds the map | none | none |
+| DOCUMENTATION-PROTOCOL-R246 | Retiring a package or standalone document | Required: update every inbound consumer in the same logical change, or, in a [staged promotion](#promotion-of-a-temporary-architecture-document), before its last change | none | none |
 | DOCUMENTATION-PROTOCOL-R247 | Retiring a package or standalone document | Required: add its artifact number to the identity space `reserved_history` in the same change | none | none |
 | DOCUMENTATION-PROTOCOL-R262 | Numbering cutover to the next identity namespace | Required: record the closed namespace's last commit as the Registry `identity_namespaces.predecessor_commit`; history up to that commit is no longer an input of allocation or of the history check, so each space of the new namespace starts at 1 without knowing the earlier numbers | `tests/lib/document_governance/test_identity_history.py` | none |
 | DOCUMENTATION-PROTOCOL-R263 | A Stage 03 package of the closed namespace at the cutover | Required: it leaves only when that commit holds it and every member is in a disposition-entry status, and then needs no `reserved_history` entry in the new namespace; a package with an open member keeps blocking the cutover | `tests/lib/document_governance/test_spec_packages.py` | none |
 | DOCUMENTATION-PROTOCOL-R248 | Retiring a package or standalone document | Required: everything a reader will still need is in its current owner before removal; forbidden: relying on Git history to recover the removed body | none | none |
 | DOCUMENTATION-PROTOCOL-R252 | Retiring a package | Forbidden: retiring because it is old, a count was exceeded or nothing currently links to it | none | none |
 | DOCUMENTATION-PROTOCOL-R253 | Missing inbound links | Required: investigate them as a defect, not as permission to delete | none | none |
-| DOCUMENTATION-PROTOCOL-R254 | Retiring a package or standalone document | Required: record the summary map and consumer cutover in the current Task | none | Task record |
+| DOCUMENTATION-PROTOCOL-R254 | Retiring a package or standalone document | Required: record the summary map and consumer cutover in the current Task, or in the change description when no Spec applies | none | Task record or change description |
 | DOCUMENTATION-PROTOCOL-R255 | Age | Allowed: trigger a disposition review, never a deletion | none | none |
 | DOCUMENTATION-PROTOCOL-R256 | Capability implemented in this workspace | Required: keep durable ownership in Stage 01 (Requirement obligation) and Stage 05 (Operations) or Stage 00 / agent governance as applicable; Stage 02 holds temporary development designs and decisions until promoted | none | none |
 | DOCUMENTATION-PROTOCOL-R257 | Retiring a Stage 02 or Stage 03 package | Required: move the implemented durable outcome to those durable owners before retirement, never removing that coverage | none | none |
+| DOCUMENTATION-PROTOCOL-R273 | Content of `docs/02.architecture/` | Required: only design that is not implemented yet; implemented structure and its reasons have one current owner outside Stage 02, judged by the code and configuration and not by a document status; a partly implemented document keeps only its remaining part and says which part of the current Description it will change | none | none |
+| DOCUMENTATION-PROTOCOL-R274 | The change that implements a Stage 02 design completes | Required: promote the implemented part before that change is called complete; for a design the owner abandons, promote nothing except a choice that is likely to be proposed again, as a rejected choice, and a need that still stands | none | none |
+| DOCUMENTATION-PROTOCOL-R275 | Promoting Stage 02 content | Required: choose the owner by content from the [destination table](#promotion-of-a-temporary-architecture-document) | none | none |
+| DOCUMENTATION-PROTOCOL-R276 | A sentence considered for promotion | Required: a statement about the implementation matches it, with the exceptions the code makes; a reader needs it to operate or change the subject safely; and no other current owner states it; a sentence that fails one of the three is not promoted. A rejected choice and an unmet need are not statements about the implementation | none | none |
+| DOCUMENTATION-PROTOCOL-R277 | Removing a promoted or abandoned Stage 02 document, or a promoted part of one | Required: a reviewer who did not write the change compares the original with the new owners and finds no lost current meaning, and the owner approves the removal of the named document or part, for which approval of the Plan or change that names it counts | none | change description or Task |
+| DOCUMENTATION-PROTOCOL-R278 | Stage 02 documents already implemented when R273 took effect (2026-12-31) | Required: promote them in small batches by tier; each stays valid until its own batch is merged or, in a staged promotion, until its new owner is current; forbidden: one bulk move | none | none |
 | DOCUMENTATION-PROTOCOL-R264 | Durable document | Forbidden: adding a new historical quotation or historical evidence table, or treating the `source: Git history` label as a recovery pointer; the commit and tag history of managed heads and tags was reset on 2026-12-16 (P17) | none | none |
 | DOCUMENTATION-PROTOCOL-R265 | A document under a numbered subfolder of `docs/00.workspace/` (`01.project` to `06.maintenance`, including `02.architecture/01.descriptions` and `02.architecture/02.decisions`) | Required: name it `NNNN-kebab-case.md` (four-digit number, lowercase kebab-case); `README.md`, `AGENTS.md` and `CLAUDE.md` keep their reserved names; number without gaps, and apply a rename together with every reference to the file | none | none |
 | DOCUMENTATION-PROTOCOL-R266 | Temporary request work | Required: keep it in the ignored `.workspace/<request-id>/` and remove it after its last use; the legacy `_workspace/` moves out per request; `.workspace-memory/` and `.worktrees/` keep their separate roles | none | none |
@@ -498,8 +504,8 @@ links or external HTTP checks at commit.
   lists every declared FR and NFR once, with the declaration as its Statement.
   A declaration in an approved Requirement Package that has no modal verb binds
   as `must`; one written with `should` or `could` takes that priority. A
-  Description owns current structure; an ADR owns one
-  consequential choice. Preserve accepted decisions and use explicit
+  workspace Description owns current structure, a product Description a design
+  until it is promoted; an ADR owns one consequential choice. Preserve accepted decisions and use explicit
   supersession when the choice changes.
 - Place architecture views in the sections the Description profile registers:
   context and scope in the boundary section, building blocks, interfaces and
@@ -549,7 +555,8 @@ links or external HTTP checks at commit.
   Product backup and restore procedures stay with their Operations Runbook,
   and agent execution policy stays with its canonical governance owner.
 - An Operations Policy owns obligations, prohibitions, exceptions, accountable
-  owners, enforcement, and review cadence. It does not own command sequences or
+  owners, enforcement, and review cadence, and the product decision behind them
+  with its reason and rejected choices. It does not own command sequences or
   redefine agent governance rules governing agents.
 - A Runbook states its trigger, prerequisites, approval and safety boundaries,
   blast radius, ordered actions, expected signals, verification, recovery,
@@ -641,12 +648,14 @@ of external templates.
 
 ### Document Retention and Retirement
 
-Retirement is a disposition inside the current approved Task, never a new Spec
+Retirement is a disposition inside the current approved Task, or inside the
+approved change when no Spec applies, never a new Spec
 project of its own, and a closed Spec gets no new standing verification
 pipeline. Retention follows lifecycle and ownership. Age and document count are
 never retention criteria. A document is retained while it owns current
 behavior, structure, decision, or procedure. It is retired when its status is
-terminal, or it is replaced as the retirement preconditions allow, and its
+terminal, or it is replaced, promoted or abandoned as the retirement
+preconditions allow, and its
 still-current meaning has moved to a canonical owner.
 These rules govern development documents only. Operational data and backups
 keep the retention their Stage 05 owners set, and shared agent memory keeps
@@ -738,7 +747,9 @@ Retire a package or a standalone document only when all of these hold.
 1. Its profile/status pair is eligible in the Registry's
    `archive_retention.disposition_entry_statuses` map, or it is an ADR or
    Architecture Description whose replacing ADR or Description, carrying its
-   summary, lands in the same change. Lifecycle terminality and
+   summary, lands in the same change, or it is a product ADR or Architecture
+   Description whose promotion or abandonment is confirmed
+   ([R277](#promotion-of-a-temporary-architecture-document)). Lifecycle terminality and
    disposition eligibility are separate: neither one grants an automatic
    removal.
 2. Every still-current obligation, decision, structure, or procedure it owns is
@@ -747,8 +758,11 @@ Retire a package or a standalone document only when all of these hold.
    promotion), and its lineage is summarized in that owner's lineage section:
    Traceability in a Requirement Package, Related Documents / Currentness and
    Lineage in a workspace Architecture Description, 지속 운영 문서 승격 계획 in
-   a product Architecture Description, and Authority and Effect in an ADR.
-3. Every inbound consumer is updated in the same logical change.
+   a product Architecture Description, and Authority and Effect in an ADR. A
+   Stage 05 owner needs no lineage section: the record below holds the map.
+3. Every inbound consumer is updated in the same logical change, or, in a
+   [staged promotion](#promotion-of-a-temporary-architecture-document), before
+   its last change.
 4. Its artifact number is added to the Registry `reserved_history` of its
    identity space in the same change.
 5. Everything a reader will still need is already in its current owner; the
@@ -758,8 +772,91 @@ Retire a package or a standalone document only when all of these hold.
 A package is never retired because it is old, because a count was exceeded, or
 because nothing currently links to it. Missing inbound links are a defect to
 investigate, not permission to delete. Record the summary map and consumer
-cutover in the current Task. Age may trigger a disposition review. It never
+cutover in the current Task, or in the change description when no Spec
+applies. Age may trigger a disposition review. It never
 triggers a deletion.
+
+### Promotion of a temporary architecture document
+
+`docs/02.architecture/` holds only design that is not implemented yet.
+`docs/00.workspace/02.architecture/` holds only structure that exists now, of
+the workspace and of the product, in separate documents. The code and the
+configuration show what is implemented, not the status of a document. A design
+that stays in Stage 02 says in its first section which part of the current
+Description it will change.
+
+The [implemented platform map](../02.architecture/01.descriptions/0007-implemented-docker-platform-architecture.md)
+is the baseline Description of the Docker platform. It stays a map: a tier
+whose structure needs more room has its own workspace Description, and the map
+links it.
+
+Promotion moves meaning, not files: write the sentence for its new owner, so
+that it reads without the original.
+
+| Content of the Stage 02 document | Owner after promotion |
+| --- | --- |
+| Component, boundary, dependency or main flow | The baseline Description, or the Description of the tier |
+| Invariant, trust boundary, source of truth, behavior when an outside system fails or refuses, accepted risk | The same Description, in its boundary, `Failure and Recovery`, `Constraints` or `Risks` section |
+| Quality target | The target in the Stage 01 Requirement Package; how the structure meets it in the `Quality Attributes` of the Description |
+| Rule, limit, membership list or decision that operators or many files use as the current rule | The policy that owns the control, in Stage 05 or `docs/00.workspace/`, with the reason and the rejected choices in a subsection below its rule table |
+| Any other decision still in force, or a rejected choice that is kept | See the decision order below |
+| Function that is switched off on purpose | With its decision, wherever the order below puts it, and the condition to switch it on |
+| Procedure, check or recovery step | The Stage 05 Runbook |
+| Use of a service | The Stage 05 Guide |
+| Exact value, version, port or image | The configuration file; the policy owns the rule and names the file |
+| Interface, data or message format promised to others | The Requirement Package or the contract file, which may be outside `docs/` |
+| Rule for people and agents | The Stage 00 policy or agent governance |
+| Requirement Mapping, review history and replaced text | None; it ends with the document, and the change record names the original |
+
+A decision goes to the first owner that fits:
+
+1. the policy that owns the control the decision sets;
+2. a workspace ADR (`WS-ADR-####`), when the decision is hard to reverse, binds
+   several components, guards a trust boundary or has parts that depend on each
+   other;
+3. one row under `Related Documents` / `Decisions` of the Description: the choice, the
+   reason, the rejected choices and when to look again. Without a workspace ADR
+   that row is the record of the reason, not a copy of one.
+
+Work through one batch in this order.
+
+1. List the content of each document with its owner from the table. Start from
+   its section `지속 운영 문서 승격 계획`; `target_persistent_owner`, where it
+   is set, names the main owner, and the table decides each part. Then find
+   every consumer: documents and their `parent_ids`, code and comments, configuration, tests, LABs,
+   `CODEOWNERS` and path lists. Search for the file name and for the
+   `PROD-AD-####` or `PROD-ADR-####` identity.
+2. Compare each sentence with the implementation, not with another document.
+   When they differ, settle which one is right first.
+3. Write the owners in the form of the receiving document.
+4. Switch every consumer that relies on the document to the new owner, first
+   the checks that read it as the authority. A record of a past event keeps its
+   text ([document relations](0001-document-relations.md)). An ADR that stays
+   takes the Requirement Package of a removed Description as its parent.
+5. Have the original compared with the new owners (R277).
+6. Record in the change description, or in the Task when a Spec applies, the
+   original with its commit, each new owner, and what was not promoted with the
+   reason.
+7. Delete the original and its index link, and reserve its number (R247). Of a
+   partly implemented document, cut the promoted part and raise its version;
+   its number stays in use.
+
+One change does steps 3 to 7 when it stays reviewable. When a document has too
+many consumers, or its owner is a new document, promote it in stages.
+
+1. A new owner merges first in its initial status, with steps 1 to 3 done. The
+   original is unchanged and stays in force.
+2. The next change does step 5 and makes the owner current. From then on it is
+   the only authority, and the first line of the original names it and says that
+   the original is no longer changed. An owner that already exists starts here,
+   with steps 1 to 3 and 5.
+3. Step 4 follows, in as many changes as needed.
+4. The last change does steps 6 and 7.
+
+Promote first a Description that says something else than the baseline, then a
+decision that the implementation has left behind, and last a decision that many
+documents and tests cite as the current rule. An ADR and the ADR that amends it
+move together.
 
 ### Implementation coverage
 
@@ -794,7 +891,7 @@ Named checks cover the rules whose Enforcement names one; the other rules name n
 - Frameworks: no named check (R196-R203).
 - Routing: no named check (R204-R206).
 - Retention: no named check (R207-R212, R215-R230, R236-R237, R240-R242, R267); R213's archive fields are checked by the document metadata check.
-- Retirement: no named check (R243-R248, R252-R257); the cutover rules R262 and R263 name their regression tests.
+- Retirement: no named check (R243-R248, R252-R257, R273-R278); the cutover rules R262 and R263 name their regression tests.
 - Rest on review or a manual record, as the policy states: R193.
 - The policy states that a missing or over-interval `next_review_at` is rejected, and that a moved role's old form or placeholder-only section is rejected, but names no check for either.
 - The language check is a heuristic: it cannot judge meaning, does not judge text too short to measure, and counts an unrecognized structure token as Latin letters.

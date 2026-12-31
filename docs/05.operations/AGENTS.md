@@ -1,13 +1,13 @@
 ---
 title: "Operations Agent Guide"
-version: "1.0.5"
+version: "1.0.6"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Operations Agent Guide
   layer: agent
-updated: "2026-12-23"
+updated: "2026-12-31"
 ---
 
 # Operations Agent Guide
@@ -25,8 +25,8 @@ and their READMEs.
 
 #### Non-goals
 
-Product requirements and architecture belong to Stage 01 and Stage 02; change
-execution belongs to the Stage 03 Task.
+Product requirements belong to Stage 01, and designs that are not promoted yet
+to Stage 02; change execution belongs to the Stage 03 Task.
 
 ### Instruction Precedence
 

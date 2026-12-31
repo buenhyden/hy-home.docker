@@ -1,13 +1,13 @@
 ---
 title: "Document Lifecycle Governance Architecture"
-version: "5.0.7"
+version: "5.0.8"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-AD-0002"
 created: "2026-09-01"
 ---
@@ -134,11 +134,12 @@ trusted approval is resolved through
 [Approval Boundaries](../../04.quality/0001-approval-boundaries.md#authorization-source-and-records).
 
 Retirement summarizes the removed record's still-current substance into its
-durable owner's lineage section (Stage 00, Stage 01, Stage 05 or agent
-governance; Stage 02 only for active temporary design lineage before promotion)
-and deletes the original in the same change. The Registry `reserved_history`
-gains its number and never loses one. Current documents do not link into Stage
-98 or name a retired identity in a typed reference.
+durable owner (Stage 00, Stage 01, Stage 05 or agent governance; Stage 02 only
+for active temporary design lineage before promotion), in its lineage section
+where its form has one, and deletes the original in the same change, or, in a
+staged promotion, in the last change of that promotion. The Registry
+`reserved_history` gains its number and never loses one. Current documents do
+not link into Stage 98 or name a retired identity in a typed reference.
 
 Stage 02 product designs and Stage 03 Spec packages are temporary. When their
 work ends, still-current substance is promoted into a durable owner
