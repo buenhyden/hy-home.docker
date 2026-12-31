@@ -1,13 +1,13 @@
 ---
 title: "Analytics Services Requirements"
-version: "2.1.1"
+version: "2.1.2"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "requirements"
 artifact_id: "REQ-0005"
 created: "2026-03-26"
@@ -21,7 +21,7 @@ created: "2026-03-26"
 
 The platform needs time-series history, full-text log search, SQL stream
 processing into shared tables, and interactive SQL over those tables. Time-series
-history is owned by the DEV TimescaleDB engine (PROD-ADR-0012) and log search by
+history is owned by the DEV TimescaleDB engine ([POL-0100](../05.operations/02.policies/05.databases-and-storage/0100-development-database.md)) and log search by
 OpenSearch only in the `labs/opensearch-cluster` LAB since the HOME single node
 retired on 2026-12-05. Stream processing and SQL analysis over Iceberg
 tables are optional capabilities that run only in the standalone
@@ -74,7 +74,7 @@ tier. A LAB reaches a HOME service only through an approved endpoint input.
 
 | Requirement ID | Statement | Rationale | Acceptance | Priority |
 | --- | --- | --- | --- | --- |
-| REQ-0005-FR-0001 | Provide a dedicated write and query interface for time-series data. | The platform needs time-series history; a home automation user queries a year of sensor history from a dashboard. | InfluxDB is retired (PROD-ADR-0012) and nothing current deploys it; time-series history uses DEV TimescaleDB tables, and a hypertable is created only for a named consumer. | must |
+| REQ-0005-FR-0001 | Provide a dedicated write and query interface for time-series data. | The platform needs time-series history; a home automation user queries a year of sensor history from a dashboard. | InfluxDB is retired ([POL-0100](../05.operations/02.policies/05.databases-and-storage/0100-development-database.md)) and nothing current deploys it; time-series history uses DEV TimescaleDB tables, and a hypertable is created only for a named consumer. | must |
 | REQ-0005-FR-0003 | Provide full-text search over collected logs. | The platform needs full-text log search; an SRE searches logs within seconds. | OpenSearch exists only as the three-node `labs/opensearch-cluster` LAB with its own secrets, data and health check boundary; HOME declares no search engine since 2026-12-05, and latency is claimed only with separate benchmark evidence. | must |
 | REQ-0005-FR-0005 | Write events to an Iceberg table via SQL-based stream processing, resuming from the last checkpoint after a failure. | The platform needs SQL stream processing into shared tables; a data engineer processes Kafka events with SQL into a table. | Flink writes to an Iceberg table by batch and by checkpointed streaming INSERT and resumes from its checkpoint; this passed live acceptance on 2026-09-24, and the lakehouse LAB form has static rendering evidence only. | must |
 | REQ-0005-FR-0006 | Provide interactive SQL queries against Iceberg tables. | The platform needs interactive SQL over shared tables; a data scientist derives trends with SQL queries against them. | Trino reads the table Flink wrote and the data quality suite passes through Trino, which passed live acceptance on 2026-09-24 before the move to the lakehouse LAB; interactive latency is claimed only with separate benchmark evidence. | must |
@@ -105,7 +105,7 @@ document governs it.
 
 #### Acceptance Conditions
 
-- **REQ-0005-FR-0001**: InfluxDB is retired (PROD-ADR-0012) and nothing
+- **REQ-0005-FR-0001**: InfluxDB is retired ([POL-0100](../05.operations/02.policies/05.databases-and-storage/0100-development-database.md)) and nothing
   current deploys it. Time-series history uses DEV TimescaleDB tables; a
   hypertable is created only for a named consumer.
 - **REQ-0005-FR-0003**: OpenSearch exists only as the three-node
@@ -132,5 +132,6 @@ Each condition is judged by reviewing the documented engine boundaries and the a
 - **Spec**: the analytics LAB migration Spec and the earlier lakehouse adoption Spec (which removed ksqlDB and StarRocks) were retired before the P17 cutover; this requirement and PROD-AD-0012 hold what remains current.
 - **Guide**: [Operations guides](../05.operations/01.guides/README.md)
 - **Current owner**: [LAB Promotion Policy](../05.operations/02.policies/15.labs/0107-lab-promotion.md)
-- **A retired Spec** captured the Hermes report source; PROD-ADR-0020 holds the contract.
+- **A retired Spec** captured the Hermes report source; the research ended on
+  2026-12-24 and [POL-0053](../05.operations/02.policies/08.workflows-and-automation/0053-n8n.md) records what remains.
 - **Retired domain Spec** (data-analytics): replaced by the data-analytics guides, policies and runbooks in the operations catalog under `docs/05.operations/`.

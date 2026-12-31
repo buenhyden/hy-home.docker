@@ -1,13 +1,13 @@
 ---
 title: "Valkey Cluster Operations Policy"
-version: "3.0.3"
+version: "3.0.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0022"
 parent_ids:
@@ -27,7 +27,7 @@ next_review_at: "2027-05-13"
 #### Authority
 
 - Runtime source: [Valkey Cluster Compose](../../../../labs/valkey-cluster/docker-compose.yml).
-- Artifact: `POL-0022`; parent: `PROD-AD-0004`.
+- Artifact: `POL-0022`; parent: `REQ-0004`.
 - Runtime authority는 연결된 Compose/source 파일에 남는다; 정확한 pin도 그 파일에 있다.
 
 ### Applies To

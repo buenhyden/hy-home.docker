@@ -1,13 +1,13 @@
 ---
 title: "Development Database Source Preflight Runbook"
-version: "1.2.4"
+version: "1.2.5"
 type: "operation/runbook"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "RUN-0100"
 parent_ids:
@@ -29,7 +29,7 @@ next_review_at: "2027-05-13"
 ### Targets
 
 - Artifact: `RUN-0100`; parent guide: `GDE-0100`.
-- Governing source contract: POL-0100, REQ-0018과 PROD-AD-0024.
+- Governing source contract: POL-0100과 REQ-0018.
 - Static implementation authority: `infra/04-data/dev-db/docker-compose.yml`.
 
 - [Development database guide](../../01.guides/05.databases-and-storage/0100-development-database.md)

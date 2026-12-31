@@ -1,13 +1,13 @@
 ---
 title: "Analytics Tier Architecture Description"
-version: "3.0.2"
+version: "3.0.3"
 type: "sdlc/product-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: product
-updated: "2026-12-23"
+updated: "2026-12-31"
 artifact_id: "PROD-AD-0012"
 parent_ids:
 - "REQ-0005"
@@ -31,14 +31,14 @@ are standalone LAB entrypoints (`labs/lakehouse/docker-compose.yml`, `labs/dbt/d
 HOME stores only through approved LAB endpoint inputs; `infra/12-analytics` holds
 no root package. The former description
 covered only `04-data/analytics` storage engines; PROD-ADR-0022 makes the storage
-versus processing boundary explicit. The single-node OpenSearch was retired on 2026-12-05; InfluxDB is retired (PROD-ADR-0012).
+versus processing boundary explicit. The single-node OpenSearch was retired on 2026-12-05; InfluxDB is retired (POL-0100).
 
 ### Context
 
 The owners of shared stores, events, scheduling and telemetry are named under 설계 대상과 제품 경계. LAB packages reach HOME stores only through approved LAB endpoint inputs. Related material:
 
 - [Analytics packages](../../../infra/12-analytics/README.md) and [LAB sources](../../../labs/README.md)
-- [Data architecture](0004-data-architecture.md)
+- [platform map](../../00.workspace/02.architecture/01.descriptions/0007-implemented-docker-platform-architecture.md)
 
 ### Constraints
 
@@ -62,8 +62,8 @@ Optional profiles, network/secret boundaries, loopback-only interfaces and the s
 
 | Interface | Producer | Consumer | Contract | Failure |
 | --- | --- | --- | --- | --- |
-| Flink stream/batch SQL and Iceberg catalog | Flink (`lab-lakehouse`) | Iceberg tables on SeaweedFS | SeaweedFS Iceberg catalog; [Data architecture](0004-data-architecture.md) | The description records no failure handling for this interface. |
-| Spark batch and Iceberg table maintenance | Spark (`lab-lakehouse`) | Iceberg tables on SeaweedFS | SeaweedFS Iceberg catalog; [Data architecture](0004-data-architecture.md) | The description records no failure handling for this interface. |
+| Flink stream/batch SQL and Iceberg catalog | Flink (`lab-lakehouse`) | Iceberg tables on SeaweedFS | SeaweedFS Iceberg catalog; [platform map](../../00.workspace/02.architecture/01.descriptions/0007-implemented-docker-platform-architecture.md) | The description records no failure handling for this interface. |
+| Spark batch and Iceberg table maintenance | Spark (`lab-lakehouse`) | Iceberg tables on SeaweedFS | SeaweedFS Iceberg catalog; [platform map](../../00.workspace/02.architecture/01.descriptions/0007-implemented-docker-platform-architecture.md) | The description records no failure handling for this interface. |
 | Trino SQL over the Iceberg catalog | Trino (`lab-lakehouse`) | Great Expectations and Superset | SeaweedFS Iceberg catalog | The description records no failure handling for this interface. |
 | Superset BI | Superset (`lab-superset`) | Data engineers and analysts | Keycloak OIDC | The description records no failure handling for this interface. |
 | dbt PostgreSQL transformations | PostgreSQL | dbt (`lab-dbt`) | Feature-owned grants and schema | The description records no failure handling for this interface. |
@@ -126,7 +126,7 @@ static source validation. Runtime version pins remain in Compose/Dockerfiles.
 ### Decisions
 
 - [PROD-ADR-0022](../02.decisions/0022-home-lab-membership.md)
-- [PROD-ADR-0012](../02.decisions/0012-dev-timescale-influx-retirement-and-load-tools.md)
+- [POL-0100](../../05.operations/02.policies/05.databases-and-storage/0100-development-database.md)
 
 ### Requirement Mapping
 

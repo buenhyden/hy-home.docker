@@ -1,13 +1,13 @@
 ---
 title: "Backup and Restore Policy"
-version: "2.6.14"
+version: "2.6.15"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0021"
 parent_ids:
@@ -125,7 +125,7 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
 | POL-0021-R43 | 항상 | 필수: engine secret/certificate는 이 subject의 credential 계약을, 앱 인증 연동은 `POL-0079`를, source 반영·재기동은 `POL-0006`을, 보존·삭제는 `POL-0021`의 적용 통제를 따른다 | none | none |
 | POL-0021-R44 | 소유 artifact·복구 지점·expiry가 불명확할 때 | 필수: 삭제/재생성을 중단한다 | none | none |
 | POL-0021-R45 | 항상 | 금지: 기존 Exceptions 외의 새 예외를 승인된 것으로 간주 | none | none |
-| POL-0021-R46 | offsite 상한 override | 금지: `BACKUP_OFFSITE_MAX_BYTES`로 R2 상한을 올린다. override는 상한을 낮추기만 한다 | none | none |
+| POL-0021-R46 | offsite 상한 override | 금지: 새 owner 결정 없이 R2 상한을 올린다. `BACKUP_OFFSITE_MAX_BYTES`는 상한을 낮추기만 하며, `offsite.sh`의 기본값을 고치는 것도 같은 결정이 필요하다 | none | none |
 | POL-0021-R47 | offsite 실행 중 저장 크기를 읽을 수 없을 때 | 필수: 업로드하지 않고 exit 65로 실패한다(fail closed) | none | none |
 | POL-0021-R48 | WAL 수준 원격 RPO(`repo2-type=s3`) 필요 | 필수: 새 owner 결정을 이 정책에 기록한 뒤에만 도입한다 | 수동 | none |
 | POL-0021-R49 | OpenBao unseal에 cloud KMS 선택 | 필수: 그 KMS가 R2 provider 계정을 공유하는지 먼저 결정한다 | 수동 | none |
@@ -141,7 +141,7 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
    `BACKUP_STATE_REPO_DIR`(system SSD)는 data-disk state의 복사본을,
    `BACKUP_HOST_REPO_DIR`(data disk)는 `secrets/`와 `.env`, LLM Wiki 철회 기록의 복사본을 담는다. 철회 기록은 dev-pg의 WAL을 담는 state set보다 나중에 저장해야 하므로 host set에만 둔다;
    orchestrator는 자신의 source와 같은 filesystem에 있거나 그 안에 있는
-   repository를 거부한다. 서로 다른 filesystem이 같은 physical disk일 수 있으므로 물리 매핑 검증은 별도 필수다. 오프사이트(PROD-ADR-0018): 로컬 backup과 check가
+   repository를 거부한다. 서로 다른 filesystem이 같은 physical disk일 수 있으므로 물리 매핑 검증은 별도 필수다. 오프사이트(선택 이유는 아래 "원격 사본을 Cloudflare R2에 둔 이유"): 로컬 backup과 check가
    성공하면 `restic-offsite`가 두 Restic repository의 snapshot을, state
    set 안의 pgBackRest repository까지 포함해 bucket lock이 걸린 Cloudflare R2
    repository 하나로 복사한다. host의 token은 object를 쓸 수 있지만 bucket을
@@ -178,6 +178,36 @@ report가 달리 입증하기 전까지 모든 restore는 계획된 절차로 �
    않는다.
 8. Destructive recovery, cutover, cleanup, credential rotation, live service
    변경은 별도로 승인된 task가 필요하다. 이 policy는 이를 승인하지 않는다.
+
+#### 원격 사본을 Cloudflare R2에 둔 이유
+
+로컬 repository는 source와 다른 disk에 있지만 모두 한 host에 있다. host 도난·화재·침수·전원
+사고, 두 disk의 동시 손상, host를 암호화하는 ransomware가 일어나면 모든 사본을 잃는다.
+원격 사본은 host를 잃어도 복구할 수 있고, client에서 암호화해 원격에는 암호문만 보이며,
+host와 함께 사라지는 OpenBao에 의존하지 않고, 새 credential이 적고 무인으로 돌며,
+ransomware나 실수로 지울 수 없고, owner 상한 10 GB를 넘지 않아야 한다. 소유자
+`@buenhyden`이 정했으며 2026-11-06부터 적용한다(10 GB 상한은 2026-10-20 결정).
+
+| 선택 | 결과 | 이유 |
+| --- | --- | --- |
+| Cloudflare R2에 Restic repository 하나 | 채택 | 10 GB까지 무료 구간이 있고 egress가 무료이며 bucket 하나로 좁힌 token을 쓴다. 무인 timer로 host 손실을 막는다 |
+| Backblaze B2 | 선택하지 않음 | 쓸 수 있는 안이었다. R2를 고른 차이는 따로 기록되어 있지 않다 |
+| Wasabi, S3 Glacier Instant Retrieval | 거절 | 작은 repository에 Wasabi는 1 TB 최소 과금이, Glacier는 `check`·`prune`의 retrieval 비용이 맞지 않는다 |
+| 두 번째 로컬 disk 또는 USB 교대 | 거절 | 연결해 둔 disk는 host 사고를 함께 겪고 교대는 끊기기 쉽다 |
+| 다른 장비의 SFTP·rest-server | 거절 | 상대 장비의 가용성·신뢰와 새 network 경로에 의존한다 |
+| 미루기 | 거절 | host를 잃으면 모두 잃는다 |
+
+받아들인 비용은 다음과 같다. 상한에 닿으면 owner가 정리할 때까지 업로드가 멈추고 원격
+사본은 낡는다. 원격 사본은 `secrets/` 전체와 OpenBao unseal share(SEC-003)를 BKP-003 하나로
+담으므로 BKP-003과 R2 접근이 함께 새면 모든 secret이 노출된다. R2 계정은 원격 사본의 새
+단일 장애점이다.
+
+업로드 거부 상한은 낮출 수 있지만 새 owner 결정 없이 올리지 않는다. 채택 때 9 GB였고,
+2026-11-25에 7.5 GB로 낮췄다. 2026-12-24에는 업로드가 거부되고 2026-12-22의 `prune`이 30일
+lock 아래에서 아무것도 비우지 못해 8.5 GB로 올렸다.
+
+다시 볼 때: WAL 수준의 원격 RPO가 필요해지거나(`POL-0021-R48`), OpenBao unseal에 cloud
+KMS를 고르거나(`POL-0021-R49`), owner가 정리해도 상한 때문에 업로드가 계속 거부될 때.
 
 #### Development backup chain
 

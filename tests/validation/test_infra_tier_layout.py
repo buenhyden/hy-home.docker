@@ -117,7 +117,7 @@ class TierLayoutTests(unittest.TestCase):
         self.assertGreaterEqual(sum(r == "job" for r in roles.values()), 19)
 
     def test_retired_influxdb_has_no_active_deployment(self):
-        # PROD-ADR-0012: absence from the deployable model, not a repository-wide
+        # POL-0100-R27: absence from the deployable model, not a repository-wide
         # string ban; history and research keep their wording.
         includes = yaml.safe_load((ROOT / "docker-compose.yml").read_text())["include"]
         self.assertFalse(any("influxdb" in str(path) for path in includes))

@@ -1,13 +1,13 @@
 ---
 title: "04-Data Optimization Hardening Operations Policy"
-version: "2.3.3"
+version: "2.3.4"
 type: "operation/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0030"
 parent_ids:
@@ -27,7 +27,7 @@ next_review_at: "2027-05-13"
 
 #### Authority
 
-- Artifact: `POL-0030`; parent: `PROD-AD-0004`.
+- Artifact: `POL-0030`; parent: `REQ-0004`.
 - Runtime 권한은 연결된 Compose/소스 파일에 남아 있으며, 정확한 pin도 그곳에 있다.
 
 ### Applies To
