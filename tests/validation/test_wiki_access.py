@@ -194,6 +194,17 @@ class AccessPolicyTests(unittest.TestCase):
             with self.subTest(label):
                 self.assertRefused(mutate, fragment)
 
+    def test_a_caller_may_add_or_add_and_remove(self):
+        def both(policy):
+            app = _principal(policy, "receiver-library")
+            app["scopes"].append("document:remove")
+            app["grants"]["library"].append("remove")
+
+        # The grant itself is a separate decision of the owner; today the app only adds.
+        app = _principal(DATA["policy"], "receiver-library")
+        self.assertEqual(["document:add"], app["scopes"])
+        self.assertEqual([], self.errors(both))
+
     def test_the_right_to_add_files_stands_alone(self):
         def app(policy):
             return _principal(policy, "receiver-library")
@@ -205,8 +216,30 @@ class AccessPolicyTests(unittest.TestCase):
             library(policy)["scopes"].append("evidence:read")
             app(policy)["scopes"].append("evidence:read")
 
-        only = "document:add needs the library route"
-        alone = "document:add stands alone and only adds files"
+        def removes_only(policy):
+            app(policy).update(
+                scopes=["document:remove"], grants={"library": ["remove"]}
+            )
+
+        def right_without_grant(policy):
+            app(policy)["scopes"].append("document:remove")
+
+        def grant_without_right(policy):
+            app(policy)["grants"]["library"].append("remove")
+
+        def hermes_removes(policy):
+            _principal(policy, "client-hermes-a")["scopes"].append("document:remove")
+
+        def the_host_changes_the_library(policy):
+            library(policy)["from"].append("A")
+            app(policy)["hosts"] = ["A"]
+            app(policy).pop("client", None)
+
+        def grant_without_any_right(policy):
+            _principal(policy, "wiki-dispatch")["grants"]["library"] = ["remove"]
+
+        only = "the library rights need the library route"
+        alone = "the library rights are add, or add and remove, and nothing else"
         cases = {
             "the app reads too": (also_reads, alone),
             "the route reads too": (also_reads, only),
@@ -214,8 +247,14 @@ class AccessPolicyTests(unittest.TestCase):
                 lambda p: library(p).update(kind="browser", auth="keycloak-sso"),
                 only,
             ),
-            "the route deletes": (
-                lambda p: library(p)["methods"].append("DELETE"),
+            "a caller of this host changes files": (the_host_changes_the_library, only),
+            "another caller holds the grant alone": (grant_without_any_right, alone),
+            "the app only removes": (removes_only, alone),
+            "the app removes without the grant": (right_without_grant, alone),
+            "the app has the grant without the right": (grant_without_right, alone),
+            "Hermes removes files": (hermes_removes, alone),
+            "the route patches": (
+                lambda p: library(p)["methods"].append("PATCH"),
                 only,
             ),
             "a route of this host adds files": (

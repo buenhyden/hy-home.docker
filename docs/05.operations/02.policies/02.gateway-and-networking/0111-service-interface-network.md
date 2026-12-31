@@ -1,6 +1,6 @@
 ---
 title: 'Service Interface Network Policy'
-version: "0.8.9"
+version: "0.8.10"
 type: operation/policy
 status: "active"
 owner: '@buenhyden'
@@ -89,7 +89,7 @@ network를 고를 뿐 격리를 만들지 않는다. service mesh나 추가 prox
 
 #### 서버 B 접근
 
-서버 B의 "사용 가능"은 각 router 행의 `b_access`에 적은 기능만을 뜻한다. SSO 경로는 브라우저 로그인 뒤 UI를, 자체 인증 경로는 그 서비스의 로그인이나 자격 증명으로 쓰는 기능을 쓴다. blog-export 조회·ACK, Wiki 조회, qdrant vault-notes API는 B 전용 source allowlist를 유지하고, attestation은 A 전용으로 남고, Hermes webhook과 `hermes-otlp`는 B의 Hermes만 쓴다. `ADMIN_UI_ALLOWED_CIDRS`를 쓰는 dozzle·redisinsight는 실제 값이 B를 포함하는지는 NET-W02-H01의 확인 항목이며, 완료 상태에 그 결과는 적혀 있지 않으므로 값이 바뀌면 다시 확인한다.
+서버 B의 "사용 가능"은 각 router 행의 `b_access`에 적은 기능만을 뜻한다. SSO 경로는 브라우저 로그인 뒤 UI를, 자체 인증 경로는 그 서비스의 로그인이나 자격 증명으로 쓰는 기능을 쓴다. blog-export 조회·ACK, Wiki 조회와 자료 보내기·바꾸기·지우기, qdrant vault-notes API는 B 전용 source allowlist를 유지하고, attestation은 A 전용으로 남고, Hermes webhook과 `hermes-otlp`는 B의 Hermes만 쓴다. `ADMIN_UI_ALLOWED_CIDRS`를 쓰는 dozzle·redisinsight는 실제 값이 B를 포함하는지는 NET-W02-H01의 확인 항목이며, 완료 상태에 그 결과는 적혀 있지 않으므로 값이 바뀌면 다시 확인한다.
 
 #### 최소 연결과 egress
 

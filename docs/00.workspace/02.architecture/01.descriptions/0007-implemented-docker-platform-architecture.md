@@ -1,6 +1,6 @@
 ---
 title: "Implemented Docker Platform Architecture"
-version: "0.2.12"
+version: "0.2.13"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -91,7 +91,7 @@ flowchart LR
   watch -.->|"scrape"| apps
   apps -.->|"inference"| peer
   data -.->|"backup"| offsite
-  gateway -.->|"reading routes"| wiki
+  gateway -.->|"scoped routes"| wiki
   wiki -.->|"SQL, vectors"| data
 -->
 ![Platform context: LAN clients reach the applications through the gateway, while Server B, Cloudflare R2 and the LLM Wiki lie outside the Compose project](../03.diagrams/platform-context.svg)
@@ -169,7 +169,7 @@ flowchart LR
 | --- | --- | --- | --- | --- |
 | Edge HTTPS & SSO routing | `01-gateway/traefik` & `02-auth` (`keycloak`, `oauth2-proxy`) | Internal clients and SSO-protected/native-OIDC backends | [Gateway Policy](../../../05.operations/02.policies/02.gateway-and-networking/0013-traefik.md), [Keycloak Policy](../../../05.operations/02.policies/03.identity-and-access/0014-keycloak.md), [OAuth2-Proxy Policy](../../../05.operations/02.policies/03.identity-and-access/0015-oauth2-proxy.md) | Fail-closed auth middleware refuses unauthenticated requests; dedicated `*_ingress_net` bridges prevent lateral traffic between unrelated backends |
 | Segmented per-flow networks | Root [`docker-compose.yml`](../../../../docker-compose.yml) (50 networks: 48 with explicit `10.250.x.0/24` IPAM plus external `project_net` and `hyhome-external-net`) | Every root service | [IPAM Guide](../../../05.operations/01.guides/02.gateway-and-networking/0077-ip-address-management.md) and [Service Interface Network Policy](../../../05.operations/02.policies/02.gateway-and-networking/0111-service-interface-network.md) | Services attach only to peer-specific bridges; internal bridges (`seaweed_internal`, `n8n_worker_runner_net`, `opsflow_*`, `wiki_ingress_net`) block direct external egress |
-| External LLM Wiki integration | `01-gateway/traefik`, `03-security/openbao`, `04-data` (`dev-pg`, `qdrant`), and `06-observability` | External `hy-home-llm-wiki` stack and Server B Hermes client | [RUN-0112 LLM Wiki Operations Runbook](../../../05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md), `infra/01-gateway/traefik/dynamic/wiki.yml`, and `infra/09-platform-ops/project-registration/wiki-consumer/` | Traefik returns `502` until the external Wiki runs; Server B IP allowlist and bearer-token pass-through gate `/mcp`, `/v1/search`, and `/v1/evidence/...` reads without SSO; failed indexing preserves the published Qdrant alias |
+| External LLM Wiki integration | `01-gateway/traefik`, `03-security/openbao`, `04-data` (`dev-pg`, `qdrant`), and `06-observability` | External `hy-home-llm-wiki` stack and Server B Hermes client | [RUN-0112 LLM Wiki Operations Runbook](../../../05.operations/03.runbooks/09.ai-and-search/0112-llm-wiki.md), `infra/01-gateway/traefik/dynamic/wiki.yml`, and `infra/09-platform-ops/project-registration/wiki-consumer/` | Traefik returns `502` until the external Wiki runs; Server B IP allowlist and bearer-token pass-through gate the reads (`/mcp`, `/v1/search`, `/v1/related`, `/v1/evidence/...`) and the library changes (`/v1/library...`) without SSO; failed indexing preserves the published Qdrant alias |
 | Secret material & OpenBao delivery | Local `secrets/` (85 Compose secrets) & `03-security/openbao` + `openbao-agent` | Root service containers | [OpenBao Policy](../../../05.operations/02.policies/04.security-and-secrets/0085-openbao.md) and [POL-0006 Infrastructure Optimization Governance](../../../05.operations/02.policies/01.common/0006-infrastructure-optimization-governance.md) | Sealed OpenBao halts new rendered-secret delivery until owner manual unseal; missing secret files fail Compose startup |
 | Telemetry & alerting pipeline | `06-observability` (`prometheus`, `alloy`, `loki`, `tempo`, `pyroscope`, `alertmanager`, `grafana`) | Exporters on `*_metrics_net`, OTLP emitters, and operators | [Observability Policies](../../../05.operations/02.policies/07.observability/README.md) | Scrape failures or stale backup/workflow heartbeats raise Prometheus/Alertmanager alerts; Loki and Tempo write to SeaweedFS on `object_net`, so its outage interrupts log and trace persistence, and their lost history is not restored but collected anew |
 | Scheduled backup & offsite sync | `09-platform-ops` (`restic`, `restic-offsite`, `backup-sqlite-export`) | Host `${DEFAULT_DATA_DIR}`, PostgreSQL/OpenBao/SQLite snapshots, and Cloudflare R2 | [RUN-0021 Backup and Restore](../../../05.operations/03.runbooks/10.platform-and-backup/0021-backup-and-restore.md) | Cap-exceeded R2 uploads refuse copy and raise `HyhomeBackupStale`; `.workspace-memory/` is explicitly excluded from backup |
@@ -187,7 +187,9 @@ flowchart LR
    backends route through `oauth2-proxy` forward-auth and reach their target
    only over a dedicated `*_ingress_net` bridge. For the external LLM Wiki
    (`hy-home-llm-wiki`), `infra/01-gateway/traefik/dynamic/wiki.yml` exposes
-   only scoped Hermes reading routes (`/mcp`, `/v1/search`, `/v1/evidence/...`)
+   only scoped routes to Server B: reading for Hermes and the Obsidian plugin
+   (`/mcp`, `/v1/search`, `/v1/related`, `/v1/evidence/...`), and adding, replacing
+   and deleting library files for the receiver app (`/v1/library...`),
    over the isolated `wiki_ingress_net` bridge using Server B IP allowlisting,
    rate/body limits, and bearer-token pass-through without SSO.
 2. **Data and Object Persistence Flow**: operational control-plane services

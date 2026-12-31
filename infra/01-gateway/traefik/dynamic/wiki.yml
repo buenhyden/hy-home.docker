@@ -9,8 +9,11 @@
 # caller of Hermes has the right evidence:read only, never page:propose: that grant in
 # the Wiki, not this file, keeps Hermes reading (owner, 2026-12-30).
 # Three more serve the hy-home.receiver app on the same PC, which sends PDF files and
-# links for the library and lists them (SPEC-0050 of the Wiki). Only its bearer has the
-# right document:add; the Wiki refuses the other two callers with 403. The body of a file
+# links for the library, lists them, and replaces or deletes a file (SPEC-0050 and
+# SPEC-0052 of the Wiki). Only its bearer has the right document:add; the Wiki refuses
+# the other two callers with 403. PUT and DELETE need document:remove, which the owner
+# grants in the Wiki only while a release with the trash (SPEC-0053) runs; without the
+# right they answer 403. The body of a file
 # streams through: the buffering middleware would write it to disk, so the Wiki counts
 # the bytes (20,000,000). The read limit of the entrypoint, 60 seconds from the headers,
 # ends a slow upload before the Wiki does.
@@ -63,7 +66,7 @@ http:
         - wiki-rate
       service: wiki-api
     wiki-library-files:
-      rule: Host(`wiki.{{ env "DEFAULT_URL" }}`) && Path(`/v1/library/files`) && Method(`POST`)
+      rule: Host(`wiki.{{ env "DEFAULT_URL" }}`) && Path(`/v1/library/files`) && (Method(`POST`) || Method(`PUT`) || Method(`DELETE`))
       entryPoints:
         - websecure
       tls: {}

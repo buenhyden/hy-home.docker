@@ -76,6 +76,8 @@ $Cases = @(
   Case 'file/wiki.yml/wiki-related' 'wiki' '/v1/related' @(422) 'POST'
   Case 'file/wiki.yml/wiki-evidence' 'wiki' "/v1/evidence/$Uuid/0" @(401)
   Case 'file/wiki.yml/wiki-library-files' 'wiki' '/v1/library/files?name=probe.pdf' @(401) 'POST'
+  Case 'file/wiki.yml/wiki-library-files (PUT)' 'wiki' '/v1/library/files?path=probe.pdf' @(401) 'PUT'
+  Case 'file/wiki.yml/wiki-library-files (DELETE)' 'wiki' '/v1/library/files?path=probe.pdf' @(401) 'DELETE'
   Case 'file/wiki.yml/wiki-library-links' 'wiki' '/v1/library/links' @(422) 'POST'
   Case 'file/wiki.yml/wiki-library-list' 'wiki' '/v1/library' @(401)
   Case 'wiki/jobs-unrouted' 'wiki' '/v1/jobs' @(404)
