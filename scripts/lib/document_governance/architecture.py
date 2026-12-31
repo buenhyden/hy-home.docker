@@ -337,7 +337,8 @@ def _load_workspace_architecture(
     unexpected = sorted(
         entry.name
         for entry in root.iterdir()
-        if entry.name not in {"01.descriptions", "02.decisions"}
+        # The link check reads the published figures (R269).
+        if entry.name not in {"01.descriptions", "02.decisions", "03.diagrams"}
     )
     if unexpected:
         raise ArchitectureDocumentError(
@@ -390,7 +391,7 @@ def load_architecture_documents(
         )
     actual_root_entries = root_names - {"AGENTS.md", "CLAUDE.md"}
     # Published diagrams (documentation protocol R269); the link check reads them.
-    unexpected = sorted(actual_root_entries - allowed_root_entries - {"assets"})
+    unexpected = sorted(actual_root_entries - allowed_root_entries - {"03.diagrams"})
     missing = sorted(allowed_root_entries - actual_root_entries)
     if unexpected or missing:
         detail = ", ".join(unexpected or missing)

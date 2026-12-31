@@ -1,13 +1,13 @@
 ---
 title: "Workspace Infrastructure, Compose Overlay and Supply-Chain Architecture"
-version: "0.1.2"
+version: "0.1.3"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-AD-0006"
 created: "2026-12-30"
 ---
@@ -54,37 +54,6 @@ operator-managed secret values under `secrets/` and `.env`, remote registries,
 and external hosts (such as Server B GPU inference). Per-service operating
 procedures remain owned by Stage 05 Guides, Policies, and Runbooks.
 
-**Diagram — Workspace Infrastructure, Overlay and Supply-Chain Control Plane**
-
-- **Scope**: Root Compose composition, 13 `infra/` tiers, profile vocabulary,
-  declared overlays, LAB isolation boundary, and static/supply-chain/readiness
-  verification lanes.
-- **Audience**: Operators, infrastructure maintainers, and security reviewers.
-- **Legend**: Boxes denote declarative manifests, topologies, or verification
-  controllers; arrows denote composition, projection, or validation flows.
-
-```mermaid
-flowchart LR
-  RootCompose["docker-compose.yml (Root Entry)"]
-  Tiers["infra/01-gateway .. 13-experience (13 Tiers)"]
-  Shared["common-optimizations.yml & compose-overlays.json"]
-  Vocab["POL-0078 Profile Vocabulary"]
-  Labs["labs/* (Isolated LAB Topologies)"]
-  PinProj["infra/tech-stack.versions.json (Derived Pin Projection)"]
-  StaticVal["validate-docker-compose.sh & check-all-hardening.sh"]
-  SupplyVal["check-supply-chain-policy.py & verify-sample-service-supply-chain.sh"]
-  Readiness["check-compose-core-readiness.sh & rehearse-sample-service-delivery.sh"]
-
-  RootCompose -->|"includes"| Tiers
-  Shared -->|"shared defaults & declared overlays"| Tiers
-  Vocab -->|"allowed profile selections"| StaticVal
-  Tiers -->|"digest pins"| PinProj
-  Tiers -->|"compose & hardening checks"| StaticVal
-  Tiers -->|"supply-chain policy check"| SupplyVal
-  Labs -->|"independent LAB validation"| StaticVal
-  Tiers -.->|"explicit local-isolated synthetic lane"| Readiness
-```
-
 ## 구성 요소와 인터페이스
 
 ### Building Blocks
@@ -99,6 +68,37 @@ flowchart LR
 | [`scripts/hardening/check-all-hardening.sh`](../../../../scripts/hardening/check-all-hardening.sh) | Static security and hardening gate across every tier (`leaf.infrastructure-hardening`) |
 | `labs/*` and [`scripts/operations/lab.py`](../../../../scripts/operations/lab.py) | Independent experiment topologies outside the root HOME stack with per-LAB entrypoints, secrets, and promotion contracts (`RUN-0107`) |
 | [`scripts/operations/check-compose-core-readiness.sh`](../../../../scripts/operations/check-compose-core-readiness.sh), [`scripts/security/verify-sample-service-supply-chain.sh`](../../../../scripts/security/verify-sample-service-supply-chain.sh), [`scripts/operations/rehearse-sample-service-delivery.sh`](../../../../scripts/operations/rehearse-sample-service-delivery.sh) | Explicitly invoked local-isolated readiness, digest-bound supply-chain, and canary/rollback rehearsal lanes using synthetic inputs and task-owned Compose projects |
+
+**Diagram — What Declares and What Checks the Infrastructure**
+
+- **Scope**: the tracked declarations and the checks that read them. Running
+  containers and the contents of a tier are left out. So is the supply-chain
+  check: it reads its own policy files and the sample service, not the images of
+  the tiers.
+- **Audience**: infrastructure maintainers and security reviewers.
+- **Legend**: in the figure. The highlighted folders declare every HOME service.
+
+<!-- DIAGRAM:START id="compose-control-plane" type="architecture"
+mermaid:
+flowchart LR
+  shared["Shared defaults<br/>overlays, exceptions"]
+  root["Root Compose<br/>include list"]
+  tiers["Tier folders<br/>infra/01 to infra/13"]
+  pins["Version projection<br/>image pins"]
+  static["Static checks<br/>Compose, hardening"]
+  ready["Readiness lanes<br/>synthetic, on request"]
+  profiles["Profile vocabulary<br/>allowed selections"]
+  labs["LAB folders<br/>own Compose projects"]
+  root ==>|"includes"| tiers
+  shared ==>|"extends"| tiers
+  tiers ==>|"projects"| pins
+  tiers ==>|"render"| static
+  tiers -.->|"rehearse"| ready
+  profiles ==>|"names"| static
+  labs ==>|"render"| static
+-->
+![Infrastructure control plane: the root Compose file includes the tier folders, pins are projected from them, and static checks and readiness lanes read them](../03.diagrams/compose-control-plane.svg)
+<!-- DIAGRAM:END -->
 
 **Diagram — Firecrawl API Image Pipeline**
 
@@ -128,7 +128,7 @@ flowchart LR
   build ==>|"COPY dist, node_modules, native, BUILD_SHA"| runtime
   runtime ==>|"run"| api
 -->
-![Firecrawl API image pipeline: the source, go-build and build stages hand their results to the slim runtime stage](../../assets/diagrams/firecrawl-api-image-pipeline.svg)
+![Firecrawl API image pipeline: the source, go-build and build stages hand their results to the slim runtime stage](../03.diagrams/firecrawl-api-image-pipeline.svg)
 <!-- DIAGRAM:END -->
 
 ### Interfaces

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1040" height="352" viewBox="0 0 1040 352" data-mermaid-sha256="f9315a7d9f378409006b6c0ea2a075d93728c5a9ef60494def0bdf3dc65d8b01" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="candidate-gate-flow-title candidate-gate-flow-desc" id="candidate-gate-flow-root">
+<title id="candidate-gate-flow-title">From a pull request to main</title>
+<desc id="candidate-gate-flow-desc">Routing selects the checks, the core and document jobs run them, and one required job decides whether the pull request may merge.</desc>
+<defs>
+<marker id="candidate-gate-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+<marker id="candidate-gate-flow-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+<marker id="candidate-gate-flow-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+</defs>
+<rect width="1040" height="352" fill="#f5f5f5"/>
+<path d="M 128,152 L 168,152" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#candidate-gate-flow-arrow)"/>
+<path d="M 312,144 L 336,144 Q 344,144 344,136 L 344,80 Q 344,72 352,72 L 376,72" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#candidate-gate-flow-arrow)"/>
+<path d="M 312,160 L 336,160 Q 344,160 344,168 L 344,224 Q 344,232 352,232 L 376,232" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#candidate-gate-flow-arrow)"/>
+<path d="M 536,72 L 560,72 Q 568,72 568,80 L 568,136 Q 568,144 576,144 L 600,144" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#candidate-gate-flow-arrow-accent)"/>
+<path d="M 536,232 L 560,232 Q 568,232 568,224 L 568,168 Q 568,160 576,160 L 600,160" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#candidate-gate-flow-arrow)"/>
+<path d="M 736,152 L 792,152" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#candidate-gate-flow-arrow)"/>
+<path d="M 864,144 L 876,144 Q 884,144 884,136 L 884,80 Q 884,72 892,72 L 904,72" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#candidate-gate-flow-arrow)"/>
+<path d="M 864,160 L 876,160 Q 884,160 884,168 L 884,224 Q 884,232 892,232 L 904,232" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#candidate-gate-flow-arrow)"/>
+<rect x="309" y="95" width="30" height="12" rx="2" fill="#f5f5f5"/>
+<text x="324" y="104" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PLAN</text>
+<rect x="269" y="207" width="70" height="12" rx="2" fill="#f5f5f5"/>
+<text x="304" y="216" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">IF SELECTED</text>
+<rect x="579" y="87" width="42" height="12" rx="2" fill="#f5f5f5"/>
+<text x="600" y="96" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">RESULT</text>
+<rect x="576" y="215" width="64" height="12" rx="2" fill="#f5f5f5"/>
+<text x="608" y="224" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">OR SKIPPED</text>
+<rect x="746" y="131" width="36" height="12" rx="2" fill="#f5f5f5"/>
+<text x="764" y="140" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">MERGE</text>
+<rect x="845" y="87" width="30" height="12" rx="2" fill="#f5f5f5"/>
+<text x="860" y="96" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PUSH</text>
+<rect x="828.5" y="207" width="47" height="12" rx="2" fill="#f5f5f5"/>
+<text x="852" y="216" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BY HAND</text>
+<rect x="24" y="120" width="104" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="24" y="120" width="104" height="64" rx="6" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.1"/>
+<rect x="32" y="128" width="39" height="12" rx="2" fill="none" stroke="#5a6580" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="51.5" y="137" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CHANGE</text>
+<text x="76" y="157" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Pull request</text>
+<text x="76" y="173" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">merge commit</text>
+<rect x="168" y="120" width="144" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="168" y="120" width="144" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1" fill-opacity="1"/>
+<rect x="176" y="128" width="24" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="188" y="137" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">JOB</text>
+<text x="240" y="157" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">candidate-routing</text>
+<text x="240" y="173" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">selects the checks</text>
+<rect x="376" y="40" width="160" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="376" y="40" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1" fill-opacity="1"/>
+<rect x="384" y="48" width="24" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="396" y="57" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">JOB</text>
+<text x="456" y="77" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">candidate-core</text>
+<text x="456" y="93" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">style, code, infra</text>
+<rect x="376" y="200" width="160" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="376" y="200" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1" fill-opacity="1"/>
+<rect x="384" y="208" width="24" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="396" y="217" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">JOB</text>
+<text x="456" y="237" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">candidate-documents</text>
+<text x="456" y="253" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">document checks</text>
+<rect x="600" y="120" width="136" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="600" y="120" width="136" height="64" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+<rect x="608" y="128" width="29" height="12" rx="2" fill="none" stroke="#bf4520" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="622.5" y="137" fill="#bf4520" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">GATE</text>
+<text x="668" y="157" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">candidate-quality</text>
+<text x="668" y="173" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">required result</text>
+<rect x="792" y="120" width="72" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="792" y="120" width="72" height="64" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+<rect x="800" y="128" width="24" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="812" y="137" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">GIT</text>
+<text x="828" y="157" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">main</text>
+<text x="828" y="173" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">protected</text>
+<rect x="904" y="40" width="120" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="904" y="40" width="120" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1" fill-opacity="1"/>
+<rect x="912" y="48" width="24" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="924" y="57" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">JOB</text>
+<text x="964" y="77" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">main-security</text>
+<text x="964" y="93" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">observation only</text>
+<rect x="904" y="200" width="120" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="904" y="200" width="120" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1" fill-opacity="1"/>
+<rect x="912" y="208" width="24" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="924" y="217" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">JOB</text>
+<text x="964" y="237" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">publish-release</text>
+<text x="964" y="253" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">owner starts it</text>
+<line x1="24" y1="296" x2="1016" y2="296" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<text x="24" y="314" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="24" y="326" width="16" height="12" rx="2" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+<text x="48" y="335" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Decides whether the change may merge</text>
+<rect x="240" y="326" width="16" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1" fill-opacity="1"/>
+<text x="264" y="335" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Workflow job</text>
+<rect x="339" y="326" width="16" height="12" rx="2" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+<text x="363" y="335" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Branch</text>
+<rect x="408" y="326" width="16" height="12" rx="2" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.1"/>
+<text x="432" y="335" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Input</text>
+<line x1="472" y1="332" x2="488" y2="332" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4,3"/>
+<text x="496" y="335" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Dashed: only when selected or started</text>
+</svg>

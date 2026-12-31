@@ -1,13 +1,13 @@
 ---
 title: "Managed Task Execution, Dispatch and Host Admission Architecture"
-version: "0.1.0"
+version: "0.1.1"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-AD-0005"
 created: "2026-12-30"
 ---
@@ -48,37 +48,6 @@ Outside the control plane are unmanaged host processes, another user's Docker
 or OS allocations, provider model billing/transport controls, and root
 operating secret custody.
 
-**Diagram — Managed Execution, Dispatch and Host Admission Control Plane**
-
-- **Scope**: Forecasting, shell and native subagent dispatch, file/resource
-  leases, OS cgroup/Bubblewrap containment, and shared host admission across
-  dispatch, LAB, and root Compose starts.
-- **Audience**: Maintainers, orchestrators, and infrastructure reviewers.
-- **Legend**: Boxes represent execution entrypoints, guards, or private state
-  stores; arrows show reservation, lease brokering, or verification flow.
-
-```mermaid
-flowchart LR
-  Plan["WBS / Dispatch Plan (JSON)"]
-  Forecast["task_forecast.py (Monte Carlo & Scoring)"]
-  Dispatch["work_dispatch.py (Shell & Native Broker)"]
-  Brief["request_brief.py (Scope & Path Check)"]
-  NativeState["$XDG_STATE_HOME/hy-home/dispatch/ (Claims & Leases)"]
-  ShellWorker["Shell Worker (Worktree + systemd cgroup + bwrap)"]
-  NativeChild["Native Subagent (Claude / Codex / Antigravity)"]
-  Admission["environment_admission.py (~/.hy-home-execution/)"]
-  OpsEntry["compose-start.py / lab.py"]
-
-  Plan -->|"WBS input"| Forecast
-  Plan -->|"dispatch plan input"| Dispatch
-  Dispatch -->|"check dispatch paths"| Brief
-  Dispatch -->|"claim / settle / release / integrate"| NativeState
-  Dispatch -->|"admit CPU / Mem / Disk"| Admission
-  OpsEntry -->|"admit root / LAB start"| Admission
-  Dispatch -->|"isolated command"| ShellWorker
-  Dispatch -->|"claim envelope"| NativeChild
-```
-
 ## 구성 요소와 인터페이스
 
 ### Building Blocks
@@ -91,6 +60,38 @@ flowchart LR
 | [`scripts/lib/ops/environment_admission.py`](../../../../scripts/lib/ops/environment_admission.py) | Private host-namespace resource admission ledger under `~/.hy-home-execution/` coordinating atomic pending/live CPU, memory, and disk reservations across dispatch, LAB, and root Compose starts |
 | [`scripts/operations/compose-start.py`](../../../../scripts/operations/compose-start.py) and [`scripts/lib/ops/compose_start.py`](../../../../scripts/lib/ops/compose_start.py) | Admission-gated root Compose start and `recover [--token <token>]` handoff that reconciles live containers against the current root definition |
 | [`scripts/operations/lab.py`](../../../../scripts/operations/lab.py) | Admission-gated LAB lifecycle entrypoint preserving per-LAB provenance ledgers and non-destructive cleanup boundaries |
+
+**Diagram — How Work Is Dispatched and Admitted**
+
+- **Scope**: the programs that estimate, start and account for a unit of work. The
+  steps of each path are in the Runtime View.
+- **Audience**: maintainers and infrastructure reviewers.
+- **Legend**: in the figure. The highlighted program runs shell units; the parent
+  starts a native child, and the program claims and settles it.
+
+<!-- DIAGRAM:START id="dispatch-and-admission" type="architecture" sources="scripts/manifest.yaml"
+mermaid:
+flowchart LR
+  plan["Work plan<br/>JSON"]
+  forecast["task_forecast<br/>completion estimate"]
+  dispatch["work_dispatch<br/>leases, integration"]
+  brief["request_brief<br/>scope and paths"]
+  worker["Shell worker<br/>worktree, cgroup, bwrap"]
+  child["Native subagent<br/>parent's provider"]
+  claims[("Claims and leases<br/>private state")]
+  admission["environment_admission<br/>CPU, memory, disk"]
+  starts["compose-start, lab<br/>root and LAB starts"]
+  plan ==>|"estimate"| forecast
+  plan ==>|"units"| dispatch
+  dispatch ==>|"check, native"| brief
+  dispatch ==>|"run"| worker
+  dispatch ==>|"claim"| child
+  dispatch ==>|"record"| claims
+  dispatch ==>|"reserve, shell"| admission
+  starts ==>|"reserve"| admission
+-->
+![Work dispatch: work_dispatch runs shell workers with a host reservation, checks a native unit before it hands out a claim, and shares the reservation ledger with Compose and LAB starts](../03.diagrams/dispatch-and-admission.svg)
+<!-- DIAGRAM:END -->
 
 ### Interfaces
 

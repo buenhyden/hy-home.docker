@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "9.4.0"
+version: "9.4.1"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -136,7 +136,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R139 | Component detail | Allowed: only when useful | none | none |
 | DOCUMENTATION-PROTOCOL-R140 | A diagram | Required: identify title, scope, audience, legend, element responsibilities and labeled relationships, and keep editable source | none | none |
 | DOCUMENTATION-PROTOCOL-R141 | A diagram | Forbidden: treating a generated image alone as the authority | none | none |
-| DOCUMENTATION-PROTOCOL-R269 | An image file under `docs/` | Required: it is a diagram shown by a managed block: `DIAGRAM:START` comment with a unique `id`, the `type` and the Mermaid source, the image link, then `DIAGRAM:END`; the image is `assets/diagrams/<id>.svg` in the stage folder of its document (`docs/00.workspace/` or `docs/02.architecture/`) and carries the SHA-256 of that source | `check-document-links.py --mode all` | none |
+| DOCUMENTATION-PROTOCOL-R269 | An image file under `docs/` | Required: it is a diagram shown by a managed block: `DIAGRAM:START` comment with a unique `id`, the `type` and the Mermaid source, the image link, then `DIAGRAM:END`; the image is `docs/00.workspace/02.architecture/03.diagrams/<id>.svg` or, for a document of `docs/02.architecture/`, `docs/02.architecture/03.diagrams/<id>.svg`, and carries the SHA-256 of that source; the `type` fixes the section of a Description, an ADR holds no figure, and the `README.md` of the area lists it under `#### Diagrams` | `check-document-links.py --mode all` | none |
 | DOCUMENTATION-PROTOCOL-R270 | The Mermaid source of a managed block | Required: at most nine nodes; every label in double quotes; `==>` or `-.->` for arrows, because `-->` ends the HTML comment | `check-document-links.py --mode all` | none |
 | DOCUMENTATION-PROTOCOL-R271 | A change to a service, network, port, volume, build stage or process that a diagram shows | Required: correct the source and redraw the image in the same change, or remove the diagram | none | none |
 | DOCUMENTATION-PROTOCOL-R272 | Service, network, volume or stage names and ports in a managed block | Required: list the files that declare them in `sources`, separated by spaces; every compound name of the labels (lower-case words joined by `-` or `_`, so ordinary words are written without them) and every port written `:<port>` occurs there, and every compound name of a node occurs in the image | `check-document-links.py --mode all` | none |
@@ -519,19 +519,34 @@ links or external HTTP checks at commit.
   deployment diagrams for environment topology. A diagram identifies its title,
   scope, audience, legend, element responsibilities, and labeled relationships.
   Keep editable diagram source; a generated image alone is not the authority.
-- A fenced `mermaid` block is enough for most diagrams. Publish an image when the
-  layout matters to the reader, as a managed block (R269):
+- Write no figure where prose or a table is enough. Under `docs/00.workspace/`
+  and `docs/02.architecture/` every figure is a managed block (R269); elsewhere a
+  fenced `mermaid` block is used:
 
   ```markdown
-  <!-- DIAGRAM:START id="<id>" type="<layout type>" sources="<Compose file> <Dockerfile>"
+  <!-- DIAGRAM:START id="<id>" type="<type>" sources="<Compose file> <Dockerfile>"
   mermaid:
   flowchart LR
     a["Service"] ==>|"network"| b["Store"]
   -->
-  ![<what the figure shows>](<relative path>/assets/diagrams/<id>.svg)
+  ![<what the figure shows>](<relative path>/03.diagrams/<id>.svg)
   <!-- DIAGRAM:END -->
   ```
 
+  What the figure shows is its `type`, and the `type` fixes the section. Prose
+  comes first and the figure after it, without a heading of its own:
+
+  | `type` | Shows | Section in a workspace Description | Section in a product Description |
+  | --- | --- | --- | --- |
+  | `context` | The boundary, its users and the systems outside | 제어 평면 및 시스템 경계 | 설계 대상과 제품 경계 |
+  | `architecture` | Parts, stores, networks and their dependencies | 구성 요소와 인터페이스 | 컴포넌트 및 데이터 흐름 |
+  | `process` | Steps, requests or states in order | 실행·수명주기 관점 | 컴포넌트 및 데이터 흐름 |
+  | `recovery` | What fails and how it comes back | 실행·수명주기 관점 | 배포·운영 토폴로지 |
+
+  A policy shows a figure in the section that states the same rule. An ADR holds
+  none; the Description of that structure does. When prose and figure disagree the
+  prose holds, and the figure is redrawn or removed. The figure of a design goes
+  with the design when it is promoted, and the current owner gets a new one.
   Redraw the image from the corrected source and set `data-mermaid-sha256` on its
   root element to the SHA-256 of the source, stripped of surrounding blank lines.
   The check compares that value and the names, not the connections: the author

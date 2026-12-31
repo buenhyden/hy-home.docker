@@ -184,6 +184,36 @@ def _diagram_nodes(source: str) -> set[str]:
     }
 
 
+# What a figure shows decides its section; the headings are those of the two
+# Description templates (documentation protocol R269).
+_DIAGRAM_SECTIONS = {
+    "context": {"제어 평면 및 시스템 경계", "설계 대상과 제품 경계"},
+    "architecture": {"구성 요소와 인터페이스", "컴포넌트 및 데이터 흐름"},
+    "process": {"실행·수명주기 관점", "컴포넌트 및 데이터 흐름"},
+    "recovery": {"실행·수명주기 관점", "배포·운영 토폴로지"},
+}
+_DIAGRAM_FOLDERS = {
+    "docs/00.workspace": "docs/00.workspace/02.architecture/03.diagrams",
+    "docs/02.architecture": "docs/02.architecture/03.diagrams",
+}
+
+
+_FENCE = re.compile(
+    r"^[ >]*(?:[-*+] +|\d+[.)] +)?(`{3,}|~{3,})([^\n]*)\n.*?(?:^[ >]*\1[`~]* *$|\Z)",
+    re.MULTILINE | re.DOTALL,
+)
+
+
+def _listed_diagrams(readme: str) -> dict[str, str]:
+    """Return id and section of each row below the `#### Diagrams` heading."""
+
+    part = re.search(r"^#### Diagrams\n(.*?)(?=^#|\Z)", readme, re.M | re.S)
+    rows = re.findall(
+        r"^\| `([a-z0-9-]+)` \|.*\| ([^|\n]+) \|$", part[1] if part else "", re.M
+    )
+    return dict(rows)
+
+
 def managed_diagram_findings(
     documents: Mapping[str, str],
     images: Mapping[str, str],
@@ -198,30 +228,52 @@ def managed_diagram_findings(
     findings: list[LinkFinding] = []
     seen: set[str] = set()
     shown: set[str] = set()
+    placed: dict[str, dict[str, str]] = {stage: {} for stage in _DIAGRAM_FOLDERS}
 
     def report(path: str, message: str) -> None:
         findings.append(LinkFinding(path, "managed-diagram", message))
 
     for path, text in documents.items():
-        if "DIAGRAM:START" not in text:
+        stage = "/".join(path.split("/")[:2])
+        if stage in placed and any(
+            fence[2].strip().lower().startswith("mermaid")
+            for fence in _FENCE.finditer(text)
+        ):
+            report(path, "a Mermaid figure without a managed block")
+        if "DIAGRAM:START" not in text and (stage not in placed or "![" not in text):
             continue
-        text = re.sub(
-            r"^ *(`{3,}|~{3,}).*?^ *\1 *$", "", text, flags=re.MULTILINE | re.DOTALL
-        )
-        blocks = re.findall(
-            r'^<!-- DIAGRAM:START id="([a-z0-9-]+)" type="[a-z-]+"'
+        text = _FENCE.sub("", text)
+        blocks = re.finditer(
+            r'^<!-- DIAGRAM:START id="([a-z0-9-]+)" type="([a-z-]+)"'
             r'(?: sources="([^"\n]+)")?\nmermaid:\n(.*?)\n-->\n'
             r"!\[[^\]\n]+\]\(([^)\n]+)\)\n<!-- DIAGRAM:END -->$",
             text,
             re.MULTILINE | re.DOTALL,
         )
+        blocks = list(blocks)
         if len(blocks) != len(re.findall(r"^<!-- DIAGRAM:START", text, re.MULTILINE)):
             report(path, "malformed block")
-        for name, origins, source, link in blocks:
-            stage = "/".join(path.split("/")[:2])
-            image = f"{stage}/assets/diagrams/{name}.svg"
-            if stage not in {"docs/00.workspace", "docs/02.architecture"}:
+        rest = text
+        for block in blocks:
+            rest = rest.replace(block[0], "")
+        rest = re.sub(r"<!--.*?-->|`[^`\n]+`", "", rest, flags=re.DOTALL)
+        if stage in placed and re.search(r"!\[[^\]]*\][(\[]", rest):
+            report(path, "an image without a managed block")
+        for block in blocks:
+            name, kind, origins, source, link = block.groups(default="")
+            image = f"{_DIAGRAM_FOLDERS.get(stage, stage)}/{name}.svg"
+            headings = re.findall(r"^## (.+)$", text[: block.start()], re.MULTILINE)
+            section = headings[-1].strip() if headings else ""
+            if stage not in placed:
                 report(path, f"{name} is outside the stages that publish diagrams")
+            else:
+                placed[stage][name] = section
+            if "/02.decisions/" in path:
+                report(path, f"{name} is in a decision; its Description shows it")
+            if kind not in _DIAGRAM_SECTIONS:
+                report(path, f"{name} has the unknown type {kind}")
+            elif "/01.descriptions/" in path and section not in _DIAGRAM_SECTIONS[kind]:
+                report(path, f"{name} of type {kind} is in the section {section!r}")
             target = posixpath.normpath(posixpath.join(posixpath.dirname(path), link))
             digest = hashlib.sha256(source.strip().encode()).hexdigest()
             if "-->" in source:
@@ -265,6 +317,12 @@ def managed_diagram_findings(
             absent = _missing_names(nodes, images.get(image, ""))
             if absent:
                 report(path, f"{name}: not in its figure: {', '.join(sorted(absent))}")
+    for stage, figures in placed.items():
+        readme = f"{stage}/README.md"
+        listed = _listed_diagrams(documents.get(readme, ""))
+        for name in sorted({*figures, *listed}):
+            if listed.get(name) != figures.get(name):
+                report(readme, f"the row of {name} does not match the figure")
     for image in sorted(set(images) - shown):
         report(image, "no document shows it as a managed block")
     return findings

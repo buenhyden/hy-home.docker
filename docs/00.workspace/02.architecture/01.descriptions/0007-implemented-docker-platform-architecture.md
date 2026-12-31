@@ -1,6 +1,6 @@
 ---
 title: "Implemented Docker Platform Architecture"
-version: "0.2.11"
+version: "0.2.12"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -58,61 +58,44 @@ OpenBao policy application). Exact container image pins remain owned by
 Compose/Dockerfile declarations and projected in
 [`infra/tech-stack.versions.json`](../../../../infra/tech-stack.versions.json).
 
-**Diagram — Implemented Docker Platform Topology (`hy-home-infra` & `labs/`)**
+**Diagram — The HOME Platform and What Lies Outside It**
 
-- **Scope**: End-to-end HOME tier topology, ingress/identity boundary, shared
-  data/object/secret planes, observability and backup planes, Server B external
-  inference link, and isolated `labs/` boundary.
-- **Audience**: Operators, security reviewers, and maintainers.
-- **Legend**: Boxes represent implemented Docker tiers or external peer
-  boundaries; solid arrows indicate primary runtime traffic or data flows;
-  dashed arrows indicate telemetry, backup, or external peer interactions.
+- **Scope**: the Compose project `hy-home-infra` as five groups and the systems it
+  meets. OpenBao, messaging, the registry, the metric connections of the other
+  groups and the isolated `labs/` projects are left out. Identity and
+  observability also store in the data group (Keycloak in PostgreSQL, Loki and
+  Tempo in S3). The arrows of the Wiki show the tracked contract.
+- **Audience**: operators and security reviewers.
+- **Legend**: in the figure. The highlighted box is the front door for HTTPS
+  requests; the ports that a store publishes to the LAN are in the topology of
+  its application.
 
-```mermaid
+<!-- DIAGRAM:START id="platform-context" type="context" sources="docker-compose.yml"
+mermaid:
 flowchart LR
-  Client["Internal Users & LAN Clients"]
-  Gateway["01-gateway (Traefik on edge_net)"]
-  Auth["02-auth (Keycloak & OAuth2-Proxy)"]
-  Sec["03-security (OpenBao & OpenBao Agent)"]
-  Data["04-data (mng-db, dev-db, SeaweedFS, Qdrant, RedisInsight)"]
-  Msg["05-messaging (Kafka, Kafbat UI)"]
-  Obs["06-observability (Prometheus, Loki, Tempo, Alloy, Grafana, Pyroscope, Alertmanager, Gatus, Dozzle)"]
-  Wf["07-workflow (Airflow, n8n, blog-ingestion)"]
-  AI["08-ai (Crawl4AI, Firecrawl, MLflow, SearXNG, ollama-exporter)"]
-  Ops["09-platform-ops (Registry, Renovate, Restic, OpenTofu)"]
-  Qual["11-quality (Mailpit, k6, Conftest)"]
-  ServerB["External Peer: Server B GPU (Ollama)"]
-  Wiki["External Peer: LLM Wiki (hy-home-llm-wiki)"]
-  Offsite["External Storage: Cloudflare R2"]
-  Labs["labs/* (20 Standalone LAB Topologies)"]
-
-  Client -->|"HTTPS ingress"| Gateway
-  Gateway -->|"SSO forward-auth / OIDC"| Auth
-  Gateway -->|"per-service *_ingress_net"| Wf
-  Gateway -->|"per-service *_ingress_net"| AI
-  Gateway -->|"per-service *_ingress_net"| Obs
-  Gateway -->|"per-service *_ingress_net"| Data
-  Gateway -->|"native-OIDC UI (edge_net)"| Msg
-  Gateway -->|"mail UI / registry"| Qual
-  Gateway -.->|"scoped Hermes reading routes (wiki_ingress_net)"| Wiki
-  Sec -->|"file-rendered secrets (secrets_net)"| Data
-  Wf -->|"metadata & queues (mng_data_net / dev_data_net)"| Data
-  Wf -->|"mail capture (mail_net / opsflow_capture_net)"| Qual
-  AI -->|"vectors, artifacts & DBs (ai_net / object_net / mng_data_net)"| Data
-  AI -.->|"GPU inference & metrics"| ServerB
-  Wiki -.->|"dev-pg & Qdrant"| Data
-  Wiki -.->|"OpenBao AppRole (configured)"| Sec
-  Obs -->|"long-term blocks (object_net)"| Data
-  Obs -.->|"isolated *_metrics_net scrape & OTLP"| Gateway
-  Obs -.->|"isolated *_metrics_net scrape"| Data
-  Obs -.->|"isolated *_metrics_net scrape"| Wf
-  Obs -.->|"isolated *_metrics_net scrape"| AI
-  Wiki -.->|"OTLP telemetry via Alloy (planned)"| Obs
-  Obs -.->|"Prometheus wiki alerts"| Wiki
-  Ops -.->|"local snapshots & SQLite export"| Data
-  Ops -.->|"encrypted offsite sync"| Offsite
-  Labs -.->|"independent Compose projects (no root net)"| Client
-```
+  clients["LAN clients<br/>browser, devices"]
+  subgraph home["hy-home-infra"]
+    gateway["Gateway<br/>Traefik"]
+    identity["Identity<br/>Keycloak, OAuth2 Proxy"]
+    apps["Applications<br/>workflow, AI, mail"]
+    watch["Observability<br/>metrics, logs, traces"]
+    data["Data<br/>PostgreSQL, S3, Valkey"]
+  end
+  peer["Server B<br/>Ollama on its GPU"]
+  offsite["Cloudflare R2<br/>encrypted backups"]
+  wiki["LLM Wiki<br/>own Compose project"]
+  clients ==>|"HTTPS"| gateway
+  gateway ==>|"login"| identity
+  gateway ==>|"routes"| apps
+  apps ==>|"SQL, S3"| data
+  watch -.->|"scrape"| apps
+  apps -.->|"inference"| peer
+  data -.->|"backup"| offsite
+  gateway -.->|"reading routes"| wiki
+  wiki -.->|"SQL, vectors"| data
+-->
+![Platform context: LAN clients reach the applications through the gateway, while Server B, Cloudflare R2 and the LLM Wiki lie outside the Compose project](../03.diagrams/platform-context.svg)
+<!-- DIAGRAM:END -->
 
 ## 구성 요소와 인터페이스
 
@@ -138,6 +121,47 @@ implementations and declare zero root services.
 | `11-quality` | `conftest`, `k6`, `mailpit` (3) | Policy-as-code checker (`conftest`), load testing runner (`k6`), and local SMTP capture/review server (`mailpit`) |
 | `10-communication`, `12-analytics`, `13-experience` | 0 root services | Navigation boundaries; mail server (`stalwart`), analytics/BI (`lakehouse`, `dbt`, `superset`, `jupyterlab`) run as standalone LABs, while local dev mail capture lives in `11-quality/mailpit` |
 | `labs/*` | 20 standalone Compose projects (`cassandra`, `couchdb`, `dbt`, `jupyterlab`, `kafka-cluster`, `lakehouse`, `locust`, `mongodb`, `neo4j`, `open-notebook`, `open-webui`, `opensearch-cluster`, `pact-broker`, `postgresql-ha`, `sonarqube`, `stalwart`, `superset`, `terrakube`, `valkey-cluster`, `wiremock`) | Isolated experiment, multi-node cluster, notebook, quality, and UI topologies outside root `hy-home-infra` with independent secrets and lifecycle |
+
+**Diagram — n8n Container Topology**
+
+- **Scope**: one representative application of the HOME host with its reverse
+  proxy, containers, data stores, networks, published ports and named volumes.
+  Other connections of `n8n` and its worker, such as the sandbox, metrics,
+  traces, search, mail and report delivery, are left out.
+- **Audience**: operators and maintainers.
+- **Legend**: in the figure. `n8n` adds jobs to the queue, the worker takes
+  them, and both use the database. A label names the network or the use of a
+  connection; the frame is the `mng_data_net` network of the data stores.
+- **Sources**: [n8n Compose](../../../../infra/07-workflow/n8n/docker-compose.yml),
+  [mng-db Compose](../../../../infra/04-data/mng-db/docker-compose.yml) and
+  [Traefik Compose](../../../../infra/01-gateway/traefik/docker-compose.yml).
+
+<!-- DIAGRAM:START id="n8n-container-topology" type="architecture" sources="infra/01-gateway/traefik/docker-compose.yml infra/04-data/mng-db/docker-compose.yml infra/07-workflow/n8n/docker-compose.yml"
+mermaid:
+flowchart LR
+  client["LAN client"]
+  traefik["traefik<br/>LAN :80 :443"]
+  n8n["n8n<br/>:5678"]
+  worker["n8n-worker<br/>queue mode"]
+  runner["n8n-task-runner-worker<br/>Code nodes"]
+  valkey["mng-valkey<br/>:6379, LAN :26379"]
+  pg["mng-pg<br/>:5432, localhost:25432"]
+  n8ndata[("volume n8n-data")]
+  dbdata[("volumes mng-valkey-data, mng-pg-data")]
+  client ==>|"HTTPS"| traefik
+  traefik ==>|"edge_net"| n8n
+  n8n ==>|"enqueue, mng_data_net"| valkey
+  worker ==>|"dequeue, mng_data_net"| valkey
+  n8n ==>|"SQL, mng_data_net"| pg
+  worker ==>|"SQL, mng_data_net"| pg
+  runner ==>|"broker :5679, n8n_worker_runner_net"| worker
+  n8n ==> n8ndata
+  worker ==> n8ndata
+  valkey ==> dbdata
+  pg ==> dbdata
+-->
+![n8n container topology: Traefik, n8n, its worker and task runner, mng-valkey, mng-pg and their named volumes](../03.diagrams/n8n-container-topology.svg)
+<!-- DIAGRAM:END -->
 
 ### Interfaces
 
@@ -198,7 +222,7 @@ implementations and declare zero root services.
 - **Legend**: in the figure. The highlighted box decides whether a request
   reaches an SSO-only application.
 
-<!-- DIAGRAM:START id="ingress-login-paths" type="architecture" sources="infra/01-gateway/traefik/dynamic/middleware.yml infra/02-auth/oauth2-proxy/docker-compose.yml infra/02-auth/keycloak/docker-compose.yml"
+<!-- DIAGRAM:START id="ingress-login-paths" type="process" sources="infra/01-gateway/traefik/dynamic/middleware.yml infra/02-auth/oauth2-proxy/docker-compose.yml infra/02-auth/keycloak/docker-compose.yml"
 mermaid:
 flowchart LR
   browser["Browser<br/>LAN client"]
@@ -218,51 +242,10 @@ flowchart LR
   oidcapp ==>|"OIDC"| keycloak
   keycloak ==>|"SQL"| pg
 -->
-![Two login paths behind Traefik: oauth2-proxy checks requests to SSO-only applications, native OIDC applications use Keycloak themselves](../../assets/diagrams/ingress-login-paths.svg)
+![Two login paths behind Traefik: oauth2-proxy checks requests to SSO-only applications, native OIDC applications use Keycloak themselves](../03.diagrams/ingress-login-paths.svg)
 <!-- DIAGRAM:END -->
 
 ### Deployment View
-
-**Diagram — n8n Container Topology**
-
-- **Scope**: one representative application of the HOME host with its reverse
-  proxy, containers, data stores, networks, published ports and named volumes.
-  Other connections of `n8n` and its worker, such as the sandbox, metrics,
-  traces, search, mail and report delivery, are left out.
-- **Audience**: operators and maintainers.
-- **Legend**: in the figure. `n8n` adds jobs to the queue, the worker takes
-  them, and both use the database. A label names the network or the use of a
-  connection; the frame is the `mng_data_net` network of the data stores.
-- **Sources**: [n8n Compose](../../../../infra/07-workflow/n8n/docker-compose.yml),
-  [mng-db Compose](../../../../infra/04-data/mng-db/docker-compose.yml) and
-  [Traefik Compose](../../../../infra/01-gateway/traefik/docker-compose.yml).
-
-<!-- DIAGRAM:START id="n8n-container-topology" type="architecture" sources="infra/01-gateway/traefik/docker-compose.yml infra/04-data/mng-db/docker-compose.yml infra/07-workflow/n8n/docker-compose.yml"
-mermaid:
-flowchart LR
-  client["LAN client"]
-  traefik["traefik<br/>LAN :80 :443"]
-  n8n["n8n<br/>:5678"]
-  worker["n8n-worker<br/>queue mode"]
-  runner["n8n-task-runner-worker<br/>Code nodes"]
-  valkey["mng-valkey<br/>:6379, LAN :26379"]
-  pg["mng-pg<br/>:5432, localhost:25432"]
-  n8ndata[("volume n8n-data")]
-  dbdata[("volumes mng-valkey-data, mng-pg-data")]
-  client ==>|"HTTPS"| traefik
-  traefik ==>|"edge_net"| n8n
-  n8n ==>|"enqueue, mng_data_net"| valkey
-  worker ==>|"dequeue, mng_data_net"| valkey
-  n8n ==>|"SQL, mng_data_net"| pg
-  worker ==>|"SQL, mng_data_net"| pg
-  runner ==>|"broker :5679, n8n_worker_runner_net"| worker
-  n8n ==> n8ndata
-  worker ==> n8ndata
-  valkey ==> dbdata
-  pg ==> dbdata
--->
-![n8n container topology: Traefik, n8n, its worker and task runner, mng-valkey, mng-pg and their named volumes](../../assets/diagrams/n8n-container-topology.svg)
-<!-- DIAGRAM:END -->
 
 - **Primary HOME Host**: Linux host running Docker Engine with Compose v2,
   root `docker-compose.yml` (`hy-home-infra`), persistent host directories

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="936" height="424" viewBox="0 0 936 424" data-mermaid-sha256="a032710db1d3073bdcf7e559dc6f3a2fb5308164dfd851bbed995afd74f98dcd" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="compose-control-plane-title compose-control-plane-desc" id="compose-control-plane-root">
+<title id="compose-control-plane-title">What declares and what checks the infrastructure</title>
+<desc id="compose-control-plane-desc">The root Compose file includes the tier folders, which share defaults; pins are projected from them, and static checks and readiness lanes read them.</desc>
+<defs>
+<marker id="compose-control-plane-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+<marker id="compose-control-plane-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+<marker id="compose-control-plane-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+</defs>
+<rect width="936" height="424" fill="#f5f5f5"/>
+<path d="M 176,64 L 324,64 Q 332,64 332,72 L 332,200" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#compose-control-plane-arrow)"/>
+<path d="M 176,232 L 256,232" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#compose-control-plane-arrow)"/>
+<path d="M 408,212 L 432,212 Q 440,212 440,204 L 440,72 Q 440,64 448,64 L 544,64" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#compose-control-plane-arrow)"/>
+<path d="M 408,224 L 448,224 Q 456,224 456,216 L 456,184 Q 456,176 464,176 L 544,176" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#compose-control-plane-arrow)"/>
+<path d="M 408,240 L 448,240 Q 456,240 456,248 L 456,280 Q 456,288 464,288 L 544,288" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#compose-control-plane-arrow)"/>
+<path d="M 768,64 L 740,64 Q 732,64 732,72 L 732,160 Q 732,168 724,168 L 696,168" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#compose-control-plane-arrow)"/>
+<path d="M 768,288 L 740,288 Q 732,288 732,280 L 732,192 Q 732,184 724,184 L 696,184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#compose-control-plane-arrow)"/>
+<rect x="216.5" y="43" width="47" height="12" rx="2" fill="#f5f5f5"/>
+<text x="240" y="52" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EXTENDS</text>
+<rect x="189.5" y="211" width="53" height="12" rx="2" fill="#f5f5f5"/>
+<text x="216" y="220" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">INCLUDES</text>
+<rect x="465.5" y="43" width="53" height="12" rx="2" fill="#f5f5f5"/>
+<text x="492" y="52" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PROJECTS</text>
+<rect x="479" y="155" width="42" height="12" rx="2" fill="#f5f5f5"/>
+<text x="500" y="164" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">RENDER</text>
+<rect x="473.5" y="267" width="53" height="12" rx="2" fill="#f5f5f5"/>
+<text x="500" y="276" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">REHEARSE</text>
+<rect x="742" y="127" width="36" height="12" rx="2" fill="#f5f5f5"/>
+<text x="760" y="136" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">NAMES</text>
+<rect x="739" y="207" width="42" height="12" rx="2" fill="#f5f5f5"/>
+<text x="760" y="216" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">RENDER</text>
+<rect x="24" y="32" width="152" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="24" y="32" width="152" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1" fill-opacity="1"/>
+<rect x="32" y="40" width="29" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="46.5" y="49" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">YAML</text>
+<text x="100" y="69" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Shared defaults</text>
+<text x="100" y="85" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">overlays, exceptions</text>
+<rect x="24" y="200" width="152" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="24" y="200" width="152" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1" fill-opacity="1"/>
+<rect x="32" y="208" width="29" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="46.5" y="217" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">YAML</text>
+<text x="100" y="237" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Root Compose</text>
+<text x="100" y="253" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">include list</text>
+<rect x="256" y="200" width="152" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="256" y="200" width="152" height="64" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+<rect x="264" y="208" width="39" height="12" rx="2" fill="none" stroke="#bf4520" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="283.5" y="217" fill="#bf4520" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SOURCE</text>
+<text x="332" y="237" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Tier folders</text>
+<text x="332" y="253" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">infra/01 to infra/13</text>
+<rect x="544" y="32" width="152" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="544" y="32" width="152" height="64" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+<rect x="552" y="40" width="29" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="566.5" y="49" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">JSON</text>
+<text x="620" y="69" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Version projection</text>
+<text x="620" y="85" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">image pins</text>
+<rect x="544" y="144" width="152" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="544" y="144" width="152" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1" fill-opacity="1"/>
+<rect x="552" y="152" width="34" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="569" y="161" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CHECK</text>
+<text x="620" y="181" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Static checks</text>
+<text x="620" y="197" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Compose, hardening</text>
+<rect x="544" y="256" width="152" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="544" y="256" width="152" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1" fill-opacity="1"/>
+<rect x="552" y="264" width="34" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="569" y="273" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CHECK</text>
+<text x="620" y="293" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Readiness lanes</text>
+<text x="620" y="309" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">synthetic, on request</text>
+<rect x="768" y="32" width="144" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="768" y="32" width="144" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1" fill-opacity="1"/>
+<rect x="776" y="40" width="39" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="795.5" y="49" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">POLICY</text>
+<text x="840" y="69" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Profile vocabulary</text>
+<text x="840" y="85" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">allowed selections</text>
+<rect x="768" y="256" width="144" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="768" y="256" width="144" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1" fill-opacity="1"/>
+<rect x="776" y="264" width="39" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.45"/>
+<text x="795.5" y="273" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SOURCE</text>
+<text x="840" y="293" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">LAB folders</text>
+<text x="840" y="309" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">own Compose projects</text>
+<line x1="24" y1="368" x2="912" y2="368" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<text x="24" y="386" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="24" y="398" width="16" height="12" rx="2" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+<text x="48" y="407" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Source of every HOME service</text>
+<rect x="201" y="398" width="16" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1" fill-opacity="1"/>
+<text x="225" y="407" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Declaration or check</text>
+<rect x="339" y="398" width="16" height="12" rx="2" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+<text x="363" y="407" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Generated</text>
+<line x1="423" y1="404" x2="439" y2="404" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4,3"/>
+<text x="447" y="407" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Dashed: only on request</text>
+</svg>
