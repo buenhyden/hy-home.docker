@@ -1,6 +1,6 @@
 ---
 title: "00.workspace"
-version: "2.3.10"
+version: "2.3.11"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -103,5 +103,5 @@ agent만의 실행 규칙(진입, 역할 선택, 위임, 컨텍스트, 중단)�
 
 ### Checks
 
-정책 변경은 해당 Spec Package Task에 증거를 남기고 문서 metadata, 링크, agent
+정책 변경은 해당 Spec Package Task에, Spec이 필요 없는 변경이면 변경 설명에 증거를 남기고 문서 metadata, 링크, agent
 governance contract 검사를 통과해야 합니다.

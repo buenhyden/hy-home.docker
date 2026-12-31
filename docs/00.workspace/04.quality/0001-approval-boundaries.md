@@ -1,13 +1,13 @@
 ---
 title: "Approval Boundaries"
-version: "3.0.5"
+version: "3.0.6"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-QUA-0001"
 ---
 
@@ -243,7 +243,7 @@ and remote surface.
 | `scripts/**` | focused tests and harness validation | revert logical commit |
 | `.claude/**`, `.codex/**` | canonical contract, authored/native distinction, and renderer parity | restore authored/native controls; regenerate only registered outputs |
 | `.agents/**` | canonical contract, links, and Task evidence | restore approved authored sources; never treat them as generated cleanup |
-| `docs/99.templates/**` | registry/schema validation and Task evidence | revert logical commit |
+| `docs/99.templates/**` | registry/schema validation and evidence in the Task, or in the change description when no Spec applies | revert logical commit |
 
 ### Limits
 

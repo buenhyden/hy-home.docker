@@ -1,13 +1,13 @@
 ---
 title: "References Agent Guide"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: References Agent Guide
   layer: agent
-updated: "2026-12-23"
+updated: "2026-12-31"
 ---
 
 # References Agent Guide
@@ -63,8 +63,8 @@ canonical governance or a Stage contract.
 - Record provenance and observation dates (`observed_at`, `reviewed_at`). A
   dated snapshot keeps its original values; record a new observation instead
   of rewriting one.
-- Move a finding that should bind current behavior to its owner in Stage 01,
-  02, 03 or 05; do not cite Stage 90 as authority.
+- Move a finding that should bind current behavior to its owner in Stage 00,
+  01 or 05 or agent governance; do not cite Stage 90 as authority.
 
 #### Local Obligations
 

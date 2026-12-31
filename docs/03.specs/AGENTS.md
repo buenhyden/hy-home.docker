@@ -1,13 +1,13 @@
 ---
 title: "Specifications Agent Guide"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Specifications Agent Guide
   layer: agent
-updated: "2026-12-23"
+updated: "2026-12-31"
 ---
 
 # Specifications Agent Guide
@@ -25,8 +25,8 @@ this folder's README.
 
 #### Non-goals
 
-Long-lived requirements, architecture and operating procedures belong to Stage
-01, Stage 02 and Stage 05.
+Long-lived requirements, the structure that exists and operating procedures
+belong to Stage 01, Stage 00 and Stage 05, and agent rules to governance.
 
 ### Instruction Precedence
 

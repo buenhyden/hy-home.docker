@@ -1,13 +1,13 @@
 ---
 title: "Templates Agent Guide"
-version: "1.0.4"
+version: "1.0.5"
 type: "common/agent-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Templates Agent Guide
   layer: agent
-updated: "2026-12-23"
+updated: "2026-12-31"
 ---
 
 # Templates Agent Guide
@@ -58,7 +58,10 @@ canonical governance or a Stage contract.
 
 - Treat a Registry, schema or template change as a validator change: it needs
   an authorizing Spec, a RED/GREEN test in `tests/lib/document_governance/`,
-  and a corpus re-check, not a document-only review.
+  and a corpus re-check, not a document-only review. Taking the next number of a
+  document or a requirement and adding a removed one to `reserved_history`
+  needs no Spec or new test. It goes with the document, in the same change,
+  and the checks below still run.
 - Keep `registry.json` byte-stable apart from the intended change; it is
   written as two-space JSON with a trailing newline.
 - Every profile needs its `transitions` and

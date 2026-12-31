@@ -1,6 +1,6 @@
 ---
 title: "Agent Quality and Security Standards"
-version: "4.5.0"
+version: "4.6.0"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -62,7 +62,7 @@ Change-specific verification, security, reliability, generated freshness, and lo
 | QUALITY-STANDARDS-R37 | Wording-only changes | Allowed: no new implementation tests and no universal coverage percentage | none | none |
 | QUALITY-STANDARDS-R38 | Runtime health, live smoke, operator acceptance, backup and restore evidence | Required: it belongs to the approved service Task | none | none |
 | QUALITY-STANDARDS-R39 | Always | Forbidden: treating Compose render or static hardening as proof of runtime health, live smoke, operator acceptance, backup or restore | none | none |
-| QUALITY-STANDARDS-R40 | SEV1/SEV2 incident | Required: use its incident postmortem | none | none |
+| QUALITY-STANDARDS-R40 | An incident that is to become `resolved` | Required: a published postmortem in its folder that names a current owner for each corrective action, or gives a `no corrective action:` reason; the analysis starts once the incident is stabilized | `check-operations-catalog.py` | none |
 | QUALITY-STANDARDS-R41 | Optimizing QA | Required: remove duplicate leaves, separate content checks from validator regression tests, share parsing and Git reads within one run, select by change impact, then reuse only a provably equivalent narrow result matched on the full execution identity | none | none |
 | QUALITY-STANDARDS-R42 | Reusing a QA result | Required: a difference in any part of the execution identity makes it a new observation | none | none |
 | QUALITY-STANDARDS-R43 | Claiming a QA improvement | Required: compare a reproducible measure before and after | none | none |
@@ -87,7 +87,7 @@ Change-specific verification, security, reliability, generated freshness, and lo
 | QUALITY-STANDARDS-R62 | Deleting a check | Forbidden: using age, filenames, test counts or failing results alone as deletion criteria | none | none |
 | QUALITY-STANDARDS-R63 | A removed check | Required: has a disposition and any continuing owner | none | none |
 | QUALITY-STANDARDS-R64 | Failed required checks | Required: remain failures until repaired or deliberately retired under the approved contract | none | none |
-| QUALITY-STANDARDS-R65 | Implementation contradicts its canonical rule | Required: record the conflict, the decision and the change order in the current Task | none | Task record |
+| QUALITY-STANDARDS-R65 | Implementation contradicts its canonical rule | Required: record the conflict, the decision and the change order in the current Task, or in the change description when no Spec applies | none | Task or change description |
 | QUALITY-STANDARDS-R66 | Implementation contradicts its canonical rule | Required: change the producer, reader, schema, current guidance and tests in one logical change | none | none |
 | QUALITY-STANDARDS-R67 | Implementation contradicts its canonical rule | Forbidden: making the check pass by editing only its test expectation or by only relaxing the rule | none | none |
 | QUALITY-STANDARDS-R68 | Always | Forbidden: adopting an unapproved test constant as policy | none | none |
@@ -228,7 +228,7 @@ main-push security remains a post-merge observation.
   implementation tests or a universal coverage percentage.
 - Runtime health, live smoke, operator acceptance, backup and restore evidence
   belong to their approved service Task. Compose render or static hardening does
-  not prove any of them. A SEV1/SEV2 incident uses its incident postmortem.
+  not prove any of them. R40 states when an incident may become `resolved`.
 - Local-isolated readiness evidence (Compose readiness, sample-service supply
   chain and local delivery) is an actual run, distinct from a static check
   result; the current Task keeps a redacted summary of it. When and how those
@@ -274,7 +274,8 @@ main-push security remains a post-merge observation.
   Failed required checks remain failures until repaired or deliberately retired
   under the approved contract.
 - When an implementation contradicts its canonical rule, record the conflict,
-  the decision and the change order in the current Task, and change the
+  the decision and the change order in the current Task, or in the change
+  description when no Spec applies, and change the
   producer, reader, schema, current guidance and tests in one logical change.
   Never make the check pass by editing only its test expectation or by only
   relaxing the rule, and never adopt an unapproved test constant as policy.
@@ -465,11 +466,11 @@ reads the exact diff, contract and actual results; the current Task owns it.
 
 ### Limits
 
-Three rules name a check that rejects or fails a violation (R17, R52, R56); every other rule names none.
+Four rules name a check that rejects or fails a violation (R17, R40, R52, R56); every other rule names none.
 
 - Documentation grading and the security baseline (R1-R7, R12) name no check; R8-R11 and R13-R16 moved to their product owners and are not reused.
 - npm audit, new acceptances and candidate ownership (R18-R23) name no check; only R17 is tied to the CI contract.
-- Reliability scope, Skill evaluation, test evidence, QA optimization and non-functional requirements (R24-R50) name no check.
+- Reliability scope, Skill evaluation, test evidence, QA optimization and non-functional requirements (R24-R39, R41-R50) name no check; R40 is tied to the operations catalog check.
 - QA retirement, Stage 98 README, library evidence, check removal and contradiction handling (R51, R53-R55, R57-R69) name no check; R52 is tied to the corpus lifecycle occupancy check and R56 to the manifest contract, and the policy states that no archive integrity, retention, recovery, Tombstone, migration-ledger or archive-link check exists.
 - R70-R158, R173-R204 and R207-R212 moved to [Validation routing](0004-validation-routing.md) as VALIDATION-ROUTING-R1-R127 and are not reused here.
 - Workflow, language and completion routing and generated artifacts (R159-R172) name no check.
