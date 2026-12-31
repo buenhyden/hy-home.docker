@@ -9,6 +9,7 @@
 #   5. remove the plaintext exports from staging, on success or failure
 #   6. offsite: restic copy of both repositories to Cloudflare R2 once the
 #      owner has set BACKUP_OFFSITE_R2_* (POL-0021); weekly remote check
+#   7. the Wiki library, in a repository that stays on this host
 # Paths come from the rendered Compose model; .env is never sourced.
 set -euo pipefail
 umask 077
@@ -103,6 +104,32 @@ if [[ ! -f "$wiki_revocations/revocations.jsonl" ]]; then
     mkdir -p "$wiki_revocations" || true
     status=1
 fi
+# Wiki library: files the owner gives the LLM Wiki (POL-0021-R53). A missing
+# folder or repository would keep Compose from starting the whole Restic job, so
+# an empty one takes its place, this step is skipped and the run fails. A marker
+# in the new source folder keeps it failing until the owner has looked.
+library_source="$(mount_source /src/library)"
+library_repo="$(mount_source /repo/library)"
+library_marker="$library_source/.hyhome-folder-was-missing"
+library_ready=true
+if [[ ! -d "$library_source" ]]; then
+    mkdir -p "$library_source" && : >"$library_marker" || true
+fi
+if [[ ! -d "$library_source" || -e "$library_marker" ]]; then
+    echo "Wiki library folder was missing: $library_source; restore it, then delete ${library_marker##*/}" >&2
+    library_ready=false
+fi
+if [[ ! -d "$library_repo" ]]; then
+    echo "Wiki library repository is missing: $library_repo" >&2
+    mkdir -p "$library_repo" || true
+    library_ready=false
+fi
+if [[ "$library_ready" == true && "$(device_of "$library_source")" == "$(device_of "$library_repo")" ]]; then
+    echo "Wiki library repository shares a filesystem with its source" >&2
+    library_ready=false
+fi
+[[ "$library_ready" == true ]] || status=1
+
 mng_wal_in_backup=0
 if running mng-pg; then
     type="incr"
@@ -322,7 +349,15 @@ print(json.loads(sys.stdin.read())["services"]["restic"]["image"])' <<<"$rendere
 size_kib() {
     docker run --rm --network none -v "$1:/m:ro" --entrypoint du "$restic_image" -sk /m | cut -f1
 }
-if ! state_kib="$(size_kib "$state_repo")"; then
+# Everything in the state folder except the Wiki library, which has its own
+# budget below, so that its files never stop the state set.
+state_size_kib() {
+    # shellcheck disable=SC2016 # the container's shell expands these.
+    docker run --rm --network none -v "$state_repo:/m:ro" --entrypoint /bin/sh "$restic_image" -ec \
+        'all="$(du -sk /m)"; library="$(du -sk /m/restic-library 2>/dev/null)" || library=0
+         echo $(( ${all%%[!0-9]*} - ${library%%[!0-9]*} ))'
+}
+if ! state_kib="$(state_size_kib)"; then
     echo "cannot measure $state_repo; Restic backup skipped" >&2
     state_kib=$((max_gib * 1024 * 1024))
     status=1
@@ -339,7 +374,7 @@ fi
 
 # Size trend for capacity review (journal): repositories grow with retained
 # changes only; pgBackRest is bounded by retention, Restic until forget-prune.
-echo "repository sizes: state=$(( $(size_kib "$state_repo") / 1024 ))MiB (budget ${max_gib}GiB) host=$(( $(size_kib "$host_repo/restic") / 1024 ))MiB" || true
+echo "repository sizes: state=$(( $(state_size_kib) / 1024 ))MiB (budget ${max_gib}GiB) host=$(( $(size_kib "$host_repo/restic") / 1024 ))MiB" || true
 
 # Offsite (POL-0021). Staging is emptied and vacuum resumed first, so neither
 # waits for the upload. Unconfigured: logged and skipped. Configured: a failed
@@ -385,6 +420,28 @@ elif [[ "$restic_ok" == true ]]; then
     fi
 else
     echo "local Restic backup or check failed; offsite copy skipped" >&2
+fi
+
+# Wiki library, last: it runs after the offsite copy, with staging already
+# empty, and backup.sh limits its time. The other backups share its disk, so it
+# must fit its budget and leave them at least 25 GiB (HostSystemDiskLow).
+library_max_kib=$((20 * 1024 * 1024))
+library_floor_kib=$((25 * 1024 * 1024))
+if [[ "$library_ready" != true ]]; then
+    echo "Wiki library backup skipped" >&2
+elif ! library_kib="$(size_kib "$library_repo")" || ! source_kib="$(size_kib "$library_source")"; then
+    echo "cannot measure the Wiki library; backup skipped" >&2
+    status=1
+else
+    new_kib=$((source_kib > library_kib ? source_kib - library_kib : 0))
+    free_kb="$(df -Pk -- "$library_repo" | awk 'NR==2 {print $4}')"
+    echo "Wiki library sizes: source=$((source_kib / 1024))MiB repository=$((library_kib / 1024))MiB (budget 20GiB)"
+    if (( library_kib + new_kib >= library_max_kib || free_kb - new_kib < library_floor_kib )); then
+        echo "Wiki library would pass its 20 GiB budget or leave less than 25 GiB free; backup skipped" >&2
+        status=1
+    else
+        "${compose[@]}" run --rm --no-deps restic library || { echo "Wiki library backup or check failed" >&2; status=1; }
+    fi
 fi
 
 # Root CA expiry for the OpenBao look-ahead alert (POL-0085-R118):

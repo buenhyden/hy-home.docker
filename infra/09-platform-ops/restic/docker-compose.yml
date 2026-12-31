@@ -8,7 +8,7 @@ networks:
     driver: bridge
 
 services:
-  # One-shot Restic client for the two cross-disk repositories. The default
+  # One-shot Restic client for the cross-disk repositories. The default
   # command only lists snapshots, so an accidental `up` changes nothing; the
   # host orchestrator (bin/hyhome-backup.sh) runs `init`, `backup` and `check`.
   restic:
@@ -23,7 +23,7 @@ services:
     group_add:
       - '${SECRETS_GID:-1000}'
     # Root with DAC_OVERRIDE reads every source regardless of owner. Every
-    # source is a read-only mount, so only the two repositories are writable.
+    # source is a read-only mount, so only the repositories are writable.
     user: '0:0'
     cap_add:
       - DAC_OVERRIDE
@@ -58,6 +58,18 @@ services:
       - type: bind
         source: ${BACKUP_HOST_REPO_DIR:-/missing-BACKUP_HOST_REPO_DIR}/restic
         target: /repo/host
+        bind:
+          create_host_path: false
+      # Local only (POL-0021-R53): restic-offsite must never mount this repository.
+      - type: bind
+        source: ${BACKUP_STATE_REPO_DIR:-/missing-BACKUP_STATE_REPO_DIR}/restic-library
+        target: /repo/library
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /home/hyunyoun/storage/wiki-library
+        target: /src/library
+        read_only: true
         bind:
           create_host_path: false
       - type: bind

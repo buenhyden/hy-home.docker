@@ -2024,7 +2024,7 @@ class BackupContractTests(unittest.TestCase):
         self.assertEqual("none", service["network_mode"])
         self.assertEqual(["snapshots"], service["command"])
         self.assertEqual(["DAC_OVERRIDE"], service["cap_add"])
-        writable = {"/repo/state", "/repo/host"}
+        writable = {"/repo/state", "/repo/host", "/repo/library"}
         for volume in service["volumes"]:
             if isinstance(volume, str):
                 self.assertTrue(volume.endswith(":ro"), volume)
@@ -3758,6 +3758,8 @@ class BackupRestoreRehearsalTests(unittest.TestCase):
         for sub in (
             "repo-state",
             "repo-host",
+            "repo-library",
+            "library",
             "pgbackrest/archive/mng/18-1/000000010000006A",
             "dev-pgbackrest",
             "vol/management/jupyterlab",
@@ -3822,6 +3824,10 @@ class BackupRestoreRehearsalTests(unittest.TestCase):
                 "-v",
                 f"{base}/repo-host:/repo/host",
                 "-v",
+                f"{base}/repo-library:/repo/library",
+                "-v",
+                f"{base}/library:/src/library:ro",
+                "-v",
                 f"{base}/vol:/src/state/volumes:ro",
                 "-v",
                 f"{base}/staging:/src/state/exports:ro",
@@ -3849,6 +3855,10 @@ class BackupRestoreRehearsalTests(unittest.TestCase):
         self.assertIn("already initialized; skipped", run("init").stdout)
         run("backup")
         run("check")
+        (base / "library/book.pdf").write_text("synthetic", encoding="utf-8")
+        run("library")
+        listing = run("cmd", "library", "ls", "latest").stdout
+        self.assertIn("/src/library/book.pdf", listing)
         listing = run("cmd", "state", "ls", "latest").stdout
         self.assertIn("/src/state/volumes/management/jupyterlab/a.txt", listing)
         self.assertNotIn("PG_VERSION", listing)
