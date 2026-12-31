@@ -2520,6 +2520,8 @@
       },
       {
         "prefixes": [
+          "scripts/validation/check-python-diff-coverage.py",
+          "scripts/validation/check-expiry-windows.py",
           "tests/validation/test_expiry_windows.py",
           "tests/validation/test_python_diff_coverage.py"
         ],
@@ -3394,6 +3396,8 @@
       },
       {
         "prefixes": [
+          "scripts/validation/check-python-diff-coverage.py",
+          "scripts/validation/check-expiry-windows.py",
           "tests/validation/test_expiry_windows.py",
           "tests/validation/test_python_diff_coverage.py"
         ],
