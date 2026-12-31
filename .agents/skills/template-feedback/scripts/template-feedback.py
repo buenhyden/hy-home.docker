@@ -43,6 +43,7 @@ NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}/(?!\.{1,2}$)[A-Za-z0-9._-]{1,1
 def git(root: Path, *args: str, wait: int | None = None) -> str:
     command = ("git", "-c", "core.quotePath=false", "-C", str(root), *args)
     own = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    own["GIT_NO_LAZY_FETCH"] = "1"  # a partial clone would ask its remote
     return subprocess.run(
         command,
         capture_output=True,
@@ -66,7 +67,7 @@ def mode(root: Path) -> str | None:
     """What the repository says it is: "template", "derived", or nothing known."""
     try:
         return json.loads((root / MODE).read_text("utf-8"))["workspace_mode"]
-    except OSError, ValueError, KeyError, TypeError:
+    except OSError, ValueError, KeyError, TypeError, RecursionError:
         return None
 
 
@@ -95,7 +96,7 @@ def recorded(root: Path) -> tuple[str | None, date, str, bool] | None:
             r"[0-9a-f]{40,64}", commit
         ):
             return None
-        on = record.get("enabled", name is not None) is True
+        on = record.get("enabled", bool(name)) is True
         return name, day, commit, on
     except OSError, ValueError, KeyError, TypeError, RecursionError:
         return None
@@ -126,12 +127,23 @@ def notice(root: Path) -> str:
     )
 
 
-def status(root: Path) -> str:
+def whole(root: Path) -> None:
     if git(root, "rev-parse", "--is-shallow-repository").strip() == "true":
         raise ValueError("the history is cut off; run: git fetch --unshallow")
-    start, record = started(root), recorded(root)
+    if not git_fails(
+        root, "config", "--get-regexp", r"^remote\..*\.partialclonefilter$"
+    ):
+        raise ValueError("this clone leaves out old files; use one without --filter")
+
+
+def status(root: Path) -> str:
+    record = recorded(root)
     if mode(root) == "template":
         return "This is the template."
+    if record and not record[3]:
+        return "Switched off. Nothing is reported."
+    whole(root)
+    start = started(root)
     if start is None and record is None:
         if mode(root) == "derived":
             return "This project was made from the template, but that is not committed."
@@ -159,7 +171,7 @@ def status(root: Path) -> str:
     if not record:
         head = f"Not decided yet; the user says on or off. {head}"
     else:
-        head = f"Switched {'on' if record[3] else 'off'}. {head}"
+        head = f"Switched on. {head}"
     form = "--format=%x00%H%n%h %cs %s"
     log = git(
         root, "log", "--reverse", "--no-merges", "-M", "--name-status", form, *span
@@ -194,8 +206,9 @@ def write(root: Path, command: str, name: str | None) -> None:
         # A decision reports nothing: what changed since the start is still to come.
         if old and old[0] is not None:
             commit, day = old[2], old[1]
-        elif start := started(root):
-            commit, day = start
+        else:
+            whole(root)  # its first commit would pass for the start of the project
+            commit, day = started(root) or (commit, day)
     data = {
         "schema_version": 1,
         "enabled": command != "off",
@@ -204,7 +217,7 @@ def write(root: Path, command: str, name: str | None) -> None:
         "commit_id": commit,
     }
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def main(argv: list[str] | None = None) -> int:

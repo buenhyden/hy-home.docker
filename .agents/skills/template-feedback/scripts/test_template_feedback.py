@@ -17,6 +17,7 @@ OWN = "tools/own/template-feedback.py"
 # A Git hook hands on GIT_DIR and more, which would turn every call here to its repository.
 for name in [name for name in os.environ if name.startswith("GIT_")]:
     del os.environ[name]
+os.environ["GIT_CONFIG_GLOBAL"] = os.devnull  # the user may sign every commit
 
 
 class TemplateFeedbackTests(unittest.TestCase):
@@ -254,6 +255,8 @@ class TemplateFeedbackTests(unittest.TestCase):
             (self.repo / RECORD).write_text(text, encoding="utf-8")
             with self.subTest(text=text):
                 self.assertIn("ask the user once", self.run_it("notice"))
+        (self.repo / ".project-template.json").write_text("[" * 100_000, "utf-8")
+        self.assertEqual("", self.run_it("notice"))
         with tempfile.TemporaryDirectory() as empty:
             command = [sys.executable, str(SCRIPT), "--root", empty, "notice"]
             done = subprocess.run(command, capture_output=True, text=True, check=False)
@@ -285,26 +288,83 @@ class TemplateFeedbackTests(unittest.TestCase):
         self.mode("derived", 40)
         self.run_it("on", "--repository", "owner/template")
         self.reported(7)
+        hangs = (
+            "import runpy, subprocess, sys\n"
+            "def run(command, **options):\n"
+            "    assert options['timeout'] == 5\n"
+            "    raise subprocess.TimeoutExpired(command, 5)\n"
+            "subprocess.run = run\n"
+            "sys.argv = sys.argv[1:]\n"
+            "runpy.run_path(sys.argv[0], run_name='__main__')\n"
+        )
+        script = [str(SCRIPT), "--root", str(self.repo), "notice"]
+        for words in ("owner/template", ""):
+            with self.subTest(words=words):
+                command = [sys.executable, "-c", hangs, *script]
+                done = subprocess.run(
+                    command, capture_output=True, text=True, check=False
+                )
+                self.assertEqual((0, ""), (done.returncode, done.stderr))
+                self.assertIn(words, done.stdout)
+                self.assertEqual(words == "", done.stdout == "")
+            (self.repo / RECORD).unlink(missing_ok=True)
+
+    def test_an_unnamed_record_without_a_decision_is_not_on(self) -> None:
+        self.mode("derived", 40)
+        self.run_it("on", "--unnamed")
+        path = self.repo / RECORD
+        self.assertNotIn(b"\r", path.read_bytes())
+        self.reported(30)
+        self.assertIn("Template feedback", self.run_it("notice"))
+        record = json.loads(path.read_text(encoding="utf-8"))
+        del record["enabled"]
+        path.write_text(json.dumps(record), encoding="utf-8")
+        self.assertEqual("", self.run_it("notice"))
+
+    def test_a_shallow_clone_decides_nothing(self) -> None:
+        self.mode("derived", 40)
+        self.commit("later", 3, **{"scripts/a.sh": "2"})
         with tempfile.TemporaryDirectory() as folder:
-            fake = Path(folder, "git")
-            fake.write_text("#!/bin/sh\nexec sleep 30\n", encoding="utf-8")
-            fake.chmod(0o755)
-            path = f"{folder}{os.pathsep}{os.environ['PATH']}"
-            command = [sys.executable, str(SCRIPT), "--root", str(self.repo), "notice"]
-            for words in ("owner/template", ""):
-                with self.subTest(words=words):
-                    done = subprocess.run(
-                        command,
-                        capture_output=True,
-                        text=True,
-                        check=False,
-                        env=os.environ | {"PATH": path},
-                        timeout=15,
-                    )
-                    self.assertEqual((0, ""), (done.returncode, done.stderr))
-                    self.assertIn(words, done.stdout)
-                    self.assertEqual(words == "", done.stdout == "")
-                (self.repo / RECORD).unlink(missing_ok=True)
+            clone = Path(folder, "clone")
+            given = ["git", "clone", "-q", "--depth=1", self.repo.as_uri(), str(clone)]
+            subprocess.run(given, check=True)
+            command = [sys.executable, str(SCRIPT), "--root", str(clone), "off"]
+            done = subprocess.run(command, capture_output=True, text=True, check=False)
+            self.assertIn("cut off", done.stderr)
+            self.assertFalse((clone / RECORD).exists())
+            # A switched-off project needs no history to say so.
+            self.run_it("off")
+            (clone / RECORD).parent.mkdir(parents=True, exist_ok=True)
+            (clone / RECORD).write_bytes((self.repo / RECORD).read_bytes())
+            done = subprocess.run(
+                command[:-1], capture_output=True, text=True, check=False
+            )
+            self.assertIn("Switched off", done.stdout)
+
+    def test_a_partial_clone_decides_and_fetches_nothing(self) -> None:
+        self.mode("derived", 40)
+        self.git("config", "remote.origin.partialclonefilter", "blob:none")
+        for args in ([], ["on", "--unnamed"], ["off"]):
+            with self.subTest(args=args):
+                command = [sys.executable, str(SCRIPT), "--root", str(self.repo), *args]
+                done = subprocess.run(
+                    command, capture_output=True, text=True, check=False
+                )
+                self.assertIn("without --filter", done.stderr)
+        self.assertFalse((self.repo / RECORD).exists())
+        self.git("config", "--unset", "remote.origin.partialclonefilter")
+        seen = (
+            "import runpy, subprocess, sys\n"
+            "real = subprocess.run\n"
+            "def run(command, **options):\n"
+            "    assert options['env']['GIT_NO_LAZY_FETCH'] == '1'\n"
+            "    return real(command, **options)\n"
+            "subprocess.run = run\n"
+            "sys.argv = sys.argv[1:]\n"
+            "runpy.run_path(sys.argv[0], run_name='__main__')\n"
+        )
+        command = [sys.executable, "-c", seen, str(SCRIPT), "--root", str(self.repo)]
+        self.assertEqual(0, subprocess.run(command, check=False).returncode)
 
     def test_a_git_hook_that_runs_these_tests_keeps_its_repository(self) -> None:
         """Git hands GIT_DIR to its hooks; the repositories here must not follow it."""
