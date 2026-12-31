@@ -1,13 +1,13 @@
 ---
 title: "05.operations/incidents/2026"
-version: "1.0.2"
+version: "1.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 ---
 
@@ -62,4 +62,4 @@ layer: "operations"
 
 #### Transition and Exit
 
-이 폴더의 사고는 Incident 수명주기를 따르며(open → investigating → mitigated 또는 resolved, resolved에서만 closed), Incident 번호는 연도마다 다시 시작해 `inc-2026-NNNN` 형식으로 이 폴더에서만 발급합니다.
+이 폴더의 사고는 Incident 수명주기를 따르며(open → investigating → mitigated 또는 resolved, resolved에서만 closed), Incident 번호는 연도가 바뀌어도 이어집니다. 다음 번호는 [Registry](../../../99.templates/registry.json)의 `incident` identity space가 정하고, 이 폴더의 형식은 `inc-2026-NNNN`입니다.

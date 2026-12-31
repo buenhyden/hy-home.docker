@@ -1,6 +1,6 @@
 ---
 title: "Template Feedback Task"
-version: 0.1.0
+version: 0.1.1
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -44,10 +44,19 @@ reports on on server A. Each issue text needs its own approval.
 
 - W1: the skill, its 21 tests, the role and registry entries, the generated adapters, the
   session-start line, the CI leaf, the ignore rule, the allow lists and this package are
-  written and tested locally, and go into one pull request.
+  written and tested, and were merged in #1958 (`a86240b`) after every hosted gate passed.
 - An independent review of 2026-12-31 asked for changes twice. All are made; the last five,
   all small, were not reviewed a third time.
-- W2 has not started.
+- W2, 2026-12-31: the reports were switched on in the main checkout of server A with
+  `on --unnamed`. The first list was empty, because it starts at the day of the switch, so
+  the candidates came from the work of the same day. Four of eight still held in the
+  newest template and were not reported there. `record` noted the day.
+
+#### First Report Approval
+
+Source: user. On 2026-12-31 @buenhyden read the four finished texts and approved them for
+the template's repository: two issues and two comments were registered that day. Closing an
+issue or deleting a comment undoes it.
 
 #### Lifecycle Events
 
@@ -77,10 +86,12 @@ reports on on server A. Each issue text needs its own approval.
 | E04 | AC-0001, AC-0002 | W1 | review | The candidate of 2026-12-31 before the changes | Independent review | - | - | FAIL | This Task: changes requested | true | - |
 | E05 | AC-0001, AC-0002 | W1 | automated | The pull request | Hosted gates | - | - | NOT_RUN | No pull request yet | true | - |
 | E06 | AC-0003 | W2 | observation | The first report | Owner-approved run | - | - | NOT_RUN | Waits for the merge and the switch | true | - |
+| E07 | AC-0001, AC-0002 | W1 | automated | #1958 at `2fe8cea` | Hosted gates | - | - | PASS | #1958, merged as `a86240b` | true | E05 |
+| E08 | AC-0003 | W2 | observation | The first report | Owner-approved run | - | - | PASS | This Task, First Report Approval | true | E06 |
 
 ### Resolution Links
 
-None. E04 stays open until a new review passes.
+E07 resolves E05 and E08 resolves E06. E04 stays open until a new review passes.
 
 ## Acceptance Decision
 
@@ -94,8 +105,7 @@ None. E04 stays open until a new review passes.
 
 ### Remaining Conditions
 
-The review changes and a new review, the hosted gates, the first report and the owner's
-acceptance.
+E04 stays FAIL until a review passes. The owner's acceptance of each criterion.
 
 ## Handoff
 
@@ -106,4 +116,4 @@ harness maintenance guide names the skill.
 
 ### Next Owner
 
-The author, for the merge and the first comparison. Then @buenhyden, for the texts of the first report.
+@buenhyden, for the acceptance of the criteria.

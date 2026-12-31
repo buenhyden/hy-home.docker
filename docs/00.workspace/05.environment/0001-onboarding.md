@@ -1,13 +1,13 @@
 ---
 title: "Environment Onboarding"
-version: "3.0.9"
+version: "3.0.10"
 type: "governance/workspace-environment-spec"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 artifact_id: "WS-ENV-0001"
 created: "2026-11-19"
 ---
@@ -78,6 +78,9 @@ unpacked binary and library to their own `lib` folder with `patchelf
 branch has no change against `origin/main`; that is not a pass.
 
 ### First checks
+
+Install the Git hooks and the push guard first; they are not part of a clone
+([local setup](../../../CONTRIBUTING.md#local-setup-and-verification)).
 
 Run these from the repository root after the setup above. None of them changes
 a running service.

@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "9.4.1"
+version: "9.5.0"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -187,7 +187,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R215 | Retired artifact number | Forbidden: issuing a reserved number again | none | none |
 | DOCUMENTATION-PROTOCOL-R216 | Stage 01 numbering gap | Allowed: only when its number is reserved | none | none |
 | DOCUMENTATION-PROTOCOL-R217 | Current document | Forbidden: linking into `docs/98.archive/` or naming a retired identity in `parent_ids`, `supersedes` or `superseded_by` | none | none |
-| DOCUMENTATION-PROTOCOL-R267 | Stage 90 (`docs/90.references/`) | Required: only its README and the `01.research`, `02.audits` and `03.data` category READMEs remain; the P17 cutover moved every earlier package's still-current facts into Stage 00 or Stage 05 owners and deleted the package | none | none |
+| DOCUMENTATION-PROTOCOL-R267 | Stage 90 (`docs/90.references/`) | Allowed: a new research, audit or data package. Beside its README and the `01.research`, `02.audits` and `03.data` category READMEs it held none after the P17 cutover, which moved every earlier package's still-current facts into Stage 00 or Stage 05 owners and deleted the package | none | none |
 | DOCUMENTATION-PROTOCOL-R218 | Retired identity | Allowed: appear in prose to explain lineage | none | none |
 | DOCUMENTATION-PROTOCOL-R219 | Applying disposition | Required: apply the Registry lifecycle first | none | none |
 | DOCUMENTATION-PROTOCOL-R220 | Applying disposition | Forbidden: inferring permission from age or a folder count, or recording completion or supersession as a withdrawal | none | none |
@@ -695,8 +695,8 @@ Stage 98 (`docs/98.archive/`) keeps only a formally deprecated durable document 
 audit or security reason requires, read-only and carrying `archived_at`,
 `archive_reason` and `superseded_by` (R213); temporary Stage 02 and Stage 03
 artifacts and `.workspace/` material are never archived. The P17 cutover reset
-Stage 98 to its README alone, and Stage 90 keeps only its README and the three
-category READMEs (R267). Its
+Stage 98 to its README alone, and Stage 90 to its README and the three
+category READMEs; new packages may enter there (R267). Its
 checks are listed in the
 [quality standards](../04.quality/0002-quality-standards.md#3-reliability-baseline).
 

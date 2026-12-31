@@ -1,6 +1,6 @@
 ---
 title: "명세 패키지"
-version: "2.6.0"
+version: "2.6.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -20,7 +20,7 @@ layer: "specs"
 `docs/03.specs`는 범위가 정해진 변경의 명세와 실행 package를 관리합니다.
 package마다 Spec이 관찰 가능한 동작과 acceptance를, Plan이 구현 순서와
 위험을, Task가 실제 실행·검증·검토 증거를 소유합니다. 오래 유지할 구조와
-운영 의미는 Stage 01·02·05의 현재 문서로 승격합니다.
+운영 의미는 Stage 00·01·05나 governance의 현재 문서로 승격합니다.
 
 이 README는 현재 package로 가는 길만 안내합니다. package 안의 Spec, Plan,
 Task와 그 상태는 각 package가 소유하므로 여기에 옮겨 적지 않습니다.
@@ -115,11 +115,11 @@ package가 removal review 준비 상태인지는 [SDLC](../00.workspace/03.proce
 2. 등록된 Spec template으로 `spec.md`를 만들거나 고칩니다.
 3. 승인된 변경에만 Plan과 번호가 붙은 Task를 추가합니다.
 4. 실제 작업은 현재 Task에만 기록합니다.
-5. acceptance 대응과 승격 기록은 현재 Task에 남기고 Stage 01·02·05의 오래
+5. acceptance 대응과 승격 기록은 현재 Task에 남기고 Stage 00·01·05나 governance의 오래
    유지할 갱신을 연결하거나 갱신이 필요 없는 이유를 적습니다.
 6. metadata, lifecycle, 링크, 구현 정합성, 등록된 gate profile을 검증합니다.
 7. 승격과 acceptance 검증으로 package가 removal review 준비 상태가 되고 삭제가
-   승인되면, 현재 문서가 여전히 기대는 의미를 01·02 owner에 요약한 뒤 package를
+   승인되면, 현재 문서가 여전히 기대는 의미를 Stage 00·01·05나 governance owner에 요약한 뒤 package를
    삭제하고 Spec 번호를
    `reserved_history`에 추가합니다. clarify, analyze, 구현, 검증 순서는
    [SDLC](../00.workspace/03.process/0006-sdlc.md)를 따릅니다.
@@ -130,7 +130,7 @@ package가 removal review 준비 상태인지는 [SDLC](../00.workspace/03.proce
   재사용합니다.
 - Spec·Plan·Task의 정확한 상태와 전이는 Registry가 소유합니다.
 - 완료 전에 acceptance와 실제 검증 결과를 연결하고 오래 유지할 의미를 현재
-  Stage 01·02·05 owner로 승격합니다. 승격 계획은 Plan의 `Promotion Map`,
+  Stage 00·01·05나 governance owner로 승격합니다. 승격 계획은 Plan의 `Promotion Map`,
   승격 영수증은 현재 Task `Handoff`의 `Promotion Receipt`에 기록합니다.
 - Spec·Plan 상태는 승인 권한만 기록합니다. 실행 상태는 Task가, 수용 판정은
   Task의 `Criterion Acceptance` 표가 소유합니다.

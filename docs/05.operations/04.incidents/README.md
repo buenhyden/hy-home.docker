@@ -1,13 +1,13 @@
 ---
 title: "05.operations/incidents"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 ---
 
@@ -41,8 +41,12 @@ environment variables는 원형을 유지합니다.
 - Incident ID, 영향 범위, 상태, 타임라인
 - 현재 가설, 대응 및 완화 조치, 증거
 - 후속 액션과 관련 Runbook / Postmortem 링크
-- SEV1/SEV2 사고의 구조적 원인, 기여 요인, 재발 방지 조치
+- 안정된 사고의 구조적 원인, 기여 요인, 재발 방지 조치
 - Agent 사고의 model, prompt, tool, guardrail, trace, eval metadata
+
+사고를 `resolved`로 바꾸는 조건은
+[품질 기준 R40](../../00.workspace/04.quality/0002-quality-standards.md)이 정합니다. `mitigated`까지는 사후 분석
+없이 갈 수 있습니다.
 
 ### Excluded Responsibilities
 

@@ -1,13 +1,13 @@
 ---
 title: "Operations"
-version: "3.0.3"
+version: "3.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "operations"
 ---
 
@@ -41,7 +41,7 @@ Runbook, 실제 사건의 사실과 원인 분석은 Incident와 Postmortem이�
 - 허용·금지, 승인, 보안, 예외, 검토 주기 (Policy)
 - 사용 조건, 실행 위치, 입력, 명령 순서, 기대 결과, 중단, 검증, 복구,
   에스컬레이션 (Runbook)
-- 실제 사고의 사실 기록과, 해결된 사건의 원인 분석과 재발 방지 (Incident, Postmortem)
+- 실제 사고의 사실 기록과, 안정된 사건의 원인 분석과 재발 방지 (Incident, Postmortem)
 - 배포 결과는 Task, `CHANGELOG.md`, Git tag와 관련 Runbook evidence로 추적한다.
 
 ### Excluded Responsibilities
