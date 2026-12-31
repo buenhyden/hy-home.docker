@@ -1,13 +1,13 @@
 ---
 title: "Kafka Cluster LAB Operations Policy"
-version: "1.0.4"
+version: "1.0.5"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0108"
 parent_ids:
@@ -28,7 +28,7 @@ next_review_at: "2027-05-13"
 #### Authority
 
 - Runtime source: [Kafka LAB Compose](../../../../labs/kafka-cluster/docker-compose.yml).
-- Artifact: `POL-0108`; parent: `PROD-AD-0022`.
+- Artifact: `POL-0108`; parent: `REQ-0014`.
 - Version projection: [tech-stack versions](../../../../infra/tech-stack.versions.json)는 Compose에서 파생된 drift 증거이며 정확한 pin은 Compose가 소유한다.
 
 ### Applies To

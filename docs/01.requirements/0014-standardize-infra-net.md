@@ -1,13 +1,13 @@
 ---
 title: "Compose Network Segmentation Requirements"
-version: "2.2.0"
+version: "2.2.1"
 type: "sdlc/requirement"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-26"
+updated: "2026-12-31"
 layer: "requirements"
 artifact_id: "REQ-0014"
 created: "2026-04-01"
@@ -120,8 +120,9 @@ Use the rendered root composition to check declared membership, addresses and
 bindings. For REQ-0014-FR-0004, record refusal of a connection from outside
 the named network in a separately authorized isolated check for the applicable
 listener. Static evidence leaves
-that runtime claim open. PROD-AD-0022 lists every service-file network under
-REQ-0014-FR-0002. Record each observation in the applicable Task.
+that runtime claim open. The network map in
+[GDE-0077](../05.operations/01.guides/02.gateway-and-networking/0077-ip-address-management.md)
+lists every service-file network under REQ-0014-FR-0002. Record each observation in the applicable Task.
 @buenhyden judges the conditions and accepts the requirement when they are met.
 
 #### Downstream Links

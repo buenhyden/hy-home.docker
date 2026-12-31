@@ -10262,6 +10262,7 @@
       "high_water": 25,
       "next_number": 26,
       "reserved_history": [
+        1,
         2,
         5,
         6,
@@ -10277,6 +10278,7 @@
         19,
         20,
         21,
+        22,
         25
       ],
       "child_spaces": {}
@@ -10287,6 +10289,7 @@
       "high_water": 26,
       "next_number": 27,
       "reserved_history": [
+        1,
         2,
         4,
         5,
@@ -10297,7 +10300,9 @@
         14,
         15,
         16,
-        19
+        17,
+        19,
+        21
       ],
       "child_spaces": {}
     }

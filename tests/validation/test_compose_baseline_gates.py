@@ -4953,10 +4953,10 @@ def _k3d_reserved_overlaps(networks: dict) -> list[str]:
 
 
 class NetworkSegmentationContractTests(unittest.TestCase):
-    """Fixed flows of the segmented networks (PROD-AD-0022)."""
+    """Fixed flows of the segmented networks (POL-0077)."""
 
     def test_no_compose_network_takes_the_k3d_reserved_subnet(self) -> None:
-        # 10.250.0.0/24 belongs to hy-home.k8s k3d-hyhome (PROD-AD-0022).
+        # 10.250.0.0/24 belongs to hy-home.k8s k3d-hyhome (POL-0077).
         import yaml
 
         synthetic = {"bad": {"ipam": {"config": [{"subnet": "10.250.0.0/24"}]}}}

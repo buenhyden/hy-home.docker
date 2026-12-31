@@ -1,13 +1,13 @@
 ---
 title: "OpenSearch Cluster LAB Operations Policy"
-version: "1.1.2"
+version: "1.1.3"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0109"
 parent_ids:
@@ -28,7 +28,7 @@ Dashboards를 격리, secret·인증서, 데이터, 자원과 승격 통제에 �
 #### Authority
 
 - Runtime source: [OpenSearch LAB Compose](../../../../labs/opensearch-cluster/docker-compose.yml).
-- Artifact: `POL-0109`; parent: `PROD-AD-0022`.
+- Artifact: `POL-0109`; parent: `REQ-0014`.
 - Version projection: [tech-stack versions](../../../../infra/tech-stack.versions.json)는 Compose에서 파생된 drift 증거이며 정확한 pin은 Compose가 소유한다.
 
 ### Applies To

@@ -1,6 +1,6 @@
 ---
 title: "Architecture Decision Records"
-version: "2.2.15"
+version: "2.2.16"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
@@ -44,16 +44,13 @@ ADR은 구현 명세나 운영 절차가 아니므로 이 디렉터리는 그것
 
 | Path | Purpose |
 | --- | --- |
-| [0001-traefik-nginx-hybrid.md](0001-traefik-nginx-hybrid.md) | Traefik과 Nginx hybrid gateway를 정한 accepted decision |
 | [0003-postgresql-ha-patroni.md](0003-postgresql-ha-patroni.md) | PostgreSQL HA에 Spilo/Patroni를 택한 accepted decision |
 | [0008-local-isolated-readiness-evidence.md](0008-local-isolated-readiness-evidence.md) | local-isolated readiness evidence 전략을 채택한 accepted decision |
 | [0011-capability-tiers-and-quality-boundary.md](0011-capability-tiers-and-quality-boundary.md) | Quality 신설과 관리·연구 패키지의 기능별 tier 재배치를 정한 accepted decision |
 | [0012-dev-timescale-influx-retirement-and-load-tools.md](0012-dev-timescale-influx-retirement-and-load-tools.md) | DEV TimescaleDB 결과 저장, InfluxDB 퇴역, k6 기본·Locust LAB 선택을 정한 accepted decision |
 | [0013-openbao-as-secrets-manager.md](0013-openbao-as-secrets-manager.md) | OpenBao와 `openbao-agent`를 secrets manager로 채택하며 퇴역한 ADR을 supersede한 accepted decision |
-| [0017-segmented-per-flow-networks.md](0017-segmented-per-flow-networks.md) | `10.250.0.0/16` 안의 흐름별 `/24` 분리 network와 필요한 곳에만 고정 IP를 두는 accepted decision |
 | [0018-offsite-backup-target-and-size-cap.md](0018-offsite-backup-target-and-size-cap.md) | Cloudflare R2 offsite 사본과 10 GB 상한 아래 8.5 GB upload 거부를 정한 accepted decision |
 | [0020-hermes-report-source-contract.md](0020-hermes-report-source-contract.md) | Hermes `source_text`를 확정된 전체 일일 보고서 원문으로 두고 receipt 집합은 비공개 감사 기록으로 보존하는 accepted decision |
-| [0021-dedicated-ingress-for-sso-only-backends.md](0021-dedicated-ingress-for-sso-only-backends.md) | `sso-auth`만으로 보호되는 Traefik backend를 공유 `edge_net`에서 빼고 Traefik만 함께 붙는 전용 내부 ingress 망에 두는 accepted decision |
 | [0022-home-lab-membership.md](0022-home-lab-membership.md) | HOME 구성원을 root include로, LAB을 `labs/`로 나누는 퇴역한 ADR 규칙을 유지하면서 neo4j·open-notebook·pact-broker·wiremock·terrakube를 LAB으로 옮기고 comfyui와 단일 노드 opensearch 등을 퇴역시키는 accepted decision |
 | [0023-ollama-on-server-b.md](0023-ollama-on-server-b.md) | Ollama를 서버 B(192.168.0.22)의 native 설치로 옮기고 Windows 방화벽으로 서버 A만 허용하며, HOME의 `ollama`·`comfyui`를 걷어내고 `ollama-exporter`는 남기는 accepted decision |
 | [0024-openbao-native-tls-trust.md](0024-openbao-native-tls-trust.md) | OpenBao native TLS 신뢰 계약: 공용 내부 root CA 하나를 기준으로 gateway·loopback CLI·내부 network 세 경로를 계약으로 하고, server 인증서는 HOME host의 offline script로 발급(1년, 만료 30일·root 180일 전 사전 검사와 경보, 보관 변경 없음), Agent metrics 평문 HTTP는 종료 조건이 있는 예외, mTLS는 보류 |
@@ -64,16 +61,13 @@ ADR은 구현 명세나 운영 절차가 아니므로 이 디렉터리는 그것
 
 ```text
 docs/02.architecture/02.decisions/
-├── 0001-traefik-nginx-hybrid.md
 ├── 0003-postgresql-ha-patroni.md
 ├── 0008-local-isolated-readiness-evidence.md
 ├── 0011-capability-tiers-and-quality-boundary.md
 ├── 0012-dev-timescale-influx-retirement-and-load-tools.md
 ├── 0013-openbao-as-secrets-manager.md
-├── 0017-segmented-per-flow-networks.md
 ├── 0018-offsite-backup-target-and-size-cap.md
 ├── 0020-hermes-report-source-contract.md
-├── 0021-dedicated-ingress-for-sso-only-backends.md
 ├── 0022-home-lab-membership.md
 ├── 0023-ollama-on-server-b.md
 ├── 0024-openbao-native-tls-trust.md
@@ -88,7 +82,7 @@ docs/02.architecture/02.decisions/
   readiness evidence decisions. 위 Current Items의 파일 목록이 현재 남은 번호이다.
 - 옛 번호 체계의 퇴역한 ADR은 P17 전환 뒤의 새 번호 체계에 남지 않는다. 전환 뒤 퇴역한 번호는
   Registry의 `product-adr` identity space `reserved_history`가 가진다. 대체된 결정에서 남길 내용은 대체 ADR의 `Supersession`이
-  요약해 소유한다(PROD-ADR-0013, PROD-ADR-0017, PROD-ADR-0018, PROD-ADR-0022, PROD-ADR-0025, WS-ADR-0001,
+  요약해 소유한다(PROD-ADR-0013, PROD-ADR-0018, PROD-ADR-0022, PROD-ADR-0025, WS-ADR-0001,
   WS-ADR-0003, WS-ADR-0008). LAB 배치는 PROD-ADR-0022가 정한다.
 - [`PROD-ADR-0008`](0008-local-isolated-readiness-evidence.md):
   local-isolated readiness evidence 전략을 채택한 accepted decision.
@@ -98,14 +92,10 @@ docs/02.architecture/02.decisions/
   DEV TimescaleDB 결과 저장, InfluxDB 퇴역, k6 기본·Locust LAB 선택을 정한 accepted decision.
 - [`PROD-ADR-0013`](0013-openbao-as-secrets-manager.md):
   OpenBao와 `openbao-agent`를 secrets manager로 채택하며 퇴역한 ADR을 supersede한 accepted decision.
-- [`PROD-ADR-0017`](0017-segmented-per-flow-networks.md):
-  `10.250.0.0/16` 안의 흐름별 `/24` 분리 network와 필요한 곳에만 고정 IP를 두는 accepted decision. 소유자가 2026-11-06에 채택했다.
 - [`PROD-ADR-0018`](0018-offsite-backup-target-and-size-cap.md):
   Cloudflare R2 offsite 사본과 10 GB 상한 아래 8.5 GB upload 거부를 정한 accepted decision. 소유자가 2026-11-06에 채택했고, 상한을 2026-11-25에 9 GB에서 7.5 GB로 낮췄다가 2026-12-24에 8.5 GB로 올렸다.
 - [`PROD-ADR-0020`](0020-hermes-report-source-contract.md):
   Hermes `source_text`를 확정된 전체 일일 보고서 원문으로 두고 receipt 집합은 비공개 감사 기록으로 보존하는 accepted decision. 소유자가 2026-11-06에 채택했다.
-- [`PROD-ADR-0021`](0021-dedicated-ingress-for-sso-only-backends.md):
-  `sso-auth`만으로 보호되는 Traefik backend를 공유 `edge_net`에서 빼고 Traefik만 함께 붙는 전용 내부 ingress 망에 두는 accepted decision.
 - [`PROD-ADR-0022`](0022-home-lab-membership.md):
   HOME 구성원을 root include로, LAB을 `labs/`로 나누는 퇴역한 ADR 규칙을 유지하면서 neo4j·open-notebook·pact-broker·wiremock·terrakube를 LAB으로 옮기고 comfyui와 단일 노드 opensearch 등을 퇴역시키는 accepted decision.
 - [`PROD-ADR-0023`](0023-ollama-on-server-b.md):

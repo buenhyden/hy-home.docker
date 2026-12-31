@@ -1,6 +1,6 @@
 ---
 title: "HOME Membership and Planned LABs"
-version: "2.0.14"
+version: "2.0.15"
 type: "sdlc/product-architecture-decision"
 status: "accepted"
 owner: "@buenhyden"
@@ -237,7 +237,7 @@ forward below.
   detection, Terrakube audit, registry signing, a SonarQube quality gate and
   k6/Locust standardization in phases. Locust and SonarQube are now LABs, and
   `infra_net` is replaced by segmented networks
-  ([PROD-ADR-0017](0017-segmented-per-flow-networks.md)).
+  ([POL-0077](../../05.operations/02.policies/02.gateway-and-networking/0077-ip-address-management.md)).
 - A retired ADR ordered the laboratory hardening: no direct host ports for admin
   dashboards, `gateway-standard-chain + ipAllowList + sso-errors + sso-auth` on
   every laboratory router, a read-only Docker socket for Dozzle, an

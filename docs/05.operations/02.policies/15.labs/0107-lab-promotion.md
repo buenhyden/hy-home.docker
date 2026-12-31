@@ -1,13 +1,13 @@
 ---
 title: "LAB Promotion Policy"
-version: "1.4.7"
+version: "1.4.8"
 type: "operation/policy"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2026-12-31"
 layer: "operations"
 artifact_id: "POL-0107"
 parent_ids:
@@ -32,7 +32,7 @@ next_review_at: "2027-05-13"
 - Implementation: `scripts/operations/lab.py`의 `check`, `readiness`, `budget`,
   `PROMOTION_RESERVE`, `PROMOTION_EXTERNAL_ALLOWANCE`; `infra/common-optimizations.yml`의
   resource template.
-- Artifact: `POL-0107`; parent: `PROD-AD-0022`.
+- Artifact: `POL-0107`; parent: `REQ-0014`.
 
 ### Applies To
 
