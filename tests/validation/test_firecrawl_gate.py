@@ -273,6 +273,8 @@ class FirecrawlGateTests(unittest.TestCase):
                 {"url": "https://example.com", "proxy": "stealth"},
             ),
             ("private", "/v2/scrape", {"url": "http://10.0.0.1/"}),
+            ("backslash", "/v2/scrape", {"url": "http://192.168.0.1\\.example.com/"}),
+            ("encoded", "/v2/scrape", {"url": "http://192.168.0.1%2f.example.com/"}),
             ("home", "/v2/scrape", {"url": "https://grafana.hy.home.arpa/"}),
             (
                 "format",
@@ -596,7 +598,11 @@ class FirecrawlGateTests(unittest.TestCase):
                 handler._handle()  # must not raise
         finally:
             gate.serve = original
-        return Gone.writes, err.getvalue().splitlines()
+        # A server thread of an earlier test may still log here: keep the lines of this
+        # request only, which was the only one whose client was gone.
+        lines = err.getvalue().splitlines()
+        own = {line.split()[0] for line in lines if "class=CLIENT_CLOSED" in line}
+        return Gone.writes, [line for line in lines if line.split()[0] in own]
 
     def test_client_gone_after_success_logs_one_outcome_line(self):
         writes, lines = self._gone_client(lambda *args: {"success": True})

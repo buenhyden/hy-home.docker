@@ -150,6 +150,8 @@ class Build(unittest.TestCase):
         for url in [
             "http://192.168.0.13/",
             "http://10.0.0.1/",
+            "http://192.168.0.1\\.example.com/",
+            "http://192.168.0.1%2f.example.com/",
             "http://127.0.0.1:3002/",
             "http://169.254.169.254/latest/meta-data",
             "https://firecrawl.hy.home.arpa/v2/scrape",
