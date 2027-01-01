@@ -1,6 +1,6 @@
 ---
 title: "CI/CD and Quality Gate Orchestration Architecture"
-version: "0.1.3"
+version: "0.1.4"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
@@ -35,7 +35,7 @@ overstating local runs as hosted acceptance.
 
 Inside the control plane are the typed workflow contract
 [`.github/workflow-contract.yml`](../../../../.github/workflow-contract.yml),
-five GitHub Actions workflows under `.github/workflows/`, the shared gate
+six GitHub Actions workflows under `.github/workflows/`, the shared gate
 orchestrator and adapters under `scripts/validation/` and `scripts/lib/gate/`,
 the isolated style controller `scripts/validation/run-ci-precommit.sh`, and the
 local Git hooks (`pre-commit`, `commit-msg`, `pre-push`).
@@ -60,6 +60,7 @@ is registered).
 | [`scripts/validation/run-ci-precommit.sh`](../../../../scripts/validation/run-ci-precommit.sh) | Isolated style controller (`--mode local-staged` and `--mode pr-merge`) that copies the target tree, prunes unmatched hooks, preserves source bytes, and fails on any rewrite or drift |
 | [`.github/workflows/ci-quality.yml`](../../../../.github/workflows/ci-quality.yml) | Hosted CI workflow implementing `candidate-routing`, `candidate-core`, `candidate-documents`, required `candidate-quality`, and post-merge `main-security` |
 | [`.github/workflows/publish-release.yml`](../../../../.github/workflows/publish-release.yml) and [`scripts/operations/release.py`](../../../../scripts/operations/release.py) | Sole `main`-only manual release producer using `scripts/lib/document_governance/semver.py` to publish immutable SemVer tags and draft assets |
+| [`.github/workflows/nightly-security-and-integration.yml`](../../../../.github/workflows/nightly-security-and-integration.yml) and [`scripts/validation/check-expiry-windows.py`](../../../../scripts/validation/check-expiry-windows.py) | Non-gating nightly (03:00 KST) and `workflow_dispatch` lane running security exception expiry and Renovate parity checks, supply-chain regressions, offline `zizmor`, and throwaway `HYHOME_INTEGRATION=1` PostgreSQL `testcontainers` integration tests |
 | Non-QA coordination workflows (`pr-labeler.yml`, `greetings.yml`, `stale.yml`) | Triage labels (`size/xs`..`size/xl`, review-surface labels), first-time contributor greetings, and stale thread handling; none owns candidate acceptance |
 
 ### Interfaces
@@ -90,9 +91,14 @@ is registered).
 4. **Aggregate verdict**: `candidate-quality` requires successful routing and
    every selected shard; it accepts a skipped `candidate-documents` shard only
    when routing explicitly selected zero document leaves.
-5. **Post-merge and release**: a push to `main` runs `main-security` (SARIF
-   observation only, no candidate rerun); manual `publish-release.yml` runs
-   only on explicit owner dispatch.
+5. **Post-merge, nightly, and release**: a push to `main` runs `main-security`
+   (SARIF observation only, no candidate rerun); the scheduled
+   `nightly-security-and-integration.yml` workflow checks exception expiry,
+   Renovate parity, offline `zizmor`, and opt-in `testcontainers` integration
+   tests without gating pull requests; manual `publish-release.yml` runs only
+   on explicit owner dispatch. Compose regression suites are split across
+   `leaf.compose-baseline-regressions`, `leaf.compose-opsflow-regressions`, and
+   `leaf.compose-platform-runner-regressions` for parallel execution.
 
 **Diagram — From a Pull Request to main**
 

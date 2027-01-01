@@ -86,6 +86,8 @@ _OPTIONAL_CHANGED_ROOT_GATE_IDS = (
     "ci.opsflow-smtp-node-package",
     "ci.zizmor",
     "leaf.compose-baseline-regressions",
+    "leaf.compose-opsflow-regressions",
+    "leaf.compose-platform-runner-regressions",
     "leaf.ai-web-gate-regressions",
     "leaf.openbao-contract-regressions",
     "leaf.n8n-workflow-regressions",
@@ -109,6 +111,8 @@ HOSTED_UNIT_GATE_IDS = frozenset(
         "leaf.ci-gate-contract-regressions",
         "leaf.ci-gate-runner-regressions",
         "leaf.compose-baseline-regressions",
+        "leaf.compose-opsflow-regressions",
+        "leaf.compose-platform-runner-regressions",
         "leaf.ai-web-gate-regressions",
         "leaf.openbao-contract-regressions",
         "leaf.n8n-workflow-regressions",
@@ -152,6 +156,10 @@ _LOCAL_AGGREGATE_CHILDREN = {
         # Added 2026-08-29. Carries the failing-case suite for both Compose
         # baseline gates into the local profiles.
         "leaf.compose-baseline-regressions",
+        # 2026-12-31: Opsflow/Airflow and P02/P03 runner suites split out of the
+        # Compose-baseline bundle for narrower routing and parallel execution.
+        "leaf.compose-opsflow-regressions",
+        "leaf.compose-platform-runner-regressions",
         # 2026-12-19: AI web gate, OpenBao, and n8n consumer suites split out
         # of the Compose-baseline bundle for narrower routing and parallel runs.
         "leaf.ai-web-gate-regressions",

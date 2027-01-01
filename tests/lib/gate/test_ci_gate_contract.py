@@ -423,6 +423,7 @@ class PublicSuiteRegistryTests(unittest.TestCase):
                 "nodes/OpsflowSmtp/transport.ts"
             ): opsflow_smtp
             | {
+                "leaf.compose-opsflow-regressions",
                 "leaf.local-tech-stack-version-drift",
                 "leaf.repository-integrity-regressions",
             },
@@ -594,6 +595,8 @@ class PublicSuiteRegistryTests(unittest.TestCase):
             "leaf.ci-gate-contract-regressions",
             "leaf.ci-gate-runner-regressions",
             "leaf.compose-baseline-regressions",
+            "leaf.compose-opsflow-regressions",
+            "leaf.compose-platform-runner-regressions",
             "leaf.ai-web-gate-regressions",
             "leaf.openbao-contract-regressions",
             "leaf.n8n-workflow-regressions",

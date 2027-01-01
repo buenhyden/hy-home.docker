@@ -1,6 +1,6 @@
 ---
 title: "Agent Quality and Security Standards"
-version: "4.6.0"
+version: "4.6.1"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
@@ -226,6 +226,15 @@ main-push security remains a post-merge observation.
 - Behavior changes require focused failure reproduction and regression evidence.
   Wording-only changes require applicable content and style validation, not new
   implementation tests or a universal coverage percentage.
+- **Coverage strategy (diff coverage + Node package floor)**: following Google
+  Testing Blog diff-coverage best practices (measuring changed executable lines
+  rather than blocking on legacy repository totals), changed Python files under
+  `scripts/` can be measured locally or in focused checks with
+  `python3 scripts/validation/check-python-diff-coverage.py --base-ref origin/main`
+  (zero-dependency stdlib `trace` + `ast` diff-coverage report; advisory by
+  default with `--min-coverage` opt-in enforcement). For Node packages,
+  `OpsflowSmtp` keeps its 80% line/branch/function floor through
+  `leaf.opsflow-smtp-node-coverage`.
 - Runtime health, live smoke, operator acceptance, backup and restore evidence
   belong to their approved service Task. Compose render or static hardening does
   not prove any of them. R40 states when an incident may become `resolved`.
