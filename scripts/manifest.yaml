@@ -1961,3 +1961,15 @@ files:
   successor: null
   tests:
   - tests/validation/test_validator_entrypoints.py
+- path: scripts/validation/verify-fast.sh
+  kind: validator
+  authority: docs/00.workspace/04.quality/0002-quality-standards.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - docs/00.workspace/04.quality/0002-quality-standards.md
+  - scripts/hooks/pre-push-guard.sh
+  disposition: retain
+  successor: null
+  tests:
+  - tests/validation/test_verify_fast.py
