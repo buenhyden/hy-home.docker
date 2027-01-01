@@ -1,13 +1,13 @@
 ---
 title: "Documentation Protocol"
-version: "10.0.0"
+version: "10.0.1"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-31"
+updated: "2027-01-01"
 artifact_id: "WS-PRC-0003"
 ---
 
@@ -136,7 +136,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R139 | Component detail | Allowed: only when useful | none | none |
 | DOCUMENTATION-PROTOCOL-R140 | A diagram | Required: identify title, scope, audience, legend, element responsibilities and labeled relationships, and keep editable source | none | none |
 | DOCUMENTATION-PROTOCOL-R141 | A diagram | Forbidden: treating a generated image alone as the authority | none | none |
-| DOCUMENTATION-PROTOCOL-R269 | An image file under `docs/` | Required: it is a diagram shown by a managed block: `DIAGRAM:START` comment with a unique `id`, the `type` and the Mermaid source, the image link, then `DIAGRAM:END`; the image is `docs/00.workspace/02.architecture/03.diagrams/<id>.svg` or, for a document of `docs/02.architecture/`, `docs/02.architecture/03.diagrams/<id>.svg`, and carries the SHA-256 of that source; the `type` fixes the section of a Description, an ADR holds no figure, and the `README.md` of the area lists it under `#### Diagrams` | `check-document-links.py --mode all` | none |
+| DOCUMENTATION-PROTOCOL-R269 | An image file under `docs/` | Required: it is a diagram shown by a managed block: `DIAGRAM:START` comment with a unique `id`, the `type` and the Mermaid source, the image link, then `DIAGRAM:END`; the image is `docs/00.workspace/02.architecture/03.diagrams/<id>.svg` and carries the SHA-256 of that source; the `type` fixes the section of a Description, an ADR holds no figure, and the `README.md` of the area lists it under `#### Diagrams` | `check-document-links.py --mode all` | none |
 | DOCUMENTATION-PROTOCOL-R270 | The Mermaid source of a managed block | Required: at most nine nodes; every label in double quotes; `==>` or `-.->` for arrows, because `-->` ends the HTML comment | `check-document-links.py --mode all` | none |
 | DOCUMENTATION-PROTOCOL-R271 | A change to a service, network, port, volume, build stage or process that a diagram shows | Required: correct the source and redraw the image in the same change, or remove the diagram | none | none |
 | DOCUMENTATION-PROTOCOL-R272 | Service, network, volume or stage names and ports in a managed block | Required: list the files that declare them in `sources`, separated by spaces; every compound name of the labels (lower-case words joined by `-` or `_`, so ordinary words are written without them) and every port written `:<port>` occurs there, and every compound name of a node occurs in the image | `check-document-links.py --mode all` | none |
@@ -208,7 +208,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R240 | Empty Registry disposition entry | Required: admit no status | none | none |
 | DOCUMENTATION-PROTOCOL-R241 | Always | Forbidden: renaming lifecycle statuses or applying a union of terminal sets to other stages under this section | none | none |
 | DOCUMENTATION-PROTOCOL-R242 | No Stage 03 package remains | Allowed: Stage 03 is empty | none | none |
-| DOCUMENTATION-PROTOCOL-R243 | Retiring a package or standalone document | Required: its profile/status pair is eligible in `archive_retention.disposition_entry_statuses`, or it is an ADR or Description whose replacement carrying its summary lands in the same change, or a product ADR or Description whose promotion or abandonment is confirmed under R277 | none | none |
+| DOCUMENTATION-PROTOCOL-R243 | Retiring a package or standalone document | Required: its profile/status pair is eligible in `archive_retention.disposition_entry_statuses`, or it is an ADR or Description whose replacement carrying its summary lands in the same change | none | none |
 | DOCUMENTATION-PROTOCOL-R244 | Lifecycle terminality or disposition eligibility | Forbidden: treating either as granting an automatic removal | none | none |
 | DOCUMENTATION-PROTOCOL-R245 | Retiring a package or standalone document | Required: write every still-current obligation, decision, structure or procedure to its durable canonical owner (agent governance, Stage 00, Stage 01, or Stage 05; the design of a new Spec Package only for a part that is not built) and summarize lineage in that owner's lineage section (Traceability, Related Documents / Currentness and Lineage in a workspace Architecture Description, or Authority and Effect); a Stage 05 owner needs no lineage section, because the record of R254 holds the map | none | none |
 | DOCUMENTATION-PROTOCOL-R246 | Retiring a package or standalone document | Required: update every inbound consumer in the same logical change, or, in a [staged promotion](#promotion-of-a-temporary-architecture-document), before its last change | none | none |
@@ -227,7 +227,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R275 | Promoting the content of a design | Required: choose the owner by content from the [destination table](#promotion-of-a-temporary-architecture-document) | none | none |
 | DOCUMENTATION-PROTOCOL-R276 | A sentence considered for promotion | Required: a statement about the implementation matches it, with the exceptions the code makes; a reader needs it to operate or change the subject safely; and no other current owner states it; a sentence that fails one of the three is not promoted. A rejected choice and an unmet need are not statements about the implementation | none | none |
 | DOCUMENTATION-PROTOCOL-R277 | Removing a promoted or abandoned design | Required: a reviewer who did not write the change compares the original with the new owners and finds no lost current meaning, and the removal of its package is approved as the [SDLC](0006-sdlc.md#sequence) says | none | change description or Task |
-| DOCUMENTATION-PROTOCOL-R278 | Stage 02 documents already implemented when R273 took effect (2026-12-31) | Required: promote them in small batches by tier; each stays valid until its own batch is merged or, in a staged promotion, until its new owner is current; forbidden: one bulk move | none | none |
+| DOCUMENTATION-PROTOCOL-R278 | Retired Stage 02 (`docs/02.architecture/`) | Forbidden: reintroducing `docs/02.architecture/`; unimplemented designs belong in `docs/03.specs/<package>/design.md` and implemented structure belongs in `docs/00.workspace/02.architecture/` | `check-document-metadata.py` | none |
 | DOCUMENTATION-PROTOCOL-R279 | Every Spec of a current package | Required: answer under `#### Design` below Goal with a link to `design.md` of the package and the `DEC` numbers it uses, with the identifier of another package's design as text, or with `None:` and the reason | `check-document-corpus-lifecycle.py` | none |
 | DOCUMENTATION-PROTOCOL-R280 | The change decides a component boundary or interface owner, a dependency direction between components, a technology or external dependency at a boundary, a trade-off of approved quality, or a new instruction surface, document kind or stage | Required: a design | none | none |
 | DOCUMENTATION-PROTOCOL-R281 | The `design.md` of a Spec Package | Required: one per package, `SPEC-####-DESIGN-0001`, with the lifecycle the Registry gives the Plan; its decisions are numbered from `DEC-0001`, and it draws only fenced `mermaid` blocks | `check-document-corpus-lifecycle.py` and `check-document-metadata.py`, except the decision numbers and the figures | none |
@@ -528,7 +528,7 @@ links or external HTTP checks at commit.
   scope, audience, legend, element responsibilities, and labeled relationships.
   Keep editable diagram source; a generated image alone is not the authority.
 - Write no figure where prose or a table is enough. Under `docs/00.workspace/`
-  and `docs/02.architecture/` every figure is a managed block (R269); elsewhere a
+  in `docs/00.workspace/02.architecture/` every figure is a managed block (R269); elsewhere a
   fenced `mermaid` block is used:
 
   ```markdown

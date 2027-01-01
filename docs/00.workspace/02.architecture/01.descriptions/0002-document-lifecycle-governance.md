@@ -1,13 +1,13 @@
 ---
 title: "Document Lifecycle Governance Architecture"
-version: "5.1.0"
+version: "5.1.1"
 type: "governance/workspace-architecture-description"
 status: "approved"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-31"
+updated: "2027-01-01"
 artifact_id: "WS-AD-0002"
 created: "2026-09-01"
 ---
@@ -150,8 +150,8 @@ staged promotion, in the last change of that promotion. The Registry
 `reserved_history` gains its number and never loses one. Current documents do
 not link into Stage 98 or name a retired identity in a typed reference.
 
-Stage 03 Spec Packages, with their designs, are temporary; Stage 02 is empty and
-takes no new document. When their work ends, still-current substance is promoted into a durable owner
+Stage 03 Spec Packages, with their designs, are temporary; Stage 02
+(`docs/02.architecture/`) is retired and removed. When their work ends, still-current substance is promoted into a durable owner
 (`docs/00.workspace/`, Stage 05 operations or the product's own files) and the
 package is deleted; a durable owner does not cite it. The P17
 cutover, completed on 2026-12-16, applied the gapless renumbering atomically

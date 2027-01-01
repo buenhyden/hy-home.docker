@@ -80,10 +80,8 @@ class DocumentRelationContractTests(unittest.TestCase):
         self.assertIn("plan:parent_ids", refs("structural_ownership"))
         self.assertIn("task:parent_ids", refs("structural_ownership"))
         self.assertIn("spec:parent_ids", refs("constraint"))
-        # The product-architecture-decision section that holds the decision
-        # carries supersession.
         self.assertEqual(
-            {"supersedes", "product-architecture-decision:선택과 근거"},
+            {"supersedes"},
             refs("supersession"),
         )
         self.assertEqual(

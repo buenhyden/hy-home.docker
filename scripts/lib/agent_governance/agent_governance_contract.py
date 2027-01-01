@@ -1290,7 +1290,6 @@ ACTIVE_TEXT_ROOTS = (
     ".github",
     ".agents",
     "docs/01.requirements",
-    "docs/02.architecture",
     "docs/03.specs",
     "docs/05.operations",
     "docs/99.templates",

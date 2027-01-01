@@ -49,7 +49,7 @@ created: '{{CREATED}}'
 
 ## Related Documents
 
-<!-- 작성 가이드: 상위 정본과 하위 소비자 지속 문서 링크만 둔다. 지속 문서에서 docs/02.architecture, docs/03.specs, docs/98.archive 문서로 링크하지 않는다. Diátaxis How-to 등 참조한 외부 자료와 적용 이유를 적는다. -->
+<!-- 작성 가이드: 상위 정본과 하위 소비자 지속 문서 링크만 둔다. 지속 문서에서 docs/03.specs, docs/98.archive 문서로 링크하지 않는다. Diátaxis How-to 등 참조한 외부 자료와 적용 이유를 적는다. -->
 <!-- Author prompt: Optional. Remove this section when the role sections already carry every link. -->
 
 {{RELATED_DOCUMENTS_AND_SOURCES}}

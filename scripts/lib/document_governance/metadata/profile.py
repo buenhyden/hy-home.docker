@@ -190,7 +190,6 @@ TARGET_MARKDOWN_PREFIXES = (
     "docs/00.workspace/",
     "labs/",
     "docs/01.requirements/",
-    "docs/02.architecture/",
     "docs/03.specs/",
     "docs/05.operations/",
     "docs/90.references/",
@@ -401,13 +400,9 @@ def infer_artifact_type(
         return "archive"
     if normalized.startswith("docs/01.requirements/"):
         return "requirements-package"
-    if normalized.startswith(
-        ("docs/02.architecture/01.descriptions/", _WORKSPACE_DESCRIPTIONS)
-    ):
+    if normalized.startswith(_WORKSPACE_DESCRIPTIONS):
         return "architecture-description"
-    if normalized.startswith(
-        ("docs/02.architecture/02.decisions/", _WORKSPACE_DECISIONS)
-    ):
+    if normalized.startswith(_WORKSPACE_DECISIONS):
         return "adr"
     if normalized.startswith("docs/03.specs/"):
         if name == "plan.md":

@@ -51,7 +51,7 @@ created: '{{CREATED}}'
 
 ## Related Documents
 
-<!-- 작성 가이드: 연관 WS-QUA, WS-MNT 등 지속 문서 링크만 둔다. 지속 문서에서 docs/02.architecture, docs/03.specs, docs/98.archive 문서로 링크하지 않는다. 공식 OS, 러너, 공급자 샌드박스 문서와 적용 이유를 적는다. -->
+<!-- 작성 가이드: 연관 WS-QUA, WS-MNT 등 지속 문서 링크만 둔다. 지속 문서에서 docs/03.specs, docs/98.archive 문서로 링크하지 않는다. 공식 OS, 러너, 공급자 샌드박스 문서와 적용 이유를 적는다. -->
 <!-- Author prompt: Optional. Remove this section when the role sections already carry every link. -->
 
 {{RELATED_DOCUMENTS_AND_SOURCES}}

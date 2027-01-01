@@ -1,13 +1,13 @@
 ---
 title: "Operations"
-version: "3.0.4"
+version: "3.0.5"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-31"
+updated: "2027-01-01"
 layer: "operations"
 ---
 
@@ -47,8 +47,7 @@ Runbook, 실제 사건의 사실과 원인 분석은 Incident와 Postmortem이�
 ### Excluded Responsibilities
 
 - 요구사항 정의 (`docs/01.requirements/`)
-- 아키텍처 요구사항과 결정 기록 (`docs/02.architecture/`)
-- 상세 기술 명세, Plan, Task (`docs/03.specs/`)
+- 상세 기술 명세, 설계(`design.md`), Plan, Task (`docs/03.specs/`)
 - 에이전트 실행 규칙 (`.agents/`)
 - secret, credential, token, 인증서 원문
 
@@ -115,7 +114,6 @@ CI 링크는 관찰된 사실의 근거이며 로컬 검증만으로 배포 성�
 
 - [Docs index](../README.md)
 - [Requirements](../01.requirements/README.md)
-- [Architecture](../02.architecture/README.md)
 - [Specs, Plans, and Tasks](../03.specs/README.md)
 
 #### Policy and Templates

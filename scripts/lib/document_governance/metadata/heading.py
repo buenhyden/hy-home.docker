@@ -1433,8 +1433,6 @@ def _runtime_version_findings(
         or (
             path.startswith(
                 (
-                    "docs/02.architecture/01.descriptions/",
-                    "docs/02.architecture/02.decisions/",
                     "docs/00.workspace/02.architecture/01.descriptions/",
                     "docs/00.workspace/02.architecture/02.decisions/",
                 )

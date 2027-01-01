@@ -58,8 +58,6 @@ class CurrentBodyContractTests(unittest.TestCase):
     def test_current_role_templates_use_r10_ordered_sections(self) -> None:
         expected = {
             "requirements-package": "Overview|Scope|Requirements|Traceability",
-            "product-architecture-description": "설계 대상과 제품 경계|컴포넌트 및 데이터 흐름|배포·운영 토폴로지|지속 운영 문서 승격 계획",
-            "product-architecture-decision": "개발 맥락과 제약|검토한 기술 대안|선택과 근거|운영 영향 및 이관 대상",
             "spec": "Overview|Scope|Behavior Contract|Acceptance Criteria",
             "plan": "Overview|Dependencies|Work Breakdown|Verification Plan|Promotion Map",
             "design": "Context and Boundaries|Structure|Runtime Behavior|Quality Scenarios|Decisions and Adoption",
@@ -416,14 +414,6 @@ class RegisteredSectionContractTests(unittest.TestCase):
         # current document; a path their Registry pattern classifies stands in
         # so their form is still checked.
         for profile_id, path in (
-            (
-                "product-architecture-description",
-                "docs/02.architecture/01.descriptions/0901-fixture.md",
-            ),
-            (
-                "product-architecture-decision",
-                "docs/02.architecture/02.decisions/0901-fixture.md",
-            ),
             ("research", "docs/90.references/01.research/0001-fixture/README.md"),
             (
                 "research-member",
@@ -605,7 +595,7 @@ class RegisteredSectionContractTests(unittest.TestCase):
             ),
             # The retired architecture-description layout is rejected by
             # its successor profile; the H3 rules belonged to the retired one.
-            "product-architecture-description": (
+            "ws-architecture-description": (
                 ("## Scope", "body-heading-forbidden"),
                 ("## Overview", "body-heading-forbidden"),
                 ("## Context and Constraints", "body-heading-forbidden"),
@@ -887,7 +877,7 @@ class RegisteredSectionContractTests(unittest.TestCase):
             ),
             # The retired adr layout is rejected by its successor profile;
             # the H3 rules belonged to the retired one.
-            "product-architecture-decision": (
+            "ws-architecture-decision": (
                 ("## Decision Drivers", "body-heading-forbidden"),
                 ("## Alternatives", "body-heading-forbidden"),
                 ("## Traceability", "body-heading-forbidden"),
@@ -2124,8 +2114,8 @@ class RuntimeVersionBodyTests(unittest.TestCase):
         for path in (
             "README.md",
             "docs/README.md",
-            "docs/02.architecture/01.descriptions/9999-exampledb.md",
-            "docs/02.architecture/02.decisions/9999-exampledb.md",
+            "docs/00.workspace/02.architecture/01.descriptions/9999-exampledb.md",
+            "docs/00.workspace/02.architecture/02.decisions/9999-exampledb.md",
         ):
             with self.subTest(path=path):
                 self.assertIn(
@@ -2144,7 +2134,9 @@ class RuntimeVersionBodyTests(unittest.TestCase):
             },
         )
         record = metadata.Record(
-            pathlib.Path("docs/02.architecture/01.descriptions/9999-platform.md"),
+            pathlib.Path(
+                "docs/00.workspace/02.architecture/01.descriptions/9999-platform.md"
+            ),
             {},
             "architecture",
         )
@@ -2192,7 +2184,9 @@ class RuntimeVersionBodyTests(unittest.TestCase):
             },
         )
         record = metadata.Record(
-            pathlib.Path("docs/02.architecture/01.descriptions/9999-platform.md"),
+            pathlib.Path(
+                "docs/00.workspace/02.architecture/01.descriptions/9999-platform.md"
+            ),
             {},
             "architecture",
         )

@@ -10,7 +10,6 @@ description: "Route hy-home.docker work to root AGENTS.md and the folder guide o
 Follow the load order in root `AGENTS.md`. Antigravity does not load a folder `AGENTS.md` below the workspace folder, so before changing a file read the folder guide of the most specific path below that contains it:
 
 - `docs/01.requirements/**`: read `docs/01.requirements/AGENTS.md`
-- `docs/02.architecture/**`: read `docs/02.architecture/AGENTS.md`
 - `docs/03.specs/**`: read `docs/03.specs/AGENTS.md`
 - `docs/05.operations/**`: read `docs/05.operations/AGENTS.md`
 - `docs/90.references/**`: read `docs/90.references/AGENTS.md`

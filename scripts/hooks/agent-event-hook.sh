@@ -808,7 +808,7 @@ ROUTES = {
     ],
     "requirements-to-design-agent": [
         "requirements to design", "architecture decision",
-        "stage 01", "stage 02", "01.requirements", "02.architecture",
+        "stage 01", "01.requirements", "design.md",
         "요구사항을 설계",
     ],
     "security-audit": [
