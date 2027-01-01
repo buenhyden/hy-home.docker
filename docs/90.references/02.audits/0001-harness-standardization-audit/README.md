@@ -53,13 +53,13 @@ Git 저장소 복사는 이 감사의 범위에서 제외됩니다. 모든 규�
 
 ### Entry Points
 
-- [References index](../README.md)
-- [Audit Packages index](README.md)
-- [Agent Bootstrap Policy](../../../.agents/governance/bootstrap.md)
-- [Documentation Protocol](../../00.workspace/03.process/0003-documentation-protocol.md)
-- [Approval Boundaries](../../00.workspace/04.quality/0001-approval-boundaries.md)
-- [Quality Standards](../../00.workspace/04.quality/0002-quality-standards.md)
-- [Validation Routing](../../00.workspace/04.quality/0004-validation-routing.md)
+- [References index](../../README.md)
+- [Audit Packages index](../README.md)
+- [Agent Bootstrap Policy](../../../../.agents/governance/bootstrap.md)
+- [Documentation Protocol](../../../00.workspace/03.process/0003-documentation-protocol.md)
+- [Approval Boundaries](../../../00.workspace/04.quality/0001-approval-boundaries.md)
+- [Quality Standards](../../../00.workspace/04.quality/0002-quality-standards.md)
+- [Validation Routing](../../../00.workspace/04.quality/0004-validation-routing.md)
 
 ### Checks
 
