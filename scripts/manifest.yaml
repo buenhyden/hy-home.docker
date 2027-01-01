@@ -1734,6 +1734,17 @@ files:
   tests:
   - tests/lib/document_governance/metadata/_support.py
   - tests/validation/test_validator_entrypoints.py
+- path: scripts/validation/check-expiry-windows.py
+  kind: validator
+  authority: .github/workflow-contract.yml
+  lifecycle: active
+  mutation: none
+  consumers:
+  - .github/workflows/nightly-security-and-integration.yml
+  disposition: retain
+  successor: null
+  tests:
+  - tests/validation/test_expiry_windows.py
 - path: scripts/validation/check-github-workflow-contract.py
   kind: validator
   authority: .github/workflow-contract.yml
@@ -1779,6 +1790,17 @@ files:
   successor: null
   tests:
   - tests/validation/test_project_registration.py
+- path: scripts/validation/check-python-diff-coverage.py
+  kind: validator
+  authority: docs/00.workspace/04.quality/0002-quality-standards.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - docs/00.workspace/04.quality/0002-quality-standards.md
+  disposition: retain
+  successor: null
+  tests:
+  - tests/validation/test_python_diff_coverage.py
 - path: scripts/validation/check-script-manifest.py
   kind: validator
   authority: scripts/manifest.yaml

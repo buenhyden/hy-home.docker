@@ -1482,7 +1482,9 @@ class CiGateRunnerContractTests(unittest.TestCase):
     ) -> None:
         plan = build_public_plan("full", runner.ExecutionContext.LOCAL, ())
         invocation = next(
-            item for item in plan if item.gate_id == "leaf.compose-baseline-regressions"
+            item
+            for item in plan
+            if item.gate_id == "leaf.compose-platform-runner-regressions"
         )
         marker = invocation.argv.index("--optional-runtime-skips")
         optional_selectors = {

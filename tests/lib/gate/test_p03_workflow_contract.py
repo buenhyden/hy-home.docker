@@ -34,7 +34,7 @@ class P03WorkflowContractTests(unittest.TestCase):
         )
         self.assertEqual([], repository["allowed_env_keys"])
 
-        compose = nodes["leaf.compose-baseline-regressions"]
+        compose = nodes["leaf.compose-platform-runner-regressions"]
         boundary = compose["argv"].index("--optional-runtime-skips")
         module = "tests.validation.test_p03_runner_isolation"
         scope = module + ".P03RunnerNativeRehearsal"

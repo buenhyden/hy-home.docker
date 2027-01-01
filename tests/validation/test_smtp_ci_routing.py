@@ -79,14 +79,17 @@ class SmtpRoutingTests(unittest.TestCase):
             optional,
         )
         self.assertNotIn(STORAGE_MODULE, optional)
+        opsflow_argv = self.nodes["leaf.compose-opsflow-regressions"]["argv"]
+        opsflow_split = opsflow_argv.index("--optional-runtime-skips")
+        opsflow_optional = opsflow_argv[opsflow_split + 1 : -1]
         for module in (
             "tests.validation.test_opsflow_native_evidence",
             "tests.validation.test_opsflow_native_health_probe",
             "tests.validation.test_opsflow_airflow_native_evidence",
             "tests.validation.test_opsflow_airflow_native_quiescence",
         ):
-            self.assertIn(module, argv[:split])
-            self.assertNotIn(module, optional)
+            self.assertIn(module, opsflow_argv[:opsflow_split])
+            self.assertNotIn(module, opsflow_optional)
         smtp_optional = {
             selector
             for selector in optional

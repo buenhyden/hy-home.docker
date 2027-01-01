@@ -1576,6 +1576,8 @@ _PARALLEL_READONLY_GATE_IDS = frozenset(
         "leaf.local-document-corpus-lifecycle-tests",
         "leaf.docs-traceability",
         "leaf.compose-baseline-regressions",
+        "leaf.compose-opsflow-regressions",
+        "leaf.compose-platform-runner-regressions",
         "leaf.ai-web-gate-regressions",
         "leaf.openbao-contract-regressions",
         "leaf.n8n-workflow-regressions",
