@@ -1,13 +1,13 @@
 ---
 title: "Audit Packages"
-version: "3.0.3"
+version: "3.0.4"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2027-01-01"
 layer: "references"
 created: "2026-07-02"
 ---
@@ -52,10 +52,11 @@ Stage 간 audit은 자신을 관장하는 Spec 아래의 Task에 둡니다. 이�
 
 ### Paths
 
-이 범주는 package를 보유하지 않습니다. 퇴역한 Spec이 선언한 은퇴를
-완료한 상태입니다.
+| Path | Purpose |
+| --- | --- |
+| [0001-harness-standardization-audit/README.md](0001-harness-standardization-audit/README.md) | `AUD-0001`: 2027.01 워크스페이스 거버넌스 및 AI Agent 하네스 124개 항목 전수 감사 패키지 |
 
-열네 개 package가 2026-09-10에 은퇴했습니다. 각 package는 독자가 아니라
+열네 개 과거 package가 2026-09-10에 은퇴했습니다. 각 package는 독자가 아니라
 등록된 consumer 덕분에 살아 있었습니다: 파일명을 매핑하던 criteria 계약,
 그 행을 단정하던 semantic-freshness checker, package 디렉터리를 읽던
 matrix generator, 그 경로를 이름 붙이던 metadata profile의 path

@@ -199,8 +199,9 @@ class ReferencePackageTests(unittest.TestCase):
         observed = {
             item.artifact_id.rsplit("-", 1)[0] + "-" for item in corpus.packages
         }
-        # Stage 90 holds only its READMEs: no category holds a package.
-        self.assertEqual(set(), observed)
+        # Stage 90 currently holds AUD-0001 under 02.audits; every observed
+        # prefix must still be a declared Stage 90 prefix.
+        self.assertEqual({"AUD-"}, observed)
         context, root = self._fixture()
         with context:
             fixture = self.references.load_reference_packages(
@@ -208,7 +209,8 @@ class ReferencePackageTests(unittest.TestCase):
             )
         packages = fixture.packages
         self.assertEqual(
-            {"RES-"}, {item.artifact_id.rsplit("-", 1)[0] + "-" for item in packages}
+            {"AUD-", "RES-"},
+            {item.artifact_id.rsplit("-", 1)[0] + "-" for item in packages},
         )
         self.assertTrue(
             all(
@@ -236,6 +238,15 @@ class ReferencePackageTests(unittest.TestCase):
         self.assertEqual(
             "research-member",
             classify_path(member, load_registry()),
+        )
+        audit_member = pathlib.PurePosixPath(
+            "docs/90.references/02.audits/"
+            "0001-harness-standardization-audit/"
+            "m0001-workspace-harness-audit.md"
+        )
+        self.assertEqual(
+            "audit-member",
+            classify_path(audit_member, load_registry()),
         )
 
         context, root = self._fixture()

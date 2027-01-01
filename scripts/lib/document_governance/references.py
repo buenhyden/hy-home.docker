@@ -894,7 +894,7 @@ def validate_current_references(root: pathlib.Path) -> tuple[Finding, ...]:
             pathlib.PurePosixPath("docs/90.references") / relative,
             registry,
         )
-        == "research-member"
+        in {"research-member", "audit-member", "data-member"}
     )
     for relative in corpus.files:
         if relative not in allowed_files:
@@ -902,7 +902,7 @@ def validate_current_references(root: pathlib.Path) -> tuple[Finding, ...]:
                 _finding(
                     "unregistered-reference-file",
                     pathlib.PurePosixPath("docs/90.references") / relative,
-                    "not a package README, research member, or generated owner",
+                    "not a package README, reference member, or generated owner",
                 )
             )
 
