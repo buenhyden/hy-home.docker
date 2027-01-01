@@ -1,13 +1,13 @@
 ---
 title: "Agent Quality and Security Standards"
-version: "4.6.1"
+version: "4.6.2"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-31"
+updated: "2027-01-01"
 artifact_id: "WS-QUA-0002"
 ---
 
@@ -234,7 +234,11 @@ main-push security remains a post-merge observation.
   (zero-dependency stdlib `trace` + `ast` diff-coverage report; advisory by
   default with `--min-coverage` opt-in enforcement). For Node packages,
   `OpsflowSmtp` keeps its 80% line/branch/function floor through
-  `leaf.opsflow-smtp-node-coverage`.
+  `leaf.opsflow-smtp-node-coverage`. For rapid local pre-push and post-edit
+  checks, `bash scripts/validation/verify-fast.sh --changed` validates residual
+  temporary directories (`.workspace-tmp`, `.workspace`), touched Docker
+  Compose dry-run configs, Conftest Rego policies, changed Python lint/tests,
+  and `OpsflowSmtp` coverage.
 - Runtime health, live smoke, operator acceptance, backup and restore evidence
   belong to their approved service Task. Compose render or static hardening does
   not prove any of them. R40 states when an incident may become `resolved`.

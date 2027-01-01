@@ -1152,6 +1152,7 @@
         "tests.lib.ops.test_agent_service_call",
         "tests.validation.test_python_diff_coverage",
         "tests.validation.test_expiry_windows",
+        "tests.validation.test_verify_fast",
         "--optional-runtime-skips",
         "tests.validation.test_p03_models_native.NotebookModelsNativeExecutionTests",
         "tests.validation.test_p03_models_native.WorkerModelQueueNativeTests",
@@ -2522,8 +2523,10 @@
         "prefixes": [
           "scripts/validation/check-python-diff-coverage.py",
           "scripts/validation/check-expiry-windows.py",
+          "scripts/validation/verify-fast.sh",
           "tests/validation/test_expiry_windows.py",
-          "tests/validation/test_python_diff_coverage.py"
+          "tests/validation/test_python_diff_coverage.py",
+          "tests/validation/test_verify_fast.py"
         ],
         "suites": [
           "document-graph",
@@ -3398,8 +3401,10 @@
         "prefixes": [
           "scripts/validation/check-python-diff-coverage.py",
           "scripts/validation/check-expiry-windows.py",
+          "scripts/validation/verify-fast.sh",
           "tests/validation/test_expiry_windows.py",
-          "tests/validation/test_python_diff_coverage.py"
+          "tests/validation/test_python_diff_coverage.py",
+          "tests/validation/test_verify_fast.py"
         ],
         "root_gate_ids": [
           "leaf.repository-integrity-regressions"

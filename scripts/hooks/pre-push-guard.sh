@@ -6,6 +6,7 @@
 set -euo pipefail
 
 refs=("${PRE_COMMIT_REMOTE_BRANCH:-}")
+has_real_feature_push=0
 if [[ ! -t 0 ]]; then
   while IFS= read -r record || [[ -n "$record" ]]; do
     read -r local_ref local_oid remote_ref remote_oid extra <<<"$record"
@@ -21,6 +22,9 @@ if [[ ! -t 0 ]]; then
       exit 2
     fi
     refs+=("$remote_ref")
+    if [[ ! "$local_oid" =~ ^0+$ ]] && git cat-file -e "$local_oid" >/dev/null 2>&1; then
+      has_real_feature_push=1
+    fi
   done
 fi
 
@@ -30,3 +34,11 @@ for ref in "${refs[@]}"; do
     exit 1
   fi
 done
+
+if [[ "$has_real_feature_push" -eq 1 && "${HY_HOME_PRE_PUSH_VERIFY:-1}" != "0" ]]; then
+  script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+  verify_fast="$script_dir/../validation/verify-fast.sh"
+  if [[ -x "$verify_fast" ]]; then
+    bash "$verify_fast" --changed
+  fi
+fi
