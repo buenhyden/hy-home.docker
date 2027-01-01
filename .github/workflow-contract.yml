@@ -1810,6 +1810,8 @@
         "prefixes": [
           "docs/01.requirements/AGENTS.md",
           "docs/01.requirements/CLAUDE.md",
+          "docs/02.architecture/AGENTS.md",
+          "docs/02.architecture/CLAUDE.md",
           "docs/03.specs/AGENTS.md",
           "docs/03.specs/CLAUDE.md",
           "docs/05.operations/AGENTS.md",
@@ -1840,6 +1842,7 @@
           "tests/validation/README.md",
           "_workspace/",
           "docs/01.requirements/",
+          "docs/02.architecture/",
           "docs/03.specs/",
           "docs/90.references/",
           "docs/98.archive/",
