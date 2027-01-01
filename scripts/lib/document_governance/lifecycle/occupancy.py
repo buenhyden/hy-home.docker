@@ -19,7 +19,6 @@ from scripts.lib.document_governance.registry import (
 
 ACTIVE_STAGE_PREFIXES = (
     "docs/01.requirements/",
-    "docs/02.architecture/",
     "docs/03.specs/",
     "docs/05.operations/",
     "docs/90.references/",

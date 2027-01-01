@@ -1876,7 +1876,15 @@ def main(argv: Sequence[str] | None = None) -> int:
                     trusted_requirement_baseline=trusted_requirement_baseline,
                     allow_requirement_allocation_transition=True,
                 )
-            architecture_root = root / "docs/02.architecture"
+            legacy_architecture_root = root / "docs/02.architecture"
+            if (
+                legacy_architecture_root.exists()
+                or legacy_architecture_root.is_symlink()
+            ):
+                raise ArchitectureDocumentError(
+                    "retired Stage 02 directory docs/02.architecture must not exist"
+                )
+            architecture_root = root / "docs/00.workspace/02.architecture"
             if architecture_root.exists() or architecture_root.is_symlink():
                 load_architecture_documents(architecture_root, registry=registry)
         else:

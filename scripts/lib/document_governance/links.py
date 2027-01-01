@@ -194,7 +194,6 @@ _DIAGRAM_SECTIONS = {
 }
 _DIAGRAM_FOLDERS = {
     "docs/00.workspace": "docs/00.workspace/02.architecture/03.diagrams",
-    "docs/02.architecture": "docs/02.architecture/03.diagrams",
 }
 
 

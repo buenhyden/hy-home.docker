@@ -175,19 +175,18 @@ class IdentityBehaviorTests(unittest.TestCase):
         registry = metadata.load_registry()
         profiles = metadata.build_registry_profiles(registry)
         parent = metadata.Record(
-            pathlib.Path("docs/02.architecture/01.descriptions/0123-parent.md"),
+            pathlib.Path("docs/01.requirements/0123-parent.md"),
             {
                 **common_fixture_metadata(
                     registry,
-                    "product-architecture-description",
-                    path="docs/02.architecture/01.descriptions/0123-parent.md",
+                    "requirements-package",
+                    path="docs/01.requirements/0123-parent.md",
                 ),
-                "artifact_id": "PROD-AD-0123",
-                "parent_ids": [],
+                "artifact_id": "REQ-0123",
                 "created": "2026-08-07",
                 "updated": "2026-08-07",
             },
-            "product-architecture-description",
+            "requirements-package",
             frontmatter_present=True,
         )
         child = metadata.Record(
@@ -198,7 +197,7 @@ class IdentityBehaviorTests(unittest.TestCase):
                 ),
                 "status": "approved",
                 "artifact_id": "SPEC-0123",
-                "parent_ids": ["PROD-AD-0123"],
+                "parent_ids": ["REQ-0123"],
                 "created": "2026-08-07",
                 "updated": "2026-08-07",
             },

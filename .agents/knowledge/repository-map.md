@@ -1,13 +1,13 @@
 ---
 title: "Repository Authority Map"
-version: "1.1.5"
+version: "1.1.6"
 type: "governance/control"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: Repository Authority Map
   layer: agent
-updated: "2026-12-23"
+updated: "2027-01-01"
 created: "2026-09-06"
 observed_at: "2026-12-22"
 review_cycle: "on-surface-change"
@@ -47,7 +47,6 @@ contents, user-global provider settings, and anything outside this repository.
 | `docs/00.workspace/**` | the workspace policy file itself, shared by people and agents | policy change requires `rules-engineer` review | document metadata, links |
 | `AGENTS.md`, `CLAUDE.md`, folder `AGENTS.md` | the bootstrap policy for the root shims; each folder guide routes to its owners | routing only; a folder `CLAUDE.md` is generated | `provider_surface_renderer.py --check` |
 | `docs/01.requirements/**` | the Requirement Package | solution-independent needs only | metadata, links, traceability |
-| `docs/02.architecture/**` | Description for structure, ADR for one decision | a replaced ADR is summarized in its successor and deleted; an accepted ADR is amended in place only when the owner directs it | metadata, links, taxonomy tests |
 | `docs/03.specs/**` | the active Spec Package; its Task owns execution evidence | bounded change contract | metadata, corpus lifecycle, spec package tests |
 | `docs/05.operations/**` | the Guide, Policy, or Runbook in its role directory, or the Incident packet | operator context, controls, procedure, and incidents | operations catalog check |
 | `docs/90.references/**` | Research, Audit, or Data package | non-normative dated evidence | metadata, reference protection tests |

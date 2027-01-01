@@ -139,14 +139,6 @@ def _stage_01_to_03_sources() -> dict[str, str]:
     sources = {requirement: (ROOT / requirement).read_text(encoding="utf-8")}
     templates = ROOT / "docs/99.templates/02.templates"
     for relative, template in (
-        (
-            "docs/02.architecture/01.descriptions/0901-fixture.md",
-            "02.architecture/product-architecture-description.template.md",
-        ),
-        (
-            "docs/02.architecture/02.decisions/0901-fixture.md",
-            "02.architecture/product-architecture-decision.template.md",
-        ),
         ("docs/03.specs/0001-fixture/spec.md", "03.specs/spec.template.md"),
         ("docs/03.specs/0001-fixture/plan.md", "03.specs/plan.template.md"),
         ("docs/03.specs/0001-fixture/design.md", "03.specs/design.template.md"),
@@ -168,11 +160,11 @@ class DocumentRegistryTests(unittest.TestCase):
         frozen = registry.common["folder_identity_contract"]["pre_p17_exceptions"]
         self.assertEqual([], list(frozen))
         cases = {
-            "docs/02.architecture/02.decisions/0901-new-choice.md": (
-                "product-architecture-decision"
+            "docs/00.workspace/02.architecture/02.decisions/0901-new-choice.md": (
+                "ws-architecture-decision"
             ),
-            "docs/02.architecture/01.descriptions/0901-new-view.md": (
-                "product-architecture-description"
+            "docs/00.workspace/02.architecture/01.descriptions/0901-new-view.md": (
+                "ws-architecture-description"
             ),
             "docs/00.workspace/03.process/0001-flow.md": "ws-process-policy",
             "docs/00.workspace/01.project/0001-identity.md": "ws-project-doc",
@@ -185,6 +177,15 @@ class DocumentRegistryTests(unittest.TestCase):
             self.assertNotRegex(
                 registry.profiles[profile]["path_pattern"], r"/(ws|prod)-[a-z]+-"
             )
+
+    def test_identity_space_without_a_profile_is_accepted(self) -> None:
+        raw = json.loads(DEFAULT_REGISTRY.read_text(encoding="utf-8"))
+        registry = load_registry()
+        for space_id in ("product-architecture-description", "product-adr"):
+            self.assertIn(space_id, registry.identity_spaces)
+        self.assertNotIn("product-architecture-description", registry.profiles)
+        self.assertNotIn("product-architecture-decision", registry.profiles)
+        self.assertEqual((), validate_registry(raw))
 
     def test_a_package_design_has_the_plan_lifecycle_and_no_counter(self) -> None:
         registry = load_registry()
@@ -1335,16 +1336,15 @@ class DocumentRegistryTests(unittest.TestCase):
         from scripts.lib.document_governance.metadata.profile import TransitionOverride
 
         profiles = build_registry_profiles(load_registry())
-        path = "docs/02.architecture/02.decisions/0099-fixture.md"
+        path = "docs/00.workspace/02.architecture/02.decisions/0099-fixture.md"
         values = {
             "title": "Fixture",
             "version": "1.0.0",
-            "type": "sdlc/product-architecture-decision",
+            "type": "governance/workspace-architecture-decision",
             "status": "accepted",
             "owner": "@fixture",
             "updated": "2026-09-06",
-            "artifact_id": "PROD-ADR-0099",
-            "parent_ids": ["PROD-AD-0001"],
+            "artifact_id": "WS-ADR-0099",
         }
 
         def codes(status, evidence_path=None):
@@ -1360,7 +1360,7 @@ class DocumentRegistryTests(unittest.TestCase):
             record = Record(
                 pathlib.Path(path),
                 {**values, "status": status},
-                "product-architecture-decision",
+                "ws-architecture-decision",
                 frontmatter_present=True,
             )
             return {
@@ -1377,7 +1377,10 @@ class DocumentRegistryTests(unittest.TestCase):
         self.assertIn("invalid-initial-status", codes("accepted"))
         self.assertIn(
             "invalid-initial-status",
-            codes("accepted", "docs/02.architecture/02.decisions/0098-other.md"),
+            codes(
+                "accepted",
+                "docs/00.workspace/02.architecture/02.decisions/0098-other.md",
+            ),
         )
         self.assertIn("invalid-initial-status", codes("retired", path))
         self.assertNotIn("invalid-initial-status", codes("accepted", path))
@@ -1438,7 +1441,7 @@ class DocumentRegistryTests(unittest.TestCase):
             "retain-superseded-in-place",
             {
                 item["kind"]
-                for item in load_registry().profiles["product-architecture-decision"][
+                for item in load_registry().profiles["ws-architecture-decision"][
                     "exceptions"
                 ]
             },
@@ -2111,8 +2114,8 @@ class DocumentRegistryTests(unittest.TestCase):
         raw = json.loads(DEFAULT_REGISTRY.read_text(encoding="utf-8"))
         expected_profiles = {
             "requirements-package": "requirement",
-            "product-architecture-description": "architecture-description",
-            "product-architecture-decision": "architecture-decision",
+            "ws-architecture-description": "architecture-description",
+            "ws-architecture-decision": "architecture-decision",
             "spec": "spec",
             "plan": "plan",
             "design": "plan",
@@ -2337,8 +2340,6 @@ class DocumentRegistryTests(unittest.TestCase):
 
         registry = load_registry()
         for path in (
-            "docs/02.architecture/02.decisions/README.md",
-            "docs/02.architecture/01.descriptions/README.md",
             "docs/99.templates/README.md",
             "docs/99.templates/02.templates/README.md",
         ):
@@ -4034,10 +4035,6 @@ class FolderAgentGuidePlacementTests(unittest.TestCase):
         self.assertEqual("en", profile["language"])
 
     def test_stage_loaders_require_a_regular_folder_guide(self) -> None:
-        from scripts.lib.document_governance.architecture import (
-            ArchitectureDocumentError,
-            load_architecture_documents,
-        )
         from scripts.lib.document_governance.requirements import (
             RequirementPackageError,
             load_requirement_packages,
@@ -4045,7 +4042,6 @@ class FolderAgentGuidePlacementTests(unittest.TestCase):
 
         for stage, loader, error in (
             ("01.requirements", load_requirement_packages, RequirementPackageError),
-            ("02.architecture", load_architecture_documents, ArchitectureDocumentError),
         ):
             with self.subTest(stage=stage), tempfile.TemporaryDirectory() as temp:
                 copy = pathlib.Path(temp) / stage
@@ -4974,7 +4970,7 @@ class StateAxisLifecycleTests(unittest.TestCase):
 
     def test_no_current_architecture_description_is_active(self) -> None:
         registry = load_registry()
-        pattern = registry.profiles["product-architecture-description"]["path_pattern"]
+        pattern = registry.profiles["ws-architecture-description"]["path_pattern"]
         root = pathlib.Path(pattern.split("{")[0])
         for path in sorted((ROOT / root).glob("[0-9]*.md")):
             with self.subTest(path=path.name):

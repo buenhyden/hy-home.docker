@@ -1,6 +1,6 @@
 ---
 title: "Process Standards Task"
-version: 0.1.0
+version: 0.1.1
 type: sdlc/task
 status: in-progress
 owner: "@buenhyden"
@@ -8,7 +8,7 @@ document_scope:
   subject: hy-home.docker
   layer: workspace
 document_lifecycle: draft
-updated: "2026-12-31"
+updated: "2027-01-01"
 layer: specs
 artifact_id: "SPEC-0011-TSK-0001"
 parent_ids:
@@ -76,6 +76,19 @@ text in the Spec table. It does not cover the texts under
   and a Design answer that names no decision of the linked design. The wording points are
   corrected. SPEC-0010 says that no requirement asks for its weekly report; it was
   approved before the F3 rule, so it stays as it is.
+- 2027-01-01, W2: removed `docs/02.architecture/` (5 files) and
+  `docs/99.templates/02.templates/02.architecture/` (2 templates); removed the
+  `product-architecture-description` and `product-architecture-decision` profiles,
+  template roles, transitions and bindings from `docs/99.templates/registry.json` while
+  keeping the `product-architecture-description` and `product-adr` identity spaces and
+  reserved history intact (proven by `test_identity_space_without_a_profile_is_accepted`);
+  moved `core_role: decision` pending-migration binding to
+  `governance/workspace-architecture-decision`; updated `reference-adoption.json`,
+  document governance checkers, `agent_governance_contract.py`, `agent-event-hook.sh`,
+  `.github/workflow-contract.yml`, navigation READMEs, `ws-*` template prompts, and
+  `0003-documentation-protocol.md` / `0001-document-relations.md` / `0002-document-lifecycle-governance.md`;
+  re-rendered `.agents/rules/antigravity-workspace.md` with zero drift while leaving the
+  shared `reference-contract.json` untouched.
 
 #### Clone Test
 

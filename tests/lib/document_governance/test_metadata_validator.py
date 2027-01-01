@@ -610,12 +610,6 @@ class FolderIdentityPrefixTests(_A02bRegistryCase):
         "ws-quality-standard": "docs/00.workspace/04.quality/0001-gates.md",
         "ws-environment-spec": "docs/00.workspace/05.environment/0001-host.md",
         "ws-maintenance-guide": "docs/00.workspace/06.maintenance/0001-ttl.md",
-        "product-architecture-description": (
-            "docs/02.architecture/01.descriptions/0001-gateway.md"
-        ),
-        "product-architecture-decision": (
-            "docs/02.architecture/02.decisions/0001-engine.md"
-        ),
     }
 
     def test_a_new_document_with_a_foreign_prefix_is_rejected(self) -> None:
@@ -628,9 +622,10 @@ class FolderIdentityPrefixTests(_A02bRegistryCase):
                 "docs/00.workspace/02.architecture/02.decisions/0001-x.md",
                 "WS-AD-0001",
             ),
-            # A legacy-shaped identity is no pass for an unlisted new file.
-            ("docs/02.architecture/01.descriptions/0099-new.md", "AD-0099"),
-            ("docs/02.architecture/02.decisions/0001-x.md", "PROD-AD-0001"),
+            (
+                "docs/00.workspace/02.architecture/01.descriptions/0099-new.md",
+                "AD-0099",
+            ),
         ):
             values = {} if artifact_id is None else {"artifact_id": artifact_id}
             with self.subTest(path=path):
@@ -790,7 +785,7 @@ class ArchiveRecordTests(_A02bRegistryCase):
             ["archive-forbidden-material"],
             self.findings(
                 self.PATH,
-                {**self.VALID, "type": "sdlc/product-architecture-decision"},
+                {**self.VALID, "type": "sdlc/spec"},
             ),
         )
 

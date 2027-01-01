@@ -1,13 +1,13 @@
 ---
 title: "Documentation Space"
-version: "2.1.0"
+version: "2.1.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-31"
+updated: "2027-01-01"
 ---
 
 # docs
@@ -50,8 +50,7 @@ updated: "2026-12-31"
 | --- | --- |
 | [00.workspace/](00.workspace/README.md) | 사람과 agent가 공유하는 작업공간 정책 |
 | [01.requirements/](01.requirements/README.md) | 제품/시스템 요구사항 |
-| [02.architecture/](02.architecture/README.md) | 새 문서를 받지 않는 빈 폴더 |
-| [03.specs/](03.specs/README.md) | Spec Package: spec, plan, tasks, contracts 동거 |
+| [03.specs/](03.specs/README.md) | Spec Package: spec, design, plan, tasks, contracts 동거 |
 | [05.operations/](05.operations/README.md) | 운영 가이드, 정책, 런북, 사고 기록 |
 | [90.references/](90.references/README.md) | 외부 조사·감사·참고 데이터의 보조 증거 |
 | `98.archive/` | 처분 체계 설명만 담음(기록 없음) |
@@ -63,8 +62,7 @@ updated: "2026-12-31"
 docs/
 ├── 00.workspace/               # 사람과 agent가 공유하는 작업공간 정책
 ├── 01.requirements/            # 제품/시스템 요구사항
-├── 02.architecture/            # 새 문서를 받지 않는 빈 폴더
-├── 03.specs/                   # Spec Package: spec, plan, tasks, contracts 동거
+├── 03.specs/                   # Spec Package: spec, design, plan, tasks, contracts 동거
 ├── 05.operations/              # 운영 가이드, 정책, 런북, 사고 기록
 ├── 90.references/              # 외부 조사·감사·참고 데이터의 보조 증거
 ├── 98.archive/                 # 처분 체계 설명만 담음(기록 없음)
@@ -138,7 +136,6 @@ Stage 98은 현재 보존 기록을 담지 않으며, 삭제된 문서와 은퇴
 ### Entry Points
 
 - [01.requirements/README.md](01.requirements/README.md)
-- [02.architecture/README.md](02.architecture/README.md)
 - [03.specs/README.md](03.specs/README.md)
 - [05.operations/README.md](05.operations/README.md)
 - [90.references/README.md](90.references/README.md)

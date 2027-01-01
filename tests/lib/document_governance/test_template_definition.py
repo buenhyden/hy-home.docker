@@ -1300,11 +1300,10 @@ class RoleDesignConformanceTests(unittest.TestCase):
         self.assertEqual("agent-instructions", bound.get("common/agent-guide"))
         self.assertEqual("skill", bound.get("governance/skill"))
         self.assertEqual("requirement", bound.get("sdlc/requirement"))
-        # A02B replaced the English product forms; the Korean-payload product
-        # roles keep both core roles named as pending migrations.
+        # The design of a Spec Package holds architecture and the workspace
+        # decision role holds decision as pending migrations.
         for template_id, core_role in (
-            ("sdlc/product-architecture-description", "architecture"),
-            ("sdlc/product-architecture-decision", "decision"),
+            ("governance/workspace-architecture-decision", "decision"),
             # The design of a Spec Package holds the core H2 sections only.
             ("sdlc/design", "architecture"),
         ):
@@ -1453,12 +1452,6 @@ class A02bPayloadSectionTests(unittest.TestCase):
         "ws-quality-standard": "docs/00.workspace/04.quality/0001-gates.md",
         "ws-environment-spec": "docs/00.workspace/05.environment/0001-host.md",
         "ws-maintenance-guide": "docs/00.workspace/06.maintenance/0001-ttl.md",
-        "product-architecture-description": (
-            "docs/02.architecture/01.descriptions/0001-gateway.md"
-        ),
-        "product-architecture-decision": (
-            "docs/02.architecture/02.decisions/0001-engine.md"
-        ),
     }
     PROSE = "This section states the fixture content in plain English prose. "
     # The A02B contract table (sections 3.1 and 3.2), stated independently of
@@ -1508,18 +1501,6 @@ class A02bPayloadSectionTests(unittest.TestCase):
             "정기 점검 및 분석 절차",
             "장애 복구 및 롤백 절차",
             "중단 조건(Stop Conditions)",
-        ),
-        "product-architecture-description": (
-            "설계 대상과 제품 경계",
-            "컴포넌트 및 데이터 흐름",
-            "배포·운영 토폴로지",
-            "지속 운영 문서 승격 계획",
-        ),
-        "product-architecture-decision": (
-            "개발 맥락과 제약",
-            "검토한 기술 대안",
-            "선택과 근거",
-            "운영 영향 및 이관 대상",
         ),
     }
 

@@ -31,8 +31,8 @@ _FOLDER_LIFECYCLES = {
     "02.decisions": "architecture-decision",
 }
 _REQUIRED_FOLDERS = (
-    "docs/02.architecture/01.descriptions/0001-x.md",
-    "docs/02.architecture/02.decisions/0001-x.md",
+    "docs/00.workspace/02.architecture/01.descriptions/0001-x.md",
+    "docs/00.workspace/02.architecture/02.decisions/0001-x.md",
 )
 
 
@@ -214,7 +214,7 @@ def parse_architecture_document(
     path: pathlib.Path,
     *,
     registry: DocumentRegistry | None = None,
-    relative_root: str = "docs/02.architecture",
+    relative_root: str = "docs/00.workspace/02.architecture",
 ) -> ArchitectureDocument:
     """Parse one registered prefixless Architecture Description or ADR.
 
@@ -374,63 +374,30 @@ def load_architecture_documents(
     *,
     registry: DocumentRegistry | None = None,
 ) -> tuple[ArchitectureDocument, ...]:
-    """Load only the bounded, registered Stage 02 regular-file corpus."""
+    """Load the bounded, registered workspace architecture corpus.
+
+    Stage 02 (`docs/02.architecture/`) is retired; passing a `docs/00.workspace/02.architecture`
+    root loads workspace-scope ADs and ADRs directly, and any legacy top-level
+    `docs/02.architecture` directory is rejected.
+    """
 
     stage_root = pathlib.Path(stage_root)
-    _require_directory(stage_root, "Stage 02")
-    forbidden = stage_root / "requirements"
-    if forbidden.exists() or forbidden.is_symlink():
-        raise ArchitectureDocumentError(
-            "docs/02.architecture/requirements is forbidden"
-        )
-    allowed_root_entries = {"README.md", "01.descriptions", "02.decisions"}
-    root_names = {entry.name for entry in stage_root.iterdir()}
-    if "CLAUDE.md" in root_names and "AGENTS.md" not in root_names:
-        raise ArchitectureDocumentError(
-            "Stage 02 CLAUDE.md requires AGENTS.md beside it"
-        )
-    actual_root_entries = root_names - {"AGENTS.md", "CLAUDE.md"}
-    # Published diagrams (documentation protocol R269); the link check reads them.
-    unexpected = sorted(actual_root_entries - allowed_root_entries - {"03.diagrams"})
-    missing = sorted(allowed_root_entries - actual_root_entries)
-    if unexpected or missing:
-        detail = ", ".join(unexpected or missing)
-        raise ArchitectureDocumentError(f"unregistered Stage 02 entry: {detail}")
-    _read_regular_utf8(stage_root / "README.md")
-    for guide_name in ("AGENTS.md", "CLAUDE.md"):
-        guide = stage_root / guide_name
-        if guide.exists() or guide.is_symlink():
-            _read_regular_utf8(guide)
     active_registry = load_registry() if registry is None else registry
     _architecture_profiles(active_registry)
-    paths: list[pathlib.Path] = []
-    for directory in ("01.descriptions", "02.decisions"):
-        child_root = stage_root / directory
-        _require_directory(child_root, f"Stage 02 {directory}")
-        has_index = False
-        for entry in sorted(child_root.iterdir(), key=lambda item: item.name):
-            if entry.name == "README.md":
-                _read_regular_utf8(entry)
-                has_index = True
-                continue
-            if _DOCUMENT_PATH.fullmatch(entry.name) is None:
-                raise ArchitectureDocumentError(
-                    f"unregistered Stage 02 entry: {directory}/{entry.name}"
-                )
-            paths.append(entry)
-            if len(paths) > MAX_ARCHITECTURE_DOCUMENTS:
-                raise ArchitectureDocumentError(
-                    "Stage 02 exceeds the architecture document limit"
-                )
-        if not has_index:
-            raise ArchitectureDocumentError(f"Stage 02 {directory} index is missing")
-    documents = tuple(
-        parse_architecture_document(path, registry=active_registry) for path in paths
-    ) + _load_workspace_architecture(
-        stage_root.parent / _WORKSPACE_ROOT, active_registry
-    )
-    # Product (PROD-) and workspace (WS-) architecture identities are separate
-    # spaces; no artifact_id may still appear in both trees.
+    if (
+        stage_root.parent.name == "00.workspace"
+        and stage_root.name == "02.architecture"
+    ):
+        legacy_stage_root = stage_root.parent.parent / "02.architecture"
+        if legacy_stage_root.exists() or legacy_stage_root.is_symlink():
+            raise ArchitectureDocumentError(
+                "retired Stage 02 directory docs/02.architecture must not exist"
+            )
+        documents = _load_workspace_architecture(stage_root, active_registry)
+    else:
+        raise ArchitectureDocumentError(
+            "retired Stage 02 directory docs/02.architecture must not exist"
+        )
     identities = tuple(document.artifact_id for document in documents)
     if len(identities) != len(set(identities)):
         duplicate = next(

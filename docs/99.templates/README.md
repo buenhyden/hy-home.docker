@@ -1,13 +1,13 @@
 ---
 title: "Stage 99 Document Contracts and Templates"
-version: "3.4.0"
+version: "3.4.1"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-31"
+updated: "2027-01-01"
 layer: "templates"
 ---
 
@@ -120,7 +120,6 @@ docs/99.templates/
 └── 02.templates/
     ├── 00.workspace/
     ├── 01.requirements/
-    ├── 02.architecture/
     ├── 03.specs/
     │   └── 02.contracts/
     ├── 05.operations/

@@ -3050,18 +3050,24 @@ class LanguageModeTests(unittest.TestCase):
         )
         self.assertEqual(
             {
-                "docs/02.architecture/02.decisions/0001-x.md": {
+                "docs/00.workspace/02.architecture/02.decisions/0001-x.md": {
                     "document-language-mismatch"
                 }
             },
-            self._codes({"docs/02.architecture/02.decisions/0001-x.md": self.KOREAN}),
+            self._codes(
+                {
+                    "docs/00.workspace/02.architecture/02.decisions/0001-x.md": self.KOREAN
+                }
+            ),
         )
         self.assertEqual(
             {},
             self._codes(
                 {
                     "docs/05.operations/01.guides/0001-x.md": self.KOREAN,
-                    "docs/02.architecture/02.decisions/0001-x.md": self.ENGLISH,
+                    "docs/00.workspace/02.architecture/02.decisions/0001-x.md": (
+                        self.ENGLISH
+                    ),
                 }
             ),
         )

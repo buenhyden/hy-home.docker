@@ -1,13 +1,13 @@
 ---
 title: "CouchDB LAB"
-version: "2.0.2"
+version: "2.0.3"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-22"
+updated: "2027-01-01"
 created: "2025-11-12"
 ---
 
@@ -111,7 +111,7 @@ cluster 결성은 격리 실행 전까지 검증되지 않았습니다. 재실�
 
 #### Runbook Links
 
-- [Architecture index](../../docs/02.architecture/README.md)
+- [Workspace index](../../docs/00.workspace/README.md)
 - [Operations index](../../docs/05.operations/README.md)
 - [15-labs runbooks](../../docs/05.operations/03.runbooks/15.labs/README.md): RUN-0026 couchdb, RUN-0107 lab-promotion
 

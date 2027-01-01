@@ -213,14 +213,15 @@ class RetiredStatusMigrationTests(unittest.TestCase):
     def codes(self, previous: str, status: str) -> set[str]:
         profiles = metadata.build_registry_profiles(metadata.load_registry(REGISTRY))
         record = metadata.Record(
-            pathlib.Path("docs/02.architecture/01.descriptions/0031-fixture.md"),
+            pathlib.Path(
+                "docs/00.workspace/02.architecture/01.descriptions/0031-fixture.md"
+            ),
             {
-                "artifact_id": "PROD-AD-0024",
-                "type": "sdlc/product-architecture-description",
+                "artifact_id": "WS-AD-0031",
+                "type": "governance/workspace-architecture-description",
                 "status": status,
-                "parent_ids": ["REQ-0001"],
             },
-            "product-architecture-description",
+            "ws-architecture-description",
             previous_status=previous,
             frontmatter_present=True,
         )
@@ -304,15 +305,15 @@ class CurrentSpecRelationTests(unittest.TestCase):
         )
         profiles = metadata.build_registry_profiles(registry)
         record = metadata.Record(
-            pathlib.Path("docs/02.architecture/02.decisions/0032-fixture.md"),
+            pathlib.Path("docs/03.specs/0032-fixture/spec.md"),
             {
-                "artifact_id": "PROD-ADR-0032",
-                "type": "sdlc/product-architecture-decision",
-                "status": "accepted",
-                "parent_ids": ["PROD-AD-0014"],
-                "supersedes": ["PROD-ADR-0029"],
+                "artifact_id": "SPEC-0032",
+                "type": "sdlc/spec",
+                "status": "approved",
+                "parent_ids": ["REQ-0099"],
+                "supersedes": ["WS-ADR-0099"],
             },
-            "product-architecture-decision",
+            "spec",
             frontmatter_present=True,
         )
         codes = {

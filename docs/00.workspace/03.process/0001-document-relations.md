@@ -1,13 +1,13 @@
 ---
 title: "Document Relations"
-version: "2.1.0"
+version: "2.1.1"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-31"
+updated: "2027-01-01"
 artifact_id: "WS-PRC-0001"
 created: "2026-12-01"
 ---
@@ -76,10 +76,10 @@ A provider-owned runtime projection is exempt. Operator-created files under `sec
 | DOCUMENT-RELATIONS-R38 | Registry `common` section | Required: bind `link_types`, `link_profiles` and `document_relations`, each relation `owner` naming its check or the policy that owns the rule | Profile schema pins relation IDs, directions, link types and link profiles; the Registry validator rejects a missing contract, an undeclared writer key, link type or relation, an unregistered profile H3, a self-derived relation, a nonexistent owner path and an invalid retained reverse field | none |
 | DOCUMENT-RELATIONS-R39 | Existing links | Allowed: remain untyped; this rule does not retype them | none | none |
 | DOCUMENT-RELATIONS-R40 | Reference contract | Required: adopt [`docs/99.templates/01.contracts/reference-contract.json`](../../99.templates/01.contracts/reference-contract.json) (WORKSPACE-REFERENCE-POLICY 1.0.0) unchanged; [`reference-adoption.json`](../../99.templates/01.contracts/reference-adoption.json) holds only this workspace's phase, local classes and pending-disposition list | `test_reference_direction` pins the contract ID and version | none |
-| DOCUMENT-RELATIONS-R41 | Durable document (any tracked Markdown outside `docs/02.architecture`, `docs/03.specs`, `docs/90.references`, `docs/98.*` and `_workspace`) | Forbidden: a link, image, autolink, HTML `href`/`src`, a URL to this repository's files, a frontmatter path or a frontmatter relation (`parent_ids`, `supersedes`, `superseded_by`) into `docs/02.architecture` or `docs/03.specs` (REF-001) or into `_workspace` (REF-003) | `check-document-links.py --mode direction` | none |
-| DOCUMENT-RELATIONS-R42 | Stage-root navigation | Allowed: a README links `docs/02.architecture`, `docs/03.specs` or their `README.md` without an anchor; any other source fails REF-005 | `check-document-links.py --mode direction` | none |
+| DOCUMENT-RELATIONS-R41 | Durable document (any tracked Markdown outside `docs/03.specs`, `docs/90.references`, `docs/98.*` and `_workspace`) | Forbidden: a link, image, autolink, HTML `href`/`src`, a URL to this repository's files, a frontmatter path or a frontmatter relation (`parent_ids`, `supersedes`, `superseded_by`) into `docs/03.specs` or retired `docs/02.architecture` (REF-001) or into `_workspace` (REF-003) | `check-document-links.py --mode direction` | none |
+| DOCUMENT-RELATIONS-R42 | Stage-root navigation | Allowed: a README links `docs/03.specs` or its `README.md` without an anchor; any other source fails REF-005 | `check-document-links.py --mode direction` | none |
 | DOCUMENT-RELATIONS-R43 | Spec, design, Plan or Task | Allowed: relations inside its own package and to durable owners; forbidden: a reference into another package from any source outside it (REF-008). A package that uses the design of another package names its identifier as text | `check-document-links.py --mode direction` | none |
-| DOCUMENT-RELATIONS-R44 | Temporary architecture | Allowed: relations inside `docs/02.architecture` and to durable owners; forbidden: a reference into it from outside (REF-010) | `check-document-links.py --mode direction` | none |
+| DOCUMENT-RELATIONS-R44 | Retired Stage 02 (`docs/02.architecture`) | Forbidden: any reference into retired `docs/02.architecture` (REF-010); unimplemented designs follow R43 inside `docs/03.specs` | `check-document-links.py --mode direction` | none |
 | DOCUMENT-RELATIONS-R45 | Pre-existing temporary-source reference | Allowed: only an exact row (source path, source content hash, target, anchor, owner, authority, P17) in the adoption binding while `phase` is `precutover`; after adoption the list may only lose rows against the merge base, and `remove_at` is always `P17`; each listed reference is printed and reported as `PENDING_DISPOSITION`, never PASS, and the gate records that status in its evidence (VALIDATION-ROUTING R145); a durable source, a changed source, a new or re-hashed row, an ambiguous artifact ID or `phase: current` fails | `check-document-links.py --mode direction`; `test_reference_direction` | none |
 | DOCUMENT-RELATIONS-R46 | Durable profile in the Registry | Required: `allowed_parent_profiles` names durable profiles only (policy: requirements package; guide: policy or runbook; runbook: guide or policy) | `check-document-links.py --mode direction` refuses a temporary parent; `check-document-metadata.py` enforces the allowed profiles | none |
 | DOCUMENT-RELATIONS-R47 | Git history named as the content or recovery source of a durable rule (REF-004) | Forbidden | Review; no deterministic check | none |

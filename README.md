@@ -1,13 +1,13 @@
 ---
 title: "hy-home.docker"
-version: "2.2.6"
+version: "2.2.7"
 type: "common/readme"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-23"
+updated: "2027-01-01"
 created: "2025-11-12"
 ---
 
@@ -62,8 +62,7 @@ created: "2025-11-12"
 | --- | --- |
 | `docs/00.workspace` | 사람과 agent가 공유하는 작업공간 정책 |
 | `docs/01.requirements` | 사용자 가치, 문제 정의, 요구사항, 성공 기준 |
-| `docs/02.architecture` | 아키텍처 요구사항과 결정 기록 |
-| `docs/03.specs` | 기능별 기술 명세, 인터페이스, 구현 계약과 co-located Plan/Task evidence |
+| `docs/03.specs` | 기능별 기술 명세, 설계(`design.md`), 인터페이스, 구현 계약과 co-located Plan/Task evidence |
 | `docs/05.operations` | 운영 가이드, 정책, 런북, 사고 기록 |
 | `docs/90.references` | 느리게 변하는 참고 지식, 용어, source-backed reference |
 | `docs/99.templates` | 새 문서와 README의 canonical template |
@@ -196,9 +195,8 @@ Workflow의 외부 `uses:`는 full commit SHA로 고정하고, 직접 작성한 
 
 | Workflow | Start Here | Then Update | Verify |
 | --- | --- | --- | --- |
-| 새 요구사항 정의 | `docs/01.requirements/README.md` | PRD → ARD/ADR → Spec 링크를 target-relative로 연결 | `python3 scripts/validation/run-ci-gate.py --profile changed --explain` |
-| 아키텍처 선택 기록 | `docs/02.architecture/README.md` | ARD 또는 ADR, 관련 Spec 링크 | `python3 scripts/validation/run-ci-gate.py --profile changed --explain` |
-| 구현 명세 작성 | `docs/03.specs/README.md` | Spec child contracts and execution plan links | `python3 scripts/validation/run-ci-gate.py --profile changed --explain` |
+| 새 요구사항 정의 | `docs/01.requirements/README.md` | PRD → Spec(`design.md`) 링크를 target-relative로 연결 | `python3 scripts/validation/run-ci-gate.py --profile changed --explain` |
+| 구현 명세 및 설계 작성 | `docs/03.specs/README.md` | Spec, `design.md`, child contracts and execution plan links | `python3 scripts/validation/run-ci-gate.py --profile changed --explain` |
 | 실행 계획/작업 evidence 갱신 | `docs/03.specs/README.md` | owning capability에 Plan과 Task를 co-locate하고 검증 evidence 기록 | `python3 scripts/validation/check-document-links.py --mode traceability` |
 | 운영 지식 갱신 | `docs/05.operations/README.md` | guide, policy, runbook, incident 목적별 배치 | `python3 scripts/validation/run-ci-gate.py --profile changed --explain` |
 | 참고 지식 추가 | `docs/90.references/README.md` | Reference가 active policy나 runbook을 대체하지 않는지 확인 | `python3 scripts/validation/run-ci-gate.py --profile changed --explain` |
