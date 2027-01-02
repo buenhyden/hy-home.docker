@@ -24,7 +24,7 @@ class SecretScanAllowlistTests(unittest.TestCase):
     def test_repository_allowlist_passes(self) -> None:
         proc = self._run(ROOT)
         self.assertEqual(0, proc.returncode, proc.stderr)
-        self.assertIn("PASS: secret-scan-allowlist.json", proc.stdout)
+        self.assertIn("PASS: allowlist contract is valid", proc.stdout)
 
     def test_missing_or_invalid_allowlist_fails_closed_exit_2(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

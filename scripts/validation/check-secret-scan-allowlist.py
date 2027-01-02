@@ -46,7 +46,7 @@ def _is_concrete_relative_posix_path(raw: str) -> bool:
     return not pure.is_absolute() and pure.as_posix() == raw and ".." not in pure.parts
 
 
-def validate_secret_scan_allowlist(
+def validate_allowlist_contract(
     root: Path = ROOT,
     *,
     today: date | None = None,
@@ -122,16 +122,19 @@ def validate_secret_scan_allowlist(
     return errors
 
 
+validate_secret_scan_allowlist = validate_allowlist_contract
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(argv)
-    errors = validate_secret_scan_allowlist(args.root)
-    if errors:
-        for error in errors:
-            print(error, file=sys.stderr)
+    diagnostics = validate_allowlist_contract(args.root)
+    if diagnostics:
+        for item in diagnostics:
+            sys.stderr.write(f"{item}\n")
         return 2
-    print("PASS: secret-scan-allowlist.json is valid (schema=1.0.0)")
+    sys.stdout.write("PASS: allowlist contract is valid (schema=1.0.0)\n")
     return 0
 
 
