@@ -33,6 +33,7 @@ canonical_sources:
   - .agents/evaluations/README.md
   - .agents/README.md
   - .agents/governance/agentic.md
+  - .agents/governance/autonomy-and-codification.md
   - docs/00.workspace/04.quality/0001-approval-boundaries.md
   - .agents/governance/bootstrap.md
   - docs/00.workspace/03.process/0003-documentation-protocol.md
@@ -110,6 +111,8 @@ canonical_sources:
   - .agents/skills/deployment-pipeline-design/agents/openai.yaml
   - .agents/skills/docker-compose-patterns/SKILL.md
   - .agents/skills/docker-compose-patterns/agents/openai.yaml
+  - .agents/skills/docs-upkeep/SKILL.md
+  - .agents/skills/docs-upkeep/agents/openai.yaml
   - .agents/skills/e2e-testing/SKILL.md
   - .agents/skills/e2e-testing/agents/openai.yaml
   - .agents/skills/execution-plan-agent/SKILL.md
@@ -128,6 +131,8 @@ canonical_sources:
   - .agents/skills/policy-gate-agent/agents/openai.yaml
   - .agents/skills/provider-model-evaluation/SKILL.md
   - .agents/skills/provider-model-evaluation/agents/openai.yaml
+  - .agents/skills/request-codification-review/SKILL.md
+  - .agents/skills/request-codification-review/agents/openai.yaml
   - .agents/skills/requirements-to-design-agent/SKILL.md
   - .agents/skills/requirements-to-design-agent/agents/openai.yaml
   - .agents/skills/security-audit/SKILL.md

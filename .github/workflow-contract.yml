@@ -593,6 +593,7 @@
       "argv": [
         "run-unittest",
         "tests.lib.hooks.test_tool_payload",
+        "tests.lib.harness.test_harness_standards",
         "tests.lib.hooks.test_compose_start_rule",
         "tests.lib.hooks.test_hook_rules",
         "tests.lib.hooks.test_secret_read_rule",
@@ -2055,7 +2056,10 @@
           ".agents/config/template-feedback.json",
           ".agents/governance/hooks/",
           "scripts/hooks/",
+          "scripts/harness/",
           "scripts/lib/hooks/",
+          "scripts/lib/harness/",
+          "tests/lib/harness/",
           "scripts/lib/ops/memory_sources.py",
           "scripts/lib/ops/memory_capacity.py",
           "scripts/lib/ops/memory_search.py",
@@ -2557,7 +2561,10 @@
         "prefixes": [
           "scripts/lib/agent_governance/",
           "scripts/hooks/",
+          "scripts/harness/",
           "scripts/lib/hooks/",
+          "scripts/lib/harness/",
+          "tests/lib/harness/",
           ".agents/config/template-feedback.json",
           ".agents/governance/hooks/",
           ".gitignore"

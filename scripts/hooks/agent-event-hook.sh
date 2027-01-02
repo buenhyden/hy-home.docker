@@ -764,6 +764,10 @@ ROUTES = {
         "docker compose", "compose pattern", "compose topology",
         "service topology", "compose profile",
     ],
+    "docs-upkeep": [
+        "docs upkeep", "docs-upkeep", "doc hygiene", "doc-hygiene-auditor",
+        "docs survey", "clean up docs", "outdated docs", "문서 정리", "문서 최신화",
+    ],
     "e2e-testing": [
         "e2e", "end-to-end", "end to end", "acceptance scenario",
         "smoke test", "user journey",
@@ -805,6 +809,10 @@ ROUTES = {
     "provider-model-evaluation": [
         "provider registry", "provider evaluation", "model selection",
         "model evaluation", "llm provider", "native schema",
+    ],
+    "request-codification-review": [
+        "request codification", "codification review", "recurring instruction",
+        "weekly codification", "stale rule prune", "반복 요청 규칙화",
     ],
     "requirements-to-design-agent": [
         "requirements to design", "architecture decision",

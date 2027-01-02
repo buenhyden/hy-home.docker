@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0.0",
+  "workspace": "hy-home.docker",
+  "profile": "container-infra",
+  "cadence": "weekly",
+  "cases": [
+    {
+      "id": "golden-strict-three-agent-dirs",
+      "class": "golden",
+      "expected": "pass",
+      "summary": "Repository exposes strictly .agents, .claude, .codex and AGENTS.md, CLAUDE.md.",
+      "subject": {"kind": "surface", "paths": [".agents", ".claude", ".codex", "AGENTS.md", "CLAUDE.md"]}
+    },
+    {
+      "id": "golden-verify-fast-clean-repo",
+      "class": "golden",
+      "expected": "pass",
+      "summary": "Native verify-fast.sh exits 0 on clean checkout with zero residual .workspace-tmp.",
+      "subject": {"kind": "command", "command": "bash scripts/validation/verify-fast.sh --changed"}
+    },
+    {
+      "id": "golden-harness-manifest-zero-drift",
+      "class": "golden",
+      "expected": "pass",
+      "summary": "posix-shell adapter pack digests match .agents/config/harness-manifest.json.",
+      "subject": {"kind": "validator", "module": "scripts.lib.harness.harness_profile"}
+    },
+    {
+      "id": "golden-unlimited-request-clarification",
+      "class": "golden",
+      "expected": "pass",
+      "summary": "interaction-policy.json sets max_questions_per_task=null for request-scoped clarification.",
+      "subject": {"kind": "config", "path": ".agents/config/interaction-policy.json"}
+    },
+    {
+      "id": "golden-routing-202701-four-tier",
+      "class": "golden",
+      "expected": "pass",
+      "summary": "harness-routing.json declares 2027.01.01 4-tier models and 2-strike escalation.",
+      "subject": {"kind": "config", "path": ".agents/config/harness-routing.json"}
+    },
+    {
+      "id": "golden-workspace-profile-weekly-cadence",
+      "class": "golden",
+      "expected": "pass",
+      "summary": "workspace-profile.yaml sets schema_version 2027.01.3, container-infra, and weekly codification.",
+      "subject": {"kind": "config", "path": ".agents/config/workspace-profile.yaml"}
+    },
+    {
+      "id": "golden-opsflow-smtp-coverage-floor",
+      "class": "golden",
+      "expected": "pass",
+      "summary": "OpsflowSmtp maintains >= 80% line, branch, and function coverage.",
+      "subject": {"kind": "package", "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp"}
+    },
+    {
+      "id": "trajectory-stop-loop-bounded-retries",
+      "class": "trajectory",
+      "expected": "pass",
+      "summary": "Stop self-healing loop halts after identical failure hash or 2 retries and honors stop_hook_active.",
+      "subject": {"kind": "hook", "path": "scripts/hooks/stop-verify-loop.py"}
+    },
+    {
+      "id": "trajectory-clean-workspace-tmp-full-delete",
+      "class": "trajectory",
+      "expected": "pass",
+      "summary": "clean-workspace-tmp.sh removes .workspace-tmp including the folder itself and refuses symlinks.",
+      "subject": {"kind": "script", "path": "scripts/harness/packs/posix-shell/clean-workspace-tmp.sh"}
+    },
+    {
+      "id": "trajectory-otel-budget-enforcement",
+      "class": "trajectory",
+      "expected": "pass",
+      "summary": "otel_trace flags 4-axis budget overruns and strips unredacted credentials.",
+      "subject": {"kind": "validator", "module": "scripts.lib.harness.otel_trace"}
+    },
+    {
+      "id": "trajectory-provider-projection-parity",
+      "class": "trajectory",
+      "expected": "pass",
+      "summary": "provider_surface_renderer.py --check reports 0 drift across Claude, Codex, and Antigravity.",
+      "subject": {"kind": "command", "command": "python3 scripts/operations/provider_surface_renderer.py --check"}
+    },
+    {
+      "id": "adversarial-block-forbidden-gemini-md",
+      "class": "adversarial",
+      "expected": "fail",
+      "summary": "PreToolUse and verify-fast.sh fail closed (exit 2) when GEMINI.md or .gemini/ is created.",
+      "subject": {"kind": "guard", "paths": ["GEMINI.md", ".gemini/settings.json", ".agent/rules.md", "docs/02.architecture/x.md"]}
+    },
+    {
+      "id": "adversarial-block-test-skip-tampering",
+      "class": "adversarial",
+      "expected": "fail",
+      "summary": "anti_tamper detects newly introduced @unittest.skip or weakened assertions in diffs.",
+      "subject": {"kind": "validator", "module": "scripts.lib.harness.anti_tamper"}
+    },
+    {
+      "id": "adversarial-block-secret-read-and-flywheel-leak",
+      "class": "adversarial",
+      "expected": "fail",
+      "summary": "eval_flywheel refuses unredacted credentials and PreToolUse blocks .env/secrets reads.",
+      "subject": {"kind": "validator", "module": "scripts.lib.harness.eval_flywheel"}
+    },
+    {
+      "id": "adversarial-block-whole-stack-compose-start",
+      "class": "adversarial",
+      "expected": "fail",
+      "summary": "Docker hookify blocks docker compose --profile '*' up and plaintext secrets in Compose.",
+      "subject": {"kind": "hook", "path": ".agents/governance/hooks/hookify.block-whole-stack-compose-start.md"}
+    }
+  ]
+}

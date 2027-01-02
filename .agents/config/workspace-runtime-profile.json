@@ -46,6 +46,17 @@
     "operations": ["read", "write"],
     "token_minutes": 15
   },
+  "concurrency": {
+    "max_parallel_agents": 4,
+    "require_disjoint_owned_paths": true,
+    "worktree_root": ".worktrees"
+  },
+  "budgets": {
+    "max_steps": 60,
+    "max_wall_time_sec": 1800,
+    "max_tokens": 500000,
+    "max_cost_usd": 10.0
+  },
   "legacy_layout": {
     "use": "migration-only: read by the resolver before the switch and by the migration tool",
     "contract_version": "1.0.0",

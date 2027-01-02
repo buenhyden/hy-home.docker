@@ -1,13 +1,13 @@
 ---
 title: "Environment Constraints"
-version: "2.14.9"
+version: "2.15.0"
 type: "governance/policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: Environment Constraints
   layer: agent
-updated: "2026-12-31"
+updated: "2027-01-02"
 ---
 
 # Environment Constraints
@@ -32,9 +32,9 @@ Local repository work, infrastructure execution, secrets handling, verification 
 
 | Rule ID | Condition | Requirement | Enforcement | Evidence |
 | --- | --- | --- | --- | --- |
-| ENVIRONMENT-CONSTRAINTS-R1 | Always | Required: keep `_workspace` an ignored repo-support staging surface whose only tracked files are the seven contract READMEs listed in `_workspace/README.md` | `tests.lib.test_surface_ownership` | none |
-| ENVIRONMENT-CONSTRAINTS-R2 | `_workspace` runtime artifacts | Required: keep them under `_workspace/diagnostics/` or `_workspace/repo-support/` | none | none |
-| ENVIRONMENT-CONSTRAINTS-R3 | `_workspace` runtime artifacts | Forbidden: diagnostics dumps, local or raw logs, auth files, tokens, credentials, private keys, shell history or secret values in them | none | none |
+| ENVIRONMENT-CONSTRAINTS-R1 | Always | Required: enforce the 3-folder physical runtime layout (`.workspace-tmp/` deleted including folder on Stop, `.workspace-memory/` shared memory store, `.workspace-sessions/` session briefs and runtime state) and retire tracked `_workspace/` contract READMEs (keep `/_workspace/` ignored for legacy rehearsal compatibility only) | `tests.lib.test_surface_ownership` | none |
+| ENVIRONMENT-CONSTRAINTS-R2 | Temporary or session runtime artifacts | Required: place ephemeral files under `.workspace-tmp/` (removed via `clean-workspace-tmp.sh` on completion) and session briefs (`RB-{seq}.md`) under `.workspace-sessions/` | `scripts/harness/packs/posix-shell/clean-workspace-tmp.sh` | none |
+| ENVIRONMENT-CONSTRAINTS-R3 | Runtime artifacts (`.workspace-tmp/`, `.workspace-sessions/`, legacy `_workspace/`) | Forbidden: diagnostics dumps, local or raw logs, auth files, tokens, credentials, private keys, shell history or secret values in them | none | none |
 | ENVIRONMENT-CONSTRAINTS-R4 | Protected operation | Required: resolve its authority through `docs/00.workspace/04.quality/0001-approval-boundaries.md#authorization-source-and-records` | none | none |
 | ENVIRONMENT-CONSTRAINTS-R5 | Always | Forbidden: treating this policy's Task evidence fields as authenticating an approval | none | none |
 | ENVIRONMENT-CONSTRAINTS-R6 | Session bootstrap | Required: limit it to repository-context inspection | none | none |
@@ -202,12 +202,15 @@ Local repository work, infrastructure execution, secrets handling, verification 
 
 #### 1. Hard Constraints
 
-- `_workspace` is an ignored repo-support staging surface, not an active stage.
-  The seven contract READMEs listed in `_workspace/README.md` are its only
-  tracked files. Runtime artifacts must stay under `_workspace/diagnostics/`
-  or `_workspace/repo-support/` and must not contain diagnostics dumps, local logs,
-  raw logs, auth files, tokens, credentials, private keys, shell history, or
-  secret values.
+- Runtime workspace state is physically separated into three ignored folders:
+  `.workspace-tmp/` (deleted including the folder itself on Stop via
+  `scripts/harness/packs/posix-shell/clean-workspace-tmp.sh`),
+  `.workspace-memory/` (shared agent memory store), and `.workspace-sessions/`
+  (per-session briefs `RB-{seq}.md` and runtime state). Tracked `_workspace/`
+  contract READMEs are retired; `/_workspace/` remains ignored for legacy
+  rehearsal compatibility only. Runtime artifacts must never contain diagnostics
+  dumps, local logs, raw logs, auth files, tokens, credentials, private keys,
+  shell history, or secret values.
 - One-off work artifacts (R169-R172) live only as long as a consumer needs
   them. A Task records each one's owner and end condition, moves any lasting
   conclusion into its canonical owner, and removes only what it owns once
@@ -387,7 +390,7 @@ Most rules name no check; the Enforcement column and the list below name the mec
 - Observation (R161, R162): no check is named; the report reads stores and the journal and changes nothing.
 - Parallel work (R156, R160): no check is named; R157 to R159 use fenced path leases and result ownership, and R168 the claim-time brief check. The supported managed shell environment additionally gates startup and confines its process group/filesystem/network through the mechanisms in the environment guide; role names, old unrestricted shell observations and worktrees alone prove none of those controls.
 - Work unit network and model access (R173): `tests.lib.ops.test_dispatch_process` (worker has no network) and `tests.validation.test_work_dispatch` (native claim and settle) check it.
-- Work artifact lifecycle (R169-R172): no check is named; `git ls-files _workspace/` and the staging tracking test cover only the staging surface.
+- Work artifact lifecycle (R169-R172): no check is named; `git ls-files _workspace/` (0 tracked files) and the 3-folder `.gitignore` ownership test cover the retired staging surface and ignored runtime roots.
 - Provider surface regeneration (R119-R123): no check is named.
 - Container build review (R21): the policy says these are manual review expectations unless a repository validator already enforces the specific rule.
 - Enforcement gap: the edit hooks do not cover shell commands, so a shell write or removal on the store (R51) is a violation no tool prevents.

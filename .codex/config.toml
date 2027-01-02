@@ -1,5 +1,25 @@
 # Codex reads this file only for a trusted project. Native memory stays off;
 # agents share scripts/operations/agent_memory.py instead.
+project_doc_max_bytes = 32768
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
 [memories]
 generate_memories = false
 use_memories = false
+
+[profiles.reasoning]
+model = "gpt-6.3-astra"
+model_reasoning_effort = "xhigh"
+
+[profiles.operations]
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
+
+[profiles.implementation]
+model = "gpt-6.1-terra"
+model_reasoning_effort = "medium"
+
+[profiles.bounded]
+model = "gpt-6-luna"
+model_reasoning_effort = "low"

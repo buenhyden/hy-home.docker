@@ -1,0 +1,40 @@
+schema_version: "2027.01.3"
+workspace_id: "hy-home.docker"
+role: "spoke"
+role_purpose: "container-infra"
+pack: "posix-shell"
+domain_profiles:
+  - "container-infra"
+native_runtimes:
+  - "docker-compose"
+  - "posix-shell"
+  - "conftest-rego"
+  - "python-3.14"
+  - "node-opsflow-smtp"
+runtime_layout:
+  temp_dir: ".workspace-tmp"
+  memory_dir: ".workspace-memory"
+  sessions_dir: ".workspace-sessions"
+  worktree_root: ".worktrees"
+periodic_request_codification:
+  cadence: "weekly"
+  min_recurrence_threshold: 2
+  stale_rule_prune_days: 30
+  zero_token_code_first: true
+  merge_similar_skills: true
+  regression_eval_required: true
+autonomy:
+  default_mode: "high-autonomy"
+  guarded_autonomous_merge:
+    require_verify_fast_pass: true
+    require_independent_evaluator_pass: true
+    require_remote_ci_pass: true
+    require_zero_merge_conflicts: true
+  hard_deny:
+    - "secret_values_or_env_read"
+    - "destructive_rm_rf_outside_tmp"
+    - "git_push_force_or_main_direct_push"
+    - "database_drop_or_truncate"
+    - "bulk_or_untracked_file_deletion"
+    - "guardrail_self_modification"
+    - "irreversible_production_mutation"

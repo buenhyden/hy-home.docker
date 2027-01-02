@@ -4111,7 +4111,6 @@ class ProfileLanguageTests(unittest.TestCase):
         for path in (
             "tests/lib/README.md",
             "tests/validation/README.md",
-            "_workspace/repo-support/README.md",
         ):
             with self.subTest(path=path):
                 self.assertEqual("repository-readme", classify_path(path, registry))

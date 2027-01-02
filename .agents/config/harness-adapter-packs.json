@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0.0",
+  "adapter_contract": {
+    "verify-fast": "Check the files changed since --base (default HEAD) plus untracked files under --root within 15 seconds. Print one JSON line {pack, status, checked, failures[{path, check}]}; exit 0 pass, 1 fail, 2 residue when .workspace-tmp/ exists.",
+    "clean-workspace-tmp": "Remove --root/.workspace-tmp and everything under it. Refuse a linked, junctioned or mounted root or descendant. Print {path, removed, existed}; exit 0, or 1 with {error} on stderr."
+  },
+  "packs": {
+    "python": {
+      "runtime": "python3 >= 3.14",
+      "interpreter": ["python3"],
+      "checks": ["shell-syntax", "json", "python-syntax"],
+      "adapters": {
+        "verify-fast": "scripts/harness/packs/python/verify_fast.py",
+        "clean-workspace-tmp": "scripts/lib/workspace_scratch.py"
+      }
+    },
+    "ts-node": {
+      "runtime": "node >= 26 (ESM)",
+      "interpreter": ["node"],
+      "checks": ["shell-syntax", "json", "javascript-syntax"],
+      "adapters": {
+        "verify-fast": "scripts/harness/packs/ts-node/verify-fast.mjs",
+        "clean-workspace-tmp": "scripts/harness/packs/ts-node/clean-workspace-tmp.mjs"
+      }
+    },
+    "posix-shell": {
+      "runtime": "POSIX sh",
+      "interpreter": ["sh"],
+      "checks": ["shell-syntax"],
+      "adapters": {
+        "verify-fast": "scripts/harness/packs/posix-shell/verify-fast.sh",
+        "clean-workspace-tmp": "scripts/harness/packs/posix-shell/clean-workspace-tmp.sh"
+      }
+    }
+  },
+  "domain_profiles": {
+    "go": {
+      "pack": "posix-shell",
+      "summary": "Go modules and services; shell adapters until a Go pack exists"
+    },
+    "rust": {
+      "pack": "posix-shell",
+      "summary": "Cargo crates and services; shell adapters until a Rust pack exists"
+    },
+    "desktop-app": {
+      "pack": "ts-node",
+      "summary": "Desktop application with a web-technology interface"
+    },
+    "plugin-extension": {
+      "pack": "ts-node",
+      "summary": "Editor, browser or host-application plugin"
+    },
+    "pkm-vault": {
+      "pack": "ts-node",
+      "summary": "Personal knowledge vault with scripted automation"
+    },
+    "k8s-gitops": {
+      "pack": "posix-shell",
+      "summary": "Declarative Kubernetes GitOps manifests and policies"
+    },
+    "container-infra": {
+      "pack": "posix-shell",
+      "summary": "Container compose stacks and infrastructure operations"
+    },
+    "ai-knowledge-webapp": {
+      "pack": "python",
+      "summary": "AI knowledge web application with a Python backend"
+    },
+    "blender-3d": { "pack": "python", "summary": "Blender scenes, assets and Python add-ons" },
+    "video-production": { "pack": "python", "summary": "Video editing and rendering pipelines" },
+    "media-gen-automation": {
+      "pack": "python",
+      "summary": "Generated media pipelines and batch automation"
+    },
+    "business-automation": {
+      "pack": "python",
+      "summary": "Business process and document automation"
+    },
+    "general-automation": { "pack": "python", "summary": "General scripted automation" },
+    "static-web": {
+      "pack": "ts-node",
+      "summary": "Static site or statically exported web application"
+    },
+    "design-system": { "pack": "ts-node", "summary": "Design tokens and component packages" }
+  }
+}

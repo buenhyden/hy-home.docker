@@ -68,6 +68,7 @@ ROOT_ENTRIES = (
     "evaluations",
     "governance",
     "knowledge",
+    "local",
     "prompts",
     "roles",
     "skills",
@@ -76,9 +77,16 @@ PROVIDER_ENTRIES = ("README.md", "registry.yaml")
 # Typed machine value owners: read by their consumers, never rendered as
 # canonical policy sources, so they sit outside `canonical_sources`.
 MACHINE_INPUTS = (
+    GOVERNANCE / "config/harness-adapter-packs.json",
+    GOVERNANCE / "config/harness-manifest.json",
+    GOVERNANCE / "config/harness-routing.json",
     GOVERNANCE / "config/interaction-policy.json",
     GOVERNANCE / "config/shared-memory-contract.json",
+    GOVERNANCE / "config/workspace-profile.json",
+    GOVERNANCE / "config/workspace-profile.yaml",
     GOVERNANCE / "config/workspace-runtime-profile.json",
+    GOVERNANCE / "evaluations/golden-dataset.json",
+    GOVERNANCE / "local/README.md",
 )
 GOVERNANCE_PROFILES = {
     "governance-hook-policy",
@@ -1298,8 +1306,6 @@ ACTIVE_TEXT_ROOTS = (
 ACTIVE_TEXT_FILES = (
     # The tracked style selected by .claude/settings.json outputStyle.
     ".claude/output-styles/hy-home.md",
-    "_workspace/README.md",
-    "_workspace/repo-support/README.md",
     ".pre-commit-config.yaml",
     "AGENTS.md",
     "CLAUDE.md",
