@@ -2056,7 +2056,10 @@
           ".agents/config/template-feedback.json",
           ".agents/governance/hooks/",
           "scripts/hooks/",
+          "scripts/harness/",
           "scripts/lib/hooks/",
+          "scripts/lib/harness/",
+          "tests/lib/harness/",
           "scripts/lib/ops/memory_sources.py",
           "scripts/lib/ops/memory_capacity.py",
           "scripts/lib/ops/memory_search.py",
@@ -2558,7 +2561,10 @@
         "prefixes": [
           "scripts/lib/agent_governance/",
           "scripts/hooks/",
+          "scripts/harness/",
           "scripts/lib/hooks/",
+          "scripts/lib/harness/",
+          "tests/lib/harness/",
           ".agents/config/template-feedback.json",
           ".agents/governance/hooks/",
           ".gitignore"
