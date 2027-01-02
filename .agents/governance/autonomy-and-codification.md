@@ -1,13 +1,13 @@
 ---
 title: "Autonomy, Routing, and Codification Policy"
-version: "1.0.0"
+version: "1.1.0"
 type: "governance/policy"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: Autonomy, Routing, and Codification Policy
   layer: agent
-updated: "2027-01-02"
+updated: "2027-01-03"
 ---
 
 # Autonomy, Routing, and Codification Policy
@@ -48,6 +48,9 @@ delivery flows.
 | AUTONOMY-R7 | Stop verification and PostToolUse formatting | Required: bound Stop self-healing to at most 2 retries within 15s with identical-failure-hash halt and `stop_hook_active` guard; keep PostToolUse formatting opt-in (`HY_HOME_POST_TOOL_AUTO_FORMAT=1`) | `scripts/hooks/stop-verify-loop.py`, `scripts/hooks/post-tool-validate.sh` | `tests/lib/harness/test_harness_standards.py` |
 | AUTONOMY-R8 | Execution budgets, concurrency, and observability | Required: cap parallel worktree agents at `max_parallel_agents: 4` with disjoint owned paths, enforce 4-axis budgets (`max_steps: 60`, `max_wall_time_sec: 1800`, `max_tokens: 500000`, `max_cost_usd: 10.0`), and emit redacted OTel JSONL spans | `scripts/lib/harness/otel_trace.py` | `tests/lib/harness/test_harness_standards.py` |
 | AUTONOMY-R9 | Periodic request codification | Required: run `request-codification-review` on the `weekly` cadence configured in `.agents/config/workspace-profile.yaml` (`min_recurrence_threshold: 2`, `stale_rule_prune_days: 30`, 0-token code first, merge similar skills, regression eval check) | `scripts/lib/harness/eval_flywheel.py` | `tests/lib/harness/test_harness_standards.py` |
+| AUTONOMY-R10 | AI Agent execution and verification | Required: enforce the 4-layer AI Agent Sandbox (scoped filesystem boundary, Secret-Blind environment and egress allowlist, on-demand `bwrap` Sandbox-as-a-Tool + native `.claude/settings.json`/`.codex/config.toml` sandbox config, and `sandbox:check` self-test in `verify-fast.sh`) | `scripts/lib/harness/sandbox_runner.py`, `scripts/validation/verify-fast.sh` | `tests/lib/harness/test_harness_standards.py` |
+| AUTONOMY-R11 | Untrusted external inputs (`projects/crawl4ai/`, `infra/08-ai/firecrawl/`, `infra/07-workflow/n8n/` webhooks/crawls) | Required: apply Taint Isolation (`#15`) by routing untrusted external payloads through read-only exploration subagents with zero write, exec, push, or harness-mutation authority | `scripts/lib/harness/deep_guards.py` | `tests/lib/harness/test_harness_standards.py` |
+| AUTONOMY-R12 | Shared harness synchronization, deep guards, and runtime recovery | Required: maintain `.agents/config/template-manifest.json` (`#19`), `.agents/config/public-contracts.json` (`#4`/`#9`), `.workspace-sessions/` canonical `git-common-dir` binding + PID/TTL lock crash recovery (`#13`/`#20`), `merge-queue.lock` + tracking trailers (`#16`), Stop `anti_tamper` checks (`#17`), and `hook_policy` fail-closed/fail-safe separation (`#22`) | `scripts/lib/harness/workspace_sessions.py`, `scripts/lib/harness/deep_guards.py`, `scripts/hooks/stop-verify-loop.py` | `tests/lib/harness/test_harness_standards.py` |
 
 ### Exceptions
 
@@ -57,8 +60,8 @@ No exception is granted here; protected operations follow [Approval boundaries](
 
 ### Mechanisms
 
-- `scripts/validation/verify-fast.sh` and `scripts/lib/hooks/tool_payload.py` enforce `AUTONOMY-R1`.
-- `scripts/hooks/stop-verify-loop.py`, `scripts/harness/packs/posix-shell/verify-fast.sh`, `scripts/harness/packs/posix-shell/clean-workspace-tmp.sh`, `scripts/lib/harness/anti_tamper.py`, `scripts/lib/harness/otel_trace.py`, `scripts/lib/harness/eval_flywheel.py`, `scripts/lib/harness/harness_profile.py`, and `scripts/lib/harness/workspace_scratch.py` enforce `AUTONOMY-R2` and `AUTONOMY-R5` through `AUTONOMY-R9`, validated against `.agents/evaluations/golden-dataset.json`.
+- `scripts/validation/verify-fast.sh` and `scripts/lib/hooks/tool_payload.py` enforce `AUTONOMY-R1` and `AUTONOMY-R10`.
+- `scripts/hooks/stop-verify-loop.py`, `scripts/harness/packs/posix-shell/verify-fast.sh`, `scripts/harness/packs/posix-shell/clean-workspace-tmp.sh`, `scripts/lib/harness/anti_tamper.py`, `scripts/lib/harness/otel_trace.py`, `scripts/lib/harness/eval_flywheel.py`, `scripts/lib/harness/harness_profile.py`, `scripts/lib/harness/workspace_scratch.py`, `scripts/lib/harness/sandbox_runner.py`, `scripts/lib/harness/workspace_sessions.py`, `scripts/lib/harness/deep_guards.py`, and `scripts/operations/worktree-bootstrap.sh` enforce `AUTONOMY-R2` and `AUTONOMY-R5` through `AUTONOMY-R12`, validated against `.agents/evaluations/golden-dataset.json`.
 
 ### Limits
 

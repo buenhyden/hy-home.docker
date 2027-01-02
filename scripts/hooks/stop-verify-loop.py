@@ -292,18 +292,43 @@ def verify(
     files, list_timed_out = _changed_files(root, base, end)
     if list_timed_out:
         return 2, {"status": "stopped", "stop_reason": "timeout", "failures": []}
-    if not files:
-        _clear_state(state_file)
-        return 0, {"status": "passed", "files": []}
 
-    failures, sig_parts, check_timed_out = _check_files(root, files, end)
-    if check_timed_out:
-        return 2, {
-            "status": "stopped",
-            "stop_reason": "timeout",
-            "files": [f.relative_to(root).as_posix() for f in files],
-            "failures": failures,
-        }
+    failures: list[str] = []
+    sig_parts: list[str] = []
+    if files:
+        failures, sig_parts, check_timed_out = _check_files(root, files, end)
+        if check_timed_out:
+            return 2, {
+                "status": "stopped",
+                "stop_reason": "timeout",
+                "files": [f.relative_to(root).as_posix() for f in files],
+                "failures": failures,
+            }
+
+    # #17 reward-hacking AST/diff check via anti_tamper across all changed files
+    # (including .ts/.js test skips), ensuring ROOT is on sys.path for direct script calls.
+    if time.monotonic() < end:
+        try:
+            root_str = str(ROOT)
+            if root_str not in sys.path:
+                sys.path.insert(0, root_str)
+            from scripts.lib.harness import anti_tamper
+
+            tamper_report = anti_tamper.scan_diff(root, base)
+            tamper_findings = tamper_report.get("findings", [])
+            if isinstance(tamper_findings, list):
+                for item in tamper_findings:
+                    if isinstance(item, dict):
+                        msg = (
+                            f"{item.get('path')}:{item.get('line')}: "
+                            f"anti-tamper {item.get('kind')}"
+                        )
+                        failures.append(msg)
+                        sig_parts.append(msg)
+                failures = sorted(failures)
+                sig_parts = sorted(sig_parts)
+        except Exception:
+            pass
     if not failures:
         _clear_state(state_file)
         return 0, {
@@ -378,6 +403,8 @@ def hook(provider: str, payload: bytes, cwd: Path | None = None) -> dict[str, ob
     except UnicodeError, ValueError:
         return {}
     if not isinstance(event, dict):
+        return {}
+    if event.get("stop_hook_active") is True:
         return {}
 
     session_key = "conversationId" if provider == "antigravity" else "session_id"

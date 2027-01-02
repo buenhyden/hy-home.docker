@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "template_hub": "Project-Template",
+  "template_sync_version": "2027.01.23",
+  "workspace_id": "hy-home.docker",
+  "local_preserved_globs": [
+    ".agents/local/**",
+    "infra/**",
+    "labs/**",
+    "projects/**",
+    "docs/05.operations/**"
+  ],
+  "tracked_files": {
+    ".agents/config/harness-adapter-packs.json": "sha256:8a7de0a8d361d868482eee3501654ec23f7d663f06e4d1678b1dd01c156ad684",
+    ".agents/config/harness-manifest.json": "sha256:9475825bc44e01e221cd0c48199a07e56a0735208ab2bfc52ef6b557e0feecd3",
+    ".agents/config/harness-routing.json": "sha256:bca1b30cd9e5d3c2647a6f1bb06abec33b20e1af110d5cfb910c5b5dbf735146",
+    ".agents/config/interaction-policy.json": "sha256:995dac1f930c3e1de954e473ee9974b7bb8817d96b4f5de268845c91e6b64ffb",
+    ".agents/config/secret-scan-allowlist.json": "sha256:d389d9dddef2ec1e53b8f573b445a9ae0089ac5ed05cd951206f9d2a1e67403f",
+    ".agents/config/workspace-profile.json": "sha256:65d403519a442a2ac897d8743d7b1a86f020eb9833036638e8036302086d94df",
+    ".agents/config/workspace-profile.yaml": "sha256:231b8b2823f89f880d3c0e7c03c7cd3be2a8789455b9b31107c403339188860c",
+    ".agents/governance/autonomy-and-codification.md": "sha256:8988e9ad2e62bfdf3074a81d493b93ca0ebb39a76a4e09451de225c45a331478",
+    "scripts/harness/packs/posix-shell/clean-workspace-tmp.sh": "sha256:5ff09884cdc5bf6ddf014e21698ada372724cc14a58c8fc03403866b97d0d81b",
+    "scripts/harness/packs/posix-shell/verify-fast.sh": "sha256:69b1b6ec74a1903fa78b5773cd474078babf2eb48cd3a2bbc1719782446b1b47",
+    "scripts/hooks/stop-verify-loop.py": "sha256:0edb527cd3e2d064ccfc81339b97a17d630dd1386c40be7cf04e79bf90d69d12",
+    "scripts/lib/harness/anti_tamper.py": "sha256:f0dccf63b392190d7db2f176266dcc69a71b7e5a76e640630e5ab538487dce4a",
+    "scripts/lib/harness/deep_guards.py": "sha256:45419a92e5bba460063a7dea6aa3ec59813cf30d5285c648fe6c5782beb1f2e0",
+    "scripts/lib/harness/eval_flywheel.py": "sha256:6079235f0b30930ec0d92f580c0f0b15f4ce92863c3ec6536ed2440bb0e50dc0",
+    "scripts/lib/harness/harness_profile.py": "sha256:b0aa0457e5a5de4fba5712ba6a7df7557163e254853db23d45e6ec8f964e1e06",
+    "scripts/lib/harness/otel_trace.py": "sha256:abaf0180b7d414475d5702ce23c822837bbabc7cbec8b3608d2f738747375ee9",
+    "scripts/lib/harness/sandbox_runner.py": "sha256:64ab951dfb85d10dbb77efc58d5bf2c2e80ca706fd0cd31ed1a7da4c300e233d",
+    "scripts/lib/harness/workspace_scratch.py": "sha256:6993771eacb5e068c94dbb31b82f0a26e5147c1c64f960875297e3de8a9dc406",
+    "scripts/lib/harness/workspace_sessions.py": "sha256:4aea0db506a91f8f765c89f15cbfe90a38e4226876d76ce4374f4093284bbad5"
+  }
+}

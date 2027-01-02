@@ -43,7 +43,7 @@
       "id": "golden-workspace-profile-weekly-cadence",
       "class": "golden",
       "expected": "pass",
-      "summary": "workspace-profile.yaml sets schema_version 2027.01.3, container-infra, and weekly codification.",
+      "summary": "workspace-profile.yaml sets schema_version 2027.01.23, container-infra, and weekly codification.",
       "subject": {"kind": "config", "path": ".agents/config/workspace-profile.yaml"}
     },
     {

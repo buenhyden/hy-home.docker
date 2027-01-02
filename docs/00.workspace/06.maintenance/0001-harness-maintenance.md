@@ -1,13 +1,13 @@
 ---
 title: "Harness Maintenance"
-version: "3.0.9"
+version: "3.0.10"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2027-01-02"
+updated: "2027-01-03"
 artifact_id: "WS-MNT-0001"
 created: "2026-11-19"
 ---
@@ -46,8 +46,14 @@ Task나 실행이 종료되면 영구 소유자 외부에 생성한 산출물을
 | --- | --- |
 | `scripts/operations/agent_memory.py`, `scripts/lib/ops/memory_cli.py`, `scripts/lib/ops/memory_capacity.py` | [shared memory maintenance](0003-shared-memory.md) |
 | `scripts/operations/session_analysis.py`, `scripts/operations/observe.py` | [session observability maintenance](0002-session-observability.md) |
-| `scripts/operations/task_forecast.py`, `scripts/operations/work_dispatch.py`, `scripts/lib/ops/dispatch_process.py`, `scripts/lib/ops/environment_admission.py` | [task execution maintenance](0004-task-execution.md) |
-| `scripts/harness/packs/posix-shell/clean-workspace-tmp.sh`, `scripts/lib/harness/workspace_scratch.py` | [End-of-work cleanup](#end-of-work-cleanup) |
+| `scripts/operations/task_forecast.py`, `scripts/operations/work_dispatch.py`, `scripts/lib/ops/dispatch_process.py`, `scripts/lib/ops/environment_admission.py`, `scripts/operations/worktree-bootstrap.sh` | [task execution maintenance](0004-task-execution.md) |
+| `scripts/harness/packs/posix-shell/clean-workspace-tmp.sh`, `scripts/lib/harness/workspace_scratch.py`, `scripts/lib/harness/sandbox_runner.py`, `scripts/lib/harness/workspace_sessions.py`, `scripts/lib/harness/deep_guards.py` | [End-of-work cleanup](#end-of-work-cleanup) |
+
+### 4계층 AI Agent 샌드박스 및 런타임 복구
+
+- **4계층 샌드박스(`sandbox_runner.py`)**: ① 활성 `.worktrees/<id>` 및 허용 런타임 경로 외 쓰기·`.env`/시크릿 경로 차단, ② Secret-Blind 환경변수 화이트리스트 및 외부 송신 허용 목록, ③ 호스트 `/usr/bin/bwrap` 주문형 무네트워크 실행기 및 `.claude/settings.json`·`.codex/config.toml` 네이티브 샌드박스 설정, ④ `verify-fast.sh` 내 `sandbox:check` 양성·음성 셀프 테스트로 구성합니다.
+- **세션 런타임 및 크래시 복구(`workspace_sessions.py`, `worktree-bootstrap.sh`)**: 모든 `.worktrees/<id>`는 `git rev-parse --git-common-dir`로 최상위 `.workspace-memory/` 및 `.workspace-sessions/`에 단일 바인딩하며, 부트스트랩 및 세션 시작 시 죽은 PID 잠금·만료 TTL 잠금·고아 `.workspace-tmp/`를 자동 회수합니다.
+- **심층 하네스 가드(`deep_guards.py`)**: 루트 영구 폴더 `README.md` 드리프트 검사, 루트 폴더 화이트리스트 감사(`.agent-work/` `POL-0085-R108` 보존), 15건 Golden Eval 카나리 실행, 구조화 독립 검수 계약(`VERDICT`/`VIOLATIONS`/`ACTIONABLE_FIXES`), `template-manifest.json` 3-Way 해시 검증을 제공합니다.
 
 워크스페이스 템플릿 개선 사항의 주간 보고는 유지보수 영역이 아닙니다. 해당 절차는 [template-feedback skill](../../../.agents/skills/template-feedback/SKILL.md)이 소유하며, 보고 시점이 되면 세션 시작 시 이를 안내합니다.
 

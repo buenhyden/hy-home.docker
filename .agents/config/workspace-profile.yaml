@@ -1,5 +1,9 @@
-schema_version: "2027.01.3"
+schema_version: "2027.01.23"
 workspace_id: "hy-home.docker"
+template_hub: "Project-Template"
+template_sync_version: "2027.01.23"
+template_manifest_path: ".agents/config/template-manifest.json"
+contracts_manifest: ".agents/config/public-contracts.json"
 role: "spoke"
 role_purpose: "container-infra"
 pack: "posix-shell"
@@ -12,10 +16,34 @@ native_runtimes:
   - "python-3.14"
   - "node-opsflow-smtp"
 runtime_layout:
+  canonical_root_resolution: "git-common-dir"
   temp_dir: ".workspace-tmp"
   memory_dir: ".workspace-memory"
   sessions_dir: ".workspace-sessions"
   worktree_root: ".worktrees"
+layout_and_runtime_zones:
+  allowed_agent_dirs:
+    - ".agents"
+    - ".claude"
+    - ".codex"
+  allowed_agent_files:
+    - "AGENTS.md"
+    - "CLAUDE.md"
+  worktree_dir: ".worktrees"
+  runtime_zones:
+    canonical_root_resolution: "git-common-dir"
+    tmp_dir: ".workspace-tmp"
+    memory_dir: ".workspace-memory"
+    sessions_dir: ".workspace-sessions"
+  sandbox:
+    mode: "workspace-write-scoped"
+    secret_blind: true
+    network_egress_policy: "allowlist-only"
+    on_demand_tool_runner: true
+    host_runner: "bubblewrap"
+    self_check_command: "python3 -m scripts.lib.harness.sandbox_runner check"
+  root_permanent_folders_require_readme: true
+  directory_readme_template: "docs/99.templates/02.templates/93.common/readme-stage.template.md"
 periodic_request_codification:
   cadence: "weekly"
   min_recurrence_threshold: 2
@@ -25,11 +53,21 @@ periodic_request_codification:
   regression_eval_required: true
 autonomy:
   default_mode: "high-autonomy"
+  autonomous_git_ops:
+    - "commit"
+    - "push"
+    - "pr"
+    - "review"
+    - "rebased-serialized-merge"
+    - "worktree-cleanup"
+  provider_latest_model_and_guideline_sync: true
+  high_severity_security_immediate_update: true
   guarded_autonomous_merge:
     require_verify_fast_pass: true
     require_independent_evaluator_pass: true
     require_remote_ci_pass: true
     require_zero_merge_conflicts: true
+    require_merge_queue_lock: true
   hard_deny:
     - "secret_values_or_env_read"
     - "destructive_rm_rf_outside_tmp"
