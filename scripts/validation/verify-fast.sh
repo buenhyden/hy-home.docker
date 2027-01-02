@@ -14,7 +14,9 @@ usage() {
 Usage: verify-fast.sh [--changed | --all] [--base-ref <ref>] [--root <dir>]
 
 Fast native verification for hy-home.docker:
-  1. Fails closed (exit 2) if temporary .workspace-tmp/ or legacy .workspace/ exists.
+  1. Fails closed (exit 2) if temporary .workspace-tmp/, legacy .workspace/, or any
+     forbidden agent/stage surface (.agent/, .gemini/, .cursor/, .windsurf/,
+     docs/02.architecture/, GEMINI.md, AGENTS.override.md, CLAUDE.local.md, CODEX.md) exists.
   2. Runs `docker compose -f <file> config -q` for touched Compose manifests.
   3. Runs `conftest verify` (or checks policy presence) for touched Rego/Compose/Dockerfile files.
   4. Runs `ruff check --quiet` and targeted quiet `unittest` for touched Python files.
@@ -64,14 +66,34 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY G
 START_TS="$(date +%s)"
 CHECKS_RUN=0
 
-# 1. Zero-residual temporary directory guard (fail closed with corrective guidance)
-for forbidden_dir in ".workspace-tmp" ".workspace"; do
+# 1. Zero-residual temporary & forbidden agent/stage surface guard (fail closed exit 2)
+for forbidden_dir in \
+  ".workspace-tmp" \
+  ".workspace" \
+  ".agent" \
+  ".gemini" \
+  ".cursor" \
+  ".windsurf" \
+  "docs/02.architecture"
+do
   if [[ -e "$ROOT/$forbidden_dir" ]]; then
-    printf 'verify-fast: residual temporary directory found (%s). Remove temporary files and folders before pushing or finishing: rm -rf %s\n' \
+    printf 'verify-fast: forbidden directory found (%s). Strictly 3 agent dirs (.agents, .claude, .codex) and zero residual temp/retired-stage dirs are allowed. Remove it before proceeding: rm -rf %s\n' \
       "$forbidden_dir" "$ROOT/$forbidden_dir" >&2
     exit 2
   fi
 done
+
+while IFS= read -r forbidden_file; do
+  [[ -n "$forbidden_file" ]] || continue
+  rel_forbidden="${forbidden_file#"$ROOT"/}"
+  printf 'verify-fast: forbidden instruction file found (%s). Strictly 2 instruction files (AGENTS.md, CLAUDE.md) are allowed. Remove it before proceeding: rm -f %s\n' \
+    "$rel_forbidden" "$forbidden_file" >&2
+  exit 2
+done < <(
+  find "$ROOT" \
+    \( -path "$ROOT/.git" -o -path "$ROOT/.worktrees" -o -name "node_modules" \) -prune -o \
+    -type f \( -name "GEMINI.md" -o -name "AGENTS.override.md" -o -name "CLAUDE.local.md" -o -name "CODEX.md" \) -print
+)
 CHECKS_RUN=$((CHECKS_RUN + 1))
 
 # Resolve Python and Ruff binaries without inventing foreign runtimes
