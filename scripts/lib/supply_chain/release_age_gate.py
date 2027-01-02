@@ -27,6 +27,8 @@ APPROVED = {
     "digest_days": 7,
     "security_days": 0,
     "security_bypass_severities": ["critical", "high"],
+    "security_min_severities": ["high", "critical"],
+    "security_automerge": False,
     "security_bypass_min_cvss": 7.0,
     "security_priority_signals": ["kev", "epss"],
     "trusted_default_days": 2,

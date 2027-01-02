@@ -53,6 +53,19 @@ created: '{{CREATED}}'
 | --- | --- | --- | --- | --- |
 | {{ITEM}} | {{ITEM_WORK_UNIT}} | {{ITEM_OWNER}} | {{ITEM_STATUS}} | {{BLOCKER}} |
 
+#### Atomic Task Fields
+
+<!-- Author prompt: For atomic multi-agent / worktree task execution (SPEC-0059), populate all 8 fields per atomic work unit (`Task ID`, `Goal`, `Owned Files`, `Dependencies`, `Model Tier`, `Verification Command`, `Rollback`, `Status`). -->
+
+- **Task ID**: `{{TASK_ID}}`
+- **Goal**: {{TASK_GOAL}}
+- **Owned Files**: {{OWNED_FILES}}
+- **Dependencies**: {{DEPENDENCIES}}
+- **Model Tier**: {{MODEL_TIER}}
+- **Verification Command**: `{{VERIFICATION_COMMAND}}`
+- **Rollback**: {{ROLLBACK}}
+- **Status**: {{TASK_STATUS}}
+
 #### Lifecycle Events
 
 <!-- Author prompt: Record every frontmatter `status` change as one row, in order from the initial `draft` (`draft` to `ready` to `in-progress`, then `completed`, `blocked` or `cancelled`); the metadata gate refuses a status that no row reaches. Each Evidence cell is one unique heading anchor of this Task that shows why the step happened. `completed` also needs PASS evidence and an accepted decision for every assigned criterion. A Task still in `draft` removes this heading and table. -->

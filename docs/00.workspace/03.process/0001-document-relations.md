@@ -1,13 +1,13 @@
 ---
 title: "Document Relations"
-version: "2.1.1"
+version: "2.1.2"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2027-01-01"
+updated: "2027-01-02"
 artifact_id: "WS-PRC-0001"
 created: "2026-12-01"
 ---
@@ -18,19 +18,19 @@ created: "2026-12-01"
 
 ### Objective
 
-Keep one reference direction per document kind: which documents may link to which, how a link is typed and which relation a link or metadata key records.
+문서 종류별 단일 참조 방향(어떤 문서가 어떤 문서를 링크할 수 있는지), 링크 유형 분류, 그리고 링크 또는 frontmatter 키가 기록하는 문서 관계를 명확히 규정합니다.
 
 ### Authority
 
-This policy is the canonical owner of document reference direction, link types and document relations under [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence). [Documentation protocol](0003-documentation-protocol.md) owns the other document authoring rules.
+이 정책은 [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence) 아래에서 문서 참조 방향, 링크 유형 및 문서 관계의 정본 소유자입니다. 기타 문서 작성 규칙은 [Documentation protocol](0003-documentation-protocol.md)이 소유합니다.
 
 ### Applies To
 
-Links and relation records in governed documents, and the entry route for documents outside `docs/`.
+거버넌스 대상 문서의 링크·관계 기록과 `docs/` 외부 문서의 진입 경로에 적용합니다.
 
 ### Exclusions
 
-A provider-owned runtime projection is exempt. Operator-created files under `secrets/` and the body of a terminal Task at a registered Task path are outside the fenced-path check of `check-document-links.py`.
+공급자 소유 런타임 투영(projection) 파일은 예외입니다. 운영자가 생성한 `secrets/` 하위 파일과 등록된 Task 경로의 종료(terminal) Task 본문은 `check-document-links.py`의 코드 펜스 경로 검사 대상에서 제외됩니다.
 
 ## 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
 
@@ -89,175 +89,76 @@ A provider-owned runtime projection is exempt. Operator-created files under `sec
 
 ### Entry point for documents outside `docs/`
 
-Inside `docs/`, a document may link to Stage 99 templates and Stage 05
-operations documents for their shape or procedure; anything else it relies on
-is written in the document itself rather than replaced by a link.
+`docs/` 내부 문서는 형식이나 절차 참조를 위해 Stage 99 템플릿과 Stage 05 운영 문서를 링크할 수 있으며, 그 외에 의존하는 현재 내용은 링크로 대체하지 않고 해당 문서 자체에 직접 서술합니다.
 
-Outside `docs/`, README navigation and directory-purpose routes are allowed.
-Do not link to individual numbered-stage documents or depend on them for current
-agent instructions. State the current rule in its canonical governance or fact
-owner and route readers through an appropriate README. An artifact ID, plain
-path, or former approval is not a substitute for that current rule.
+`docs/` 외부 문서는 README 탐색 링크와 디렉터리 목적 경로만 허용합니다. 개별 번호가 붙은 Stage 문서를 직접 링크하거나 현재 에이전트 지침으로 의존해서는 안 됩니다. 현재 규칙은 정본 거버넌스 또는 사실 소유자에 기술하고 독자는 적절한 README를 통해 안내합니다. Artifact ID, 일반 경로 문자열, 과거 승인은 현재 규칙을 대체할 수 없습니다.
 
-`leaf.docs-traceability` enforces deterministic link findings through the
-`entrypoint` mode of `check-document-links.py`, reading tracked Markdown plus
-`llms.txt`. It normalizes relative and absolute paths, this repository's GitHub
-blob/raw URLs, percent encoding, case, separators and anchors, including
-reference Markdown, HTML, wiki and fenced clickable forms. It does not infer
-semantic authority from prose. Review current authority dependence separately:
-literal output-path examples, negative test controls and dated historical
-provenance may remain when they do not direct current behavior. A code fence
-alone does not exempt a clickable stage-document route.
+`leaf.docs-traceability`는 `check-document-links.py`의 `entrypoint` 모드를 통해 추적 중인 Markdown과 `llms.txt`에서 결정론적 링크 위반을 강제합니다. 이 검사기는 상대·절대 경로, 본 저장소의 GitHub blob/raw URL, 퍼센트 인코딩, 대소문자, 구분자 및 앵커(참조 Markdown, HTML, wiki 및 코드 펜스 내 클릭 가능 형태 포함)를 정규화해 검사하며, 본문에서 의미론적 권한 의존성까지 추론하지는 않습니다. 현재 권한 의존성은 별도 리뷰로 확인하며, 현재 동작을 지시하지 않는 리터럴 출력 경로 예시, 부정 테스트 대조군, 날짜가 명시된 과거 출처 표기는 유지할 수 있습니다. 코드 펜스만으로 클릭 가능한 Stage 문서 경로가 면제되지는 않습니다.
 
-Machine access is narrowly scoped: document-governance validators consume the
-Stage 99 registry and schemas to validate profiles and lifecycle; approved
-stage authoring reads the selected registered template to create that document;
-the Compose validator and `scripts/lib/ops/compose_start.py` read the
-profile-vocabulary machine section of policy 0078 to validate selections (including `scripts/lib/document_governance/operations_catalog.py`, reached through `check-operations-catalog.py` and `scripts/operations/lab.py`); `scripts/hardening/check-all-hardening.sh` reads the exact
-security Requirement input to assert its trace link to the OpenBao policy. These are
-validation data reads, not imports of agent instructions.
-These exceptions identify kind, consumer, necessity and
-scope; they grant no stage-wide link exemption or policy authority. Any new
-machine input must establish the same four facts at its owning consumer.
+기계 입력 접근은 최소 범위로 제한됩니다. 문서 거버넌스 검증기는 프로필·생명주기 검증을 위해 Stage 99 Registry와 스키마를 읽고, 승인된 Stage 문서 작성은 선택된 등록 템플릿을 읽습니다. Compose 검증기와 `scripts/lib/ops/compose_start.py`는 선택 검증을 위해 정책 0078의 프로필 어휘 기계 섹션을 읽으며(`check-operations-catalog.py` 및 `scripts/operations/lab.py`를 경유하는 `scripts/lib/document_governance/operations_catalog.py` 포함), `scripts/hardening/check-all-hardening.sh`는 OpenBao 정책 추적 링크 검증을 위해 보안 Requirement 입력을 읽습니다. 이러한 읽기는 에이전트 지침 임포트가 아닌 검증 데이터 읽기이며, 종류·소비자·필요성·범위를 명시하되 Stage 전체 링크 면제나 정책 권한을 부여하지 않습니다. 신규 기계 입력을 추가할 때도 소유 소비자에서 동일한 네 가지 사실을 확정해야 합니다.
 
-Reading governing Requirements, Architecture, the approved Spec and current
-Task during authorized execution remains required by bootstrap. Such scoped
-reads, investigation, and docs-internal traceability are not outside-docs
-instruction dependencies. Links inside `docs/` keep their existing rules;
-[Document Retention and Retirement](0003-documentation-protocol.md#document-retention-and-retirement) governs
-retired identities.
+승인된 실행 중 bootstrap 절차에 따라 지배 Requirements, Architecture, 승인된 Spec 및 현재 Task를 읽는 것은 필수이며, 이러한 범위 한정 읽기·조사·`docs/` 내부 추적성은 `docs/` 외부 지침 의존성에 해당하지 않습니다. `docs/` 내부 링크는 기존 규칙을 유지하며, 은퇴한 식별자 처리는 [Document Retention and Retirement](0003-documentation-protocol.md#document-retention-and-retirement)이 소유합니다.
 
 ### Link types and document relations
 
-Every link in a governed document has one of four types, and every link points
-forward from the document that writes it. A link never asks its target to
-write a link back. The author assigns the type and the reviewer confirms it.
-An inline link's title carries the type, such as
-`[Run](https://github.com/<owner>/<repo>/blob/<commit>/<path> "evidence")`; an
-untitled link is a Normative or Navigation link, so existing links keep their
-meaning without a title. The title is a link type (`normative`, `evidence`,
-`historical` or `navigation`), a semantic relation the
-[documentation protocol](0003-documentation-protocol.md#role-specific-authoring)
-names, or a relation followed by a type, and no other title is used.
+거버넌스 문서의 모든 링크는 네 가지 유형(`normative`, `evidence`, `historical`, `navigation`) 중 하나를 가지며 작성 문서에서 대상 문서로 단방향(forward)으로만 가리킵니다. 링크가 대상 문서에 역링크 작성을 요구해서는 안 됩니다. 작성자가 유형을 지정하고 리뷰어가 확인합니다. 인라인 링크의 title에 유형을 표기할 수 있으며(예: `[Run](https://github.com/<owner>/<repo>/blob/<commit>/<path> "evidence")`), title이 없는 기존 링크는 Normative 또는 Navigation 링크로 해석되어 의미를 유지합니다. title에는 링크 유형(`normative`, `evidence`, `historical`, `navigation`), [documentation protocol](0003-documentation-protocol.md#role-specific-authoring)에 정의된 의미 관계, 또는 관계 뒤에 유형을 붙인 형태 외에는 사용할 수 없습니다.
 
 | Type | Required | Authority | Pinned version | When the target is removed or moved |
 | --- | --- | --- | --- | --- |
-| Normative | Yes | The target governs the linked meaning | Current target | Update the consumer in the same change |
-| Evidence | Yes | None: it supports a claim | A revision or content hash | Keep the pinned reference |
-| Historical | No | None: it explains lineage | A revision | Turn the link into plain text |
-| Navigation | Yes | None: it routes a reader | Current target | Update the consumer in the same change |
+| Normative | Yes | 대상 문서가 링크된 의미를 규범적으로 지배함 | 현재 대상 | 동일 변경에서 소비자 링크를 갱신함 |
+| Evidence | Yes | 없음: 주장을 뒷받침하는 증거 | 리비전 또는 콘텐츠 해시 | 고정(pinned) 참조를 유지함 |
+| Historical | No | 없음: 계보(lineage) 설명 | 리비전 | 링크를 일반 텍스트로 전환함 |
+| Navigation | Yes | 없음: 독자 경로 안내 | 현재 대상 | 동일 변경에서 소비자 링크를 갱신함 |
 
-A required link must resolve. An evidence link whose target may later be
-deleted uses a revision-addressed form, such as a commit-pinned repository URL
-or a commit and path in plain text, because a relative link to a deleted file
-cannot stay resolved. Such a revision is a pointer, not a recovery source
-([Document Retention and Retirement](0003-documentation-protocol.md#document-retention-and-retirement)):
-a durable document states the current content it relies on instead of sending
-the reader to past Git state (R47, R48). A link titled `evidence` is a commit-pinned `https://`
-URL, whose path holds a 40-character commit. Before a document is deleted or moved, the author sorts
-its inbound consumers by link type and handles each as the last column says,
-and the reviewer confirms that sorting. Vault wiki links are a separate
-profile and are not typed this way. The Vault owner converts them outside this
-repository, which has no wiki converter. A governed document uses relative
-Markdown links.
+필수 링크는 반드시 해석(resolve)되어야 합니다. 추후 삭제될 수 있는 대상을 가리키는 증거 링크는 삭제된 파일에 대한 상대 링크가 깨지지 않도록 커밋 고정(commit-pinned) 저장소 URL이나 일반 텍스트 커밋·경로 형태를 사용합니다. 이러한 리비전은 복구 원천이 아닌 포인터([Document Retention and Retirement](0003-documentation-protocol.md#document-retention-and-retirement))이므로, 지속(durable) 문서는 독자를 과거 Git 상태로 보내지 않고 필요한 현재 내용을 문서 자체에 명시합니다(R47, R48). `evidence` title을 가진 링크는 경로에 40자리 커밋 SHA를 포함한 `https://` URL이어야 합니다. 문서를 삭제하거나 이동하기 전에 작성자는 인바운드 소비자를 링크 유형별로 분류해 표의 마지막 열 규칙에 따라 처리하고 리뷰어가 이를 확인합니다. Vault wiki 링크는 별도 프로필로 관리되며 본 저장소에는 변환기가 없으므로 Vault 소유자가 외부에서 변환합니다. 거버넌스 문서는 상대 Markdown 링크를 사용합니다.
 
-Seven relations connect documents, one per meaning of the shared contract;
-none stands in for another. Each one has a relation ID, one direction and its
-writers. A writer is a frontmatter key or link type, scoped to one profile as
-`profile:ref` where the same key means different things in different
-profiles, or a registered H3 named `profile:H2/H3`. The last column names the
-check for each kind of writer, not for the relation as a whole.
+문서 간에는 공유 계약의 의미별로 일곱 가지 관계가 정의되며, 한 관계가 다른 관계를 대신할 수 없습니다. 각 관계는 고유 ID, 단일 방향, 그리고 기록 주체(Writer)를 가집니다. Writer는 frontmatter 키·링크 유형(`profile:ref` 형식) 또는 등록된 H3(`profile:H2/H3`)입니다.
 
 | Relation | ID | Direction | Writer | Check that validates the writer |
 | --- | --- | --- | --- | --- |
-| Authority | `rel.authority` | Consumer to owner | Normative links | `check-document-links.py`: the link resolves |
-| Structural Ownership | `rel.structural-ownership` | Child to parent | `parent_ids` of a design, Plan, Task, data model contract, research or audit member, and postmortem | `check-document-metadata.py`: `parent_ids` are valid |
-| Constraint | `rel.constraint` | Change to constraint | `parent_ids` of a Requirements package, product Architecture description, product ADR and Spec, while a workspace ADR has none ([R282](0003-documentation-protocol.md#design-of-a-spec-package)); Spec `Owning Requirements`, or `Goal` from lifecycle generation 8, as prose | `check-document-metadata.py` for `parent_ids`; the prose is checked by review |
-| Traceability | `rel.traceability` | Record to source | Task `Results` rows and a Task's evidence links; `parent_ids` of research, audit, data, guide, runbook, operations policy, incident and generated documents | `check-document-corpus-lifecycle.py` for Evidence rows; `check-document-links.py` for links; `check-document-metadata.py` for `parent_ids` |
-| Promotion | `rel.promotion` | Plan to target owner | Plan `Durable Meaning` and `Owner and Receipt`, or `Durable Owners` and `Consumer Updates` from lifecycle generation 8 | None: the reviewer applies the [SDLC](0006-sdlc.md#sequence) promotion rule |
-| Supersession | `rel.supersession` | Successor to predecessor | Frontmatter `supersedes`; the product ADR `선택과 근거` section, whose `Authority and Effect` keeps a `Supersession` heading | `check-document-metadata.py` for the key; the section is checked by review |
-| Change Impact | `rel.change-impact` | Owner to consumer | None: derived from Authority, Constraint and Structural Ownership | `check-document-links.py --impact` reports it; the reviewer decides which consumers change |
+| Authority | `rel.authority` | 소비자 → 소유자 | Normative 링크 | `check-document-links.py`: 링크 해석 검증 |
+| Structural Ownership | `rel.structural-ownership` | 하위 → 상위 | design, Plan, Task, data model contract, research/audit 멤버, postmortem의 `parent_ids` | `check-document-metadata.py`: `parent_ids` 유효성 검증 |
+| Constraint | `rel.constraint` | 변경 → 제약 | Requirements 패키지, product Architecture description, product ADR, Spec의 `parent_ids`(workspace ADR은 없음, [R282](0003-documentation-protocol.md#design-of-a-spec-package)); Spec `Owning Requirements` 또는 lifecycle generation 8의 `Goal` 본문 | `parent_ids`는 `check-document-metadata.py`, 본문은 리뷰 검증 |
+| Traceability | `rel.traceability` | 기록 → 원천 | Task `Results` 행과 Task 증거 링크; research, audit, data, guide, runbook, operations policy, incident, generated 문서의 `parent_ids` | 증거 행은 `check-document-corpus-lifecycle.py`, 링크는 `check-document-links.py`, `parent_ids`는 `check-document-metadata.py` |
+| Promotion | `rel.promotion` | Plan → 대상 소유자 | Plan `Durable Meaning` 및 `Owner and Receipt` 또는 lifecycle generation 8의 `Durable Owners` 및 `Consumer Updates` | 없음: 리뷰어가 [SDLC](0006-sdlc.md#sequence) 승격 규칙 적용 |
+| Supersession | `rel.supersession` | 후속 → 선행 | Frontmatter `supersedes`; product ADR `선택과 근거` 섹션(`Authority and Effect` 내 `Supersession` 제목 유지) | 키는 `check-document-metadata.py`, 섹션은 리뷰 검증 |
+| Change Impact | `rel.change-impact` | 소유자 → 소비자 | 없음: Authority, Constraint, Structural Ownership에서 파생 | `check-document-links.py --impact`가 보고하며 리뷰어가 변경 대상 소비자 결정 |
 
-The frontmatter `owner` names an accountable person, not a related document,
-and historical and navigation links carry no relation; their link types above
-still govern them. A Stage 01 or Stage 02 document holds its basis and
-supersession records in its lineage section: `Traceability` in a Requirement
-Package, `Related Documents` / `Currentness and Lineage` in a workspace
-Architecture Description, `지속 운영 문서 승격 계획` in a product Architecture
-Description and `Authority and Effect` in an ADR. A
-`Traceability` heading is a section name, not the `rel.traceability` relation.
+frontmatter `owner`는 관련 문서가 아니라 책임자(개인/역할)를 기록하며, historical·navigation 링크는 관계를 운반하지 않으나 위 링크 유형 규칙의 적용을 받습니다. Stage 01 문서는 근거와 대체 기록을 자체 계보 섹션(`Traceability`, workspace Architecture Description의 `Related Documents` / `Currentness and Lineage`, product Architecture Description의 `지속 운영 문서 승격 계획`, ADR의 `Authority and Effect`)에 기록합니다. `Traceability` 제목은 섹션 이름일 뿐 `rel.traceability` 관계 자체를 뜻하지 않습니다.
 
-A design has one parent, the Spec of its package. A Spec that uses the design of
-another package writes `SPEC-####-DESIGN-0001` as text (R43): a link into another
-package would break when that package leaves. The package that owns the design
-leaves with or after the last package that uses it (R50). No check finds such a use;
-the review of the removal does.
+`design.md`의 부모는 해당 패키지의 Spec 하나뿐입니다. 다른 패키지의 설계를 참조하는 Spec은 링크가 패키지 은퇴 시 깨지지 않도록 `SPEC-####-DESIGN-0001` 식별자를 일반 텍스트로 기재하며(R43), 설계를 소유한 패키지는 이를 참조하는 마지막 패키지와 함께 또는 그 이후에 은퇴합니다(R50). 이러한 참조 순서는 자동 검사기가 아닌 삭제 리뷰로 확인합니다.
 
-Only the side the Writer column names records a relation, and no document
-keeps a manual reverse-state table. Reverse lookups, such as the children of a
-parent or the consumers of an owner, and Change Impact are derived from those records when a document is removed or
-moved: `check-document-links.py --impact <path>` reports the documents whose
-`parent_ids` or `supersedes` name it, the documents with an untitled or
-`normative` link to it (a folder link reaching its README), and the
-transitive closure over the first and third; it fails on nothing it finds,
-exits 2 when the path is not a current document and 1 on unreadable input. An untitled link may be navigation, so the
-reviewer still decides which consumers the change affects. The one retained reverse
-field is `superseded_by`, the single reciprocal successor of `supersedes`, as
-[Authoring Rules](0003-documentation-protocol.md#authoring-rules) item 9 keeps it. Making it an array
-requires a coordinated graph and lineage contract change. A Registry
-`template_roles[*].consumer_paths` list is not a document relation: it is the
-TemplateDefinition enumeration of the consumers found for that role, a
-`test_registry` test requires each entry to be a tracked file, and whether
-each still reads the role is checked by review.
+관계는 Writer 열에 명시된 쪽에만 기록하며 수동 역방향 상태 표는 유지하지 않습니다. 문서 삭제·이동 시 역방향 조회와 변경 영향도(Change Impact)는 `check-document-links.py --impact <path>`로 파생합니다. 이 명령은 `parent_ids`·`supersedes` 참조 문서와 무제목/`normative` 링크 문서 및 그 전이 폐포(transitive closure)를 보고하며, 대상이 현행 문서가 아니면 exit 2, 입력을 읽지 못하면 exit 1을 반환합니다. 유일하게 유지되는 역방향 필드는 [Authoring Rules](0003-documentation-protocol.md#authoring-rules) 9항의 `superseded_by`(`supersedes`의 단일 대응 후속자)이며, 이를 배열로 변경하려면 그래프·계보 계약 전체를 조율해야 합니다. Registry `template_roles[*].consumer_paths`는 문서 관계가 아니라 TemplateDefinition 소비자 목록이며, `test_registry`가 추적 파일 여부를 확인하고 실제 사용 여부는 리뷰로 검증합니다.
 
-The Registry `common` section binds these definitions as `link_types`,
-`link_profiles` and `document_relations`, and each relation's `owner` names
-the check in the last column, or the policy that owns the rule where there is
-none. The schema
-pins every relation ID and direction and every link-type and link-profile
-value; writers, owners and retained reverse fields are checked by the
-validator below, not pinned. The Registry validator also rejects a
-missing contract, a writer that names an undeclared frontmatter key, link type
-or relation, a profile or key a scoped writer does not have, or an unregistered
-profile H3, a relation derived from itself,
-an owner path that does not exist, and a retained reverse field that is not a frontmatter key. The
-checkers enforce that links resolve, that metadata keys and `parent_ids` are
-valid, that this Registry binding is valid, and, in
-`check-document-links.py --mode alignment`, that a link title is a
-known type or relation and that a link titled `evidence` is commit-pinned. Whether an
-untitled link is Normative or Navigation, and whether an author chose the
-right type, stay a review. Hosted CI
-runs every link mode in `leaf.docs-traceability`. Existing links are not retyped by this rule.
+Registry `common` 섹션은 `link_types`, `link_profiles`, `document_relations`를 바인딩하고 각 관계의 `owner`는 검증기 또는 규칙 소유 정책을 가리킵니다. 스키마는 관계 ID·방향·링크 유형·링크 프로필을 고정하고, Registry 검증기는 누락된 계약, 미선언 Writer·링크 유형·관계·H3, 자기 파생 관계, 존재하지 않는 owner 경로, 잘못된 역방향 필드를 거부합니다. 호스팅 CI는 `leaf.docs-traceability`에서 모든 링크 모드를 실행합니다. 기존 무제목 링크는 이 규칙으로 소급 재분류하지 않습니다.
 
 ### Enforcement
 
-- `python scripts/validation/check-document-links.py --mode all` (links, entry
-  points, fenced command paths, navigation, language)
+- `python scripts/validation/check-document-links.py --mode all` (링크, 진입점, 코드 펜스 명령 경로, 탐색, 언어)
 - `python scripts/validation/check-document-metadata.py --mode check-active`
-- `python scripts/validation/check-document-links.py --mode direction` (reference direction under the adopted contract; `leaf.docs-traceability` runs it within `--mode all`)
+- `python scripts/validation/check-document-links.py --mode direction` (채택 계약 기준 참조 방향 검증; `leaf.docs-traceability`가 `--mode all` 안에서 함께 실행)
 
 #### Limits
 
-Named checks cover the rules whose Enforcement names one; the other rules name no check, and the manual rules rest on the review or manual record the policy names for them.
+Enforcement 열에 지정된 검사기가 해당 규칙을 검증하며, 나머지 규칙은 자동 검사기가 없거나 정책에 명시된 리뷰·수동 기록에 의존합니다.
 
-- Entry points: no named check (R1, R2, R3, R6, R7, R10, R11, R12, R13, R14).
-- Links: no named check (R15, R16, R17, R22, R25, R26, R27, R30, R31, R32, R33, R35, R36, R39).
-- Rest on review or a manual record, as the policy states: R5, R8, R18, R20, R24, R29, R34.
-- Authority dependence of outside-docs text on stage documents is not inferred by `check-document-links.py` and is reviewed separately.
-- Whether an untitled link is Normative or Navigation and whether an author chose the right type stay a review.
-- `check-document-links.py --impact` reports reverse lookups and Change Impact but fails on nothing it finds; the reviewer decides which consumers change.
-- Reference direction (R41-R46, and R49 for links) is checked by `--mode direction`; REF-004 (R47) and the current-content rule (R48) rest on review, as does the order in which packages that share a design leave (R50); the use of another package's design (R43) is text and rests on review; REF-006 has no case because templates use typed placeholders; REF-007 has no public content here.
-- Rules stated under Enforcement and Mechanisms, and the Exceptions section, are outside the table.
+- 진입점 규칙 중 자동 검사기 미지정 항목: R1, R2, R3, R6, R7, R10, R11, R12, R13, R14.
+- 링크·관계 규칙 중 자동 검사기 미지정 항목: R15, R16, R17, R22, R25, R26, R27, R30, R31, R32, R33, R35, R36, R39.
+- 리뷰 또는 수동 기록 의존 항목: R5, R8, R18, R20, R24, R29, R34.
+- `docs/` 외부 텍스트의 Stage 문서 권한 의존성 추론과 무제목 링크의 Normative/Navigation 판정은 리뷰 영역으로 남습니다.
+- `check-document-links.py --impact`는 역조회·영향도를 보고할 뿐 실패를 발생시키지 않으며 실제 변경 소비자는 리뷰어가 결정합니다.
+- 참조 방향(R41-R46 및 링크 대상 R49)은 `--mode direction`이 검사하고, REF-004(R47), 현재 내용 직접 기재(R48), 공유 설계 은퇴 순서(R50), 타 패키지 설계 텍스트 참조(R43)는 리뷰에 의존합니다.
+- Enforcement/Mechanisms와 예외 섹션의 서술은 규범 규칙 표 외부에 위치합니다.
 
 ## 상태 전이 및 승인 절차
 
 ### Owner
 
-`@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
+`@buenhyden`이 변경을 승인하고 `rules-engineer`가 리뷰합니다([approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
 
 ### Review Triggers
 
-Changes land in place with Task evidence; related documents:
+변경은 Task 증거와 함께 제자리(in-place) 반영합니다. 관련 문서:
 
 - [Documentation protocol](0003-documentation-protocol.md)
 - [SDLC](0006-sdlc.md)
@@ -266,4 +167,4 @@ Changes land in place with Task evidence; related documents:
 
 ## 예외 처리 및 만료 규칙
 
-No exception is granted here; a separately authorized operation follows [Approval boundaries](../04.quality/0001-approval-boundaries.md).
+이 정책 자체는 예외를 부여하지 않으며, 별도 승인 작업은 [Approval boundaries](../04.quality/0001-approval-boundaries.md)를 따릅니다.

@@ -1,13 +1,13 @@
 ---
 title: "Validation Routing"
-version: "2.3.12"
+version: "2.3.13"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-31"
+updated: "2027-01-02"
 artifact_id: "WS-QUA-0004"
 created: "2026-12-01"
 ---
@@ -18,15 +18,15 @@ created: "2026-12-01"
 
 ### Objective
 
-Route each change unit to the checks that consume it, and fix when, where and how often each check runs.
+각 변경 단위를 소비하는 검증 게이트로 라우팅하고, 각 검사의 실행 시점·위치·빈도를 확정합니다.
 
 ### Authority
 
-This policy is the canonical owner of change-unit to check routing, the checks that run at commit, push, pull request, merge and after, heavy-check frequency and time budgets, and full-audit frequency under [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence).
+이 정책은 [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence) 하에서 변경 단위별 검증 선택, 커밋·푸시·PR·병합 전후 검사 경계, 무거운 검사 빈도 및 시간 예산, 전체 감사 주기의 정본 소유자입니다.
 
 ### Applies To
 
-Change-unit check selection, Git-event check stages, local, hosted and post-merge check boundaries, heavy-check and full-audit frequency and budgets.
+변경 단위별 검증 선택, Git 이벤트 검사 단계, 로컬·원격·병합 후 검사 경계, 무거운 검사 및 전체 감사 빈도·예산 전체에 적용됩니다.
 
 ## 품질 속성과 위험 등급
 
@@ -188,396 +188,132 @@ Change-unit check selection, Git-event check stages, local, hosted and post-merg
 
 ### Execution Boundary
 
-- **Authoring**: explicit formatting may write eligible authored files. Focused
-  RED/GREEN and selected read-only lint help diagnose a change. Observe actual
-  installed Git hooks separately; tracked configuration does not change a
-  user-global hook. Never use SKIP, fake CI variables or `--no-verify`.
-- **Local implementation verification**: the workflow contract's typed
-  `public_gate.local_only_gate_ids` owns local preflight, pre-commit wrapper
-  regressions, local diff hygiene (`leaf.local-diff-hygiene`, whose
-  whitespace/conflict checks are already owned remotely by
-  `leaf.changed-style`). Full local runs deduplicate
-  `leaf.local-candidate-preflight` when `leaf.repo-document-metadata` is already
-  selected, while `--local-only` retains it. The closed hosted-unit set
-  is `HOSTED_UNIT_GATE_IDS` in `scripts/lib/gate/ci_gate_contract.py`; it runs in
-  both selected local verification and hosted candidate validation. Use
-  `scripts/validation/run-ci-gate.py --profile changed --local-only --explain`
-  to inspect the complementary local-only plan. Use
-  `scripts/validation/run-ci-gate.py --profile changed --explain` and then the
-  same command without `--explain` once on the final implementation input when
-  a changed owner selects a promoted regression. The shared runner
-  and registered path owners remain the execution route; no parallel wrapper
-  or command inventory is created. Result-only Task additions receive minimum
-  document checks. Do not repeat the local full profile after commit or push.
-- **Candidate acceptance**: the public repository uses remote PR QA through
-  `scripts/validation/run-ci-gate.py --profile changed`. Inspect the selected
-  plan and prerequisites before execution. Every hosted context excludes the
-  typed local-only leaves; only the PR context admits the closed hosted-unit
-  set above. Push, initial-push and manual-dispatch contexts exclude it so
-  merged-input security observation does not repeat candidate QA.
-  Before installing PR-controlled dependencies, the candidate captures the
-  immutable GitHub event and merge SHA, the raw two-parent merge topology and
-  the absolute system Git executable and the configured Python interpreter;
-  the capture step uses the fixed system Bash path. Both prerequisite selection
-  and gate execution must match that captured identity, ignore replacement refs and
-  reject mutable event, SHA or PATH disagreements before contract loading or
-  changed-path selection. This binding prevents later PATH redirection; it does
-  not make candidate source, installed dependencies or interpreter files
-  immutable, so review and the actual hosted result remain acceptance inputs.
-  Changes to the workflow contract, Compose baselines, Airflow SQL, n8n
-  workflows and their registered repository owners select the applicable
-  hosted regression leaf; a nonzero leaf result fails the candidate. Remote QA retains actual document content and
-  catalog, diff/style/commit, machine contracts, selected Docker/security,
-  Node package build and tests and actual release configuration checks.
-  Mocked release/service/supply-chain negative cases stay intact and run
-  in selected local verification and in the PR candidate. Optional native
-  Compose cases remain explicit skips or separately authorized observations;
-  the hosted Compose-baseline unit leaf does not start HOME resources or turn a
-  skipped native case into a pass. Production guards
-  and independent exact-source review still apply. Mixed unit/corpus commands
-  must have distinct registered gate IDs and closed modes; invocation identity
-  includes argv, and actual corpus checks cannot be discarded with a unit leaf.
-  Local implementation PASS is separate evidence and does not satisfy or bypass the remote candidate.
-- **Document links**: `leaf.docs-traceability` runs every mode of
-  `check-document-links.py` in the documents job of every pull request. It
-  reads the changed documents and every document that links to a changed path,
-  so a moved script or a renamed heading is caught even when no document
-  changed. Locally, `check-document-links.py --mode all` gives the same feedback
-  before a push. Result-only Task
-  additions use minimum document checks and scoped validation of any new or
-  changed link destinations, without repeating the whole link corpus.
-  Local focused feedback does not become hosted evidence or trigger another
-  candidate aggregate.
-- **Before local commit**: after the reviewed change is staged, the
-  read-only pre-commit and commit-msg hooks observed on a normal `git commit`
-  check the final index, configuration, and message. Do not run the same
-  hooks by hand first once their installation and execution are confirmed.
-  When delivery of the installed checks is unconfirmed, or a separate
-  diagnosis is needed, `scripts/validation/run-ci-precommit.sh --mode
-  local-staged` checks an isolated copy of the same registered pins and
-  index, pruning hooks whose filters match no staged file before environment
-  installation and resolving the registered `pre-commit` interpreter when
-  installed in a dedicated tool environment. A change to that copy, or source
-  or index drift, is also a failure
-  and never a reason to bypass the normal hooks. On failure, fix explicitly,
-  review the diff, restage, and commit normally again. When the index changes,
-  an earlier result is not reused. Keep the effective secret guard and the
-  user-global hooks.
-- **Server final defense**: the PR candidate runs the same controller with
-  `--mode pr-merge` on its authenticated merge input before accepting selected
-  builds. As in local mode, every hook runs on an isolated copy and a fixer
-  without a check mode may change only that copy, which fails the run. A hook
-  that pre-commit would skip because no changed file matches it is removed
-  first, with pre-commit's own hook definitions, classifier and changed-file
-  list, so its environment is never installed; a missing or different
-  pre-commit module fails the run. Local
-  staged PASS cannot replace that server result. Build steps in
-  the same candidate consume its result rather than calling style twice.
-  A future deployment must require successful server lint/format evidence for
-  its exact promoted revision and configuration before deployment; changed
-  inputs require a new server check. The repository currently has no deployment
-  workflow, so this rule supplies no deployment execution or acceptance.
-- **Validation**: both style-controller modes use a hook's check mode where it
-  has one, run every hook that has input on an isolated copy, and preserve source bytes.
-  Formatting and validation have separate purposes.
-  Direct Agent `pre-commit run` is prohibited; the controlled all-files wrapper
-  is an explicitly approved authoring/maintenance lane, never routine PR QA.
-- **Execution identity**: deduplicate an identical leaf within one run using
-  input/index/base/history, configuration, toolchain, mode, environment, trust,
-  guarantee and consumer. Reuse a result only when all of these match. Different
-  staged, PR merge and main/security inputs are not interchangeable. Parsed
-  immutable Git input may be shared within one invocation; working-tree bytes
-  and acceptance are not cached across changed inputs or runs.
-- **Prerequisites and budget**: Task planning records selected tools, available
-  execution permissions, numeric budget or UNKNOWN, timeout and failure owner
-  before required execution. Missing prerequisites block that lane; unrelated
-  tools must not block a small document-only plan. Preserve bounded process,
-  pipe and descendant cleanup; do not hide environment failures by skipping it.
+- **작성 단계(Authoring)**: 명시적 포매팅은 대상 작성 파일을 수정할 수 있으며, 집중 RED/GREEN과 선택된 읽기 전용 린트로 변경을 진단합니다. 실제 설치된 Git 훅은 추적 설정과 분리해 관측하며 `SKIP`, 가짜 CI 변수, `--no-verify`는 절대 금지합니다.
+- **로컬 구현 검증(Local implementation verification)**: 워크플로 계약의 `public_gate.local_only_gate_ids`가 로컬 사전 점검, pre-commit 래퍼 회귀, 로컬 diff 위생(`leaf.local-diff-hygiene`)을 소유합니다. `HOSTED_UNIT_GATE_IDS`(`scripts/lib/gate/ci_gate_contract.py`)의 닫힌 호스티드 유닛 집합은 선택된 로컬 검증과 원격 PR 후보 검증 양쪽에서 실행됩니다. 보완 로컬 전용 계획은 `scripts/validation/run-ci-gate.py --profile changed --local-only --explain`으로, 승격 회귀 포함 계획은 `--profile changed --explain` 후 최종 입력에 1회 실행합니다. 공유 러너와 등록 경로 소유자가 유일한 실행 경로이며 커밋·푸시 후 로컬 `full` 프로필을 반복하지 않습니다.
+- **후보 수락(Candidate acceptance)**: 원격 PR QA는 `scripts/validation/run-ci-gate.py --profile changed`를 통해 실행되며 모든 원격 컨텍스트는 로컬 전용 리프를 제외하고 PR 컨텍스트만 닫힌 호스티드 유닛 집합을 포함합니다(푸시·초기 푸시·수동 디스패치는 제외). PR 제어 의존성 설치 전에 고정 시스템 Bash로 불변 GitHub 이벤트·병합 SHA·2부모 병합 토폴로지·시스템 Git·설정된 Python 인터프리터를 캡처하며, 사전 조건 선택과 게이트 실행은 해당 식별자와 일치해야 합니다. 워크플로 계약, Compose 베이스라인, Airflow SQL, n8n 워크플로 등 등록 소유자 변경 시 해당 호스티드 회귀 리프가 선택되며 비영 종료 시 후보가 실패합니다. 로컬 구현 PASS는 별도 근거일 뿐 원격 후보를 대체하거나 우회하지 않습니다.
+- **문서 링크(Document links)**: `leaf.docs-traceability`는 모든 PR의 문서 작업에서 `check-document-links.py` 전체 모드를 변경 문서와 변경 경로를 링크하는 인바운드 문서에 대해 실행합니다. 로컬에서는 `check-document-links.py --mode all`로 조기 피드백을 얻고, 결과 전용 Task 추가는 최소 문서 검사와 신규·변경 링크 대상만 검증합니다.
+- **로컬 커밋 전(Before local commit)**: 검토된 변경을 스테이징한 뒤 정상 `git commit`에서 관측되는 읽기 전용 `pre-commit`·`commit-msg` 훅이 최종 인덱스·설정·메시지를 검증합니다. 설치와 실행이 확인된 훅을 수동으로 중복 실행하지 않으며, 미확인·진단 필요 시 `scripts/validation/run-ci-precommit.sh --mode local-staged`로 격리 사본에서 검증합니다. 실패 시 명시적으로 수정·검토·재스테이징 후 정상 커밋합니다.
+- **서버 최종 방어(Server final defense)**: PR 후보는 선택된 빌드 수락 전에 인증된 병합 입력에 대해 `--mode pr-merge`로 동일 컨트롤러를 격리 사본에서 실행합니다. 변경 파일이 없는 훅은 pre-commit 정의와 분류기를 이용해 환경 설치 전에 제거합니다. 로컬 staged PASS는 서버 결과를 대체할 수 없으며, 동일 후보의 빌드 단계는 스타일 검사를 중복 호출하지 않고 컨트롤러 결과를 소비합니다.
+- **검증과 포매팅 분리(Validation)**: 두 스타일 컨트롤러 모드 모두 훅의 check 모드를 사용하고 원본 바이트를 보존합니다. 에이전트의 직접 `pre-commit run` 호출은 금지되며, 제어된 all-files 래퍼는 명시적으로 승인된 유지보수 레인에서만 사용합니다.
+- **실행 식별자(Execution identity)**: 단일 실행 내 동일 리프는 입력·인덱스·베이스·이력·설정·툴체인·모드·환경·신뢰·보장·소비자 전체가 일치할 때만 중복 제거합니다. staged·PR merge·main/security 입력은 상호 교환할 수 없으며, 변경된 입력 간 작업 트리 바이트나 수락을 캐싱하지 않습니다.
+- **사전 조건과 예산(Prerequisites and budget)**: 필수 실행 전 Task 계획에 선택 도구, 실행 권한, 수치 예산(또는 `UNKNOWN`), 타임아웃, 실패 소유자를 기록합니다. 무관한 도구가 소규모 문서 변경 계획을 차단해서는 안 되며, 프로세스·파이프·자식 정리의 경계를 보존합니다.
 
 #### Canonical Delivery Phase Matrix
 
 | Boundary | Automatic owner | Distinct evidence |
 | --- | --- | --- |
-| Commit | Observed read-only installed pre-commit and commit-msg; the local-staged controller for unconfirmed delivery or diagnosis | Exact index/config and message; effective secret guard |
-| Feature push | No repeated public QA | New commits become PR candidate input |
-| Agent Stop | Diagnostics only | Working tree; no second aggregate run |
-| Before submission | Selected local-only implementation leaves once | Final source/index, base/history, tools and actual local result |
-| PR to main | Candidate shard jobs and the `candidate-quality` aggregate, including pr-merge lint/format before selected builds; excludes local-only leaves | Authenticated base/head/merge, pins, prerequisites and hosted result |
-| Main push | Separate security/SARIF observation | Merged SHA and hosted security trust; no candidate suite repeat |
-| Release preparation PR | Same candidate owner selects changelog/release checks | Main-targeted CHANGELOG and reviewed source |
-| Approved release dispatch | Sole main-only SemVer producer | Exact commit, create-only tag, complete draft assets, publication receipt |
-| Future deployment | Server lint/format evidence for exact promoted inputs, then deployment-specific checks | Distinct deployment authority/result; no deployment workflow currently |
+| Commit | 관측된 읽기 전용 설치 `pre-commit`·`commit-msg`; 미확인·진단 시 `local-staged` 컨트롤러 | 정확한 인덱스·설정·메시지 및 유효 시크릿 가드 |
+| Feature push | 공개 QA 반복 없음 | 신규 커밋이 PR 후보 입력으로 편입 |
+| Agent Stop | 진단 전용 | 작업 트리 기준; 이중 통합 실행 금지 |
+| Before submission | 선택된 로컬 전용 구현 리프 1회 | 최종 소스·인덱스·베이스·도구 및 실제 로컬 결과 |
+| PR to main | 후보 샤드 작업 및 `candidate-quality` 집계(선택 빌드 전 `pr-merge` 린트/포맷 포함, 로컬 전용 리프 제외) | 인증된 base/head/merge, 핀, 사전 조건 및 원격 결과 |
+| Main push | 별도 보안/SARIF 관측 | 병합 SHA 및 원격 보안 신뢰; 후보 스위트 미반복 |
+| Release preparation PR | 동일 후보 소유자가 changelog/release 검사 선택 | main 대상 CHANGELOG 및 검토된 소스 |
+| Approved release dispatch | 유일한 main 전용 SemVer 생산자 | 정확한 커밋, create-only 태그, 완성된 초안 자산, 게시 영수증 |
+| Future deployment | 승격 입력에 대한 서버 린트/포맷 근거 이후 배포 전용 검사 | 별도 배포 권위·결과(현재 배포 워크플로 없음) |
 
-The canonical delivery phase matrix above implements the policy meanings of
-`QA-STAGES-1` 1.0.0. The twelve Git-stage cells (four actions, each before,
-during and after) are bound in
-[Git Action Stages](#git-action-stages), each as Run,
-Observe, Reuse or Not applicable. A Git
-event (commit, push, pull request or merge, each before, during or after), the
-SDLC stage and the document stage are separate axes; a check
-names the event and revision it binds to. A check that runs after its event,
-such as the main-push observation, observes and reports. It does not block that
-event and is never described as having blocked it. No workflow declares a
-`merge_group` trigger. The remote merge queue was read back as unused on
-2026-11-14 (`.github/rulesets/main-protection.md`); the workflow contract
-rejects the trigger, and it is added only together with an approved merge queue.
+위 전달 단계 매트릭스는 `QA-STAGES-1` 1.0.0 정책 의미를 구현하며, 12개 Git 단계 셀은 [Git Action Stages](#git-action-stages)에 `Run`, `Observe`, `Reuse`, `Not applicable`로 바인딩됩니다. Git 이벤트, SDLC 단계, 문서 스테이지는 독립된 축이며 이벤트 이후 실행되는 검사(예: `main-security`)는 관측·보고만 수행하고 해당 이벤트를 차단했다고 서술하지 않습니다. 승인된 머지 큐가 없으므로 어떤 워크플로도 `merge_group` 트리거를 선언하지 않습니다.
 
-The machine workflow contract owns exact job identities, DAG and path-to-root
-selection. Ordinary documents retain profile, parent and lifecycle/content
-checks remotely. Every change also runs link validation in
-`leaf.docs-traceability` and the operating catalog check in
-`leaf.operations-catalog`, because a change anywhere can break either. Wording changes do not select Compose,
-service, hook, tool or implementation regression suites; these follow their
-actual changed owners. Node package checks follow the Node package, not every script or workflow
-edit. Unknown paths fail closed, including rename/delete evidence. `--explain`
-inspects selection without executing a leaf. No wrapper creates a second
-orchestration inventory.
-
-Keep the PR workflow present without path/commit skips; a missing required check
-can remain pending. Title edits do not cancel revision validation. See
-[GitHub workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax).
-CodeQL and external security integrations are distinct remote observations;
-source edits do not prove that their server-side settings changed. Actual
-protection settings require approved mutation and authenticated read-back.
+정확한 작업 ID, DAG 및 경로-루트 선택은 기계 워크플로 계약(`.github/workflow-contract.yml`)이 소유합니다. 모든 변경은 `leaf.docs-traceability`와 `leaf.operations-catalog`를 실행하며, 문구 변경은 Compose·서비스·훅·구현 회귀 스위트를 선택하지 않고 미지 경로는 fail-closed로 처리합니다. PR 워크플로는 경로·커밋 스킵 없이 항상 존재해야 하며([GitHub workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)), CodeQL·외부 보안 설정 변경은 소스 수정이 아니라 승인된 변경과 인증된 read-back으로 증명합니다.
 
 ### Git Action Stages
 
-Each Git action is checked before, during or after it only where a real
-trigger exists. A check after the fact records; it never claims to have
-blocked. Client hooks can be bypassed with `--no-verify`, so only the server
-rows are enforcement.
+각 Git 동작은 실제 트리거가 존재하는 지점에서만 전·중·후로 검증하며, 사후 검사는 기록만 수행합니다. 클라이언트 훅은 `--no-verify`로 우회 가능하므로 서버 행만 최종 강제입니다.
 
 | Cell | Trigger and input | Action |
 | --- | --- | --- |
-| Commit before | `run-ci-precommit.sh --mode local-staged` on the index tree | Run only if installed delivery is unconfirmed or diagnosis is needed |
-| Commit during | Installed `pre-commit` hook on the index; `commit-msg` hook on the message file | Run: blocks the commit |
-| Commit after | No `post-commit` hook | Not applicable: nothing could block |
-| Push before | Installed native `pre-push` guard on the pushed refs | Run: refuses any `refs/heads/main` update and nothing else; it runs no QA, because the pull request candidate owns it |
-| Push during | GitHub branch protection on `main` | Observe: the server accepts or refuses |
-| Push after | Git has no `post-push` hook; the `push` event on `main` runs `main-security` | Observe: security audit of the merged input |
-| PR before | No hook. The agent runs `python3 scripts/validation/run-ci-gate.py --profile changed` (inspect with `--explain`) on the final source, including the local candidate preflight when selected, then fills every section of `.github/PULL_REQUEST_TEMPLATE.md` | Observe: a local, advisory route; opening a PR is a separate remote write, and no gate reads the PR body |
-| PR during | `pull_request` `opened`, `synchronize` or `reopened`; candidate shard jobs and the `candidate-quality` aggregate | Run: required check on the merge candidate |
-| PR after | Gate evidence artifacts per shard | Observe: each artifact is bound to its run |
-| Merge before | Branch protection: strict up to date, required `candidate-quality`, resolved conversations | Run (server): blocks the merge |
-| Merge during | Merge commit only; no merge queue | Not applicable: no queue, and the strict rule already tested this tree |
-| Merge after | `push` on `main` | Reuse: the merged tree equals the checked candidate; `main-security` runs |
+| Commit before | 인덱스 트리 대상 `run-ci-precommit.sh --mode local-staged` | 설치 전달 미확인 또는 진단 필요 시에만 실행 |
+| Commit during | 인덱스 대상 설치 `pre-commit` 훅 및 메시지 파일 대상 `commit-msg` 훅 | Run: 커밋 차단 |
+| Commit after | `post-commit` 훅 없음 | Not applicable: 차단 수단 없음 |
+| Push before | 푸시 대상 ref에 대한 네이티브 `pre-push` 가드 | Run: `refs/heads/main` 갱신만 거부(QA는 PR 후보 소유) |
+| Push during | `main`에 대한 GitHub 브랜치 보호 | Observe: 서버 수락 또는 거부 |
+| Push after | `post-push` 훅 없음; `main` `push` 이벤트에서 `main-security` 실행 | Observe: 병합 입력 보안 감사 |
+| PR before | 훅 없음; 에이전트가 최종 소스에 `python3 scripts/validation/run-ci-gate.py --profile changed` 실행 후 `.github/PULL_REQUEST_TEMPLATE.md` 작성 | Observe: 로컬 권고 경로(PR 생성은 별도 원격 쓰기) |
+| PR during | `pull_request` `opened`/`synchronize`/`reopened`; 후보 샤드 작업과 `candidate-quality` 집계 | Run: 병합 후보 필수 검사 |
+| PR after | 샤드별 게이트 근거 아티팩트 | Observe: 각 실행에 바인딩된 아티팩트 |
+| Merge before | 브랜치 보호: strict up-to-date, 필수 `candidate-quality`, resolved conversations | Run (server): 병합 차단 |
+| Merge during | 병합 커밋 전용(머지 큐 없음) | Not applicable: 큐 없음, strict 규칙으로 이미 검증됨 |
+| Merge after | `main` `push` 이벤트 | Reuse: 병합 트리가 검증 후보와 동일; `main-security` 실행 |
 
-The `pull_request` types stay `opened`, `synchronize` and `reopened`, decided
-from the inputs the candidate actually reads. Those are the base, head and merge
-commits, never the PR title, body or draft state: no job condition filters on
-`draft`, and no gate consumes `github.event.pull_request.title` or `.body`.
-`edited` therefore changes no gate input and `ready_for_review` changes no
-checked tree, and neither type is added. A later check that reads the PR body
-must add `edited` in the same change, and a check that skips draft PRs must add
-`ready_for_review`; the workflow contract rejects any trigger type it does not
-list.
-
-SDLC phases and document Stages are separate axes from these cells, and the
-current Task records each binding's evidence.
+`pull_request` 트리거 유형은 후보가 실제로 읽는 입력(base, head, merge 커밋)에 따라 `opened`, `synchronize`, `reopened`만 유지하며 제목·본문·초안 상태를 읽지 않으므로 `edited`·`ready_for_review`는 추가하지 않습니다. SDLC 단계와 문서 스테이지는 이 셀들과 분리된 축이며 현재 Task가 바인딩 근거를 기록합니다.
 
 ### Local QA/CI Orchestration
 
-Use `python3 scripts/validation/run-ci-gate.py --profile changed --explain` to render the
-selected public suite-to-validator mapping without execution. The public runner
-exposes `--profile changed`, `--profile full`, and `--explain` routes and contains
-no duplicated child-command inventory. These routes do not
-upload SARIF, verify remote branch protection, install CI-only dependencies, or
-declare protected-branch readiness. The `leaf.repo-document-metadata` gate also blocks
-unjustified runtime-pin duplication in current operational, architecture and
-infrastructure README bodies. Compose and Dockerfile declarations own exact
-runtime pins; `infra/tech-stack.versions.json` is a curated machine-readable projection,
-not a second authored authority. Narrative documents link the relevant sources.
-Necessary compatibility, advisory, workaround, migration or historical literals
-must state their concrete reason through the Stage 99 exception contract. Current
-implementation claims remain subject to drift checks; historical and migration
-boundaries are not rewritten to match a newer pin. Document frontmatter versions
-are independent. The registered metadata validator owns executable enforcement.
+`python3 scripts/validation/run-ci-gate.py --profile changed --explain`은 실행 없이 선택된 공개 스위트-검증기 매핑을 출력합니다. 공개 러너는 `--profile changed`, `--profile full`, `--explain`을 제공하며 중복 하위 명령 인벤토리를 두지 않습니다. `leaf.repo-document-metadata`는 현행 운영·아키텍처·인프라 README 본문의 근거 없는 런타임 핀 중복을 차단하며, 정확한 런타임 핀은 Compose와 Dockerfile이 소유하고 `infra/tech-stack.versions.json`은 큐레이션된 투영물입니다.
 
-Remote PR QA uses the same public entrypoint and suite manifest; execution
-context determines leaf eligibility. A local focused or `full` result is never
-proof of a hosted result. Do not fake GitHub environment variables to
-invoke CI-only wrappers locally. Record missing tools and unexecuted checks
-explicitly; neither absence nor a skipped check is a PASS.
+원격 PR QA도 동일 공개 진입점과 스위트 매니페스트를 사용하며 실행 컨텍스트가 리프 적격성을 결정합니다. 로컬 집중 또는 `full` 결과는 원격 결과의 증거가 아니며, GitHub 환경 변수를 위조해 CI 전용 래퍼를 로컬에서 호출해서는 안 됩니다. 누락된 도구와 미실행 검사는 명시적으로 기록하며 PASS로 취급하지 않습니다.
 
-A local run records a result only on the same toolchain as the hosted
-controller. Before a LOCAL run, the runner checks that the interpreter
-version equals the `python-version` pin in `.github/workflows/ci-quality.yml`
-and that the active packages in `scripts/requirements-controller.lock` are
-installed at the same versions; otherwise it fails with
-`ci-gate-local-toolchain` without running. The build that matches hosted is
-the Ubuntu release from `actions/python-versions`, and a build without the
-memfd seal constants, such as a uv standalone build, is refused. `--explain`
-is not a run, so it skips this check.
+로컬 실행은 원격 컨트롤러와 동일한 툴체인(`.github/workflows/ci-quality.yml`의 `python-version` 핀 및 `scripts/requirements-controller.lock` 활성 패키지, Ubuntu `actions/python-versions` 빌드; memfd seal 상수가 없는 uv standalone 빌드 거부)에서만 결과를 기록하며 불일치 시 실행 전 `ci-gate-local-toolchain`으로 실패합니다(`--explain`은 건너뜀).
 
-The local runner validates `.github/workflow-contract.yml` and the registered
-workflow definitions through
-`scripts/validation/check-github-workflow-contract.py`. Multi-module
-`run-unittest` adapter invocations execute selectors with bounded worker
-parallelism while preserving deterministic marker streaming, output ordering and
-first-failure return codes; contiguous batches of independent read-only leaves
-(across both `candidate-documents` and `candidate-core`, including the split
-domain consumer leaves `leaf.ai-web-gate-regressions`,
-`leaf.openbao-contract-regressions` and `leaf.n8n-workflow-regressions`, plus
-`leaf.local-hook-rule-tests`, `leaf.changed-style`,
-`leaf.commit-message-contract` and `leaf.zizmor`) execute concurrently while
-recording worker-start timestamps and durations (excluding pool queue wait) and
-keeping setup/barrier ordering, signal cancellation and `EvidenceStore` updates
-serialized. Typed prerequisites (`node`, `docker`, `compose`,
-`precommit`) gate hosted setup and cache steps so the npm and pre-commit
-caches run only when their consumers are selected. `leaf.compose-validation`
-renders and checks declared Compose profiles in parallel within a single Python
-pass with deterministic output ordering. The required
-`leaf.local-tech-stack-version-drift` owns version drift detection in every
-public context. The public runner admits only the authenticated `--mode pr-merge` invocation.
-The explicit `--mode local-staged` route is separate from aggregate QA. Use
-it to check the staged input when installed hook delivery is unconfirmed or
-diagnosis is needed. Isolated wrapper regressions do not substitute for an
-observed local or hosted execution.
+로컬 러너는 `scripts/validation/check-github-workflow-contract.py`로 `.github/workflow-contract.yml`과 등록 워크플로 정의를 검증합니다. 다중 모듈 `run-unittest` 호출과 독립 읽기 전용 리프 배치(`candidate-documents`·`candidate-core`의 분할 소비자 리프 `leaf.ai-web-gate-regressions`, `leaf.openbao-contract-regressions`, `leaf.n8n-workflow-regressions` 등)는 결정론적 출력 순서와 직렬 `EvidenceStore` 갱신을 유지하면서 제한된 병렬도로 실행됩니다. 유형화 사전 조건(`node`, `docker`, `compose`, `precommit`)이 소비자가 선택된 경우에만 원격 설정·캐시를 활성화하며, `leaf.compose-validation`은 단일 Python 패스 안에서 선언된 Compose 프로필을 병렬 검증하고 `leaf.local-tech-stack-version-drift`가 버전 드리프트를 검출합니다.
 
 #### Explicit Full Audit
 
-`full` is an explicitly scoped comprehensive audit, not a commit, feature-push,
-PR, main or release completion ritual. Record its selected context, tools,
-budget or UNKNOWN and approval before executing it. LOCAL full includes the
-registered local units and content checks; hosted contexts exclude local-only
-units. A modeled full plan does not prove a workflow executes it.
-Unknown changed inputs still expand fail-closed within their actual context.
-Do not follow successful selected verification with an unconditional full run.
+`full`은 명시적으로 범위가 지정된 종합 감사 전용이며 커밋·기능 푸시·PR·main·릴리스 완료 의식이 아닙니다. 실행 전에 컨텍스트·도구·예산(또는 `UNKNOWN`)·승인을 기록합니다. 로컬 `full`은 등록된 로컬 유닛과 콘텐츠 검사를 포함하고 원격 컨텍스트는 로컬 전용 유닛을 제외합니다. 성공적인 선택 검증 뒤에 무조건 `full`을 이어 실행하지 않습니다.
 
 #### Observed Cost and Readiness Lanes
 
-The `candidate-quality` aggregate accepts only a successful routing job and
-each selected candidate shard; a missing, failed or cancelled job fails it.
-A check duration is an observation bound to its leaf, run and input. A timing
-recorded in an earlier Task is investigation input for selection cost, not the
-current value; observe the current per-leaf time again before relying on it.
-The main-push `main-security` observation and the PR candidate are separate
-runs and are timed and reported separately.
+`candidate-quality` 집계는 성공한 라우팅 작업과 선택된 모든 후보 샤드만 수락합니다. 검사 소요 시간은 특정 리프·실행·입력에 바인딩된 관측치이며 과거 Task 기록은 조사 참고치일 뿐 현재 값이 아닙니다. `main-security`와 PR 후보는 별도 실행으로 분리 계측·보고합니다.
 
-The Compose readiness lane (`scripts/operations/check-compose-core-readiness.sh`),
-the sample-service supply-chain lane
-(`scripts/security/verify-sample-service-supply-chain.sh`) and the local
-delivery rehearsal (`scripts/operations/rehearse-sample-service-delivery.sh`)
-produce local-isolated runtime evidence. Each runs only when explicitly
-selected, on synthetic input with its own project identity: the readiness lane
-renders and starts an exact service set with an explicit startup timeout,
-judges health, and tears down only what it created. No hosted context runs
-these lanes, and they never start the full stack; a changed lane selects its
-deterministic regression tests instead. Their static checks are not runtime
-proof ([quality standards](0002-quality-standards.md#3-reliability-baseline)), and
-the current Task keeps only a redacted summary of an actual run.
+Compose 준비성 레인(`scripts/operations/check-compose-core-readiness.sh`), 샘플 서비스 공급망 레인(`scripts/security/verify-sample-service-supply-chain.sh`), 로컬 배포 리허설(`scripts/operations/rehearse-sample-service-delivery.sh`)은 명시적으로 선택되었을 때만 자체 프로젝트 식별자를 가진 합성 입력으로 로컬 격리 런타임 증거를 생성합니다. 원격 컨텍스트에서는 실행하지 않으며 전체 스택을 기동하지 않습니다. 정적 검사는 런타임 증명이 아니며([quality standards](0002-quality-standards.md#3-reliability-baseline)), 현재 Task에는 실제 실행의 마스킹된 요약만 기록합니다.
 
 ##### Why the readiness lanes are local-isolated
 
-Compose rendering and static validation do not prove observed readiness,
-artifact trust, or promotion and rollback, and a rehearsal must not encroach on
-other workloads or remote state. The owner, @buenhyden, has applied this
-decision since 2026-07-19.
+Compose 렌더링과 정적 검증만으로는 실제 준비성, 아티팩트 신뢰, 승격·롤백을 증명할 수 없으며 리허설이 다른 워크로드나 원격 상태를 침범해서는 안 됩니다. 소유자 `@buenhyden`이 2026-07-19부터 이 결정을 적용했습니다.
 
 | Choice | Result | Reason |
 | --- | --- | --- |
-| Local-isolated rehearsal on synthetic input with its own project identity | Adopted | Clear blast radius and reproducibility; production realism is limited, so it proves no production topology, full profile, live data recovery or remote release control |
-| Static validation only | Rejected | Safe and fast, but proves no runtime, recovery, tamper or rollback behavior |
-| Remote-first validation | Rejected | A real registry and control plane need credential and external state changes beyond the approval scope |
+| 자체 프로젝트 식별자 기반 합성 입력 로컬 격리 리허설 | Adopted | 명확한 영향 반경과 재현성 확보(프로덕션 토폴로지·전체 프로필·라이브 데이터 복구·원격 릴리스 제어는 미증명) |
+| 정적 검증만 수행 | Rejected | 안전하고 빠르지만 런타임·복구·변조·롤백 동작을 증명하지 못함 |
+| 원격 우선 검증 | Rejected | 실제 레지스트리와 제어 평면은 승인 범위를 넘는 자격 증명 및 외부 상태 변경이 필요함 |
 
-Look again when a lane has to prove the behavior of a real registry or control
-plane and the credential and external state changes it needs are approved.
-
-Tier hardening, including the observability security chain and health-gated
-dependencies, is checked by `scripts/hardening/check-all-hardening.sh` through
-`leaf.infrastructure-hardening` in pull request, push and dispatch contexts.
-Its PASS proves static configuration only.
+실제 레지스트리나 제어 평면 동작 증명이 필요하고 관련 자격 증명·외부 상태 변경이 승인될 때 이 결정을 재검토합니다. 계층별 하드닝은 `leaf.infrastructure-hardening`이 `scripts/hardening/check-all-hardening.sh`로 검증하며 정적 설정만 증명합니다.
 
 #### Gate Ownership
 
-A gate owns one current invariant, not a historical document count, a copied
-command list, or a Task's observed commit. The workflow manifest owns composition;
-agent governance owns approval and completion policy; Stage 99 owns document structure.
-A provider adapter and a PR template refer to these owners rather than adding
-another unconditional full run or independent checklist. Every leaf in
-`.github/workflow-contract.yml` names its governing rule in `rule_owner`, a
-`<canonical-policy-path>#<heading anchor>` under `.agents/governance/` or
-`docs/00.workspace/01.project/`, `03.process/`, `04.quality/` that must
-resolve. These are the existing checker's allowed owner classes; a leaf
-without one, or one naming a missing document or heading, fails the workflow
-contract and shows as `UNOWNED` in `run-ci-gate.py --crosswalk`.
-
-Both public profiles use one Compose leaf. With no inherited profile override,
-it validates every declared selection independently, including port-collision
-checks. An explicit operator-selected combination belongs to the standalone
-Compose validator, not a second required leaf with the same command.
+모든 게이트는 이력 문서 수나 복사 명령 목록이 아니라 단일 현행 불변식만 소유합니다. 워크플로 매니페스트가 구성을, 에이전트 거버넌스가 승인·완료 정책을, Stage 99가 문서 구조를 소유합니다. `.github/workflow-contract.yml`의 모든 리프는 `.agents/governance/` 또는 `docs/00.workspace/{01.project,03.process,04.quality}/` 아래 실제 해석되는 정본 정책 제목을 `rule_owner`로 명시해야 하며, 누락·미해석 시 계약 실패 및 `run-ci-gate.py --crosswalk`에서 `UNOWNED`로 표시됩니다. 두 공개 프로필 모두 포트 충돌 검사를 포함한 단일 Compose 리프를 사용하며, 운영자 선택 조합은 독립 Compose 검증기에 둡니다.
 
 ### Local, Remote and Main Boundary
 
-- **Local**: explicit formatting, focused RED/GREEN, message validation and
-  read-only diagnostic checks. The shared
-  [execution boundary](#execution-boundary) owns their
-  selection and prohibits direct Agent pre-commit/all-files bypass.
-- **Remote PR**: the public changed entrypoint owns aggregate candidate QA once.
-  Feature push does not repeat it; required selection is inside an always-present
-  PR workflow rather than path-skipping its required check.
-- **Main**: merged-revision security/SARIF is a distinct observation, not a
-  second candidate run. The sole manual release producer runs only once the user
-  names its exact version and trusted main revision.
+- **로컬(Local)**: 명시적 포매팅, 집중 RED/GREEN, 메시지 검증, 읽기 전용 진단 검사([execution boundary](#execution-boundary) 소유, 직접 pre-commit/all-files 우회 금지).
+- **원격 PR(Remote PR)**: 공개 `changed` 진입점이 통합 후보 QA를 1회 소유하며 기능 푸시는 이를 반복하지 않습니다.
+- **Main**: 병합 리비전 보안/SARIF는 별도 관측이며, 수동 릴리스 생산자는 사용자가 정확한 버전과 신뢰 main 리비전을 지정할 때만 실행합니다.
 
 ### Evidence Boundary by Change Type
 
-Use the [change-type verification matrix](#change-type-verification-matrix)
-for local checks, selected public suites, and skipped-check rationale. This
-policy does not define a second matrix or additional provider-specific gates.
-
-For PR-related work, record local command results separately from hosted run
-IDs, head commits, job conclusions, required reviews, and observed protection
-settings. Missing tools, unexecuted checks, and unavailable remote observations
-must remain explicitly blocked, skipped with a reason, or unverified; they are
-not passing evidence.
-
-No task is complete by citing a CI-only gate alone when a cheap local check is
-available, and no local-only check replaces required protected-branch gates.
+로컬 검사, 선택된 공개 스위트 및 생략 사유는 [change-type verification matrix](#change-type-verification-matrix)를 따르며 별도의 두 번째 매트릭스나 공급자별 추가 게이트를 정의하지 않습니다. PR 관련 작업에서는 로컬 명령 결과와 원격 실행 ID·헤드 커밋·작업 결론·필수 리뷰·관측된 보호 설정을 분리 기록하며, 누락 도구·미실행 검사·미관측 원격 상태는 통과 근거로 취급하지 않습니다. 저렴한 로컬 검사가 있을 때 CI 전용 게이트만 인용해 완료하지 않으며, 로컬 전용 검사가 보호 브랜치 필수 게이트를 대체하지 못합니다.
 
 ## 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
 
 ### Change-Type Verification Matrix
 
-Use the smallest meaningful selected checks. This is the sole matrix for all
-providers; Task evidence names each input, result, acceptance and unexecuted lane.
+가장 작고 의미 있는 선택 검사만 사용합니다. 이는 모든 공급자에 공통 적용되는 유일한 매트릭스이며 Task 근거가 각 입력·결과·인수·미실행 레인을 명시합니다.
 
 | Change | Focused authoring feedback | Remote candidate or distinct observation |
 | --- | --- | --- |
-| Ordinary documents/templates | Scoped links and metadata, and read-only style feedback | Profile, relationships and lifecycle; operations catalog and link validation; no implementation regression rerun |
-| Validator/parser/Registry implementation | RED/GREEN, relevant style and selected local-only implementation regressions | Actual content checks and the selected document-governance regressions |
-| Gate/workflow/style controller | Selected local-only selection, trust, failure and cleanup regressions | Actual workflow/contract validators; exact hosted job/event evidence |
-| Docker/Compose/service configuration | Relevant syntax/render/hardening feedback | Selected configuration checks; live HOME/smoke/restore only for a named exact target |
-| Commit/changelog/release implementation | Commitizen and SemVer/changelog/draft-asset regression | PR candidate checks; release publication only for its approved exact version |
-| Historical QA retirement | Caller/registration closure and continuing-owner proof | Applicable current document/runner checks |
-| Remote setting or high-risk runtime | Concrete approved target, before-state and recovery | Actual read-back or runtime receipt; source-only evidence is insufficient |
+| 일반 문서·템플릿 | 범위 제한 링크·메타데이터 및 읽기 전용 스타일 피드백 | 프로필·관계·수명주기, 운영 카탈로그 및 링크 검증(구현 회귀 미재실행) |
+| 검증기·파서·레지스트리 구현 | RED/GREEN, 관련 스타일 및 선택된 로컬 전용 구현 회귀 | 실제 콘텐츠 검사 및 선택된 문서 거버넌스 회귀 |
+| 게이트·워크플로·스타일 컨트롤러 | 선택된 로컬 전용 선택·신뢰·실패·정리 회귀 | 실제 워크플로·계약 검증기 및 정확한 원격 작업·이벤트 근거 |
+| Docker/Compose/서비스 설정 | 관련 문법·렌더·하드닝 피드백 | 선택된 설정 검사(라이브 HOME·스모크·복구는 명시된 정확 대상에 한함) |
+| 커밋·체인지로그·릴리스 구현 | Commitizen 및 SemVer/changelog/draft-asset 회귀 | PR 후보 검사(릴리스 게시는 승인된 정확 버전에 한함) |
+| 이력 QA 은퇴 | 호출자·등록 정리 및 지속 소유자 증명 | 적용 대상 현행 문서·러너 검사 |
+| 원격 설정 또는 고위험 런타임 | 구체적 승인 대상, 사전 상태 및 복구 계획 | 실제 read-back 또는 런타임 영수증(소스 근거만으로는 불충분) |
 
 ### Limits
 
-Thirteen rules name a check that rejects or fails a violation (R36, R75, R77, R78, R92, R105, R125, R143, R144, R145, R146, R152, R153); every other rule names none.
-
-- Authoring, local verification, candidate acceptance, document links and commit hooks (R1-R47) name no check except the gate contract and plan tests for R36; tracked configuration does not change a user-global hook, and the capture binding prevents later PATH redirection but does not make candidate source, installed dependencies or interpreter files immutable.
-- Server final defense, execution identity, prerequisites and delivery routing (R48-R89) name no check except the workflow contract rejecting a `merge_group` trigger and the gate contract for R77 and R78; the repository has no deployment workflow.
-- Local QA orchestration (R90-R113) names no check except the `leaf.repo-document-metadata` gate (runtime-pin duplication) and the runner toolchain check; the public runner routes do not upload SARIF, verify remote branch protection, install CI-only dependencies or declare protected-branch readiness.
-- Full audit (R114-R121) names no check.
-- Gate ownership (R122-R127) names no check except the workflow contract's `rule_owner` resolution.
-- Execution boundary, evidence boundary and pull request check rules moved from GitHub governance and Git workflow (R128-R142) name no check.
-- Consumer-closure routing (R143-R144) is checked by the gate contract and surface-ownership tests; whether a listed consumer set is complete stays a review.
-- Aggregate verdict, observed cost and readiness lanes (R146-R151) name no check except the `candidate-quality` job for R146.
-- The image-pin route and local lineage (R152-R153) are checked by the runner, the gate contract and their plan tests; whether a value's consumer appears only as a literal is a review, so a consumer that derives the value elsewhere needs its own route.
-- Rules stated under 단계별 검증 매트릭스 (the change-type verification matrix) are outside this table.
+규칙 표에서 위반을 직접 거부·실패시키는 자동 검사가 연결된 항목은 13개(R36, R75, R77, R78, R92, R105, R125, R143, R144, R145, R146, R152, R153)이며 나머지 규칙은 리뷰 또는 수동 근거에 의존합니다. `단계별 검증 매트릭스`의 변경 유형별 검증 매트릭스 표는 규칙 표 외부 항목입니다.
 
 ## 실패 처리 및 예외 기준
 
-No exception is granted here; a separately authorized operation follows [Approval boundaries](0001-approval-boundaries.md).
+여기서는 예외를 부여하지 않으며, 별도 승인 작업은 [Approval boundaries](0001-approval-boundaries.md)를 따릅니다.
 
 ### Ownership
 
-`@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](0001-approval-boundaries.md#authorization-source-and-records)).
+`@buenhyden`이 변경을 승인하고 `rules-engineer`가 리뷰합니다([approval boundaries](0001-approval-boundaries.md#authorization-source-and-records)).
 
 #### Review Triggers
 
-Changes land in place with Task evidence; related documents:
+변경은 Task 근거와 함께 제자리에 반영합니다; 관련 문서:
 
 - [Quality standards](0002-quality-standards.md)
 - [Git workflow](../03.process/0004-git-workflow.md)

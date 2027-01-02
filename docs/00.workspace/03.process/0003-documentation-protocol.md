@@ -1,6 +1,6 @@
 ---
 title: "Documentation Protocol"
-version: "10.0.2"
+version: "10.0.3"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
@@ -17,19 +17,19 @@ artifact_id: "WS-PRC-0003"
 
 ### Objective
 
-Keep one document authority per role and preserve truthful provenance throughout authoring and retirement.
+역할당 단일 문서 권위(single authority)를 유지하고, 작성부터 은퇴까지 모든 단계에서 사실에 기반한 출처(provenance)를 보존합니다.
 
 ### Authority
 
-This policy is the canonical owner of document authority, authoring, and retirement under [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence).
+이 정책은 [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence) 하에서 문서 권위, 작성 규칙 및 은퇴 절차의 정본(canonical) 소유자입니다.
 
 ### Applies To
 
-Current authored documents, registered machine inputs, and retained historical units.
+현행 작성 문서, 등록된 기계 입력(machine inputs), 그리고 보존된 이력 단위 전체에 적용됩니다.
 
 ### Exclusions
 
-A provider-owned runtime projection is exempt from the metadata envelope. Operator-created files under `secrets/` and the body of a terminal Task at a registered Task path are outside the fenced-path check of `check-document-links.py`.
+공급자 소유 런타임 투영물(runtime projection)은 메타데이터 봉투 검증에서 면제됩니다. `secrets/` 아래의 운영자 생성 파일과 등록된 Task 경로의 종료(terminal) Task 본문은 `check-document-links.py`의 fenced-path 검사 대상에서 제외됩니다.
 
 ## 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
 
@@ -77,7 +77,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R84 | Fenced command block | Required: every repository path it names is a path a reader can open | `leaf.docs-traceability` through the `commands` mode of `check-document-links.py` | none |
 | DOCUMENTATION-PROTOCOL-R85 | Block paths illustrate a rule or shape | Allowed: mark the block `# doc-paths: illustrative` inside the block | none | none |
 | DOCUMENTATION-PROTOCOL-R86 | Operator-created `secrets/` files or the body of a terminal Task at a registered Task path | Allowed: outside the fenced command path check; a `type: sdlc/task` frontmatter elsewhere does not qualify | none | none |
-| DOCUMENTATION-PROTOCOL-R87 | Authoring prose | Required: write prose in the Registry profile language (README Korean; folder `AGENTS.md` English; other `docs/05.operations/` Korean; other `docs/` declaring a language English; non-README `.agents/` documents and authored provider documents English) | `language` mode of `check-document-links.py`; the metadata body contract for each changed document | none |
+| DOCUMENTATION-PROTOCOL-R87 | Authoring prose | Required: D2-A 표준에 따라 Registry 프로필 언어로 본문을 작성한다(모든 `README.md`, `docs/00.workspace/` 사람 대상 정책·가이드, `docs/05.operations/` 한글 기본; 폴더 `AGENTS.md`, non-README `.agents/**`, `.claude/`, `.codex/` 순수 영어; Stage 01/03/90은 프로필 선언 언어 준수) | `language` mode of `check-document-links.py`; the metadata body contract for each changed document | none |
 | DOCUMENTATION-PROTOCOL-R88 | Template author prompt | Required: name its profile's language | none | none |
 | DOCUMENTATION-PROTOCOL-R89 | Any language | Required: keep structure tokens and native syntax (native keys, required headings, identifiers, paths, commands, metadata keys, environment variables, profile and status values, tool names, code) in original form | none | none |
 | DOCUMENTATION-PROTOCOL-R90 | Template sources or generated runtime adapters | Forbidden: applying the current authoring language back to them | none | none |
@@ -182,7 +182,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R210 | Deciding retention | Forbidden: age or document count as a retention criterion | none | none |
 | DOCUMENTATION-PROTOCOL-R211 | Operational data, backups, shared agent memory | Forbidden: deleting them under this section; they keep their owners' retention | none | none |
 | DOCUMENTATION-PROTOCOL-R212 | Retired document | Required: summarize its still-current meaning into its canonical owner and remove the original file | none | none |
-| DOCUMENTATION-PROTOCOL-R213 | Stage 98 (`docs/98.archive/`) | Allowed: only a formally deprecated durable document that needs an audit or security basis, read-only, with the deprecated lifecycle value, `archived_at`, `archive_reason` and `superseded_by` (an artifact ID or `none`); temporary Stage 02 and Stage 03 artifacts and `.workspace/` material are never archived and are deleted only as their owners allow (a Stage 03 package after its removal is approved); Stage 98 holds its README alone | the document metadata check rejects an archive document missing the archive fields | none |
+| DOCUMENTATION-PROTOCOL-R213 | Stage 98 (`docs/98.archive/`) & Dual Archive | Allowed: 이중 아카이브 파라미터(`git-history-only` 또는 `docs/98.archive/`) 중 감사·보안 근거가 필요한 공식 `deprecated` 영구 문서만 읽기 전용으로 `archived_at`, `archive_reason`, `superseded_by`(아티팩트 ID 또는 `none`) 4필드를 갖춰 보관하며(시크릿 스캔·4필드만 적용, 린트·링크 면제), Stage 03 완료 패키지와 `.workspace-tmp/` 산출물은 아카이브하지 않고 승격 후 삭제한다 | the document metadata check rejects an archive document missing the archive fields | none |
 | DOCUMENTATION-PROTOCOL-R214 | Retired artifact number | Required: keep it in the identity space `reserved_history`, which no current document carries | the allocation check rejects dropping a reserved number | none |
 | DOCUMENTATION-PROTOCOL-R215 | Retired artifact number | Forbidden: issuing a reserved number again | none | none |
 | DOCUMENTATION-PROTOCOL-R216 | Stage 01 numbering gap | Allowed: only when its number is reserved | none | none |
@@ -239,297 +239,79 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 
 ### Machine Authority
 
-The Stage 99 registry is the only machine authority for paths, profiles,
-required sections, lifecycle values, and identifier relations. agent governance owns
-authoring behavior and `scripts/` owns executable validation.
+Stage 99 레지스트리(`docs/99.templates/registry.json`)가 경로, 프로필, 필수 섹션, 수명주기 값, 식별자 관계의 유일한 기계 권위입니다. 작성 행동 규칙은 에이전트 거버넌스(`.agents/governance/`)가, 실행 가능한 검증은 `scripts/`가 소유합니다.
 
 ### Document Boundaries
 
-Each stage's purpose, owner and completion evidence are mapped once in the
-[stage authoring matrix](../01.project/0002-stage-authoring-matrix.md); this policy does not restate that map. Stage 98 holds only a record R213 admits, and
-retired numbers live in the Registry.
+각 스테이지의 목적, 소유자, 완료 증거는 [stage authoring matrix](../01.project/0002-stage-authoring-matrix.md)에 한 번만 매핑되며 이 정책은 해당 표를 중복 진술하지 않습니다. Stage 98은 R213이 허용하는 레코드만 보관하며 은퇴한 번호는 레지스트리에 기록합니다.
 
-Do not create parallel PRD, SRS, interface-requirement, tests, release,
-progress, or handoff authorities when the canonical package already owns the
-content, or a design outside the `design.md` of its Spec Package. Root `DESIGN.md` remains UI and design-system authority only.
+정본 패키지가 이미 소유한 내용에 대해 병렬 PRD, SRS, 인터페이스 요구사항, 테스트, 릴리스, 진행 현황 또는 인계 문서를 만들지 않으며, Spec Package의 `design.md` 외부에 미구현 설계 문서를 두지 않습니다. 루트 `DESIGN.md`는 UI 및 디자인 시스템 권위로만 유지됩니다.
 
 ### Document relations and versions
 
-Reference direction, link types, the entry route for documents outside `docs/`
-and the seven document relations are owned by
-[Document Relations](0001-document-relations.md). The version grammar, increment
-classification and the relation of contract versions to document body versions
-are owned by [Document Versioning](0002-document-versioning.md). Status and
-lifecycle procedure, including readiness and cancellation, is owned by the
-[SDLC](0006-sdlc.md#sequence), and the stage map by the [stage authoring matrix](../01.project/0002-stage-authoring-matrix.md).
+참조 방향, 링크 유형, `docs/` 외부 문서의 진입 경로 및 7가지 문서 관계는 [Document Relations](0001-document-relations.md)가 소유합니다. 버전 문법, 증가 분류 및 계약 버전과 문서 본문 버전의 관계는 [Document Versioning](0002-document-versioning.md)이 소유합니다. 준비성과 취소를 포함한 상태·수명주기 절차는 [SDLC](0006-sdlc.md#sequence)가, 스테이지 매핑은 [stage authoring matrix](../01.project/0002-stage-authoring-matrix.md)가 소유합니다.
 
 ### Authoring Rules
 
-- Add a subheading only for content of its own. Leave out one that repeats or
-  translates its parent heading, only points to the next heading or only says that nothing
-  applies. A section the profile requires states its reason in one sentence.
+- 자체 내용이 있을 때만 하위 제목을 추가합니다. 상위 제목을 반복·번역하거나 다음 제목으로 안내만 하거나 해당 없음만 적는 하위 제목은 금지합니다. 프로필이 요구하는 섹션에 해당 사항이 없으면 한 문장으로 사유를 명시합니다.
 
-1. Select the registry profile before creating or moving a document.
-2. Use four-digit numbered slugs where the profile requires an identity.
-3. Keep dates in frontmatter; the incident year directory is the only path exception.
-4. Store incident packets only at `docs/05.operations/04.incidents/<year>/inc-####-<slug>/incident.md` and `docs/05.operations/04.incidents/<year>/inc-####-<slug>/postmortem.md`.
-5. Link canonical IDs in full and never reuse an issued ID. The next number
-   of any counter with a Registry identity space is the `next_number` of that
-   space (R283), not the first free number of a folder.
-6. Give a member document its container identity plus that container's own
-   internal sequence, so the same member number may recur under two containers.
-   The registry's `artifact_id_pattern` states the exact shape per profile.
-7. Name a Stage 90 package member `m####-<slug>.md`; a Stage 03 Task keeps its
-   `tsk-####-<slug>.md` name and an incident packet keeps `inc-####-<slug>/`.
-8. Record a retired document's number in its identity space's Registry
-   `reserved_history`, as [Document Retention and Retirement](#document-retention-and-retirement)
-   sets out.
-9. Declare the frontmatter its registry profile requires, in the registry's
-   `common.frontmatter_order`. The registry owns which keys a profile requires
-   and permits; `01.contracts/document-frontmatter.schema.json` owns their value shapes.
-   Every authored Markdown profile begins with `title`, `version`, `type`,
-   `status`, `owner`, and `updated` in that exact order. String, date,
-   version, and identifier scalars are double-quoted. Profile-specific fields
-   follow the common six in Registry order.
-   The reasons behind that envelope are the part this policy owns. `type`
-   carries the `family/kind` document role, so a reader learns a document's
-   family without resolving its path. `title` never repeats the artifact
-   identity, because the identity is already a field. Document version rules, including the `0.1.0` start, the merge-base comparison and the lifecycle-key exception, are owned by [Document Versioning](0002-document-versioning.md#document-content-version). `layer` names the
-   owning stage without its numeric prefix and is omitted wherever the canonical
-   path already states the authority. A profile
-   without an identity declares no `artifact_id` and never invents one. A
-   provider-owned runtime projection is exempt from this envelope entirely,
-   because its shape belongs to the runtime that reads it. A canonical native
-   skill uses top-level `name` and `description` plus `metadata` containing its
-   common and governance fields. Its skill-local invocation control permits only
-   explicit invocation. Stage 99 defines both shapes; native discovery does not
-   change policy ownership or role permissions.
-   Stage 01 to 03 profiles carry no `supersedes` or `superseded_by`, and their
-   statuses follow the [SDLC](0006-sdlc.md#sequence): a successor records the
-   replaced substance in its lineage section and the predecessor is deleted with
-   its number reserved. Other profiles keep the lineage graph of
-   multiple predecessors in `supersedes` and one reciprocal successor in
-   `superseded_by`; changing that singular successor to an array requires a
-   coordinated graph and lineage contract change. A Registry-required root `parent_ids: []` records
-   root identity and is not optional placeholder metadata.
-10. Title a Stage 03 Spec as `<Subject> Specification`. The subject names what
-    the change contracts, not the document class, so `Technical`, `Capability`,
-    and other class words do not appear in it.
-11. Keep a Stage 03 package to a bounded change. A package that describes a
-    steady state belongs to the durable Stage 00, Stage 01, or Stage 05
-    subjects (and agent governance where applicable) that own that state, and
-    is retired to them.
-12. Keep Stage 01 solution-independent. A requirement that names a specific
-    middleware chain, container flag, volume path, or script is an
-    implementation contract; it belongs to the Stage 03 Spec or Stage 05 policy
-    that owns the implementation.
-13. Update cross-links in the same logical change.
-14. Record execution evidence in the co-located Stage 03 Task.
-    [SDLC](0006-sdlc.md#sequence) owns the meaning of execution state, Evidence,
-    Criterion Acceptance and removal readiness; the Registry owns their shapes
-    and vocabulary. Record an optional lifecycle event only for an observed
-    direct registered edge and same-Task evidence. A Plan has one Spec parent
-    and a Task has one Plan parent where their Registry profiles require it.
-    Structural records do not authenticate approval, review, or execution.
-
-15. Keep a fenced command block runnable: every repository path it names must be
-    a path a reader can open. Where a block's paths illustrate a rule or a shape
-    rather than naming a file — an anti-pattern example, a `git check-ignore`
-    probe, a deliberately absent search pattern — say so inside the block with
-    `# doc-paths: illustrative`, so the exemption is visible to the reader
-    instead of hidden in a predicate. `leaf.docs-traceability` enforces this
-    through the `commands` mode of `check-document-links.py`. Operator-created
-    files under `secrets/` are outside the check because they are untracked by
-    design. So is the body of a terminal Task: it is immutable execution
-    evidence that may name a script a later change retired. The exemption keys
-    on the Registry path profile, so only a file at a registered Task path with
-    a terminal Task status qualifies; a `type: sdlc/task` frontmatter elsewhere
-    does not.
-16. Name every document under a numbered subfolder of `docs/00.workspace/`
-    (`01.project` to `06.maintenance`, including
-    `02.architecture/01.descriptions` and `02.architecture/02.decisions`)
-    `NNNN-kebab-case.md`: a four-digit number and a lowercase kebab-case
-    slug. `README.md`, `AGENTS.md` and `CLAUDE.md` keep their reserved names.
-    Numbers have no gaps, and a rename is applied together with every
-    reference to the renamed file (owner decision of 2026-12-13, R265).
+1. 문서를 생성하거나 이동하기 전에 먼저 레지스트리 프로필을 선택합니다.
+2. 프로필이 식별자를 요구하는 경우 4자리 번호 슬러그(`####-<slug>`)를 사용합니다.
+3. 날짜는 프런트매터에 기록하며, 인시던트 연도 디렉터리만 경로 예외로 허용됩니다.
+4. 인시던트 패킷은 `docs/05.operations/04.incidents/<year>/inc-####-<slug>/incident.md`와 `postmortem.md`에만 저장합니다.
+5. 정본 아티팩트 ID는 전체 형식으로 링크하며 발급된 ID는 절대 재사용하지 않습니다. 레지스트리 ID 공간을 가진 카운터의 다음 번호는 폴더의 첫 빈 번호가 아니라 해당 공간의 `next_number`(R283)를 사용합니다.
+6. 멤버 문서는 컨테이너 ID에 컨테이너 내부 순번을 결합해 부여하므로 서로 다른 컨테이너 아래에서 동일 멤버 번호가 반복될 수 있습니다. 프로필별 정확한 형식은 레지스트리의 `artifact_id_pattern`을 따릅니다.
+7. Stage 90 패키지 멤버는 `m####-<slug>.md`, Stage 03 Task는 `tsk-####-<slug>.md`, 인시던트 패킷은 `inc-####-<slug>/` 형식을 유지합니다.
+8. 은퇴한 문서의 번호는 [Document Retention and Retirement](#document-retention-and-retirement)에 따라 해당 ID 공간의 레지스트리 `reserved_history`에 기록합니다.
+9. 레지스트리 프로필이 요구하는 프런트매터를 `common.frontmatter_order` 순서대로 선언합니다. 프로필별 필수·허용 키는 레지스트리가, 값 형태는 `01.contracts/document-frontmatter.schema.json`이 소유합니다. 모든 작성 Markdown 프로필은 `title`, `version`, `type`, `status`, `owner`, `updated` 6개 공통 키로 시작하며 문자열·날짜·버전·식별자 스칼라는 큰따옴표로 감쌉니다. 프로필 고유 필드는 공통 6개 뒤에 레지스트리 순서대로 배치합니다. `type`은 `family/kind` 역할을 명시하고, `title`은 `artifact_id`를 중복 기재하지 않습니다. 문서 버전 규칙은 [Document Versioning](0002-document-versioning.md#document-content-version)이 소유합니다. 정본 경로가 이미 권위를 나타내는 경우 `layer`는 생략하고, 식별자 없는 프로필은 `artifact_id`를 선언하거나 지어내지 않습니다. 공급자 소유 런타임 투영물은 메타데이터 봉투에서 면제됩니다. 정본 네이티브 스킬은 최상위 `name`·`description`과 공통·거버넌스 필드를 담은 `metadata`를 사용하며 명시적 호출만 허용합니다. Stage 01~03 프로필은 `supersedes`/`superseded_by`를 두지 않고 [SDLC](0006-sdlc.md#sequence) 상태를 따르며, 후속 문서는 계보 섹션에 대체 내용을 요약하고 선행 문서는 번호 예약 후 삭제합니다. 그 외 프로필은 다중 선행(`supersedes`)과 단일 후속(`superseded_by`) 계보 그래프를 유지합니다. 레지스트리가 요구하는 루트 `parent_ids: []`는 선택적 자리표시자가 아니라 루트 식별 선언입니다.
+10. Stage 03 Spec 제목은 `<Subject> Specification` 형식으로 변경 계약을 명시하며 `Technical`, `Capability` 같은 분류어를 넣지 않습니다.
+11. Stage 03 패키지는 경계가 정해진 변경 단위로 유지합니다. 정상 상태(steady state)를 기술하는 내용은 영구 소유자(Stage 00, Stage 01, Stage 05 또는 에이전트 거버넌스)로 승격·은퇴합니다.
+12. Stage 01 요구사항은 구현 수단에 독립적으로 작성합니다. 특정 미들웨어 체인, 컨테이너 플래그, 볼륨 경로, 스크립트 같은 구현 계약은 Stage 03 Spec이나 Stage 05 정책에 둡니다.
+13. 상호 참조 링크는 동일한 논리 변경 안에서 함께 갱신합니다.
+14. 실행 증거는 같은 패키지의 Stage 03 Task에 기록합니다. 실행 상태, Evidence, Criterion Acceptance, 제거 준비성의 의미는 [SDLC](0006-sdlc.md#sequence)가, 형태와 어휘는 레지스트리가 소유합니다. 선택적 수명주기 이벤트는 관측된 직접 등록 엣지와 동일 Task 증거가 있을 때만 기록합니다. Plan은 단일 Spec 부모를, Task는 단일 Plan 부모를 가집니다. 구조 레코드 자체는 승인·리뷰·실행을 인증하지 않습니다.
+15. 코드 펜스 명령 블록은 실행 가능하게 유지하며 언급된 모든 저장소 경로는 실제 열 수 있어야 합니다. 규칙·형식을 예시하는 블록은 블록 안에 `# doc-paths: illustrative`를 명시합니다(`leaf.docs-traceability`의 `commands` 모드로 검증). 운영자 생성 `secrets/` 파일과 등록 경로의 종료(terminal) Task 본문은 예외입니다.
+16. `docs/00.workspace/`의 번호 하위 폴더(`01.project`~`06.maintenance`, `02.architecture/01.descriptions`, `02.architecture/02.decisions` 포함) 아래 모든 문서는 `NNNN-kebab-case.md`(4자리 번호 + 소문자 kebab-case)로 명명합니다. `README.md`, `AGENTS.md`, `CLAUDE.md`는 예약명을 유지하며 결번 없이 부여하고 이름 변경 시 모든 참조를 함께 갱신합니다(R265).
 
 ### Document language
 
-The Registry `language` field of a document's profile decides the language of
-its prose. The profiles follow one priority order:
+문서 본문의 작성 언어는 레지스트리 프로필의 `language` 필드가 결정하며, D2-A 표준(사람 대상 문서 한글 기본, AI 소비 표면 순수 영어)에 따라 다음 우선순위를 따릅니다.
 
-1. Every tracked `README.md` is Korean, whatever its path or profile. This
-   includes the READMEs under `.agents/`, the provider directories, Stage 90
-   packages, Stage 99, and the Stage 98 README. The generated provider READMEs
-   are written in Korean through their renderer template, although they
-   declare no `language` and are not judged.
-2. Every folder `AGENTS.md` is English, wherever it sits, including under
-   `docs/05.operations/`.
-3. Every other document under `docs/05.operations/` is Korean.
-4. Every other document under `docs/` that declares a language is English.
-5. Every non-README governance, hook, role, skill, knowledge, and prompt
-   document under `.agents/`, and the authored `.claude/provider.md`,
-   `.codex/provider.md`, and `.agents/providers/antigravity/provider.md`, is English.
+1. 모든 추적 `README.md`는 경로·프로필과 무관하게 한글(`ko`)로 작성합니다(`.agents/`, 공급자 디렉터리, Stage 90/98/99 README 포함; 생성된 공급자 README도 렌더러 템플릿으로 한글 생성).
+2. `docs/00.workspace/` 아래의 사람 대상 정책·가이드 문서(`ws-process-policy`, `ws-quality-standard`, `ws-environment-spec`, `ws-maintenance-guide`, `ws-project-charter` 등)는 한글(`ko`)을 기본으로 작성합니다(기술 용어, 명령어, Rule ID, 경로, 식별자는 원문 영어 허용).
+3. 모든 폴더 `AGENTS.md`는 위치와 무관하게 순수 영어(`en`)로 작성합니다(`docs/05.operations/` 하위 포함).
+4. `docs/05.operations/` 아래의 기타 운영 문서는 한글(`ko`)로 작성합니다.
+5. Stage 01/03/90 문서는 레지스트리 프로필이 선언한 언어를 따르며, 현행·신규 사람 대상 문서는 D2-A 한글 표준을 적용하되 과거 완료 Spec은 소급 번역하지 않고 승격 후 은퇴(R2)합니다.
+6. `.agents/**`의 모든 non-README 거버넌스·훅·역할·스킬·지식·프롬프트 문서와 작성된 `.claude/provider.md`, `.codex/provider.md`, `.agents/providers/antigravity/provider.md`는 순수 영어(`en`)로 작성합니다.
 
-A template's author prompt names its profile's language. Native keys,
-required headings, commands, code, quotations, and external originals keep
-their original syntax. The current authoring language is not applied back
-to template sources or generated runtime adapters.
+템플릿 작성 프롬프트는 해당 프로필의 언어를 명시합니다. 네이티브 키, 필수 제목(required headings), 명령어, 코드, 인용문, 외부 원문은 원형 문법을 유지하며, 현행 작성 언어를 템플릿 소스나 생성 런타임 어댑터에 역적용하지 않습니다.
 
-Structure tokens keep their original form in every language: required headings,
-identifiers, paths, command text, metadata keys, environment variables, profile
-and status values, tool names, and code samples. Korean first does not mean
-Hangul only. Byte-preserved historical text, quotations, and external originals
-are not translated.
+구조 토큰(필수 제목, 식별자, 경로, 명령 문자열, 메타데이터 키, 환경 변수, 프로필·상태 값, 도구 이름, 코드 샘플)은 모든 언어에서 원형을 유지합니다. 한글 기본 작성은 순한글 전용을 뜻하지 않으며 바이트 보존 이력 텍스트·인용문·외부 원문은 번역하지 않습니다.
 
-The check judges the ratio of Hangul to Latin letters after it removes
-frontmatter, fenced blocks, HTML comments, headings, inline code, link targets,
-URLs, and path or `ID-####` tokens. A structure token it cannot recognize, such
-as an unquoted metadata key, still counts as Latin letters; that is one of the
-heuristic's limits. The thresholds live in
-`scripts/lib/document_governance/language.py`. This is a script heuristic: it
-cannot judge meaning, and a text too short to measure is not judged. Correct a
-false result by recalibrating the thresholds with evidence, never with a
-per-path exception. The `language` mode of `check-document-links.py` judges
-every document whose profile declares a language, and the metadata body
-contract applies the same judgment to each changed document. Conversational responses are not artifacts and
-follow [output style](../../../.agents/governance/output-style.md).
+언어 검사기(`scripts/lib/document_governance/language.py`)는 프런트매터, 코드 펜스, HTML 주석, 제목, 인라인 코드, 링크 대상, URL, 경로 및 `ID-####` 토큰을 제거한 뒤 한글 대 라틴 문자 비율을 판정합니다. 이 검사는 휴리스틱이므로 의미를 판정할 수 없고 측정하기에 너무 짧은 본문은 판정하지 않습니다. 오탐 시 경로별 예외를 두지 않고 근거를 바탕으로 임계값을 재보정합니다. `check-document-links.py --mode language`가 언어를 선언한 모든 문서를 검사하며 메타데이터 본문 계약이 변경 문서마다 동일 판정을 적용합니다. 대화 응답은 아티팩트가 아니며 [output style](../../../.agents/governance/output-style.md)을 따릅니다.
 
 ### README navigation
 
-A README whose directory holds at least one subdirectory and no direct files,
-apart from itself and placeholders such as `.gitkeep`, is a folder router. Within its own directory,
-a folder router links only a direct child directory or that child's
-`README.md`. It does not list documents inside a child, in a table, list, HTML,
-collapsed block, generated block, or a fenced tree that names files. A README
-whose directory holds direct files is a collection README: it indexes those
-files, and a deeper link it carries is a citation that this rule does not limit.
-In any README, a link whose label ends in `/` resolves to that folder or to its
-`README.md`. A link outside the README's own directory is a citation, and the
-citation rules in this protocol apply to it. The `navigation` mode of
-`check-document-links.py` enforces this rule. A folder `AGENTS.md` does not
-count as a direct file, so it leaves a folder router a router.
+하위 디렉터리가 하나 이상이고 직접 파일(`.gitkeep` 등 자리표시자와 자기 자신 제외)이 없는 폴더의 README는 폴더 라우터(folder router)입니다. 폴더 라우터는 자기 디렉터리 안에서 직속 하위 디렉터리 또는 그 하위의 `README.md`만 링크하며, 표·목록·HTML·접힌 블록·생성 블록·파일 트리 코드 블록으로 손자 문서를 나열하지 않습니다. 직접 파일을 가진 폴더의 README는 컬렉션 README로서 해당 파일들을 색인하며, 더 깊은 링크나 외부 링크는 인용(citation)으로 취급합니다. 레이블이 `/`로 끝나는 링크는 해당 폴더 또는 `README.md`로 해석되어야 하며 `check-document-links.py --mode navigation`이 이를 강제합니다. 폴더 `AGENTS.md`는 직접 파일로 세지 않으므로 폴더 라우터 성격을 바꾸지 않습니다.
 
 ### README and AGENTS.md
 
-A `README.md` is written for people: what the folder is for, what it holds,
-and how to find or use it. A folder `AGENTS.md` is written for AI agents: the
-working rules an agent follows when it changes a file in that folder, routed to
-the canonical owners that decide them. Neither repeats the other.
+`README.md`는 사람 독자를 위해 폴더의 목적·구성·사용법을 설명하고, 폴더 `AGENTS.md`는 AI 에이전트가 해당 폴더 파일을 변경할 때 따라야 할 작업 규칙과 정본 소유자 경로를 안내합니다. 두 문서는 서로 내용을 중복하지 않습니다.
 
-A folder carries `README.md` and `AGENTS.md` together only when an agent
-changing files there needs folder-specific working rules that no single
-canonical owner already routes: a stage with its own templates, identities and
-lifecycle, a surface with protected or generated files, or registered checks
-that the folder owns. Every other folder carries `README.md` only. The Registry
-`folder-agent-guide` profile's `path_pattern` and `additional_paths` are the
-only list of folders that carry a guide; adding one means adding its path
-there, and a test keeps the tracked guides equal to that list. Root `AGENTS.md` and
-`CLAUDE.md` stay the entry shims that [bootstrap](../../../.agents/governance/bootstrap.md) defines and are
-not folder guides. A folder whose only agent rule is "never handle a secret
-value", such as `secrets/`, keeps `README.md` only, because
-[approval boundaries](../04.quality/0001-approval-boundaries.md) already owns that rule.
+폴더는 단일 정본 소유자가 이미 라우팅하지 않는 폴더 고유 작업 규칙(자체 템플릿·식별자·수명주기, 보호·생성 파일 표면, 폴더 고유 검증 등)이 있을 때만 `README.md`와 `AGENTS.md`를 함께 둡니다. 그 외 폴더는 `README.md`만 유지합니다. 레지스트리의 `folder-agent-guide` 프로필(`path_pattern`, `additional_paths`)이 유일한 폴더 가이드 목록이며 테스트가 추적 가이드와 이 목록의 일치를 검증합니다. 루트 `AGENTS.md`와 `CLAUDE.md`는 [bootstrap](../../../.agents/governance/bootstrap.md) 진입 심(shim)이며 폴더 가이드가 아닙니다. `secrets/`처럼 시크릿 값 열람 금지 규칙만 있는 폴더는 [approval boundaries](../04.quality/0001-approval-boundaries.md)가 이미 규칙을 소유하므로 `README.md`만 둡니다.
 
-A folder `AGENTS.md` follows the Stage 99 `common/agent-guide` template, the
-core `agent-instructions` form: Scope, Workflow, Boundaries and Verification,
-each with the H3 sections the Registry declares. Intake names the `.agents/`
-policies, roles, skills, prompts and hook rules, and the supported provider
-adapters and hooks (`.claude/`, `.codex/`, and `.agents/providers/antigravity/provider.md`
-/ `.agents/hooks.json`) that apply to the folder. Checks name only
-registered commands that exist. The guide routes and summarizes; it never
-copies a policy body, and when a summary and its owner disagree, the owner
-wins and the guide is corrected. Its rank and when an agent reads it are set by
-[bootstrap](../../../.agents/governance/bootstrap.md#authority-and-precedence); it grants no tool, path,
-permission or approval.
-A folder that carries `AGENTS.md` also carries a generated `CLAUDE.md` whose
-only content is the renderer marker, a heading and the import `@AGENTS.md`.
-Claude Code
-reads a folder `CLAUDE.md` but not a folder `AGENTS.md` below root `CLAUDE.md`,
-so the import is how the guide reaches it.
-`scripts/operations/provider_surface_renderer.py` writes, checks and retires
-each shim with its guide. The shim adds no rule and is never edited by hand.
-A README does not carry an
-`AI Agent Guidance` section or other agent-directed instructions; it points to
-its folder `AGENTS.md` instead.
+폴더 `AGENTS.md`는 Stage 99 `common/agent-guide` 템플릿(`Scope`, `Workflow`, `Boundaries`, `Verification` 및 레지스트리 H3 섹션)을 따릅니다. `Intake`에는 적용 대상 `.agents/` 정책·역할·스킬·프롬프트·훅 규칙과 지원 공급자 어댑터·훅(`.claude/`, `.codex/`, `.agents/providers/antigravity/provider.md`, `.agents/hooks.json`)을 명시하며 `Checks`에는 실제 등록된 명령만 기재합니다. 폴더 가이드는 요약·라우팅만 수행하고 정책 본문을 복사하지 않으며, 소유자와 충돌하면 소유자가 우선합니다. 폴더 `AGENTS.md`를 둔 폴더에는 `scripts/operations/provider_surface_renderer.py`가 생성·검증·은퇴하는 `CLAUDE.md` 심(`@AGENTS.md` 임포트 전용, 수동 편집 금지)을 함께 둡니다. `README.md`에는 `AI Agent Guidance` 섹션이나 에이전트 지침을 넣지 않고 폴더 `AGENTS.md`를 가리키기만 합니다.
 
-No durable document adds a new historical quotation or historical evidence
-table (R264): it states the current content instead, because Git history is
-never a recovery source after the P17 cutover
-([Document Retention and Retirement](#document-retention-and-retirement)). To retire one, move
-the still-current fact into its owner as plain current text (a dated observation
-may stay as a dated sentence), then delete the quotation or table and its
-marker; no durable document outside Stage 90 carries one. The P17 cutover
-summarized and deleted every Stage 90 package; a historical quotation a
-Stage 90 package retains must be a contiguous explicit
-blockquote beginning `> Historical evidence (not current authority; source: Git history):`.
-Keep source context with the quotation. It records an earlier observation or
-decision, never a current instruction. Current obligations remain outside the
-quote and must use current owners; a historical heading alone grants no exception.
-For machine-consumed historical tables, place
-`<!-- Historical evidence table (not current authority; source: Git history). -->`
-immediately before the table header and separator. Only that contiguous table is
-evidence; surrounding instructions remain current and validated normally.
+영구 문서는 새로운 이력 인용문이나 이력 근거 표를 추가하지 않습니다(R264). P17 컷오버 이후 Git 히스토리는 복구 소스가 아니므로 현행 사실을 일반 현재 문장으로 직접 기록합니다. 기존 Stage 90 이력 인용문은 `> Historical evidence (not current authority; source: Git history):` 인용 블록으로, 기계 소비 이력 표는 `<!-- Historical evidence table (not current authority; source: Git history). -->` 주석 직후 표로 구분하며, 이력 블록 밖의 현행 의무는 정본 소유자를 참조합니다.
 
 ### Role-Specific Authoring
 
-Cross-link semantics are explicit link titles: `requires`, `designs`,
-`implements`, `verifies`, `operates`, `defines`, or `cites`; a semantic title
-may also name the existing trust category (for example `"verifies evidence"`).
-The trust category and content pin remain separate from the relation meaning.
-External sources use `cites` and grant no authority. Untitled historical links
-retain their existing trust classification without guessing semantic intent.
-Local targets use the document directory, renderer anchors and NFC collision
-checks; examples/placeholders are not fabricated file dependencies. Daily
-selection follows changed paths and affected inbound links, without reciprocal
-links or external HTTP checks at commit.
+교차 링크 의미는 명시적 링크 제목(`requires`, `designs`, `implements`, `verifies`, `operates`, `defines`, `cites`)으로 표현하며 신뢰 범주(예: `"verifies evidence"`)를 함께 적을 수 있습니다. 외부 출처는 `cites`를 사용하며 권위를 부여하지 않습니다. 로컬 대상은 문서 디렉터리, 렌더러 앵커 및 NFC 충돌 검사를 따릅니다.
 
-- A Markdown template and a governed Markdown document write their role
-  sections at H2 and H3, right after the H1. They do not write the common
-  sections of `WORKSPACE-DOCUMENT-CORE` as headings: frontmatter carries title,
-  owner and scope, the role sections carry the rest, and a workspace
-  or product architecture form adds an optional section its profile registers
-  when it has something to say.
-  The shared contract keeps owning the common meanings, and the local payload
-  adapter owns this form.
-- Do not write a sentence whose only content is that another section or the
-  frontmatter holds the information, and do not nest a heading that repeats its
-  parent.
-- The common reader still accepts the recorded form, with role sections below
-  the common ones, for Git history and for a document not yet rewritten.
-- The pinned role-design core and `COMMON-DOC-FORM-1` own payload semantics.
-  Native SKILL and agent Markdown and typed interface assets keep their native
-  syntax through separate definitions and payload producers. A definition's
-  authoring comments never enter actual docs. Current normative sources migrate
-  together with their readers. Empty required sections remain invalid;
-  inapplicable content says why.
-- A Requirement Package combines PRD, SRS, and implementation-independent
-  interface perspectives. An interface need is written as a functional
-  requirement and a quality need under Quality Requirements; no separate
-  interface section or `IF` child identity is issued. Optional `interface_refs`
-  attach scoped interface needs to an existing full FR/NFR identity; references
-  do not issue a third identity or prove an implementation. Its requirements table
-  lists every declared FR and NFR once, with the declaration as its Statement.
-  A declaration in an approved Requirement Package that has no modal verb binds
-  as `must`; one written with `should` or `could` takes that priority. A
-  workspace Description owns current structure, and the
-  [design of a Spec Package](#design-of-a-spec-package) the structure that is
-  not built yet; an ADR owns one consequential choice. Preserve accepted decisions and use explicit
-  supersession when the choice changes.
-- Place architecture views in the sections the Description profile registers:
-  context and scope in the boundary section, building blocks, interfaces and
-  runtime interaction in the component section, topology in the deployment or
-  runtime section, and quality attributes, risks and trade-offs in the quality
-  section. Add registered optional
-  content only when it helps the reader; do not impose an empty full
-  architecture framework.
-- Consider system context and container diagrams for system-level Descriptions.
-  Use component detail only when useful, dynamic diagrams for interactions, and
-  deployment diagrams for environment topology. A diagram identifies its title,
-  scope, audience, legend, element responsibilities, and labeled relationships.
-  Keep editable diagram source; a generated image alone is not the authority.
-- Write no figure where prose or a table is enough. Under `docs/00.workspace/`
-  in `docs/00.workspace/02.architecture/` every figure is a managed block (R269); elsewhere a
-  fenced `mermaid` block is used:
+- 거버넌스 대상 Markdown 문서와 템플릿은 H1 바로 아래에 H2/H3 역할 섹션을 작성하며 `WORKSPACE-DOCUMENT-CORE` 공통 섹션명을 제목으로 중복 쓰지 않습니다. 필수 섹션을 비워 두거나 상위 제목을 반복하는 하위 제목을 두지 않습니다.
+- Requirement Package는 PRD, SRS 및 구현 독립적 인터페이스 관점을 통합합니다. 인터페이스 요구는 기능 요구사항(FR)으로, 품질 요구는 Quality Requirements(NFR)에 작성하며 별도 `IF` ID를 발급하지 않습니다. 요구사항 표에는 선언된 모든 FR·NFR을 1회씩 등재하고 조동사가 없는 승인 요구는 `must`로, `should`/`could`는 해당 우선순위로 바인딩합니다.
+- 현재 구조는 워크스페이스 Description(`docs/00.workspace/02.architecture/`)이, 미구현 구조는 [design of a Spec Package](#design-of-a-spec-package)가, 중대한 단일 선택은 ADR이 소유합니다. 아키텍처 뷰는 Description 프로필의 등록 섹션에 배치하며 빈 프레임워크를 강제하지 않습니다.
+- 시스템 수준 Description에서는 컨텍스트·컨테이너 다이어그램을 고려하고, 필요할 때만 컴포넌트·동적·배포 다이어그램을 추가합니다. 다이어그램은 제목·범위·대상·범례·책임·라벨 관계를 명시하며 편집 가능한 소스를 유지합니다(생성 이미지만을 권위로 취급하지 않음).
+- 산문이나 표로 충분하면 그림을 넣지 않습니다. `docs/00.workspace/02.architecture/` 아래 모든 그림은 관리 블록(R269)으로, 그 외 위치는 fenced `mermaid` 블록으로 작성합니다.
 
   ```markdown
   <!-- DIAGRAM:START id="<id>" type="<type>" sources="<Compose file> <Dockerfile>"
@@ -541,446 +323,140 @@ links or external HTTP checks at commit.
   <!-- DIAGRAM:END -->
   ```
 
-  What the figure shows is its `type`, and the `type` fixes the section. Prose
-  comes first and the figure after it, without a heading of its own:
+  그림의 `type`이 배치 섹션을 결정하며 산문 뒤에 별도 제목 없이 배치합니다.
 
   | `type` | Shows | Section in a workspace Description | Section in a product Description |
   | --- | --- | --- | --- |
-  | `context` | The boundary, its users and the systems outside | 제어 평면 및 시스템 경계 | 설계 대상과 제품 경계 |
-  | `architecture` | Parts, stores, networks and their dependencies | 구성 요소와 인터페이스 | 컴포넌트 및 데이터 흐름 |
-  | `process` | Steps, requests or states in order | 실행·수명주기 관점 | 컴포넌트 및 데이터 흐름 |
-  | `recovery` | What fails and how it comes back | 실행·수명주기 관점 | 배포·운영 토폴로지 |
+  | `context` | 경계, 사용자 및 외부 시스템 | 제어 평면 및 시스템 경계 | 설계 대상과 제품 경계 |
+  | `architecture` | 구성 요소, 저장소, 네트워크 및 의존성 | 구성 요소와 인터페이스 | 컴포넌트 및 데이터 흐름 |
+  | `process` | 순서가 있는 단계, 요청 또는 상태 전이 | 실행·수명주기 관점 | 컴포넌트 및 데이터 흐름 |
+  | `recovery` | 장애 지점과 복구 흐름 | 실행·수명주기 관점 | 배포·운영 토폴로지 |
 
-  A policy shows a figure in the section that states the same rule. An ADR holds
-  none; the Description of that structure does. When prose and figure disagree the
-  prose holds, and the figure is redrawn or removed. The figure of a design goes
-  with the design when it is promoted, and the current owner gets a new one.
-  Redraw the image from the corrected source and set `data-mermaid-sha256` on its
-  root element to the SHA-256 of the source, stripped of surrounding blank lines.
-  The check compares that value and the names, not the connections: the author
-  confirms that the figure shows the source.
-  The image loads no font or other resource from the network.
-- A Stage 05 Operations Guide states its primary reader need: tutorial, how-to,
-  technical reference, or explanation. Include prerequisites, intended outcome,
-  checks and relevant troubleshooting within its registered sections. Hand off repeatable operator
-  procedures to an actual Runbook. Diataxis technical reference is a reader
-  purpose, not the Stage 90 evidence family.
-- A workspace Guide owns local setup or harness maintenance procedures in the
-  numbered `ws-environment-spec` or `ws-maintenance-guide` Registry profile.
-  Each has its own English template and the CORE `guide` kind with workspace
-  scope. Only the active maintenance profile with
-  that declared type, workspace scope and an actual use of the script can be
-  its runtime documentation owner. An onboarding guide or generic knowledge
-  document cannot take that ownership. Draft guidance is not active authority;
-  active adoption, a document link and a passing check grant neither command
-  permission nor owner acceptance. Approval remains with the applicable direct
-  authorization and [approval boundaries](../04.quality/0001-approval-boundaries.md).
-  Product backup and restore procedures stay with their Operations Runbook,
-  and agent execution policy stays with its canonical governance owner.
-- An Operations Policy owns obligations, prohibitions, exceptions, accountable
-  owners, enforcement, and review cadence, and the product decision behind them
-  with its reason and rejected choices. It does not own command sequences or
-  redefine agent governance rules governing agents.
-- A Runbook states its trigger, prerequisites, approval and safety boundaries,
-  blast radius, ordered actions, expected signals, verification, recovery,
-  escalation, and evidence handoff. Place these in its registered sections;
-  do not copy a past execution result into a reusable instruction.
-- A Guide, Operations Policy or Runbook stays current by event: a change to
-  the service, pin, command or procedure it describes updates it in the same
-  change. It also carries `next_review_at`, the date its next review is due,
-  at most 180 days after `updated`, the owner's decision of 2026-11-14. A
-  `next_review_at` that has passed makes it stale until a `reviewed_at` on or
-  after it, and a missing date or one beyond the interval is rejected. A README
-  is navigation, kept current by the link and navigation checks, and carries no
-  review date. An Architecture Description records authority only (`draft`,
-  `in-review`, `approved`) and is kept current by event with its parent
-  Requirement and Spec, so it carries no review date either.
-- An Incident records observed impact, severity, affected service, coordination,
-  timeline, hypotheses, mitigation, and the next responsible action. Put
-  severity and service details in the body unless the Registry declares a
-  metadata field. Distinguish observation from unconfirmed cause. Use ISO 8601
-  timestamps with explicit UTC offset consistently throughout the packet.
-- A Postmortem follows stabilization and, in the core postmortem role's
-  Facts, Causes and Actions sections, separates the confirmed causes and the
-  conditions that allowed them, what stays uncertain, detection/response, and
-  learning from the incident's factual record. Use blameless language. Each
-  corrective action in the Owners and Checks table names an owner, a completion
-  condition, and evidence that carries its tracking ID or link and its check,
-  with no imposed completion deadline and no untracked checkbox. A Postmortem
-  is permanent and a Spec Package is not, so the row links no Spec Package: it
-  writes the identifier of the execution Task as text, and names the durable
-  target document as the current owner, by identifier or by path in backticks
-  (R157). A completed Task is terminal, so its identifier alone is no current
-  owner. A published postmortem keeps its recorded facts
-  and rows; only the change that binds its role to the core moves them to the
-  core columns.
-- Research records source-backed claims and limitations; Audit records criteria
-  and dated observations; Data records schema, provenance, consumers, and
-  refresh ownership. State evidence limitations and freshness triggers where
-  applicable. Registered generators own generated outputs, whose freshness is
-  verified without turning evidence into current policy.
+  산문과 그림이 충돌하면 산문이 우선하며 그림을 다시 그리거나 제거합니다. SVG 루트 요소의 `data-mermaid-sha256`은 앞뒤 빈 줄을 제거한 소스의 SHA-256과 일치해야 하며 외부 네트워크 폰트·리소스를 로드하지 않습니다.
+- Stage 05 Operations Guide는 주 독자 목적(tutorial, how-to, technical reference, explanation)과 사전 조건·의도 결과·검증·트러블슈팅을 명시하며 반복 운영 절차는 실제 Runbook에 위임합니다.
+- 워크스페이스 Guide(`ws-environment-spec`, `ws-maintenance-guide`)는 로컬 설정과 하네스 유지보수 절차를 소유합니다. 런타임 문서 소유권은 활성 유지보수 프로필·워크스페이스 스코프·실제 스크립트 사용이 모두 갖춰질 때만 성립하며, 실행 권한이나 승인을 부여하지 않습니다([approval boundaries](../04.quality/0001-approval-boundaries.md)).
+- Operations Policy는 의무·금지·예외·책임 소유자·강제 수단·검토 주기와 의사결정 배경을 소유하며 명령어 나열이나 에이전트 거버넌스 재정의를 하지 않습니다.
+- Runbook은 트리거, 사전 조건, 승인·안전 경계, 영향 반경(blast radius), 순서화된 조치, 기대 신호, 검증, 복구, 에스컬레이션, 증거 인계를 등록 섹션에 기술하며 과거 실행 결과를 재사용 지침에 복사하지 않습니다.
+- Guide, Operations Policy, Runbook은 대상 변경 시 동일 변경에서 갱신하며 `updated`로부터 최대 180일 이내의 `next_review_at`을 유지합니다(기한 경과 시 `reviewed_at` 갱신 전까지 stale). README와 Architecture Description은 검토 날짜를 두지 않습니다.
+- Incident는 관측된 영향, 심각도, 영향 서비스, 조율, 타임라인, 가설, 완화 조치 및 다음 책임 조치를 명시적 UTC 오프셋이 포함된 ISO 8601 타임스탬프로 기록합니다.
+- Postmortem은 안정화 이후 작성하며 비난 없는(blameless) 언어로 사실 기록과 확정 원인·유발 조건·불확실성·탐지/대응·학습을 분리합니다. 모든 시정 조치는 소유자, 완료 조건, 추적 ID·검증 근거를 명시하며 Spec Package 링크 대신 실행 Task ID(텍스트)와 영구 대상 문서(ID 또는 백틱 경로)를 기재합니다(R157).
+- Research는 출처 기반 주장과 한계를, Audit는 기준과 날짜별 관측을, Data는 스키마·출처·소비자·갱신 소유권을 기록합니다. 생성 산출물은 등록된 생성기가 소유하며 근거를 현행 정책으로 오인하지 않습니다.
 
 ### Release Evidence Boundary
 
-The repository uses `external-release-evidence`: release readiness,
-execution and evidence are not a document responsibility of this policy. The
-[Release Runbook](../../05.operations/03.runbooks/10.platform-and-backup/0009-release-management.md)
-owns the repeatable procedure, the current Task owns a particular execution's
-record, and remote release and deployment actions wait for their exact target
-under [Approval boundaries](../04.quality/0001-approval-boundaries.md).
+이 저장소는 `external-release-evidence` 모델을 따릅니다: 릴리스 준비성·실행·증거는 이 정책의 문서 수명주기 책임이 아닙니다. 반복 절차는 [Release Runbook](../../05.operations/03.runbooks/10.platform-and-backup/0009-release-management.md)가, 개별 실행 기록은 현재 Task가 소유하며, 원격 릴리스·배포는 [Approval boundaries](../04.quality/0001-approval-boundaries.md)에 따라 명시된 정확 대상 승인을 기다립니다.
 
-Release is not a document role. Do not register a Release Record profile,
-template or generator under any name; release facts stay with the owners
-above. The Registry validator rejects a profile whose ID, type, template ID
-or path patterns, or a template role whose ID or source, has a `release` or
-`releases` name token. It also rejects a profile whose section or subsection
-names or frontmatter values carry that token or at least three of the retired
-Release shape's groups (artifacts, rollout or rollback, approvals, outcome),
-and a template role whose purpose, responsibility or applicability does, so a
-role for release records is rejected under any ID, type or template. A generator is checked
-by review.
+Release Record 프로필·템플릿·생성기는 어떤 이름으로도 등록할 수 없으며, 레지스트리 검증기는 `release`/`releases` 토큰이나 은퇴된 릴리스 형상 그룹 3개 이상을 포함한 프로필·역할을 거부합니다.
 
 ### Reference Framework Adoption
 
-These sources inform the rules above; they do not replace stage taxonomy or
-machine contracts. Templates use concise repository-specific forms, not copies
-of external templates.
+아래 외부 프레임워크는 참고 출처이며 스테이지 분류 체계나 기계 계약을 대체하지 않습니다. 템플릿은 외부 템플릿 복사가 아니라 저장소 전용 간결 형식을 사용합니다.
 
 | Framework | Adoption | Location and limit |
 | --- | --- | --- |
-| [Spec Kit](https://github.com/github/spec-kit) | partial | Stage 03 clarify, Spec, Plan, Tasks, analyze, implement, verify flow in [SDLC](0006-sdlc.md); retain individual Task records |
-| [Diataxis](https://diataxis.fr/) | partial | Guide reader purpose; do not create parallel stage categories |
-| [C4](https://c4model.com/) | partial | Description diagram choice and communication checks; code-level diagrams are not a default requirement |
-| [ADR](https://adr.github.io/) | adopted | one significant decision, alternatives, consequences, and explicit supersession |
-| [arc42](https://arc42.org/) | partial | proportionate context, structure, flow, deployment, quality, and risk views in registered Description sections |
-| [Google SRE incident management](https://sre.google/resources/practices-and-processes/incident-management-guide/) | partial | factual Incident coordination and blameless Postmortem follow-through; no implied live-response authority |
+| [Spec Kit](https://github.com/github/spec-kit) | partial | [SDLC](0006-sdlc.md)의 Stage 03 clarify·Spec·Plan·Tasks·analyze·implement·verify 흐름; 개별 Task 레코드 보존 |
+| [Diataxis](https://diataxis.fr/) | partial | Guide 독자 목적 분류; 병렬 스테이지 범주 생성 금지 |
+| [C4](https://c4model.com/) | partial | Description 다이어그램 선택 및 소통 점검; 코드 수준 다이어그램은 기본 의무 아님 |
+| [ADR](https://adr.github.io/) | adopted | 단일 중대 결정, 대안, 결과 및 명시적 대체(supersession) |
+| [arc42](https://arc42.org/) | partial | Description 등록 섹션 내 비례적 컨텍스트·구조·흐름·배포·품질·위험 뷰 |
+| [Google SRE incident management](https://sre.google/resources/practices-and-processes/incident-management-guide/) | partial | 사실 기반 Incident 조율과 비난 없는 Postmortem 후속 조치; 라이브 대응 권한 암시 금지 |
 
 ### Gap-to-Stage Routing
 
 | Gap Type | Owner | Rule |
 | --- | --- | --- |
-| Governance behavior | `.agents/` | Change canonical policy, role, skill, or provider facts first. |
-| Reusable routing knowledge | `.agents/knowledge/` | Record verified surface-to-owner routing with its provenance and refresh trigger. |
-| Reusable prompt contract | `.agents/prompts/` | Record required inputs, output contract, prohibitions, and failure handling. |
-| Long-lived need | `docs/01.requirements/` | Record solution-independent requirements and acceptance. |
-| Structure or design decision that is not built yet | `docs/03.specs/####-<slug>/design.md` | Record it in the [design](#design-of-a-spec-package) of the package that builds it; promote what is built before the package completes. |
-| Change contract | `docs/03.specs/` | Update the bounded Spec Package. |
-| Implementation sequencing | `docs/03.specs/####-<slug>/plan.md` | Record the approved implementation order. |
-| Implementation evidence | `docs/03.specs/####-<slug>/01.tasks/tsk-####-<slug>.md` | Record result, deviation, and validation evidence. |
-| Operator knowledge | `docs/05.operations/` | Update the applicable guide, policy, runbook, or incident. |
-| External evidence | `docs/90.references/` | Preserve non-normative research, audit, or data. |
-| Missing current meaning | The current owner and its lineage section | Write the still-current meaning into its current owner; Git history is not a recovery source. |
-| Shape or lifecycle | `docs/99.templates/` | Change the registry, schema, or copyable template. |
-| Protected or ambiguous change | `docs/03.specs/####-<slug>/01.tasks/tsk-####-<slug>.md` Task/audit gap first | Stop mutation and bind approval, scope, and recovery first. |
+| Governance behavior | `.agents/` | 정본 정책·역할·스킬·공급자 사실을 먼저 변경합니다. |
+| Reusable routing knowledge | `.agents/knowledge/` | 검증된 표면-소유자 라우팅을 출처 및 갱신 트리거와 함께 기록합니다. |
+| Reusable prompt contract | `.agents/prompts/` | 필수 입력, 출력 계약, 금지 사항 및 실패 처리를 기록합니다. |
+| Long-lived need | `docs/01.requirements/` | 구현 독립적 요구사항과 인수 기준을 기록합니다. |
+| Structure or design decision that is not built yet | `docs/03.specs/####-<slug>/design.md` | 구현 패키지의 [design](#design-of-a-spec-package)에 기록하고 완료 전 구현분을 승격합니다. |
+| Change contract | `docs/03.specs/` | 경계가 정해진 Spec Package를 갱신합니다. |
+| Implementation sequencing | `docs/03.specs/####-<slug>/plan.md` | 승인된 구현 순서를 기록합니다. |
+| Implementation evidence | `docs/03.specs/####-<slug>/01.tasks/tsk-####-<slug>.md` | 실행 결과, 편차 및 검증 근거를 기록합니다. |
+| Operator knowledge | `docs/05.operations/` | 해당 가이드, 정책, 런북 또는 인시던트 문서를 갱신합니다. |
+| External evidence | `docs/90.references/` | 비규범 리서치, 감사 또는 데이터를 보존합니다. |
+| Missing current meaning | The current owner and its lineage section | 여전히 유효한 의미는 현행 소유자에 직접 기록합니다(Git 히스토리는 복구 소스 아님). |
+| Shape or lifecycle | `docs/99.templates/` | 레지스트리, 스키마 또는 복사 가능 템플릿을 변경합니다. |
+| Protected or ambiguous change | `docs/03.specs/####-<slug>/01.tasks/tsk-####-<slug>.md` Task/audit gap first | 변경을 멈추고 승인·범위·복구를 먼저 바인딩합니다. |
 
 ### Document Retention and Retirement
 
-Retirement is a disposition inside the current approved Task, or inside the
-approved change when no Spec applies, never a new Spec
-project of its own, and a closed Spec gets no new standing verification
-pipeline. Retention follows lifecycle and ownership. Age and document count are
-never retention criteria. A document is retained while it owns current
-behavior, structure, decision, or procedure. It is retired when its status is
-terminal, or it is replaced, promoted or abandoned as the retirement
-preconditions allow, and its
-still-current meaning has moved to a canonical owner.
-These rules govern development documents only. Operational data and backups
-keep the retention their Stage 05 owners set, and shared agent memory keeps
-the retention rules of the
-[environment constraints](../../../.agents/governance/environment-constraints.md); neither is deleted
-under this section. Temporary request work lives in the ignored
-`.workspace-tmp/` and is removed (including the folder itself) on Stop; tracked
-`_workspace/` READMEs are retired, and `.workspace-memory/`, `.workspace-sessions/`,
-and `.worktrees/` keep their separate roles (R266).
+문서 은퇴는 현재 승인된 Task(또는 Spec이 없는 승인 변경) 내부의 처분(disposition)으로 수행하며, 은퇴만을 위한 새 Spec이나 종료된 Spec용 상시 검증 파이프라인을 만들지 않습니다. 보존 여부는 연수나 문서 수가 아니라 수명주기와 소유권에 따릅니다. 현행 동작·구조·결정·절차를 소유하는 동안 보존하며, 종료(terminal)·대체·승격·폐기 조건이 충족되고 여전히 유효한 의미가 정본 소유자로 이전된 후 은퇴합니다. 이 규칙은 개발 문서에만 적용되며 운영 데이터·백업(Stage 05 소유)과 공유 에이전트 메모리([environment constraints](../../../.agents/governance/environment-constraints.md) 소유)는 삭제 대상이 아닙니다. 임시 요청 작업물은 무시되는 `.workspace-tmp/`에 두고 Stop 시 디렉터리째 삭제하며, `_workspace/` 추적 README는 은퇴되었고 `.workspace-memory/`, `.workspace-sessions/`, `.worktrees/`는 각자 고유 역할을 유지합니다(R266).
 
-A retired document is summarized and deleted, not preserved. Its still-current
-meaning goes to its durable canonical owner (agent governance, Stage 00, Stage
-01, or Stage 05; the design of a new Spec Package only for a part that is not
-built), as the [retirement preconditions](#retirement-preconditions)
-require, and the original file is removed. The current owner holds what is kept.
-The P17 cutover of 2026-12-16 renumbered documents gaplessly and reset the Git
-commit and tag history of managed heads and tags to a new lineage, so Git
-history is never a current knowledge or recovery source; GitHub pull request
-refs, server caches, and other clones are not guaranteed to be erased
-([WS-ADR-0007](../02.architecture/02.decisions/0007-summarize-and-delete-retirement.md)).
-Stage 98 (`docs/98.archive/`) keeps only a formally deprecated durable document that an
-audit or security reason requires, read-only and carrying `archived_at`,
-`archive_reason` and `superseded_by` (R213); temporary Stage 02 and Stage 03
-artifacts and `.workspace/` material are never archived. The P17 cutover reset
-Stage 98 to its README alone, and Stage 90 to its README and the three
-category READMEs; new packages may enter there (R267). Its
-checks are listed in the
-[quality standards](../04.quality/0002-quality-standards.md#3-reliability-baseline).
+은퇴 문서는 원본을 보관하지 않고 요약 후 삭제(summarize-and-delete)합니다. 여전히 유효한 의미는 영구 정본 소유자(에이전트 거버넌스, Stage 00, Stage 01, Stage 05; 미구현분만 새 Spec Package의 `design.md`)로 옮긴 뒤 원본 파일을 제거합니다([WS-ADR-0007](../02.architecture/02.decisions/0007-summarize-and-delete-retirement.md)). 이중 아카이브 전략(`git-history-only` 또는 `docs/98.archive/`) 하에서 Stage 98(`docs/98.archive/`)은 감사·보안 근거가 필요한 공식 `deprecated` 영구 문서만 읽기 전용으로 4필드(`status: deprecated`, `archived_at`, `archive_reason`, `superseded_by`)와 시크릿 스캔을 충족해 보관(린트·링크 면제)하며(R213), 임시 Stage 03 아티팩트나 `.workspace-tmp/` 산출물은 절대 아카이브하지 않습니다. Stage 98과 Stage 90 관련 검사는 [quality standards](../04.quality/0002-quality-standards.md#3-reliability-baseline)에 나열됩니다.
 
-Retired artifact numbers live in the Registry. Each top-level identity space
-keeps `reserved_history`, the sorted list of numbers that no current document
-carries; a reserved number is never issued again, and the allocation check
-rejects dropping one. Stage 01 numbering is dense,
-so a Requirement gap is legitimate exactly when its number is reserved, and a
-Stage 03 package removal is recorded exactly when its Spec number is reserved.
-At a numbering cutover the Registry names the closed namespace's last commit in
-`identity_namespaces.predecessor_commit` (R262). Allocation and the history
-check then read only the history after it and the current files, so the new
-namespace issues SPEC-0001 again without knowing the earlier numbers, and a
-package of the closed namespace leaves only when none of its members is still
-open (R263); an unfinished obligation is never hidden behind the cutover.
-
-Current documents do not link into `docs/98.archive/` and do not name a retired
-identity in `parent_ids`, `supersedes`, or `superseded_by`. A retired identity
-may still appear in prose where it explains lineage.
+은퇴한 아티팩트 번호는 레지스트리의 ID 공간별 `reserved_history`에 정렬 목록으로 보관되며 재발급할 수 없습니다. 네임스페이스 번호 컷오버 시에는 `identity_namespaces.predecessor_commit`에 닫힌 네임스페이스의 마지막 커밋을 기록하며(R262), 닫힌 네임스페이스의 미완료 멤버가 남아 있는 패키지는 컷오버를 차단합니다(R263). 현행 문서는 `docs/98.archive/`로 링크하거나 `parent_ids`/`supersedes`/`superseded_by`에 은퇴 ID를 적지 않으며 계보 설명 산문에만 평문으로 언급할 수 있습니다.
 
 ### Retention by status
 
-The Registry owns each profile's entry state, transition edges, and terminal
-states. Apply that lifecycle before disposition; do not infer permission from
-age or a folder count. Do not record completion or supersession as a
-withdrawal. Before a package becomes ready for removal, apply the
-[completion checklist](../04.quality/0003-task-checklists.md#before-completion) and record final
-evidence while the package is still editable.
+레지스트리가 각 프로필의 진입 상태, 전이 엣지, 종료 상태를 소유합니다. 패키지가 제거 준비 상태가 되기 전에 편집 가능한 상태에서 [completion checklist](../04.quality/0003-task-checklists.md#before-completion)를 적용하고 최종 근거를 기록합니다.
 
-A Stage 03 package is deleted when it is
-[ready for removal review](0006-sdlc.md#sequence) and its removal is approved, once
-the meaning a current document still depends on sits in its owner; the
-[SDLC](0006-sdlc.md#sequence) owns readiness and batch approval. Its Spec number joins the Registry `reserved_history`, current links to it become
-plain text, and the current owner holds the kept meaning. A package with any
-non-terminal Task stays, with its completed Tasks. A terminal Task body stays
-immutable while its package exists, so a link it holds into a package deleted
-later is not repaired; link alignment excuses exactly that link, from a
-terminal Task at a registered Task path into a numbered Spec, data, research
-or audit package whose number the checked root's Registry reserves in that
-package's identity space. A non-terminal document turns such a link into
-plain text that names the retired identity. Every current package is generation 8, so the loader reads no earlier
-generation and needs no migration proof from history.
-
-Stage 03 occupancy is a package judgment using the Registry's Spec, design,
-Plan, and Task terminal sets. Which Tasks an unfinished package keeps and what a
-cancelled Task records follow the Task cancellation rule of the
-[SDLC](0006-sdlc.md#sequence). A cancelled Spec keeps no package members in active Stage 03.
-Standalone documents keep their per-document disposition rule. Incident and
-Postmortem records never retire: they are permanent operational history and
-stay in place after closure, whatever their age, and no disposition status
-admits them to retirement. A Registry disposition entry that lists a status
-its profile's lifecycle cannot reach is a defect, not a retirement path. An
-empty entry admits no status. The Registry validator rejects an unreachable
-status, and any status on a profile with an Incident or Postmortem lifecycle.
-No rule here renames lifecycle statuses or applies a union of terminal sets to
-other stages.
-Stage 03 may be empty when no package remains.
+Stage 03 패키지는 [ready for removal review](0006-sdlc.md#sequence) 상태가 되고 제거가 승인되며 유효한 의미가 소유자로 이전된 후 삭제합니다. Spec 번호는 레지스트리 `reserved_history`에 추가되고 현행 링크는 평문 ID로 전환됩니다. 미완료 Task가 남은 패키지는 유지되며, 종료된 Task 본문은 패키지가 존재하는 동안 불변이므로 추후 삭제·예약된 패키지로 향하는 기존 링크는 수리하지 않아도 됩니다. Incident와 Postmortem은 영구 운영 이력이므로 종료 후에도 절대 은퇴하지 않습니다. Stage 03에 활성 패키지가 없으면 비어 있을 수 있습니다.
 
 ### Retirement preconditions
 
-Retire a package or a standalone document only when all of these hold.
+패키지나 단독 문서는 아래 5가지 조건을 모두 만족할 때만 은퇴합니다.
 
-1. Its profile/status pair is eligible in the Registry's
-   `archive_retention.disposition_entry_statuses` map, or it is an ADR or
-   Architecture Description whose replacing ADR or Description, carrying its
-   summary, lands in the same change, or it is a product ADR or Architecture
-   Description whose promotion or abandonment is confirmed
-   ([R277](#promotion-of-a-temporary-architecture-document)). Lifecycle terminality and
-   disposition eligibility are separate: neither one grants an automatic
-   removal.
-2. Every still-current obligation, decision, structure, or procedure it owns is
-   written to its durable canonical owner (agent governance, Stage 00, Stage 01,
-   or Stage 05; the design of a new Spec Package only for a part that is not
-   built), and its lineage is summarized in that owner's lineage section:
-   Traceability in a Requirement Package, Related Documents / Currentness and
-   Lineage in a workspace Architecture Description, and Authority and Effect in
-   an ADR. A
-   Stage 05 owner needs no lineage section: the record below holds the map.
-3. Every inbound consumer is updated in the same logical change, or, in a
-   [staged promotion](#promotion-of-a-temporary-architecture-document), before
-   its last change. A package whose design another package uses waits for it
-   ([DOCUMENT-RELATIONS-R50](0001-document-relations.md#link-types-and-document-relations)).
-4. Its artifact number is added to the Registry `reserved_history` of its
-   identity space in the same change.
-5. Everything a reader will still need is already in its current owner; the
-   removal never relies on Git history to recover the body
-   ([Document Retention and Retirement](#document-retention-and-retirement)).
+1. 프로필/상태 쌍이 레지스트리 `archive_retention.disposition_entry_statuses`에 해당하거나, 대체 요약이 동일 변경에 반영되는 ADR/Description 또는 승격·폐기가 확정된 설계([R277](#promotion-of-a-temporary-architecture-document))일 것.
+2. 여전히 유효한 모든 의무·결정·구조·절차가 영구 정본 소유자에 기록되고 해당 소유자의 계보 섹션에 요약될 것(Stage 05 소유자는 Task/변경 설명 기록으로 대체).
+3. 모든 인바운드 소비자가 동일 논리 변경(또는 [staged promotion](#promotion-of-a-temporary-architecture-document) 최종 변경 전)에서 갱신될 것([DOCUMENT-RELATIONS-R50](0001-document-relations.md#link-types-and-document-relations)).
+4. 아티팩트 번호가 동일 변경에서 해당 ID 공간의 레지스트리 `reserved_history`에 추가될 것.
+5. 독자가 여전히 필요로 하는 모든 정보가 현행 소유자에 이미 반영되어 Git 히스토리 복구에 의존하지 않을 것([Document Retention and Retirement](#document-retention-and-retirement)).
 
-A package is never retired because it is old, because a count was exceeded, or
-because nothing currently links to it. Missing inbound links are a defect to
-investigate, not permission to delete. Record the summary map and consumer
-cutover in the current Task, or in the change description when no Spec
-applies. Age may trigger a disposition review. It never
-triggers a deletion.
+오래되었거나 개수가 많거나 현재 링크하는 문서가 없다는 이유만으로 은퇴하지 않으며, 인바운드 링크 누락은 삭제 권한이 아니라 조사 대상 결함입니다. 요약 매핑과 소비자 전환 내역은 현재 Task 또는 변경 설명에 기록합니다.
 
 ### Design of a Spec Package
 
-A design that is not built yet lives in `design.md` of the Spec Package that
-builds it (R273), so one approval and one removal cover the change and its
-design. A separate temporary stage and a structure section inside `spec.md`
-were rejected. Look at this choice again when a design has no package that
-builds it. `docs/02.architecture/` takes no new document.
-
-Every Spec answers under `#### Design` below Goal (R279), so a skipped design
-is visible. A design for every Spec was rejected; look again when the answers
-stop informing review. The answer is one of these:
-
-- a link to `design.md` and the decision numbers the Spec uses, when the
-  package holds a design;
-- the identifier of another package's design as text, because
-  [document relations](0001-document-relations.md#link-types-and-document-relations)
-  refuse a link into another package;
-- `None:` and the reason.
-
-A design is needed when the change decides any of these (R280):
-
-- a component boundary or the owner of an interface;
-- a dependency direction between components;
-- a technology or an external dependency at a boundary;
-- a trade-off of approved quality;
-- a new instruction surface, document kind or stage.
-
-`design.md` holds Context and Boundaries, Structure, Runtime Behavior, Quality
-Scenarios, and Decisions and Adoption. Its first section says which part of the
-current Description it will change. It is a member of its package, so it takes
-the Plan's lifecycle and has no Registry counter; an identity space and a
-status set of its own were rejected. Look again when a package needs two
-designs. It draws only fenced `mermaid` blocks: its figures leave with it.
-It stays until its package leaves: when it is no longer needed, the Design
-answer keeps the link and says why, and the Spec is approved again.
-
-A `DEC-####` decision has no parent of its own, because its Spec carries the
-requirement. A workspace ADR has no `parent_ids` either: it links the
-Architecture Description or the Requirement Package under Related Documents
-(R282).
-
-The [SDLC](0006-sdlc.md#sequence) owns who approves a design, when, and what
-happens when it changes during the work.
+아직 구현되지 않은 설계는 이를 구현하는 Spec Package의 `design.md`에만 둡니다(R273). `docs/02.architecture/`는 폐지되었으므로 새 문서를 둘 수 없습니다(R278). 모든 Spec은 `Goal` 아래 `#### Design` 섹션에서 패키지 `design.md` 링크와 `DEC` 번호, 타 패키지 설계 ID(평문), 또는 `None:` 사유 중 하나로 응답합니다(R279). 컴포넌트 경계·인터페이스 소유자, 의존성 방향, 경계 기술·외부 의존성, 승인 품질 트레이드오프, 신규 지침 표면·문서 유형·스테이지 결정이 포함되면 설계가 필요합니다(R280). `design.md`는 `SPEC-####-DESIGN-0001` ID와 Plan 수명주기를 공유하고 `DEC-0001`부터 번호를 부여하며 fenced `mermaid` 블록만 사용합니다(R281). `DEC-####` 결정은 별도 부모를 두지 않으며, 워크스페이스 ADR은 `parent_ids` 없이 `Related Documents`에서 Description이나 Requirement Package를 링크합니다(R282). 설계 승인 시점과 변경 절차는 [SDLC](0006-sdlc.md#sequence)가 소유합니다.
 
 ### Promotion of a temporary architecture document
 
-The `design.md` of a Spec Package is the temporary architecture document.
-`docs/00.workspace/02.architecture/` holds only structure that exists now, of
-the workspace and of the product, in separate documents. The code and the
-configuration show what is implemented, not the status of a document. The
-design is promoted before its package completes and then leaves with the
-package. It is not rewritten to match what was built; the Task records where
-the result differs.
-
-The [implemented platform map](../02.architecture/01.descriptions/0007-implemented-docker-platform-architecture.md)
-is the baseline Description of the Docker platform. It stays a map: a tier
-whose structure needs more room has its own workspace Description, and the map
-links it.
-
-Promotion moves meaning, not files: write the sentence for its new owner, so
-that it reads without the original.
+Spec Package의 `design.md`는 임시 아키텍처 문서이며, `docs/00.workspace/02.architecture/`는 현재 구현된 워크스페이스·제품 구조만 보관합니다. 구현 여부는 문서 상태가 아니라 실제 코드와 설정으로 판단하며, 설계는 패키지 완료 전 승격된 뒤 패키지와 함께 삭제됩니다. Docker 플랫폼의 기준 Description은 [implemented platform map](../02.architecture/01.descriptions/0007-implemented-docker-platform-architecture.md)입니다. 승격은 파일 복사가 아니라 의미 이전이므로 원본 없이도 읽히도록 수신 문서 형식에 맞게 작성합니다.
 
 | Content of the design | Owner after promotion |
 | --- | --- |
-| Component, boundary, dependency or main flow | The baseline Description, or the Description of the tier |
-| Invariant, trust boundary, source of truth, behavior when an outside system fails or refuses, accepted risk | The same Description, in its boundary, `Failure and Recovery`, `Constraints` or `Risks` section |
-| Quality target | The target in the Stage 01 Requirement Package; how the structure meets it in the `Quality Attributes` of the Description |
-| Rule, limit, membership list or decision that operators or many files use as the current rule | The policy that owns the control, in Stage 05 or `docs/00.workspace/`, with the reason and the rejected choices in a subsection below its rule table |
-| Any other decision still in force, or a rejected choice that is kept | See the decision order below |
-| Function that is switched off on purpose | With its decision, wherever the order below puts it, and the condition to switch it on |
-| Procedure, check or recovery step | The Stage 05 Runbook |
-| Use of a service | The Stage 05 Guide |
-| Exact value, version, port or image | The configuration file; the policy owns the rule and names the file |
-| Interface, data or message format promised to others | The Requirement Package or the contract file, which may be outside `docs/` |
-| Rule for people and agents | The Stage 00 policy or agent governance |
-| Requirement Mapping, review history and replaced text | None; it ends with the document, and the change record names the original |
+| 컴포넌트, 경계, 의존성 또는 주요 흐름 | 기준 Description 또는 해당 계층 Description |
+| 불변식, 신뢰 경계, 단일 진실 공급원, 외부 장애 시 동작, 수용 위험 | 동일 Description의 경계·`Failure and Recovery`·`Constraints`·`Risks` 섹션 |
+| 품질 목표 | Stage 01 Requirement Package의 목표 + Description `Quality Attributes`의 충족 방식 |
+| 운영자나 다수 파일이 현행 규칙으로 참조하는 규칙·한도·목록·결정 | Stage 05 또는 `docs/00.workspace/` 소유 정책(근거·기각 대안은 규칙 표 아래 하위 섹션) |
+| 그 외 유효 결정 또는 보존할 기각 대안 | 아래 결정 우선순위 순서 따름 |
+| 의도적으로 비활성화된 기능 | 결정 배치 위치 + 활성화 조건 함께 기록 |
+| 절차, 검증 또는 복구 단계 | Stage 05 Runbook |
+| 서비스 사용법 | Stage 05 Guide |
+| 정확한 값, 버전, 포트 또는 이미지 | 설정 파일(정책은 규칙을 소유하고 해당 파일을 명시) |
+| 외부 약속 인터페이스, 데이터 또는 메시지 형식 | Requirement Package 또는 계약 파일(`docs/` 외부 가능) |
+| 사람·에이전트 규칙 | Stage 00 정책 또는 에이전트 거버넌스 |
+| 요구사항 매핑, 리뷰 이력 및 대체된 문구 | 없음(문서와 함께 종료, 변경 기록에 원본만 명시) |
 
-A decision goes to the first owner that fits:
-
-1. the policy that owns the control the decision sets;
-2. a workspace ADR (`WS-ADR-####`), when the decision is hard to reverse, binds
-   several components, guards a trust boundary or has parts that depend on each
-   other;
-3. one row under `Related Documents` / `Decisions` of the Description: the choice, the
-   reason, the rejected choices and when to look again. Without a workspace ADR
-   that row is the record of the reason, not a copy of one.
-
-Work through one batch in this order.
-
-1. List the content of the design with its owner from the table. Start from
-   the adoption owner of each decision and the Plan's Promotion Map; the table
-   decides each part. Then find every consumer: the open Specs that name the
-   design, code and comments, configuration, tests, LABs, `CODEOWNERS` and path
-   lists. Search for the file name and for the `SPEC-####-DESIGN-0001`
-   identity.
-2. Compare each sentence with the implementation, not with another document.
-   When they differ, settle which one is right first.
-3. Write the owners in the form of the receiving document.
-4. Switch every consumer that relies on the document to the new owner, first
-   the checks that read it as the authority. A record of a past event keeps its
-   text ([document relations](0001-document-relations.md)).
-5. Have the original compared with the new owners (R277).
-6. Record in the Promotion Receipt of the Task the design with its commit, each
-   new owner, and what was not promoted with the reason.
-7. The design is deleted with its package under the
-   [retirement preconditions](#retirement-preconditions). When only a part was
-   implemented, the rest is in the design of a new package first.
-
-One change does steps 3 to 6 when it stays reviewable. When a design has too
-many consumers, or its owner is a new document, promote it in stages.
-
-1. A new owner merges first in its initial status, with steps 1 to 3 done. The
-   design is unchanged and stays in force.
-2. The next change does step 5 and makes the owner current. From then on it is
-   the only authority, and the Task says so. An owner that already exists starts
-   here, with steps 1 to 3 and 5.
-3. Step 4 follows, in as many changes as needed.
-4. The last change does step 6; step 7 follows with the package.
-
-Promote first a structure that says something else than the baseline, then a
-decision that the implementation has left behind, and last a decision that many
-documents and tests cite as the current rule.
+결정은 다음 중 첫 번째로 부합하는 소유자에 배치합니다: (1) 해당 통제를 소유한 정책, (2) 되돌리기 어렵거나 여러 컴포넌트·신뢰 경계를 묶는 경우 워크스페이스 ADR(`WS-ADR-####`), (3) Description의 `Related Documents`/`Decisions` 행(선택·근거·기각 대안·재검토 조건). 승격은 목록화 -> 구현 대조 -> 수신 문서 작성 -> 소비자 전환([document relations](0001-document-relations.md)) -> 독립 비교 리뷰(R277) -> Task Promotion Receipt 기록 -> 패키지 은퇴([retirement preconditions](#retirement-preconditions)) 순으로 수행하며, 소비자가 많거나 새 소유 문서를 만들 때는 단계적 승격(신규 문서 초안 병합 -> 권위 전환 -> 소비자 전환 -> 영수증·삭제)을 적용합니다.
 
 ### Implementation coverage
 
-Every capability implemented in this workspace keeps durable ownership in Stage
-01 (Requirement obligation) and Stage 05 (Operations) or Stage 00 / agent
-governance as applicable; the design of a Spec Package holds a structure and its
-decisions until they are built and promoted. Retiring a Spec Package never
-removes that coverage: the implemented durable outcome moves to those durable owners
-before retirement.
+이 워크스페이스에 구현된 모든 기능은 Stage 01(요구사항 의무)과 Stage 05(운영) 또는 Stage 00·에이전트 거버넌스에 영구 소유권을 유지합니다. Spec Package 은퇴 전에 구현된 영구 산출물을 소유자로 이전해 커버리지가 유실되지 않도록 합니다.
 
 ### Enforcement
 
 - `python scripts/validation/check-document-metadata.py --mode check-active`
-- `python scripts/validation/check-document-links.py --mode all` (links, entry
-  points, fenced command paths, navigation, language)
-- Stage checks selected by the
-  [change-type verification matrix](../04.quality/0004-validation-routing.md#change-type-verification-matrix).
+- `python scripts/validation/check-document-links.py --mode all` (링크, 진입점, fenced command 경로, 내비게이션, 언어)
+- [change-type verification matrix](../04.quality/0004-validation-routing.md#change-type-verification-matrix)가 선택하는 스테이지별 검사
 
 #### Limits
 
-Named checks cover the rules whose Enforcement names one; the other rules name no check, and the manual rules rest on the review or manual record the policy names for them.
+강제 수단(Enforcement) 열에 검사가 명시된 규칙만 자동 검증되며, 나머지 규칙은 정책이 지정한 리뷰나 수동 기록에 의존합니다.
 
-- Authority: no named check (R1-R6).
-- Authoring: no named check (R46-R59, R65-R83, R85-R86, R265-R266).
-- Language: no named check (R88-R94).
-- Folder guides: no named check (R100-R102, R104-R111, R113-R122, R264).
-- Roles: no named check (R124-R156, R158-R162, R258-R260, R271); the document link
-  check covers R269, R270 and R272. R261 is consumed by the Registry,
-  TemplateDefinition and Script Manifest checks; these checks establish document
-  eligibility, not runtime execution or acceptance.
-- Release: no named check (R187).
-- Frameworks: no named check (R196-R203).
-- Routing: no named check (R204-R206).
-- Retention: no named check (R207-R212, R215-R230, R236-R237, R240-R242, R267); R213's archive fields are checked by the document metadata check.
-- Corrective actions (R157): the operations catalog check reads only that a
-  current owner is named; it judges neither the condition nor a missing Task
-  identifier.
-- Design: no named check for R280 and R282. The package reader checks the form
-  of the Design answer (R279), not its reason, whether a missing design is
-  needed, or the state of a design in another package.
-- Retirement: no named check (R243-R248, R252-R257, R273-R278); the cutover rules R262 and R263 name their regression tests.
-- Rest on review or a manual record, as the policy states: R193.
-- The policy states that a missing or over-interval `next_review_at` is rejected, and that a moved role's old form or placeholder-only section is rejected, but names no check for either.
-- The language check is a heuristic: it cannot judge meaning, does not judge text too short to measure, and counts an unrecognized structure token as Latin letters.
-- Rules stated under Enforcement and Mechanisms, and the Exceptions section, are outside the table.
+- 권위·작성·언어·폴더 가이드·역할·릴리스·프레임워크·라우팅·보존·은퇴 규칙 중 `Enforcement`가 `none`인 항목은 별도 자동 검사기가 없으며, R157(`check-operations-catalog.py`), R213(아카이브 4필드 메타데이터), R261(레지스트리·매니페스트), R262-R263(컷오버 회귀 테스트), R269-R270·R272(다이어그램 관리 블록), R279·R281·R283(메타데이터·코퍼스 수명주기) 등이 자동 강제됩니다.
+- 언어 검사기는 휴리스틱이므로 의미를 판정하지 못하며 너무 짧은 텍스트는 건너뛰고 미인식 구조 토큰을 라틴 문자로 집계합니다.
+- `Enforcement`·`Limits` 및 예외 섹션에 기술된 서술은 규칙 표 외부 항목입니다.
 
 ## 상태 전이 및 승인 절차
 
 ### Owner
 
-`@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
+`@buenhyden`이 변경을 승인하고 `rules-engineer`가 리뷰합니다([approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
 
 ### Review Triggers
 
-Changes land in place with Task evidence; related documents:
+변경은 Task 근거와 함께 제자리에 반영합니다; 관련 문서:
 
 - [SDLC](0006-sdlc.md)
 - [Document relations](0001-document-relations.md)
@@ -992,4 +468,4 @@ Changes land in place with Task evidence; related documents:
 
 ## 예외 처리 및 만료 규칙
 
-No exception is granted here; a separately authorized operation follows [Approval boundaries](../04.quality/0001-approval-boundaries.md).
+여기서는 예외를 부여하지 않으며, 별도 승인 작업은 [Approval boundaries](../04.quality/0001-approval-boundaries.md)를 따릅니다.

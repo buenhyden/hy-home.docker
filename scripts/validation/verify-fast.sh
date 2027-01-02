@@ -226,7 +226,13 @@ if [[ "${#PY_TEST_MODULES[@]}" -gt 0 && -n "$PYTHON_BIN" ]]; then
   CHECKS_RUN=$((CHECKS_RUN + 1))
 fi
 
-# 6. OpsflowSmtp Node 80% coverage floor
+# 6. Governed secret-scan allowlist fail-closed check (exit 2 on invalid/expired)
+if [[ -e "$ROOT/.agents/config/secret-scan-allowlist.json" && -n "$PYTHON_BIN" && -f "$ROOT/scripts/validation/check-secret-scan-allowlist.py" ]]; then
+  (cd "$ROOT" && PYTHONPATH="$ROOT" "$PYTHON_BIN" "$ROOT/scripts/validation/check-secret-scan-allowlist.py" --root "$ROOT" >/dev/null)
+  CHECKS_RUN=$((CHECKS_RUN + 1))
+fi
+
+# 7. OpsflowSmtp Node 80% coverage floor
 OPSFLOW_DIR="$ROOT/infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp"
 if [[ "$OPSFLOW_TOUCHED" -eq 1 && -d "$OPSFLOW_DIR/node_modules" ]] && command -v npm >/dev/null 2>&1; then
   (cd "$OPSFLOW_DIR" && npm run --silent test:coverage >/dev/null)

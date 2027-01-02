@@ -570,7 +570,7 @@ class TemplateDefinitionTests(unittest.TestCase):
                 self.assertEqual((profile_id,), entry["profiles"])
                 definition = template_definition(self.registry, role)
                 self.assertEqual([], _errors(definition))
-                self.assertEqual("en", profile["language"])
+                self.assertEqual("ko", profile["language"])
                 self.assertEqual(
                     list(profile["required_sections"]),
                     [
@@ -1454,6 +1454,7 @@ class A02bPayloadSectionTests(unittest.TestCase):
         "ws-maintenance-guide": "docs/00.workspace/06.maintenance/0001-ttl.md",
     }
     PROSE = "This section states the fixture content in plain English prose. "
+    KO_PROSE = "이 섹션은 테스트 픽스처 본문을 명확한 한글로 기술합니다. "
     # The A02B contract table (sections 3.1 and 3.2), stated independently of
     # the Registry so a dropped profile section cannot pass unnoticed.
     CONTRACT_H2: ClassVar[dict[str, tuple[str, ...]]] = {
@@ -1516,13 +1517,13 @@ class A02bPayloadSectionTests(unittest.TestCase):
         cls.registry = cls.profiles["_registry"]
 
     def _filled(self, profile_id: str) -> str:
-        role = self.registry.template_roles[
-            self.registry.profiles[profile_id]["template_id"]
-        ]
+        profile = self.registry.profiles[profile_id]
+        role = self.registry.template_roles[profile["template_id"]]
         text = (ROOT / role["source"]).read_text(encoding="utf-8")
         body = text.split("\n---\n", 1)[1]
         body = re.sub(r"<!--.*?-->\n", "", body)
-        return re.sub(r"\{\{[A-Z0-9_]+\}\}", self.PROSE, body)
+        prose = self.KO_PROSE if profile.get("language") == "ko" else self.PROSE
+        return re.sub(r"\{\{[A-Z0-9_]+\}\}", prose, body)
 
     def _codes(self, profile_id: str, body: str) -> list[str]:
         from scripts.lib.document_governance.metadata import heading

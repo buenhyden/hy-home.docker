@@ -81,6 +81,7 @@ MACHINE_INPUTS = (
     GOVERNANCE / "config/harness-manifest.json",
     GOVERNANCE / "config/harness-routing.json",
     GOVERNANCE / "config/interaction-policy.json",
+    GOVERNANCE / "config/secret-scan-allowlist.json",
     GOVERNANCE / "config/shared-memory-contract.json",
     GOVERNANCE / "config/workspace-profile.json",
     GOVERNANCE / "config/workspace-profile.yaml",

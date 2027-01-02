@@ -1,13 +1,13 @@
 ---
 title: "Git Workflow Governance"
-version: "3.0.6"
+version: "3.0.7"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2027-01-02"
 artifact_id: "WS-PRC-0004"
 ---
 
@@ -17,15 +17,15 @@ artifact_id: "WS-PRC-0004"
 
 ### Objective
 
-This rule defines the mandatory git workflow for all contributors and agents.
+모든 기여자와 AI Agent가 준수해야 하는 필수 Git 워크플로를 정의합니다.
 
 ### Authority
 
-This policy is the canonical owner of local Git authoring, branch integration, commits, review, and remote delivery boundaries under [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence).
+이 정책은 [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence) 아래에서 로컬 Git 작업, 브랜치 통합, 커밋, 리뷰 및 원격 전달 경계의 정본 소유자입니다.
 
 ### Applies To
 
-Local Git authoring, branch integration, commits, review, and remote delivery boundaries.
+로컬 Git 작성, 브랜치·워크트리 통합, 커밋 규칙, 리뷰 절차 및 원격 전달 경계에 적용합니다.
 
 ## 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
 
@@ -113,178 +113,92 @@ Local Git authoring, branch integration, commits, review, and remote delivery bo
 
 ### 1. Commit Standards
 
-Use Conventional Commits with explicit scopes where possible.
+가능한 경우 명시적 scope를 포함한 Conventional Commits 형식을 사용합니다.
 
-- Format: `<type>[(<scope>)][!]: <Description>`; brackets denote optional
-  parts and are not literal characters.
-- Types: the keys in `.cz.toml`'s `change_type_map`. That map is the executable
-  type vocabulary.
-- The description starts with a capital letter and does not end with a
-  period. The body, when present, is one block with no blank line inside
-  it, and no body line starts with a word followed by a colon and a space,
-  because the grammar cannot tell such a line from a trailer and stops
-  reading the body there. Rewrap the sentence rather than reaching for
-  `--no-verify`. Trailers come last, after a single blank line. `.cz.toml`
-  is the sole executable authority for the allowed types, message grammar,
-  and header length. Its interactive type choices explain each type; this
-  policy governs commit usage and workflow.
-- If commit-msg delivery is unconfirmed or diagnosis is needed, validate
-  the draft with
-  `cz check --message-length-limit 75 --message "feat(auth): Add login guard"`
-  before starting the commit. Observe whether a `commit-msg` hook is actually
-  installed; the configuration alone is not enforcement evidence. The remote
-  candidate also validates the authenticated contributor commit range.
+- 형식: `<type>[(<scope>)][!]: <Description>` (대괄호는 선택 항목 표기이며 리터럴 문자가 아닙니다).
+- 유형(Types): `.cz.toml`의 `change_type_map` 키가 실행 가능한 공식 유형 어휘입니다.
+- 설명(Description)은 영문 대문자로 시작하고 마침표로 끝나지 않아야 합니다. 본문(body)이 있으면 빈 줄 없는 단일 블록으로 작성하며, 문법 파서가 trailer로 오인하지 않도록 `word:` 접두사로 시작하는 본문 줄을 피하고 필요 시 문장을 다시 줄바꿈합니다(`--no-verify` 우회 금지). Trailer는 빈 줄 하나 뒤에 마지막으로 배치합니다. 허용 유형·메시지 문법·헤더 길이의 유일한 실행 정본은 `.cz.toml`입니다.
+- `commit-msg` 훅 전달이 미확인되었거나 진단이 필요하면 커밋 전 `cz check --message-length-limit 75 --message "feat(auth): Add login guard"`로 초안을 검증합니다. 실제 `commit-msg` 훅 설치 여부를 관찰해야 하며 설정 파일 존재만으로 강제 증거로 삼지 않습니다. 원격 후보 검증도 기여자 커밋 범위를 다시 확인합니다.
 
-Immediately before an ordinary commit, stage the reviewed changes and run:
+일반 커밋 직전에 리뷰된 변경을 스테이징하고 다음을 실행합니다.
 
 ```bash
 git commit -F /tmp/commit-message.txt
 ```
 
-Prepare the message file before the command above. The read-only
-pre-commit and commit-msg hooks actually observed on a normal commit check
-the final index and message, so the same style checks on the same input are
-not repeated beforehand. When delivery of the installed checks is
-unconfirmed or a diagnosis is needed,
-`scripts/validation/run-ci-precommit.sh --mode local-staged` checks an
-isolated copy of the index with the registered pins. That controller
-installs no hook and keeps the effective secret guard. On failure, fix,
-review the diff, restage, and commit normally; when the index changes, an
-earlier PASS is not reused. It never replaces a user-global hook or claims
-automatic enforcement from configuration alone.
+위 명령 전에 커밋 메시지 파일을 준비합니다. 일반 커밋 시 실제 관찰된 읽기 전용 pre-commit·commit-msg 훅이 최종 인덱스와 메시지를 검사하므로 동일 입력에 대한 스타일 검사를 사전에 중복 실행하지 않습니다. 설치된 훅의 전달이 미확인되었거나 진단이 필요한 경우 `scripts/validation/run-ci-precommit.sh --mode local-staged`로 등록된 핀을 사용해 인덱스 격리 사본을 점검합니다. 실패 시 수정·diff 검토·재스테이징 후 정상 커밋하며, 인덱스가 바뀌면 이전 PASS를 재사용하지 않습니다. 이 진단 도구는 사용자 전역 훅을 대체하지 않으며 설정만으로 자동 강제를 주장하지 않습니다.
 
-The diagnostic accepts the first staged tree before any branch commit and
-reports an empty staged scope as `NOT_APPLICABLE`, without invoking checks.
-It rechecks the source index tree and HEAD after inspecting the isolated
-candidate; drift requires a new run against the current input. Cancellation
-returns a signal exit and cleans its own temporary worktree. An unborn
-diagnosis uses an unreferenced empty base for that worktree and does not
-create or advance a source branch. These diagnostic results do not replace
-the installed normal commit or remote candidate checks.
+진단 모드는 브랜치 최초 커밋 전의 스테이징 트리(unborn index)도 수용하며 빈 스테이징 범위는 `NOT_APPLICABLE`로 보고합니다. 격리 후보 검사 후 원본 인덱스 트리와 HEAD를 재확인해 드리프트가 있으면 새 실행을 요구하며, 취소 시 시그널 종료와 함께 임시 워크트리를 정리합니다.
 
 ### 2. Branching Strategy
 
-- Protected baseline: `main`
-- Short-lived human branches use `<type>/<short-description>`, where `type` is
-  a `.cz.toml` change type; an existing intake Issue ID may precede the
-  description. Do not create a duplicate Issue or copy the Spec/Task merely to
-  satisfy a branch name.
-- Emergency hotfix branches use `hotfix/<short-description>` and preserve the
-  same PR, validation and explicit runtime authorization boundaries.
-- Automation branch exceptions: `renovate/**` and `codex/**` are allowed for
-  tool-generated PR branches only (Renovate is the sole dependency updater;
-  see [POL-0086](../../05.operations/02.policies/10.platform-and-backup/0086-dependency-version-management.md)). They must still merge through the PR
-  protocol and required checks.
-- Create a branch's linked worktree under the ignored `.worktrees/<branch>`
-  directory. Remove a worktree and its merged branch when the work ends. A
-  detached checkout that a script creates and removes inside its own scratch
-  directory is not a branch worktree.
-- Repository-modifying work runs on a work branch, or in its linked worktree
-  under `.worktrees/<branch>`, never on `main` directly (R84). Parallel
-  workers hold non-overlapping file leases, and the parent leaves a leased
-  file alone while the lease is held (R85). A check result is reused only
-  for a source-equivalent input (R86). Whether one pull request accumulates
-  several Tasks follows section 3 item 7.
-- Start a new branch or worktree from the latest committed state the work
-  builds on, normally `main` after the previous pull request merged. On
-  starting or resuming, bring the branch up to date, confirm the planned
-  change still applies to the current state, and optimize only a measured
-  bottleneck (R87). Never
-  stash, reset, discard, or force-commit uncommitted user work to make room;
-  stop and ask instead.
+- 보호 기준선: `main`
+- 단기 사람 작업 브랜치는 `<type>/<short-description>` 형식을 사용하며 `type`은 `.cz.toml` 변경 유형입니다. 기존 인테이크 Issue ID를 설명 앞에 둘 수 있으나, 브랜치명을 맞추려고 중복 Issue를 만들거나 Spec/Task를 복사하지 않습니다.
+- 긴급 핫픽스 브랜치는 `hotfix/<short-description>`을 사용하며 동일한 PR·검증·명시적 런타임 승인 경계를 유지합니다.
+- 자동화 브랜치 예외: `renovate/**`, `codex/**`는 도구 생성 PR 브랜치에만 허용되며(Renovate가 유일한 의존성 업데이터, [POL-0086](../../05.operations/02.policies/10.platform-and-backup/0086-dependency-version-management.md)), 동일하게 PR 절차와 필수 검사를 거쳐 병합합니다.
+- 브랜치별 연결 워크트리는 무시 경로 `.worktrees/<branch>` 아래에 생성하고 작업 종료 시 워크트리와 병합된 브랜치를 삭제합니다. 스크립트가 자체 임시 폴더에서 생성·삭제하는 detached 체크아웃은 브랜치 워크트리 규칙 대상이 아닙니다.
+- 저장소를 수정하는 모든 작업은 `main`에 직접 커밋하지 않고 작업 브랜치 또는 `.worktrees/<branch>` 연결 워크트리에서 수행합니다(R84). 병렬 워커는 겹치지 않는 파일 리스(lease)를 보유하며 리스 보유 중 부모는 해당 파일을 편집하지 않습니다(R85). 검사 결과 재사용은 소스 동등 입력에만 허용합니다(R86).
+- 새 브랜치나 워크트리는 직전 PR이 병합된 최신 커밋 상태(보통 `main`)에서 시작합니다. 착수·재개 시 기준선과 동기화하고 계획된 변경의 유효성을 확인하며 측정된 병목만 최적화합니다(R87). 공간을 비우려고 커밋되지 않은 사용자 작업을 stash·reset·폐기·강제 커밋하지 말고 중단 후 질문합니다.
 
 ### 3. Pull Request Protocol
 
-1. Self-review changes before opening or updating a PR.
-2. Which checks run before push, on the pull request and after merge, and how often, is owned by [Validation routing](../04.quality/0004-validation-routing.md).
-3. Link validation and result-only Task evidence checks are owned by [Validation routing](../04.quality/0004-validation-routing.md).
-4. For governance work, ensure linked stage docs remain accurate.
-5. Apply the [Completion Gate](0005-github-governance.md#7-completion-gate-github-specific) before declaring the PR done.
-6. Mark incomplete work as Draft/WIP and do not request final review until the PR is ready. Merge readiness and branch lifecycle belong to [GitHub governance section 3](0005-github-governance.md#3-merge-and-branch-discipline).
-7. A pull request carries the work of one Spec Package. It may hold several
-   of that Spec's Tasks as separate logical commits, and it never mixes
-   Specs.
-8. Keep commits atomic and reviewable. Document any cleanup proposal in the PR;
-   the recovery-commit and history-rewrite rules it must satisfy are owned by
-   [GitHub governance section 3](0005-github-governance.md#3-merge-and-branch-discipline).
-9. Request review only after self-review and programmatic checks pass. Summarize scope, risk, and how to verify so reviewers can act efficiently.
-10. Incorporate review feedback explicitly: resolve or reply to each finding, re-run affected checks, and record what changed before re-requesting review.
+1. PR을 생성하거나 갱신하기 전에 변경을 셀프 리뷰합니다.
+2. 푸시 전·PR·병합 후 실행할 검사와 빈도는 [Validation routing](../04.quality/0004-validation-routing.md)이 소유합니다.
+3. 링크 검증과 결과 전용 Task 증거 검사는 [Validation routing](../04.quality/0004-validation-routing.md)이 소유합니다.
+4. 거버넌스 작업 시 연결된 Stage 문서의 정확성을 유지합니다.
+5. PR 완료 선언 전에 [Completion Gate](0005-github-governance.md#7-completion-gate-github-specific)를 적용합니다.
+6. 미완료 작업은 Draft/WIP로 표시하고 준비 전 최종 리뷰를 요청하지 않습니다. 병합 준비도와 브랜치 생명주기는 [GitHub governance section 3](0005-github-governance.md#3-merge-and-branch-discipline)이 소유합니다.
+7. 하나의 PR은 하나의 Spec Package 작업만 담습니다. 동일 Spec의 여러 Task를 논리적 커밋으로 분리해 담을 수 있으나 서로 다른 Spec을 혼합하지 않습니다.
+8. 커밋은 원자적이고 리뷰 가능하게 유지하며, 정리 제안은 PR에 문서화하고 [GitHub governance section 3](0005-github-governance.md#3-merge-and-branch-discipline)의 복구 커밋·이력 재작성 규칙을 충족합니다.
+9. 셀프 리뷰와 자동 검사가 통과한 뒤에만 리뷰를 요청하고 범위·위험·검증 방법을 요약합니다.
+10. 리뷰 피드백은 항목별로 해결 또는 회신하고 영향받는 검사를 재실행해 변경 내역을 기록한 뒤 재리뷰를 요청합니다.
 
 ### 4. Operational Best Practices
 
-- Use `fix` for user-visible or operational defect corrections and include regression evidence.
-- Use `refactor` only for behavior-preserving structure changes and list checks that demonstrate unchanged behavior.
-- Reference issue IDs, ADR IDs, or plan/task IDs when applicable.
-- `.gitmessage` is an authoring aid for the `.cz.toml` grammar, which every
-  consumer reads: the `commit-msg` hook and the pull request commit-range
-  check. Only Git's and GitHub's automatic merge subjects are exempt
-  (`allowed_prefixes`), by the owner's decision of 2026-11-14, so a
-  `Merge branch 'main' into …` update commit passes; fixup and squash escapes
-  stay disabled. GitHub's synthetic candidate merge is outside the validated
-  contributor commit range.
-- Main-targeted release-preparation PRs maintain `CHANGELOG.md` in Keep a
-  Changelog form. No development push generates or publishes a changelog.
-- Future release tags are `v` plus strict SemVer (`.cz.toml` `tag_format`). Do
-  not push a tag independently; the release producer is defined in
-  [GitHub governance section 8](0005-github-governance.md#8-cicd-job-taxonomy). Earlier non-SemVer
-  refs ended with the P17 cutover
-  ([Document Retention and Retirement](0003-documentation-protocol.md#document-retention-and-retirement));
-  no ref is a current knowledge or recovery source, and deleting or rewriting
-  one needs the owner's approval for that ref.
-- A specific release publication still requires its exact version, commit,
-  approved target and recovery path. Select `RUN-0009` through the
-  [platform and backup runbook index](../../05.operations/03.runbooks/10.platform-and-backup/README.md).
+- 사용자 가시 결함이나 운영 장애 수정에는 `fix`를 사용하고 회귀 증거를 포함합니다.
+- 동작을 보존하는 구조 변경에만 `refactor`를 사용하고 동작 불변 검증 목록을 기재합니다.
+- 해당되는 경우 Issue ID, ADR ID, Plan/Task ID를 참조합니다.
+- `.gitmessage`는 `.cz.toml` 문법 작성 보조 파일이며 `commit-msg` 훅과 PR 커밋 범위 검사가 `.cz.toml`을 읽습니다. 2026-11-14 소유자 결정에 따라 Git·GitHub 자동 병합 제목(`allowed_prefixes`)만 예외로 허용하며 fixup/squash 우회는 비활성화 상태를 유지합니다.
+- `main` 대상 릴리스 준비 PR만 Keep a Changelog 형식으로 `CHANGELOG.md`를 갱신하며 개발 푸시에서는 체인지로그를 생성·배포하지 않습니다.
+- 향후 릴리스 태그는 `v` + 엄격 SemVer(`.cz.toml` `tag_format`)를 사용하며 태그를 단독 푸시하지 않습니다. 릴리스 생성 주체는 [GitHub governance section 8](0005-github-governance.md#8-cicd-job-taxonomy)에 정의되며, P17 컷오버 이전 비-SemVer 참조는 종료되었고([Document Retention and Retirement](0003-documentation-protocol.md#document-retention-and-retirement)) 삭제·재작성에는 소유자 승인이 필요합니다.
+- 개별 릴리스 배포에는 정확한 버전·커밋·승인 대상·복구 경로가 필요하며 [platform and backup runbook index](../../05.operations/03.runbooks/10.platform-and-backup/README.md)를 통해 `RUN-0009`를 선택합니다.
 
 ### 5. Agent Completion Commit Discipline
 
-- For repository-modifying agent work, the completion default is to create
-  logical Conventional Commits after verification and before declaring the task
-  done.
-- Split commits by reviewable concern: documentation evidence, runtime hook
-  behavior, validators, generated graph outputs, and similar units should not be
-  mixed unless they are inseparable.
-- Stage only files or hunks owned by the current task. Leave unrelated untracked
-  files and user changes untouched.
-- Do not commit when the user explicitly asks not to commit, the work is
-  exploratory or incomplete, required checks/approvals are missing, or committing
-  would include secrets or unrelated changes. In that case, report the reason and
-  remaining state.
+- 저장소를 수정하는 에이전트 작업의 완료 기본값은 검증 통과 후 완료 선언 전에 논리적 Conventional Commits를 생성하는 것입니다.
+- 불가분한 경우가 아니면 문서 증거, 런타임 훅 동작, 검증기, 생성 그래프 출력 등 리뷰 가능한 관심사별로 커밋을 분리합니다.
+- 현재 Task가 소유한 파일 또는 hunk만 스테이징하며 무관한 미추적 파일과 사용자 변경은 그대로 둡니다.
+- 사용자가 커밋 중단을 요청했거나, 작업이 탐색적·미완료 상태이거나, 필수 검사·승인이 누락되었거나, 시크릿·무관 변경이 포함될 경우 커밋하지 않고 사유와 잔여 상태를 보고합니다.
 
 ### Enforcement
 
 #### 6. Enforcement
 
-Changes that bypass checks or violate secret safety must not be merged.
-GitHub-specific enforcement rules (branch protection, required checks, CODEOWNERS, Actions security) are governed by [GitHub governance](0005-github-governance.md).
+검사를 우회하거나 시크릿 안전을 위반한 변경은 병합할 수 없습니다. 브랜치 보호, 필수 검사, CODEOWNERS, Actions 보안 등 GitHub 특화 강제 규칙은 [GitHub governance](0005-github-governance.md)가 소유합니다.
 
 #### 7. Git action stages
 
-The check run, observed or reused at each commit, push, pull request and merge stage is owned by [Validation routing](../04.quality/0004-validation-routing.md#git-action-stages). A commit's local-staged check keeps its staged-snapshot meaning in section 1: it checks an isolated copy of the staged snapshot, the index tree that `git write-tree` writes.
+커밋·푸시·PR·병합 단계별로 실행·관찰·재사용되는 검사는 [Validation routing](../04.quality/0004-validation-routing.md#git-action-stages)이 소유합니다. 커밋의 `local-staged` 검사는 1절의 스테이징 스냅샷(`git write-tree` 인덱스 트리 격리 사본) 의미를 유지합니다.
 
 #### Limits
 
-Only the commit grammar rows, the merge-subject exemption, the local staged diagnosis (R82) and the pre-push guard (R83) name a check, and deleting a historical ref rests on owner approval; the other rules name none.
+커밋 문법 행, 병합 제목 예외, `local-staged` 진단(R82), pre-push 가드(R83)만 검사기가 지정되어 있으며 역사적 참조 삭제는 소유자 승인에 의존하고 나머지 규칙은 별도 자동 검사기가 없습니다.
 
-- Commit standards outside the grammar (R2, R6-R8, R11-R14) name no check; the `cz check` route is an optional diagnosis, not enforcement.
-- Ordinary-commit and local-staged diagnosis rules (R15-R21) name no check; the local-staged run is an optional diagnosis.
-- Branching, worktree and new-branch-start rules (R22-R36) name no check.
-- Pull request protocol steps (R37, R46-R59) name no check; R38-R45 moved to [Validation routing](../04.quality/0004-validation-routing.md) and are not reused.
-- Operational best practices (R60-R64, R66-R72, R74-R75) name no check.
-- Deleting or rewriting a historical ref (R73) rests on the owner's approval for that ref.
-- Agent completion commit discipline (R76-R81) names no check.
-- Work branch, lease, check-reuse and refresh rules (R84-R87) name no check; the lease (R85) rests on the manual record of the change that assigns it.
-- The policy states that client hooks, including the `commit-msg` hook named for the grammar rows, can be bypassed with `--no-verify`.
-- Rules stated under Enforcement / Mechanisms are outside this table.
+- 문법 외 커밋 규칙(R2, R6-R8, R11-R14)은 자동 검사기가 없으며 `cz check`는 강제가 아닌 선택 진단 경로입니다.
+- 일반 커밋·`local-staged` 진단(R15-R21), 브랜치·워크트리(R22-R36), PR 절차(R37, R46-R59; R38-R45는 [Validation routing](../04.quality/0004-validation-routing.md)으로 이관), 운영 모범 사례(R60-R64, R66-R72, R74-R75), 에이전트 완료 커밋 규율(R76-R81), 작업 브랜치·리스·재사용·갱신 규칙(R84-R87)은 자동 검사기가 없습니다.
+- 역사적 참조 삭제·재작성(R73)은 소유자 승인에, 병렬 리스(R85)는 변경 수동 기록에 의존합니다.
+- 클라이언트 훅(`commit-msg` 포함)은 `--no-verify`로 우회 가능하므로 원격 검사가 병행됩니다.
+- Enforcement/Mechanisms의 서술은 규범 규칙 표 외부에 위치합니다.
 
 ## 상태 전이 및 승인 절차
 
 ### Owner
 
-`@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
+`@buenhyden`이 변경을 승인하고 `rules-engineer`가 리뷰합니다([approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
 
 ### Review Triggers
 
-Changes land in place with Task evidence; related documents:
+변경은 Task 증거와 함께 제자리 반영합니다. 관련 문서:
 
 - [Quality standards](../04.quality/0002-quality-standards.md)
 - [Validation routing](../04.quality/0004-validation-routing.md)
@@ -294,4 +208,4 @@ Changes land in place with Task evidence; related documents:
 
 ## 예외 처리 및 만료 규칙
 
-No exception is granted here; a separately authorized operation follows [Approval boundaries](../04.quality/0001-approval-boundaries.md).
+이 정책 자체는 예외를 부여하지 않으며, 별도 승인 작업은 [Approval boundaries](../04.quality/0001-approval-boundaries.md)를 따릅니다.

@@ -1,13 +1,13 @@
 ---
 title: "GitHub Governance Policy"
-version: "3.2.4"
+version: "3.2.5"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2027-01-02"
 artifact_id: "WS-PRC-0005"
 ---
 
@@ -17,16 +17,15 @@ artifact_id: "WS-PRC-0005"
 
 ### Objective
 
-Normative policy baseline aligning agent behavior with GitHub repository operations.
-A stricter rule in another canonical governance owner prevails over this document.
+AI Agent 동작을 GitHub 저장소 운영 규칙과 정렬하는 규범 정책 기준선입니다. 다른 정본 거버넌스 소유자의 더 엄격한 규칙이 본 문서보다 우선합니다.
 
 ### Authority
 
-This policy is the canonical owner of repository protection, pull requests, hosted workflows, and remote actions under [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence).
+이 정책은 [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence) 아래에서 저장소 보호, PR, 호스팅 워크플로 및 별도 승인된 원격 조치의 정본 소유자입니다.
 
 ### Applies To
 
-Repository protection, pull requests, hosted workflows, and separately authorized remote actions.
+저장소 보호 설정, Pull Request, 호스팅 GitHub Actions 워크플로 및 별도 승인된 원격 작업에 적용합니다.
 
 ## 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
 
@@ -145,118 +144,44 @@ Repository protection, pull requests, hosted workflows, and separately authorize
 
 ### 1. Repository Protection Contract
 
-- Agents must treat `main` as a protected branch: no direct pushes, no force pushes, no bypass of required checks.
-- This is an agent behavior contract, not evidence of applied GitHub settings.
-  Remote control-plane state remains `unverified` until it is authenticated and
-  read back for the named repository.
-- "No exceptions" is mandatory agent behavior even when GitHub admin enforcement or repository rulesets do not fully enforce the same boundary.
-- Remote branch protection and ruleset state must be authenticated and read
-  back before claiming enforcement. `.github/rulesets/main-protection.md`
-  records the target settings and dated authenticated read-backs; tracked
-  files do not prove applied control-plane state.
-- If remote enforcement is absent or unknown, agents must still follow protected-branch discipline locally and report the remote enforcement state as blocked or unverified; a protection detail not read back stays `unconfirmed` (R130).
-- Required status checks listed in `.github/rulesets/main-protection.md` define
-  the local desired contract. Agents must not declare a PR ready to merge
-  without separately verified remote checks, or must explicitly report that
-  remote verification is unavailable.
-- CODEOWNERS-triggered reviews are mandatory wherever remote protection enforces them. Agents must read the enforced state rather than assume it: when `require_code_owner_reviews` is enabled, an owned path's review must be obtained before merge; when it is disabled, `.github/CODEOWNERS` remains the ownership and review-routing record and no longer gates merges. Report which of the two applies; never record a review that protection did not require and no person gave.
+- 에이전트는 `main`을 보호 브랜치로 취급합니다(직접 푸시 금지, 강제 푸시 금지, 필수 검사 우회 금지).
+- 이 문서는 에이전트 행동 계약이며 실제 적용된 GitHub 설정 증거가 아닙니다. 원격 제어 평면 상태는 해당 저장소에 대해 인증 후 재조회(read-back)하기 전까지 `unverified`로 보고합니다.
+- GitHub 관리자 강제 또는 ruleset이 동일 경계를 완전히 강제하지 않더라도 "예외 없음"은 필수 에이전트 행동입니다.
+- 원격 보호 강제를 주장하려면 먼저 원격 브랜치 보호·ruleset 상태를 인증 조회해야 하며, `.github/rulesets/main-protection.md`가 목표 설정과 날짜별 인증 조회 결과를 기록합니다. 추적 파일만으로 적용 상태를 증명하지 못합니다.
+- 원격 강제가 없거나 미확인인 경우에도 로컬 보호 브랜치 규율을 지키고 원격 상태를 blocked 또는 unverified(미조회 세부 항목은 `unconfirmed`, R130)로 보고합니다.
+- `.github/rulesets/main-protection.md`의 필수 상태 검사가 로컬 목표 계약을 정의하며, 원격 검사를 별도 확인하거나 확인 불가 사실을 명시하지 않고 병합 준비 완료를 선언하지 않습니다.
+- CODEOWNERS 리뷰는 원격 보호(`require_code_owner_reviews`) 활성화 여부를 실제 조회해 적용합니다. 비활성화 상태에서는 `.github/CODEOWNERS`가 소유권·리뷰 라우팅 기록으로만 기능하며 병합 게이트가 아니므로 실제 적용 상태를 명시 보고합니다.
 
 ### 2. Pull Request and Review Contract
 
-Issues provide intake, coordination, and branch links. The current Task owns
-approval, evidence, and lifecycle state; closing an Issue, by hand or through
-a merged pull request's closing keyword, never transitions a Task or records
-acceptance. This repository uses no GitHub Project: with one developer,
-Issues cover intake and priority and Tasks cover execution, so a Project
-would only repeat Task state. Adding one, or an automation permission for it, needs the owner's approval
-naming it, and its fields stay coordination data, never Task execution authority.
-Keep Issue intake and priority plus Spec/Task links, without copying their
-full bodies or bidirectional state synchronization. A remote Issue, tag, or release mutation requires approval naming the exact
-target and action.
+Issues는 인테이크·조율·브랜치 링크 용도이며 승인·증거·생명주기 상태의 소유자는 현재 Task입니다. 수동 또는 병합 키워드로 Issue를 닫아도 Task 전이나 수용 기록이 되지 않습니다. 단독 개발자 환경에서 GitHub Project는 사용하지 않으며 추가나 자동화 권한 부여에는 소유자의 명시적 승인이 필요합니다. 원격 Issue·태그·릴리스 변경에는 대상과 동작을 명시한 승인이 필요합니다.
 
-- A PR is complete only when: (a) all required status checks pass, (b) all required code reviews are approved, (c) no unresolved `blocker` findings remain.
-- Draft/WIP PRs are allowed for collaboration; section 3 owns what that means for merge readiness.
-- Agents must not self-approve or bypass required reviewers.
-- This repository has one developer and no second reviewer. That risk is
-  handled by five parts together. The change's risk class is the one
-  [Review risk](../04.quality/0002-quality-standards.md#11-review-risk) defines, read with the
-  [change-type verification matrix](../04.quality/0004-validation-routing.md#change-type-verification-matrix)
-  and the [protected surfaces](../04.quality/0001-approval-boundaries.md#protected-surfaces).
-  The required `candidate-quality` check runs the static and contract checks.
-  A high-risk final diff is reviewed in a fresh context separate from the one
-  that wrote it, against the [diff review checklist](../../../.agents/prompts/diff-review.md);
-  a medium-risk diff gets one primary review by a read-only reviewer in a
-  fresh context who did not write it; a low-risk diff closes with the author
-  check that policy defines. The owner then accepts
-  each criterion explicitly in the Task's Criterion Acceptance, which a merge
-  is not. A rollback states the current procedure and the actual current
-artifact it returns to (R128); it does not require past Git history. The review
-  path calls no model-inference API, under the
-  [agentic policy](../../../.agents/governance/agentic.md#execution-rules). One person's review is never
-  recorded as two independent approvals, and an automated check, App, or
-  signature does not stand in for the owner's acceptance. No acceptance or
-  ADR decision requires a signed commit or tag; GitHub's signed-commit
-  protection is a separate server setting.
-- When agents propose changes, they must list which protected surfaces are touched and which review gates apply.
-- Git history is not a durable recovery source
-  ([Document Retention and Retirement](0003-documentation-protocol.md#document-retention-and-retirement)).
-  A current Task may name a temporary recovery commit while it is open (R35),
-  but must not turn a branch tip, expected SHA, checksum, or commit census
-  into a standing merge Gate.
+- PR 완료 조건: (a) 모든 필수 상태 검사 PASS, (b) 필수 코드 리뷰 승인, (c) 미해결 `blocker` 소견 0건.
+- Draft/WIP PR은 협업용으로 허용되며 병합 준비도는 3절 규칙을 따릅니다.
+- 에이전트는 셀프 승인하거나 필수 리뷰어를 우회하지 않습니다.
+- 단독 개발자 환경의 리뷰 위험은 다섯 요소로 통제합니다: [Review risk](../04.quality/0002-quality-standards.md#11-review-risk)·[change-type verification matrix](../04.quality/0004-validation-routing.md#change-type-verification-matrix)·[protected surfaces](../04.quality/0001-approval-boundaries.md#protected-surfaces) 분류, 필수 `candidate-quality` 정적·계약 검사, 고위험 최종 diff의 분리된 새 컨텍스트 독립 리뷰([diff review checklist](../../../.agents/prompts/diff-review.md)), 중위험 diff의 읽기 전용 독립 리뷰어 1차 리뷰, 그리고 Task Criterion Acceptance에서의 소유자 명시적 수용(병합 자체는 수용이 아님). 롤백은 과거 Git 이력이 아니라 현재 절차와 현재 아티팩트를 명시합니다(R128). 리뷰 경로는 [agentic policy](../../../.agents/governance/agentic.md#execution-rules)에 따라 모델 추론 API를 직접 호출하지 않으며, 1인의 리뷰를 2건의 독립 승인으로 기록하거나 자동 검사·App·서명으로 소유자 수용을 대체하지 않습니다.
+- 변경 제안 시 영향받는 보호 표면과 적용 리뷰 게이트를 명시합니다.
+- Git 이력은 지속 복구 원천이 아니며([Document Retention and Retirement](0003-documentation-protocol.md#document-retention-and-retirement)) 현재 Task가 임시 복구 커밋을 기록할 수 있으나(R35) 브랜치 팁·SHA·체크섬을 상시 병합 게이트로 전환하지 않습니다.
 
 ### 3. Merge and Branch Discipline
 
-This section is the single owner of merge and branch-lifecycle rules. Both the
-Git workflow policy and `.github/rulesets/main-protection.md` defer here; the
-ruleset file records the target settings and dated read-backs and issues no
-rule of its own.
+병합과 브랜치 생명주기 규칙의 단일 정본입니다. Git 워크플로 정책과 `.github/rulesets/main-protection.md` 모두 본 절을 따릅니다.
 
-- Deliver every change to `main` through a pull request. Agents do not push to
-  `main` directly, do not force-push it, and do not bypass a required check,
-  regardless of how few reviews protection currently requires.
-- Delete a branch only when all of the following hold: its approved change and
-  every referenced recovery commit are reachable from the delivered protected
-  branch, its linked worktree is clean, and the current request or the owner
-  asks for the deletion.
-- Long-lived branches other than `main` require explicit user authorization.
-- Do not rewrite a current Task's named recovery commit before integration. Use
-  a merge commit or fast-forward rather than rewriting referenced objects.
-  History cleanup beyond the completed feature branch requires explicit
-  authorization; the P17 history reset of 2026-12-16 was one such case and
-  authorizes no other.
-- Renovate pull requests (`renovate/**`) follow the same protocol. The branch
-  protection requires up-to-date branches and stays strict. Bring a Renovate
-  branch up to date by running Renovate (the `rebase` label or a new run), not
-  with GitHub update-branch.
-  Merge one dependency PR at a time, most security-relevant first. Never close a
-  Renovate PR by hand, because closing ignores that version; let Renovate close
-  it. A merged image change does not apply itself: the HOME recreate needs its
-  own approval, and CI does not build local images. The update rules and
-  procedure are owned by
-  [POL-0086](../../05.operations/02.policies/10.platform-and-backup/0086-dependency-version-management.md).
-  Whatever route adopts a version, its cooldown from publication is 7 days for
-  a minor or patch, 14 days or more for a major, 0 days for a security fix and
-  2 days (1 to 3) for a trusted publisher, confirmed against the exact advisory
-  and the publication timestamp (R129).
-- Draft or WIP pull requests are never merge-ready. They must list their
-  remaining work in the PR template.
-- Agents must never modify another agent's in-progress branch without explicit coordination.
+- `main`으로의 모든 변경은 PR을 통해 전달합니다. 보호 규칙의 리뷰 요구 수와 무관하게 직접 푸시·강제 푸시·필수 검사 우회를 금지합니다.
+- 브랜치 삭제는 승인된 변경과 참조 복구 커밋이 보호 브랜치에서 도달 가능하고 연결 워크트리가 깨끗하며 현재 요청 또는 소유자가 요청한 경우에만 수행합니다.
+- `main` 외 장기 브랜치 생성에는 명시적 사용자 승인이 필요합니다.
+- 통합 전 현재 Task의 복구 커밋을 재작성하지 말고 merge commit 또는 fast-forward로 통합합니다. 완료된 기능 브랜치 범위를 넘는 이력 정리에는 명시적 승인이 필요하며 2026-12-16 P17 이력 리셋은 다른 리셋을 승인하지 않습니다.
+- Renovate PR(`renovate/**`)도 동일 PR 절차를 따르며 엄격한 최신(up-to-date) 브랜치 보호를 유지합니다. 브랜치 최신화는 GitHub update-branch가 아닌 Renovate 실행(`rebase` 라벨 또는 재실행)으로 수행하고, 보안 우선순위가 높은 순서대로 한 번에 하나씩 병합합니다. 수동으로 닫으면 해당 버전이 무시되므로 Renovate가 닫도록 둡니다. 병합된 이미지 변경은 HOME 재적용을 자동 실행하지 않으며 별도 승인이 필요합니다([POL-0086](../../05.operations/02.policies/10.platform-and-backup/0086-dependency-version-management.md)). 의존성 채택 쿨다운은 배포 시점 기준 minor/patch 7일, major 14일 이상, High/Critical 보안 수정 0일, 신뢰 게시자 2일(1~3일)입니다(R129).
+- Draft/WIP PR은 병합 준비 상태가 아니며 잔여 작업을 PR 템플릿에 명시합니다. 다른 에이전트의 진행 중 브랜치는 명시적 조율 없이 수정하지 않습니다.
 
 ### 4. GitHub Actions Security Contract
 
-- Workflows must use least-privilege `GITHUB_TOKEN` — request only the permissions the job actually needs.
-- Prefer OIDC-based cloud credentials over long-lived secrets stored as repository secrets. When proposing or reviewing workflow changes, flag any use of long-lived cloud secrets as a `medium` finding.
-- Pin actions to a full commit SHA, not a tag, floating branch or `@latest`.
-  The repository setting `sha_pinning_required` enforces this on GitHub's side
-  since 2026-11-14.
-- `.github/workflow-contract.yml` records the locally verified manifest URL,
-  retrieval date, runtime, approved consumers, and security disposition for
-  every direct external Action. The focused checker
-  (`scripts/lib/gate/github_workflow_contract.py`) rejects unregistered Actions
-  and any runtime other than `node24` or `composite`.
-- Secrets must never appear in log output (`echo $SECRET`, `run: env`, etc.). Raise a `blocker` finding for any such pattern.
-- Untrusted input into `$GITHUB_ENV`, `$GITHUB_OUTPUT`, or `run:` interpolation is a security injection risk — raise a `blocker` finding.
-- Reusable workflows called from external repositories must be pinned and reviewed before use.
+- 모든 워크플로는 최소 권한 `GITHUB_TOKEN`만 요청합니다.
+- 장기 저장소 시크릿보다 OIDC 기반 클라우드 자격 증명을 우선하며 워크플로 리뷰 시 장기 시크릿 사용은 `medium` 소견으로 제기합니다.
+- 모든 외부 Action은 태그·브랜치·`@latest`가 아닌 40자리 전체 커밋 SHA로 고정합니다(`sha_pinning_required` 활성화).
+- `.github/workflow-contract.yml`은 직접 외부 Action의 매니페스트 URL·조회일·런타임·승인 소비자·보안 판정을 기록하며 `scripts/lib/gate/github_workflow_contract.py`가 미등록 Action과 `node24`/`composite` 외 런타임을 거부합니다.
+- 로그 출력에 시크릿 노출(`echo $SECRET`, `run: env` 등) 및 `$GITHUB_ENV`/`$GITHUB_OUTPUT`/`run:` 보간에 신뢰할 수 없는 입력 주입은 즉시 `blocker` 소견으로 차단합니다.
+- 외부 저장소 재사용 워크플로는 사용 전 SHA 고정과 리뷰를 거칩니다.
 
 ### 4.1 Runners and Automation Actors
 
@@ -300,113 +225,28 @@ for it.
 
 ### 5. Execution Boundary and Remote Mutation
 
-The local, remote PR and main execution boundary and the evidence boundary by change type are owned by [Validation routing](../04.quality/0004-validation-routing.md); the approved remote mutation protocol and tracked workflow definition boundary are owned by [Approval boundaries](../04.quality/0001-approval-boundaries.md#approved-remote-mutation-protocol).
+로컬·원격 PR·`main` 실행 경계와 변경 유형별 증거 경계는 [Validation routing](../04.quality/0004-validation-routing.md)이 소유하며, 승인된 원격 변경 프로토콜과 추적 워크플로 정의 경계는 [Approval boundaries](../04.quality/0001-approval-boundaries.md#approved-remote-mutation-protocol)가 소유합니다.
 
 ### 5.3 QA Definition Trust and Amendment
 
-A change to a QA definition ties the current owner's actual acceptance to
-that diff and revision, and records in the Task the source and revision of
-the trusted base definition it was compared with. The QA definitions are
-`.github/workflows/`, `.github/workflow-contract.yml`, `scripts/lib/gate/`,
-`scripts/validation/ci_gate_runner.py`, `scripts/validation/run-ci-gate.py`,
-the QA dependency pins, and `.pre-commit-config.yaml`. An ordinary documentation change does not
-add this approval step, and approval reuse follows
-[approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records).
-
-A success from a candidate running its own workflow, controller, and
-configuration never shows that the QA definition is unchanged or approved.
-The current `candidate-quality` is evidence of the candidate's run, not of
-a trusted base runner or of an independent approval of a definition change.
-Enforcing this boundary remotely needs a verification definition the
-candidate cannot modify, plus protection settings that consume its result,
-each separately approved, applied, and read back. A local revision of this
-policy is not an observation of such remote enforcement. Implementing it
-never checks out or runs candidate code in a privileged
-`pull_request_target` runner, and never creates a new App or credential
-implicitly.
+QA 정의(`.github/workflows/`, `.github/workflow-contract.yml`, `scripts/lib/gate/`, `scripts/validation/ci_gate_runner.py`, `scripts/validation/run-ci-gate.py`, QA 의존성 핀, `.pre-commit-config.yaml`)를 변경할 때는 해당 diff와 리비전에 소유자 실제 수용을 결합하고 비교 기준이 된 신뢰 정의의 출처·리비전을 Task에 기록합니다. 일반 문서 변경에는 이 승인 단계를 추가하지 않으며 승인 재사용은 [approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records)를 따릅니다. 후보가 자체 수정한 워크플로·컨트롤러를 통과한 결과만으로 QA 정의 무결성이나 독립 승인을 증명할 수 없으며, 원격 강제 구현 시 특권 `pull_request_target` 체크아웃이나 암묵적 App/자격 증명 생성을 금지합니다.
 
 ### 6. Local Instruction Authority
 
-- This repository does not adopt a GitHub-native instruction hierarchy for agent execution.
-- Instruction authority lives in repo-local assets only:
-  - root shims: `AGENTS.md`, `CLAUDE.md`
-  - governance SSoT: `.agents/`
-  - folder agent guides: the `AGENTS.md` files the Registry
-    `folder-agent-guide` profile lists, ranked below canonical governance and
-    routing only, per the [documentation protocol](0003-documentation-protocol.md#readme-and-agentsmd)
-  - authored adapters: `.claude/provider.md`, `.codex/provider.md`,
-    `.agents/providers/antigravity/provider.md`
-- Native runtime controls and generated projections consume that authority and
-  own none of it, per [bootstrap](../../../.agents/governance/bootstrap.md#authority-and-precedence):
-  `.claude/settings.json`, `.claude/hooks/`, `.claude/agents/`,
-  `.claude/skills/`, `.claude/output-styles/`, `.codex/hooks.json`,
-  `.codex/config.toml`, `.codex/agents/`, `.agents/hooks.json`,
-  `.agents/rules/`, `.agents/agents/`.
-- GitHub is used here for repository protection, PR workflow, and Actions execution; it is not the canonical home of agent instruction policy.
-- Any future GitHub-native instruction file must be treated as out-of-scope until the repository governance explicitly adopts it.
+- 본 저장소는 GitHub 네이티브 지침 계층을 채택하지 않습니다.
+- 지침 권한은 저장소 로컬 자산에만 존재합니다: 루트 심(`AGENTS.md`, `CLAUDE.md`), 거버넌스 정본(`.agents/`), 폴더 에이전트 가이드([documentation protocol](0003-documentation-protocol.md#readme-and-agentsmd)), 작성된 공급자 어댑터(`.claude/provider.md`, `.codex/provider.md`, `.agents/providers/antigravity/provider.md`).
+- 네이티브 런타임 제어 파일과 생성된 투영 파일(`.claude/{settings.json,hooks/,agents/,skills/,output-styles/}`, `.codex/{hooks.json,config.toml,agents/}`, `.agents/{hooks.json,rules/,agents/}`)은 소비자일 뿐 정책 권한을 소유하지 않습니다([bootstrap](../../../.agents/governance/bootstrap.md#authority-and-precedence)).
+- GitHub는 저장소 보호·PR 워크플로·Actions 실행 용도로만 사용하며 향후 GitHub 네이티브 지침 파일은 거버넌스의 명시적 채택 전까지 범위 외입니다.
 
 ### 8. CI/CD Job Taxonomy
 
-The [canonical phase matrix](../04.quality/0004-validation-routing.md#canonical-delivery-phase-matrix)
-owns stage responsibility, and [WS-AD-0003](../02.architecture/01.descriptions/0003-ci-cd-and-quality-gate-orchestration.md)
-describes the overall CI/CD and quality gate control-plane architecture. `.github/workflow-contract.yml` owns exact job
-identities, event/permission boundaries, selected prerequisites, gate DAG,
-change impact and immutable Action provenance. The generic focused checker
-compares workflow definitions to that one typed source instead of maintaining
-another copied job/action census.
+단계별 책임은 [canonical phase matrix](../04.quality/0004-validation-routing.md#canonical-delivery-phase-matrix)가, 전체 CI/CD 및 품질 게이트 제어 평면 아키텍처는 [WS-AD-0003](../02.architecture/01.descriptions/0003-ci-cd-and-quality-gate-orchestration.md)가 설명하며, 정확한 잡 ID·이벤트/권한 경계·게이트 DAG·변경 영향·Action 출처는 `.github/workflow-contract.yml`이 단일 타입 원천으로 소유합니다.
 
-The PR candidate invokes `changed` in shard jobs with read-only permissions
-and validated merge, base and head context. Routing prepares and digests one
-validated selection plan; `candidate-core` consumes that prepared plan
-(`needs: [candidate-routing]`), while `candidate-documents` starts only when
-routing selects document leaves (covering document governance regressions,
-`leaf.repo-metadata-base`, `leaf.repo-document-metadata`,
-`leaf.local-document-corpus-lifecycle`, and `leaf.operations-catalog` and
-`leaf.docs-traceability`, which every change selects) and omits unused Node, Docker and Compose
-prerequisite steps. `candidate-core`, `candidate-documents` and `main-security`
-cache `uv` controller dependencies keyed by `scripts/requirements-controller.lock`;
-`candidate-core` additionally caches `pre-commit` environments and, when the
-Node prerequisite is selected, `npm` dependencies. The required `candidate-quality` aggregate
-needs routing and every shard, and it reflects only the leaves routing selects
-as needed. It accepts a skipped document shard only after successful routing
-explicitly selects no leaves and the shard supplies no execution output. A
-missing, failed, cancelled or contradictory result fails the aggregate.
-Workflow concurrency cancels superseded runs only for `pull_request` events so
-rapid merges to `main` do not cancel in-flight `main-security` SARIF audits. No feature-push, title-edit or main full-profile rerun
-is registered: with merge commits only and strict up-to-date protection, the
-merged tree is the tree the candidate checked, and pull request titles never
-become commit subjects. The separate main security job writes only its SARIF result. Release
-publication is a main-only manual workflow, with `contents: write` restricted to
-its producer. It creates a SemVer tag and complete draft assets before publish;
-there is no second tag-push or moving-channel producer. Immutable releases are
-enabled on the repository since 2026-11-14, so a published release's tag and
-assets cannot change afterward.
-
-Greetings, stale-thread handling and PR labels are non-QA coordination jobs;
-`pr-labeler.yml` declares PR-scoped concurrency (`cancel-in-progress: true`) so
-rapid pushes do not duplicate triage runs, and computes `size/xs`..`size/xl`
-labels (excluding lockfiles and `graphify-out/`) alongside path labels from
-`.github/labeler.yml`. `greetings.yml` restricts both greeting jobs to
-`FIRST_TIME_CONTRIBUTOR` authors so maintainer pull requests and issues do not
-run redundant greeting jobs. Root `CONTRIBUTING.md` routes contributors and the
-GitHub UI to these canonical workspace policies without duplicating rules.
-Their pin, permission and event safety remain checked; they do not own candidate
-acceptance. External automatic security integrations require their own actual
-remote observation and are not disabled by editing tracked YAML.
-
-When job identity or required context changes, update workflow-contract,
-workflow YAML and tracked protection target together, then observe the remote
-state separately. A proposed required context is not effective protection.
-Never introduce an administrative bypass when source and remote state differ.
+PR 후보는 읽기 전용 권한으로 `changed` 프로필 샤드(`candidate-routing` → `candidate-core` 및 문서 리프 선택 시 `candidate-documents` → 집계 `candidate-quality`)를 실행합니다. `candidate-core`, `candidate-documents`, `main-security`는 `scripts/requirements-controller.lock` 키로 `uv` 의존성을 캐시하며 `pull_request` 이벤트에만 concurrency 취소를 적용해 빠른 `main` 병합 시 진행 중인 `main-security` SARIF 감사가 취소되지 않도록 합니다. 불변 릴리스(immutable releases)와 `main` 전용 수동 릴리스 워크플로(`contents: write` 격리)를 유지하며, `pr-labeler.yml`·`greetings.yml`·`stale.yml` 등 비-QA 잡은 후보 수용 권한이 없습니다. 잡 ID나 필수 컨텍스트 변경 시 workflow-contract, 워크플로 YAML, 추적 보호 목표를 함께 갱신하고 원격 상태를 별도 관찰합니다.
 
 ### Issues and Projects
 
-Issue forms (`.github/ISSUE_TEMPLATE/`) collect problem/request, priority and
-optional contract/execution links. Specs retain AC/contracts; Tasks retain
-actual commands, results, acceptance and authorization. The Project rule is in
-§2. GitHub's repository token cannot access Projects; do not add an App/PAT
-just to mirror Task state. See
-[Project automation](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/automating-projects-using-actions).
+Issue 양식(`.github/ISSUE_TEMPLATE/`)은 요청·우선순위·선택적 링크를 수집하고, Spec은 AC·계약을, Task는 실제 명령·결과·수용·승인을 유지합니다. Task 상태를 Projects에 미러링하기 위해 별도 App/PAT를 추가하지 않습니다([Project automation](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/automating-projects-using-actions)).
 
 ### References
 
@@ -419,45 +259,27 @@ just to mirror Task state. See
 
 #### 7. Completion Gate (GitHub-Specific)
 
-Before an agent declares any PR-related task complete, it must confirm:
+PR 관련 작업 완료 선언 전 다음 5가지를 확인하며, 미충족 항목이 있으면 상태를 `done`이 아닌 `blocked`로 유지합니다.
 
-1. All required status checks are green (or note which are pending and why), and remote branch protection state is verified or explicitly reported as unverified.
-2. All required reviews are approved (or note which are outstanding and who owns them).
-3. No `blocker` findings remain from code review or security audit.
-4. CODEOWNERS-triggered reviewers have been notified if paths are owned and remote protection enforces owner review; when it does not, state that instead of claiming a review.
-5. No secrets, long-lived credentials, or unpinned action references were introduced.
-
-If any gate is unmet, the task status is "blocked" not "done."
+1. 모든 필수 상태 검사 통과(대기 중이면 사유 명시) 및 원격 브랜치 보호 상태 확인 또는 `unverified` 명시.
+2. 필수 리뷰 승인 완료(미완료 시 소유자 명시).
+3. 코드 리뷰 및 보안 감사 `blocker` 소견 0건.
+4. 원격 보호가 강제하는 경우 CODEOWNERS 리뷰 통지·완료 확인(비활성화 시 사실대로 보고).
+5. 시크릿, 장기 자격 증명, 미고정 Action 참조 유입 0건.
 
 #### Limits
 
-Six rules name a check the policy ties to them (R60, R61, R104, R124, R125, R129); every other rule names none:
-
-- Protection and remote read-back: R1-R8, R130.
-- CODEOWNERS review: R9-R13.
-- Issues, Tasks and Projects: R14-R20, R120-R122.
-- PR completion, review and acceptance: R21-R34, R123.
-- Recovery, merge and branch discipline: R35-R44, R54-R56, R128.
-- Renovate and dependency updates: R45-R53; the cooldown (R129) names the release-age gate, which proves the wait only.
-- Remote reset writers, new-root checks and ref deletion: R131-R133; the actual freeze, run and ref read-back are recorded in the reset Task.
-- Actions security: R57-R59, R62-R65; runners and automation actors R126, R127.
-- Execution boundary, remote mutation, tracked workflow definitions and evidence by change type (R66-R88): moved to [Validation routing](../04.quality/0004-validation-routing.md) and [Approval boundaries](../04.quality/0001-approval-boundaries.md) and not reused here.
-- QA definition trust: R89-R98.
-- Local instruction authority: R99-R102.
-- CI/CD job taxonomy: R103, R105-R119.
-- Enforcement gap: tracked files do not prove applied control-plane state; remote protection stays `unverified` until authenticated read-back, and a proposed required context is not effective protection.
-- Enforcement gap: remote enforcement of QA definition trust needs a separately approved, applied and read-back verification definition and protection settings; a local revision of this policy observes none of it.
-- Rules stated under Enforcement (the GitHub-specific Completion Gate) are outside this table.
+6개 규칙(R60, R61, R104, R124, R125, R129)만 자동 검사기가 연결되어 있으며, 나머지 규칙(보호 조회 R1-R8/R130, CODEOWNERS R9-R13, Issues/Tasks R14-R20/R120-R122, PR 리뷰·수용 R21-R34/R123, 병합·브랜치 R35-R44/R54-R56/R128, Renovate R45-R53, 원격 리셋 R131-R133, Actions 보안 R57-R59/R62-R65/R126-R127, QA 정의 신뢰 R89-R98, 로컬 지침 권한 R99-R102, CI/CD 분류 R103/R105-R119; R66-R88은 [Validation routing](../04.quality/0004-validation-routing.md) 및 [Approval boundaries](../04.quality/0001-approval-boundaries.md)로 이관)은 리뷰·인증 조회에 의존합니다.
 
 ## 상태 전이 및 승인 절차
 
 ### Owner
 
-`@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
+`@buenhyden`이 변경을 승인하고 `rules-engineer`가 리뷰합니다([approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
 
 ### Review Triggers
 
-Changes land in place with Task evidence; related documents:
+변경은 Task 증거와 함께 제자리 반영합니다. 관련 문서:
 
 - [Provider index](../../../.agents/governance/providers/README.md)
 - [Claude adapter](../../../.claude/provider.md)
@@ -475,4 +297,4 @@ Changes land in place with Task evidence; related documents:
 
 ## 예외 처리 및 만료 규칙
 
-No exception is granted here; a separately authorized operation follows [Approval boundaries](../04.quality/0001-approval-boundaries.md).
+이 정책 자체는 예외를 부여하지 않으며, 별도 승인 작업은 [Approval boundaries](../04.quality/0001-approval-boundaries.md)를 따릅니다.

@@ -1,13 +1,13 @@
 ---
 title: "Agent Quality and Security Standards"
-version: "4.6.2"
+version: "4.6.3"
 type: "governance/workspace-quality-standard"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2027-01-01"
+updated: "2027-01-02"
 artifact_id: "WS-QUA-0002"
 ---
 
@@ -17,15 +17,15 @@ artifact_id: "WS-QUA-0002"
 
 ### Objective
 
-Universal quality gate for agent-driven changes in this repository.
+이 저장소에서 에이전트가 주도하는 모든 변경에 적용되는 보편적 품질 및 보안 게이트 기준입니다.
 
 ### Authority
 
-This policy is the canonical owner of change-specific verification, security, reliability, and quality routing under [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence).
+이 정책은 [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence) 하에서 변경별 검증, 보안, 신뢰성, 생성 산출물 최신성 및 로컬·원격 품질 라우팅의 정본 소유자입니다.
 
 ### Applies To
 
-Change-specific verification, security, reliability, generated freshness, and local or hosted quality routing.
+변경별 검증, 보안 베이스라인, 신뢰성 베이스라인, 생성 산출물 최신성 및 로컬·원격 품질 라우팅 전체에 적용됩니다.
 
 ## 품질 속성과 위험 등급
 
@@ -155,355 +155,140 @@ Change-specific verification, security, reliability, generated freshness, and lo
 
 | Grade | Description | Requirements                                                           |
 | :---- | :---------- | :--------------------------------------------------------------------- |
-| A     | Elite       | Accurate routing, valid commands, no policy conflicts, SSoT alignment  |
-| B     | Strong      | Mostly aligned with minor omissions                                    |
-| C     | Functional  | Works but has clarity or coverage gaps                                 |
-| D     | Weak        | Multiple stale references or ambiguous guidance                        |
-| F     | Failing     | Hardcoded secrets, broken governance links, contradictory instructions |
+| A     | Elite       | 정확한 라우팅, 유효한 명령어, 정책 충돌 없음, SSoT 정합성 확보         |
+| B     | Strong      | 대부분 정합하며 경미한 누락만 존재                                     |
+| C     | Functional  | 동작하나 명확성 또는 커버리지 공백 존재                                |
+| D     | Weak        | 다수의 구식 참조 또는 모호한 지침 존재                                 |
+| F     | Failing     | 하드코딩 시크릿, 깨진 거버넌스 링크, 상충하는 지침 존재                |
 
-Quality dimensions:
+품질 차원(Quality dimensions):
 
-- Actionability: instructions are concrete and testable.
-- Conciseness: avoid generic filler.
-- Accuracy: references match current repository structure.
+- 실행 가능성(Actionability): 지침은 구체적이고 검증 가능해야 합니다.
+- 간결성(Conciseness): 일반적 미사여구를 배제합니다.
+- 정확성(Accuracy): 모든 참조는 현재 저장소 구조와 일치해야 합니다.
 
 ### 2. Security Baseline
 
-- Never commit plaintext credentials, including in source-controlled configs.
-- Prefer secret managers or mounted secret files.
+- 평문 자격 증명(plaintext credentials)은 소스 제어 설정 파일을 포함해 절대 커밋하지 않습니다.
+- 시크릿 매니저나 마운트된 시크릿 파일을 우선 사용합니다.
+- 시크릿 스캔 허용 목록 계약은 `.agents/config/secret-scan-allowlist.json`(`schema_version: "1.0.0"`, 기본 `entries: []`)이 소유하며, `scripts/validation/check-secret-scan-allowlist.py`가 스키마 위반·만료 항목·필수 사유 누락 시 fail-closed(종료 코드 `2`)로 차단하고 `scripts/validation/verify-fast.sh`가 이를 자동 실행합니다.
 
-The product's runtime security is owned by the product, not by this workspace
-policy. Each former rule keeps its meaning at its product owner:
+제품의 런타임 보안 규칙은 이 워크스페이스 정책이 아니라 제품 소유 문서에 귀속되며, 각 이전 규칙의 의미는 아래 소유자가 유지합니다.
 
 | Former rule | Product owner |
 | --- | --- |
-| QUALITY-STANDARDS-R8, R15 (network boundaries and isolation) | [REQ-0014-FR-0001](../../01.requirements/0014-standardize-infra-net.md) and [Service Interface Network Policy](../../05.operations/02.policies/02.gateway-and-networking/0111-service-interface-network.md) |
-| QUALITY-STANDARDS-R9 (least-privilege runtime defaults) | [POL-0006-R43](../../05.operations/02.policies/01.common/0006-infrastructure-optimization-governance.md) |
-| QUALITY-STANDARDS-R10 (central authentication) | [REQ-0002-FR-0001 and FR-0002](../../01.requirements/0002-auth.md), with the Keycloak choice in [02-Auth Keycloak Operations Policy](../../05.operations/02.policies/03.identity-and-access/0014-keycloak.md) |
-| QUALITY-STANDARDS-R11 (least-privilege RBAC/ABAC) | [POL-0006-R45](../../05.operations/02.policies/01.common/0006-infrastructure-optimization-governance.md) |
-| QUALITY-STANDARDS-R13 (Docker secrets or OpenBao flow) | [REQ-0003-FR-0001 and FR-0002](../../01.requirements/0003-security.md) and [POL-0006-R2](../../05.operations/02.policies/01.common/0006-infrastructure-optimization-governance.md) |
-| QUALITY-STANDARDS-R14 (container hardening) | [POL-0006-R44](../../05.operations/02.policies/01.common/0006-infrastructure-optimization-governance.md), still a manual review expectation |
-| QUALITY-STANDARDS-R16 (TLS at ingress) | [REQ-0001-FR-0001 and FR-0003](../../01.requirements/0001-gateway.md) |
+| QUALITY-STANDARDS-R8, R15 (네트워크 경계 및 격리) | [REQ-0014-FR-0001](../../01.requirements/0014-standardize-infra-net.md) and [Service Interface Network Policy](../../05.operations/02.policies/02.gateway-and-networking/0111-service-interface-network.md) |
+| QUALITY-STANDARDS-R9 (최소 권한 런타임 기본값) | [POL-0006-R43](../../05.operations/02.policies/01.common/0006-infrastructure-optimization-governance.md) |
+| QUALITY-STANDARDS-R10 (중앙 인증) | [REQ-0002-FR-0001 and FR-0002](../../01.requirements/0002-auth.md), with the Keycloak choice in [02-Auth Keycloak Operations Policy](../../05.operations/02.policies/03.identity-and-access/0014-keycloak.md) |
+| QUALITY-STANDARDS-R11 (최소 권한 RBAC/ABAC) | [POL-0006-R45](../../05.operations/02.policies/01.common/0006-infrastructure-optimization-governance.md) |
+| QUALITY-STANDARDS-R13 (Docker secrets 또는 OpenBao 흐름) | [REQ-0003-FR-0001 and FR-0002](../../01.requirements/0003-security.md) and [POL-0006-R2](../../05.operations/02.policies/01.common/0006-infrastructure-optimization-governance.md) |
+| QUALITY-STANDARDS-R14 (컨테이너 하드닝) | [POL-0006-R44](../../05.operations/02.policies/01.common/0006-infrastructure-optimization-governance.md), 수동 리뷰 기준 유지 |
+| QUALITY-STANDARDS-R16 (인그레스 TLS) | [REQ-0001-FR-0001 and FR-0003](../../01.requirements/0001-gateway.md) |
 
-A change to any of them selects its checks through the
-[change-type verification matrix](0004-validation-routing.md#change-type-verification-matrix); the
-retired rule IDs are not reused.
+위 항목 변경 시 검증 선택은 [change-type verification matrix](0004-validation-routing.md#change-type-verification-matrix)를 따르며 은퇴한 규칙 ID는 재사용하지 않습니다.
 
 #### Bounded npm risk acceptance
 
-No npm risk acceptance is active. The single bounded acceptance for
-GHSA-vfj7-8cjw-p6xm was retired after GitHub withdrew the advisory on
-2026-10-23; the audit of the only tracked npm lock is
-`leaf.opsflow-smtp-npm-production-audit`, and the CI contract rejects an
-`npm_audit_acceptance` record. A new acceptance needs a reviewed policy
-amendment that names the advisory, locked chain, owner approval and an expiry
-no more than 30 days after approval, with negative fixtures. An acceptance is
-never a vulnerability fix or a branch protection bypass. Never use a skipped
-audit, lower threshold, continue-on-error, blanket package exception or
-omitted development audit.
+현재 활성화된 npm 위험 수용(risk acceptance)은 없습니다. `GHSA-vfj7-8cjw-p6xm`에 대한 단일 제한 수용은 2026-10-23 GitHub 권고 철회 후 은퇴되었으며, 유일한 추적 npm lockfile 감사는 `leaf.opsflow-smtp-npm-production-audit`가 수행하고 CI 계약은 모든 `npm_audit_acceptance` 레코드를 거부합니다. 새 수용이 필요하면 권고 ID, 잠금 체인, 소유자 승인, 승인 후 최대 30일 만료 및 부정 픽스처를 포함한 검토된 정책 개정이 필요합니다. 수용은 취약점 수정이나 브랜치 보호 우회가 아니며, 감사 생략·임계값 하향·`continue-on-error`·포괄 예외·개발 감사 누락은 금지됩니다.
 
-Remote PR candidate validation and review by [risk](#11-review-risk) own candidate acceptance, while
-main-push security remains a post-merge observation.
+후보 수락(candidate acceptance)은 원격 PR 후보 검증과 [risk](#11-review-risk) 기반 리뷰가 소유하며, `main` 푸시 보안 검사는 병합 후 관측으로 유지됩니다.
 
 ### 3. Reliability Baseline
 
-- Recurring QA covers current document forms, templates, frontmatter, identity,
-  relationships, links, lifecycle and preservation, plus this workspace's
-  Docker/Compose services, configuration and operations contracts.
-- A supporting parser, selector, style controller or release regression must
-  prove one of those current contracts. An agent answer score, a past migration
-  census or a completed Task's fixed hash is not a recurring quality contract.
-- Remove event-specific expectations for a completed document's current
-  status, wording or inventory, and contract assertions coupled only to a
-  retired file, helper or symbol. Current Registry validators and meaningful
-  boundary regressions own continuing guarantees; do not replace obsolete
-  expectations with another permanent forbidden-name list. Generic preserved
-  byte, recovery and compatibility proofs remain current contracts.
-- Explicit Skill evaluation may retain paired task/output/scoring/aggregate
-  evidence outside recurring repository QA. The evaluation README routes that
-  evidence; agentic policy owns authority and stop conditions. A representative
-  score is not whole-Skill coverage, runtime activation or Task acceptance.
-- Behavior changes require focused failure reproduction and regression evidence.
-  Wording-only changes require applicable content and style validation, not new
-  implementation tests or a universal coverage percentage.
-- **Coverage strategy (diff coverage + Node package floor)**: following Google
-  Testing Blog diff-coverage best practices (measuring changed executable lines
-  rather than blocking on legacy repository totals), changed Python files under
-  `scripts/` can be measured locally or in focused checks with
-  `python3 scripts/validation/check-python-diff-coverage.py --base-ref origin/main`
-  (zero-dependency stdlib `trace` + `ast` diff-coverage report; advisory by
-  default with `--min-coverage` opt-in enforcement). For Node packages,
-  `OpsflowSmtp` keeps its 80% line/branch/function floor through
-  `leaf.opsflow-smtp-node-coverage`. For rapid local pre-push and post-edit
-  checks, `bash scripts/validation/verify-fast.sh --changed` validates residual
-  temporary directories (`.workspace-tmp`, `.workspace`), touched Docker
-  Compose dry-run configs, Conftest Rego policies, changed Python lint/tests,
-  and `OpsflowSmtp` coverage.
-- Runtime health, live smoke, operator acceptance, backup and restore evidence
-  belong to their approved service Task. Compose render or static hardening does
-  not prove any of them. R40 states when an incident may become `resolved`.
-- Local-isolated readiness evidence (Compose readiness, sample-service supply
-  chain and local delivery) is an actual run, distinct from a static check
-  result; the current Task keeps a redacted summary of it. When and how those
-  lanes run is owned by
-  [Validation routing](0004-validation-routing.md#observed-cost-and-readiness-lanes).
-- Optimize QA in this order: remove duplicate leaves; separate document
-  content checks from validator regression tests; share parsing and Git reads
-  within one run; select by change impact; reuse only a provably equivalent
-  narrow result, matched on the full execution identity under the
-  [Execution Boundary](0004-validation-routing.md#execution-boundary); a difference in any part makes it a new observation. Compare a
-  reproducible measure before and after (run time, wait, installs, call count,
-  CPU, or cost); never call a change faster
-  without a number, and do not start with a large global cache or a new gate.
-- A non-functional requirement names one ISO/IEC 25010 quality
-  characteristic and a measure in the ISO/IEC 25023 sense: what is measured,
-  the unit, the environment, and the acceptance value. The Requirement
-  template carries that line. A characteristic left out states why it does
-  not apply, and no threshold is forced on every project. This adds no
-  separate compliance gate.
-- Retire one-time QA in this order: transfer a continuing guarantee to its
-  current owner; remove callers and registration; remove exclusive helpers,
-  fixtures and tests; preserve useful actual results in existing Task/history.
-- Stage 98 holds only the deprecated durable records that the
-  [documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement)
-  admits (R213), and none today. Its Stage 98-specific check is corpus lifecycle
-  occupancy, which fails on any other tracked file except the README; the README is
-  checked like any other README. No archive integrity, retention, recovery,
-  Tombstone, migration-ledger or archive-link check exists.
-- Shared implementation libraries under `scripts/lib/` and executable QA
-  owners retain meaningful test evidence. A nonmutating companion library
-  outside that shared surface may be retained through a proven current
-  consumer without creating a dedicated purpose-excluded QA suite. Mutation,
-  missing consumers, unsafe paths and invalid import claims remain rejected
-  by the manifest contract; this grants no runtime acceptance.
-- A library's behavioral evidence is judged by its tracked, admitted test owner
-  and actual API/fixture use. Directory mirroring is the default organization,
-  not a second mandatory evidence source. A registered cross-module or
-  entrypoint test may own that behavior without a duplicate library smoke.
-  Source-token bans, test-of-test census scans and retired filename assertions
-  do not substitute for current mutation, preservation or parser behavior.
-- Age, filenames, test counts and failing results alone are not deletion
-  criteria. A removed check must have a disposition and any continuing owner.
-  Failed required checks remain failures until repaired or deliberately retired
-  under the approved contract.
-- When an implementation contradicts its canonical rule, record the conflict,
-  the decision and the change order in the current Task, or in the change
-  description when no Spec applies, and change the
-  producer, reader, schema, current guidance and tests in one logical change.
-  Never make the check pass by editing only its test expectation or by only
-  relaxing the rule, and never adopt an unapproved test constant as policy.
-  Changing the canonical rule itself needs its owner's approval under
-  [approval boundaries](0001-approval-boundaries.md#authorization-source-and-records).
-- Select the independent review the change risk needs and the minimum checks
-  its changed owners select. Do not repeat a full check sweep, mirror
-  boilerplate across documents, or repeat a reviewer pass over unchanged
-  input, and do not add QA unrelated to the product's purpose.
-- Never hide a validator failure by deleting the check or the content it
-  reports. When the check itself is excessive or wrong, correct it together
-  with its canonical rule as above.
+- 정기 QA는 현행 문서 형식·템플릿·프런트매터·식별자·관계·링크·수명주기·보존 규칙과 본 워크스페이스의 Docker/Compose 서비스·설정·운영 계약을 포괄합니다.
+- 보조 파서, 셀렉터, 스타일 컨트롤러 또는 릴리스 회귀 테스트는 위 현행 계약 중 하나를 증명해야 합니다. 에이전트 응답 점수, 과거 마이그레이션 집계 또는 완료된 Task의 고정 해시는 정기 품질 계약이 아닙니다.
+- 완료된 문서의 상태·문구·목록에 묶인 이벤트성 기대치나 은퇴 파일·헬퍼·심볼에만 결합된 단언은 제거합니다. 현행 레지스트리 검증기와 의미 있는 경계 회귀 테스트가 지속적 보장을 소유하며, 구식 기대치를 영구 금지명 목록으로 대체하지 않습니다. 일반적 바이트 보존·복구·호환성 증명은 현행 계약으로 유지합니다.
+- 명시적 스킬 평가(Skill evaluation)는 정기 저장소 QA 외부에 짝지어진 task/output/scoring/aggregate 근거를 보존할 수 있으며, 평가 README가 경로를 안내하고 에이전트 정책이 권위와 중단 조건을 소유합니다. 대표 점수는 스킬 전체 커버리지나 런타임 활성화·Task 인수가 아닙니다.
+- 동작 변경은 집중 실패 재현과 회귀 근거가 필요합니다. 문구만 바꾸는 변경은 적용 대상 콘텐츠·스타일 검증만 필요하며 신규 구현 테스트나 일괄 커버리지 수치를 강제하지 않습니다.
+- **커버리지 전략(diff coverage + Node 패키지 하한)**: Google Testing Blog의 diff-coverage 모범 사례에 따라 변경된 Python 실행 행은 `python3 scripts/validation/check-python-diff-coverage.py --base-ref origin/main`(표준 라이브러리 `trace` + `ast`, 기본 권고 모드 및 `--min-coverage` 선택 강제)로 측정합니다. Node 패키지 `OpsflowSmtp`는 `leaf.opsflow-smtp-node-coverage`로 80% line/branch/function 하한을 유지합니다. 빠른 로컬 검증은 `bash scripts/validation/verify-fast.sh --changed`가 금지 경로·`.workspace-tmp/` 잔여물·시크릿 허용 목록 계약(`check-secret-scan-allowlist.py`)·변경된 Compose dry-run·Conftest Rego·Python 린트/테스트 및 `OpsflowSmtp` 커버리지를 통합 확인합니다.
+- 런타임 헬스, 라이브 스모크, 운영자 인수, 백업 및 복구 증거는 승인된 서비스 Task에 속합니다. Compose 렌더나 정적 하드닝만으로는 이를 증명할 수 없습니다. 인시던트의 `resolved` 전환 조건은 R40을 따릅니다.
+- 로컬 격리 준비성 증거(Compose readiness, sample-service 공급망, 로컬 배포 리허설)는 정적 검사와 구분되는 실제 실행이며 현재 Task에 마스킹된 요약만 기록합니다. 실행 조건과 방식은 [Validation routing](0004-validation-routing.md#observed-cost-and-readiness-lanes)이 소유합니다.
+- QA 최적화는 다음 순서로 수행합니다: 중복 리프 제거 -> 문서 콘텐츠 검사와 검증기 회귀 테스트 분리 -> 단일 실행 내 파싱·Git 읽기 공유 -> 변경 영향 기반 선택 -> [Execution Boundary](0004-validation-routing.md#execution-boundary)의 전체 실행 식별자가 일치하는 좁은 결과만 재사용. 최적화 주장은 반드시 실행 전후 계측 수치로 비교하며 수치 없이 빠르다고 주장하거나 대형 전역 캐시·신규 게이트부터 도입하지 않습니다.
+- 비기능 요구사항(NFR)은 ISO/IEC 25010 품질 특성 1개와 ISO/IEC 25023 측정 기준(대상, 단위, 환경, 허용 기준)을 명시합니다. 제외하는 특성은 사유를 적고 프로젝트 전체에 일괄 임계값을 강제하지 않으며 별도 준수 게이트를 신설하지 않습니다.
+- 일회성 QA 은퇴는 지속 보장을 현행 소유자로 이전 -> 호출자·등록 제거 -> 전용 헬퍼·픽스처·테스트 삭제 -> 유용한 실제 결과를 기존 Task/이력에 보존하는 순서로 진행합니다.
+- Stage 98은 [documentation protocol](../03.process/0003-documentation-protocol.md#document-retention-and-retirement)의 R213이 허용하는 `deprecated` 영구 레코드만 보관하며, 코퍼스 수명주기 점유 검사가 README 외 비허용 추적 파일을 실패 처리합니다.
+- `scripts/lib/` 공유 라이브러리와 실행 가능 QA 소유자는 의미 있는 테스트 근거를 유지합니다. 비변이 보조 라이브러리는 입증된 현행 소비자를 통해 유지할 수 있으며, 변이·소비자 누락·안전하지 않은 경로·부정확한 import 선언은 매니페스트 계약이 거부합니다.
+- 라이브러리 동작 근거는 추적·수락된 테스트 소유자와 실제 API/픽스처 사용으로 판단합니다. 디렉터리 미러링은 기본 구조일 뿐 이중 근거 의무가 아니며, 소스 토큰 금지·테스트 집계 스캔·은퇴 파일명 단언은 동작 검증을 대체하지 못합니다.
+- 연수·파일명·테스트 수·실패 결과만으로 검사를 삭제하지 않습니다. 제거된 검사는 처분과 지속 소유자를 가져야 하며 실패한 필수 검사는 수리되거나 승인 계약에 따라 의도적으로 은퇴될 때까지 실패로 유지됩니다.
+- 구현이 정본 규칙과 충돌하면 현재 Task(또는 변경 설명)에 충돌·결정·변경 순서를 기록하고, 생산자·소비자·스키마·현행 지침·테스트를 하나의 논리 변경으로 함께 수정합니다. 테스트 기대치만 고치거나 규칙만 완화해 통과시키지 않으며, 정본 규칙 변경 자체는 [approval boundaries](0001-approval-boundaries.md#authorization-source-and-records)에 따라 소유자 승인이 필요합니다.
+- 변경 위험도에 맞는 독립 리뷰와 변경 소유자가 선택하는 최소 검사만 수행하며, 전체 스위트 재실행이나 미변경 입력에 대한 반복 리뷰, 제품 목적과 무관한 QA 추가를 금지합니다.
+- 검증기 실패를 검사나 대상 콘텐츠 삭제로 숨기지 않습니다. 검사 자체가 과도하거나 틀렸다면 R65-R69에 따라 정본 규칙과 함께 교정합니다.
 
 ### 4. Execution Boundary
 
-Which checks run at which boundary, how often, and the heavy-check and full-audit budgets are owned by [Validation routing](0004-validation-routing.md).
+어떤 검사가 어떤 경계에서 얼마나 자주 실행되는지와 무거운 검사·전체 감사 예산은 [Validation routing](0004-validation-routing.md)이 소유합니다.
 
 #### Canonical delivery phase matrix
 
-The delivery phase matrix and the Git-event check stages are owned by [Validation routing](0004-validation-routing.md#canonical-delivery-phase-matrix).
+전달 단계 매트릭스와 Git 이벤트 검사 단계는 [Validation routing](0004-validation-routing.md#canonical-delivery-phase-matrix)이 소유합니다.
 
 ### 8. Workflow and Language Routing
 
-- Follow the sole load order in [bootstrap](../../../.agents/governance/bootstrap.md#canonical-load-order).
-- Follow repeatable orchestration in [workflows](../../../.agents/governance/workflows.md).
-- Apply the document language priority in
-  [document language](../03.process/0003-documentation-protocol.md#document-language) and the
-  README navigation rule in
-  [README navigation](../03.process/0003-documentation-protocol.md#readme-navigation).
-- Resolve write permission through [approval boundaries](0001-approval-boundaries.md).
+- [bootstrap](../../../.agents/governance/bootstrap.md#canonical-load-order)의 단일 로드 순서를 따릅니다.
+- 반복 가능한 오케스트레이션은 [workflows](../../../.agents/governance/workflows.md)를 따릅니다.
+- [document language](../03.process/0003-documentation-protocol.md#document-language)의 문서 언어 우선순위와 [README navigation](../03.process/0003-documentation-protocol.md#readme-navigation) 규칙을 적용합니다.
+- 쓰기 권한은 [approval boundaries](0001-approval-boundaries.md)로 해석합니다.
 
 ### 9. Completion Routing
 
-Use only [before completion](0003-task-checklists.md#before-completion). Its conditional
-harness, evidence, documentation, and controlled-gate clauses determine which
-quality checks apply. PR-specific completion remains owned by the Completion
-Gate in [GitHub governance](../03.process/0005-github-governance.md#7-completion-gate-github-specific).
+완료 확인에는 [before completion](0003-task-checklists.md#before-completion)만 사용합니다. 조건부 하네스·증거·문서·제어 게이트 조항이 적용할 품질 검사를 결정하며, PR 특화 완료 게이트는 [GitHub governance](../03.process/0005-github-governance.md#7-completion-gate-github-specific)가 소유합니다.
 
 ### 6. Generated-Artifact Freshness
 
-Some artifacts are generated from repository content and must be regenerated as
-part of QA before completion. Treat regeneration as a verification step, not an
-optional cleanup.
+저장소 콘텐츠로부터 생성되는 산출물은 완료 전 QA의 일부로 재생성해야 합니다. 재생성은 선택적 정리가 아니라 필수 검증 단계입니다.
 
-- **Generated path indexes**: none exist. The repo-local LLM Wiki and its two
-  tracked outputs were retired on 2026-09-10 with their generator, so adding,
-  removing, or renaming a document no longer carries a regeneration step.
-- **Knowledge graph**: `graphify-out/` is local generated intelligence and is
-  not tracked. `.gitignore` governs the whole directory, so a rebuild produces
-  no diff, needs no commit, and cannot conflict with the `pre-commit`
-  intermediate stash. Refresh it with one-shot `graphify update .` when the CLI
-  is available, which costs no API tokens, and report when it is skipped. Do not
-  re-track it: a rebuild replaced a 148 MiB blob on every graph-touching commit,
-  and a clone can regenerate it. The `pre-commit` file hooks still carry
-  `exclude: '^graphify-out/'` so a formatter never reaches the working copy.
-- **General rule**: never hand-edit a generated artifact to pass a check. Re-run
-  its generator and commit the generated result as a separate logical unit.
+- **생성 경로 인덱스**: 없음. 저장소 로컬 LLM Wiki와 그 추적 출력 2건은 2026-09-10 생성기와 함께 은퇴되어 문서 추가·삭제·개명 시 별도 인덱스 재생성 단계가 없습니다.
+- **지식 그래프(`graphify-out/`)**: 로컬 생성 산출물이며 `.gitignore`로 미추적 유지합니다. CLI가 있으면 API 토큰 비용이 없는 단발 `graphify update .`로 갱신하고 건너뛴 경우 보고합니다. 매 커밋 148 MiB blob 교체를 막기 위해 다시 추적하지 않으며, `pre-commit` 훅은 `exclude: '^graphify-out/'`를 유지합니다.
+- **일반 규칙**: 생성 산출물을 검사 통과용으로 수동 편집하지 않고 반드시 생성기를 재실행한 뒤 별도 논리 단위로 커밋합니다.
 
 #### Review and Evidence-Update Reuse
 
-Final review and evidence-update reuse follow
-[Workflows](../../../.agents/governance/workflows.md#review-scope-and-evidence-updates), including affected
-slice revalidation and mandatory protected-surface expertise. An evidence-only
-Task update does not create another independent source-review gate.
+최종 리뷰와 근거 갱신 재사용은 영향 슬라이스 재검증과 보호 표면 전문가 리뷰를 포함해 [Workflows](../../../.agents/governance/workflows.md#review-scope-and-evidence-updates)를 따릅니다. 근거 전용 Task 갱신은 별도의 독립 소스 리뷰 게이트를 만들지 않습니다.
 
 #### Fixture Ownership
 
-Focused fixtures are appropriate when a current lifecycle, parser or gate
-contract changes. Reuse focused valid/invalid cases for the changed invariant; do not
-require model execution or a second all-files sweep for wording-only edits.
-Retain negative cases for authorization, ownership, symlinks, and fail-closed
-execution. A smaller suite must not mean missing behavioral coverage.
+현행 수명주기·파서·게이트 계약이 바뀌면 집중 픽스처를 사용하고, 변경된 불변식의 유효/무효 사례를 재사용합니다. 문구 수정만으로 모델 실행이나 두 번째 전체 스캔을 요구하지 않습니다. 권한·소유권·심볼릭 링크·fail-closed 실행에 대한 부정 사례는 반드시 유지하며, 스위트 축소가 동작 커버리지 누락으로 이어져서는 안 됩니다.
 
 ### 10. Formatting and Linting Ownership
 
-At commit time, end-of-file and trailing whitespace are checked by
-read-only checkers, Ruff format and Oxfmt run with `--check`, and markdownlint with `fix: false`. When a fix is needed, run the
-registered `scripts/validation/check-text-style.py --write`,
-`ruff format`, `oxfmt`, or `markdownlint-cli2 --fix` separately on named files.
-Review the fix diff, restage only the needed files or hunks, and commit
-normally. A checker must never add unstaged content to the index on its own,
-and no separate formatting tool is added.
+커밋 시점에는 줄 끝 공백·EOF 검사가 읽기 전용으로 실행되며 Ruff format과 Oxfmt는 `--check`, markdownlint는 `fix: false`로 실행됩니다. 수정이 필요하면 지정 파일에 대해 `scripts/validation/check-text-style.py --write`, `ruff format`, `oxfmt`, `markdownlint-cli2 --fix`를 별도로 실행한 뒤 변경 diff를 검토하고 필요한 파일·헝크만 다시 스테이징하여 정상 커밋합니다. 검사기가 미스테이징 내용을 자동으로 인덱스에 추가해서는 안 되며 별도 포매팅 도구를 추가하지 않습니다.
 
-- `.pre-commit-config.yaml` owns shared formatter and linter invocations;
-  registered project-local package scripts own their actual package scope.
-  A config file alone does not establish an executing owner. Formatting rewrites
-  bytes; linting reports defects, and a syntax/security check is not a formatter.
-  Keep one formatting owner per file scope; a scope can have no formatter.
-- Check commands must preserve authored source. Use supported check options;
-  Agent-invoked all-files pre-commit runs use the controlled isolated final-QA
-  boundary and report any resulting diff. Normal automatic Git commit hooks
-  retain their existing authorization and must not be bypassed. Explicit
-  fixes are reviewed separately and a second formatting pass must be unchanged.
-  Ruff format is the Python formatter and `ruff check` is the Python linter.
-  Both are registered hooks and both are pinned in `ruff.toml`, which owns the
-  format settings and the selected lint rules with the measurement behind each
-  selection and each exception. ty is the Python type checker; `ty.toml` names
-  each rule that stays off and why. Only `ty: ignore[rule]` silences a finding;
-  a mypy-style `type: ignore` does nothing. No other Python linter, formatter or type
-  checker is used.
-  Oxfmt is the JavaScript and TypeScript formatter and Oxlint is their linter,
-  pinned in `.oxfmtrc.json` and `.oxlintrc.json`. Oxfmt also owns the line
-  endings, trailing whitespace and final newline of those files, so the generic
-  text checks exclude them. ESLint and Prettier are not used. JavaScript inside
-  an n8n workflow JSON or a Python generator has no formatter.
-- Formatting settings are pinned in the repository, not left to a tool default
-  or to whichever version a machine has. `ruff.toml` pins Python and
-  `.oxfmtrc.json` JavaScript and TypeScript.
-- A repository-registered agent editor hook reports formatting defects and
-  does not rewrite files.
-  An explicit fix command may format a file only in agreement with the
-  registered owner. Where a hook lives outside the repository and cannot be registered,
-  the repository states its own boundary in the tool's ignore file. Oxfmt reads a
-  `.prettierignore` too, so none may exist here.
-- Do not add a second tool over a file type that already has an owner. Two
-  formatters on one file type is a conflict, not redundancy.
-- A registered formatter or linter carries a `files` selector that names the
-  scope it owns. A tool that reads more file types than its owner declares is
-  the same defect as a second owner: `ruff format` also reformats Python
-  fenced inside Markdown, and invoked without that selector it rewrote a
-  frozen archive body. The selector, not the invoker's memory, is the boundary.
-- A validator must not depend on where a line breaks. A check that a formatter
-  can break was satisfied by typography rather than by content, and the
-  exemption belongs on the line as a stated marker.
-- Adopting or changing a formatter reformats the corpus once, in its own
-  commit, after every check that the reformatting would break is fixed.
+- `.pre-commit-config.yaml`이 공유 포매터·린터 실행을 소유하고, 등록된 프로젝트 로컬 패키지 스크립트가 해당 패키지 범위를 소유합니다. 설정 파일만으로는 실행 소유권이 성립하지 않으며, 파일 범위당 하나의 포매팅 소유자만 유지합니다.
+- Python은 `ruff.toml`에 고정된 Ruff format·`ruff check`와 `ty.toml`에 고정된 `ty`만 사용합니다(`ty: ignore[rule]`만 유효, `type: ignore` 무효). JavaScript/TypeScript는 `.oxfmtrc.json`·`.oxlintrc.json`에 고정된 Oxfmt·Oxlint만 사용하며(ESLint/Prettier 미사용, `.prettierignore` 금지) Oxfmt가 줄 끝·공백·EOF까지 소유합니다.
+- 포매팅 설정은 도구 기본값이나 머신 버전에 맡기지 않고 저장소 설정에 고정합니다. 저장소 등록 에이전트 편집 훅은 결함만 보고하고 기본적으로 파일을 덮어쓰지 않으며(명시적 opt-in 포맷만 등록 소유자 합의 하에 허용), 모든 등록 포매터·린터는 `files` 셀렉터로 소유 파일 유형을 엄격히 제한합니다.
+- 검증기는 줄바꿈 위치에 의존하지 않아야 하며, 예외 마커는 해당 줄에 명시합니다. 포매터 도입·변경 시에는 깨지는 검사를 먼저 수정한 뒤 별도 커밋 1건으로 코퍼스를 일괄 포맷합니다.
 
 ### 11. Review Risk
 
-Every change gets the review its risk class requires (R244-R247). Classify
-actual consequence and authority, not the filename, line count or membership
-of a protected path. A change is high-risk when it alters approval or write
-authority, a secret/public or isolation boundary, destructive or migration
-behavior, concurrency, CI result integrity, or normative policy or
-shared-contract meaning. A validator, gate, hook, role or Registry change with
-one of those effects is high-risk; a correction that changes none is not
-high-risk merely because of its location.
+모든 변경은 위험 등급에 맞는 리뷰를 받습니다(R244-R247). 파일명·행 수·보호 경로 여부 자체가 아니라 실제 영향과 권위 변화로 등급을 분류합니다. 승인·쓰기 권위, 시크릿/공개·격리 경계, 파괴적·마이그레이션 동작, 동시성, CI 결과 무결성, 규범 정책·공유 계약 의미를 바꾸면 고위험(high-risk)으로 분류해 미구현 독립 리뷰어 1인의 읽기 전용 리뷰와 필요한 경계 전문가 리뷰를 받습니다.
 
-A remaining executable-code or test change, such as a non-destructive
-operations command, narrow parser or document-relation logic, is medium-risk.
-Other nonnormative changes are low-risk: an ordinary document or README
-correction, or a fact-checked Task evidence or acceptance record that changes
-no rule, criterion, scope or approval meaning.
+그 외 실행 코드·테스트 변경은 중위험(medium-risk)으로 새 컨텍스트의 미작성 리뷰어 1인 기본 리뷰를 받습니다. 일반 문서·README 수정이나 규칙·범위·승인 의미를 바꾸지 않는 사실 기반 Task 근거 기록은 저위험(low-risk)으로 집중 검사와 작성자 점검(비교 대상과 미검사 항목 명시; 독립 리뷰로 호칭 금지)으로 마감할 수 있습니다. 등급이 모호하면 더 높은 등급을 적용합니다.
 
-The [protected-surface evidence](0001-approval-boundaries.md#protected-surfaces), explicit
-specialist-review duties and operator authorizations still apply at their
-own boundaries. Classification does not waive them or authorize an operation.
-An already authorized commit, push, PR or merge does not by itself change the
-source risk or require another review of unchanged source. Actual operational
-execution remains separate from source review and owner acceptance.
-
-A high-risk change gets one independent review, with any boundary specialist
-review it needs. A medium-risk change gets one primary review against the
-governing criteria and the recorded check results, with no specialist unless
-an actual boundary appears. A low-risk change closes with its focused checks
-and an author check. A reviewer does not rerun a check whose input is
-unchanged, and an evidence-only commit after review needs no new review. A
-review run after merge is recorded as such, and its findings are fixed or
-recorded in the owning Task. How an agent selects, dispatches and enforces a
-read-only reviewer is the agent procedure in
-[workflows](../../../.agents/governance/workflows.md#review-risk).
-
-Formatting, static linting, commit-message grammar, secret scanning and schema
-or metadata contracts are owned by installed Git hooks and `candidate-quality`;
-reviewers verify those recorded outcomes rather than re-checking style manually,
-and focus on specification alignment, security and isolation boundaries, logic
-and test adequacy, maintainability and rollback readiness. PR triage labels
-(`review/protected-surface`, `review/ci-qa-definition` in `.github/labeler.yml`
-and automated `size/xs`..`size/xl` labels computed in `.github/workflows/pr-labeler.yml`
-excluding lockfiles and `graphify-out/`) flag high-attention surfaces and
-oversized diffs early, while actual consequence and authority remain the
-normative risk classifier under R244. A pull request at `size/xl` is split, or
-says why it is one change, because a reviewer reads a large diff less closely;
-the label itself blocks nothing.
+[protected-surface evidence](0001-approval-boundaries.md#protected-surfaces), 전문가 리뷰 의무, 운영자 승인은 각자의 경계에서 그대로 유지됩니다. 포매팅·정적 린트·커밋 문법·시크릿 스캔·스키마/메타데이터 계약은 설치된 Git 훅과 `candidate-quality`가 담당하므로, 리뷰어는 해당 결과를 재확인하고 명세 정합성·보안/격리 경계·로직/테스트 충분성·유지보수성·롤백 준비성에 집중합니다. `size/xl` PR은 분할하거나 단일 변경 사유를 PR에 명시합니다(레이블 자체는 병합 차단 안 함).
 
 ## 단계별 검증 매트릭스 (Commit · Push · PR · Merge)
 
 ### 5. Change-Type Verification Matrix
 
-The change-unit to check matrix is owned by [Validation routing](0004-validation-routing.md#change-type-verification-matrix); the evidence meaning below stays here.
+변경 단위별 검사 매트릭스는 [Validation routing](0004-validation-routing.md#change-type-verification-matrix)이 소유하며, 아래 증거 의미는 이 정책에 유지됩니다.
 
-A PASS check is not criterion acceptance, authorization, integration or runtime
-activation. ACCEPTED_RISK remains a typed security exception with its original
-expiry, not a vulnerability fix or live service success. No synthetic fixture
-proves arbitrary agent prose or provider performance. Missing required evidence
-remains FAIL, BLOCKED, NOT_RUN or unverified as applicable. Independent review
-reads the exact diff, contract and actual results; the current Task owns it.
+PASS 판정은 기준 인수, 승인, 통합 또는 런타임 활성화가 아닙니다. `ACCEPTED_RISK`는 원래 만료일을 가진 유형화된 보안 예외일 뿐 취약점 수정이나 라이브 서비스 성공이 아닙니다. 합성 픽스처는 임의 에이전트 산문이나 공급자 성능을 증명하지 않으며, 누락된 필수 증거는 그대로 `FAIL`, `BLOCKED`, `NOT_RUN` 또는 `unverified`로 유지합니다. 독립 리뷰는 정확한 diff·계약·실제 결과를 읽으며 현재 Task가 이를 소유합니다.
 
 ### Limits
 
-Four rules name a check that rejects or fails a violation (R17, R40, R52, R56); every other rule names none.
-
-- Documentation grading and the security baseline (R1-R7, R12) name no check; R8-R11 and R13-R16 moved to their product owners and are not reused.
-- npm audit, new acceptances and candidate ownership (R18-R23) name no check; only R17 is tied to the CI contract.
-- Reliability scope, Skill evaluation, test evidence, QA optimization and non-functional requirements (R24-R39, R41-R50) name no check; R40 is tied to the operations catalog check.
-- QA retirement, Stage 98 README, library evidence, check removal and contradiction handling (R51, R53-R55, R57-R69) name no check; R52 is tied to the corpus lifecycle occupancy check and R56 to the manifest contract, and the policy states that no archive integrity, retention, recovery, Tombstone, migration-ledger or archive-link check exists.
-- R70-R158, R173-R204 and R207-R212 moved to [Validation routing](0004-validation-routing.md) as VALIDATION-ROUTING-R1-R127 and are not reused here.
-- Workflow, language and completion routing and generated artifacts (R159-R172) name no check.
-- Review reuse and fixture ownership (R205-R206, R213-R217) name no check.
-- Formatting and linting ownership (R218-R243) names no check.
-- Review risk (R244-R247) names no check; the review itself is the evidence.
-- Check selection, validator failures, purpose-bound QA and readiness evidence, and the pull request size rule (R248-R254) name no check.
-- Rules stated under 단계별 검증 매트릭스/Mechanisms (the evidence meaning after the matrix pointer) are outside the table.
+규칙 표에서 위반을 직접 거부·실패시키는 자동 검사가 연결된 항목은 4개(R17, R40, R52, R56)이며 나머지 규칙은 리뷰 또는 수동 근거에 의존합니다. R8-R11, R13-R16은 제품 소유자로 이전되었고 R70-R158, R173-R204, R207-R212는 [Validation routing](0004-validation-routing.md)으로 이전되어 여기서 재사용하지 않습니다. `단계별 검증 매트릭스` 아래 서술된 증거 의미는 규칙 표 외부 항목입니다.
 
 ## 실패 처리 및 예외 기준
 
-No exception is granted here; a separately authorized operation follows [Approval boundaries](0001-approval-boundaries.md).
+여기서는 예외를 부여하지 않으며, 별도 승인 작업은 [Approval boundaries](0001-approval-boundaries.md)를 따릅니다.
 
 ### Ownership
 
-`@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](0001-approval-boundaries.md#authorization-source-and-records)).
+`@buenhyden`이 변경을 승인하고 `rules-engineer`가 리뷰합니다([approval boundaries](0001-approval-boundaries.md#authorization-source-and-records)).
 
 #### Review Triggers
 
-Changes land in place with Task evidence; related documents:
+변경은 Task 근거와 함께 제자리에 반영합니다; 관련 문서:
 
 - [Validation routing](0004-validation-routing.md)
 - [GitHub governance](../03.process/0005-github-governance.md)

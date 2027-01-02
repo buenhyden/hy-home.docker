@@ -1,13 +1,13 @@
 ---
 title: "Environment Onboarding"
-version: "3.0.10"
+version: "3.0.11"
 type: "governance/workspace-environment-spec"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-31"
+updated: "2027-01-02"
 artifact_id: "WS-ENV-0001"
 created: "2026-11-19"
 ---
@@ -16,44 +16,28 @@ created: "2026-11-19"
 
 ## Purpose and Scope
 
-What a contributor prepares once to work in this workspace, and the first
-checks that show the environment is ready. The setup steps themselves stay with
-their owners: the [repository README](../../../README.md) for the Docker host,
-`.env` and secret layout, the [scripts README](../../../scripts/README.md) for the
-validation toolchain, and the [tests README](../../../tests/README.md) for test
-runs. This guide connects them and names the boundaries between environments.
+기여자가 본 워크스페이스 작업을 시작하기 전에 1회 준비해야 하는 환경과 준비 상태를 확인하는 최초 점검 절차를 안내합니다. 세부 설치 절차는 각 소유 문서([repository README](../../../README.md)의 Docker 호스트·`.env`·시크릿 배치, [scripts README](../../../scripts/README.md)의 검증 툴체인, [tests README](../../../tests/README.md)의 테스트 실행)가 유지하며 본 문서는 이들을 연결하고 환경 간 경계를 명시합니다.
 
 ## 지원 OS 및 툴체인 매트릭스
 
 ### Prerequisites
 
-Included: a local development checkout on Linux with Git, Docker Engine and
-the Docker Compose CLI plugin, Python 3 and Bash. Excluded: the operating host's services,
-real secret values, provider accounts and hosted CI, whose results a local run
-never stands in for.
+포함 대상: Git, Docker Engine, Docker Compose CLI 플러그인, Python 3 및 Bash가 설치된 Linux 로컬 개발 체크아웃. 제외 대상: 운영 호스트 서비스, 실제 시크릿 값, 공급자 계정, 호스팅 CI(로컬 실행으로 대체 불가).
 
-This active `ws-environment-spec` guide owns the local setup reading route. It
-is not a runtime authority for harness mutations. Document adoption, a local
-check and a link to a command do not authorize that command or accept a feature;
-[approval boundaries](../04.quality/0001-approval-boundaries.md) remain applicable.
+이 활성 `ws-environment-spec` 문서는 로컬 설정 안내 경로만 소유하며 하네스 변경의 런타임 권한을 부여하지 않습니다. [approval boundaries](../04.quality/0001-approval-boundaries.md)가 항상 적용됩니다.
 
 ### Supported environment
 
 | Need | Source of truth |
 | --- | --- |
-| Git, Docker Engine, the Docker Compose CLI plugin, a local `.env` from `.env.example`, required files under `secrets/` | [Repository README prerequisites](../../../README.md#prerequisites) |
-| Python and Node.js versions | `.python-version` (uv) and `.nvmrc` (nvm). A test compares both with `.github/workflows/ci-quality.yml` |
-| Python validation dependencies | `scripts/requirements.txt`, installed from the hash lock `scripts/requirements-controller.lock` |
-| Opt-in integration tests | `tests/requirements-integration.txt` and a Docker daemon |
+| Git, Docker Engine, Docker Compose CLI 플러그인, `.env.example` 기반 로컬 `.env`, `secrets/` 필수 파일 | [Repository README prerequisites](../../../README.md#prerequisites) |
+| Python 및 Node.js 버전 | `.python-version`(uv) 및 `.nvmrc`(nvm) — 테스트가 `.github/workflows/ci-quality.yml`과 일치 검증 |
+| Python 검증 의존성 | `scripts/requirements.txt`(해시 락 `scripts/requirements-controller.lock` 설치) |
+| 선택 통합 테스트 | `tests/requirements-integration.txt` 및 Docker 데몬 |
 
 ### Python environment
 
-Install the hash lock into its own venv and put that venv's `bin` first on
-`PATH` before running scripts or tests. Distribution Python packages can be
-older: with `jsonschema` 4.10 there is no `referencing`, and the secret
-catalog, SMTP generator, root resource, wiki preparation and metadata sync tests
-fail on import or on a nested `python3` call, because some scripts call the
-`python3` on `PATH`.
+해시 락 의존성을 전용 venv에 설치하고 스크립트·테스트 실행 전에 해당 venv의 `bin`을 `PATH` 최앞단에 배치합니다. 배포판 기본 Python 패키지는 구버전(예: `jsonschema` 4.10의 `referencing` 부재)일 수 있으므로 시스템 인터프리터에 직접 설치하지 마세요.
 
 ```bash
 python3 -m venv .venv
@@ -61,29 +45,11 @@ python3 -m venv .venv
 export PATH="$PWD/.venv/bin:$PATH"
 ```
 
-`.venv/` is ignored by Git. Never install into the system interpreter to make a
-check pass.
-
-`run-ci-gate.py` needs more than this venv. It refuses an interpreter whose
-version differs from `python-version` in `.github/workflows/ci-quality.yml`, and
-the `uv` standalone build, which lacks memfd sealing. Take the build the hosted
-runner uses: the `linux-<Ubuntu version>-x64` archive of that Python version in
-the [actions/python-versions releases](https://github.com/actions/python-versions/releases).
-Compare its SHA-256 with the digest the release lists, and unpack it outside the
-repository. Its binary looks for `libpython` under
-`/opt/hostedtoolcache/Python/<version>/x64/lib`, so set the runpath of the
-unpacked binary and library to their own `lib` folder with `patchelf
---set-rpath`. Then create a venv from it, install the same hash lock and put its
-`bin` first on `PATH`. The `changed` profile runs nothing and exits 0 when the
-branch has no change against `origin/main`; that is not a pass.
+`.venv/`는 Git 무시 대상입니다. `run-ci-gate.py`는 `.github/workflows/ci-quality.yml`의 `python-version`과 일치하고 memfd sealing을 지원하는 빌드([actions/python-versions releases](https://github.com/actions/python-versions/releases)의 `linux-<Ubuntu version>-x64` 아카이브, SHA-256 검증 후 저장소 외부 압축 해제 및 `patchelf --set-rpath` 적용)를 요구합니다. `origin/main` 대비 변경이 없는 브랜치에서 `changed` 프로필이 아무것도 실행하지 않고 exit 0으로 종료하는 것은 PASS가 아닙니다.
 
 ### First checks
 
-Install the Git hooks and the push guard first; they are not part of a clone
-([local setup](../../../CONTRIBUTING.md#local-setup-and-verification)).
-
-Run these from the repository root after the setup above. None of them changes
-a running service.
+먼저 Git 훅과 push 가드를 설치한 뒤([local setup](../../../CONTRIBUTING.md#local-setup-and-verification)) 저장소 루트에서 아래 읽기 전용 점검을 실행합니다. 실행 중인 서비스는 변경하지 않습니다.
 
 ```bash
 bash scripts/validation/validate-docker-compose.sh --preflight
@@ -91,186 +57,58 @@ python3 scripts/validation/run-ci-gate.py --profile changed --explain
 PYTHONPATH=. python3 -m unittest tests.lib.test_surface_ownership
 ```
 
-The preflight checks `.env`, required secret and certificate files, key
-directories and external networks without creating them. The gate explain
-lists what a change would run without running it. A local result is local
-evidence only; the pull request's hosted checks own candidate acceptance.
+preflight는 `.env`·필수 시크릿/인증서·디렉터리·외부 네트워크 존재만 확인하며 생성하지 않습니다. 로컬 결과는 로컬 증거일 뿐이며 후보 수용은 PR 호스팅 CI가 소유합니다.
 
 ## AI Agent 샌드박스 및 권한 경계
 
 ### Environment boundaries
 
-- A worktree, the HOME operating checkout and a LAB topology are different
-  environments; a result in one is not evidence for another.
-- The local agent tooling is maintained through [harness maintenance](../06.maintenance/0001-harness-maintenance.md):
-  [shared memory](../06.maintenance/0003-shared-memory.md),
-  [session observability](../06.maintenance/0002-session-observability.md) and
-  [task execution](../06.maintenance/0004-task-execution.md).
-- Secret values are never copied into a checkout, a log or evidence; only
-  paths and IDs are recorded.
-- A branch or worktree separates source state only; it is not a sandbox and
-  supplies no filesystem, network or Docker isolation.
-- Runtime readiness is proven only by an actual run. The local-isolated
-  readiness lanes start an exact service set on synthetic input and tear down
-  only what they created
-  ([validation routing](../04.quality/0004-validation-routing.md#observed-cost-and-readiness-lanes));
-  never start the full stack to obtain readiness evidence. A runtime that was
-  not observed is reported as not observed, never as ready.
+- 워크트리, HOME 운영 체크아웃, LAB 토폴로지는 서로 다른 환경이므로 한 환경의 결과가 다른 환경의 증거가 되지 않습니다.
+- 로컬 에이전트 도구는 [harness maintenance](../06.maintenance/0001-harness-maintenance.md)([shared memory](../06.maintenance/0003-shared-memory.md), [session observability](../06.maintenance/0002-session-observability.md), [task execution](../06.maintenance/0004-task-execution.md)) 절차로 유지보수합니다.
+- 시크릿 값은 체크아웃·로그·증거에 절대 복사하지 않으며 경로와 식별자만 기록합니다.
+- 브랜치·워크트리는 소스 상태만 격리할 뿐 파일시스템·네트워크·Docker 샌드박스를 제공하지 않습니다.
+- 런타임 준비도는 실제 실행으로만 증명합니다. 로컬 격리 준비도 레인은 합성 입력으로 정확한 서비스 집합만 기동·정리하며([validation routing](../04.quality/0004-validation-routing.md#observed-cost-and-readiness-lanes)) 전체 스택을 기동하지 않습니다.
 
 ### Independent review environment
 
-Use the [review risk standard](../04.quality/0002-quality-standards.md#11-review-risk)
-and [review procedure](../../../.agents/governance/workflows.md#review-risk)
-for selection and result reuse. The native syntax is in the authored
-[Codex adapter](../../../.codex/provider.md),
-[Claude adapter](../../../.claude/provider.md) and
-[Antigravity adapter](../../../.agents/providers/antigravity/provider.md); a generated role name is not
-an effective execution boundary.
+리뷰 대상 선정과 결과 재사용은 [review risk standard](../04.quality/0002-quality-standards.md#11-review-risk)와 [review procedure](../../../.agents/governance/workflows.md#review-risk)를 따릅니다. 네이티브 문법은 [Codex adapter](../../../.codex/provider.md), [Claude adapter](../../../.claude/provider.md), [Antigravity adapter](../../../.agents/providers/antigravity/provider.md)에 있으며 생성된 역할 이름만으로 실행 경계가 강제되지 않습니다.
 
-Prepare only the selected tracked source, actual diff, governing requirements
-and relevant checks in an owned disposable source snapshot. Keep dummy
-permission targets and writable result scratch separate. Exclude real secret
-files, credentials, personal transcripts, Docker sockets and production
-endpoints. Snapshot/worktree separation alone supplies no filesystem or
-network enforcement. Existing account authentication and model transport are
-separate from permissions for review tools to contact arbitrary services.
-
-Check the installed version, effective parent controls, offered tools, MCP
-connections and hook sources before the missing observation. Use synthetic
-normal-read, refused source-write and outside-read targets; never probe a real
-sensitive file. An absent Write tool, an attempted call refused by native
-permission rules, and an OS read-only error are different witnesses. Record
-which was observed, the unchanged target and the actual fresh-context review.
-A fallback route does not repair an earlier failed Desktop route. A fresh
-direct CLI context can itself perform independent review; the routine route
-need not offer a spawning tool. Keep an instrumented writer-catalog denial
-control separate from a routine catalog that offers neither Write nor Agent,
-and do not transfer an attempted-call witness between those configurations.
-
-Use the current accounts, selected models and existing limits. A bounded
-representative case has at most 600s and two actual workers, with providers
-observed sequentially. Apply a supported stricter turn/cost limit when it is
-verified; a time limit is not a billing guarantee, and unavailable billing or
-usage is recorded as null with its reason. Reuse valid same-condition proof;
-a failed attempt is followed only by a correction-specific check within the
-recorded budget. Do not launch model probes on every CI or Git event.
-
-If an effective environment is missing, record the implemented route, the
-missing prerequisite and the exact remaining observation for environment
-setup. A known allowed source write remains a failure, not merely an
-unobserved result. Retain the bounded verdict and permission events in the
-current Task, then remove owned snapshots, dummy targets and temporary
-outputs. Preserve persistent tests and other active work; do not retain raw
-review-session streams or create another approval ledger.
+소유된 일회용 소스 스냅샷에 선택된 추적 소스·실제 diff·지배 요구사항·관련 검사만 배치하고 실제 시크릿 파일·자격 증명·개인 트랜스크립트·Docker 소켓·프로덕션 엔드포인트는 제외합니다. 대표 관찰 한도는 최대 600초·실제 워커 2개(공급자 순차 관찰)이며 CI·Git 이벤트마다 모델 프로브를 실행하지 않습니다. 관찰 완료 후 판정과 권한 이벤트를 현재 Task에 남기고 소유 스냅샷과 임시 출력물을 정리합니다.
 
 ## 러너(Runner) 및 시크릿 경계
 
 ### Managed execution and shared resource admission
 
-The registered Compose/LAB and dispatcher entrypoints share the private
-host admission implemented by `scripts/lib/ops/environment_admission.py`.
-The [task execution guide](../06.maintenance/0004-task-execution.md#managed-execution-recovery)
-owns its operation and recovery. Product profile/companion rules and LAB
-resource policy remain in their existing product owners; setup neither
-changes the operating configuration nor grants a start permission.
+등록된 Compose/LAB 및 디스패처 진입점은 `scripts/lib/ops/environment_admission.py`가 구현하는 비공개 호스트 승인(admission)을 공유하며 운영·복구는 [task execution guide](../06.maintenance/0004-task-execution.md#managed-execution-recovery)가 소유합니다. 워크스페이스 식별자는 실제 Git 공통 디렉터리에서 해석하고 호스트 승인 상태는 `~/.hy-home-execution/`에 보관하여 독립 클론 간 CPU·메모리·디스크 예약을 공유합니다.
 
-Resolve workspace identity from the real Git common directory and primary
-checkout, preserving intentional linked-worktree sharing. Host admission is
-separate: a stable private user-owned state location under
-`~/.hy-home-execution/` binds to the actual machine. Daemon identity
-scopes container/service observations; CPU, memory and disk reservations share
-the host namespace across independent clones using these entrypoints. A caller's
-plan directory, `--state-dir` or checkout name cannot choose another production
-admission store. This user/host boundary is not a system-wide Docker access ACL
-and does not claim control of unmanaged actors or another user's allocation.
+작업 전 소유 토큰과 대기 예약을 원자적으로 기록하며 서비스 기동에는 의존성 폐포(dependency closure)를 사용합니다. 디스크 승인은 선언된 실행 추정치와 파일시스템 가용량(10% 예비율 적용)을 확인하며 데이터 누락 시 기동을 거부합니다. 일반 셸 워커는 토큰 명명 systemd 사용자 cgroup(`/usr/bin/systemd-run --user`)과 Bubblewrap(`/usr/bin/bwrap`) 파일시스템·네트워크 경계를 사용해 운영 홈 데이터·Docker 소켓·임의 네트워크 접근을 차단합니다(대표 프로필: 최대 워커 2개, 각 1 CPU / 512 MiB 메모리 / 256 MiB 스크래치 / 최대 600초). 필수 제어 도구 누락 시 무제한 자식으로 폴백하지 않고 실행을 거부합니다.
 
-Before work, record an owned token and pending reservation atomically with
-service selection and existing live/external usage. The whole-product service
-denominator is the actual current root inventory, never the selected slice.
-Use dependency closure for service starts; shared networks, volumes and ports
-are footprint/collision constraints, not reasons to start every member.
-Pending service sets contribute to the union, and independent reservations
-sum conservatively unless shared-instance accounting is actually established.
-
-Use the operator's configured CPU/memory ceilings, existing host reserve and
-external workload allowance. Disk admission uses the declared per-run estimate
-and observed filesystem capacity with the product policy's ten-percent reserve;
-missing data refuses a start. A reservation is not a disk quota. Native scratch
-and container storage need their declared bounds and post-run observation;
-free-space checks alone do not prove per-process filesystem isolation. Root operating
-startup has no per-service lifetime disk estimate, so its bounded intent
-conservatively reserves all admissible disk and may serialize starts. Only a
-verified complete live snapshot permits the accounting handoff; it supplies no
-serving-lifetime disk quota.
-
-For supported plain shell workers, a token-named systemd user control group
-supplies CPU/memory/runtime limits and group cancellation, while an allowlisted
-Bubblewrap filesystem/network boundary excludes operating home data, Docker
-sockets and arbitrary network access. A gated child must record its stable
-PID/start-time/boot identity before controller release; a vanished controller
-cannot release it into real work. Missing required control support refuses the
-bounded execution rather than falling back to an unrestricted child. The
-representative profile is at most two actual workers, 1 CPU / 512 MiB memory and
-256 MiB scratch reservation each, at most 600s and any stricter plan timeout.
-This shell profile is not a provider model call or an authentication transport
-profile.
-
-The installed Linux tools and the read-only Codex and Claude review routes are
-reusable
-at their recorded scopes. Native review tool removal, native permission denial,
-OS write denial, a process cgroup and a Docker LAB on the operating daemon prove
-different boundaries. A LAB/worktree does not become a whole-process sandbox
-by its name; current accounts do not authorize copying operating secrets into
-one. Root Compose remains an operating/recreation path. Its successful start
-hands accounting to a verified complete live snapshot; uncertain partial state
-retains its reservation and requires recovery rather than automatic teardown.
-
-Interrupted, expired and failed records remain charged while their resources
-are live or absence is unknown. Cleanup requires matching token and stable
-process/container ownership; neither bare PID/PGID, project prefix nor a ledger
-mtime authorizes deletion. Keep source, runtime readiness, observed permission
-results and actual human acceptance separate. Environment adoption never
-converts a prior failed Desktop/writable-parent surface into a successful one.
+중단·만료·실패 레코드는 리소스 해제 확인 전까지 점유 상태를 유지하며, 정리는 일치하는 토큰과 안정적 프로세스/컨테이너 소유권 확인을 요구합니다.
 
 ## 미지원·미관측 경계
 
 ### Provider sessions and host capability
 
-Each provider runs under its owner's current subscription session; the
-repository stores no provider credential, and an authenticated session is not
-a permission for review tools. Detect what the actual host and installed
-provider offer before relying on it, and record only what was observed.
+각 공급자는 소유자의 현재 구독 세션으로 실행되며 저장소는 공급자 자격 증명을 저장하지 않습니다. 실제 호스트와 설치된 공급자가 제공하는 기능만 관찰해 기록합니다.
 
 | Provider | Current state |
 | --- | --- |
-| Claude | Authored [Claude adapter](../../../.claude/provider.md); its read-only review route is observed at its recorded scope |
-| Codex | Authored [Codex adapter](../../../.codex/provider.md) and configuration stay in place; new native observations are deferred while its subscription is ended (since 2026-12-13) |
-| Antigravity | Authored [Antigravity adapter](../../../.agents/providers/antigravity/provider.md); provider id `antigravity`, installed here as `agy` (1.6.1 on 2026-12-22) with user state under `~/.gemini/antigravity`; it is neither Gemini CLI nor a Gemini model. Hook execution, session capture and role discovery were observed (see the [capability matrix](../../../.agents/governance/provider-capability-matrix.md)); every other behaviour stays not observed until a bounded observation records it |
+| Claude | 작성된 [Claude adapter](../../../.claude/provider.md); 기록된 범위에서 읽기 전용 리뷰 경로 관찰 완료 |
+| Codex | 작성된 [Codex adapter](../../../.codex/provider.md) 및 설정 유지; 구독 종료(2026-12-13)로 신규 네이티브 관찰 유예 |
+| Antigravity | 작성된 [Antigravity adapter](../../../.agents/providers/antigravity/provider.md); 공급자 ID `antigravity`(`agy` 설치, `~/.gemini/antigravity`), Gemini CLI 및 모델명과 무관. 훅 실행·세션 캡처·역할 탐색 관찰 완료([capability matrix](../../../.agents/governance/provider-capability-matrix.md)); 미관찰 동작은 제한 관찰 전까지 미확인 유지 |
 
-Reuse the Codex and Claude boundaries already observed at their recorded
-scopes instead of rebuilding them; observe only the environment a provider
-adds. Host capability is detected on the machine itself: the bounded shell
-worker requires `/usr/bin/systemd-run --user` control groups and
-`/usr/bin/bwrap`, and refuses to run when either is missing
-([task execution](../06.maintenance/0004-task-execution.md)).
+제한 셸 워커는 `/usr/bin/systemd-run --user` cgroup과 `/usr/bin/bwrap`을 요구하며 둘 중 하나라도 없으면 실행을 거부합니다([task execution](../06.maintenance/0004-task-execution.md)).
 
 ### Verification
 
 #### Provenance
 
-Written on 2026-11-19 by a retired Spec task from the repository, scripts and
-tests READMEs on `main`. On that day nine test modules failed under
-the system `python3` for lack of `referencing` and passed with the hash-locked
-venv first on `PATH`.
-
-The original observations above remain dated to their actual inputs. The
-current guide, not a Task, owns this procedure. This guide executes no maintenance
-command and does not complete any outstanding runtime or owner acceptance.
+2026-11-19 은퇴한 Spec Task가 저장소·스크립트·테스트 README를 바탕으로 최초 작성했으며(당시 시스템 `python3`의 `referencing` 누락으로 9개 테스트 실패, 해시 락 venv 적용 후 통과), 현재는 본 가이드가 절차의 정본입니다.
 
 #### Refresh Triggers
 
-- A prerequisite, lock file or first-check command changes in its owner README.
-- A new environment class is added.
+- 소유 README에서 전제 조건, 락 파일 또는 최초 점검 명령이 변경될 때
+- 새로운 환경 계층이 추가될 때
 
 ## Related Documents
 

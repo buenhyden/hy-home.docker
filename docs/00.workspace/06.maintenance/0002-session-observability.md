@@ -1,13 +1,13 @@
 ---
 title: "Session Observability Maintenance"
-version: "2.1.6"
+version: "2.1.7"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2027-01-02"
 artifact_id: "WS-MNT-0002"
 created: "2026-12-01"
 ---
@@ -16,188 +16,79 @@ created: "2026-12-01"
 
 ## Purpose and Scope
 
-How a person keeps session capture, scheduled session analysis, candidate expiry, run logs and improvement candidates healthy, and reads the observe report. Each tool's command line and output contract stays in its script; capture retains its agent-policy owner, and [WS-AD-0004](../02.architecture/01.descriptions/0004-shared-memory-and-session-observability.md) describes the control-plane architecture. Captures and candidates are evidence only, never memory, policy, approval or Task acceptance.
+사람(운영자)이 세션 캡처, 정기 세션 분석, 후보 만료, 실행 로그 및 개선 후보를 정상 상태로 유지하고 `observe` 보고서를 해석하는 방법을 정의합니다. 각 도구의 CLI와 출력 계약은 해당 스크립트에 남고, 캡처는 에이전트 정책 소유권을 유지하며, 제어 평면 아키텍처는 [WS-AD-0004](../02.architecture/01.descriptions/0004-shared-memory-and-session-observability.md)에 기술됩니다. 캡처와 후보는 근거 자료일 뿐이며 메모리, 정책, 승인 또는 Task 인수가 아닙니다.
 
 ## 대상 자산과 보존 기간(TTL)
 
 ### Prerequisites
 
-Included: `scripts/lib/hooks/session_capture.py`, `scripts/operations/session_analysis.py`, `scripts/operations/observe.py` and the session stores the [layout resolver](0003-shared-memory.md#store-layout-and-migration) names: `.workspace-capture/` before the layout migration, `.workspace-memory/` after it. Excluded: product services, backups and any approval, gate or Task acceptance. [Approval boundaries](../04.quality/0001-approval-boundaries.md) remain applicable.
+포함 대상은 `scripts/lib/hooks/session_capture.py`, `scripts/operations/session_analysis.py`, `scripts/operations/observe.py` 및 [layout resolver](0003-shared-memory.md#store-layout-and-migration)가 지정하는 세션 저장소(레이아웃 마이그레이션 전 `.workspace-capture/`, 이후 `.workspace-memory/`)입니다. 제외 대상은 제품 서비스, 백업 및 승인·게이트·Task 인수입니다. [Approval boundaries](../04.quality/0001-approval-boundaries.md)가 계속 적용됩니다.
 
 ### Session capture
 
-`scripts/lib/hooks/session_capture.py` records this workspace's user prompts
-and visible final responses, with secret values masked, and event metadata from
-the shared hook dispatcher into the session store
-(`.workspace-memory/sessions.sqlite3`). Each text
-is masked whole, cut to 16 KiB and masked again; a cut text has
-`content_state` `truncated`. The directory is mode 0700 and excluded from Git
-and backup. Text and its fingerprint are cleared 30 days after the event
-(`content_state` `expired`) and the record is removed after 90 days, at
-reconciliation and at each analysis run. Past a 256 MiB store only metadata is
-kept (`content_state` `quota`). A failed tool call keeps its tool name and its
-failure text, masked and cut to 4 KiB: Claude sends it through
-`PostToolUseFailure`, Codex through `PostToolUse` when the shell exit is not 0,
-and Antigravity through `PostToolUse` when `error` is present.
-Hidden reasoning, intermediate replies, tool input and successful tool output
-are not copied, and no other personal session file is read. An event ID binds
-the workspace, provider, session, event kind and the real occurrence: a native
-turn or tool-use ID, else the transcript file identity and its byte size at the
-event, else an ingress receipt that an identical retransmission reuses for 60
-seconds. A `SessionStart` `source` such as `resume` names the kind of start
-only, so two resumes at different transcript offsets are two events. The ID
-never comes from captured text, a version or a body digest alone, and the
-receipt digest is cleared at the first prune after its window. Rows stored before schema 5 keep
-their IDs in the earlier namespace, which never collides with the current one;
-a prompt row whose ID came from its text, from an older checkout, is rekeyed
-on the next connection, and the next analysis run rewrites its references.
-Schema 5 adds nullable `occurrence_id`, `native_kind`, `provider_surface`,
-`model_name` and the shared memory plan contract 2.0.0 `field_observations`;
-a field the hook payload does not carry is null and `unobserved`, a model name
-is never stored as the provider version, and a stored ambiguous `gemini` row is
-never re-tagged.
-The first connection after an upgrade migrates an older store once: it adds the
-ingest sequence, masks and cuts stored prompts again and replaces digests of
-unmasked text. A linked worktree shares the primary checkout's store, so a
-checkout on older code may still write a row without a sequence; the next
-connection from current code adopts it the same way, and the analysis reads
-it once.
+`scripts/lib/hooks/session_capture.py`는 이 워크스페이스의 사용자 프롬프트와 가시적 최종 응답(시크릿 값 마스킹 적용), 그리고 공유 훅 디스패처의 이벤트 메타데이터를 세션 저장소(`.workspace-memory/sessions.sqlite3`)에 기록합니다. 각 텍스트는 전체 마스킹 후 16 KiB로 절단되고 다시 마스킹되며, 절단된 텍스트는 `content_state`가 `truncated`로 표시됩니다. 디렉터리는 권한 `0700`이며 Git과 백업에서 제외됩니다. 텍스트와 지문(fingerprint)은 이벤트 발생 30일 후 제거(`content_state` `expired`)되고 레코드는 90일 후 조정(reconciliation) 및 각 분석 실행 시 삭제됩니다. 저장소가 256 MiB를 초과하면 메타데이터만 유지합니다(`content_state` `quota`). 실패한 도구 호출은 도구 이름과 실패 텍스트(마스킹 및 4 KiB 절단)만 보존합니다: Claude는 `PostToolUseFailure`, Codex는 셸 종료 코드가 0이 아닐 때 `PostToolUse`, Antigravity는 `error`가 있을 때 `PostToolUse`로 전달합니다. 숨겨진 추론(hidden reasoning), 중간 응답, 도구 입력 및 성공한 도구 출력은 복사하지 않으며, 다른 개인 세션 파일은 읽지 않습니다. 이벤트 ID는 워크스페이스·공급자·세션·이벤트 종류와 실제 발생(occurrence)을 결합합니다: 네이티브 턴 또는 도구 호출 ID를 우선 사용하고, 없으면 트랜스크립트 파일 식별자와 이벤트 시점 바이트 크기를, 그것도 없으면 동일 재전송을 60초간 재사용하는 ingress receipt를 사용합니다. `SessionStart`의 `source`(`resume` 등)는 시작 유형만 나타내므로 서로 다른 트랜스크립트 오프셋의 두 재개는 서로 다른 이벤트입니다. ID는 캡처된 텍스트, 버전 또는 본문 다이제스트만으로 생성하지 않으며 receipt 다이제스트는 윈도우 경과 후 첫 정리 시 삭제됩니다. 스키마 5 이전 행은 충돌하지 않는 이전 네임스페이스 ID를 유지하며, 이전 체크아웃에서 텍스트 기반으로 ID가 생성된 프롬프트 행은 다음 연결 시 재키잉(rekey)되고 다음 분석 실행이 참조를 갱신합니다. 스키마 5는 nullable `occurrence_id`, `native_kind`, `provider_surface`, `model_name` 및 공유 메모리 플랜 계약 2.0.0의 `field_observations`를 추가합니다. 훅 페이로드가 전달하지 않은 필드는 null과 `unobserved`로 남고, 모델 이름은 공급자 버전으로 저장하지 않으며, 기존 모호한 `gemini` 행은 재태깅하지 않습니다. 업그레이드 후 첫 연결은 이전 저장소를 1회 마이그레이션하여 ingest sequence를 추가하고 저장된 프롬프트를 다시 마스킹·절단하며 미마스킹 텍스트 다이제스트를 교체합니다. 연결된 워크트리는 기본 체크아웃의 저장소를 공유하므로 구 코드 체크아웃이 시퀀스 없이 행을 써도 현행 코드의 다음 연결이 동일하게 편입하고 분석은 1회만 읽습니다.
 
 ```bash
 python3 -m scripts.lib.hooks.session_capture status
 python3 -m scripts.lib.hooks.session_capture reconcile
 ```
 
-Each session's `completeness` in `status` is complete, partial or unavailable,
-and `reason` says what is missing. Codex cannot separate user prompts in its
-transcript format, so it is captured by hook only and stays partial; one end
-hook alone never makes a capture complete. When `capture_failures` rises, read
-the cause in `degraded.log` (`logs/degraded.log` after the layout migration).
-A write the store state or generation gate refused (a fence, an older
-generation, `verify_only` without its token) is logged as `gate_refused` with
-its code and counted as `gate_refusals`, never as a capture failure; `status`
-reads only and never creates or migrates a missing store. A capture failure never blocks
-a hook result or development work. A capture is evidence only, never memory,
-policy, approval or Task acceptance. A test that runs a real hook points
-`HY_HOME_CAPTURE_DIR` at a temporary directory so no test session lands in the
-operating capture.
+`status`의 각 세션 `completeness`는 `complete`, `partial` 또는 `unavailable`이며 `reason`이 누락 사유를 표시합니다. Codex는 트랜스크립트 형식에서 사용자 프롬프트를 분리할 수 없으므로 훅으로만 캡처되어 `partial`로 유지되며, 단일 종료 훅만으로는 캡처가 `complete`가 되지 않습니다. `capture_failures`가 증가하면 `degraded.log`(레이아웃 마이그레이션 후 `logs/degraded.log`)에서 원인을 확인합니다. 저장소 상태나 세대(generation) 게이트가 거부한 쓰기(fence, 구 세대, 토큰 없는 `verify_only`)는 `gate_refused`와 해당 코드로 기록되고 `capture_failures`가 아니라 `gate_refusals`로 집계됩니다. `status`는 읽기 전용이며 없는 저장소를 생성하거나 마이그레이션하지 않습니다. 캡처 실패는 훅 결과나 개발 작업을 절대 차단하지 않으며, 캡처는 근거일 뿐 메모리·정책·승인·Task 인수가 아닙니다. 실제 훅을 실행하는 테스트는 운영 캡처에 테스트 세션이 유입되지 않도록 `HY_HOME_CAPTURE_DIR`을 임시 디렉터리로 지정해야 합니다.
 
 ### Provider coverage and capture cost
 
-The event ID names the source event only. Re-masking or re-cutting a stored
-text, as the upgrade migration does, changes the stored body in place and
-never creates a new event, and a second collection of the same source event is
-ignored by its ID. A pending candidate, a promotion retry or a re-collection
-never extends a content or record expiry.
+이벤트 ID는 원본 이벤트만 식별합니다. 업그레이드 마이그레이션처럼 저장된 텍스트를 재마스킹·재절단하는 작업은 저장된 본문을 제자리에서 갱신하며 새 이벤트를 만들지 않고, 동일 원본 이벤트의 중복 수집은 ID로 무시됩니다. 보류 중인 후보, 승격 재시도 또는 재수집은 콘텐츠나 레코드 만료 기한을 연장하지 않습니다.
 
 | Provider | Capture route | Observed state |
 | --- | --- | --- |
-| Claude | `SessionStart`, `UserPromptSubmit`, `Stop`, `PreCompact`, `PostToolUseFailure` through the shared dispatcher | Captured; prompts and final responses can be complete |
-| Codex | The same events, with a failed shell call through `PostToolUse` | Hook-only and partial; new native observations are deferred while its subscription is ended |
-| Antigravity | `SessionStart`, `PreInvocation` (new user turn mapped to `UserPromptSubmit`), `PreToolUse`, `PostToolUse` with an `error` and `Stop` through its adapter's shared envelope, only when a `workspacePaths` entry is the canonical Git root of the payload `cwd` and of the checkout running the hook | Metadata only for capture (`conversationId`, `hookEventName`, `modelName`, `toolCall.id` and a failed tool's masked `error`; `lastUserInput` and tool arguments are not stored; surface, parent and tool result stay unobserved; no detached reconcile starts). Hook execution and capture were observed from 2026-12-18 to 2026-12-19: the private session store holds `SessionStart`, `PreInvocation`, `PreToolUse`, failed `PostToolUse` and `Stop` events of that period. The deny effect is not observed |
+| Claude | `SessionStart`, `UserPromptSubmit`, `Stop`, `PreCompact`, `PostToolUseFailure` (공유 디스패처 경유) | 캡처됨; 프롬프트와 최종 응답이 `complete` 상태 가능 |
+| Codex | 동일 이벤트 및 실패한 셸 호출의 `PostToolUse` | 훅 전용 `partial`; 구독 종료 기간 중 신규 네이티브 관측 보류 |
+| Antigravity | `workspacePaths` 항목이 페이로드 `cwd` 및 훅 실행 체크아웃의 정본 Git 루트와 일치할 때 어댑터 공유 봉투(envelope)를 통한 `SessionStart`, `PreInvocation`(신규 사용자 턴을 `UserPromptSubmit`으로 매핑), `PreToolUse`, `error` 포함 `PostToolUse`, `Stop` | 메타데이터 전용 캡처(`conversationId`, `hookEventName`, `modelName`, `toolCall.id` 및 실패 도구의 마스킹된 `error`; `lastUserInput`과 도구 인자는 미저장; surface·parent·도구 결과는 `unobserved`; 백그라운드 reconcile 미기동). 2026-12-18~2026-12-19 기간 훅 실행·캡처 관측 완료; deny 효과는 미관측 |
 
-In the dispatcher the capture call is synchronous but bounded (a 1-second
-busy wait and a non-blocking lock in the module), its stdout and stderr are
-discarded and its exit is ignored, so it never changes a hook's output or
-result. `Stop` and a `SessionStart` with source `resume` or `compact` start a
-detached reconcile process with no output; its cost is not reported to the
-provider and is not measured per run.
+디스패처에서 캡처 호출은 동기적이지만 상한이 제한되며(1초 busy wait 및 모듈 내 비차단 잠금), stdout/stderr를 버리고 종료 코드를 무시하므로 훅 출력이나 결과를 바꾸지 않습니다. `Stop`과 `source`가 `resume`/`compact`인 `SessionStart`는 출력 없는 분리된(detached) reconcile 프로세스를 기동하며, 그 비용은 공급자에 보고되지 않고 실행별 계측도 하지 않습니다.
 
 ### Hook inventory
 
-Every hook the repository registers, as loaded from the tracked project files
-(updated 2026-12-22). Each provider row runs
-`scripts/hooks/agent-event-hook.sh`, directly or through a one-line
-`.claude/hooks/*.sh` wrapper, so one event runs one dispatcher once. Timeouts
-are seconds in every provider. The Provider Registry owns the bindings; the
-renderer writes `.agents/hooks.json` from it.
+추적된 프로젝트 파일에서 로드되는 저장소 등록 훅 전체 목록입니다(2026-12-22 기준). 각 공급자 행은 직접 또는 1줄 `.claude/hooks/*.sh` 래퍼를 통해 `scripts/hooks/agent-event-hook.sh`를 호출하므로 한 이벤트당 하나의 디스패처가 한 번 실행됩니다. 타임아웃 단위는 모든 공급자에서 초(seconds)입니다. 바인딩은 Provider Registry가 소유하며 렌더러가 이를 바탕으로 `.agents/hooks.json`을 생성합니다.
 
 | Provider | Event | Matcher | Handler in the dispatcher | Output (stdout) | Exit | Timeout |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude, Codex | `SessionStart` | `*` | intake context; `resume`/`compact` invalidates the request binding; capture | `additionalContext` | 0 | 15 |
-| Claude | `PreToolUse` | `Bash\|Monitor\|Read\|Glob\|Grep\|Edit\|Write\|NotebookEdit\|AskUserQuestion` | payload decode, request brief guard, hook rules, folder guides, question ledger | `permissionDecision` `deny` or `additionalContext` | 0; 2 when the handler itself fails; Claude `onFailure: block` | 30 |
-| Codex | `PreToolUse` | `Bash\|apply_patch\|exec` | the same | `permissionDecision` `deny` or `additionalContext` | as Claude | 30 |
-| Claude | `PostToolUse` | `Write\|Edit\|NotebookEdit\|AskUserQuestion` | question ledger; changed-file checks (`post-tool-validate.sh --check` including `.py`/`.pyi` Ruff and optional `.md` markdownlint-cli2) | `additionalContext` | 0 | 30 |
-| Codex | `PostToolUse` | `Bash\|apply_patch\|exec` | the same, plus capture of a failed shell call | `additionalContext` | 0 | 30 |
-| Claude | `PostToolUseFailure` | `*` | question ledger; capture | none | 0 | 10 |
-| Claude, Codex | `UserPromptSubmit` | `*` (Codex: none) | request observation, skill routing; capture | `additionalContext`, or `decision: block` over 1 MiB | 0 | 10 |
-| Claude | `PreCompact` | `*` | request invalidation; capture | plain text, which Claude uses as instructions for the compaction summary | 0 | 10 |
-| Codex | `PreCompact` | `*` | request invalidation; capture | `systemMessage` | 0 | 10 |
-| Claude, Codex | `Stop` | `*` (Codex: none) | logical-commit gate, reminder; capture and a detached reconcile | `decision: block` with `reason`, or `systemMessage` | 0 | 30 |
-| Antigravity | `SessionStart` | none | intake context; capture | `injectSteps` | 0 | 15 |
-| Antigravity | `PreInvocation` | none | new user turn (`invocationNum == 0` with newly observed `lastUserInput`) mapped to `UserPromptSubmit` for request observation, skill routing and capture; follow-up calls no-op | `injectSteps`, `terminationBehavior: terminate` over 1 MiB, or `{}` on follow-up | 0 | 10 |
-| Antigravity | `PreToolUse` | `*` | adapter envelope, then the shared `PreToolUse` handlers; capture | `decision` `allow` or `deny`, `deny` on any internal error | 0 | 30 |
-| Antigravity | `PostToolUse` | `*` | capture of a tool `error` only | `{}`, also on error | 0 | 10 |
-| Antigravity | `Stop` | none | capture of the response end only | `{}`, also on error | 0 | 10 |
+| Claude, Codex | `SessionStart` | `*` | intake 컨텍스트; `resume`/`compact` 시 요청 바인딩 무효화; 캡처 | `additionalContext` | 0 | 15 |
+| Claude | `PreToolUse` | `Bash\|Monitor\|Read\|Glob\|Grep\|Edit\|Write\|NotebookEdit\|AskUserQuestion` | 페이로드 디코드, request brief 가드, 훅 규칙, 폴더 가이드, question ledger | `permissionDecision` `deny` 또는 `additionalContext` | 0; 핸들러 자체 실패 시 2; Claude `onFailure: block` | 30 |
+| Codex | `PreToolUse` | `Bash\|apply_patch\|exec` | 동일 | `permissionDecision` `deny` 또는 `additionalContext` | Claude와 동일 | 30 |
+| Claude | `PostToolUse` | `Write\|Edit\|NotebookEdit\|AskUserQuestion` | question ledger; 변경 파일 검사(`post-tool-validate.sh --check`, `.py`/`.pyi` Ruff 및 선택적 `.md` markdownlint-cli2) | `additionalContext` | 0 | 30 |
+| Codex | `PostToolUse` | `Bash\|apply_patch\|exec` | 동일 + 실패한 셸 호출 캡처 | `additionalContext` | 0 | 30 |
+| Claude | `PostToolUseFailure` | `*` | question ledger; 캡처 | none | 0 | 10 |
+| Claude, Codex | `UserPromptSubmit` | `*` (Codex: none) | 요청 관측, 스킬 라우팅; 캡처 | `additionalContext`, 1 MiB 초과 시 `decision: block` | 0 | 10 |
+| Claude | `PreCompact` | `*` | 요청 무효화; 캡처 | 평문 텍스트(Claude가 압축 요약 지침으로 사용) | 0 | 10 |
+| Codex | `PreCompact` | `*` | 요청 무효화; 캡처 | `systemMessage` | 0 | 10 |
+| Claude, Codex | `Stop` | `*` (Codex: none) | 논리 커밋 게이트, 리마인더; 캡처 및 분리 reconcile | `reason` 포함 `decision: block`, 또는 `systemMessage` | 0 | 30 |
+| Antigravity | `SessionStart` | none | intake 컨텍스트; 캡처 | `injectSteps` | 0 | 15 |
+| Antigravity | `PreInvocation` | none | 신규 사용자 턴(`invocationNum == 0` 및 신규 `lastUserInput`)을 `UserPromptSubmit`으로 매핑해 요청 관측·스킬 라우팅·캡처 수행; 후속 호출은 no-op | `injectSteps`, 1 MiB 초과 시 `terminationBehavior: terminate`, 후속 호출 `{}` | 0 | 10 |
+| Antigravity | `PreToolUse` | `*` | 어댑터 봉투 처리 후 공유 `PreToolUse` 핸들러; 캡처 | `decision` `allow` 또는 `deny`, 내부 오류 시 `deny` | 0 | 30 |
+| Antigravity | `PostToolUse` | `*` | 도구 `error` 캡처 전용 | `{}`, 오류 시에도 `{}` | 0 | 10 |
+| Antigravity | `Stop` | none | 응답 종료 캡처 전용 | `{}`, 오류 시에도 `{}` | 0 | 10 |
 
-Antigravity `PostInvocation` is not bound and answers `{}`. `PreInvocation` is
-gated per session on `invocationNum == 0` with a new `lastUserInput` so
-follow-up model calls inside the same turn never rotate an active request brief.
-Its `Stop` ends one response and is never the evidence of a task end or
-a writer drain. Codex blocks only with `permissionDecision: "deny"` or
-`decision: "block"`; `continue: false`, `permissionDecision: "ask"`,
-`stopReason` and `suppressOutput` are not used. `.codex/config.toml` declares
-no hooks, so `.codex/hooks.json` is the only Codex hook source.
+Antigravity `PostInvocation`은 바인딩되지 않아 `{}`를 반환합니다. `PreInvocation`은 세션별 `invocationNum == 0`과 새 `lastUserInput`으로 게이팅되어 동일 턴 내 후속 모델 호출이 활성 request brief를 교체하지 않습니다. Antigravity의 `Stop`은 단일 응답 종료만 의미하며 Task 종료나 writer drain의 증거가 아닙니다. Codex는 `permissionDecision: "deny"` 또는 `decision: "block"`으로만 차단하며, `continue: false`, `permissionDecision: "ask"`, `stopReason`, `suppressOutput`은 사용하지 않습니다. `.codex/config.toml`은 훅을 선언하지 않으므로 `.codex/hooks.json`이 유일한 Codex 훅 소스입니다.
 
-The blocking path parses the payload and reads local state and Git only: no
-network, model call, session analysis, full document check or test suite.
-`PostToolUse` checks only the edited files, with a missing linter reported as
-`NOT_RUN`. Capture is a bounded enqueue whose output and exit never reach the
-provider; the session analysis runs on its schedule. A dispatcher started
-without a provider project variable uses the checkout holding the script,
-never the hook process working directory; the payload `cwd` is used only for
-what the tool itself touches, such as the push guard. Wall time on this host
-with temporary stores (3 runs each): Claude `PreToolUse` Read 91-101 ms,
-`SessionStart` 160-175 ms, `Stop` 207-245 ms; Antigravity `PreToolUse` 257-274
-ms and `PostToolUse` 131-138 ms. Native timeout, crash and malformed-output
-behaviour is not observed for Antigravity, and a deny printed by this handler
-does not prove the provider fails closed when the handler cannot start.
+차단 경로는 페이로드를 파싱하고 로컬 상태와 Git만 읽으며 네트워크·모델 호출·세션 분석·전체 문서 검사·테스트 스위트를 실행하지 않습니다. `PostToolUse`는 편집된 파일만 검사하고 린터가 없으면 `NOT_RUN`으로 보고합니다. 캡처는 출력과 종료 코드가 공급자에 전달되지 않는 제한된 큐 등록이며 세션 분석은 정기 스케줄로 실행됩니다. 공급자 프로젝트 변수 없이 시작된 디스패처는 훅 프로세스 작업 디렉터리가 아니라 스크립트가 속한 체크아웃을 기준으로 동작하며, 페이로드 `cwd`는 푸시 가드처럼 도구가 직접 건드리는 대상에만 사용합니다. 임시 저장소 기준 본 호스트 실측 소요 시간(각 3회)은 Claude `PreToolUse` Read 91-101 ms, `SessionStart` 160-175 ms, `Stop` 207-245 ms, Antigravity `PreToolUse` 257-274 ms, `PostToolUse` 131-138 ms입니다. Antigravity의 네이티브 타임아웃·크래시·비정상 출력 동작은 관측되지 않았으므로, 핸들러가 deny를 출력하더라도 핸들러 미기동 시 공급자가 fail-closed로 동작한다는 증거는 아닙니다.
 
-Outside the provider hooks:
+공급자 훅 외부의 자동화 표면은 다음과 같습니다.
 
 | Surface | Trigger | What runs |
 | --- | --- | --- |
-| Git `pre-commit` (pre-commit shim in the common `.git/hooks`; no `core.hooksPath`) | `git commit` | `.pre-commit-config.yaml` on the staged files only |
-| Git `commit-msg` | `git commit` | `commitizen` message check |
-| Git `pre-push` (`scripts/hooks/install-pre-push-guard.sh` wrapper) | `git push` | `scripts/hooks/pre-push-guard.sh` only: refuses an update or deletion of `refs/heads/main` and malformed ref input; no pre-commit stage declares `pre-push`, so no candidate check runs twice |
-| GitHub Actions | `ci-quality.yml` on push and pull request, `greetings.yml`, `pr-labeler.yml`, `stale.yml` on schedule, `publish-release.yml` on manual dispatch | the remote CI gate repeats the shared checks, because local Git hooks can be bypassed |
+| Git `pre-commit` (공통 `.git/hooks` 내 shim; `core.hooksPath` 미사용) | `git commit` | 스테이징된 파일에만 `.pre-commit-config.yaml` 실행 |
+| Git `commit-msg` | `git commit` | `commitizen` 커밋 메시지 검증 |
+| Git `pre-push` (`scripts/hooks/install-pre-push-guard.sh` 래퍼) | `git push` | `scripts/hooks/pre-push-guard.sh`만 실행: `refs/heads/main` 갱신·삭제 및 비정상 ref 입력 거부; `pre-push` 스테이지 pre-commit 훅이 없으므로 후보 검증 중복 없음 |
+| GitHub Actions | push·PR 시 `ci-quality.yml`, 정기 `greetings.yml`·`pr-labeler.yml`·`stale.yml`, 수동 `publish-release.yml` | 로컬 Git 훅은 우회 가능하므로 원격 CI 게이트가 공유 검사를 최종 검증 |
 
-No tool named `gitdml` is installed on this host (`command -v gitdml` finds
-nothing), so no configuration names it. The ordinary refusals are fixed
-rules: the push guard refuses any update or deletion of `main`, the Claude
-native permission deny refuses a forced push and a push naming `main`, and the
-shared `PreToolUse` rules refuse `git commit --no-verify` and an implicit push
-of `main` and warn on a forced push; a tag deletion is not refused locally. No
-exact-ref/OID exception exists for the one-time cutover and none is added
-here: one would be a separately approved change limited to the named refs and
-OIDs and revoked afterwards, never a disabled hook or an unrestricted
-permission. User-level hooks outside this repository are not
-inventoried here and are not changed by it.
+본 호스트에는 `gitdml` 도구가 설치되어 있지 않으므로(`command -v gitdml` 미검출) 어떤 설정에서도 참조하지 않습니다. 일반 거부 규칙은 고정되어 있습니다: 푸시 가드는 `main`의 모든 갱신·삭제를 거부하고, Claude 네이티브 권한 거부는 강제 푸시와 `main` 지정 푸시를 거부하며, 공유 `PreToolUse` 규칙은 `git commit --no-verify`와 암묵적 `main` 푸시를 거부하고 강제 푸시에 경고합니다(태그 삭제는 로컬 거부 대상 아님). 일회성 컷오버를 위한 exact-ref/OID 예외는 존재하지 않으며 여기에 추가하지 않습니다; 필요 시 별도 승인으로 특정 ref/OID에 한정해 부여하고 이후 회수해야 하며 훅 비활성화나 무제한 권한은 금지됩니다. 이 저장소 외부의 사용자 수준 훅은 여기서 목록화하거나 변경하지 않습니다.
 
 ## 정기 점검 및 분석 절차
 
 ### Scheduled session analysis
 
-`scripts/operations/session_analysis.py` analyses the capture with
-deterministic rules and no language model (owner decision, 2026-11-18). It
-turns repeated prompts (the same normalized text three or more times within the
-30-day content), three or more corrections right after a visible response,
-three or more tool failures with the same tool and first failure line,
-three or more `/name` invocations of a name that is neither a canonical skill
-nor a listed built-in command (`missing-skill`, keyed by the name only),
-incomplete sessions and capture failures into candidates, each with its source
-event IDs, frequency, condition, proposal, risk and acceptance test. Source
-events only accumulate; `candidates` counts those whose record expired as
-`source_expired`. A candidate's captured `pattern` clears with its content, and a
-candidate is removed at the earliest of 90 days after creation, 30 days after
-its decision and its earliest source record's 90 days; a time at or past the
-expiry is expired. A Task link, a pending decision, a pending promotion or new
-source events never extend it (ENVIRONMENT-CONSTRAINTS R146), and listing,
-review, link, effect, promotion and retry all apply the expiry first. The
-analysis never reads captured content past its 30 days, even before a prune. Results go
-to the analysis store (`analysis.sqlite3` beside the session store); the last
-run's state goes to `analysis-status.json` (under `runtime/` after the layout
-migration) and the systemd journal.
+`scripts/operations/session_analysis.py`는 언어 모델 없이 결정론적 규칙만으로 캡처를 분석합니다(소유자 결정, 2026-11-18). 30일 보존 콘텐츠 내 3회 이상 반복된 정규화 프롬프트, 가시적 응답 직후 3회 이상 발생한 정정(correction), 동일 도구·동일 첫 오류 행의 3회 이상 도구 실패, 정본 스킬이나 내장 명령이 아닌 `/name` 호출 3회 이상(`missing-skill`, 이름 기준 키), 미완료 세션 및 캡처 실패를 후보(candidates)로 변환하며 각 후보에 원본 이벤트 ID, 빈도, 조건, 제안, 위험 및 인수 테스트를 기록합니다. 원본 이벤트는 누적만 되며 레코드가 만료된 건은 `candidates`에서 `source_expired`로 집계됩니다. 후보의 캡처된 `pattern`은 콘텐츠 만료와 함께 지워지며, 후보는 생성 후 90일, 결정 후 30일, 가장 오래된 원본 레코드의 90일 중 가장 이른 시점에 삭제됩니다(만료 시각 도달·경과 즉시 만료). Task 링크, 보류 결정, 보류 승격 또는 신규 원본 이벤트는 만료 기한을 연장하지 않으며(ENVIRONMENT-CONSTRAINTS R146), 조회·리뷰·링크·효과·승격·재시도는 모두 만료 처리를 먼저 적용합니다. 분석은 정리 전이라도 30일이 지난 캡처 콘텐츠를 절대 읽지 않습니다. 결과는 분석 저장소(세션 저장소 옆 `analysis.sqlite3`)에 기록되며 마지막 실행 상태는 `analysis-status.json`(레이아웃 마이그레이션 후 `runtime/` 하위)과 systemd 저널에 남습니다.
 
 ```bash
 python3 scripts/operations/session_analysis.py install-timer
@@ -211,80 +102,11 @@ python3 scripts/operations/session_analysis.py link "<candidate ID>" --task "<Ta
 python3 scripts/operations/session_analysis.py effect "<candidate ID>" unchanged --sample 3
 ```
 
-`install-timer` installs the user systemd timer
-`hy-home-session-analysis-<workspace key>.timer` for 03:00 Asia/Seoul daily, and
-`Persistent=true` catches up a missed run at the next start. The key is derived
-from the checkout path, the service names that working directory and its
-capture store, and the command refuses a linked worktree. It moves this
-checkout's earlier fixed-name `hy-home-session-analysis` unit and leaves one
-that names another checkout. The service has no `Restart`, so a failure does
-not repeat. A run reads at most 5,000 events after its ingest-sequence cursor
-and the failure log after its byte offset, and commits both with its
-candidates, so an event in the same second as the last run is still read once;
-`status` shows `cursor_start`, `cursor_end` and the unread `backlog`, which the
-next run continues. While a lease holds, a duplicate
-run exits 75; a run that lost its lease writes nothing (fenced), and SIGTERM is
-recorded as a cancellation. `decide ... accepted` records the decision and the
-whole promotion request together, then writes it through the memory CLI as one
-unreviewed `candidate` record; the record holds the reviewed proposal, never the
-captured prompt text, and names its source events with their content expiry.
-If that write is refused the intent stays `pending` with its reason and the
-command exits 1; rerun `promote`, which reuses the same request key, so a lost
-receipt neither writes twice nor revives an erased record. A candidate whose
-reviewed fields changed is marked `stale` and not promoted.
-`--include-earlier` first records intents for candidates accepted before the
-outbox existed; run it only on the owner's decision. Making the record
-`current` still needs owner review and a source pin, and a policy, skill or
-checker changes only through a separate Task and approval. `link` ties an
-accepted candidate to the Task that carries its change and the evidence row
-that checks it; `effect` records `improved`, `unchanged` or `worsened` only
-after a later comparison with the sample size it used. Until then the effect is
-null and counted as unobserved, never as a success or a zero. Missing capture or a failed analysis never blocks a commit, push
-or other work. Remove the timer with
-`systemctl --user disable --now hy-home-session-analysis-<workspace key>.timer`.
+`install-timer`는 매일 03:00 Asia/Seoul에 실행되는 사용자 systemd 타이머 `hy-home-session-analysis-<workspace key>.timer`를 설치하며, `Persistent=true`로 누락된 실행을 다음 시작 시 보완합니다. 키는 체크아웃 경로에서 파생되며 서비스는 해당 작업 디렉터리와 캡처 저장소를 명시하고, 연결된 워크트리에서의 실행은 거부합니다. 이 체크아웃의 구 고정 이름 `hy-home-session-analysis` 유닛은 이전하되 다른 체크아웃을 가리키는 유닛은 건드리지 않습니다. 서비스에 `Restart`가 없으므로 실패가 반복되지 않습니다. 1회 실행은 ingest-sequence 커서 이후 최대 5,000건의 이벤트와 바이트 오프셋 이후 실패 로그를 읽고 후보와 함께 원자적으로 커밋하므로 마지막 실행과 같은 초에 발생한 이벤트도 정확히 1회 읽습니다. `status`는 `cursor_start`, `cursor_end` 및 미처리 `backlog`를 표시하며 다음 실행이 이어서 처리합니다. 리스가 유지 중이면 중복 실행은 종료 코드 75로 종료하고, 리스를 상실한 실행은 아무것도 쓰지 않으며(fenced), SIGTERM은 취소로 기록됩니다. `decide ... accepted`는 결정과 전체 승격 요청을 함께 기록한 뒤 메모리 CLI를 통해 미검토 `candidate` 레코드 1건으로 기록합니다. 레코드에는 캡처된 프롬프트 원문이 아니라 검토된 제안만 담기며 원본 이벤트와 콘텐츠 만료 시각이 함께 명시됩니다. 쓰기가 거부되면 의도(intent)는 사유와 함께 `pending` 상태로 남아 종료 코드 1로 끝나며, 동일 request key를 재사용하는 `promote` 재실행으로 중복 쓰기나 삭제된 레코드 부활 없이 재시도합니다. 검토된 필드가 변경된 후보는 `stale`로 표시되어 승격되지 않습니다. `--include-earlier`는 outbox 도입 전에 승인된 후보들의 의도를 먼저 기록하며 소유자 결정이 있을 때만 실행합니다. 레코드를 `current`로 전환하려면 소유자 검토와 소스 핀이 필요하며, 정책·스킬·검사기 변경은 별도 Task와 승인을 거쳐야 합니다. `link`는 승인된 후보를 변경을 수행하는 Task와 검증 근거 행에 연결하고, `effect`는 사후 비교와 표본 크기 확보 후에만 `improved`, `unchanged`, `worsened`를 기록합니다(그 전에는 null이며 성공이나 0이 아니라 미관측으로 집계). 캡처 누락이나 분석 실패는 커밋·푸시·다른 작업을 차단하지 않습니다. 타이머 제거는 `systemctl --user disable --now hy-home-session-analysis-<workspace key>.timer`를 사용합니다.
 
 ### Observe report
 
-`scripts/operations/observe.py report` counts what happened in a time window
-(default the last 24 hours) across the capture store, session analysis runs,
-forecast outcomes, shell and native dispatch reports (native ones from the dispatcher's state folder) and the journals of `hyhome-backup.service`
-and this checkout's `hy-home-session-analysis-<workspace key>.service`. Each failure names its owner document
-and next step: backup failures go to RUN-0021, the others to this guide.
-Journal lines are counted, never copied, and no log text, prompt or secret is
-moved. The report records its own run time as observation cost and lists what it
-cannot measure (queue wait outside dispatch, context loading, billed cost). An unreadable
-store, a journal that hides lines, and a daily unit with no run in 29 hours
-(allowing a 30-minute timer delay and up to 4 hours of run time) are reported as
-failures, not as zero. A `degraded.log` line marked `gate_refused` (a write the
-state or generation gate refused) is counted as `gate_refusals`, not as a
-capture failure. Runs of the analysis unit under its earlier fixed name
-count for the current unit. Dispatch reports are worker-writable, so only fields of
-the fixed format are copied. A unit that failed before it started (brief, plan
-or admission refusal) counts as `blocked`, and a run with only such units is
-`blocked`, not `failed`. Dispatch also shows run and unit seconds, the wait from
-run start to each unit start, and per provider the CLI's own cost estimate,
-turns and units whose cost it did not report; billed cost stays unmeasured. The
-analysis `chain` counts candidates from source events through review, Task
-link and effect, with unobserved effects apart. Execution, waiting, schedule and expiry are separate states. Each watched
-unit shows its timer's last trigger and next run and the service's last
-result, and a timer with no next run is a failure. Analysis runs are counted
-by trigger, so a manual run never stands in for the scheduled one; whether a
-backup run came from its timer or by hand stays unmeasured. `expiry` counts
-candidates already past the 90-day or 30-day limit and captured text past its
-expiry, which the next analysis run deletes, and the promotion outbox by
-state; a backlog is a failure. `forecast` shows the completed sample and
-labels it `insufficient sample` below 20, which is a state, not a missing
-feature; with no completed sample it is `cold_start`, and outcomes made of
-resumed attempts are counted as `resumed_outcomes`, one sample each. A store
-holding a table of another purpose is reported unavailable and left
-byte-for-byte unchanged; the report never creates a missing store. A native
-unit is counted under `native:<provider>` (claude, codex or antigravity) from
-its parent's provider; one without a known provider stays `native`, never
-pooled into another. `improvement_candidates` lists, for human review only,
-task types whose recorded `check` phase took more than half the phase time in
-at least 3 completed tasks (`gate-over-selection`); the report neither stores
-nor promotes them, and a change follows a reviewed Task. The report is not a
-check or an approval, and each failure is resolved in its owner record.
+`scripts/operations/observe.py report`는 지정된 기간(기본 최근 24시간) 동안 캡처 저장소, 세션 분석 실행, 예측 결과, 셸 및 네이티브 디스패치 보고서(네이티브는 디스패처 상태 폴더 기준), 그리고 `hyhome-backup.service`와 이 체크아웃의 `hy-home-session-analysis-<workspace key>.service` 저널을 집계합니다. 각 장애는 소유 문서와 다음 조치를 명시합니다: 백업 장애는 RUN-0021로, 그 외는 이 가이드로 안내됩니다. 저널 행은 건수만 세며 로그 텍스트·프롬프트·시크릿을 복사하거나 이동하지 않습니다. 보고서는 자체 실행 시간을 관측 비용으로 기록하고 측정 불가 항목(디스패치 외부 큐 대기, 컨텍스트 로딩, 과금 비용)을 명시합니다. 읽을 수 없는 저장소, 행을 숨기는 저널, 29시간(30분 타이머 지연 + 최대 4시간 실행 허용) 동안 실행이 없는 일일 유닛은 0이 아니라 실패로 보고됩니다. `degraded.log`의 `gate_refused` 행은 `capture_failures`가 아니라 `gate_refusals`로 집계됩니다. 구 고정 이름 분석 유닛의 실행도 현재 유닛으로 합산됩니다. 디스패치 보고서는 워커가 쓸 수 있으므로 고정 형식 필드만 복사합니다. 시작 전 차단된 유닛(brief·plan·admission 거부)은 `blocked`로 집계되며 이런 유닛만 있는 실행은 `failed`가 아니라 `blocked`입니다. 디스패치 섹션은 실행·유닛 소요 초, 실행 시작부터 각 유닛 시작까지의 대기 시간, 공급자별 CLI 자체 비용 추정치·턴 수·비용 미보고 유닛 수를 표시하며 실제 과금 비용은 미측정으로 유지합니다. 분석 `chain`은 원본 이벤트에서 리뷰·Task 링크·효과까지의 흐름을 집계하며 미관측 효과는 별도 분리합니다. 실행·대기·스케줄·만료는 서로 다른 상태로 구분됩니다. 감시 대상 각 유닛은 타이머의 마지막 트리거, 다음 실행 예정 시각, 서비스의 마지막 결과를 표시하며 다음 실행이 없는 타이머는 실패입니다. 분석 실행은 트리거별로 집계되므로 수동 실행이 정기 실행을 대체하지 못하며, 백업 실행의 타이머/수동 구분은 미측정입니다. `expiry`는 90일·30일 한도를 넘긴 후보와 만료된 캡처 텍스트(다음 분석 실행이 삭제), 상태별 승격 outbox를 집계하며 적체(backlog)는 실패입니다. `forecast`는 완료 표본 수를 표시하고 20건 미만은 기능 누락이 아닌 상태로서 `insufficient sample`로, 완료 표본이 없으면 `cold_start`로 표기하며, 재개된 시도로 구성된 결과는 `resumed_outcomes`로 각 1표본씩 집계합니다. 다른 목적의 테이블을 가진 저장소는 사용 불가로 보고하고 바이트 단위로 손대지 않으며, 보고서는 없는 저장소를 생성하지 않습니다. 네이티브 유닛은 부모 공급자에 따라 `native:<provider>`(`claude`, `codex`, `antigravity`)로 집계되며 공급자 미상은 다른 공급자에 섞지 않고 `native`로 남깁니다. `improvement_candidates`는 사람 검토 전용으로, 완료된 Task 3건 이상에서 기록된 `check` 단계가 전체 단계 시간의 절반을 넘긴 작업 유형(`gate-over-selection`)을 열거할 뿐 저장하거나 승격하지 않으며 변경은 검토된 Task를 따릅니다. 보고서는 검증이나 승인이 아니며 각 실패는 해당 소유 레코드에서 해결합니다.
 
 ```bash
 python3 scripts/operations/observe.py report --since 2026-11-12T00:00:00+00:00
@@ -292,23 +114,23 @@ python3 scripts/operations/observe.py report --since 2026-11-12T00:00:00+00:00
 
 ## 장애 복구 및 롤백 절차
 
-Each failure names its owner document and next step: backup failures go to RUN-0021, the others to this guide ([Observe report](#observe-report)). A refused promotion write stays `pending` with its reason; rerun `promote`, which reuses the same request key. The analysis service has no `Restart`, so a failed run does not repeat; `Persistent=true` catches up a missed run at the next start, and the next run continues from its cursor ([Scheduled session analysis](#scheduled-session-analysis)).
+각 장애는 소유 문서와 다음 조치를 안내합니다: 백업 장애는 RUN-0021, 나머지는 이 가이드를 따릅니다([Observe report](#observe-report)). 거부된 승격 쓰기는 사유와 함께 `pending`으로 남으며 동일 request key를 재사용하는 `promote`를 재실행합니다. 분석 서비스에는 `Restart`가 없으므로 실패한 실행이 무한 반복되지 않고 `Persistent=true`가 다음 시작 시 누락 실행을 보완하며 다음 실행은 커서에서 이어갑니다([Scheduled session analysis](#scheduled-session-analysis)).
 
 ### Verification
 
-Run `python3 -m scripts.lib.hooks.session_capture status` and `python3 scripts/operations/session_analysis.py status`; a failure is resolved in its owner record. This guide executes no maintenance command and completes no runtime or owner acceptance.
+`python3 -m scripts.lib.hooks.session_capture status`와 `python3 scripts/operations/session_analysis.py status`를 실행하고, 실패는 소유 레코드에서 해결합니다. 이 가이드는 유지보수 명령을 직접 실행하지 않으며 런타임 또는 소유자 인수를 완료하지 않습니다.
 
 #### Refresh Triggers
 
-- A command, store path, retention period or exit code of a tool above changes.
-- A tool is added to or retired from the session observability set.
+- 위 도구의 명령어, 저장소 경로, 보존 기간 또는 종료 코드가 변경될 때
+- 세션 관측성 도구 집합에 도구가 추가되거나 은퇴할 때
 
 ## 중단 조건(Stop Conditions)
 
-- While a lease holds, a duplicate analysis run exits 75; a run that lost its lease writes nothing ([Scheduled session analysis](#scheduled-session-analysis)).
-- `install-timer` refuses a linked worktree ([Scheduled session analysis](#scheduled-session-analysis)).
-- `status` reads only and never creates or migrates a missing store ([Session capture](#session-capture)); the observe report never creates a missing store and leaves a store of another purpose unchanged ([Observe report](#observe-report)).
-- Missing capture or a failed analysis never blocks a commit, push or other work; a failure is resolved in its owner record.
+- 리스가 유지 중이면 중복 분석 실행은 종료 코드 75로 종료하며, 리스를 상실한 실행은 아무것도 쓰지 않습니다([Scheduled session analysis](#scheduled-session-analysis)).
+- `install-timer`는 연결된 워크트리에서 실행을 거부합니다([Scheduled session analysis](#scheduled-session-analysis)).
+- `status`는 읽기 전용이며 없는 저장소를 생성·마이그레이션하지 않고([Session capture](#session-capture)), `observe` 보고서 역시 없는 저장소를 생성하지 않으며 다른 목적의 저장소를 변경하지 않습니다([Observe report](#observe-report)).
+- 캡처 누락이나 분석 실패는 커밋·푸시·다른 작업을 차단하지 않으며, 실패는 소유 레코드에서 해결합니다.
 
 ## Related Documents
 

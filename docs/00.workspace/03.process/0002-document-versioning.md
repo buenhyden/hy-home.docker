@@ -1,13 +1,13 @@
 ---
 title: "Document Versioning"
-version: "2.0.9"
+version: "2.0.10"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-30"
+updated: "2027-01-02"
 artifact_id: "WS-PRC-0002"
 created: "2026-12-01"
 ---
@@ -18,19 +18,19 @@ created: "2026-12-01"
 
 ### Objective
 
-Keep one version grammar and one increment rule for document and contract versions, separate from lifecycle status.
+문서 및 계약 버전에 대해 생명주기 상태(`status`)와 분리된 단일 버전 문법과 단일 증가 규칙을 유지합니다.
 
 ### Authority
 
-This policy is the canonical owner of the document and contract version grammar, increment classification and the relation of contract versions to document body versions under [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence). [Documentation protocol](0003-documentation-protocol.md) owns the other document authoring rules.
+이 정책은 [bootstrap precedence](../../../.agents/governance/bootstrap.md#authority-and-precedence) 아래에서 문서·계약 버전 문법, 증가 분류, 계약 버전과 문서 본문 버전의 관계를 소유하는 정본입니다. 기타 문서 작성 규칙은 [Documentation protocol](0003-documentation-protocol.md)이 소유합니다.
 
 ### Applies To
 
-The `version` of governed documents, Stage 99 contract versions and the registered versioned objects.
+거버넌스 대상 문서의 `version`, Stage 99 계약 버전 및 등록된 버전 관리 객체에 적용합니다.
 
 ### Exclusions
 
-Lifecycle-only edits to `status`, `updated`, `reviewed_at` and `next_review_at` need no new version.
+`status`, `updated`, `reviewed_at`, `next_review_at`만 수정하는 생명주기 전용 편집은 새로운 버전을 요구하지 않습니다.
 
 ## 규범 규칙 표 (Rule ID · 조건 · 요구사항 · 강제 수단 · 증거)
 
@@ -67,66 +67,19 @@ Lifecycle-only edits to `status`, `updated`, `reviewed_at` and `next_review_at` 
 
 ### Document content version
 
-A new document starts its `version` at `0.1.0`. Choose the increment under Version objects below. A changed document's `version` has higher numeric precedence than the same path at the merge base: `check-document-metadata.py --mode check-changed` reports `version-unchanged` for equal precedence and `version-downgrade` for lower precedence. A new document, a document without a valid `version` on either side, a path Git does not show at the merge base (a rename is never guessed) and a path whose content is the base content are not compared. An edit confined to the lifecycle keys `status`, `updated`, `reviewed_at` and `next_review_at` is no content change, so it needs no new version. Which increment a change needs is left to review. Lifecycle status is independent of this content version. An artifact number, a numbering baseline or its reset, a Task completion and a pull request merge are not version events; none of them sets or resets a `version`.
+신규 문서의 `version`은 `0.1.0`으로 시작하며, 증가 단위는 아래 Version objects 규칙을 따릅니다. 변경된 문서의 `version`은 병합 기준(merge base)의 동일 경로 문서보다 숫자 우선순위가 높아야 합니다. `check-document-metadata.py --mode check-changed`는 우선순위가 같으면 `version-unchanged`, 낮으면 `version-downgrade`를 보고합니다. 신규 문서, 양쪽 중 어느 한쪽에 유효한 `version`이 없는 문서, 병합 기준에 존재하지 않는 경로(이름 변경은 추측하지 않음), 그리고 내용이 기준과 동일한 경로는 비교 대상에서 제외됩니다. `status`, `updated`, `reviewed_at`, `next_review_at`에만 국한된 편집은 내용 변경이 아니므로 새 버전이 필요하지 않습니다. 적절한 증가 수준(MAJOR/MINOR/PATCH)의 판단은 리뷰에서 확인하며, 생명주기 상태는 본문 버전과 독립적입니다. Artifact 번호, 번호 기준선 또는 리셋, Task 완료, PR 병합은 버전 이벤트가 아니며 `version`을 설정하거나 초기화하지 않습니다.
 
 ### Version objects
 
-Each version below has one authored value; every other place reads it. A
-SemVer value is a SemVer 2.0.0 string: `MAJOR.MINOR.PATCH`, with no `v`
-prefix and no leading zeros, optionally followed by a prerelease (`-rc.1`) and
-build metadata (`+build.7`). A numeric prerelease identifier has no leading
-zero. Precedence ignores build metadata and puts a prerelease below its
-release, and is never compared as text or a number. A document or contract
-version (the document content, new document start, common form and
-vocabulary contract rows) is a numeric value: exactly `MAJOR.MINOR.PATCH`
-with no prerelease or build metadata, as the shared vocabulary and decision
-Q03 set; the Stage 99 schemas reject anything else. Product and release
-versions keep full SemVer values. One parser and comparator
-serves every consumer: `scripts/lib/document_governance/semver.py`
-(`compare_semver`, `version_change_code`, `check_version_change`), imported by
-`scripts/operations/release.py` and by the document `version` check, neither
-of which keeps a copy. The one change rule is that a changed object's version
-has higher precedence than its base: equal precedence is `version-unchanged`,
-lower is `version-downgrade`, and a missing side is `version-missing`. Release
-publication, its tags, CHANGELOG and backport handling belong to the
-[Release Runbook](../../05.operations/03.runbooks/10.platform-and-backup/0009-release-management.md) and `release.py`, which reuse this parser rather than a copy; this
-policy states no publication procedure. The document check applies it as the Document content row
-states. Document MAJOR changes reset MINOR/PATCH to zero; MINOR changes reset PATCH. Structure or meaning that breaks an existing valid consumer is MAJOR; compatible additions are MINOR and compatible corrections are PATCH. Product SemVer keeps its separate rules. A product version row is checked in the same `check-changed` run, by
-its `version` field only: a changed value must be a valid SemVer value not
-lower than the merge base (`version-malformed`, `version-downgrade`), and an
-unchanged value with other edits to the file is allowed, because the product
-releases on its own cadence. The other rows have no gate that compares a
-changed value; their change is reviewed against the Compatibility surface.
+아래 표의 각 버전은 단일 원천에서 작성하며 다른 모든 소비자는 이를 읽기만 합니다. SemVer 문자열은 `v` 접두사와 선행 0이 없는 SemVer 2.0.0 형식(`MAJOR.MINOR.PATCH`, 선택적 prerelease `-rc.1` 및 build metadata `+build.7`)을 따릅니다. 우선순위 비교 시 build metadata는 무시하고 prerelease는 정식 릴리스보다 낮게 평가하며, 단순 문자열이나 실수 비교는 금지합니다. 문서 및 계약 버전은 prerelease와 build metadata가 없는 순수 숫자 형식 `MAJOR.MINOR.PATCH`만 허용하며 Stage 99 스키마가 그 외 형식을 거부합니다. 제품·릴리스 버전은 전체 SemVer를 유지합니다. 모든 소비자는 단일 파서·비교기 `scripts/lib/document_governance/semver.py`(`compare_semver`, `version_change_code`, `check_version_change`)를 공유하며 `scripts/operations/release.py`나 문서 버전 검사기가 별도 사본을 두지 않습니다. 변경된 객체는 기준보다 높은 우선순위를 가져야 합니다(동일 `version-unchanged`, 하락 `version-downgrade`, 누락 `version-missing`). 릴리스 배포·태그·CHANGELOG·백포트 절차는 [Release Runbook](../../05.operations/03.runbooks/10.platform-and-backup/0009-release-management.md)과 `release.py`가 소유합니다. 제품 버전 행은 `check-changed`에서 `version` 필드만 검사하며, 변경 시 유효하고 기준보다 낮지 않은 SemVer여야 하고 다른 편집이 있어도 제품 버전 자체를 올리지 않을 수 있습니다.
 
-The Canonical source column is the one authored place; the Producer writes it,
-and the Compatibility surface is what its consumers depend on, so a change
-there decides the increment. A product version rises only with its own
-product's change; a documentation change raises no other object's version.
+버전 관리 문서나 계약을 변경할 때는 기존 유효 생산자·소비자(필수 키, 섹션, 표 열, 관계, 생명주기 상태, 의미, 진단, 출력 형태)와의 호환성을 검토합니다.
 
-For a versioned document or contract, review the proposed change against the
-prior valid producers and consumers. Include required keys, sections, table
-columns, relations, lifecycle states, meaning, diagnostics and output shape
-when they are part of the contract.
+- **MAJOR**: 기존 유효 생산자 또는 소비자가 깨지는 변경(모든 소비자가 함께 이동하더라도 기존 인터페이스가 깨지면 MAJOR 적용). MINOR와 PATCH를 0으로 초기화합니다.
+- **MINOR**: 하위 호환성을 유지하는 기능·항목 추가. PATCH를 0으로 초기화합니다.
+- **PATCH**: 소비자 계약을 유지하는 수정·정정.
 
-- **MAJOR** when a prior valid producer or consumer breaks. Reset MINOR and
-  PATCH to zero. Moving all consumers together still requires a MAJOR increase
-  if the old interface breaks.
-- **MINOR** for a compatible addition. Reset PATCH to zero.
-- **PATCH** for a correction that preserves the consumer contract.
-
-The same rules apply to `0.x` versions. Apply them to the proposed
-content before submitting that revision for approval. Record the owner's
-approval of that revision through the document's lifecycle. An
-approval limited to lifecycle metadata keeps the content version.
-
-Record the affected consumer and the compatibility evidence in the current
-Task. An accepted contract change receives its own revision. A new
-observation follows the document content rule, and a lifecycle-only edit
-follows the lifecycle exception.
-
-The numeric grammar is authored in `semver.py`. The standalone Stage 99
-schemas mirror it for schema consumers. The Registry regression checks
-the copies against the Python grammar, including rejection of a final newline.
+동일한 규칙을 `0.x` 버전에도 적용합니다. 승인 제출 전에 변경안에 증가 규칙을 반영하고, 소유자 승인은 문서 생명주기를 통해 기록합니다. 생명주기 메타데이터 승인만 수행할 때는 콘텐츠 버전을 유지합니다. 영향받는 소비자와 호환성 증거는 현재 Task에 기록합니다. 숫자 버전 문법은 `semver.py`가 정본이며 독립 Stage 99 스키마가 이를 미러링하고, Registry 회귀 테스트가 스키마 사본과 Python 문법의 일치(말미 개행 거부 포함)를 검증합니다.
 
 | Object ID | Version field | Current value | Rule | Canonical source | Producer | Consumers | Compatibility surface | Deploy unit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -145,35 +98,32 @@ the copies against the Python grammar, including rejection of a final newline.
 | `product-release` | release version, tagged as `v` plus the version, and CHANGELOG | per release | SemVer; the `v` belongs to the tag, not the value; publication rules are owned by the Release Runbook and checked by `scripts/operations/release.py` | `CHANGELOG.md` dated heading, then the tag | The release workflow, through `release.py` | Release Runbook and the release workflow | The repository's published release | One tagged release |
 | `product-opsflow-smtp` | `version` in `package.json` | `0.1.0` | SemVer value, checked by `check-document-metadata.py --mode check-changed`; `package-lock.json` mirrors it | `infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/package.json` | The node package's maintainer | npm, `package-lock.json` | The n8n node's parameters, credentials and outputs | The n8n community node package |
 
-Not versions: `common.contract_id` and other contract identifiers, the
-`lifecycle_generation` counter, artifact numbers and identity-space
-baselines, and input-package labels such as `v14.7`. A Task completion, a
-merge or a Q-07 renumbering changes none of the values above.
+버전이 아닌 항목: `common.contract_id` 등 계약 식별자, `lifecycle_generation` 카운터, Artifact 번호 및 identity-space 기준선, `v14.7` 같은 입력 패키지 레이블. Task 완료, 병합, Q-07 재번호 부여는 위 버전 값을 변경하지 않습니다.
 
 ### Enforcement
 
 - `python scripts/validation/check-document-metadata.py --mode check-changed`
-- `python scripts/operations/release.py` for release versions
+- 릴리스 버전 검증: `python scripts/operations/release.py`
 
 #### Limits
 
-Named checks cover the rules whose Enforcement names one; the other rules name no check, and the manual rules rest on the review or manual record the policy names for them.
+Enforcement 열에 지정된 검사기가 해당 규칙을 검증하며, 나머지 규칙은 자동 검사기가 없거나 정책에 명시된 리뷰·수동 기록에 의존합니다.
 
-- Authoring: no named check (R1, R4, R5).
-- Versions: no named check (R6, R7, R8, R10, R11, R16, R18, R19, R20, R21, R22, R23, R24, R25, R26, R27, R29).
-- Rest on review or a manual record, as the policy states: R3, R17.
-- Which version increment a change needs is left to review, and version rows other than the product version have no gate that compares a changed value.
-- Rules stated under Enforcement and Mechanisms, and the Exceptions section, are outside the table.
+- 작성 규칙 미지정 항목: R1, R4, R5.
+- 버전 규칙 미지정 항목: R6, R7, R8, R10, R11, R16, R18, R19, R20, R21, R22, R23, R24, R25, R26, R27, R29.
+- 리뷰 또는 수동 기록 의존 항목: R3, R17.
+- 적절한 버전 증가 수준 판정은 리뷰에 맡기며, 제품 버전 외의 표 행은 자동 값 비교 게이트가 없습니다.
+- Enforcement/Mechanisms와 예외 섹션의 서술은 규범 규칙 표 외부에 위치합니다.
 
 ## 상태 전이 및 승인 절차
 
 ### Owner
 
-`@buenhyden` approves changes; `rules-engineer` reviews them ([approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
+`@buenhyden`이 변경을 승인하고 `rules-engineer`가 리뷰합니다([approval boundaries](../04.quality/0001-approval-boundaries.md#authorization-source-and-records)).
 
 ### Review Triggers
 
-Changes land in place with Task evidence; related documents:
+변경은 Task 증거와 함께 제자리 반영합니다. 관련 문서:
 
 - [Documentation protocol](0003-documentation-protocol.md)
 - [SDLC](0006-sdlc.md)
@@ -182,4 +132,4 @@ Changes land in place with Task evidence; related documents:
 
 ## 예외 처리 및 만료 규칙
 
-No exception is granted here; a separately authorized operation follows [Approval boundaries](../04.quality/0001-approval-boundaries.md).
+이 정책 자체는 예외를 부여하지 않으며, 별도 승인 작업은 [Approval boundaries](../04.quality/0001-approval-boundaries.md)를 따릅니다.

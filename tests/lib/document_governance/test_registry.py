@@ -1659,7 +1659,7 @@ class DocumentRegistryTests(unittest.TestCase):
                     (profile_id,),
                     registry.template_roles[profile["template_id"]]["profiles"],
                 )
-                self.assertEqual("en", profile["language"])
+                self.assertEqual("ko", profile["language"])
                 binding = registry.common["document_core"]["profile_bindings"][
                     profile_id
                 ]
@@ -1718,7 +1718,7 @@ class DocumentRegistryTests(unittest.TestCase):
         schema["$defs"]["templateRole"]["properties"]["profiles"].pop("maxItems", None)
         for field, value in (
             ("type", "governance/control"),
-            ("language", "ko"),
+            ("language", "en"),
             ("optional_frontmatter", ["next_review_at"]),
             ("scope_layers", ["product"]),
             ("kind", "knowledge"),
@@ -4072,6 +4072,14 @@ class ProfileLanguageTests(unittest.TestCase):
         }
     )
     OPERATIONS_KO = frozenset({"guide", "policy", "runbook", "incident", "postmortem"})
+    WORKSPACE_POLICY_KO = frozenset(
+        {
+            "ws-process-policy",
+            "ws-quality-standard",
+            "ws-environment-spec",
+            "ws-maintenance-guide",
+        }
+    )
     UNJUDGED = frozenset(
         {
             "runtime-governance-readme",
@@ -4097,7 +4105,9 @@ class ProfileLanguageTests(unittest.TestCase):
         registry = load_registry()
         for profile_id, profile in registry.profiles.items():
             declared = profile.get("language")
-            if profile_id in self.README_KO | self.OPERATIONS_KO:
+            if profile_id in (
+                self.README_KO | self.OPERATIONS_KO | self.WORKSPACE_POLICY_KO
+            ):
                 expected = "ko"
             elif profile_id in self.UNJUDGED:
                 expected = None
