@@ -15,7 +15,7 @@ created: '{{CREATED}}'
 # {{TITLE}}
 
 <!-- Author prompt: Replace every {{UPPER_SNAKE_CASE}} value and remove this comment before publishing. -->
-<!-- Author prompt: Write body prose in English; keep headings, paths, identifiers, and commands unchanged. -->
+<!-- Author prompt: Write body prose in Korean; keep headings, paths, identifiers, and commands unchanged. -->
 <!-- Author prompt: Keep read-only checks and mutating steps distinct, and name the stop condition before every mutating step. -->
 
 ## Purpose and Scope
