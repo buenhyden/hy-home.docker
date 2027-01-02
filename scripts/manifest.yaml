@@ -69,7 +69,7 @@ files:
   kind: operations
   authority: docs/00.workspace/06.maintenance/0001-harness-maintenance.md
   lifecycle: active
-  mutation: runtime
+  mutation: none
   consumers:
   - .agents/governance/autonomy-and-codification.md
   - docs/00.workspace/06.maintenance/0001-harness-maintenance.md
@@ -720,7 +720,7 @@ files:
   kind: library
   authority: docs/00.workspace/06.maintenance/0001-harness-maintenance.md
   lifecycle: active
-  mutation: runtime
+  mutation: none
   consumers:
   - .agents/governance/autonomy-and-codification.md
   - docs/00.workspace/06.maintenance/0001-harness-maintenance.md
