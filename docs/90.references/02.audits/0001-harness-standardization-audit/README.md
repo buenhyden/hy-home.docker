@@ -1,17 +1,17 @@
 ---
 title: "2027.01 Workspace Governance and AI Agent Harness Standardization Audit"
-version: "1.0.0"
+version: "1.1.0"
 type: "reference/audit-pack"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: reference
-updated: "2027-01-01"
+updated: "2027-01-02"
 layer: "references"
 artifact_id: "AUD-0001"
 created: "2027-01-01"
-observed_at: "2027-01-01"
+observed_at: "2027-01-02"
 ---
 
 # 2027.01 Workspace Governance and AI Agent Harness Standardization Audit
@@ -43,11 +43,12 @@ Git 저장소 복사는 이 감사의 범위에서 제외됩니다. 모든 규�
 | Path | Purpose |
 | --- | --- |
 | [m0001-workspace-harness-audit.md](m0001-workspace-harness-audit.md) | `hy-home.docker` 7대 영역 124개 항목 1:1 전수 감사, 네이티브 스택 진단, 상충·누락·슬림화 대상 및 완료 기준선(`948a837`) 증거 |
+| [m0002-four-layer-reverification-audit.md](m0002-four-layer-reverification-audit.md) | Phase 2A 병합(`171f97a`) 이후 4중 무신뢰 재검사(11/11 금지 경로 0건, 8/8 정적 검증 PASS) 및 HUB Phase 2B 지시서(`PT-HUB-2B-DOCKER-20270102`) 인수 증거 |
 
 ### Owners
 
 이 README와 `AUD-0001` 패키지의 소유자는 frontmatter `owner`의 `@buenhyden`입니다.
-하위 멤버 문서(`AUD-0001-m0001`)의 소유자 역시 `@buenhyden`입니다.
+하위 멤버 문서(`AUD-0001-m0001`, `AUD-0001-m0002`)의 소유자 역시 `@buenhyden`입니다.
 
 ## Usage
 
@@ -63,6 +64,6 @@ Git 저장소 복사는 이 감사의 범위에서 제외됩니다. 모든 규�
 
 ### Checks
 
-- 관찰 기준 리비전: `main` `948a8371205f1d150866e8eccbd52be8e591b26b` (`observed_at: 2027-01-01`), 열린 PR `#1967` (`ed0007c`) 별도 대조
+- 관찰 기준 리비전: 1차 감사 `main` `948a8371205f1d150866e8eccbd52be8e591b26b` (`observed_at: 2027-01-01`), 2차 4중 재검사 `main` `171f97a22ecb61311e42de6e2e4fd509ac7bab38` (`observed_at: 2027-01-02`, HUB `PT-HUB-2B-DOCKER-20270102`)
 - 정적 검증 명령: `check-document-metadata.py --mode check-changed --base-ref origin/main`, `check-document-links.py --mode alignment`, `check-document-links.py --mode language`
-- 적합성 결과: `AUD-0001` 패키지 및 멤버 `AUD-0001-m0001`은 Stage 99 `audit` / `audit-member` 프로파일을 준수하며, 도출된 갭과 상충은 `Project-Template` 허브 분류 후 후속 PR로 이행합니다.
+- 적합성 결과: `AUD-0001` 패키지 및 멤버(`AUD-0001-m0001`, `AUD-0001-m0002`)는 Stage 99 `audit` / `audit-member` 프로파일을 준수하며, 도출된 Phase 2B 갭은 격리 워크트리 PR로 순차 이행합니다.

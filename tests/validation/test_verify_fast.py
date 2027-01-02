@@ -92,6 +92,70 @@ class VerifyFastTests(unittest.TestCase):
                     self.assertIn("rm -rf", blocked.stderr)
                     shutil.rmtree(target)
 
+    def test_forbidden_agent_surfaces_and_instruction_files_fail_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, _ = _init_temp_repo(pathlib.Path(tmp))
+            # Allowed 3 agent dirs, 2 instruction files, and nested Stage 00 architecture pass
+            for allowed_dir in (
+                ".agents",
+                ".claude",
+                ".codex",
+                "docs/00.workspace/02.architecture/01.descriptions",
+            ):
+                (repo / allowed_dir).mkdir(parents=True, exist_ok=True)
+            (repo / "AGENTS.md").write_text("# AGENTS\n", encoding="utf-8")
+            (repo / "CLAUDE.md").write_text("# CLAUDE\n", encoding="utf-8")
+            allowed = subprocess.run(
+                ["bash", str(VERIFY_FAST), "--changed", "--root", str(repo)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(0, allowed.returncode, allowed.stderr)
+
+            for forbidden_dir in (
+                ".agent",
+                ".gemini",
+                ".cursor",
+                ".windsurf",
+                "docs/02.architecture",
+            ):
+                with self.subTest(forbidden_dir=forbidden_dir):
+                    target = repo / forbidden_dir
+                    target.mkdir(parents=True, exist_ok=True)
+                    blocked = subprocess.run(
+                        ["bash", str(VERIFY_FAST), "--changed", "--root", str(repo)],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertEqual(2, blocked.returncode)
+                    self.assertIn(forbidden_dir, blocked.stderr)
+                    self.assertIn("rm -rf", blocked.stderr)
+                    shutil.rmtree(target)
+
+            for forbidden_file in (
+                "GEMINI.md",
+                "AGENTS.override.md",
+                "CLAUDE.local.md",
+                "CODEX.md",
+                "docs/GEMINI.md",
+            ):
+                with self.subTest(forbidden_file=forbidden_file):
+                    target = repo / forbidden_file
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_text("# forbidden\n", encoding="utf-8")
+                    blocked = subprocess.run(
+                        ["bash", str(VERIFY_FAST), "--changed", "--root", str(repo)],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertEqual(2, blocked.returncode)
+                    self.assertIn(forbidden_file, blocked.stderr)
+                    self.assertIn("rm -f", blocked.stderr)
+                    target.unlink()
+
     def test_pre_push_guard_invokes_verify_fast_on_real_feature_commit(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo, head = _init_temp_repo(pathlib.Path(tmp))

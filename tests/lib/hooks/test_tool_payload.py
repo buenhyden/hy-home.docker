@@ -547,3 +547,45 @@ class NativeEditPayloadTests(unittest.TestCase):
                         },
                     )
                 )
+
+    def test_forbidden_agent_surfaces_and_instruction_files_fail_closed(self) -> None:
+        forbidden_paths = (
+            ".agent/rules/foo.md",
+            ".gemini/settings.json",
+            ".cursor/rules/foo.mdc",
+            ".windsurf/rules/foo.md",
+            ".workspace/stale.md",
+            "docs/02.architecture/01.descriptions/foo.md",
+            "GEMINI.md",
+            "AGENTS.override.md",
+            "CLAUDE.local.md",
+            "CODEX.md",
+            "sub/GEMINI.md",
+            ".worktrees/wt-1/GEMINI.md",
+            ".worktrees/wt-1/.gemini/settings.json",
+            ".worktrees/wt-1/docs/02.architecture/README.md",
+        )
+        for path in forbidden_paths:
+            with self.subTest(forbidden=path), self.assertRaises(PayloadError):
+                edit_targets(
+                    self.root,
+                    {"tool_name": "Write", "tool_input": {"file_path": path}},
+                )
+        allowed_paths = (
+            ".agents/config/workspace-profile.yaml",
+            ".claude/settings.json",
+            ".codex/config.toml",
+            "AGENTS.md",
+            "CLAUDE.md",
+            "docs/00.workspace/02.architecture/01.descriptions/0001-overview.md",
+            ".worktrees/wt-1/AGENTS.md",
+        )
+        for path in allowed_paths:
+            with self.subTest(allowed=path):
+                self.assertEqual(
+                    ((path, ""),),
+                    edit_targets(
+                        self.root,
+                        {"tool_name": "Write", "tool_input": {"file_path": path}},
+                    ),
+                )

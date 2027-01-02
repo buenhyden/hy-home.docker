@@ -16,6 +16,12 @@ MAX_PAYLOAD_BYTES = 1024 * 1024
 MAX_TARGETS = 256
 MAX_EXEC_PATCH_CALLS = 64
 MEMORY_STORE_DIRECTORY = ".workspace-memory"
+FORBIDDEN_AGENT_DIRS = frozenset(
+    {".agent", ".gemini", ".cursor", ".windsurf", ".workspace"}
+)
+FORBIDDEN_INSTRUCTION_FILES = frozenset(
+    {"GEMINI.md", "AGENTS.override.md", "CLAUDE.local.md", "CODEX.md"}
+)
 MAX_MCP_STRINGS = 10_000
 MAX_MCP_DEPTH = 32
 # A key ending like this holds a path, so a bare name there counts as one.
@@ -113,6 +119,28 @@ def _relative_target(root: Path, value: str) -> str:
         raise PayloadError("unsafe changed path: target is project root")
     if candidate.parts[0] == MEMORY_STORE_DIRECTORY:
         raise PayloadError("the shared memory store is written only by the memory CLI")
+    effective_parts = (
+        candidate.parts[2:]
+        if len(candidate.parts) >= 3 and candidate.parts[0] == ".worktrees"
+        else candidate.parts
+    )
+    if effective_parts:
+        if effective_parts[0] in FORBIDDEN_AGENT_DIRS:
+            raise PayloadError(
+                f"forbidden surface '{effective_parts[0]}': strictly 3 agent dirs (.agents, .claude, .codex) are allowed; remove or move under .agents/"
+            )
+        if (
+            len(effective_parts) >= 2
+            and effective_parts[0] == "docs"
+            and effective_parts[1] == "02.architecture"
+        ):
+            raise PayloadError(
+                "forbidden retired path 'docs/02.architecture': place design specs in docs/03.specs/<pkg>/design.md or workspace architecture in docs/00.workspace/02.architecture/"
+            )
+        if effective_parts[-1] in FORBIDDEN_INSTRUCTION_FILES:
+            raise PayloadError(
+                f"forbidden instruction file '{effective_parts[-1]}': strictly 2 instruction files (AGENTS.md, CLAUDE.md) are allowed"
+            )
     current = root
     for index, part in enumerate(candidate.parts):
         current = current / part
