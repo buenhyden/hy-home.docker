@@ -1928,6 +1928,17 @@ files:
   successor: null
   tests:
   - tests/validation/test_script_manifest.py
+- path: scripts/validation/check-secret-scan-allowlist.py
+  kind: validator
+  authority: docs/00.workspace/04.quality/0002-quality-standards.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - scripts/validation/verify-fast.sh
+  disposition: retain
+  successor: null
+  tests:
+  - tests/validation/test_secret_scan_allowlist.py
 - path: scripts/validation/check-supply-chain-policy.py
   kind: validator
   authority: .github/workflow-contract.yml

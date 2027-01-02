@@ -594,6 +594,7 @@
         "run-unittest",
         "tests.lib.hooks.test_tool_payload",
         "tests.lib.harness.test_harness_standards",
+        "tests.validation.test_secret_scan_allowlist",
         "tests.lib.hooks.test_compose_start_rule",
         "tests.lib.hooks.test_hook_rules",
         "tests.lib.hooks.test_secret_read_rule",
@@ -2527,9 +2528,11 @@
         "prefixes": [
           "scripts/validation/check-python-diff-coverage.py",
           "scripts/validation/check-expiry-windows.py",
+          "scripts/validation/check-secret-scan-allowlist.py",
           "scripts/validation/verify-fast.sh",
           "tests/validation/test_expiry_windows.py",
           "tests/validation/test_python_diff_coverage.py",
+          "tests/validation/test_secret_scan_allowlist.py",
           "tests/validation/test_verify_fast.py"
         ],
         "suites": [
@@ -3408,9 +3411,11 @@
         "prefixes": [
           "scripts/validation/check-python-diff-coverage.py",
           "scripts/validation/check-expiry-windows.py",
+          "scripts/validation/check-secret-scan-allowlist.py",
           "scripts/validation/verify-fast.sh",
           "tests/validation/test_expiry_windows.py",
           "tests/validation/test_python_diff_coverage.py",
+          "tests/validation/test_secret_scan_allowlist.py",
           "tests/validation/test_verify_fast.py"
         ],
         "root_gate_ids": [
