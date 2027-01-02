@@ -10,6 +10,18 @@ files:
   disposition: retain
   successor: null
   tests: []
+- path: .agents/evaluations/golden-dataset.json
+  kind: contract
+  authority: .agents/governance/autonomy-and-codification.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - .agents/governance/autonomy-and-codification.md
+  - .agents/skills/request-codification-review/SKILL.md
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/harness/test_harness_standards.py
 - path: scripts/AGENTS.md
   kind: contract
   authority: docs/00.workspace/03.process/0003-documentation-protocol.md
@@ -53,6 +65,29 @@ files:
   tests:
   - tests/validation/test_p02_service_contracts.py
   - tests/validation/test_validator_entrypoints.py
+- path: scripts/harness/packs/posix-shell/clean-workspace-tmp.sh
+  kind: operations
+  authority: docs/00.workspace/06.maintenance/0001-harness-maintenance.md
+  lifecycle: active
+  mutation: runtime
+  consumers:
+  - .agents/governance/autonomy-and-codification.md
+  - docs/00.workspace/06.maintenance/0001-harness-maintenance.md
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/harness/test_harness_standards.py
+- path: scripts/harness/packs/posix-shell/verify-fast.sh
+  kind: validator
+  authority: .agents/governance/autonomy-and-codification.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - .agents/governance/autonomy-and-codification.md
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/harness/test_harness_standards.py
 - path: scripts/hooks/agent-event-hook.sh
   kind: hook
   authority: docs/99.templates/registry.json
@@ -119,6 +154,17 @@ files:
   successor: null
   tests:
   - tests/validation/test_agent_governance_ci_routing.py
+- path: scripts/hooks/stop-verify-loop.py
+  kind: hook
+  authority: .agents/governance/autonomy-and-codification.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - .agents/governance/autonomy-and-codification.md
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/harness/test_harness_standards.py
 - path: scripts/knowledge/report-graphify-health.sh
   kind: generator
   authority: docs/05.operations/03.runbooks/01.common/0004-harness-agent-first-engineering.md
@@ -613,6 +659,75 @@ files:
   successor: null
   tests:
   - tests/validation/test_hardening_lib.sh
+- path: scripts/lib/harness/__init__.py
+  kind: library
+  authority: .agents/governance/autonomy-and-codification.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - scripts/lib/harness/anti_tamper.py
+  - scripts/lib/harness/eval_flywheel.py
+  - scripts/lib/harness/otel_trace.py
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/harness/test_harness_standards.py
+- path: scripts/lib/harness/anti_tamper.py
+  kind: library
+  authority: .agents/governance/autonomy-and-codification.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - .agents/governance/autonomy-and-codification.md
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/harness/test_harness_standards.py
+- path: scripts/lib/harness/eval_flywheel.py
+  kind: library
+  authority: .agents/governance/autonomy-and-codification.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - .agents/governance/autonomy-and-codification.md
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/harness/test_harness_standards.py
+- path: scripts/lib/harness/harness_profile.py
+  kind: library
+  authority: .agents/governance/autonomy-and-codification.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - .agents/governance/autonomy-and-codification.md
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/harness/test_harness_standards.py
+- path: scripts/lib/harness/otel_trace.py
+  kind: library
+  authority: .agents/governance/autonomy-and-codification.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - .agents/governance/autonomy-and-codification.md
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/harness/test_harness_standards.py
+- path: scripts/lib/harness/workspace_scratch.py
+  kind: library
+  authority: docs/00.workspace/06.maintenance/0001-harness-maintenance.md
+  lifecycle: active
+  mutation: runtime
+  consumers:
+  - .agents/governance/autonomy-and-codification.md
+  - docs/00.workspace/06.maintenance/0001-harness-maintenance.md
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/harness/test_harness_standards.py
 - path: scripts/lib/hooks/antigravity_hook.py
   kind: library
   authority: .agents/governance/providers/registry.yaml

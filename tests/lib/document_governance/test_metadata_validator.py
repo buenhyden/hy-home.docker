@@ -285,8 +285,6 @@ class RegisteredReadmeSelectionTests(unittest.TestCase):
             "projects/README.md",
             "infra/AGENTS.md",
             ".github/repository-surface.md",
-            "_workspace/README.md",
-            "_workspace/repo-support/README.md",
         ):
             with self.subTest(path=path):
                 self.assertEqual(pathlib.Path(path), _normalized_target_path(path))

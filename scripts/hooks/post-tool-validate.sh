@@ -34,6 +34,12 @@ EOF
   shift
 done
 
+case "${HY_HOME_POST_TOOL_AUTO_FORMAT:-0}" in
+1 | true | TRUE | yes | YES)
+  check_only=0
+  ;;
+esac
+
 case "${POST_TOOL_VALIDATE_CHECK_ONLY:-0}" in
 1 | true | TRUE | yes | YES)
   check_only=1

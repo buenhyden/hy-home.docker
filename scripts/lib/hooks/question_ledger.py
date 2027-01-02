@@ -29,7 +29,7 @@ from scripts.lib.hooks.request_brief import (
 )
 
 POLICY = Path(".agents/config/interaction-policy.json")
-POLICY_VERSION = "2.0.0"
+POLICY_VERSIONS = frozenset({"2.0.0", "3.0.0"})
 QUESTION_TOOLS = {"AskUserQuestion"}
 CHARGED = {"reserved", "answered", "unknown"}
 STATES = CHARGED | {"duplicate", "released"}
@@ -45,8 +45,8 @@ class QuestionError(ValueError):
     """The question cannot be counted against the task budget."""
 
 
-def load_policy(root: Path) -> tuple[int, str]:
-    """Return the per-task question limit and the policy digest."""
+def load_policy(root: Path) -> tuple[int | None, str]:
+    """Return the per-task question limit (or None when unlimited) and policy digest."""
     try:
         raw = (root / POLICY).read_bytes()
         policy = _decode(raw)
@@ -55,17 +55,18 @@ def load_policy(root: Path) -> tuple[int, str]:
     clarification = policy.get("clarification")
     if (
         policy.keys() != {"schema_version", "clarification"}
-        or policy["schema_version"] != POLICY_VERSION
+        or policy["schema_version"] not in POLICY_VERSIONS
         or not isinstance(clarification, dict)
         or clarification.keys()
         != {"max_questions_per_task", "budget_scope", "on_exhausted"}
-        or type(clarification["max_questions_per_task"]) is not int
-        or clarification["max_questions_per_task"] < 0
-        or clarification["budget_scope"] != "task"
+        or clarification["budget_scope"] not in {"task", "request"}
         or clarification["on_exhausted"] != "block_affected_mutations"
     ):
         raise QuestionError(f"Interaction policy {POLICY} is invalid.")
-    return clarification["max_questions_per_task"], hashlib.sha256(raw).hexdigest()
+    limit = clarification["max_questions_per_task"]
+    if limit is not None and (type(limit) is not int or limit < 0):
+        raise QuestionError(f"Interaction policy {POLICY} is invalid.")
+    return limit, hashlib.sha256(raw).hexdigest()
 
 
 def _key(text: str) -> str:
@@ -222,7 +223,7 @@ def gateway(root: Path, data: dict) -> str | None:
                 pending.add(key)
                 new[question_id] = {"key": key, "state": state}
             charged += sum(entry["state"] == "reserved" for entry in new.values())
-            if charged > limit:
+            if limit is not None and charged > limit:
                 return (
                     f"Question budget exhausted: this task allows {limit} questions "
                     f"({POLICY}). Do not ask in plain text. Record the open item "

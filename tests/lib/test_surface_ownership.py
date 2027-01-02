@@ -79,24 +79,13 @@ def _module_of(entry: str, modules: set[str]) -> str:
     return prefix if prefix in modules else entry
 
 
-_WORKSPACE_CONTRACT_DOCUMENTS = (
-    "_workspace/README.md",
-    "_workspace/diagnostics/README.md",
-    "_workspace/diagnostics/ci/README.md",
-    "_workspace/diagnostics/validation/README.md",
-    "_workspace/repo-support/README.md",
-    "_workspace/repo-support/analysis/README.md",
-    "_workspace/repo-support/previews/README.md",
-)
-
-_WORKSPACE_SCRATCH_PROBES = (
+_WORKSPACE_IGNORED_RUNTIME_PROBES = (
+    ".workspace-tmp/scratch.json",
+    ".workspace-memory/memory.sqlite3",
+    ".workspace-sessions/session-1/briefs/RB-0001.md",
     "_workspace/scratch.json",
     "_workspace/diagnostics/scratch.json",
-    "_workspace/diagnostics/ci/scratch.json",
-    "_workspace/diagnostics/validation/scratch.json",
     "_workspace/repo-support/scratch.json",
-    "_workspace/repo-support/analysis/scratch.json",
-    "_workspace/repo-support/previews/scratch.json",
 )
 
 
@@ -204,8 +193,10 @@ class SurfaceOwnershipTests(unittest.TestCase):
         )
         self.assertNotIn(module, _full_profile_unittest_modules())
 
-    def test_workspace_contract_documents_stay_reachable(self) -> None:
-        """Tracking is not the contract; the ignore ladder reaching them is."""
+    def test_workspace_contract_documents_are_retired_and_runtime_dirs_excluded(
+        self,
+    ) -> None:
+        """Retired _workspace/ has 0 tracked files and 3-folder runtime layout is ignored."""
 
         tracked = sorted(
             subprocess.check_output(
@@ -214,18 +205,13 @@ class SurfaceOwnershipTests(unittest.TestCase):
             .decode()
             .split()
         )
-        self.assertEqual(sorted(_WORKSPACE_CONTRACT_DOCUMENTS), tracked)
-        # Git keeps a tracked file tracked after the negation that re-included
-        # it is dropped, so ls-files alone cannot see the ladder break. Only the
-        # exclude rules answer whether a fresh add would still reach them.
-        excluded = [
-            path for path in _WORKSPACE_CONTRACT_DOCUMENTS if _is_excluded(ROOT, path)
-        ]
-        self.assertEqual([], excluded)
+        self.assertEqual([], tracked)
 
     def test_workspace_scratch_stays_excluded(self) -> None:
         reachable = [
-            path for path in _WORKSPACE_SCRATCH_PROBES if not _is_excluded(ROOT, path)
+            path
+            for path in _WORKSPACE_IGNORED_RUNTIME_PROBES
+            if not _is_excluded(ROOT, path)
         ]
         self.assertEqual([], reachable)
 

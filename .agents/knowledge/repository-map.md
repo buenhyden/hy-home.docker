@@ -1,13 +1,13 @@
 ---
 title: "Repository Authority Map"
-version: "1.1.6"
+version: "1.1.7"
 type: "governance/control"
 status: "draft"
 owner: "@buenhyden"
 document_scope:
   subject: Repository Authority Map
   layer: agent
-updated: "2027-01-01"
+updated: "2027-01-02"
 created: "2026-09-06"
 observed_at: "2026-12-22"
 review_cycle: "on-surface-change"
@@ -65,7 +65,7 @@ contents, user-global provider settings, and anything outside this repository.
 | `scripts/hooks/**` | the shared hook dispatcher and rule evaluator | hook change needs parity review across providers | `tests/lib/hooks/**` |
 | `labs/**`, `examples/**`, `projects/**` | each folder's README | outside the HOME Compose include | the checks each README names |
 | `.agents/evaluations/README.md` | paired Skill evaluation evidence boundary | current README only; no recurring scorer or runtime authority | quality policy and canonical document inventory |
-| `_workspace/**` | [environment constraints](../governance/environment-constraints.md) | only the seven contract READMEs are tracked | `tests.lib.test_surface_ownership` |
+| `.workspace-tmp/`, `.workspace-memory/`, `.workspace-sessions/` (retired `_workspace/`) | [environment constraints](../governance/environment-constraints.md) | 3-folder ignored runtime layout; 0 tracked `_workspace/` files | `tests.lib.test_surface_ownership` |
 | `infra/**`, `docker-compose.yml` | the Compose layer | scoped Compose validation and Task approval | `validate-docker-compose.sh`, hardening checks |
 | `secrets/**` | path and policy context only | metadata-only evidence; values are never read | template security baseline |
 | `graphify-out/**` | untracked local navigation snapshot | advisory when its commit differs from HEAD, and absent until rebuilt | regenerate with the CLI; never hand-edit or track |

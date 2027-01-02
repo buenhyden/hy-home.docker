@@ -1,13 +1,13 @@
 ---
 title: "Documentation Protocol"
-version: "10.0.1"
+version: "10.0.2"
 type: "governance/workspace-process-policy"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2027-01-01"
+updated: "2027-01-02"
 artifact_id: "WS-PRC-0003"
 ---
 
@@ -235,7 +235,7 @@ A provider-owned runtime projection is exempt from the metadata envelope. Operat
 | DOCUMENTATION-PROTOCOL-R283 | Taking the next number of any counter with a Registry identity space | Required: the `next_number` of that space, raised in the same change; a retired number is not reused | `check-document-metadata.py` (allocation) | none |
 | DOCUMENTATION-PROTOCOL-R264 | Durable document | Forbidden: adding a new historical quotation or historical evidence table, or treating the `source: Git history` label as a recovery pointer; the commit and tag history of managed heads and tags was reset on 2026-12-16 (P17) | none | none |
 | DOCUMENTATION-PROTOCOL-R265 | A document under a numbered subfolder of `docs/00.workspace/` (`01.project` to `06.maintenance`, including `02.architecture/01.descriptions` and `02.architecture/02.decisions`) | Required: name it `NNNN-kebab-case.md` (four-digit number, lowercase kebab-case); `README.md`, `AGENTS.md` and `CLAUDE.md` keep their reserved names; number without gaps, and apply a rename together with every reference to the file | none | none |
-| DOCUMENTATION-PROTOCOL-R266 | Temporary request work | Required: keep it in the ignored `.workspace/<request-id>/` and remove it after its last use; the legacy `_workspace/` moves out per request; `.workspace-memory/` and `.worktrees/` keep their separate roles | none | none |
+| DOCUMENTATION-PROTOCOL-R266 | Temporary request work | Required: keep it in the ignored `.workspace-tmp/` and remove it (including the directory) on Stop; `.workspace-memory/`, `.workspace-sessions/`, and `.worktrees/` keep their separate roles; tracked `_workspace/` READMEs are retired | none | none |
 
 ### Machine Authority
 
@@ -689,9 +689,9 @@ keep the retention their Stage 05 owners set, and shared agent memory keeps
 the retention rules of the
 [environment constraints](../../../.agents/governance/environment-constraints.md); neither is deleted
 under this section. Temporary request work lives in the ignored
-`.workspace/<request-id>/` and is removed after its last use; the legacy
-`_workspace/` moves out per request, and `.workspace-memory/` and `.worktrees/`
-keep their separate roles (R266).
+`.workspace-tmp/` and is removed (including the folder itself) on Stop; tracked
+`_workspace/` READMEs are retired, and `.workspace-memory/`, `.workspace-sessions/`,
+and `.worktrees/` keep their separate roles (R266).
 
 A retired document is summarized and deleted, not preserved. Its still-current
 meaning goes to its durable canonical owner (agent governance, Stage 00, Stage

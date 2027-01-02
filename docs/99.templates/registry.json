@@ -3843,7 +3843,6 @@
       "path_pattern": "README.md",
       "additional_paths": [
         ".github/repository-surface.md",
-        "_workspace/README.md",
         ".agents/evaluations/README.md",
         "examples/README.md",
         "infra/README.md",
@@ -3852,8 +3851,7 @@
         "secrets/README.md",
         "tests/README.md",
         "tests/lib/README.md",
-        "tests/validation/README.md",
-        "_workspace/repo-support/README.md"
+        "tests/validation/README.md"
       ],
       "artifact_id_pattern": null,
       "identity_relation": "none",
@@ -4433,6 +4431,7 @@
       "exceptions": [],
       "additional_paths": [
         ".agents/governance/agentic.md",
+        ".agents/governance/autonomy-and-codification.md",
         ".agents/governance/environment-constraints.md",
         ".agents/governance/output-style.md",
         ".agents/governance/persona.md",
@@ -5739,7 +5738,7 @@
         "TERM-PROFILE",
         "TERM-REGISTRY"
       ],
-      "applicability": "Applies to every file the repository-readme profile owns: README.md, .github/repository-surface.md, _workspace/README.md, .agents/evaluations/README.md and 9 more registered paths.",
+      "applicability": "Applies to every file the repository-readme profile owns: README.md, .github/repository-surface.md, .agents/evaluations/README.md and 8 more registered paths.",
       "relationships": [
         "Routes to directories and stage READMEs through the Path and Purpose table under Repository Map, and to the root AGENTS.md and CLAUDE.md shims."
       ],

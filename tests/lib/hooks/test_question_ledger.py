@@ -110,7 +110,20 @@ class LedgerTests(unittest.TestCase):
     def status(self, session: str = "session-a", root: Path | None = None) -> dict:
         return question_ledger.status(root or self.root, session)
 
+    def _set_limit(self, limit: int | None) -> None:
+        policy = self.root / ".agents" / "config" / POLICY.name
+        data = json.loads(policy.read_text(encoding="utf-8"))
+        data["clarification"]["max_questions_per_task"] = limit
+        policy.write_text(json.dumps(data), encoding="utf-8")
+
+    def test_unlimited_request_clarification_allows_more_than_five(self) -> None:
+        for number in range(8):
+            self.assertIsNone(self.ask(f"Unlimited question {number}?"))
+        self.assertIsNone(self.status()["limit"])
+        self.assertEqual(8, self.status()["charged"])
+
     def test_four_to_five_is_allowed_and_the_sixth_is_denied(self) -> None:
+        self._set_limit(5)
         for number in range(4):
             self.assertIsNone(self.ask(f"Question {number}?"))
         self.assertEqual(4, self.status()["charged"])
@@ -121,6 +134,7 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(5, self.status()["charged"])
 
     def test_one_call_with_three_items_charges_three(self) -> None:
+        self._set_limit(5)
         self.assertIsNone(self.ask("One?", "Two?", "Three?"))
         self.assertEqual(3, self.status()["charged"])
         self.assertIsNotNone(self.ask("Four?", "Five?", "Six?"))
@@ -129,6 +143,7 @@ class LedgerTests(unittest.TestCase):
     def test_concurrent_parent_and_child_reservations_never_exceed_five(
         self,
     ) -> None:
+        self._set_limit(5)
         results: list[str | None] = []
         start = threading.Barrier(12)
 
@@ -187,6 +202,9 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(1, self.status()["charged"])
 
     def test_resume_provider_switch_and_worktree_share_one_ledger(self) -> None:
+        self._set_limit(5)
+        self.git("add", ".agents/config/interaction-policy.json")
+        self.git("commit", "-qm", "test: Pin explicit cap for worktree ledger test")
         for number in range(2):
             self.assertIsNone(self.ask(f"Before {number}?"))
         request_brief.invalidate_request(
@@ -240,7 +258,7 @@ class LedgerTests(unittest.TestCase):
     def test_policy_rejects_missing_negative_and_wrong_types(self) -> None:
         policy = self.root / ".agents" / "config" / POLICY.name
         valid = json.loads(POLICY.read_text(encoding="utf-8"))
-        for value in (-1, True, "5", None):
+        for value in (-1, True, "5"):
             with self.subTest(value=value):
                 clarification = {
                     **valid["clarification"],
@@ -301,9 +319,8 @@ class DispatcherGatewayTests(unittest.TestCase):
             "user-prompt-submit.sh",
             {"hook_event_name": "UserPromptSubmit", "prompt": "Gateway fixture"},
         )
-        for number in range(5):
+        for number in range(6):
             self.assertFalse(self.question(number), number)
-        self.assertTrue(self.question(5))
         self.run_hook(
             "post-tool-validate.sh",
             {
@@ -312,6 +329,19 @@ class DispatcherGatewayTests(unittest.TestCase):
                 "tool_use_id": "toolu_0",
                 "tool_response": {"answers": {"Item 0?": "yes"}},
             },
+        )
+        # Re-asking an already answered question with a new call id is refused.
+        repeat = self.run_hook(
+            "docker-compose-pre.sh",
+            {
+                "hook_event_name": "PreToolUse",
+                "tool_name": "AskUserQuestion",
+                "tool_use_id": "toolu_repeat_0",
+                "tool_input": {"questions": [{"question": "Item 0?"}]},
+            },
+        )
+        self.assertEqual(
+            "deny", repeat.get("hookSpecificOutput", {}).get("permissionDecision")
         )
         status = subprocess.run(
             [
@@ -329,7 +359,7 @@ class DispatcherGatewayTests(unittest.TestCase):
             check=True,
         )
         states = json.loads(status.stdout)["states"]
-        self.assertEqual({"answered": 1, "reserved": 4}, states)
+        self.assertEqual({"answered": 1, "reserved": 5}, states)
         state = Path(self.state_home) / "hy-home" / "request-brief"
         for ledger in state.glob("*.questions.json"):
             ledger.write_text("[]", encoding="utf-8")

@@ -1,13 +1,13 @@
 ---
 title: "Harness Maintenance"
-version: "3.0.7"
+version: "3.0.8"
 type: "governance/workspace-maintenance-guide"
 status: "active"
 owner: "@buenhyden"
 document_scope:
   subject: hy-home.docker
   layer: workspace
-updated: "2026-12-31"
+updated: "2027-01-02"
 artifact_id: "WS-MNT-0001"
 created: "2026-11-19"
 ---
@@ -32,19 +32,20 @@ This active `ws-maintenance-guide` document and its three area guides are the re
 
 When a Task or run ends, list what it made outside its durable owners: probes,
 one-off tests and scripts, dumps, traces, copied fixtures, temporary request
-work under `.workspace/<request-id>/`
+work under `.workspace-tmp/`
 ([DOCUMENTATION-PROTOCOL-R266](../03.process/0003-documentation-protocol.md#document-retention-and-retirement))
-and any legacy `_workspace/repo-support/<task>/` output. For each, record the
+and any legacy ignored `_workspace/repo-support/<task>/` output. For each, record the
 owner, the consumer that still reads it and the condition that ends it
 (ENVIRONMENT-CONSTRAINTS R169-R172). Move any lasting conclusion into its
-canonical owner first, then remove only what the Task owns and nothing reads.
-Keep the shared memory, capture, analysis, forecast and dispatch stores, the
+canonical owner first, then remove `.workspace-tmp/` including the directory itself
+(`sh scripts/harness/packs/posix-shell/clean-workspace-tmp.sh`) and only what the
+Task owns and nothing reads. Keep `.workspace-memory/`, `.workspace-sessions/`,
 scheduled units, current regressions, LAB data and another Task's material; a
 dispatch run folder expires on its own schedule. Delete exact paths only:
 never follow a symlink or mount out, and never prune the host. Material kept
 to recover a failure, or an input package a later step still reads, names its
 owner, the point where work resumes and the condition that deletes it. Confirm
-`git ls-files _workspace/` still lists only the seven contract READMEs.
+`git ls-files _workspace/` reports zero tracked files and `.workspace-tmp/` does not exist.
 
 ## 정기 점검 및 분석 절차
 
@@ -63,6 +64,7 @@ Each script's procedure and manifest authority is the guide named here.
 | `scripts/operations/agent_memory.py`, `scripts/lib/ops/memory_cli.py`, `scripts/lib/ops/memory_capacity.py` | [shared memory maintenance](0003-shared-memory.md) |
 | `scripts/operations/session_analysis.py`, `scripts/operations/observe.py` | [session observability maintenance](0002-session-observability.md) |
 | `scripts/operations/task_forecast.py`, `scripts/operations/work_dispatch.py`, `scripts/lib/ops/dispatch_process.py`, `scripts/lib/ops/environment_admission.py` | [task execution maintenance](0004-task-execution.md) |
+| `scripts/harness/packs/posix-shell/clean-workspace-tmp.sh`, `scripts/lib/harness/workspace_scratch.py` | [End-of-work cleanup](#end-of-work-cleanup) |
 
 The weekly report of improvements to the workspace template is not a maintenance
 area: the [template-feedback skill](../../../.agents/skills/template-feedback/SKILL.md)

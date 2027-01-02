@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "role": "spoke",
+  "packs": [
+    "posix-shell"
+  ],
+  "adapters": {
+    "scripts/harness/packs/posix-shell/clean-workspace-tmp.sh": "sha256:5ff09884cdc5bf6ddf014e21698ada372724cc14a58c8fc03403866b97d0d81b",
+    "scripts/harness/packs/posix-shell/verify-fast.sh": "sha256:69b1b6ec74a1903fa78b5773cd474078babf2eb48cd3a2bbc1719782446b1b47"
+  }
+}
