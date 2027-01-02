@@ -14,8 +14,15 @@ line-length = 88
 # The hosted runner, this host and the scripts run on Python 3.14 (.python-version).
 # test_workflow_version_bundle.py keeps files for older images on their own syntax.
 target-version = "py314"
-# markdownlint-cli2 owns Markdown; the commit hook gives Ruff Python files only.
-extend-exclude = ["graphify-out", "*.md"]
+# markdownlint-cli2 owns Markdown; exclude worktrees and runtime zones (#18).
+extend-exclude = [
+  "graphify-out",
+  ".worktrees",
+  ".workspace-tmp",
+  ".workspace-memory",
+  ".workspace-sessions",
+  "*.md",
+]
 
 [format]
 quote-style = "double"

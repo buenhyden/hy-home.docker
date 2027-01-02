@@ -26,5 +26,8 @@ _workspace/
 .ruff_cache/
 .vscode/
 .worktrees/
+.workspace-tmp/
+.workspace-memory/
+.workspace-sessions/
 examples/
 node_modules/

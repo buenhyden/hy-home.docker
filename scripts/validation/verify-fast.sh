@@ -232,6 +232,26 @@ if [[ -e "$ROOT/.agents/config/secret-scan-allowlist.json" && -n "$PYTHON_BIN" &
   CHECKS_RUN=$((CHECKS_RUN + 1))
 fi
 
+# 6b. Root permanent folder README.md drift check (#5), root folder whitelist (#20), and instruction budgets (#8)
+if [[ -n "$PYTHON_BIN" && -f "$ROOT/scripts/lib/harness/deep_guards.py" ]]; then
+  for subcmd in root-readmes root-folders instruction-budgets; do
+    if ! out="$(cd "$ROOT" && PYTHONPATH="$ROOT" "$PYTHON_BIN" -m scripts.lib.harness.deep_guards "$subcmd" --root "$ROOT" 2>&1)"; then
+      printf 'verify-fast: deep_guards %s failed: %s\n' "$subcmd" "$out" >&2
+      exit 2
+    fi
+  done
+  CHECKS_RUN=$((CHECKS_RUN + 3))
+fi
+
+# 6c. 4-layer AI Agent Sandbox self-check (Sec 2.5)
+if [[ -n "$PYTHON_BIN" && -f "$ROOT/scripts/lib/harness/sandbox_runner.py" && -f "$ROOT/.claude/settings.json" && -f "$ROOT/.codex/config.toml" ]]; then
+  if ! out="$(cd "$ROOT" && PYTHONPATH="$ROOT" "$PYTHON_BIN" -m scripts.lib.harness.sandbox_runner check --root "$ROOT" 2>&1)"; then
+    printf 'verify-fast: sandbox:check failed: %s\n' "$out" >&2
+    exit 2
+  fi
+  CHECKS_RUN=$((CHECKS_RUN + 1))
+fi
+
 # 7. OpsflowSmtp Node 80% coverage floor
 OPSFLOW_DIR="$ROOT/infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp"
 if [[ "$OPSFLOW_TOUCHED" -eq 1 && -d "$OPSFLOW_DIR/node_modules" ]] && command -v npm >/dev/null 2>&1; then

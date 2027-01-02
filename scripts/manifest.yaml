@@ -683,6 +683,19 @@ files:
   successor: null
   tests:
   - tests/lib/harness/test_harness_standards.py
+- path: scripts/lib/harness/deep_guards.py
+  kind: library
+  authority: .agents/governance/autonomy-and-codification.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - .agents/governance/autonomy-and-codification.md
+  - docs/00.workspace/06.maintenance/0001-harness-maintenance.md
+  - scripts/validation/verify-fast.sh
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/harness/test_harness_standards.py
 - path: scripts/lib/harness/eval_flywheel.py
   kind: library
   authority: .agents/governance/autonomy-and-codification.md
@@ -716,6 +729,20 @@ files:
   successor: null
   tests:
   - tests/lib/harness/test_harness_standards.py
+- path: scripts/lib/harness/sandbox_runner.py
+  kind: library
+  authority: .agents/governance/autonomy-and-codification.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - .agents/governance/autonomy-and-codification.md
+  - docs/00.workspace/06.maintenance/0001-harness-maintenance.md
+  - scripts/operations/worktree-bootstrap.sh
+  - scripts/validation/verify-fast.sh
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/harness/test_harness_standards.py
 - path: scripts/lib/harness/workspace_scratch.py
   kind: library
   authority: docs/00.workspace/06.maintenance/0001-harness-maintenance.md
@@ -724,6 +751,20 @@ files:
   consumers:
   - .agents/governance/autonomy-and-codification.md
   - docs/00.workspace/06.maintenance/0001-harness-maintenance.md
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/harness/test_harness_standards.py
+- path: scripts/lib/harness/workspace_sessions.py
+  kind: library
+  authority: docs/00.workspace/06.maintenance/0001-harness-maintenance.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - .agents/governance/autonomy-and-codification.md
+  - docs/00.workspace/06.maintenance/0001-harness-maintenance.md
+  - scripts/lib/harness/deep_guards.py
+  - scripts/operations/worktree-bootstrap.sh
   disposition: retain
   successor: null
   tests:
@@ -1717,6 +1758,18 @@ files:
   successor: null
   tests:
   - tests/validation/test_workspace_inventory.py
+- path: scripts/operations/worktree-bootstrap.sh
+  kind: operations
+  authority: docs/00.workspace/06.maintenance/0001-harness-maintenance.md
+  lifecycle: active
+  mutation: none
+  consumers:
+  - .agents/governance/autonomy-and-codification.md
+  - docs/00.workspace/06.maintenance/0001-harness-maintenance.md
+  disposition: retain
+  successor: null
+  tests:
+  - tests/lib/harness/test_harness_standards.py
 - path: scripts/requirements-controller.lock
   kind: dependency-manifest
   authority: .github/workflow-contract.yml

@@ -7,5 +7,11 @@
   ],
   "categories": {
     "correctness": "error"
-  }
+  },
+  "ignorePatterns": [
+    ".worktrees/**",
+    ".workspace-tmp/**",
+    ".workspace-memory/**",
+    ".workspace-sessions/**"
+  ]
 }

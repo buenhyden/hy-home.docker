@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "workspace_id": "hy-home.docker",
+  "updated": "2027-01-03",
+  "contracts": [
+    {
+      "id": "compose-root-profiles",
+      "path": "docker-compose.yml",
+      "consumers": ["infra/**", "labs/**", "scripts/validation/validate-docker-compose.sh"],
+      "compatibility": "backward-compatible-profiles",
+      "dry_run_command": "bash scripts/validation/validate-docker-compose.sh"
+    },
+    {
+      "id": "env-example-schema",
+      "path": ".env.example",
+      "consumers": ["docker-compose.yml", "infra/**"],
+      "compatibility": "secret-blind-key-only",
+      "dry_run_command": "bash scripts/validation/verify-fast.sh --changed"
+    },
+    {
+      "id": "shared-memory-contract",
+      "path": ".agents/config/shared-memory-contract.json",
+      "consumers": ["scripts/lib/ops/memory_layout.py", "scripts/operations/agent_memory.py"],
+      "compatibility": "contract-v2.0.0",
+      "dry_run_command": "python3 -m unittest tests.lib.hooks.test_agent_memory"
+    },
+    {
+      "id": "opsflow-smtp-n8n-node",
+      "path": "infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp/package.json",
+      "consumers": ["infra/07-workflow/n8n/"],
+      "compatibility": "semver-80pct-coverage-floor",
+      "dry_run_command": "npm --prefix infra/07-workflow/n8n/workloads/manifest-outbox-notifier/nodes/OpsflowSmtp run test:coverage"
+    },
+    {
+      "id": "openbao-p02-public-views",
+      "path": ".agent-work/p02-views/",
+      "consumers": ["POL-0085-R108", "infra/03-security/openbao/"],
+      "compatibility": "preserved-runtime-directory",
+      "dry_run_command": "python3 -m scripts.lib.harness.deep_guards root-folders"
+    }
+  ]
+}

@@ -1,8 +1,23 @@
 {
-  "schema_version": "2027.01.3",
+  "schema_version": "2027.01.23",
   "zero_token_deterministic_first": true,
+  "max_parallel_agents": 4,
+  "oscillation_breaker_max_repeat": 2,
   "escalate_after_consecutive_identical_failures": 2,
   "model_lineup_date": "2027-01-01",
+  "hook_policy": {
+    "pre_tool_security_and_sandbox": "fail-closed",
+    "post_tool_format": "fail-safe-with-stop-gate",
+    "hook_timeout_ms": 3000
+  },
+  "canary_eval_gate": {
+    "dataset": ".agents/evaluations/golden-dataset.json",
+    "min_cases": 15,
+    "max_cases": 30,
+    "runner": "python3 -m scripts.lib.harness.deep_guards golden-eval",
+    "de_scaffolding_review": true,
+    "de_scaffolding_on_model_upgrade": true
+  },
   "providers": {
     "antigravity": {
       "reasoning": {

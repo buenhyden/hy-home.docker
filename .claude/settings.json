@@ -1,6 +1,13 @@
 {
   "outputStyle": "hy-home",
   "autoMemoryEnabled": false,
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": false,
+    "excludedCommands": [
+      "docker"
+    ]
+  },
   "permissions": {
     "allow": [
       "Bash(docker ps:*)",

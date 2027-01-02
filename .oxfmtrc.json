@@ -3,6 +3,10 @@
   "singleQuote": true,
   "endOfLine": "lf",
   "ignorePatterns": [
+    ".worktrees/**",
+    ".workspace-tmp/**",
+    ".workspace-memory/**",
+    ".workspace-sessions/**",
     "**/*.md",
     "**/*.json",
     "**/*.jsonc",

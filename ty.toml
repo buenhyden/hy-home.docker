@@ -9,7 +9,13 @@
 # To take a rule in: remove its line, fix what `ty check` reports, commit both.
 
 [src]
-exclude = ["graphify-out"]
+exclude = [
+  "graphify-out",
+  ".worktrees",
+  ".workspace-tmp",
+  ".workspace-memory",
+  ".workspace-sessions",
+]
 
 # Only `ty: ignore[rule]` silences a finding; a mypy-style comment does nothing.
 [analysis]
